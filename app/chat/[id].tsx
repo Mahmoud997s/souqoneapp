@@ -27,7 +27,7 @@ import { ChatSkeleton } from '../../src/components/chat/ChatSkeleton'
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner'
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import * as Clipboard from 'expo-clipboard'
-import { toastService, type ActionSheetOption } from '../../src/store/toastStore'
+import { toastService, type ActionSheetOption, type ActionSheetAnchor } from '../../src/store/toastStore'
 import { fromWireType, getReplyQuoteForMessage } from '../../src/utils/chatMessageType'
 import { isScrollNearBottom } from '../../src/hooks/useKeyboardVisible'
 
@@ -113,19 +113,20 @@ export default function ChatRoomScreen() {
     }
   }, [scrollRef])
 
-  const handleSelectMessage = React.useCallback((msgId: string) => {
+  const handleSelectMessage = React.useCallback((msgId: string, anchor?: ActionSheetAnchor) => {
     const msg = messages.find(m => m.id === msgId)
     if (!msg) return
     const isOwn = msg.senderId === user?.id
 
     const options: ActionSheetOption[] = [
-      { text: 'رد', onPress: () => setReplyingToMessage(msg), style: 'default' },
-      { text: 'إضافة تفاعل', onPress: () => { setSelectedMsgId(msgId); setShowReactionPicker(true); }, style: 'default' },
+      { text: 'رد', icon: 'arrow-undo-outline', onPress: () => setReplyingToMessage(msg), style: 'default' },
+      { text: 'إضافة تفاعل', icon: 'happy-outline', onPress: () => { setSelectedMsgId(msgId); setShowReactionPicker(true); }, style: 'default' },
     ]
 
     if (fromWireType(msg.type) === 'TEXT' && msg.content) {
       options.push({
         text: 'نسخ النص',
+        icon: 'copy-outline',
         onPress: () => {
           void Clipboard.setStringAsync(msg.content).then(() => {
             toastService.show({ kind: 'success', title: 'تم نسخ النص' })
@@ -138,6 +139,7 @@ export default function ChatRoomScreen() {
     if (isOwn) {
       options.push({
         text: 'حذف الرسالة',
+        icon: 'trash-outline',
         style: 'destructive',
         onPress: () => {
           toastService.confirm({
@@ -152,7 +154,7 @@ export default function ChatRoomScreen() {
       })
     }
 
-    toastService.showActionSheet({ title: 'خيارات الرسالة', options })
+    toastService.showActionSheet({ title: 'خيارات الرسالة', options, anchor })
   }, [messages, user, setReplyingToMessage, handleDeleteMessage])
 
   const handleReactFromPicker = React.useCallback((msgId: string, emoji: string) => {

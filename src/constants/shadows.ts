@@ -23,6 +23,13 @@ export const Shadows: Record<string, ViewStyle> = {
     shadowRadius: 20,
     elevation: 8,
   },
+  popover: {
+    shadowColor: Colors.primaryDark,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.22,
+    shadowRadius: 24,
+    elevation: 10,
+  },
   nav: {
     shadowColor: Colors.primaryDark,
     shadowOffset: { width: 0, height: -4 },
