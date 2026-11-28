@@ -33,7 +33,7 @@ export function ChatConnectionBanner({
           color={Colors.warning}
           style={s.icon}
         />
-        <Text style={s.messageText} numberOfLines={1} ellipsizeMode="tail">
+        <Text style={s.messageText} numberOfLines={2} ellipsizeMode="tail">
           {message}
         </Text>
       </View>
@@ -56,18 +56,19 @@ const s = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: Spacing.space2,
   },
   icon: {
     flexShrink: 0,
   },
   messageText: {
-    flex: 1,
+    flexShrink: 1,
     fontFamily: 'Almarai_400Regular',
     fontSize: 12,
     lineHeight: 16,
     color: Colors.warningText,
-    textAlign: 'left',
+    textAlign: 'center',
     writingDirection: 'rtl',
   },
 })
