@@ -1,11 +1,18 @@
 import React, { useEffect, useRef } from 'react'
 import { View, StyleSheet, Animated } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { Spacing } from '../../constants/spacing'
+import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 
 export const ChatListSkeleton: React.FC = () => {
-  const pulseAnim = useRef(new Animated.Value(0.45)).current
+  const isReducedMotion = useAppReducedMotion()
+  const pulseAnim = useRef(new Animated.Value(isReducedMotion ? 0.7 : 0.45)).current
 
   useEffect(() => {
+    if (isReducedMotion) {
+      pulseAnim.setValue(0.7)
+      return
+    }
     const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
@@ -22,7 +29,7 @@ export const ChatListSkeleton: React.FC = () => {
     )
     animation.start()
     return () => animation.stop()
-  }, [pulseAnim])
+  }, [isReducedMotion, pulseAnim])
 
   const items = [0, 1, 2, 3, 4, 5]
 
@@ -52,7 +59,7 @@ const styles = StyleSheet.create({
   },
   row: {
     height: 76,
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.space4,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -64,7 +71,7 @@ const styles = StyleSheet.create({
   },
   contentCol: {
     flex: 1,
-    marginStart: 12,
+    marginStart: Spacing.space3,
     justifyContent: 'center',
     gap: 6,
   },
