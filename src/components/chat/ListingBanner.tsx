@@ -10,6 +10,59 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
+import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
+
+type IoniconName = keyof typeof Ionicons.glyphMap
+
+const EXTRA_ENTITY_ICONS: Record<string, IoniconName> = {
+  DRIVER_JOB: 'briefcase-outline',
+  JOB: 'briefcase-outline',
+  DRIVER_PROFILE: GALLERY_CATEGORY_ICONS.operators,
+  EMPLOYER_PROFILE: GALLERY_CATEGORY_ICONS.operators,
+  CARRIER_PROFILE: GALLERY_CATEGORY_ICONS.operators,
+  USER: GALLERY_CATEGORY_ICONS.operators,
+  TRANSPORT_REQUEST: 'document-text-outline',
+  PART_REQUEST: 'document-text-outline',
+  PARTS_REQUEST: 'document-text-outline',
+  SERVICE_REQUEST: 'document-text-outline',
+}
+
+const NEUTRAL_FALLBACK_ICON: IoniconName = 'pricetag-outline'
+
+export function listingBannerFallbackIcon(entityType?: string | null): IoniconName {
+  const upper = (entityType ?? '').trim().toUpperCase()
+  if (!upper) return NEUTRAL_FALLBACK_ICON
+
+  switch (upper) {
+    case 'LISTING':
+    case 'CAR':
+    case 'CARS':
+      return GALLERY_CATEGORY_ICONS.cars
+    case 'BUS_LISTING':
+    case 'BUS':
+    case 'BUSES':
+      return GALLERY_CATEGORY_ICONS.buses
+    case 'EQUIPMENT_LISTING':
+    case 'EQUIPMENT':
+      return GALLERY_CATEGORY_ICONS.equipment
+    case 'OPERATOR_LISTING':
+    case 'OPERATOR':
+    case 'OPERATORS':
+      return GALLERY_CATEGORY_ICONS.operators
+    case 'SPARE_PART':
+    case 'SPARE_PARTS':
+    case 'PART':
+    case 'PARTS':
+      return GALLERY_CATEGORY_ICONS.parts
+    case 'CAR_SERVICE':
+    case 'CAR_SERVICES':
+    case 'SERVICE':
+    case 'SERVICES':
+      return GALLERY_CATEGORY_ICONS.services
+    default:
+      return EXTRA_ENTITY_ICONS[upper] ?? NEUTRAL_FALLBACK_ICON
+  }
+}
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -18,6 +71,7 @@ export interface ListingBannerProps {
   listing: {
     id: string
     title: string
+    entityType?: string | null
     price?: number
     currency?: string
     images?: { url: string }[]
@@ -29,6 +83,7 @@ export interface ListingBannerProps {
     model?: string
     year?: number
   }
+  entityType?: string | null
   onPress: () => void
   onClose?: () => void
 }
@@ -59,10 +114,12 @@ const COND_CONFIG: Record<string, { label: string; bg: string; color: string }> 
 // ─────────────────────────────────────────────────────────
 export const ListingBanner: React.FC<ListingBannerProps> = ({
   listing,
+  entityType,
   onPress,
   onClose,
 }) => {
   const imgUrl = listing.images?.[0]?.url ?? null
+  const fallbackIcon = listingBannerFallbackIcon(entityType ?? listing.entityType)
   const price = fmtPrice(listing.price, listing.currency)
   const typeInfo = TYPE_CONFIG[listing.listingType ?? 'SALE'] ?? TYPE_CONFIG.SALE
   const condInfo = listing.condition ? COND_CONFIG[listing.condition] : null
@@ -96,8 +153,13 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
               transition={200}
             />
           ) : (
-            <View style={s.thumbFallback}>
-              <Ionicons name="car-sport-outline" size={24} color={Colors.slateMuted} />
+            <View style={s.thumbFallback} testID="listing-banner-fallback">
+              <Ionicons
+                name={fallbackIcon}
+                size={24}
+                color={Colors.slateMuted}
+                testID="listing-banner-fallback-icon"
+              />
             </View>
           )}
 
