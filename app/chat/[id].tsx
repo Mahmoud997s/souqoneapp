@@ -216,6 +216,7 @@ export default function ChatRoomScreen() {
       {room?.listing && isListingBannerVisible && (
         <ListingBanner
           listing={room.listing}
+          entityType={room.entityType}
           onPress={() => router.push(detailRoute(room?.entityType, room.listing!.id))}
           onClose={() => setIsListingBannerVisible(false)}
         />
