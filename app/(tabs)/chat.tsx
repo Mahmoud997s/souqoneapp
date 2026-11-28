@@ -17,7 +17,7 @@ import { useChatRooms, useArchiveRoom, useMarkRoomRead } from '../../src/hooks/u
 import { useAuthStore } from '../../src/store/authStore'
 import { usePinStore } from '../../src/store/pinStore'
 import { useSocketStore } from '../../src/store/socketStore'
-import { toastService, type ActionSheetOption } from '../../src/store/toastStore'
+import { toastService, type ActionSheetOption, type ActionSheetAnchor } from '../../src/store/toastStore'
 import { ChatListHeader } from '../../src/components/chat/ChatListHeader'
 import { type ChatFilterTabType } from '../../src/components/chat/ChatFilterTabs'
 import { ChatItemCard } from '../../src/components/chat/ChatItemCard'
@@ -199,7 +199,7 @@ export default function ChatListScreen() {
   )
 
   const handleRoomLongPress = useCallback(
-    (room: ChatRoom) => {
+    (room: ChatRoom, anchor?: ActionSheetAnchor) => {
       const isPinned = pinnedIds.includes(room.id)
       const isArchived = !!room.archived
       const otherParticipant = room.participants?.find((p) => p.id !== user?.id)
@@ -210,22 +210,25 @@ export default function ChatListScreen() {
       if ((room.unreadCount ?? 0) > 0) {
         options.push({
           text: 'تحديد كمقروء',
+          icon: 'checkmark-done-outline',
           onPress: () => handleMarkRead(room),
           style: 'default',
         })
       }
       options.push({
         text: isPinned ? 'إلغاء التثبيت' : 'تثبيت',
+        icon: 'pin-outline',
         onPress: () => togglePin(room.id),
         style: 'default',
       })
       options.push({
         text: isArchived ? 'استعادة' : 'أرشفة',
+        icon: isArchived ? 'arrow-undo-circle-outline' : 'archive-outline',
         onPress: () => handleArchive(room),
         style: 'default',
       })
 
-      toastService.showActionSheet({ title: participantName, options })
+      toastService.showActionSheet({ title: participantName, options, anchor })
     },
     [pinnedIds, user?.id, handleMarkRead, togglePin, handleArchive]
   )

@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions, ScrollView, ImageResizeMode } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions, ScrollView, ImageResizeMode, GestureResponderEvent } from 'react-native'
+import { ActionSheetAnchor } from '../../store/toastStore'
+import { measureViewAnchor } from '../ui/popoverPlacement'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import * as Haptics from 'expo-haptics'
@@ -78,7 +80,7 @@ interface Props {
   msg: LocalMessage
   isOwn: boolean
   isActiveReactMsgId: boolean
-  onLongPress: (msgId: string) => void
+  onLongPress: (msgId: string, anchor?: ActionSheetAnchor) => void
   onReact?: (msgId: string, emoji: string) => void
   onRetry?: (msgId: string) => void
   onRemoveFailed?: (msgId: string) => void
@@ -112,7 +114,15 @@ export function MessageBubble({
 }: Props) {
   const [fullScreenImage, setFullScreenImage] = useState(false)
   const swipeableRef = useRef<Swipeable>(null)
+  const bubbleRef = useRef<View>(null)
   const insets = useSafeAreaInsets()
+
+  const handleLongPress = (e: GestureResponderEvent) => {
+    const align: ActionSheetAnchor['align'] = isOwn ? 'end' : 'start'
+    measureViewAnchor(bubbleRef.current, e, align, (anchor) => {
+      onLongPress(msg.id, anchor)
+    })
+  }
   const maxImageWidth = Math.round(Dimensions.get('window').width * 0.72)
 
   const localType = msg.type ? fromWireType(msg.type) : msg.mediaUrl ? 'IMAGE' : 'TEXT'
@@ -154,10 +164,10 @@ export function MessageBubble({
           hasReactions ? s.msgRowWithReactions : null,
         ]}
       >
-        <View style={s.bubbleContainer}>
+        <View ref={bubbleRef} collapsable={false} style={s.bubbleContainer}>
           <TouchableOpacity
             activeOpacity={0.9}
-            onLongPress={msg.pendingDelete ? undefined : () => onLongPress(msg.id)}
+            onLongPress={msg.pendingDelete ? undefined : handleLongPress}
             onPress={msg.pendingDelete ? undefined : msg.error && isOwn ? () => onRetry?.(msg.id) : undefined}
             disabled={msg.pendingDelete}
             style={[

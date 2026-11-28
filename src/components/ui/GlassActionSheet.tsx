@@ -6,18 +6,39 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
-import { useToastStore, type ActionSheetOption } from '../../store/toastStore'
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated'
+import {
+  useToastStore,
+  type ActionSheetAnchor,
+  type ActionSheetOption,
+} from '../../store/toastStore'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
-import { TopBarGlassSurface } from './TopBarGlassSurface'
+import { RTLText } from '../../constants/rtl'
+import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import {
+  computePopoverPlacement,
+  POPOVER_VERTICAL_PADDING,
+} from './popoverPlacement'
+
+export { computePopoverPlacement }
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name']
+
+const POPOVER_RADIUS = 22
+const POPOVER_ANIM_MS = 160
+const POPOVER_INITIAL_SCALE = 0.92
 
 export interface GlassActionSheetProps {
   visible: boolean
@@ -25,6 +46,7 @@ export interface GlassActionSheetProps {
   options: ActionSheetOption[]
   cancelLabel?: string
   onClose: () => void
+  anchor?: ActionSheetAnchor
   testID?: string
 }
 
@@ -34,10 +56,34 @@ export function GlassActionSheet({
   options,
   cancelLabel = 'إلغاء',
   onClose,
+  anchor,
   testID = 'glass-action-sheet',
 }: GlassActionSheetProps) {
   const insets = useSafeAreaInsets()
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
   const hasActiveDecision = useToastStore((s) => Boolean(s.activeDecision))
+  const isReducedMotion = useAppReducedMotion()
+  const isPopover = Boolean(anchor)
+
+  const progress = useSharedValue(isPopover && !isReducedMotion ? 0 : 1)
+
+  useEffect(() => {
+    if (!visible) return
+    if (!isPopover || isReducedMotion) {
+      progress.value = 1
+      return
+    }
+    progress.value = 0
+    progress.value = withTiming(1, { duration: POPOVER_ANIM_MS })
+  }, [isPopover, isReducedMotion, progress, visible])
+
+  const popoverAnimStyle = useAnimatedStyle(() => {
+    const scale = POPOVER_INITIAL_SCALE + (1 - POPOVER_INITIAL_SCALE) * progress.value
+    return {
+      opacity: progress.value,
+      transform: [{ scale }],
+    }
+  })
 
   useEffect(() => {
     if (!visible || hasActiveDecision) return
@@ -73,16 +119,102 @@ export function GlassActionSheet({
     onClose()
   }
 
+  const renderOptions = () => (
+    <View style={s.optionsList}>
+      {options.map((opt, idx) => {
+        const isDestructive = opt.style === 'destructive'
+        const showDivider = idx > 0
+        return (
+          <React.Fragment key={`${opt.text}-${idx}`}>
+            {showDivider ? <View style={s.divider} /> : null}
+            <Pressable
+              testID={opt.testID ?? `${testID}-option-${idx}`}
+              accessibilityRole="button"
+              accessibilityLabel={opt.text}
+              onPress={() => handleOptionPress(opt)}
+              style={({ pressed }) => [
+                s.rowBtn,
+                pressed
+                  ? isDestructive
+                    ? s.rowBtnDestructivePressed
+                    : s.rowBtnPressed
+                  : null,
+              ]}
+            >
+              {Boolean(opt.icon) && (
+                <Ionicons
+                  name={opt.icon as IoniconName}
+                  size={19}
+                  color={isDestructive ? Colors.error : Colors.primary}
+                />
+              )}
+              <Text
+                style={[
+                  s.rowTxt,
+                  isDestructive ? s.rowTxtDestructive : s.rowTxtDefault,
+                ]}
+                numberOfLines={2}
+              >
+                {opt.text}
+              </Text>
+            </Pressable>
+          </React.Fragment>
+        )
+      })}
+    </View>
+  )
+
+  if (isPopover) {
+    const placement = computePopoverPlacement({
+      anchor,
+      optionCount: options.length,
+      windowWidth,
+      windowHeight,
+      insets,
+    })
+
+    return (
+      <View
+        testID={`${testID}-overlay`}
+        accessibilityViewIsModal
+        style={s.overlay}
+        pointerEvents="box-none"
+      >
+        <Pressable
+          testID={`${testID}-scrim`}
+          style={[s.scrim, s.scrimPopover]}
+          onPress={handleCancelPress}
+          accessibilityLabel="إغلاق القائمة"
+        />
+
+        <Animated.View
+          testID={testID}
+          style={[
+            s.popoverCard,
+            {
+              top: placement.top,
+              left: placement.left,
+              width: placement.width,
+            },
+            popoverAnimStyle,
+          ]}
+        >
+          {renderOptions()}
+        </Animated.View>
+      </View>
+    )
+  }
+
   return (
     <View
       testID={`${testID}-overlay`}
       accessibilityViewIsModal
-      style={s.overlay}
+      style={[s.overlay, s.overlaySheet]}
       pointerEvents="box-none"
     >
       <Pressable
         testID={`${testID}-scrim`}
-        style={s.scrim}
+        style={[s.scrim, s.scrimSheet]}
         onPress={handleCancelPress}
         accessibilityLabel="إغلاق القائمة"
       />
@@ -94,14 +226,6 @@ export function GlassActionSheet({
           { paddingBottom: Math.max(insets.bottom, Spacing.space4) },
         ]}
       >
-        <TopBarGlassSurface
-          testID={`${testID}-glass`}
-          kind="ice-control"
-          borderRadius={Radius.xl}
-          style={s.sheetGlassCorners}
-        />
-        <View pointerEvents="none" style={s.sheetInnerHighlight} />
-
         <View style={s.handleBar} />
 
         {Boolean(title) && (
@@ -110,51 +234,7 @@ export function GlassActionSheet({
           </Text>
         )}
 
-        <View style={s.optionsList}>
-          {options.map((opt, idx) => {
-            const isDestructive = opt.style === 'destructive'
-            const surfaceTestID = `${testID}-row-${idx}-glass`
-            return (
-              <TouchableOpacity
-                key={`${opt.text}-${idx}`}
-                testID={opt.testID ?? `${testID}-option-${idx}`}
-                accessibilityRole="button"
-                accessibilityLabel={opt.text}
-                activeOpacity={0.78}
-                onPress={() => handleOptionPress(opt)}
-                style={[
-                  s.rowBtn,
-                  isDestructive ? s.rowBtnDestructive : s.rowBtnDefault,
-                ]}
-              >
-                <TopBarGlassSurface
-                  testID={surfaceTestID}
-                  kind="ice-control"
-                  borderRadius={Radius.md}
-                />
-                {isDestructive && (
-                  <View pointerEvents="none" style={s.rowTintDestructive} />
-                )}
-                {Boolean(opt.icon) && (
-                  <Ionicons
-                    name={opt.icon as IoniconName}
-                    size={19}
-                    color={isDestructive ? Colors.error : Colors.primary}
-                  />
-                )}
-                <Text
-                  style={[
-                    s.rowTxt,
-                    isDestructive ? s.rowTxtDestructive : s.rowTxtDefault,
-                  ]}
-                  numberOfLines={2}
-                >
-                  {opt.text}
-                </Text>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
+        <View style={s.sheetOptionsCard}>{renderOptions()}</View>
 
         <TouchableOpacity
           testID={`${testID}-cancel-btn`}
@@ -162,14 +242,8 @@ export function GlassActionSheet({
           accessibilityLabel={cancelLabel}
           activeOpacity={0.78}
           onPress={handleCancelPress}
-          style={[s.rowBtn, s.cancelBtn]}
+          style={s.cancelBtn}
         >
-          <TopBarGlassSurface
-            testID={`${testID}-cancel-glass`}
-            kind="ice-control"
-            borderRadius={Radius.md}
-          />
-          <View pointerEvents="none" style={s.cancelTint} />
           <Text style={s.cancelTxt} numberOfLines={1}>
             {cancelLabel}
           </Text>
@@ -193,6 +267,7 @@ export function GlassActionSheetHost() {
       title={activeSheet.title}
       options={activeSheet.options}
       cancelLabel={activeSheet.cancelLabel}
+      anchor={activeSheet.anchor}
       onClose={() => hideActionSheet(true)}
     />
   )
@@ -205,8 +280,10 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    justifyContent: 'flex-end',
     zIndex: 99998,
+  },
+  overlaySheet: {
+    justifyContent: 'flex-end',
   },
   scrim: {
     position: 'absolute',
@@ -214,32 +291,35 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  scrimPopover: {
+    backgroundColor: Colors.scrimDark20,
+  },
+  scrimSheet: {
     backgroundColor: Colors.scrimDark35,
+  },
+  popoverCard: {
+    position: 'absolute',
+    borderRadius: POPOVER_RADIUS,
+    paddingVertical: POPOVER_VERTICAL_PADDING,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.primarySoft30,
+    overflow: 'hidden',
+    ...Shadows.card2,
   },
   sheet: {
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     overflow: 'hidden',
-    backgroundColor: Colors.transparent,
-    borderTopWidth: 0.5,
-    borderColor: Colors.whiteAlpha75,
+    backgroundColor: Colors.white,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: Colors.primarySoft30,
     paddingHorizontal: Spacing.space4,
     paddingTop: Spacing.space2,
     ...Shadows.card2,
-  },
-  sheetGlassCorners: {
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-  },
-  sheetInnerHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: Spacing.space5,
-    right: Spacing.space5,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.whiteAlpha75,
   },
   handleBar: {
     width: 36,
@@ -255,45 +335,43 @@ const s = StyleSheet.create({
     lineHeight: 22,
     color: Colors.text,
     textAlign: 'left',
-    writingDirection: 'rtl',
+    ...RTLText,
     marginBottom: Spacing.space3,
   },
-  optionsList: {
-    gap: Spacing.space2,
+  sheetOptionsCard: {
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.slateBorder,
+    backgroundColor: Colors.white,
+    overflow: 'hidden',
+  },
+  optionsList: {},
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: Colors.slateBorder,
   },
   rowBtn: {
     minHeight: 48,
-    borderRadius: Radius.md,
-    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: Spacing.space4,
     paddingVertical: Spacing.space3,
     gap: Spacing.space3,
-    borderWidth: 0.5,
     backgroundColor: Colors.transparent,
   },
-  rowBtnDefault: {
-    borderColor: Colors.slateBorder,
+  rowBtnPressed: {
+    backgroundColor: Colors.primarySoft12,
   },
-  rowBtnDestructive: {
-    borderColor: Colors.errorBorder40,
-  },
-  rowTintDestructive: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: Colors.errorSoft10,
+  rowBtnDestructivePressed: {
+    backgroundColor: Colors.errorSoft06,
   },
   rowTxt: {
     flex: 1,
     fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 21,
     textAlign: 'left',
-    writingDirection: 'rtl',
+    ...RTLText,
   },
   rowTxtDefault: {
     color: Colors.text,
@@ -302,17 +380,16 @@ const s = StyleSheet.create({
     color: Colors.error,
   },
   cancelBtn: {
+    minHeight: 48,
     marginTop: Spacing.space3,
-    justifyContent: 'center',
+    borderRadius: Radius.md,
+    borderWidth: 1,
     borderColor: Colors.primarySoft30,
-  },
-  cancelTint: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: Colors.primarySoft12,
+    backgroundColor: Colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.space4,
+    paddingVertical: Spacing.space3,
   },
   cancelTxt: {
     fontFamily: 'Almarai_700Bold',
@@ -320,6 +397,6 @@ const s = StyleSheet.create({
     lineHeight: 20,
     color: Colors.primaryDeep,
     textAlign: 'center',
-    writingDirection: 'rtl',
+    ...RTLText,
   },
 })

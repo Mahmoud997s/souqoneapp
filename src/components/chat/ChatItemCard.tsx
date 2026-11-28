@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
+  type GestureResponderEvent,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
@@ -15,6 +16,8 @@ import { Config } from '../../constants/config'
 import { ChatRoom } from '../../types/listing.types'
 import { UserSummary } from '../../types/auth.types'
 import { formatNumberWestern } from '../../utils/numberFormat'
+import type { ActionSheetAnchor } from '../../store/toastStore'
+import { measureViewAnchor } from '../ui/popoverPlacement'
 
 export interface ChatItemCardProps {
   room: ChatRoom
@@ -22,7 +25,7 @@ export interface ChatItemCardProps {
   isArchived?: boolean
   isPinned?: boolean
   onPress: (room: ChatRoom) => void
-  onLongPress?: (room: ChatRoom) => void
+  onLongPress?: (room: ChatRoom, anchor?: ActionSheetAnchor) => void
   onArchive?: (room: ChatRoom) => void
   onPin?: (room: ChatRoom) => void
   onMarkRead?: (room: ChatRoom) => void
@@ -68,6 +71,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
   onSwipeWillOpen,
 }) => {
   const swipeableRef = useRef<Swipeable>(null)
+  const rowRef = useRef<View>(null)
 
   const otherParticipant =
     room.participants?.find((p: UserSummary) => p.id !== currentUserId) ??
@@ -120,11 +124,12 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
     onPress(room)
   }
 
-  const handleLongPress = () => {
-    if (onLongPress) {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-      onLongPress(room)
-    }
+  const handleLongPress = (e?: GestureResponderEvent) => {
+    if (!onLongPress) return
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    measureViewAnchor(rowRef.current, e, 'start', (anchor) => {
+      onLongPress(room, anchor)
+    })
   }
 
   // Start-side swipe in RTL (physical right, revealed when dragging toward end/left)
@@ -254,13 +259,14 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
       onSwipeableWillOpen={() => onSwipeWillOpen?.(swipeableRef.current)}
       onSwipeableOpen={handleSwipeOpen}
     >
-      <TouchableOpacity
-        testID={`chat-row-${room.id}`}
-        style={styles.row}
-        activeOpacity={0.75}
-        onPress={handlePress}
-        onLongPress={handleLongPress}
-      >
+      <View ref={rowRef} collapsable={false}>
+        <TouchableOpacity
+          testID={`chat-row-${room.id}`}
+          style={styles.row}
+          activeOpacity={0.75}
+          onPress={handlePress}
+          onLongPress={handleLongPress}
+        >
         <View style={styles.avatar}>
           {avatarUri ? (
             <Image
@@ -339,8 +345,9 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
           </View>
         </View>
 
-        <View style={styles.divider} />
-      </TouchableOpacity>
+          <View style={styles.divider} />
+        </TouchableOpacity>
+      </View>
     </Swipeable>
   )
 })

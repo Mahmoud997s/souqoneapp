@@ -40,6 +40,14 @@ export interface DecisionItem extends DecisionConfig {
   id: string
 }
 
+export interface ActionSheetAnchor {
+  x: number
+  y: number
+  width: number
+  height: number
+  align?: 'start' | 'end' | 'center'
+}
+
 export interface ActionSheetOption {
   text: string
   icon?: string
@@ -54,6 +62,7 @@ export interface ActionSheetConfig {
   options: ActionSheetOption[]
   cancelLabel?: string
   onCancel?: () => void
+  anchor?: ActionSheetAnchor
 }
 
 export interface ActionSheetItem extends ActionSheetConfig {
