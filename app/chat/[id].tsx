@@ -1,16 +1,14 @@
 import React from 'react'
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  Keyboard, KeyboardAvoidingView, Platform, ActivityIndicator, Animated, StatusBar
+  Keyboard, KeyboardAvoidingView, Platform, ActivityIndicator, StatusBar
 } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { router, useLocalSearchParams } from 'expo-router'
 import { detailRoute } from '../../src/navigation/listingRoutes'
-import { Image } from 'expo-image'
 import { Colors } from '../../src/constants/colors'
-import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
 import { ChatRoomNavTitle } from '../../src/components/chat/ChatRoomNavTitle'
@@ -64,7 +62,7 @@ export default function ChatRoomScreen() {
     messages, isLoading, isError, error, isRefetchError, isRefetching, refetch,
     otherUser, isOtherUserTyping, isOtherUserOnline, msgText,
     handleTextChange, handleSend, handleCancelUpload, handleRetry, handleRemoveFailedMessage, handleDeleteMessage, handleReact, activeReactMsgId,
-    setActiveReactMsgId, scrollRef, user,
+    scrollRef, user,
     replyingToMessage, setReplyingToMessage,
     fetchNextPage, hasNextPage, isFetchingNextPage
   } = useChatRoomLogic(id ?? '', initialText, otherUserName, otherUserAvatar)
@@ -399,14 +397,7 @@ export default function ChatRoomScreen() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.slateTintBg },
-  listingBanner: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.white, gap: 12,
-    paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.scrimDark05,
-  },
-  listingThumb: { width: 44, height: 44, borderRadius: Radius.md },
-  listingBannerTxt: { flex: 1, fontFamily: 'Almarai_700Bold',  fontSize: 14, color: Colors.text, textAlign: 'left' },
   content: { paddingVertical: 16 },
-  loader: { marginTop: 40 },
   emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   emptyIconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: Colors.primarySoft12, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   emptyTitle: { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, lineHeight: 26, color: Colors.primaryDeep, marginBottom: 6 },

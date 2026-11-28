@@ -17,7 +17,7 @@ interface ChatMessagesState {
 
 export const useChatMessagesStore = create<ChatMessagesState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       messagesByRoom: {},
 
       addMessages: (roomId, newMessages) => {
