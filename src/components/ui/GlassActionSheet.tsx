@@ -199,7 +199,9 @@ export function GlassActionSheet({
             popoverAnimStyle,
           ]}
         >
-          {renderOptions()}
+          <View testID={`${testID}-popover-inner`} style={s.popoverInner}>
+            {renderOptions()}
+          </View>
         </Animated.View>
       </View>
     )
@@ -301,12 +303,15 @@ const s = StyleSheet.create({
   popoverCard: {
     position: 'absolute',
     borderRadius: POPOVER_RADIUS,
-    paddingVertical: POPOVER_VERTICAL_PADDING,
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: Colors.primarySoft30,
+    ...Shadows.popover,
+  },
+  popoverInner: {
+    borderRadius: POPOVER_RADIUS - 1,
+    paddingVertical: POPOVER_VERTICAL_PADDING,
     overflow: 'hidden',
-    ...Shadows.card2,
   },
   sheet: {
     borderTopLeftRadius: Radius.xl,

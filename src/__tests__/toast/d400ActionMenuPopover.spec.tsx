@@ -1,8 +1,8 @@
 import React from 'react'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { GlassActionSheetHost, GlassActionSheet } from '../../components/ui/GlassActionSheet'
-import { computePopoverPlacement } from '../../components/ui/popoverPlacement'
+import { computePopoverPlacement, measureViewAnchor } from '../../components/ui/popoverPlacement'
 import { useToastStore, toastService } from '../../store/toastStore'
 import { Colors } from '../../constants/colors'
 import { ChatItemCard } from '../../components/chat/ChatItemCard'
@@ -87,6 +87,15 @@ describe('D-400 Action Menu Popover & Solid-White Sheet', () => {
       expect(cardStyle.backgroundColor).toBe(Colors.white)
       expect(cardStyle.borderColor).toBe(Colors.primarySoft30)
       expect(cardStyle.borderWidth).toBe(1)
+      expect(cardStyle.overflow).not.toBe('hidden')
+      expect(cardStyle.shadowOpacity).toBe(0.22)
+      expect(cardStyle.shadowRadius).toBe(24)
+      expect(cardStyle.elevation).toBe(10)
+
+      const innerStyle = flattenStyle(
+        view.getByTestId('glass-action-sheet-popover-inner').props.style
+      )
+      expect(innerStyle.overflow).toBe('hidden')
 
       const scrimStyle = flattenStyle(view.getByTestId('glass-action-sheet-scrim').props.style)
       expect(scrimStyle.backgroundColor).toBe(Colors.scrimDark20)
@@ -292,6 +301,44 @@ describe('D-400 Action Menu Popover & Solid-White Sheet', () => {
   })
 
   describe('Long-press callers pass anchor & verified Ionicons', () => {
+    let measureSpy: jest.SpyInstance | undefined
+
+    beforeEach(() => {
+      measureSpy = jest
+        .spyOn(View.prototype as unknown as { measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => void }, 'measureInWindow')
+        .mockImplementation((cb) => {
+          cb(24, 210, 342, 76)
+        })
+    })
+
+    afterEach(() => {
+      measureSpy?.mockRestore()
+    })
+
+    it('measureViewAnchor uses measureInWindow rect and falls back to touch coords when node is missing or 0x0', () => {
+      const onMeasured = jest.fn()
+      measureViewAnchor(
+        { measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => cb(12, 80, 200, 44) } as never,
+        undefined,
+        'end',
+        onMeasured
+      )
+      expect(onMeasured).toHaveBeenCalledWith({ x: 12, y: 80, width: 200, height: 44, align: 'end' })
+
+      const onZero = jest.fn()
+      measureViewAnchor(
+        { measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => cb(0, 0, 0, 0) } as never,
+        { nativeEvent: { pageX: 55, pageY: 190 } } as never,
+        'start',
+        onZero
+      )
+      expect(onZero).toHaveBeenCalledWith({ x: 55, y: 190, width: 1, height: 1, align: 'start' })
+
+      const onNull = jest.fn()
+      measureViewAnchor(null, { nativeEvent: { pageX: 70, pageY: 220 } } as never, 'center', onNull)
+      expect(onNull).toHaveBeenCalledWith({ x: 70, y: 220, width: 1, height: 1, align: 'center' })
+    })
+
     it('ChatItemCard onLongPress forwards room and a defined anchor', async () => {
       const onLongPress = jest.fn()
       const room: ChatRoom = {

@@ -138,20 +138,13 @@ export function measureViewAnchor(
   }
 
   if (node && typeof node.measureInWindow === 'function') {
-    let invoked = false
     node.measureInWindow((x, y, width, height) => {
-      invoked = true
       if (width > 0 || height > 0) {
         onResolved({ x, y, width, height, align })
       } else {
         onResolved(fallbackAnchor)
       }
     })
-    const isJest =
-      typeof process !== 'undefined' && process.env?.JEST_WORKER_ID !== undefined
-    if (!invoked && isJest) {
-      onResolved(fallbackAnchor)
-    }
     return
   }
 
