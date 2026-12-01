@@ -62,8 +62,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "السماح لـ SouqOne برفع الصور",
-          "cameraPermission": "السماح لـ SouqOne باستخدام الكاميرا"
+          "photosPermission": "يستخدم سوق ون مكتبة الصور لرفع صور إعلاناتك وصورة ملفك الشخصي وإرسال الصور في المحادثات. — SouqOne accesses your photo library to upload listing photos, set your profile picture, and send photos in chat.",
+          "cameraPermission": "يستخدم سوق ون الكاميرا لالتقاط صورة لملفك الشخصي وإرسال الصور في المحادثات. — SouqOne uses your camera to take a profile picture and send photos in chat."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "يستخدم سوق ون الميكروفون لتسجيل الرسائل الصوتية وإرسالها في المحادثات. — SouqOne uses your microphone to record and send voice messages in chat.",
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
       [
@@ -76,7 +84,11 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "السماح لـ SouqOne بالوصول إلى موقعك لتحديد موقع إعلانك والخدمات القريبة منك بدقة."
+          "locationWhenInUsePermission": "يستخدم سوق ون موقعك أثناء استخدام التطبيق لتحديد موقع إعلانك وإظهار الخدمات القريبة منك. — SouqOne uses your location while using the app to set your listing location and show nearby services.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "isIosBackgroundLocationEnabled": false
         }
       ],
       "@react-native-community/datetimepicker",
