@@ -40,6 +40,7 @@ import {
   TERMS_REQUIRED_MESSAGE_AR,
   isTermsRequiredError,
 } from '../../src/utils/termsAndContentErrors'
+import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
 import { lineHeightFor } from '../../src/constants/typography'
 import { RTLText } from '../../src/constants/rtl'
 import {
@@ -341,6 +342,7 @@ export default function LoginScreen() {
     if (!pendingOAuthConsent || oauthTermsSubmitting) return
     if (!oauthTermsChecked) {
       setOauthTermsError(TERMS_REQUIRED_MESSAGE_AR)
+      notifyTermsConsentRequired()
       return
     }
 
@@ -588,6 +590,8 @@ export default function LoginScreen() {
               title="متابعة إنشاء الحساب"
               onPress={handleConfirmOAuthTerms}
               loading={oauthTermsSubmitting}
+              visuallyDisabled={!oauthTermsChecked}
+              testID="oauth-terms-confirm-btn"
             />
 
             <TouchableOpacity

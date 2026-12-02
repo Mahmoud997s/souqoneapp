@@ -1,6 +1,7 @@
 import React from 'react'
 import { Linking } from 'react-native'
 import { render, fireEvent, waitFor, cleanup, act } from '@testing-library/react-native'
+import * as Haptics from 'expo-haptics'
 import RegisterScreen from '../../../app/(auth)/register'
 import LoginScreen from '../../../app/(auth)/login'
 import { TermsAcceptanceModal } from '../../components/moderation'
@@ -9,6 +10,7 @@ import { authApi } from '../../api/auth'
 import { termsApi } from '../../api/terms'
 import { useAuthStore } from '../../store/authStore'
 import { useTermsGateStore } from '../../store/termsGateStore'
+import { toastService } from '../../store/toastStore'
 import { logError } from '../../utils/safeLog'
 import {
   CONTENT_BLOCKED_FIELD_MESSAGE_AR,
@@ -20,6 +22,15 @@ import { GoogleSignin, isSuccessResponse, isGoogleSignInAvailable } from '../../
 const mockRouterReplace = jest.fn()
 const mockRouterPush = jest.fn()
 const mockRouterBack = jest.fn()
+
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn().mockResolvedValue(undefined),
+  NotificationFeedbackType: {
+    Success: 'success',
+    Warning: 'warning',
+    Error: 'error',
+  },
+}))
 
 jest.mock('expo-router', () => ({
   router: {
@@ -180,21 +191,35 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
 
       const screen = await render(<RegisterScreen />)
       const checkbox = screen.getByTestId('register-terms-checkbox')
+      const submitBtn = screen.getByTestId('register-submit-btn')
       expect(checkbox.props.accessibilityState).toEqual(
         expect.objectContaining({ checked: false })
       )
+      expect(submitBtn.props.accessibilityState).toEqual(
+        expect.objectContaining({ disabled: true })
+      )
 
       await fillValidRegisterForm(screen)
-      await fireEvent.press(screen.getByText('إنشاء الحساب'))
+      await fireEvent.press(submitBtn)
 
       expect(authApi.register).not.toHaveBeenCalled()
       expect(screen.getByTestId('register-terms-error')).toBeTruthy()
       expect(screen.getByText(TERMS_REQUIRED_MESSAGE_AR)).toBeTruthy()
+      expect(toastService.show).toHaveBeenCalledWith({
+        kind: 'warning',
+        title: TERMS_REQUIRED_MESSAGE_AR,
+      })
+      expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+        Haptics.NotificationFeedbackType.Warning
+      )
 
       await fireEvent.press(checkbox)
       expect(screen.queryByTestId('register-terms-error')).toBeNull()
+      expect(screen.getByTestId('register-submit-btn').props.accessibilityState).toEqual(
+        expect.objectContaining({ disabled: false })
+      )
 
-      await fireEvent.press(screen.getByText('إنشاء الحساب'))
+      await fireEvent.press(screen.getByTestId('register-submit-btn'))
 
       await waitFor(() => {
         expect(authApi.register).toHaveBeenCalledTimes(1)
@@ -205,6 +230,21 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
           acceptTerms: true,
         })
       )
+    })
+
+    it('does not crash if haptics fails when pressing submit before accepting terms', async () => {
+      ;(Haptics.notificationAsync as jest.Mock).mockRejectedValueOnce(new Error('haptics unavailable'))
+
+      const screen = await render(<RegisterScreen />)
+      await fillValidRegisterForm(screen)
+      await fireEvent.press(screen.getByTestId('register-submit-btn'))
+
+      expect(authApi.register).not.toHaveBeenCalled()
+      expect(screen.getByTestId('register-terms-error')).toBeTruthy()
+      expect(toastService.show).toHaveBeenCalledWith({
+        kind: 'warning',
+        title: TERMS_REQUIRED_MESSAGE_AR,
+      })
     })
 
     it('opens real TERMS_OF_SERVICE_URL and PRIVACY_POLICY_URL from consent links', async () => {
@@ -287,14 +327,28 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
       expect(authApi.loginGoogle).toHaveBeenCalledTimes(1)
       expect(authApi.loginGoogle).toHaveBeenCalledWith('google-id-token-xyz')
 
-      // Attempting to continue without checking shows inline error and blocks call
-      await fireEvent.press(screen.getByText('متابعة إنشاء الحساب'))
+      // Attempting to continue without checking shows dimmed state, warning toast, warning haptic, inline error, and blocks call
+      const confirmBtn = screen.getByTestId('oauth-terms-confirm-btn')
+      expect(confirmBtn.props.accessibilityState).toEqual(
+        expect.objectContaining({ disabled: true })
+      )
+      await fireEvent.press(confirmBtn)
       expect(screen.getByTestId('oauth-terms-error')).toBeTruthy()
       expect(authApi.loginGoogle).toHaveBeenCalledTimes(1)
+      expect(toastService.show).toHaveBeenCalledWith({
+        kind: 'warning',
+        title: TERMS_REQUIRED_MESSAGE_AR,
+      })
+      expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+        Haptics.NotificationFeedbackType.Warning
+      )
 
       // Check and confirm
       await fireEvent.press(screen.getByTestId('oauth-terms-checkbox'))
-      await fireEvent.press(screen.getByText('متابعة إنشاء الحساب'))
+      expect(screen.getByTestId('oauth-terms-confirm-btn').props.accessibilityState).toEqual(
+        expect.objectContaining({ disabled: false })
+      )
+      await fireEvent.press(screen.getByTestId('oauth-terms-confirm-btn'))
 
       await waitFor(() => {
         expect(authApi.loginGoogle).toHaveBeenCalledTimes(2)

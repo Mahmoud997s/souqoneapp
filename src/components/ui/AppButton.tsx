@@ -3,6 +3,8 @@ import { Spacing } from '../../constants/spacing'
 import { Shadows } from '../../constants/shadows'
 import {
   Text,
+  View,
+  Pressable,
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
@@ -28,6 +30,8 @@ interface AppButtonProps {
   icon?: string
   loading?: boolean
   disabled?: boolean
+  /** Renders the button visually dimmed with `accessibilityState.disabled = true` while keeping `onPress` active for validation feedback. */
+  visuallyDisabled?: boolean
   style?: StyleProp<ViewStyle>
   textStyle?: StyleProp<import('react-native').TextStyle>
   children?: ReactNode
@@ -42,6 +46,7 @@ export function AppButton({
   icon,
   loading,
   disabled,
+  visuallyDisabled,
   style,
   textStyle,
   testID,
@@ -49,32 +54,48 @@ export function AppButton({
   const height = size === 'sm' ? 38 : 46
 
   if (variant === 'primary') {
+    const isDimmed = Boolean(visuallyDisabled && !loading)
+    const isNativeDisabled = Boolean(loading || disabled)
     return (
-      <TouchableOpacity
+      <Pressable
         testID={testID}
         onPress={onPress}
-        activeOpacity={0.9}
-        disabled={loading || disabled}
-        style={[s.wrap, style]}
+        disabled={isNativeDisabled ? true : undefined}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: Boolean(isNativeDisabled || visuallyDisabled) }}
+        style={({ pressed }) => [
+          isDimmed ? s.wrapDimmed : s.wrap,
+          pressed && !isNativeDisabled ? (isDimmed ? s.pressedDimmed : s.pressedPrimary) : null,
+          style,
+        ]}
       >
-        <LinearGradient
-          colors={Gradients.button}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[s.gradient, { height }]}
-        >
-          {loading ? (
-            <ActivityIndicator color={Colors.white} />
-          ) : (
-            <>
-              <Text style={[s.primaryTxt, textStyle]}>{title}</Text>
-              {icon ? (
-                <Ionicons name={icon as any} size={18} color={Colors.white} />
-              ) : null}
-            </>
-          )}
-        </LinearGradient>
-      </TouchableOpacity>
+        {isDimmed ? (
+          <View style={[s.primaryDimmed, { height }]}>
+            <Text style={[s.primaryDimmedTxt, textStyle]}>{title}</Text>
+            {icon ? (
+              <Ionicons name={icon as never} size={18} color={Colors.slateText} />
+            ) : null}
+          </View>
+        ) : (
+          <LinearGradient
+            colors={Gradients.button}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[s.gradient, { height }]}
+          >
+            {loading ? (
+              <ActivityIndicator color={Colors.white} />
+            ) : (
+              <>
+                <Text style={[s.primaryTxt, textStyle]}>{title}</Text>
+                {icon ? (
+                  <Ionicons name={icon as never} size={18} color={Colors.white} />
+                ) : null}
+              </>
+            )}
+          </LinearGradient>
+        )}
+      </Pressable>
     )
   }
 
@@ -167,6 +188,32 @@ const s = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 20,
     color: Colors.white,
+    writingDirection: 'rtl',
+  },
+  wrapDimmed: {
+    borderRadius: Radius.md,
+  },
+  pressedPrimary: {
+    opacity: 0.9,
+  },
+  pressedDimmed: {
+    opacity: 0.95,
+  },
+  primaryDimmed: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.space2,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.slateBorder,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  primaryDimmedTxt: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 14.5,
+    lineHeight: 20,
+    color: Colors.slateText,
     writingDirection: 'rtl',
   },
   outlineBtn: {
