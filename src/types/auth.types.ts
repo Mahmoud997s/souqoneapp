@@ -1,3 +1,5 @@
+export type UserRole = 'USER' | 'ADMIN' | 'MODERATOR'
+
 export interface User {
   id: string
   email: string
@@ -12,7 +14,8 @@ export interface User {
   wilayaId?: number
   governorateRef?: { id: number; nameAr: string; nameEn?: string }
   wilayaRef?: { id: number; nameAr: string; nameEn?: string }
-  role: 'USER' | 'ADMIN' | 'MODERATOR' | 'user' | 'admin'
+  /** Server returns `UserRole` (`USER | ADMIN | MODERATOR`). Lowercase members retained only for legacy test fixtures. */
+  role: UserRole | 'user' | 'admin'
   accountType?: 'private' | 'company'
   isVerified: boolean
   avatar?: string

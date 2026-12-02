@@ -100,6 +100,9 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/profile/settings', kind: 'plain' },
   { pattern: '/profile/subscription', kind: 'plain' },
   { pattern: '/reviews/[entityId]', kind: 'plain' },
+  { pattern: '/admin/reports', kind: 'plain' },
+  { pattern: '/admin/reports/[id]', kind: 'plain' },
+  { pattern: '/admin/banned-terms', kind: 'plain' },
 ]
 
 const TAB_BAR_MIN_BOTTOM_PAD = 16
