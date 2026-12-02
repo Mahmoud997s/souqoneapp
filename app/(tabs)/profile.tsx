@@ -10,6 +10,7 @@ import { DeletionScheduledBanner } from '../../src/components/profile/DeletionSc
 import { ProfilePremiumBanner } from '../../src/components/profile/ProfilePremiumBanner'
 import { ProfileSectionCard } from '../../src/components/profile/ProfileSectionCard'
 import { ProfileLogoutSection } from '../../src/components/profile/ProfileLogoutSection'
+import { AdminEntrySection } from '../../src/components/admin'
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner'
 import { FEATURES } from '../../src/constants/features'
 import { Colors } from '../../src/constants/colors'
@@ -91,6 +92,9 @@ export default function ProfileScreen() {
 
         {/* ── Section 3: الحساب والأمان ── */}
         <ProfileSectionCard title="الحساب والإعدادات" items={accountItems} />
+
+        {/* ── Section 4: الإدارة والإشراف (Staff Only) ── */}
+        <AdminEntrySection userRole={user?.role} />
 
         {/* ── Support & Help Button ── */}
         <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
