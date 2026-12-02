@@ -1,7 +1,13 @@
 import { toastService } from '../store/toastStore'
+import { useTermsGateStore } from '../store/termsGateStore'
 import { getDetailErrorKind, getMutationErrorMessage } from './listing-detail/getDetailErrorKind'
 import { getPublishRateLimitErrorMessage } from './publishRateLimitError'
 import { showErrorDialog } from './showErrorDialog'
+import {
+  CONTENT_BLOCKED_FIELD_MESSAGE_AR,
+  extractContentBlockedInfo,
+  isTermsNotAcceptedError,
+} from './termsAndContentErrors'
 
 export interface PublishErrorDialogOptions {
   error: unknown
@@ -21,6 +27,20 @@ export function showPublishErrorDialog({
   fallbackMessage,
   onRetry,
 }: PublishErrorDialogOptions): void {
+  if (isTermsNotAcceptedError(error)) {
+    useTermsGateStore.getState().openFromActionError()
+    return
+  }
+
+  const blockedInfo = extractContentBlockedInfo(error)
+  if (blockedInfo.isContentBlocked) {
+    toastService.show({
+      kind: 'error',
+      title: blockedInfo.topLevelMessage || CONTENT_BLOCKED_FIELD_MESSAGE_AR,
+    })
+    return
+  }
+
   const kind = getDetailErrorKind(error)
 
   if (kind === 'offline') {
@@ -87,6 +107,11 @@ export function handlePublishMutationError({
   const errObj = error as { response?: { status?: number; data?: unknown } } | null | undefined
   const status = errObj?.response?.status
 
+  if (isTermsNotAcceptedError(error)) {
+    useTermsGateStore.getState().openFromActionError()
+    return
+  }
+
   if (status === 409) {
     if (isEdit) {
       if (onRefetchVersion) {
@@ -141,6 +166,14 @@ export function handlePublishMutationError({
         })
         return
       }
+    }
+    const blockedInfo = extractContentBlockedInfo(error)
+    if (blockedInfo.isContentBlocked) {
+      toastService.show({
+        kind: 'error',
+        title: blockedInfo.topLevelMessage || CONTENT_BLOCKED_FIELD_MESSAGE_AR,
+      })
+      return
     }
     toastService.show({ kind: 'error', title: getMutationErrorMessage(error, fallbackMessage) })
     return

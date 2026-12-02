@@ -6,6 +6,7 @@ import { User } from '../types/auth.types'
 import { clearAllUserData, clearLocalUserDraftsAndHistory } from '../utils/clearUserData'
 import { logWarn } from '../utils/safeLog'
 import { useBlockedStore } from './blockedStore'
+import { useTermsGateStore } from './termsGateStore'
 import { toastService } from './toastStore'
 import { usePendingVerificationStore } from './pendingVerificationStore'
 
@@ -87,6 +88,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const isSameActiveUser = Boolean(
       prevState.isLoggedIn && prevState.user?.id && prevState.user.id === user?.id
     )
+    if (!isSameActiveUser) {
+      try {
+        useTermsGateStore.getState().reset()
+      } catch (error) {
+        logWarn('authStore:ResetTermsGate', error)
+      }
+    }
     if (!opts?.silent && !isSameActiveUser) {
       let pendingSignup = false
       try {
@@ -117,6 +125,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         await authApi.logout(refreshToken).catch(() => {})
       }
     } finally {
+      try {
+        useTermsGateStore.getState().reset()
+      } catch (error) {
+        logWarn('authStore:ResetTermsGateOnLogout', error)
+      }
       await clearAllUserData()
       set({ user: null, isLoggedIn: false, isGuest: false })
     }

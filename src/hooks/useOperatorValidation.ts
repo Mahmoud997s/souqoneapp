@@ -1,4 +1,5 @@
 import { OperatorWizardFormData } from '../store/operatorWizardStore'
+import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors'
 
 export type OperatorFormErrors = Partial<Record<keyof OperatorWizardFormData | 'governorate' | 'city', string>>
 
@@ -175,12 +176,43 @@ export function mapOperatorBackendErrors(errorResponse: unknown): MappedOperator
     return { fieldErrors: {}, firstInvalidStep: 1, hasFieldErrors: false }
   }
 
-  const res = errorResponse as Record<string, any>
+  const rawObj = errorResponse as Record<string, unknown>
+  const res: Record<string, unknown> =
+    rawObj.response &&
+    typeof rawObj.response === 'object' &&
+    (rawObj.response as Record<string, unknown>).data &&
+    typeof (rawObj.response as Record<string, unknown>).data === 'object'
+      ? ((rawObj.response as Record<string, unknown>).data as Record<string, unknown>)
+      : rawObj
 
-  // 1. Structured fieldErrors (PR #163)
+  // 1. Structured fieldErrors (array or dictionary — validation & CONTENT_BLOCKED)
   const structuredErrors = res.fieldErrors ?? res.errors
-  if (structuredErrors && typeof structuredErrors === 'object' && !Array.isArray(structuredErrors)) {
-    for (const [key, val] of Object.entries(structuredErrors)) {
+  if (Array.isArray(structuredErrors)) {
+    for (const item of structuredErrors) {
+      if (!item || typeof item !== 'object') continue
+      const entry = item as { field?: unknown; message?: unknown; code?: unknown }
+      if (typeof entry.field !== 'string') continue
+      const normalizedKey = normalizeOperatorFieldKey(entry.field)
+      if (normalizedKey && !fieldErrors[normalizedKey]) {
+        const text =
+          entry.code === 'CONTENT_BLOCKED'
+            ? CONTENT_BLOCKED_FIELD_MESSAGE_AR
+            : typeof entry.message === 'string' && entry.message.trim().length > 0
+              ? entry.message.trim()
+              : ''
+        if (text) {
+          fieldErrors[normalizedKey] = text
+          if (normalizedKey === 'governorateId') {
+            fieldErrors.governorate = text
+          }
+          if (normalizedKey === 'wilayaId') {
+            fieldErrors.city = text
+          }
+        }
+      }
+    }
+  } else if (structuredErrors && typeof structuredErrors === 'object') {
+    for (const [key, val] of Object.entries(structuredErrors as Record<string, unknown>)) {
       const normalizedKey = normalizeOperatorFieldKey(key)
       if (normalizedKey) {
         const text = Array.isArray(val) ? val.filter(Boolean).join('، ') : String(val ?? '')

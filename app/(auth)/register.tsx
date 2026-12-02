@@ -28,6 +28,13 @@ import { logError } from '../../src/utils/safeLog'
 import { normalizeDigits } from '../../src/utils/digits'
 import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
 import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
+import { TermsConsentCheckbox } from '../../src/components/moderation'
+import {
+  CONTENT_BLOCKED_FIELD_MESSAGE_AR,
+  TERMS_REQUIRED_MESSAGE_AR,
+  extractContentBlockedInfo,
+  isTermsRequiredError,
+} from '../../src/utils/termsAndContentErrors'
 
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets()
@@ -46,6 +53,7 @@ export default function RegisterScreen() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [showCPw, setShowCPw] = useState(false)
+  const [acceptTerms, setAcceptTerms] = useState(false)
   const [loading, setLoading] = useState(false)
   const [generalError, setGeneralError] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -78,8 +86,13 @@ export default function RegisterScreen() {
       confirmPassword,
     })
 
-    if (!valResult.isValid) {
-      setErrors(valResult.errors)
+    const nextErrors: Record<string, string> = { ...valResult.errors }
+    if (!acceptTerms) {
+      nextErrors.terms = TERMS_REQUIRED_MESSAGE_AR
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors)
       return
     }
 
@@ -99,6 +112,7 @@ export default function RegisterScreen() {
         wilayaId: wilayaId ?? undefined,
         country: 'OM',
         password,
+        acceptTerms: true,
       })
       if (needsVerification(res.data)) {
         usePendingVerificationStore.getState().setPending({
@@ -119,6 +133,28 @@ export default function RegisterScreen() {
         router.replace(resolveRedirect(redirect) as any)
       }, 100)
     } catch (e: any) {
+      if (isTermsRequiredError(e)) {
+        setErrors((prev) => ({ ...prev, terms: TERMS_REQUIRED_MESSAGE_AR }))
+        return
+      }
+
+      const contentBlocked = extractContentBlockedInfo(e)
+      if (contentBlocked.isContentBlocked) {
+        const mapped: Record<string, string> = {}
+        if (contentBlocked.fieldErrors.displayName) {
+          mapped.displayName = contentBlocked.fieldErrors.displayName
+        }
+        if (contentBlocked.fieldErrors.username) {
+          mapped.username = contentBlocked.fieldErrors.username
+        }
+        if (Object.keys(mapped).length > 0) {
+          setErrors((prev) => ({ ...prev, ...mapped }))
+        } else {
+          setGeneralError(contentBlocked.topLevelMessage || CONTENT_BLOCKED_FIELD_MESSAGE_AR)
+        }
+        return
+      }
+
       logError('Register Error', e)
       let msg = e?.response?.data?.message
       if (Array.isArray(msg)) msg = msg[0]
@@ -326,6 +362,17 @@ export default function RegisterScreen() {
               returnKeyType="done"
               onSubmitEditing={handleRegister}
               error={errors.confirmPassword}
+            />
+
+            <TermsConsentCheckbox
+              checked={acceptTerms}
+              onToggle={() => {
+                setAcceptTerms((v) => !v)
+                clearFieldError('terms')
+              }}
+              error={errors.terms}
+              disabled={loading}
+              testIDPrefix="register-terms"
             />
           </View>
         </ScrollView>

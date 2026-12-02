@@ -1,4 +1,5 @@
 import { MappedBackendErrorsResult } from './publishErrorDialog'
+import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from './termsAndContentErrors'
 
 function buildLowercaseLookup(map: Record<string, number>): Record<string, string> {
   const out: Record<string, string> = {}
@@ -34,13 +35,15 @@ export function mapWizardBackendErrors(
   if (Array.isArray(res.fieldErrors)) {
     for (const item of res.fieldErrors) {
       if (item && typeof item === 'object' && typeof (item as { field?: unknown }).field === 'string') {
-        const entry = item as { field: string; message?: unknown }
+        const entry = item as { field: string; message?: unknown; code?: unknown }
         const canonical = resolveField(entry.field)
         if (canonical && !fieldErrors[canonical]) {
           fieldErrors[canonical] =
-            typeof entry.message === 'string' && entry.message.trim().length > 0
-              ? entry.message
-              : fieldFallbacks[canonical] ?? 'قيمة غير صالحة'
+            entry.code === 'CONTENT_BLOCKED'
+              ? CONTENT_BLOCKED_FIELD_MESSAGE_AR
+              : typeof entry.message === 'string' && entry.message.trim().length > 0
+                ? entry.message
+                : fieldFallbacks[canonical] ?? 'قيمة غير صالحة'
         }
       }
     }
@@ -97,10 +100,13 @@ const BUS_FIELD_STEP_MAP: Record<string, number> = {
   seats: 3,
   condition: 3,
   description: 3,
+  plateNumber: 3,
+  features: 3,
   price: 4,
   dailyRate: 4,
   monthlyRate: 4,
   contractPrice: 4,
+  contractClient: 4,
   governorateId: 5,
   wilayaId: 5,
   governorate: 5,
@@ -117,6 +123,12 @@ const EQUIPMENT_FIELD_STEP_MAP: Record<string, number> = {
   year: 3,
   condition: 3,
   description: 3,
+  capacity: 3,
+  power: 3,
+  weight: 3,
+  rentalDuration: 3,
+  siteDetails: 3,
+  features: 3,
   price: 3,
   dailyPrice: 3,
   monthlyPrice: 3,
@@ -134,7 +146,9 @@ const PART_FIELD_STEP_MAP: Record<string, number> = {
   condition: 3,
   partNumber: 3,
   description: 3,
+  warrantyDuration: 3,
   compatibleMakes: 4,
+  compatibleModels: 4,
   price: 5,
   governorateId: 5,
   wilayaId: 5,

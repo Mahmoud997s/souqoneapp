@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store'
 import { toastService } from '../store/toastStore'
 import { Config } from '../constants/config'
 import { isProfilePhoneRequiredError, promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
+import { isTermsNotAcceptedError } from '../utils/termsAndContentErrors'
 import { logWarn } from '../utils/safeLog'
 
 // ── Operation-Aware Timeout Policy Constants (G4) ──────────────────────────
@@ -237,6 +238,17 @@ apiClient.interceptors.response.use(
       } catch {
         return Promise.reject(error)
       }
+    }
+
+    // 4. Handle 403 TERMS_NOT_ACCEPTED centrally (open modal; never auto-retry)
+    if (isTermsNotAcceptedError(error)) {
+      try {
+        const { useTermsGateStore } = require('../store/termsGateStore') as typeof import('../store/termsGateStore')
+        useTermsGateStore.getState().openFromActionError()
+      } catch (err) {
+        logWarn('TermsGate:OpenFromInterceptor', err)
+      }
+      return Promise.reject(error)
     }
 
     const skipDialog = Boolean(error.config?.skipErrorDialog)

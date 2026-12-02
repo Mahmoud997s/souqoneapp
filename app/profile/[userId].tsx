@@ -14,6 +14,8 @@ import { PublicProfileTabs } from '../../src/components/profile/public-profile/P
 import { PublicProfileSectionList } from '../../src/components/profile/public-profile/PublicProfileSectionList'
 import { PublicProfileTopBar } from '../../src/components/profile/public-profile/PublicProfileTopBar'
 import { ReportSheet } from '../../src/components/moderation'
+import { useTermsGateStore } from '../../src/store/termsGateStore'
+import { isTermsNotAcceptedError } from '../../src/utils/termsAndContentErrors'
 import { SupportHelpButton } from '../../src/components/ui/SupportHelpButton'
 import { SkeletonCard } from '../../src/components/ui/SkeletonCard'
 import { usePublicProfileCars } from '../../src/hooks/public-profile/usePublicProfileCars'
@@ -241,6 +243,10 @@ export default function PublicProfileScreen() {
       if (conversationId) router.push({ pathname: '/chat/[id]', params: { id: conversationId } })
       else toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
     } catch (err: unknown) {
+      if (isTermsNotAcceptedError(err)) {
+        useTermsGateStore.getState().openFromActionError()
+        return
+      }
       toastService.show({
         kind: 'error',
         title: isUserBlockedError(err) ? USER_BLOCKED_MESSAGE_AR : 'تعذر فتح المحادثة، حاول مرة أخرى',

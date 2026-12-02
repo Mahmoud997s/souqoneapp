@@ -1,5 +1,6 @@
 import { CarFormData, CarFormErrors } from '../types/carForm.types'
 import { MAX_CAR_IMAGES } from '../constants/cars'
+import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors'
 
 /**
  * Pure validation logic for Car Form steps
@@ -272,16 +273,19 @@ export function mapCarBackendErrors(errorResponse: unknown): MappedCarBackendErr
   if (Array.isArray(res.fieldErrors)) {
     for (const item of res.fieldErrors) {
       if (item && typeof item === 'object' && typeof item.field === 'string') {
+        const entry = item as { field: string; message?: unknown; code?: unknown }
         const canonicalField =
-          CAR_FIELD_STEP_MAP[item.field] !== undefined
-            ? item.field
-            : LOWERCASE_CAR_FIELD_LOOKUP[item.field.toLowerCase()]
+          CAR_FIELD_STEP_MAP[entry.field] !== undefined
+            ? entry.field
+            : LOWERCASE_CAR_FIELD_LOOKUP[entry.field.toLowerCase()]
 
         if (canonicalField && !fieldErrors[canonicalField]) {
           const msg =
-            typeof item.message === 'string' && item.message.trim().length > 0
-              ? item.message
-              : CAR_FIELD_ARABIC_FALLBACKS[canonicalField] ?? 'قيمة غير صالحة'
+            entry.code === 'CONTENT_BLOCKED'
+              ? CONTENT_BLOCKED_FIELD_MESSAGE_AR
+              : typeof entry.message === 'string' && entry.message.trim().length > 0
+                ? entry.message
+                : CAR_FIELD_ARABIC_FALLBACKS[canonicalField] ?? 'قيمة غير صالحة'
           fieldErrors[canonicalField] = msg
         }
       }
