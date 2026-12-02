@@ -146,9 +146,10 @@ describe('OperatorDetailScreen', () => {
     })
 
     // Default guest viewer
-    ;(useAuthStore as unknown as jest.Mock).mockImplementation((selector: any) =>
-      selector({ user: null })
-    )
+    ;(useAuthStore as unknown as jest.Mock).mockImplementation((selector?: (s: { user: null; isLoggedIn: boolean }) => unknown) => {
+      const state = { user: null, isLoggedIn: false }
+      return typeof selector === 'function' ? selector(state) : state
+    })
     useAuthStore.getState = jest.fn().mockReturnValue({ user: { id: 'user-seller-9', phone: '+96891234567' } })
   })
 

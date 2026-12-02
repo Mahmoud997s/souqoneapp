@@ -90,6 +90,7 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/post/step4', kind: 'plain' },
   { pattern: '/post/step5', kind: 'plain' },
   { pattern: '/profile/[userId]', kind: 'plain' },
+  { pattern: '/profile/blocked-users', kind: 'plain' },
   { pattern: '/profile/change-password', kind: 'plain' },
   { pattern: '/profile/delete-account', kind: 'plain' },
   { pattern: '/profile/edit-profile', kind: 'plain' },

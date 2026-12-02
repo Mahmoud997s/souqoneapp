@@ -2,6 +2,7 @@ import React from 'react'
 import { MyListingItem, MyListingEntityType } from '../../../types/my-listings.types'
 import { OwnerCardActions, OwnerCardBusyAction } from './OwnerCardActions'
 import { getMyListingStatusBadgeForItem } from './myListingStatusBadge'
+import { extractModerationHiddenInfo } from '../../../utils/moderationErrors'
 import { CarCard } from '../../cars/CarCard'
 import { BusCard } from '../../buses/BusCard'
 import { EquipCard } from '../../cards/EquipCard'
@@ -43,12 +44,17 @@ export function MyListingOwnerCard({
 }: MyListingOwnerCardProps) {
   const canChangeStatus = STATUS_CHANGE_ENTITIES.includes(item.entityType)
   const statusBadge = getMyListingStatusBadgeForItem(item)
+  const rawModeration = extractModerationHiddenInfo(item.raw)
+  const hiddenByModeration = item.hiddenByModeration ?? rawModeration.hiddenByModeration
+  const moderationReason = item.moderationReason ?? rawModeration.moderationReason
 
   const ownerActions = (
     <OwnerCardActions
       isEditSupported={isEditSupported}
       canChangeStatus={canChangeStatus}
       statusBadge={statusBadge}
+      hiddenByModeration={hiddenByModeration}
+      moderationReason={moderationReason}
       pendingDeletionRequest={item.pendingDeletionRequest}
       busyAction={busyAction}
       onEdit={() => onEdit(item)}

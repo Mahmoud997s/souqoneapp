@@ -30,6 +30,8 @@ import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner'
 import { getPublishRateLimitErrorMessage } from '../../src/utils/publishRateLimitError'
 import { getMutationErrorMessage } from '../../src/utils/listing-detail/getDetailErrorKind'
+import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../../src/utils/moderationErrors'
+import { ReportSheet } from '../../src/components/moderation'
 
 export interface ReviewItem {
   id: string
@@ -60,6 +62,9 @@ function formatTime(iso: string) {
 }
 
 function extractReviewErrorMessage(err: unknown): string {
+  if (isUserBlockedError(err)) {
+    return USER_BLOCKED_MESSAGE_AR
+  }
   const response = (err as { response?: { status?: number; data?: { message?: unknown } } })?.response
   if (response?.status === 429) {
     return getPublishRateLimitErrorMessage(err)
@@ -91,6 +96,7 @@ export default function ReviewsScreen() {
   const [rating, setRating] = React.useState(0)
   const [comment, setComment] = React.useState('')
   const [submitError, setSubmitError] = React.useState<string | null>(null)
+  const [reportingReviewId, setReportingReviewId] = React.useState<string | null>(null)
   const queryClient = useQueryClient()
 
   const {
@@ -210,6 +216,7 @@ export default function ReviewsScreen() {
           renderItem={({ item }: { item: ReviewItem }) => {
             const reviewer = item.reviewer ?? item.user
             const name = reviewer?.displayName ?? reviewer?.username ?? 'مستخدم'
+            const isOwnReview = Boolean(user?.id && reviewer?.id && user.id === reviewer.id)
             return (
               <View style={s.reviewCard}>
                 <View style={s.revHeader}>
@@ -222,7 +229,26 @@ export default function ReviewsScreen() {
                       <Text style={s.revTime}>{item.createdAt ? formatTime(item.createdAt) : ''}</Text>
                     </View>
                   </View>
-                  <RatingStars rating={item.rating ?? 0} size={14} />
+                  <View style={s.revHeaderEnd}>
+                    <RatingStars rating={item.rating ?? 0} size={14} />
+                    {!isOwnReview ? (
+                      <TouchableOpacity
+                        style={s.reportReviewBtn}
+                        onPress={() => {
+                          if (!user) {
+                            router.push(loginRoute(`/reviews/${entityId}?type=${resolvedType}`))
+                            return
+                          }
+                          setReportingReviewId(item.id)
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel="الإبلاغ عن التقييم"
+                        testID={`review-report-btn-${item.id}`}
+                      >
+                        <Ionicons name="flag-outline" size={16} color={Colors.textMuted} />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
                 </View>
                 {item.comment ? <Text style={s.comment}>{item.comment}</Text> : null}
               </View>
@@ -303,6 +329,12 @@ export default function ReviewsScreen() {
           </TouchableOpacity>
         </View>
       )}
+      <ReportSheet
+        visible={reportingReviewId !== null}
+        targetType="REVIEW"
+        targetId={reportingReviewId ?? ''}
+        onClose={() => setReportingReviewId(null)}
+      />
     </KeyboardAvoidingView>
   )
 }
@@ -338,6 +370,13 @@ const s = StyleSheet.create({
     padding: Spacing.space4,
   },
   revHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.space3 },
+  revHeaderEnd: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space1 },
+  reportReviewBtn: {
+    minWidth: Spacing.touch,
+    minHeight: Spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   userInfo: { flexDirection: 'row', gap: Spacing.space3 },
   avatar: { width: 40, height: 40, borderRadius: Radius.pill, backgroundColor: Colors.slateTintBg, alignItems: 'center', justifyContent: 'center' },
   avatarInit: { fontFamily: 'Almarai_700Bold', fontSize: 16, lineHeight: lineHeightFor(16), color: Colors.text },

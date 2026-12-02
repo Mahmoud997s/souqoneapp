@@ -54,10 +54,13 @@ jest.mock('../../store/dialogStore', () => ({
 let mockCurrentUser: { id: string; username?: string } | null = null
 
 jest.mock('../../store/authStore', () => ({
-  useAuthStore: () => ({
-    user: mockCurrentUser,
-    isLoggedIn: Boolean(mockCurrentUser),
-  }),
+  useAuthStore: (selector?: (s: { user: { id: string; username?: string } | null; isLoggedIn: boolean }) => unknown) => {
+    const state = {
+      user: mockCurrentUser,
+      isLoggedIn: Boolean(mockCurrentUser),
+    }
+    return selector ? selector(state) : state
+  },
 }))
 
 let mockBusDetailResult: {

@@ -29,9 +29,13 @@ jest.mock('@expo/vector-icons', () => {
 })
 
 jest.mock('../../store/authStore', () => ({
-  useAuthStore: () => ({
-    user: { id: 'visitor-1' },
-  }),
+  useAuthStore: (selector?: (s: { user: { id: string }; isLoggedIn: boolean }) => unknown) => {
+    const state = {
+      user: { id: 'visitor-1' },
+      isLoggedIn: true,
+    }
+    return selector ? selector(state) : state
+  },
 }))
 
 jest.mock('../../store/dialogStore', () => ({

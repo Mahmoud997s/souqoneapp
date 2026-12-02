@@ -57,6 +57,8 @@ import {
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
+import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
+import { extractModerationHiddenInfo } from '../../utils/moderationErrors'
 import { DetailStates, DetailStateKind } from '../../components/listing-detail/DetailStates'
 import type { GalleryImage } from '../../types/carDetailViewModel.types'
 
@@ -90,6 +92,7 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
   const { state, vm, raw, error, isRefetchError, refetch } = useOperatorDetail(id)
   const { refreshing, onRefresh } = useDetailRefresh(refetch)
   const isOwner = Boolean(user && vm && user.id === vm.seller.id)
+  const moderationInfo = extractModerationHiddenInfo(raw)
 
   const ownerActions = useOperatorOwnerActions(isOwner ? vm : undefined)
 
@@ -271,6 +274,15 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {/* Owner-only Moderation Hidden Banner */}
+        {isOwner && moderationInfo.hiddenByModeration ? (
+          <ModerationHiddenBanner
+            hiddenByModeration={moderationInfo.hiddenByModeration}
+            moderationReason={moderationInfo.moderationReason}
+            variant="banner"
+          />
+        ) : null}
+
         {/* Pending Deletion Banner (Owner only) */}
         {isOwner && vm.pendingDeletion && (
           <OperatorPendingDeletionBanner
@@ -335,6 +347,14 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
           role={isOwner ? 'seller' : 'buyer'}
           title={isOwner ? OPERATOR_OWNER_SAFETY_TIPS_TITLE : OPERATOR_HIRER_SAFETY_TIPS_TITLE}
           tips={isOwner ? OPERATOR_OWNER_SAFETY_TIPS : OPERATOR_HIRER_SAFETY_TIPS}
+        />
+
+        {/* Report Listing (visitor only) */}
+        <ReportListingRow
+          listingId={id}
+          targetModel="operatorListing"
+          redirectPath={`/equipment/operators/${id}`}
+          isOwner={isOwner}
         />
 
         {/* Support Button */}

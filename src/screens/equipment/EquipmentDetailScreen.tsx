@@ -79,6 +79,8 @@ import { SpecsSections } from '../../components/listing-detail/SpecsSections'
 import { SimilarListingsGrid } from '../../components/listing-detail/SimilarListingsGrid'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
+import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
+import { extractModerationHiddenInfo } from '../../utils/moderationErrors'
 import { DetailStates, DetailStateKind } from '../../components/listing-detail/DetailStates'
 
 import {
@@ -122,11 +124,12 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
   const { user } = useAuthStore()
 
   // 1. Data Query
-  const { state, vm, refetch, isRefetchError, error } = useEquipmentDetail(id)
+  const { state, vm, raw, refetch, isRefetchError, error } = useEquipmentDetail(id)
   const { refreshing, onRefresh } = useDetailRefresh(refetch)
 
   // 2. Ownership
   const isOwner = Boolean(user && vm && user.id === vm.seller.id)
+  const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks
   const currentVm = vm ?? DUMMY_VM
@@ -351,6 +354,15 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
           />
         </Animated.View>
 
+        {/* Owner-only Moderation Hidden Banner */}
+        {isOwner && moderationInfo.hiddenByModeration ? (
+          <ModerationHiddenBanner
+            hiddenByModeration={moderationInfo.hiddenByModeration}
+            moderationReason={moderationInfo.moderationReason}
+            variant="banner"
+          />
+        ) : null}
+
         {/* 2. Header Block (title, price/no-price, operator badge under price for RENT) */}
         <Animated.View entering={getEnteringAnimation(1)}>
           <EquipmentHeaderBlock
@@ -517,6 +529,14 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
             tips={tipsList}
           />
         </Animated.View>
+
+        {/* 12b. Report Listing (visitor only) */}
+        <ReportListingRow
+          listingId={id}
+          targetModel="equipmentListing"
+          redirectPath={`/equipment/${id}`}
+          isOwner={isOwner}
+        />
 
         {/* 13. Support Button */}
         <Animated.View entering={getEnteringAnimation(12)}>

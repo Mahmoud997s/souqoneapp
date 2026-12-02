@@ -97,10 +97,13 @@ jest.mock('../../../hooks/listing-detail/useSellerReviewSummary', () => ({
 
 let mockCurrentUser: { id: string; name?: string } | null = null
 jest.mock('../../../store/authStore', () => ({
-  useAuthStore: () => ({
-    user: mockCurrentUser,
-    isLoggedIn: Boolean(mockCurrentUser),
-  }),
+  useAuthStore: (selector?: (s: { user: { id: string; name?: string } | null; isLoggedIn: boolean }) => unknown) => {
+    const state = {
+      user: mockCurrentUser,
+      isLoggedIn: Boolean(mockCurrentUser),
+    }
+    return selector ? selector(state) : state
+  },
 }))
 
 let mockPartDetailResult: UsePartDetailResult

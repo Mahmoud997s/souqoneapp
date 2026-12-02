@@ -1,9 +1,11 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
+import { QueryClientContext } from '@tanstack/react-query'
 import { Defs, RadialGradient, Rect, Stop, Svg } from 'react-native-svg'
 import { I18nManager, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { chatApi } from '../../src/api/chat'
+import { moderationApi } from '../../src/api/moderation'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { PublicProfileTokens } from '../../src/constants/publicProfileTokens'
@@ -11,6 +13,7 @@ import { PublicProfileHero } from '../../src/components/profile/public-profile/P
 import { PublicProfileTabs } from '../../src/components/profile/public-profile/PublicProfileTabs'
 import { PublicProfileSectionList } from '../../src/components/profile/public-profile/PublicProfileSectionList'
 import { PublicProfileTopBar } from '../../src/components/profile/public-profile/PublicProfileTopBar'
+import { ReportSheet } from '../../src/components/moderation'
 import { SupportHelpButton } from '../../src/components/ui/SupportHelpButton'
 import { SkeletonCard } from '../../src/components/ui/SkeletonCard'
 import { usePublicProfileCars } from '../../src/hooks/public-profile/usePublicProfileCars'
@@ -21,16 +24,28 @@ import { usePublicProfileServices } from '../../src/hooks/public-profile/usePubl
 import { PublicProfileListingVertical } from '../../src/hooks/public-profile/publicProfileKeys'
 import { usePublicProfile } from '../../src/hooks/useProfile'
 import { useSellerReviewSummary } from '../../src/hooks/listing-detail/useSellerReviewSummary'
+import { BLOCKED_USERS_QUERY_KEY } from '../../src/hooks/useModeration'
 import { loginRoute } from '../../src/navigation/listingRoutes'
 import { useAuthStore } from '../../src/store/authStore'
-import { toastService } from '../../src/store/toastStore'
+import { toastService, type ActionSheetOption } from '../../src/store/toastStore'
 import { UnifiedCardItem } from '../../src/types/unified-card.types'
 import { findNewestPublicProfileChatTarget } from '../../src/utils/publicProfileChatTarget'
+import {
+  BLOCK_CONFIRM_MESSAGE_AR,
+  BLOCK_CONFIRM_TITLE_AR,
+  USER_BLOCKED_MESSAGE_AR,
+  getBlockErrorMessage,
+  isUserBlockedError,
+} from '../../src/utils/moderationErrors'
 
 export default function PublicProfileScreen() {
   const { userId } = useLocalSearchParams<{ userId: string }>()
   const insets = useSafeAreaInsets()
+  const queryClient = useContext(QueryClientContext)
   const [activeTab, setActiveTab] = useState<PublicProfileListingVertical>('car')
+  const [reportSheetVisible, setReportSheetVisible] = useState(false)
+  const [isBlockedByMe, setIsBlockedByMe] = useState(false)
+  const [isBlockBusy, setIsBlockBusy] = useState(false)
   const profileQuery = usePublicProfile(userId)
   const { data: profile, isLoading: profileLoading, isError: profileError, error: profileErrorDetails, refetch: refetchProfile } = profileQuery
   const needsRatingFallback = Boolean(profile && profile.reviewCount === undefined)
@@ -42,6 +57,96 @@ export default function PublicProfileScreen() {
   const servicesQuery = usePublicProfileServices(userId, activeTab === 'service')
   const activeInventoryQuery = activeTab === 'car' ? carsQuery : activeTab === 'bus' ? busesQuery : activeTab === 'equipment' ? equipmentQuery : activeTab === 'part' ? partsQuery : servicesQuery
   const { user, isLoading: authLoading } = useAuthStore()
+  const isOwnProfile = Boolean(user?.id && userId && user.id === userId)
+
+  const invalidateAfterBlockChange = () => {
+    if (!queryClient) return
+    void queryClient.invalidateQueries({ queryKey: BLOCKED_USERS_QUERY_KEY })
+    void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+    void queryClient.invalidateQueries({ queryKey: ['chat-messages'] })
+    if (userId) {
+      void queryClient.invalidateQueries({ queryKey: ['user', userId] })
+    }
+    void queryClient.invalidateQueries({ queryKey: ['public-profile'] })
+  }
+
+  const handleConfirmBlock = () => {
+    if (!userId || isBlockBusy) return
+    toastService.confirm({
+      title: BLOCK_CONFIRM_TITLE_AR,
+      message: BLOCK_CONFIRM_MESSAGE_AR,
+      intent: 'danger',
+      confirmLabel: 'حظر',
+      cancelLabel: 'إلغاء',
+      onConfirm: async () => {
+        setIsBlockBusy(true)
+        try {
+          await moderationApi.blockUser(userId)
+          setIsBlockedByMe(true)
+          invalidateAfterBlockChange()
+          toastService.show({ kind: 'success', title: 'تم حظر المستخدم بنجاح' })
+          router.back()
+        } catch (err: unknown) {
+          toastService.show({ kind: 'error', title: getBlockErrorMessage(err, 'block') })
+        } finally {
+          setIsBlockBusy(false)
+        }
+      },
+    })
+  }
+
+  const handleUnblock = async () => {
+    if (!userId || isBlockBusy) return
+    setIsBlockBusy(true)
+    try {
+      await moderationApi.unblockUser(userId)
+      setIsBlockedByMe(false)
+      invalidateAfterBlockChange()
+      toastService.show({ kind: 'success', title: 'تم إلغاء حظر المستخدم' })
+    } catch (err: unknown) {
+      toastService.show({ kind: 'error', title: getBlockErrorMessage(err, 'unblock') })
+    } finally {
+      setIsBlockBusy(false)
+    }
+  }
+
+  const handleOpenModerationMenu = () => {
+    if (!userId || isOwnProfile) return
+    const requireAuthOrRun = (fn: () => void) => {
+      if (!user) {
+        router.push(loginRoute(`/profile/${userId}`))
+        return
+      }
+      fn()
+    }
+
+    const options: ActionSheetOption[] = [
+      {
+        text: 'الإبلاغ عن المستخدم',
+        icon: 'flag-outline',
+        onPress: () => requireAuthOrRun(() => setReportSheetVisible(true)),
+        testID: 'profile-report-user-option',
+      },
+      isBlockedByMe
+        ? {
+            text: 'إلغاء الحظر',
+            icon: 'checkmark-circle-outline',
+            onPress: () => requireAuthOrRun(() => { void handleUnblock() }),
+            testID: 'profile-unblock-user-option',
+          }
+        : {
+            text: 'حظر المستخدم',
+            icon: 'ban-outline',
+            style: 'destructive',
+            onPress: () => requireAuthOrRun(handleConfirmBlock),
+            testID: 'profile-block-user-option',
+          },
+    ]
+
+    toastService.showActionSheet({ title: 'خيارات الحساب', options })
+  }
+
+  const showProfileMoreMenu = Boolean(profile && !isOwnProfile && userId)
 
   const background = (
     <>
@@ -62,7 +167,11 @@ export default function PublicProfileScreen() {
         </Defs>
         <Rect width="100%" height="100%" fill="url(#seller-profile-top-glow-gradient)" />
       </Svg>
-      <PublicProfileTopBar topInset={insets.top} onBack={() => router.back()} />
+      <PublicProfileTopBar
+        topInset={insets.top}
+        onBack={() => router.back()}
+        onPressMore={showProfileMoreMenu ? handleOpenModerationMenu : undefined}
+      />
     </>
   )
 
@@ -131,8 +240,11 @@ export default function PublicProfileScreen() {
       const conversationId = response.data?.id
       if (conversationId) router.push({ pathname: '/chat/[id]', params: { id: conversationId } })
       else toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
-    } catch {
-      toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، حاول مرة أخرى' })
+    } catch (err: unknown) {
+      toastService.show({
+        kind: 'error',
+        title: isUserBlockedError(err) ? USER_BLOCKED_MESSAGE_AR : 'تعذر فتح المحادثة، حاول مرة أخرى',
+      })
     }
   }
 
@@ -236,6 +348,14 @@ export default function PublicProfileScreen() {
         }}
         footer={<SupportHelpButton variant="outline" style={s.supportButton} />}
       />
+      {userId ? (
+        <ReportSheet
+          visible={reportSheetVisible}
+          targetType="USER"
+          targetId={userId}
+          onClose={() => setReportSheetVisible(false)}
+        />
+      ) : null}
     </View>
   )
 }

@@ -37,6 +37,9 @@ export interface MyListingItem {
   mapped?: UnifiedCardItem
   /** Optimistic Concurrency Control version */
   version?: number
+  /** Owner-only moderation hide status from backend */
+  hiddenByModeration?: boolean
+  moderationReason?: string | null
   /** Pending deletion request for Operators (optional until backend supports it) */
   pendingDeletionRequest?: {
     id: string

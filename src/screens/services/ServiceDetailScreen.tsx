@@ -66,6 +66,8 @@ import {
 } from '../../components/listing-detail/SimilarListingsGrid'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
+import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
+import { extractModerationHiddenInfo } from '../../utils/moderationErrors'
 import { DetailStates, DetailStateKind } from '../../components/listing-detail/DetailStates'
 import {
   ContactActions,
@@ -139,6 +141,7 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
 
   // 2. Ownership
   const isOwner = Boolean(user && vm && user.id === vm.seller.id)
+  const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. UI Local State
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
@@ -407,6 +410,15 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
           />
         </Animated.View>
 
+        {/* Owner-only Moderation Hidden Banner */}
+        {isOwner && moderationInfo.hiddenByModeration ? (
+          <ModerationHiddenBanner
+            hiddenByModeration={moderationInfo.hiddenByModeration}
+            moderationReason={moderationInfo.moderationReason}
+            variant="banner"
+          />
+        ) : null}
+
         {/* 2. Specialized Price Header */}
         <Animated.View entering={getEnteringAnimation(1)}>
           <ServicePriceHeader
@@ -544,6 +556,14 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
             }
           />
         </Animated.View>
+
+        {/* 10b. Report Listing (visitor only) */}
+        <ReportListingRow
+          listingId={id}
+          targetModel="carService"
+          redirectPath={`/services/${id}`}
+          isOwner={isOwner}
+        />
 
         {/* 11. Support Button */}
         <Animated.View entering={getEnteringAnimation(10)}>

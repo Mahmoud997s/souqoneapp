@@ -82,6 +82,8 @@ import { DetailLocationMap } from '../../components/listing-detail/DetailLocatio
 import { SimilarListingsGrid } from '../../components/listing-detail/SimilarListingsGrid'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
+import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
+import { extractModerationHiddenInfo } from '../../utils/moderationErrors'
 import { DetailStates, DetailStateKind } from '../../components/listing-detail/DetailStates'
 import { DetailStaleBanner } from '../../components/listing-detail/DetailStaleBanner'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
@@ -140,6 +142,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
 
   // 2. Viewer & Ownership
   const isOwner = Boolean(user && vm && user.id === vm.seller.id)
+  const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks (called unconditionally at top level)
   const currentVm = vm ?? DUMMY_VM
@@ -374,6 +377,15 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
           />
         </Animated.View>
 
+        {/* Owner-only Moderation Hidden Banner */}
+        {isOwner && moderationInfo.hiddenByModeration ? (
+          <ModerationHiddenBanner
+            hiddenByModeration={moderationInfo.hiddenByModeration}
+            moderationReason={moderationInfo.moderationReason}
+            variant="banner"
+          />
+        ) : null}
+
         {/* 2. Listing Header Block */}
         <Animated.View entering={getEnteringAnimation(1)}>
           <ListingHeaderBlock
@@ -509,6 +521,14 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
             tips={isOwner ? BUS_SELLER_SAFETY_TIPS : BUS_BUYER_SAFETY_TIPS}
           />
         </Animated.View>
+
+        {/* 11b. Report Listing (visitor only) */}
+        <ReportListingRow
+          listingId={id}
+          targetModel="busListing"
+          redirectPath={`/buses/${id}`}
+          isOwner={isOwner}
+        />
 
         {/* 12. Support Button */}
         <Animated.View entering={getEnteringAnimation(10)}>
