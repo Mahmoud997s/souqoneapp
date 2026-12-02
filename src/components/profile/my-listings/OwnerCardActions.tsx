@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
+import { ModerationHiddenBanner } from '../../moderation'
 import type { MyListingStatusBadge } from './myListingStatusBadge'
 
 export type OwnerCardBusyAction = 'delete' | 'edit' | 'status' | 'cancelDeletion' | null
@@ -12,6 +13,8 @@ export interface OwnerCardActionsProps {
   isEditSupported: boolean
   canChangeStatus?: boolean
   statusBadge?: MyListingStatusBadge | null
+  hiddenByModeration?: boolean
+  moderationReason?: string | null
   pendingDeletionRequest?: {
     id: string
     createdAt: string
@@ -34,6 +37,8 @@ export function OwnerCardActions({
   isEditSupported,
   canChangeStatus = false,
   statusBadge = null,
+  hiddenByModeration = false,
+  moderationReason = null,
   pendingDeletionRequest,
   busyAction = null,
   onEdit,
@@ -75,6 +80,11 @@ export function OwnerCardActions({
 
     return (
       <View style={s.pendingWrap} testID="owner-card-pending-deletion">
+        <ModerationHiddenBanner
+          hiddenByModeration={hiddenByModeration}
+          moderationReason={moderationReason}
+          variant="badge"
+        />
         <View style={s.pendingBanner} testID="owner-card-pending-deletion-banner">
           <Ionicons name="time-outline" size={14} color={Colors.white} />
           <Text style={s.pendingBannerText}>طلب حذف قيد المراجعة</Text>
@@ -107,6 +117,11 @@ export function OwnerCardActions({
 
   return (
     <View style={s.container} testID="owner-card-actions-wrap">
+      <ModerationHiddenBanner
+        hiddenByModeration={hiddenByModeration}
+        moderationReason={moderationReason}
+        variant="badge"
+      />
       {renderStatusBadge()}
       <View style={s.row} testID="owner-card-actions">
       {isEditSupported && (

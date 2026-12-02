@@ -16,7 +16,17 @@ import { ChatConnectionBanner } from '../../src/components/chat/ChatConnectionBa
 import { useChatRoomLogic } from '../../src/hooks/useChatRoomLogic'
 import { MemoizedMessageBubble as MessageBubble } from '../../src/components/chat/MessageBubble'
 import { ChatInput } from '../../src/components/chat/ChatInput'
+import { ChatBlockedBanner } from '../../src/components/chat/ChatBlockedBanner'
 import { ReactionPicker } from '../../src/components/chat/ReactionPicker'
+import { ReportSheet } from '../../src/components/moderation'
+import { moderationApi } from '../../src/api/moderation'
+import { BLOCKED_USERS_QUERY_KEY } from '../../src/hooks/useModeration'
+import {
+  BLOCK_CONFIRM_MESSAGE_AR,
+  BLOCK_CONFIRM_TITLE_AR,
+  getBlockErrorMessage,
+} from '../../src/utils/moderationErrors'
+import type { ReportTargetType } from '../../src/types/moderation.types'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChatRoom } from '../../src/types/listing.types'
 import { useChatStore } from '../../src/store/chatStore'
@@ -60,7 +70,7 @@ export default function ChatRoomScreen() {
   
   const {
     messages, isLoading, isError, error, isRefetchError, isRefetching, refetch,
-    otherUser, isOtherUserTyping, isOtherUserOnline, msgText,
+    otherUser, isOtherUserTyping, isOtherUserOnline, blockedByMe: serverBlockedByMe, contactUnavailable: serverContactUnavailable, msgText,
     handleTextChange, handleSend, handleCancelUpload, handleRetry, handleRemoveFailedMessage, handleDeleteMessage, handleReact, activeReactMsgId,
     scrollRef, user,
     replyingToMessage, setReplyingToMessage,
@@ -70,6 +80,28 @@ export default function ChatRoomScreen() {
   const chatRooms = queryClient.getQueryData<ChatRoom[]>(['chat-rooms'])
   const room = chatRooms?.find(r => r.id === id)
   const roomOtherParticipant = room?.participants?.find(p => p.id !== user?.id)
+  const otherUserId = otherUser?.id || roomOtherParticipant?.id
+
+  const [reportTarget, setReportTarget] = React.useState<{
+    targetType: ReportTargetType
+    targetId: string
+  } | null>(null)
+  const [localBlockState, setLocalBlockState] = React.useState<'blocked' | 'unblocked' | null>(null)
+  const [isBlockBusy, setIsBlockBusy] = React.useState(false)
+
+  const effectiveBlockedByMe =
+    localBlockState === 'blocked'
+      ? true
+      : localBlockState === 'unblocked'
+        ? false
+        : Boolean(serverBlockedByMe ?? room?.blockedByMe)
+
+  const effectiveContactUnavailable =
+    localBlockState === 'blocked'
+      ? true
+      : localBlockState === 'unblocked'
+        ? false
+        : Boolean(serverContactUnavailable ?? room?.contactUnavailable ?? effectiveBlockedByMe)
 
   const displayName =
     otherUserName ||
@@ -150,6 +182,14 @@ export default function ChatRoomScreen() {
           })
         }
       })
+    } else if (!msg.id.startsWith('temp-')) {
+      options.push({
+        text: 'إبلاغ عن الرسالة',
+        icon: 'flag-outline',
+        style: 'destructive',
+        onPress: () => setReportTarget({ targetType: 'MESSAGE', targetId: msg.id }),
+        testID: 'chat-report-message-option',
+      })
     }
 
     toastService.showActionSheet({ title: 'خيارات الرسالة', options, anchor })
@@ -168,20 +208,104 @@ export default function ChatRoomScreen() {
     router.push(detailRoute(listingEntityType, listingId))
   }, [listingEntityType, listingId])
 
-  const headerActions = React.useMemo(
-    () =>
-      listingId
-        ? [
-            {
-              icon: 'pricetag-outline' as const,
-              onPress: handleOpenListing,
-              accessibilityLabel: 'عرض الإعلان',
-              testID: 'chat-room-view-listing-btn',
+  const handleBlockOtherUser = React.useCallback(() => {
+    if (!otherUserId || isBlockBusy) return
+    toastService.confirm({
+      title: BLOCK_CONFIRM_TITLE_AR,
+      message: BLOCK_CONFIRM_MESSAGE_AR,
+      intent: 'danger',
+      confirmLabel: 'حظر',
+      cancelLabel: 'إلغاء',
+      onConfirm: async () => {
+        setIsBlockBusy(true)
+        try {
+          await moderationApi.blockUser(otherUserId)
+          setLocalBlockState('blocked')
+          void queryClient.invalidateQueries({ queryKey: BLOCKED_USERS_QUERY_KEY })
+          void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+          void queryClient.invalidateQueries({ queryKey: ['chat-messages', id] })
+          toastService.show({ kind: 'success', title: 'تم حظر هذا المستخدم بنجاح' })
+        } catch (err: unknown) {
+          toastService.show({ kind: 'error', title: getBlockErrorMessage(err, 'block') })
+        } finally {
+          setIsBlockBusy(false)
+        }
+      },
+    })
+  }, [otherUserId, isBlockBusy, queryClient, id])
+
+  const handleUnblockOtherUser = React.useCallback(async () => {
+    if (!otherUserId || isBlockBusy) return
+    setIsBlockBusy(true)
+    try {
+      await moderationApi.unblockUser(otherUserId)
+      setLocalBlockState('unblocked')
+      void queryClient.invalidateQueries({ queryKey: BLOCKED_USERS_QUERY_KEY })
+      void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+      await refetch()
+      setLocalBlockState(null)
+      toastService.show({ kind: 'success', title: 'تم إلغاء الحظر بنجاح' })
+    } catch (err: unknown) {
+      toastService.show({ kind: 'error', title: getBlockErrorMessage(err, 'unblock') })
+    } finally {
+      setIsBlockBusy(false)
+    }
+  }, [otherUserId, isBlockBusy, queryClient, refetch])
+
+  const handleOpenModerationMenu = React.useCallback(() => {
+    if (!otherUserId) return
+    const options: ActionSheetOption[] = [
+      {
+        text: 'الإبلاغ عن المستخدم',
+        icon: 'flag-outline',
+        onPress: () => setReportTarget({ targetType: 'USER', targetId: otherUserId }),
+        testID: 'chat-report-user-option',
+      },
+      effectiveBlockedByMe
+        ? {
+            text: 'إلغاء الحظر',
+            icon: 'checkmark-circle-outline',
+            onPress: () => {
+              void handleUnblockOtherUser()
             },
-          ]
-        : [],
-    [listingId, handleOpenListing]
-  )
+            testID: 'chat-unblock-user-option',
+          }
+        : {
+            text: 'حظر هذا المستخدم',
+            icon: 'ban-outline',
+            style: 'destructive',
+            onPress: handleBlockOtherUser,
+            testID: 'chat-block-user-option',
+          },
+    ]
+    toastService.showActionSheet({ title: 'خيارات المحادثة', options })
+  }, [otherUserId, effectiveBlockedByMe, handleBlockOtherUser, handleUnblockOtherUser])
+
+  const headerActions = React.useMemo(() => {
+    const actions: Array<{
+      icon: 'pricetag-outline' | 'ellipsis-vertical'
+      onPress: () => void
+      accessibilityLabel: string
+      testID: string
+    }> = []
+    if (listingId) {
+      actions.push({
+        icon: 'pricetag-outline',
+        onPress: handleOpenListing,
+        accessibilityLabel: 'عرض الإعلان',
+        testID: 'chat-room-view-listing-btn',
+      })
+    }
+    if (otherUserId) {
+      actions.push({
+        icon: 'ellipsis-vertical',
+        onPress: handleOpenModerationMenu,
+        accessibilityLabel: 'خيارات المحادثة',
+        testID: 'chat-room-moderation-menu-btn',
+      })
+    }
+    return actions
+  }, [listingId, handleOpenListing, otherUserId, handleOpenModerationMenu])
 
   return (
     <View style={s.root}>
@@ -265,25 +389,27 @@ export default function ChatRoomScreen() {
               ? `استفسر عن «${room.listing.title}» أو حدّد موعداً للمعاينة.`
               : 'استفسر عن الإعلان أو حدّد موعداً للمعاينة.'}
           </Text>
-          <View style={s.quickRepliesRow}>
-            {[
-              'هل الإعلان ما زال متاحاً؟',
-              'ما أقل سعر لديكم؟',
-              'هل يمكن المعاينة اليوم؟',
-            ].map((chip, idx) => (
-              <TouchableOpacity
-                key={chip}
-                style={s.quickReplyChip}
-                onPress={() => handleTextChange(chip)}
-                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-                accessibilityRole="button"
-                accessibilityLabel={chip}
-                testID={`chat-quick-reply-${idx}`}
-              >
-                <Text style={s.quickReplyText}>{chip}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          {!effectiveContactUnavailable ? (
+            <View style={s.quickRepliesRow}>
+              {[
+                'هل الإعلان ما زال متاحاً؟',
+                'ما أقل سعر لديكم؟',
+                'هل يمكن المعاينة اليوم؟',
+              ].map((chip, idx) => (
+                <TouchableOpacity
+                  key={chip}
+                  style={s.quickReplyChip}
+                  onPress={() => handleTextChange(chip)}
+                  hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={chip}
+                  testID={`chat-quick-reply-${idx}`}
+                >
+                  <Text style={s.quickReplyText}>{chip}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : null}
         </View>
       ) : (
         <>
@@ -357,30 +483,39 @@ export default function ChatRoomScreen() {
         </>
       )}
 
-      <KeyboardAvoidingView
-        testID="chat-keyboard-avoiding-view"
-        behavior="padding"
-        keyboardVerticalOffset={0}
-      >
-        <View style={s.inputContainer}>
-          <ChatInput
-            msgText={msgText}
-            onChangeText={handleTextChange}
-            onSend={handleSend}
-            insetsBottom={insets.bottom}
-            replyPreview={
-              replyingToMessage
-                ? {
-                    senderLabel:
-                      replyingToMessage.senderId === user?.id ? 'أنت' : displayName,
-                    quoteText: getReplyQuoteForMessage(replyingToMessage),
-                    onCancel: () => setReplyingToMessage(null),
-                  }
-                : null
-            }
-          />
-        </View>
-      </KeyboardAvoidingView>
+      {effectiveContactUnavailable ? (
+        <ChatBlockedBanner
+          blockedByMe={effectiveBlockedByMe}
+          insetsBottom={insets.bottom}
+          isUnblocking={isBlockBusy}
+          onUnblock={effectiveBlockedByMe ? () => { void handleUnblockOtherUser() } : undefined}
+        />
+      ) : (
+        <KeyboardAvoidingView
+          testID="chat-keyboard-avoiding-view"
+          behavior="padding"
+          keyboardVerticalOffset={0}
+        >
+          <View style={s.inputContainer}>
+            <ChatInput
+              msgText={msgText}
+              onChangeText={handleTextChange}
+              onSend={handleSend}
+              insetsBottom={insets.bottom}
+              replyPreview={
+                replyingToMessage
+                  ? {
+                      senderLabel:
+                        replyingToMessage.senderId === user?.id ? 'أنت' : displayName,
+                      quoteText: getReplyQuoteForMessage(replyingToMessage),
+                      onCancel: () => setReplyingToMessage(null),
+                    }
+                  : null
+              }
+            />
+          </View>
+        </KeyboardAvoidingView>
+      )}
 
       <ReactionPicker
         isVisible={showReactionPicker}
@@ -390,6 +525,13 @@ export default function ChatRoomScreen() {
           setShowReactionPicker(false)
           setSelectedMsgId(null)
         }}
+      />
+
+      <ReportSheet
+        visible={reportTarget !== null}
+        targetType={reportTarget?.targetType ?? 'USER'}
+        targetId={reportTarget?.targetId ?? ''}
+        onClose={() => setReportTarget(null)}
       />
     </View>
   )

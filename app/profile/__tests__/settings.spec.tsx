@@ -245,4 +245,22 @@ describe('D-335: SettingsScreen OAuth note, resolveHasPassword, local notif pref
       expect(getByTestId('settings-msg-notif-switch').props.value).toBe(true)
     })
   })
+
+  describe('5. D-411 Blocked Users entry in Settings', () => {
+    it('shows Blocked Users row for authenticated user and navigates to /profile/blocked-users', async () => {
+      const { getByTestId, getByText } = await render(<SettingsScreen />)
+      const row = getByTestId('settings-blocked-users-row')
+      expect(row).toBeTruthy()
+      expect(getByText('المستخدمون المحظورون')).toBeTruthy()
+
+      fireEvent.press(row)
+      expect(mockPush).toHaveBeenCalledWith('/profile/blocked-users')
+    })
+
+    it('hides Blocked Users row for guest users', async () => {
+      mockAuthState = { user: null, isGuest: true, logout: mockLogout }
+      const { queryByTestId } = await render(<SettingsScreen />)
+      expect(queryByTestId('settings-blocked-users-row')).toBeNull()
+    })
+  })
 })

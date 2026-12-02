@@ -20,9 +20,13 @@ import {
   type LocalChatMessageType,
 } from '../utils/chatMessageType'
 import { buildChatMediaFormData, validateChatMediaSize } from '../utils/chatMediaUpload'
+import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../utils/moderationErrors'
 
 function extractSendErrorReason(err: unknown): string | undefined {
   if (!err || typeof err !== 'object') return undefined
+  if (isUserBlockedError(err)) {
+    return USER_BLOCKED_MESSAGE_AR
+  }
   const anyErr = err as { code?: string; response?: { status?: number; data?: { message?: string | string[] } }; message?: string }
   const status = anyErr.response?.status
   if (status === 413) return 'حجم الملف كبير'
@@ -361,14 +365,20 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
         return
       }
       logError('ChatRoom:SendMessage', err)
+      const errorReason = extractSendErrorReason(err)
       updateMessage(roomId, tempId, {
         pending: false,
         error: true,
-        errorReason: extractSendErrorReason(err),
+        errorReason,
         uploadProgress: undefined,
       })
+      if (isUserBlockedError(err)) {
+        toastService.show({ kind: 'error', title: USER_BLOCKED_MESSAGE_AR })
+        void refetch()
+        void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+      }
     }
-  }, [msgText, roomId, user?.id, replyingToMessage, addMessage, removeMessage, updateMessage, otherUser?.name])
+  }, [msgText, roomId, user?.id, replyingToMessage, addMessage, removeMessage, updateMessage, otherUser?.name, refetch, queryClient])
 
   const handleCancelUpload = useCallback((msgId: string) => {
     const controller = uploadControllersRef.current.get(msgId)
@@ -513,14 +523,20 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
         return
       }
       logError('ChatRoom:RetryMessage', err)
+      const errorReason = extractSendErrorReason(err)
       updateMessage(roomId, msgId, {
         pending: false,
         error: true,
-        errorReason: extractSendErrorReason(err),
+        errorReason,
         uploadProgress: undefined,
       })
+      if (isUserBlockedError(err)) {
+        toastService.show({ kind: 'error', title: USER_BLOCKED_MESSAGE_AR })
+        void refetch()
+        void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+      }
     }
-  }, [roomId, updateMessage, removeMessage, addMessage])
+  }, [roomId, updateMessage, removeMessage, addMessage, refetch, queryClient])
 
   const handleReact = useCallback((msgId: string, emojiRaw: string) => {
     const emoji = emojiRaw.trim().substring(0, 10)
@@ -562,6 +578,18 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
     }, 3000)
   }
 
+  const cachedRoomForBlock = queryClient
+    .getQueryData<ChatRoom[]>(['chat-rooms'])
+    ?.find((r) => r.id === roomId)
+  const blockedByMe =
+    typeof initialMessagesData?.blockedByMe === 'boolean'
+      ? initialMessagesData.blockedByMe
+      : Boolean(cachedRoomForBlock?.blockedByMe)
+  const contactUnavailable =
+    typeof initialMessagesData?.contactUnavailable === 'boolean'
+      ? initialMessagesData.contactUnavailable
+      : Boolean(cachedRoomForBlock?.contactUnavailable)
+
   return {
     messages,
     isLoading,
@@ -575,6 +603,8 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
     otherUser,
     isOtherUserTyping,
     isOtherUserOnline,
+    blockedByMe,
+    contactUnavailable,
     msgText,
     handleTextChange,
     handleSend,

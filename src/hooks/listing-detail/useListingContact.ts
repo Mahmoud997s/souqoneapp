@@ -6,6 +6,7 @@ import { chatApi } from '../../api/chat'
 import { toastService } from '../../store/toastStore'
 import { useRequireAuth } from './useRequireAuth'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
+import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
 import type { ContactActionType } from '../../components/listing-detail/ContactActions'
 
 export type ContactEntityType =
@@ -37,6 +38,9 @@ export interface UseListingContactReturn {
 }
 
 function extractErrorMessage(err: any, fallback: string): string {
+  if (isUserBlockedError(err)) {
+    return USER_BLOCKED_MESSAGE_AR
+  }
   const kind = getDetailErrorKind(err)
   if (kind === 'offline') {
     return 'تعذر الاتصال بالإنترنت. يرجى التحقق من اتصالك والمحاولة مجدداً'
@@ -102,7 +106,11 @@ export function useListingContact(
         navRouter.push(`/chat/${res.data.id}` as any)
       }
     } catch (err: any) {
-      setError(extractErrorMessage(err, 'تعذر فتح المحادثة'))
+      const message = extractErrorMessage(err, 'تعذر فتح المحادثة')
+      setError(message)
+      if (isUserBlockedError(err)) {
+        toastService.show({ kind: 'error', title: message })
+      }
     }
   }, [entityType, id, navRouter])
 
@@ -162,7 +170,11 @@ export function useListingContact(
             await startChatInternal()
           }
         } catch (err: any) {
-          setError(extractErrorMessage(err, 'تعذر جلب بيانات الاتصال'))
+          const message = extractErrorMessage(err, 'تعذر جلب بيانات الاتصال')
+          setError(message)
+          if (isUserBlockedError(err)) {
+            toastService.show({ kind: 'error', title: message })
+          }
         } finally {
           setBusyAction(null)
         }
@@ -201,7 +213,11 @@ export function useListingContact(
             await startChatInternal()
           }
         } catch (err: any) {
-          setError(extractErrorMessage(err, 'تعذر جلب بيانات التواصل'))
+          const message = extractErrorMessage(err, 'تعذر جلب بيانات التواصل')
+          setError(message)
+          if (isUserBlockedError(err)) {
+            toastService.show({ kind: 'error', title: message })
+          }
         } finally {
           setBusyAction(null)
         }

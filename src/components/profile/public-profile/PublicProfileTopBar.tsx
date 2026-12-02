@@ -10,10 +10,11 @@ import { PublicProfileTokens } from '../../../constants/publicProfileTokens'
 export interface PublicProfileTopBarProps {
   topInset: number
   onBack: () => void
+  onPressMore?: () => void
   support?: GlassSupport
 }
 
-export function PublicProfileTopBar({ topInset, onBack, support }: PublicProfileTopBarProps) {
+export function PublicProfileTopBar({ topInset, onBack, onPressMore, support }: PublicProfileTopBarProps) {
   return (
     <View testID="public-profile-top-bar" style={[s.bar, { top: topInset + PublicProfileTokens.topBarTopOffset }]}>
       <GlassSurface
@@ -36,7 +37,20 @@ export function PublicProfileTopBar({ topInset, onBack, support }: PublicProfile
         <Ionicons name="arrow-forward-outline" size={18} color={Colors.text} />
       </Pressable>
       <Text style={s.title} numberOfLines={1}>ملف البائع</Text>
-      <View style={s.spacer} testID="public-profile-top-bar-spacer" />
+      {onPressMore ? (
+        <Pressable
+          testID="public-profile-more-btn"
+          style={s.backButton}
+          onPress={onPressMore}
+          accessibilityRole="button"
+          accessibilityLabel="خيارات إضافية"
+          hitSlop={3}
+        >
+          <Ionicons name="ellipsis-vertical" size={18} color={Colors.text} />
+        </Pressable>
+      ) : (
+        <View style={s.spacer} testID="public-profile-top-bar-spacer" />
+      )}
     </View>
   )
 }

@@ -145,10 +145,17 @@ export function useChatMessagesInfinite(roomId: string) {
     queryFn: async ({ pageParam = 1 }) => {
       const res = await chatApi.getMessages(roomId, pageParam, 30)
       const { items, meta } = parseListEnvelope<ChatMessage>(normalizeChatEnvelope(res.data))
+      const rawData = res.data as unknown as {
+        meta?: { blockedByMe?: boolean; contactUnavailable?: boolean }
+      }
+      const rawMeta = rawData?.meta
       return {
         messages: items,
         pageNumber: typeof meta?.page === 'number' ? meta.page : pageParam,
         totalPages: typeof meta?.totalPages === 'number' ? meta.totalPages : undefined,
+        blockedByMe: typeof rawMeta?.blockedByMe === 'boolean' ? rawMeta.blockedByMe : undefined,
+        contactUnavailable:
+          typeof rawMeta?.contactUnavailable === 'boolean' ? rawMeta.contactUnavailable : undefined,
       }
     },
     initialPageParam: 1,
@@ -165,6 +172,8 @@ export function useChatMessagesInfinite(roomId: string) {
     select: (data) => ({
       pages: data.pages.map((p) => p.messages),
       pageParams: data.pageParams,
+      blockedByMe: data.pages[0]?.blockedByMe,
+      contactUnavailable: data.pages[0]?.contactUnavailable,
     }),
   })
 }

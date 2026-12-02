@@ -12,6 +12,8 @@ import {
   mapServiceToCard,
 } from './mappers'
 
+import { extractModerationHiddenInfo } from './moderationErrors'
+
 export interface RawEntitiesBundle {
   cars?: any
   buses?: any
@@ -87,6 +89,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
   for (const car of cars) {
     if (!car || !car.id) continue
     const rawStatus = car.status || 'ACTIVE'
+    const mod = extractModerationHiddenInfo(car)
     results.push({
       id: car.id,
       entityType: 'car',
@@ -98,6 +101,8 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       raw: car,
       mapped: mapListingToCard(car),
       version: car.version || 1,
+      hiddenByModeration: mod.hiddenByModeration,
+      moderationReason: mod.moderationReason,
     })
   }
 
@@ -106,6 +111,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
   for (const bus of buses) {
     if (!bus || !bus.id) continue
     const rawStatus = bus.status || 'ACTIVE'
+    const mod = extractModerationHiddenInfo(bus)
     results.push({
       id: bus.id,
       entityType: 'bus',
@@ -117,6 +123,8 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       raw: bus,
       mapped: mapBusToCard(bus),
       version: bus.version || 1,
+      hiddenByModeration: mod.hiddenByModeration,
+      moderationReason: mod.moderationReason,
     })
   }
 
@@ -125,6 +133,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
   for (const s of services) {
     if (!s || !s.id) continue
     const rawStatus = s.status || 'ACTIVE'
+    const mod = extractModerationHiddenInfo(s)
     results.push({
       id: s.id,
       entityType: 'service',
@@ -135,6 +144,8 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       updatedAt: s.updatedAt || s.createdAt || '',
       raw: s,
       mapped: mapServiceToCard(s),
+      hiddenByModeration: mod.hiddenByModeration,
+      moderationReason: mod.moderationReason,
     })
   }
 
@@ -143,6 +154,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
   for (const eq of equipment) {
     if (!eq || !eq.id) continue
     const rawStatus = eq.status || 'ACTIVE'
+    const mod = extractModerationHiddenInfo(eq)
     results.push({
       id: eq.id,
       entityType: 'equipment',
@@ -154,6 +166,8 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       raw: eq,
       mapped: mapEquipmentToCard(eq),
       version: eq.version || 1,
+      hiddenByModeration: mod.hiddenByModeration,
+      moderationReason: mod.moderationReason,
     })
   }
 
@@ -162,6 +176,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
   for (const op of operators) {
     if (!op || !op.id) continue
     const rawStatus = op.status || 'ACTIVE'
+    const mod = extractModerationHiddenInfo(op)
     // Extract pendingDeletionRequest assuming the backend might return it as an object
     // or as an array of deletionRequests.
     let pendingDeletionRequest: any = undefined
@@ -182,6 +197,8 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       raw: op,
       mapped: mapOperatorToCard(op),
       pendingDeletionRequest,
+      hiddenByModeration: mod.hiddenByModeration,
+      moderationReason: mod.moderationReason,
     })
   }
 
@@ -190,6 +207,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
   for (const part of parts) {
     if (!part || !part.id) continue
     const rawStatus = part.status || 'ACTIVE'
+    const mod = extractModerationHiddenInfo(part)
     results.push({
       id: part.id,
       entityType: 'part',
@@ -200,6 +218,8 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       updatedAt: part.updatedAt || part.createdAt || '',
       raw: part,
       mapped: mapPartToCard(part),
+      hiddenByModeration: mod.hiddenByModeration,
+      moderationReason: mod.moderationReason,
     })
   }
 

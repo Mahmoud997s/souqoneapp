@@ -209,6 +209,8 @@ export interface ChatRoom {
   }
   unreadCount: number
   updatedAt: string
+  blockedByMe?: boolean
+  contactUnavailable?: boolean
   listing?: {
     id: string
     title: string

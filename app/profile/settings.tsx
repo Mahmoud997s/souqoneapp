@@ -385,6 +385,16 @@ export default function SettingsScreen() {
             />
             {!isGuest && user && (
               <SettingItem
+                testID="settings-blocked-users-row"
+                icon="ban-outline"
+                iconColor={Colors.error}
+                title="المستخدمون المحظورون"
+                onPress={() => router.push('/profile/blocked-users' as Parameters<typeof router.push>[0])}
+                accessibilityLabel="المستخدمون المحظورون"
+              />
+            )}
+            {!isGuest && user && (
+              <SettingItem
                 icon="trash-outline"
                 title="حذف الحساب"
                 danger

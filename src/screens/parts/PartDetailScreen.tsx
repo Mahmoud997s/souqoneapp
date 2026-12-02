@@ -60,6 +60,8 @@ import {
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
+import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
+import { extractModerationHiddenInfo } from '../../utils/moderationErrors'
 import { DetailStates, DetailStateKind } from '../../components/listing-detail/DetailStates'
 import { DetailTopBar } from '../../components/listing-detail/DetailTopBar'
 import { DetailStaleBanner } from '../../components/listing-detail/DetailStaleBanner'
@@ -149,6 +151,7 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
 
   // 2. Ownership
   const isOwner = Boolean(user && vm && user.id === vm.seller.id)
+  const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks
   const currentVm = vm ?? DUMMY_VM
@@ -338,6 +341,15 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
           />
         </Animated.View>
 
+        {/* Owner-only Moderation Hidden Banner */}
+        {isOwner && moderationInfo.hiddenByModeration ? (
+          <ModerationHiddenBanner
+            hiddenByModeration={moderationInfo.hiddenByModeration}
+            moderationReason={moderationInfo.moderationReason}
+            variant="banner"
+          />
+        ) : null}
+
         {/* 2. Header Block (location in header, matching Cars/Buses, D-385) */}
         <Animated.View entering={getEnteringAnimation(1)}>
           <ListingHeaderBlock
@@ -450,6 +462,14 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
             tips={isOwner ? SELLER_SAFETY_TIPS : BUYER_SAFETY_TIPS}
           />
         </Animated.View>
+
+        {/* 8b. Report Listing (visitor only) */}
+        <ReportListingRow
+          listingId={id}
+          targetModel="sparePart"
+          redirectPath={`/parts/${id}`}
+          isOwner={isOwner}
+        />
 
         {/* 9. Support Button */}
         <Animated.View entering={getEnteringAnimation(8)}>
