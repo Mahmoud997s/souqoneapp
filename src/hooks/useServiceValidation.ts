@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ServiceFormData, useServiceWizardStore } from '../store/serviceWizardStore';
+import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -354,8 +355,8 @@ export function mapServiceBackendErrors(errorResponse: unknown): MappedServiceBa
     }
   }
 
-  // 2. Array of error objects or strings: data.errors (array) or data.message (array)
-  const listSources = [data.errors, data.message].filter(Array.isArray) as unknown[][];
+  // 2. Array of error objects or strings: data.fieldErrors, data.errors, or data.message
+  const listSources = [data.fieldErrors, data.errors, data.message].filter(Array.isArray) as unknown[][];
   for (const list of listSources) {
     for (const entry of list) {
       if (typeof entry === 'string') {
@@ -369,6 +370,10 @@ export function mapServiceBackendErrors(errorResponse: unknown): MappedServiceBa
       if (entry && typeof entry === 'object') {
         const item = entry as Record<string, unknown>;
         const rawField = item.field ?? item.property ?? item.path;
+        if (item.code === 'CONTENT_BLOCKED' && typeof rawField === 'string') {
+          assignFieldError(rawField, CONTENT_BLOCKED_FIELD_MESSAGE_AR);
+          continue;
+        }
         let msg = extractFirstMessage(item.message);
         if (!msg && item.constraints && typeof item.constraints === 'object') {
           msg = extractFirstMessage(Object.values(item.constraints as Record<string, unknown>));

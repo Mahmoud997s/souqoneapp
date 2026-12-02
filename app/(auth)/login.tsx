@@ -15,6 +15,7 @@ import {
   Platform,
   StatusBar,
   ActivityIndicator,
+  Modal,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -33,6 +34,15 @@ import { dialogService } from '../../src/store/dialogStore'
 import { resolveRedirect } from '../../src/utils/listing-detail/safeRedirect'
 import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
 import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
+import { TermsConsentCheckbox } from '../../src/components/moderation'
+import type { AppleLoginPayload } from '../../src/types/auth.types'
+import {
+  TERMS_REQUIRED_MESSAGE_AR,
+  isTermsRequiredError,
+} from '../../src/utils/termsAndContentErrors'
+import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
+import { lineHeightFor } from '../../src/constants/typography'
+import { RTLText } from '../../src/constants/rtl'
 import {
   configureGoogleSignIn,
   GoogleSignin,
@@ -49,6 +59,10 @@ import {
   AppleAuthenticationButtonStyle,
 } from '../../src/services/appleAuth'
 
+type PendingOAuthConsent =
+  | { provider: 'google'; idToken: string }
+  | { provider: 'apple'; payload: AppleLoginPayload }
+
 export default function LoginScreen() {
   const insets = useSafeAreaInsets()
   const { redirect } = useLocalSearchParams<{ redirect?: string }>()
@@ -62,6 +76,10 @@ export default function LoginScreen() {
   const [appleAvailable, setAppleAvailable] = useState(false)
   const [generalError, setGeneralError] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [pendingOAuthConsent, setPendingOAuthConsent] = useState<PendingOAuthConsent | null>(null)
+  const [oauthTermsChecked, setOauthTermsChecked] = useState(false)
+  const [oauthTermsError, setOauthTermsError] = useState('')
+  const [oauthTermsSubmitting, setOauthTermsSubmitting] = useState(false)
   const pwRef = useRef<TextInput>(null)
 
   useEffect(() => {
@@ -153,6 +171,7 @@ export default function LoginScreen() {
     }
 
     setGoogleLoading(true)
+    let googleIdToken: string | null = null
     try {
       if (Platform.OS === 'android') {
         await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true })
@@ -166,6 +185,7 @@ export default function LoginScreen() {
       if (!idToken) {
         throw new Error('تعذر الحصول على رمز التحقق من Google. يرجى إعادة المحاولة.')
       }
+      googleIdToken = idToken
 
       const res = await authApi.loginGoogle(idToken)
       await setAuth(res.data.user!, res.data.accessToken!, res.data.refreshToken!)
@@ -174,6 +194,13 @@ export default function LoginScreen() {
         router.replace(resolveRedirect(redirect) as any)
       }, 100)
     } catch (err: any) {
+      if (isTermsRequiredError(err) && googleIdToken) {
+        setOauthTermsChecked(false)
+        setOauthTermsError('')
+        setPendingOAuthConsent({ provider: 'google', idToken: googleIdToken })
+        return
+      }
+
       const status = err?.response?.status
       const data = err?.response?.data
       const code = data?.code
@@ -212,11 +239,13 @@ export default function LoginScreen() {
   const handleAppleLogin = async () => {
     setGeneralError('')
     setAppleLoading(true)
+    let applePayload: AppleLoginPayload | null = null
     try {
       const payload = await signInWithApple()
       if (!payload) {
         return
       }
+      applePayload = payload
 
       const res = await authApi.loginApple(payload)
 
@@ -240,6 +269,13 @@ export default function LoginScreen() {
         router.replace(resolveRedirect(redirect) as any)
       }, 100)
     } catch (err: any) {
+      if (isTermsRequiredError(err) && applePayload) {
+        setOauthTermsChecked(false)
+        setOauthTermsError('')
+        setPendingOAuthConsent({ provider: 'apple', payload: applePayload })
+        return
+      }
+
       const status = err?.response?.status
       const data = err?.response?.data
       const code = data?.code
@@ -292,6 +328,67 @@ export default function LoginScreen() {
       )
     } finally {
       setAppleLoading(false)
+    }
+  }
+
+  const handleCancelOAuthTerms = () => {
+    if (oauthTermsSubmitting) return
+    setPendingOAuthConsent(null)
+    setOauthTermsChecked(false)
+    setOauthTermsError('')
+  }
+
+  const handleConfirmOAuthTerms = async () => {
+    if (!pendingOAuthConsent || oauthTermsSubmitting) return
+    if (!oauthTermsChecked) {
+      setOauthTermsError(TERMS_REQUIRED_MESSAGE_AR)
+      notifyTermsConsentRequired()
+      return
+    }
+
+    setOauthTermsError('')
+    setOauthTermsSubmitting(true)
+    try {
+      const res =
+        pendingOAuthConsent.provider === 'google'
+          ? await authApi.loginGoogle(pendingOAuthConsent.idToken, true)
+          : await authApi.loginApple({
+              ...pendingOAuthConsent.payload,
+              acceptTerms: true,
+            })
+
+      setPendingOAuthConsent(null)
+      setOauthTermsChecked(false)
+
+      if (needsVerification(res.data)) {
+        usePendingVerificationStore.getState().setPending({
+          email: res.data.user?.email || '',
+          token: pickVerificationToken(res.data),
+          accessToken: res.data.accessToken,
+          refreshToken: res.data.refreshToken,
+          user: res.data.user,
+        })
+        const emailParam = encodeURIComponent(res.data.user?.email || '')
+        const redirParam = redirect ? `&redirect=${encodeURIComponent(redirect)}` : ''
+        router.replace(`/(auth)/verify-email?email=${emailParam}${redirParam}` as never)
+        return
+      }
+
+      if (res.data.user && res.data.accessToken && res.data.refreshToken) {
+        await setAuth(res.data.user, res.data.accessToken, res.data.refreshToken)
+        setTimeout(() => {
+          router.replace(resolveRedirect(redirect) as never)
+        }, 100)
+      }
+    } catch (err: unknown) {
+      if (isTermsRequiredError(err)) {
+        setOauthTermsError(TERMS_REQUIRED_MESSAGE_AR)
+      } else {
+        logError('OAuth Terms Confirm Error', err)
+        setOauthTermsError('تعذّر إكمال إنشاء الحساب، يرجى المحاولة مجدداً')
+      }
+    } finally {
+      setOauthTermsSubmitting(false)
     }
   }
 
@@ -464,6 +561,53 @@ export default function LoginScreen() {
           </BlurView>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal
+        visible={pendingOAuthConsent !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCancelOAuthTerms}
+      >
+        <View style={s.oauthModalOverlay} testID="oauth-terms-modal">
+          <View style={s.oauthModalCard}>
+            <Text style={s.oauthModalTitle}>الموافقة على الشروط والأحكام</Text>
+            <Text style={s.oauthModalDesc}>
+              لإكمال إنشاء حسابك الجديد في سوق ون، يرجى قراءة الشروط والأحكام وسياسة الخصوصية والموافقة عليها.
+            </Text>
+
+            <TermsConsentCheckbox
+              checked={oauthTermsChecked}
+              onToggle={() => {
+                setOauthTermsChecked((v) => !v)
+                if (oauthTermsError) setOauthTermsError('')
+              }}
+              error={oauthTermsError || undefined}
+              disabled={oauthTermsSubmitting}
+              testIDPrefix="oauth-terms"
+            />
+
+            <AppButton
+              title="متابعة إنشاء الحساب"
+              onPress={handleConfirmOAuthTerms}
+              loading={oauthTermsSubmitting}
+              visuallyDisabled={!oauthTermsChecked}
+              testID="oauth-terms-confirm-btn"
+            />
+
+            <TouchableOpacity
+              style={s.oauthCancelBtn}
+              onPress={handleCancelOAuthTerms}
+              disabled={oauthTermsSubmitting}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="إلغاء"
+              testID="oauth-terms-cancel"
+            >
+              <Text style={s.oauthCancelText}>إلغاء</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   )
 }
@@ -638,5 +782,44 @@ const s = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     color: Colors.primary,
+  },
+  oauthModalOverlay: {
+    flex: 1,
+    backgroundColor: Colors.scrimDark45,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.space4,
+  },
+  oauthModalCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.xl,
+    padding: Spacing.space5,
+    gap: Spacing.space3,
+    ...Shadows.md,
+  },
+  oauthModalTitle: {
+    ...RTLText,
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 17,
+    lineHeight: lineHeightFor(17),
+    color: Colors.text,
+  },
+  oauthModalDesc: {
+    ...RTLText,
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 13,
+    lineHeight: lineHeightFor(13),
+    color: Colors.textMuted,
+  },
+  oauthCancelBtn: {
+    minHeight: Spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  oauthCancelText: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 14,
+    lineHeight: lineHeightFor(14),
+    color: Colors.textMuted,
+    writingDirection: 'rtl',
   },
 })

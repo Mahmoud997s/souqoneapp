@@ -21,9 +21,22 @@ import {
 } from '../utils/chatMessageType'
 import { buildChatMediaFormData, validateChatMediaSize } from '../utils/chatMediaUpload'
 import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../utils/moderationErrors'
+import { useTermsGateStore } from '../store/termsGateStore'
+import {
+  CONTENT_BLOCKED_FIELD_MESSAGE_AR,
+  TERMS_NOT_ACCEPTED_MESSAGE_AR,
+  isContentBlockedError,
+  isTermsNotAcceptedError,
+} from '../utils/termsAndContentErrors'
 
 function extractSendErrorReason(err: unknown): string | undefined {
   if (!err || typeof err !== 'object') return undefined
+  if (isTermsNotAcceptedError(err)) {
+    return TERMS_NOT_ACCEPTED_MESSAGE_AR
+  }
+  if (isContentBlockedError(err)) {
+    return CONTENT_BLOCKED_FIELD_MESSAGE_AR
+  }
   if (isUserBlockedError(err)) {
     return USER_BLOCKED_MESSAGE_AR
   }
@@ -364,7 +377,9 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
       if (controller.signal.aborted || isAbortError(err)) {
         return
       }
-      logError('ChatRoom:SendMessage', err)
+      if (!isContentBlockedError(err)) {
+        logError('ChatRoom:SendMessage', err)
+      }
       const errorReason = extractSendErrorReason(err)
       updateMessage(roomId, tempId, {
         pending: false,
@@ -372,7 +387,11 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
         errorReason,
         uploadProgress: undefined,
       })
-      if (isUserBlockedError(err)) {
+      if (isTermsNotAcceptedError(err)) {
+        useTermsGateStore.getState().openFromActionError()
+      } else if (isContentBlockedError(err)) {
+        toastService.show({ kind: 'error', title: CONTENT_BLOCKED_FIELD_MESSAGE_AR })
+      } else if (isUserBlockedError(err)) {
         toastService.show({ kind: 'error', title: USER_BLOCKED_MESSAGE_AR })
         void refetch()
         void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
@@ -522,7 +541,9 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
       if (controller.signal.aborted || isAbortError(err)) {
         return
       }
-      logError('ChatRoom:RetryMessage', err)
+      if (!isContentBlockedError(err)) {
+        logError('ChatRoom:RetryMessage', err)
+      }
       const errorReason = extractSendErrorReason(err)
       updateMessage(roomId, msgId, {
         pending: false,
@@ -530,7 +551,11 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
         errorReason,
         uploadProgress: undefined,
       })
-      if (isUserBlockedError(err)) {
+      if (isTermsNotAcceptedError(err)) {
+        useTermsGateStore.getState().openFromActionError()
+      } else if (isContentBlockedError(err)) {
+        toastService.show({ kind: 'error', title: CONTENT_BLOCKED_FIELD_MESSAGE_AR })
+      } else if (isUserBlockedError(err)) {
         toastService.show({ kind: 'error', title: USER_BLOCKED_MESSAGE_AR })
         void refetch()
         void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })

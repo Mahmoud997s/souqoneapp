@@ -1,5 +1,6 @@
 import { normalizeOmaniPhoneDigits, isValidOmaniPhone } from './authValidation'
 import { UpdateProfilePayload } from '../api/users'
+import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from './termsAndContentErrors'
 
 export interface ProfileValidationInput {
   displayName: string
@@ -232,12 +233,16 @@ export function mapProfileBackendErrors(errorResponse: unknown): ProfileBackendE
 
   const data = (errorResponse as any)?.response?.data ?? errorResponse
 
-  // 1. Structured S7 fieldErrors: Array<{ field: string; message: string }>
+  // 1. Structured S7 fieldErrors: Array<{ field: string; message?: string; code?: string }>
   if (Array.isArray(data?.fieldErrors)) {
     for (const item of data.fieldErrors) {
       if (!item || typeof item !== 'object') continue
       const field = typeof item.field === 'string' ? item.field.trim() : ''
-      const message = typeof item.message === 'string' ? item.message.trim() : ''
+      const rawMessage = typeof item.message === 'string' ? item.message.trim() : ''
+      const message =
+        item.code === 'CONTENT_BLOCKED'
+          ? CONTENT_BLOCKED_FIELD_MESSAGE_AR
+          : rawMessage
       if (!message) continue
 
       if (field === 'displayName') {
@@ -246,7 +251,7 @@ export function mapProfileBackendErrors(errorResponse: unknown): ProfileBackendE
         result.fieldErrors.phone = message
       } else if (field === 'bio') {
         result.fieldErrors.bio = message
-      } else {
+      } else if (!result.nonFieldErrors.includes(message)) {
         result.nonFieldErrors.push(message)
       }
     }

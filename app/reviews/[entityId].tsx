@@ -32,6 +32,13 @@ import { getPublishRateLimitErrorMessage } from '../../src/utils/publishRateLimi
 import { getMutationErrorMessage } from '../../src/utils/listing-detail/getDetailErrorKind'
 import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../../src/utils/moderationErrors'
 import { ReportSheet } from '../../src/components/moderation'
+import { useTermsGateStore } from '../../src/store/termsGateStore'
+import {
+  CONTENT_BLOCKED_FIELD_MESSAGE_AR,
+  TERMS_NOT_ACCEPTED_MESSAGE_AR,
+  isContentBlockedError,
+  isTermsNotAcceptedError,
+} from '../../src/utils/termsAndContentErrors'
 
 export interface ReviewItem {
   id: string
@@ -62,6 +69,12 @@ function formatTime(iso: string) {
 }
 
 function extractReviewErrorMessage(err: unknown): string {
+  if (isTermsNotAcceptedError(err)) {
+    return TERMS_NOT_ACCEPTED_MESSAGE_AR
+  }
+  if (isContentBlockedError(err)) {
+    return CONTENT_BLOCKED_FIELD_MESSAGE_AR
+  }
   if (isUserBlockedError(err)) {
     return USER_BLOCKED_MESSAGE_AR
   }
@@ -152,6 +165,10 @@ export default function ReviewsScreen() {
     onError: (err: unknown) => {
       const msg = extractReviewErrorMessage(err)
       setSubmitError(msg)
+      if (isTermsNotAcceptedError(err)) {
+        useTermsGateStore.getState().openFromActionError()
+        return
+      }
       toastService.show({ kind: 'error', title: msg })
     },
   })

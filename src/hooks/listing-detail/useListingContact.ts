@@ -7,6 +7,11 @@ import { toastService } from '../../store/toastStore'
 import { useRequireAuth } from './useRequireAuth'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
 import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
+import { useTermsGateStore } from '../../store/termsGateStore'
+import {
+  TERMS_NOT_ACCEPTED_MESSAGE_AR,
+  isTermsNotAcceptedError,
+} from '../../utils/termsAndContentErrors'
 import type { ContactActionType } from '../../components/listing-detail/ContactActions'
 
 export type ContactEntityType =
@@ -38,6 +43,9 @@ export interface UseListingContactReturn {
 }
 
 function extractErrorMessage(err: any, fallback: string): string {
+  if (isTermsNotAcceptedError(err)) {
+    return TERMS_NOT_ACCEPTED_MESSAGE_AR
+  }
   if (isUserBlockedError(err)) {
     return USER_BLOCKED_MESSAGE_AR
   }
@@ -108,7 +116,9 @@ export function useListingContact(
     } catch (err: any) {
       const message = extractErrorMessage(err, 'تعذر فتح المحادثة')
       setError(message)
-      if (isUserBlockedError(err)) {
+      if (isTermsNotAcceptedError(err)) {
+        useTermsGateStore.getState().openFromActionError()
+      } else if (isUserBlockedError(err)) {
         toastService.show({ kind: 'error', title: message })
       }
     }

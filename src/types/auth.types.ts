@@ -12,7 +12,7 @@ export interface User {
   wilayaId?: number
   governorateRef?: { id: number; nameAr: string; nameEn?: string }
   wilayaRef?: { id: number; nameAr: string; nameEn?: string }
-  role: 'user' | 'admin'
+  role: 'USER' | 'ADMIN' | 'MODERATOR' | 'user' | 'admin'
   accountType?: 'private' | 'company'
   isVerified: boolean
   avatar?: string
@@ -23,6 +23,14 @@ export interface User {
   hasPassword?: boolean
   hasGoogle?: boolean
   hasApple?: boolean
+  termsAcceptedAt?: string | null
+  termsVersion?: string | null
+  currentTermsVersion?: string | null
+}
+
+export interface GoogleLoginPayload {
+  credential: string
+  acceptTerms?: boolean
 }
 
 export interface AppleLoginPayload {
@@ -33,6 +41,7 @@ export interface AppleLoginPayload {
     familyName?: string
   }
   authorizationCode?: string
+  acceptTerms?: boolean
 }
 
 export interface AuthResponse {
@@ -61,6 +70,7 @@ export interface RegisterDto {
   governorateId?: number
   wilayaId?: number
   accountType?: 'private' | 'company'
+  acceptTerms?: boolean
 }
 
 export interface ResetPasswordDto {

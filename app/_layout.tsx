@@ -23,6 +23,9 @@ import { usersApi } from '../src/api/users'
 import { NavVisibilityProvider } from '../src/context/NavVisibilityContext'
 import { GlobalSocketHandler } from '../src/components/GlobalSocketHandler'
 import { GlobalToast } from '../src/components/ui/GlobalToast'
+import { TermsAcceptanceModal } from '../src/components/moderation'
+import { useTermsGateStore } from '../src/store/termsGateStore'
+import { needsTermsAcceptance } from '../src/utils/termsAndContentErrors'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { ChatSyncService } from '../src/services/ChatSyncService'
@@ -54,7 +57,7 @@ export default function RootLayout() {
     Almarai_800ExtraBold,
   })
 
-  const { isLoggedIn, isGuest, isLoading, initialize } = useAuthStore()
+  const { user, isLoggedIn, isGuest, isLoading, initialize } = useAuthStore()
   const isBlocked = useBlockedStore((s) => s.isBlocked)
   const segments = useSegments()
   const router = useRouter()
@@ -167,6 +170,15 @@ export default function RootLayout() {
     }
   }, [isLoggedIn, isGuest, isLoading, fontsLoaded, segments, isBlocked, pathname, globalParams])
 
+  useEffect(() => {
+    if (!isLoggedIn || isLoading || isBlocked) return
+    const currentSegments = segments as readonly string[]
+    if (currentSegments[0] === '(auth)') return
+    if (needsTermsAcceptance(user) && user?.currentTermsVersion) {
+      useTermsGateStore.getState().openFromStartup(user.currentTermsVersion)
+    }
+  }, [isLoggedIn, isLoading, isBlocked, segments, user?.termsVersion, user?.currentTermsVersion])
+
   if (!rtlReady || !fontsLoaded || isLoading) return null
 
   return (
@@ -187,6 +199,7 @@ export default function RootLayout() {
               />
             </Stack>
             <GlobalToast />
+            <TermsAcceptanceModal />
           </BottomSheetModalProvider>
         </NavVisibilityProvider>
       </QueryClientProvider>
