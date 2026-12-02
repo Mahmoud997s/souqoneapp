@@ -17,7 +17,7 @@ export const REPORT_ALREADY_REPORTED_AR = 'سبق وبلّغت عن هذا ال�
 export const REPORT_SUCCESS_AR = 'تم إرسال البلاغ بنجاح، سيراجعه فريقنا قريباً'
 export const BLOCK_CONFIRM_TITLE_AR = 'حظر هذا المستخدم؟'
 export const BLOCK_CONFIRM_MESSAGE_AR =
-  'لن تتمكن من مراسلة هذا المستخدم أو رؤية إعلاناته، ولن يتمكن هو من مراسلتك أو تقييمك.'
+  'لن يتمكن هذا المستخدم من مراسلتك أو تقييمك، وستُزال إعلاناته من القوائم ومحادثاتك.'
 
 function asHttpError(err: unknown): HttpLikeError {
   if (!err || typeof err !== 'object') return {}

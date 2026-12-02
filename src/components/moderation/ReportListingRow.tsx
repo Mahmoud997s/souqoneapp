@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { router, useRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
@@ -25,20 +25,9 @@ export function ReportListingRow({
   redirectPath,
   isOwner,
 }: ReportListingRowProps) {
-  const isLoggedIn = useAuthStore((s) => Boolean(s?.isLoggedIn || s?.user))
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
+  const router = useRouter()
   const [sheetVisible, setSheetVisible] = useState(false)
-
-  let navRouter: Pick<typeof router, 'push'> = router
-  try {
-    if (typeof useRouter === 'function') {
-      const r = useRouter()
-      if (r && typeof r.push === 'function') {
-        navRouter = r
-      }
-    }
-  } catch {
-    // fallback to module router
-  }
 
   if (isOwner || !listingId) {
     return null
@@ -46,7 +35,7 @@ export function ReportListingRow({
 
   const handlePress = () => {
     if (!isLoggedIn) {
-      navRouter.push(loginRoute(redirectPath) as Parameters<typeof router.push>[0])
+      router.push(loginRoute(redirectPath) as Parameters<typeof router.push>[0])
       return
     }
     setSheetVisible(true)

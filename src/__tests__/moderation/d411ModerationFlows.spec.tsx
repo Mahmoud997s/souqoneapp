@@ -8,6 +8,7 @@ import { ModerationHiddenBanner } from '../../components/moderation/ModerationHi
 import { ChatBlockedBanner } from '../../components/chat/ChatBlockedBanner'
 import { OwnerCardActions } from '../../components/profile/my-listings/OwnerCardActions'
 import { normalizeAndMerge } from '../../utils/normalizeAndMerge'
+import { BLOCK_CONFIRM_MESSAGE_AR } from '../../utils/moderationErrors'
 import { moderationApi } from '../../api/moderation'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
@@ -298,5 +299,24 @@ describe('D-411 Moderation UI Placements, Hidden Badges, Chat Blocked Banner & R
       kind: 'error',
       title: expect.stringContaining('حظر'),
     })
+  })
+
+  it('6. ReportListingRow uses plain useRouter() and real useAuthStore((s) => s.isLoggedIn) without test-mock fallbacks, and block wording is honest', () => {
+    const repoRoot = path.resolve(__dirname, '..', '..', '..')
+    const rowSrc = fs.readFileSync(
+      path.join(repoRoot, 'src', 'components', 'moderation', 'ReportListingRow.tsx'),
+      'utf8'
+    )
+    expect(rowSrc).toContain('useAuthStore((s) => s.isLoggedIn)')
+    expect(rowSrc).toContain('const router = useRouter()')
+    expect(rowSrc).not.toContain('typeof useRouter')
+    expect(rowSrc).not.toContain('try {')
+    expect(rowSrc).not.toContain('s?.')
+
+    expect(BLOCK_CONFIRM_MESSAGE_AR).toContain('مراسلتك')
+    expect(BLOCK_CONFIRM_MESSAGE_AR).toContain('تقييمك')
+    expect(BLOCK_CONFIRM_MESSAGE_AR).toContain('القوائم')
+    expect(BLOCK_CONFIRM_MESSAGE_AR).toContain('محادثاتك')
+    expect(BLOCK_CONFIRM_MESSAGE_AR).not.toContain('رؤية إعلاناته')
   })
 })

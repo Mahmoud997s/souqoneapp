@@ -2,7 +2,7 @@ import React from 'react'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ChatRoom } from '../../types/listing.types'
-import { USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
+import { BLOCK_CONFIRM_MESSAGE_AR, USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
 
 jest.setTimeout(25000)
 
@@ -258,6 +258,7 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
     expect(mockConfirm).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'حظر هذا المستخدم؟',
+        message: BLOCK_CONFIRM_MESSAGE_AR,
       })
     )
     const confirmCb = mockConfirm.mock.calls[0][0].onConfirm as () => Promise<void>

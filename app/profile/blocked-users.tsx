@@ -58,7 +58,7 @@ export default function BlockedUsersScreen() {
     if (unblockingId !== null) return
     toastService.confirm({
       title: 'إلغاء حظر هذا المستخدم؟',
-      message: `هل تريد إلغاء حظر «${userItem.displayName}»؟ سيتمكن من مراسلتك ورؤية إعلاناتك مجدداً.`,
+      message: `هل تريد إلغاء حظر «${userItem.displayName}»؟ سيتمكن من مراسلتك وتقييمك وستعود إعلاناته للظهور في القوائم.`,
       intent: 'primary',
       confirmLabel: 'إلغاء الحظر',
       cancelLabel: 'إلغاء',
