@@ -35,6 +35,7 @@ import {
   extractContentBlockedInfo,
   isTermsRequiredError,
 } from '../../src/utils/termsAndContentErrors'
+import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
 
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets()
@@ -89,6 +90,7 @@ export default function RegisterScreen() {
     const nextErrors: Record<string, string> = { ...valResult.errors }
     if (!acceptTerms) {
       nextErrors.terms = TERMS_REQUIRED_MESSAGE_AR
+      notifyTermsConsentRequired()
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -383,6 +385,8 @@ export default function RegisterScreen() {
             title="إنشاء الحساب"
             onPress={handleRegister}
             loading={loading}
+            visuallyDisabled={!acceptTerms}
+            testID="register-submit-btn"
           />
         </View>
       </KeyboardAvoidingView>
