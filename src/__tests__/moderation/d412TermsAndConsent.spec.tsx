@@ -17,6 +17,7 @@ import {
   TERMS_REQUIRED_MESSAGE_AR,
   TERMS_VERSION_MISMATCH_MESSAGE_AR,
 } from '../../utils/termsAndContentErrors'
+import { AUTH_COPY } from '../../constants/authMessages'
 import { GoogleSignin, isSuccessResponse, isGoogleSignInAvailable } from '../../services/googleAuth'
 
 const mockRouterReplace = jest.fn()
@@ -148,27 +149,27 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
 
   async function fillValidRegisterForm(screen: Awaited<ReturnType<typeof render>>) {
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل اسمك الكامل الثلاثي'),
+      screen.getByPlaceholderText(AUTH_COPY.register.displayNamePlaceholder),
       'سالم الحارثي'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل اسم المستخدم بالإنجليزية (بدون مسافات)'),
+      screen.getByPlaceholderText(AUTH_COPY.register.usernamePlaceholder),
       'salemalharthi'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل بريدك الإلكتروني'),
+      screen.getByPlaceholderText(AUTH_COPY.register.emailPlaceholder),
       'salem@example.com'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل رقم هاتفك (يبدأ بـ 9 أو 7)'),
+      screen.getByPlaceholderText(AUTH_COPY.register.phonePlaceholder),
       '91234567'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل كلمة مرور قوية'),
+      screen.getByPlaceholderText(AUTH_COPY.register.passwordPlaceholder),
       'StrongPass1'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أعد إدخال كلمة المرور للتأكيد'),
+      screen.getByPlaceholderText(AUTH_COPY.register.confirmPasswordPlaceholder),
       'StrongPass1'
     )
   }
@@ -326,7 +327,7 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
         })
 
       const screen = await render(<LoginScreen />)
-      await fireEvent.press(screen.getByText('متابعة باستخدام Google'))
+      await fireEvent.press(screen.getByText(AUTH_COPY.login.googleButton))
 
       await waitFor(() => {
         expect(screen.getByTestId('oauth-terms-modal')).toBeTruthy()

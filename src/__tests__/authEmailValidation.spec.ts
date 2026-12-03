@@ -7,7 +7,9 @@ import {
   validateResetPassword,
   createUnicodeCfRegex,
   UNICODE_CF_FALLBACK_PATTERN,
+  SERVER_EMAIL_ERROR,
 } from '../utils/authValidation'
+import { AUTH_VALIDATION_MESSAGES } from '../constants/authMessages'
 
 describe('AUTH-4A-1 Mobile Email Validation & Normalization', () => {
   // Unicode category Cf formatting characters:
@@ -115,7 +117,7 @@ describe('AUTH-4A-1 Mobile Email Validation & Normalization', () => {
   })
 
   describe('Form Validation Integration (All 4 Auth Screens)', () => {
-    const SERVER_ERROR_MSG = 'البريد الإلكتروني غير صالح'
+    const SERVER_ERROR_MSG = SERVER_EMAIL_ERROR
 
     describe('1. validateLogin', () => {
       it('accepts email with leading U+200F without error', () => {
@@ -148,7 +150,7 @@ describe('AUTH-4A-1 Mobile Email Validation & Normalization', () => {
 
       it('shows empty error when email is blank', () => {
         const res = validateLogin({ email: '   ', password: 'Password123!' })
-        expect(res.errors.email).toBe('يرجى إدخال البريد الإلكتروني')
+        expect(res.errors.email).toBe(AUTH_VALIDATION_MESSAGES.emailEmpty)
         expect(res.isValid).toBe(false)
       })
     })
@@ -214,7 +216,7 @@ describe('AUTH-4A-1 Mobile Email Validation & Normalization', () => {
 
       it('shows custom empty message when email is empty', () => {
         const res = validateForgotPassword('')
-        expect(res.errors.email).toBe('يرجى إدخال البريد الإلكتروني المسجل')
+        expect(res.errors.email).toBe(AUTH_VALIDATION_MESSAGES.forgotEmailEmpty)
         expect(res.isValid).toBe(false)
       })
     })
