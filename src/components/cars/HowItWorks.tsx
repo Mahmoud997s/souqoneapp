@@ -25,7 +25,7 @@ export const HowItWorks = () => {
 
   return (
     <HowItWorksCard
-      title="كيف تستخدم سوق وان للسيارات؟"
+      title="كيف تستخدم سوق ون للسيارات؟"
       subTitle="3 خطوات بسيطة لبيع وشراء سيارتك"
       steps={steps}
     />

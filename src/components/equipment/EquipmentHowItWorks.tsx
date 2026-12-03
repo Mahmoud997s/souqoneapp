@@ -25,7 +25,7 @@ export function EquipmentHowItWorks() {
 
   return (
     <HowItWorksCard
-      title="كيف تستخدم سوق وان للمعدات؟"
+      title="كيف تستخدم سوق ون للمعدات؟"
       subTitle="3 خطوات بسيطة لبيع وإيجار معدتك أو طلب مشغل"
       steps={steps}
     />

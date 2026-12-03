@@ -25,7 +25,7 @@ const STEPS: HowItWorksStep[] = [
 export const PartsHowItWorks = () => {
   return (
     <HowItWorksCard
-      title="كيف تستخدم سوق وان لقطع الغيار؟"
+      title="كيف تستخدم سوق ون لقطع الغيار؟"
       subTitle="3 خطوات بسيطة للحصول على قطعة الغيار المناسبة لسيارتك"
       steps={STEPS}
     />
