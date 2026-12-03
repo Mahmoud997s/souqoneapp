@@ -148,7 +148,6 @@ export default function ForgotPasswordScreen() {
               testID="forgot-email-input"
               label={AUTH_COPY.forgot.emailLabel}
               labelStyle="notched"
-              labelBackground={Colors.surfaceAlt}
               iconRight="mail-outline"
               value={email}
               onChangeText={(v) => {

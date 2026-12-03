@@ -14,12 +14,15 @@ export interface GlassButtonBarProps {
 const BAR_PADDING = Spacing.space1
 const BAR_RADIUS = Radius.lg
 const BAR_WASH_OPACITY = 0.72
+/** D-420 Item 2: hairline stroke (~0.5pt) with lighter cool-neutral border token than Colors.border. */
+export const GLASS_BUTTON_BAR_BORDER_WIDTH = StyleSheet.hairlineWidth
+export const GLASS_BUTTON_BAR_BORDER_COLOR = Colors.slateSoftBorder
 
 /**
- * Reusable thin glass capsule wrapping primary and secondary auth buttons (D-419 Item 2).
+ * Reusable thin glass capsule wrapping primary and secondary auth buttons (D-419 Item 2 / D-420 Item 2).
  * Built on `GlassSurface` with explicit `washColor` and `washOpacity`, zero opacity < 1 ancestors,
  * 4pt capsule padding (`Spacing.space1`), `Radius.lg` (16 = inner `Radius.md` 12 + 4pt padding),
- * 1px border, and very light elevation shadow.
+ * hairline border (`Colors.slateSoftBorder`), and very light elevation shadow.
  */
 export function GlassButtonBar({
   children,
@@ -44,8 +47,8 @@ export function GlassButtonBar({
 const s = StyleSheet.create({
   outer: {
     borderRadius: BAR_RADIUS,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderWidth: GLASS_BUTTON_BAR_BORDER_WIDTH,
+    borderColor: GLASS_BUTTON_BAR_BORDER_COLOR,
     backgroundColor: Colors.transparent,
     overflow: 'hidden',
     padding: BAR_PADDING,

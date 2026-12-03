@@ -176,7 +176,6 @@ export default function ResetPasswordScreen() {
               testID="reset-email-input"
               label={AUTH_COPY.reset.emailLabel}
               labelStyle="notched"
-              labelBackground={Colors.surfaceAlt}
               iconRight="mail-outline"
               value={email}
               onChangeText={(v) => {
@@ -202,7 +201,6 @@ export default function ResetPasswordScreen() {
               testID="reset-code-input"
               label={AUTH_COPY.reset.codeLabel}
               labelStyle="notched"
-              labelBackground={Colors.surfaceAlt}
               iconRight="shield-checkmark-outline"
               value={code}
               onChangeText={(v) => {
@@ -228,7 +226,6 @@ export default function ResetPasswordScreen() {
               testID="reset-password-input"
               label={AUTH_COPY.reset.newPasswordLabel}
               labelStyle="notched"
-              labelBackground={Colors.surfaceAlt}
               iconRight="lock-closed-outline"
               iconLeft={showPw ? 'eye' : 'eye-off'}
               onIconLeftPress={() => setShowPw((v) => !v)}
@@ -258,7 +255,6 @@ export default function ResetPasswordScreen() {
               testID="reset-confirm-input"
               label={AUTH_COPY.reset.confirmPasswordLabel}
               labelStyle="notched"
-              labelBackground={Colors.surfaceAlt}
               iconRight="lock-closed-outline"
               iconLeft={showCPw ? 'eye' : 'eye-off'}
               onIconLeftPress={() => setShowCPw((v) => !v)}

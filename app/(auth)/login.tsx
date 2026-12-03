@@ -433,7 +433,6 @@ export default function LoginScreen() {
               testID="login-email-input"
               label={AUTH_COPY.login.emailLabel}
               labelStyle="notched"
-              labelBackground={Colors.surfaceAlt}
               iconRight="mail-outline"
               value={email}
               onChangeText={(v) => {
@@ -459,7 +458,6 @@ export default function LoginScreen() {
               testID="login-password-input"
               label={AUTH_COPY.login.passwordLabel}
               labelStyle="notched"
-              labelBackground={Colors.surfaceAlt}
               iconRight="lock-closed-outline"
               iconLeft={showPw ? 'eye' : 'eye-off'}
               onIconLeftPress={() => setShowPw((v) => !v)}

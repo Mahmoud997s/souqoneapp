@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { View, Text, StyleSheet, Animated, Easing, Dimensions } from 'react-native'
-import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
+import { AuthLogoDisc } from '../src/components/auth/AuthLogoDisc'
+import { AUTH_CLASS_PRESETS } from '../src/components/auth/authLayoutMetrics'
+import { AUTH_COPY } from '../src/constants/authMessages'
 import { useAuthStore } from '../src/store/authStore'
-import { Gradients } from '../src/constants/gradients'
 import { Colors } from '../src/constants/colors'
 
-const { width, height } = Dimensions.get('window')
+const { height } = Dimensions.get('window')
 
 export default function SplashScreen() {
   const { isLoggedIn } = useAuthStore()
@@ -99,13 +100,13 @@ export default function SplashScreen() {
       {/* Center Logo Section */}
       <View style={s.centerSection}>
         <Animated.View style={[s.logoContainer, { opacity: logoOpacity, transform: [{ scale: logoScale }] }]}>
-          <View style={s.logoBox}>
-            <Image
-              source={require('../assets/logo.png')}
-              style={s.appIcon}
-              contentFit="contain"
-            />
-          </View>
+          <AuthLogoDisc
+            variant="logo"
+            size={AUTH_CLASS_PRESETS.regular.logoDiscSize}
+            imageSize={AUTH_CLASS_PRESETS.regular.logoImageSize}
+            accessibilityLabel={AUTH_COPY.common.brandName}
+            testID="splash-logo-disc"
+          />
         </Animated.View>
 
         <Animated.View style={{ opacity: textOpacity, transform: [{ translateY: textTranslateY }], alignItems: 'center', marginTop: 12 }}>
@@ -137,25 +138,6 @@ const s = StyleSheet.create({
   logoContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logoBox: {
-    width: 88,
-    height: 88,
-    borderRadius: 22,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 3,
-  },
-  appIcon: { 
-    width: 60, 
-    height: 60, 
   },
   brandTitle: {
     fontFamily: 'Almarai_800ExtraBold',

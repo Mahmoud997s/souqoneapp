@@ -11,13 +11,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { GlassNavBar } from '../ui/GlassNavBar'
+import {
+  FloatingGlassTopBar,
+  getFloatingTopBarContentPaddingTop,
+} from '../navigation/FloatingGlassTopBar'
 import {
   WizardStickyFooter,
   WIZARD_STICKY_FOOTER_CONTENT_HEIGHT,
 } from '../ui/WizardStickyFooter'
 import { WizardKeyboardScrollView } from '../wizard/WizardKeyboardScrollView'
-import { getWizardContentPaddingTop } from '../../utils/wizardHelpers'
 import { useAuthLayoutMetrics, type AuthClassMetrics } from './authLayoutMetrics'
 
 export interface AuthScreenShellProps {
@@ -60,7 +62,7 @@ export function AuthScreenShell({
   const metrics = useAuthLayoutMetrics(hasTopBar)
 
   const contentPaddingTop = hasTopBar
-    ? getWizardContentPaddingTop(insets.top)
+    ? getFloatingTopBarContentPaddingTop(insets.top)
     : insets.top + metrics.sectionGap
 
   const contentPaddingBottom = stickyFooter
@@ -77,11 +79,11 @@ export function AuthScreenShell({
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
       {topBarTitle ? (
-        <GlassNavBar
+        <FloatingGlassTopBar
           testID={`${testID}-top-bar`}
           title={topBarTitle}
-          paddingTop={insets.top}
-          onBackPress={onBackPress ?? (() => router.back())}
+          topInset={insets.top}
+          onBack={onBackPress ?? (() => router.back())}
         />
       ) : null}
 

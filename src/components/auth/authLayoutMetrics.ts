@@ -9,7 +9,7 @@
 import { useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Spacing } from '../../constants/spacing'
-import { WIZARD_GLASS_HEADER_HEIGHT } from '../../utils/wizardHelpers'
+import { FLOATING_TOP_BAR_OCCUPIED_HEIGHT } from '../navigation/FloatingGlassTopBar'
 
 export type AuthSizeClass = 'compact' | 'regular' | 'tall'
 
@@ -111,7 +111,7 @@ export function computeAuthLayoutMetrics(params: {
   bottomInset: number
   hasTopBar: boolean
 }): AuthClassMetrics {
-  const topBarHeight = params.hasTopBar ? WIZARD_GLASS_HEADER_HEIGHT : 0
+  const topBarHeight = params.hasTopBar ? FLOATING_TOP_BAR_OCCUPIED_HEIGHT : 0
   const availableHeight = Math.max(
     0,
     params.windowHeight - params.topInset - params.bottomInset - topBarHeight
