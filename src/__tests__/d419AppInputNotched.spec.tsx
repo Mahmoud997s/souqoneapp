@@ -164,4 +164,44 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
     )
     expect(screen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.error)
   })
+
+  it('(D-420 Item 1) keeps notched wrap backgroundColor equal to labelBackground in rest, focus, error, and custom bg', async () => {
+    const screen = await render(
+      <AppInput
+        testID="notch-cut"
+        label="البريد الإلكتروني"
+        labelStyle="notched"
+        value=""
+        onChangeText={jest.fn()}
+      />
+    )
+
+    const wrapRest = StyleSheet.flatten(screen.getByTestId('notch-cut-wrap').props.style)
+    const labelRest = StyleSheet.flatten(screen.getByTestId('notch-cut-notched-label').props.style)
+    expect(wrapRest.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(labelRest.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(wrapRest.backgroundColor).toBe(labelRest.backgroundColor)
+
+    await fireEvent(screen.getByTestId('notch-cut'), 'focus')
+    const wrapFocused = StyleSheet.flatten(screen.getByTestId('notch-cut-wrap').props.style)
+    expect(wrapFocused.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(wrapFocused.borderColor).toBe(Colors.primary)
+
+    await screen.rerender(
+      <AppInput
+        testID="notch-cut"
+        label="البريد الإلكتروني"
+        labelStyle="notched"
+        labelBackground={Colors.homeBg}
+        error="خطأ"
+        value=""
+        onChangeText={jest.fn()}
+      />
+    )
+    const wrapErr = StyleSheet.flatten(screen.getByTestId('notch-cut-wrap').props.style)
+    const labelErr = StyleSheet.flatten(screen.getByTestId('notch-cut-notched-label').props.style)
+    expect(wrapErr.backgroundColor).toBe(Colors.homeBg)
+    expect(labelErr.backgroundColor).toBe(Colors.homeBg)
+    expect(wrapErr.borderColor).toBe(Colors.error)
+  })
 })

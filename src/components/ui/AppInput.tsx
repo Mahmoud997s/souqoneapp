@@ -104,14 +104,15 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
 
     const fieldContent = (
       <View
+        testID={isNotched && rest.testID ? `${rest.testID}-wrap` : undefined}
         style={[
           s.inputWrap,
-          isNotched && s.inputWrapNotched,
+          isNotched && [s.inputWrapNotched, { backgroundColor: labelBackground }],
           glass && s.inputWrapGlass,
           { minHeight: inputHeight, height: rest.multiline ? 'auto' : inputHeight },
           rest.multiline && { minHeight: 92, paddingVertical: Platform.OS === 'ios' ? 10 : 6 },
-          focused && (glass ? s.inputFocusedGlass : s.inputFocused),
-          error ? s.inputError : null,
+          focused && (glass ? s.inputFocusedGlass : isNotched ? s.inputFocusedNotched : s.inputFocused),
+          error ? (isNotched ? s.inputErrorNotched : s.inputError) : null,
           rest.editable === false && { opacity: 0.6, backgroundColor: Colors.neutralBorder },
           inputWrapStyle,
         ]}
@@ -335,7 +336,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   inputWrapNotched: {
-    backgroundColor: Colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.slateBorderStrong,
@@ -349,12 +349,18 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
     backgroundColor: Colors.white,
   },
+  inputFocusedNotched: {
+    borderColor: Colors.primary,
+  },
   inputFocusedGlass: {
     borderColor: Colors.primary,
   },
   inputError: {
     borderColor: Colors.error,
     backgroundColor: Colors.dangerBg,
+  },
+  inputErrorNotched: {
+    borderColor: Colors.error,
   },
   iconRight: {
     position: 'absolute',

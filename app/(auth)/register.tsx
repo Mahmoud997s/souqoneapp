@@ -238,7 +238,6 @@ export default function RegisterScreen() {
             testID="register-name-input"
             label={AUTH_COPY.register.displayNameLabel}
             labelStyle="notched"
-            labelBackground={Colors.surfaceAlt}
             iconRight="person-outline"
             value={displayName}
             onChangeText={(v) => {
@@ -261,7 +260,6 @@ export default function RegisterScreen() {
             testID="register-username-input"
             label={AUTH_COPY.register.usernameLabel}
             labelStyle="notched"
-            labelBackground={Colors.surfaceAlt}
             iconRight="at-outline"
             value={username}
             onChangeText={(v) => {
@@ -286,7 +284,6 @@ export default function RegisterScreen() {
             testID="register-email-input"
             label={AUTH_COPY.register.emailLabel}
             labelStyle="notched"
-            labelBackground={Colors.surfaceAlt}
             iconRight="mail-outline"
             value={email}
             onChangeText={(v) => {
@@ -407,7 +404,6 @@ export default function RegisterScreen() {
             testID="register-password-input"
             label={AUTH_COPY.register.passwordLabel}
             labelStyle="notched"
-            labelBackground={Colors.surfaceAlt}
             iconRight="lock-closed-outline"
             iconLeft={showPw ? 'eye' : 'eye-off'}
             onIconLeftPress={() => setShowPw((v) => !v)}
@@ -437,7 +433,6 @@ export default function RegisterScreen() {
             testID="register-confirm-input"
             label={AUTH_COPY.register.confirmPasswordLabel}
             labelStyle="notched"
-            labelBackground={Colors.surfaceAlt}
             iconRight="lock-closed-outline"
             iconLeft={showCPw ? 'eye' : 'eye-off'}
             onIconLeftPress={() => setShowCPw((v) => !v)}
@@ -509,7 +504,7 @@ const s = StyleSheet.create({
   },
   phoneWrap: {
     height: PHONE_INPUT_HEIGHT,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceAlt,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.slateBorderStrong,
@@ -522,7 +517,6 @@ const s = StyleSheet.create({
   },
   phoneWrapError: {
     borderColor: Colors.error,
-    backgroundColor: Colors.dangerBg,
   },
   phoneIconStart: {
     position: 'absolute',
