@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
   View,
   Text,
@@ -6,7 +6,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native'
@@ -15,9 +14,17 @@ import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import * as SecureStore from 'expo-secure-store'
 import { Colors } from '../../src/constants/colors'
-import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
+import { Radius } from '../../src/constants/radius'
+import { Spacing } from '../../src/constants/spacing'
 import { AppButton } from '../../src/components/ui/AppButton'
+import { AppInput } from '../../src/components/ui/AppInput'
 import { GoogleIcon } from '../../src/components/ui/GoogleIcon'
+import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
+import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
+import {
+  FloatingGlassTopBar,
+  getFloatingTopBarContentPaddingTop,
+} from '../../src/components/navigation/FloatingGlassTopBar'
 import { authApi } from '../../src/api/auth'
 import { usersApi, DeleteAccountPayload } from '../../src/api/users'
 import { useAuthStore } from '../../src/store/authStore'
@@ -39,10 +46,26 @@ import {
   AppleAuthError,
 } from '../../src/services/appleAuth'
 
+/** Action button (46) + GlassButtonBar vertical padding (4 * 2) = 54pt. */
+export const DELETE_ACCOUNT_BAR_OUTER_HEIGHT = 46 + Spacing.space1 * 2
+/** Breathing space between the last scrolled field/helper and the pinned GlassButtonBar. */
+export const DELETE_ACCOUNT_SCROLL_BOTTOM_GAP = Spacing.space6
+
+export function computeDeleteAccountBarBottom(bottomInset: number): number {
+  return Math.max(bottomInset, Spacing.space4) + Spacing.space3
+}
+
+export function computeDeleteAccountScrollPaddingBottom(bottomInset: number): number {
+  return (
+    computeDeleteAccountBarBottom(bottomInset) +
+    DELETE_ACCOUNT_BAR_OUTER_HEIGHT +
+    DELETE_ACCOUNT_SCROLL_BOTTOM_GAP
+  )
+}
+
 export default function DeleteAccountScreen() {
   const insets = useSafeAreaInsets()
   const user = useAuthStore((s) => s.user)
-  const updateUser = useAuthStore((s) => s.updateUser)
   const { cancelling, handleCancelDeletion } = useAccountDeletion()
 
   // Initial Fetch & Loading State
@@ -259,38 +282,32 @@ export default function DeleteAccountScreen() {
     )
   }
 
+  const barBottom = computeDeleteAccountBarBottom(insets.bottom)
+  const scrollPaddingTop = getFloatingTopBarContentPaddingTop(insets.top)
+  const scrollPaddingBottom = computeDeleteAccountScrollPaddingBottom(insets.bottom)
+
   return (
     <KeyboardAvoidingView
       style={s.keyboardAvoid}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={s.root}>
-        {/* ── Fixed Navigation Bar ── */}
-        <GlassNavBar
+        {/* ── Floating Glass Top Bar (trailing actions omitted intentionally on destructive screen) ── */}
+        <FloatingGlassTopBar
+          testID="delete-account-top-bar"
           title="حذف الحساب"
-          paddingTop={insets.top}
-          onBackPress={() => router.back()}
-          actions={[
-            {
-              icon: 'chatbubble-outline',
-              onPress: () => router.push('/(tabs)/chat' as any),
-              accessibilityLabel: 'الرسائل والمحادثات',
-            },
-            {
-              icon: 'notifications-outline',
-              onPress: () => router.push('/profile/notifications' as any),
-              accessibilityLabel: 'الإشعارات',
-            },
-          ]}
+          topInset={insets.top}
+          onBack={() => router.back()}
         />
 
         <ScrollView
+          testID="delete-account-scroll"
           style={s.scrollView}
           contentContainerStyle={[
             s.contentContainer,
             {
-              paddingTop: insets.top + 66,
-              paddingBottom: 24,
+              paddingTop: scrollPaddingTop,
+              paddingBottom: scrollPaddingBottom,
             },
           ]}
           showsVerticalScrollIndicator={false}
@@ -303,27 +320,30 @@ export default function DeleteAccountScreen() {
               <ActivityIndicator size="large" color={Colors.primary} />
             </View>
           ) : initialError ? (
-            /* ── Error State ── */
-            <View style={s.cardGroup}>
-              <Text style={s.errorTitle}>تعذر تحميل بيانات الحساب</Text>
-              <Text style={s.errorSubtitle}>تحقق من الاتصال وحاول مرة أخرى</Text>
-              <AppButton
-                title="إعادة المحاولة"
-                variant="outline"
-                size="sm"
-                onPress={fetchInitialData}
-                style={s.retryBtn}
-              />
+            /* ── Error State (Flat, no card) ── */
+            <View testID="delete-account-error-state" style={s.errorState}>
+              <View style={s.hairline} />
+              <View style={s.errorStateBody}>
+                <Text style={s.errorTitle}>تعذر تحميل بيانات الحساب</Text>
+                <Text style={s.errorSubtitle}>تحقق من الاتصال وحاول مرة أخرى</Text>
+                <AppButton
+                  title="إعادة المحاولة"
+                  variant="outline"
+                  size="sm"
+                  onPress={fetchInitialData}
+                  style={s.retryBtn}
+                />
+              </View>
+              <View style={s.hairline} />
             </View>
           ) : isScheduled ? (
-            /* ── State: Scheduled For Deletion ── */
+            /* ── State: Scheduled For Deletion (Flat, no card) ── */
             <>
-              {/* Orange Scheduled Card */}
-              <View style={s.scheduledCard}>
-                <View style={s.scheduledIconWrap}>
-                  <Ionicons name="time-outline" size={22} color={Colors.orangePrimary} />
+              <View testID="delete-account-scheduled-row" style={s.scheduledRow}>
+                <View style={s.leadingIconCol}>
+                  <Ionicons name="time-outline" size={20} color={Colors.orangePrimary} />
                 </View>
-                <View style={s.scheduledTextWrap}>
+                <View style={s.bannerTextCol}>
                   <Text style={s.scheduledTitle}>حسابك مجدول للحذف</Text>
                   <Text style={s.scheduledDate}>
                     {formatDeletionDate(user?.deletionScheduledAt)}
@@ -335,52 +355,53 @@ export default function DeleteAccountScreen() {
               </View>
 
               {/* What happens after deletion */}
-              <View style={s.sectionWrap}>
-                <Text style={s.sectionHeaderTitle}>ماذا سيحدث بعد الموعد</Text>
-                <View style={s.listCardGroup}>
-                  {/* Row 3 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="person-remove-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      بعد انتهاء المهلة تُحذف بياناتك الشخصية (الاسم والإيميل ورقم الهاتف والصور وبيانات التواصل والموقع) ولا يمكن استرجاعها.
-                    </Text>
-                  </View>
-                  <View style={s.rowDivider} />
+              <Text style={s.sectionHeaderTitle}>ماذا سيحدث بعد الموعد</Text>
+              <View testID="delete-account-scheduled-list" style={s.flatList}>
+                <View style={s.hairline} />
 
-                  {/* Row 4 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="chatbubbles-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      الرسائل التي أرسلتها تبقى ظاهرة للطرف الآخر باسم «مستخدم محذوف».
-                    </Text>
+                {/* Row 3 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="person-remove-outline" size={18} color={Colors.slateBody} />
                   </View>
-                  <View style={s.rowDivider} />
-
-                  {/* Row 5 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="card-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      لن يتم استرداد قيمة أي اشتراك أو خدمة مدفوعة، وتُحفظ سجلات الدفع وفق المتطلبات المحاسبية والقانونية في سلطنة عُمان.
-                    </Text>
-                  </View>
+                  <Text style={s.rowText}>
+                    بعد انتهاء المهلة تُحذف بياناتك الشخصية (الاسم والإيميل ورقم الهاتف والصور وبيانات التواصل والموقع) ولا يمكن استرجاعها.
+                  </Text>
                 </View>
+                <View style={s.hairline} />
+
+                {/* Row 4 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="chatbubbles-outline" size={18} color={Colors.slateBody} />
+                  </View>
+                  <Text style={s.rowText}>
+                    الرسائل التي أرسلتها تبقى ظاهرة للطرف الآخر باسم «مستخدم محذوف».
+                  </Text>
+                </View>
+                <View style={s.hairline} />
+
+                {/* Row 5 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="card-outline" size={18} color={Colors.slateBody} />
+                  </View>
+                  <Text style={s.rowText}>
+                    لن يتم استرداد قيمة أي اشتراك أو خدمة مدفوعة، وتُحفظ سجلات الدفع وفق المتطلبات المحاسبية والقانونية في سلطنة عُمان.
+                  </Text>
+                </View>
+                <View style={s.hairline} />
               </View>
             </>
           ) : (
-            /* ── State: Not Scheduled ── */
+            /* ── State: Not Scheduled (Flat, no card) ── */
             <>
-              {/* Red Warning Banner */}
-              <View style={s.warningBanner}>
-                <View style={s.warningIconWrap}>
-                  <Ionicons name="warning" size={22} color={Colors.error} />
+              {/* Flat Warning Row */}
+              <View testID="delete-account-warning-row" style={s.warningRow}>
+                <View style={s.leadingIconCol}>
+                  <Ionicons name="warning-outline" size={20} color={Colors.error} />
                 </View>
-                <View style={s.warningTextWrap}>
+                <View style={s.bannerTextCol}>
                   <Text style={s.warningTitle}>
                     حذف الحساب إجراء لا يمكن التراجع عنه بعد انتهاء المهلة
                   </Text>
@@ -391,300 +412,273 @@ export default function DeleteAccountScreen() {
               </View>
 
               {/* What will happen section */}
-              <View style={s.sectionWrap}>
-                <Text style={s.sectionHeaderTitle}>ماذا سيحدث عند الحذف</Text>
-                <View style={s.listCardGroup}>
-                  {/* Row 1 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="eye-off-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      عند تأكيد الطلب يتم إخفاء إعلاناتك وملفاتك الشخصية فوراً، وتسجيل خروجك من كل الأجهزة، وإيقاف التجديد التلقائي لاشتراكك.
-                    </Text>
-                  </View>
-                  <View style={s.rowDivider} />
+              <Text style={s.sectionHeaderTitle}>ماذا سيحدث عند الحذف</Text>
+              <View testID="delete-account-what-happens-list" style={s.flatList}>
+                <View style={s.hairline} />
 
-                  {/* Row 2 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="time-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      لديك 5 أيام لإلغاء الطلب من الإعدادات ثم حذف الحساب ثم الضغط على «إلغاء طلب الحذف».
-                    </Text>
+                {/* Row 1 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="eye-off-outline" size={18} color={Colors.slateBody} />
                   </View>
-                  <View style={s.rowDivider} />
-
-                  {/* Row 3 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="person-remove-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      بعد انتهاء المهلة تُحذف بياناتك الشخصية (الاسم والإيميل ورقم الهاتف والصور وبيانات التواصل والموقع) ولا يمكن استرجاعها.
-                    </Text>
-                  </View>
-                  <View style={s.rowDivider} />
-
-                  {/* Row 4 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="chatbubbles-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      الرسائل التي أرسلتها تبقى ظاهرة للطرف الآخر باسم «مستخدم محذوف».
-                    </Text>
-                  </View>
-                  <View style={s.rowDivider} />
-
-                  {/* Row 5 */}
-                  <View style={s.rowItem}>
-                    <View style={s.rowIconWrap}>
-                      <Ionicons name="card-outline" size={18} color={Colors.slateBody} />
-                    </View>
-                    <Text style={s.rowText}>
-                      لن يتم استرداد قيمة أي اشتراك أو خدمة مدفوعة، وتُحفظ سجلات الدفع وفق المتطلبات المحاسبية والقانونية في سلطنة عُمان.
-                    </Text>
-                  </View>
+                  <Text style={s.rowText}>
+                    عند تأكيد الطلب يتم إخفاء إعلاناتك وملفاتك الشخصية فوراً، وتسجيل خروجك من كل الأجهزة، وإيقاف التجديد التلقائي لاشتراكك.
+                  </Text>
                 </View>
+                <View style={s.hairline} />
+
+                {/* Row 2 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="time-outline" size={18} color={Colors.slateBody} />
+                  </View>
+                  <Text style={s.rowText}>
+                    لديك 5 أيام لإلغاء الطلب من الإعدادات ثم حذف الحساب ثم الضغط على «إلغاء طلب الحذف».
+                  </Text>
+                </View>
+                <View style={s.hairline} />
+
+                {/* Row 3 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="person-remove-outline" size={18} color={Colors.slateBody} />
+                  </View>
+                  <Text style={s.rowText}>
+                    بعد انتهاء المهلة تُحذف بياناتك الشخصية (الاسم والإيميل ورقم الهاتف والصور وبيانات التواصل والموقع) ولا يمكن استرجاعها.
+                  </Text>
+                </View>
+                <View style={s.hairline} />
+
+                {/* Row 4 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="chatbubbles-outline" size={18} color={Colors.slateBody} />
+                  </View>
+                  <Text style={s.rowText}>
+                    الرسائل التي أرسلتها تبقى ظاهرة للطرف الآخر باسم «مستخدم محذوف».
+                  </Text>
+                </View>
+                <View style={s.hairline} />
+
+                {/* Row 5 */}
+                <View style={s.rowItem}>
+                  <View style={s.rowIconCol}>
+                    <Ionicons name="card-outline" size={18} color={Colors.slateBody} />
+                  </View>
+                  <Text style={s.rowText}>
+                    لن يتم استرداد قيمة أي اشتراك أو خدمة مدفوعة، وتُحفظ سجلات الدفع وفق المتطلبات المحاسبية والقانونية في سلطنة عُمان.
+                  </Text>
+                </View>
+                <View style={s.hairline} />
               </View>
 
-              {/* Confirmation Inputs Form */}
-              <View style={s.sectionWrap}>
-                <Text style={s.sectionHeaderTitle}>تأكيد الحذف</Text>
-                <View style={s.cardGroup}>
-                  {/* Field A: Reauth Method */}
-                  {reauthMethod === 'password' && (
-                    <View style={s.fieldWrapper}>
-                      <View style={s.fieldLabelRow}>
-                        <Text style={s.label}>كلمة المرور</Text>
-                        <View style={s.badgeRequired}>
-                          <Text style={s.badgeRequiredText}>مطلوب</Text>
+              {/* Confirmation Inputs Section */}
+              <Text style={s.sectionHeaderTitle}>تأكيد الحذف</Text>
+              <View testID="delete-account-fields-group" style={s.fieldsGroup}>
+                {/* Field A: Reauth Method */}
+                {reauthMethod === 'password' && (
+                  <AppInput
+                    testID="delete-account-password-input"
+                    label="كلمة المرور"
+                    labelStyle="notched"
+                    labelBackground={Colors.surfaceAlt}
+                    iconRight="lock-closed-outline"
+                    iconLeft={showPassword ? 'eye' : 'eye-off'}
+                    onIconLeftPress={() => setShowPassword(!showPassword)}
+                    iconLeftAccessibilityLabel={
+                      showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'
+                    }
+                    placeholder="أدخل كلمة المرور"
+                    value={password}
+                    onChangeText={setPassword}
+                    onFocus={() => setFocusedField('password')}
+                    onBlur={() => setFocusedField(null)}
+                    inputWrapStyle={focusedField === 'password' ? s.notchedFocused : undefined}
+                    secureTextEntry={!showPassword}
+                    accessibilityHint="مطلوب"
+                    maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+                  />
+                )}
+
+                {reauthMethod === 'google' && (
+                  <View style={s.reauthBlock}>
+                    <Text style={s.reauthLabel}>التحقق بحساب Google</Text>
+                    {googleIdToken ? (
+                      <View style={s.confirmedRowWrap}>
+                        <View style={s.hairline} />
+                        <View style={s.confirmedRow}>
+                          <Ionicons name="checkmark-circle" size={20} color={Colors.emeraldBright} />
+                          <Text style={s.confirmedText}>تم التأكيد بحساب Google</Text>
                         </View>
+                        <View style={s.hairline} />
                       </View>
-                      <View
-                        style={[
-                          s.inputBox,
-                          focusedField === 'password' && s.inputBoxFocused,
-                        ]}
-                      >
-                        <Ionicons
-                          name="lock-closed-outline"
-                          size={18}
-                          color={focusedField === 'password' ? Colors.primary : Colors.slateText}
-                          style={s.fieldIconStart}
-                        />
-                        <TextInput
-                          testID="delete-account-password-input"
-                          style={s.textInput}
-                          placeholder="أدخل كلمة المرور"
-                          placeholderTextColor={Colors.slateMuted}
-                          value={password}
-                          onChangeText={setPassword}
-                          onFocus={() => setFocusedField('password')}
-                          onBlur={() => setFocusedField(null)}
-                          secureTextEntry={!showPassword}
-                          textAlign="right"
-                        />
+                    ) : (
+                      <>
                         <TouchableOpacity
-                          onPress={() => setShowPassword(!showPassword)}
-                          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                          style={s.eyeBtn}
+                          testID="delete-account-google-btn"
+                          style={[
+                            s.googleBtn,
+                            !isGoogleSignInAvailable() && s.googleBtnDisabled,
+                          ]}
+                          onPress={handleGoogleConfirm}
+                          disabled={!isGoogleSignInAvailable() || googleLoading}
+                          activeOpacity={0.8}
                           accessibilityRole="button"
-                          accessibilityLabel={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                          accessibilityLabel="تأكيد بحساب Google"
+                          accessibilityHint="مطلوب"
                         >
-                          <Ionicons
-                            name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                            size={18}
-                            color={Colors.slateText}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  )}
-
-                  {reauthMethod === 'google' && (
-                    <View style={s.fieldWrapper}>
-                      <View style={s.fieldLabelRow}>
-                        <Text style={s.label}>التحقق بحساب Google</Text>
-                        <View style={s.badgeRequired}>
-                          <Text style={s.badgeRequiredText}>مطلوب</Text>
-                        </View>
-                      </View>
-                      {googleIdToken ? (
-                        <View style={s.googleConfirmedRow}>
-                          <Ionicons name="checkmark-circle" size={20} color={Colors.emeraldBright} />
-                          <Text style={s.googleConfirmedText}>تم التأكيد بحساب Google</Text>
-                        </View>
-                      ) : (
-                        <>
-                          <TouchableOpacity
-                            testID="delete-account-google-btn"
-                            style={[
-                              s.googleBtn,
-                              !isGoogleSignInAvailable() && s.googleBtnDisabled,
-                            ]}
-                            onPress={handleGoogleConfirm}
-                            disabled={!isGoogleSignInAvailable() || googleLoading}
-                            activeOpacity={0.8}
-                            accessibilityRole="button"
-                            accessibilityLabel="تأكيد بحساب Google"
-                          >
-                            {googleLoading ? (
-                              <ActivityIndicator size="small" color={Colors.slateDark} />
-                            ) : (
-                              <>
-                                <GoogleIcon size={20} />
-                                <Text style={s.googleBtnText}>تأكيد بحساب Google</Text>
-                              </>
-                            )}
-                          </TouchableOpacity>
-                          {!isGoogleSignInAvailable() && (
-                            <Text style={s.helpText}>
-                              التأكيد بحساب Google غير متاح في هذه النسخة، يمكنك طلب الحذف عبر البريد الإلكتروني للدعم
-                            </Text>
+                          {googleLoading ? (
+                            <ActivityIndicator size="small" color={Colors.slateDark} />
+                          ) : (
+                            <>
+                              <GoogleIcon size={20} />
+                              <Text style={s.googleBtnText}>تأكيد بحساب Google</Text>
+                            </>
                           )}
-                        </>
-                      )}
-                    </View>
-                  )}
+                        </TouchableOpacity>
+                        {!isGoogleSignInAvailable() && (
+                          <Text style={s.helpText}>
+                            التأكيد بحساب Google غير متاح في هذه النسخة، يمكنك طلب الحذف عبر البريد الإلكتروني للدعم
+                          </Text>
+                        )}
+                      </>
+                    )}
+                  </View>
+                )}
 
-                  {reauthMethod === 'apple' && (
-                    <View style={s.fieldWrapper}>
-                      <View style={s.fieldLabelRow}>
-                        <Text style={s.label}>التحقق بحساب Apple</Text>
-                        <View style={s.badgeRequired}>
-                          <Text style={s.badgeRequiredText}>مطلوب</Text>
-                        </View>
-                      </View>
-                      {appleCredentials ? (
-                        <View style={s.googleConfirmedRow}>
+                {reauthMethod === 'apple' && (
+                  <View style={s.reauthBlock}>
+                    <Text style={s.reauthLabel}>التحقق بحساب Apple</Text>
+                    {appleCredentials ? (
+                      <View style={s.confirmedRowWrap}>
+                        <View style={s.hairline} />
+                        <View style={s.confirmedRow}>
                           <Ionicons name="checkmark-circle" size={20} color={Colors.emeraldBright} />
-                          <Text style={s.googleConfirmedText}>تم التأكيد بحساب Apple</Text>
+                          <Text style={s.confirmedText}>تم التأكيد بحساب Apple</Text>
                         </View>
-                      ) : Platform.OS !== 'ios' || appleAvailable === false ? (
-                        <View style={s.unsupportedCard}>
-                          <Ionicons name="information-circle-outline" size={22} color={Colors.amberText} />
+                        <View style={s.hairline} />
+                      </View>
+                    ) : Platform.OS !== 'ios' || appleAvailable === false ? (
+                      <View style={s.unsupportedRowWrap}>
+                        <View style={s.hairline} />
+                        <View style={s.unsupportedRow}>
+                          <View style={s.leadingIconCol}>
+                            <Ionicons
+                              name="information-circle-outline"
+                              size={20}
+                              color={Colors.amberText}
+                            />
+                          </View>
                           <Text style={s.unsupportedText} testID="apple-unsupported-message">
                             حسابك مسجل باستخدام Apple. لإتمام حذف الحساب، يرجى المتابعة من جهاز iOS أو تعيين كلمة مرور لحسابك أولاً.
                           </Text>
                         </View>
-                      ) : (
-                        <TouchableOpacity
-                          testID="delete-account-apple-btn"
-                          style={s.appleConfirmBtn}
-                          onPress={handleAppleConfirm}
-                          disabled={appleLoading}
-                          activeOpacity={0.8}
-                          accessibilityRole="button"
-                          accessibilityLabel="تأكيد بحساب Apple"
-                        >
-                          {appleLoading ? (
-                            <ActivityIndicator size="small" color={Colors.white} />
-                          ) : (
-                            <>
-                              <Ionicons name="logo-apple" size={20} color={Colors.white} />
-                              <Text style={s.appleConfirmBtnText}>تأكيد بحساب Apple</Text>
-                            </>
-                          )}
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  )}
-
-                  {/* Field B: Confirmation Phrase */}
-                  <View style={s.fieldWrapper}>
-                    <View style={s.fieldLabelRow}>
-                      <Text style={s.label}>اكتب «حذف حسابي» للتأكيد</Text>
-                      <View style={s.badgeRequired}>
-                        <Text style={s.badgeRequiredText}>مطلوب</Text>
+                        <View style={s.hairline} />
                       </View>
-                    </View>
-                    <View
-                      style={[
-                        s.inputBox,
-                        focusedField === 'confirmation' && s.inputBoxFocused,
-                        showPhraseError && s.inputBoxError,
-                      ]}
-                    >
-                      <Ionicons
-                        name="create-outline"
-                        size={18}
-                        color={
-                          showPhraseError
-                            ? Colors.error
-                            : focusedField === 'confirmation'
-                              ? Colors.primary
-                              : Colors.slateText
-                        }
-                        style={s.fieldIconStart}
-                      />
-                      <TextInput
-                        testID="delete-account-confirm-input"
-                        style={s.textInput}
-                        placeholder="حذف حسابي"
-                        placeholderTextColor={Colors.slateMuted}
-                        value={confirmation}
-                        onChangeText={setConfirmation}
-                        onFocus={() => setFocusedField('confirmation')}
-                        onBlur={() => {
-                          setFocusedField(null)
-                          setConfirmationBlurred(true)
-                        }}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        textAlign="right"
-                      />
-                    </View>
-                    {showPhraseError ? (
-                      <Text style={s.errorText}>
-                        العبارة غير مطابقة. يجب كتابة «حذف حسابي» أو «DELETE» للمتابعة.
-                      </Text>
                     ) : (
-                      <Text style={s.helpText}>يجب كتابة العبارة كما هي للمتابعة</Text>
+                      <TouchableOpacity
+                        testID="delete-account-apple-btn"
+                        style={s.appleConfirmBtn}
+                        onPress={handleAppleConfirm}
+                        disabled={appleLoading}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityLabel="تأكيد بحساب Apple"
+                        accessibilityHint="مطلوب"
+                      >
+                        {appleLoading ? (
+                          <ActivityIndicator size="small" color={Colors.white} />
+                        ) : (
+                          <>
+                            <Ionicons name="logo-apple" size={20} color={Colors.white} />
+                            <Text style={s.appleConfirmBtnText}>تأكيد بحساب Apple</Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
                     )}
                   </View>
+                )}
+
+                {/* Field B: Confirmation Phrase */}
+                <View style={s.confirmFieldWrap}>
+                  <AppInput
+                    testID="delete-account-confirm-input"
+                    label="اكتب «حذف حسابي» للتأكيد"
+                    labelStyle="notched"
+                    labelBackground={Colors.surfaceAlt}
+                    iconRight="trash-outline"
+                    placeholder="حذف حسابي"
+                    value={confirmation}
+                    onChangeText={setConfirmation}
+                    onFocus={() => setFocusedField('confirmation')}
+                    onBlur={() => {
+                      setFocusedField(null)
+                      setConfirmationBlurred(true)
+                    }}
+                    inputWrapStyle={
+                      showPhraseError
+                        ? s.notchedError
+                        : focusedField === 'confirmation'
+                        ? s.notchedFocused
+                        : undefined
+                    }
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    accessibilityHint="مطلوب"
+                    maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+                  />
+                  {showPhraseError ? (
+                    <Text style={s.errorText}>
+                      العبارة غير مطابقة. يجب كتابة «حذف حسابي» أو «DELETE» للمتابعة.
+                    </Text>
+                  ) : (
+                    <Text style={s.helpText}>يجب كتابة العبارة كما هي للمتابعة</Text>
+                  )}
                 </View>
               </View>
             </>
           )}
         </ScrollView>
 
-        {/* ── Fixed Bottom Footer ── */}
+        {/* ── Pinned Glass Bottom Action Bar ── */}
         {!initialLoading && !initialError && (
-          <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-            {isScheduled ? (
-              <AppButton
-                testID="delete-account-cancel-btn"
-                title="إلغاء طلب الحذف"
-                variant="primary"
-                onPress={handleCancelDeletion}
-                loading={cancelling}
-              />
-            ) : (
-              <TouchableOpacity
-                testID="delete-account-submit-btn"
-                style={[
-                  s.deleteBtn,
-                  isSubmitDisabled && s.deleteBtnDisabled,
-                ]}
-                onPress={handleSubmit}
-                disabled={isSubmitDisabled}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: isSubmitDisabled }}
-              >
-                {submitting ? (
-                  <ActivityIndicator size="small" color={Colors.white} />
-                ) : (
-                  <>
-                    <Ionicons name="trash-outline" size={18} color={Colors.white} />
-                    <Text style={s.deleteBtnText}>حذف حسابي</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            )}
+          <View
+            testID="delete-account-action-bar-wrap"
+            style={[s.pinnedBarWrap, { bottom: barBottom }]}
+          >
+            <GlassButtonBar testID="delete-account-action-bar">
+              {isScheduled ? (
+                <AppButton
+                  testID="delete-account-cancel-btn"
+                  title="إلغاء طلب الحذف"
+                  variant="primary"
+                  onPress={handleCancelDeletion}
+                  loading={cancelling}
+                />
+              ) : (
+                <TouchableOpacity
+                  testID="delete-account-submit-btn"
+                  style={[
+                    s.deleteBtn,
+                    isSubmitDisabled && s.deleteBtnDisabled,
+                  ]}
+                  onPress={handleSubmit}
+                  disabled={isSubmitDisabled}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: isSubmitDisabled }}
+                >
+                  {submitting ? (
+                    <ActivityIndicator size="small" color={Colors.white} />
+                  ) : (
+                    <>
+                      <Ionicons name="trash-outline" size={18} color={Colors.white} />
+                      <Text style={s.deleteBtnText}>حذف حسابي</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              )}
+            </GlassButtonBar>
           </View>
         )}
       </View>
@@ -692,164 +686,104 @@ export default function DeleteAccountScreen() {
   )
 }
 
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
-
 const s = StyleSheet.create({
   keyboardAvoid: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
+    backgroundColor: Colors.surfaceAlt,
   },
   root: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
+    backgroundColor: Colors.surfaceAlt,
   },
   scrollView: {
     flex: 1,
   },
   contentContainer: {
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.space5,
   },
   centerState: {
     marginTop: 60,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  hairline: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: Colors.slateSoftBorder,
+  },
+
+  /* Error State (Flat) */
+  errorState: {
+    marginTop: 22,
+  },
+  errorStateBody: {
+    paddingVertical: Spacing.space6,
+    alignItems: 'center',
+  },
   errorTitle: {
     fontFamily: 'Almarai_700Bold',
     fontSize: 13.5,
-    lineHeight: 19,
-    color: Colors.slateDark,
+    lineHeight: 20,
+    color: Colors.text,
     textAlign: 'center',
-    marginBottom: 4,
+    writingDirection: 'rtl',
+    marginBottom: Spacing.space1,
   },
   errorSubtitle: {
     fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 17,
-    color: Colors.slateText,
+    fontSize: 12,
+    lineHeight: 19,
+    color: Colors.slateSecondary,
     textAlign: 'center',
-    marginBottom: 12,
+    writingDirection: 'rtl',
+    marginBottom: Spacing.space3,
   },
   retryBtn: {
     alignSelf: 'center',
   },
 
-  /* Sections & Groups */
-  sectionWrap: {
-    marginBottom: 14,
-  },
-  sectionHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: Colors.slateText,
-    marginBottom: 7,
-    paddingHorizontal: 4,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  cardGroup: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
-    gap: 14,
-    ...softShadow,
-  },
-  listCardGroup: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
-    ...softShadow,
-  },
-
-  /* Warning Banner (Red) */
-  warningBanner: {
+  /* Flat Warning & Scheduled Rows */
+  warningRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: Colors.dangerBg,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.dangerBorder,
-    padding: 14,
-    marginBottom: 14,
-    gap: 12,
+    gap: Spacing.space3,
+    marginTop: 22,
   },
-  warningIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.dangerBorder,
+  scheduledRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.space3,
+    marginTop: 22,
+  },
+  leadingIconCol: {
+    width: 20,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
+    marginTop: 1,
   },
-  warningTextWrap: {
+  bannerTextCol: {
     flex: 1,
+    gap: 2,
   },
   warningTitle: {
     fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: Colors.dangerDarkText,
-    marginBottom: 4,
+    fontSize: 13,
+    lineHeight: 20,
+    color: Colors.dangerDeep,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   warningSubtitle: {
     fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 17,
-    color: Colors.dangerDeep,
+    fontSize: 12,
+    lineHeight: 19,
+    color: Colors.slateSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
-
-  /* Scheduled Card (Orange) */
-  scheduledCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: Colors.orangeBg,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.orangeBorder,
-    padding: 14,
-    marginBottom: 14,
-    gap: 12,
-  },
-  scheduledIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.orangeBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  scheduledTextWrap: {
-    flex: 1,
-  },
   scheduledTitle: {
     fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    fontSize: 13,
+    lineHeight: 20,
     color: Colors.orangeDarkText,
-    marginBottom: 2,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
@@ -858,36 +792,42 @@ const s = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 19,
     color: Colors.orangeDarkText,
-    marginBottom: 4,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   scheduledSubtitle: {
     fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 19,
     color: Colors.orangeDeep,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
 
-  /* What happens rows */
+  /* Sections & Flat Hairline List */
+  sectionHeaderTitle: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 13,
+    lineHeight: 20,
+    color: Colors.text,
+    marginTop: 26,
+    marginBottom: Spacing.space1,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+  },
+  flatList: {
+    width: '100%',
+  },
   rowItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
+    gap: Spacing.space3,
+    paddingVertical: Spacing.space3,
   },
-  rowIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: Colors.slateSurface,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
+  rowIconCol: {
+    width: 20,
     alignItems: 'center',
-    justifyContent: 'center',
+    marginTop: 1,
   },
   rowText: {
     flex: 1,
@@ -898,119 +838,60 @@ const s = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'rtl',
   },
-  rowDivider: {
-    height: 1,
-    backgroundColor: Colors.slateSubtleBg,
-    marginHorizontal: 14,
-  },
 
-  /* Fields */
-  fieldWrapper: {
-    gap: 4,
+  /* Confirmation Fields (Flat) */
+  fieldsGroup: {
+    marginTop: Spacing.space3,
+    gap: Spacing.space4,
   },
-  fieldLabelRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 2,
-    marginBottom: 2,
+  confirmFieldWrap: {
+    gap: Spacing.space2,
   },
-  label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: Colors.slateDark,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  badgeRequired: {
-    backgroundColor: Colors.dangerBg,
-    borderColor: Colors.dangerBorder,
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  badgeRequiredText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 13,
-    color: Colors.error,
-  },
-  inputBox: {
-    height: 48,
-    backgroundColor: Colors.slateSurface,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-  },
-  inputBoxFocused: {
+  notchedFocused: {
     borderColor: Colors.primary,
-    backgroundColor: Colors.surface,
   },
-  inputBoxError: {
+  notchedError: {
     borderColor: Colors.error,
-    backgroundColor: Colors.dangerSurface,
-  },
-  fieldIconStart: {
-    marginEnd: 10,
-  },
-  eyeBtn: {
-    padding: 4,
-  },
-  textInput: {
-    flex: 1,
-    height: '100%',
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: Colors.slateHeading,
-    textAlign: 'right',
-    writingDirection: 'rtl',
-    paddingVertical: 0,
-    textAlignVertical: 'center',
-    ...Platform.select({
-      android: { includeFontPadding: false },
-      default: {},
-    }),
   },
   helpText: {
     fontFamily: 'Almarai_400Regular',
     fontSize: 11.5,
-    lineHeight: 16,
-    color: Colors.slateMuted,
-    paddingHorizontal: 2,
-    marginTop: 4,
+    lineHeight: 18,
+    color: Colors.slateSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   errorText: {
-    width: '100%',
-    alignSelf: 'stretch',
     fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 11.5,
+    lineHeight: 18,
     color: Colors.error,
-    textAlign: 'right',
+    textAlign: 'left',
     writingDirection: 'rtl',
-    marginTop: 2,
-    paddingHorizontal: 2,
   },
 
-  /* Google Button & Confirmed Row */
+  /* Google / Apple Reauth (Flat) */
+  reauthBlock: {
+    gap: Spacing.space2,
+  },
+  reauthLabel: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12.5,
+    lineHeight: 19,
+    color: Colors.text,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+  },
   googleBtn: {
-    height: 48,
-    borderRadius: 13,
+    height: 46,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.slateBorder,
-    backgroundColor: Colors.surface,
+    borderColor: Colors.slateBorderStrong,
+    backgroundColor: Colors.surfaceAlt,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Spacing.space2,
   },
   googleBtnDisabled: {
     opacity: 0.5,
@@ -1018,83 +899,76 @@ const s = StyleSheet.create({
   googleBtnText: {
     fontFamily: 'Almarai_700Bold',
     fontSize: 13.5,
-    color: Colors.slateDark,
+    lineHeight: 19,
+    color: Colors.text,
+    writingDirection: 'rtl',
   },
-  googleConfirmedRow: {
-    height: 48,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: Colors.greenBorder,
-    backgroundColor: Colors.greenSoftBg,
+  confirmedRowWrap: {
+    width: '100%',
+  },
+  confirmedRow: {
+    paddingVertical: Spacing.space3,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+    gap: Spacing.space2,
   },
-  googleConfirmedText: {
+  confirmedText: {
     fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
+    fontSize: 13,
+    lineHeight: 19,
     color: Colors.greenDarkText,
+    textAlign: 'left',
+    writingDirection: 'rtl',
   },
-  /* Apple Button & Unsupported Card */
   appleConfirmBtn: {
-    height: 48,
-    borderRadius: 13,
+    height: 46,
+    borderRadius: Radius.md,
     backgroundColor: Colors.shadowBlack,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Spacing.space2,
   },
   appleConfirmBtnText: {
     fontFamily: 'Almarai_700Bold',
     fontSize: 13.5,
+    lineHeight: 19,
     color: Colors.white,
+    writingDirection: 'rtl',
   },
-  unsupportedCard: {
-    backgroundColor: Colors.amberSoftBg,
-    borderWidth: 1,
-    borderColor: Colors.warningBorder,
-    borderRadius: 13,
-    padding: 12,
+  unsupportedRowWrap: {
+    width: '100%',
+  },
+  unsupportedRow: {
+    paddingVertical: Spacing.space3,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    alignItems: 'flex-start',
+    gap: Spacing.space3,
   },
   unsupportedText: {
     flex: 1,
     fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 12.5,
+    lineHeight: 19,
     color: Colors.warningText,
-    textAlign: 'right',
+    textAlign: 'left',
     writingDirection: 'rtl',
   },
 
-  /* Fixed Bottom Footer */
-  footer: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: Colors.slateBorder,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.slateHeading,
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-      },
-      android: { elevation: 4 },
-    }),
+  /* Pinned Glass Bottom Action Bar */
+  pinnedBarWrap: {
+    position: 'absolute',
+    start: Spacing.space5,
+    end: Spacing.space5,
+    zIndex: 10,
   },
   deleteBtn: {
     height: 46,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Spacing.space2,
     backgroundColor: Colors.error,
   },
   deleteBtnDisabled: {
