@@ -1,37 +1,43 @@
-import { useState, useRef, useEffect } from 'react'
-import { Spacing } from '../../src/constants/spacing'
-import { Shadows } from '../../src/constants/shadows'
-import { Radius } from '../../src/constants/radius'
+import { useEffect, useRef, useState } from 'react'
 import {
-  View,
-  Text,
+  ActivityIndicator,
+  BackHandler,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
-  ScrollView,
-  StatusBar,
-  BackHandler,
+  View,
 } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useLocalSearchParams } from 'expo-router'
-import { Ionicons } from '@expo/vector-icons'
-import { useAuthStore } from '../../src/store/authStore'
-import { useBlockedStore } from '../../src/store/blockedStore'
-import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
-import { resolveVerifiedSession } from '../../src/utils/verificationFlow'
 import { authApi } from '../../src/api/auth'
 import { AppButton } from '../../src/components/ui/AppButton'
+import { AuthLogoDisc } from '../../src/components/auth/AuthLogoDisc'
+import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
+import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
+import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
+import { resolvePostAuthTarget, toExpoHref } from '../../src/components/auth/authRedirect'
+import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
 import { Colors } from '../../src/constants/colors'
-import { resolveRedirect } from '../../src/utils/listing-detail/safeRedirect'
-import { validateOtp } from '../../src/utils/authValidation'
-import { normalizeDigits } from '../../src/utils/digits'
+import { RTLText } from '../../src/constants/rtl'
+import { Spacing } from '../../src/constants/spacing'
+import { Typography, lineHeightFor } from '../../src/constants/typography'
+import { useAuthStore } from '../../src/store/authStore'
+import { useBlockedStore } from '../../src/store/blockedStore'
 import { dialogService } from '../../src/store/dialogStore'
+import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
+import {
+  buildVerifyEmailCode,
+  extractAuthHttpError,
+  resolveSafeAuthErrorMessage,
+} from '../../src/utils/authPayloads'
+import { AUTH_FIELD_LIMITS, validateOtp } from '../../src/utils/authValidation'
+import { normalizeDigits } from '../../src/utils/digits'
+import { resolveVerifiedSession } from '../../src/utils/verificationFlow'
 
-const OTP_LENGTH = 6
+const OTP_LENGTH = AUTH_FIELD_LIMITS.otpLength
+const RESEND_COOLDOWN_SECONDS = 45
 
 export default function VerifyEmailScreen() {
-  const insets = useSafeAreaInsets()
   const { email, redirect } = useLocalSearchParams<{ email?: string; redirect?: string }>()
   const { setAuth } = useAuthStore()
   const { pending, clear } = usePendingVerificationStore()
@@ -40,7 +46,7 @@ export default function VerifyEmailScreen() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [resendLoading, setResendLoading] = useState(false)
-  const [timer, setTimer] = useState(45)
+  const [timer, setTimer] = useState(RESEND_COOLDOWN_SECONDS)
   const [canResend, setCanResend] = useState(false)
 
   const inputRefs = useRef<(TextInput | null)[]>(Array(OTP_LENGTH).fill(null))
@@ -58,13 +64,29 @@ export default function VerifyEmailScreen() {
   }, [])
 
   useEffect(() => {
-    if (timer <= 0) { setCanResend(true); return }
-    const t = setTimeout(() => setTimer(v => v - 1), 1000)
+    if (timer <= 0) {
+      setCanResend(true)
+      return
+    }
+    const t = setTimeout(() => setTimer((v) => v - 1), 1000)
     return () => clearTimeout(t)
   }, [timer])
 
   const handleChange = (val: string, idx: number) => {
-    const digit = normalizeDigits(val).replace(/[^0-9]/g, '').slice(-1)
+    const digits = normalizeDigits(val).replace(/[^0-9]/g, '')
+    if (digits.length > 1) {
+      const next = [...otp]
+      for (let offset = 0; offset < digits.length && idx + offset < OTP_LENGTH; offset++) {
+        next[idx + offset] = digits[offset]
+      }
+      setOtp(next)
+      if (error) setError('')
+      const nextFocus = Math.min(idx + digits.length, OTP_LENGTH - 1)
+      inputRefs.current[nextFocus]?.focus()
+      return
+    }
+
+    const digit = digits.slice(-1)
     const next = [...otp]
     next[idx] = digit
     setOtp(next)
@@ -81,10 +103,11 @@ export default function VerifyEmailScreen() {
   }
 
   const handleVerify = async () => {
-    const code = otp.join('')
+    if (loading) return
+    const code = buildVerifyEmailCode(otp)
     const valResult = validateOtp(code)
     if (!valResult.isValid) {
-      setError(valResult.errors.code || valResult.errors.otp || 'يرجى إدخال الكود كاملاً (6 أرقام)')
+      setError(valResult.errors.code || valResult.errors.otp || AUTH_VALIDATION_MESSAGES.codeInvalid)
       return
     }
 
@@ -102,39 +125,34 @@ export default function VerifyEmailScreen() {
         await setAuth(session.user, session.accessToken, session.refreshToken)
         doneRef.current = true
         clear()
-        router.replace(resolveRedirect(redirect) as any)
+        router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
       } else {
         doneRef.current = true
         clear()
-        dialogService.alert('تأكيد الحساب', 'تم تأكيد الحساب بنجاح، يرجى تسجيل الدخول')
+        dialogService.alert(AUTH_COPY.verify.verifiedAlertTitle, AUTH_COPY.verify.verifiedAlertBody)
         router.replace('/(auth)/login')
       }
-    } catch (e: any) {
-      const status = e?.response?.status
-      const data = e?.response?.data
-      const code = data?.code
-
-      if (status === 403 && (code === 'ACCOUNT_BANNED' || code === 'ACCOUNT_SUSPENDED')) {
+    } catch (e: unknown) {
+      const { status, code: errCode, suspendedUntil } = extractAuthHttpError(e)
+      if (status === 403 && (errCode === 'ACCOUNT_BANNED' || errCode === 'ACCOUNT_SUSPENDED')) {
         doneRef.current = true
         clear()
         useBlockedStore.getState().setBlocked({
-          code,
-          suspendedUntil: data?.suspendedUntil,
+          code: errCode,
+          suspendedUntil,
         })
         router.replace('/(auth)/account-blocked')
         return
       }
 
-      let msg = e?.response?.data?.message
-      if (Array.isArray(msg)) msg = msg[0]
-      setError(msg || e?.message || 'رمز التحقق غير صحيح أو منتهي الصلاحية')
+      setError(resolveSafeAuthErrorMessage(e, AUTH_VALIDATION_MESSAGES.verifyFallbackError))
     } finally {
       setLoading(false)
     }
   }
 
   const handleResend = async () => {
-    if (!canResend) return
+    if (!canResend || resendLoading) return
     if (!pending) {
       router.replace('/(auth)/login')
       return
@@ -143,320 +161,289 @@ export default function VerifyEmailScreen() {
     try {
       await authApi.resendVerification(pending.token)
       setCanResend(false)
-      setTimer(45)
+      setTimer(RESEND_COOLDOWN_SECONDS)
       setError('')
-    } catch (e: any) {
-      const status = e?.response?.status
-      const data = e?.response?.data
-      const code = data?.code
-
-      if (status === 403 && (code === 'ACCOUNT_BANNED' || code === 'ACCOUNT_SUSPENDED')) {
+    } catch (e: unknown) {
+      const { status, code: errCode, suspendedUntil } = extractAuthHttpError(e)
+      if (status === 403 && (errCode === 'ACCOUNT_BANNED' || errCode === 'ACCOUNT_SUSPENDED')) {
         doneRef.current = true
         clear()
         useBlockedStore.getState().setBlocked({
-          code,
-          suspendedUntil: data?.suspendedUntil,
+          code: errCode,
+          suspendedUntil,
         })
         router.replace('/(auth)/account-blocked')
         return
       }
 
-      let msg = e?.response?.data?.message
-      if (Array.isArray(msg)) msg = msg[0]
-      setError(msg || 'تعذر إرسال رمز جديد، حاول لاحقاً')
+      setError(resolveSafeAuthErrorMessage(e, AUTH_VALIDATION_MESSAGES.resendFallbackError))
     } finally {
       setResendLoading(false)
     }
   }
 
+  const handleChangeEmail = () => {
+    doneRef.current = true
+    clear()
+    router.replace('/(auth)/register')
+  }
+
   const timerStr = `${String(Math.floor(timer / 60)).padStart(2, '0')}:${String(timer % 60).padStart(2, '0')}`
+  const displayEmail = pending?.email || email
 
   return (
-    <View style={s.root}>
-      <StatusBar barStyle="dark-content" />
-
-      {/* Floating Minimal Header */}
-      <View style={[s.topRow, { paddingTop: insets.top + Spacing.space2 }]}>
-        <View style={{ width: 36 }} />
-        <Text style={s.topHeaderTitle}>تأكيد البريد الإلكتروني</Text>
-        <View style={{ width: 36 }} />
-      </View>
-
-      <ScrollView
-        contentContainerStyle={s.scroll}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Card */}
-        <View style={s.card}>
-          <View style={s.cardHero}>
-            <View style={s.iconWrap}>
-              <Ionicons name="mail-open-outline" size={32} color={Colors.primary} />
-            </View>
-            <Text style={s.cardTitle}>تحقق من بريدك الإلكتروني</Text>
-            <Text style={s.cardSubtitle}>
-              أرسلنا رمز تحقق مكون من 6 أرقام إلى{'\n'}
-              <Text style={s.emailHighlight}>{pending?.email || email || 'بريدك الإلكتروني'}</Text>
+    <AuthScreenShell
+      testID="verify-screen-shell"
+      topBarTitle={AUTH_COPY.verify.topBarTitle}
+      onBackPress={handleChangeEmail}
+      contentAlignment="center"
+      keyboardDismissMode="none"
+    >
+      {(metrics) => (
+        <View style={{ gap: metrics.sectionGap }}>
+          <View style={[s.hero, { gap: metrics.headerGap }]}>
+            <AuthLogoDisc
+              variant="icon"
+              icon="mail-open-outline"
+              size={metrics.iconTileSize}
+              testID="verify-logo-disc"
+            />
+            <Text
+              style={s.title}
+              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            >
+              {AUTH_COPY.verify.title}
             </Text>
+            <Text
+              style={s.subtitle}
+              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            >
+              {AUTH_COPY.verify.subtitle}
+            </Text>
+            {displayEmail ? (
+              <Text
+                style={s.emailHighlight}
+                numberOfLines={1}
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+              >
+                {displayEmail}
+              </Text>
+            ) : null}
           </View>
 
-          <Text style={s.label}>أدخل الرمز المكون من 6 أرقام</Text>
-
-          {/* OTP inputs — LTR direction */}
-          <View style={s.otpRow}>
+          <View style={s.otpRow} testID="verify-otp-row">
             {otp.map((digit, i) => (
               <TextInput
                 key={i}
-                ref={(r) => { inputRefs.current[i] = r }}
-                style={[s.otpInput, digit ? s.otpFilled : null]}
+                ref={(r) => {
+                  inputRefs.current[i] = r
+                }}
+                testID={`verify-otp-box-${i}`}
+                style={[s.otpInput, digit ? s.otpFilled : null, error ? s.otpError : null]}
                 value={digit}
                 onChangeText={(v) => handleChange(v, i)}
                 onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, i)}
                 keyboardType="number-pad"
-                maxLength={1}
+                textContentType="oneTimeCode"
+                autoComplete="one-time-code"
+                editable={!loading}
+                maxLength={OTP_LENGTH}
                 selectTextOnFocus
+                accessibilityLabel={`${AUTH_COPY.verify.otpBoxAccessibilityPrefix} ${i + 1}`}
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
               />
             ))}
           </View>
 
-          {error ? <Text style={s.errorTxt}>{error}</Text> : null}
+          {error ? (
+            <Text
+              testID="verify-error-text"
+              style={s.errorTxt}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            >
+              {error}
+            </Text>
+          ) : null}
 
-          {/* Verify button */}
-          <AppButton
-            title="تأكيد الرمز"
-            onPress={handleVerify}
-            loading={loading}
-            icon="checkmark-circle-outline"
-            style={{ width: '100%' } as any}
-          />
+          <GlassButtonBar testID="verify-submit-bar">
+            <AppButton
+              testID="verify-submit-btn"
+              title={AUTH_COPY.verify.submitButton}
+              onPress={handleVerify}
+              loading={loading}
+              disabled={loading}
+            />
+          </GlassButtonBar>
 
-          {/* Resend */}
-          <Text style={s.notReceivedTxt}>لم تستلم الرمز؟</Text>
-
-          <View style={s.resendBox}>
-            {!canResend && (
-              <View style={s.timerBadge}>
-                <Ionicons name="time-outline" size={14} color={Colors.amberText} />
-                <Text style={s.timerTxt}>{timerStr}</Text>
-              </View>
+          <View style={s.resendArea}>
+            {canResend ? (
+              <TouchableOpacity
+                testID="verify-resend-btn"
+                style={s.resendTouch}
+                onPress={handleResend}
+                disabled={resendLoading}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={AUTH_COPY.verify.resendAction}
+              >
+                {resendLoading ? (
+                  <ActivityIndicator size="small" color={Colors.primaryStrong} />
+                ) : (
+                  <Text
+                    style={s.resendActiveTxt}
+                    maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+                  >
+                    {AUTH_COPY.verify.resendAction}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            ) : (
+              <Text
+                testID="verify-resend-timer"
+                style={s.resendWaitTxt}
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+              >
+                {AUTH_COPY.verify.resendWaitPrefix} {timerStr}
+              </Text>
             )}
 
             <TouchableOpacity
-              onPress={handleResend}
-              activeOpacity={canResend ? 0.7 : 1}
-              disabled={!canResend || resendLoading}
-              style={s.resendBtn}
+              testID="verify-change-email-btn"
+              style={s.changeEmailTouch}
+              onPress={handleChangeEmail}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={AUTH_COPY.verify.changeEmail}
             >
-              {resendLoading ? (
-                <ActivityIndicator size="small" color={Colors.primary} />
-              ) : (
-                <>
-                  <Ionicons name="refresh-outline" size={18} color={canResend ? Colors.primary : Colors.slateMuted} />
-                  <Text style={[s.resendTxt, !canResend && s.resendDisabled]}>
-                    إعادة الإرسال
-                  </Text>
-                </>
-              )}
+              <Text
+                style={s.changeEmailTxt}
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+              >
+                {AUTH_COPY.verify.changeEmail}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
-
-        {/* Change email — outside card, at bottom */}
-        <TouchableOpacity
-          style={s.changeEmailBtn}
-          onPress={() => {
-            doneRef.current = true
-            clear()
-            router.replace('/(auth)/register')
-          }}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="create-outline" size={16} color={Colors.text2} />
-          <Text style={s.changeEmailTxt}>تغيير البريد الإلكتروني</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+      )}
+    </AuthScreenShell>
   )
 }
 
+/** Addendum F1 & F7 optical constants: 46x56 OTP boxes (radius 10, 22pt bold digit), ~22pt gap below row. */
+const SUBTITLE_LINE_HEIGHT = Math.round(Typography.bodyMd.fontSize * 1.7)
+const HERO_TITLE_EXTRA_TOP_MARGIN = 6
+const OTP_BOX_WIDTH = 46
+const OTP_BOX_HEIGHT = 56
+const OTP_BOX_RADIUS = 10
+const OTP_DIGIT_FONT_SIZE = 22
+const OTP_ROW_EXTRA_BOTTOM_GAP = 6
+
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.surfaceAlt },
-  topRow: {
-    flexDirection: 'row',
+  hero: {
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.space5,
-    paddingBottom: Spacing.space2,
   },
-  floatingBackBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Shadows.sm,
-  },
-  topHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 24,
+  title: {
+    ...RTLText,
+    marginTop: HERO_TITLE_EXTRA_TOP_MARGIN,
+    fontFamily: Typography.headlineMd.fontFamily,
+    fontSize: Typography.headlineMd.fontSize,
+    lineHeight: lineHeightFor(Typography.headlineMd.fontSize),
     color: Colors.text,
     textAlign: 'center',
-    writingDirection: 'rtl',
   },
-  scroll: {
-    flexGrow: 1,
-    paddingHorizontal: Spacing.space5,
-    paddingTop: Spacing.space2,
-    paddingBottom: Spacing.space8,
-  },
-  card: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.xl,
-    padding: Spacing.space6,
-    ...Shadows.card,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    gap: Spacing.space4,
-  },
-  cardHero: {
-    alignItems: 'center',
-    gap: Spacing.space2,
-    marginBottom: Spacing.space1,
-  },
-  iconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Colors.paleMint,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.space1,
-  },
-  cardTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 20,
-    lineHeight: 28,
-    color: Colors.text,
+  subtitle: {
+    ...RTLText,
+    fontFamily: Typography.bodyMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: SUBTITLE_LINE_HEIGHT,
+    color: Colors.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  cardSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 20,
-    color: Colors.text2,
-    textAlign: 'center',
-    maxWidth: 290,
-    writingDirection: 'rtl',
+    paddingHorizontal: Spacing.space2,
   },
   emailHighlight: {
-    fontFamily: 'Almarai_700Bold',
-    color: Colors.primary,
-  },
-  label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
-    color: Colors.text,
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    color: Colors.primaryStrong,
     textAlign: 'center',
-    writingDirection: 'rtl',
   },
   otpRow: {
     flexDirection: 'row-reverse',
     gap: Spacing.space2,
     justifyContent: 'center',
+    marginBottom: OTP_ROW_EXTRA_BOTTOM_GAP,
   },
   otpInput: {
-    width: 44,
-    height: 52,
-    borderRadius: Radius.md,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
+    flex: 1,
+    minWidth: Spacing.touch,
+    maxWidth: OTP_BOX_WIDTH,
+    height: OTP_BOX_HEIGHT,
+    borderRadius: OTP_BOX_RADIUS,
+    borderWidth: 1,
+    borderColor: Colors.slateBorderStrong,
     backgroundColor: Colors.surface,
     textAlign: 'center',
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 20,
-    lineHeight: 28,
-    color: Colors.primary,
+    fontFamily: Typography.headlineSm.fontFamily,
+    fontSize: OTP_DIGIT_FONT_SIZE,
+    lineHeight: lineHeightFor(OTP_DIGIT_FONT_SIZE),
+    color: Colors.text,
   },
   otpFilled: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.paleMint,
+    borderColor: Colors.primaryStrong,
+    backgroundColor: Colors.surface,
+  },
+  otpError: {
+    borderColor: Colors.error,
+    backgroundColor: Colors.dangerBg,
   },
   errorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...RTLText,
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.labelMd.fontSize,
+    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
     color: Colors.error,
     textAlign: 'center',
-    writingDirection: 'rtl',
   },
-  notReceivedTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
-    color: Colors.text2,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  resendBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingHorizontal: Spacing.space4,
-    paddingVertical: Spacing.space3,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  resendBtn: {
-    flexDirection: 'row',
+  resendArea: {
     alignItems: 'center',
     gap: Spacing.space1,
   },
-  resendTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
-    color: Colors.primary,
-    writingDirection: 'rtl',
-  },
-  resendDisabled: { color: Colors.slateMuted },
-  timerBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.space1,
-    backgroundColor: Colors.amberSoftBg,
-    paddingHorizontal: Spacing.space2,
-    paddingVertical: Spacing.space1,
-    borderRadius: 6,
-  },
-  timerTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
-    color: Colors.amberText,
-  },
-  changeEmailBtn: {
-    flexDirection: 'row',
+  resendTouch: {
+    minHeight: Spacing.touch,
+    paddingHorizontal: Spacing.space3,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.space1,
-    marginTop: Spacing.space6,
-    paddingVertical: Spacing.space3,
+  },
+  resendWaitTxt: {
+    ...RTLText,
+    fontFamily: Typography.bodyMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    color: Colors.textMuted,
+    textAlign: 'center',
+  },
+  resendActiveTxt: {
+    ...RTLText,
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    color: Colors.orangeDeep,
+    textAlign: 'center',
+  },
+  changeEmailTouch: {
+    minHeight: Spacing.touch,
+    paddingHorizontal: Spacing.space3,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   changeEmailTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: 20,
-    color: Colors.text2,
-    writingDirection: 'rtl',
+    ...RTLText,
+    fontFamily: Typography.caption.fontFamily,
+    fontSize: Typography.caption.fontSize,
+    lineHeight: lineHeightFor(Typography.caption.fontSize),
+    color: Colors.textMuted,
+    textAlign: 'center',
   },
 })

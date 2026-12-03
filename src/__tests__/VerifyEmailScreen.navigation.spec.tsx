@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react-native'
 import VerifyEmailScreen from '../../app/(auth)/verify-email'
+import { AUTH_COPY } from '../constants/authMessages'
 import { usePendingVerificationStore } from '../store/pendingVerificationStore'
 import { authApi } from '../api/auth'
 import { router } from 'expo-router'
@@ -55,7 +56,7 @@ describe('VerifyEmailScreen navigation after clearing pending', () => {
     await render(<VerifyEmailScreen />)
     await fillOtp('123456')
     await act(async () => {
-      await fireEvent.press(screen.getByText('تأكيد الرمز'))
+      await fireEvent.press(screen.getByText(AUTH_COPY.verify.submitButton))
     })
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/listings/abc'))
     expect(usePendingVerificationStore.getState().pending).toBeNull()
@@ -69,7 +70,7 @@ describe('VerifyEmailScreen navigation after clearing pending', () => {
     await render(<VerifyEmailScreen />)
     await fillOtp('123456')
     await act(async () => {
-      await fireEvent.press(screen.getByText('تأكيد الرمز'))
+      await fireEvent.press(screen.getByText(AUTH_COPY.verify.submitButton))
     })
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/(auth)/login'))
     expect(replace).toHaveBeenCalledTimes(1)

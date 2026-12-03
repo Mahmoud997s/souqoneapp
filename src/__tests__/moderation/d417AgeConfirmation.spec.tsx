@@ -7,8 +7,8 @@ import LoginScreen from '../../../app/(auth)/login'
 import { authApi } from '../../api/auth'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
+import { AUTH_COPY } from '../../constants/authMessages'
 import {
-  AGE_CONFIRMATION_LABEL_AR,
   AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
   TERMS_REQUIRED_MESSAGE_AR,
   isAgeConfirmationRequiredError,
@@ -154,27 +154,27 @@ describe('D-417: 18+ Age Confirmation on Register, Google OAuth, and Apple OAuth
 
   async function fillValidRegisterForm(screen: Awaited<ReturnType<typeof render>>) {
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل اسمك الكامل الثلاثي'),
+      screen.getByPlaceholderText(AUTH_COPY.register.displayNamePlaceholder),
       'سالم الحارثي'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل اسم المستخدم بالإنجليزية (بدون مسافات)'),
+      screen.getByPlaceholderText(AUTH_COPY.register.usernamePlaceholder),
       'salemalharthi'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل بريدك الإلكتروني'),
+      screen.getByPlaceholderText(AUTH_COPY.register.emailPlaceholder),
       'salem@example.com'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل رقم هاتفك (يبدأ بـ 9 أو 7)'),
+      screen.getByPlaceholderText(AUTH_COPY.register.phonePlaceholder),
       '91234567'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أدخل كلمة مرور قوية'),
+      screen.getByPlaceholderText(AUTH_COPY.register.passwordPlaceholder),
       'StrongPass1'
     )
     await fireEvent.changeText(
-      screen.getByPlaceholderText('أعد إدخال كلمة المرور للتأكيد'),
+      screen.getByPlaceholderText(AUTH_COPY.register.confirmPasswordPlaceholder),
       'StrongPass1'
     )
   }
@@ -242,7 +242,7 @@ describe('D-417: 18+ Age Confirmation on Register, Google OAuth, and Apple OAuth
       })
 
       const screen = await render(<RegisterScreen />)
-      expect(screen.getByText(AGE_CONFIRMATION_LABEL_AR)).toBeTruthy()
+      expect(screen.getByText(AUTH_COPY.register.ageCheckboxLabel)).toBeTruthy()
       const ageBox = screen.getByTestId('register-age-checkbox')
       expect(ageBox.props.accessibilityState).toEqual(
         expect.objectContaining({ checked: false })
@@ -374,7 +374,7 @@ describe('D-417: 18+ Age Confirmation on Register, Google OAuth, and Apple OAuth
         const screen = await render(<LoginScreen />)
         expect(screen.queryByTestId('oauth-age-checkbox')).toBeNull()
 
-        await fireEvent.press(screen.getByText('متابعة باستخدام Google'))
+        await fireEvent.press(screen.getByText(AUTH_COPY.login.googleButton))
 
         await waitFor(() => {
           expect(screen.getByTestId('oauth-terms-modal')).toBeTruthy()
@@ -384,7 +384,7 @@ describe('D-417: 18+ Age Confirmation on Register, Google OAuth, and Apple OAuth
         expect(authApi.loginGoogle).toHaveBeenCalledTimes(1)
         expect(authApi.loginGoogle).toHaveBeenCalledWith(`google-token-${errorCode}`)
 
-        expect(screen.getByText(AGE_CONFIRMATION_LABEL_AR)).toBeTruthy()
+        expect(screen.getByText(AUTH_COPY.register.ageCheckboxLabel)).toBeTruthy()
 
         // Only terms checked -> confirm button stays disabled and blocks API call with age toast+haptic
         await fireEvent.press(screen.getByTestId('oauth-terms-checkbox'))

@@ -8,6 +8,7 @@ import {
   validateOtp,
   validateResetPassword,
 } from '../utils/authValidation'
+import { AUTH_VALIDATION_MESSAGES } from '../constants/authMessages'
 
 describe('Auth Input Validation Suite (Mobile)', () => {
   describe('1. normalizeDigits utility (src/utils/digits.ts)', () => {
@@ -77,7 +78,7 @@ describe('Auth Input Validation Suite (Mobile)', () => {
         ...baseValidInput,
         phone: '96891234567',
       })
-      expect(invalid.errors.phone).toBe('رقم عماني غير صحيح (8 أرقام يبدأ بـ 9 أو 7)')
+      expect(invalid.errors.phone).toBe(AUTH_VALIDATION_MESSAGES.phoneInvalid)
       expect(invalid.isValid).toBe(false)
     });
 
@@ -104,7 +105,7 @@ describe('Auth Input Validation Suite (Mobile)', () => {
         ...baseValidInput,
         username: 'محمود',
       })
-      expect(res.errors.username).toBe('من 3 إلى 30 حرفاً إنجليزياً صغيراً أو أرقاماً أو _ أو .')
+      expect(res.errors.username).toBe(AUTH_VALIDATION_MESSAGES.usernameInvalid)
       expect(res.isValid).toBe(false)
     });
 
@@ -113,7 +114,7 @@ describe('Auth Input Validation Suite (Mobile)', () => {
         ...baseValidInput,
         username: 'a'.repeat(31),
       })
-      expect(res.errors.username).toBe('من 3 إلى 30 حرفاً إنجليزياً صغيراً أو أرقاماً أو _ أو .')
+      expect(res.errors.username).toBe(AUTH_VALIDATION_MESSAGES.usernameInvalid)
       expect(res.isValid).toBe(false)
     });
 
@@ -128,7 +129,7 @@ describe('Auth Input Validation Suite (Mobile)', () => {
         ...baseValidInput,
         displayName: 'ع',
       })
-      expect(invalid1.errors.displayName).toBe('الاسم الكامل يجب أن يتكون من حرفين على الأقل')
+      expect(invalid1.errors.displayName).toBe(AUTH_VALIDATION_MESSAGES.nameTooShort)
       expect(invalid1.isValid).toBe(false)
     });
   });
@@ -156,7 +157,7 @@ describe('Auth Input Validation Suite (Mobile)', () => {
         password: 'Password1',
         confirmPassword: 'Password1',
       })
-      expect(res.errors.code).toBe('رمز التحقق يجب أن يتكون من 6 أرقام')
+      expect(res.errors.code).toBe(AUTH_VALIDATION_MESSAGES.codeInvalid)
       expect(res.isValid).toBe(false)
     });
 
@@ -166,7 +167,7 @@ describe('Auth Input Validation Suite (Mobile)', () => {
         password: 'Password1',
         confirmPassword: 'Password1',
       })
-      expect(res.errors.code).toBe('رمز التحقق يجب أن يتكون من 6 أرقام')
+      expect(res.errors.code).toBe(AUTH_VALIDATION_MESSAGES.codeInvalid)
       expect(res.isValid).toBe(false)
     });
   });
@@ -181,12 +182,12 @@ describe('Auth Input Validation Suite (Mobile)', () => {
       expect(res.isValid).toBe(true)
     });
 
-    it('rejects empty password with "يرجى إدخال كلمة المرور"', () => {
+    it('rejects empty password with formal Arabic message', () => {
       const res = validateLogin({
         email: 'user@example.com',
         password: '',
       })
-      expect(res.errors.password).toBe('يرجى إدخال كلمة المرور')
+      expect(res.errors.password).toBe(AUTH_VALIDATION_MESSAGES.passwordEmpty)
       expect(res.isValid).toBe(false)
     });
   });

@@ -1,40 +1,34 @@
-import { useState } from 'react'
-import { Colors } from '../../src/constants/colors'
-import { Spacing } from '../../src/constants/spacing'
-import { Shadows } from '../../src/constants/shadows'
-import { Radius } from '../../src/constants/radius'
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  StatusBar,
-} from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useRef, useState } from 'react'
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
-import * as Haptics from 'expo-haptics'
 import { Ionicons } from '@expo/vector-icons'
-import { useAuthStore } from '../../src/store/authStore'
-import { toastService } from '../../src/store/toastStore'
 import { authApi } from '../../src/api/auth'
-import { AppInput } from '../../src/components/ui/AppInput'
 import { AppButton } from '../../src/components/ui/AppButton'
+import { AppInput } from '../../src/components/ui/AppInput'
 import { GovernorateWilayaSelect } from '../../src/components/ui/GovernorateWilayaSelect'
-import { resolveRedirect } from '../../src/utils/listing-detail/safeRedirect'
-import { validateRegister, normalizeEmail } from '../../src/utils/authValidation'
-import { logError } from '../../src/utils/safeLog'
-import { normalizeDigits } from '../../src/utils/digits'
-import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
-import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
 import { TermsConsentCheckbox } from '../../src/components/moderation'
-import { RTLText } from '../../src/constants/rtl'
-import { lineHeightFor } from '../../src/constants/typography'
+import { AgeConfirmationCheckbox } from '../../src/components/auth/AgeConfirmationCheckbox'
+import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
+import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
+import { buildVerifyEmailRoute, toExpoHref } from '../../src/components/auth/authRedirect'
+import { useAuthFieldErrors } from '../../src/components/auth/useAuthFieldErrors'
+import { useDeferredPostAuthRedirect } from '../../src/components/auth/useDeferredPostAuthRedirect'
+import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
+import { Colors } from '../../src/constants/colors'
+import { Radius } from '../../src/constants/radius'
+import { RTLText, RTLTextInput } from '../../src/constants/rtl'
+import { Spacing } from '../../src/constants/spacing'
+import { Typography, lineHeightFor } from '../../src/constants/typography'
+import { useAuthStore } from '../../src/store/authStore'
+import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
 import {
-  AGE_CONFIRMATION_LABEL_AR,
+  buildRegisterPayload,
+  extractAuthHttpError,
+  resolveSafeAuthErrorMessage,
+} from '../../src/utils/authPayloads'
+import { AUTH_FIELD_LIMITS, normalizeEmail, validateRegister } from '../../src/utils/authValidation'
+import { logError } from '../../src/utils/safeLog'
+import {
   AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
   CONTENT_BLOCKED_FIELD_MESSAGE_AR,
   TERMS_REQUIRED_MESSAGE_AR,
@@ -42,10 +36,21 @@ import {
   isAgeConfirmationRequiredError,
   isTermsRequiredError,
 } from '../../src/utils/termsAndContentErrors'
-import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
+import {
+  notifyAgeConfirmationRequired,
+  notifyTermsConsentRequired,
+} from '../../src/utils/termsConsentFeedback'
+import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
+
+const PHONE_INPUT_HEIGHT = 50
+const PHONE_INPUT_LINE_HEIGHT = 32
+const PHONE_NOTCH_TOP_OFFSET = -9
+/** Addendum F2: notched field horizontal inset (14pt), leading outline icon (20pt), 10pt internal gap -> 44pt start padding. */
+const PHONE_HORIZONTAL_PADDING = 14
+const PHONE_LEADING_ICON_SIZE = 20
+const PHONE_ICON_START_PADDING = 44
 
 export default function RegisterScreen() {
-  const insets = useSafeAreaInsets()
   const { redirect } = useLocalSearchParams<{ redirect?: string }>()
   const { setAuth } = useAuthStore()
 
@@ -63,38 +68,19 @@ export default function RegisterScreen() {
   const [showCPw, setShowCPw] = useState(false)
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [ageConfirmed, setAgeConfirmed] = useState(false)
+  const [phoneFocused, setPhoneFocused] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [generalError, setGeneralError] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const { errors, setErrors, generalError, setGeneralError, clearFieldError } = useAuthFieldErrors()
 
-  const hasMinLength = password.length >= 8
-  const hasUpper = /[A-Z]/.test(password)
-  const hasDigit = /[0-9]/.test(password)
-
-  const clearFieldError = (field: string) => {
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev }
-        delete next[field]
-        return next
-      })
-    }
-    if (generalError) setGeneralError('')
-  }
-
-  const notifyAgeConfirmationRequired = () => {
-    toastService.show({
-      kind: 'warning',
-      title: AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
-    })
-    try {
-      Promise.resolve(
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
-      ).catch(() => {})
-    } catch {}
-  }
+  const usernameRef = useRef<TextInput>(null)
+  const emailRef = useRef<TextInput>(null)
+  const phoneRef = useRef<TextInput>(null)
+  const passwordRef = useRef<TextInput>(null)
+  const confirmPasswordRef = useRef<TextInput>(null)
+  const schedulePostAuthRedirect = useDeferredPostAuthRedirect(redirect)
 
   const handleRegister = async () => {
+    if (loading) return
     setGeneralError('')
 
     const cleanEmail = normalizeEmail(email)
@@ -125,25 +111,21 @@ export default function RegisterScreen() {
       return
     }
 
-    const cleanUsername = username.trim().toLowerCase()
-    const cleanPhone = normalizeDigits(phone).trim().replace(/\D/g, '')
-
     setLoading(true)
     try {
-      const res = await authApi.register({
-        displayName: displayName.trim(),
-        username: cleanUsername,
-        email: cleanEmail,
-        phone: `+968${cleanPhone}`,
-        governorate: govLabel || undefined,
-        city: wilayaLabel || undefined,
-        governorateId: governorateId ?? undefined,
-        wilayaId: wilayaId ?? undefined,
-        country: 'OM',
-        password,
-        acceptTerms: true,
-        ageConfirmed: true,
-      })
+      const res = await authApi.register(
+        buildRegisterPayload({
+          displayName,
+          username,
+          email,
+          phone,
+          govLabel,
+          wilayaLabel,
+          governorateId,
+          wilayaId,
+          password,
+        })
+      )
       if (needsVerification(res.data)) {
         usePendingVerificationStore.getState().setPending({
           email: cleanEmail,
@@ -152,17 +134,15 @@ export default function RegisterScreen() {
           refreshToken: res.data.refreshToken,
           user: res.data.user,
         })
-        const emailParam = encodeURIComponent(cleanEmail)
-        const redirParam = redirect ? `&redirect=${encodeURIComponent(redirect)}` : ''
-        router.replace(`/(auth)/verify-email?email=${emailParam}${redirParam}` as any)
+        router.replace(toExpoHref(buildVerifyEmailRoute(cleanEmail, redirect)))
         return
       }
 
-      await setAuth(res.data.user!, res.data.accessToken!, res.data.refreshToken!)
-      setTimeout(() => {
-        router.replace(resolveRedirect(redirect) as any)
-      }, 100)
-    } catch (e: any) {
+      if (res.data.user && res.data.accessToken && res.data.refreshToken) {
+        await setAuth(res.data.user, res.data.accessToken, res.data.refreshToken)
+        schedulePostAuthRedirect()
+      }
+    } catch (e: unknown) {
       if (isTermsRequiredError(e)) {
         setErrors((prev) => ({ ...prev, terms: TERMS_REQUIRED_MESSAGE_AR }))
         return
@@ -190,422 +170,388 @@ export default function RegisterScreen() {
       }
 
       logError('Register Error', e)
-      let msg = e?.response?.data?.message
-      if (Array.isArray(msg)) msg = msg[0]
-      const serverMsg = msg || e?.message || 'حدث خطأ، يرجى المحاولة مجدداً'
+      const { rawServerMessage } = extractAuthHttpError(e)
+      const safeMsg = resolveSafeAuthErrorMessage(e, AUTH_VALIDATION_MESSAGES.genericError)
+      const lowerRaw = (rawServerMessage ?? '').toLowerCase()
 
-      if (serverMsg.includes('البريد') || serverMsg.toLowerCase().includes('email')) {
-        setErrors((prev) => ({ ...prev, email: serverMsg }))
-      } else if (serverMsg.includes('المستخدم') || serverMsg.toLowerCase().includes('username')) {
-        setErrors((prev) => ({ ...prev, username: serverMsg }))
-      } else if (serverMsg.includes('الهاتف') || serverMsg.toLowerCase().includes('phone')) {
-        setErrors((prev) => ({ ...prev, phone: serverMsg }))
-      } else if (serverMsg.includes('كلمة المرور') || serverMsg.toLowerCase().includes('password')) {
-        setErrors((prev) => ({ ...prev, password: serverMsg }))
+      if (safeMsg.includes('البريد') || lowerRaw.includes('email')) {
+        setErrors((prev) => ({ ...prev, email: safeMsg }))
+      } else if (safeMsg.includes('المستخدم') || lowerRaw.includes('username')) {
+        setErrors((prev) => ({ ...prev, username: safeMsg }))
+      } else if (safeMsg.includes('الهاتف') || lowerRaw.includes('phone')) {
+        setErrors((prev) => ({ ...prev, phone: safeMsg }))
+      } else if (safeMsg.includes('كلمة المرور') || lowerRaw.includes('password')) {
+        setErrors((prev) => ({ ...prev, password: safeMsg }))
       } else {
-        setGeneralError(serverMsg)
+        setGeneralError(safeMsg)
       }
     } finally {
       setLoading(false)
     }
   }
 
+  const handleConfirmSubmit = () => {
+    const cleanEmail = normalizeEmail(email)
+    const valResult = validateRegister({
+      displayName,
+      username,
+      email: cleanEmail,
+      phone,
+      password,
+      confirmPassword,
+    })
+    if (valResult.isValid && acceptTerms && ageConfirmed) {
+      void handleRegister()
+    }
+  }
+
   return (
-    <View style={s.root}>
-      <StatusBar barStyle="dark-content" />
+    <AuthScreenShell
+      testID="register-screen-shell"
+      topBarTitle={AUTH_COPY.register.topBarTitle}
+      contentAlignment="top"
+      stickyFooter={
+        <AppButton
+          title={AUTH_COPY.register.submitButton}
+          onPress={handleRegister}
+          loading={loading}
+          visuallyDisabled={!acceptTerms || !ageConfirmed}
+          testID="register-submit-btn"
+        />
+      }
+    >
+      {(metrics) => (
+        <View style={{ gap: metrics.fieldGap, marginTop: metrics.topFieldMargin }}>
+          {generalError ? (
+            <Text
+              testID="register-general-error"
+              style={s.generalError}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            >
+              {generalError}
+            </Text>
+          ) : null}
 
-      {/* Floating Minimal Header */}
-      <View style={[s.topRow, { paddingTop: insets.top + Spacing.space2 }]}>
-        <TouchableOpacity
-          style={s.floatingBackBtn}
-          onPress={() => router.back()}
-          activeOpacity={0.7}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Ionicons name="arrow-forward" size={18} color={Colors.text} />
-        </TouchableOpacity>
-        <Text style={s.topHeaderTitle}>إنشاء حساب جديد</Text>
-        <View style={{ width: 36 }} />
-      </View>
+          <AppInput
+            testID="register-name-input"
+            label={AUTH_COPY.register.displayNameLabel}
+            labelStyle="notched"
+            labelBackground={Colors.surfaceAlt}
+            iconRight="person-outline"
+            value={displayName}
+            onChangeText={(v) => {
+              setDisplayName(v)
+              clearFieldError('displayName')
+            }}
+            placeholder={AUTH_COPY.register.displayNamePlaceholder}
+            textContentType="name"
+            autoComplete="name"
+            maxLength={AUTH_FIELD_LIMITS.displayNameMax}
+            editable={!loading}
+            returnKeyType="next"
+            onSubmitEditing={() => usernameRef.current?.focus()}
+            maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            error={errors.displayName}
+          />
 
-      <KeyboardAvoidingView
-        style={s.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={s.scroll}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={s.card}>
-            {/* Step and Progress bar */}
-            <View style={s.stepRow}>
-              <Text style={s.stepBadgeTxt}>البيانات الأساسية للحساب</Text>
-              <View style={s.progressBar}>
-                <View style={[s.progressSeg, { backgroundColor: Colors.primary }]} />
-                <View style={[s.progressSeg, { backgroundColor: Colors.border }]} />
-              </View>
-            </View>
+          <AppInput
+            ref={usernameRef}
+            testID="register-username-input"
+            label={AUTH_COPY.register.usernameLabel}
+            labelStyle="notched"
+            labelBackground={Colors.surfaceAlt}
+            iconRight="at-outline"
+            value={username}
+            onChangeText={(v) => {
+              setUsername(v)
+              clearFieldError('username')
+            }}
+            placeholder={AUTH_COPY.register.usernamePlaceholder}
+            textContentType="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={AUTH_FIELD_LIMITS.usernameMax}
+            editable={!loading}
+            returnKeyType="next"
+            onSubmitEditing={() => emailRef.current?.focus()}
+            maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            error={errors.username}
+          />
 
-            <Text style={s.sectionTitle}>معلوماتك الأساسية</Text>
-            <Text style={s.sectionSubtitle}>يرجى إدخال بياناتك بدقة لإنشاء حسابك وتوثيقه.</Text>
+          <AppInput
+            ref={emailRef}
+            testID="register-email-input"
+            label={AUTH_COPY.register.emailLabel}
+            labelStyle="notched"
+            labelBackground={Colors.surfaceAlt}
+            iconRight="mail-outline"
+            value={email}
+            onChangeText={(v) => {
+              setEmail(v)
+              clearFieldError('email')
+            }}
+            placeholder={AUTH_COPY.register.emailPlaceholder}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={AUTH_FIELD_LIMITS.emailMax}
+            editable={!loading}
+            returnKeyType="next"
+            onSubmitEditing={() => phoneRef.current?.focus()}
+            maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            error={errors.email}
+          />
 
-            {generalError ? <Text style={s.errorTxt}>{generalError}</Text> : null}
+          {/* Notched Phone Input with +968 prefix */}
+          <View style={s.phoneContainer}>
+            <View style={s.notchedWrap}>
+              <View
+                style={[
+                  s.phoneWrap,
+                  phoneFocused && s.phoneWrapFocused,
+                  errors.phone ? s.phoneWrapError : null,
+                ]}
+              >
+                <View style={s.phoneIconStart}>
+                  <Ionicons
+                    name="call-outline"
+                    size={PHONE_LEADING_ICON_SIZE}
+                    color={
+                      errors.phone
+                        ? Colors.error
+                        : phoneFocused
+                        ? Colors.primaryStrong
+                        : Colors.textMuted
+                    }
+                  />
+                </View>
 
-            {/* الاسم الكامل */}
-            <AppInput
-              label="الاسم الكامل"
-              iconRight="person-outline"
-              value={displayName}
-              onChangeText={(v) => {
-                setDisplayName(v)
-                clearFieldError('displayName')
-              }}
-              placeholder="أدخل اسمك الكامل الثلاثي"
-              returnKeyType="next"
-              error={errors.displayName}
-            />
-
-            {/* اسم المستخدم */}
-            <AppInput
-              label="اسم المستخدم"
-              iconRight="id-card-outline"
-              value={username}
-              onChangeText={(v) => {
-                setUsername(v)
-                clearFieldError('username')
-              }}
-              placeholder="أدخل اسم المستخدم بالإنجليزية (بدون مسافات)"
-              autoCapitalize="none"
-              returnKeyType="next"
-              error={errors.username}
-            />
-
-            {/* البريد الإلكتروني - إجباري */}
-            <AppInput
-              label="البريد الإلكتروني"
-              iconRight="mail-outline"
-              value={email}
-              onChangeText={(v) => {
-                setEmail(v)
-                clearFieldError('email')
-              }}
-              placeholder="أدخل بريدك الإلكتروني"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              autoCapitalize="none"
-              returnKeyType="next"
-              error={errors.email}
-            />
-
-            {/* رقم الهاتف */}
-            <View style={s.phoneContainer}>
-              <Text style={s.fieldLabel}>رقم الهاتف</Text>
-              <View style={[s.phoneWrap, errors.phone ? s.phoneWrapError : null]}>
                 <TextInput
+                  ref={phoneRef}
+                  testID="register-phone-input"
                   style={s.phoneInput}
                   value={phone}
                   onChangeText={(v) => {
                     setPhone(v)
                     clearFieldError('phone')
                   }}
-                  placeholder="أدخل رقم هاتفك (يبدأ بـ 9 أو 7)"
-                  placeholderTextColor={Colors.textMuted}
+                  placeholder={AUTH_COPY.register.phonePlaceholder}
+                  placeholderTextColor={Colors.placeholder}
                   keyboardType="phone-pad"
-                  maxLength={8}
+                  textContentType="telephoneNumber"
+                  autoComplete="tel"
+                  maxLength={AUTH_FIELD_LIMITS.phoneOmaniLength}
+                  editable={!loading}
+                  returnKeyType="next"
+                  onFocus={() => setPhoneFocused(true)}
+                  onBlur={() => setPhoneFocused(false)}
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  accessibilityLabel={AUTH_COPY.register.phoneLabel}
+                  maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
                 />
+
                 <View style={s.phonePrefix}>
-                  <Text style={s.phonePrefixTxt}>+968</Text>
-                </View>
-              </View>
-              {errors.phone ? <Text style={s.fieldErrorTxt}>{errors.phone}</Text> : null}
-            </View>
-
-            {/* المحافظة والولاية */}
-            <View style={{ gap: 4 }}>
-              <Text style={s.fieldLabel}>الموقع الجغرافي (اختياري)</Text>
-              <GovernorateWilayaSelect
-                governorateId={governorateId}
-                wilayaId={wilayaId}
-                onLocationChange={(gId, wId, gName, wName) => {
-                  setGovernorateId(gId)
-                  setWilayaId(wId)
-                  setGovLabel(gName)
-                  setWilayaLabel(wName)
-                }}
-                showCity={true}
-              />
-            </View>
-
-            {/* كلمة المرور */}
-            <View style={{ gap: 4 }}>
-              <AppInput
-                label="كلمة المرور"
-                iconRight="lock-closed-outline"
-                iconLeft={showPw ? 'eye' : 'eye-off'}
-                onIconLeftPress={() => setShowPw((v) => !v)}
-                value={password}
-                onChangeText={(v) => {
-                  setPassword(v)
-                  clearFieldError('password')
-                }}
-                placeholder="أدخل كلمة مرور قوية"
-                secureTextEntry={!showPw}
-                returnKeyType="next"
-                error={errors.password}
-              />
-
-              {/* مؤشرات شروط كلمة المرور */}
-              <View style={s.pwHints}>
-                <View style={s.hintRow}>
-                  <Ionicons
-                    name="checkmark-circle-outline"
-                    size={13}
-                    color={hasMinLength ? Colors.emeraldBright : Colors.slateMuted}
-                  />
-                  <Text style={[s.hintTxt, hasMinLength && s.hintOk]}>
-                    ٨ أحرف على الأقل
-                  </Text>
-                </View>
-                <View style={s.hintRow}>
-                  <Ionicons
-                    name="checkmark-circle-outline"
-                    size={13}
-                    color={hasUpper && hasDigit ? Colors.emeraldBright : Colors.slateMuted}
-                  />
-                  <Text style={[s.hintTxt, hasUpper && hasDigit && s.hintOk]}>
-                    حرف كبير واحد (A-Z) ورقم واحد (0-9) على الأقل
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* تأكيد كلمة المرور */}
-            <AppInput
-              label="تأكيد كلمة المرور"
-              iconRight="lock-open-outline"
-              iconLeft={showCPw ? 'eye' : 'eye-off'}
-              onIconLeftPress={() => setShowCPw((v) => !v)}
-              value={confirmPassword}
-              onChangeText={(v) => {
-                setConfirmPassword(v)
-                clearFieldError('confirmPassword')
-              }}
-              placeholder="أعد إدخال كلمة المرور للتأكيد"
-              secureTextEntry={!showCPw}
-              returnKeyType="done"
-              onSubmitEditing={handleRegister}
-              error={errors.confirmPassword}
-            />
-
-            <TermsConsentCheckbox
-              checked={acceptTerms}
-              onToggle={() => {
-                setAcceptTerms((v) => !v)
-                clearFieldError('terms')
-              }}
-              error={errors.terms}
-              disabled={loading}
-              testIDPrefix="register-terms"
-            />
-
-            <View style={s.consentWrapper} testID="register-age-wrapper">
-              <TouchableOpacity
-                style={[s.consentRow, errors.age ? s.consentRowError : null]}
-                onPress={() => {
-                  setAgeConfirmed((v) => !v)
-                  clearFieldError('age')
-                }}
-                disabled={loading}
-                activeOpacity={0.75}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: ageConfirmed, disabled: loading }}
-                accessibilityLabel={AGE_CONFIRMATION_LABEL_AR}
-                testID="register-age-checkbox"
-              >
-                <View style={s.consentCheckboxTouch}>
-                  <View
-                    style={[
-                      s.consentBox,
-                      ageConfirmed ? s.consentBoxChecked : null,
-                      errors.age && !ageConfirmed ? s.consentBoxError : null,
-                    ]}
+                  <Text
+                    style={s.phonePrefixTxt}
+                    maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
                   >
-                    {ageConfirmed ? <Ionicons name="checkmark" size={16} color={Colors.white} /> : null}
-                  </View>
+                    {AUTH_COPY.register.phonePrefix}
+                  </Text>
                 </View>
-                <View style={s.consentLabelBlock}>
-                  <Text style={s.consentLabelText}>{AGE_CONFIRMATION_LABEL_AR}</Text>
-                </View>
-              </TouchableOpacity>
-              {errors.age ? (
-                <Text style={s.consentErrorText} accessibilityRole="alert" testID="register-age-error">
-                  {errors.age}
-                </Text>
-              ) : null}
-            </View>
-          </View>
-        </ScrollView>
+              </View>
 
-        {/* Bottom action */}
-        <View style={[s.bottomBar, { paddingBottom: insets.bottom + 20 }]}>
-          <AppButton
-            title="إنشاء الحساب"
-            onPress={handleRegister}
-            loading={loading}
-            visuallyDisabled={!acceptTerms || !ageConfirmed}
-            testID="register-submit-btn"
+              <Text
+                pointerEvents="none"
+                testID="register-phone-notched-label"
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+                style={[s.phoneNotchedLabel, errors.phone ? s.phoneNotchedLabelError : null]}
+              >
+                {AUTH_COPY.register.phoneLabel}
+              </Text>
+            </View>
+            {errors.phone ? (
+              <Text
+                testID="register-phone-error"
+                style={s.fieldErrorTxt}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+              >
+                {errors.phone}
+              </Text>
+            ) : null}
+          </View>
+
+          {/* Governorate & Wilayat (reuses existing GovernorateWilayaSelect without forking data logic) */}
+          <GovernorateWilayaSelect
+            governorateId={governorateId}
+            wilayaId={wilayaId}
+            govLabelText={AUTH_COPY.register.governorateLabel}
+            cityLabelText={AUTH_COPY.register.wilayaLabel}
+            onLocationChange={(gId, wId, gName, wName) => {
+              setGovernorateId(gId)
+              setWilayaId(wId)
+              setGovLabel(gName)
+              setWilayaLabel(wName)
+            }}
+            showCity={true}
+          />
+
+          <AppInput
+            ref={passwordRef}
+            testID="register-password-input"
+            label={AUTH_COPY.register.passwordLabel}
+            labelStyle="notched"
+            labelBackground={Colors.surfaceAlt}
+            iconRight="lock-closed-outline"
+            iconLeft={showPw ? 'eye' : 'eye-off'}
+            onIconLeftPress={() => setShowPw((v) => !v)}
+            iconLeftAccessibilityLabel={
+              showPw ? AUTH_COPY.common.hidePasswordLabel : AUTH_COPY.common.showPasswordLabel
+            }
+            value={password}
+            onChangeText={(v) => {
+              setPassword(v)
+              clearFieldError('password')
+            }}
+            placeholder={AUTH_COPY.register.passwordPlaceholder}
+            secureTextEntry={!showPw}
+            textContentType="newPassword"
+            autoComplete="new-password"
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!loading}
+            returnKeyType="next"
+            onSubmitEditing={() => confirmPasswordRef.current?.focus()}
+            maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            error={errors.password}
+          />
+
+          <AppInput
+            ref={confirmPasswordRef}
+            testID="register-confirm-input"
+            label={AUTH_COPY.register.confirmPasswordLabel}
+            labelStyle="notched"
+            labelBackground={Colors.surfaceAlt}
+            iconRight="lock-closed-outline"
+            iconLeft={showCPw ? 'eye' : 'eye-off'}
+            onIconLeftPress={() => setShowCPw((v) => !v)}
+            iconLeftAccessibilityLabel={
+              showCPw ? AUTH_COPY.common.hidePasswordLabel : AUTH_COPY.common.showPasswordLabel
+            }
+            value={confirmPassword}
+            onChangeText={(v) => {
+              setConfirmPassword(v)
+              clearFieldError('confirmPassword')
+            }}
+            placeholder={AUTH_COPY.register.confirmPasswordPlaceholder}
+            secureTextEntry={!showCPw}
+            textContentType="newPassword"
+            autoComplete="new-password"
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!loading}
+            returnKeyType="done"
+            onSubmitEditing={handleConfirmSubmit}
+            maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            error={errors.confirmPassword}
+          />
+
+          {/* 18+ Age Confirmation Checkbox (above Terms per approved register design) */}
+          <AgeConfirmationCheckbox
+            checked={ageConfirmed}
+            onToggle={() => {
+              setAgeConfirmed((v) => !v)
+              clearFieldError('age')
+            }}
+            error={errors.age}
+            disabled={loading}
+            testIDPrefix="register-age"
+          />
+
+          <TermsConsentCheckbox
+            checked={acceptTerms}
+            onToggle={() => {
+              setAcceptTerms((v) => !v)
+              clearFieldError('terms')
+            }}
+            error={errors.terms}
+            disabled={loading}
+            testIDPrefix="register-terms"
           />
         </View>
-      </KeyboardAvoidingView>
-    </View>
+      )}
+    </AuthScreenShell>
   )
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.surfaceAlt },
-  flex: { flex: 1 },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.space5,
-    paddingBottom: Spacing.space2,
-  },
-  floatingBackBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Shadows.sm,
-  },
-  topHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 24,
-    color: Colors.text,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  scroll: {
-    padding: Spacing.space5,
-    paddingTop: Spacing.space2,
-    paddingBottom: Spacing.space8,
-    gap: 0,
-  },
-  card: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.xl,
-    padding: Spacing.space5,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: Spacing.space4,
-    ...Shadows.card,
-  },
-  stepRow: {
-    gap: Spacing.space2,
-    marginBottom: Spacing.space1,
-    paddingBottom: Spacing.space3,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  stepBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
-    color: Colors.primary,
-    writingDirection: 'rtl',
-  },
-  progressBar: {
-    flexDirection: 'row',
-    gap: Spacing.space1,
-  },
-  progressSeg: { flex: 1, height: 5, borderRadius: 3 },
-  sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 18,
-    lineHeight: 26,
-    color: Colors.primary,
-    writingDirection: 'rtl',
-  },
-  sectionSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: 20,
-    color: Colors.text2,
-    writingDirection: 'rtl',
-  },
-  errorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+  generalError: {
+    ...RTLText,
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.labelMd.fontSize,
+    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
     color: Colors.error,
     textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  fieldLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
-    color: Colors.text,
-    writingDirection: 'rtl',
-    marginBottom: 2,
   },
   phoneContainer: {
-    gap: 4,
+    gap: Spacing.space1,
+    width: '100%',
+  },
+  notchedWrap: {
+    position: 'relative',
     width: '100%',
   },
   phoneWrap: {
-    height: 52,
+    height: PHONE_INPUT_HEIGHT,
     backgroundColor: Colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.slateBorderStrong,
+    flexDirection: 'row',
+    alignItems: 'center',
     overflow: 'hidden',
+  },
+  phoneWrapFocused: {
+    borderColor: Colors.primary,
   },
   phoneWrapError: {
     borderColor: Colors.error,
     backgroundColor: Colors.dangerBg,
   },
-  fieldErrorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: Colors.error,
-    writingDirection: 'rtl',
-    marginTop: 2,
-  },
-  pwHints: {
-    gap: Spacing.space1,
-    marginTop: 2,
-    paddingHorizontal: 2,
-  },
-  hintRow: {
-    flexDirection: 'row',
+  phoneIconStart: {
+    position: 'absolute',
+    start: PHONE_HORIZONTAL_PADDING,
+    top: 0,
+    bottom: 0,
+    width: PHONE_LEADING_ICON_SIZE,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
   },
-  hintTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
-    color: Colors.slateText,
-    writingDirection: 'rtl',
-  },
-  hintOk: {
-    color: Colors.emeraldBright,
-    fontFamily: 'Almarai_700Bold',
+  phoneInput: {
+    ...RTLTextInput,
+    flex: 1,
+    height: PHONE_INPUT_HEIGHT,
+    paddingStart: PHONE_ICON_START_PADDING,
+    paddingEnd: 80,
+    paddingVertical: Platform.OS === 'ios' ? 6 : 2,
+    fontFamily: Typography.bodyMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: PHONE_INPUT_LINE_HEIGHT,
+    color: Colors.text,
+    textAlignVertical: 'center',
   },
   phonePrefix: {
     position: 'absolute',
     end: 0,
     top: 0,
     bottom: 0,
-    paddingHorizontal: Spacing.space4,
+    paddingHorizontal: Spacing.space3,
     backgroundColor: Colors.surfaceAlt,
     borderStartWidth: 1,
     borderStartColor: Colors.border,
@@ -613,87 +559,36 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   phonePrefixTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
-    color: Colors.text2,
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    color: Colors.textMuted,
   },
-  phoneInput: {
-    height: 52,
-    paddingEnd: 80,
-    paddingStart: Spacing.space4,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    color: Colors.text,
-    textAlign: 'right',
-    writingDirection: 'rtl',
-  },
-  bottomBar: {
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    paddingHorizontal: Spacing.space5,
-    paddingTop: Spacing.space4,
-  },
-  consentWrapper: {
-    gap: Spacing.space1,
-  },
-  consentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.space2,
-    paddingHorizontal: Spacing.space2,
-    paddingVertical: Spacing.space2,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceAlt,
-  },
-  consentRowError: {
-    borderColor: Colors.error,
-    backgroundColor: Colors.dangerBg,
-  },
-  consentCheckboxTouch: {
-    minWidth: Spacing.touch,
-    minHeight: Spacing.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  consentBox: {
-    width: 22,
-    height: 22,
-    borderRadius: Radius.sm,
-    borderWidth: 2,
-    borderColor: Colors.slateMuted,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  consentBoxChecked: {
-    borderColor: Colors.primaryStrong,
-    backgroundColor: Colors.primaryStrong,
-  },
-  consentBoxError: {
-    borderColor: Colors.error,
-  },
-  consentLabelBlock: {
-    flex: 1,
-  },
-  consentLabelText: {
+  phoneNotchedLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
-    color: Colors.text,
+    position: 'absolute',
+    top: PHONE_NOTCH_TOP_OFFSET,
+    start: Spacing.space3,
+    zIndex: 2,
+    paddingHorizontal: Spacing.space1,
+    backgroundColor: Colors.surfaceAlt,
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.labelMd.fontSize,
+    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    color: Colors.primaryStrong,
     textAlign: 'left',
   },
-  consentErrorText: {
+  phoneNotchedLabelError: {
+    color: Colors.error,
+  },
+  fieldErrorTxt: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.labelMd.fontSize,
+    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
     color: Colors.error,
     textAlign: 'left',
-    paddingHorizontal: Spacing.space1,
+    marginTop: 2,
+    marginStart: 2,
   },
 })

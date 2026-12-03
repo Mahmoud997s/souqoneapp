@@ -1,7 +1,10 @@
 /**
  * SouqOne — Pure Authentication Form Validation Suite
- * Aligned with Add Listing validation architecture (useCarValidation / useServiceValidation)
+ * Aligned with Add Listing validation architecture and backend auth DTO constraints (D-419 Addendum E).
  */
+
+import { AUTH_VALIDATION_MESSAGES } from '../constants/authMessages'
+import { normalizeDigits } from './digits'
 
 export interface ValidationResult {
   isValid: boolean
@@ -31,13 +34,51 @@ export interface ResetPasswordValidationInput {
   confirmPassword?: string
 }
 
-import { normalizeDigits } from './digits'
+export const AUTH_FIELD_LIMITS = {
+  displayNameMin: 2,
+  displayNameMax: 50,
+  usernameMin: 3,
+  usernameMax: 30,
+  emailMax: 254,
+  phoneOmaniLength: 8,
+  passwordMin: 8,
+  passwordMaxBytes: 72,
+  otpLength: 6,
+} as const
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const OMANI_PHONE_REGEX = /^(7|9)\d{7}$/
 const USERNAME_REGEX = /^[a-z0-9_.]{3,30}$/
+const FORBIDDEN_DISPLAY_NAME_CHARS = /[<>]/
 
-export const SERVER_EMAIL_ERROR = 'البريد الإلكتروني غير صالح'
+export const SERVER_EMAIL_ERROR = AUTH_VALIDATION_MESSAGES.emailInvalid
+
+/**
+ * Computes exact UTF-8 byte length without Node Buffer or TextEncoder (Hermes-safe).
+ * Matches backend `@MaxBytes(72)` validation for bcrypt passwords (Arabic chars use 2 bytes).
+ */
+export function getUtf8ByteLength(value: string): number {
+  let bytes = 0
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i)
+    if (code <= 0x7f) {
+      bytes += 1
+    } else if (code <= 0x7ff) {
+      bytes += 2
+    } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < value.length) {
+      const next = value.charCodeAt(i + 1)
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        bytes += 4
+        i += 1
+      } else {
+        bytes += 3
+      }
+    } else {
+      bytes += 3
+    }
+  }
+  return bytes
+}
 
 /**
  * Unicode category \p{Cf} explicit code point ranges fallback for Hermes.
@@ -83,7 +124,7 @@ export function normalizeEmail(raw: string | null | undefined, forceFallback = f
  */
 export function isValidNormalizedEmail(cleanEmail: string): boolean {
   if (typeof cleanEmail !== 'string') return false
-  if (!cleanEmail || cleanEmail.length > 254) return false
+  if (!cleanEmail || cleanEmail.length > AUTH_FIELD_LIMITS.emailMax) return false
   if (/[^\x20-\x7E]/.test(cleanEmail)) return false
   return EMAIL_REGEX.test(cleanEmail)
 }
@@ -110,6 +151,20 @@ export function isValidOmaniPhone(rawPhone: string | null | undefined): boolean 
   return OMANI_PHONE_REGEX.test(phoneClean)
 }
 
+function validatePasswordPolicy(pw: string, emptyMessage: string): string | undefined {
+  if (!pw) return emptyMessage
+  if (pw.length < AUTH_FIELD_LIMITS.passwordMin) {
+    return AUTH_VALIDATION_MESSAGES.passwordTooShort
+  }
+  if (getUtf8ByteLength(pw) > AUTH_FIELD_LIMITS.passwordMaxBytes) {
+    return AUTH_VALIDATION_MESSAGES.passwordTooLong
+  }
+  if (!/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) {
+    return AUTH_VALIDATION_MESSAGES.passwordPolicy
+  }
+  return undefined
+}
+
 /**
  * Validates Login Form
  */
@@ -120,13 +175,13 @@ export function validateLogin(input: LoginValidationInput): ValidationResult {
   const rawTrimmed = (input.email || '').trim()
 
   if (!rawTrimmed) {
-    errors.email = 'يرجى إدخال البريد الإلكتروني'
+    errors.email = AUTH_VALIDATION_MESSAGES.emailEmpty
   } else if (!isValidNormalizedEmail(cleanEmail)) {
     errors.email = SERVER_EMAIL_ERROR
   }
 
   if (!input.password) {
-    errors.password = 'يرجى إدخال كلمة المرور'
+    errors.password = AUTH_VALIDATION_MESSAGES.passwordEmpty
   }
 
   return {
@@ -144,24 +199,28 @@ export function validateRegister(input: RegisterValidationInput): ValidationResu
   // 1. Full Name
   const nameTrimmed = (input.displayName || '').trim()
   if (!nameTrimmed) {
-    errors.displayName = 'يرجى إدخال الاسم الكامل'
-  } else if (nameTrimmed.length < 2) {
-    errors.displayName = 'الاسم الكامل يجب أن يتكون من حرفين على الأقل'
+    errors.displayName = AUTH_VALIDATION_MESSAGES.nameEmpty
+  } else if (nameTrimmed.length < AUTH_FIELD_LIMITS.displayNameMin) {
+    errors.displayName = AUTH_VALIDATION_MESSAGES.nameTooShort
+  } else if (nameTrimmed.length > AUTH_FIELD_LIMITS.displayNameMax) {
+    errors.displayName = AUTH_VALIDATION_MESSAGES.nameTooLong
+  } else if (FORBIDDEN_DISPLAY_NAME_CHARS.test(nameTrimmed)) {
+    errors.displayName = AUTH_VALIDATION_MESSAGES.nameForbiddenChars
   }
 
   // 2. Username
   const usernameClean = (input.username || '').trim().toLowerCase()
   if (!usernameClean) {
-    errors.username = 'يرجى إدخال اسم المستخدم'
+    errors.username = AUTH_VALIDATION_MESSAGES.usernameEmpty
   } else if (!USERNAME_REGEX.test(usernameClean)) {
-    errors.username = 'من 3 إلى 30 حرفاً إنجليزياً صغيراً أو أرقاماً أو _ أو .'
+    errors.username = AUTH_VALIDATION_MESSAGES.usernameInvalid
   }
 
   // 3. Email
   const cleanEmail = normalizeEmail(input.email)
   const rawEmailTrimmed = (input.email || '').trim()
   if (!rawEmailTrimmed) {
-    errors.email = 'يرجى إدخال البريد الإلكتروني'
+    errors.email = AUTH_VALIDATION_MESSAGES.emailEmpty
   } else if (!isValidNormalizedEmail(cleanEmail)) {
     errors.email = SERVER_EMAIL_ERROR
   }
@@ -169,26 +228,23 @@ export function validateRegister(input: RegisterValidationInput): ValidationResu
   // 4. Omani Phone (+968)
   const phoneClean = normalizeDigits(input.phone || '').trim().replace(/\D/g, '')
   if (!phoneClean) {
-    errors.phone = 'يرجى إدخال رقم الهاتف'
+    errors.phone = AUTH_VALIDATION_MESSAGES.phoneEmpty
   } else if (!OMANI_PHONE_REGEX.test(phoneClean)) {
-    errors.phone = 'رقم عماني غير صحيح (8 أرقام يبدأ بـ 9 أو 7)'
+    errors.phone = AUTH_VALIDATION_MESSAGES.phoneInvalid
   }
 
-  // 5. Password
+  // 5. Password (never trimmed)
   const pw = input.password || ''
-  if (!pw) {
-    errors.password = 'يرجى إدخال كلمة المرور'
-  } else if (pw.length < 8) {
-    errors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'
-  } else if (!/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) {
-    errors.password = 'يجب أن تحتوي على حرف كبير واحد (A-Z) ورقم (0-9)'
+  const pwError = validatePasswordPolicy(pw, AUTH_VALIDATION_MESSAGES.passwordEmpty)
+  if (pwError) {
+    errors.password = pwError
   }
 
   // 6. Confirm Password
   if (!input.confirmPassword) {
-    errors.confirmPassword = 'يرجى تأكيد كلمة المرور'
+    errors.confirmPassword = AUTH_VALIDATION_MESSAGES.confirmEmpty
   } else if (pw !== input.confirmPassword) {
-    errors.confirmPassword = 'كلمتا المرور غير متطابقتين'
+    errors.confirmPassword = AUTH_VALIDATION_MESSAGES.passwordMismatch
   }
 
   return {
@@ -206,7 +262,7 @@ export function validateForgotPassword(email: string): ValidationResult {
   const rawEmailTrimmed = (email || '').trim()
 
   if (!rawEmailTrimmed) {
-    errors.email = 'يرجى إدخال البريد الإلكتروني المسجل'
+    errors.email = AUTH_VALIDATION_MESSAGES.forgotEmailEmpty
   } else if (!isValidNormalizedEmail(cleanEmail)) {
     errors.email = SERVER_EMAIL_ERROR
   }
@@ -227,7 +283,7 @@ export function validateResetPassword(input: ResetPasswordValidationInput): Vali
     const cleanEmail = normalizeEmail(input.email)
     const rawEmailTrimmed = (input.email || '').trim()
     if (!rawEmailTrimmed) {
-      errors.email = 'يرجى إدخال البريد الإلكتروني'
+      errors.email = AUTH_VALIDATION_MESSAGES.emailEmpty
     } else if (!isValidNormalizedEmail(cleanEmail)) {
       errors.email = SERVER_EMAIL_ERROR
     }
@@ -235,24 +291,21 @@ export function validateResetPassword(input: ResetPasswordValidationInput): Vali
 
   const tokenClean = normalizeDigits(input.code || input.tokenOrOtp || '').trim()
   if (!tokenClean) {
-    errors.code = 'يرجى إدخال رمز التحقق'
+    errors.code = AUTH_VALIDATION_MESSAGES.codeEmpty
   } else if (!/^\d{6}$/.test(tokenClean)) {
-    errors.code = 'رمز التحقق يجب أن يتكون من 6 أرقام'
+    errors.code = AUTH_VALIDATION_MESSAGES.codeInvalid
   }
 
   const pw = input.password || input.newPassword || ''
-  if (!pw) {
-    errors.password = 'يرجى إدخال كلمة المرور الجديدة'
-  } else if (pw.length < 8) {
-    errors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'
-  } else if (!/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) {
-    errors.password = 'يجب أن تحتوي على حرف كبير ورقم واحد على الأقل'
+  const pwError = validatePasswordPolicy(pw, AUTH_VALIDATION_MESSAGES.newPasswordEmpty)
+  if (pwError) {
+    errors.password = pwError
   }
 
   if (!input.confirmPassword) {
-    errors.confirm = 'يرجى تأكيد كلمة المرور'
+    errors.confirm = AUTH_VALIDATION_MESSAGES.confirmEmpty
   } else if (pw !== input.confirmPassword) {
-    errors.confirm = 'كلمتا المرور غير متطابقتين'
+    errors.confirm = AUTH_VALIDATION_MESSAGES.passwordMismatch
   }
 
   return {
@@ -269,11 +322,11 @@ export function validateOtp(code: string): ValidationResult {
   const cleaned = normalizeDigits(code || '').trim().replace(/\D/g, '')
 
   if (!cleaned) {
-    errors.code = 'يرجى إدخال رمز التحقق'
-    errors.otp = 'يرجى إدخال رمز التحقق'
-  } else if (cleaned.length !== 6) {
-    errors.code = 'رمز التحقق يجب أن يتكون من 6 أرقام'
-    errors.otp = 'رمز التحقق يجب أن يتكون من 6 أرقام'
+    errors.code = AUTH_VALIDATION_MESSAGES.codeEmpty
+    errors.otp = AUTH_VALIDATION_MESSAGES.codeEmpty
+  } else if (cleaned.length !== AUTH_FIELD_LIMITS.otpLength) {
+    errors.code = AUTH_VALIDATION_MESSAGES.codeInvalid
+    errors.otp = AUTH_VALIDATION_MESSAGES.codeInvalid
   }
 
   return {
