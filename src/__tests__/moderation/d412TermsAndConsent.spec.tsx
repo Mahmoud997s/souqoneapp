@@ -215,6 +215,12 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
 
       await fireEvent.press(checkbox)
       expect(screen.queryByTestId('register-terms-error')).toBeNull()
+      // Age checkbox is still unchecked so submit remains visually disabled (D-417)
+      expect(screen.getByTestId('register-submit-btn').props.accessibilityState).toEqual(
+        expect.objectContaining({ disabled: true })
+      )
+
+      await fireEvent.press(screen.getByTestId('register-age-checkbox'))
       expect(screen.getByTestId('register-submit-btn').props.accessibilityState).toEqual(
         expect.objectContaining({ disabled: false })
       )
@@ -228,6 +234,7 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
         expect.objectContaining({
           username: 'salemalharthi',
           acceptTerms: true,
+          ageConfirmed: true,
         })
       )
     })
@@ -271,6 +278,7 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
       const screen = await render(<RegisterScreen />)
       await fillValidRegisterForm(screen)
       await fireEvent.press(screen.getByTestId('register-terms-checkbox'))
+      await fireEvent.press(screen.getByTestId('register-age-checkbox'))
       await fireEvent.press(screen.getByText('إنشاء الحساب'))
 
       await waitFor(() => {
@@ -343,8 +351,12 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
         Haptics.NotificationFeedbackType.Warning
       )
 
-      // Check and confirm
+      // Check both terms and age, then confirm
       await fireEvent.press(screen.getByTestId('oauth-terms-checkbox'))
+      expect(screen.getByTestId('oauth-terms-confirm-btn').props.accessibilityState).toEqual(
+        expect.objectContaining({ disabled: true })
+      )
+      await fireEvent.press(screen.getByTestId('oauth-age-checkbox'))
       expect(screen.getByTestId('oauth-terms-confirm-btn').props.accessibilityState).toEqual(
         expect.objectContaining({ disabled: false })
       )
@@ -353,7 +365,7 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
       await waitFor(() => {
         expect(authApi.loginGoogle).toHaveBeenCalledTimes(2)
       })
-      expect(authApi.loginGoogle).toHaveBeenNthCalledWith(2, 'google-id-token-xyz', true)
+      expect(authApi.loginGoogle).toHaveBeenNthCalledWith(2, 'google-id-token-xyz', true, true)
       expect(mockSetAuth).toHaveBeenCalledTimes(1)
     })
   })

@@ -16,8 +16,10 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useLocalSearchParams } from 'expo-router'
+import * as Haptics from 'expo-haptics'
 import { Ionicons } from '@expo/vector-icons'
 import { useAuthStore } from '../../src/store/authStore'
+import { toastService } from '../../src/store/toastStore'
 import { authApi } from '../../src/api/auth'
 import { AppInput } from '../../src/components/ui/AppInput'
 import { AppButton } from '../../src/components/ui/AppButton'
@@ -29,10 +31,15 @@ import { normalizeDigits } from '../../src/utils/digits'
 import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
 import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
 import { TermsConsentCheckbox } from '../../src/components/moderation'
+import { RTLText } from '../../src/constants/rtl'
+import { lineHeightFor } from '../../src/constants/typography'
 import {
+  AGE_CONFIRMATION_LABEL_AR,
+  AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
   CONTENT_BLOCKED_FIELD_MESSAGE_AR,
   TERMS_REQUIRED_MESSAGE_AR,
   extractContentBlockedInfo,
+  isAgeConfirmationRequiredError,
   isTermsRequiredError,
 } from '../../src/utils/termsAndContentErrors'
 import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
@@ -55,6 +62,7 @@ export default function RegisterScreen() {
   const [showPw, setShowPw] = useState(false)
   const [showCPw, setShowCPw] = useState(false)
   const [acceptTerms, setAcceptTerms] = useState(false)
+  const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [loading, setLoading] = useState(false)
   const [generalError, setGeneralError] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -74,6 +82,18 @@ export default function RegisterScreen() {
     if (generalError) setGeneralError('')
   }
 
+  const notifyAgeConfirmationRequired = () => {
+    toastService.show({
+      kind: 'warning',
+      title: AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
+    })
+    try {
+      Promise.resolve(
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+      ).catch(() => {})
+    } catch {}
+  }
+
   const handleRegister = async () => {
     setGeneralError('')
 
@@ -90,7 +110,14 @@ export default function RegisterScreen() {
     const nextErrors: Record<string, string> = { ...valResult.errors }
     if (!acceptTerms) {
       nextErrors.terms = TERMS_REQUIRED_MESSAGE_AR
+    }
+    if (!ageConfirmed) {
+      nextErrors.age = AGE_CONFIRMATION_REQUIRED_MESSAGE_AR
+    }
+    if (!acceptTerms) {
       notifyTermsConsentRequired()
+    } else if (!ageConfirmed) {
+      notifyAgeConfirmationRequired()
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -115,6 +142,7 @@ export default function RegisterScreen() {
         country: 'OM',
         password,
         acceptTerms: true,
+        ageConfirmed: true,
       })
       if (needsVerification(res.data)) {
         usePendingVerificationStore.getState().setPending({
@@ -137,6 +165,10 @@ export default function RegisterScreen() {
     } catch (e: any) {
       if (isTermsRequiredError(e)) {
         setErrors((prev) => ({ ...prev, terms: TERMS_REQUIRED_MESSAGE_AR }))
+        return
+      }
+      if (isAgeConfirmationRequiredError(e)) {
+        setErrors((prev) => ({ ...prev, age: AGE_CONFIRMATION_REQUIRED_MESSAGE_AR }))
         return
       }
 
@@ -376,6 +408,42 @@ export default function RegisterScreen() {
               disabled={loading}
               testIDPrefix="register-terms"
             />
+
+            <View style={s.consentWrapper} testID="register-age-wrapper">
+              <TouchableOpacity
+                style={[s.consentRow, errors.age ? s.consentRowError : null]}
+                onPress={() => {
+                  setAgeConfirmed((v) => !v)
+                  clearFieldError('age')
+                }}
+                disabled={loading}
+                activeOpacity={0.75}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: ageConfirmed, disabled: loading }}
+                accessibilityLabel={AGE_CONFIRMATION_LABEL_AR}
+                testID="register-age-checkbox"
+              >
+                <View style={s.consentCheckboxTouch}>
+                  <View
+                    style={[
+                      s.consentBox,
+                      ageConfirmed ? s.consentBoxChecked : null,
+                      errors.age && !ageConfirmed ? s.consentBoxError : null,
+                    ]}
+                  >
+                    {ageConfirmed ? <Ionicons name="checkmark" size={16} color={Colors.white} /> : null}
+                  </View>
+                </View>
+                <View style={s.consentLabelBlock}>
+                  <Text style={s.consentLabelText}>{AGE_CONFIRMATION_LABEL_AR}</Text>
+                </View>
+              </TouchableOpacity>
+              {errors.age ? (
+                <Text style={s.consentErrorText} accessibilityRole="alert" testID="register-age-error">
+                  {errors.age}
+                </Text>
+              ) : null}
+            </View>
           </View>
         </ScrollView>
 
@@ -385,7 +453,7 @@ export default function RegisterScreen() {
             title="إنشاء الحساب"
             onPress={handleRegister}
             loading={loading}
-            visuallyDisabled={!acceptTerms}
+            visuallyDisabled={!acceptTerms || !ageConfirmed}
             testID="register-submit-btn"
           />
         </View>
@@ -566,5 +634,66 @@ const s = StyleSheet.create({
     borderTopColor: Colors.border,
     paddingHorizontal: Spacing.space5,
     paddingTop: Spacing.space4,
+  },
+  consentWrapper: {
+    gap: Spacing.space1,
+  },
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.space2,
+    paddingHorizontal: Spacing.space2,
+    paddingVertical: Spacing.space2,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceAlt,
+  },
+  consentRowError: {
+    borderColor: Colors.error,
+    backgroundColor: Colors.dangerBg,
+  },
+  consentCheckboxTouch: {
+    minWidth: Spacing.touch,
+    minHeight: Spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  consentBox: {
+    width: 22,
+    height: 22,
+    borderRadius: Radius.sm,
+    borderWidth: 2,
+    borderColor: Colors.slateMuted,
+    backgroundColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  consentBoxChecked: {
+    borderColor: Colors.primaryStrong,
+    backgroundColor: Colors.primaryStrong,
+  },
+  consentBoxError: {
+    borderColor: Colors.error,
+  },
+  consentLabelBlock: {
+    flex: 1,
+  },
+  consentLabelText: {
+    ...RTLText,
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 13,
+    lineHeight: lineHeightFor(13),
+    color: Colors.text,
+    textAlign: 'left',
+  },
+  consentErrorText: {
+    ...RTLText,
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: lineHeightFor(12),
+    color: Colors.error,
+    textAlign: 'left',
+    paddingHorizontal: Spacing.space1,
   },
 })

@@ -19,9 +19,11 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
+import * as Haptics from 'expo-haptics'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuthStore } from '../../src/store/authStore'
 import { useBlockedStore } from '../../src/store/blockedStore'
+import { toastService } from '../../src/store/toastStore'
 import { authApi } from '../../src/api/auth'
 import { Ionicons } from '@expo/vector-icons'
 import { AppInput } from '../../src/components/ui/AppInput'
@@ -37,7 +39,11 @@ import { usePendingVerificationStore } from '../../src/store/pendingVerification
 import { TermsConsentCheckbox } from '../../src/components/moderation'
 import type { AppleLoginPayload } from '../../src/types/auth.types'
 import {
+  AGE_CONFIRMATION_LABEL_AR,
+  AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
   TERMS_REQUIRED_MESSAGE_AR,
+  isAgeConfirmationRequiredError,
+  isOAuthConsentRequiredError,
   isTermsRequiredError,
 } from '../../src/utils/termsAndContentErrors'
 import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
@@ -79,6 +85,8 @@ export default function LoginScreen() {
   const [pendingOAuthConsent, setPendingOAuthConsent] = useState<PendingOAuthConsent | null>(null)
   const [oauthTermsChecked, setOauthTermsChecked] = useState(false)
   const [oauthTermsError, setOauthTermsError] = useState('')
+  const [oauthAgeChecked, setOauthAgeChecked] = useState(false)
+  const [oauthAgeError, setOauthAgeError] = useState('')
   const [oauthTermsSubmitting, setOauthTermsSubmitting] = useState(false)
   const pwRef = useRef<TextInput>(null)
 
@@ -194,9 +202,11 @@ export default function LoginScreen() {
         router.replace(resolveRedirect(redirect) as any)
       }, 100)
     } catch (err: any) {
-      if (isTermsRequiredError(err) && googleIdToken) {
+      if (isOAuthConsentRequiredError(err) && googleIdToken) {
         setOauthTermsChecked(false)
         setOauthTermsError('')
+        setOauthAgeChecked(false)
+        setOauthAgeError('')
         setPendingOAuthConsent({ provider: 'google', idToken: googleIdToken })
         return
       }
@@ -269,9 +279,11 @@ export default function LoginScreen() {
         router.replace(resolveRedirect(redirect) as any)
       }, 100)
     } catch (err: any) {
-      if (isTermsRequiredError(err) && applePayload) {
+      if (isOAuthConsentRequiredError(err) && applePayload) {
         setOauthTermsChecked(false)
         setOauthTermsError('')
+        setOauthAgeChecked(false)
+        setOauthAgeError('')
         setPendingOAuthConsent({ provider: 'apple', payload: applePayload })
         return
       }
@@ -331,34 +343,60 @@ export default function LoginScreen() {
     }
   }
 
+  const notifyAgeConfirmationRequired = () => {
+    toastService.show({
+      kind: 'warning',
+      title: AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
+    })
+    try {
+      Promise.resolve(
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+      ).catch(() => {})
+    } catch {}
+  }
+
   const handleCancelOAuthTerms = () => {
     if (oauthTermsSubmitting) return
     setPendingOAuthConsent(null)
     setOauthTermsChecked(false)
     setOauthTermsError('')
+    setOauthAgeChecked(false)
+    setOauthAgeError('')
   }
 
   const handleConfirmOAuthTerms = async () => {
     if (!pendingOAuthConsent || oauthTermsSubmitting) return
-    if (!oauthTermsChecked) {
-      setOauthTermsError(TERMS_REQUIRED_MESSAGE_AR)
-      notifyTermsConsentRequired()
+    if (!oauthTermsChecked || !oauthAgeChecked) {
+      if (!oauthTermsChecked) {
+        setOauthTermsError(TERMS_REQUIRED_MESSAGE_AR)
+      }
+      if (!oauthAgeChecked) {
+        setOauthAgeError(AGE_CONFIRMATION_REQUIRED_MESSAGE_AR)
+      }
+      if (!oauthTermsChecked) {
+        notifyTermsConsentRequired()
+      } else {
+        notifyAgeConfirmationRequired()
+      }
       return
     }
 
     setOauthTermsError('')
+    setOauthAgeError('')
     setOauthTermsSubmitting(true)
     try {
       const res =
         pendingOAuthConsent.provider === 'google'
-          ? await authApi.loginGoogle(pendingOAuthConsent.idToken, true)
+          ? await authApi.loginGoogle(pendingOAuthConsent.idToken, true, true)
           : await authApi.loginApple({
               ...pendingOAuthConsent.payload,
               acceptTerms: true,
+              ageConfirmed: true,
             })
 
       setPendingOAuthConsent(null)
       setOauthTermsChecked(false)
+      setOauthAgeChecked(false)
 
       if (needsVerification(res.data)) {
         usePendingVerificationStore.getState().setPending({
@@ -383,6 +421,8 @@ export default function LoginScreen() {
     } catch (err: unknown) {
       if (isTermsRequiredError(err)) {
         setOauthTermsError(TERMS_REQUIRED_MESSAGE_AR)
+      } else if (isAgeConfirmationRequiredError(err)) {
+        setOauthAgeError(AGE_CONFIRMATION_REQUIRED_MESSAGE_AR)
       } else {
         logError('OAuth Terms Confirm Error', err)
         setOauthTermsError('تعذّر إكمال إنشاء الحساب، يرجى المحاولة مجدداً')
@@ -586,11 +626,47 @@ export default function LoginScreen() {
               testIDPrefix="oauth-terms"
             />
 
+            <View style={s.consentWrapper} testID="oauth-age-wrapper">
+              <TouchableOpacity
+                style={[s.consentRow, oauthAgeError ? s.consentRowError : null]}
+                onPress={() => {
+                  setOauthAgeChecked((v) => !v)
+                  if (oauthAgeError) setOauthAgeError('')
+                }}
+                disabled={oauthTermsSubmitting}
+                activeOpacity={0.75}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: oauthAgeChecked, disabled: oauthTermsSubmitting }}
+                accessibilityLabel={AGE_CONFIRMATION_LABEL_AR}
+                testID="oauth-age-checkbox"
+              >
+                <View style={s.consentCheckboxTouch}>
+                  <View
+                    style={[
+                      s.consentBox,
+                      oauthAgeChecked ? s.consentBoxChecked : null,
+                      oauthAgeError && !oauthAgeChecked ? s.consentBoxError : null,
+                    ]}
+                  >
+                    {oauthAgeChecked ? <Ionicons name="checkmark" size={16} color={Colors.white} /> : null}
+                  </View>
+                </View>
+                <View style={s.consentLabelBlock}>
+                  <Text style={s.consentLabelText}>{AGE_CONFIRMATION_LABEL_AR}</Text>
+                </View>
+              </TouchableOpacity>
+              {oauthAgeError ? (
+                <Text style={s.consentErrorText} accessibilityRole="alert" testID="oauth-age-error">
+                  {oauthAgeError}
+                </Text>
+              ) : null}
+            </View>
+
             <AppButton
               title="متابعة إنشاء الحساب"
               onPress={handleConfirmOAuthTerms}
               loading={oauthTermsSubmitting}
-              visuallyDisabled={!oauthTermsChecked}
+              visuallyDisabled={!oauthTermsChecked || !oauthAgeChecked}
               testID="oauth-terms-confirm-btn"
             />
 
@@ -821,5 +897,66 @@ const s = StyleSheet.create({
     lineHeight: lineHeightFor(14),
     color: Colors.textMuted,
     writingDirection: 'rtl',
+  },
+  consentWrapper: {
+    gap: Spacing.space1,
+  },
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.space2,
+    paddingHorizontal: Spacing.space2,
+    paddingVertical: Spacing.space2,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceAlt,
+  },
+  consentRowError: {
+    borderColor: Colors.error,
+    backgroundColor: Colors.dangerBg,
+  },
+  consentCheckboxTouch: {
+    minWidth: Spacing.touch,
+    minHeight: Spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  consentBox: {
+    width: 22,
+    height: 22,
+    borderRadius: Radius.sm,
+    borderWidth: 2,
+    borderColor: Colors.slateMuted,
+    backgroundColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  consentBoxChecked: {
+    borderColor: Colors.primaryStrong,
+    backgroundColor: Colors.primaryStrong,
+  },
+  consentBoxError: {
+    borderColor: Colors.error,
+  },
+  consentLabelBlock: {
+    flex: 1,
+  },
+  consentLabelText: {
+    ...RTLText,
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 13,
+    lineHeight: lineHeightFor(13),
+    color: Colors.text,
+    textAlign: 'left',
+  },
+  consentErrorText: {
+    ...RTLText,
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: lineHeightFor(12),
+    color: Colors.error,
+    textAlign: 'left',
+    paddingHorizontal: Spacing.space1,
   },
 })
