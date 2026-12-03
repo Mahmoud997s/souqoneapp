@@ -54,7 +54,7 @@ export const AUTH_COPY = {
     forgotLink: 'نسيت كلمة المرور؟',
     submitButton: 'تسجيل الدخول',
     divider: 'أو',
-    googleButton: 'جوجل',
+    googleButton: 'Continue with Google',
     appleButton: 'أبل',
     guestButton: 'المتابعة كزائر واستكشاف التطبيق',
     footerPrompt: 'ليس لديك حساب؟',
