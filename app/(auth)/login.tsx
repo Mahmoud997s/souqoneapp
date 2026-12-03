@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
-  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -10,28 +9,26 @@ import {
   View,
 } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
-import * as Haptics from 'expo-haptics'
-import { Ionicons } from '@expo/vector-icons'
 import { authApi } from '../../src/api/auth'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { AppInput } from '../../src/components/ui/AppInput'
 import { GoogleIcon } from '../../src/components/ui/GoogleIcon'
-import { TermsConsentCheckbox } from '../../src/components/moderation'
 import { AuthLogoDisc } from '../../src/components/auth/AuthLogoDisc'
 import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
+import { OAuthTermsModal } from '../../src/components/auth/OAuthTermsModal'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
 import {
   buildRegisterRoute,
   buildVerifyEmailRoute,
-  resolvePostAuthTarget,
   toExpoHref,
 } from '../../src/components/auth/authRedirect'
+import { useAuthFieldErrors } from '../../src/components/auth/useAuthFieldErrors'
+import { useDeferredPostAuthRedirect } from '../../src/components/auth/useDeferredPostAuthRedirect'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
 import { BrandColors, Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
-import { Shadows } from '../../src/constants/shadows'
 import { Spacing } from '../../src/constants/spacing'
 import { Typography, lineHeightFor } from '../../src/constants/typography'
 import {
@@ -53,7 +50,6 @@ import { useAuthStore } from '../../src/store/authStore'
 import { useBlockedStore } from '../../src/store/blockedStore'
 import { dialogService } from '../../src/store/dialogStore'
 import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
-import { toastService } from '../../src/store/toastStore'
 import type { AppleLoginPayload, AuthResponse } from '../../src/types/auth.types'
 import {
   buildAppleConsentRetryPayload,
@@ -70,7 +66,10 @@ import {
   isOAuthConsentRequiredError,
   isTermsRequiredError,
 } from '../../src/utils/termsAndContentErrors'
-import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
+import {
+  notifyAgeConfirmationRequired,
+  notifyTermsConsentRequired,
+} from '../../src/utils/termsConsentFeedback'
 import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
 
 type PendingOAuthConsent =
@@ -88,8 +87,7 @@ export default function LoginScreen() {
   const [googleLoading, setGoogleLoading] = useState(false)
   const [appleLoading, setAppleLoading] = useState(false)
   const [appleAvailable, setAppleAvailable] = useState(false)
-  const [generalError, setGeneralError] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const { errors, setErrors, generalError, setGeneralError, clearFieldError } = useAuthFieldErrors()
 
   const [pendingOAuthConsent, setPendingOAuthConsent] = useState<PendingOAuthConsent | null>(null)
   const [oauthTermsChecked, setOauthTermsChecked] = useState(false)
@@ -99,7 +97,7 @@ export default function LoginScreen() {
   const [oauthTermsSubmitting, setOauthTermsSubmitting] = useState(false)
 
   const pwRef = useRef<TextInput>(null)
-  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const schedulePostAuthRedirect = useDeferredPostAuthRedirect(redirect)
   const anyLoading = loading || googleLoading || appleLoading
 
   useEffect(() => {
@@ -110,33 +108,8 @@ export default function LoginScreen() {
     })
     return () => {
       active = false
-      if (redirectTimerRef.current) {
-        clearTimeout(redirectTimerRef.current)
-        redirectTimerRef.current = null
-      }
     }
   }, [])
-
-  const schedulePostAuthRedirect = () => {
-    if (redirectTimerRef.current) {
-      clearTimeout(redirectTimerRef.current)
-    }
-    redirectTimerRef.current = setTimeout(() => {
-      redirectTimerRef.current = null
-      router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
-    }, 100)
-  }
-
-  const clearFieldError = (field: string) => {
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev }
-        delete next[field]
-        return next
-      })
-    }
-    if (generalError) setGeneralError('')
-  }
 
   const completeAuthNavigation = async (data: AuthResponse, fallbackEmail: string) => {
     if (needsVerification(data)) {
@@ -169,18 +142,6 @@ export default function LoginScreen() {
       return true
     }
     return false
-  }
-
-  const notifyAgeConfirmationRequired = () => {
-    toastService.show({
-      kind: 'warning',
-      title: AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
-    })
-    try {
-      Promise.resolve(
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
-      ).catch(() => {})
-    } catch {}
   }
 
   const handleLogin = async () => {
@@ -630,116 +591,24 @@ export default function LoginScreen() {
           </View>
 
           {/* OAuth New-Account Terms & Age Confirmation Modal */}
-          <Modal
+          <OAuthTermsModal
             visible={pendingOAuthConsent !== null}
-            transparent
-            animationType="fade"
-            onRequestClose={handleCancelOAuthTerms}
-          >
-            <View style={s.oauthModalOverlay} testID="oauth-terms-modal">
-              <View style={s.oauthModalCard}>
-                <Text
-                  style={s.oauthModalTitle}
-                  maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-                >
-                  {AUTH_COPY.login.oauthModalTitle}
-                </Text>
-                <Text
-                  style={s.oauthModalDesc}
-                  maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-                >
-                  {AUTH_COPY.login.oauthModalDesc}
-                </Text>
-
-                <TermsConsentCheckbox
-                  checked={oauthTermsChecked}
-                  onToggle={() => {
-                    setOauthTermsChecked((v) => !v)
-                    if (oauthTermsError) setOauthTermsError('')
-                  }}
-                  error={oauthTermsError || undefined}
-                  disabled={oauthTermsSubmitting}
-                  testIDPrefix="oauth-terms"
-                />
-
-                <View style={s.consentWrapper} testID="oauth-age-wrapper">
-                  <TouchableOpacity
-                    style={[s.consentRow, oauthAgeError ? s.consentRowError : null]}
-                    onPress={() => {
-                      setOauthAgeChecked((v) => !v)
-                      if (oauthAgeError) setOauthAgeError('')
-                    }}
-                    disabled={oauthTermsSubmitting}
-                    activeOpacity={0.75}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: oauthAgeChecked, disabled: oauthTermsSubmitting }}
-                    accessibilityLabel={AUTH_COPY.register.ageCheckboxLabel}
-                    testID="oauth-age-checkbox"
-                  >
-                    <View style={s.consentCheckboxTouch}>
-                      <View
-                        style={[
-                          s.consentBox,
-                          oauthAgeChecked ? s.consentBoxChecked : null,
-                          oauthAgeError && !oauthAgeChecked ? s.consentBoxError : null,
-                        ]}
-                      >
-                        {oauthAgeChecked ? (
-                          <Ionicons name="checkmark" size={16} color={Colors.white} />
-                        ) : null}
-                      </View>
-                    </View>
-                    <View style={s.consentLabelBlock}>
-                      <Text
-                        style={s.consentLabelText}
-                        maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-                      >
-                        {AUTH_COPY.register.ageCheckboxLabel}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                  {oauthAgeError ? (
-                    <Text
-                      style={s.consentErrorText}
-                      accessibilityRole="alert"
-                      accessibilityLiveRegion="polite"
-                      testID="oauth-age-error"
-                      maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-                    >
-                      {oauthAgeError}
-                    </Text>
-                  ) : null}
-                </View>
-
-                <GlassButtonBar testID="oauth-terms-confirm-bar">
-                  <AppButton
-                    title={AUTH_COPY.login.oauthModalConfirmButton}
-                    onPress={handleConfirmOAuthTerms}
-                    loading={oauthTermsSubmitting}
-                    visuallyDisabled={!oauthTermsChecked || !oauthAgeChecked}
-                    testID="oauth-terms-confirm-btn"
-                  />
-                </GlassButtonBar>
-
-                <TouchableOpacity
-                  style={s.oauthCancelBtn}
-                  onPress={handleCancelOAuthTerms}
-                  disabled={oauthTermsSubmitting}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={AUTH_COPY.common.cancel}
-                  testID="oauth-terms-cancel"
-                >
-                  <Text
-                    style={s.oauthCancelText}
-                    maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-                  >
-                    {AUTH_COPY.common.cancel}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Modal>
+            termsChecked={oauthTermsChecked}
+            termsError={oauthTermsError}
+            ageChecked={oauthAgeChecked}
+            ageError={oauthAgeError}
+            submitting={oauthTermsSubmitting}
+            onToggleTerms={() => {
+              setOauthTermsChecked((v) => !v)
+              if (oauthTermsError) setOauthTermsError('')
+            }}
+            onToggleAge={() => {
+              setOauthAgeChecked((v) => !v)
+              if (oauthAgeError) setOauthAgeError('')
+            }}
+            onConfirm={handleConfirmOAuthTerms}
+            onCancel={handleCancelOAuthTerms}
+          />
         </View>
       )}
     </AuthScreenShell>
@@ -871,107 +740,5 @@ const s = StyleSheet.create({
   footerLink: {
     fontFamily: Typography.labelMd.fontFamily,
     color: Colors.orangeDeep,
-  },
-  oauthModalOverlay: {
-    flex: 1,
-    backgroundColor: Colors.scrimDark45,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.space4,
-  },
-  oauthModalCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    padding: Spacing.space5,
-    gap: Spacing.space3,
-    ...Shadows.card2,
-  },
-  oauthModalTitle: {
-    ...RTLText,
-    fontFamily: Typography.titleMd.fontFamily,
-    fontSize: Typography.titleMd.fontSize,
-    lineHeight: lineHeightFor(Typography.titleMd.fontSize),
-    color: Colors.text,
-    textAlign: 'left',
-  },
-  oauthModalDesc: {
-    ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
-    color: Colors.textMuted,
-    textAlign: 'left',
-  },
-  oauthCancelBtn: {
-    minHeight: Spacing.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  oauthCancelText: {
-    ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
-    color: Colors.textMuted,
-  },
-  consentWrapper: {
-    gap: Spacing.space1,
-  },
-  consentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.space2,
-    paddingHorizontal: Spacing.space2,
-    paddingVertical: Spacing.space2,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceAlt,
-  },
-  consentRowError: {
-    borderColor: Colors.error,
-    backgroundColor: Colors.dangerBg,
-  },
-  consentCheckboxTouch: {
-    minWidth: Spacing.touch,
-    minHeight: Spacing.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  consentBox: {
-    width: 22,
-    height: 22,
-    borderRadius: Radius.sm,
-    borderWidth: 2,
-    borderColor: Colors.slateMuted,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  consentBoxChecked: {
-    borderColor: Colors.primaryStrong,
-    backgroundColor: Colors.primaryStrong,
-  },
-  consentBoxError: {
-    borderColor: Colors.error,
-  },
-  consentLabelBlock: {
-    flex: 1,
-  },
-  consentLabelText: {
-    ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
-    color: Colors.text,
-    textAlign: 'left',
-  },
-  consentErrorText: {
-    ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
-    color: Colors.error,
-    textAlign: 'left',
-    paddingHorizontal: Spacing.space1,
   },
 })

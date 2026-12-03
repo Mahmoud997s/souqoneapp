@@ -3,6 +3,20 @@ import { cleanup, fireEvent, render } from '@testing-library/react-native'
 import { AppInput } from '../components/ui/AppInput'
 import { Colors } from '../constants/colors'
 
+jest.mock('@expo/vector-icons', () => {
+  const ReactMock = require('react')
+  const { View: RNView } = require('react-native')
+  return {
+    Ionicons: (props: { name: string; size?: number; color?: string }) =>
+      ReactMock.createElement(RNView, {
+        testID: `ionicon-${props.name}`,
+        iconName: props.name,
+        size: props.size,
+        color: props.color,
+      }),
+  }
+})
+
 describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
   afterEach(async () => {
     await cleanup()
@@ -81,5 +95,73 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
     const eyeBtn = screen.getByLabelText('إظهار كلمة المرور')
     await fireEvent.press(eyeBtn)
     expect(onEyePress).toHaveBeenCalledTimes(1)
+
+    const errFlat = StyleSheet.flatten(errNode.props.style)
+    expect(errFlat.fontSize).toBe(12)
+    expect(errFlat.textAlign).toBe('left')
+  })
+
+  it('(D-419f Finding 1) preserves default iconRight color (Colors.textMuted) on focus/error and default errorTxt style (11.5 / 16 / no textAlign)', async () => {
+    const focusedScreen = await render(
+      <AppInput
+        testID="classic-focus"
+        label="البريد"
+        iconRight="mail-outline"
+        value=""
+        onChangeText={jest.fn()}
+      />
+    )
+    await fireEvent(focusedScreen.getByTestId('classic-focus'), 'focus')
+    expect(focusedScreen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.textMuted)
+    await cleanup()
+
+    const errorScreen = await render(
+      <AppInput
+        testID="classic-error"
+        label="البريد"
+        iconRight="mail-outline"
+        error="خطأ اختباري"
+        value=""
+        onChangeText={jest.fn()}
+      />
+    )
+    expect(errorScreen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.textMuted)
+    await fireEvent(errorScreen.getByTestId('classic-error'), 'focus')
+    expect(errorScreen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.textMuted)
+
+    const errFlat = StyleSheet.flatten(errorScreen.getByTestId('classic-error-error').props.style)
+    expect(errFlat.fontSize).toBe(11.5)
+    expect(errFlat.lineHeight).toBe(16)
+    expect(errFlat.writingDirection).toBe('rtl')
+    expect(errFlat.textAlign).toBeUndefined()
+  })
+
+  it('(D-419f Finding 1) applies state-based iconRight color only in notched mode', async () => {
+    const screen = await render(
+      <AppInput
+        testID="notched-focus"
+        label="البريد"
+        labelStyle="notched"
+        iconRight="mail-outline"
+        value=""
+        onChangeText={jest.fn()}
+      />
+    )
+    expect(screen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.textMuted)
+    await fireEvent(screen.getByTestId('notched-focus'), 'focus')
+    expect(screen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.primaryStrong)
+
+    await screen.rerender(
+      <AppInput
+        testID="notched-focus"
+        label="البريد"
+        labelStyle="notched"
+        iconRight="mail-outline"
+        error="خطأ"
+        value=""
+        onChangeText={jest.fn()}
+      />
+    )
+    expect(screen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.error)
   })
 })

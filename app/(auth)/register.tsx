@@ -1,20 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { useRef, useState } from 'react'
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
-import * as Haptics from 'expo-haptics'
 import { Ionicons } from '@expo/vector-icons'
 import { authApi } from '../../src/api/auth'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { AppInput } from '../../src/components/ui/AppInput'
 import { GovernorateWilayaSelect } from '../../src/components/ui/GovernorateWilayaSelect'
 import { TermsConsentCheckbox } from '../../src/components/moderation'
+import { AgeConfirmationCheckbox } from '../../src/components/auth/AgeConfirmationCheckbox'
 import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
-import {
-  buildVerifyEmailRoute,
-  resolvePostAuthTarget,
-  toExpoHref,
-} from '../../src/components/auth/authRedirect'
+import { buildVerifyEmailRoute, toExpoHref } from '../../src/components/auth/authRedirect'
+import { useAuthFieldErrors } from '../../src/components/auth/useAuthFieldErrors'
+import { useDeferredPostAuthRedirect } from '../../src/components/auth/useDeferredPostAuthRedirect'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
@@ -23,7 +21,6 @@ import { Spacing } from '../../src/constants/spacing'
 import { Typography, lineHeightFor } from '../../src/constants/typography'
 import { useAuthStore } from '../../src/store/authStore'
 import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
-import { toastService } from '../../src/store/toastStore'
 import {
   buildRegisterPayload,
   extractAuthHttpError,
@@ -39,7 +36,10 @@ import {
   isAgeConfirmationRequiredError,
   isTermsRequiredError,
 } from '../../src/utils/termsAndContentErrors'
-import { notifyTermsConsentRequired } from '../../src/utils/termsConsentFeedback'
+import {
+  notifyAgeConfirmationRequired,
+  notifyTermsConsentRequired,
+} from '../../src/utils/termsConsentFeedback'
 import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
 
 const PHONE_INPUT_HEIGHT = 50
@@ -70,57 +70,14 @@ export default function RegisterScreen() {
   const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [phoneFocused, setPhoneFocused] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [generalError, setGeneralError] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const { errors, setErrors, generalError, setGeneralError, clearFieldError } = useAuthFieldErrors()
 
   const usernameRef = useRef<TextInput>(null)
   const emailRef = useRef<TextInput>(null)
   const phoneRef = useRef<TextInput>(null)
   const passwordRef = useRef<TextInput>(null)
   const confirmPasswordRef = useRef<TextInput>(null)
-  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    return () => {
-      if (redirectTimerRef.current) {
-        clearTimeout(redirectTimerRef.current)
-        redirectTimerRef.current = null
-      }
-    }
-  }, [])
-
-  const schedulePostAuthRedirect = () => {
-    if (redirectTimerRef.current) {
-      clearTimeout(redirectTimerRef.current)
-    }
-    redirectTimerRef.current = setTimeout(() => {
-      redirectTimerRef.current = null
-      router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
-    }, 100)
-  }
-
-  const clearFieldError = (field: string) => {
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev }
-        delete next[field]
-        return next
-      })
-    }
-    if (generalError) setGeneralError('')
-  }
-
-  const notifyAgeConfirmationRequired = () => {
-    toastService.show({
-      kind: 'warning',
-      title: AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
-    })
-    try {
-      Promise.resolve(
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
-      ).catch(() => {})
-    } catch {}
-  }
+  const schedulePostAuthRedirect = useDeferredPostAuthRedirect(redirect)
 
   const handleRegister = async () => {
     if (loading) return
@@ -506,52 +463,16 @@ export default function RegisterScreen() {
           />
 
           {/* 18+ Age Confirmation Checkbox (above Terms per approved register design) */}
-          <View style={s.consentWrapper} testID="register-age-wrapper">
-            <TouchableOpacity
-              style={[s.consentRow, errors.age ? s.consentRowError : null]}
-              onPress={() => {
-                setAgeConfirmed((v) => !v)
-                clearFieldError('age')
-              }}
-              disabled={loading}
-              activeOpacity={0.75}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: ageConfirmed, disabled: loading }}
-              accessibilityLabel={AUTH_COPY.register.ageCheckboxLabel}
-              testID="register-age-checkbox"
-            >
-              <View style={s.consentCheckboxTouch}>
-                <View
-                  style={[
-                    s.consentBox,
-                    ageConfirmed ? s.consentBoxChecked : null,
-                    errors.age && !ageConfirmed ? s.consentBoxError : null,
-                  ]}
-                >
-                  {ageConfirmed ? <Ionicons name="checkmark" size={16} color={Colors.white} /> : null}
-                </View>
-              </View>
-              <View style={s.consentLabelBlock}>
-                <Text
-                  style={s.consentLabelText}
-                  maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-                >
-                  {AUTH_COPY.register.ageCheckboxLabel}
-                </Text>
-              </View>
-            </TouchableOpacity>
-            {errors.age ? (
-              <Text
-                style={s.consentErrorText}
-                accessibilityRole="alert"
-                accessibilityLiveRegion="polite"
-                testID="register-age-error"
-                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-              >
-                {errors.age}
-              </Text>
-            ) : null}
-          </View>
+          <AgeConfirmationCheckbox
+            checked={ageConfirmed}
+            onToggle={() => {
+              setAgeConfirmed((v) => !v)
+              clearFieldError('age')
+            }}
+            error={errors.age}
+            disabled={loading}
+            testIDPrefix="register-age"
+          />
 
           <TermsConsentCheckbox
             checked={acceptTerms}
@@ -669,66 +590,5 @@ const s = StyleSheet.create({
     textAlign: 'left',
     marginTop: 2,
     marginStart: 2,
-  },
-  consentWrapper: {
-    gap: Spacing.space1,
-  },
-  consentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.space2,
-    paddingHorizontal: Spacing.space2,
-    paddingVertical: Spacing.space1,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-  },
-  consentRowError: {
-    borderColor: Colors.error,
-    backgroundColor: Colors.dangerBg,
-  },
-  consentCheckboxTouch: {
-    minWidth: Spacing.touch,
-    minHeight: Spacing.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  consentBox: {
-    width: 22,
-    height: 22,
-    borderRadius: Radius.sm,
-    borderWidth: 2,
-    borderColor: Colors.slateMuted,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  consentBoxChecked: {
-    borderColor: Colors.primaryStrong,
-    backgroundColor: Colors.primaryStrong,
-  },
-  consentBoxError: {
-    borderColor: Colors.error,
-  },
-  consentLabelBlock: {
-    flex: 1,
-  },
-  consentLabelText: {
-    ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
-    color: Colors.text,
-    textAlign: 'left',
-  },
-  consentErrorText: {
-    ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
-    color: Colors.error,
-    textAlign: 'left',
-    paddingHorizontal: Spacing.space1,
   },
 })

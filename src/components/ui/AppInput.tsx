@@ -137,7 +137,15 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
             <Ionicons
               name={iconRight}
               size={isNotched ? NOTCHED_LEADING_ICON_SIZE : isSm ? 16 : 18}
-              color={error ? Colors.error : focused ? Colors.primaryStrong : Colors.textMuted}
+              color={
+                isNotched
+                  ? error
+                    ? Colors.error
+                    : focused
+                    ? Colors.primaryStrong
+                    : Colors.textMuted
+                  : Colors.textMuted
+              }
             />
           </View>
         ) : null}
@@ -270,7 +278,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
 
         {error ? (
           <Text
-            style={s.errorTxt}
+            style={isNotched ? s.errorTxtNotched : s.errorTxt}
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
             maxFontSizeMultiplier={rest.maxFontSizeMultiplier}
@@ -372,6 +380,15 @@ const s = StyleSheet.create({
     writingDirection: 'rtl',
   },
   errorTxt: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: Colors.error,
+    writingDirection: 'rtl',
+    marginTop: 2,
+    marginStart: 2,
+  },
+  errorTxtNotched: {
     ...RTLText,
     fontFamily: 'Almarai_700Bold',
     fontSize: 12,

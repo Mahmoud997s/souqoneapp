@@ -8,6 +8,7 @@ import { AuthLogoDisc } from '../../src/components/auth/AuthLogoDisc'
 import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
+import { useAuthFieldErrors } from '../../src/components/auth/useAuthFieldErrors'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
 import { Colors } from '../../src/constants/colors'
 import { RTLText } from '../../src/constants/rtl'
@@ -30,24 +31,12 @@ export default function ResetPasswordScreen() {
   const [showPw, setShowPw] = useState(false)
   const [showCPw, setShowCPw] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [generalError, setGeneralError] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const { errors, setErrors, generalError, setGeneralError, clearFieldError } = useAuthFieldErrors()
   const [success, setSuccess] = useState(false)
 
   const codeRef = useRef<TextInput>(null)
   const passwordRef = useRef<TextInput>(null)
   const confirmRef = useRef<TextInput>(null)
-
-  const clearFieldError = (field: string) => {
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev }
-        delete next[field]
-        return next
-      })
-    }
-    if (generalError) setGeneralError('')
-  }
 
   const handleReset = async () => {
     if (loading) return
