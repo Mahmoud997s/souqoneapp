@@ -37,9 +37,62 @@ export const FLOATING_TOP_BAR_OCCUPIED_HEIGHT =
   FLOATING_TOP_BAR_TOP_OFFSET + FLOATING_TOP_BAR_HEIGHT
 const FLOATING_TOP_BAR_CONTENT_GAP = Spacing.space3
 
+export const FLOATING_BACK_BUTTON_VISUAL_SIZE = PublicProfileTokens.topBarBackVisualSize
+export const FLOATING_BACK_BUTTON_HIT_SIZE = 46
+const FLOATING_BACK_BUTTON_RADIUS = FLOATING_BACK_BUTTON_VISUAL_SIZE / 2
+
+export interface FloatingGlassBackButtonProps {
+  topInset: number
+  onPress: () => void
+  support?: GlassSupport
+  accessibilityLabel?: string
+  testID?: string
+  visualTestID?: string
+  surfaceTestID?: string
+}
+
 /** Top padding for scroll content placed beneath `FloatingGlassTopBar`. */
 export function getFloatingTopBarContentPaddingTop(topInset: number): number {
   return topInset + FLOATING_TOP_BAR_OCCUPIED_HEIGHT + FLOATING_TOP_BAR_CONTENT_GAP
+}
+
+/**
+ * Standalone circular floating glass back button (38pt visual disc inside a 46pt hit target),
+ * reusing the same glass wash, shadow, and inset tokens as `FloatingGlassTopBar` (D-422 A1).
+ */
+export function FloatingGlassBackButton({
+  topInset,
+  onPress,
+  support,
+  accessibilityLabel = 'رجوع',
+  testID = 'floating-glass-back-button',
+  visualTestID = `${testID}-visual`,
+  surfaceTestID = `${testID}-surface`,
+}: FloatingGlassBackButtonProps) {
+  return (
+    <Pressable
+      testID={testID}
+      style={[s.floatingBackHitArea, { top: topInset + FLOATING_TOP_BAR_TOP_OFFSET }]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+    >
+      <View style={s.floatingBackShadow}>
+        <View testID={visualTestID} style={s.floatingBackVisual}>
+          <GlassSurface
+            testID={surfaceTestID}
+            variant="surface"
+            borderRadius={FLOATING_BACK_BUTTON_RADIUS}
+            noBorder
+            washColor={Colors.white}
+            washOpacity={PublicProfileTokens.topBarWashOpacity}
+            support={support}
+          />
+          <Ionicons name="arrow-forward-outline" size={18} color={Colors.text} />
+        </View>
+      </View>
+    </Pressable>
+  )
 }
 
 /**
@@ -137,5 +190,30 @@ const s = StyleSheet.create({
   spacer: {
     width: PublicProfileTokens.topBarBackVisualSize,
     height: PublicProfileTokens.topBarBackVisualSize,
+  },
+  floatingBackHitArea: {
+    position: 'absolute',
+    start: Spacing.space4,
+    width: FLOATING_BACK_BUTTON_HIT_SIZE,
+    height: FLOATING_BACK_BUTTON_HIT_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+  },
+  floatingBackShadow: {
+    width: FLOATING_BACK_BUTTON_VISUAL_SIZE,
+    height: FLOATING_BACK_BUTTON_VISUAL_SIZE,
+    borderRadius: FLOATING_BACK_BUTTON_RADIUS,
+    ...BottomBarTokens.shadow,
+  },
+  floatingBackVisual: {
+    width: FLOATING_BACK_BUTTON_VISUAL_SIZE,
+    height: FLOATING_BACK_BUTTON_VISUAL_SIZE,
+    borderRadius: FLOATING_BACK_BUTTON_RADIUS,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.slateSoftBorder,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 })
