@@ -1,8 +1,7 @@
-import React from 'react'
 import { View, TouchableOpacity, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
+import { ReviewsTokens } from '../../constants/reviewsTokens'
 
 export interface RatingStarsProps {
   /** Numeric rating value between 0 and 5 (supports half-stars in display mode) */
@@ -60,7 +59,7 @@ export function RatingStars({
               <Ionicons
                 name={isSelected ? 'star' : 'star-outline'}
                 size={iconSize}
-                color={isSelected ? Colors.warning : Colors.border}
+                color={isSelected ? ReviewsTokens.starFilledColor : ReviewsTokens.starEmptyColor}
               />
             </TouchableOpacity>
           )
@@ -87,7 +86,7 @@ export function RatingStars({
             key={star}
             name={isFilled ? 'star' : isHalf ? 'star-half' : 'star-outline'}
             size={iconSize}
-            color={Colors.warning}
+            color={isFilled || isHalf ? ReviewsTokens.starFilledColor : ReviewsTokens.starEmptyColor}
             accessible={false}
             accessibilityElementsHidden={true}
             importantForAccessibility="no"
@@ -102,7 +101,7 @@ const s = StyleSheet.create({
   displayRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: ReviewsTokens.starDisplayGap,
   },
   inputRow: {
     flexDirection: 'row',
