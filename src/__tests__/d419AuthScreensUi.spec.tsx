@@ -1,7 +1,6 @@
-import React from 'react'
 import fs from 'fs'
 import path from 'path'
-import { Platform, StyleSheet, Text } from 'react-native'
+import { Platform, type StyleProp, StyleSheet, Text, type TextStyle } from 'react-native'
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react-native'
 import LoginScreen from '../../app/(auth)/login'
 import RegisterScreen from '../../app/(auth)/register'
@@ -119,9 +118,13 @@ function collectTextFontSizes(node: unknown, out: number[] = []): number[] {
     for (const child of node) collectTextFontSizes(child, out)
     return out
   }
-  const el = node as { type?: unknown; props?: { style?: unknown }; children?: unknown[] }
+  const el = node as {
+    type?: unknown
+    props?: { style?: StyleProp<TextStyle> }
+    children?: unknown[]
+  }
   if (el.type === 'Text' && el.props?.style) {
-    const flat = StyleSheet.flatten(el.props.style as never) as { fontSize?: unknown } | undefined
+    const flat = StyleSheet.flatten(el.props.style)
     if (flat && typeof flat.fontSize === 'number') {
       out.push(flat.fontSize)
     }
@@ -265,6 +268,12 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(verify.getByText(AUTH_COPY.verify.subtitle)).toBeTruthy()
     expect(within(verify.getByTestId('verify-submit-bar')).getByTestId('verify-submit-btn')).toBeTruthy()
     expect(verify.getByTestId('verify-resend-timer')).toBeTruthy()
+    // Addendum F7: OTP boxes 46x56, radius 10, 22pt bold digit
+    const otpBoxStyle = StyleSheet.flatten(verify.getByTestId('verify-otp-box-0').props.style)
+    expect(otpBoxStyle.maxWidth).toBe(46)
+    expect(otpBoxStyle.height).toBe(56)
+    expect(otpBoxStyle.borderRadius).toBe(10)
+    expect(otpBoxStyle.fontSize).toBe(22)
     assertNoFontBelowFloor(verify)
   })
 
@@ -320,6 +329,11 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
       expect(m.buttonBarPadding).toBe(4)
       expect(m.primaryButtonHeight).toBeGreaterThanOrEqual(44)
       expect(m.secondaryButtonHeight).toBeGreaterThanOrEqual(44)
+      if (row.expected === 'regular') {
+        expect(m.logoDiscSize).toBe(92)
+        expect(m.logoImageSize).toBe(76)
+        expect(m.iconTileSize).toBe(72)
+      }
     }
   })
 

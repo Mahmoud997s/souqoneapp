@@ -20,6 +20,8 @@ export interface AuthLogoDiscProps {
 
 const AUTH_LOGO_RING_ASSET = require('../../../assets/images/auth-logo-ring.png')
 const DISC_WASH_OPACITY = 0.78
+/** Ratio yielding ~38pt icon inside a 72x72 rounded-square tile (Addendum F1). */
+const ICON_TILE_ICON_RATIO = 0.53
 
 /**
  * Shared glass emblem for auth screens (D-419 Item 3 & Addendum A1b):
@@ -85,7 +87,7 @@ export function AuthLogoDisc({
             contentFit="contain"
           />
         ) : icon ? (
-          <Ionicons name={icon} size={Math.round(size * 0.45)} color={iconColor} />
+          <Ionicons name={icon} size={Math.round(size * ICON_TILE_ICON_RATIO)} color={iconColor} />
         ) : null}
       </View>
     </View>

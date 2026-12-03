@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import * as Haptics from 'expo-haptics'
@@ -45,6 +45,10 @@ import { needsVerification, pickVerificationToken } from '../../src/utils/verifi
 const PHONE_INPUT_HEIGHT = 50
 const PHONE_INPUT_LINE_HEIGHT = 32
 const PHONE_NOTCH_TOP_OFFSET = -9
+/** Addendum F2: notched field horizontal inset (14pt), leading outline icon (20pt), 10pt internal gap -> 44pt start padding. */
+const PHONE_HORIZONTAL_PADDING = 14
+const PHONE_LEADING_ICON_SIZE = 20
+const PHONE_ICON_START_PADDING = 44
 
 export default function RegisterScreen() {
   const { redirect } = useLocalSearchParams<{ redirect?: string }>()
@@ -74,6 +78,26 @@ export default function RegisterScreen() {
   const phoneRef = useRef<TextInput>(null)
   const passwordRef = useRef<TextInput>(null)
   const confirmPasswordRef = useRef<TextInput>(null)
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current)
+        redirectTimerRef.current = null
+      }
+    }
+  }, [])
+
+  const schedulePostAuthRedirect = () => {
+    if (redirectTimerRef.current) {
+      clearTimeout(redirectTimerRef.current)
+    }
+    redirectTimerRef.current = setTimeout(() => {
+      redirectTimerRef.current = null
+      router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
+    }, 100)
+  }
 
   const clearFieldError = (field: string) => {
     if (errors[field]) {
@@ -157,10 +181,10 @@ export default function RegisterScreen() {
         return
       }
 
-      await setAuth(res.data.user!, res.data.accessToken!, res.data.refreshToken!)
-      setTimeout(() => {
-        router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
-      }, 100)
+      if (res.data.user && res.data.accessToken && res.data.refreshToken) {
+        await setAuth(res.data.user, res.data.accessToken, res.data.refreshToken)
+        schedulePostAuthRedirect()
+      }
     } catch (e: unknown) {
       if (isTermsRequiredError(e)) {
         setErrors((prev) => ({ ...prev, terms: TERMS_REQUIRED_MESSAGE_AR }))
@@ -339,7 +363,7 @@ export default function RegisterScreen() {
                 <View style={s.phoneIconStart}>
                   <Ionicons
                     name="call-outline"
-                    size={18}
+                    size={PHONE_LEADING_ICON_SIZE}
                     color={
                       errors.phone
                         ? Colors.error
@@ -581,10 +605,10 @@ const s = StyleSheet.create({
   },
   phoneIconStart: {
     position: 'absolute',
-    start: Spacing.space3,
+    start: PHONE_HORIZONTAL_PADDING,
     top: 0,
     bottom: 0,
-    width: 34,
+    width: PHONE_LEADING_ICON_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -592,7 +616,7 @@ const s = StyleSheet.create({
     ...RTLTextInput,
     flex: 1,
     height: PHONE_INPUT_HEIGHT,
-    paddingStart: 42,
+    paddingStart: PHONE_ICON_START_PADDING,
     paddingEnd: 80,
     paddingVertical: Platform.OS === 'ios' ? 6 : 2,
     fontFamily: Typography.bodyMd.fontFamily,

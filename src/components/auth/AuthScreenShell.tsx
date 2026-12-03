@@ -67,7 +67,8 @@ export function AuthScreenShell({
     ? Math.max(insets.bottom, Spacing.space3) + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT + Spacing.space4
     : pinnedFooter
     ? Spacing.space3
-    : Math.max(insets.bottom, Spacing.space4)
+    : Math.max(insets.bottom, Spacing.space4) +
+      (contentAlignment === 'center' ? metrics.opticalCenterBottomPadding : 0)
 
   const resolvedChildren = typeof children === 'function' ? children(metrics) : children
 

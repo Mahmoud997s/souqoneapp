@@ -99,12 +99,33 @@ export default function LoginScreen() {
   const [oauthTermsSubmitting, setOauthTermsSubmitting] = useState(false)
 
   const pwRef = useRef<TextInput>(null)
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const anyLoading = loading || googleLoading || appleLoading
 
   useEffect(() => {
+    let active = true
     configureGoogleSignIn()
-    isAppleAuthAvailable().then(setAppleAvailable)
+    isAppleAuthAvailable().then((available) => {
+      if (active) setAppleAvailable(available)
+    })
+    return () => {
+      active = false
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current)
+        redirectTimerRef.current = null
+      }
+    }
   }, [])
+
+  const schedulePostAuthRedirect = () => {
+    if (redirectTimerRef.current) {
+      clearTimeout(redirectTimerRef.current)
+    }
+    redirectTimerRef.current = setTimeout(() => {
+      redirectTimerRef.current = null
+      router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
+    }, 100)
+  }
 
   const clearFieldError = (field: string) => {
     if (errors[field]) {
@@ -133,9 +154,7 @@ export default function LoginScreen() {
 
     if (data.user && data.accessToken && data.refreshToken) {
       await setAuth(data.user, data.accessToken, data.refreshToken)
-      setTimeout(() => {
-        router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
-      }, 100)
+      schedulePostAuthRedirect()
     }
   }
 
@@ -223,11 +242,10 @@ export default function LoginScreen() {
       googleIdToken = idToken
 
       const res = await authApi.loginGoogle(idToken)
-      await setAuth(res.data.user!, res.data.accessToken!, res.data.refreshToken!)
-
-      setTimeout(() => {
-        router.replace(toExpoHref(resolvePostAuthTarget(redirect)))
-      }, 100)
+      if (res.data.user && res.data.accessToken && res.data.refreshToken) {
+        await setAuth(res.data.user, res.data.accessToken, res.data.refreshToken)
+        schedulePostAuthRedirect()
+      }
     } catch (err: unknown) {
       if (isOAuthConsentRequiredError(err) && googleIdToken) {
         setOauthTermsChecked(false)
@@ -419,7 +437,7 @@ export default function LoginScreen() {
               variant="logo"
               size={metrics.logoDiscSize}
               imageSize={metrics.logoImageSize}
-              accessibilityLabel="سوق ون"
+              accessibilityLabel={AUTH_COPY.common.brandName}
               testID="login-logo-disc"
             />
             <Text
@@ -522,8 +540,8 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Actions */}
-          <View style={{ gap: metrics.fieldGap }}>
+          {/* Actions — Addendum F5: ~12pt vertical spacing between glass bars, ~18pt above / 12pt below divider */}
+          <View style={s.actionsStack}>
             <GlassButtonBar testID="login-submit-bar">
               <AppButton
                 testID="login-submit-btn"
@@ -773,10 +791,14 @@ const s = StyleSheet.create({
     color: Colors.orangeDeep,
     textAlign: 'left',
   },
+  actionsStack: {
+    gap: Spacing.space3,
+  },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.space3,
+    marginTop: Spacing.space1,
   },
   dividerLine: {
     flex: 1,

@@ -18,7 +18,6 @@ import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetr
 import { resolvePostAuthTarget, toExpoHref } from '../../src/components/auth/authRedirect'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
 import { Colors } from '../../src/constants/colors'
-import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
 import { Spacing } from '../../src/constants/spacing'
 import { Typography, lineHeightFor } from '../../src/constants/typography'
@@ -332,12 +331,22 @@ export default function VerifyEmailScreen() {
   )
 }
 
+/** Addendum F1 & F7 optical constants: 46x56 OTP boxes (radius 10, 22pt bold digit), ~22pt gap below row. */
+const SUBTITLE_LINE_HEIGHT = Math.round(Typography.bodyMd.fontSize * 1.7)
+const HERO_TITLE_EXTRA_TOP_MARGIN = 6
+const OTP_BOX_WIDTH = 46
+const OTP_BOX_HEIGHT = 56
+const OTP_BOX_RADIUS = 10
+const OTP_DIGIT_FONT_SIZE = 22
+const OTP_ROW_EXTRA_BOTTOM_GAP = 6
+
 const s = StyleSheet.create({
   hero: {
     alignItems: 'center',
   },
   title: {
     ...RTLText,
+    marginTop: HERO_TITLE_EXTRA_TOP_MARGIN,
     fontFamily: Typography.headlineMd.fontFamily,
     fontSize: Typography.headlineMd.fontSize,
     lineHeight: lineHeightFor(Typography.headlineMd.fontSize),
@@ -348,7 +357,7 @@ const s = StyleSheet.create({
     ...RTLText,
     fontFamily: Typography.bodyMd.fontFamily,
     fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    lineHeight: SUBTITLE_LINE_HEIGHT,
     color: Colors.textMuted,
     textAlign: 'center',
     paddingHorizontal: Spacing.space2,
@@ -364,20 +373,21 @@ const s = StyleSheet.create({
     flexDirection: 'row-reverse',
     gap: Spacing.space2,
     justifyContent: 'center',
+    marginBottom: OTP_ROW_EXTRA_BOTTOM_GAP,
   },
   otpInput: {
     flex: 1,
     minWidth: Spacing.touch,
-    maxWidth: 52,
-    height: 54,
-    borderRadius: Radius.md,
+    maxWidth: OTP_BOX_WIDTH,
+    height: OTP_BOX_HEIGHT,
+    borderRadius: OTP_BOX_RADIUS,
     borderWidth: 1,
     borderColor: Colors.slateBorderStrong,
     backgroundColor: Colors.surface,
     textAlign: 'center',
     fontFamily: Typography.headlineSm.fontFamily,
-    fontSize: Typography.headlineSm.fontSize,
-    lineHeight: lineHeightFor(Typography.headlineSm.fontSize),
+    fontSize: OTP_DIGIT_FONT_SIZE,
+    lineHeight: lineHeightFor(OTP_DIGIT_FONT_SIZE),
     color: Colors.text,
   },
   otpFilled: {

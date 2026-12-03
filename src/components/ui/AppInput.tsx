@@ -44,6 +44,10 @@ const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 const NOTCHED_INPUT_HEIGHT = 50
 const NOTCHED_INPUT_LINE_HEIGHT = 32
 const NOTCHED_LABEL_TOP_OFFSET = -9
+/** Addendum F2: notched field horizontal inset (14pt), leading outline icon (20pt), 10pt internal gap -> 44pt start padding. */
+const NOTCHED_HORIZONTAL_PADDING = 14
+const NOTCHED_LEADING_ICON_SIZE = 20
+const NOTCHED_ICON_START_PADDING = 44
 
 export function normalizeDigits(value: string): string {
   if (!value) return value
@@ -122,10 +126,17 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
 
         {/* Leading icon – physical RIGHT */}
         {iconRight ? (
-          <View style={[s.iconRight, { height: inputHeight, width: isSm ? 30 : 34 }]}>
+          <View
+            style={[
+              s.iconRight,
+              isNotched
+                ? { height: inputHeight, width: NOTCHED_LEADING_ICON_SIZE, start: NOTCHED_HORIZONTAL_PADDING }
+                : { height: inputHeight, width: isSm ? 30 : 34 },
+            ]}
+          >
             <Ionicons
               name={iconRight}
-              size={isSm ? 16 : 18}
+              size={isNotched ? NOTCHED_LEADING_ICON_SIZE : isSm ? 16 : 18}
               color={error ? Colors.error : focused ? Colors.primaryStrong : Colors.textMuted}
             />
           </View>
@@ -148,7 +159,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
                     : Platform.OS === 'ios'
                     ? 6
                     : 2,
-                  paddingHorizontal: Spacing.space3,
+                  paddingHorizontal: NOTCHED_HORIZONTAL_PADDING,
                   textAlignVertical: rest.multiline ? 'top' : 'center',
                 }
               : {
@@ -166,7 +177,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
                   paddingHorizontal: 12,
                   textAlignVertical: rest.multiline ? 'top' : 'center',
                 },
-            iconRight ? { paddingStart: isSm ? 36 : 42 } : null,
+            iconRight ? { paddingStart: isNotched ? NOTCHED_ICON_START_PADDING : isSm ? 36 : 42 } : null,
             iconLeft ? { paddingEnd: isNotched ? 46 : isSm ? 36 : 42 } : null,
             rest.keyboardType === 'numeric' ? { writingDirection: 'ltr' } : null,
             ltr ? { textAlign: 'left', writingDirection: 'ltr' } : null,

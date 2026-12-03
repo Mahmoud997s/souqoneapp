@@ -310,12 +310,17 @@ export default function ResetPasswordScreen() {
   )
 }
 
+/** Addendum F1: subtitle line-height ~1.7x (14 * 1.7 = 24) and ~14pt optical top gap above title. */
+const SUBTITLE_LINE_HEIGHT = Math.round(Typography.bodyMd.fontSize * 1.7)
+const HERO_TITLE_EXTRA_TOP_MARGIN = 6
+
 const s = StyleSheet.create({
   hero: {
     alignItems: 'center',
   },
   title: {
     ...RTLText,
+    marginTop: HERO_TITLE_EXTRA_TOP_MARGIN,
     fontFamily: Typography.headlineMd.fontFamily,
     fontSize: Typography.headlineMd.fontSize,
     lineHeight: lineHeightFor(Typography.headlineMd.fontSize),
@@ -326,7 +331,7 @@ const s = StyleSheet.create({
     ...RTLText,
     fontFamily: Typography.bodyMd.fontFamily,
     fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    lineHeight: SUBTITLE_LINE_HEIGHT,
     color: Colors.textMuted,
     textAlign: 'center',
     paddingHorizontal: Spacing.space2,

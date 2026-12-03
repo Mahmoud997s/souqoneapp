@@ -36,6 +36,8 @@ export interface AuthClassMetrics {
   sectionGap: number
   headerGap: number
   topFieldMargin: number
+  /** Extra bottom padding on vertically centered auth screens for optical centering (Addendum F4). */
+  opticalCenterBottomPadding: number
   logoDiscSize: number
   logoImageSize: number
   iconTileSize: number
@@ -54,9 +56,10 @@ export const AUTH_CLASS_PRESETS: Record<
     sectionGap: Spacing.space3,
     headerGap: Spacing.space1,
     topFieldMargin: Spacing.space2,
+    opticalCenterBottomPadding: Spacing.space4,
     logoDiscSize: 72,
     logoImageSize: 58,
-    iconTileSize: 56,
+    iconTileSize: 60,
     buttonBarPadding: Spacing.space1,
     primaryButtonHeight: 46,
     secondaryButtonHeight: 44,
@@ -67,9 +70,10 @@ export const AUTH_CLASS_PRESETS: Record<
     sectionGap: Spacing.space4,
     headerGap: Spacing.space2,
     topFieldMargin: Spacing.space3,
+    opticalCenterBottomPadding: 40,
     logoDiscSize: 92,
     logoImageSize: 76,
-    iconTileSize: 64,
+    iconTileSize: 72,
     buttonBarPadding: Spacing.space1,
     primaryButtonHeight: 46,
     secondaryButtonHeight: 44,
@@ -80,9 +84,10 @@ export const AUTH_CLASS_PRESETS: Record<
     sectionGap: Spacing.space5,
     headerGap: Spacing.space2,
     topFieldMargin: Spacing.space4,
+    opticalCenterBottomPadding: 40,
     logoDiscSize: 96,
     logoImageSize: 80,
-    iconTileSize: 68,
+    iconTileSize: 76,
     buttonBarPadding: Spacing.space1,
     primaryButtonHeight: 46,
     secondaryButtonHeight: 44,

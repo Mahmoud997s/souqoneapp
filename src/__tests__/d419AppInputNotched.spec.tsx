@@ -1,4 +1,3 @@
-import React from 'react'
 import { StyleSheet } from 'react-native'
 import { cleanup, fireEvent, render } from '@testing-library/react-native'
 import { AppInput } from '../components/ui/AppInput'

@@ -38,6 +38,7 @@ export const AUTH_VALIDATION_MESSAGES = {
 
 export const AUTH_COPY = {
   common: {
+    brandName: 'سوق ون',
     backLabel: 'رجوع',
     showPasswordLabel: 'إظهار كلمة المرور',
     hidePasswordLabel: 'إخفاء كلمة المرور',
