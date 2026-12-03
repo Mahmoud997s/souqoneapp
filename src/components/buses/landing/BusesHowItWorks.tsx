@@ -25,7 +25,7 @@ export function BusesHowItWorks() {
 
   return (
     <HowItWorksCard
-      title="كيف تستخدم سوق وان للحافلات؟"
+      title="كيف تستخدم سوق ون للحافلات؟"
       subTitle="3 خطوات بسيطة لبيع وشراء حافلتك"
       steps={steps}
     />

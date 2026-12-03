@@ -23,13 +23,13 @@ describe('HowItWorks — Unified Component & Cross-Section Parity (D-156)', () =
     it('renders unified card with icon box (48x48, radius 14), navy badge, and (steps - 1) dividers', async () => {
       const { getByText, getAllByTestId } = await render(
         <HowItWorksCard
-          title="كيف تستخدم سوق وان؟"
+          title="كيف تستخدم سوق ون؟"
           subTitle="3 خطوات سهلة وبسيطة"
           steps={mockSteps}
         />
       )
 
-      expect(getByText('كيف تستخدم سوق وان؟')).toBeTruthy()
+      expect(getByText('كيف تستخدم سوق ون؟')).toBeTruthy()
       expect(getByText('3 خطوات سهلة وبسيطة')).toBeTruthy()
 
       const iconBoxes = getAllByTestId('how-it-works-icon-box')
@@ -68,7 +68,7 @@ describe('HowItWorks — Unified Component & Cross-Section Parity (D-156)', () =
     it('renders unified title and 3 parts steps with correct icons and exactly 2 dividers', async () => {
       const { getByText, getAllByTestId } = await render(<PartsHowItWorks />)
 
-      expect(getByText('كيف تستخدم سوق وان لقطع الغيار؟')).toBeTruthy()
+      expect(getByText('كيف تستخدم سوق ون لقطع الغيار؟')).toBeTruthy()
       expect(getByText('3 خطوات بسيطة للحصول على قطعة الغيار المناسبة لسيارتك')).toBeTruthy()
       expect(getByText('ابحث برقم القطعة أو الماركة')).toBeTruthy()
       expect(getByText('تأكد من الأصالة والمطابقة')).toBeTruthy()
@@ -83,7 +83,7 @@ describe('HowItWorks — Unified Component & Cross-Section Parity (D-156)', () =
     it('renders unified title and 3 services steps with correct icons and exactly 2 dividers', async () => {
       const { getByText, getAllByTestId } = await render(<ServicesHowItWorks />)
 
-      expect(getByText('كيف تستخدم سوق وان للخدمات؟')).toBeTruthy()
+      expect(getByText('كيف تستخدم سوق ون للخدمات؟')).toBeTruthy()
       expect(getByText('3 خطوات بسيطة لإنجاز خدمات سيارتك')).toBeTruthy()
       expect(getByText('ابحث عن الخدمة المناسبة')).toBeTruthy()
       expect(getByText('اختر مقدم الخدمة')).toBeTruthy()
