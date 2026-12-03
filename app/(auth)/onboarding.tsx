@@ -1,19 +1,32 @@
 import { useState } from 'react'
-import { Spacing } from '../../src/constants/spacing'
-import { Shadows } from '../../src/constants/shadows'
-import { Radius } from '../../src/constants/radius'
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { AuthLogoDisc } from '../../src/components/auth/AuthLogoDisc'
+import {
+  GLASS_BUTTON_BAR_BORDER_COLOR,
+  GLASS_BUTTON_BAR_BORDER_WIDTH,
+  GlassButtonBar,
+} from '../../src/components/auth/GlassButtonBar'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { Colors } from '../../src/constants/colors'
+import { Radius } from '../../src/constants/radius'
+import { RTLText } from '../../src/constants/rtl'
+import { Shadows } from '../../src/constants/shadows'
+import { Spacing } from '../../src/constants/spacing'
 import { useAuthStore } from '../../src/store/authStore'
+
+/** D-421 Part B approved design constants (artifact-onb1/2/3.dc.html). */
+export const ONBOARDING_DISC_SIZE = 132
+const ONBOARDING_ICON_SIZE = 64
+const ONBOARDING_SLIDE_BOTTOM_RESERVE = 210
+const ONBOARDING_TITLE_TOP_GAP = 28
+const ONBOARDING_SUBTITLE_MAX_WIDTH = 290
+const ONBOARDING_GUEST_PILL_HEIGHT = 36
+const ONBOARDING_GUEST_PILL_RADIUS = 18
+const ONBOARDING_CARD_PADDING_TOP = 22
+const ONBOARDING_DOTS_MARGIN_BOTTOM = 18
 
 const SLIDES = [
   {
@@ -37,6 +50,7 @@ const SLIDES = [
 ]
 
 export default function OnboardingScreen() {
+  const insets = useSafeAreaInsets()
   const setGuest = useAuthStore((st) => st.setGuest)
   const [index, setIndex] = useState(0)
   const slide = SLIDES[index]
@@ -50,59 +64,87 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <SafeAreaView style={s.container}>
+    <View style={[s.container, { paddingTop: insets.top }]}>
       <View style={s.topBar}>
         <TouchableOpacity
+          testID="onboarding-guest-pill"
           onPress={() => {
             setGuest(true)
             router.replace('/(tabs)')
           }}
           style={s.guestPill}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="المتابعة كزائر"
         >
-          <Text style={s.guestPillTxt}>المتابعة كزائر ←</Text>
+          <Text style={s.guestPillTxt}>المتابعة كزائر</Text>
+          <Ionicons name="arrow-back-outline" size={16} color={Colors.primaryStrong} />
         </TouchableOpacity>
 
         <TouchableOpacity
+          testID="onboarding-skip-btn"
           onPress={() => router.replace('/(auth)/login')}
           style={s.skipBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="تخطي"
         >
           <Text style={s.skipTxt}>تخطي</Text>
         </TouchableOpacity>
       </View>
 
       <View style={s.slide}>
-        <View style={s.illustrationWrap}>
-          <View style={s.illustrationBg} />
-          <View style={s.iconCircle}>
-            <Ionicons name={slide.icon} size={64} color={Colors.primary} />
-          </View>
-        </View>
+        <AuthLogoDisc variant="glassDisc" size={ONBOARDING_DISC_SIZE} testID="onboarding-icon-disc">
+          <Ionicons
+            testID="onboarding-slide-icon"
+            name={slide.icon}
+            size={ONBOARDING_ICON_SIZE}
+            color={Colors.primary}
+          />
+        </AuthLogoDisc>
+
         <View style={s.textWrap}>
-          <Text style={s.slideTitle}>{slide.title}</Text>
-          <Text style={s.slideSubtitle}>{slide.subtitle}</Text>
+          <Text testID="onboarding-slide-title" style={s.slideTitle}>
+            {slide.title}
+          </Text>
+          <Text testID="onboarding-slide-subtitle" style={s.slideSubtitle}>
+            {slide.subtitle}
+          </Text>
         </View>
       </View>
 
-      <View style={s.bottomPanel}>
-        <View style={s.dots}>
-          {SLIDES.map((_, i) => (
+      <View
+        testID="onboarding-floating-card"
+        style={[
+          s.floatingCard,
+          { bottom: Math.max(insets.bottom, Spacing.space4) },
+        ]}
+      >
+        <View style={s.dots} testID="onboarding-dots">
+          {SLIDES.map((item, i) => (
             <View
-              key={i}
+              key={item.key}
+              testID={`onboarding-dot-${i}`}
               style={[s.dot, i === index ? s.dotActive : s.dotInactive]}
             />
           ))}
         </View>
 
-        <AppButton
-          title={index === SLIDES.length - 1 ? 'ابدأ الآن' : 'التالي'}
-          onPress={goNext}
-        />
+        <GlassButtonBar testID="onboarding-cta-bar">
+          <AppButton
+            testID="onboarding-cta-btn"
+            title={index === SLIDES.length - 1 ? 'ابدأ الآن' : 'التالي'}
+            onPress={goNext}
+          />
+        </GlassButtonBar>
 
         <TouchableOpacity
+          testID="onboarding-login-link"
+          style={s.loginTouch}
           onPress={() => router.replace('/(auth)/login')}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="لديك حساب بالفعل؟ تسجيل الدخول"
         >
           <Text style={s.loginTxt}>
             لديك حساب بالفعل؟{'  '}
@@ -110,101 +152,91 @@ export default function OnboardingScreen() {
           </Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   )
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.surfaceAlt },
-  topBar: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'space-between', 
-    paddingHorizontal: Spacing.space5, 
-    paddingTop: Spacing.space2 
+  container: {
+    flex: 1,
+    backgroundColor: Colors.surfaceAlt,
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.space5,
+    paddingTop: Spacing.space2,
   },
   guestPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: Radius.pill,
+    height: ONBOARDING_GUEST_PILL_HEIGHT,
+    paddingHorizontal: 14,
+    borderRadius: ONBOARDING_GUEST_PILL_RADIUS,
     backgroundColor: Colors.paleMint,
-    borderWidth: 1,
-    borderColor: Colors.primarySoft25,
+    borderWidth: GLASS_BUTTON_BAR_BORDER_WIDTH,
+    borderColor: Colors.primaryBorderLight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   guestPillTxt: {
+    ...RTLText,
     fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    color: Colors.primary,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.primaryStrong,
   },
-  skipBtn: { 
-    paddingHorizontal: Spacing.space3, 
-    paddingVertical: Spacing.space1, 
-    borderRadius: Radius.pill 
+  skipBtn: {
+    padding: Spacing.space2,
+    borderRadius: Radius.pill,
   },
   skipTxt: {
-    fontFamily: 'Almarai_700Bold',  
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...RTLText,
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 14,
+    lineHeight: 20,
     color: Colors.textMuted,
-    writingDirection: 'rtl',
   },
   slide: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.space5,
-    gap: Spacing.space4,
+    paddingBottom: ONBOARDING_SLIDE_BOTTOM_RESERVE,
   },
-  illustrationWrap: {
-    width: 200,
-    height: 200,
+  textWrap: {
+    marginTop: ONBOARDING_TITLE_TOP_GAP,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: Spacing.space2,
   },
-  illustrationBg: {
-    position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: Colors.paleMint,
-  },
-  iconCircle: {
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-    backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Shadows.card,
-  },
-  textWrap: { alignItems: 'center', gap: Spacing.space2 },
   slideTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  
+    ...RTLText,
+    fontFamily: 'Almarai_800ExtraBold',
     fontSize: 20,
     lineHeight: 28,
     color: Colors.text,
     textAlign: 'center',
-    writingDirection: 'rtl',
   },
   slideSubtitle: {
-    fontFamily: 'Almarai_400Regular',  
-    fontSize: 13.5,
-    lineHeight: 21,
+    ...RTLText,
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 14,
+    lineHeight: 22,
     color: Colors.textMuted,
     textAlign: 'center',
-    maxWidth: 270,
-    writingDirection: 'rtl',
+    maxWidth: ONBOARDING_SUBTITLE_MAX_WIDTH,
   },
-  bottomPanel: {
-    backgroundColor: Colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: Spacing.space5,
-    paddingTop: Spacing.space6,
-    paddingBottom: 36,
-    gap: Spacing.space5,
-    borderTopWidth: 1,
-    borderColor: Colors.border,
+  floatingCard: {
+    position: 'absolute',
+    start: Spacing.space3,
+    end: Spacing.space3,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.xl,
+    borderWidth: GLASS_BUTTON_BAR_BORDER_WIDTH,
+    borderColor: GLASS_BUTTON_BAR_BORDER_COLOR,
+    paddingTop: ONBOARDING_CARD_PADDING_TOP,
+    paddingHorizontal: Spacing.space4,
+    paddingBottom: Spacing.space5,
     ...Shadows.card,
   },
   dots: {
@@ -212,17 +244,35 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    marginBottom: ONBOARDING_DOTS_MARGIN_BOTTOM,
   },
-  dot: { height: 6, borderRadius: 3 },
-  dotActive: { width: 24, backgroundColor: Colors.primary },
-  dotInactive: { width: 6, backgroundColor: Colors.border },
+  dot: {
+    height: 6,
+    borderRadius: 3,
+  },
+  dotActive: {
+    width: 24,
+    backgroundColor: Colors.primary,
+  },
+  dotInactive: {
+    width: 6,
+    backgroundColor: Colors.border,
+  },
+  loginTouch: {
+    marginTop: Spacing.space4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   loginTxt: {
-    fontFamily: 'Almarai_400Regular',  
-    fontSize: 13,
-    lineHeight: 19,
+    ...RTLText,
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 14,
+    lineHeight: 20,
     color: Colors.textMuted,
     textAlign: 'center',
-    writingDirection: 'rtl',
   },
-  loginLink: { fontFamily: 'Almarai_700Bold', color: Colors.primary },
+  loginLink: {
+    fontFamily: 'Almarai_700Bold',
+    color: Colors.orangeDeep,
+  },
 })

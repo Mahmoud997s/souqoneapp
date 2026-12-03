@@ -10,6 +10,8 @@ export const Colors = {
   // Accent & Brand
   accent:       '#009CB5',
   brandOrange:  '#009CB5',
+  brandLogoBlue:   '#1B8FB5', // Sampled from assets/logo.png (D-421 Splash brand wordmark)
+  brandLogoOrange: '#E8741A', // Sampled from assets/logo.png (D-421 Splash brand wordmark)
 
   // Backward-compatible token aliases mapped to the new palette
   darkForest:   '#11232E',

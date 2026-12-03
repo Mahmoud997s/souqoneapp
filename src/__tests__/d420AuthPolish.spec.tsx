@@ -1,13 +1,12 @@
 import { StyleSheet, Text } from 'react-native'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
-import SplashScreen from '../../app/index'
+import SplashScreen, { SPLASH_LOGO_DISC_SIZE, SPLASH_LOGO_IMAGE_SIZE } from '../../app/index'
 import { AuthScreenShell } from '../components/auth/AuthScreenShell'
 import {
   GLASS_BUTTON_BAR_BORDER_COLOR,
   GLASS_BUTTON_BAR_BORDER_WIDTH,
   GlassButtonBar,
 } from '../components/auth/GlassButtonBar'
-import { AUTH_CLASS_PRESETS } from '../components/auth/authLayoutMetrics'
 import {
   FLOATING_TOP_BAR_HEIGHT,
   FLOATING_TOP_BAR_RADIUS,
@@ -102,23 +101,23 @@ describe('D-420 Auth Polish (Items 2, 3, 4)', () => {
     expect(scrollStyle.paddingTop).toBe(getFloatingTopBarContentPaddingTop(0))
   })
 
-  it('(Item 4) SplashScreen renders AuthLogoDisc logo variant with login regular sizes (92 disc / 76 ring) and keeps navigation timer', async () => {
+  it('(Item 4 / updated by D-421) SplashScreen renders AuthLogoDisc logo variant (100 disc / 82 ring) with brand name سوق ون and keeps navigation timer', async () => {
     jest.useFakeTimers()
     const screen = await render(<SplashScreen />)
 
     const disc = screen.getByTestId('splash-logo-disc')
     const discStyle = StyleSheet.flatten(disc.props.style)
-    expect(discStyle.width).toBe(AUTH_CLASS_PRESETS.regular.logoDiscSize)
-    expect(discStyle.height).toBe(AUTH_CLASS_PRESETS.regular.logoDiscSize)
-    expect(discStyle.borderRadius).toBe(AUTH_CLASS_PRESETS.regular.logoDiscSize / 2)
+    expect(discStyle.width).toBe(SPLASH_LOGO_DISC_SIZE)
+    expect(discStyle.height).toBe(SPLASH_LOGO_DISC_SIZE)
+    expect(discStyle.borderRadius).toBe(SPLASH_LOGO_DISC_SIZE / 2)
     expect(screen.getByTestId(/^splash-logo-disc-surface-glass/)).toBeTruthy()
 
     const img = screen.getByTestId('splash-logo-disc-image')
     const imgStyle = StyleSheet.flatten(img.props.style)
-    expect(imgStyle.width).toBe(AUTH_CLASS_PRESETS.regular.logoImageSize)
-    expect(imgStyle.height).toBe(AUTH_CLASS_PRESETS.regular.logoImageSize)
+    expect(imgStyle.width).toBe(SPLASH_LOGO_IMAGE_SIZE)
+    expect(imgStyle.height).toBe(SPLASH_LOGO_IMAGE_SIZE)
 
-    expect(screen.getByText('سوق وان')).toBeTruthy()
+    expect(screen.getByTestId('splash-title').props.accessibilityLabel).toBe('سوق ون')
 
     await act(async () => {
       jest.advanceTimersByTime(2500)

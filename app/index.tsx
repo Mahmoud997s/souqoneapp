@@ -1,179 +1,267 @@
 import { useEffect, useRef } from 'react'
-import { View, Text, StyleSheet, Animated, Easing, Dimensions } from 'react-native'
+import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { AuthLogoDisc } from '../src/components/auth/AuthLogoDisc'
-import { AUTH_CLASS_PRESETS } from '../src/components/auth/authLayoutMetrics'
 import { AUTH_COPY } from '../src/constants/authMessages'
-import { useAuthStore } from '../src/store/authStore'
 import { Colors } from '../src/constants/colors'
+import { Spacing } from '../src/constants/spacing'
+import { useAuthStore } from '../src/store/authStore'
 
-const { height } = Dimensions.get('window')
+/** D-421 Part A approved design constants (artifact-splash.dc.html). */
+export const SPLASH_LOGO_DISC_SIZE = 100
+export const SPLASH_LOGO_IMAGE_SIZE = 82
+export const SPLASH_ENTRANCE_DURATION_MS = 1350
+export const SPLASH_ENTRANCE_SCALE_INPUT = [0, 0.667, 0.867, 1] as const
+export const SPLASH_ENTRANCE_SCALE_OUTPUT = [0.4, 1.08, 0.98, 1] as const
+export const SPLASH_ENTRANCE_OPACITY_INPUT = [0, 0.4667, 1] as const
+export const SPLASH_ENTRANCE_OPACITY_OUTPUT = [0, 1, 1] as const
+export const SPLASH_LOADER_DASH_COUNT = 7
+const SPLASH_LOADER_DASH_STAGGER_MS = 150
+const SPLASH_LOADER_CYCLE_MS = 1400
+const SPLASH_LOADER_DASH_PHASE_MS = 490
+const SPLASH_LOADER_DASH_REST_MS = SPLASH_LOADER_CYCLE_MS - SPLASH_LOADER_DASH_PHASE_MS * 2
+const SPLASH_LOADER_DASH_BASE_OPACITY = 0.15
+const SPLASH_LOADER_BOTTOM_OFFSET = 92
+const SPLASH_CONTENT_OPTICAL_BOTTOM_PAD = 60
+const SPLASH_HANDOFF_DELAY_MS = 2500
+
+const SPLASH_BRAND_PART_1 = 'سوق'
+const SPLASH_BRAND_PART_2 = 'ون'
+export const SPLASH_TAGLINE_TEXT = 'منصة المركبات والخدمات الأولى في سلطنة عُمان'
 
 export default function SplashScreen() {
   const { isLoggedIn } = useAuthStore()
-  
-  const spinAnim = useRef(new Animated.Value(0)).current
-  const logoScale = useRef(new Animated.Value(0.5)).current
-  const logoOpacity = useRef(new Animated.Value(0)).current
-  const textTranslateY = useRef(new Animated.Value(20)).current
-  const textOpacity = useRef(new Animated.Value(0)).current
-  const spinnerOpacity = useRef(new Animated.Value(0)).current
+
+  // Single shared entrance driver for emblem, brand wordmark, and tagline (zero stagger, D-421 A4)
+  const entranceProgress = useRef(new Animated.Value(0)).current
+  const dashOpacities = useRef(
+    Array.from({ length: SPLASH_LOADER_DASH_COUNT }, () => new Animated.Value(SPLASH_LOADER_DASH_BASE_OPACITY))
+  ).current
+  const dotScale = useRef(new Animated.Value(1)).current
 
   useEffect(() => {
-    // 1. Entrance Animations Sequence
-    const entranceAnim = Animated.sequence([
-      Animated.parallel([
-        Animated.spring(logoScale, {
-          toValue: 1,
-          tension: 40,
-          friction: 6,
-          useNativeDriver: true,
-        }),
-        Animated.timing(logoOpacity, {
-          toValue: 1,
-          duration: 600,
-          useNativeDriver: true,
-        })
-      ]),
-      Animated.parallel([
-        Animated.timing(textTranslateY, {
-          toValue: 0,
-          duration: 400,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(textOpacity, {
-          toValue: 1,
-          duration: 400,
-          useNativeDriver: true,
-        })
-      ]),
-      Animated.timing(spinnerOpacity, {
+    let active = true
+    let entranceAnim: Animated.CompositeAnimation | null = null
+    const loaderAnims: Animated.CompositeAnimation[] = []
+
+    const startAnimations = (reduceMotion: boolean) => {
+      if (!active) return
+      if (reduceMotion) {
+        entranceProgress.setValue(1)
+        dashOpacities.forEach((v) => v.setValue(1))
+        dotScale.setValue(1)
+        return
+      }
+
+      entranceAnim = Animated.timing(entranceProgress, {
         toValue: 1,
-        duration: 300,
+        duration: SPLASH_ENTRANCE_DURATION_MS,
+        easing: Easing.bezier(0.2, 0.9, 0.3, 1),
         useNativeDriver: true,
       })
-    ]);
-    
-    entranceAnim.start()
+      entranceAnim.start()
 
-    // 2. Continuous Spin Animation
-    const spinLoop = Animated.loop(
-      Animated.timing(spinAnim, {
-        toValue: 1,
-        duration: 1000,
-        easing: Easing.linear,
-        useNativeDriver: true,
+      dashOpacities.forEach((val, idx) => {
+        const anim = Animated.sequence([
+          Animated.delay(idx * SPLASH_LOADER_DASH_STAGGER_MS),
+          Animated.loop(
+            Animated.sequence([
+              Animated.timing(val, {
+                toValue: 1,
+                duration: SPLASH_LOADER_DASH_PHASE_MS,
+                easing: Easing.inOut(Easing.ease),
+                useNativeDriver: true,
+              }),
+              Animated.timing(val, {
+                toValue: SPLASH_LOADER_DASH_BASE_OPACITY,
+                duration: SPLASH_LOADER_DASH_PHASE_MS,
+                easing: Easing.inOut(Easing.ease),
+                useNativeDriver: true,
+              }),
+              Animated.delay(SPLASH_LOADER_DASH_REST_MS),
+            ])
+          ),
+        ])
+        loaderAnims.push(anim)
+        anim.start()
       })
-    );
-    
-    spinLoop.start()
 
-    // Cleanup animations on unmount to prevent native driver crashes!
-    return () => {
-      entranceAnim.stop()
-      spinLoop.stop()
+      const dotAnim = Animated.loop(
+        Animated.sequence([
+          Animated.timing(dotScale, {
+            toValue: 1.35,
+            duration: SPLASH_LOADER_CYCLE_MS / 2,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(dotScale, {
+            toValue: 1,
+            duration: SPLASH_LOADER_CYCLE_MS / 2,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+        ])
+      )
+      loaderAnims.push(dotAnim)
+      dotAnim.start()
     }
-  }, [])
+
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(startAnimations)
+      .catch(() => startAnimations(false))
+
+    return () => {
+      active = false
+      entranceAnim?.stop()
+      loaderAnims.forEach((anim) => anim.stop())
+    }
+  }, [dashOpacities, dotScale, entranceProgress])
 
   useEffect(() => {
-    let isMounted = true;
+    let isMounted = true
     const t = setTimeout(() => {
       if (isMounted) {
         router.replace(isLoggedIn ? '/(tabs)' : '/(auth)/onboarding')
       }
-    }, 2500)
+    }, SPLASH_HANDOFF_DELAY_MS)
     return () => {
-      isMounted = false;
+      isMounted = false
       clearTimeout(t)
     }
   }, [isLoggedIn])
 
-  const rotate = spinAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
+  const entranceScale = entranceProgress.interpolate({
+    inputRange: [...SPLASH_ENTRANCE_SCALE_INPUT],
+    outputRange: [...SPLASH_ENTRANCE_SCALE_OUTPUT],
+  })
+
+  const entranceOpacity = entranceProgress.interpolate({
+    inputRange: [...SPLASH_ENTRANCE_OPACITY_INPUT],
+    outputRange: [...SPLASH_ENTRANCE_OPACITY_OUTPUT],
+    extrapolate: 'clamp',
   })
 
   return (
     <LinearGradient colors={[Colors.white, Colors.surfaceAlt]} locations={[0, 1]} style={s.container}>
-      {/* Center Logo Section */}
+      {/* Unified Center Brand Section (emblem + wordmark + tagline share one animation driver) */}
       <View style={s.centerSection}>
-        <Animated.View style={[s.logoContainer, { opacity: logoOpacity, transform: [{ scale: logoScale }] }]}>
-          <AuthLogoDisc
-            variant="logo"
-            size={AUTH_CLASS_PRESETS.regular.logoDiscSize}
-            imageSize={AUTH_CLASS_PRESETS.regular.logoImageSize}
-            accessibilityLabel={AUTH_COPY.common.brandName}
-            testID="splash-logo-disc"
-          />
-        </Animated.View>
+        <Animated.View
+          testID="splash-entrance"
+          style={[
+            s.entranceGroup,
+            {
+              opacity: entranceOpacity,
+              transform: [{ scale: entranceScale }],
+            },
+          ]}
+        >
+          <View testID="splash-emblem">
+            <AuthLogoDisc
+              variant="logo"
+              size={SPLASH_LOGO_DISC_SIZE}
+              imageSize={SPLASH_LOGO_IMAGE_SIZE}
+              accessibilityLabel={AUTH_COPY.common.brandName}
+              testID="splash-logo-disc"
+            />
+          </View>
 
-        <Animated.View style={{ opacity: textOpacity, transform: [{ translateY: textTranslateY }], alignItems: 'center', marginTop: 12 }}>
-          <Text style={s.brandTitle}>سوق وان</Text>
-          <Text style={s.tagline}>منصة المركبات والخدمات الأولى في سلطنة عُمان 🇴🇲</Text>
+          <Text
+            testID="splash-title"
+            style={s.brandTitle}
+            accessibilityLabel={AUTH_COPY.common.brandName}
+          >
+            <Text style={s.brandWordBlue}>{SPLASH_BRAND_PART_1}</Text>
+            {' '}
+            <Text style={s.brandWordOrange}>{SPLASH_BRAND_PART_2}</Text>
+          </Text>
+
+          <Text testID="splash-tagline" style={s.tagline}>
+            {SPLASH_TAGLINE_TEXT}
+          </Text>
         </Animated.View>
       </View>
 
-      {/* Bottom Spinner Section */}
-      <View style={s.bottomSection}>
-        <Animated.View style={[s.spinWrap, { opacity: spinnerOpacity }]}>
-          <Animated.View style={[s.spinner, { transform: [{ rotate }] }]} />
-        </Animated.View>
+      {/* Road-Line Loader (7 teal dashes + 1 pulsing orange dot, strictly LTR, always visible) */}
+      <View testID="splash-loader" style={s.loaderRow}>
+        {dashOpacities.map((opacity, i) => (
+          <Animated.View
+            key={i}
+            testID={`splash-loader-dash-${i}`}
+            style={[s.loaderDash, { opacity }]}
+          />
+        ))}
+        <Animated.View
+          testID="splash-loader-dot"
+          style={[s.loaderDot, { transform: [{ scale: dotScale }] }]}
+        />
       </View>
     </LinearGradient>
   )
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface },
-  centerSection: {
-    position: 'absolute',
-    top: 0, bottom: 0, left: 0, right: 0,
+  container: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    zIndex: 2,
+    backgroundColor: Colors.surface,
   },
-  logoContainer: {
+  centerSection: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.space6,
+    paddingBottom: SPLASH_CONTENT_OPTICAL_BOTTOM_PAD,
+  },
+  entranceGroup: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 22,
+    marginTop: 10,
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 20,
     lineHeight: 30,
-    color: Colors.text,
+    letterSpacing: 0,
     textAlign: 'center',
-    marginBottom: 4,
+    writingDirection: 'rtl',
+  },
+  brandWordBlue: {
+    color: Colors.brandLogoBlue,
+  },
+  brandWordOrange: {
+    color: Colors.brandLogoOrange,
   },
   tagline: {
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 13,
-    lineHeight: 20,
+    marginTop: Spacing.space1,
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 12,
+    lineHeight: 18,
     color: Colors.textMuted,
     textAlign: 'center',
-    maxWidth: 260,
+    writingDirection: 'rtl',
   },
-  bottomSection: {
+  loaderRow: {
     position: 'absolute',
-    bottom: height * 0.12,
+    bottom: SPLASH_LOADER_BOTTOM_OFFSET,
+    flexDirection: 'row',
+    direction: 'ltr',
     alignItems: 'center',
-    zIndex: 3,
-    width: '100%',
+    gap: Spacing.space2,
   },
-  spinWrap: {
-    width: 34,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
+  loaderDash: {
+    width: 14,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: Colors.primary,
   },
-  spinner: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 3,
-    borderColor: Colors.border,
-    borderTopColor: Colors.primary,
+  loaderDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
+    backgroundColor: Colors.brandLogoOrange,
+    marginLeft: 2,
   },
 })

@@ -9,11 +9,12 @@ import { GlassSurface } from '../navigation/GlassSurface'
 type IoniconName = ComponentProps<typeof Ionicons>['name']
 
 export interface AuthLogoDiscProps {
-  variant: 'logo' | 'icon'
+  variant: 'logo' | 'icon' | 'glassDisc'
   size: number
   imageSize?: number
   icon?: IoniconName
   tone?: 'brand' | 'success'
+  children?: React.ReactNode
   accessibilityLabel?: string
   testID?: string
 }
@@ -24,10 +25,10 @@ const DISC_WASH_OPACITY = 0.78
 const ICON_TILE_ICON_RATIO = 0.53
 
 /**
- * Shared glass emblem for auth screens (D-419 Item 3 & Addendum A1b):
- * - `variant="logo"`: circular glass disc (92pt regular / 72pt compact / 96pt tall) framing
- *   `assets/images/auth-logo-ring.png` (76pt / 58pt / 80pt) with thin 1.5 border and very light shadow.
- * - `variant="icon"`: rounded glass tile for forgot/reset/verify and success states.
+ * Shared glass emblem for auth, splash, and onboarding screens (D-419 Item 3 & D-421 B2):
+ * - `variant="logo"`: circular glass disc framing `assets/images/auth-logo-ring.png`.
+ * - `variant="icon"`: rounded-square glass tile for forgot/reset/verify and success states.
+ * - `variant="glassDisc"`: circular glass disc with light-teal border framing custom children (onboarding).
  */
 export function AuthLogoDisc({
   variant,
@@ -35,14 +36,22 @@ export function AuthLogoDisc({
   imageSize,
   icon,
   tone = 'brand',
+  children,
   accessibilityLabel,
   testID = 'auth-logo-disc',
 }: AuthLogoDiscProps) {
   const isLogo = variant === 'logo'
-  const borderRadius = isLogo ? size / 2 : Radius.lg
+  const isGlassDisc = variant === 'glassDisc'
+  const isCircular = isLogo || isGlassDisc
+  const borderRadius = isCircular ? size / 2 : Radius.lg
   const resolvedImageSize = imageSize ?? Math.round(size * 0.826)
   const iconColor = tone === 'success' ? Colors.emerald : Colors.primaryStrong
-  const washColor = tone === 'success' ? Colors.emeraldBg : isLogo ? Colors.white : Colors.paleMint
+  const washColor = isCircular ? Colors.white : tone === 'success' ? Colors.emeraldBg : Colors.paleMint
+  const borderColor = isGlassDisc
+    ? Colors.primaryBorderLight
+    : tone === 'success'
+    ? Colors.emeraldBorder
+    : Colors.border
 
   return (
     <View
@@ -66,8 +75,8 @@ export function AuthLogoDisc({
             width: size,
             height: size,
             borderRadius,
-            borderWidth: isLogo ? 1.5 : 1,
-            borderColor: tone === 'success' ? Colors.emeraldBorder : Colors.border,
+            borderWidth: isCircular ? 1.5 : 1,
+            borderColor,
           },
         ]}
       >
@@ -86,6 +95,8 @@ export function AuthLogoDisc({
             style={{ width: resolvedImageSize, height: resolvedImageSize }}
             contentFit="contain"
           />
+        ) : isGlassDisc ? (
+          children
         ) : icon ? (
           <Ionicons name={icon} size={Math.round(size * ICON_TILE_ICON_RATIO)} color={iconColor} />
         ) : null}
