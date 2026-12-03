@@ -1,9 +1,9 @@
-import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { ReviewsTokens } from '../../../constants/reviewsTokens'
 import { RTLText } from '../../../constants/rtl'
 import { lineHeightFor } from '../../../constants/typography'
 
@@ -66,10 +66,10 @@ const s = StyleSheet.create({
     marginHorizontal: Spacing.space4,
     marginVertical: Spacing.space2,
     backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    padding: Spacing.space4,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderRadius: ReviewsTokens.cardRadius,
+    padding: ReviewsTokens.cardPadding,
+    borderWidth: ReviewsTokens.cardBorderWidth,
+    borderColor: ReviewsTokens.cardBorderColor,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -93,12 +93,14 @@ const s = StyleSheet.create({
   },
   retryButton: {
     backgroundColor: Colors.surfaceAlt,
+    minHeight: ReviewsTokens.touchTarget,
     paddingHorizontal: Spacing.space3,
     paddingVertical: Spacing.space2,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: ReviewsTokens.cardBorderColor,
     alignSelf: 'center',
+    justifyContent: 'center',
   },
   retryText: {
     ...RTLText,

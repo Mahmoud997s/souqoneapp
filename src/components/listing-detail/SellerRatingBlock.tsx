@@ -1,10 +1,10 @@
-import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
+import { ReviewsTokens } from '../../constants/reviewsTokens'
 import { Shadows } from '../../constants/shadows'
 import { lineHeightFor } from '../../constants/typography'
 import { RatingStars } from '../ui/RatingStars'
@@ -102,11 +102,11 @@ const s = StyleSheet.create({
   card: {
     marginHorizontal: Spacing.space4,
     marginVertical: Spacing.space1,
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.space4,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: ReviewsTokens.cardBackground,
+    borderRadius: ReviewsTokens.cardRadius,
+    padding: ReviewsTokens.cardPadding,
+    borderWidth: ReviewsTokens.cardBorderWidth,
+    borderColor: ReviewsTokens.cardBorderColor,
     ...Shadows.card,
   },
   topRow: {
