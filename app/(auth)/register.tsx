@@ -397,6 +397,8 @@ export default function RegisterScreen() {
               setWilayaLabel(wName)
             }}
             showCity={true}
+            layout="row"
+            fieldStyle="notched"
           />
 
           <AppInput
