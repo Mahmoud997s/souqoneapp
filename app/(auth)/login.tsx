@@ -693,6 +693,7 @@ const s = StyleSheet.create({
   },
   googleBtn: {
     flexDirection: 'row',
+    direction: 'ltr',
     alignItems: 'center',
     justifyContent: 'center',
     height: Spacing.touch,
@@ -704,11 +705,12 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   googleBtnTxt: {
-    ...RTLText,
     fontFamily: Typography.labelMd.fontFamily,
     fontSize: Typography.bodyMd.fontSize,
     lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
     color: BrandColors.googleText,
+    writingDirection: 'ltr',
+    textAlign: 'center',
   },
   guestBtn: {
     height: Spacing.touch,
