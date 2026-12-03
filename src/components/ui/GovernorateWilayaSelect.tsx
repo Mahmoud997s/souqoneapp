@@ -15,13 +15,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
-import { Radius } from '../../constants/radius'
+import { Spacing } from '../../constants/spacing'
 import { ModalToastHost } from './ModalToastHost'
 import { locationsApi } from '../../api/locations'
 import { GovernorateRef, WilayaRef } from '../../types/location.types'
 import { logWarn } from '../../utils/safeLog'
 import { normalizeArabic } from '../../utils/arabicNormalize'
 import { GlassPickerButton } from './GlassPickerButton'
+import { NotchedPickerField } from './NotchedPickerField'
 
 interface GovernorateWilayaSelectProps {
   governorateId?: number | null
@@ -34,6 +35,8 @@ interface GovernorateWilayaSelectProps {
   cityError?: string
   fallbackGovName?: string
   fallbackCityName?: string
+  layout?: 'stacked' | 'row'
+  fieldStyle?: 'glass' | 'notched'
 }
 
 export function GovernorateWilayaSelect({
@@ -47,6 +50,8 @@ export function GovernorateWilayaSelect({
   cityError,
   fallbackGovName,
   fallbackCityName,
+  layout = 'stacked',
+  fieldStyle = 'glass',
 }: GovernorateWilayaSelectProps) {
   const insets = useSafeAreaInsets()
   const [modalType, setModalType] = useState<'governorate' | 'city' | null>(null)
@@ -143,105 +148,141 @@ export function GovernorateWilayaSelect({
     })
   }, [modalType, governorates, wilayas, searchQuery])
 
-  return (
-    <View style={s.container}>
-      {/* ── 1. Governorate Field ── */}
-      <View style={s.fieldWrapper}>
-        <Text style={s.label}>{govLabelText} *</Text>
-        <GlassPickerButton
-          testID="gov-picker-btn"
-          active={Boolean(activeGov)}
-          error={Boolean(govError)}
-          style={s.compactBox}
-          onPress={handleOpenGovernorate}
-        >
-          <View style={s.iconWrapStart}>
-            {isLoadingGovs ? (
-              <ActivityIndicator size="small" color={Colors.primary} />
-            ) : (
-              <Ionicons
-                name="location-outline"
-                size={18}
-                color={govError ? Colors.error : activeGov ? Colors.primary : Colors.slateMuted}
-              />
-            )}
-          </View>
-          <View style={s.inputContent}>
-            <Text style={[s.inputText, !governorateId && s.placeholder]} numberOfLines={1}>
-              {govDisplayLabel}
-            </Text>
-          </View>
-          <View style={s.iconWrapEnd}>
-            <Ionicons
-              name="chevron-down"
-              size={16}
-              color={govError ? Colors.error : activeGov ? Colors.primary : Colors.slateMuted}
-            />
-          </View>
-        </GlassPickerButton>
-        {govError ? <Text style={s.errorTxt}>{govError}</Text> : null}
-      </View>
+  const isRow = layout === 'row'
+  const isNotched = fieldStyle === 'notched'
 
-      {/* ── 2. Wilaya / City Field ── */}
-      {showCity && (
-        <View style={s.fieldWrapper}>
-          <Text style={s.label}>{cityLabelText} *</Text>
-          <GlassPickerButton
-            testID="wilaya-picker-btn"
-            active={Boolean(activeCity)}
-            error={Boolean(cityError)}
-            style={[s.compactBox, !activeGov && s.dimmedBox]}
-            onPress={handleOpenCity}
-          >
-            <View style={s.iconWrapStart}>
-              {isLoadingWilayas ? (
-                <ActivityIndicator size="small" color={Colors.primary} />
-              ) : (
+  return (
+    <View
+      testID={isRow ? 'gov-wilaya-row' : undefined}
+      style={isRow ? s.rowContainer : s.container}
+    >
+      {isNotched ? (
+        <>
+          <NotchedPickerField
+            testID="gov-picker-btn"
+            label={govLabelText}
+            displayLabel={govDisplayLabel}
+            hasValue={Boolean(governorateId)}
+            isLoading={isLoadingGovs}
+            error={govError}
+            onPress={handleOpenGovernorate}
+            wrapperStyle={isRow ? s.rowFieldWrapper : undefined}
+          />
+          {showCity && (
+            <NotchedPickerField
+              testID="wilaya-picker-btn"
+              label={cityLabelText}
+              displayLabel={cityDisplayLabel}
+              hasValue={Boolean(wilayaId)}
+              isLoading={isLoadingWilayas}
+              isDisabled={!governorateId}
+              error={cityError}
+              onPress={handleOpenCity}
+              wrapperStyle={isRow ? s.rowFieldWrapper : undefined}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          {/* ── 1. Governorate Field ── */}
+          <View style={[s.fieldWrapper, isRow && s.rowFieldWrapper]}>
+            <Text style={s.label}>{govLabelText} *</Text>
+            <GlassPickerButton
+              testID="gov-picker-btn"
+              active={Boolean(activeGov)}
+              error={Boolean(govError)}
+              style={s.compactBox}
+              onPress={handleOpenGovernorate}
+            >
+              <View style={s.iconWrapStart}>
+                {isLoadingGovs ? (
+                  <ActivityIndicator size="small" color={Colors.primary} />
+                ) : (
+                  <Ionicons
+                    name="location-outline"
+                    size={18}
+                    color={govError ? Colors.error : activeGov ? Colors.primary : Colors.slateMuted}
+                  />
+                )}
+              </View>
+              <View style={s.inputContent}>
+                <Text style={[s.inputText, !governorateId && s.placeholder]} numberOfLines={1}>
+                  {govDisplayLabel}
+                </Text>
+              </View>
+              <View style={s.iconWrapEnd}>
                 <Ionicons
-                  name="business-outline"
-                  size={18}
-                  color={
-                    cityError
-                      ? Colors.error
-                      : !activeGov
-                      ? Colors.slateBorderStrong
-                      : activeCity
-                      ? Colors.primary
-                      : Colors.slateMuted
-                  }
+                  name="chevron-down"
+                  size={16}
+                  color={govError ? Colors.error : activeGov ? Colors.primary : Colors.slateMuted}
                 />
-              )}
-            </View>
-            <View style={s.inputContent}>
-              <Text
-                style={[
-                  s.inputText,
-                  !wilayaId && s.placeholder,
-                  !activeGov && { color: Colors.slateMuted },
-                ]}
-                numberOfLines={1}
+              </View>
+            </GlassPickerButton>
+            {govError ? <Text style={s.errorTxt}>{govError}</Text> : null}
+          </View>
+
+          {/* ── 2. Wilaya / City Field ── */}
+          {showCity && (
+            <View style={[s.fieldWrapper, isRow && s.rowFieldWrapper]}>
+              <Text style={s.label}>{cityLabelText} *</Text>
+              <GlassPickerButton
+                testID="wilaya-picker-btn"
+                active={Boolean(activeCity)}
+                error={Boolean(cityError)}
+                style={[s.compactBox, !activeGov && s.dimmedBox]}
+                onPress={handleOpenCity}
               >
-                {cityDisplayLabel}
-              </Text>
+                <View style={s.iconWrapStart}>
+                  {isLoadingWilayas ? (
+                    <ActivityIndicator size="small" color={Colors.primary} />
+                  ) : (
+                    <Ionicons
+                      name="business-outline"
+                      size={18}
+                      color={
+                        cityError
+                          ? Colors.error
+                          : !activeGov
+                          ? Colors.slateBorderStrong
+                          : activeCity
+                          ? Colors.primary
+                          : Colors.slateMuted
+                      }
+                    />
+                  )}
+                </View>
+                <View style={s.inputContent}>
+                  <Text
+                    style={[
+                      s.inputText,
+                      !wilayaId && s.placeholder,
+                      !activeGov && { color: Colors.slateMuted },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {cityDisplayLabel}
+                  </Text>
+                </View>
+                <View style={s.iconWrapEnd}>
+                  <Ionicons
+                    name="chevron-down"
+                    size={16}
+                    color={
+                      cityError
+                        ? Colors.error
+                        : !activeGov
+                        ? Colors.slateBorderStrong
+                        : activeCity
+                        ? Colors.primary
+                        : Colors.slateMuted
+                    }
+                  />
+                </View>
+              </GlassPickerButton>
+              {cityError ? <Text style={s.errorTxt}>{cityError}</Text> : null}
             </View>
-            <View style={s.iconWrapEnd}>
-              <Ionicons
-                name="chevron-down"
-                size={16}
-                color={
-                  cityError
-                    ? Colors.error
-                    : !activeGov
-                    ? Colors.slateBorderStrong
-                    : activeCity
-                    ? Colors.primary
-                    : Colors.slateMuted
-                }
-              />
-            </View>
-          </GlassPickerButton>
-          {cityError ? <Text style={s.errorTxt}>{cityError}</Text> : null}
-        </View>
+          )}
+        </>
       )}
 
       {/* ── Bottom Sheet Modal (Profile Unified Scale) ── */}
@@ -357,8 +398,18 @@ const s = StyleSheet.create({
   container: {
     gap: 12,
   },
+  rowContainer: {
+    flexDirection: 'row',
+    gap: Spacing.space3,
+    alignItems: 'flex-start',
+    width: '100%',
+  },
   fieldWrapper: {
     gap: 5,
+  },
+  rowFieldWrapper: {
+    flex: 1,
+    minWidth: 0,
   },
   label: {
     fontFamily: 'Almarai_700Bold',
