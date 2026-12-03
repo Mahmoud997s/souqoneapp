@@ -4,11 +4,12 @@ import { AppleLoginPayload, AuthResponse, LoginDto, RegisterDto, ResetPasswordDt
 export const authApi = {
   login:          (dto: LoginDto)           => apiClient.post<AuthResponse>('/auth/login', dto),
   register:       (dto: RegisterDto)        => apiClient.post<AuthResponse>('/auth/signup', dto),
-  loginGoogle:    (credential: string, acceptTerms?: boolean) =>
-    apiClient.post<AuthResponse>(
-      '/auth/google',
-      acceptTerms !== undefined ? { credential, acceptTerms } : { credential }
-    ),
+  loginGoogle:    (credential: string, acceptTerms?: boolean, ageConfirmed?: boolean) =>
+    apiClient.post<AuthResponse>('/auth/google', {
+      credential,
+      ...(acceptTerms !== undefined ? { acceptTerms } : {}),
+      ...(ageConfirmed !== undefined ? { ageConfirmed } : {}),
+    }),
   loginApple:     (payload: AppleLoginPayload) => apiClient.post<AuthResponse>('/auth/apple', payload),
   refresh:        (refreshToken: string)    => apiClient.post<AuthResponse>('/auth/refresh', { refreshToken }),
   logout:         (refreshToken: string)    => apiClient.post('/auth/logout', { refreshToken }),

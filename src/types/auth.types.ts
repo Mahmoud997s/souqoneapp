@@ -34,6 +34,7 @@ export interface User {
 export interface GoogleLoginPayload {
   credential: string
   acceptTerms?: boolean
+  ageConfirmed?: boolean
 }
 
 export interface AppleLoginPayload {
@@ -45,6 +46,7 @@ export interface AppleLoginPayload {
   }
   authorizationCode?: string
   acceptTerms?: boolean
+  ageConfirmed?: boolean
 }
 
 export interface AuthResponse {
@@ -74,6 +76,7 @@ export interface RegisterDto {
   wilayaId?: number
   accountType?: 'private' | 'company'
   acceptTerms?: boolean
+  ageConfirmed?: boolean
 }
 
 export interface ResetPasswordDto {
