@@ -16,6 +16,11 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Typography, lineHeightFor } from '../../constants/typography'
+import {
+  NOTCHED_FIELD_HEIGHT,
+  NOTCHED_HORIZONTAL_PADDING,
+  NOTCHED_LABEL_TOP_OFFSET,
+} from '../../constants/notchedField'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { useWizardKeyboardScroll } from '../wizard/WizardKeyboardScrollView'
@@ -41,11 +46,8 @@ export interface AppInputProps extends TextInputProps {
 }
 
 const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
-const NOTCHED_INPUT_HEIGHT = 50
 const NOTCHED_INPUT_LINE_HEIGHT = 32
-const NOTCHED_LABEL_TOP_OFFSET = -9
 /** Addendum F2: notched field horizontal inset (14pt), leading outline icon (20pt), 10pt internal gap -> 44pt start padding. */
-const NOTCHED_HORIZONTAL_PADDING = 14
 const NOTCHED_LEADING_ICON_SIZE = 20
 const NOTCHED_ICON_START_PADDING = 44
 
@@ -94,7 +96,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
     )
     const isNotched = labelStyle === 'notched'
     const isSm = size === 'sm'
-    const inputHeight = isNotched ? NOTCHED_INPUT_HEIGHT : isSm ? 38 : 44
+    const inputHeight = isNotched ? NOTCHED_FIELD_HEIGHT : isSm ? 38 : 44
     const isNumericField = Boolean(rest.keyboardType && NUMERIC_KEYBOARD_TYPES.includes(rest.keyboardType))
 
     const handleChangeText = (val: string) => {

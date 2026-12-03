@@ -121,11 +121,14 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     expect(govPlaceholder.props.numberOfLines).toBe(1)
     expect(govPlaceholder.props.ellipsizeMode).toBe('tail')
 
-    // Wilaya has disabled look until governorate selected; tapping keeps today's behaviour (opens gov modal)
+    // Wilaya has disabled look until governorate selected (box & floating label both use neutralBorder); tapping keeps today's behaviour (opens gov modal)
     const wilayaBtn = view.getByTestId('wilaya-picker-btn')
     const wilayaStyle = StyleSheet.flatten(wilayaBtn.props.style)
     expect(wilayaStyle.opacity).toBe(0.6)
     expect(wilayaStyle.backgroundColor).toBe(Colors.neutralBorder)
+    expect(StyleSheet.flatten(wilayaNotchedLabel.props.style).backgroundColor).toBe(
+      Colors.neutralBorder
+    )
 
     await act(async () => {
       fireEvent.press(wilayaBtn)
@@ -138,7 +141,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     })
     expect(onLocationChange).toHaveBeenCalledWith(1, 0, 'مسقط', '')
 
-    // Re-render with governorateId=1 -> wilaya enabled (no disabled tint), opens wilaya modal and selects
+    // Re-render with governorateId=1 -> wilaya enabled (no disabled tint, label background restored to surfaceAlt), opens wilaya modal and selects
     await view.rerender(
       <GovernorateWilayaSelect
         governorateId={1}
@@ -155,6 +158,10 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     const enabledWilayaStyle = StyleSheet.flatten(enabledWilayaBtn.props.style)
     expect(enabledWilayaStyle.opacity).toBe(1)
     expect(enabledWilayaStyle.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(
+      StyleSheet.flatten(view.getByTestId('wilaya-picker-btn-notched-label').props.style)
+        .backgroundColor
+    ).toBe(Colors.surfaceAlt)
 
     await act(async () => {
       fireEvent.press(enabledWilayaBtn)

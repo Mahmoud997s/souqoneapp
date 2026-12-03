@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Pressable,
   TouchableOpacity,
   Modal,
   FlatList,
@@ -11,111 +10,19 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  type StyleProp,
-  type ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
-import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
-import { RTLText } from '../../constants/rtl'
-import { Typography, lineHeightFor } from '../../constants/typography'
 import { ModalToastHost } from './ModalToastHost'
 import { locationsApi } from '../../api/locations'
 import { GovernorateRef, WilayaRef } from '../../types/location.types'
 import { logWarn } from '../../utils/safeLog'
 import { normalizeArabic } from '../../utils/arabicNormalize'
 import { GlassPickerButton } from './GlassPickerButton'
-
-const NOTCHED_FIELD_HEIGHT = 50
-const NOTCHED_HORIZONTAL_PADDING = 14
-const NOTCHED_LABEL_TOP_OFFSET = -9
-const NOTCHED_CHEVRON_SIZE = 16
-const NOTCHED_MAX_FONT_MULTIPLIER = 1.3
-
-interface NotchedPickerFieldProps {
-  testID: string
-  label: string
-  displayLabel: string
-  hasValue: boolean
-  isLoading: boolean
-  isDisabled?: boolean
-  error?: string
-  onPress: () => void
-  wrapperStyle?: StyleProp<ViewStyle>
-}
-
-function NotchedPickerField({
-  testID,
-  label,
-  displayLabel,
-  hasValue,
-  isLoading,
-  isDisabled = false,
-  error,
-  onPress,
-  wrapperStyle,
-}: NotchedPickerFieldProps) {
-  return (
-    <View style={[s.notchedFieldWrapper, wrapperStyle]}>
-      <View style={s.notchedWrap}>
-        <Pressable
-          testID={testID}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          style={({ pressed }) => [
-            s.notchedBox,
-            error ? s.notchedBoxError : null,
-            isDisabled ? s.notchedBoxDisabled : null,
-            pressed ? s.notchedBoxPressed : null,
-          ]}
-          onPress={onPress}
-        >
-          <Text
-            style={[s.notchedValue, !hasValue && s.notchedPlaceholder]}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-            maxFontSizeMultiplier={NOTCHED_MAX_FONT_MULTIPLIER}
-          >
-            {displayLabel}
-          </Text>
-          <View style={s.notchedChevronWrap}>
-            {isLoading ? (
-              <ActivityIndicator size="small" color={Colors.primary} />
-            ) : (
-              <Ionicons
-                name="chevron-down"
-                size={NOTCHED_CHEVRON_SIZE}
-                color={error ? Colors.error : Colors.textMuted}
-              />
-            )}
-          </View>
-        </Pressable>
-        <Text
-          pointerEvents="none"
-          testID={`${testID}-notched-label`}
-          maxFontSizeMultiplier={NOTCHED_MAX_FONT_MULTIPLIER}
-          style={[s.notchedLabel, error ? s.notchedLabelError : null]}
-        >
-          {label}
-        </Text>
-      </View>
-      {error ? (
-        <Text
-          testID={`${testID}-error`}
-          style={s.notchedErrorTxt}
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          maxFontSizeMultiplier={NOTCHED_MAX_FONT_MULTIPLIER}
-        >
-          {error}
-        </Text>
-      ) : null}
-    </View>
-  )
-}
+import { NotchedPickerField } from './NotchedPickerField'
 
 interface GovernorateWilayaSelectProps {
   governorateId?: number | null
@@ -503,81 +410,6 @@ const s = StyleSheet.create({
   rowFieldWrapper: {
     flex: 1,
     minWidth: 0,
-  },
-  notchedFieldWrapper: {
-    gap: Spacing.space1,
-    width: '100%',
-  },
-  notchedWrap: {
-    position: 'relative',
-    width: '100%',
-  },
-  notchedBox: {
-    height: NOTCHED_FIELD_HEIGHT,
-    minHeight: NOTCHED_FIELD_HEIGHT,
-    backgroundColor: Colors.surfaceAlt,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.slateBorderStrong,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: NOTCHED_HORIZONTAL_PADDING,
-    opacity: 1,
-  },
-  notchedBoxError: {
-    borderColor: Colors.error,
-  },
-  notchedBoxDisabled: {
-    opacity: 0.6,
-    backgroundColor: Colors.neutralBorder,
-  },
-  notchedBoxPressed: {
-    opacity: 0.7,
-  },
-  notchedLabel: {
-    ...RTLText,
-    position: 'absolute',
-    top: NOTCHED_LABEL_TOP_OFFSET,
-    start: Spacing.space3,
-    zIndex: 2,
-    paddingHorizontal: Spacing.space1,
-    backgroundColor: Colors.surfaceAlt,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
-    color: Colors.primaryStrong,
-    textAlign: 'left',
-  },
-  notchedLabelError: {
-    color: Colors.error,
-  },
-  notchedValue: {
-    ...RTLText,
-    flex: 1,
-    minWidth: 0,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
-    color: Colors.text,
-    textAlign: 'left',
-  },
-  notchedPlaceholder: {
-    color: Colors.placeholder,
-  },
-  notchedChevronWrap: {
-    marginStart: Spacing.space1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notchedErrorTxt: {
-    ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
-    color: Colors.error,
-    textAlign: 'left',
-    marginTop: 2,
-    marginStart: 2,
   },
   label: {
     fontFamily: 'Almarai_700Bold',
