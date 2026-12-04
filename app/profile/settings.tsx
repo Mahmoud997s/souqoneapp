@@ -342,6 +342,7 @@ export default function SettingsScreen() {
               iconColor={Colors.primary}
               title="تعديل الملف الشخصي"
               onPress={() => router.push('/profile/edit-profile' as any)}
+              isLast={isGuest || !user}
             />
             {!isGuest && user && resolveHasPassword(user) && (
               <SettingItem
@@ -374,15 +375,6 @@ export default function SettingsScreen() {
                 </View>
               )
             })()}
-            <SettingItem
-              icon="shield-checkmark-outline"
-              iconColor={Colors.emerald}
-              title="التحقق من الهوية"
-              onPress={() =>
-                toastService.show({ kind: 'info', title: 'ميزة التحقق من الهوية قريباً' })
-              }
-              isLast={isGuest || !user}
-            />
             {!isGuest && user && (
               <SettingItem
                 testID="settings-blocked-users-row"
