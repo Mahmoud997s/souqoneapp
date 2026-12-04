@@ -141,7 +141,7 @@ describe('D-410: iOS store-readiness small changes', () => {
   })
 
   describe('eas.json store build configuration', () => {
-    it('sets production channel, Xcode 26 SDK 57 iOS image, and credential-free submit.production.ios', () => {
+    it('sets production channel, Xcode 26 SDK 57 iOS image, and submit.production.ios has only the public ascAppId and no credentials', () => {
       expect(easConfig.build.production.channel).toBe('production')
       expect(easConfig.build.production.autoIncrement).toBe(true)
       expect(easConfig.build.production.ios.image).toBe('macos-tahoe-26.5-xcode-26.6')
@@ -154,10 +154,12 @@ describe('D-410: iOS store-readiness small changes', () => {
         'ascApiKeyId',
         'ascApiKeyIssuerId',
         'appleTeamId',
-        'ascAppId',
       ]) {
         expect(iosSubmit[secretKey]).toBeUndefined()
       }
+      expect(iosSubmit.ascAppId).toBe('6841647801')
+      expect(typeof iosSubmit.ascAppId).toBe('string')
+      expect(Object.keys(iosSubmit)).toEqual(['ascAppId'])
     })
   })
 })
