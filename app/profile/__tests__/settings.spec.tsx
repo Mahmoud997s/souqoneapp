@@ -263,4 +263,46 @@ describe('D-335: SettingsScreen OAuth note, resolveHasPassword, local notif pref
       expect(queryByTestId('settings-blocked-users-row')).toBeNull()
     })
   })
+
+  describe('6. D-434 identity verification coming-soon row is hidden', () => {
+    const expectNoIdentityRow = (queryByText: (t: string | RegExp) => unknown) => {
+      expect(queryByText('التحقق من الهوية')).toBeNull()
+      expect(queryByText(/التحقق من الهوية قريباً/)).toBeNull()
+    }
+
+    it('does not render the identity verification row for guest users', async () => {
+      mockAuthState = { user: null, isGuest: true, logout: mockLogout }
+      const { queryByText, getByText } = await render(<SettingsScreen />)
+      expectNoIdentityRow(queryByText)
+      expect(getByText('تعديل الملف الشخصي')).toBeTruthy()
+    })
+
+    it('does not render the identity verification row for a password account and keeps the other rows', async () => {
+      mockAuthState = {
+        user: { ...baseUser, hasPassword: true, hasGoogle: false, hasApple: false },
+        isGuest: false,
+        logout: mockLogout,
+      }
+      const { queryByText, getByText, getByTestId } = await render(<SettingsScreen />)
+      expectNoIdentityRow(queryByText)
+      expect(getByText('تعديل الملف الشخصي')).toBeTruthy()
+      expect(getByTestId('settings-change-password-row')).toBeTruthy()
+      expect(getByTestId('settings-blocked-users-row')).toBeTruthy()
+      expect(getByText('حذف الحساب')).toBeTruthy()
+    })
+
+    it('does not render the identity verification row for an OAuth account without password and keeps the other rows', async () => {
+      mockAuthState = {
+        user: { ...baseUser, hasPassword: false, hasGoogle: true, hasApple: false },
+        isGuest: false,
+        logout: mockLogout,
+      }
+      const { queryByText, getByText, getByTestId } = await render(<SettingsScreen />)
+      expectNoIdentityRow(queryByText)
+      expect(getByText('تعديل الملف الشخصي')).toBeTruthy()
+      expect(getByTestId('settings-oauth-account-note')).toBeTruthy()
+      expect(getByTestId('settings-blocked-users-row')).toBeTruthy()
+      expect(getByText('حذف الحساب')).toBeTruthy()
+    })
+  })
 })
