@@ -81,6 +81,7 @@ export default function LoginScreen() {
   const { setAuth, setGuest } = useAuthStore()
 
   const [email, setEmail] = useState('')
+  const submitBarRef = useRef<View>(null)
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -381,6 +382,7 @@ export default function LoginScreen() {
       testID="login-screen-shell"
       contentAlignment="top"
       pinnedFooter={pinnedFooter}
+      keepVisibleRef={submitBarRef}
     >
       {(metrics) => (
         <View
@@ -501,7 +503,7 @@ export default function LoginScreen() {
 
           {/* Actions — Addendum F5: ~12pt vertical spacing between glass bars, ~18pt above / 12pt below divider */}
           <View style={s.actionsStack}>
-            <GlassButtonBar testID="login-submit-bar">
+            <GlassButtonBar ref={submitBarRef} testID="login-submit-bar">
               <AppButton
                 testID="login-submit-btn"
                 title={AUTH_COPY.login.submitButton}

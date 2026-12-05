@@ -20,6 +20,7 @@ import {
   NOTCHED_FIELD_HEIGHT,
   NOTCHED_HORIZONTAL_PADDING,
   NOTCHED_LABEL_TOP_OFFSET,
+  getNotchedInputLineHeight,
 } from '../../constants/notchedField'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
@@ -46,7 +47,6 @@ export interface AppInputProps extends TextInputProps {
 }
 
 const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
-const NOTCHED_INPUT_LINE_HEIGHT = 32
 /** Addendum F2: notched field horizontal inset (14pt), leading outline icon (20pt), 10pt internal gap -> 44pt start padding. */
 const NOTCHED_LEADING_ICON_SIZE = 20
 const NOTCHED_ICON_START_PADDING = 44
@@ -161,7 +161,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
               ? {
                   fontFamily: Typography.bodyMd.fontFamily,
                   fontSize: Typography.bodyMd.fontSize,
-                  lineHeight: NOTCHED_INPUT_LINE_HEIGHT,
+                  lineHeight: getNotchedInputLineHeight(Boolean(rest.multiline)),
                   minHeight: rest.multiline ? 76 : inputHeight - 4,
                   paddingVertical: rest.multiline
                     ? Platform.OS === 'ios'

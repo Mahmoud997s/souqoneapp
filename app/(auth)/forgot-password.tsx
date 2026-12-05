@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -21,6 +21,7 @@ import { AUTH_FIELD_LIMITS, validateForgotPassword } from '../../src/utils/authV
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('')
+  const submitBarRef = useRef<View>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -119,6 +120,7 @@ export default function ForgotPasswordScreen() {
       testID="forgot-screen-shell"
       topBarTitle={AUTH_COPY.forgot.topBarTitle}
       contentAlignment="center"
+      keepVisibleRef={submitBarRef}
     >
       {(metrics) => (
         <View style={{ gap: metrics.sectionGap }}>
@@ -169,7 +171,7 @@ export default function ForgotPasswordScreen() {
             />
           </View>
 
-          <GlassButtonBar testID="forgot-submit-bar">
+          <GlassButtonBar ref={submitBarRef} testID="forgot-submit-bar">
             <AppButton
               testID="forgot-submit-btn"
               title={AUTH_COPY.forgot.submitButton}

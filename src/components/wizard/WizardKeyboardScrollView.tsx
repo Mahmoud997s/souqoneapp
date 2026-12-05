@@ -67,6 +67,48 @@ export function computeFocusedInputScrollDelta({
   return 0
 }
 
+/** D-440: gap kept between the bottom of a `keepVisibleRef` anchor and the keyboard edge. */
+export const KEEP_VISIBLE_ANCHOR_GAP = 12
+
+export interface AnchorRevealScrollParams {
+  /** Delta already chosen for the focused input (from `computeFocusedInputScrollDelta`). */
+  focusedDelta: number
+  scrollViewY: number
+  scrollViewHeight: number
+  windowHeight: number
+  keyboardHeight: number
+  /** Window Y of the focused input before scrolling. */
+  inputY: number
+  /** Window Y of the anchor's bottom edge before scrolling. */
+  anchorBottomY: number
+  anchorGap?: number
+  topClearance?: number
+}
+
+/**
+ * D-440: extends the focused-input delta so an anchor (e.g. the auth submit bar) also clears the keyboard.
+ * The focused input wins: the extra scroll never pushes the input above the scroll view's top safe line.
+ */
+export function computeAnchorRevealScrollDelta({
+  focusedDelta,
+  scrollViewY,
+  scrollViewHeight,
+  windowHeight,
+  keyboardHeight,
+  inputY,
+  anchorBottomY,
+  anchorGap = KEEP_VISIBLE_ANCHOR_GAP,
+  topClearance = 16,
+}: AnchorRevealScrollParams): number {
+  if (keyboardHeight <= 0) return focusedDelta
+  const keyboardTopY = windowHeight - keyboardHeight
+  const visibleBottomY = Math.min(scrollViewY + scrollViewHeight, keyboardTopY)
+  const anchorOverflow = anchorBottomY - focusedDelta - (visibleBottomY - anchorGap)
+  if (anchorOverflow <= 0) return focusedDelta
+  const inputRoom = inputY - focusedDelta - (scrollViewY + topClearance)
+  return focusedDelta + Math.min(anchorOverflow, Math.max(0, inputRoom))
+}
+
 type MeasurableNode = {
   measureInWindow?: (cb: (x: number, y: number, width: number, height: number) => void) => void
 }
@@ -84,6 +126,8 @@ export function useWizardKeyboardScroll(): WizardKeyboardScrollContextValue | nu
 export interface WizardKeyboardScrollViewProps extends ScrollViewProps {
   footerClearance?: number
   extraGap?: number
+  /** D-440: optional view (e.g. a submit bar) kept above the keyboard together with the focused input. */
+  keepVisibleRef?: React.RefObject<MeasurableNode | null>
 }
 
 export const WizardKeyboardScrollView = forwardRef<ScrollView, WizardKeyboardScrollViewProps>(
@@ -93,6 +137,7 @@ export const WizardKeyboardScrollView = forwardRef<ScrollView, WizardKeyboardScr
       contentContainerStyle,
       footerClearance = WIZARD_STICKY_FOOTER_CONTENT_HEIGHT,
       extraGap = WIZARD_FOCUSED_INPUT_GAP,
+      keepVisibleRef,
       keyboardShouldPersistTaps = 'handled',
       automaticallyAdjustKeyboardInsets = false,
       onScroll,
@@ -143,14 +188,36 @@ export const WizardKeyboardScrollView = forwardRef<ScrollView, WizardKeyboardScr
               extraGap,
             })
 
-            if (delta !== 0) {
-              const nextY = Math.max(0, scrollOffsetYRef.current + delta)
-              scrollNode.scrollTo?.({ y: nextY, animated: true })
+            const applyDelta = (finalDelta: number) => {
+              if (finalDelta !== 0) {
+                const nextY = Math.max(0, scrollOffsetYRef.current + finalDelta)
+                scrollNode.scrollTo?.({ y: nextY, animated: true })
+              }
             }
+
+            const anchor = keepVisibleRef?.current
+            if (!anchor?.measureInWindow) {
+              applyDelta(delta)
+              return
+            }
+
+            anchor.measureInWindow((_anX, anY, _anW, anH) => {
+              applyDelta(
+                computeAnchorRevealScrollDelta({
+                  focusedDelta: delta,
+                  scrollViewY: svY,
+                  scrollViewHeight: svH,
+                  windowHeight,
+                  keyboardHeight: activeKeyboardHeight,
+                  inputY: inY,
+                  anchorBottomY: anY + anH,
+                })
+              )
+            })
           })
         })
       },
-      [extraGap, footerClearance]
+      [extraGap, footerClearance, keepVisibleRef]
     )
 
     const scheduleScrollToInput = useCallback(

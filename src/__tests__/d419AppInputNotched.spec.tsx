@@ -65,7 +65,8 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
 
     const input = screen.getByTestId('notched-field')
     const flatInput = StyleSheet.flatten(input.props.style)
-    expect(flatInput.lineHeight).toBe(32)
+    // D-440: single-line notched inputs on iOS carry no oversized lineHeight (text centers natively)
+    expect(flatInput.lineHeight).toBeUndefined()
     expect(flatInput.fontSize).toBe(14)
   })
 
