@@ -1,6 +1,5 @@
 import React from 'react'
 import {
-  ScrollView,
   TouchableOpacity,
   Text,
   StyleSheet,
@@ -11,7 +10,14 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { TopBarTokens } from '../../../constants/topBarTokens'
+import { PhysicalHorizontalTrack } from '../../../components/ui/PhysicalHorizontalTrack'
 import { CategoryFilterType } from '../../../hooks/useSearchLogic'
+import {
+  ALL_SEARCH_TAB_ID,
+  ALL_SEARCH_TAB_LABEL,
+  SEARCH_ENTITY_TYPES,
+  SEARCH_TYPES,
+} from '../searchTypes'
 
 interface CategoryTabItem {
   id: CategoryFilterType
@@ -19,16 +25,20 @@ interface CategoryTabItem {
   icon: keyof typeof Ionicons.glyphMap
 }
 
+/** «الكل» first, then one tab per entry of the search type registry (D-451 §2). */
 export const SEARCH_CATEGORY_TABS: CategoryTabItem[] = [
-  { id: 'all', label: 'الكل', icon: 'grid-outline' },
-  { id: 'cars', label: 'سيارات', icon: 'car-sport-outline' },
-  { id: 'parts', label: 'قطع غيار', icon: 'construct-outline' },
-  { id: 'buses', label: 'باصات', icon: 'bus-outline' },
-  { id: 'equipment', label: 'معدات', icon: 'hardware-chip-outline' },
-  { id: 'services', label: 'خدمات', icon: 'hammer-outline' },
+  { id: ALL_SEARCH_TAB_ID, label: ALL_SEARCH_TAB_LABEL, icon: 'grid-outline' },
+  ...SEARCH_ENTITY_TYPES.map((type) => ({
+    id: SEARCH_TYPES[type].tabId,
+    label: SEARCH_TYPES[type].label,
+    icon: SEARCH_TYPES[type].icon,
+  })),
 ]
 
 export const CATEGORIES = SEARCH_CATEGORY_TABS
+
+/** Lifts the 28pt tab (16 line + 2x6 padding) to a 44pt vertical touch target. */
+const TAB_HIT_SLOP = { top: 8, bottom: 8, left: 0, right: 0 }
 
 interface SearchCategoryTabsProps {
   selectedCategory: CategoryFilterType
@@ -40,11 +50,11 @@ interface SearchCategoryTabsProps {
  * Quick category tabs for SearchScreen matching the segmented tab styling
  * of MyListingsVisualFilters / VisualFiltersBase (D-163d).
  *
- * - Light grey segmented track (#f1f5f9 / surfaceAlt) with borderRadius 8 and padding 3.
- * - Tabs with borderRadius 6, paddingVertical 6, paddingHorizontal 12, gap 5.
- * - Active tab: crisp white #ffffff background with subtle shadow, primary color text & icon.
- * - Inactive tab: transparent background, textMuted typography.
- * - 100% behavioral parity: selectedCategory, onSelectCategory, item order preserved.
+ * - The tabs scroll on PhysicalHorizontalTrack (the same RTL-independent track VisualFiltersBase
+ *   uses for 4+ tabs): it is anchored to the physical right, so it opens on «الكل» with nothing
+ *   clipped. A horizontal ScrollView under forceRTL opened at the wrong end (D-451 §2).
+ * - Active tab: white background with subtle shadow, primaryText text and icon (>= 4.5:1).
+ * - Inactive tab: transparent background, slateSecondary text (6.92:1 on the #f1f5f9 track).
  */
 export const SearchCategoryTabs = React.memo(function SearchCategoryTabs({
   selectedCategory,
@@ -52,12 +62,8 @@ export const SearchCategoryTabs = React.memo(function SearchCategoryTabs({
 }: SearchCategoryTabsProps) {
   return (
     <View style={s.wrapper}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.scrollContainer}
-      >
-        <View style={s.segmentedTrack}>
+      <View style={s.segmentedTrack} testID="search-category-track">
+        <PhysicalHorizontalTrack minHeight={28} contentContainerStyle={s.trackContent}>
           {CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id
             return (
@@ -67,13 +73,15 @@ export const SearchCategoryTabs = React.memo(function SearchCategoryTabs({
                 style={[s.tab, isActive ? s.tabActive : s.tabInactive]}
                 onPress={() => onSelectCategory(cat.id)}
                 activeOpacity={0.7}
+                hitSlop={TAB_HIT_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel={cat.label}
+                accessibilityState={{ selected: isActive }}
               >
                 <Ionicons
                   name={cat.icon}
                   size={14}
-                  color={isActive ? Colors.primary : Colors.textMuted}
+                  color={isActive ? Colors.primaryText : Colors.slateSecondary}
                   style={s.tabIcon}
                 />
                 <Text
@@ -85,8 +93,8 @@ export const SearchCategoryTabs = React.memo(function SearchCategoryTabs({
               </TouchableOpacity>
             )
           })}
-        </View>
-      </ScrollView>
+        </PhysicalHorizontalTrack>
+      </View>
     </View>
   )
 })
@@ -98,15 +106,16 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.border,
     paddingVertical: Spacing.space2,
   },
-  scrollContainer: {
-    paddingHorizontal: Spacing.space4,
-  },
   segmentedTrack: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    marginHorizontal: Spacing.space4,
     backgroundColor: TopBarTokens.categoryTrackBg,
     borderRadius: 8,
     padding: 3,
+    overflow: 'hidden',
+  },
+  trackContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
   },
   tab: {
@@ -147,10 +156,10 @@ const s = StyleSheet.create({
   },
   tabTextInactive: {
     fontFamily: 'Almarai_700Bold',
-    color: Colors.textMuted,
+    color: Colors.slateSecondary,
   },
   tabTextActive: {
     fontFamily: 'Almarai_800ExtraBold',
-    color: Colors.primary,
+    color: Colors.primaryText,
   },
 })

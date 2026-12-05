@@ -1,12 +1,13 @@
 import { apiClient } from './client'
+import type { SearchEntityType } from '../screens/search/searchTypes'
 
-export type EntityType = 'listings' | 'services' | 'parts' | 'buses' | 'equipment' | 'operators'
+/** Derived from the search type registry (src/screens/search/searchTypes.ts); jobs are not searchable. */
+export type EntityType = SearchEntityType
 export type SortBy = 'newest' | 'price:asc' | 'price:desc' | 'createdAt:desc'
 
 export interface SearchParams {
   q?: string
   entityType?: EntityType
-  governorate?: string
   governorateId?: number
   wilayaId?: number
   minPrice?: number

@@ -5,12 +5,21 @@ import { searchApi, EntityType, SortBy, SearchParams } from '../api/search'
 import { useDebounce } from './useDebounce'
 import { useSearchHistory } from './useSearchHistory'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
+import { searchQueryKeys } from './searchQueryKeys'
+import {
+  ALL_SEARCH_TAB_ID,
+  dedupeSearchHits,
+  entityTypeForTab,
+  parseSearchTabParam,
+  type SearchTabId,
+} from '../screens/search/searchTypes'
+import { buildSearchActiveChips } from '../screens/search/searchActiveChips'
 
 /**
  * Normalizes legacy `{ data: [...] }` envelopes to `{ items: [...] }` while
  * preserving strict `parseListEnvelope` validation on invalid/malformed shapes.
  */
-function normalizeSearchEnvelope(raw: unknown): unknown {
+export function normalizeSearchEnvelope(raw: unknown): unknown {
   if (
     raw !== null &&
     typeof raw === 'object' &&
@@ -24,7 +33,8 @@ function normalizeSearchEnvelope(raw: unknown): unknown {
   return raw
 }
 
-export type CategoryFilterType = 'all' | 'cars' | 'parts' | 'buses' | 'equipment' | 'services'
+/** Search tab ids, derived from the search type registry (D-451 §2). */
+export type CategoryFilterType = SearchTabId
 
 export function useSearchLogic() {
   const params = useLocalSearchParams()
@@ -38,7 +48,8 @@ export function useSearchLogic() {
   const debouncedAutocompleteQuery = useDebounce(query, 200)
 
   // Category Entity Filter
-  const initialCategory = ((params.category || params.entityType) as CategoryFilterType) || 'all'
+  // Deep-link values are whitelisted against the registry: `?category=jobs` falls back to «الكل».
+  const initialCategory = parseSearchTabParam(params.category || params.entityType)
   const [category, setCategory] = useState<CategoryFilterType>(initialCategory)
 
   // Sorting
@@ -52,8 +63,8 @@ export function useSearchLogic() {
   }, [params.q])
 
   useEffect(() => {
-    const navCategory = ((params.category || params.entityType) as CategoryFilterType) || 'all'
-    if (navCategory && navCategory !== category) {
+    const navCategory = parseSearchTabParam(params.category || params.entityType)
+    if (navCategory !== category) {
       setCategory(navCategory)
     }
   }, [params.category, params.entityType])
@@ -64,22 +75,18 @@ export function useSearchLogic() {
   const condition = params.condition as string | undefined
   const governorateId = params.governorateId ? Number(params.governorateId) : undefined
 
-  // Calculate active filters count (excluding search text)
-  const activeFiltersCount = useMemo(() => {
-    let count = 0
-    if (category !== 'all') count += 1
-    if (minPrice !== undefined) count += 1
-    if (maxPrice !== undefined) count += 1
-    if (condition && condition !== 'ALL') count += 1
-    if (governorateId !== undefined) count += 1
-    return count
-  }, [category, minPrice, maxPrice, condition, governorateId])
+  // Active filter chips (excluding search text): the badge number is chips.length (D-451 §1)
+  const activeChips = useMemo(
+    () => buildSearchActiveChips({ category, minPrice, maxPrice, condition, governorateId }),
+    [category, minPrice, maxPrice, condition, governorateId]
+  )
+  const activeFiltersCount = activeChips.length
 
   // Whether user has entered any search or filter criteria
   const hasActiveCriteria = useMemo(() => {
     return Boolean(
       query.trim() ||
-      category !== 'all' ||
+      category !== ALL_SEARCH_TAB_ID ||
       minPrice !== undefined ||
       maxPrice !== undefined ||
       (condition && condition !== 'ALL') ||
@@ -95,8 +102,9 @@ export function useSearchLogic() {
     error: autocompleteError,
     refetch: refetchAutocomplete,
     isRefetching: isRefetchingAutocomplete,
+    isFetching: isFetchingAutocomplete,
   } = useQuery<string[]>({
-    queryKey: ['search-autocomplete', debouncedAutocompleteQuery],
+    queryKey: [...searchQueryKeys.autocomplete(), debouncedAutocompleteQuery],
     queryFn: async () => {
       if (!debouncedAutocompleteQuery || debouncedAutocompleteQuery.trim().length < 2) return []
       const res = await searchApi.autocomplete(debouncedAutocompleteQuery.trim(), 6)
@@ -118,11 +126,7 @@ export function useSearchLogic() {
   })
 
   // Map category to API entityType
-  const resolvedEntityType: EntityType | undefined = useMemo(() => {
-    if (category === 'all') return undefined
-    if (category === 'cars') return 'listings'
-    return category as EntityType
-  }, [category])
+  const resolvedEntityType: EntityType | undefined = useMemo(() => entityTypeForTab(category), [category])
 
   // Main Infinite Search Query
   const {
@@ -136,7 +140,7 @@ export function useSearchLogic() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ['search-results', debouncedQuery, resolvedEntityType, minPrice, maxPrice, condition, governorateId, sortBy],
+    queryKey: [...searchQueryKeys.results(), debouncedQuery, resolvedEntityType, minPrice, maxPrice, condition, governorateId, sortBy],
     queryFn: async ({ pageParam = 1 }) => {
       const searchParams: SearchParams = {
         page: pageParam,
@@ -204,10 +208,10 @@ export function useSearchLogic() {
     staleTime: 30 * 1000,
   })
 
-  // Flattened results list
+  // Flattened results list, de-duplicated by `${entityType}:${id}` across pages
   const results = useMemo(() => {
     if (!data?.pages) return []
-    return data.pages.flatMap(page => page.items)
+    return dedupeSearchHits(data.pages.flatMap(page => page.items))
   }, [data])
 
   const totalResultsCount = useMemo(() => {
@@ -239,7 +243,7 @@ export function useSearchLogic() {
 
   const clearAllFilters = useCallback(() => {
     setQuery('')
-    setCategory('all')
+    setCategory(ALL_SEARCH_TAB_ID)
     router.replace({
       pathname: '/(tabs)/search',
       params: {},
@@ -267,9 +271,11 @@ export function useSearchLogic() {
     maxPrice,
     condition,
     governorateId,
+    activeChips,
     activeFiltersCount,
     hasActiveCriteria,
     autocompleteSuggestions,
+    isFetchingAutocomplete,
     isAutocompleteError,
     autocompleteError,
     refetchAutocomplete,

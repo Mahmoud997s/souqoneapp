@@ -1,9 +1,13 @@
 import React from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { render, fireEvent, cleanup } from '@testing-library/react-native'
-import { SearchHeaderBar } from '../../screens/search/components/SearchHeaderBar'
+import {
+  SearchHeaderBar,
+  SEARCH_HEADER_PLACEHOLDER,
+  SEARCH_INPUT_FONT_SIZE,
+} from '../../screens/search/components/SearchHeaderBar'
 import { TopBarTokens } from '../../constants/topBarTokens'
-import type { GlassViewProps } from 'expo-glass-effect'
+import { lineHeightFor } from '../../constants/typography'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
@@ -18,164 +22,86 @@ jest.mock('expo-blur', () => {
   }
 })
 
-describe('SearchHeaderBar — TopBarTokens & Glassmorphism Parity (D-163b / D-175a)', () => {
+function renderHeader(overrides: Partial<React.ComponentProps<typeof SearchHeaderBar>> = {}) {
+  return render(
+    <SearchHeaderBar
+      query="تويوتا"
+      onChangeText={jest.fn()}
+      onSubmit={jest.fn()}
+      onClear={jest.fn()}
+      activeFiltersCount={3}
+      onOpenFilters={jest.fn()}
+      {...overrides}
+    />
+  )
+}
+
+describe('SearchHeaderBar = BrowseHeader (D-451 §1)', () => {
   afterEach(() => {
     cleanup()
   })
 
-  interface TestElementNode {
-    props?: { style?: unknown; testID?: string; children?: unknown }
-    parent: unknown
-  }
+  it('renders the browse header search pill and filter button, without a back button', async () => {
+    const { getByTestId, queryByTestId } = await renderHeader()
 
-  function assertNoOpacityInAncestry(startElement: unknown, rootTestId: string) {
-    let current = startElement as TestElementNode | null
-    while (current) {
-      const flatStyle = (StyleSheet.flatten(current.props?.style) || {}) as Record<string, unknown>
-      expect(flatStyle.opacity).toBeUndefined()
-      if (current.props?.testID === rootTestId) {
-        break
-      }
-      current = current.parent as TestElementNode | null
-    }
-  }
+    const pill = getByTestId('browse-header-search')
+    const pillStyle = StyleSheet.flatten(pill.props.style)
+    expect(pillStyle.height).toBe(TopBarTokens.searchHeight)
+    expect(pillStyle.borderRadius).toBe(TopBarTokens.searchRadius)
 
-  it('renders liquid branch GlassView and has no opacity in ancestry', async () => {
-    const MockGlassView: React.ComponentType<GlassViewProps> = (props: GlassViewProps) => (
-      <View testID="search-mock-glass-view" {...props} />
-    )
-    const { getByTestId } = await render(
-      <SearchHeaderBar
-        query=""
-        onChangeText={jest.fn()}
-        onSubmit={jest.fn()}
-        onClear={jest.fn()}
-        activeFiltersCount={0}
-        onOpenFilters={jest.fn()}
-        support={{ kind: 'liquid', GlassView: MockGlassView }}
-      />
-    )
-
-    const liquidSurface = getByTestId('search-header-glass-liquid')
-    expect(liquidSurface).toBeTruthy()
-    expect(getByTestId('search-mock-glass-view')).toBeTruthy()
-    assertNoOpacityInAncestry(liquidSurface, 'search-header')
-  })
-
-  it('renders blur branch matching exact TopBarTokens recipe and has no opacity in ancestry', async () => {
-    const { getByTestId } = await render(
-      <SearchHeaderBar
-        query=""
-        onChangeText={jest.fn()}
-        onSubmit={jest.fn()}
-        onClear={jest.fn()}
-        activeFiltersCount={0}
-        onOpenFilters={jest.fn()}
-        support={{ kind: 'blur' }}
-      />
-    )
-
-    const blurSurface = getByTestId('search-header-glass-blur')
-    expect(blurSurface).toBeTruthy()
-
-    // 1. BlurView recipe
-    const blur = getByTestId('mock-blur-view')
-    expect(blur).toBeTruthy()
-    expect(blur.props.intensity).toBe(TopBarTokens.blurIntensity)
-    expect(blur.props.tint).toBe(TopBarTokens.blurTint)
-    expect(blur.props.blurMethod).toBe(TopBarTokens.blurMethod)
-
-    // 2. Whitewash overlay recipe
-    const children = blurSurface.props.children
-    const washView = Array.isArray(children) ? children[1] : null
-    expect(washView).toBeTruthy()
-    const washStyle = StyleSheet.flatten(washView.props.style)
-    expect(washStyle.backgroundColor).toBe(TopBarTokens.whiteWashBg)
-
-    // 3. Tint overlay and grid
-    const tint = getByTestId('search-header-tint')
-    const tintStyle = StyleSheet.flatten(tint.props.style)
-    expect(tintStyle.backgroundColor).toBe(TopBarTokens.tintOverlayColor)
-    expect(tintStyle.opacity).toBe(TopBarTokens.tintOverlayOpacity)
-
-    const grid = getByTestId('search-header-grid')
-    expect(grid).toBeTruthy()
-
-    // 4. No opacity in ancestry
-    assertNoOpacityInAncestry(blurSurface, 'search-header')
-  })
-
-  it('uses 38h pill search bar and 38x38 circular filter button with 44px min touch target', async () => {
-    const { getByTestId, getByPlaceholderText } = await render(
-      <SearchHeaderBar
-        query="تويوتا"
-        onChangeText={jest.fn()}
-        onSubmit={jest.fn()}
-        onClear={jest.fn()}
-        activeFiltersCount={3}
-        onOpenFilters={jest.fn()}
-      />
-    )
-
-    // Search bar container: 38h, pill radius, matching tokens
-    const searchContainer = getByTestId('search-bar-container')
-    const containerStyle = StyleSheet.flatten(searchContainer.props.style)
-    expect(containerStyle.height).toBe(TopBarTokens.searchHeight)
-    expect(containerStyle.borderRadius).toBe(TopBarTokens.searchRadius)
-    expect(containerStyle.backgroundColor).toBe(TopBarTokens.searchBg)
-
-    // TextInput: 12/16 Almarai typography
-    const input = getByPlaceholderText('ابحث عن سيارات، معدات، قطع غيار...')
-    const inputStyle = StyleSheet.flatten(input.props.style)
-    expect(inputStyle.fontSize).toBe(TopBarTokens.searchFontSize)
-    expect(inputStyle.lineHeight).toBe(TopBarTokens.searchLineHeight)
-    expect(inputStyle.fontFamily).toBe(TopBarTokens.searchFontFamily)
-
-    // Filter button: 38x38 circular with radius 19 and hitSlop 3
-    const filterBtn = getByTestId('search-filter-button')
+    const filterBtn = getByTestId('browse-header-filter')
     const btnStyle = StyleSheet.flatten(filterBtn.props.style)
     expect(btnStyle.width).toBe(TopBarTokens.buttonSize)
     expect(btnStyle.height).toBe(TopBarTokens.buttonSize)
-    expect(btnStyle.borderRadius).toBe(TopBarTokens.buttonRadius)
     expect(filterBtn.props.hitSlop).toEqual(TopBarTokens.buttonHitSlop)
 
-    // Filter badge with active count
-    const badge = getByTestId('search-filter-badge')
-    expect(badge).toBeTruthy()
-    const badgeText = getByTestId('search-filter-badge-text')
-    expect(badgeText.props.children).toBe(3)
+    expect(queryByTestId('browse-header-back')).toBeNull()
+    expect(getByTestId('browse-header-no-back')).toBeTruthy()
   })
 
-  it('preserves real search input behavior, submit, clear, and filter handlers', async () => {
+  it('uses 14pt input text with lineHeightFor(14) and the muted placeholder token', async () => {
+    const { getByPlaceholderText } = await renderHeader()
+    const input = getByPlaceholderText(SEARCH_HEADER_PLACEHOLDER)
+    const inputStyle = StyleSheet.flatten(input.props.style)
+    expect(SEARCH_INPUT_FONT_SIZE).toBe(14)
+    expect(inputStyle.fontSize).toBe(14)
+    expect(inputStyle.lineHeight).toBe(lineHeightFor(14))
+    expect(inputStyle.fontFamily).toBe(TopBarTokens.searchFontFamily)
+    expect(input.props.placeholderTextColor).toBe(TopBarTokens.searchPlaceholderColor)
+    expect(input.props.autoCorrect).toBe(false)
+  })
+
+  it('shows the active filters count on the badge', async () => {
+    const { getByTestId } = await renderHeader({ activeFiltersCount: 3 })
+    expect(getByTestId('browse-header-filter-badge-text').props.children).toBe(3)
+  })
+
+  it('fires change, submit, clear (screen clearQuery) and filter handlers', async () => {
     const onChangeText = jest.fn()
     const onSubmit = jest.fn()
     const onClear = jest.fn()
     const onOpenFilters = jest.fn()
+    const { getByPlaceholderText, getByTestId } = await renderHeader({
+      query: 'نيسان',
+      onChangeText,
+      onSubmit,
+      onClear,
+      onOpenFilters,
+      activeFiltersCount: 0,
+    })
 
-    const { getByPlaceholderText, getByTestId } = await render(
-      <SearchHeaderBar
-        query="نيسان"
-        onChangeText={onChangeText}
-        onSubmit={onSubmit}
-        onClear={onClear}
-        activeFiltersCount={0}
-        onOpenFilters={onOpenFilters}
-      />
-    )
-
-    const input = getByPlaceholderText('ابحث عن سيارات، معدات، قطع غيار...')
+    const input = getByPlaceholderText(SEARCH_HEADER_PLACEHOLDER)
     fireEvent.changeText(input, 'لكزس')
     expect(onChangeText).toHaveBeenCalledWith('لكزس')
 
     fireEvent(input, 'submitEditing')
-    expect(onSubmit).toHaveBeenCalled()
+    expect(onSubmit).toHaveBeenCalledTimes(1)
 
-    const clearBtn = getByTestId('search-clear-button')
-    fireEvent.press(clearBtn)
-    expect(onClear).toHaveBeenCalled()
+    fireEvent.press(getByTestId('browse-header-search-clear'))
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(onChangeText).toHaveBeenCalledTimes(1)
 
-    const filterBtn = getByTestId('search-filter-button')
-    fireEvent.press(filterBtn)
-    expect(onOpenFilters).toHaveBeenCalled()
+    fireEvent.press(getByTestId('browse-header-filter'))
+    expect(onOpenFilters).toHaveBeenCalledTimes(1)
   })
 })

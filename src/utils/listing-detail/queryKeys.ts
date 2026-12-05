@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
 /**
  * Single source of truth for listing query keys across the application.
@@ -45,5 +46,6 @@ export async function invalidateCarListingQueries(
     queryClient.invalidateQueries({ queryKey: ['car-listings'] }),
     queryClient.invalidateQueries({ queryKey: ['listings'] }),
     queryClient.invalidateQueries({ queryKey: ['my-cars'] }),
+    invalidateSearchCaches(queryClient),
   ])
 }

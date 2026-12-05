@@ -11,7 +11,12 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { RTLText } from '../../../constants/rtl'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
+
+export const AUTOCOMPLETE_LOADING_LABEL = 'جاري البحث عن اقتراحات...'
+/** Minimum height of a suggestion row and of the loading row (D-451 §3). */
+export const AUTOCOMPLETE_ROW_MIN_HEIGHT = 48
 
 interface SearchAutocompleteListProps {
   suggestions: string[]
@@ -20,6 +25,8 @@ interface SearchAutocompleteListProps {
   error?: unknown
   onRetry?: () => void | Promise<unknown>
   isRetrying?: boolean
+  /** True while suggestions are being fetched and none are cached yet: shows the loading row. */
+  isLoading?: boolean
 }
 
 export const SearchAutocompleteList = React.memo(function SearchAutocompleteList({
@@ -29,8 +36,26 @@ export const SearchAutocompleteList = React.memo(function SearchAutocompleteList
   error,
   onRetry,
   isRetrying = false,
+  isLoading = false,
 }: SearchAutocompleteListProps) {
   if (!suggestions || suggestions.length === 0) {
+    if (isLoading && !isError) {
+      return (
+        <View style={s.container} testID="search-autocomplete-loading">
+          <View
+            testID="search-autocomplete-loading-row"
+            style={s.loadingRow}
+            accessibilityRole="progressbar"
+            accessibilityLabel={AUTOCOMPLETE_LOADING_LABEL}
+          >
+            <ActivityIndicator testID="search-autocomplete-loading-spinner" size="small" color={Colors.primary} />
+            <Text style={s.loadingText} numberOfLines={1}>
+              {AUTOCOMPLETE_LOADING_LABEL}
+            </Text>
+          </View>
+        </View>
+      )
+    }
     if (!isError) return null
 
     const errorProps = getListErrorProps(error, 'تعذر جلب اقتراحات البحث')
@@ -80,13 +105,14 @@ export const SearchAutocompleteList = React.memo(function SearchAutocompleteList
           const label = typeof item === 'string' ? item : (item as any)?.title || ''
           return (
             <TouchableOpacity
+              testID="search-autocomplete-row"
               style={s.row}
               onPress={() => onSelectSuggestion(label)}
               activeOpacity={0.65}
             >
               <View style={s.textRow}>
                 <Ionicons name="search-outline" size={16} color={Colors.textMuted} style={s.icon} />
-                <Text style={s.text} numberOfLines={1}>
+                <Text testID="search-autocomplete-text" style={s.text} numberOfLines={1}>
                   {label}
                 </Text>
               </View>
@@ -116,10 +142,26 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: AUTOCOMPLETE_ROW_MIN_HEIGHT,
     paddingHorizontal: Spacing.space4,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: Colors.slateSurface,
+  },
+  loadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: AUTOCOMPLETE_ROW_MIN_HEIGHT,
+    paddingHorizontal: Spacing.space4,
+  },
+  loadingText: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.slateSecondary,
+    flex: 1,
+    ...RTLText,
   },
   textRow: {
     flexDirection: 'row',
@@ -135,7 +177,7 @@ const s = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: Colors.text,
-    textAlign: 'right',
+    ...RTLText,
     flex: 1,
   },
   errorRow: {

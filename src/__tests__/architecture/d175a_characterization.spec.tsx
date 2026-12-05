@@ -6,6 +6,7 @@ import { SearchHeaderBar } from '../../screens/search/components/SearchHeaderBar
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
+import { lineHeightFor } from '../../constants/typography'
 
 // Mock react-native-safe-area-context
 jest.mock('react-native-safe-area-context', () => ({
@@ -140,8 +141,8 @@ describe('D-175a Pre-Change Characterization Tests (Geometry & Behavior Baseline
     })
   })
 
-  describe('2. SearchHeaderBar baseline geometry and elements', () => {
-    it('(a) root container has exact padding, border, and overflow', async () => {
+  describe('2. SearchHeaderBar geometry and elements (D-451: rebuilt on BrowseHeader)', () => {
+    it('(a) renders the shared BrowseHeader search pill with no back button', async () => {
       await render(
         <SearchHeaderBar
           query=""
@@ -153,19 +154,11 @@ describe('D-175a Pre-Change Characterization Tests (Geometry & Behavior Baseline
         />
       )
 
-      const searchBar = screen.getByTestId('search-bar-container')
-      expect(searchBar).toBeTruthy()
-
-      const tint = screen.getByTestId('search-header-tint')
-      const tintStyle = StyleSheet.flatten(tint.props.style)
-      expect(tintStyle.backgroundColor).toBe(TopBarTokens.tintOverlayColor)
-      expect(tintStyle.opacity).toBe(TopBarTokens.tintOverlayOpacity)
-
-      const grid = screen.getByTestId('search-header-grid')
-      expect(grid).toBeTruthy()
+      expect(screen.getByTestId('browse-header-search')).toBeTruthy()
+      expect(screen.queryByTestId('browse-header-back')).toBeNull()
     })
 
-    it('(b) search bar container is 38h pill with Almarai 12/16 typography', async () => {
+    it('(b) search pill follows TopBarTokens, input 14 with lineHeightFor(14), badge shows count', async () => {
       await render(
         <SearchHeaderBar
           query="نيسان"
@@ -177,28 +170,25 @@ describe('D-175a Pre-Change Characterization Tests (Geometry & Behavior Baseline
         />
       )
 
-      const searchContainer = screen.getByTestId('search-bar-container')
+      const searchContainer = screen.getByTestId('browse-header-search')
       const containerStyle = StyleSheet.flatten(searchContainer.props.style)
+      expect(containerStyle.height).toBe(TopBarTokens.searchHeight)
+      expect(containerStyle.borderRadius).toBe(TopBarTokens.searchRadius)
 
-      expect(containerStyle.height).toBe(38)
-      expect(containerStyle.borderRadius).toBe(Radius.pill)
-      expect(containerStyle.backgroundColor).toBe(TopBarTokens.searchBg)
-      expect(containerStyle.borderColor).toBe(Colors.border)
-      expect(containerStyle.borderWidth).toBe(1)
-      expect(containerStyle.paddingHorizontal).toBe(10)
-      expect(containerStyle.gap).toBe(6)
+      const input = screen.getByTestId('browse-header-search-input')
+      const inputStyle = StyleSheet.flatten(input.props.style)
+      expect(inputStyle.fontSize).toBe(14)
+      expect(inputStyle.lineHeight).toBe(lineHeightFor(14))
 
-      const filterBtn = screen.getByTestId('search-filter-button')
+      const filterBtn = screen.getByTestId('browse-header-filter')
       const btnStyle = StyleSheet.flatten(filterBtn.props.style)
-      expect(btnStyle.width).toBe(38)
-      expect(btnStyle.height).toBe(38)
-      expect(btnStyle.borderRadius).toBe(19)
-      expect(filterBtn.props.hitSlop).toEqual({ top: 3, bottom: 3, left: 3, right: 3 })
+      expect(btnStyle.width).toBe(TopBarTokens.buttonSize)
+      expect(btnStyle.height).toBe(TopBarTokens.buttonSize)
+      expect(btnStyle.borderRadius).toBe(TopBarTokens.buttonRadius)
+      expect(filterBtn.props.hitSlop).toEqual(TopBarTokens.buttonHitSlop)
 
-      const badge = screen.getByTestId('search-filter-badge')
-      expect(badge).toBeTruthy()
-      const badgeText = screen.getByTestId('search-filter-badge-text')
-      expect(badgeText.props.children).toBe(2)
+      expect(screen.getByTestId('browse-header-filter-badge')).toBeTruthy()
+      expect(screen.getByTestId('browse-header-filter-badge-text').props.children).toBe(2)
     })
 
     it('(c) typing, submit, clear, and filter handlers fire', async () => {
@@ -225,12 +215,10 @@ describe('D-175a Pre-Change Characterization Tests (Geometry & Behavior Baseline
       fireEvent(input, 'submitEditing')
       expect(onSubmit).toHaveBeenCalledTimes(1)
 
-      const clearBtn = getByTestId('search-clear-button')
-      fireEvent.press(clearBtn)
+      fireEvent.press(getByTestId('browse-header-search-clear'))
       expect(onClear).toHaveBeenCalledTimes(1)
 
-      const filterBtn = getByTestId('search-filter-button')
-      fireEvent.press(filterBtn)
+      fireEvent.press(getByTestId('browse-header-filter'))
       expect(onOpenFilters).toHaveBeenCalledTimes(1)
     })
   })

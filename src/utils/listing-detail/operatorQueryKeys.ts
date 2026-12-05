@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
 /**
  * Single source of truth for operator listing query keys across the mobile application.
@@ -55,5 +56,6 @@ export async function invalidateOperatorListingQueries(
     queryClient.invalidateQueries({ queryKey: operatorQueryKeys.myOperators() }),
     queryClient.invalidateQueries({ queryKey: operatorQueryKeys.myListings() }),
     queryClient.invalidateQueries({ queryKey: ['listings'] }),
+    invalidateSearchCaches(queryClient),
   ])
 }
