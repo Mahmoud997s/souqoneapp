@@ -35,6 +35,8 @@ export interface AuthScreenShellProps {
   stickyFooter?: React.ReactNode
   /** ScrollView keyboardDismissMode (pass `'none'` on verify-email so dragging does not fight OTP boxes). */
   keyboardDismissMode?: ScrollViewProps['keyboardDismissMode']
+  /** D-440: submit bar kept above the keyboard together with the focused input. */
+  keepVisibleRef?: React.RefObject<View | null>
   testID?: string
   children: React.ReactNode | ((metrics: AuthClassMetrics) => React.ReactNode)
 }
@@ -54,6 +56,7 @@ export function AuthScreenShell({
   pinnedFooter,
   stickyFooter,
   keyboardDismissMode = 'on-drag',
+  keepVisibleRef,
   testID = 'auth-screen-shell',
   children,
 }: AuthScreenShellProps) {
@@ -97,6 +100,7 @@ export function AuthScreenShell({
           testID={`${testID}-scroll`}
           style={s.flex}
           footerClearance={stickyFooter ? WIZARD_STICKY_FOOTER_CONTENT_HEIGHT : 0}
+          keepVisibleRef={keepVisibleRef}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={keyboardDismissMode}
           showsVerticalScrollIndicator={false}

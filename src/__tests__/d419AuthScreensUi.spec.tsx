@@ -359,4 +359,28 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     }
     expect(leaks).toEqual([])
   })
+
+  it('(D-440) login, forgot, reset and verify wire one submitBarRef to both their submit GlassButtonBar and AuthScreenShell keepVisibleRef; register does not', async () => {
+    const cases = [
+      ['login.tsx', 'login-submit-bar'],
+      ['forgot-password.tsx', 'forgot-submit-bar'],
+      ['reset-password.tsx', 'reset-submit-bar'],
+      ['verify-email.tsx', 'verify-submit-bar'],
+    ] as const
+    for (const [file, barTestID] of cases) {
+      const src = fs.readFileSync(path.join(__dirname, '../../app/(auth)', file), 'utf8')
+      expect(src).toContain('const submitBarRef = useRef<View>(null)')
+      expect(src).toContain(`<GlassButtonBar ref={submitBarRef} testID="${barTestID}">`)
+      expect(src.match(/keepVisibleRef=\{submitBarRef\}/g)).toHaveLength(1)
+    }
+    const registerSrc = fs.readFileSync(path.join(__dirname, '../../app/(auth)/register.tsx'), 'utf8')
+    expect(registerSrc).not.toContain('keepVisibleRef')
+  })
+
+  it('(D-440) register phone field has no oversized iOS lineHeight and keeps its 14pt font', async () => {
+    const register = await render(<RegisterScreen />)
+    const phoneStyle = StyleSheet.flatten(register.getByTestId('register-phone-input').props.style)
+    expect(phoneStyle.lineHeight).toBeUndefined()
+    expect(phoneStyle.fontSize).toBe(14)
+  })
 })

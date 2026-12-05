@@ -28,6 +28,7 @@ import {
 } from '../../src/utils/authPayloads'
 import { AUTH_FIELD_LIMITS, normalizeEmail, validateRegister } from '../../src/utils/authValidation'
 import { logError } from '../../src/utils/safeLog'
+import { getNotchedInputLineHeight } from '../../src/constants/notchedField'
 import {
   AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
   CONTENT_BLOCKED_FIELD_MESSAGE_AR,
@@ -43,7 +44,6 @@ import {
 import { needsVerification, pickVerificationToken } from '../../src/utils/verificationFlow'
 
 const PHONE_INPUT_HEIGHT = 50
-const PHONE_INPUT_LINE_HEIGHT = 32
 const PHONE_NOTCH_TOP_OFFSET = -9
 /** Addendum F2: notched field horizontal inset (14pt), leading outline icon (20pt), 10pt internal gap -> 44pt start padding. */
 const PHONE_HORIZONTAL_PADDING = 14
@@ -538,7 +538,7 @@ const s = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? 6 : 2,
     fontFamily: Typography.bodyMd.fontFamily,
     fontSize: Typography.bodyMd.fontSize,
-    lineHeight: PHONE_INPUT_LINE_HEIGHT,
+    lineHeight: getNotchedInputLineHeight(false),
     color: Colors.text,
     textAlignVertical: 'center',
   },
