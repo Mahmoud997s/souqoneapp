@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { forwardRef } from 'react'
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
@@ -24,13 +24,12 @@ export const GLASS_BUTTON_BAR_BORDER_COLOR = Colors.slateSoftBorder
  * 4pt capsule padding (`Spacing.space1`), `Radius.lg` (16 = inner `Radius.md` 12 + 4pt padding),
  * hairline border (`Colors.slateSoftBorder`), and very light elevation shadow.
  */
-export function GlassButtonBar({
-  children,
-  style,
-  testID = 'glass-button-bar',
-}: GlassButtonBarProps) {
+export const GlassButtonBar = forwardRef<View, GlassButtonBarProps>(function GlassButtonBar(
+  { children, style, testID = 'glass-button-bar' },
+  ref
+) {
   return (
-    <View testID={testID} style={[s.outer, style]}>
+    <View ref={ref} collapsable={false} testID={testID} style={[s.outer, style]}>
       <GlassSurface
         testID={`${testID}-surface`}
         variant="surface"
@@ -42,7 +41,7 @@ export function GlassButtonBar({
       <View style={s.inner}>{children}</View>
     </View>
   )
-}
+})
 
 const s = StyleSheet.create({
   outer: {

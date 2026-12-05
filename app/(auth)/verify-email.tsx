@@ -51,6 +51,7 @@ export default function VerifyEmailScreen() {
 
   const inputRefs = useRef<(TextInput | null)[]>(Array(OTP_LENGTH).fill(null))
   const doneRef = useRef(false)
+  const submitBarRef = useRef<View>(null)
 
   useEffect(() => {
     if (!pending && !doneRef.current) {
@@ -198,6 +199,7 @@ export default function VerifyEmailScreen() {
       onBackPress={handleChangeEmail}
       contentAlignment="center"
       keyboardDismissMode="none"
+      keepVisibleRef={submitBarRef}
     >
       {(metrics) => (
         <View style={{ gap: metrics.sectionGap }}>
@@ -267,7 +269,7 @@ export default function VerifyEmailScreen() {
             </Text>
           ) : null}
 
-          <GlassButtonBar testID="verify-submit-bar">
+          <GlassButtonBar ref={submitBarRef} testID="verify-submit-bar">
             <AppButton
               testID="verify-submit-btn"
               title={AUTH_COPY.verify.submitButton}

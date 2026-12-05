@@ -26,6 +26,7 @@ export default function ResetPasswordScreen() {
 
   const [email, setEmail] = useState(paramEmail ? decodeURIComponent(paramEmail) : '')
   const [code, setCode] = useState('')
+  const submitBarRef = useRef<View>(null)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [showPw, setShowPw] = useState(false)
@@ -135,6 +136,7 @@ export default function ResetPasswordScreen() {
       testID="reset-screen-shell"
       topBarTitle={AUTH_COPY.reset.topBarTitle}
       contentAlignment="center"
+      keepVisibleRef={submitBarRef}
     >
       {(metrics) => (
         <View style={{ gap: metrics.sectionGap }}>
@@ -280,7 +282,7 @@ export default function ResetPasswordScreen() {
             />
           </View>
 
-          <GlassButtonBar testID="reset-submit-bar">
+          <GlassButtonBar ref={submitBarRef} testID="reset-submit-bar">
             <AppButton
               testID="reset-submit-btn"
               title={AUTH_COPY.reset.submitButton}
