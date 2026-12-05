@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native'
 import { BrowseHeader } from '../../../components/ui/BrowseHeader'
 import { type GlassSupport } from '../../../components/navigation/glassSupport'
 import { lineHeightFor } from '../../../constants/typography'
+import { TopBarTokens } from '../../../constants/topBarTokens'
 
 export const SEARCH_HEADER_PLACEHOLDER = 'ابحث عن سيارات، معدات، قطع غيار...'
 /** Search tab input text size (D-451 §1); the browse pages keep TopBarTokens.searchFontSize. */
@@ -54,6 +55,7 @@ export const SearchHeaderBar = React.memo(function SearchHeaderBar({
 
 const s = StyleSheet.create({
   input: {
+    fontFamily: TopBarTokens.searchFontFamily,
     fontSize: SEARCH_INPUT_FONT_SIZE,
     lineHeight: lineHeightFor(SEARCH_INPUT_FONT_SIZE),
   },
