@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, cleanup, act } from '@testing-library/react-native'
+import { render, renderHook, cleanup, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { searchQueryKeys, invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKeys'
@@ -9,6 +9,10 @@ import { invalidateOperatorListingQueries } from '../../utils/listing-detail/ope
 import { invalidatePartListingQueries } from '../../screens/parts/hooks/partQueryKeys'
 import { invalidateServiceListingQueries } from '../../screens/services/hooks/serviceQueryKeys'
 import { DetailStates } from '../../components/listing-detail/DetailStates'
+import { useMyListingOwnerActions } from '../../hooks/useMyListingOwnerActions'
+import { listingsApi } from '../../api/listings'
+import { toastService, type DecisionConfig } from '../../store/toastStore'
+import type { MyListingItem } from '../../types/my-listings.types'
 
 function spyClient() {
   const queryClient = new QueryClient()
@@ -68,5 +72,26 @@ describe('Search cache helper (D-451 §7)', () => {
     )
     await act(async () => {})
     expect(invalidate).not.toHaveBeenCalled()
+  })
+
+  it('deleting from My Listings drops search caches', async () => {
+    const { queryClient, invalidate } = spyClient()
+    const confirmSpy = jest.spyOn(toastService, 'confirm').mockImplementation(() => {})
+    const removeSpy = jest.spyOn(listingsApi, 'remove').mockResolvedValue({} as never)
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    )
+    const { result } = await renderHook(() => useMyListingOwnerActions(), { wrapper })
+    await act(async () => {
+      result.current.handleDelete({ entityType: 'car', id: 'car-1' } as MyListingItem)
+    })
+    const config = confirmSpy.mock.calls[0][0] as DecisionConfig
+    await act(async () => {
+      await config.onConfirm()
+    })
+    expect(removeSpy).toHaveBeenCalledWith('car-1')
+    expectSearchDropped(invalidate)
+    confirmSpy.mockRestore()
+    removeSpy.mockRestore()
   })
 })

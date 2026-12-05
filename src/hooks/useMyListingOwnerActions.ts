@@ -7,6 +7,7 @@ import { partsApi } from '../api/parts'
 import { servicesApi } from '../api/services'
 import { toastService } from '../store/toastStore'
 import { showErrorDialog } from '../utils/showErrorDialog'
+import { invalidateSearchCaches } from './searchQueryKeys'
 import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
 import type { OwnerCardBusyAction } from '../components/profile/my-listings/OwnerCardActions'
 
@@ -115,6 +116,7 @@ export function useMyListingOwnerActions() {
           try {
             await performDeleteApiCall(item.entityType, item.id)
             await queryClient.invalidateQueries({ queryKey })
+            void invalidateSearchCaches(queryClient)
             toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
           } catch (err: unknown) {
             for (const [key, data] of previousSnapshots) {

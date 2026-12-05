@@ -92,7 +92,7 @@ export function buildSearchCountProbeParams(
   draft: SearchFilterDraft,
   context: { category: SearchTabId; q?: string }
 ): SearchParams | null {
-  if (context.category === ALL_SEARCH_TAB_ID) return null
+  // «الكل» has no entity type, so it never gets a probe.
   const entityType = entityTypeForTab(context.category)
   if (!entityType || isPriceRangeInvalid(draft)) return null
   const params: SearchParams = { entityType, page: 1, limit: 1 }
