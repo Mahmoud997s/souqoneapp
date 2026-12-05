@@ -7,13 +7,22 @@ import {
 } from '../../screens/search/components/SearchCategoryTabs'
 import { Colors } from '../../constants/colors'
 
-describe('SearchCategoryTabs — MyListings VisualFilters Parity (D-163d)', () => {
+// The real track is gesture/reanimated based; the mock records what it is given.
+jest.mock('../../components/ui/PhysicalHorizontalTrack', () => {
+  const ReactLib = require('react')
+  const { View } = require('react-native')
+  return {
+    PhysicalHorizontalTrack: ({ children }: { children: React.ReactNode }) =>
+      ReactLib.createElement(View, { testID: 'mock-physical-track' }, children),
+  }
+})
+
+describe('SearchCategoryTabs — MyListings VisualFilters Parity (D-163d) + D-451 tabs', () => {
   afterEach(() => {
     cleanup()
   })
 
-  it('renders all 6 category tabs in preserved order', () => {
-    expect(CATEGORIES).toHaveLength(6)
+  it('renders «الكل» first, then the registry tabs including operators', () => {
     expect(CATEGORIES.map((c) => c.id)).toEqual([
       'all',
       'cars',
@@ -21,50 +30,60 @@ describe('SearchCategoryTabs — MyListings VisualFilters Parity (D-163d)', () =
       'buses',
       'equipment',
       'services',
+      'operators',
     ])
+    expect(CATEGORIES[0].label).toBe('الكل')
   })
 
-  it('matches the segmented tab styling of MyListingsVisualFilters / VisualFiltersBase', async () => {
+  it('labels the heavy-equipment tab «معدات ثقيلة» and the operators tab «مشغّلين»', async () => {
     const { getByTestId } = await render(
-      <SearchCategoryTabs
-        selectedCategory="cars"
-        onSelectCategory={jest.fn()}
-      />
+      <SearchCategoryTabs selectedCategory="all" onSelectCategory={jest.fn()} />
+    )
+    expect(getByTestId('category-tab-text-equipment').props.children).toBe('معدات ثقيلة')
+    expect(getByTestId('category-tab-text-operators').props.children).toBe('مشغّلين')
+  })
+
+  it('scrolls on PhysicalHorizontalTrack (opens at the start, «الكل» selected) instead of a horizontal ScrollView', async () => {
+    const { getByTestId } = await render(
+      <SearchCategoryTabs selectedCategory="all" onSelectCategory={jest.fn()} />
+    )
+    // PhysicalHorizontalTrack is anchored to the physical right (translateX 0 = start),
+    // so its first child is the first visible tab.
+    const track = getByTestId('mock-physical-track')
+    expect(track.children[0]).toBe(getByTestId('category-tab-all'))
+    expect(getByTestId('category-tab-all').props.accessibilityState).toEqual({ selected: true })
+  })
+
+  it('matches the segmented tab styling with >= 4.5:1 text colours', async () => {
+    const { getByTestId } = await render(
+      <SearchCategoryTabs selectedCategory="cars" onSelectCategory={jest.fn()} />
     )
 
-    // Active tab (cars): white card background with subtle shadow, primary color text/icon, radius 6
     const activeTab = getByTestId('category-tab-cars')
     const activeStyle = StyleSheet.flatten(activeTab.props.style)
     expect(activeStyle.borderRadius).toBe(6)
     expect(activeStyle.backgroundColor).toBe('#ffffff')
 
-    const activeText = getByTestId('category-tab-text-cars')
-    const activeTextStyle = StyleSheet.flatten(activeText.props.style)
-    expect(activeTextStyle.color).toBe(Colors.primary)
+    const activeTextStyle = StyleSheet.flatten(getByTestId('category-tab-text-cars').props.style)
+    expect(activeTextStyle.color).toBe(Colors.primaryText)
     expect(activeTextStyle.fontFamily).toBe('Almarai_800ExtraBold')
 
-    // Inactive tab (parts): transparent background, textMuted color
-    const inactiveTab = getByTestId('category-tab-parts')
-    const inactiveStyle = StyleSheet.flatten(inactiveTab.props.style)
+    const inactiveStyle = StyleSheet.flatten(getByTestId('category-tab-parts').props.style)
     expect(inactiveStyle.borderRadius).toBe(6)
     expect(inactiveStyle.backgroundColor).toBe('transparent')
 
-    const inactiveText = getByTestId('category-tab-text-parts')
-    const inactiveTextStyle = StyleSheet.flatten(inactiveText.props.style)
-    expect(inactiveTextStyle.color).toBe(Colors.textMuted)
+    const inactiveTextStyle = StyleSheet.flatten(getByTestId('category-tab-text-parts').props.style)
+    expect(inactiveTextStyle.color).toBe(Colors.slateSecondary)
   })
 
   it('calls onSelectCategory when a tab is pressed', async () => {
     const onSelectCategory = jest.fn()
     const { getByTestId } = await render(
-      <SearchCategoryTabs
-        selectedCategory="all"
-        onSelectCategory={onSelectCategory}
-      />
+      <SearchCategoryTabs selectedCategory="all" onSelectCategory={onSelectCategory} />
     )
-
-    const busesTab = getByTestId('category-tab-buses')
-    fireEvent.press(busesTab)
+    fireEvent.press(getByTestId('category-tab-buses'))
     expect(onSelectCategory).toHaveBeenCalledWith('buses')
+    fireEvent.press(getByTestId('category-tab-operators'))
+    expect(onSelectCategory).toHaveBeenCalledWith('operators')
   })
 })

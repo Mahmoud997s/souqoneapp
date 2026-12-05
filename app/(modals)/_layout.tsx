@@ -1,7 +1,6 @@
 import React from 'react'
 import { View } from 'react-native'
 import { Stack } from 'expo-router'
-import { Colors } from '../../src/constants/colors'
 import { ModalToastHost } from '../../src/components/ui/ModalToastHost'
 
 export default function ModalsLayout() {
@@ -19,8 +18,10 @@ export default function ModalsLayout() {
         <Stack.Screen
           name="filters"
           options={{
-            presentation: 'modal',
-            contentStyle: { backgroundColor: Colors.surface },
+            // The screen renders the shared bottom sheet (its own dimmed overlay), so the route itself is see-through.
+            presentation: 'transparentModal',
+            animation: 'none',
+            contentStyle: { backgroundColor: 'transparent' },
             headerShown: false,
             gestureEnabled: true,
           }}

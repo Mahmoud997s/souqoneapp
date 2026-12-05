@@ -1,6 +1,8 @@
 import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { router } from 'expo-router'
+import { QueryClientContext } from '@tanstack/react-query'
+import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { EmptyState } from '../ui/EmptyState'
@@ -42,6 +44,15 @@ export function DetailStates({
   fallbackReducedMotion,
 }: DetailStatesProps) {
   const handleBack = onBack ?? (() => router.back())
+
+  // A listing that resolves to not-found must not stay in cached search results (D-451 §7).
+  // Read the client from context (not useQueryClient) so the state still renders without a provider.
+  const queryClient = React.useContext(QueryClientContext)
+  React.useEffect(() => {
+    if (kind === 'notFound' && queryClient) {
+      void invalidateSearchCaches(queryClient)
+    }
+  }, [kind, queryClient])
 
   if (kind === 'loading') {
     return (

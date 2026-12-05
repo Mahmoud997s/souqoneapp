@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
+import { invalidateSearchCaches } from '../../../hooks/searchQueryKeys'
 
 /**
  * Standard query keys for Car Service listing data fetching & cache invalidation.
@@ -35,6 +36,7 @@ export async function invalidateServiceListingQueries(
     queryClient.invalidateQueries({ queryKey: ['my-services'] }),
     queryClient.invalidateQueries({ queryKey: ['my-listings'] }),
     queryClient.invalidateQueries({ queryKey: ['listings'] }),
+    invalidateSearchCaches(queryClient),
   ]
 
   if (id) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, TextInput, TouchableOpacity, Text, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { AppHeader } from './AppHeader';
@@ -17,6 +17,14 @@ export interface BrowseHeaderProps {
   onSubmitSearch?: () => void;
   theme?: 'dark' | 'light';
   glassSupport?: GlassSupport;
+  /** Shows the back button (default true). The search tab is a root tab and has none. */
+  showBack?: boolean;
+  /** Clear (x) handler; defaults to `onSearchChange('')`. */
+  onClearSearch?: () => void;
+  /** Extra style for the search input text (e.g. the search tab's 14pt text). */
+  searchInputStyle?: StyleProp<TextStyle>;
+  /** Turns off autocorrect / auto-capitalisation for free-text product search. */
+  disableAutoCorrect?: boolean;
 }
 
 export function BrowseHeader({
@@ -28,6 +36,10 @@ export function BrowseHeader({
   onSubmitSearch,
   theme = 'light',
   glassSupport,
+  showBack = true,
+  onClearSearch,
+  searchInputStyle,
+  disableAutoCorrect = false,
 }: BrowseHeaderProps) {
   return (
     <AppHeader
@@ -35,18 +47,22 @@ export function BrowseHeader({
       glassBackground
       glassSupport={glassSupport}
       leftSlot={
-        <TouchableOpacity
-          testID="browse-header-back"
-          accessibilityRole="button"
-          accessibilityLabel="رجوع"
-          style={s.iconBtn}
-          onPress={() => router.back()}
-          hitSlop={TopBarTokens.buttonHitSlop}
-          activeOpacity={0.7}
-        >
-          <TopBarGlassSurface testID="browse-header-back" kind="ice-control" borderRadius={TopBarTokens.buttonRadius} support={glassSupport} />
-          <Ionicons name="arrow-forward-outline" size={TopBarTokens.buttonIconSize} color={TopBarTokens.buttonIconColor} />
-        </TouchableOpacity>
+        !showBack ? (
+          <View testID="browse-header-no-back" />
+        ) : (
+          <TouchableOpacity
+            testID="browse-header-back"
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            style={s.iconBtn}
+            onPress={() => router.back()}
+            hitSlop={TopBarTokens.buttonHitSlop}
+            activeOpacity={0.7}
+          >
+            <TopBarGlassSurface testID="browse-header-back" kind="ice-control" borderRadius={TopBarTokens.buttonRadius} support={glassSupport} />
+            <Ionicons name="arrow-forward-outline" size={TopBarTokens.buttonIconSize} color={TopBarTokens.buttonIconColor} />
+          </TouchableOpacity>
+        )
       }
       centerSlot={
         <View testID="browse-header-search" style={s.compactSearch}>
@@ -59,13 +75,15 @@ export function BrowseHeader({
           <TextInput
             testID="browse-header-search-input"
             accessibilityLabel={searchPlaceholder}
-            style={[s.compactInput, RTLTextInput]}
+            style={[s.compactInput, RTLTextInput, searchInputStyle]}
             placeholder={searchPlaceholder}
             placeholderTextColor={TopBarTokens.searchPlaceholderColor}
             value={searchQuery}
             onChangeText={onSearchChange}
             onSubmitEditing={onSubmitSearch}
             returnKeyType="search"
+            autoCorrect={disableAutoCorrect ? false : undefined}
+            autoCapitalize={disableAutoCorrect ? 'none' : undefined}
             {...RTLTextInput}
           />
           {searchQuery.length > 0 && (
@@ -73,7 +91,7 @@ export function BrowseHeader({
               testID="browse-header-search-clear"
               accessibilityRole="button"
               accessibilityLabel="مسح البحث"
-              onPress={() => onSearchChange('')}
+              onPress={onClearSearch ?? (() => onSearchChange(''))}
               hitSlop={TopBarTokens.buttonHitSlop}
             >
               <Ionicons
@@ -103,7 +121,7 @@ export function BrowseHeader({
           />
           {activeFiltersCount > 0 && (
             <View testID="browse-header-filter-badge" style={s.filterBadge}>
-              <Text style={s.filterBadgeText}>{activeFiltersCount}</Text>
+              <Text testID="browse-header-filter-badge-text" style={s.filterBadgeText}>{activeFiltersCount}</Text>
             </View>
           )}
         </TouchableOpacity>

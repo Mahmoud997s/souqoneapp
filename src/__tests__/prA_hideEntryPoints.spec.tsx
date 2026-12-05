@@ -58,7 +58,8 @@ describe('PR-A: Hide Jobs & Transport Entry Points', () => {
     const tabIds = SEARCH_CATEGORY_TABS.map(t => t.id)
     expect(tabIds).not.toContain('jobs')
     expect(tabIds).not.toContain('transport')
-    expect(tabIds).toEqual(['all', 'cars', 'parts', 'buses', 'equipment', 'services'])
+    // D-451 added the operators tab (search type registry); jobs/transport stay out.
+    expect(tabIds).toEqual(['all', 'cars', 'parts', 'buses', 'equipment', 'services', 'operators'])
   })
 
   it('MY_LISTINGS_SECTIONS_CONFIG has no job or transport section', () => {

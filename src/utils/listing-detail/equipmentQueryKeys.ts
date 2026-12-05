@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
 /**
  * Single source of truth for equipment listing query keys across the application.
@@ -59,5 +60,6 @@ export async function invalidateEquipmentListingQueries(
     queryClient.invalidateQueries({ queryKey: equipmentQueryKeys.myEquipment() }),
     queryClient.invalidateQueries({ queryKey: equipmentQueryKeys.myListings() }),
     queryClient.invalidateQueries({ queryKey: ['listings'] }),
+    invalidateSearchCaches(queryClient),
   ])
 }

@@ -233,6 +233,8 @@ export const Colors = {
   neutralBgLight:    '#FAFAFA',
   primaryTintBg:     '#E6F7F9',
   primaryBorderLight:'#B3E7EE',
+  // Small turquoise text (< 18px) on white or primaryTintBg: 5.45:1 on #FFFFFF, 4.94:1 on #E6F7F9 (WCAG AA, D-451)
+  primaryText:       '#007488',
   chatOwnBubbleBg:   '#D2F1F6',
   chatOwnBubbleMutedBg: '#E6F7FA',
   slateLavenderMuted:'#C3C6D6',

@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
 /**
  * Single source of truth for bus listing query keys across the application.
@@ -56,5 +57,6 @@ export async function invalidateBusListingQueries(
     queryClient.invalidateQueries({ queryKey: ['my-buses'] }),
     queryClient.invalidateQueries({ queryKey: ['my-listings'] }),
     queryClient.invalidateQueries({ queryKey: ['listings'] }),
+    invalidateSearchCaches(queryClient),
   ])
 }

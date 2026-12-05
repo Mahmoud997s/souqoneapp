@@ -1,150 +1,72 @@
 import React from 'react'
-import { View, useWindowDimensions } from 'react-native'
-import { router } from 'expo-router'
-import { CarCard } from '../../../components/cars/CarCard'
-import { BusCard } from '../../../components/buses/BusCard'
-import { EquipCard } from '../../../components/cards/EquipCard'
-import { PartCard } from '../../../components/parts/PartCard'
-import { ServiceCard } from '../../../components/services/ServiceCard'
-import { OperatorCard } from '../../../components/cards/OperatorCard'
+import { useWindowDimensions } from 'react-native'
+import { router, type Href } from 'expo-router'
 import { type GlassSupport } from '../../../components/navigation/glassSupport'
-import { getListingDetailRoute } from '../../../utils/navigationHelper'
+import { logWarn } from '../../../utils/safeLog'
+import {
+  SEARCH_TYPES,
+  resolveSearchHitType,
+  type SearchHit,
+} from '../searchTypes'
 
-export const SEARCH_OPERATOR_WIDTH_RATIO = 0.65
+export { SEARCH_OPERATOR_WIDTH_RATIO } from '../searchTypes'
 
 interface SearchCardDispatcherProps {
-  item: any
+  item: SearchHit
   glassSupport?: GlassSupport
 }
 
+/** Unknown raw types already reported in this JS session (dev-only, one log per type). */
+const reportedUnknownTypes = new Set<string>()
+
+function reportUnknownType(item: SearchHit): void {
+  const raw = String(item?._entityType || item?.entityType || item?.type || item?.category || '')
+  if (reportedUnknownTypes.has(raw)) return
+  reportedUnknownTypes.add(raw)
+  logWarn('SearchCardDispatcher', new Error(`Unknown search hit type "${raw}" (not rendered)`))
+}
+
+/** Normalizes item images from a flat Meilisearch document (unchanged until Part 2 mappers). */
+function normalizeSearchHit(item: SearchHit): SearchHit {
+  if (!item) return item
+  const copy = { ...item }
+  const singleUrl = copy.imageUrl || copy.image || copy.raw?.imageUrl || copy.raw?.image
+  if ((!copy.images || copy.images.length === 0) && singleUrl) {
+    copy.images = [{ url: singleUrl }]
+  }
+  if (copy.raw) {
+    copy.raw = { ...copy.raw }
+    if ((!copy.raw.images || copy.raw.images.length === 0) && singleUrl) {
+      copy.raw.images = [{ url: singleUrl }]
+    }
+  }
+  return copy
+}
+
+/**
+ * Renders a search hit through the search type registry (D-451 §2).
+ * All hooks run before any early return; a hit whose type is not in the registry (jobs,
+ * missing or unknown type) renders nothing and is reported once in __DEV__.
+ */
 export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
   item,
   glassSupport,
 }: SearchCardDispatcherProps) {
   const { width: windowWidth } = useWindowDimensions()
+  const normalizedItem = React.useMemo(() => normalizeSearchHit(item), [item])
+  const entityType = React.useMemo(() => resolveSearchHitType(normalizedItem), [normalizedItem])
 
-  if (!item) return null
+  React.useEffect(() => {
+    if (item && !entityType) reportUnknownType(item)
+  }, [item, entityType])
 
-  // Normalize item images and properties from Meilisearch flat document
-  const normalizedItem = React.useMemo(() => {
-    const copy = { ...item }
-    const singleUrl = copy.imageUrl || copy.image || copy.raw?.imageUrl || copy.raw?.image
-    if ((!copy.images || copy.images.length === 0) && singleUrl) {
-      copy.images = [{ url: singleUrl }]
-    }
-    if (copy.raw) {
-      copy.raw = { ...copy.raw }
-      if ((!copy.raw.images || copy.raw.images.length === 0) && singleUrl) {
-        copy.raw.images = [{ url: singleUrl }]
-      }
-    }
-    return copy
-  }, [item])
+  if (!item || !entityType) return null
 
+  const config = SEARCH_TYPES[entityType]
   const handlePress = () => {
-    const route = getListingDetailRoute(normalizedItem)
-    router.push(route as any)
+    const id = String(normalizedItem.id || normalizedItem._id || '')
+    router.push(config.detailRoute(id) as Href)
   }
 
-  const rawEntity = String(
-    normalizedItem._entityType ||
-    normalizedItem.entityType ||
-    normalizedItem.type ||
-    normalizedItem.category ||
-    normalizedItem.raw?._entityType ||
-    normalizedItem.raw?.entityType ||
-    normalizedItem.raw?.category ||
-    ''
-  ).toLowerCase()
-
-  switch (rawEntity) {
-    case 'bus':
-    case 'buses':
-    case 'bus_listing':
-      return (
-        <BusCard
-          item={normalizedItem}
-          onPress={handlePress}
-          fullWidth
-          showChips
-          maxChips={3}
-          glassSupport={glassSupport}
-        />
-      )
-
-    case 'equipment':
-    case 'equipment_listing':
-      return (
-        <EquipCard
-          item={normalizedItem}
-          onPress={handlePress}
-          fullWidth
-          showChips
-          maxChips={3}
-          glassSupport={glassSupport}
-        />
-      )
-
-    case 'part':
-    case 'parts':
-    case 'spare_part':
-      return (
-        <PartCard
-          item={normalizedItem}
-          onPress={handlePress}
-          fullWidth
-          showChips
-          maxChips={3}
-          glassSupport={glassSupport}
-        />
-      )
-
-    case 'service':
-    case 'services':
-    case 'car_service':
-      return (
-        <ServiceCard
-          item={normalizedItem}
-          onPress={handlePress}
-          fullWidth
-          glassSupport={glassSupport}
-        />
-      )
-
-    case 'job':
-    case 'jobs':
-      return null
-
-    case 'operator':
-    case 'operators': {
-      const operatorCardWidth = Math.round(windowWidth * SEARCH_OPERATOR_WIDTH_RATIO)
-      return (
-        <View
-          style={{ width: operatorCardWidth }}
-          testID="search-operator-card-wrapper"
-        >
-          <OperatorCard
-            item={normalizedItem}
-            onPress={handlePress}
-          />
-        </View>
-      )
-    }
-
-    case 'car':
-    case 'cars':
-    case 'listing':
-    case 'listings':
-    default:
-      return (
-        <CarCard
-          item={normalizedItem}
-          onPress={handlePress}
-          fullWidth
-          showChips
-          maxChips={3}
-          glassSupport={glassSupport}
-        />
-      )
-  }
+  return config.renderCard({ item: normalizedItem, onPress: handlePress, glassSupport, windowWidth })
 })

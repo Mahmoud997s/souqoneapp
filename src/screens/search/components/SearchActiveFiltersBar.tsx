@@ -4,88 +4,59 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
-
-import { OMAN_GOVERNORATES_INDEXED } from '../../../constants/locations'
+import type { SearchActiveChip, SearchChipKey } from '../searchActiveChips'
 
 interface SearchActiveFiltersBarProps {
-  minPrice?: number
-  maxPrice?: number
-  condition?: string
-  governorateId?: number
-  onRemoveFilter: (key: 'minPrice' | 'maxPrice' | 'condition' | 'governorateId') => void
+  /** From buildSearchActiveChips: the same array that feeds the header filter badge. */
+  chips: SearchActiveChip[]
+  onRemoveFilter: (key: SearchChipKey) => void
   onClearAll: () => void
 }
 
+/** Hit slop that lifts the 17pt remove control (13 icon + 2x2 padding) to a 45pt target. */
+const REMOVE_HIT_SLOP = { top: 14, bottom: 14, left: 14, right: 14 }
+/** Hit slop that lifts the 24pt «مسح الكل» control (16 line + 2x4 padding) to a 44pt target. */
+const CLEAR_ALL_HIT_SLOP = { top: 10, bottom: 10, left: 6, right: 6 }
+
 export const SearchActiveFiltersBar = React.memo(function SearchActiveFiltersBar({
-  minPrice,
-  maxPrice,
-  condition,
-  governorateId,
+  chips,
   onRemoveFilter,
   onClearAll,
 }: SearchActiveFiltersBarProps) {
-  const govName = governorateId
-    ? OMAN_GOVERNORATES_INDEXED.find((g) => g.id === governorateId)?.nameAr
-    : undefined
-
-  const hasFilters = Boolean(
-    minPrice !== undefined ||
-    maxPrice !== undefined ||
-    (condition && condition !== 'ALL') ||
-    govName
-  )
-  if (!hasFilters) return null
-
-  const conditionLabels: Record<string, string> = {
-    NEW: 'جديد',
-    USED: 'مستعمل',
-  }
+  if (chips.length === 0) return null
 
   return (
-    <View style={s.wrapper}>
+    <View style={s.wrapper} testID="search-active-filters-bar">
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={s.container}
       >
-        {govName && (
-          <View style={s.pill}>
-            <Ionicons name="location-outline" size={13} color={Colors.primary} />
-            <Text style={s.pillText}>{govName}</Text>
-            <TouchableOpacity onPress={() => onRemoveFilter('governorateId')} hitSlop={8} style={s.removeBtn}>
-              <Ionicons name="close" size={13} color={Colors.primary} />
+        {chips.map((chip) => (
+          <View key={chip.key} style={s.pill} testID={`search-active-chip-${chip.key}`}>
+            {chip.icon ? <Ionicons name={chip.icon} size={13} color={Colors.primaryText} /> : null}
+            <Text style={s.pillText}>{chip.label}</Text>
+            <TouchableOpacity
+              testID={`search-active-chip-remove-${chip.key}`}
+              onPress={() => onRemoveFilter(chip.key)}
+              hitSlop={REMOVE_HIT_SLOP}
+              style={s.removeBtn}
+              accessibilityRole="button"
+              accessibilityLabel={`إزالة ${chip.label}`}
+            >
+              <Ionicons name="close" size={13} color={Colors.primaryText} />
             </TouchableOpacity>
           </View>
-        )}
+        ))}
 
-        {minPrice !== undefined && (
-          <View style={s.pill}>
-            <Text style={s.pillText}>من {minPrice} ر.ع</Text>
-            <TouchableOpacity onPress={() => onRemoveFilter('minPrice')} hitSlop={8} style={s.removeBtn}>
-              <Ionicons name="close" size={13} color={Colors.primary} />
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {maxPrice !== undefined && (
-          <View style={s.pill}>
-            <Text style={s.pillText}>إلى {maxPrice} ر.ع</Text>
-            <TouchableOpacity onPress={() => onRemoveFilter('maxPrice')} hitSlop={8} style={s.removeBtn}>
-              <Ionicons name="close" size={13} color={Colors.primary} />
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {condition && condition !== 'ALL' && (
-          <View style={s.pill}>
-            <Text style={s.pillText}>الحالة: {conditionLabels[condition] || condition}</Text>
-            <TouchableOpacity onPress={() => onRemoveFilter('condition')} hitSlop={8} style={s.removeBtn}>
-              <Ionicons name="close" size={13} color={Colors.primary} />
-            </TouchableOpacity>
-          </View>
-        )}
-
-        <TouchableOpacity onPress={onClearAll} style={s.clearAllBtn}>
+        <TouchableOpacity
+          testID="search-active-filters-clear-all"
+          onPress={onClearAll}
+          style={s.clearAllBtn}
+          hitSlop={CLEAR_ALL_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel="مسح الكل"
+        >
           <Text style={s.clearAllText}>مسح الكل</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -121,7 +92,7 @@ const s = StyleSheet.create({
     fontFamily: 'Almarai_700Bold',
     fontSize: 12,
     lineHeight: 16,
-    color: Colors.primary,
+    color: Colors.primaryText,
   },
   removeBtn: {
     padding: 2,

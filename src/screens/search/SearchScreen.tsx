@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   View,
   Text,
@@ -8,9 +8,10 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
+  Keyboard,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
@@ -19,6 +20,7 @@ import { StaleDataBanner } from '../../components/listing-detail/StaleDataBanner
 import { useSearchLogic } from '../../hooks/useSearchLogic'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 import { ModalToastHost } from '../../components/ui/ModalToastHost'
+import { toastService } from '../../store/toastStore'
 import { SearchHeaderBar } from './components/SearchHeaderBar'
 import { SearchCategoryTabs } from './components/SearchCategoryTabs'
 import { SearchActiveFiltersBar } from './components/SearchActiveFiltersBar'
@@ -27,6 +29,16 @@ import { SearchAutocompleteList } from './components/SearchAutocompleteList'
 import { SearchCardDispatcher } from './components/SearchCardDispatcher'
 import { SearchEmptyState } from './components/SearchEmptyState'
 import { SortBy } from '../../api/search'
+import { ALL_SEARCH_TAB_ID, searchHitKey } from './searchTypes'
+import type { SearchChipKey } from './searchActiveChips'
+
+/** Copy of the reset confirmation (D-451 §5), shown through the shared decision toast. */
+export const RESET_SEARCH_CONFIRM = {
+  title: 'مسح البحث والفلاتر؟',
+  message: 'سيتم مسح النص والتصنيف وكل الفلاتر المطبقة.',
+  confirmLabel: 'مسح',
+  cancelLabel: 'إلغاء',
+} as const
 
 const SORT_OPTIONS: { id: SortBy; label: string }[] = [
   { id: 'newest', label: 'الأحدث أولاً' },
@@ -46,9 +58,11 @@ export function SearchScreen() {
     maxPrice,
     condition,
     governorateId,
+    activeChips,
     activeFiltersCount,
     hasActiveCriteria,
     autocompleteSuggestions,
+    isFetchingAutocomplete,
     isAutocompleteError,
     autocompleteError,
     refetchAutocomplete,
@@ -75,6 +89,26 @@ export function SearchScreen() {
   const [sortModalVisible, setSortModalVisible] = useState(false)
   const currentSortLabel = SORT_OPTIONS.find(o => o.id === sortBy)?.label || 'الأحدث أولاً'
 
+  // Suggestions are shown ONLY while the user is typing (D-451 §3, replaces D-448):
+  // closed on pick / submit / history or trending pick / clear / reset, reopened only by an edit.
+  const [suggestionsDismissed, setSuggestionsDismissed] = useState(true)
+
+  // A `q` arriving by navigation never reopens the list.
+  const { q: navQuery } = useLocalSearchParams<{ q?: string }>()
+  useEffect(() => {
+    setSuggestionsDismissed(true)
+  }, [navQuery])
+
+  const closeSuggestions = useCallback(() => {
+    setSuggestionsDismissed(true)
+    Keyboard.dismiss()
+  }, [])
+
+  const handleChangeText = useCallback((text: string) => {
+    setSuggestionsDismissed(false)
+    setQuery(text)
+  }, [setQuery])
+
   const handleOpenFilters = () => {
     router.push({
       pathname: '/(modals)/filters',
@@ -90,9 +124,45 @@ export function SearchScreen() {
   }
 
   const handleSelectAutocomplete = (term: string) => {
+    closeSuggestions()
     setQuery(term)
     submitSearch(term)
   }
+
+  const handleSubmit = () => {
+    closeSuggestions()
+    submitSearch()
+  }
+
+  const handleClearQuery = () => {
+    setSuggestionsDismissed(true)
+    clearQuery()
+  }
+
+  // Reset of text + category + filters asks first through the shared decision toast (D-451 §5).
+  const confirmResetSearch = () => {
+    toastService.confirm({
+      ...RESET_SEARCH_CONFIRM,
+      intent: 'danger',
+      onConfirm: () => {
+        setSuggestionsDismissed(true)
+        clearAllFilters()
+      },
+    })
+  }
+
+  const handleRemoveChip = (key: SearchChipKey) => {
+    if (key === 'category') {
+      setCategory(ALL_SEARCH_TAB_ID)
+      return
+    }
+    removeSingleFilter(key)
+  }
+
+  const showSuggestions =
+    query.trim().length >= 2 &&
+    !suggestionsDismissed &&
+    (autocompleteSuggestions.length > 0 || isFetchingAutocomplete || isAutocompleteError)
 
   const renderResultsHeader = () => {
     return (
@@ -119,6 +189,7 @@ export function SearchScreen() {
         <SearchInitialState
           searchHistory={searchHistory}
           onSelectTerm={(term) => {
+            closeSuggestions()
             setQuery(term)
             submitSearch(term)
           }}
@@ -175,7 +246,7 @@ export function SearchScreen() {
 
     // 4. Empty Results State
     if (results.length === 0) {
-      return <SearchEmptyState onClearFilters={clearAllFilters} />
+      return <SearchEmptyState onClearFilters={confirmResetSearch} />
     }
 
     // 5. Results List (preserves stale results + StaleDataBanner on refetch error)
@@ -188,7 +259,7 @@ export function SearchScreen() {
         ) : null}
         <FlatList
           data={results}
-          keyExtractor={(item, index) => `${item.id || item._id || index}`}
+          keyExtractor={(item) => searchHitKey(item)}
           renderItem={({ item }) => (
             <View style={s.cardWrapper}>
               <SearchCardDispatcher item={item} />
@@ -224,9 +295,9 @@ export function SearchScreen() {
       {/* ── Search Bar Header ── */}
       <SearchHeaderBar
         query={query}
-        onChangeText={setQuery}
-        onSubmit={() => submitSearch()}
-        onClear={clearQuery}
+        onChangeText={handleChangeText}
+        onSubmit={handleSubmit}
+        onClear={handleClearQuery}
         activeFiltersCount={activeFiltersCount}
         onOpenFilters={handleOpenFilters}
       />
@@ -239,12 +310,9 @@ export function SearchScreen() {
 
       {/* ── Active Filters Badges Bar ── */}
       <SearchActiveFiltersBar
-        minPrice={minPrice}
-        maxPrice={maxPrice}
-        condition={condition}
-        governorateId={governorateId}
-        onRemoveFilter={removeSingleFilter}
-        onClearAll={clearAllFilters}
+        chips={activeChips}
+        onRemoveFilter={handleRemoveChip}
+        onClearAll={confirmResetSearch}
       />
 
       {/* ── Main Dynamic Content ── */}
@@ -252,11 +320,12 @@ export function SearchScreen() {
         {renderContent()}
 
         {/* ── Autocomplete Suggestions Dropdown (Floats over content) ── */}
-        {query.trim().length >= 2 && (autocompleteSuggestions.length > 0 || isAutocompleteError) && (
+        {showSuggestions && (
           <View style={s.autocompleteOverlay}>
             <SearchAutocompleteList
               suggestions={autocompleteSuggestions}
               onSelectSuggestion={handleSelectAutocomplete}
+              isLoading={isFetchingAutocomplete && autocompleteSuggestions.length === 0}
               isError={isAutocompleteError}
               error={autocompleteError}
               onRetry={refetchAutocomplete}
@@ -350,7 +419,7 @@ const s = StyleSheet.create({
     fontFamily: 'Almarai_700Bold',
     fontSize: 12,
     lineHeight: 16,
-    color: Colors.primary,
+    color: Colors.primaryText,
   },
   listContent: {
     paddingHorizontal: Spacing.space4,
@@ -456,6 +525,6 @@ const s = StyleSheet.create({
   },
   sortOptionTextSelected: {
     fontFamily: 'Almarai_700Bold',
-    color: Colors.primary,
+    color: Colors.primaryText,
   },
 })
