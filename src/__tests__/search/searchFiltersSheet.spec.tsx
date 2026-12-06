@@ -31,6 +31,18 @@ jest.mock('@expo/vector-icons', () => ({
   MaterialCommunityIcons: 'MaterialCommunityIcons',
 }))
 
+jest.mock('../../hooks/useFilterLocations', () => ({
+  useFilterLocations: (govId?: number) => ({
+    governorates: [{ id: 1, nameAr: 'مسقط' }, { id: 2, nameAr: 'ظفار' }],
+    wilayas:
+      govId === 1
+        ? [{ id: 101, nameAr: 'السيب', governorateId: 1 }]
+        : govId === 2
+        ? [{ id: 201, nameAr: 'صلالة', governorateId: 2 }]
+        : [],
+  }),
+}))
+
 /** The old app/(modals)/filters.tsx handleApply, kept here as the params contract oracle. */
 function legacyApplyParams(
   draft: SearchFilterDraft,
@@ -121,10 +133,44 @@ describe('SearchFiltersSheet (D-451 §4)', () => {
   })
 
   it('a single vertical shows «عرض N نتيجة» from a limit=1 probe (meta.total)', async () => {
-    await renderSheet('buses', { ...EMPTY_SEARCH_FILTER_DRAFT, condition: 'USED' })
+    await renderSheet('cars', { ...EMPTY_SEARCH_FILTER_DRAFT, condition: 'USED' })
     await waitFor(() => expect(screen.getByText('عرض 7 نتيجة')).toBeTruthy())
     expect(searchApi.search).toHaveBeenCalledWith(
-      expect.objectContaining({ entityType: 'buses', limit: 1, page: 1, condition: 'USED', q: 'كامري' })
+      expect.objectContaining({ entityType: 'listings', limit: 1, page: 1, condition: 'USED', q: 'كامري' })
     )
+  })
+
+  it('wilaya is disabled before governorate, enabled after, and resets when governorate changes (D-453 §5)', async () => {
+    await renderSheet('cars', EMPTY_SEARCH_FILTER_DRAFT)
+    expect(screen.getByTestId('search-filter-wilaya-disabled')).toBeTruthy()
+    expect(screen.getByText('شبه جديد')).toBeTruthy()
+    expect(screen.getByText('بيع')).toBeTruthy()
+    expect(screen.getByText('إيجار')).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('مسقط'))
+    })
+    await waitFor(() => expect(screen.queryByTestId('search-filter-wilaya-disabled')).toBeNull())
+    expect(screen.getByText('السيب')).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('السيب'))
+      fireEvent.press(screen.getByText('ظفار'))
+    })
+    expect(screen.queryByText('السيب')).toBeNull()
+    expect(screen.getByText('صلالة')).toBeTruthy()
+    await act(async () => {
+      fireEvent.press(screen.getByText('تطبيق الفلتر'))
+    })
+    expect(router.navigate).toHaveBeenCalledWith({
+      pathname: '/(tabs)/search',
+      params: { category: 'cars', q: 'كامري', governorateId: '2' },
+    })
+  })
+
+  it('hides listingType and condition on unsupported verticals (buses/services)', async () => {
+    await renderSheet('buses', EMPTY_SEARCH_FILTER_DRAFT)
+    expect(screen.queryByText('نوع الإعلان')).toBeNull()
+    expect(screen.queryByText('شبه جديد')).toBeNull()
   })
 })

@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   FlatList,
+  SectionList,
   ActivityIndicator,
   TouchableOpacity,
   Modal,
@@ -15,9 +16,10 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
+import { RTLText } from '../../constants/rtl'
 import { SkeletonCard } from '../../components/ui/SkeletonCard'
 import { StaleDataBanner } from '../../components/listing-detail/StaleDataBanner'
-import { useSearchLogic } from '../../hooks/useSearchLogic'
+import { useSearchLogic, type SearchSection } from '../../hooks/useSearchLogic'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 import { ModalToastHost } from '../../components/ui/ModalToastHost'
 import { toastService } from '../../store/toastStore'
@@ -29,7 +31,7 @@ import { SearchAutocompleteList } from './components/SearchAutocompleteList'
 import { SearchCardDispatcher } from './components/SearchCardDispatcher'
 import { SearchEmptyState } from './components/SearchEmptyState'
 import { SortBy } from '../../api/search'
-import { ALL_SEARCH_TAB_ID, searchHitKey } from './searchTypes'
+import { ALL_SEARCH_TAB_ID, SEARCH_TYPES, searchHitKey, type SearchHit } from './searchTypes'
 import type { SearchChipKey } from './searchActiveChips'
 
 /** Copy of the reset confirmation (D-451 §5), shown through the shared decision toast. */
@@ -57,10 +59,14 @@ export function SearchScreen() {
     minPrice,
     maxPrice,
     condition,
+    listingType,
     governorateId,
+    wilayaId,
     activeChips,
     activeFiltersCount,
     hasActiveCriteria,
+    isSectionsView,
+    sections,
     autocompleteSuggestions,
     isFetchingAutocomplete,
     isAutocompleteError,
@@ -118,7 +124,9 @@ export function SearchScreen() {
         minPrice: minPrice !== undefined ? String(minPrice) : '',
         maxPrice: maxPrice !== undefined ? String(maxPrice) : '',
         condition: condition || 'ALL',
+        listingType: listingType || 'ALL',
         governorateId: governorateId !== undefined ? String(governorateId) : '',
+        wilayaId: wilayaId !== undefined ? String(wilayaId) : '',
       },
     } as any)
   }
@@ -200,8 +208,10 @@ export function SearchScreen() {
       )
     }
 
+    const hasDisplayResults = isSectionsView ? sections.length > 0 : results.length > 0
+
     // 2. Loading State
-    if (isLoading && results.length === 0) {
+    if (isLoading && !hasDisplayResults) {
       return (
         <View style={s.loadingContainer}>
           {[1, 2, 3, 4].map((i) => (
@@ -214,7 +224,7 @@ export function SearchScreen() {
     }
 
     // 3. Error State (no cached results)
-    if (isError && results.length === 0) {
+    if (isError && !hasDisplayResults) {
       const errorProps = getListErrorProps(error, 'حدث خطأ أثناء تحميل نتائج البحث')
       return (
         <View style={s.errorContainer} testID="search-results-error">
@@ -245,11 +255,57 @@ export function SearchScreen() {
     }
 
     // 4. Empty Results State
-    if (results.length === 0) {
+    if (!hasDisplayResults) {
       return <SearchEmptyState onClearFilters={confirmResetSearch} />
     }
 
-    // 5. Results List (preserves stale results + StaleDataBanner on refetch error)
+    // 5a. Sections Results («الكل» tab)
+    if (isSectionsView) {
+      return (
+        <>
+          {isError ? (
+            <View style={s.staleWrap} testID="search-results-stale">
+              <StaleDataBanner onRetry={() => refetch()} isRefetching={isRefetching} />
+            </View>
+          ) : null}
+          <SectionList<SearchHit, SearchSection>
+            testID="search-sections-list"
+            sections={sections}
+            keyExtractor={(item) => searchHitKey(item)}
+            stickySectionHeadersEnabled={false}
+            renderSectionHeader={({ section }) => (
+              <View style={s.sectionHeader} testID={`search-section-header-${section.entityType}`}>
+                <Text style={s.sectionTitle}>
+                  {`${section.title} (${section.total})`}
+                </Text>
+                <TouchableOpacity
+                  testID={`search-section-view-all-${section.entityType}`}
+                  style={s.sectionViewAllBtn}
+                  onPress={() => setCategory(SEARCH_TYPES[section.entityType].tabId)}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`عرض الكل في ${section.title}`}
+                >
+                  <Text style={s.sectionViewAllText}>عرض الكل</Text>
+                  <Ionicons name="chevron-back" size={14} color={Colors.primaryText} />
+                </TouchableOpacity>
+              </View>
+            )}
+            renderItem={({ item }) => (
+              <View style={s.cardWrapper}>
+                <SearchCardDispatcher item={item} />
+              </View>
+            )}
+            ListHeaderComponent={renderResultsHeader}
+            contentContainerStyle={s.listContent}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          />
+        </>
+      )
+    }
+
+    // 5b. Single-Vertical Results List (preserves stale results + StaleDataBanner on refetch error)
     return (
       <>
         {isError ? (
@@ -429,6 +485,33 @@ const s = StyleSheet.create({
   cardWrapper: {
     width: '100%',
     marginBottom: Spacing.space4,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: Spacing.space3,
+    paddingBottom: Spacing.space2,
+  },
+  sectionTitle: {
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 16,
+    lineHeight: 22,
+    color: Colors.text,
+    ...RTLText,
+  },
+  sectionViewAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    minHeight: 44,
+    paddingHorizontal: Spacing.space2,
+  },
+  sectionViewAllText: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 13,
+    lineHeight: 18,
+    color: Colors.primaryText,
   },
   loadingContainer: {
     padding: Spacing.space4,

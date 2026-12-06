@@ -4,10 +4,12 @@ import type { SearchEntityType } from '../screens/search/searchTypes'
 /** Derived from the search type registry (src/screens/search/searchTypes.ts); jobs are not searchable. */
 export type EntityType = SearchEntityType
 export type SortBy = 'newest' | 'price:asc' | 'price:desc' | 'createdAt:desc'
+export type SearchViewMode = 'sections'
 
 export interface SearchParams {
   q?: string
   entityType?: EntityType
+  view?: SearchViewMode
   governorateId?: number
   wilayaId?: number
   minPrice?: number

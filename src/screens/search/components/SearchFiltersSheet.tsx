@@ -11,17 +11,25 @@ import { FilterChip } from '../../../components/ui/FilterChip'
 import { FilterSection } from '../../../components/ui/FilterSection'
 import { searchApi, type SearchParams } from '../../../api/search'
 import { useDebounce } from '../../../hooks/useDebounce'
+import { useFilterLocations } from '../../../hooks/useFilterLocations'
 import { normalizeSearchEnvelope } from '../../../hooks/useSearchLogic'
 import { searchQueryKeys } from '../../../hooks/searchQueryKeys'
 import { parseListEnvelope } from '../../../utils/parseListEnvelope'
-import { ALL_SEARCH_TAB_ID, entityTypeForTab, type SearchTabId } from '../searchTypes'
+import { ALL_SEARCH_TAB_ID, entityTypeForTab, supportsSearchFilter, type SearchTabId } from '../searchTypes'
 
 export const PRICE_RANGE_ERROR = 'الحد الأدنى لا يمكن أن يكون أكبر من الحد الأعلى'
 
 export const SEARCH_CONDITION_OPTIONS = [
   { value: 'ALL', label: 'الكل' },
   { value: 'NEW', label: 'جديد' },
+  { value: 'LIKE_NEW', label: 'شبه جديد' },
   { value: 'USED', label: 'مستعمل' },
+] as const
+
+export const SEARCH_LISTING_TYPE_OPTIONS = [
+  { value: 'ALL', label: 'الكل' },
+  { value: 'SALE', label: 'بيع' },
+  { value: 'RENTAL', label: 'إيجار' },
 ] as const
 
 const COUNT_PROBE_DEBOUNCE_MS = 400
@@ -31,14 +39,18 @@ export interface SearchFilterDraft {
   minPrice: string
   maxPrice: string
   condition: string
+  listingType?: string
   governorateId: string
+  wilayaId?: string
 }
 
 export const EMPTY_SEARCH_FILTER_DRAFT: SearchFilterDraft = {
   minPrice: '',
   maxPrice: '',
   condition: 'ALL',
+  listingType: 'ALL',
   governorateId: '',
+  wilayaId: '',
 }
 
 function toNumber(raw: string): number | undefined {
@@ -60,13 +72,15 @@ export function hasActiveFilterDraft(draft: SearchFilterDraft): boolean {
     draft.minPrice.trim() ||
     draft.maxPrice.trim() ||
     (draft.condition && draft.condition !== 'ALL') ||
-    draft.governorateId
+    (draft.listingType && draft.listingType !== 'ALL') ||
+    draft.governorateId ||
+    draft.wilayaId
   )
 }
 
 /**
- * The search tab route params produced by the sheet. Same contract as the old
- * app/(modals)/filters.tsx: category, q, minPrice, maxPrice, condition, governorateId.
+ * The search tab route params produced by the sheet:
+ * category, q, minPrice, maxPrice, condition, listingType, governorateId, wilayaId.
  */
 export function buildSearchFilterRouteParams(
   draft: SearchFilterDraft,
@@ -80,13 +94,17 @@ export function buildSearchFilterRouteParams(
   if (min !== undefined) params.minPrice = String(min)
   if (max !== undefined) params.maxPrice = String(max)
   if (draft.condition && draft.condition !== 'ALL') params.condition = draft.condition
-  if (draft.governorateId) params.governorateId = draft.governorateId
+  if (draft.listingType && draft.listingType !== 'ALL') params.listingType = draft.listingType
+  if (draft.governorateId) {
+    params.governorateId = draft.governorateId
+    if (draft.wilayaId) params.wilayaId = draft.wilayaId
+  }
   return params
 }
 
 /**
  * The limit=1 count probe for the draft filters, or null when no count should be shown:
- * «الكل» (the legacy total is a sum of per-index estimates until Part 2) or an invalid range.
+ * «الكل» (multi-section view has no single total) or an invalid range.
  */
 export function buildSearchCountProbeParams(
   draft: SearchFilterDraft,
@@ -102,8 +120,16 @@ export function buildSearchCountProbeParams(
   const max = toNumber(draft.maxPrice)
   if (min !== undefined) params.minPrice = min
   if (max !== undefined) params.maxPrice = max
-  if (draft.condition && draft.condition !== 'ALL') params.condition = draft.condition
-  if (draft.governorateId) params.governorateId = Number(draft.governorateId)
+  if (draft.condition && draft.condition !== 'ALL' && supportsSearchFilter(context.category, 'condition')) {
+    params.condition = draft.condition
+  }
+  if (draft.listingType && draft.listingType !== 'ALL' && supportsSearchFilter(context.category, 'listingType')) {
+    params.listingType = draft.listingType
+  }
+  if (draft.governorateId) {
+    params.governorateId = Number(draft.governorateId)
+    if (draft.wilayaId) params.wilayaId = Number(draft.wilayaId)
+  }
   return params
 }
 
@@ -141,6 +167,22 @@ export function SearchFiltersSheet({
 
   const updateDraft = (patch: Partial<SearchFilterDraft>) => {
     setDraft((prev) => ({ ...prev, ...patch }))
+  }
+
+  const govIdNum = draft.governorateId ? Number(draft.governorateId) : undefined
+  const { wilayas } = useFilterLocations(
+    govIdNum && Number.isFinite(govIdNum) ? govIdNum : undefined,
+    visible
+  )
+  const showCondition = supportsSearchFilter(category, 'condition')
+  const showListingType = supportsSearchFilter(category, 'listingType')
+
+  const selectGovernorate = (nextGovId: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      governorateId: nextGovId,
+      wilayaId: prev.governorateId === nextGovId ? prev.wilayaId : '',
+    }))
   }
 
   const updatePrice = (key: 'minPrice' | 'maxPrice', value: string) => {
@@ -230,25 +272,42 @@ export function SearchFiltersSheet({
           ) : null}
         </FilterSection>
 
-        <FilterSection title="الحالة">
-          <View style={s.chipsRow}>
-            {SEARCH_CONDITION_OPTIONS.map((option) => (
-              <FilterChip
-                key={option.value}
-                label={option.label}
-                isActive={draft.condition === option.value}
-                onPress={() => updateDraft({ condition: option.value })}
-              />
-            ))}
-          </View>
-        </FilterSection>
+        {showListingType ? (
+          <FilterSection title="نوع الإعلان">
+            <View style={s.chipsRow}>
+              {SEARCH_LISTING_TYPE_OPTIONS.map((option) => (
+                <FilterChip
+                  key={option.value}
+                  label={option.label}
+                  isActive={(draft.listingType || 'ALL') === option.value}
+                  onPress={() => updateDraft({ listingType: option.value })}
+                />
+              ))}
+            </View>
+          </FilterSection>
+        ) : null}
+
+        {showCondition ? (
+          <FilterSection title="الحالة">
+            <View style={s.chipsRow}>
+              {SEARCH_CONDITION_OPTIONS.map((option) => (
+                <FilterChip
+                  key={option.value}
+                  label={option.label}
+                  isActive={draft.condition === option.value}
+                  onPress={() => updateDraft({ condition: option.value })}
+                />
+              ))}
+            </View>
+          </FilterSection>
+        ) : null}
 
         <FilterSection title="الموقع (المحافظة)">
           <View style={s.chipsRow}>
             <FilterChip
               label="كل المحافظات"
               isActive={!draft.governorateId}
-              onPress={() => updateDraft({ governorateId: '' })}
+              onPress={() => selectGovernorate('')}
             />
             {OMAN_GOVERNORATES_INDEXED.map((gov) => {
               const id = String(gov.id)
@@ -258,11 +317,39 @@ export function SearchFiltersSheet({
                   key={gov.id}
                   label={gov.nameAr}
                   isActive={isActive}
-                  onPress={() => updateDraft({ governorateId: isActive ? '' : id })}
+                  onPress={() => selectGovernorate(isActive ? '' : id)}
                 />
               )
             })}
           </View>
+        </FilterSection>
+
+        <FilterSection title="الولاية">
+          {!draft.governorateId ? (
+            <Text testID="search-filter-wilaya-disabled" style={s.wilayaHint}>
+              اختر المحافظة أولاً لتفعيل اختيار الولاية
+            </Text>
+          ) : (
+            <View style={s.chipsRow}>
+              <FilterChip
+                label="كل الولايات"
+                isActive={!draft.wilayaId}
+                onPress={() => updateDraft({ wilayaId: '' })}
+              />
+              {wilayas.map((w) => {
+                const id = String(w.id)
+                const isActive = draft.wilayaId === id
+                return (
+                  <FilterChip
+                    key={w.id}
+                    label={w.nameAr}
+                    isActive={isActive}
+                    onPress={() => updateDraft({ wilayaId: isActive ? '' : id })}
+                  />
+                )
+              })}
+            </View>
+          )}
         </FilterSection>
       </View>
     </FilterBottomSheetLayout>
@@ -312,5 +399,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+  },
+  wilayaHint: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 13,
+    lineHeight: 19,
+    color: Colors.textMuted,
+    ...RTLText,
   },
 })

@@ -137,6 +137,7 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
       const { result } = await renderHook(() => useSearchLogic(), { wrapper: createWrapper() })
 
       await act(async () => {
+        result.current.setCategory('cars')
         result.current.setQuery('كامري')
       })
 
@@ -226,8 +227,10 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
         .mockRejectedValueOnce(offlineErr)
         .mockResolvedValueOnce({
           data: {
-            items: [{ id: 'car-ok-1', title: 'برادو 2021 نظيف' }],
-            meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
+            sections: [
+              { entityType: 'listings', items: [{ id: 'car-ok-1', title: 'برادو 2021 نظيف' }], total: 1 },
+            ],
+            meta: { processingTimeMs: 1 },
           },
         })
 
@@ -260,7 +263,7 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
         .mockRejectedValueOnce(serverErr)
         .mockResolvedValueOnce({ data: ['لاندكروزر 2024'] })
       ;(searchApi.search as jest.Mock).mockResolvedValue({
-        data: { items: [], meta: { total: 0, page: 1, limit: 20, totalPages: 1 } },
+        data: { sections: [], meta: { processingTimeMs: 1 } },
       })
 
       const Wrapper = createWrapper()
@@ -289,8 +292,10 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
       ;(searchApi.search as jest.Mock)
         .mockResolvedValueOnce({
           data: {
-            items: [{ id: 'stale-1', title: 'شفروليه تاهو 2020' }],
-            meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
+            sections: [
+              { entityType: 'listings', items: [{ id: 'stale-1', title: 'شفروليه تاهو 2020' }], total: 1 },
+            ],
+            meta: { processingTimeMs: 1 },
           },
         })
         .mockRejectedValueOnce(new AxiosError('Network Error', 'ERR_NETWORK'))

@@ -312,28 +312,14 @@ describe('OperatorCard', () => {
         _entityType: 'operator',
       }
 
-      const { getByTestId } = await render(
+      const { getByTestId, queryByTestId } = await render(
         <QueryClientProvider client={queryClient}>
           <SearchCardDispatcher item={searchItem} />
         </QueryClientProvider>
       )
 
-      const wrapper1 = getByTestId('search-operator-card-wrapper')
-      expect(StyleSheet.flatten(wrapper1.props.style).width).toBe(Math.round(400 * 0.65))
-
-      const nextWindow: ScaledSize = {
-        width: 600,
-        height: 400,
-        scale: 2,
-        fontScale: 1,
-      }
-      dimsSpy.mockReturnValue(nextWindow)
-      await act(async () => {
-        changeListener?.({ window: nextWindow, screen: nextWindow })
-      })
-
-      const wrapper2 = getByTestId('search-operator-card-wrapper')
-      expect(StyleSheet.flatten(wrapper2.props.style).width).toBe(Math.round(600 * 0.65))
+      expect(queryByTestId('search-operator-card-wrapper')).toBeNull()
+      expect(getByTestId('operator-card')).toBeTruthy()
     })
 
     it('browse page renders OperatorCard directly in renderItem with no width wrapper so the card fills 100% of the list row', async () => {
