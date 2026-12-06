@@ -1,5 +1,4 @@
 import React from 'react'
-import { View } from 'react-native'
 import type { Ionicons } from '@expo/vector-icons'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
@@ -8,14 +7,19 @@ import { PartCard } from '../../components/parts/PartCard'
 import { ServiceCard } from '../../components/services/ServiceCard'
 import { OperatorCard } from '../../components/cards/OperatorCard'
 import { type GlassSupport } from '../../components/navigation/glassSupport'
+import {
+  mapBusToCard,
+  mapEquipmentToCard,
+  mapOperatorToCard,
+  mapPartToCard,
+  mapServiceToCard,
+} from '../../utils/mappers'
 
 /**
  * A raw search hit (flat Meilisearch document or DB fallback row).
  * Untyped until Part 2 maps hits through the browse mappers (D-450 R5).
  */
 export type SearchHit = any
-
-export const SEARCH_OPERATOR_WIDTH_RATIO = 0.65
 
 export interface SearchCardRenderProps {
   item: SearchHit
@@ -32,12 +36,17 @@ export interface SearchTypeConfig {
   icon: keyof typeof Ionicons.glyphMap
   /** Raw type values a search hit may carry for this vertical (lower-case). */
   aliases: readonly string[]
+  /** Maps a backend search document to the card's input shape (same mapper as browse). */
+  mapHit: (item: SearchHit) => SearchHit
+  /** Mirrors backend FILTER_SUPPORT for this index. */
+  supportsCondition: boolean
+  supportsListingType: boolean
   renderCard: (props: SearchCardRenderProps) => React.ReactElement
   detailRoute: (id: string) => string
 }
 
 /**
- * The searchable verticals (D-451 §2). One entry per backend `entityType`; jobs are
+ * The searchable verticals (D-451 §2, D-453 §2). One entry per backend `entityType`; jobs are
  * deliberately absent. Order here is the tab order after «الكل».
  */
 export const SEARCH_TYPES = {
@@ -46,6 +55,9 @@ export const SEARCH_TYPES = {
     label: 'سيارات',
     icon: 'car-sport-outline',
     aliases: ['car', 'cars', 'listing', 'listings'],
+    mapHit: (item) => item,
+    supportsCondition: true,
+    supportsListingType: true,
     renderCard: ({ item, onPress, glassSupport }) =>
       React.createElement(CarCard, { item, onPress, fullWidth: true, showChips: true, maxChips: 3, glassSupport }),
     detailRoute: (id) => `/cars/${id}`,
@@ -55,6 +67,9 @@ export const SEARCH_TYPES = {
     label: 'قطع غيار',
     icon: 'construct-outline',
     aliases: ['part', 'parts', 'spare_part'],
+    mapHit: mapPartToCard,
+    supportsCondition: true,
+    supportsListingType: false,
     renderCard: ({ item, onPress, glassSupport }) =>
       React.createElement(PartCard, { item, onPress, fullWidth: true, showChips: true, maxChips: 3, glassSupport }),
     detailRoute: (id) => `/parts/${id}`,
@@ -64,6 +79,9 @@ export const SEARCH_TYPES = {
     label: 'باصات',
     icon: 'bus-outline',
     aliases: ['bus', 'buses', 'bus_listing'],
+    mapHit: mapBusToCard,
+    supportsCondition: false,
+    supportsListingType: false,
     renderCard: ({ item, onPress, glassSupport }) =>
       React.createElement(BusCard, { item, onPress, fullWidth: true, showChips: true, maxChips: 3, glassSupport }),
     detailRoute: (id) => `/buses/${id}`,
@@ -73,6 +91,9 @@ export const SEARCH_TYPES = {
     label: 'معدات ثقيلة',
     icon: 'hardware-chip-outline',
     aliases: ['equipment', 'equipment_listing'],
+    mapHit: mapEquipmentToCard,
+    supportsCondition: true,
+    supportsListingType: true,
     renderCard: ({ item, onPress, glassSupport }) =>
       React.createElement(EquipCard, { item, onPress, fullWidth: true, showChips: true, maxChips: 3, glassSupport }),
     detailRoute: (id) => `/equipment/${id}`,
@@ -82,6 +103,9 @@ export const SEARCH_TYPES = {
     label: 'خدمات',
     icon: 'hammer-outline',
     aliases: ['service', 'services', 'car_service'],
+    mapHit: mapServiceToCard,
+    supportsCondition: false,
+    supportsListingType: false,
     renderCard: ({ item, onPress, glassSupport }) =>
       React.createElement(ServiceCard, { item, onPress, fullWidth: true, glassSupport }),
     detailRoute: (id) => `/services/${id}`,
@@ -91,12 +115,11 @@ export const SEARCH_TYPES = {
     label: 'مشغّلين',
     icon: 'person-outline',
     aliases: ['operator', 'operators'],
-    renderCard: ({ item, onPress, windowWidth }) =>
-      React.createElement(
-        View,
-        { style: { width: Math.round(windowWidth * SEARCH_OPERATOR_WIDTH_RATIO) }, testID: 'search-operator-card-wrapper' },
-        React.createElement(OperatorCard, { item, onPress })
-      ),
+    mapHit: mapOperatorToCard,
+    supportsCondition: false,
+    supportsListingType: false,
+    renderCard: ({ item, onPress }) =>
+      React.createElement(OperatorCard, { item, onPress, fullWidth: true }),
     detailRoute: (id) => `/equipment/operators/${id}`,
   },
 } as const satisfies Record<string, SearchTypeConfig>
@@ -116,6 +139,15 @@ export const ALL_SEARCH_TAB_LABEL = 'الكل'
 /** Maps a tab id to its backend entity type; «الكل» maps to undefined (all verticals). */
 export function entityTypeForTab(tabId: SearchTabId): SearchEntityType | undefined {
   return SEARCH_ENTITY_TYPES.find((type) => SEARCH_TYPES[type].tabId === tabId)
+}
+
+/** True when the given tab supports the filter (mirrors backend FILTER_SUPPORT; «الكل» supports both). */
+export function supportsSearchFilter(tabId: SearchTabId, filter: 'condition' | 'listingType'): boolean {
+  const entityType = entityTypeForTab(tabId)
+  if (!entityType) return true
+  return filter === 'condition'
+    ? SEARCH_TYPES[entityType].supportsCondition
+    : SEARCH_TYPES[entityType].supportsListingType
 }
 
 /**

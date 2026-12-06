@@ -10,11 +10,11 @@ import {
 } from '../../screens/search/components/SearchFiltersSheet'
 
 /**
- * Copied from souqone/souqOneOm main ff6a80fc (apps/api/src/search/dto/search-query.dto.ts,
+ * Copied from souqone/souqOneOm main 7b4e324 (apps/api/src/search/dto/search-query.dto.ts,
  * class SearchQueryDto). The backend ValidationPipe uses forbidNonWhitelisted: any other key -> 400.
  */
 const BACKEND_SEARCH_DTO_KEYS = [
-  'q', 'entityType', 'minPrice', 'maxPrice', 'category', 'governorateId', 'wilayaId',
+  'q', 'entityType', 'view', 'minPrice', 'maxPrice', 'category', 'governorateId', 'wilayaId',
   'make', 'condition', 'listingType', 'sortBy', 'page', 'limit',
 ]
 const BACKEND_ENTITY_TYPES = ['listings', 'parts', 'services', 'jobs', 'buses', 'equipment', 'operators']
@@ -76,14 +76,21 @@ function expectWithinDto(params: SearchParams) {
 describe('Filter badge = active chips (D-451 §1)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    ;(searchApi.search as jest.Mock).mockResolvedValue({ data: { items: [], meta: { total: 0, totalPages: 1 } } })
+    ;(searchApi.search as jest.Mock).mockImplementation((p?: SearchParams) =>
+      Promise.resolve(
+        p?.view === 'sections'
+          ? { data: { sections: [], meta: { processingTimeMs: 1 } } }
+          : { data: { items: [], meta: { total: 0, totalPages: 1 } } }
+      )
+    )
     ;(searchApi.autocomplete as jest.Mock).mockResolvedValue({ data: [] })
   })
 
   afterEach(() => cleanup())
 
   it.each([
-    [{ category: 'buses', minPrice: '100', maxPrice: '900', condition: 'NEW', governorateId: '1' }, 5],
+    [{ category: 'cars', minPrice: '100', maxPrice: '900', condition: 'NEW', governorateId: '1' }, 5],
+    [{ category: 'cars', listingType: 'RENTAL', condition: 'LIKE_NEW', governorateId: '1', wilayaId: '2' }, 5],
     // Unknown governorate id: no chip, so it must not be counted on the badge either.
     [{ category: 'parts', minPrice: '50', governorateId: '999' }, 2],
     // Unknown category from a deep link: ignored, no chip.
@@ -103,21 +110,49 @@ describe('Filter badge = active chips (D-451 §1)', () => {
   })
 })
 
-describe('Mobile search params are a subset of the backend DTO (D-451 §4)', () => {
+describe('Mobile search params are a subset of the backend DTO (D-451 §4, D-453 §5)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    ;(searchApi.search as jest.Mock).mockResolvedValue({ data: { items: [], meta: { total: 0, totalPages: 1 } } })
+    ;(searchApi.search as jest.Mock).mockImplementation((p?: SearchParams) =>
+      Promise.resolve(
+        p?.view === 'sections'
+          ? { data: { sections: [], meta: { processingTimeMs: 1 } } }
+          : { data: { items: [], meta: { total: 0, totalPages: 1 } } }
+      )
+    )
     ;(searchApi.autocomplete as jest.Mock).mockResolvedValue({ data: [] })
   })
 
   afterEach(() => cleanup())
 
   it('the results request with every filter set stays inside the DTO whitelist', async () => {
-    mockParams = { q: 'كامري', category: 'cars', minPrice: '1', maxPrice: '9', condition: 'USED', governorateId: '2' }
+    mockParams = {
+      q: 'كامري',
+      category: 'cars',
+      minPrice: '1',
+      maxPrice: '9',
+      condition: 'LIKE_NEW',
+      listingType: 'RENTAL',
+      governorateId: '2',
+      wilayaId: '10',
+    }
     await renderScreen()
     await waitFor(() => expect(searchApi.search).toHaveBeenCalled())
     const sent = (searchApi.search as jest.Mock).mock.calls[0][0] as SearchParams
     expect(sent.entityType).toBe('listings')
+    expect(sent.listingType).toBe('RENTAL')
+    expect(sent.wilayaId).toBe(10)
+    expect(sent.condition).toBe('LIKE_NEW')
+    expectWithinDto(sent)
+  })
+
+  it('the «الكل» sections request sends view=sections and stays inside the DTO whitelist', async () => {
+    mockParams = { q: 'كامري', category: 'all' }
+    await renderScreen()
+    await waitFor(() => expect(searchApi.search).toHaveBeenCalled())
+    const sent = (searchApi.search as jest.Mock).mock.calls[0][0] as SearchParams
+    expect(sent.view).toBe('sections')
+    expect(sent.entityType).toBeUndefined()
     expectWithinDto(sent)
   })
 
@@ -132,7 +167,7 @@ describe('Mobile search params are a subset of the backend DTO (D-451 §4)', () 
 
   it('the filters sheet count probe stays inside the DTO whitelist', () => {
     const probe = buildSearchCountProbeParams(
-      { minPrice: '5', maxPrice: '50', condition: 'NEW', governorateId: '3' },
+      { minPrice: '5', maxPrice: '50', condition: 'LIKE_NEW', listingType: 'SALE', governorateId: '3', wilayaId: '17' },
       { category: 'equipment', q: 'حفار' }
     )
     expect(probe).not.toBeNull()

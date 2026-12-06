@@ -8,8 +8,8 @@ function readParam(value: string | string[] | undefined): string {
 }
 
 /**
- * Route: /(modals)/filters (transparent modal). Params contract unchanged:
- * category, q, minPrice, maxPrice, condition, governorateId (D-451 §4).
+ * Route: /(modals)/filters (transparent modal). Params contract:
+ * category, q, minPrice, maxPrice, condition, listingType, governorateId, wilayaId (D-451 §4, D-453 §5).
  * The UI is the shared browse filter sheet (SearchFiltersSheet).
  */
 export default function FiltersModal() {
@@ -19,14 +19,18 @@ export default function FiltersModal() {
     minPrice?: string
     maxPrice?: string
     condition?: string
+    listingType?: string
     governorateId?: string
+    wilayaId?: string
   }>()
 
   const initialDraft: SearchFilterDraft = {
     minPrice: readParam(params.minPrice),
     maxPrice: readParam(params.maxPrice),
     condition: readParam(params.condition) || 'ALL',
+    listingType: readParam(params.listingType) || 'ALL',
     governorateId: readParam(params.governorateId),
+    wilayaId: readParam(params.wilayaId),
   }
 
   return (

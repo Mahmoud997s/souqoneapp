@@ -9,8 +9,6 @@ import {
   type SearchHit,
 } from '../searchTypes'
 
-export { SEARCH_OPERATOR_WIDTH_RATIO } from '../searchTypes'
-
 interface SearchCardDispatcherProps {
   item: SearchHit
   glassSupport?: GlassSupport
@@ -26,25 +24,8 @@ function reportUnknownType(item: SearchHit): void {
   logWarn('SearchCardDispatcher', new Error(`Unknown search hit type "${raw}" (not rendered)`))
 }
 
-/** Normalizes item images from a flat Meilisearch document (unchanged until Part 2 mappers). */
-function normalizeSearchHit(item: SearchHit): SearchHit {
-  if (!item) return item
-  const copy = { ...item }
-  const singleUrl = copy.imageUrl || copy.image || copy.raw?.imageUrl || copy.raw?.image
-  if ((!copy.images || copy.images.length === 0) && singleUrl) {
-    copy.images = [{ url: singleUrl }]
-  }
-  if (copy.raw) {
-    copy.raw = { ...copy.raw }
-    if ((!copy.raw.images || copy.raw.images.length === 0) && singleUrl) {
-      copy.raw.images = [{ url: singleUrl }]
-    }
-  }
-  return copy
-}
-
 /**
- * Renders a search hit through the search type registry (D-451 §2).
+ * Renders a search hit through the search type registry (D-451 §2, D-453 §2).
  * All hooks run before any early return; a hit whose type is not in the registry (jobs,
  * missing or unknown type) renders nothing and is reported once in __DEV__.
  */
@@ -53,8 +34,12 @@ export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
   glassSupport,
 }: SearchCardDispatcherProps) {
   const { width: windowWidth } = useWindowDimensions()
-  const normalizedItem = React.useMemo(() => normalizeSearchHit(item), [item])
-  const entityType = React.useMemo(() => resolveSearchHitType(normalizedItem), [normalizedItem])
+  const entityType = React.useMemo(() => resolveSearchHitType(item), [item])
+  const hitKey = `${entityType ?? 'unknown'}:${String(item?.id ?? item?._id ?? '')}`
+  const mappedItem = React.useMemo(
+    () => (entityType && !item?.raw ? SEARCH_TYPES[entityType].mapHit(item) : item),
+    [entityType, hitKey, item]
+  )
 
   React.useEffect(() => {
     if (item && !entityType) reportUnknownType(item)
@@ -64,9 +49,9 @@ export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
 
   const config = SEARCH_TYPES[entityType]
   const handlePress = () => {
-    const id = String(normalizedItem.id || normalizedItem._id || '')
+    const id = String(item.id || item._id || '')
     router.push(config.detailRoute(id) as Href)
   }
 
-  return config.renderCard({ item: normalizedItem, onPress: handlePress, glassSupport, windowWidth })
+  return config.renderCard({ item: mappedItem, onPress: handlePress, glassSupport, windowWidth })
 })

@@ -4,16 +4,69 @@ import { useLocalSearchParams, router } from 'expo-router'
 import { searchApi, EntityType, SortBy, SearchParams } from '../api/search'
 import { useDebounce } from './useDebounce'
 import { useSearchHistory } from './useSearchHistory'
+import { useFilterLocations } from './useFilterLocations'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { searchQueryKeys } from './searchQueryKeys'
 import {
   ALL_SEARCH_TAB_ID,
+  SEARCH_TYPES,
   dedupeSearchHits,
   entityTypeForTab,
   parseSearchTabParam,
+  supportsSearchFilter,
+  type SearchEntityType,
+  type SearchHit,
   type SearchTabId,
 } from '../screens/search/searchTypes'
-import { buildSearchActiveChips } from '../screens/search/searchActiveChips'
+import { buildSearchActiveChips, type SearchChipKey } from '../screens/search/searchActiveChips'
+
+export interface SearchSection {
+  entityType: SearchEntityType
+  title: string
+  total: number
+  data: SearchHit[]
+}
+
+/**
+ * Strictly parses `{ sections: [{ entityType, items, total }], meta }` (D-453 §1).
+ * Throws on any unknown/malformed shape so React Query surfaces the error state cleanly.
+ * Drops non-registry entity types (e.g. `jobs`).
+ */
+export function parseSearchSectionsEnvelope(raw: unknown): SearchSection[] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Invalid search sections response')
+  }
+  const sectionsRaw = (raw as Record<string, unknown>).sections
+  if (!Array.isArray(sectionsRaw)) {
+    throw new Error('Invalid search sections response: missing sections array')
+  }
+  const out: SearchSection[] = []
+  for (const entry of sectionsRaw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw new Error('Invalid search section entry')
+    }
+    const rec = entry as Record<string, unknown>
+    if (
+      typeof rec.entityType !== 'string' ||
+      !Array.isArray(rec.items) ||
+      typeof rec.total !== 'number' ||
+      !Number.isFinite(rec.total)
+    ) {
+      throw new Error('Invalid search section entry fields')
+    }
+    if (!Object.prototype.hasOwnProperty.call(SEARCH_TYPES, rec.entityType)) {
+      continue
+    }
+    const entityType = rec.entityType as SearchEntityType
+    out.push({
+      entityType,
+      title: SEARCH_TYPES[entityType].label,
+      total: rec.total,
+      data: dedupeSearchHits(rec.items),
+    })
+  }
+  return out
+}
 
 /**
  * Normalizes legacy `{ data: [...] }` envelopes to `{ items: [...] }` while
@@ -69,16 +122,38 @@ export function useSearchLogic() {
     }
   }, [params.category, params.entityType])
 
-  // Numeric, Condition & Location Filters from URL params or local state
+  // Numeric, Condition, ListingType & Location Filters from URL params or local state
   const minPrice = params.minPrice ? Number(params.minPrice) : undefined
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined
   const condition = params.condition as string | undefined
+  const listingType = params.listingType as string | undefined
   const governorateId = params.governorateId ? Number(params.governorateId) : undefined
+  const wilayaId =
+    governorateId !== undefined && params.wilayaId ? Number(params.wilayaId) : undefined
 
-  // Active filter chips (excluding search text): the badge number is chips.length (D-451 §1)
+  const { wilayas } = useFilterLocations(
+    governorateId !== undefined && wilayaId !== undefined ? governorateId : undefined,
+    false
+  )
+  const wilayaName = useMemo(
+    () => (wilayaId !== undefined ? wilayas.find((w) => w.id === wilayaId)?.nameAr : undefined),
+    [wilayas, wilayaId]
+  )
+
+  // Active filter chips (excluding search text): the badge number is chips.length (D-451 §1, D-453 §5)
   const activeChips = useMemo(
-    () => buildSearchActiveChips({ category, minPrice, maxPrice, condition, governorateId }),
-    [category, minPrice, maxPrice, condition, governorateId]
+    () =>
+      buildSearchActiveChips({
+        category,
+        minPrice,
+        maxPrice,
+        condition,
+        listingType,
+        governorateId,
+        wilayaId,
+        wilayaName,
+      }),
+    [category, minPrice, maxPrice, condition, listingType, governorateId, wilayaId, wilayaName]
   )
   const activeFiltersCount = activeChips.length
 
@@ -89,10 +164,11 @@ export function useSearchLogic() {
       category !== ALL_SEARCH_TAB_ID ||
       minPrice !== undefined ||
       maxPrice !== undefined ||
-      (condition && condition !== 'ALL') ||
+      (condition && condition !== 'ALL' && supportsSearchFilter(category, 'condition')) ||
+      (listingType && listingType !== 'ALL' && supportsSearchFilter(category, 'listingType')) ||
       governorateId !== undefined
     )
-  }, [query, category, minPrice, maxPrice, condition, governorateId])
+  }, [query, category, minPrice, maxPrice, condition, listingType, governorateId])
 
   // Autocomplete Query
   const shouldFetchAutocomplete = Boolean(query.trim().length >= 2 && query !== debouncedQuery)
@@ -127,8 +203,9 @@ export function useSearchLogic() {
 
   // Map category to API entityType
   const resolvedEntityType: EntityType | undefined = useMemo(() => entityTypeForTab(category), [category])
+  const isSectionsView = category === ALL_SEARCH_TAB_ID
 
-  // Main Infinite Search Query
+  // Main Search Query («الكل» uses view=sections; single vertical uses infinite paging)
   const {
     data,
     isLoading,
@@ -140,19 +217,24 @@ export function useSearchLogic() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: [...searchQueryKeys.results(), debouncedQuery, resolvedEntityType, minPrice, maxPrice, condition, governorateId, sortBy],
+    queryKey: isSectionsView
+      ? [...searchQueryKeys.sections(), debouncedQuery, minPrice, maxPrice, condition, listingType, governorateId, wilayaId, sortBy]
+      : [...searchQueryKeys.results(), debouncedQuery, resolvedEntityType, minPrice, maxPrice, condition, listingType, governorateId, wilayaId, sortBy],
     queryFn: async ({ pageParam = 1 }) => {
-      const searchParams: SearchParams = {
-        page: pageParam,
-        limit: 20,
-        sortBy,
+      const searchParams: SearchParams = { sortBy }
+
+      if (isSectionsView) {
+        searchParams.view = 'sections'
+      } else {
+        searchParams.page = pageParam
+        searchParams.limit = 20
+        if (resolvedEntityType) {
+          searchParams.entityType = resolvedEntityType
+        }
       }
 
       if (debouncedQuery.trim()) {
         searchParams.q = debouncedQuery.trim()
-      }
-      if (resolvedEntityType) {
-        searchParams.entityType = resolvedEntityType
       }
       if (minPrice !== undefined) {
         searchParams.minPrice = minPrice
@@ -160,15 +242,35 @@ export function useSearchLogic() {
       if (maxPrice !== undefined) {
         searchParams.maxPrice = maxPrice
       }
-      if (condition && condition !== 'ALL') {
+      if (condition && condition !== 'ALL' && supportsSearchFilter(category, 'condition')) {
         searchParams.condition = condition
+      }
+      if (listingType && listingType !== 'ALL' && supportsSearchFilter(category, 'listingType')) {
+        searchParams.listingType = listingType
       }
       if (governorateId !== undefined) {
         searchParams.governorateId = governorateId
+        if (wilayaId !== undefined) {
+          searchParams.wilayaId = wilayaId
+        }
       }
 
       const res = await searchApi.search(searchParams)
       const raw = res.data
+
+      if (isSectionsView) {
+        const allSections = parseSearchSectionsEnvelope(raw)
+        const nonEmptySections = allSections.filter((sec) => sec.data.length > 0)
+        const total = allSections.reduce((sum, sec) => sum + sec.total, 0)
+        return {
+          items: [] as SearchHit[],
+          sections: nonEmptySections,
+          page: 1,
+          total,
+          totalPages: 1,
+        }
+      }
+
       const parsed = parseListEnvelope<any>(normalizeSearchEnvelope(raw))
       const items = parsed.items
       const rawRecord =
@@ -192,12 +294,14 @@ export function useSearchLogic() {
 
       return {
         items,
+        sections: undefined as SearchSection[] | undefined,
         page: pageParam,
         total,
         totalPages,
       }
     },
     getNextPageParam: (lastPage) => {
+      if (isSectionsView) return undefined
       if (lastPage.page < lastPage.totalPages) {
         return lastPage.page + 1
       }
@@ -208,16 +312,22 @@ export function useSearchLogic() {
     staleTime: 30 * 1000,
   })
 
-  // Flattened results list, de-duplicated by `${entityType}:${id}` across pages
+  // Flattened results list for single-vertical tabs, de-duplicated by `${entityType}:${id}` across pages
   const results = useMemo(() => {
-    if (!data?.pages) return []
+    if (isSectionsView || !data?.pages) return []
     return dedupeSearchHits(data.pages.flatMap(page => page.items))
-  }, [data])
+  }, [isSectionsView, data])
+
+  const sections = useMemo(() => {
+    if (!isSectionsView) return []
+    return data?.pages?.[0]?.sections ?? []
+  }, [isSectionsView, data])
 
   const totalResultsCount = useMemo(() => {
     if (!data?.pages?.[0]) return 0
+    if (isSectionsView) return data.pages[0].total
     return data.pages[0].total || results.length
-  }, [data, results.length])
+  }, [data, isSectionsView, results.length])
 
   // Handle Search Submission (Save to History)
   const submitSearch = useCallback((termToSubmit?: string) => {
@@ -250,9 +360,12 @@ export function useSearchLogic() {
     })
   }, [])
 
-  const removeSingleFilter = useCallback((filterKey: 'minPrice' | 'maxPrice' | 'condition' | 'governorateId') => {
+  const removeSingleFilter = useCallback((filterKey: Exclude<SearchChipKey, 'category'>) => {
     const newParams = { ...params }
     delete newParams[filterKey]
+    if (filterKey === 'governorateId') {
+      delete newParams.wilayaId
+    }
     router.replace({
       pathname: '/(tabs)/search',
       params: newParams,
@@ -270,10 +383,14 @@ export function useSearchLogic() {
     minPrice,
     maxPrice,
     condition,
+    listingType,
     governorateId,
+    wilayaId,
     activeChips,
     activeFiltersCount,
     hasActiveCriteria,
+    isSectionsView,
+    sections,
     autocompleteSuggestions,
     isFetchingAutocomplete,
     isAutocompleteError,

@@ -8,6 +8,7 @@ import type { SearchParams } from '../api/search'
  */
 export const searchQueryKeys = {
   results: () => ['search-results'] as const,
+  sections: () => ['search-results', 'sections'] as const,
   autocomplete: () => ['search-autocomplete'] as const,
   /** limit=1 count probe used by the filters sheet apply label. */
   resultsCount: (params: SearchParams) => ['search-results', 'count', params] as const,
