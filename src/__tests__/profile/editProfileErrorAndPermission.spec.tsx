@@ -3,6 +3,8 @@ import * as ImagePicker from 'expo-image-picker'
 import { useEditProfile } from '../../hooks/useEditProfile'
 import { mapProfileBackendErrors } from '../../utils/profileValidation'
 import { usersApi } from '../../api/users'
+import { uploadsApi } from '../../api/uploads'
+import * as imageUploadModule from '../../utils/imageUpload'
 import { locationsApi } from '../../api/locations'
 import { toastService } from '../../store/toastStore'
 import { useAuthStore } from '../../store/authStore'
@@ -286,6 +288,44 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
         kind: 'error',
         title: expect.stringContaining('وصلت للحد اليومي'),
       })
+    })
+
+    it('prepares local avatar via prepareImageForUpload before uploading', async () => {
+      jest
+        .spyOn(requestPermissionModule, 'requestPermission')
+        .mockResolvedValueOnce({ granted: true, status: 'granted', canAskAgain: true })
+      const prepareSpy = jest
+        .spyOn(imageUploadModule, 'prepareImageForUpload')
+        .mockResolvedValueOnce('file:///resized/avatar.jpg')
+      ;(ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
+        canceled: false,
+        assets: [{ uri: 'file:///raw/avatar.png', width: 2400, height: 1800 }],
+      })
+      ;(uploadsApi.single as jest.Mock).mockResolvedValueOnce({
+        data: { url: 'https://cdn.souqone.om/avatar-resized.jpg' },
+      })
+      ;(usersApi.updateProfile as jest.Mock).mockResolvedValueOnce({
+        data: { id: 'u-123', avatar: 'https://cdn.souqone.om/avatar-resized.jpg' },
+      })
+
+      const { result } = await renderHook(() => useEditProfile())
+
+      await act(async () => {
+        await result.current.pickFromGallery()
+      })
+
+      await act(async () => {
+        await result.current.handleSave()
+      })
+
+      expect(prepareSpy).toHaveBeenCalledWith('file:///raw/avatar.png')
+      expect(uploadsApi.single).toHaveBeenCalledTimes(1)
+      expect(usersApi.updateProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          avatarUrl: 'https://cdn.souqone.om/avatar-resized.jpg',
+        })
+      )
+      prepareSpy.mockRestore()
     })
   })
 })

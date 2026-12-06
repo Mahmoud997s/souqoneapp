@@ -17,6 +17,12 @@ import { Stepper } from '../../src/components/ui/Stepper'
 import { dialogService } from '../../src/store/dialogStore'
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
+import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import {
+  IMAGE_UPLOAD_CONCURRENCY,
+  prepareImageForUpload,
+  runWithConcurrency,
+} from '../../src/utils/imageUpload'
 
 const MAX_IMAGES = 10
 
@@ -69,18 +75,22 @@ export default function PostStep2Screen() {
 
     setUploading(true)
     try {
-      const uploaded: string[] = []
-      for (const asset of result.assets) {
-        const formData = new FormData()
-        formData.append('file', {
-          uri: asset.uri,
-          type: asset.mimeType ?? 'image/jpeg',
-          name: asset.fileName ?? 'photo.jpg',
-        } as any)
-        const res = await uploadsApi.single(formData)
-        const url = (res.data as any)?.url ?? (res.data as any)?.path
-        if (url) uploaded.push(url)
-      }
+      const results = await runWithConcurrency(
+        result.assets,
+        IMAGE_UPLOAD_CONCURRENCY,
+        async (asset) => {
+          const preparedAsset = await prepareImageForUpload(asset)
+          const filePayload = buildUploadFilePayload(preparedAsset, 'post')
+          if (!filePayload) return null
+
+          const formData = new FormData()
+          formData.append('file', filePayload as unknown as Blob)
+          const res = await uploadsApi.single(formData)
+          const resData = res.data as { url?: string; path?: string } | undefined
+          return resData?.url ?? resData?.path ?? null
+        }
+      )
+      const uploaded = results.filter((url): url is string => Boolean(url))
       set({ images: [...images, ...uploaded] })
     } catch {
       dialogService.alert('خطأ', 'فشل رفع الصور، يرجى المحاولة مجدداً')

@@ -12,6 +12,7 @@ import { GovernorateRef, WilayaRef } from '../types/location.types'
 import { Config } from '../constants/config'
 import { toastService } from '../store/toastStore'
 import { buildUploadFilePayload } from '../utils/fileUploadHelper'
+import { prepareImageForUpload } from '../utils/imageUpload'
 import {
   validateProfileForm,
   buildProfilePatch,
@@ -303,7 +304,8 @@ export function useEditProfile() {
           uploadedAvatarUrl = localAvatarUri
         } else {
           try {
-            const filePayload = buildUploadFilePayload(localAvatarUri, 'avatar')
+            const preparedAvatar = await prepareImageForUpload(localAvatarUri)
+            const filePayload = buildUploadFilePayload(preparedAvatar, 'avatar')
             if (filePayload) {
               const formData = new FormData()
               formData.append('file', filePayload as unknown as Blob)

@@ -17,6 +17,8 @@ import { logError } from '../../utils/safeLog'
 import { requestPermission, operatorAvatarPermissionAdapter } from '../../utils/requestPermission'
 import { getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 import { formatRtlPlaceholder } from '../../utils/wizardHelpers'
+import { buildUploadFilePayload } from '../../utils/fileUploadHelper'
+import { prepareImageForUpload } from '../../utils/imageUpload'
 
 export interface OperatorRoleStepProps {
   formData: OperatorWizardFormData
@@ -42,18 +44,11 @@ export function OperatorRoleStep({ formData, errors, onUpdateField }: OperatorRo
       if (!result.canceled && result.assets?.[0]?.uri) {
         setIsUploadingImage(true)
         const asset = result.assets[0]
-        const uri = asset.uri
-        const rawFilename = asset.fileName || uri.split('/').pop() || 'avatar.jpg'
-        const match = /\.(\w+)$/.exec(rawFilename)
-        const type = asset.mimeType || (match ? `image/${match[1]}` : 'image/jpeg')
-        const filename = rawFilename.includes('.') ? rawFilename : `${rawFilename}.${match ? match[1] : 'jpg'}`
+        const preparedAsset = await prepareImageForUpload(asset)
+        const filePayload = buildUploadFilePayload(preparedAsset, 'operator')
+        if (!filePayload) return
 
         const uploadData = new FormData()
-        const filePayload = {
-          uri,
-          name: filename,
-          type,
-        }
         uploadData.append('file', filePayload as unknown as Blob)
 
         const uploadRes = await uploadsApi.single(uploadData)

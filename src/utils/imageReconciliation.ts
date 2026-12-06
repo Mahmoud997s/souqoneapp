@@ -14,6 +14,7 @@
  */
 
 import { buildUploadFilePayload } from './fileUploadHelper'
+import { prepareImageForUpload } from './imageUpload'
 import { uploadsApi } from '../api/uploads'
 import { partsApi } from '../api/parts'
 import { logWarn } from './safeLog'
@@ -505,7 +506,8 @@ export const partsImageReconciliationAdapter: ImageReconciliationAdapter = {
   vertical: 'parts',
 
   uploadImage: async (imageInput, signal) => {
-    const filePayload = buildUploadFilePayload(imageInput, 'part')
+    const preparedInput = await prepareImageForUpload(imageInput)
+    const filePayload = buildUploadFilePayload(preparedInput, 'part')
     if (!filePayload) {
       throw new Error('بيانات الصورة غير صالحة للرفع')
     }

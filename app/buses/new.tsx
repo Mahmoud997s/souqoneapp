@@ -42,6 +42,11 @@ import { buildBusPayload } from '../../src/utils/busPayload'
 import { logWarn } from '../../src/utils/safeLog'
 import { reconcileEditSectionImages } from '../../src/utils/reconcileEditSectionImages'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import {
+  IMAGE_UPLOAD_CONCURRENCY,
+  prepareImageForUpload,
+  runWithConcurrency,
+} from '../../src/utils/imageUpload'
 import { isOptimisticLockError } from '../../src/hooks/listing-detail/useUpdateCarListing'
 import { mapBusBackendErrors } from '../../src/utils/wizardBackendErrors'
 
@@ -79,6 +84,10 @@ export default function NewBusListingScreen() {
   } = useBusWizardStore()
 
   const [isUploadingImages, setIsUploadingImages] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number }>({
+    done: 0,
+    total: 0,
+  })
   const [publishSuccess, setPublishSuccess] = useState<{
     busId: string
     isEdit: boolean
@@ -219,31 +228,55 @@ export default function NewBusListingScreen() {
       }
 
       if (data.images && data.images.length > 0) {
-        for (const img of data.images) {
+        const localCount = data.images.filter((img) => {
           const uri = typeof img === 'string' ? img : img.uri || img.url
-          if (!uri) continue
+          return Boolean(uri && !uri.startsWith('http://') && !uri.startsWith('https://'))
+        }).length
+        let completedLocal = 0
+        setUploadProgress({ done: 0, total: localCount })
 
-          if (uri.startsWith('http://') || uri.startsWith('https://')) {
-            finalImageUrls.push(uri)
-          } else {
-            const filePayload = buildUploadFilePayload(img, 'bus')
-            if (!filePayload) continue
+        const results = await runWithConcurrency(
+          data.images,
+          IMAGE_UPLOAD_CONCURRENCY,
+          async (img) => {
+            const uri = typeof img === 'string' ? img : img.uri || img.url
+            if (!uri) return { finalUrl: null as string | null, isNew: false }
+
+            if (uri.startsWith('http://') || uri.startsWith('https://')) {
+              return { finalUrl: uri, isNew: false }
+            }
+
+            const prepared = await prepareImageForUpload(img)
+            const filePayload = buildUploadFilePayload(prepared, 'bus')
+            if (!filePayload) {
+              completedLocal += 1
+              setUploadProgress({ done: completedLocal, total: localCount })
+              return { finalUrl: null as string | null, isNew: false }
+            }
 
             const uploadData = new FormData()
-            uploadData.append('file', filePayload as any)
+            uploadData.append('file', filePayload as unknown as Blob)
             const res = await uploadsApi.single(uploadData)
-            const url = (res.data as any)?.url ?? (res.data as any)?.path ?? (res as any)?.url
-            if (url) {
-              finalImageUrls.push(url)
-              newImageUrls.push(url)
-            }
+            const resData = res.data as { url?: string; path?: string } | undefined
+            const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+            completedLocal += 1
+            setUploadProgress({ done: completedLocal, total: localCount })
+            return { finalUrl: url, isNew: Boolean(url) }
+          }
+        )
+
+        for (const item of results) {
+          if (item.finalUrl) {
+            finalImageUrls.push(item.finalUrl)
+            if (item.isNew) newImageUrls.push(item.finalUrl)
           }
         }
       }
-    } catch (uploadErr: any) {
+    } catch (uploadErr: unknown) {
       logWarn('BusesNew:UploadImages', uploadErr)
       submitLockRef.current = false
-      if (uploadErr?.response?.status === 429) {
+      const errStatus = (uploadErr as { response?: { status?: number } })?.response?.status
+      if (errStatus === 429) {
         toastService.show({ kind: 'error', title: getPublishRateLimitErrorMessage(uploadErr) })
       } else {
         showPublishErrorDialog({
@@ -253,9 +286,11 @@ export default function NewBusListingScreen() {
         })
       }
       setIsUploadingImages(false)
+      setUploadProgress({ done: 0, total: 0 })
       return
     } finally {
       setIsUploadingImages(false)
+      setUploadProgress({ done: 0, total: 0 })
     }
 
     // 3. Prepare payload matching backend CreateBusListingDto
@@ -560,6 +595,11 @@ export default function NewBusListingScreen() {
 
         {/* ── STICKY FOOTER NAVIGATION ── */}
         <WizardStickyFooter paddingBottom={Math.max(insets.bottom, 12)}>
+          {isUploadingImages && uploadProgress.total > 0 ? (
+            <Text testID="bus-upload-progress-text" style={s.uploadProgressTxt}>
+              {`جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}`}
+            </Text>
+          ) : null}
           {currentStep > 1 ? (
             <View style={s.footerBtnGroup}>
               <AppButton
@@ -677,5 +717,14 @@ const s = StyleSheet.create({
   },
   prevBtn: {
     minWidth: 80,
+  },
+  uploadProgressTxt: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: Colors.primary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    marginBottom: Spacing.space2,
   },
 })
