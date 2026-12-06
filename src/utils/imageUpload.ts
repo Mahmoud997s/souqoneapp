@@ -4,13 +4,14 @@ import { logWarn } from './safeLog'
 export const MAX_UPLOAD_IMAGE_DIMENSION = 1600
 export const UPLOAD_IMAGE_JPEG_QUALITY = 0.7
 export const CAR_IMAGE_UPLOAD_CONCURRENCY = 3
+export const IMAGE_UPLOAD_CONCURRENCY = 3
 
 export interface UploadableImageAsset {
   uri?: string
   width?: number
   height?: number
-  mimeType?: string
-  fileName?: string
+  mimeType?: string | null
+  fileName?: string | null
 }
 
 export type UploadableImageInput = string | UploadableImageAsset
@@ -19,7 +20,7 @@ function isRemoteUri(uri: string): boolean {
   return uri.startsWith('http://') || uri.startsWith('https://')
 }
 
-function toJpegFileName(fileName?: string): string | undefined {
+function toJpegFileName(fileName?: string | null): string | undefined {
   if (!fileName) return undefined
   const dotIdx = fileName.lastIndexOf('.')
   const base = dotIdx > 0 ? fileName.slice(0, dotIdx) : fileName

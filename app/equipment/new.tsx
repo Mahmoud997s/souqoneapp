@@ -86,6 +86,10 @@ export default function NewEquipmentListingScreen() {
 
   const scrollViewRef = useWizardScrollToTop(currentStep)
   const [isUploadingImages, setIsUploadingImages] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number }>({
+    done: 0,
+    total: 0,
+  })
 
 
 
@@ -188,7 +192,8 @@ export default function NewEquipmentListingScreen() {
     try {
       const reconcileResult = await uploadAndReconcileEquipmentImages(
         formData.images,
-        formData.existingImages
+        formData.existingImages,
+        setUploadProgress
       )
       finalImageUrls = reconcileResult.finalImageUrls
       newImageUrls = reconcileResult.newImageUrls
@@ -201,9 +206,11 @@ export default function NewEquipmentListingScreen() {
         onRetry: executeSubmit,
       })
       setIsUploadingImages(false)
+      setUploadProgress({ done: 0, total: 0 })
       return
     } finally {
       setIsUploadingImages(false)
+      setUploadProgress({ done: 0, total: 0 })
     }
 
     // 2. Prepare payload matching backend CreateEquipmentListingDto exactly
@@ -498,6 +505,11 @@ export default function NewEquipmentListingScreen() {
 
         {/* ── STICKY FOOTER NAVIGATION ── */}
         <WizardStickyFooter paddingBottom={Math.max(insets.bottom, 12)}>
+          {isUploadingImages && uploadProgress.total > 0 ? (
+            <Text testID="equipment-upload-progress-text" style={s.uploadProgressTxt}>
+              {`جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}`}
+            </Text>
+          ) : null}
           {currentStep > 1 ? (
             <View style={s.footerBtnGroup}>
               <AppButton
@@ -607,6 +619,15 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  uploadProgressTxt: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: Colors.primary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    marginBottom: Spacing.space2,
   },
   prevBtn: {
     minWidth: 80,

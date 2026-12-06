@@ -40,6 +40,11 @@ import {
   validateStep,
 } from '../../src/hooks/useServiceValidation'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import {
+  IMAGE_UPLOAD_CONCURRENCY,
+  prepareImageForUpload,
+  runWithConcurrency,
+} from '../../src/utils/imageUpload'
 import { logWarn } from '../../src/utils/safeLog'
 import { showPublishErrorDialog } from '../../src/utils/publishErrorDialog'
 import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
@@ -97,6 +102,10 @@ export default function NewServiceListingScreen() {
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isUploadingImages, setIsUploadingImages] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number }>({
+    done: 0,
+    total: 0,
+  })
 
   const formLogic = useServiceFormLogic(formData, setField, setLocation)
 
@@ -253,33 +262,56 @@ export default function NewServiceListingScreen() {
       finalImageUrls = extractImageUrlsFromServiceFormData(formData.existingImages)
 
       if (formData.images && formData.images.length > 0) {
-        for (const img of formData.images) {
+        const localCount = formData.images.filter((img) => {
           const uri = typeof img === 'string' ? img : img.uri
-          if (!uri) continue
+          return Boolean(uri && !uri.startsWith('http://') && !uri.startsWith('https://'))
+        }).length
+        let completedLocal = 0
+        setUploadProgress({ done: 0, total: localCount })
 
-          if (uri.startsWith('http://') || uri.startsWith('https://')) {
-            finalImageUrls.push(uri)
-          } else {
+        const results = await runWithConcurrency(
+          formData.images,
+          IMAGE_UPLOAD_CONCURRENCY,
+          async (img) => {
+            const uri = typeof img === 'string' ? img : img.uri
+            if (!uri) return { finalUrl: null as string | null, isNew: false }
+
+            if (uri.startsWith('http://') || uri.startsWith('https://')) {
+              return { finalUrl: uri, isNew: false }
+            }
+
             try {
-              const filePayload = buildUploadFilePayload(img, 'service')
-              if (!filePayload) continue
+              const prepared = await prepareImageForUpload(img)
+              const filePayload = buildUploadFilePayload(prepared, 'service')
+              if (!filePayload) {
+                completedLocal += 1
+                setUploadProgress({ done: completedLocal, total: localCount })
+                return { finalUrl: null as string | null, isNew: false }
+              }
 
               const data = new FormData()
-              data.append('file', filePayload as any)
+              data.append('file', filePayload as unknown as Blob)
               const res = await uploadsApi.single(data)
-              const url = (res.data as any)?.url ?? (res.data as any)?.path ?? (res as any)?.url
-              if (url) {
-                finalImageUrls.push(url)
-                newImageUrls.push(url)
-              }
-            } catch (uploadErr: any) {
+              const resData = res.data as { url?: string; path?: string } | undefined
+              const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+              completedLocal += 1
+              setUploadProgress({ done: completedLocal, total: localCount })
+              return { finalUrl: url, isNew: Boolean(url) }
+            } catch (uploadErr: unknown) {
               logWarn('ServicesNew:UploadImage', uploadErr)
               throw uploadErr
             }
           }
+        )
+
+        for (const item of results) {
+          if (item.finalUrl) {
+            finalImageUrls.push(item.finalUrl)
+            if (item.isNew) newImageUrls.push(item.finalUrl)
+          }
         }
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       logWarn('ServicesNew:UploadBeforeSubmit', e)
       submitLockRef.current = false
       showPublishErrorDialog({
@@ -288,9 +320,11 @@ export default function NewServiceListingScreen() {
         onRetry: handleSubmit,
       })
       setIsUploadingImages(false)
+      setUploadProgress({ done: 0, total: 0 })
       return
     } finally {
       setIsUploadingImages(false)
+      setUploadProgress({ done: 0, total: 0 })
     }
 
     // 3. Prepare payload matching backend CreateServiceDto via extracted helper
@@ -583,6 +617,11 @@ export default function NewServiceListingScreen() {
 
         {/* ── STICKY FOOTER NAVIGATION ── */}
         <WizardStickyFooter paddingBottom={Math.max(insets.bottom, 12)}>
+          {isUploadingImages && uploadProgress.total > 0 ? (
+            <Text testID="service-upload-progress-text" style={s.uploadProgressTxt}>
+              {`جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}`}
+            </Text>
+          ) : null}
           {currentStep > 1 ? (
             <View style={s.footerBtnGroup}>
               <AppButton
@@ -700,5 +739,14 @@ const s = StyleSheet.create({
   },
   prevBtn: {
     minWidth: 80,
+  },
+  uploadProgressTxt: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: Colors.primary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    marginBottom: Spacing.space2,
   },
 })

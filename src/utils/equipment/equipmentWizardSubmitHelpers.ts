@@ -2,6 +2,12 @@ import { EquipmentFormData } from '../../types/equipmentForm.types'
 import { EquipmentListing } from '../../types/equipment.types'
 import { uploadsApi } from '../../api/uploads'
 import { buildUploadFilePayload } from '../fileUploadHelper'
+import {
+  IMAGE_UPLOAD_CONCURRENCY,
+  prepareImageForUpload,
+  runWithConcurrency,
+  type UploadableImageInput,
+} from '../imageUpload'
 import { logWarn } from '../safeLog'
 
 export interface UploadAndReconcileImagesResult {
@@ -9,12 +15,18 @@ export interface UploadAndReconcileImagesResult {
   newImageUrls: string[]
 }
 
+export interface UploadProgress {
+  done: number
+  total: number
+}
+
 /**
  * Uploads local images and reconciles with existing images for equipment wizard.
  */
 export async function uploadAndReconcileEquipmentImages(
-  images: any[] | undefined,
-  existingImages: any[] | undefined
+  images: Array<UploadableImageInput | { url?: string; uri?: string }> | undefined,
+  existingImages: Array<string | { url?: string; uri?: string }> | undefined,
+  onProgress?: (progress: UploadProgress) => void
 ): Promise<UploadAndReconcileImagesResult> {
   const finalImageUrls: string[] = []
   const newImageUrls: string[] = []
@@ -29,34 +41,58 @@ export async function uploadAndReconcileEquipmentImages(
 
   // Upload newly added local images
   if (images && images.length > 0) {
-    for (const img of images) {
-      if (typeof img === 'string' && (img.startsWith('http://') || img.startsWith('https://'))) {
-        finalImageUrls.push(img)
-      } else {
-        const uri = typeof img === 'string' ? img : img.uri
-        if (uri) {
-          if (uri.startsWith('http://') || uri.startsWith('https://')) {
-            finalImageUrls.push(uri)
-          } else {
-            try {
-              const filePayload = buildUploadFilePayload(img, 'equip')
-              if (!filePayload) continue
+    const localCount = images.filter((img) => {
+      const uri = typeof img === 'string' ? img : img.uri
+      return Boolean(uri && !uri.startsWith('http://') && !uri.startsWith('https://'))
+    }).length
+    let completedLocal = 0
+    onProgress?.({ done: 0, total: localCount })
 
-              const data = new FormData()
-              data.append('file', filePayload as any)
-              const res = await uploadsApi.single(data)
-              const resData = res.data as { url?: string; path?: string } | undefined
-              const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url
-              if (url) {
-                finalImageUrls.push(url)
-                newImageUrls.push(url)
-              }
-            } catch (uploadErr: unknown) {
-              logWarn('EquipmentNew:UploadImage', uploadErr)
-              throw uploadErr
-            }
-          }
+    const results = await runWithConcurrency(
+      images,
+      IMAGE_UPLOAD_CONCURRENCY,
+      async (img) => {
+        if (typeof img === 'string' && (img.startsWith('http://') || img.startsWith('https://'))) {
+          return { finalUrl: img, isNew: false }
         }
+
+        const uri = typeof img === 'string' ? img : img.uri
+        if (!uri) {
+          return { finalUrl: null as string | null, isNew: false }
+        }
+
+        if (uri.startsWith('http://') || uri.startsWith('https://')) {
+          return { finalUrl: uri, isNew: false }
+        }
+
+        try {
+          const prepared = await prepareImageForUpload(img as UploadableImageInput)
+          const filePayload = buildUploadFilePayload(prepared, 'equip')
+          if (!filePayload) {
+            completedLocal += 1
+            onProgress?.({ done: completedLocal, total: localCount })
+            return { finalUrl: null as string | null, isNew: false }
+          }
+
+          const data = new FormData()
+          data.append('file', filePayload as unknown as Blob)
+          const res = await uploadsApi.single(data)
+          const resData = res.data as { url?: string; path?: string } | undefined
+          const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+          completedLocal += 1
+          onProgress?.({ done: completedLocal, total: localCount })
+          return { finalUrl: url, isNew: Boolean(url) }
+        } catch (uploadErr: unknown) {
+          logWarn('EquipmentNew:UploadImage', uploadErr)
+          throw uploadErr
+        }
+      }
+    )
+
+    for (const item of results) {
+      if (item.finalUrl) {
+        finalImageUrls.push(item.finalUrl)
+        if (item.isNew) newImageUrls.push(item.finalUrl)
       }
     }
   }

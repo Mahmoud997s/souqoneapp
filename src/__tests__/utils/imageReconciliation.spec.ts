@@ -13,6 +13,8 @@ import {
   LEDGER_LIMITS,
   getUtf8ByteLength,
 } from '../../utils/imageReconciliation'
+import { uploadsApi } from '../../api/uploads'
+import * as imageUploadModule from '../../utils/imageUpload'
 
 describe('imageReconciliation utilities (S6 / D-243)', () => {
   describe('createEmptyLedger', () => {
@@ -340,6 +342,36 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
       expect(typeof partsImageReconciliationAdapter.attachImageUrl).toBe('function')
       expect(typeof partsImageReconciliationAdapter.deleteImage).toBe('function')
       expect(typeof partsImageReconciliationAdapter.fetchAttachedUrls).toBe('function')
+    })
+
+    it('uploadImage prepares image via prepareImageForUpload before calling uploadsApi.single', async () => {
+      const prepareSpy = jest
+        .spyOn(imageUploadModule, 'prepareImageForUpload')
+        .mockResolvedValueOnce({
+          uri: 'file:///resized/part.jpg',
+          fileName: 'part.jpg',
+          mimeType: 'image/jpeg',
+        })
+      const uploadSpy = jest
+        .spyOn(uploadsApi, 'single')
+        .mockResolvedValueOnce({ data: { url: 'https://cdn.souqone.om/part-1.jpg' } } as never)
+
+      const url = await partsImageReconciliationAdapter.uploadImage({
+        uri: 'file:///raw/part.png',
+        width: 2400,
+        height: 1800,
+      })
+
+      expect(prepareSpy).toHaveBeenCalledWith({
+        uri: 'file:///raw/part.png',
+        width: 2400,
+        height: 1800,
+      })
+      expect(uploadSpy).toHaveBeenCalledTimes(1)
+      expect(url).toBe('https://cdn.souqone.om/part-1.jpg')
+
+      prepareSpy.mockRestore()
+      uploadSpy.mockRestore()
     })
   })
 })
