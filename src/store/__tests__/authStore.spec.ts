@@ -139,3 +139,104 @@ describe('useAuthStore.initialize behavior matrix (D-465)', () => {
     expect(state.isLoading).toBe(false);
   });
 });
+
+describe('useAuthStore.revalidateSession behavior matrix (D-465r)', () => {
+  let secureStore: Record<string, string>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    secureStore = {};
+    (SecureStore.getItemAsync as jest.Mock).mockImplementation((key: string) =>
+      Promise.resolve(secureStore[key] ?? null),
+    );
+    (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
+    (AsyncStorage.setItem as jest.Mock).mockResolvedValue(undefined);
+    useAuthStore.setState({
+      user: null,
+      isLoggedIn: false,
+      isGuest: false,
+      isLoading: false,
+      sessionPendingRevalidate: false,
+      activeAuthScreen: null,
+    });
+  });
+
+  it('(a) offline start then foreground: restores user, sets isLoggedIn=true, clears sessionPendingRevalidate', async () => {
+    secureStore.accessToken = 'valid-token';
+    (authApi.me as jest.Mock).mockRejectedValueOnce(new Error('Network Error'));
+    await useAuthStore.getState().initialize();
+    expect(useAuthStore.getState().sessionPendingRevalidate).toBe(true);
+
+    const mockUser = { id: 'user-1', email: 'u@example.test', username: 'u1', role: 'USER' };
+    (authApi.me as jest.Mock).mockResolvedValueOnce({ data: { user: mockUser } });
+    await useAuthStore.getState().revalidateSession();
+
+    const state = useAuthStore.getState();
+    expect(authApi.me).toHaveBeenCalledTimes(2);
+    expect(state.isLoggedIn).toBe(true);
+    expect(state.user).toEqual(mockUser);
+    expect(state.sessionPendingRevalidate).toBe(false);
+  });
+
+  it('(b) still offline on foreground: keeps sessionPendingRevalidate=true and token without crashing', async () => {
+    secureStore.accessToken = 'valid-token';
+    useAuthStore.setState({ sessionPendingRevalidate: true });
+    (authApi.me as jest.Mock).mockRejectedValueOnce(new Error('Network Error'));
+
+    await expect(useAuthStore.getState().revalidateSession()).resolves.toBeUndefined();
+
+    const state = useAuthStore.getState();
+    expect(secureStore.accessToken).toBe('valid-token');
+    expect(state.isLoggedIn).toBe(false);
+    expect(state.user).toBeNull();
+    expect(state.sessionPendingRevalidate).toBe(true);
+  });
+
+  it('(c) 401 after refresh failure: interceptor clears token and revalidateSession clears sessionPendingRevalidate', async () => {
+    secureStore.accessToken = 'expired-token';
+    useAuthStore.setState({ sessionPendingRevalidate: true });
+    (authApi.me as jest.Mock).mockImplementationOnce(async () => {
+      delete secureStore.accessToken;
+      await clearAllUserData();
+      throw Object.assign(new Error('Unauthorized'), { response: { status: 401 } });
+    });
+
+    await useAuthStore.getState().revalidateSession();
+
+    const state = useAuthStore.getState();
+    expect(state.isLoggedIn).toBe(false);
+    expect(state.user).toBeNull();
+    expect(state.sessionPendingRevalidate).toBe(false);
+  });
+
+  it('(d) concurrent calls: guards in-flight request so authApi.me() is called only once', async () => {
+    secureStore.accessToken = 'valid-token';
+    useAuthStore.setState({ sessionPendingRevalidate: true });
+    const mockUser = { id: 'user-1', email: 'u@example.test', username: 'u1', role: 'USER' };
+    let resolveMe!: (val: unknown) => void;
+    (authApi.me as jest.Mock).mockImplementationOnce(
+      () => new Promise((resolve) => { resolveMe = resolve; }),
+    );
+
+    const p1 = useAuthStore.getState().revalidateSession();
+    const p2 = useAuthStore.getState().revalidateSession();
+    // Yield microtasks so SecureStore.getItemAsync resolves and authApi.me() is invoked
+    await Promise.resolve();
+    await Promise.resolve();
+    resolveMe({ data: { user: mockUser } });
+    await Promise.all([p1, p2]);
+
+    expect(authApi.me).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().isLoggedIn).toBe(true);
+    expect(useAuthStore.getState().sessionPendingRevalidate).toBe(false);
+  });
+
+  it('(e) sessionPendingRevalidate=false: does not call authApi.me()', async () => {
+    secureStore.accessToken = 'valid-token';
+    useAuthStore.setState({ sessionPendingRevalidate: false });
+
+    await useAuthStore.getState().revalidateSession();
+
+    expect(authApi.me).not.toHaveBeenCalled();
+  });
+});

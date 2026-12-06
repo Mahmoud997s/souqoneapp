@@ -52,7 +52,37 @@ interface AuthState {
   setGuest: (isGuest: boolean) => void
   logout: () => Promise<void>
   initialize: () => Promise<void>
+  revalidateSession: () => Promise<void>
   updateUser: (updates: Partial<User>) => void
+}
+
+let inFlightRevalidate: Promise<void> | null = null
+
+async function syncSessionUserFromMe(
+  set: (partial: Partial<AuthState>) => void,
+  logScope: string
+): Promise<void> {
+  try {
+    const res = await authApi.me()
+    const data = res.data as { user?: User } | User
+    const user = 'user' in data && data.user ? data.user : (data as User)
+    if (user?.id) {
+      await clearDraftsIfUserChanged(user.id)
+      await persistLastUserId(user.id)
+      set({ user, isLoggedIn: true, sessionPendingRevalidate: false })
+    }
+  } catch (error) {
+    logWarn(logScope, error)
+    // Preserve stored tokens on transient network/5xx failures without claiming isLoggedIn=true with user=null.
+    const stillHasToken = Boolean(
+      await SecureStore.getItemAsync('accessToken').catch(() => null)
+    )
+    set({
+      user: null,
+      isLoggedIn: false,
+      sessionPendingRevalidate: stillHasToken,
+    })
+  }
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -141,31 +171,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const token = await SecureStore.getItemAsync('accessToken')
       if (token) {
-        try {
-          const res = await authApi.me()
-          const data = res.data as { user?: User } | User
-          const user = 'user' in data && data.user ? data.user : (data as User)
-          if (user?.id) {
-            await clearDraftsIfUserChanged(user.id)
-            await persistLastUserId(user.id)
-            set({ user, isLoggedIn: true, sessionPendingRevalidate: false })
-          }
-        } catch (error) {
-          logWarn('authStore:InitializeMe', error)
-          // Preserve stored tokens on transient network/5xx failures without claiming isLoggedIn=true with user=null.
-          const stillHasToken = Boolean(
-            await SecureStore.getItemAsync('accessToken').catch(() => null)
-          )
-          set({
-            user: null,
-            isLoggedIn: false,
-            sessionPendingRevalidate: stillHasToken,
-          })
-        }
+        await syncSessionUserFromMe(set, 'authStore:InitializeMe')
       }
     } finally {
       set({ isLoading: false })
     }
+  },
+
+  revalidateSession: async () => {
+    if (!get().sessionPendingRevalidate) return
+    if (inFlightRevalidate) return inFlightRevalidate
+
+    inFlightRevalidate = (async () => {
+      try {
+        const token = await SecureStore.getItemAsync('accessToken')
+        if (!token) {
+          set({ user: null, isLoggedIn: false, sessionPendingRevalidate: false })
+          return
+        }
+        await syncSessionUserFromMe(set, 'authStore:RevalidateSession')
+      } finally {
+        inFlightRevalidate = null
+      }
+    })()
+
+    return inFlightRevalidate
   },
 
   updateUser: (updates) => {
