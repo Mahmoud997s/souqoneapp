@@ -31,6 +31,12 @@ import { Listing } from '../../src/types/listing.types'
 import { useCarWizardStore } from '../../src/store/carWizardStore'
 import { useCarFormLogic } from '../../src/hooks/useCarFormLogic'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import {
+  CAR_IMAGE_UPLOAD_CONCURRENCY,
+  prepareImageForUpload,
+  runWithConcurrency,
+  type UploadableImageInput,
+} from '../../src/utils/imageUpload'
 import { logWarn } from '../../src/utils/safeLog'
 import { invalidateCarListingQueries } from '../../src/utils/listing-detail/queryKeys'
 import { showPublishErrorDialog, handlePublishMutationError } from '../../src/utils/publishErrorDialog'
@@ -129,6 +135,10 @@ export default function NewCarListingScreen() {
   }
 
   const [isUploadingImages, setIsUploadingImages] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number }>({
+    done: 0,
+    total: 0,
+  })
   const submitLockRef = useRef<boolean>(false)
   const isSubmitting = isUploadingImages || createMutation.isPending || updateMutation.isPending
   const isEditMode = Boolean(formData.editMode)
@@ -193,37 +203,67 @@ export default function NewCarListingScreen() {
       finalImageUrls = extractImageUrlsFromCarFormData(formData.existingImages)
 
       if (formData.images && formData.images.length > 0) {
-        for (const img of formData.images) {
-          if (typeof img === 'string' && (img.startsWith('http://') || img.startsWith('https://'))) {
-            finalImageUrls.push(img)
-          } else {
-            const uri = typeof img === 'string' ? img : img.uri
-            if (uri) {
-              if (uri.startsWith('http://') || uri.startsWith('https://')) {
-                finalImageUrls.push(uri)
-              } else {
-                try {
-                  const filePayload = buildUploadFilePayload(img, 'car')
-                  if (!filePayload) continue
+        const resolvedUrls: Array<string | null> = new Array(formData.images.length).fill(null)
+        const localTasks: Array<{ idx: number; img: UploadableImageInput }> = []
 
-                  const data = new FormData()
-                  data.append('file', filePayload as any)
-                  const res = await uploadsApi.single(data)
-                  const url = (res.data as any)?.url ?? (res.data as any)?.path ?? (res as any)?.url
-                  if (url) {
-                    finalImageUrls.push(url)
-                    newImageUrls.push(url)
-                  }
-                } catch (uploadErr: any) {
-                  logWarn('CarsNew:UploadImage', uploadErr)
-                  throw uploadErr
+        formData.images.forEach((img, idx) => {
+          const uri = typeof img === 'string' ? img : img?.uri
+          if (!uri) return
+          if (uri.startsWith('http://') || uri.startsWith('https://')) {
+            resolvedUrls[idx] = uri
+          } else {
+            localTasks.push({ idx, img })
+          }
+        })
+
+        if (localTasks.length > 0) {
+          let doneCount = 0
+          setUploadProgress({ done: 0, total: localTasks.length })
+
+          const uploadedUrls = await runWithConcurrency(
+            localTasks,
+            CAR_IMAGE_UPLOAD_CONCURRENCY,
+            async ({ img }) => {
+              try {
+                const prepared = await prepareImageForUpload(img)
+                const filePayload = buildUploadFilePayload(prepared, 'car')
+                if (!filePayload) {
+                  doneCount += 1
+                  setUploadProgress({ done: doneCount, total: localTasks.length })
+                  return null
                 }
+
+                const data = new FormData()
+                data.append('file', filePayload as unknown as Blob)
+                const res = await uploadsApi.single(data)
+                const body = res as { data?: { url?: string; path?: string }; url?: string }
+                const url = body?.data?.url ?? body?.data?.path ?? body?.url ?? null
+                doneCount += 1
+                setUploadProgress({ done: doneCount, total: localTasks.length })
+                return url
+              } catch (uploadErr) {
+                logWarn('CarsNew:UploadImage', uploadErr)
+                throw uploadErr
               }
             }
+          )
+
+          localTasks.forEach((task, taskIdx) => {
+            const url = uploadedUrls[taskIdx]
+            if (url) {
+              resolvedUrls[task.idx] = url
+              newImageUrls.push(url)
+            }
+          })
+        }
+
+        for (const url of resolvedUrls) {
+          if (url) {
+            finalImageUrls.push(url)
           }
         }
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       logWarn('CarsNew:UploadBeforeSubmit', e)
       submitLockRef.current = false
       showPublishErrorDialog({
@@ -234,6 +274,7 @@ export default function NewCarListingScreen() {
       return
     } finally {
       setIsUploadingImages(false)
+      setUploadProgress({ done: 0, total: 0 })
     }
 
     // 2. Prepare payload matching backend CreateListingDto via extracted helper
@@ -516,6 +557,11 @@ export default function NewCarListingScreen() {
 
         {/* ── STICKY FOOTER NAVIGATION ── */}
         <WizardStickyFooter paddingBottom={Math.max(insets.bottom, 12)}>
+          {isUploadingImages && uploadProgress.total > 0 ? (
+            <Text testID="car-upload-progress-text" style={s.uploadProgressTxt}>
+              {`جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}`}
+            </Text>
+          ) : null}
           {currentStep > 1 ? (
             <View style={s.footerBtnGroup}>
               <AppButton
@@ -628,5 +674,14 @@ const s = StyleSheet.create({
   },
   prevBtn: {
     minWidth: 80,
+  },
+  uploadProgressTxt: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: Colors.primary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    marginBottom: Spacing.space2,
   },
 })

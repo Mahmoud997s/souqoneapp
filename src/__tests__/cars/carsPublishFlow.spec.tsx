@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import NewCarListingScreen from '../../../app/cars/new'
 import { listingsApi } from '../../api/listings'
+import { uploadsApi } from '../../api/uploads'
 import { carsApi } from '../../api/cars'
 import { router } from 'expo-router'
 import { useCarWizardStore } from '../../store/carWizardStore'
@@ -27,6 +28,18 @@ jest.mock('../../api/cars', () => ({
 jest.mock('../../api/uploads', () => ({
   uploadsApi: {
     single: jest.fn().mockResolvedValue({ data: { url: 'https://cdn.souqone.om/car1.jpg' } }),
+  },
+}))
+
+jest.mock('expo-image-manipulator', () => ({
+  SaveFormat: { JPEG: 'jpeg', PNG: 'png', WEBP: 'webp' },
+  ImageManipulator: {
+    manipulate: jest.fn((uri: string) => ({
+      resize: jest.fn().mockReturnThis(),
+      renderAsync: jest.fn().mockResolvedValue({
+        saveAsync: jest.fn().mockResolvedValue({ uri, width: 1600, height: 1200 }),
+      }),
+    })),
   },
 }))
 
@@ -200,5 +213,89 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
         title: 'وصلت للحد اليومي للنشر، جرّب غداً.',
       }))
     })
+  })
+
+  it('uploads local images in parallel (max 3 in-flight), displays progress, and preserves URL order', async () => {
+    let inFlight = 0
+    let maxInFlight = 0
+    let callSeq = 0
+    const deferreds: Array<{ idx: number; resolve: (val: unknown) => void }> = []
+
+    ;(uploadsApi.single as jest.Mock).mockImplementation(() => {
+      const idx = callSeq
+      callSeq += 1
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      return new Promise((resolve) => {
+        deferreds.push({
+          idx,
+          resolve: (val: unknown) => {
+            inFlight -= 1
+            resolve(val)
+          },
+        })
+      })
+    })
+    ;(listingsApi.create as jest.Mock).mockResolvedValueOnce({ data: { id: 'car-parallel-1' } })
+
+    const localImages = [0, 1, 2, 3, 4].map((i) => ({
+      uri: `file:///DCIM/car-${i}.jpg`,
+      width: 2400,
+      height: 1800,
+    }))
+
+    useCarWizardStore.setState({
+      currentStep: 5,
+      formData: {
+        ...useCarWizardStore.getState().formData,
+        ...validCarData,
+        existingImages: [{ id: 'ex-1', url: 'https://cdn.souqone.om/existing-0.jpg', isPrimary: true }],
+        images: localImages as unknown as typeof validCarData.images,
+      },
+    })
+
+    await renderScreen()
+
+    const submitBtn = await screen.findByTestId('car-wizard-submit-btn')
+    await act(async () => {
+      fireEvent.press(submitBtn)
+    })
+
+    // First 3 uploads should be in flight concurrently, and progress banner should be visible
+    await waitFor(() => {
+      expect(deferreds).toHaveLength(3)
+      expect(screen.getByTestId('car-upload-progress-text').props.children).toBe('جاري رفع الصور 0 من 5')
+    })
+    expect(maxInFlight).toBe(3)
+
+    // Resolve index 2 and 1 before 0 (out-of-order completion)
+    await act(async () => {
+      deferreds[2].resolve({ data: { url: 'https://cdn.souqone.om/uploaded-2.jpg' } })
+      deferreds[1].resolve({ data: { url: 'https://cdn.souqone.om/uploaded-1.jpg' } })
+    })
+
+    await waitFor(() => {
+      expect(deferreds).toHaveLength(5)
+    })
+
+    await act(async () => {
+      deferreds[4].resolve({ data: { url: 'https://cdn.souqone.om/uploaded-4.jpg' } })
+      deferreds[3].resolve({ data: { url: 'https://cdn.souqone.om/uploaded-3.jpg' } })
+      deferreds[0].resolve({ data: { url: 'https://cdn.souqone.om/uploaded-0.jpg' } })
+    })
+
+    await waitFor(() => {
+      expect(listingsApi.create).toHaveBeenCalledTimes(1)
+    })
+
+    const createPayload = (listingsApi.create as jest.Mock).mock.calls[0][0]
+    expect(createPayload.images).toEqual([
+      'https://cdn.souqone.om/existing-0.jpg',
+      'https://cdn.souqone.om/uploaded-0.jpg',
+      'https://cdn.souqone.om/uploaded-1.jpg',
+      'https://cdn.souqone.om/uploaded-2.jpg',
+      'https://cdn.souqone.om/uploaded-3.jpg',
+      'https://cdn.souqone.om/uploaded-4.jpg',
+    ])
   })
 })
