@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { I18nManager, Platform, StatusBar, Text, TextInput } from 'react-native'
+import { AppState, AppStateStatus, I18nManager, Platform, StatusBar, Text, TextInput } from 'react-native'
 import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams } from 'expo-router'
 import { resolveRedirect } from '../src/utils/listing-detail/safeRedirect'
 import {
@@ -88,6 +88,15 @@ export default function RootLayout() {
   useEffect(() => { 
     initialize()
     ChatSyncService.init(queryClient)
+  }, [])
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') {
+        void useAuthStore.getState().revalidateSession()
+      }
+    })
+    return () => subscription.remove()
   }, [])
 
   useEffect(() => {

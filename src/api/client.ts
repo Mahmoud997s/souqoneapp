@@ -107,6 +107,7 @@ export const AUTH_EXCLUDED_URLS = [
   '/auth/login',
   '/auth/signup',
   '/auth/google',
+  '/auth/apple',
   '/auth/refresh',
   '/auth/forgot-password',
   '/auth/reset-password',
