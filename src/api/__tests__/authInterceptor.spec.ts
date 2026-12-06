@@ -30,7 +30,7 @@ jest.mock('../../services/socket', () => ({
 }));
 
 // Import apiClient after mocks are set up
-import { apiClient } from '../client';
+import { apiClient, isAuthExcludedUrl } from '../client';
 import { toastService } from '../../store/toastStore';
 
 describe('Auth Interceptor & Token Refresh Mechanism', () => {
@@ -398,6 +398,26 @@ describe('Auth Interceptor & Token Refresh Mechanism', () => {
       title: 'مفيش اتصال بالإنترنت',
       dedupeKey: 'network-offline',
     });
+  });
+
+  it('11. should exclude /auth/apple (relative and full URL) and never trigger refresh or session-expired on 401', async () => {
+    expect(isAuthExcludedUrl('/auth/apple')).toBe(true);
+    expect(isAuthExcludedUrl('https://api.example.com/api/v1/auth/apple')).toBe(true);
+
+    apiClient.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+      throw new AxiosError('Unauthorized', '401', config, null, {
+        status: 401,
+        statusText: 'Unauthorized',
+        data: { message: 'Invalid Apple token' },
+        headers: {},
+        config,
+      });
+    };
+
+    await expect(apiClient.post('/auth/apple', { identityToken: 'bad' })).rejects.toThrow();
+    expect(axiosPostSpy).not.toHaveBeenCalled();
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(toastService.show).not.toHaveBeenCalled();
   });
 });
 
