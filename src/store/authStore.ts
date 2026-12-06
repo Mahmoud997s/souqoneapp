@@ -40,6 +40,7 @@ interface AuthState {
   isLoggedIn: boolean
   isGuest: boolean
   isLoading: boolean
+  sessionPendingRevalidate: boolean
   activeAuthScreen: ActiveAuthScreen
   setActiveAuthScreen: (screen: ActiveAuthScreen) => void
   setAuth: (
@@ -59,6 +60,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoggedIn: false,
   isGuest: false,
   isLoading: true,
+  sessionPendingRevalidate: false,
   activeAuthScreen: null,
 
   setActiveAuthScreen: (screen) => {
@@ -83,7 +85,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch (error) {
       logWarn('authStore:ClearBlocked', error)
     }
-    set({ user, isLoggedIn: true, isGuest: false })
+    set({ user, isLoggedIn: true, isGuest: false, sessionPendingRevalidate: false })
 
     const isSameActiveUser = Boolean(
       prevState.isLoggedIn && prevState.user?.id && prevState.user.id === user?.id
@@ -131,7 +133,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         logWarn('authStore:ResetTermsGateOnLogout', error)
       }
       await clearAllUserData()
-      set({ user: null, isLoggedIn: false, isGuest: false })
+      set({ user: null, isLoggedIn: false, isGuest: false, sessionPendingRevalidate: false })
     }
   },
 
@@ -139,7 +141,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const token = await SecureStore.getItemAsync('accessToken')
       if (token) {
-        set({ isLoggedIn: true })
         try {
           const res = await authApi.me()
           const data = res.data as { user?: User } | User
@@ -147,10 +148,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           if (user?.id) {
             await clearDraftsIfUserChanged(user.id)
             await persistLastUserId(user.id)
-            set({ user })
+            set({ user, isLoggedIn: true, sessionPendingRevalidate: false })
           }
         } catch (error) {
           logWarn('authStore:InitializeMe', error)
+          // Preserve stored tokens on transient network/5xx failures without claiming isLoggedIn=true with user=null.
+          const stillHasToken = Boolean(
+            await SecureStore.getItemAsync('accessToken').catch(() => null)
+          )
+          set({
+            user: null,
+            isLoggedIn: false,
+            sessionPendingRevalidate: stillHasToken,
+          })
         }
       }
     } finally {
