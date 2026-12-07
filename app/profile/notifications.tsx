@@ -332,7 +332,7 @@ export default function NotificationsScreen() {
     if (!item.isRead) {
       markRead(item.id)
     }
-    navigateFromNotification(item.data)
+    navigateFromNotification(item.data, { fallbackToList: false })
   }, [markRead])
 
   const handleDelete = useCallback((id: string) => {
