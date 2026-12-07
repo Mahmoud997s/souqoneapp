@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
+import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
 import { QueryClientContext } from '@tanstack/react-query'
 import { queryClient as appQueryClient } from '../../src/api/queryClient'
@@ -544,7 +545,9 @@ export default function SettingsScreen() {
         </View>
 
         {/* ── Version Info ── */}
-        <Text style={s.version}>سوق ون © الإصدار 1.0.0</Text>
+        <Text testID="settings-version-label" style={s.version}>
+          {`سوق ون © الإصدار ${Constants.expoConfig?.version ?? '1.0.0'}`}
+        </Text>
       </ScrollView>
     </View>
   )

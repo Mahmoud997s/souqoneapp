@@ -48,6 +48,15 @@ jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(),
 }))
 
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: {
+    expoConfig: {
+      version: '2.9.9',
+    },
+  },
+}))
+
 jest.mock('../../../src/store/authStore', () => ({
   useAuthStore: () => mockAuthState,
 }))
@@ -303,6 +312,16 @@ describe('D-335: SettingsScreen OAuth note, resolveHasPassword, local notif pref
       expect(getByTestId('settings-oauth-account-note')).toBeTruthy()
       expect(getByTestId('settings-blocked-users-row')).toBeTruthy()
       expect(getByText('حذف الحساب')).toBeTruthy()
+    })
+
+    it('renders app version dynamically from expo-constants (D-470)', async () => {
+      mockAuthState = {
+        user: { ...baseUser, hasPassword: true, hasGoogle: false, hasApple: false },
+        isGuest: false,
+        logout: mockLogout,
+      }
+      const { getByTestId } = await render(<SettingsScreen />)
+      expect(getByTestId('settings-version-label').props.children).toBe('سوق ون © الإصدار 2.9.9')
     })
   })
 })
