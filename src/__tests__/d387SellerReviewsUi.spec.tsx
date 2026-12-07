@@ -12,6 +12,7 @@ import { apiClient } from '../api/client'
 import ReviewsScreen from '../../app/reviews/[entityId]'
 import { toastService } from '../store/toastStore'
 import { Spacing } from '../constants/spacing'
+import { loginRoute } from '../navigation/listingRoutes'
 
 const mockRouterPush = jest.fn()
 let mockAuthUser: { id: string; username?: string } | null = { id: 'buyer-1', username: 'buyer' }
@@ -219,6 +220,28 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
 
       fireEvent.press(view.getByTestId('seller-rating-block-rate-btn'))
       expect(mockRouterPush).toHaveBeenCalledWith('/reviews/seller-99?type=USER&write=true')
+    })
+
+    it('redirects logged-out visitor to loginRoute with review target when pressing rate', async () => {
+      mockAuthUser = null
+      ;(apiClient.get as jest.Mock).mockResolvedValueOnce({
+        data: { averageRating: 4.5, reviewCount: 3 },
+      })
+      const Wrapper = makeWrapper()
+      const view = await render(
+        <Wrapper>
+          <SellerRatingBlock sellerId="seller-99" isOwner={false} />
+        </Wrapper>,
+      )
+
+      await waitFor(() => {
+        expect(view.getByTestId('seller-rating-block-rate-btn')).toBeTruthy()
+      })
+
+      fireEvent.press(view.getByTestId('seller-rating-block-rate-btn'))
+      expect(mockRouterPush).toHaveBeenCalledWith(
+        loginRoute('/reviews/seller-99?type=USER&write=true'),
+      )
     })
 
     it('wires SellerRatingBlock into all 5 main detail screens and leaves window-1 files untouched', () => {

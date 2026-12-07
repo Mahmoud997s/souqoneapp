@@ -28,6 +28,7 @@ import { usePublicProfile } from '../../src/hooks/useProfile'
 import { useSellerReviewSummary } from '../../src/hooks/listing-detail/useSellerReviewSummary'
 import { BLOCKED_USERS_QUERY_KEY } from '../../src/hooks/useModeration'
 import { loginRoute } from '../../src/navigation/listingRoutes'
+import { toExpoHref } from '../../src/components/auth/authRedirect'
 import { useAuthStore } from '../../src/store/authStore'
 import { toastService, type ActionSheetOption } from '../../src/store/toastStore'
 import { UnifiedCardItem } from '../../src/types/unified-card.types'
@@ -303,7 +304,7 @@ export default function PublicProfileScreen() {
                   router.push(loginRoute(target))
                   return
                 }
-                router.push(target)
+                router.push(toExpoHref(target))
               }
             : undefined
         }
