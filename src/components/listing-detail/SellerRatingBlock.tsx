@@ -11,6 +11,7 @@ import { RatingStars } from '../ui/RatingStars'
 import { useSellerReviewSummary } from '../../hooks/listing-detail/useSellerReviewSummary'
 import { useAuthStore } from '../../store/authStore'
 import { loginRoute } from '../../navigation/listingRoutes'
+import { toExpoHref } from '../auth/authRedirect'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
 export interface SellerRatingBlockProps {
@@ -58,7 +59,7 @@ export function SellerRatingBlock({
       router.push(loginRoute(target))
       return
     }
-    router.push(target)
+    router.push(toExpoHref(target))
   }
 
   return (

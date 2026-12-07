@@ -8,6 +8,7 @@ import { usePublicProfileCars } from '../hooks/public-profile/usePublicProfileCa
 import { chatApi } from '../api/chat'
 import { toastService } from '../store/toastStore'
 import { findNewestPublicProfileChatTarget } from '../utils/publicProfileChatTarget'
+import { loginRoute } from '../navigation/listingRoutes'
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ userId: 'seller-1' }),
@@ -268,5 +269,27 @@ describe('public profile route states', () => {
     expect(screen.getByText('بائع السوق')).toBeTruthy()
     expect(screen.getByText('14')).toBeTruthy()
     expect(screen.getByText('لا توجد سيارات حالياً')).toBeTruthy()
+  })
+
+  it('routes logged-in visitor to exact review path when pressing rate seller', async () => {
+    loadSellerProfile()
+    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+
+    await render(<PublicProfileScreen />)
+    fireEvent.press(screen.getByTestId('public-profile-rate-btn'))
+
+    expect(mockedRouter.push).toHaveBeenCalledWith('/reviews/seller-1?type=USER&write=true')
+  })
+
+  it('routes signed-out visitor to loginRoute with review target when pressing rate seller', async () => {
+    loadSellerProfile()
+    mockedUseAuthStore.mockReturnValue({ user: null, isLoading: false } as never)
+
+    await render(<PublicProfileScreen />)
+    fireEvent.press(screen.getByTestId('public-profile-rate-btn'))
+
+    expect(mockedRouter.push).toHaveBeenCalledWith(
+      loginRoute('/reviews/seller-1?type=USER&write=true'),
+    )
   })
 })
