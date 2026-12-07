@@ -10,6 +10,11 @@
       "**/*"
     ],
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "supportsTablet": false,
       "bundleIdentifier": "com.souqone.app",
       "usesAppleSignIn": true,
