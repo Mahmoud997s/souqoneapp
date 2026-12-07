@@ -16,7 +16,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { adminModerationApi } from '../../../src/api/adminModeration'
-import { AppHeader } from '../../../src/components/ui/AppHeader'
+import {
+  FloatingGlassTopBar,
+  getFloatingTopBarContentPaddingTop,
+} from '../../../src/components/navigation/FloatingGlassTopBar'
 import { EmptyState } from '../../../src/components/ui/EmptyState'
 import { SkeletonCard } from '../../../src/components/ui/SkeletonCard'
 import { AdminDirectModerationCard, AdminGuardView } from '../../../src/components/admin'
@@ -156,29 +159,45 @@ export default function AdminReportDetailScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       testID="admin-report-detail-screen"
     >
-      <AppHeader title="تفاصيل البلاغ" showBack />
+      <FloatingGlassTopBar
+        title="تفاصيل البلاغ"
+        topInset={insets.top}
+        onBack={() => router.back()}
+        testID="admin-report-detail-top-bar"
+        surfaceTestID="admin-report-detail-top-bar-surface"
+        backTestID="admin-report-detail-back"
+        spacerTestID="admin-report-detail-top-bar-spacer"
+      />
 
       {isLoading ? (
-        <View style={s.skeletonWrap} testID="admin-report-detail-loading">
+        <View
+          style={[s.skeletonWrap, { paddingTop: getFloatingTopBarContentPaddingTop(insets.top) }]}
+          testID="admin-report-detail-loading"
+        >
           <SkeletonCard fullWidth imageHeight={120} />
           <SkeletonCard fullWidth imageHeight={80} compactBody />
         </View>
       ) : isError || !data ? (
-        <EmptyState
-          testID="admin-report-detail-error"
-          icon="alert-circle-outline"
-          title="تعذّر تحميل تفاصيل البلاغ"
-          subtitle={getAdminModerationErrorMessage(error)}
-          actionLabel="إعادة المحاولة"
-          onAction={() => {
-            void refetch()
-          }}
-        />
+        <View style={{ flex: 1, paddingTop: getFloatingTopBarContentPaddingTop(insets.top) }}>
+          <EmptyState
+            testID="admin-report-detail-error"
+            icon="alert-circle-outline"
+            title="تعذّر تحميل تفاصيل البلاغ"
+            subtitle={getAdminModerationErrorMessage(error)}
+            actionLabel="إعادة المحاولة"
+            onAction={() => {
+              void refetch()
+            }}
+          />
+        </View>
       ) : (
         <ScrollView
           contentContainerStyle={[
             s.content,
-            { paddingBottom: Math.max(insets.bottom, Spacing.space4) + Spacing.space6 },
+            {
+              paddingTop: getFloatingTopBarContentPaddingTop(insets.top),
+              paddingBottom: Math.max(insets.bottom, Spacing.space4) + Spacing.space6,
+            },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

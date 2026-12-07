@@ -558,4 +558,73 @@ describe('D-413: Admin Entry, Guards, Reports List/Detail, Direct Hide/Restore, 
       })
     })
   })
+
+  describe('D-493 Part C: FloatingGlassTopBar across admin moderation screens', () => {
+    it('renders FloatingGlassTopBar on reports list with ADMIN-only trailing action and back handler', async () => {
+      ;(adminModerationApi.listReports as jest.Mock).mockResolvedValue({
+        data: { items: [], meta: { total: 0, page: 1, limit: 20, totalPages: 1 } },
+      })
+
+      useAuthStore.setState({ user: makeUser('ADMIN') })
+      const WrapperAdmin = createWrapper()
+      const adminScreen = await render(
+        <WrapperAdmin>
+          <AdminReportsScreen />
+        </WrapperAdmin>
+      )
+      expect(adminScreen.getByTestId('admin-reports-top-bar')).toBeTruthy()
+      expect(adminScreen.getByTestId('admin-reports-banned-terms-btn')).toBeTruthy()
+      await fireEvent.press(adminScreen.getByTestId('admin-reports-back'))
+      expect(mockBack).toHaveBeenCalledTimes(1)
+
+      await cleanup()
+      useAuthStore.setState({ user: makeUser('MODERATOR') })
+      const WrapperMod = createWrapper()
+      const modScreen = await render(
+        <WrapperMod>
+          <AdminReportsScreen />
+        </WrapperMod>
+      )
+      expect(modScreen.getByTestId('admin-reports-top-bar')).toBeTruthy()
+      expect(modScreen.getByTestId('admin-reports-top-bar-spacer')).toBeTruthy()
+      expect(modScreen.queryByTestId('admin-reports-banned-terms-btn')).toBeNull()
+    })
+
+    it('renders FloatingGlassTopBar on report details and banned terms with working back handler', async () => {
+      ;(adminModerationApi.getReportDetail as jest.Mock).mockResolvedValue({
+        data: makeReportDetail(),
+      })
+      ;(adminModerationApi.listBannedTerms as jest.Mock).mockResolvedValue({
+        data: { items: [], meta: { total: 0, page: 1, limit: 50, totalPages: 1 } },
+      })
+
+      useAuthStore.setState({ user: makeUser('ADMIN') })
+      const DetailWrapper = createWrapper()
+      const detailScreen = await render(
+        <DetailWrapper>
+          <AdminReportDetailScreen />
+        </DetailWrapper>
+      )
+      await waitFor(() => {
+        expect(detailScreen.getByTestId('admin-report-detail-top-bar')).toBeTruthy()
+      })
+      expect(detailScreen.getByTestId('admin-report-detail-top-bar-spacer')).toBeTruthy()
+      await fireEvent.press(detailScreen.getByTestId('admin-report-detail-back'))
+      expect(mockBack).toHaveBeenCalledTimes(1)
+
+      await cleanup()
+      const TermsWrapper = createWrapper()
+      const termsScreen = await render(
+        <TermsWrapper>
+          <AdminBannedTermsScreen />
+        </TermsWrapper>
+      )
+      await waitFor(() => {
+        expect(termsScreen.getByTestId('admin-banned-terms-top-bar')).toBeTruthy()
+      })
+      expect(termsScreen.getByTestId('admin-banned-terms-top-bar-spacer')).toBeTruthy()
+      await fireEvent.press(termsScreen.getByTestId('admin-banned-terms-back'))
+      expect(mockBack).toHaveBeenCalledTimes(2)
+    })
+  })
 })
