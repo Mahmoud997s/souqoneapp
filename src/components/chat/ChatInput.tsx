@@ -9,6 +9,11 @@ import { toastService } from '../../store/toastStore'
 import { VoiceRecorder } from './VoiceRecorder'
 import { CHAT_INPUT_BAR_HEIGHT } from '../../constants/bottomBarTokens'
 import { computeChatInputBottomPadding, useKeyboardVisible } from '../../hooks/useKeyboardVisible'
+import {
+  CHAT_DOCUMENT_PICKER_TYPES,
+  CHAT_UNSUPPORTED_FILE_ERROR_AR,
+} from '../../constants/chatMedia'
+import { isAllowedChatAttachment, validateChatMediaSize } from '../../utils/chatMediaUpload'
 
 export { CHAT_INPUT_BAR_HEIGHT }
 
@@ -102,13 +107,23 @@ export function ChatInput({ msgText, onChangeText, onSend, insetsBottom, replyPr
     setShowAttachCard(false)
     try {
       const res = await DocumentPicker.getDocumentAsync({
-        type: '*/*',
+        type: [...CHAT_DOCUMENT_PICKER_TYPES],
         copyToCacheDirectory: true,
       })
       if (!res.canceled && res.assets && res.assets.length > 0) {
+        const asset = res.assets[0]
+        if (!isAllowedChatAttachment(asset)) {
+          toastService.show({ kind: 'error', title: CHAT_UNSUPPORTED_FILE_ERROR_AR })
+          return
+        }
+        const sizeCheck = validateChatMediaSize(asset.size, asset.name || asset.uri, 'FILE')
+        if (!sizeCheck.valid) {
+          toastService.show({ kind: 'error', title: sizeCheck.reason })
+          return
+        }
         setImageUris([])
-        setFileUri(res.assets[0].uri)
-        setFileInfo({ name: res.assets[0].name, size: res.assets[0].size })
+        setFileUri(asset.uri)
+        setFileInfo({ name: asset.name, size: asset.size })
       }
     } catch {
       toastService.show({ kind: 'error', title: 'تعذّر اختيار الملف' })

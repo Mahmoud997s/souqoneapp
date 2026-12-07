@@ -25,3 +25,19 @@ export const CHAT_EXTENSION_MIME_MAP: Readonly<Record<string, string>> = {
   webm: 'audio/webm',
   wav: 'audio/wav',
 }
+
+export const CHAT_ALLOWED_MIME_TYPES: readonly string[] = [
+  ...Array.from(new Set(Object.values(CHAT_EXTENSION_MIME_MAP))),
+  'image/jpg',
+  'audio/x-m4a',
+  'audio/mp3',
+  'audio/x-wav',
+  'video/mp4',
+]
+
+export const CHAT_DOCUMENT_PICKER_TYPES: readonly string[] = Array.from(
+  new Set(Object.values(CHAT_EXTENSION_MIME_MAP)),
+)
+
+export const CHAT_UNSUPPORTED_FILE_ERROR_AR =
+  'نوع الملف غير مدعوم. يُسمح بالصور وملفات PDF والصوت فقط'
