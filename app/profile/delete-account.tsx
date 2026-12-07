@@ -1,9 +1,8 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
@@ -21,6 +20,7 @@ import { AppInput } from '../../src/components/ui/AppInput'
 import { GoogleIcon } from '../../src/components/ui/GoogleIcon'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
+import { WizardKeyboardScrollView } from '../../src/components/wizard/WizardKeyboardScrollView'
 import {
   FloatingGlassTopBar,
   getFloatingTopBarContentPaddingTop,
@@ -282,6 +282,7 @@ export default function DeleteAccountScreen() {
     )
   }
 
+  const actionBarRef = useRef<View | null>(null)
   const barBottom = computeDeleteAccountBarBottom(insets.bottom)
   const scrollPaddingTop = getFloatingTopBarContentPaddingTop(insets.top)
   const scrollPaddingBottom = computeDeleteAccountScrollPaddingBottom(insets.bottom)
@@ -290,6 +291,7 @@ export default function DeleteAccountScreen() {
     <KeyboardAvoidingView
       style={s.keyboardAvoid}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={0}
     >
       <View style={s.root}>
         {/* ── Floating Glass Top Bar (trailing actions omitted intentionally on destructive screen) ── */}
@@ -300,9 +302,11 @@ export default function DeleteAccountScreen() {
           onBack={() => router.back()}
         />
 
-        <ScrollView
+        <WizardKeyboardScrollView
           testID="delete-account-scroll"
           style={s.scrollView}
+          footerClearance={scrollPaddingBottom}
+          keepVisibleRef={actionBarRef}
           contentContainerStyle={[
             s.contentContainer,
             {
@@ -638,11 +642,12 @@ export default function DeleteAccountScreen() {
               </View>
             </>
           )}
-        </ScrollView>
+        </WizardKeyboardScrollView>
 
         {/* ── Pinned Glass Bottom Action Bar ── */}
         {!initialLoading && !initialError && (
           <View
+            ref={actionBarRef}
             testID="delete-account-action-bar-wrap"
             style={[s.pinnedBarWrap, { bottom: barBottom }]}
           >
