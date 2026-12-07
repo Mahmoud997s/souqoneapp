@@ -8,6 +8,12 @@ import ChatRoomScreen from '../../../app/chat/[id]'
 import { chatApi } from '../../api/chat'
 import { useChatMessagesStore } from '../../store/chatMessagesStore'
 import type { LocalMessage } from '../../hooks/useChatRoomLogic'
+import * as DocumentPicker from 'expo-document-picker'
+import { toastService } from '../../store/toastStore'
+import {
+  CHAT_DOCUMENT_PICKER_TYPES,
+  CHAT_UNSUPPORTED_FILE_ERROR_AR,
+} from '../../constants/chatMedia'
 
 let mockInsetsTop = 44
 let mockSocketConnected = true
@@ -172,5 +178,39 @@ describe('D-398 — Chat Room Empty State & Composer Controls', () => {
 
     await waitFor(() => expect(getByTestId('chat-connection-banner')).toBeTruthy(), { timeout: 10000 })
     expect(getByText('لا يوجد اتصال، قد تفشل الرسائل ويمكنك إعادة المحاولة')).toBeTruthy()
+  })
+
+  it('8. narrows DocumentPicker to images/voice/PDF and shows Arabic error for disallowed files', async () => {
+    const getDocMock = DocumentPicker.getDocumentAsync as jest.Mock
+    getDocMock.mockResolvedValueOnce({
+      canceled: false,
+      assets: [
+        {
+          uri: 'file:///tmp/contract.docx',
+          name: 'contract.docx',
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          size: 1024,
+        },
+      ],
+    })
+    const showSpy = jest.spyOn(toastService, 'show')
+    const { getByTestId, queryByText } = await render(
+      <ChatInput msgText="" onChangeText={jest.fn()} onSend={jest.fn()} insetsBottom={0} />
+    )
+
+    fireEvent.press(getByTestId('chat_attach_btn'))
+    await waitFor(() => expect(getByTestId('chat-attach-document')).toBeTruthy())
+    await fireEvent.press(getByTestId('chat-attach-document'))
+
+    expect(getDocMock).toHaveBeenCalledWith({
+      type: [...CHAT_DOCUMENT_PICKER_TYPES],
+      copyToCacheDirectory: true,
+    })
+    expect(showSpy).toHaveBeenCalledWith({
+      kind: 'error',
+      title: CHAT_UNSUPPORTED_FILE_ERROR_AR,
+    })
+    expect(queryByText('contract.docx')).toBeNull()
+    showSpy.mockRestore()
   })
 })

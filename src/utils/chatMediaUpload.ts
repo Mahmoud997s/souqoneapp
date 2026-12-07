@@ -1,4 +1,8 @@
-import { CHAT_EXTENSION_MIME_MAP, CHAT_MEDIA_MAX_BYTES } from '../constants/chatMedia'
+import {
+  CHAT_ALLOWED_MIME_TYPES,
+  CHAT_EXTENSION_MIME_MAP,
+  CHAT_MEDIA_MAX_BYTES,
+} from '../constants/chatMedia'
 import type { LocalChatMessageType } from './chatMessageType'
 
 export type ChatMediaRuleKind = keyof typeof CHAT_MEDIA_MAX_BYTES
@@ -13,6 +17,24 @@ export function extractFileExtension(filenameOrUri: string): string {
 export function resolveChatUploadMime(filenameOrUri: string): string {
   const ext = extractFileExtension(filenameOrUri)
   return CHAT_EXTENSION_MIME_MAP[ext] ?? 'image/jpeg'
+}
+
+export function isAllowedChatAttachment(asset: {
+  mimeType?: string | null
+  name?: string | null
+  uri?: string | null
+}): boolean {
+  const normalizedMime = asset.mimeType?.split(';')[0]?.trim().toLowerCase() ?? ''
+  if (normalizedMime && normalizedMime !== 'application/octet-stream') {
+    if (!CHAT_ALLOWED_MIME_TYPES.includes(normalizedMime)) {
+      return false
+    }
+  }
+  const ext = extractFileExtension(asset.name || asset.uri || '')
+  if (ext) {
+    return Boolean(CHAT_EXTENSION_MIME_MAP[ext])
+  }
+  return Boolean(normalizedMime && CHAT_ALLOWED_MIME_TYPES.includes(normalizedMime))
 }
 
 export function getChatMediaMaxBytes(
