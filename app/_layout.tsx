@@ -19,6 +19,7 @@ import { useAuthStore } from '../src/store/authStore'
 import { useBlockedStore } from '../src/store/blockedStore'
 import { isChatPushNotification, registerForPushNotifications } from '../src/services/notifications'
 import { navigateFromNotification } from '../src/utils/notificationRouter'
+import { installNavigationGuard } from '../src/navigation/navigationGuard'
 import { usersApi } from '../src/api/users'
 import { NavVisibilityProvider } from '../src/context/NavVisibilityContext'
 import { GlobalSocketHandler } from '../src/components/GlobalSocketHandler'
@@ -36,6 +37,7 @@ export { queryClient }
 
 configureReanimatedLogger({ level: ReanimatedLogLevel.warn, strict: false })
 enableFreeze(true)
+installNavigationGuard()
 
 SplashScreen.preventAutoHideAsync()
 

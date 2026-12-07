@@ -12,7 +12,10 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { AppHeader } from '../../src/components/ui/AppHeader'
+import {
+  FloatingGlassTopBar,
+  getFloatingTopBarContentPaddingTop,
+} from '../../src/components/navigation/FloatingGlassTopBar'
 import { EmptyState } from '../../src/components/ui/EmptyState'
 import { SkeletonCard } from '../../src/components/ui/SkeletonCard'
 import { AdminGuardView } from '../../src/components/admin'
@@ -159,26 +162,27 @@ export default function AdminReportsScreen() {
 
   return (
     <View style={s.root} testID="admin-reports-screen">
-      <AppHeader
+      <FloatingGlassTopBar
         title="إدارة البلاغات"
-        showBack
-        rightSlot={
-          admin ? (
-            <TouchableOpacity
-              style={s.headerTermsBtn}
-              onPress={() => router.push('/admin/banned-terms' as never)}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel="الكلمات المحظورة"
-              testID="admin-reports-banned-terms-btn"
-            >
-              <Ionicons name="ban-outline" size={18} color={Colors.error} />
-            </TouchableOpacity>
-          ) : undefined
+        topInset={insets.top}
+        onBack={() => router.back()}
+        testID="admin-reports-top-bar"
+        surfaceTestID="admin-reports-top-bar-surface"
+        backTestID="admin-reports-back"
+        spacerTestID="admin-reports-top-bar-spacer"
+        trailingAction={
+          admin
+            ? {
+                icon: 'ban-outline',
+                onPress: () => router.push('/admin/banned-terms' as never),
+                accessibilityLabel: 'الكلمات المحظورة',
+                testID: 'admin-reports-banned-terms-btn',
+              }
+            : undefined
         }
       />
 
-      <View style={s.filtersWrap}>
+      <View style={[s.filtersWrap, { paddingTop: getFloatingTopBarContentPaddingTop(insets.top) }]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -311,12 +315,6 @@ const s = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: Colors.surfaceAlt,
-  },
-  headerTermsBtn: {
-    minWidth: Spacing.touch,
-    minHeight: Spacing.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   filtersWrap: {
     backgroundColor: Colors.surface,

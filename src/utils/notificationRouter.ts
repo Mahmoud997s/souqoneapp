@@ -1,4 +1,13 @@
-import { router } from 'expo-router'
+import { router, type Href } from 'expo-router'
+
+export type NotificationRoute =
+  | string
+  | { pathname: '/admin/reports/[id]'; params: { id: string } }
+
+export interface NavigateFromNotificationOptions {
+  /** When false, do not push `/profile/notifications` if no route matched (prevents self-stacking when already on the list). Defaults to true. */
+  fallbackToList?: boolean
+}
 
 type NotificationData = {
   entityType?: string
@@ -10,6 +19,10 @@ type NotificationData = {
   applicationId?: string
   requestId?: string
   bookingId?: string
+  reportId?: string
+  openCount?: number
+  targetType?: string
+  reason?: string
 }
 
 /**
@@ -19,11 +32,17 @@ type NotificationData = {
  * these two callers in sync by always going through this function,
  * never duplicating routing logic in either caller.
  */
-export function routeForNotification(data: NotificationData | undefined): string | null {
+export function routeForNotification(
+  data: NotificationData | undefined
+): NotificationRoute | null {
   if (!data) return null
 
   // Legacy/explicit fields take priority where present — these are
   // still sent by some notification types alongside entityType
+  if (typeof data.openCount === 'number' && data.openCount > 1) return '/admin/reports'
+  if (data.reportId) {
+    return { pathname: '/admin/reports/[id]', params: { id: data.reportId } }
+  }
   if (data.roomId) return `/chat/${data.roomId}`
   if (data.conversationId) return `/chat/${data.conversationId}`
   if (data.jobId) return null
@@ -86,7 +105,15 @@ function routeForListingEntity(entityType: string | undefined, id: string): stri
  * a notification that goes nowhere should never look "broken" to the
  * user, it should at least land somewhere relevant.
  */
-export function navigateFromNotification(data: NotificationData | undefined) {
+export function navigateFromNotification(
+  data: NotificationData | undefined,
+  options?: NavigateFromNotificationOptions
+) {
   const path = routeForNotification(data)
-  router.push((path ?? '/profile/notifications') as any)
+  if (!path) {
+    if (options?.fallbackToList === false) return
+    router.push('/profile/notifications' as Href)
+    return
+  }
+  router.push(path as Href)
 }

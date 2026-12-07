@@ -12,10 +12,14 @@ import {
   View,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { adminModerationApi } from '../../src/api/adminModeration'
-import { AppHeader } from '../../src/components/ui/AppHeader'
+import {
+  FloatingGlassTopBar,
+  getFloatingTopBarContentPaddingTop,
+} from '../../src/components/navigation/FloatingGlassTopBar'
 import { EmptyState } from '../../src/components/ui/EmptyState'
 import { SkeletonCard } from '../../src/components/ui/SkeletonCard'
 import { AdminGuardView } from '../../src/components/admin'
@@ -51,6 +55,7 @@ const SEVERITY_FILTER_OPTIONS: readonly { value: BannedTermSeverity | undefined;
 
 export default function AdminBannedTermsScreen() {
   const insets = useSafeAreaInsets()
+  const router = useRouter()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
   const allowed = isAdmin(user?.role)
@@ -180,10 +185,18 @@ export default function AdminBannedTermsScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       testID="admin-banned-terms-screen"
     >
-      <AppHeader title="الكلمات المحظورة" showBack />
+      <FloatingGlassTopBar
+        title="الكلمات المحظورة"
+        topInset={insets.top}
+        onBack={() => router.back()}
+        testID="admin-banned-terms-top-bar"
+        surfaceTestID="admin-banned-terms-top-bar-surface"
+        backTestID="admin-banned-terms-back"
+        spacerTestID="admin-banned-terms-top-bar-spacer"
+      />
 
       {/* Add form */}
-      <View style={s.addCard}>
+      <View style={[s.addCard, { paddingTop: getFloatingTopBarContentPaddingTop(insets.top) }]}>
         <Text style={s.addTitle}>إضافة كلمة جديدة</Text>
         <TextInput
           style={[s.input, termError ? s.inputError : null]}
