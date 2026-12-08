@@ -28,7 +28,7 @@ describe('D-515 G5 My Listings fixes (N16, N17)', () => {
       categoryId: 'cars',
       entityType: 'car' as const,
       title: 'السيارات',
-      icon: 'car-sport-outline' as const,
+      icon: 'car-outline' as const,
     }
 
     const single = await render(
@@ -93,7 +93,7 @@ describe('D-515 G5 My Listings fixes (N16, N17)', () => {
   it('N17: PublicProfileTabs continues to render 5 tabs cleanly via shared GlassSegmentedTabs', async () => {
     const screen = await render(
       <PublicProfileTabs
-        counts={{ listings: 2, busListings: 1, equipmentListings: 0, spareParts: 4, carServices: 1 }}
+        counts={{ listings: 2, busListings: 1, equipmentListings: 0, spareParts: 4, carServices: 1, operatorListings: 0, driverJobs: 0 }}
         selected="car"
         onSelect={jest.fn()}
       />

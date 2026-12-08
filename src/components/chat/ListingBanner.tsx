@@ -100,7 +100,7 @@ function fmtPrice(
 
 const PILL_STYLES: Record<string, { label: string; bg: string; text: string }> = {
   SALE: { label: 'للبيع', bg: Colors.infoSoftBg, text: Colors.infoPrimary },
-  RENTAL: { label: 'للإيجار', bg: Colors.amberBg, text: Colors.amberText },
+  RENTAL: { label: 'للإيجار', bg: Colors.warningBg, text: Colors.amberText },
   WANTED: { label: 'مطلوب', bg: Colors.slateSubtleBg, text: Colors.slateText },
   SOLD: { label: 'تم البيع', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
 }

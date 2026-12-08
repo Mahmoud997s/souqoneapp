@@ -65,7 +65,7 @@ export function OAuthTermsModal({
         <LinearGradient
           colors={[Colors.consentGradientTop, Colors.chatHeaderBg, Colors.chatHeaderBg]}
           locations={[0, 0.28, 1]}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />
 
