@@ -4,7 +4,6 @@ import {
   BackHandler,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native'
@@ -14,6 +13,7 @@ import { AppButton } from '../../src/components/ui/AppButton'
 import { AuthLogoDisc } from '../../src/components/auth/AuthLogoDisc'
 import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
+import { OtpCodeInput } from '../../src/components/auth/OtpCodeInput'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
 import { resolvePostAuthTarget, toExpoHref } from '../../src/components/auth/authRedirect'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
@@ -31,7 +31,6 @@ import {
   resolveSafeAuthErrorMessage,
 } from '../../src/utils/authPayloads'
 import { AUTH_FIELD_LIMITS, validateOtp } from '../../src/utils/authValidation'
-import { normalizeDigits } from '../../src/utils/digits'
 import { resolveVerifiedSession } from '../../src/utils/verificationFlow'
 
 const OTP_LENGTH = AUTH_FIELD_LIMITS.otpLength
@@ -49,7 +48,6 @@ export default function VerifyEmailScreen() {
   const [timer, setTimer] = useState(RESEND_COOLDOWN_SECONDS)
   const [canResend, setCanResend] = useState(false)
 
-  const inputRefs = useRef<(TextInput | null)[]>(Array(OTP_LENGTH).fill(null))
   const doneRef = useRef(false)
   const submitBarRef = useRef<View>(null)
 
@@ -72,36 +70,6 @@ export default function VerifyEmailScreen() {
     const t = setTimeout(() => setTimer((v) => v - 1), 1000)
     return () => clearTimeout(t)
   }, [timer])
-
-  const handleChange = (val: string, idx: number) => {
-    const digits = normalizeDigits(val).replace(/[^0-9]/g, '')
-    if (digits.length > 1) {
-      const next = [...otp]
-      for (let offset = 0; offset < digits.length && idx + offset < OTP_LENGTH; offset++) {
-        next[idx + offset] = digits[offset]
-      }
-      setOtp(next)
-      if (error) setError('')
-      const nextFocus = Math.min(idx + digits.length, OTP_LENGTH - 1)
-      inputRefs.current[nextFocus]?.focus()
-      return
-    }
-
-    const digit = digits.slice(-1)
-    const next = [...otp]
-    next[idx] = digit
-    setOtp(next)
-    if (error) setError('')
-    if (digit && idx < OTP_LENGTH - 1) {
-      inputRefs.current[idx + 1]?.focus()
-    }
-  }
-
-  const handleKeyPress = (key: string, idx: number) => {
-    if (key === 'Backspace' && !otp[idx] && idx > 0) {
-      inputRefs.current[idx - 1]?.focus()
-    }
-  }
 
   const handleVerify = async () => {
     if (loading) return
@@ -192,6 +160,24 @@ export default function VerifyEmailScreen() {
   const timerStr = `${String(Math.floor(timer / 60)).padStart(2, '0')}:${String(timer % 60).padStart(2, '0')}`
   const displayEmail = pending?.email || email
 
+  const pinnedFooter = (
+    <TouchableOpacity
+      testID="verify-change-email-btn"
+      style={s.changeEmailTouch}
+      onPress={handleChangeEmail}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={AUTH_COPY.verify.changeEmail}
+    >
+      <Text
+        style={s.changeEmailTxt}
+        maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+      >
+        {AUTH_COPY.verify.changeEmail}
+      </Text>
+    </TouchableOpacity>
+  )
+
   return (
     <AuthScreenShell
       testID="verify-screen-shell"
@@ -199,6 +185,7 @@ export default function VerifyEmailScreen() {
       onBackPress={handleChangeEmail}
       contentAlignment="center"
       keyboardDismissMode="none"
+      pinnedFooter={pinnedFooter}
       keepVisibleRef={submitBarRef}
     >
       {(metrics) => (
@@ -233,41 +220,18 @@ export default function VerifyEmailScreen() {
             ) : null}
           </View>
 
-          <View style={s.otpRow} testID="verify-otp-row">
-            {otp.map((digit, i) => (
-              <TextInput
-                key={i}
-                ref={(r) => {
-                  inputRefs.current[i] = r
-                }}
-                testID={`verify-otp-box-${i}`}
-                style={[s.otpInput, digit ? s.otpFilled : null, error ? s.otpError : null]}
-                value={digit}
-                onChangeText={(v) => handleChange(v, i)}
-                onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, i)}
-                keyboardType="number-pad"
-                textContentType="oneTimeCode"
-                autoComplete="one-time-code"
-                editable={!loading}
-                maxLength={OTP_LENGTH}
-                selectTextOnFocus
-                accessibilityLabel={`${AUTH_COPY.verify.otpBoxAccessibilityPrefix} ${i + 1}`}
-                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-              />
-            ))}
-          </View>
-
-          {error ? (
-            <Text
-              testID="verify-error-text"
-              style={s.errorTxt}
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-            >
-              {error}
-            </Text>
-          ) : null}
+          <OtpCodeInput
+            digits={otp}
+            onChangeDigits={(next) => {
+              setOtp(next)
+              if (error) setError('')
+            }}
+            error={error}
+            disabled={loading}
+            testIDPrefix="verify-otp"
+            accessibilityPrefix={AUTH_COPY.verify.otpBoxAccessibilityPrefix}
+            errorTestID="verify-error-text"
+          />
 
           <GlassButtonBar ref={submitBarRef} testID="verify-submit-bar">
             <AppButton
@@ -310,22 +274,6 @@ export default function VerifyEmailScreen() {
                 {AUTH_COPY.verify.resendWaitPrefix} {timerStr}
               </Text>
             )}
-
-            <TouchableOpacity
-              testID="verify-change-email-btn"
-              style={s.changeEmailTouch}
-              onPress={handleChangeEmail}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={AUTH_COPY.verify.changeEmail}
-            >
-              <Text
-                style={s.changeEmailTxt}
-                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-              >
-                {AUTH_COPY.verify.changeEmail}
-              </Text>
-            </TouchableOpacity>
           </View>
         </View>
       )}
@@ -333,14 +281,9 @@ export default function VerifyEmailScreen() {
   )
 }
 
-/** Addendum F1 & F7 optical constants: 46x56 OTP boxes (radius 10, 22pt bold digit), ~22pt gap below row. */
+/** Addendum F1: subtitle line-height ~1.7x (14 * 1.7 = 24) and ~14pt optical top gap above title. */
 const SUBTITLE_LINE_HEIGHT = Math.round(Typography.bodyMd.fontSize * 1.7)
 const HERO_TITLE_EXTRA_TOP_MARGIN = 6
-const OTP_BOX_WIDTH = 46
-const OTP_BOX_HEIGHT = 56
-const OTP_BOX_RADIUS = 10
-const OTP_DIGIT_FONT_SIZE = 22
-const OTP_ROW_EXTRA_BOTTOM_GAP = 6
 
 const s = StyleSheet.create({
   hero: {
@@ -369,43 +312,6 @@ const s = StyleSheet.create({
     fontSize: Typography.bodyMd.fontSize,
     lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
     color: Colors.primaryStrong,
-    textAlign: 'center',
-  },
-  otpRow: {
-    flexDirection: 'row-reverse',
-    gap: Spacing.space2,
-    justifyContent: 'center',
-    marginBottom: OTP_ROW_EXTRA_BOTTOM_GAP,
-  },
-  otpInput: {
-    flex: 1,
-    minWidth: Spacing.touch,
-    maxWidth: OTP_BOX_WIDTH,
-    height: OTP_BOX_HEIGHT,
-    borderRadius: OTP_BOX_RADIUS,
-    borderWidth: 1,
-    borderColor: Colors.slateBorderStrong,
-    backgroundColor: Colors.surface,
-    textAlign: 'center',
-    fontFamily: Typography.headlineSm.fontFamily,
-    fontSize: OTP_DIGIT_FONT_SIZE,
-    lineHeight: lineHeightFor(OTP_DIGIT_FONT_SIZE),
-    color: Colors.text,
-  },
-  otpFilled: {
-    borderColor: Colors.primaryStrong,
-    backgroundColor: Colors.surface,
-  },
-  otpError: {
-    borderColor: Colors.error,
-    backgroundColor: Colors.dangerBg,
-  },
-  errorTxt: {
-    ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
-    color: Colors.error,
     textAlign: 'center',
   },
   resendArea: {

@@ -69,7 +69,7 @@ export function AuthScreenShell({
     : insets.top + metrics.sectionGap
 
   const contentPaddingBottom = stickyFooter
-    ? Math.max(insets.bottom, Spacing.space3) + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT + Spacing.space4
+    ? Math.max(insets.bottom, Spacing.space3) + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT
     : pinnedFooter
     ? Spacing.space3
     : Math.max(insets.bottom, Spacing.space4) +
@@ -99,7 +99,7 @@ export function AuthScreenShell({
         <WizardKeyboardScrollView
           testID={`${testID}-scroll`}
           style={s.flex}
-          footerClearance={stickyFooter ? WIZARD_STICKY_FOOTER_CONTENT_HEIGHT : 0}
+          footerClearance={0}
           keepVisibleRef={keepVisibleRef}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={keyboardDismissMode}

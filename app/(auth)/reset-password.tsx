@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { StyleSheet, Text, type TextInput, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, type TextInput, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { authApi } from '../../src/api/auth'
 import { AppButton } from '../../src/components/ui/AppButton'
@@ -7,6 +7,7 @@ import { AppInput } from '../../src/components/ui/AppInput'
 import { AuthLogoDisc } from '../../src/components/auth/AuthLogoDisc'
 import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
+import { OtpCodeInput } from '../../src/components/auth/OtpCodeInput'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
 import { useAuthFieldErrors } from '../../src/components/auth/useAuthFieldErrors'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
@@ -16,6 +17,7 @@ import { Spacing } from '../../src/constants/spacing'
 import { Typography, lineHeightFor } from '../../src/constants/typography'
 import {
   buildResetPasswordPayload,
+  buildVerifyEmailCode,
   extractAuthHttpError,
   resolveSafeAuthErrorMessage,
 } from '../../src/utils/authPayloads'
@@ -23,9 +25,11 @@ import { AUTH_FIELD_LIMITS, normalizeEmail, validateResetPassword } from '../../
 
 export default function ResetPasswordScreen() {
   const { email: paramEmail } = useLocalSearchParams<{ email?: string }>()
+  const decodedParamEmail = paramEmail ? decodeURIComponent(paramEmail) : ''
 
-  const [email, setEmail] = useState(paramEmail ? decodeURIComponent(paramEmail) : '')
-  const [code, setCode] = useState('')
+  const [email, setEmail] = useState(decodedParamEmail)
+  const [otpDigits, setOtpDigits] = useState<string[]>(Array(AUTH_FIELD_LIMITS.otpLength).fill(''))
+  const code = buildVerifyEmailCode(otpDigits)
   const submitBarRef = useRef<View>(null)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -35,7 +39,6 @@ export default function ResetPasswordScreen() {
   const { errors, setErrors, generalError, setGeneralError, clearFieldError } = useAuthFieldErrors()
   const [success, setSuccess] = useState(false)
 
-  const codeRef = useRef<TextInput>(null)
   const passwordRef = useRef<TextInput>(null)
   const confirmRef = useRef<TextInput>(null)
 
@@ -86,12 +89,24 @@ export default function ResetPasswordScreen() {
   }
 
   if (success) {
+    const successPinnedFooter = (
+      <GlassButtonBar testID="reset-success-login-bar">
+        <AppButton
+          testID="reset-success-login-btn"
+          title={AUTH_COPY.reset.successPrimaryButton}
+          onPress={() => router.replace('/(auth)/login')}
+          icon="log-in-outline"
+        />
+      </GlassButtonBar>
+    )
+
     return (
       <AuthScreenShell
         testID="reset-success-shell"
         topBarTitle={AUTH_COPY.reset.successTopBarTitle}
         onBackPress={() => router.replace('/(auth)/login')}
         contentAlignment="center"
+        pinnedFooter={successPinnedFooter}
       >
         {(metrics) => (
           <View style={{ gap: metrics.sectionGap }}>
@@ -116,26 +131,37 @@ export default function ResetPasswordScreen() {
                 {AUTH_COPY.reset.successSubtitle}
               </Text>
             </View>
-
-            <GlassButtonBar testID="reset-success-login-bar">
-              <AppButton
-                testID="reset-success-login-btn"
-                title={AUTH_COPY.reset.successPrimaryButton}
-                onPress={() => router.replace('/(auth)/login')}
-                icon="log-in-outline"
-              />
-            </GlassButtonBar>
           </View>
         )}
       </AuthScreenShell>
     )
   }
 
+  const pinnedFooter = (
+    <TouchableOpacity
+      testID="reset-login-link"
+      style={s.footerBtn}
+      onPress={() => router.replace('/(auth)/login')}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={`${AUTH_COPY.forgot.footerPrompt} ${AUTH_COPY.forgot.footerAction}`}
+    >
+      <Text
+        style={s.footerText}
+        maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+      >
+        {AUTH_COPY.forgot.footerPrompt}{' '}
+        <Text style={s.footerLink}>{AUTH_COPY.forgot.footerAction}</Text>
+      </Text>
+    </TouchableOpacity>
+  )
+
   return (
     <AuthScreenShell
       testID="reset-screen-shell"
       topBarTitle={AUTH_COPY.reset.topBarTitle}
       contentAlignment="center"
+      pinnedFooter={pinnedFooter}
       keepVisibleRef={submitBarRef}
     >
       {(metrics) => (
@@ -174,53 +200,52 @@ export default function ResetPasswordScreen() {
           ) : null}
 
           <View style={{ gap: metrics.fieldGap, marginTop: metrics.topFieldMargin }}>
-            <AppInput
-              testID="reset-email-input"
-              label={AUTH_COPY.reset.emailLabel}
-              labelStyle="notched"
-              iconRight="mail-outline"
-              value={email}
-              onChangeText={(v) => {
-                setEmail(v)
-                clearFieldError('email')
-              }}
-              placeholder={AUTH_COPY.reset.emailPlaceholder}
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              autoComplete="email"
-              autoCapitalize="none"
-              autoCorrect={false}
-              maxLength={AUTH_FIELD_LIMITS.emailMax}
-              editable={!loading}
-              returnKeyType="next"
-              onSubmitEditing={() => codeRef.current?.focus()}
-              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-              error={errors.email}
-            />
+            {decodedParamEmail ? (
+              <Text
+                testID="reset-email-readonly"
+                style={s.emailHighlight}
+                numberOfLines={1}
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+              >
+                {email}
+              </Text>
+            ) : (
+              <AppInput
+                testID="reset-email-input"
+                label={AUTH_COPY.reset.emailLabel}
+                labelStyle="notched"
+                iconRight="mail-outline"
+                value={email}
+                onChangeText={(v) => {
+                  setEmail(v)
+                  clearFieldError('email')
+                }}
+                placeholder={AUTH_COPY.reset.emailPlaceholder}
+                keyboardType="email-address"
+                textContentType="emailAddress"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect={false}
+                maxLength={AUTH_FIELD_LIMITS.emailMax}
+                editable={!loading}
+                returnKeyType="next"
+                maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+                error={errors.email}
+              />
+            )}
 
-            <AppInput
-              ref={codeRef}
-              testID="reset-code-input"
-              label={AUTH_COPY.reset.codeLabel}
-              labelStyle="notched"
-              iconRight="shield-checkmark-outline"
-              value={code}
-              onChangeText={(v) => {
-                setCode(v)
+            <OtpCodeInput
+              digits={otpDigits}
+              onChangeDigits={(next) => {
+                setOtpDigits(next)
                 clearFieldError('code')
               }}
-              placeholder={AUTH_COPY.reset.codePlaceholder}
-              keyboardType="number-pad"
-              textContentType="oneTimeCode"
-              autoComplete="one-time-code"
-              autoCapitalize="none"
-              autoCorrect={false}
-              maxLength={AUTH_FIELD_LIMITS.otpLength}
-              editable={!loading}
-              returnKeyType="next"
-              onSubmitEditing={() => passwordRef.current?.focus()}
-              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
               error={errors.code}
+              disabled={loading}
+              testIDPrefix="reset-otp"
+              accessibilityPrefix={AUTH_COPY.verify.otpBoxAccessibilityPrefix}
+              errorTestID="reset-code-error"
+              onCompleteLastDigit={() => passwordRef.current?.focus()}
             />
 
             <AppInput
@@ -330,5 +355,29 @@ const s = StyleSheet.create({
     lineHeight: lineHeightFor(Typography.labelMd.fontSize),
     color: Colors.error,
     textAlign: 'center',
+  },
+  emailHighlight: {
+    fontFamily: Typography.labelMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    color: Colors.primaryStrong,
+    textAlign: 'center',
+  },
+  footerBtn: {
+    minHeight: Spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footerText: {
+    ...RTLText,
+    fontFamily: Typography.bodyMd.fontFamily,
+    fontSize: Typography.bodyMd.fontSize,
+    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    color: Colors.textMuted,
+    textAlign: 'center',
+  },
+  footerLink: {
+    fontFamily: Typography.labelMd.fontFamily,
+    color: Colors.primaryStrong,
   },
 })
