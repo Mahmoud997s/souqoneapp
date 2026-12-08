@@ -50,8 +50,8 @@ const mockServiceData: ServiceDetailResponse = {
   createdAt: '2026-10-20T00:00:00.000Z',
   updatedAt: '2026-10-20T00:00:00.000Z',
   images: [
-    { id: 'img-1', url: 'https://cdn.souqone.app/srv1.jpg', isPrimary: true, order: 0 },
-    { id: 'img-2', url: 'https://cdn.souqone.app/srv2.jpg', isPrimary: false, order: 1 },
+    { id: 'img-1', url: 'https://cdn.example.com/srv1.jpg', isPrimary: true, order: 0 },
+    { id: 'img-2', url: 'https://cdn.example.com/srv2.jpg', isPrimary: false, order: 1 },
   ],
   user: {
     id: 'user-owner-123',
@@ -200,8 +200,8 @@ describe('Services Edit Flow (Phase 5)', () => {
       expect(state.formData.governorateNameAr).toBe('مسقط')
       expect(state.formData.wilayaNameAr).toBe('السيب')
       expect(state.formData.existingImages).toEqual([
-        { id: 'img-1', url: 'https://cdn.souqone.app/srv1.jpg' },
-        { id: 'img-2', url: 'https://cdn.souqone.app/srv2.jpg' },
+        { id: 'img-1', url: 'https://cdn.example.com/srv1.jpg' },
+        { id: 'img-2', url: 'https://cdn.example.com/srv2.jpg' },
       ])
 
       // Confirm that no version property is set anywhere

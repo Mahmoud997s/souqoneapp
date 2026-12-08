@@ -61,7 +61,7 @@ const mockFavoritesData = [
     category: 'cars',
     price: 6500,
     currency: 'OMR',
-    images: ['https://img.souqone.app/car1.jpg'],
+    images: ['https://img.example.com/car1.jpg'],
   },
 ]
 

@@ -491,7 +491,7 @@ describe('OperatorDetailScreen', () => {
     })
 
     expect(shareSpy).toHaveBeenCalledWith({
-      message: 'مشغل رافعة معتمد - سوق ون',
+      message: 'مشغل رافعة معتمد - سوق ون\nhttps://souqoneom.com/s/car/op-100',
     })
     shareSpy.mockRestore()
   })

@@ -102,18 +102,18 @@ export function buildListingShareUrl(entityType: string | null | undefined, id: 
   const normalized = normalizeListingEntityType(entityType)
   switch (normalized) {
     case 'BUS_LISTING':
-      return `https://souqone.app/buses/${id}`
+      return `https://souqoneom.com/s/bus/${id}`
     case 'EQUIPMENT_LISTING':
-      return `https://souqone.app/equipment/${id}`
+      return `https://souqoneom.com/s/equipment/${id}`
     case 'OPERATOR_LISTING':
-      return `https://souqone.app/equipment/operators/${id}`
+      return `https://souqoneom.com/s/operator/${id}`
     case 'SPARE_PART':
-      return `https://souqone.app/parts/${id}`
+      return `https://souqoneom.com/s/part/${id}`
     case 'CAR_SERVICE':
-      return `https://souqone.app/services/${id}`
+      return `https://souqoneom.com/s/service/${id}`
     case 'LISTING':
     default:
-      return `https://souqone.app/listings/${id}`
+      return `https://souqoneom.com/s/car/${id}`
   }
 }
 

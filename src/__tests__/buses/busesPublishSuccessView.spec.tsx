@@ -174,7 +174,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     alertSpy = jest.spyOn(toastService, 'show').mockImplementation(() => '')
 
     mockedUploadsSingle.mockResolvedValue({
-      data: { url: 'https://cdn.souqone.app/uploaded-bus-1.jpg' },
+      data: { url: 'https://cdn.example.com/uploaded-bus-1.jpg' },
     } as any)
     mockedBusesAddImages.mockResolvedValue({ data: { success: true } } as any)
   })
@@ -212,7 +212,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
 
     expect(screen.getByText('تم نشر إعلان الحافلة بنجاح!')).toBeTruthy()
     expect(mockedBusesAddImages).toHaveBeenCalledWith('bus-999', [
-      'https://cdn.souqone.app/uploaded-bus-1.jpg',
+      'https://cdn.example.com/uploaded-bus-1.jpg',
     ])
     expect(alertSpy).toHaveBeenCalledWith(expect.objectContaining({
       kind: 'success',

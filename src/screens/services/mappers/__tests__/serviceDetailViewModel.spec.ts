@@ -5,7 +5,7 @@ const sampleSellerUser = {
   id: 'seller-500',
   username: 'alofuq_om',
   displayName: 'كراج الأفق',
-  avatarUrl: 'https://img.souqone.app/avatar.jpg',
+  avatarUrl: 'https://img.example.com/avatar.jpg',
   isVerified: true,
   governorate: 'مسقط',
   createdAt: '2024-03-01T00:00:00.000Z',
@@ -55,7 +55,7 @@ describe('mapServiceDetailViewModel', () => {
     images: [
       {
         id: 'img-1',
-        url: 'https://img.souqone.app/s1.jpg',
+        url: 'https://img.example.com/s1.jpg',
         isPrimary: true,
         order: 0,
         carServiceId: 'srv-100',
@@ -63,7 +63,7 @@ describe('mapServiceDetailViewModel', () => {
       },
       {
         id: 'img-2',
-        url: 'https://img.souqone.app/s2.jpg',
+        url: 'https://img.example.com/s2.jpg',
         isPrimary: false,
         order: 1,
         carServiceId: 'srv-100',
@@ -121,8 +121,8 @@ describe('mapServiceDetailViewModel', () => {
 
     // Images
     expect(vm.images).toEqual([
-      'https://img.souqone.app/s1.jpg',
-      'https://img.souqone.app/s2.jpg',
+      'https://img.example.com/s1.jpg',
+      'https://img.example.com/s2.jpg',
     ])
     expect(vm.whatsappEnabled).toBe(true)
   })

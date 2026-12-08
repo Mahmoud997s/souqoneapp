@@ -69,6 +69,7 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/chat/[id]', kind: 'chat' },
 
   // Plain screens without persistent bottom bar
+  { pattern: '/s/[type]/[id]', kind: 'plain' },
   { pattern: '/account-blocked', kind: 'plain' },
   { pattern: '/forgot-password', kind: 'plain' },
   { pattern: '/login', kind: 'plain' },

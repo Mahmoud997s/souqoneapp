@@ -31,7 +31,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
       city: 'السيب',
       governorate: 'مسقط',
       isPremium: true,
-      images: ['https://img.souqone.app/eq1.jpg'],
+      images: ['https://img.example.com/eq1.jpg'],
     }
 
     const mappedItem = mapEquipmentToCard(rawBackendSaleEquipment)
@@ -88,7 +88,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
       withDriver: true,
       city: 'صحار',
       governorate: 'شمال الباطنة',
-      images: ['https://img.souqone.app/eq2.jpg'],
+      images: ['https://img.example.com/eq2.jpg'],
     }
 
     const mappedItem = {
