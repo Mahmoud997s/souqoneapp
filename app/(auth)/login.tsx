@@ -608,6 +608,10 @@ export default function LoginScreen() {
             }}
             onConfirm={handleConfirmOAuthTerms}
             onCancel={handleCancelOAuthTerms}
+            onCancelHome={() => {
+              handleCancelOAuthTerms()
+              router.replace('/(tabs)')
+            }}
           />
         </View>
       )}

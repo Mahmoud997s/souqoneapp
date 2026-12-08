@@ -14,8 +14,8 @@ export interface AgeConfirmationCheckboxProps {
   error?: string
   disabled?: boolean
   testIDPrefix: string
-  /** Surface tone behind the row (`Colors.surface` on Register, `Colors.surfaceAlt` inside OAuth modal). */
-  surfaceVariant?: 'page' | 'modal'
+  /** Surface tone behind the row (`Colors.surface` on Register, `Colors.surfaceAlt` inside OAuth modal, `plain` for borderless row). */
+  surfaceVariant?: 'page' | 'modal' | 'plain'
 }
 
 /**
@@ -35,8 +35,12 @@ export function AgeConfirmationCheckbox({
       <TouchableOpacity
         style={[
           s.row,
-          surfaceVariant === 'modal' ? s.rowModal : s.rowPage,
-          error ? s.rowError : null,
+          surfaceVariant === 'plain'
+            ? s.rowPlain
+            : surfaceVariant === 'modal'
+              ? s.rowModal
+              : s.rowPage,
+          surfaceVariant !== 'plain' && error ? s.rowError : null,
         ]}
         onPress={onToggle}
         disabled={disabled}
@@ -50,11 +54,18 @@ export function AgeConfirmationCheckbox({
           <View
             style={[
               s.box,
+              surfaceVariant === 'plain' ? s.boxPlain : null,
               checked ? s.boxChecked : null,
               error && !checked ? s.boxError : null,
             ]}
           >
-            {checked ? <Ionicons name="checkmark" size={16} color={Colors.white} /> : null}
+            {checked ? (
+              <Ionicons
+                name="checkmark"
+                size={surfaceVariant === 'plain' ? 14 : 16}
+                color={Colors.white}
+              />
+            ) : null}
           </View>
         </View>
         <View style={s.labelBlock}>
@@ -102,6 +113,14 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space2,
     backgroundColor: Colors.surfaceAlt,
   },
+  rowPlain: {
+    minHeight: Spacing.touch,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    borderWidth: 0,
+    borderRadius: 0,
+    backgroundColor: Colors.transparent,
+  },
   rowError: {
     borderColor: Colors.error,
     backgroundColor: Colors.dangerBg,
@@ -121,6 +140,10 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  boxPlain: {
+    width: 20,
+    height: 20,
   },
   boxChecked: {
     borderColor: Colors.primaryStrong,

@@ -240,6 +240,7 @@ export const Colors = {
   slateLavenderMuted:'#C3C6D6',
   amberBright:       '#F18B29',
   gray100Surface:    '#F3F4F6',
+  consentGradientTop:'#E6F1F6',
 } as const
 
 export const BrandColors = {
