@@ -111,14 +111,14 @@ describe('D-410: iOS store-readiness small changes', () => {
   })
 
   describe('app.json iOS permission plugins', () => {
-    it('configures expo-location for When-In-Use only with Always, Motion, and background disabled', () => {
+    it('configures expo-location for When-In-Use only with Always and background disabled and a bilingual Motion purpose string', () => {
       const opts = findPluginOptions('expo-location')
       expect(opts).toBeDefined()
       expect(hasArabicAndEnglish(opts?.locationWhenInUsePermission)).toBe(true)
       expect(String(opts?.locationWhenInUsePermission)).not.toMatch(/always/i)
       expect(opts?.locationAlwaysAndWhenInUsePermission).toBe(false)
       expect(opts?.locationAlwaysPermission).toBe(false)
-      expect(opts?.motionUsagePermission).toBe(false)
+      expect(hasArabicAndEnglish(opts?.motionUsagePermission)).toBe(true)
       expect(opts?.isIosBackgroundLocationEnabled).toBe(false)
     })
 
