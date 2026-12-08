@@ -146,7 +146,9 @@ export default function ChatRoomScreen() {
   const handleInitialListLoad = React.useCallback(() => {
     if (hasScrolledInitialRef.current || messagesLengthRef.current === 0) return
     hasScrolledInitialRef.current = true
-    if (!isScrollableContentRef.current) return
+    const hasMeasuredShortThread =
+      listHeightRef.current > 0 && contentHeightRef.current > 0 && !isScrollableContentRef.current
+    if (hasMeasuredShortThread) return
     scrollRef.current?.scrollToEnd({ animated: false })
   }, [scrollRef])
 
@@ -155,7 +157,9 @@ export default function ChatRoomScreen() {
     let rafId: number | null = null
 
     const sub = Keyboard.addListener(showEvent, () => {
-      if (!isNearBottomRef.current || messagesLengthRef.current === 0 || !isScrollableContentRef.current) return
+      const hasMeasuredShortThread =
+        listHeightRef.current > 0 && contentHeightRef.current > 0 && !isScrollableContentRef.current
+      if (!isNearBottomRef.current || messagesLengthRef.current === 0 || hasMeasuredShortThread) return
       if (rafId !== null) cancelAnimationFrame(rafId)
       rafId = requestAnimationFrame(() => {
         rafId = null

@@ -67,7 +67,6 @@ export function GlassSegmentedTabs({
               <Text
                 style={[
                   s.label,
-                  { fontSize: labelFontSize, lineHeight: Math.round(labelFontSize * 1.35) },
                   isSelected && s.labelSelected,
                 ]}
                 numberOfLines={1}
@@ -79,7 +78,6 @@ export function GlassSegmentedTabs({
               <Text
                 style={[
                   s.count,
-                  { fontSize: countFontSize, lineHeight: Math.round(countFontSize * 1.3) },
                   isSelected && s.countSelected,
                 ]}
                 numberOfLines={1}
@@ -117,6 +115,8 @@ const s = StyleSheet.create({
   tabSelected: { backgroundColor: Colors.primary },
   label: {
     fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: 16,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -125,6 +125,8 @@ const s = StyleSheet.create({
   labelSelected: { color: Colors.white },
   count: {
     fontFamily: 'Almarai_700Bold',
+    fontSize: 13,
+    lineHeight: 17,
     textAlign: 'center',
     color: Colors.textMuted,
     includeFontPadding: false,

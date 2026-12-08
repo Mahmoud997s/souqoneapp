@@ -149,25 +149,28 @@ export function MyListingsVisualFilters({
   )
 
   return (
-    <View style={s.container}>
-      <GlassSegmentedTabs
-        testID="my-listings-category-tabs"
-        surfaceTestID="my-listings-category-tabs-surface"
-        rowTestID="my-listings-category-tabs-row"
-        tabs={segmentedTabs}
-        selectedKey={activeCategory}
-        onSelect={onSelectCategory}
-        labelFontSize={12}
-        countFontSize={13}
-        minimumFontScale={0.72}
-        style={s.tabsTrack}
-      />
+    <View testID="visual-filters-base" style={s.container}>
+      <View testID="visual-filters-segmented-wrapper" style={s.tabsWrapper}>
+        <GlassSegmentedTabs
+          testID="my-listings-category-tabs"
+          surfaceTestID="my-listings-category-tabs-surface"
+          rowTestID="my-listings-category-tabs-row"
+          tabs={segmentedTabs}
+          selectedKey={activeCategory}
+          onSelect={onSelectCategory}
+          labelFontSize={12}
+          countFontSize={13}
+          minimumFontScale={0.72}
+          style={s.tabsTrack}
+        />
+      </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.chipsRow}
-      >
+      <View testID="visual-filters-content-area" style={s.contentArea}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={s.chipsRow}
+        >
         {currentTab.items.map((item) => {
           const isSelected = activeSubFilter === item.id
           const isAllDefault =
@@ -210,19 +213,28 @@ export function MyListingsVisualFilters({
             </TouchableOpacity>
           )
         })}
-      </ScrollView>
+        </ScrollView>
+      </View>
     </View>
   )
 }
 
 const s = StyleSheet.create({
   container: {
-    paddingTop: Spacing.space2,
-    paddingBottom: Spacing.space1,
-    gap: Spacing.space2,
+    backgroundColor: Colors.transparent,
+    paddingBottom: Spacing.space3,
+  },
+  tabsWrapper: {
+    marginTop: Spacing.space3,
+    marginBottom: Spacing.space3,
+    backgroundColor: Colors.transparent,
   },
   tabsTrack: {
     marginHorizontal: Spacing.space2,
+  },
+  contentArea: {
+    paddingTop: 0,
+    backgroundColor: Colors.transparent,
   },
   chipsRow: {
     paddingHorizontal: Spacing.space3,
