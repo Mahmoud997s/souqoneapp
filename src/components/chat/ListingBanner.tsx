@@ -64,9 +64,6 @@ export function listingBannerFallbackIcon(entityType?: string | null): IoniconNa
   }
 }
 
-// ─────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────
 export interface ListingBannerProps {
   listing: {
     id: string
@@ -82,36 +79,38 @@ export interface ListingBannerProps {
     make?: string
     model?: string
     year?: number
+    status?: string
+    isDeleted?: boolean
   }
   entityType?: string | null
   onPress: () => void
   onClose?: () => void
 }
 
-// ─────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────
-function fmtPrice(price?: number, currency?: string): string {
-  if (!price) return 'تواصل للسعر'
+function fmtPrice(
+  price?: number,
+  currency?: string,
+  listingType?: 'SALE' | 'RENTAL' | 'WANTED'
+): string {
+  if (!price || price <= 0) return 'تواصل للسعر'
   const sym = currency === 'OMR' || !currency ? 'ر.ع' : currency
-  return `${Number(price).toLocaleString('en-US')} ${sym}`
+  const base = `${Number(price).toLocaleString('en-US')} ${sym}`
+  return listingType === 'RENTAL' ? `${base} / يوم` : base
 }
 
-const TYPE_CONFIG: Record<string, { label: string; bg: string }> = {
-  SALE:   { label: 'للبيع',    bg: Colors.blueBright },
-  RENTAL: { label: 'للإيجار', bg: Colors.amberText },
-  WANTED: { label: 'مطلوب',   bg: Colors.slateText },
+const PILL_STYLES: Record<string, { label: string; bg: string; text: string }> = {
+  SALE: { label: 'للبيع', bg: Colors.infoSoftBg, text: Colors.infoPrimary },
+  RENTAL: { label: 'للإيجار', bg: Colors.amberBg, text: Colors.amberText },
+  WANTED: { label: 'مطلوب', bg: Colors.slateSubtleBg, text: Colors.slateText },
+  SOLD: { label: 'تم البيع', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
 }
 
-const COND_CONFIG: Record<string, { label: string; bg: string; color: string }> = {
-  NEW:      { label: 'جديد',      bg: Colors.infoSoftBg, color: Colors.infoPrimary },
-  LIKE_NEW: { label: 'شبه جديد', bg: Colors.emeraldBg, color: Colors.emerald },
-  USED:     { label: 'مستعمل',   bg: Colors.slateSubtleBg, color: Colors.slateSecondary },
+const COND_LABELS: Record<string, string> = {
+  NEW: 'جديد',
+  LIKE_NEW: 'شبه جديد',
+  USED: 'مستعمل',
 }
 
-// ─────────────────────────────────────────────────────────
-// Component
-// ─────────────────────────────────────────────────────────
 export const ListingBanner: React.FC<ListingBannerProps> = ({
   listing,
   entityType,
@@ -119,19 +118,26 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
   onClose,
 }) => {
   const imgUrl = listing.images?.[0]?.url ?? null
-  const fallbackIcon = listingBannerFallbackIcon(entityType ?? listing.entityType)
-  const price = fmtPrice(listing.price, listing.currency)
-  const typeInfo = TYPE_CONFIG[listing.listingType ?? 'SALE'] ?? TYPE_CONFIG.SALE
-  const condInfo = listing.condition ? COND_CONFIG[listing.condition] : null
+  const resolvedEntity = entityType ?? listing.entityType
+  const fallbackIcon = listingBannerFallbackIcon(resolvedEntity)
+  const isSoldOrDeleted = Boolean(
+    listing.isDeleted ||
+      (typeof listing.status === 'string' && listing.status.toUpperCase() === 'SOLD')
+  )
+  const price = fmtPrice(listing.price, listing.currency, listing.listingType)
+  const pillKey = isSoldOrDeleted ? 'SOLD' : (listing.listingType ?? 'SALE')
+  const pill = PILL_STYLES[pillKey] ?? PILL_STYLES.SALE
 
-  // Build secondary subtitle (e.g. "2022 • مسقط" or "جديد")
   const metaParts: string[] = []
-  if (listing.year) metaParts.push(String(listing.year))
-  if (listing.make && !listing.title?.includes(listing.make)) metaParts.push(listing.make)
-  if (listing.governorate) metaParts.push(listing.governorate)
-  if (condInfo) metaParts.push(condInfo.label)
-  if (listing.isPriceNegotiable) metaParts.push('قابل للتفاوض')
-  const metaText = metaParts.slice(0, 2).join(' • ')
+  if (listing.year) {
+    metaParts.push(String(listing.year))
+  } else if (listing.condition && COND_LABELS[listing.condition]) {
+    metaParts.push(COND_LABELS[listing.condition])
+  }
+  if (listing.governorate) {
+    metaParts.push(listing.governorate)
+  }
+  const metaText = metaParts.join(' · ')
 
   return (
     <View style={s.wrapper}>
@@ -141,9 +147,11 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
           onPress()
         }}
-        style={s.card}
+        style={[s.card, isSoldOrDeleted && s.cardMuted]}
+        testID="chat-slim-listing-card"
+        accessibilityRole="button"
+        accessibilityLabel={listing.title || 'عرض الإعلان'}
       >
-        {/* ── 1. Thumbnail + Type Badge (Right in RTL) ── */}
         <View style={s.thumbWrapper}>
           {imgUrl ? (
             <Image
@@ -162,23 +170,20 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
               />
             </View>
           )}
-
-          {/* Type Badge Overlay */}
-          <View style={[s.typeBadge, { backgroundColor: typeInfo.bg }]}>
-            <Text style={s.typeBadgeText}>{typeInfo.label}</Text>
-          </View>
         </View>
 
-        {/* ── 2. Content Info Column (Middle) ── */}
         <View style={s.content}>
           <Text style={s.title} numberOfLines={1}>
             {listing.title || 'إعلان بدون عنوان'}
           </Text>
 
-          <View style={s.priceRow}>
-            <Text style={s.priceText} numberOfLines={1}>
+          <View style={s.pricePillRow}>
+            <Text style={[s.priceText, isSoldOrDeleted && s.textMuted]} numberOfLines={1}>
               {price}
             </Text>
+            <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">
+              <Text style={[s.typePillText, { color: pill.text }]}>{pill.label}</Text>
+            </View>
           </View>
 
           {metaText ? (
@@ -188,36 +193,27 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
           ) : null}
         </View>
 
-        {/* ── 3. Actions Column (Left in RTL) ── */}
-        <View style={s.actionsCol}>
-          {onClose && (
-            <TouchableOpacity
-              style={s.closeBtn}
-              onPress={(e) => {
-                e.stopPropagation()
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-                onClose()
-              }}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              accessibilityLabel="إغلاق كرت الإعلان"
-            >
-              <Ionicons name="close" size={13} color={Colors.slateMuted} />
-            </TouchableOpacity>
-          )}
-
-          <View style={s.ctaButton}>
-            <Text style={s.ctaText}>عرض</Text>
-            <Ionicons name="chevron-back" size={12} color={Colors.white} />
-          </View>
-        </View>
+        {onClose ? (
+          <TouchableOpacity
+            style={s.closeBtn}
+            onPress={(e) => {
+              e.stopPropagation()
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+              onClose()
+            }}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            testID="chat-listing-close-btn"
+            accessibilityRole="button"
+            accessibilityLabel="إغلاق كرت الإعلان"
+          >
+            <Ionicons name="close" size={14} color={Colors.slateMuted} />
+          </TouchableOpacity>
+        ) : null}
       </TouchableOpacity>
     </View>
   )
 }
 
-// ─────────────────────────────────────────────────────────
-// Styles
-// ─────────────────────────────────────────────────────────
 const s = StyleSheet.create({
   wrapper: {
     paddingHorizontal: 12,
@@ -227,11 +223,13 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.chatDivider,
   },
   card: {
+    minHeight: 84,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.surface,
     borderRadius: 14,
-    padding: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
     ...Platform.select({
@@ -246,15 +244,15 @@ const s = StyleSheet.create({
       },
     }),
   },
-
-  // ── Thumbnail ──
+  cardMuted: {
+    opacity: 0.65,
+  },
   thumbWrapper: {
-    width: 62,
-    height: 62,
+    width: 64,
+    height: 64,
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: Colors.slateSubtleBg,
-    position: 'relative',
   },
   thumbImg: {
     width: '100%',
@@ -266,90 +264,67 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.slateSubtleBg,
   },
-  typeBadge: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingVertical: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  typeBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 8.5,
-    color: Colors.white,
-    includeFontPadding: false,
-  },
-
-  // ── Content ──
   content: {
     flex: 1,
     marginHorizontal: 10,
     justifyContent: 'center',
+    gap: 2,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 14,
+    lineHeight: 20,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
     includeFontPadding: false,
   },
-  priceRow: {
+  pricePillRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 2,
+    gap: 8,
   },
   priceText: {
     fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: 15,
+    lineHeight: 21,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',
     includeFontPadding: false,
   },
+  textMuted: {
+    color: Colors.slateMuted,
+  },
+  typePill: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  typePillText: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 11,
+    lineHeight: 15,
+    includeFontPadding: false,
+  },
   metaText: {
     fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 17,
     color: Colors.slateText,
-    marginTop: 2,
     textAlign: 'left',
     writingDirection: 'rtl',
     includeFontPadding: false,
   },
-
-  // ── Actions ──
-  actionsCol: {
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    height: 60,
-    paddingVertical: 1,
-  },
   closeBtn: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: Colors.slateSubtleBg,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  ctaButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 8,
-    gap: 2,
-  },
-  ctaText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10.5,
-    color: Colors.white,
-    includeFontPadding: false,
+    alignSelf: 'flex-start',
   },
 })
