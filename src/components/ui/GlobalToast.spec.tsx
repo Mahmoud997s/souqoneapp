@@ -150,6 +150,15 @@ describe('GlobalToast', () => {
     expect(classifyToastRoute(undefined)).toBe('plain')
     expect(classifyToastRoute('')).toBe('plain')
 
+    // D-515 G3 (N3): grouped/index tab pathnames must normalize to 'tab' and clear the tab bar
+    expect(classifyToastRoute('/(tabs)')).toBe('tab')
+    expect(classifyToastRoute('/(tabs)/index')).toBe('tab')
+    expect(classifyToastRoute('/index')).toBe('tab')
+    expect(classifyToastRoute('/(tabs)/search')).toBe('tab')
+    expect(classifyToastRoute('/(tabs)/profile')).toBe('tab')
+    expect(computeGlobalToastBottomOffset({ pathname: '/(tabs)/search', bottomInset: 34 })).toBe(102)
+    expect(computeGlobalToastBottomOffset({ pathname: '/(tabs)', bottomInset: 34 })).toBe(102)
+
     // Closed keyboard — iPhone (bottomInset = 34)
     expect(computeGlobalToastBottomOffset({ pathname: '/', bottomInset: 34 })).toBe(102)
     expect(computeGlobalToastBottomOffset({ pathname: '/cars/browse', bottomInset: 34 })).toBe(102)

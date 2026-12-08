@@ -114,8 +114,14 @@ const DETAIL_STICKY_BAR_HEIGHT = Math.ceil(
 
 function normalizePathname(pathname?: string | null): string {
   if (!pathname) return '/'
-  const trimmed = pathname.split('?')[0].replace(/\/+$/, '')
-  return trimmed === '' ? '/' : trimmed
+  const withoutQuery = pathname.split('?')[0].split('#')[0]
+  const segments = withoutQuery
+    .split('/')
+    .filter((seg) => seg.length > 0 && !(seg.startsWith('(') && seg.endsWith(')')))
+  if (segments[segments.length - 1] === 'index') {
+    segments.pop()
+  }
+  return segments.length === 0 ? '/' : `/${segments.join('/')}`
 }
 
 function matchRoutePattern(pattern: string, pathname: string): boolean {
