@@ -77,22 +77,22 @@ describe('useShareListing & shareConfig', () => {
 
   it('verifies shareConfig constants and url builder', () => {
     expect(APP_NAME).toBe('سوق ون')
-    expect(SHARE_LINK_ENABLED).toBe(false)
-    expect(buildListingShareUrl('LISTING', 'car-789')).toBe('https://souqone.app/listings/car-789')
+    expect(SHARE_LINK_ENABLED).toBe(true)
+    expect(buildListingShareUrl('LISTING', 'car-789')).toBe('https://souqoneom.com/s/car/car-789')
   })
 
-  it('buildShareMessage excludes the URL when link inclusion is false (default)', () => {
+  it('buildShareMessage includes the URL by default when SHARE_LINK_ENABLED is true', () => {
     const message = buildShareMessage('تويوتا لاندكروزر 2024', 'car-789')
+    expect(message).toBe('تويوتا لاندكروزر 2024 - سوق ون\nhttps://souqoneom.com/s/car/car-789')
+  })
+
+  it('buildShareMessage excludes the URL when includeLink is explicitly false', () => {
+    const message = buildShareMessage('تويوتا لاندكروزر 2024', 'car-789', false)
     expect(message).toBe('تويوتا لاندكروزر 2024 - سوق ون')
     expect(message).not.toContain('https://')
   })
 
-  it('buildShareMessage includes the URL when includeLink is true', () => {
-    const message = buildShareMessage('تويوتا لاندكروزر 2024', 'car-789', true)
-    expect(message).toBe('تويوتا لاندكروزر 2024 - سوق ون\nhttps://souqone.app/listings/car-789')
-  })
-
-  it('calls native Share.share with the expected title and app name without link by default', async () => {
+  it('calls native Share.share with the expected title, app name, and share link by default', async () => {
     await render(React.createElement(TestShareHarness, { shareTitle: 'لكزس LX600 VIP 2023' }))
 
     await act(async () => {
@@ -101,7 +101,7 @@ describe('useShareListing & shareConfig', () => {
 
     expect(shareSpy).toHaveBeenCalledTimes(1)
     expect(shareSpy).toHaveBeenCalledWith({
-      message: 'لكزس LX600 VIP 2023 - سوق ون',
+      message: 'لكزس LX600 VIP 2023 - سوق ون\nhttps://souqoneom.com/s/car/car-789',
     })
   })
 

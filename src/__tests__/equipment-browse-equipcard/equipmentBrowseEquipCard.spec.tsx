@@ -16,7 +16,7 @@ const mockEquipmentData = [
     price: 25000,
     currency: 'ر.ع.',
     governorate: 'مسقط - السيب',
-    images: ['https://img.souqone.app/eq1.jpg'],
+    images: ['https://img.example.com/eq1.jpg'],
     isPremium: true,
     isVerified: true,
     raw: {
@@ -41,7 +41,7 @@ const mockEquipmentData = [
     priceLabel: 'يوم',
     currency: 'ر.ع.',
     governorate: 'شمال الباطنة - صحار',
-    images: ['https://img.souqone.app/eq2.jpg'],
+    images: ['https://img.example.com/eq2.jpg'],
     withDriver: true,
     raw: {
       id: 'eq-2',

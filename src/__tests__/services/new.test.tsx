@@ -65,7 +65,7 @@ jest.mock('../../api/services', () => ({
 
 jest.mock('../../api/uploads', () => ({
   uploadsApi: {
-    single: jest.fn().mockResolvedValue({ data: { url: 'https://cdn.souqone.app/img1.jpg' } }),
+    single: jest.fn().mockResolvedValue({ data: { url: 'https://cdn.example.com/img1.jpg' } }),
     removeServiceImage: jest.fn().mockResolvedValue({}),
   },
 }))
@@ -184,7 +184,7 @@ describe('NewServiceListingScreen (Wizard Route)', () => {
         serviceType: 'MAINTENANCE',
         providerType: 'WORKSHOP',
         providerName: 'كراج السرعة',
-        images: [{ uri: 'https://cdn.souqone.app/img.jpg' }],
+        images: [{ uri: 'https://cdn.example.com/img.jpg' }],
         title: 'صيانة شاملة للسيارات',
         description: 'فحص كمبيوتر وتغيير زيوت مع ضمان شهرين كاملين',
         specializations: ['تغيير زيت وفلاتر'],
@@ -230,7 +230,7 @@ describe('NewServiceListingScreen (Wizard Route)', () => {
         serviceType: 'MAINTENANCE',
         providerType: 'WORKSHOP',
         providerName: 'كراج السرعة',
-        images: [{ uri: 'https://cdn.souqone.app/img.jpg' }],
+        images: [{ uri: 'https://cdn.example.com/img.jpg' }],
         title: 'صيانة شاملة للسيارات',
         description: 'فحص كمبيوتر وتغيير زيوت مع ضمان شهرين كاملين',
         specializations: ['تغيير زيت وفلاتر'],
@@ -269,7 +269,7 @@ describe('NewServiceListingScreen (Wizard Route)', () => {
         serviceType: 'MAINTENANCE',
         providerType: 'WORKSHOP',
         providerName: 'كراج السرعة',
-        images: [{ uri: 'https://cdn.souqone.app/img.jpg' }],
+        images: [{ uri: 'https://cdn.example.com/img.jpg' }],
         title: 'صيانة شاملة للسيارات',
         description: 'فحص كمبيوتر وتغيير زيوت مع ضمان شهرين كاملين',
         specializations: ['تغيير زيت وفلاتر'],
@@ -311,7 +311,7 @@ describe('NewServiceListingScreen (Wizard Route)', () => {
         providerType: 'WORKSHOP',
         providerName: 'كراج السرعة',
         images: [],
-        existingImages: [{ id: 'img-1', url: 'https://cdn.souqone.app/img.jpg' }],
+        existingImages: [{ id: 'img-1', url: 'https://cdn.example.com/img.jpg' }],
         title: 'صيانة شاملة للسيارات',
         description: 'فحص كمبيوتر وتغيير زيوت مع ضمان شهرين كاملين',
         specializations: ['تغيير زيت وفلاتر'],
@@ -354,7 +354,7 @@ describe('NewServiceListingScreen (Wizard Route)', () => {
         providerType: 'WORKSHOP',
         providerName: 'كراج السرعة',
         images: [],
-        existingImages: [{ id: 'img-1', url: 'https://cdn.souqone.app/img.jpg' }],
+        existingImages: [{ id: 'img-1', url: 'https://cdn.example.com/img.jpg' }],
         title: 'صيانة شاملة للسيارات',
         description: 'فحص كمبيوتر وتغيير زيوت مع ضمان شهرين كاملين',
         specializations: ['تغيير زيت وفلاتر'],

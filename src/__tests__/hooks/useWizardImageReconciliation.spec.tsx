@@ -27,7 +27,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
       deleteCalls,
       uploadImage: jest.fn(async (img) => {
         uploadCalls.push({ uri: img.uri })
-        return `https://cdn.souqone.app/${encodeURIComponent(img.uri.replace(/\W/g, '_'))}.jpg`
+        return `https://cdn.example.com/${encodeURIComponent(img.uri.replace(/\W/g, '_'))}.jpg`
       }),
       attachImageUrl: jest.fn(async (listingId, url, isPrimary) => {
         attachCalls.push({ listingId, url, isPrimary })
@@ -82,7 +82,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
         if (img.uri.includes('fail')) {
           throw new Error('Upload rejected: Network timeout')
         }
-        return `https://cdn.souqone.app/ok.jpg`
+        return `https://cdn.example.com/ok.jpg`
       }),
     })
 
@@ -126,7 +126,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
         if (img.uri === 'file:///second.jpg' && shouldFail) {
           throw new Error('Server 500 error on second image')
         }
-        return `https://cdn.souqone.app/${img.uri.replace(/\W/g, '_')}.jpg`
+        return `https://cdn.example.com/${img.uri.replace(/\W/g, '_')}.jpg`
       }),
     })
 
@@ -445,7 +445,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
   it('13. Precheck fail-closed (A-057 P1-a): when fetchAttachedUrls fails, attach loop is skipped to avoid duplicates', async () => {
     const adapter = createMockAdapter({
       fetchAttachedUrls: jest.fn().mockRejectedValue(new Error('500 Internal Server Error')),
-      uploadImage: jest.fn().mockResolvedValue('https://cdn.souqone.app/part_new.jpg'),
+      uploadImage: jest.fn().mockResolvedValue('https://cdn.example.com/part_new.jpg'),
       attachImageUrl: jest.fn(),
     })
 
@@ -476,8 +476,8 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
     const adapter = createMockAdapter({
       fetchAttachedUrls: jest
         .fn()
-        .mockResolvedValue(['HTTPS://CDN.SOUQONE.APP/Uploads/Part1.jpg?token=secret123&v=99']),
-      uploadImage: jest.fn().mockResolvedValue('https://cdn.souqone.app/Uploads/Part1.jpg'),
+        .mockResolvedValue(['HTTPS://CDN.EXAMPLE.COM/Uploads/Part1.jpg?token=secret123&v=99']),
+      uploadImage: jest.fn().mockResolvedValue('https://cdn.example.com/Uploads/Part1.jpg'),
       attachImageUrl: jest.fn(),
     })
 
@@ -513,7 +513,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
             signal?.addEventListener('abort', () => reject(new Error('AbortError')))
           })
         }
-        return 'https://cdn.souqone.app/run2_done.jpg'
+        return 'https://cdn.example.com/run2_done.jpg'
       }),
     })
 
@@ -543,7 +543,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
     })
 
     expect(res2.imagesComplete).toBe(true)
-    expect(res2.uploadedUrls).toContain('https://cdn.souqone.app/run2_done.jpg')
+    expect(res2.uploadedUrls).toContain('https://cdn.example.com/run2_done.jpg')
   })
 
   it('16. Cancelled reconciliation returns imagesComplete: false (A-057 P2-d)', async () => {
@@ -582,7 +582,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
         }
         return [] // server has no images currently
       }),
-      uploadImage: jest.fn().mockResolvedValue('https://cdn.souqone.app/uploads/p1.jpg'),
+      uploadImage: jest.fn().mockResolvedValue('https://cdn.example.com/uploads/p1.jpg'),
       attachImageUrl: jest.fn().mockResolvedValue(undefined),
     })
 
@@ -646,7 +646,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
 
     // Now resolve the old lingering promise
     await act(async () => {
-      slowResolve('https://cdn.souqone.app/uploads/stale.jpg')
+      slowResolve('https://cdn.example.com/uploads/stale.jpg')
       await run1Promise
     })
 
@@ -699,7 +699,7 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
 
     // Settle run 1 BEFORE run 2
     await act(async () => {
-      resolveRun1Upload('https://cdn.souqone.app/uploads/run1-stale.jpg')
+      resolveRun1Upload('https://cdn.example.com/uploads/run1-stale.jpg')
       const res1 = await run1Promise!
       expect(res1.imagesComplete).toBe(false)
     })
@@ -711,13 +711,13 @@ describe('useWizardImageReconciliation (S6 / D-243)', () => {
     // Now settle run 2
     let res2: any
     await act(async () => {
-      resolveRun2Upload('https://cdn.souqone.app/uploads/run2-fresh.jpg')
+      resolveRun2Upload('https://cdn.example.com/uploads/run2-fresh.jpg')
       res2 = await run2Promise!
     })
 
     expect(result.current.isReconciling).toBe(false)
     expect(res2.imagesComplete).toBe(true)
     expect(result.current.ledger.uploadedImages).toHaveLength(1)
-    expect(result.current.ledger.uploadedImages[0].remoteUrl).toBe('https://cdn.souqone.app/uploads/run2-fresh.jpg')
+    expect(result.current.ledger.uploadedImages[0].remoteUrl).toBe('https://cdn.example.com/uploads/run2-fresh.jpg')
   })
 })

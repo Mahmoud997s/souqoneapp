@@ -44,7 +44,7 @@ const mockCarItem: MyListingItem = {
     category: 'cars',
     price: 18000,
     currency: 'OMR',
-    images: ['https://img.souqone.app/car1.jpg'],
+    images: ['https://img.example.com/car1.jpg'],
   } as any,
 }
 

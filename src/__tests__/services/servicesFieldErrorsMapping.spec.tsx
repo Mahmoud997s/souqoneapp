@@ -20,7 +20,7 @@ jest.mock('../../api/services', () => ({
 
 jest.mock('../../api/uploads', () => ({
   uploadsApi: {
-    single: jest.fn().mockResolvedValue({ data: { url: 'https://cdn.souqone.app/img1.jpg' } }),
+    single: jest.fn().mockResolvedValue({ data: { url: 'https://cdn.example.com/img1.jpg' } }),
     removeServiceImage: jest.fn().mockResolvedValue({}),
   },
 }))
@@ -152,7 +152,7 @@ describe('mapServiceBackendErrors & NewServiceListingScreen 400 field error rout
       serviceType: 'MAINTENANCE' as const,
       providerType: 'WORKSHOP' as const,
       providerName: 'كراج السرعة',
-      images: [{ uri: 'https://cdn.souqone.app/img.jpg' }],
+      images: [{ uri: 'https://cdn.example.com/img.jpg' }],
       title: 'صيانة شاملة للسيارات الحديثة',
       description: 'فحص كمبيوتر وتغيير زيوت وفلاتر مع ضمان شامل',
       specializations: ['تغيير زيت وفلاتر'],
@@ -291,7 +291,7 @@ describe('mapServiceBackendErrors & NewServiceListingScreen 400 field error rout
         editMode: true,
         editListingId: 'srv-edit-22',
         images: [],
-        existingImages: [{ id: 'img-1', url: 'https://cdn.souqone.app/img1.jpg' }],
+        existingImages: [{ id: 'img-1', url: 'https://cdn.example.com/img1.jpg' }],
       })
       await renderWizard()
 

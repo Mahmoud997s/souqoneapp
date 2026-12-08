@@ -17,6 +17,7 @@
       },
       "supportsTablet": false,
       "bundleIdentifier": "com.souqone.app",
+      "associatedDomains": ["applinks:souqoneom.com"],
       "usesAppleSignIn": true,
       "runtimeVersion": {
         "policy": "appVersion"

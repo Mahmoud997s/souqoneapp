@@ -49,18 +49,18 @@ describe('listingRoutes', () => {
   })
 
   it.each([
-    ['LISTING', '101', '/cars/101', '/cars/new', 'https://souqone.app/listings/101'],
-    ['car', '101', '/cars/101', '/cars/new', 'https://souqone.app/listings/101'],
-    ['BUS_LISTING', '202', '/buses/202', '/buses/edit/202', 'https://souqone.app/buses/202'],
-    ['bus', '202', '/buses/202', '/buses/edit/202', 'https://souqone.app/buses/202'],
-    ['EQUIPMENT_LISTING', '303', '/equipment/303', '/equipment/edit/303', 'https://souqone.app/equipment/303'],
-    ['equipment', '303', '/equipment/303', '/equipment/edit/303', 'https://souqone.app/equipment/303'],
-    ['OPERATOR_LISTING', '404', '/equipment/operators/404', '/equipment/operators/edit/404', 'https://souqone.app/equipment/operators/404'],
-    ['operator', '404', '/equipment/operators/404', '/equipment/operators/edit/404', 'https://souqone.app/equipment/operators/404'],
-    ['SPARE_PART', '505', '/parts/505', '/parts/new', 'https://souqone.app/parts/505'],
-    ['part', '505', '/parts/505', '/parts/new', 'https://souqone.app/parts/505'],
-    ['CAR_SERVICE', '606', '/services/606', '/services/new', 'https://souqone.app/services/606'],
-    ['service', '606', '/services/606', '/services/new', 'https://souqone.app/services/606'],
+    ['LISTING', '101', '/cars/101', '/cars/new', 'https://souqoneom.com/s/car/101'],
+    ['car', '101', '/cars/101', '/cars/new', 'https://souqoneom.com/s/car/101'],
+    ['BUS_LISTING', '202', '/buses/202', '/buses/edit/202', 'https://souqoneom.com/s/bus/202'],
+    ['bus', '202', '/buses/202', '/buses/edit/202', 'https://souqoneom.com/s/bus/202'],
+    ['EQUIPMENT_LISTING', '303', '/equipment/303', '/equipment/edit/303', 'https://souqoneom.com/s/equipment/303'],
+    ['equipment', '303', '/equipment/303', '/equipment/edit/303', 'https://souqoneom.com/s/equipment/303'],
+    ['OPERATOR_LISTING', '404', '/equipment/operators/404', '/equipment/operators/edit/404', 'https://souqoneom.com/s/operator/404'],
+    ['operator', '404', '/equipment/operators/404', '/equipment/operators/edit/404', 'https://souqoneom.com/s/operator/404'],
+    ['SPARE_PART', '505', '/parts/505', '/parts/new', 'https://souqoneom.com/s/part/505'],
+    ['part', '505', '/parts/505', '/parts/new', 'https://souqoneom.com/s/part/505'],
+    ['CAR_SERVICE', '606', '/services/606', '/services/new', 'https://souqoneom.com/s/service/606'],
+    ['service', '606', '/services/606', '/services/new', 'https://souqoneom.com/s/service/606'],
   ])(
     'maps %s (%s) to detailRoute=%s, editRoute=%s, shareUrl=%s',
     (entityType, id, expectedDetail, expectedEdit, expectedShare) => {

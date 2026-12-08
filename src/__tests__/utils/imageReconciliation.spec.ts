@@ -66,12 +66,12 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
     })
 
     it('normalizes existing images', () => {
-      expect(normalizeExistingImage('https://cdn.souqone.app/car.jpg')).toEqual({
-        url: 'https://cdn.souqone.app/car.jpg',
+      expect(normalizeExistingImage('https://cdn.example.com/car.jpg')).toEqual({
+        url: 'https://cdn.example.com/car.jpg',
       })
-      expect(normalizeExistingImage({ id: 'img_9', url: 'https://cdn.souqone.app/car.jpg' })).toEqual({
+      expect(normalizeExistingImage({ id: 'img_9', url: 'https://cdn.example.com/car.jpg' })).toEqual({
         id: 'img_9',
-        url: 'https://cdn.souqone.app/car.jpg',
+        url: 'https://cdn.example.com/car.jpg',
       })
       expect(normalizeExistingImage('')).toBeNull()
       expect(normalizeExistingImage(null as any)).toBeNull()
@@ -184,7 +184,7 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
             lastAttemptAt: Date.now(),
             meta: {
               localUri: 'file:///safe.jpg',
-              remoteUrl: 'https://cdn.souqone.app/img.jpg?token=secret',
+              remoteUrl: 'https://cdn.example.com/img.jpg?token=secret',
               unapprovedSecretToken: 'SUPER_SECRET_TOKEN',
               nestedObject: { key: 'value' },
             },
@@ -195,7 +195,7 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
       const parsed = deserializeLedger(serialized)
       const op = parsed.failedOperations['upload:safe']
       expect(op.meta?.localUri).toBe('file:///safe.jpg')
-      expect(op.meta?.remoteUrl).toBe('https://cdn.souqone.app/img.jpg')
+      expect(op.meta?.remoteUrl).toBe('https://cdn.example.com/img.jpg')
       expect((op.meta as any)?.unapprovedSecretToken).toBeUndefined()
       expect((op.meta as any)?.nestedObject).toBeUndefined()
     })
@@ -210,14 +210,14 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
         uploadedImages: [
           {
             localUri: 'file:///local.jpg',
-            remoteUrl: 'https://cdn.souqone.app/upload.jpg?auth=token123',
+            remoteUrl: 'https://cdn.example.com/upload.jpg?auth=token123',
             uploadedAt: 1000,
             isPrimary: true,
           },
         ],
         attachedUrls: [
-          'https://cdn.souqone.app/upload.jpg?auth=token123',
-          'https://cdn.souqone.app/upload2.jpg#frag',
+          'https://cdn.example.com/upload.jpg?auth=token123',
+          'https://cdn.example.com/upload2.jpg#frag',
         ],
         deletedImageIds: [],
         failedOperations: {
@@ -229,7 +229,7 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
             lastAttemptAt: 1000,
             meta: {
               localUri: 'file:///local.jpg',
-              remoteUrl: 'https://cdn.souqone.app/upload.jpg?auth=token123',
+              remoteUrl: 'https://cdn.example.com/upload.jpg?auth=token123',
               injectedMaliciousPayload: { exploit: true },
               secretApiKey: 'sk_live_12345',
             },
@@ -237,13 +237,13 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
         },
       })
       const parsed = deserializeLedger(rawJson)
-      expect(parsed.uploadedImages[0].remoteUrl).toBe('https://cdn.souqone.app/upload.jpg')
+      expect(parsed.uploadedImages[0].remoteUrl).toBe('https://cdn.example.com/upload.jpg')
       expect(parsed.attachedUrls).toEqual([
-        'https://cdn.souqone.app/upload.jpg',
-        'https://cdn.souqone.app/upload2.jpg',
+        'https://cdn.example.com/upload.jpg',
+        'https://cdn.example.com/upload2.jpg',
       ])
       const op = parsed.failedOperations['upload:bad']
-      expect(op.meta?.remoteUrl).toBe('https://cdn.souqone.app/upload.jpg')
+      expect(op.meta?.remoteUrl).toBe('https://cdn.example.com/upload.jpg')
       expect((op.meta as any)?.injectedMaliciousPayload).toBeUndefined()
       expect((op.meta as any)?.secretApiKey).toBeUndefined()
     })
@@ -291,8 +291,8 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
 
     it('drops oversized IDs (>300), oversized URLs (>500), and non-strings in dedupeIds and deserializeLedger (A-062 P2-2)', () => {
       const oversizedId = 'id_' + 'x'.repeat(301)
-      const oversizedUrl = 'https://cdn.souqone.app/' + 'u'.repeat(500)
-      const validUrl = 'https://cdn.souqone.app/valid.jpg'
+      const oversizedUrl = 'https://cdn.example.com/' + 'u'.repeat(500)
+      const validUrl = 'https://cdn.example.com/valid.jpg'
 
       expect(dedupeIds(['valid-1', oversizedId, 123 as any, null as any, '  '])).toEqual(['valid-1'])
       expect(dedupeIds([validUrl, oversizedUrl], LEDGER_LIMITS.maxUrlLength)).toEqual([validUrl])

@@ -4,11 +4,11 @@ import { buildListingShareUrl } from '../../navigation/listingRoutes'
  * Listing Detail Sharing Configuration
  *
  * APP_NAME: Canonical Arabic spelling confirmed dominant across 18+ codebase files.
- * SHARE_LINK_ENABLED: Gated to false by default (Decision A-25) pending confirmation
- * that souqone.app/listings/<id> routes correctly in the live mobile / web environment.
+ * SHARE_LINK_ENABLED: Enabled now that souqoneom.com/s/<type>/<id> universal links
+ * and app/s/[type]/[id].tsx redirect route are wired in mobile.
  */
 export const APP_NAME = 'سوق ون'
 
-export const SHARE_LINK_ENABLED = false
+export const SHARE_LINK_ENABLED = true
 
 export { buildListingShareUrl }
