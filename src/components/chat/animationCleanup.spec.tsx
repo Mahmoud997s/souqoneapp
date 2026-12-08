@@ -4,10 +4,16 @@ import { Animated } from 'react-native'
 import { ChatSkeleton } from './ChatSkeleton'
 
 jest.mock('expo-audio', () => ({
-  useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), uri: undefined }),
+  useAudioRecorder: () => ({
+    prepareToRecordAsync: jest.fn().mockResolvedValue(undefined),
+    record: jest.fn(),
+    stop: jest.fn().mockResolvedValue(undefined),
+    uri: undefined,
+  }),
   useAudioRecorderState: () => ({ isRecording: true }),
   RecordingPresets: { HIGH_QUALITY: {} },
   requestRecordingPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  setAudioModeAsync: jest.fn().mockResolvedValue(undefined),
 }))
 
 import { VoiceRecorder } from './VoiceRecorder'
