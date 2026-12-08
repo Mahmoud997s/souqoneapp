@@ -478,4 +478,58 @@ describe('D-405 chat room keyboard behavior (mocked unit/component checks)', () 
       })
     ).toBe(false) // 101 > 100
   })
+
+  it('D-499: scrolls to end once without animation on first FlashList onLoad, and does not re-scroll on re-render or new message while scrolled up', async () => {
+    const Wrapper = createWrapper()
+    const { rerender } = await render(
+      <Wrapper>
+        <ChatRoomScreen />
+      </Wrapper>
+    )
+
+    expect(typeof lastFlashListProps?.onLoad).toBe('function')
+    expect(mockScrollToEnd).not.toHaveBeenCalled()
+
+    await act(async () => {
+      lastFlashListProps.onLoad({ elapsedTimeInMs: 12 })
+    })
+    expect(mockScrollToEnd).toHaveBeenCalledTimes(1)
+    expect(mockScrollToEnd).toHaveBeenCalledWith({ animated: false })
+
+    // Re-firing onLoad or re-rendering must NOT scroll again
+    await act(async () => {
+      lastFlashListProps.onLoad({ elapsedTimeInMs: 5 })
+    })
+    expect(mockScrollToEnd).toHaveBeenCalledTimes(1)
+
+    // Scroll up, receive a new message, and re-render — still must NOT yank down
+    await act(async () => {
+      lastFlashListProps.onScroll({
+        nativeEvent: {
+          contentOffset: { y: 100 },
+          contentSize: { height: 1200 },
+          layoutMeasurement: { height: 500 },
+        },
+      })
+    })
+    mockMessages = [
+      ...mockMessages,
+      {
+        id: 'm3',
+        senderId: 'user-other',
+        content: 'رسالة جديدة',
+        createdAt: '2026-11-28T10:02:00.000Z',
+        type: 'TEXT',
+      },
+    ]
+    await rerender(
+      <Wrapper>
+        <ChatRoomScreen />
+      </Wrapper>
+    )
+    await act(async () => {
+      lastFlashListProps.onLoad?.({ elapsedTimeInMs: 4 })
+    })
+    expect(mockScrollToEnd).toHaveBeenCalledTimes(1)
+  })
 })

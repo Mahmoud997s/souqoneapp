@@ -121,8 +121,19 @@ export default function ChatRoomScreen() {
   const [showReactionPicker, setShowReactionPicker] = React.useState(false)
   const [selectedMsgId, setSelectedMsgId] = React.useState<string | null>(null)
   const isNearBottomRef = React.useRef(true)
+  const hasScrolledInitialRef = React.useRef(false)
   const messagesLengthRef = React.useRef(messages.length)
   messagesLengthRef.current = messages.length
+
+  React.useEffect(() => {
+    hasScrolledInitialRef.current = false
+  }, [id])
+
+  const handleInitialListLoad = React.useCallback(() => {
+    if (hasScrolledInitialRef.current || messagesLengthRef.current === 0) return
+    hasScrolledInitialRef.current = true
+    scrollRef.current?.scrollToEnd({ animated: false })
+  }, [scrollRef])
 
   React.useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
@@ -422,6 +433,7 @@ export default function ChatRoomScreen() {
           ref={scrollRef}
           data={messages}
           keyExtractor={(item) => item.id}
+          onLoad={handleInitialListLoad}
           maintainVisibleContentPosition={{
             autoscrollToBottomThreshold: 0.2,
             startRenderingFromBottom: true,
