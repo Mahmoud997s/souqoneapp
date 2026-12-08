@@ -172,7 +172,11 @@ export default function RootLayout() {
     }
 
     if (!isLoggedIn && !isGuest && !inAuth) {
-      const { loginRoute } = require('../src/navigation/listingRoutes')
+      const { isPublicGuestAllowedRoute, loginRoute } = require('../src/navigation/listingRoutes')
+      if (isPublicGuestAllowedRoute(pathname)) {
+        useAuthStore.getState().setGuest(true)
+        return
+      }
       if (pathname && pathname !== '/' && pathname !== '/index' && !pathname.startsWith('/(auth)')) {
         router.replace(loginRoute(pathname))
       } else {

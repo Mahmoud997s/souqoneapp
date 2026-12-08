@@ -98,6 +98,52 @@ export function loginRoute(redirect?: string): Href {
   return '/(auth)/login'
 }
 
+const PRIVATE_DETAIL_SUBPATHS = new Set(['new', 'edit', 'add', 'drafts', 'browse', 'index'])
+const PRIVATE_PROFILE_SUBPATHS = new Set([
+  'blocked-users',
+  'change-password',
+  'delete-account',
+  'edit-profile',
+  'favorites',
+  'my-listings',
+  'notifications',
+  'settings',
+  'subscription',
+])
+
+/**
+ * Public routes that an unauthenticated deep-link visitor can view directly as a guest
+ * without being bounced to login before seeing the listing.
+ */
+export function isPublicGuestAllowedRoute(pathname?: string | null): boolean {
+  if (!pathname) return false
+  const clean = pathname.split('?')[0].split('#')[0].replace(/\/+$/, '')
+  const parts = clean.split('/').filter(Boolean)
+  if (parts.length === 0) return false
+
+  if (parts[0] === 's' && parts.length === 3) {
+    return true
+  }
+  if (parts[0] === 'equipment' && parts[1] === 'operators' && parts.length === 3) {
+    return !PRIVATE_DETAIL_SUBPATHS.has(parts[2])
+  }
+  if (
+    parts.length === 2 &&
+    (parts[0] === 'cars' ||
+      parts[0] === 'buses' ||
+      parts[0] === 'equipment' ||
+      parts[0] === 'parts' ||
+      parts[0] === 'services' ||
+      parts[0] === 'listings')
+  ) {
+    return !PRIVATE_DETAIL_SUBPATHS.has(parts[1])
+  }
+  if (parts[0] === 'profile' && parts.length === 2) {
+    return !PRIVATE_PROFILE_SUBPATHS.has(parts[1])
+  }
+  return false
+}
+
 export function buildListingShareUrl(entityType: string | null | undefined, id: string): string {
   const normalized = normalizeListingEntityType(entityType)
   switch (normalized) {
