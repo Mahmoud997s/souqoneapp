@@ -1,14 +1,13 @@
 import React, { useMemo } from 'react'
-import { View, StyleSheet } from 'react-native'
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
+import { Spacing } from '../../constants/spacing'
+import { Radius } from '../../constants/radius'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { PART_CATEGORIES } from '../../constants/parts'
 import { SERVICE_TYPES } from '../../constants/services'
-import {
-  VisualFiltersBase,
-  VisualFilterTab,
-} from '../ui/VisualFiltersBase'
+import { GlassSegmentedTabs } from '../ui/GlassSegmentedTabs'
 
 export interface SubFilterItem {
   id: string
@@ -121,6 +120,7 @@ export interface MyListingsVisualFiltersProps {
   activeSubFilter: string
   onSelectCategory: (id: string) => void
   onSelectSubFilter: (id: string) => void
+  counts?: Record<string, number>
   isTransparent?: boolean
 }
 
@@ -129,28 +129,69 @@ export function MyListingsVisualFilters({
   activeSubFilter,
   onSelectCategory,
   onSelectSubFilter,
-  isTransparent = false,
+  counts,
 }: MyListingsVisualFiltersProps) {
-  const tabs: VisualFilterTab<string>[] = useMemo(
+  const segmentedTabs = useMemo(
     () =>
       MAIN_CATEGORY_TABS.map((cat) => ({
-        id: cat.id,
+        key: cat.id,
         label: cat.label,
-        icon: cat.icon,
-        items: cat.items,
-        rows: 1,
-        hideViewAll: true,
-        getItemProps: (item: SubFilterItem) => {
+        count: counts?.[cat.id] ?? 0,
+        flexWeight: cat.id === 'all' ? 0.8 : 1,
+        accessibilityLabel: counts ? `${cat.label}، ${counts[cat.id] ?? 0}` : cat.label,
+      })),
+    [counts]
+  )
+
+  const currentTab = useMemo(
+    () => MAIN_CATEGORY_TABS.find((t) => t.id === activeCategory) ?? MAIN_CATEGORY_TABS[0],
+    [activeCategory]
+  )
+
+  return (
+    <View style={s.container}>
+      <GlassSegmentedTabs
+        testID="my-listings-category-tabs"
+        surfaceTestID="my-listings-category-tabs-surface"
+        rowTestID="my-listings-category-tabs-row"
+        tabs={segmentedTabs}
+        selectedKey={activeCategory}
+        onSelect={onSelectCategory}
+        labelFontSize={12}
+        countFontSize={13}
+        minimumFontScale={0.72}
+        style={s.tabsTrack}
+      />
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={s.chipsRow}
+      >
+        {currentTab.items.map((item) => {
           const isSelected = activeSubFilter === item.id
           const isAllDefault =
             item.id.startsWith('all_') && (activeSubFilter === 'all' || activeSubFilter === item.id)
           const highlighted = isSelected || isAllDefault
 
-          return {
-            id: item.id,
-            label: item.label,
-            isSelected: highlighted,
-            icon: (
+          return (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.75}
+              onPress={() => {
+                if (item.id.startsWith('all_')) {
+                  onSelectSubFilter('all')
+                } else if (activeSubFilter === item.id) {
+                  onSelectSubFilter('all')
+                } else {
+                  onSelectSubFilter(item.id)
+                }
+              }}
+              style={[s.chip, highlighted && s.chipSelected]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: highlighted }}
+              accessibilityLabel={item.label}
+            >
               <View
                 style={[
                   s.glassmorphicIconBox,
@@ -163,33 +204,57 @@ export function MyListingsVisualFilters({
                   color={highlighted ? Colors.white : Colors.textMuted}
                 />
               </View>
-            ),
-            onPress: () => {
-              if (item.id.startsWith('all_')) {
-                onSelectSubFilter('all')
-              } else if (activeSubFilter === item.id) {
-                onSelectSubFilter('all')
-              } else {
-                onSelectSubFilter(item.id)
-              }
-            },
-          }
-        },
-      })),
-    [activeSubFilter, onSelectSubFilter]
-  )
-
-  return (
-    <VisualFiltersBase
-      tabs={tabs}
-      activeTab={activeCategory}
-      onTabChange={onSelectCategory}
-      isTransparent={isTransparent}
-    />
+              <Text style={[s.chipLabel, highlighted && s.chipLabelSelected]} numberOfLines={1}>
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          )
+        })}
+      </ScrollView>
+    </View>
   )
 }
 
 const s = StyleSheet.create({
+  container: {
+    paddingTop: Spacing.space2,
+    paddingBottom: Spacing.space1,
+    gap: Spacing.space2,
+  },
+  tabsTrack: {
+    marginHorizontal: Spacing.space2,
+  },
+  chipsRow: {
+    paddingHorizontal: Spacing.space3,
+    gap: Spacing.space2,
+    alignItems: 'center',
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  chipSelected: {
+    borderColor: Colors.primary,
+    backgroundColor: Colors.infoSoftBg,
+  },
+  chipLabel: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: Colors.text,
+    writingDirection: 'rtl',
+    includeFontPadding: false,
+  },
+  chipLabelSelected: {
+    color: Colors.primary,
+  },
   glassmorphicIconBox: {
     width: 20,
     height: 20,

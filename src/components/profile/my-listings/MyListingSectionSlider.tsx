@@ -112,10 +112,10 @@ export function MyListingSectionSlider({
           gap={PEEK_CONFIG.gap}
           paddingEnd={PEEK_CONFIG.paddingEnd}
           paging={PEEK_CONFIG.paging}
-          showDots={PEEK_CONFIG.showDots}
+          showDots={items.length > 1 && PEEK_CONFIG.showDots}
           depthEffect={PEEK_CONFIG.depthEffect}
           keyExtractor={(item) => `${item.entityType}-${item.id}`}
-          onSeeAll={() => onSelectCategory(config.categoryId)}
+          onSeeAll={items.length > 1 ? () => onSelectCategory(config.categoryId) : undefined}
           seeAllTitle="عرض الكل"
           seeAllSubtitle={`جميع إعلانات ${config.title}`}
           renderItem={({ item }) => (
