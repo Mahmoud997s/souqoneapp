@@ -160,7 +160,7 @@ export function useProfileOverview() {
   }, [user])
 
   const displayName = user?.displayName || (user as any)?.name || user?.username || 'مستخدم'
-  const handle = user?.username ? `@${user.username}` : ''
+  const handle = user?.username ? `\u2066@${user.username}\u2069` : ''
 
   // Prioritize avatarUrl; if explicitly empty or null, do NOT fall back to legacy avatar
   const rawAvatar =
@@ -201,9 +201,16 @@ export function useProfileOverview() {
 
   // Group 1: النشاط التجاري والإعلانات
   const operatorItem: MenuItem | null =
-    !user || loadingMyOperators
+    !user
       ? null
-      : myOperators && myOperators.length > 0
+      : loadingMyOperators
+        ? {
+            icon: 'construct-outline',
+            title: '',
+            subTitle: '',
+            isSkeleton: true,
+          }
+        : myOperators && myOperators.length > 0
         ? {
             icon: 'construct-outline',
             title: 'ملفي كمشغّل',

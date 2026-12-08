@@ -533,9 +533,6 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* ── Support & Help Button ── */}
-        <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
-
         {/* ── Logout Button ── */}
         <View style={s.logoutWrap}>
           <TouchableOpacity style={s.logoutBtn} onPress={handleLogout} activeOpacity={0.75}>
@@ -543,6 +540,9 @@ export default function SettingsScreen() {
             <Text style={s.logoutTxt}>تسجيل الخروج</Text>
           </TouchableOpacity>
         </View>
+
+        {/* ── Support & Help Button (Last item above version, N7) ── */}
+        <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
 
         {/* ── Version Info ── */}
         <Text testID="settings-version-label" style={s.version}>

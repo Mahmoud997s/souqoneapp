@@ -96,11 +96,11 @@ export default function ProfileScreen() {
         {/* ── Section 4: الإدارة والإشراف (Staff Only) ── */}
         <AdminEntrySection userRole={user?.role} />
 
-        {/* ── Support & Help Button ── */}
-        <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
-
         {/* ── Logout Button & Version ── */}
         <ProfileLogoutSection onLogout={handleLogout} />
+
+        {/* ── Support & Help Button (Last item at bottom, N7) ── */}
+        <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
       </ScrollView>
     </View>
   )

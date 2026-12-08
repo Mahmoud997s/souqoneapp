@@ -31,7 +31,7 @@ export function SupportHelpButton({
   style,
   textStyle,
   iconName = 'headset-outline',
-  variant = 'dark',
+  variant = 'outline',
 }: SupportHelpButtonProps) {
   const handlePress = () => {
     if (onPress) {
@@ -43,8 +43,8 @@ export function SupportHelpButton({
     }
   };
 
-  const isOutline = variant === 'outline';
   const isSubtle = variant === 'subtle';
+  const isOutline = !isSubtle;
 
   let iconColor: string = Colors.white;
   if (isOutline || isSubtle) {
@@ -84,7 +84,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.slateHeading,
+    minHeight: 44,
+    backgroundColor: Colors.white,
     paddingVertical: 13,
     paddingHorizontal: 16,
     borderRadius: Radius.lg || 14,
