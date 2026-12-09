@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ListingBanner } from '../../components/chat/ListingBanner'
 import { useChatRoomLogic } from '../../hooks/useChatRoomLogic'
 import { useAuthStore } from '../../store/authStore'
+import { chatApi } from '../../api/chat'
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()
@@ -186,5 +187,57 @@ describe('D-515 G1 Chat room fixes (N2, N12)', () => {
     const chatSrc = fs.readFileSync(path.resolve(__dirname, '../../../app/chat/[id].tsx'), 'utf8')
     expect(chatSrc).toContain('scrollEnabled={!isMeasuredShortThread}')
     expect(chatSrc).toContain('useState(false)')
+  })
+
+  it('D-518 Item 5: useChatRooms preserves listing.status and listing fields from chatApi.getRooms', async () => {
+    const { useChatRooms } = jest.requireActual('../../hooks/useChat') as typeof import('../../hooks/useChat')
+    const getRoomsSpy = jest.spyOn(chatApi, 'getRooms').mockResolvedValueOnce({
+      data: {
+        items: [
+          {
+            id: 'room-sold',
+            entityType: 'LISTING',
+            entityId: 'car-sold-1',
+            listing: {
+              id: 'car-sold-1',
+              title: 'تويوتا لاندكروزر',
+              price: 22000,
+              status: 'SOLD',
+            },
+            participants: [
+              { id: 'me-1', displayName: 'أنا' },
+              { id: 'seller-2', displayName: 'البائع' },
+            ],
+            unreadCount: 0,
+            updatedAt: '2026-12-09T00:00:00Z',
+          },
+        ],
+      },
+    } as never)
+
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    let roomsData: Array<{ id: string; listing?: { status?: string; title?: string } }> | undefined
+
+    function RoomsHarness() {
+      const { data } = useChatRooms()
+      roomsData = data
+      return null
+    }
+
+    await render(
+      <QueryClientProvider client={qc}>
+        <RoomsHarness />
+      </QueryClientProvider>
+    )
+
+    await waitFor(() => {
+      expect(roomsData).toHaveLength(1)
+      expect(roomsData?.[0]?.listing?.status).toBe('SOLD')
+      expect(roomsData?.[0]?.listing?.title).toBe('تويوتا لاندكروزر')
+    })
+
+    getRoomsSpy.mockRestore()
   })
 })

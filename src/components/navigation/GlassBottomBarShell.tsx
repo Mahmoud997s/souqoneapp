@@ -89,15 +89,23 @@ export function GlassBottomBarShell({
 }: GlassBottomBarShellProps) {
   const isKeyboardVisible = useBottomBarKeyboardHide()
   const setMeasuredBottomBarTop = useBottomBarLayoutStore((s) => s.setMeasuredBottomBarTop)
+  const [measuredHeight, setMeasuredHeight] = useState(0)
 
   useEffect(() => {
     if (isKeyboardVisible) {
       setMeasuredBottomBarTop(0)
+      return
     }
+    if (measuredHeight > 0) {
+      setMeasuredBottomBarTop(bottomPad + measuredHeight)
+    }
+  }, [isKeyboardVisible, measuredHeight, bottomPad, setMeasuredBottomBarTop])
+
+  useEffect(() => {
     return () => {
       setMeasuredBottomBarTop(0)
     }
-  }, [isKeyboardVisible, setMeasuredBottomBarTop])
+  }, [setMeasuredBottomBarTop])
   const systemReducedMotion = useAppReducedMotion()
   const isReducedMotion = reducedMotionProp ?? systemReducedMotion
   const hookGlass = useGlassSupport(!support)
@@ -212,7 +220,7 @@ export function GlassBottomBarShell({
       onLayout={(e) => {
         const h = e.nativeEvent.layout.height
         if (h > 0) {
-          setMeasuredBottomBarTop(bottomPad + h)
+          setMeasuredHeight(h)
         }
       }}
     >
