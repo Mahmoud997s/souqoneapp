@@ -8,6 +8,7 @@ import { contactApi, ContactInfo } from '../../api/contact'
 import { chatApi } from '../../api/chat'
 import { toastService } from '../../store/toastStore'
 import { useRequireAuth } from './useRequireAuth'
+import { toExpoHref } from '../../components/auth/authRedirect'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
 import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
 import { useTermsGateStore } from '../../store/termsGateStore'
@@ -141,7 +142,7 @@ export function useListingContact(
             },
           })
         } else {
-          navRouter.push({ pathname: '/chat/[id]', params: { id: createdRoom.id } })
+          navRouter.push(toExpoHref(`/chat/${createdRoom.id}`))
         }
       }
     } catch (err: any) {
