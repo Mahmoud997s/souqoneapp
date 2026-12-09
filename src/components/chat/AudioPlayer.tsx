@@ -3,6 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
 import { Colors } from '../../constants/colors'
+import { toastService } from '../../store/toastStore'
+import { logError } from '../../utils/safeLog'
+
+// A finished message can report a time a hair below its duration, so compare with a margin.
+const FINISH_MARGIN_SEC = 0.25
 
 interface Props {
   uri: string
@@ -17,18 +22,23 @@ export function AudioPlayer({ uri, isOwn }: Props) {
   const durationSec = status.duration || 1
   const currentTimeSec = status.currentTime || 0
 
-  const handlePlayPause = () => {
+  const handlePlayPause = async () => {
     try {
       if (isPlaying) {
         player.pause()
-      } else {
-        if (currentTimeSec >= durationSec && durationSec > 0) {
-          player.seekTo(0)
-        }
-        player.play()
+        return
       }
-    } catch {
-      // Audio playback interrupted or error
+      const hasEnded =
+        status.didJustFinish === true ||
+        (status.duration > 0 && currentTimeSec > 0 && currentTimeSec >= status.duration - FINISH_MARGIN_SEC)
+      if (hasEnded) {
+        // seekTo is async on the native side: wait for it, or play() starts from the old end position.
+        await player.seekTo(0)
+      }
+      player.play()
+    } catch (err) {
+      logError('AudioPlayer:Play', err)
+      toastService.show({ kind: 'error', title: 'تعذّر تشغيل الرسالة الصوتية، حاول مرة أخرى.' })
     }
   }
 
