@@ -161,21 +161,33 @@ export default function VerifyEmailScreen() {
   const displayEmail = pending?.email || email
 
   const pinnedFooter = (
-    <TouchableOpacity
-      testID="verify-change-email-btn"
-      style={s.changeEmailTouch}
-      onPress={handleChangeEmail}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={AUTH_COPY.verify.changeEmail}
-    >
-      <Text
-        style={s.changeEmailTxt}
-        maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+    <View style={{ gap: Spacing.space2 }}>
+      <GlassButtonBar ref={submitBarRef} testID="verify-submit-bar">
+        <AppButton
+          testID="verify-submit-btn"
+          title={AUTH_COPY.verify.submitButton}
+          onPress={handleVerify}
+          loading={loading}
+          disabled={loading}
+        />
+      </GlassButtonBar>
+
+      <TouchableOpacity
+        testID="verify-change-email-btn"
+        style={s.changeEmailTouch}
+        onPress={handleChangeEmail}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={AUTH_COPY.verify.changeEmail}
       >
-        {AUTH_COPY.verify.changeEmail}
-      </Text>
-    </TouchableOpacity>
+        <Text
+          style={s.changeEmailTxt}
+          maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+        >
+          {AUTH_COPY.verify.changeEmail}
+        </Text>
+      </TouchableOpacity>
+    </View>
   )
 
   return (
@@ -232,16 +244,6 @@ export default function VerifyEmailScreen() {
             accessibilityPrefix={AUTH_COPY.verify.otpBoxAccessibilityPrefix}
             errorTestID="verify-error-text"
           />
-
-          <GlassButtonBar ref={submitBarRef} testID="verify-submit-bar">
-            <AppButton
-              testID="verify-submit-btn"
-              title={AUTH_COPY.verify.submitButton}
-              onPress={handleVerify}
-              loading={loading}
-              disabled={loading}
-            />
-          </GlassButtonBar>
 
           <View style={s.resendArea}>
             {canResend ? (

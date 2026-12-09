@@ -138,22 +138,34 @@ export default function ResetPasswordScreen() {
   }
 
   const pinnedFooter = (
-    <TouchableOpacity
-      testID="reset-login-link"
-      style={s.footerBtn}
-      onPress={() => router.replace('/(auth)/login')}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={`${AUTH_COPY.forgot.footerPrompt} ${AUTH_COPY.forgot.footerAction}`}
-    >
-      <Text
-        style={s.footerText}
-        maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+    <View style={{ gap: Spacing.space2 }}>
+      <GlassButtonBar ref={submitBarRef} testID="reset-submit-bar">
+        <AppButton
+          testID="reset-submit-btn"
+          title={AUTH_COPY.reset.submitButton}
+          onPress={handleReset}
+          loading={loading}
+          disabled={loading}
+        />
+      </GlassButtonBar>
+
+      <TouchableOpacity
+        testID="reset-login-link"
+        style={s.footerBtn}
+        onPress={() => router.replace('/(auth)/login')}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${AUTH_COPY.forgot.footerPrompt} ${AUTH_COPY.forgot.footerAction}`}
       >
-        {AUTH_COPY.forgot.footerPrompt}{' '}
-        <Text style={s.footerLink}>{AUTH_COPY.forgot.footerAction}</Text>
-      </Text>
-    </TouchableOpacity>
+        <Text
+          style={s.footerText}
+          maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+        >
+          {AUTH_COPY.forgot.footerPrompt}{' '}
+          <Text style={s.footerLink}>{AUTH_COPY.forgot.footerAction}</Text>
+        </Text>
+      </TouchableOpacity>
+    </View>
   )
 
   return (
@@ -306,16 +318,6 @@ export default function ResetPasswordScreen() {
               error={errors.confirm}
             />
           </View>
-
-          <GlassButtonBar ref={submitBarRef} testID="reset-submit-bar">
-            <AppButton
-              testID="reset-submit-btn"
-              title={AUTH_COPY.reset.submitButton}
-              onPress={handleReset}
-              loading={loading}
-              disabled={loading}
-            />
-          </GlassButtonBar>
         </View>
       )}
     </AuthScreenShell>
