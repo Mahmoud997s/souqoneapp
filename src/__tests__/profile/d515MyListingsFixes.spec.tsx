@@ -100,5 +100,7 @@ describe('D-515 G5 My Listings fixes (N16, N17)', () => {
     )
     expect(screen.getByTestId('public-profile-tabs')).toBeTruthy()
     expect(screen.getAllByRole('tab')).toHaveLength(5)
+    expect(StyleSheet.flatten(screen.getByText('قطع الغيار').props.style).fontSize).toBe(11)
+    expect(StyleSheet.flatten(screen.getByText('4').props.style).fontSize).toBe(11)
   })
 })

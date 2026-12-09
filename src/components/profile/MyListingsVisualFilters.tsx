@@ -1,13 +1,15 @@
 import React, { useMemo } from 'react'
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
-import { Spacing } from '../../constants/spacing'
-import { Radius } from '../../constants/radius'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { PART_CATEGORIES } from '../../constants/parts'
 import { SERVICE_TYPES } from '../../constants/services'
 import { GlassSegmentedTabs } from '../ui/GlassSegmentedTabs'
+import {
+  VisualFiltersBase,
+  VisualFilterTab,
+} from '../ui/VisualFiltersBase'
 
 export interface SubFilterItem {
   id: string
@@ -121,7 +123,6 @@ export interface MyListingsVisualFiltersProps {
   onSelectCategory: (id: string) => void
   onSelectSubFilter: (id: string) => void
   counts?: Record<string, number>
-  isTransparent?: boolean
 }
 
 export function MyListingsVisualFilters({
@@ -143,58 +144,26 @@ export function MyListingsVisualFilters({
     [counts]
   )
 
-  const currentTab = useMemo(
-    () => MAIN_CATEGORY_TABS.find((t) => t.id === activeCategory) ?? MAIN_CATEGORY_TABS[0],
-    [activeCategory]
-  )
-
-  return (
-    <View testID="visual-filters-base" style={s.container}>
-      <View testID="visual-filters-segmented-wrapper" style={s.tabsWrapper}>
-        <GlassSegmentedTabs
-          testID="my-listings-category-tabs"
-          surfaceTestID="my-listings-category-tabs-surface"
-          rowTestID="my-listings-category-tabs-row"
-          tabs={segmentedTabs}
-          selectedKey={activeCategory}
-          onSelect={onSelectCategory}
-          labelFontSize={12}
-          countFontSize={13}
-          minimumFontScale={0.72}
-          style={s.tabsTrack}
-        />
-      </View>
-
-      <View testID="visual-filters-content-area" style={s.contentArea}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.chipsRow}
-        >
-        {currentTab.items.map((item) => {
+  const tabs: VisualFilterTab<string>[] = useMemo(
+    () =>
+      MAIN_CATEGORY_TABS.map((cat) => ({
+        id: cat.id,
+        label: cat.label,
+        icon: cat.icon,
+        items: cat.items,
+        rows: 1,
+        hideViewAll: true,
+        getItemProps: (item: SubFilterItem) => {
           const isSelected = activeSubFilter === item.id
           const isAllDefault =
             item.id.startsWith('all_') && (activeSubFilter === 'all' || activeSubFilter === item.id)
           const highlighted = isSelected || isAllDefault
 
-          return (
-            <TouchableOpacity
-              key={item.id}
-              activeOpacity={0.75}
-              onPress={() => {
-                if (item.id.startsWith('all_')) {
-                  onSelectSubFilter('all')
-                } else if (activeSubFilter === item.id) {
-                  onSelectSubFilter('all')
-                } else {
-                  onSelectSubFilter(item.id)
-                }
-              }}
-              style={[s.chip, highlighted && s.chipSelected]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: highlighted }}
-              accessibilityLabel={item.label}
-            >
+          return {
+            id: item.id,
+            label: item.label,
+            isSelected: highlighted,
+            icon: (
               <View
                 style={[
                   s.glassmorphicIconBox,
@@ -207,66 +176,45 @@ export function MyListingsVisualFilters({
                   color={highlighted ? Colors.white : Colors.textMuted}
                 />
               </View>
-              <Text style={[s.chipLabel, highlighted && s.chipLabelSelected]} numberOfLines={1}>
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          )
-        })}
-        </ScrollView>
-      </View>
-    </View>
+            ),
+            onPress: () => {
+              if (item.id.startsWith('all_')) {
+                onSelectSubFilter('all')
+              } else if (activeSubFilter === item.id) {
+                onSelectSubFilter('all')
+              } else {
+                onSelectSubFilter(item.id)
+              }
+            },
+          }
+        },
+      })),
+    [activeSubFilter, onSelectSubFilter]
+  )
+
+  return (
+    <VisualFiltersBase
+      tabs={tabs}
+      activeTab={activeCategory}
+      onTabChange={onSelectCategory}
+      renderSegmentedTabs={() => (
+        <GlassSegmentedTabs
+          testID="my-listings-category-tabs"
+          surfaceTestID="my-listings-category-tabs-surface"
+          rowTestID="my-listings-category-tabs-row"
+          tabs={segmentedTabs}
+          selectedKey={activeCategory}
+          onSelect={onSelectCategory}
+          labelFontSize={12}
+          countFontSize={13}
+          minimumFontScale={0.72}
+        />
+      )}
+    />
   )
 }
 
 const s = StyleSheet.create({
-  container: {
-    backgroundColor: Colors.transparent,
-    paddingBottom: Spacing.space3,
-  },
-  tabsWrapper: {
-    marginTop: Spacing.space3,
-    marginBottom: Spacing.space3,
-    backgroundColor: Colors.transparent,
-  },
-  tabsTrack: {
-    marginHorizontal: Spacing.space2,
-  },
-  contentArea: {
-    paddingTop: 0,
-    backgroundColor: Colors.transparent,
-  },
-  chipsRow: {
-    paddingHorizontal: Spacing.space3,
-    gap: Spacing.space2,
-    alignItems: 'center',
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  chipSelected: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.infoSoftBg,
-  },
-  chipLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: Colors.text,
-    writingDirection: 'rtl',
-    includeFontPadding: false,
-  },
-  chipLabelSelected: {
-    color: Colors.primary,
-  },
   glassmorphicIconBox: {
     width: 20,
     height: 20,

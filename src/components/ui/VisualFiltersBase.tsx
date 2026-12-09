@@ -72,6 +72,8 @@ export interface VisualFiltersBaseProps<TTabId extends string = string> {
   contentAreaStyle?: StyleProp<ViewStyle>;
   isTransparent?: boolean;
   glassSupport?: GlassSupport;
+  /** Optional custom segmented tab bar (used by MyListingsVisualFilters to mount GlassSegmentedTabs). */
+  renderSegmentedTabs?: () => React.ReactNode;
 }
 
 /**
@@ -155,6 +157,7 @@ export function VisualFiltersBase<TTabId extends string = string>({
   contentAreaStyle,
   isTransparent = false,
   glassSupport,
+  renderSegmentedTabs,
 }: VisualFiltersBaseProps<TTabId>) {
   const [internalActiveTab, setInternalActiveTab] = useState<TTabId>(
     defaultTab || tabs[0]?.id
@@ -334,29 +337,38 @@ export function VisualFiltersBase<TTabId extends string = string>({
       style={[s.container, isTransparent && { backgroundColor: 'transparent', borderBottomWidth: 0 }, containerStyle]}
     >
       {/* ── TABS ── */}
-      <View
-        testID="visual-filters-segmented-wrapper"
-        style={[s.segmentedWrapper, segmentedWrapperStyle]}
-      >
-        <FilterGlassSurface
-          testID="visual-filters-track-glass"
-          borderRadius={FilterGlassTokens.tab.trackRadius}
-          support={glassSupport}
-        />
-        {isFixedTabs ? (
-          <View style={s.fixedSegmentedContainer}>
-            {tabs.map(renderTabItem)}
-          </View>
-        ) : (
-          <PhysicalHorizontalTrack
-            resetKey={activeTabId}
-            minHeight={34}
-            contentContainerStyle={s.segmentedContainer}
-          >
-            {tabs.map(renderTabItem)}
-          </PhysicalHorizontalTrack>
-        )}
-      </View>
+      {renderSegmentedTabs ? (
+        <View
+          testID="visual-filters-segmented-wrapper"
+          style={[s.segmentedWrapper, s.customSegmentedWrapper, segmentedWrapperStyle]}
+        >
+          {renderSegmentedTabs()}
+        </View>
+      ) : (
+        <View
+          testID="visual-filters-segmented-wrapper"
+          style={[s.segmentedWrapper, segmentedWrapperStyle]}
+        >
+          <FilterGlassSurface
+            testID="visual-filters-track-glass"
+            borderRadius={FilterGlassTokens.tab.trackRadius}
+            support={glassSupport}
+          />
+          {isFixedTabs ? (
+            <View style={s.fixedSegmentedContainer}>
+              {tabs.map(renderTabItem)}
+            </View>
+          ) : (
+            <PhysicalHorizontalTrack
+              resetKey={activeTabId}
+              minHeight={34}
+              contentContainerStyle={s.segmentedContainer}
+            >
+              {tabs.map(renderTabItem)}
+            </PhysicalHorizontalTrack>
+          )}
+        </View>
+      )}
 
       {/* ── GRID AREA ── */}
       <View
@@ -407,6 +419,13 @@ const s = StyleSheet.create({
     borderWidth: FilterGlassTokens.tab.trackBorderWidth,
     borderColor: FilterGlassTokens.tab.trackBorderColor,
     padding: 3,
+  },
+  customSegmentedWrapper: {
+    backgroundColor: Colors.transparent,
+    borderRadius: 0,
+    borderWidth: 0,
+    padding: 0,
+    overflow: 'visible',
   },
   segmentedContainer: {
     flexDirection: 'row',
