@@ -38,6 +38,7 @@ import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import * as Clipboard from 'expo-clipboard'
 import { toastService, type ActionSheetOption, type ActionSheetAnchor } from '../../src/store/toastStore'
 import { fromWireType, getReplyQuoteForMessage } from '../../src/utils/chatMessageType'
+import { getMessageDisplayText } from '../../src/utils/chatReplyText'
 import { isScrollNearBottom } from '../../src/hooks/useKeyboardVisible'
 
 export function getDateLabel(iso: string) {
@@ -183,12 +184,12 @@ export default function ChatRoomScreen() {
       { text: 'إضافة تفاعل', icon: 'happy-outline', onPress: () => { setSelectedMsgId(msgId); setShowReactionPicker(true); }, style: 'default' },
     ]
 
-    if (fromWireType(msg.type) === 'TEXT' && msg.content) {
+    if (fromWireType(msg.type) === 'TEXT' && getMessageDisplayText(msg.content)) {
       options.push({
         text: 'نسخ النص',
         icon: 'copy-outline',
         onPress: () => {
-          void Clipboard.setStringAsync(msg.content).then(() => {
+          void Clipboard.setStringAsync(getMessageDisplayText(msg.content)).then(() => {
             toastService.show({ kind: 'success', title: 'تم نسخ النص' })
           })
         },

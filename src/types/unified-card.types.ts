@@ -21,4 +21,5 @@ export interface UnifiedCardItem {
   isVerified?: boolean
   whatsappEnabled?: boolean
   href?: string
+  createdAt?: string
 }

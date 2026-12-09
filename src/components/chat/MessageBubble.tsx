@@ -10,6 +10,7 @@ import { Swipeable } from 'react-native-gesture-handler'
 import { Colors } from '../../constants/colors'
 import { LocalMessage } from '../../hooks/useChatRoomLogic'
 import { fromWireType } from '../../utils/chatMessageType'
+import { parseMessageText } from '../../utils/chatReplyText'
 import { AttachmentCard } from './AttachmentCard'
 import { AudioPlayer } from './AudioPlayer'
 import { ModalToastHost } from '../ui/ModalToastHost'
@@ -88,20 +89,7 @@ interface Props {
   onSwipeReply?: (msgId: string) => void
 }
 
-export const parseMessageText = (content: string) => {
-  if (!content) return { isReply: false, text: '' }
-  const match = content.match(/^\[REPLY\|([^\|]+)\|([^\|]+)\|(.*?)\]\n([\s\S]*)$/)
-  if (match) {
-    return {
-      isReply: true,
-      replyId: match[1],
-      replySender: match[2],
-      replyText: match[3],
-      text: match[4],
-    }
-  }
-  return { isReply: false, text: content }
-}
+export { parseMessageText }
 
 export function MessageBubble({
   msg,
@@ -186,7 +174,7 @@ export function MessageBubble({
                   activeOpacity={0.85}
                   onPress={msg.pendingDelete || isUploading ? undefined : () => setFullScreenImage(true)}
                   disabled={msg.pendingDelete || isUploading}
-                  accessibilityLabel={`Image: ${msg.content || 'No caption'}`}
+                  accessibilityLabel={`Image: ${parsed.text || 'No caption'}`}
                   testID="chat-image-tap"
                 >
                   <Image
@@ -248,7 +236,7 @@ export function MessageBubble({
               <View style={parsed.text ? s.mediaSpacer : undefined}>
                 <AttachmentCard
                   url={msg.mediaUrl}
-                  fileName={msg.fileName || msg.content || 'ملف مرفق'}
+                  fileName={msg.fileName || parsed.text || 'ملف مرفق'}
                   fileSize={
                     typeof msg.fileSize === 'number' && msg.fileSize > 0
                       ? `${(msg.fileSize / (1024 * 1024)).toFixed(1)} ميجابايت`

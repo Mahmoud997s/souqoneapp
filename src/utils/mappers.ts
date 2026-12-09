@@ -144,6 +144,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     category: item.category ?? 'cars',
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
+    createdAt: item.createdAt,
     raw: item,
   }
 }
@@ -168,6 +169,7 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     category: 'services',
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
+    createdAt: item.createdAt,
     raw: item,
   }
 }
@@ -251,6 +253,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     listingType: (item.listingType || item.type)?.toUpperCase(),
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
+    createdAt: item.createdAt,
     raw: item,
   }
 }
@@ -320,6 +323,7 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     category: 'buses',
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
+    createdAt: item.createdAt,
     raw: item,
   }
 }
@@ -400,6 +404,7 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     listingType: (item.listingType || item.type)?.toUpperCase(),
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
+    createdAt: item.createdAt,
     raw: item,
   }
 }
@@ -449,6 +454,7 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     listingType: 'OPERATOR',
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
+    createdAt: item.createdAt,
     raw: item,
   }
 }

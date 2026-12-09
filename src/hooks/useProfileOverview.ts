@@ -4,6 +4,7 @@ import { loginRoute } from '../navigation/listingRoutes'
 import { useAuthStore } from '../store/authStore'
 import { useMyListings } from './useListings'
 import { useFavoriteIds } from '../features/favorites/useFavoriteIds'
+import { FEATURES } from '../constants/features'
 import { useMyOperators } from './useEquipment'
 import { useOperatorNavigation } from './useOperatorNavigation'
 import {
@@ -220,7 +221,7 @@ export function useProfileOverview() {
           }
         : {
             icon: 'add-circle-outline',
-            title: 'سجّل كمشغّل الآن وتلقَّ عروض عمل',
+            title: FEATURES.JOBS_ENABLED ? 'سجّل كمشغّل الآن وتلقَّ عروض عمل' : 'سجّل كمشغّل الآن',
             subTitle: 'انضم إلى دليل مشغلي المعدات المعتمد',
             onPress: navigateToAddOperator,
             iconColor: Colors.primary,
