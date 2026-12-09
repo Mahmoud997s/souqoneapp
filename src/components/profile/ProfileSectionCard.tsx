@@ -27,6 +27,25 @@ export function ProfileSectionCard({ title, items }: ProfileSectionCardProps) {
       <View style={s.cardGroup}>
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1
+          if (item.isSkeleton) {
+            return (
+              <View
+                key={`skeleton-${idx}`}
+                style={s.optionRow}
+                testID="profile-menu-skeleton-row"
+                accessibilityRole="progressbar"
+              >
+                <View style={s.optionRight}>
+                  <View style={[s.optionIconWrap, s.skeletonBox]} />
+                  <View style={s.optionTextWrap}>
+                    <View style={s.skeletonTitle} />
+                    <View style={s.skeletonSubTitle} />
+                  </View>
+                </View>
+                {!isLast && <View style={s.optionDivider} />}
+              </View>
+            )
+          }
           const handlePress = () => {
             if (item.onPress) {
               item.onPress()
@@ -168,6 +187,22 @@ const s = StyleSheet.create({
     end: 14,
     start: 60,
     height: 1,
+    backgroundColor: Colors.slateSubtleBg,
+  },
+  skeletonBox: {
+    backgroundColor: Colors.slateSubtleBg,
+  },
+  skeletonTitle: {
+    width: 140,
+    height: 14,
+    borderRadius: 6,
+    backgroundColor: Colors.slateSubtleBg,
+    marginBottom: 5,
+  },
+  skeletonSubTitle: {
+    width: 100,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: Colors.slateSubtleBg,
   },
 })

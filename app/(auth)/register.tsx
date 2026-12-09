@@ -469,6 +469,7 @@ export default function RegisterScreen() {
             error={errors.age}
             disabled={loading}
             testIDPrefix="register-age"
+            surfaceVariant="plain"
           />
 
           <TermsConsentCheckbox
@@ -480,6 +481,7 @@ export default function RegisterScreen() {
             error={errors.terms}
             disabled={loading}
             testIDPrefix="register-terms"
+            plain
           />
         </View>
       )}

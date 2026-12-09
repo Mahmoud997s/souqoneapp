@@ -197,6 +197,25 @@ export function useMyListingsScreen() {
     openListing(item.entityType, item.id)
   }
 
+  const categoryCounts = useMemo<Record<string, number>>(() => {
+    const counts: Record<string, number> = {
+      all: items.length,
+      cars: 0,
+      buses: 0,
+      equipment: 0,
+      parts: 0,
+      services: 0,
+    }
+    for (const item of items) {
+      if (item.entityType === 'car') counts.cars += 1
+      else if (item.entityType === 'bus') counts.buses += 1
+      else if (item.entityType === 'equipment') counts.equipment += 1
+      else if (item.entityType === 'part') counts.parts += 1
+      else if (item.entityType === 'service') counts.services += 1
+    }
+    return counts
+  }, [items])
+
   const groupedSections = useMemo<GroupedSectionData[]>(() => {
     if (activeCategory !== 'all') return []
     return MY_LISTINGS_SECTIONS_CONFIG.map((config) => ({
@@ -345,6 +364,7 @@ export function useMyListingsScreen() {
     handleSelectCategory,
     setActiveSubFilter,
     filteredData,
+    categoryCounts,
     groupedSections,
     isLoading,
     isError,

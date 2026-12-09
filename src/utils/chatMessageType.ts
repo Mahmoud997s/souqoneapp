@@ -1,3 +1,5 @@
+import { sanitizeReplyQuote } from './chatReplyText'
+
 export type LocalChatMessageType = 'TEXT' | 'IMAGE' | 'FILE' | 'VOICE'
 export type WireChatMessageType = 'TEXT' | 'IMAGE' | 'FILE' | 'AUDIO' | 'SYSTEM'
 
@@ -62,5 +64,5 @@ export function getReplyQuoteForMessage(msg: { type?: string | null; content?: s
   if (localType === 'IMAGE') return 'صورة'
   if (localType === 'VOICE') return 'رسالة صوتية'
   if (localType === 'FILE') return 'ملف'
-  return (msg.content ?? '').replace(/\n/g, ' ').substring(0, 100)
+  return sanitizeReplyQuote(msg.content ?? '')
 }

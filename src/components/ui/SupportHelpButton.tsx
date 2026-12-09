@@ -22,7 +22,7 @@ export interface SupportHelpButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   iconName?: keyof typeof Ionicons.glyphMap;
-  variant?: 'dark' | 'outline' | 'subtle';
+  variant?: 'outline' | 'subtle';
 }
 
 export function SupportHelpButton({
@@ -31,7 +31,7 @@ export function SupportHelpButton({
   style,
   textStyle,
   iconName = 'headset-outline',
-  variant = 'dark',
+  variant = 'outline',
 }: SupportHelpButtonProps) {
   const handlePress = () => {
     if (onPress) {
@@ -43,13 +43,9 @@ export function SupportHelpButton({
     }
   };
 
-  const isOutline = variant === 'outline';
   const isSubtle = variant === 'subtle';
-
-  let iconColor: string = Colors.white;
-  if (isOutline || isSubtle) {
-    iconColor = Colors.primary;
-  }
+  const isOutline = !isSubtle;
+  const iconColor = Colors.primary;
 
   return (
     <TouchableOpacity
@@ -84,7 +80,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.slateHeading,
+    minHeight: 44,
+    backgroundColor: Colors.white,
     paddingVertical: 13,
     paddingHorizontal: 16,
     borderRadius: Radius.lg || 14,
@@ -119,7 +116,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Almarai_700Bold',
     fontSize: 12.5,
     lineHeight: 18,
-    color: Colors.white,
+    color: Colors.slateDark,
     textAlign: 'center',
     writingDirection: 'rtl',
     paddingTop: Platform.OS === 'android' ? 2 : 1,

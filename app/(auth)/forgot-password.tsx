@@ -48,11 +48,34 @@ export default function ForgotPasswordScreen() {
   }
 
   if (success) {
+    const successPinnedFooter = (
+      <View style={{ gap: Spacing.space2 }}>
+        <GlassButtonBar testID="forgot-success-primary-bar">
+          <AppButton
+            testID="forgot-success-reset-btn"
+            title={AUTH_COPY.forgot.successPrimaryButton}
+            onPress={() => router.replace(buildResetPasswordRoute(buildForgotPasswordEmail(email)))}
+            icon="key-outline"
+          />
+        </GlassButtonBar>
+
+        <GlassButtonBar testID="forgot-success-secondary-bar">
+          <AppButton
+            testID="forgot-success-login-btn"
+            title={AUTH_COPY.forgot.successSecondaryButton}
+            variant="outline"
+            onPress={() => router.replace('/(auth)/login')}
+          />
+        </GlassButtonBar>
+      </View>
+    )
+
     return (
       <AuthScreenShell
         testID="forgot-success-shell"
         topBarTitle={AUTH_COPY.forgot.successTopBarTitle}
         contentAlignment="center"
+        pinnedFooter={successPinnedFooter}
       >
         {(metrics) => (
           <View style={{ gap: metrics.sectionGap }}>
@@ -89,37 +112,49 @@ export default function ForgotPasswordScreen() {
                 {AUTH_COPY.forgot.successInfo}
               </Text>
             </View>
-
-            <View style={{ gap: metrics.fieldGap }}>
-              <GlassButtonBar testID="forgot-success-primary-bar">
-                <AppButton
-                  testID="forgot-success-reset-btn"
-                  title={AUTH_COPY.forgot.successPrimaryButton}
-                  onPress={() => router.replace(buildResetPasswordRoute(buildForgotPasswordEmail(email)))}
-                  icon="key-outline"
-                />
-              </GlassButtonBar>
-
-              <GlassButtonBar testID="forgot-success-secondary-bar">
-                <AppButton
-                  testID="forgot-success-login-btn"
-                  title={AUTH_COPY.forgot.successSecondaryButton}
-                  variant="outline"
-                  onPress={() => router.replace('/(auth)/login')}
-                />
-              </GlassButtonBar>
-            </View>
           </View>
         )}
       </AuthScreenShell>
     )
   }
 
+  const pinnedFooter = (
+    <View style={{ gap: Spacing.space2 }}>
+      <GlassButtonBar ref={submitBarRef} testID="forgot-submit-bar">
+        <AppButton
+          testID="forgot-submit-btn"
+          title={AUTH_COPY.forgot.submitButton}
+          onPress={handleSubmit}
+          loading={loading}
+          disabled={loading}
+        />
+      </GlassButtonBar>
+
+      <TouchableOpacity
+        testID="forgot-login-link"
+        style={s.footerBtn}
+        onPress={() => router.replace('/(auth)/login')}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${AUTH_COPY.forgot.footerPrompt} ${AUTH_COPY.forgot.footerAction}`}
+      >
+        <Text
+          style={s.footerText}
+          maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+        >
+          {AUTH_COPY.forgot.footerPrompt}{' '}
+          <Text style={s.footerLink}>{AUTH_COPY.forgot.footerAction}</Text>
+        </Text>
+      </TouchableOpacity>
+    </View>
+  )
+
   return (
     <AuthScreenShell
       testID="forgot-screen-shell"
       topBarTitle={AUTH_COPY.forgot.topBarTitle}
       contentAlignment="center"
+      pinnedFooter={pinnedFooter}
       keepVisibleRef={submitBarRef}
     >
       {(metrics) => (
@@ -170,33 +205,6 @@ export default function ForgotPasswordScreen() {
               error={error}
             />
           </View>
-
-          <GlassButtonBar ref={submitBarRef} testID="forgot-submit-bar">
-            <AppButton
-              testID="forgot-submit-btn"
-              title={AUTH_COPY.forgot.submitButton}
-              onPress={handleSubmit}
-              loading={loading}
-              disabled={loading}
-            />
-          </GlassButtonBar>
-
-          <TouchableOpacity
-            testID="forgot-login-link"
-            style={s.footerBtn}
-            onPress={() => router.replace('/(auth)/login')}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={`${AUTH_COPY.forgot.footerPrompt} ${AUTH_COPY.forgot.footerAction}`}
-          >
-            <Text
-              style={s.footerText}
-              maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
-            >
-              {AUTH_COPY.forgot.footerPrompt}{' '}
-              <Text style={s.footerLink}>{AUTH_COPY.forgot.footerAction}</Text>
-            </Text>
-          </TouchableOpacity>
         </View>
       )}
     </AuthScreenShell>

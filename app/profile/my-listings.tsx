@@ -85,6 +85,7 @@ export default function MyListingsScreen() {
               activeSubFilter={screen.activeSubFilter}
               onSelectCategory={screen.handleSelectCategory}
               onSelectSubFilter={screen.setActiveSubFilter}
+              counts={screen.categoryCounts}
             />
           }
         />
@@ -115,6 +116,7 @@ export default function MyListingsScreen() {
               activeSubFilter={screen.activeSubFilter}
               onSelectCategory={screen.handleSelectCategory}
               onSelectSubFilter={screen.setActiveSubFilter}
+              counts={screen.categoryCounts}
             />
           }
         />

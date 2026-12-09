@@ -27,6 +27,7 @@ import { ChatRoom } from '../../src/types/listing.types'
 import { EmptyState } from '../../src/components/ui/EmptyState'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
+import { getMessagePreviewText } from '../../src/utils/chatReplyText'
 
 export default function ChatListScreen() {
   const insets = useSafeAreaInsets()
@@ -128,7 +129,7 @@ export default function ChatListScreen() {
         const listingMatch =
           room.listing?.title?.toLowerCase().includes(query) ||
           room.entityTitle?.toLowerCase().includes(query)
-        const lastMsgMatch = room.lastMessage?.content?.toLowerCase().includes(query)
+        const lastMsgMatch = getMessagePreviewText(room.lastMessage?.content).toLowerCase().includes(query)
 
         return !!(nameMatch || listingMatch || lastMsgMatch)
       })

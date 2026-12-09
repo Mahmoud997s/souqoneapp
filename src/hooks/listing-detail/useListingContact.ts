@@ -1,10 +1,14 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useContext } from 'react'
 import { Linking } from 'react-native'
 import { router, useRouter } from 'expo-router'
+import { QueryClientContext } from '@tanstack/react-query'
+import { useAuthStore } from '../../store/authStore'
+import type { ChatRoom } from '../../types/listing.types'
 import { contactApi, ContactInfo } from '../../api/contact'
 import { chatApi } from '../../api/chat'
 import { toastService } from '../../store/toastStore'
 import { useRequireAuth } from './useRequireAuth'
+import { toExpoHref } from '../../components/auth/authRedirect'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
 import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
 import { useTermsGateStore } from '../../store/termsGateStore'
@@ -93,6 +97,8 @@ export function useListingContact(
   const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null)
 
   const { requireAuth } = useRequireAuth()
+  const queryClient = useContext(QueryClientContext)
+  const currentUserId = useAuthStore((s) => s.user?.id)
 
   let navRouter: any = router
   try {
@@ -111,7 +117,33 @@ export function useListingContact(
         entityId: id,
       })
       if (res.data?.id) {
-        navRouter.push(`/chat/${res.data.id}` as any)
+        const createdRoom = res.data
+        if (queryClient) {
+          queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
+            if (!Array.isArray(old)) return [createdRoom]
+            const exists = old.some((r) => r.id === createdRoom.id)
+            if (exists) {
+              return old.map((r) => (r.id === createdRoom.id ? { ...r, ...createdRoom } : r))
+            }
+            return [createdRoom, ...old]
+          })
+          void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+        }
+        const otherP = createdRoom.participants?.find((p) => p.id !== currentUserId)
+        const otherName = otherP?.displayName || otherP?.username
+        const otherAvatar = otherP?.avatarUrl || otherP?.avatar
+        if (otherName || otherAvatar) {
+          navRouter.push({
+            pathname: '/chat/[id]',
+            params: {
+              id: createdRoom.id,
+              ...(otherName ? { otherUserName: otherName } : {}),
+              ...(otherAvatar ? { otherUserAvatar: otherAvatar } : {}),
+            },
+          })
+        } else {
+          navRouter.push(toExpoHref(`/chat/${createdRoom.id}`))
+        }
       }
     } catch (err: any) {
       const message = extractErrorMessage(err, 'تعذر فتح المحادثة')

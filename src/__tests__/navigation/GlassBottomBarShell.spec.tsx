@@ -19,6 +19,7 @@ import {
   useBottomBarKeyboardHide,
 } from '../../components/navigation/GlassBottomBarShell'
 import * as glassSupportModule from '../../components/navigation/glassSupport'
+import { useBottomBarLayoutStore } from '../../store/bottomBarLayoutStore'
 
 jest.mock('expo-blur', () => {
   const React = require('react')
@@ -480,6 +481,53 @@ describe('GlassBottomBarShell & BottomBarTokens (Task D-166 & D-166c)', () => {
         const blurSurface = getByTestId('shell-test-glass-blur')
         expect(blurSurface).toBeTruthy()
         assertNoOpacityInAncestry(blurSurface, 'shell-test')
+      })
+    })
+
+    describe('Bottom bar measurement recovery across keyboard cycles (D-518)', () => {
+      it('restores measuredBottomBarTop after keyboard opens and closes without needing a second onLayout', async () => {
+        const listeners: Record<string, Array<() => void>> = {}
+        jest
+          .spyOn(Keyboard, 'addListener')
+          .mockImplementation(((event: string, cb: () => void) => {
+            listeners[event] = listeners[event] || []
+            listeners[event].push(cb)
+            return {
+              remove: jest.fn(() => {
+                listeners[event] = (listeners[event] || []).filter((fn) => fn !== cb)
+              }),
+            }
+          }) as unknown as typeof Keyboard.addListener)
+
+        useBottomBarLayoutStore.setState({ measuredBottomBarTop: 0 })
+
+        const { getByTestId, unmount } = await render(
+          <GlassBottomBarShell testID="shell-measure" bottomPad={34}>
+            <Text>محتوى</Text>
+          </GlassBottomBarShell>
+        )
+
+        await act(async () => {
+          fireEvent(getByTestId('shell-measure'), 'layout', {
+            nativeEvent: { layout: { height: 52 } },
+          })
+        })
+        expect(useBottomBarLayoutStore.getState().measuredBottomBarTop).toBe(86)
+
+        await act(async () => {
+          listeners['keyboardWillShow']?.forEach((cb) => cb())
+        })
+        expect(useBottomBarLayoutStore.getState().measuredBottomBarTop).toBe(0)
+
+        await act(async () => {
+          listeners['keyboardWillHide']?.forEach((cb) => cb())
+        })
+        expect(useBottomBarLayoutStore.getState().measuredBottomBarTop).toBe(86)
+
+        await act(async () => {
+          unmount()
+        })
+        expect(useBottomBarLayoutStore.getState().measuredBottomBarTop).toBe(0)
       })
     })
   })

@@ -96,11 +96,13 @@ export default function ProfileScreen() {
         {/* ── Section 4: الإدارة والإشراف (Staff Only) ── */}
         <AdminEntrySection userRole={user?.role} />
 
-        {/* ── Support & Help Button ── */}
-        <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
-
         {/* ── Logout Button & Version ── */}
         <ProfileLogoutSection onLogout={handleLogout} />
+
+        {/* ── Support & Help Button (Last item pushed to bottom when space exists, N7) ── */}
+        <View testID="profile-help-bottom-wrap" style={s.bottomHelpWrap}>
+          <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
+        </View>
       </ScrollView>
     </View>
   )
@@ -112,7 +114,11 @@ const s = StyleSheet.create({
     backgroundColor: Colors.slateSurface,
   },
   content: {
+    flexGrow: 1,
     paddingHorizontal: 16,
+  },
+  bottomHelpWrap: {
+    marginTop: 'auto',
   },
   staleBannerWrapper: {
     marginBottom: 12,

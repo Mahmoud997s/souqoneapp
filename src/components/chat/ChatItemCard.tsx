@@ -18,6 +18,7 @@ import { UserSummary } from '../../types/auth.types'
 import { formatNumberWestern } from '../../utils/numberFormat'
 import type { ActionSheetAnchor } from '../../store/toastStore'
 import { measureViewAnchor } from '../ui/popoverPlacement'
+import { getMessagePreviewText } from '../../utils/chatReplyText'
 
 export interface ChatItemCardProps {
   room: ChatRoom
@@ -115,7 +116,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
 
   const previewText = mediaMeta
     ? mediaMeta.label
-    : lastMessage?.content || 'بدء محادثة جديدة'
+    : getMessagePreviewText(lastMessage?.content) || 'بدء محادثة جديدة'
 
   const timeText = formatChatTime(lastMessage?.createdAt || room.updatedAt)
 

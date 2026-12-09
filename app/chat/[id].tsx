@@ -28,6 +28,7 @@ import {
 } from '../../src/utils/moderationErrors'
 import type { ReportTargetType } from '../../src/types/moderation.types'
 import { useQueryClient } from '@tanstack/react-query'
+import { useChatRooms } from '../../src/hooks/useChat'
 import { ChatRoom } from '../../src/types/listing.types'
 import { useChatStore } from '../../src/store/chatStore'
 import { ListingBanner } from '../../src/components/chat/ListingBanner'
@@ -37,6 +38,7 @@ import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import * as Clipboard from 'expo-clipboard'
 import { toastService, type ActionSheetOption, type ActionSheetAnchor } from '../../src/store/toastStore'
 import { fromWireType, getReplyQuoteForMessage } from '../../src/utils/chatMessageType'
+import { getMessageDisplayText } from '../../src/utils/chatReplyText'
 import { isScrollNearBottom } from '../../src/hooks/useKeyboardVisible'
 
 export function getDateLabel(iso: string) {
@@ -77,7 +79,8 @@ export default function ChatRoomScreen() {
     fetchNextPage, hasNextPage, isFetchingNextPage
   } = useChatRoomLogic(id ?? '', initialText, otherUserName, otherUserAvatar)
 
-  const chatRooms = queryClient.getQueryData<ChatRoom[]>(['chat-rooms'])
+  const { data: queriedRooms } = useChatRooms()
+  const chatRooms = queriedRooms ?? queryClient.getQueryData<ChatRoom[]>(['chat-rooms'])
   const room = chatRooms?.find(r => r.id === id)
   const roomOtherParticipant = room?.participants?.find(p => p.id !== user?.id)
   const otherUserId = otherUser?.id || roomOtherParticipant?.id
@@ -122,8 +125,20 @@ export default function ChatRoomScreen() {
   const [selectedMsgId, setSelectedMsgId] = React.useState<string | null>(null)
   const isNearBottomRef = React.useRef(true)
   const hasScrolledInitialRef = React.useRef(false)
+  const listHeightRef = React.useRef(0)
+  const contentHeightRef = React.useRef(0)
+  const isScrollableContentRef = React.useRef(true)
+  const [isMeasuredShortThread, setIsMeasuredShortThread] = React.useState(false)
   const messagesLengthRef = React.useRef(messages.length)
   messagesLengthRef.current = messages.length
+
+  const updateScrollOverflow = React.useCallback((listH: number, contentH: number) => {
+    listHeightRef.current = listH
+    contentHeightRef.current = contentH
+    const nextShort = listH > 0 && contentH > 0 && contentH <= listH + 1
+    isScrollableContentRef.current = !nextShort
+    setIsMeasuredShortThread((prev) => (prev === nextShort ? prev : nextShort))
+  }, [])
 
   React.useEffect(() => {
     hasScrolledInitialRef.current = false
@@ -132,6 +147,9 @@ export default function ChatRoomScreen() {
   const handleInitialListLoad = React.useCallback(() => {
     if (hasScrolledInitialRef.current || messagesLengthRef.current === 0) return
     hasScrolledInitialRef.current = true
+    const hasMeasuredShortThread =
+      listHeightRef.current > 0 && contentHeightRef.current > 0 && !isScrollableContentRef.current
+    if (hasMeasuredShortThread) return
     scrollRef.current?.scrollToEnd({ animated: false })
   }, [scrollRef])
 
@@ -140,7 +158,9 @@ export default function ChatRoomScreen() {
     let rafId: number | null = null
 
     const sub = Keyboard.addListener(showEvent, () => {
-      if (!isNearBottomRef.current || messagesLengthRef.current === 0) return
+      const hasMeasuredShortThread =
+        listHeightRef.current > 0 && contentHeightRef.current > 0 && !isScrollableContentRef.current
+      if (!isNearBottomRef.current || messagesLengthRef.current === 0 || hasMeasuredShortThread) return
       if (rafId !== null) cancelAnimationFrame(rafId)
       rafId = requestAnimationFrame(() => {
         rafId = null
@@ -164,12 +184,12 @@ export default function ChatRoomScreen() {
       { text: 'إضافة تفاعل', icon: 'happy-outline', onPress: () => { setSelectedMsgId(msgId); setShowReactionPicker(true); }, style: 'default' },
     ]
 
-    if (fromWireType(msg.type) === 'TEXT' && msg.content) {
+    if (fromWireType(msg.type) === 'TEXT' && getMessageDisplayText(msg.content)) {
       options.push({
         text: 'نسخ النص',
         icon: 'copy-outline',
         onPress: () => {
-          void Clipboard.setStringAsync(msg.content).then(() => {
+          void Clipboard.setStringAsync(getMessageDisplayText(msg.content)).then(() => {
             toastService.show({ kind: 'success', title: 'تم نسخ النص' })
           })
         },
@@ -433,6 +453,15 @@ export default function ChatRoomScreen() {
           ref={scrollRef}
           data={messages}
           keyExtractor={(item) => item.id}
+          scrollEnabled={!isMeasuredShortThread}
+          bounces={!isMeasuredShortThread}
+          alwaysBounceVertical={false}
+          onLayout={(e) => {
+            updateScrollOverflow(e.nativeEvent.layout.height, contentHeightRef.current)
+          }}
+          onContentSizeChange={(_w, h) => {
+            updateScrollOverflow(listHeightRef.current, h)
+          }}
           onLoad={handleInitialListLoad}
           maintainVisibleContentPosition={{
             autoscrollToBottomThreshold: 0.2,

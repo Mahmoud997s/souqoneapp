@@ -192,7 +192,10 @@ describe('public profile route states', () => {
 
     expect(findNewestPublicProfileChatTarget).toHaveBeenCalledWith('seller-1')
     expect(chatApi.createRoom).toHaveBeenCalledWith({ entityId: 'service-1', entityType: 'CAR_SERVICE' })
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/chat/[id]', params: { id: 'room-1' } })
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/chat/[id]',
+      params: { id: 'room-1', otherUserName: 'بائع السوق' },
+    })
   })
 
   it('hides visitor chat for a profile with no active listings', async () => {
@@ -255,7 +258,7 @@ describe('public profile route states', () => {
     await render(<PublicProfileScreen />)
     await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
 
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/(auth)/login' })
+    expect(router.push).toHaveBeenCalledWith(loginRoute('/profile/seller-1?autoChat=1'))
     expect(findNewestPublicProfileChatTarget).not.toHaveBeenCalled()
   })
   it('renders typed profile data and a distinct empty listings state', async () => {

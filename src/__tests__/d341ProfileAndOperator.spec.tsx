@@ -11,6 +11,13 @@ let mockMyOperatorsState: { data: any[] | undefined; isLoading: boolean } = {
   isLoading: false,
 }
 
+const mockFeatures = { JOBS_ENABLED: false }
+jest.mock('../constants/features', () => ({
+  get FEATURES() {
+    return mockFeatures
+  },
+}))
+
 jest.mock('expo-router', () => ({
   router: {
     push: jest.fn(),
@@ -135,11 +142,21 @@ describe('D-341: Profile links, Operator add redirect fix, and OperatorSmartBann
     mockMyOperatorsState = { data: [], isLoading: false }
     await rerender({})
     const registerRow = result.current.activitiesItems.find(
-      (i) => i.title === 'سجّل كمشغّل الآن وتلقَّ عروض عمل'
+      (i) => i.title === 'سجّل كمشغّل الآن'
     )
     expect(registerRow).toBeDefined()
     registerRow?.onPress?.()
     expect(mockNavigateToAddOperator).toHaveBeenCalledTimes(1)
+
+    // D-521 N6: work-offers wording only when Jobs is enabled
+    mockFeatures.JOBS_ENABLED = true
+    await rerender({})
+    expect(
+      result.current.activitiesItems.some((i) => i.title === 'سجّل كمشغّل الآن وتلقَّ عروض عمل')
+    ).toBe(true)
+    expect(result.current.activitiesItems.some((i) => i.title === 'سجّل كمشغّل الآن')).toBe(false)
+    mockFeatures.JOBS_ENABLED = false
+    await rerender({})
 
     mockMyOperatorsState = { data: [{ id: 'op-99' }], isLoading: false }
     await rerender({})

@@ -114,8 +114,11 @@ const DETAIL_STICKY_BAR_HEIGHT = Math.ceil(
 
 function normalizePathname(pathname?: string | null): string {
   if (!pathname) return '/'
-  const trimmed = pathname.split('?')[0].replace(/\/+$/, '')
-  return trimmed === '' ? '/' : trimmed
+  const withoutQuery = pathname.split('?')[0].split('#')[0]
+  if (withoutQuery.length > 1 && withoutQuery.endsWith('/')) {
+    return withoutQuery.slice(0, -1)
+  }
+  return withoutQuery || '/'
 }
 
 function matchRoutePattern(pattern: string, pathname: string): boolean {
@@ -145,23 +148,20 @@ export interface ComputeToastBottomOffsetParams {
   bottomInset: number
   keyboardHeight?: number
   platformOS?: 'ios' | 'android' | string
+  /** Measured `bottomPad + height` of the mounted GlassBottomBarShell (0 when unmeasured/unmounted). */
+  measuredBottomBarTop?: number
 }
 
 /**
  * Computes the `bottom` offset for `GlobalToast` so it clears any bottom navigation,
  * detail action bar, wizard footer, chat input, or open software keyboard.
- *
- * `app.json` omits `android.softwareKeyboardLayoutMode` and `edgeToEdgeEnabled`;
- * this assumes Expo's default `"resize"` behavior on Android (`app/chat/[id].tsx:304`
- * sets `KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}`,
- * which relies on OS resize rather than proving it — must be verified via DEVICE-TEST),
- * whereas iOS overlays the keyboard over the root `<Stack>` so `keyboardHeight` is added on iOS.
  */
 export function computeGlobalToastBottomOffset({
   pathname,
   bottomInset,
   keyboardHeight = 0,
   platformOS = Platform.OS,
+  measuredBottomBarTop = 0,
 }: ComputeToastBottomOffsetParams): number {
   const safeBottom = Math.max(0, bottomInset)
   const kind = classifyToastRoute(pathname)
@@ -174,30 +174,42 @@ export function computeGlobalToastBottomOffset({
     return chatClearance + (kind === 'chat' ? Spacing.space3 : Spacing.space4)
   }
 
+  let routeOffset: number
   switch (kind) {
     case 'tab': {
       const tabPad = safeBottom > 0 ? safeBottom : TAB_BAR_MIN_BOTTOM_PAD
-      return tabPad + BottomBarTokens.collapsedSize + Spacing.space3
+      routeOffset = tabPad + BottomBarTokens.collapsedSize + Spacing.space3
+      break
     }
     case 'section': {
       const sectionPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)
-      return sectionPad + BottomBarTokens.collapsedSize + Spacing.space3
+      routeOffset = sectionPad + BottomBarTokens.collapsedSize + Spacing.space3
+      break
     }
     case 'detail': {
       const detailPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)
-      return detailPad + DETAIL_STICKY_BAR_HEIGHT + Spacing.space3
+      routeOffset = detailPad + DETAIL_STICKY_BAR_HEIGHT + Spacing.space3
+      break
     }
     case 'wizard': {
       const wizardPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)
-      return wizardPad + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT + Spacing.space3
+      routeOffset = wizardPad + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT + Spacing.space3
+      break
     }
     case 'chat': {
       const chatPad = safeBottom || Spacing.space3
-      return chatPad + CHAT_INPUT_BAR_HEIGHT + Spacing.space3
+      routeOffset = chatPad + CHAT_INPUT_BAR_HEIGHT + Spacing.space3
+      break
     }
     case 'plain':
     default: {
-      return Math.max(safeBottom, BAR_MIN_BOTTOM_PAD) + Spacing.space4
+      routeOffset = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD) + Spacing.space4
+      break
     }
   }
+
+  if (measuredBottomBarTop > 0) {
+    return Math.max(routeOffset, measuredBottomBarTop + Spacing.space3)
+  }
+  return routeOffset
 }

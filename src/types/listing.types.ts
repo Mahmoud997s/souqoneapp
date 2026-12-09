@@ -225,5 +225,7 @@ export interface ChatRoom {
     make?: string
     model?: string
     year?: number
+    status?: string
+    isDeleted?: boolean
   }
 }

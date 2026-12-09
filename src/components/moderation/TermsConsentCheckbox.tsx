@@ -15,6 +15,7 @@ export interface TermsConsentCheckboxProps {
   error?: string
   disabled?: boolean
   testIDPrefix?: string
+  plain?: boolean
 }
 
 export function TermsConsentCheckbox({
@@ -23,6 +24,7 @@ export function TermsConsentCheckbox({
   error,
   disabled = false,
   testIDPrefix = 'terms-consent',
+  plain = false,
 }: TermsConsentCheckboxProps) {
   const openUrl = (url: string) => {
     Linking.openURL(url).catch(() => {
@@ -32,7 +34,13 @@ export function TermsConsentCheckbox({
 
   return (
     <View style={s.wrapper} testID={`${testIDPrefix}-wrapper`}>
-      <View style={[s.row, error ? s.rowError : null]}>
+      <View
+        style={[
+          s.row,
+          plain ? s.rowPlain : null,
+          !plain && error ? s.rowError : null,
+        ]}
+      >
         <TouchableOpacity
           style={s.checkboxTouch}
           onPress={() => onToggle(!checked)}
@@ -43,8 +51,15 @@ export function TermsConsentCheckbox({
           accessibilityLabel="أوافق على شروط الاستخدام وسياسة الخصوصية"
           testID={`${testIDPrefix}-checkbox`}
         >
-          <View style={[s.box, checked ? s.boxChecked : null, error && !checked ? s.boxError : null]}>
-            {checked ? <Ionicons name="checkmark" size={16} color={Colors.white} /> : null}
+          <View
+            style={[
+              s.box,
+              plain ? s.boxPlain : null,
+              checked ? s.boxChecked : null,
+              error && !checked ? s.boxError : null,
+            ]}
+          >
+            {checked ? <Ionicons name="checkmark" size={plain ? 14 : 16} color={Colors.white} /> : null}
           </View>
         </TouchableOpacity>
 
@@ -100,6 +115,14 @@ const s = StyleSheet.create({
     borderColor: Colors.error,
     backgroundColor: Colors.dangerBg,
   },
+  rowPlain: {
+    minHeight: Spacing.touch,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    borderWidth: 0,
+    borderRadius: 0,
+    backgroundColor: Colors.transparent,
+  },
   checkboxTouch: {
     minWidth: Spacing.touch,
     minHeight: Spacing.touch,
@@ -115,6 +138,10 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  boxPlain: {
+    width: 20,
+    height: 20,
   },
   boxChecked: {
     borderColor: Colors.primaryStrong,

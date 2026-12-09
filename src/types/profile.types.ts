@@ -25,6 +25,7 @@ export interface MenuItem {
   onPress?: () => void
   iconColor?: string
   badge?: string | number
+  isSkeleton?: boolean
 }
 
 export interface ProfileContactVisibilityFields {

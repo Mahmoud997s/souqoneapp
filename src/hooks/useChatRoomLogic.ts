@@ -173,11 +173,11 @@ export function useChatRoomLogic(roomId: string, initialText?: string, otherUser
           if (room.id === roomId) {
             const otherP = room.participants?.find((p: UserSummary) => p.id !== user?.id)
             if (otherP) {
-              setOtherUser(prev => prev?.name ? prev : {
-                id: otherP.id,
-                name: otherP.displayName || otherP.username || 'مستخدم',
-                avatar: otherP.avatarUrl || otherP.avatar || undefined,
-              })
+              setOtherUser((prev) => ({
+                id: prev?.id || otherP.id,
+                name: prev?.name || otherP.displayName || otherP.username || 'مستخدم',
+                avatar: prev?.avatar || otherP.avatarUrl || otherP.avatar || undefined,
+              }))
             }
             return { ...room, unreadCount: 0 }
           }

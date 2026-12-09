@@ -356,25 +356,43 @@ export default function LoginScreen() {
     }
   }
 
+  const handleContinueAsGuest = () => {
+    setGuest(true)
+    router.replace('/(tabs)')
+  }
+
   const showApple = Platform.OS === 'ios' && appleAvailable
 
   const pinnedFooter = (
-    <TouchableOpacity
-      testID="login-register-link"
-      style={s.footerBtn}
-      onPress={() => router.push(toExpoHref(buildRegisterRoute(redirect)))}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={`${AUTH_COPY.login.footerPrompt} ${AUTH_COPY.login.footerAction}`}
-    >
-      <Text
-        style={s.footerTxt}
-        maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+    <View style={{ gap: Spacing.space2 }}>
+      <GlassButtonBar ref={submitBarRef} testID="login-submit-bar">
+        <AppButton
+          testID="login-submit-btn"
+          title={AUTH_COPY.login.submitButton}
+          onPress={handleLogin}
+          loading={loading}
+          disabled={anyLoading}
+          icon="arrow-back-outline"
+        />
+      </GlassButtonBar>
+
+      <TouchableOpacity
+        testID="login-register-link"
+        style={s.footerBtn}
+        onPress={() => router.push(toExpoHref(buildRegisterRoute(redirect)))}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${AUTH_COPY.login.footerPrompt} ${AUTH_COPY.login.footerAction}`}
       >
-        {AUTH_COPY.login.footerPrompt}{' '}
-        <Text style={s.footerLink}>{AUTH_COPY.login.footerAction}</Text>
-      </Text>
-    </TouchableOpacity>
+        <Text
+          style={s.footerTxt}
+          maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+        >
+          {AUTH_COPY.login.footerPrompt}{' '}
+          <Text style={s.footerLink}>{AUTH_COPY.login.footerAction}</Text>
+        </Text>
+      </TouchableOpacity>
+    </View>
   )
 
   return (
@@ -503,17 +521,6 @@ export default function LoginScreen() {
 
           {/* Actions — Addendum F5: ~12pt vertical spacing between glass bars, ~18pt above / 12pt below divider */}
           <View style={s.actionsStack}>
-            <GlassButtonBar ref={submitBarRef} testID="login-submit-bar">
-              <AppButton
-                testID="login-submit-btn"
-                title={AUTH_COPY.login.submitButton}
-                onPress={handleLogin}
-                loading={loading}
-                disabled={anyLoading}
-                icon="arrow-back-outline"
-              />
-            </GlassButtonBar>
-
             <View style={s.divider}>
               <View style={s.dividerLine} />
               <Text
@@ -582,10 +589,7 @@ export default function LoginScreen() {
                 icon="arrow-back-outline"
                 style={s.guestBtn}
                 textStyle={s.guestBtnTxt}
-                onPress={() => {
-                  setGuest(true)
-                  router.replace('/(tabs)')
-                }}
+                onPress={handleContinueAsGuest}
               />
             </GlassButtonBar>
           </View>
@@ -608,6 +612,10 @@ export default function LoginScreen() {
             }}
             onConfirm={handleConfirmOAuthTerms}
             onCancel={handleCancelOAuthTerms}
+            onCancelHome={() => {
+              handleCancelOAuthTerms()
+              handleContinueAsGuest()
+            }}
           />
         </View>
       )}

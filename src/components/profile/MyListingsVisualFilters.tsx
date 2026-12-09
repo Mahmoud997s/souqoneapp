@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { PART_CATEGORIES } from '../../constants/parts'
 import { SERVICE_TYPES } from '../../constants/services'
+import { GlassSegmentedTabs } from '../ui/GlassSegmentedTabs'
 import {
   VisualFiltersBase,
   VisualFilterTab,
@@ -121,7 +122,7 @@ export interface MyListingsVisualFiltersProps {
   activeSubFilter: string
   onSelectCategory: (id: string) => void
   onSelectSubFilter: (id: string) => void
-  isTransparent?: boolean
+  counts?: Record<string, number>
 }
 
 export function MyListingsVisualFilters({
@@ -129,8 +130,20 @@ export function MyListingsVisualFilters({
   activeSubFilter,
   onSelectCategory,
   onSelectSubFilter,
-  isTransparent = false,
+  counts,
 }: MyListingsVisualFiltersProps) {
+  const segmentedTabs = useMemo(
+    () =>
+      MAIN_CATEGORY_TABS.map((cat) => ({
+        key: cat.id,
+        label: cat.label,
+        count: counts?.[cat.id] ?? 0,
+        flexWeight: cat.id === 'all' ? 0.8 : 1,
+        accessibilityLabel: counts ? `${cat.label}، ${counts[cat.id] ?? 0}` : cat.label,
+      })),
+    [counts]
+  )
+
   const tabs: VisualFilterTab<string>[] = useMemo(
     () =>
       MAIN_CATEGORY_TABS.map((cat) => ({
@@ -184,7 +197,19 @@ export function MyListingsVisualFilters({
       tabs={tabs}
       activeTab={activeCategory}
       onTabChange={onSelectCategory}
-      isTransparent={isTransparent}
+      renderSegmentedTabs={() => (
+        <GlassSegmentedTabs
+          testID="my-listings-category-tabs"
+          surfaceTestID="my-listings-category-tabs-surface"
+          rowTestID="my-listings-category-tabs-row"
+          tabs={segmentedTabs}
+          selectedKey={activeCategory}
+          onSelect={onSelectCategory}
+          labelFontSize={12}
+          countFontSize={13}
+          minimumFontScale={0.72}
+        />
+      )}
     />
   )
 }

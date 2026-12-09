@@ -1,8 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { useAudioRecorder, useAudioRecorderState, RecordingPresets, requestRecordingPermissionsAsync } from 'expo-audio'
+import {
+  useAudioRecorder,
+  useAudioRecorderState,
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+} from 'expo-audio'
 import { Colors } from '../../constants/colors'
+import { toastService } from '../../store/toastStore'
+import { requestPermission } from '../../utils/requestPermission'
 import { logError } from '../../utils/safeLog'
 
 interface Props {
@@ -16,12 +24,15 @@ export function VoiceRecorder({ onSend, onCancel }: Props) {
   const [duration, setDuration] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const isStartedRef = useRef(false)
+  const isMountedRef = useRef(true)
   const pulseAnim = useRef(new Animated.Value(1)).current
 
   useEffect(() => {
-    startRecording()
+    isMountedRef.current = true
+    void startRecording()
     return () => {
-      stopRecording(false)
+      isMountedRef.current = false
+      void stopRecording(false)
     }
   }, [])
 
@@ -41,14 +52,44 @@ export function VoiceRecorder({ onSend, onCancel }: Props) {
     return () => animation?.stop()
   }, [recorderState.isRecording])
 
+  async function restorePlaybackAudioMode() {
+    await setAudioModeAsync({
+      allowsRecording: false,
+      playsInSilentMode: true,
+    }).catch(() => {})
+  }
+
   async function startRecording() {
     try {
-      const { granted } = await requestRecordingPermissionsAsync()
-      if (!granted) {
+      const permission = await requestPermission({
+        kind: 'microphone',
+        request: requestRecordingPermissionsAsync,
+        titleAr: 'إذن الميكروفون مطلوب',
+        deniedMessageAr: 'يرجى السماح بالوصول إلى الميكروفون لتسجيل الرسائل الصوتية.',
+        blockedMessageAr: 'تم رفض إذن الميكروفون. يرجى تفعيله من إعدادات الهاتف للتسجيل.',
+      })
+      if (!permission.granted) {
         onCancel()
         return
       }
-      await recorder.record()
+      if (!isMountedRef.current) return
+
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      })
+      if (!isMountedRef.current) {
+        await restorePlaybackAudioMode()
+        return
+      }
+
+      await recorder.prepareToRecordAsync()
+      if (!isMountedRef.current) {
+        await restorePlaybackAudioMode()
+        return
+      }
+
+      recorder.record()
       isStartedRef.current = true
 
       timerRef.current = setInterval(() => {
@@ -56,18 +97,27 @@ export function VoiceRecorder({ onSend, onCancel }: Props) {
       }, 1000)
     } catch (err) {
       logError('VoiceRecorder:Start', err)
+      await restorePlaybackAudioMode()
+      toastService.show({
+        kind: 'error',
+        title: 'تعذّر بدء التسجيل الصوتي، حاول مرة أخرى.',
+      })
       onCancel()
     }
   }
 
   async function stopRecording(send: boolean = true) {
-    if (timerRef.current) clearInterval(timerRef.current)
+    if (timerRef.current) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
+    }
     if (!isStartedRef.current) return
     isStartedRef.current = false
 
     try {
       await recorder.stop()
       const uri = recorder.uri
+      await restorePlaybackAudioMode()
 
       if (send && uri) {
         onSend(uri, duration)
@@ -76,6 +126,13 @@ export function VoiceRecorder({ onSend, onCancel }: Props) {
       }
     } catch (err) {
       logError('VoiceRecorder:Stop', err)
+      await restorePlaybackAudioMode()
+      if (send) {
+        toastService.show({
+          kind: 'error',
+          title: 'تعذّر إكمال التسجيل الصوتي، حاول مرة أخرى.',
+        })
+      }
       onCancel()
     }
   }

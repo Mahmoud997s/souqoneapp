@@ -1,6 +1,7 @@
-import React, { useContext, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import { QueryClientContext } from '@tanstack/react-query'
+import type { ChatRoom } from '../../src/types/listing.types'
 import { Defs, RadialGradient, Rect, Stop, Svg } from 'react-native-svg'
 import { I18nManager, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -42,9 +43,10 @@ import {
 } from '../../src/utils/moderationErrors'
 
 export default function PublicProfileScreen() {
-  const { userId } = useLocalSearchParams<{ userId: string }>()
+  const { userId, autoChat } = useLocalSearchParams<{ userId: string; autoChat?: string }>()
   const insets = useSafeAreaInsets()
   const queryClient = useContext(QueryClientContext)
+  const hasAutoChattedRef = useRef(false)
   const [activeTab, setActiveTab] = useState<PublicProfileListingVertical>('car')
   const [reportSheetVisible, setReportSheetVisible] = useState(false)
   const [isBlockedByMe, setIsBlockedByMe] = useState(false)
@@ -225,14 +227,7 @@ export default function PublicProfileScreen() {
   const action = authLoading ? undefined : isOwner ? 'owner' : profileCount > 0 ? 'visitor' : undefined
   const inventoryItems = activeInventoryQuery?.data?.pages.flatMap((page) => page.data) ?? []
 
-  const handleChat = async () => {
-    if (!user) {
-      router.push({ pathname: '/(auth)/login' })
-      return
-    }
-    if (isOwner) {
-      return
-    }
+  const startChatWithSeller = useCallback(async (replaceNavigation: boolean) => {
     try {
       const target = await findNewestPublicProfileChatTarget(userId)
       if (!target) {
@@ -240,9 +235,32 @@ export default function PublicProfileScreen() {
         return
       }
       const response = await chatApi.createRoom(target)
-      const conversationId = response.data?.id
-      if (conversationId) router.push({ pathname: '/chat/[id]', params: { id: conversationId } })
-      else toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
+      const createdRoom = response.data
+      const conversationId = createdRoom?.id
+      if (conversationId) {
+        if (queryClient && createdRoom) {
+          queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
+            if (!Array.isArray(old)) return [createdRoom]
+            const exists = old.some((r) => r.id === createdRoom.id)
+            return exists ? old.map((r) => (r.id === createdRoom.id ? { ...r, ...createdRoom } : r)) : [createdRoom, ...old]
+          })
+          void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+        }
+        const chatParams = {
+          id: conversationId,
+          ...(profile?.displayName || profile?.username
+            ? { otherUserName: profile.displayName || profile.username || undefined }
+            : {}),
+          ...(profile?.avatarUrl ? { otherUserAvatar: profile.avatarUrl } : {}),
+        }
+        if (replaceNavigation) {
+          router.replace({ pathname: '/chat/[id]', params: chatParams })
+        } else {
+          router.push({ pathname: '/chat/[id]', params: chatParams })
+        }
+      } else {
+        toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
+      }
     } catch (err: unknown) {
       if (isTermsNotAcceptedError(err)) {
         useTermsGateStore.getState().openFromActionError()
@@ -253,6 +271,23 @@ export default function PublicProfileScreen() {
         title: isUserBlockedError(err) ? USER_BLOCKED_MESSAGE_AR : 'تعذر فتح المحادثة، حاول مرة أخرى',
       })
     }
+  }, [profile?.avatarUrl, profile?.displayName, profile?.username, queryClient, userId])
+
+  useEffect(() => {
+    if (autoChat !== '1' || !user || isOwner || !profile || hasAutoChattedRef.current) return
+    hasAutoChattedRef.current = true
+    void startChatWithSeller(true)
+  }, [autoChat, isOwner, profile, startChatWithSeller, user])
+
+  const handleChat = async () => {
+    if (!user) {
+      router.push(loginRoute(`/profile/${userId}?autoChat=1`))
+      return
+    }
+    if (isOwner) {
+      return
+    }
+    await startChatWithSeller(false)
   }
 
   const handleCall = (phone: string) => {
