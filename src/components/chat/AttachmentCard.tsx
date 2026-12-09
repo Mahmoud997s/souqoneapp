@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Linking, ActivityIndicator } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, Linking, ActivityIndicator, Platform, Share } from 'react-native'
+import { Directory, File, Paths } from 'expo-file-system'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { toastService } from '../../store/toastStore'
@@ -38,6 +39,18 @@ function getStyle(type: string) {
   return TYPE_STYLES.default
 }
 
+const OPEN_ERROR_TITLE = 'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.'
+
+function showOpenError() {
+  toastService.show({ kind: 'error', title: OPEN_ERROR_TITLE })
+}
+
+function toSafeFileName(fileName: string, url: string): string {
+  const fromUrl = url.split('?')[0].split('/').pop() || ''
+  const base = (fileName || fromUrl || 'file').replace(/[\\/:*?"<>|\s]+/g, '_')
+  return base.slice(-80) || 'file'
+}
+
 export function AttachmentCard({
   fileName,
   fileSize,
@@ -58,30 +71,23 @@ export function AttachmentCard({
     openingRef.current = true
     setIsOpening(true)
     try {
-      if (/^https?:\/\//i.test(url) && typeof fetch === 'function') {
-        const res = await fetch(url, { method: 'HEAD' })
-        if (!res.ok && res.status !== 405) {
-          toastService.show({
-            kind: 'error',
-            title: 'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.',
-          })
-          return
-        }
+      if (Platform.OS === 'ios' && /^https?:\/\//i.test(url)) {
+        // Download to cache, then hand the local file to the system share/preview sheet
+        const dir = new Directory(Paths.cache, 'chat-attachments')
+        dir.create({ intermediates: true, idempotent: true })
+        const target = new File(dir, `${Date.now()}-${toSafeFileName(fileName, url)}`)
+        const file = await File.downloadFileAsync(url, target, { idempotent: true })
+        await Share.share({ url: file.uri })
+        return
       }
       const supported = await Linking.canOpenURL(url)
       if (supported) {
         await Linking.openURL(url)
       } else {
-        toastService.show({
-          kind: 'error',
-          title: 'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.',
-        })
+        showOpenError()
       }
     } catch {
-      toastService.show({
-        kind: 'error',
-        title: 'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.',
-      })
+      showOpenError()
     } finally {
       openingRef.current = false
       setIsOpening(false)

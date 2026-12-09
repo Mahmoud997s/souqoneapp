@@ -1,5 +1,5 @@
 import React from 'react'
-import { Linking, StyleSheet } from 'react-native'
+import { Linking, Share, StyleSheet } from 'react-native'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { AttachmentCard } from '../../components/chat/AttachmentCard'
 import { ListingBanner } from '../../components/chat/ListingBanner'
@@ -18,8 +18,30 @@ jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Light: 'Light' },
 }))
 
-describe('D-520 Part A: AttachmentCard in-app preflight, Arabic error & busy guard', () => {
-  const originalFetch = global.fetch
+const mockDownload = jest.fn()
+const mockDirCreate = jest.fn()
+jest.mock('expo-file-system', () => {
+  class Directory {
+    uri: string
+    constructor(...parts: unknown[]) {
+      this.uri = parts.map((x) => (typeof x === 'string' ? x : (x as { uri: string }).uri)).join('/')
+    }
+    create(opts?: unknown) {
+      mockDirCreate(opts)
+    }
+  }
+  class File {
+    uri: string
+    constructor(...parts: unknown[]) {
+      this.uri = parts.map((x) => (typeof x === 'string' ? x : (x as { uri: string }).uri)).join('/')
+    }
+    static downloadFileAsync = (...args: unknown[]) => mockDownload(...args)
+  }
+  return { Directory, File, Paths: { cache: { uri: 'file:///cache' } } }
+})
+
+describe('D-522 AttachmentCard: download then system share sheet, Arabic error, busy guard', () => {
+  const URL_OK = 'https://res.cloudinary.com/souqone-cloud/raw/upload/v1/chat/doc.pdf'
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -27,115 +49,70 @@ describe('D-520 Part A: AttachmentCard in-app preflight, Arabic error & busy gua
   })
 
   afterEach(() => {
-    global.fetch = originalFetch
     jest.restoreAllMocks()
   })
 
-  it('opens file URL via Linking.openURL once when preflight HEAD returns 200', async () => {
-    const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200 })
-    global.fetch = fetchMock as unknown as typeof fetch
-    const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true)
+  it('downloads the file to cache and opens the share sheet with the local file once', async () => {
+    mockDownload.mockResolvedValue({ uri: 'file:///cache/chat-attachments/1-contract.pdf' })
+    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction' })
     const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
 
     const { getByTestId } = await render(
-      <AttachmentCard
-        fileName="contract.pdf"
-        fileSize="1.2 MB"
-        fileType="application/pdf"
-        url="https://res.cloudinary.com/souqone-cloud/raw/upload/v1/chat/doc.pdf"
-        isOwn={false}
-      />
+      <AttachmentCard fileName="contract.pdf" fileSize="1.2 MB" fileType="application/pdf" url={URL_OK} isOwn={false} />
     )
-
     await act(async () => {
       fireEvent.press(getByTestId('chat-attachment-open-btn'))
     })
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://res.cloudinary.com/souqone-cloud/raw/upload/v1/chat/doc.pdf',
-      { method: 'HEAD' }
-    )
-    expect(canOpenSpy).toHaveBeenCalledTimes(1)
-    expect(openSpy).toHaveBeenCalledTimes(1)
-    expect(openSpy).toHaveBeenCalledWith(
-      'https://res.cloudinary.com/souqone-cloud/raw/upload/v1/chat/doc.pdf'
-    )
+    expect(mockDownload).toHaveBeenCalledTimes(1)
+    expect(mockDownload.mock.calls[0][0]).toBe(URL_OK)
+    expect(String(mockDownload.mock.calls[0][1].uri)).toContain('contract.pdf')
+    expect(shareSpy).toHaveBeenCalledTimes(1)
+    expect(shareSpy).toHaveBeenCalledWith({ url: 'file:///cache/chat-attachments/1-contract.pdf' })
+    expect(openSpy).not.toHaveBeenCalled()
     expect(useToastStore.getState().current).toBeNull()
   })
 
-  it('shows Arabic error toast and does not call Linking.openURL on non-2xx or network failure', async () => {
-    const fetchMock = jest.fn().mockResolvedValueOnce({ ok: false, status: 401 })
-    global.fetch = fetchMock as unknown as typeof fetch
+  it('shows an Arabic error toast and never opens Safari when the download fails', async () => {
+    mockDownload.mockRejectedValue(new Error('UnableToDownload: 401'))
+    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction' })
     const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
 
     const { getByTestId } = await render(
-      <AttachmentCard
-        fileName="invoice.pdf"
-        fileType="application/pdf"
-        url="https://res.cloudinary.com/souqone-cloud/raw/upload/v1/chat/fail.pdf"
-        isOwn={true}
-      />
+      <AttachmentCard fileName="invoice.pdf" fileType="application/pdf" url={URL_OK} isOwn={true} />
     )
-
     await act(async () => {
       fireEvent.press(getByTestId('chat-attachment-open-btn'))
     })
 
+    expect(shareSpy).not.toHaveBeenCalled()
     expect(openSpy).not.toHaveBeenCalled()
     expect(useToastStore.getState().current?.kind).toBe('error')
-    expect(useToastStore.getState().current?.title).toBe(
-      'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.'
-    )
-
-    // Network rejection path
-    useToastStore.setState({ current: null })
-    fetchMock.mockRejectedValueOnce(new Error('Network error'))
-
-    await act(async () => {
-      fireEvent.press(getByTestId('chat-attachment-open-btn'))
-    })
-
-    expect(openSpy).not.toHaveBeenCalled()
-    expect(useToastStore.getState().current?.title).toBe(
-      'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.'
-    )
+    expect(useToastStore.getState().current?.title).toBe('تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.')
   })
 
-  it('ignores double-tap while opening is in progress (busy state)', async () => {
-    let resolveFetch!: (val: { ok: boolean; status: number }) => void
-    const pendingFetch = new Promise<{ ok: boolean; status: number }>((resolve) => {
-      resolveFetch = resolve
-    })
-    const fetchMock = jest.fn().mockReturnValue(pendingFetch)
-    global.fetch = fetchMock as unknown as typeof fetch
-    jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true)
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+  it('ignores a second tap while the file is downloading (busy state)', async () => {
+    let resolveDownload!: (v: { uri: string }) => void
+    mockDownload.mockReturnValue(new Promise((resolve) => { resolveDownload = resolve }))
+    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction' })
 
     const { getByTestId, queryByTestId } = await render(
-      <AttachmentCard
-        fileName="guide.pdf"
-        fileType="application/pdf"
-        url="https://res.cloudinary.com/souqone-cloud/raw/upload/v1/chat/guide.pdf"
-        isOwn={false}
-      />
+      <AttachmentCard fileName="guide.pdf" fileType="application/pdf" url={URL_OK} isOwn={false} />
     )
-
     await act(async () => {
       fireEvent.press(getByTestId('chat-attachment-open-btn'))
       fireEvent.press(getByTestId('chat-attachment-open-btn'))
     })
-
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(mockDownload).toHaveBeenCalledTimes(1)
     expect(getByTestId('chat-attachment-opening-spinner')).toBeTruthy()
 
     await act(async () => {
-      resolveFetch({ ok: true, status: 200 })
+      resolveDownload({ uri: 'file:///cache/chat-attachments/guide.pdf' })
     })
-
     await waitFor(() => {
-      expect(openSpy).toHaveBeenCalledTimes(1)
       expect(queryByTestId('chat-attachment-opening-spinner')).toBeNull()
     })
+    expect(shareSpy).toHaveBeenCalledTimes(1)
   })
 })
 
