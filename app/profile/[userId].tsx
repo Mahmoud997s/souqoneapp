@@ -64,6 +64,59 @@ export default function PublicProfileScreen() {
   const { user, isLoading: authLoading } = useAuthStore()
   const isOwnProfile = Boolean(user?.id && userId && user.id === userId)
 
+  // Hooks must run on every render, before any early return below (loading/not-found/error states).
+  const startChatWithSeller = useCallback(async (replaceNavigation: boolean) => {
+    try {
+      const target = await findNewestPublicProfileChatTarget(userId)
+      if (!target) {
+        toastService.show({ kind: 'error', title: 'لم نعثر على إعلان نشط، أعد المحاولة' })
+        return
+      }
+      const response = await chatApi.createRoom(target)
+      const createdRoom = response.data
+      const conversationId = createdRoom?.id
+      if (conversationId) {
+        if (queryClient && createdRoom) {
+          queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
+            if (!Array.isArray(old)) return [createdRoom]
+            const exists = old.some((r) => r.id === createdRoom.id)
+            return exists ? old.map((r) => (r.id === createdRoom.id ? { ...r, ...createdRoom } : r)) : [createdRoom, ...old]
+          })
+          void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
+        }
+        const chatParams = {
+          id: conversationId,
+          ...(profile?.displayName || profile?.username
+            ? { otherUserName: profile.displayName || profile.username || undefined }
+            : {}),
+          ...(profile?.avatarUrl ? { otherUserAvatar: profile.avatarUrl } : {}),
+        }
+        if (replaceNavigation) {
+          router.replace({ pathname: '/chat/[id]', params: chatParams })
+        } else {
+          router.push({ pathname: '/chat/[id]', params: chatParams })
+        }
+      } else {
+        toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
+      }
+    } catch (err: unknown) {
+      if (isTermsNotAcceptedError(err)) {
+        useTermsGateStore.getState().openFromActionError()
+        return
+      }
+      toastService.show({
+        kind: 'error',
+        title: isUserBlockedError(err) ? USER_BLOCKED_MESSAGE_AR : 'تعذر فتح المحادثة، حاول مرة أخرى',
+      })
+    }
+  }, [profile?.avatarUrl, profile?.displayName, profile?.username, queryClient, userId])
+
+  useEffect(() => {
+    if (autoChat !== '1' || !user || isOwnProfile || !profile || hasAutoChattedRef.current) return
+    hasAutoChattedRef.current = true
+    void startChatWithSeller(true)
+  }, [autoChat, isOwnProfile, profile, startChatWithSeller, user])
+
   const invalidateAfterBlockChange = () => {
     if (!queryClient) return
     void queryClient.invalidateQueries({ queryKey: BLOCKED_USERS_QUERY_KEY })
@@ -226,58 +279,6 @@ export default function PublicProfileScreen() {
   const isOwner = user?.id === userId
   const action = authLoading ? undefined : isOwner ? 'owner' : profileCount > 0 ? 'visitor' : undefined
   const inventoryItems = activeInventoryQuery?.data?.pages.flatMap((page) => page.data) ?? []
-
-  const startChatWithSeller = useCallback(async (replaceNavigation: boolean) => {
-    try {
-      const target = await findNewestPublicProfileChatTarget(userId)
-      if (!target) {
-        toastService.show({ kind: 'error', title: 'لم نعثر على إعلان نشط، أعد المحاولة' })
-        return
-      }
-      const response = await chatApi.createRoom(target)
-      const createdRoom = response.data
-      const conversationId = createdRoom?.id
-      if (conversationId) {
-        if (queryClient && createdRoom) {
-          queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
-            if (!Array.isArray(old)) return [createdRoom]
-            const exists = old.some((r) => r.id === createdRoom.id)
-            return exists ? old.map((r) => (r.id === createdRoom.id ? { ...r, ...createdRoom } : r)) : [createdRoom, ...old]
-          })
-          void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
-        }
-        const chatParams = {
-          id: conversationId,
-          ...(profile?.displayName || profile?.username
-            ? { otherUserName: profile.displayName || profile.username || undefined }
-            : {}),
-          ...(profile?.avatarUrl ? { otherUserAvatar: profile.avatarUrl } : {}),
-        }
-        if (replaceNavigation) {
-          router.replace({ pathname: '/chat/[id]', params: chatParams })
-        } else {
-          router.push({ pathname: '/chat/[id]', params: chatParams })
-        }
-      } else {
-        toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
-      }
-    } catch (err: unknown) {
-      if (isTermsNotAcceptedError(err)) {
-        useTermsGateStore.getState().openFromActionError()
-        return
-      }
-      toastService.show({
-        kind: 'error',
-        title: isUserBlockedError(err) ? USER_BLOCKED_MESSAGE_AR : 'تعذر فتح المحادثة، حاول مرة أخرى',
-      })
-    }
-  }, [profile?.avatarUrl, profile?.displayName, profile?.username, queryClient, userId])
-
-  useEffect(() => {
-    if (autoChat !== '1' || !user || isOwner || !profile || hasAutoChattedRef.current) return
-    hasAutoChattedRef.current = true
-    void startChatWithSeller(true)
-  }, [autoChat, isOwner, profile, startChatWithSeller, user])
 
   const handleChat = async () => {
     if (!user) {
