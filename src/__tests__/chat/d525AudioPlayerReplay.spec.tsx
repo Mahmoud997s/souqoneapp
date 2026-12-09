@@ -19,7 +19,7 @@ jest.mock('expo-audio', () => ({
   useAudioPlayerStatus: () => mockStatus.current,
 }))
 jest.mock('../../store/toastStore', () => ({ toastService: { show: (a: unknown) => mockToast(a) } }))
-jest.mock('../../utils/safeLog', () => ({ logError: jest.fn() }))
+jest.mock('../../utils/safeLog', () => ({ logError: jest.fn(), logInfo: jest.fn() }))
 
 const LABEL = 'تشغيل الرسالة الصوتية'
 
