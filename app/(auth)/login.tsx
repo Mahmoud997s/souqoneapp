@@ -356,6 +356,11 @@ export default function LoginScreen() {
     }
   }
 
+  const handleContinueAsGuest = () => {
+    setGuest(true)
+    router.replace('/(tabs)')
+  }
+
   const showApple = Platform.OS === 'ios' && appleAvailable
 
   const pinnedFooter = (
@@ -582,10 +587,7 @@ export default function LoginScreen() {
                 icon="arrow-back-outline"
                 style={s.guestBtn}
                 textStyle={s.guestBtnTxt}
-                onPress={() => {
-                  setGuest(true)
-                  router.replace('/(tabs)')
-                }}
+                onPress={handleContinueAsGuest}
               />
             </GlassButtonBar>
           </View>
@@ -610,7 +612,7 @@ export default function LoginScreen() {
             onCancel={handleCancelOAuthTerms}
             onCancelHome={() => {
               handleCancelOAuthTerms()
-              router.replace('/(tabs)')
+              handleContinueAsGuest()
             }}
           />
         </View>

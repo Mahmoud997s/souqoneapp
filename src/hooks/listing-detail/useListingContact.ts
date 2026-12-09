@@ -139,9 +139,9 @@ export function useListingContact(
               ...(otherName ? { otherUserName: otherName } : {}),
               ...(otherAvatar ? { otherUserAvatar: otherAvatar } : {}),
             },
-          } as any)
+          })
         } else {
-          navRouter.push(`/chat/${createdRoom.id}` as any)
+          navRouter.push({ pathname: '/chat/[id]', params: { id: createdRoom.id } })
         }
       }
     } catch (err: any) {

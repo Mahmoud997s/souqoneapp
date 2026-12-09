@@ -369,6 +369,31 @@ describe('D-412 Req 3, 4 & 7: Registration Consent, OAuth TERMS_REQUIRED & Terms
       expect(authApi.loginGoogle).toHaveBeenNthCalledWith(2, 'google-id-token-xyz', true, true)
       expect(mockSetAuth).toHaveBeenCalledTimes(1)
     })
+
+    it('D-517 Item 1: pressing cancel-home on OAuth consent enters guest mode and routes to Home', async () => {
+      ;(isGoogleSignInAvailable as jest.Mock).mockReturnValue(true)
+      ;(isSuccessResponse as jest.Mock).mockReturnValue(true)
+      ;(GoogleSignin?.signIn as jest.Mock).mockResolvedValueOnce({
+        data: { idToken: 'google-id-token-xyz' },
+      })
+      ;(authApi.loginGoogle as jest.Mock).mockRejectedValueOnce({
+        response: {
+          status: 400,
+          data: { code: 'TERMS_REQUIRED', message: 'يجب الموافقة على الشروط والأحكام' },
+        },
+      })
+
+      const screen = await render(<LoginScreen />)
+      await fireEvent.press(screen.getByText(AUTH_COPY.login.googleButton))
+
+      await waitFor(() => {
+        expect(screen.getByTestId('oauth-terms-modal')).toBeTruthy()
+      })
+
+      await fireEvent.press(screen.getByTestId('oauth-terms-cancel'))
+      expect(mockSetGuest).toHaveBeenCalledWith(true)
+      expect(mockRouterReplace).toHaveBeenCalledWith('/(tabs)')
+    })
   })
 
   describe('TermsAcceptanceModal (Req 4 & 7)', () => {
