@@ -1,10 +1,10 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
 import { Colors } from '../../constants/colors'
 import { toastService } from '../../store/toastStore'
-import { logError } from '../../utils/safeLog'
+import { logError, logInfo } from '../../utils/safeLog'
 
 // A finished message can report a time a hair below its duration, so compare with a margin.
 const FINISH_MARGIN_SEC = 0.25
@@ -18,11 +18,18 @@ export function AudioPlayer({ uri, isOwn }: Props) {
   const player = useAudioPlayer(uri ? { uri } : null)
   const status = useAudioPlayerStatus(player)
 
+  // TEMPORARY DIAGNOSTICS (D-525): remove this block before merging.
+  const diagSrc = uri.startsWith('file:') ? 'local-file' : `remote ${uri.split('?')[0].split('.').pop()}`
+  useEffect(() => {
+    logInfo(`VOICE-DIAG status ${diagSrc} ${JSON.stringify(status)}`, null)
+  }, [status, diagSrc])
+
   const isPlaying = status.playing
   const durationSec = status.duration || 1
   const currentTimeSec = status.currentTime || 0
 
   const handlePlayPause = async () => {
+    logInfo(`VOICE-DIAG press ${diagSrc} ${JSON.stringify(status)}`, null)
     try {
       if (isPlaying) {
         player.pause()
