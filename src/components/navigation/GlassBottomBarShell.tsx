@@ -15,6 +15,7 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { useNavVisibility } from '../../context/NavVisibilityContext'
+import { useBottomBarLayoutStore } from '../../store/bottomBarLayoutStore'
 import {
   BottomBarTokens,
   getCollapsedCircleAnchorKey,
@@ -87,6 +88,16 @@ export function GlassBottomBarShell({
   support,
 }: GlassBottomBarShellProps) {
   const isKeyboardVisible = useBottomBarKeyboardHide()
+  const setMeasuredBottomBarTop = useBottomBarLayoutStore((s) => s.setMeasuredBottomBarTop)
+
+  useEffect(() => {
+    if (isKeyboardVisible) {
+      setMeasuredBottomBarTop(0)
+    }
+    return () => {
+      setMeasuredBottomBarTop(0)
+    }
+  }, [isKeyboardVisible, setMeasuredBottomBarTop])
   const systemReducedMotion = useAppReducedMotion()
   const isReducedMotion = reducedMotionProp ?? systemReducedMotion
   const hookGlass = useGlassSupport(!support)
@@ -198,6 +209,12 @@ export function GlassBottomBarShell({
     <Animated.View
       testID={testID}
       style={[s.container, { bottom: bottomPad }, animatedContainerStyle]}
+      onLayout={(e) => {
+        const h = e.nativeEvent.layout.height
+        if (h > 0) {
+          setMeasuredBottomBarTop(bottomPad + h)
+        }
+      }}
     >
       {/* ── Glass Background (liquid or blur), never faded ── */}
       <GlassSurface

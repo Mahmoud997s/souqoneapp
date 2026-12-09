@@ -150,14 +150,22 @@ describe('GlobalToast', () => {
     expect(classifyToastRoute(undefined)).toBe('plain')
     expect(classifyToastRoute('')).toBe('plain')
 
-    // D-515 G3 (N3): grouped/index tab pathnames must normalize to 'tab' and clear the tab bar
-    expect(classifyToastRoute('/(tabs)')).toBe('tab')
-    expect(classifyToastRoute('/(tabs)/index')).toBe('tab')
-    expect(classifyToastRoute('/index')).toBe('tab')
-    expect(classifyToastRoute('/(tabs)/search')).toBe('tab')
-    expect(classifyToastRoute('/(tabs)/profile')).toBe('tab')
-    expect(computeGlobalToastBottomOffset({ pathname: '/(tabs)/search', bottomInset: 34 })).toBe(102)
-    expect(computeGlobalToastBottomOffset({ pathname: '/(tabs)', bottomInset: 34 })).toBe(102)
+    // D-517 Item 4 (N3): measured bottom bar top guarantees clearance above mounted GlassBottomBarShell
+    // e.g. iPhone bottomPad=34 + bar height=56 -> top=90 -> toast bottom >= 90 + 12 = 102
+    expect(
+      computeGlobalToastBottomOffset({
+        pathname: '/',
+        bottomInset: 34,
+        measuredBottomBarTop: 96,
+      })
+    ).toBe(108)
+    expect(
+      computeGlobalToastBottomOffset({
+        pathname: '/profile/settings',
+        bottomInset: 34,
+        measuredBottomBarTop: 0,
+      })
+    ).toBe(50)
 
     // Closed keyboard — iPhone (bottomInset = 34)
     expect(computeGlobalToastBottomOffset({ pathname: '/', bottomInset: 34 })).toBe(102)
