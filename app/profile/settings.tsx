@@ -326,6 +326,7 @@ export default function SettingsScreen() {
         contentContainerStyle={[
           s.content,
           {
+            flexGrow: 1,
             paddingTop: insets.top + 66,
             paddingBottom: Math.max(insets.bottom, 16) + 17,
           },
@@ -541,13 +542,15 @@ export default function SettingsScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* ── Support & Help Button (Last item above version, N7) ── */}
-        <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
+        {/* ── Support & Help Button (Last item above version, pushed to bottom when space exists, N7) ── */}
+        <View style={{ marginTop: 'auto' }}>
+          <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
 
-        {/* ── Version Info ── */}
-        <Text testID="settings-version-label" style={s.version}>
-          {`سوق ون © الإصدار ${Constants.expoConfig?.version ?? '1.0.0'}`}
-        </Text>
+          {/* ── Version Info ── */}
+          <Text testID="settings-version-label" style={s.version}>
+            {`سوق ون © الإصدار ${Constants.expoConfig?.version ?? '1.0.0'}`}
+          </Text>
+        </View>
       </ScrollView>
     </View>
   )

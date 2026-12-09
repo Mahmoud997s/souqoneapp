@@ -179,4 +179,12 @@ describe('D-515 G1 Chat room fixes (N2, N12)', () => {
       expect(capturedOtherUser?.id).toBe('seller-2')
     })
   })
+
+  it('N11: chat list defaults scrollEnabled to true until FlashList measures short content', () => {
+    const fs = require('fs')
+    const path = require('path')
+    const chatSrc = fs.readFileSync(path.resolve(__dirname, '../../../app/chat/[id].tsx'), 'utf8')
+    expect(chatSrc).toContain('scrollEnabled={!isMeasuredShortThread}')
+    expect(chatSrc).toContain('useState(false)')
+  })
 })

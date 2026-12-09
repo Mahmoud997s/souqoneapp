@@ -22,7 +22,7 @@ export interface SupportHelpButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   iconName?: keyof typeof Ionicons.glyphMap;
-  variant?: 'dark' | 'outline' | 'subtle';
+  variant?: 'outline' | 'subtle';
 }
 
 export function SupportHelpButton({
@@ -45,11 +45,7 @@ export function SupportHelpButton({
 
   const isSubtle = variant === 'subtle';
   const isOutline = !isSubtle;
-
-  let iconColor: string = Colors.white;
-  if (isOutline || isSubtle) {
-    iconColor = Colors.primary;
-  }
+  const iconColor = Colors.primary;
 
   return (
     <TouchableOpacity
@@ -120,7 +116,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Almarai_700Bold',
     fontSize: 12.5,
     lineHeight: 18,
-    color: Colors.white,
+    color: Colors.slateDark,
     textAlign: 'center',
     writingDirection: 'rtl',
     paddingTop: Platform.OS === 'android' ? 2 : 1,

@@ -126,17 +126,17 @@ export default function ChatRoomScreen() {
   const hasScrolledInitialRef = React.useRef(false)
   const listHeightRef = React.useRef(0)
   const contentHeightRef = React.useRef(0)
-  const isScrollableContentRef = React.useRef(false)
-  const [isScrollableContent, setIsScrollableContent] = React.useState(false)
+  const isScrollableContentRef = React.useRef(true)
+  const [isMeasuredShortThread, setIsMeasuredShortThread] = React.useState(false)
   const messagesLengthRef = React.useRef(messages.length)
   messagesLengthRef.current = messages.length
 
   const updateScrollOverflow = React.useCallback((listH: number, contentH: number) => {
     listHeightRef.current = listH
     contentHeightRef.current = contentH
-    const nextScrollable = listH > 0 && contentH > listH + 1
-    isScrollableContentRef.current = nextScrollable
-    setIsScrollableContent((prev) => (prev === nextScrollable ? prev : nextScrollable))
+    const nextShort = listH > 0 && contentH > 0 && contentH <= listH + 1
+    isScrollableContentRef.current = !nextShort
+    setIsMeasuredShortThread((prev) => (prev === nextShort ? prev : nextShort))
   }, [])
 
   React.useEffect(() => {
@@ -452,8 +452,8 @@ export default function ChatRoomScreen() {
           ref={scrollRef}
           data={messages}
           keyExtractor={(item) => item.id}
-          scrollEnabled={isScrollableContent}
-          bounces={isScrollableContent}
+          scrollEnabled={!isMeasuredShortThread}
+          bounces={!isMeasuredShortThread}
           alwaysBounceVertical={false}
           onLayout={(e) => {
             updateScrollOverflow(e.nativeEvent.layout.height, contentHeightRef.current)
