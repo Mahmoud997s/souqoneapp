@@ -80,7 +80,6 @@ export interface ListingBannerProps {
     model?: string
     year?: number
     status?: string
-    isDeleted?: boolean
   }
   entityType?: string | null
   onPress: () => void
@@ -103,6 +102,8 @@ const PILL_STYLES: Record<string, { label: string; bg: string; text: string }> =
   RENTAL: { label: 'للإيجار', bg: Colors.warningBg, text: Colors.amberText },
   WANTED: { label: 'مطلوب', bg: Colors.slateSubtleBg, text: Colors.slateText },
   SOLD: { label: 'تم البيع', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
+  RENTED: { label: 'تم التأجير', bg: Colors.warningBg, text: Colors.amberText },
+  UNAVAILABLE: { label: 'غير متاح', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
 }
 
 const COND_LABELS: Record<string, string> = {
@@ -120,12 +121,21 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
   const imgUrl = listing.images?.[0]?.url ?? null
   const resolvedEntity = entityType ?? listing.entityType
   const fallbackIcon = listingBannerFallbackIcon(resolvedEntity)
-  const isSoldOrDeleted = Boolean(
-    listing.isDeleted ||
-      (typeof listing.status === 'string' && listing.status.toUpperCase() === 'SOLD')
-  )
+  const normalizedStatus =
+    typeof listing.status === 'string' ? listing.status.trim().toUpperCase() : undefined
+  const isMutedState =
+    normalizedStatus === 'SOLD' ||
+    normalizedStatus === 'ARCHIVED' ||
+    normalizedStatus === 'SUSPENDED'
   const price = fmtPrice(listing.price, listing.currency, listing.listingType)
-  const pillKey = isSoldOrDeleted ? 'SOLD' : (listing.listingType ?? 'SALE')
+  const pillKey =
+    normalizedStatus === 'SOLD'
+      ? 'SOLD'
+      : normalizedStatus === 'RENTED'
+        ? 'RENTED'
+        : normalizedStatus === 'ARCHIVED' || normalizedStatus === 'SUSPENDED'
+          ? 'UNAVAILABLE'
+          : (listing.listingType ?? 'SALE')
   const pill = PILL_STYLES[pillKey] ?? PILL_STYLES.SALE
 
   const metaParts: string[] = []
@@ -147,7 +157,7 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
           onPress()
         }}
-        style={[s.card, isSoldOrDeleted && s.cardMuted]}
+        style={[s.card, isMutedState && s.cardMuted]}
         testID="chat-slim-listing-card"
         accessibilityRole="button"
         accessibilityLabel={listing.title || 'عرض الإعلان'}
@@ -178,7 +188,7 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
           </Text>
 
           <View style={s.pricePillRow}>
-            <Text style={[s.priceText, isSoldOrDeleted && s.textMuted]} numberOfLines={1}>
+            <Text style={[s.priceText, isMutedState && s.textMuted]} numberOfLines={1}>
               {price}
             </Text>
             <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">

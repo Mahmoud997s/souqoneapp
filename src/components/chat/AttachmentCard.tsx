@@ -1,5 +1,5 @@
-import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
+import React, { useRef, useState } from 'react'
+import { View, Text, StyleSheet, TouchableOpacity, Linking, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { toastService } from '../../store/toastStore'
@@ -50,20 +50,41 @@ export function AttachmentCard({
   const style = getStyle(fileType || fileName)
   const isUploading = typeof uploadProgress === 'number'
   const metaText = [fileSize, style.label].filter(Boolean).join(' · ')
+  const [isOpening, setIsOpening] = useState(false)
+  const openingRef = useRef(false)
 
   const handleOpen = async () => {
-    if (isUploading) return
+    if (isUploading || openingRef.current || !url) return
+    openingRef.current = true
+    setIsOpening(true)
     try {
-      if (url) {
-        const supported = await Linking.canOpenURL(url)
-        if (supported) {
-          await Linking.openURL(url)
-        } else {
-          toastService.show({ kind: 'error', title: 'لا يمكن فتح هذا الملف' })
+      if (/^https?:\/\//i.test(url) && typeof fetch === 'function') {
+        const res = await fetch(url, { method: 'HEAD' })
+        if (!res.ok && res.status !== 405) {
+          toastService.show({
+            kind: 'error',
+            title: 'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.',
+          })
+          return
         }
       }
+      const supported = await Linking.canOpenURL(url)
+      if (supported) {
+        await Linking.openURL(url)
+      } else {
+        toastService.show({
+          kind: 'error',
+          title: 'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.',
+        })
+      }
     } catch {
-      toastService.show({ kind: 'error', title: 'حدث خطأ أثناء فتح الملف' })
+      toastService.show({
+        kind: 'error',
+        title: 'تعذر فتح الملف. تأكد من الاتصال وحاول مرة أخرى.',
+      })
+    } finally {
+      openingRef.current = false
+      setIsOpening(false)
     }
   }
 
@@ -72,7 +93,9 @@ export function AttachmentCard({
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={handleOpen}
+        disabled={isOpening}
         style={s.container}
+        testID="chat-attachment-open-btn"
         accessibilityRole="button"
         accessibilityLabel={fileName || 'ملف مرفق'}
       >
@@ -98,6 +121,10 @@ export function AttachmentCard({
           >
             <Ionicons name="close-circle" size={22} color={Colors.textMuted} />
           </TouchableOpacity>
+        ) : isOpening ? (
+          <View style={s.actionBtn} testID="chat-attachment-opening-spinner">
+            <ActivityIndicator size="small" color={Colors.primaryStrong} />
+          </View>
         ) : (
           <View style={s.actionBtn}>
             <Ionicons name="download-outline" size={20} color={Colors.primaryStrong} />
