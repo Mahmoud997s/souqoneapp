@@ -9,6 +9,8 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
+import { EQUIPMENT_CARD_CONDITION_LABELS } from '../../constants/equipment'
+import { formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
   getCardListingType,
@@ -68,22 +70,13 @@ const EquipCardComponent = ({
   const make = rawData.make || rawData.car?.make || rawData.details?.make
   const model = rawData.model || rawData.car?.model || rawData.details?.model
   const yearData = rawData.year || rawData.car?.year || rawData.details?.year
-  const year = yearData ? String(yearData) : 'N/A'
+  const year = formatCardYear(yearData)
 
   const hoursUsedData =
     rawData.hoursUsed || rawData.details?.hoursUsed || (item as any).details?.hoursUsed
   const eqCondition =
     rawData.condition || rawData.details?.condition || (item as any).details?.condition
-  const equipmentConditionLabel =
-    eqCondition === 'NEW'
-      ? 'جديدة'
-      : eqCondition === 'USED'
-      ? 'مستعملة'
-      : eqCondition === 'LIKE_NEW'
-      ? 'شبه جديدة'
-      : eqCondition === 'REFURBISHED'
-      ? 'مجددة'
-      : eqCondition
+  const equipmentConditionLabel = labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, eqCondition)
 
   const equipName =
     item.title ||

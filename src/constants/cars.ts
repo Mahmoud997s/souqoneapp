@@ -18,6 +18,11 @@ export const TRANSMISSION_TYPES = [
   { value: 'MANUAL', label: 'عادي' },
 ]
 
+/** Transmission code -> short Arabic label, as shown on listing cards and in mapper details. */
+export const TRANSMISSION_LABELS: Record<string, string> = Object.fromEntries(
+  TRANSMISSION_TYPES.map(({ value, label }) => [value, label]),
+)
+
 export const CONDITION_TYPES = [
   { value: 'NEW', label: 'جديد' },
   { value: 'USED', label: 'مستعمل' },

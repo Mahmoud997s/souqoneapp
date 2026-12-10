@@ -9,6 +9,8 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
+import { TRANSMISSION_LABELS } from '../../constants/cars'
+import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
   getCardListingType,
@@ -92,11 +94,10 @@ const BusCardComponent = ({
 
   const transRaw =
     rawData.transmission || rawData.bus?.transmission || rawData.details?.transmission
-  const transLabel =
-    transRaw === 'AUTOMATIC' ? 'أوتوماتيك' : transRaw === 'MANUAL' ? 'عادي' : transRaw
+  const transLabel = labelOrValue(TRANSMISSION_LABELS, transRaw)
 
-  const year = yearData ? String(yearData) : 'N/A'
-  const mileage = mileageData ? `${Number(mileageData).toLocaleString('en-US')} كم` : ''
+  const year = formatCardYear(yearData)
+  const mileage = formatCardMileage(mileageData)
   const busTypeLabel = busTypeRaw ? BUS_TYPE_NAMES[busTypeRaw] || busTypeRaw : ''
 
   const busName =
