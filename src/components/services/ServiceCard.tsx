@@ -8,7 +8,7 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { SERVICE_TYPE_LABELS } from '../../constants/services'
-import { getCardImages, getCardSellerVerified } from '../../utils/cardItemHelpers'
+import { getCardImages, getCardSellerVerified, getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
@@ -64,16 +64,7 @@ const ServiceCardComponent = ({
   const workingHoursOpen = rawData.workingHoursOpen || ''
   const workingHoursClose = rawData.workingHoursClose || ''
 
-  let priceLabel = 'تواصل للسعر'
-  if (item.price && item.price > 0) {
-    if (rawData.priceTo && rawData.priceTo > item.price) {
-      priceLabel = `${item.price} - ${rawData.priceTo} ${item.currency === 'USD' ? '$' : 'ر.ع'}`
-    } else {
-      priceLabel = `من ${item.price} ${item.currency === 'USD' ? '$' : 'ر.ع'}`
-    }
-  } else if (item.priceText) {
-    priceLabel = item.priceText
-  }
+  const priceLabel = getServicePriceLabel(item)
 
   // Badges
   const badges: ListingCardBadge[] = []
