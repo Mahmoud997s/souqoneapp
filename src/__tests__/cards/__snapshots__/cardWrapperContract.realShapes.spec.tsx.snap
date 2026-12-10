@@ -80,7 +80,7 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) C
     "itemRawIsItself": false,
     "locationPropPassed": false,
     "resolvedFavoriteType": "LISTING",
-    "resolvedImageCount": 3,
+    "resolvedImageCount": 7,
     "resolvedLocation": "مسقط، السيب",
     "resolvedStatus": "ACTIVE",
   },

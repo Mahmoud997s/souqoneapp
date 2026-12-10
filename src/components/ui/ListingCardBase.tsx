@@ -230,6 +230,7 @@ const ListingCardBaseComponent = ({
       : imageCount ??
         item?.imageCount ??
         item?.raw?.imageCount ??
+        item?._count?.images ??
         item?.raw?._count?.images ??
         (displayImages.length > 0 ? displayImages.length : undefined)
 
