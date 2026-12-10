@@ -59,7 +59,7 @@ describe('getCardLocation keeps each card output unchanged (stage 3.6)', () => {
 describe('getCardLocation pins today’s visible values', () => {
   it('uses the mapped governorate first for every vertical', () => {
     for (const vertical of ['equipment', 'part', 'service'] as const) {
-      expect(getCardLocation(vertical, { governorate: 'مسقط، مطرح' }, refsRaw)).toBe('مسقط، مطرح')
+      expect(getCardLocation(vertical, { governorate: 'مسقط، مطرح', raw: refsRaw }, refsRaw)).toBe('مسقط، مطرح')
     }
   })
 
