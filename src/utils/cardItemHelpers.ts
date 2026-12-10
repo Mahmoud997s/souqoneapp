@@ -91,3 +91,40 @@ export function getCardImages(
   const entries = list ?? (single ? [single] : [])
   return entries.map(imageUrlOf).filter((url): url is string => url !== undefined)
 }
+
+export interface VehiclePriceOptions {
+  /** The card treats this listing as a rental (each card has its own rental listing types). */
+  isRental: boolean
+  /** `EQUIPMENT_WANTED` on CarCard and EquipCard; BusCard never shows a budget. */
+  isWanted?: boolean
+}
+
+/**
+ * Price line shared by CarCard, BusCard and EquipCard.
+ * Keeps the exact runtime precedence of the inline block it replaced:
+ * `priceText`, then "تواصل للسعر", then the first price found, with the rental
+ * suffix or the wanted budget on top. The currency is read from the item only.
+ */
+export function getVehiclePriceLabel(
+  item: CardItemLike,
+  { isRental, isWanted = false }: VehiclePriceOptions,
+): string {
+  const fields = item as Record<string, unknown>
+  if (fields.priceText) return String(fields.priceText)
+
+  const raw = resolveRawPayload(item) as Record<string, unknown>
+  if (!fields.price && !raw.price && !raw.dailyPrice && !raw.monthlyPrice) return 'تواصل للسعر'
+
+  const currency = fields.currency === 'USD' ? '$' : 'ر.ع'
+  const withCurrency = (amount: unknown) => `${String(amount)} ${currency}`
+  const base = withCurrency(fields.price || raw.price || raw.dailyPrice || raw.monthlyPrice || raw.budgetMax)
+
+  if (isRental) {
+    if (fields.priceLabel) return `${base} / ${String(fields.priceLabel)}`
+    if (raw.dailyPrice) return `${withCurrency(raw.dailyPrice)} / يوم`
+    if (raw.monthlyPrice) return `${withCurrency(raw.monthlyPrice)} / شهر`
+    return base
+  }
+  if (isWanted && raw.budgetMax) return `الميزانية: ${withCurrency(raw.budgetMax)}`
+  return base
+}
