@@ -8,9 +8,10 @@ import {
 } from '../ui/ListingCardBase'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
-import { FEATURES } from '../../constants/features'
+import { premiumBadges } from '../ui/listingCardBadges'
 import {
   getCardImages,
+  getCardListingType,
   getCardPriceNegotiable,
   getCardSellerVerified,
   getVehiclePriceLabel,
@@ -61,7 +62,7 @@ const BusCardComponent = ({
   const rawData = (item as any).raw || item
   const displayImages = getCardImages(item)
 
-  const listingTypeStr = String(item.listingType || (item as any).type || '')
+  const listingTypeStr = getCardListingType(item)
   const isRental = listingTypeStr === 'BUS_RENT' || listingTypeStr === 'RENTAL'
   const isSale = listingTypeStr === 'BUS_SALE' || listingTypeStr === 'SALE'
 
@@ -149,15 +150,7 @@ const BusCardComponent = ({
       textColor: Colors.text2,
     })
   }
-  if (FEATURES.PAYMENTS_ENABLED && item.isPremium) {
-    badges.push({
-      key: 'premium',
-      label: 'مميز',
-      backgroundColor: Colors.primaryDark,
-      textColor: Colors.white,
-      iconName: 'star',
-    })
-  }
+  badges.push(...premiumBadges(item.isPremium))
 
   // Pills
   const pills: ListingCardPill[] = []

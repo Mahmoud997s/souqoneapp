@@ -162,3 +162,9 @@ export function getServicePriceLabel(item: CardItemLike): string {
   }
   return fields.priceText ? String(fields.priceText) : 'تواصل للسعر'
 }
+
+/** Listing type as the cards compare it: `listingType`, else the legacy `type` field, else ''. Not upper-cased. */
+export function getCardListingType(item: CardItemLike): string {
+  const fields = item as Record<string, unknown>
+  return String(fields.listingType || fields.type || '')
+}
