@@ -1,0 +1,2993 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard noPrice 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: بدون سعر
+السعر: تواصل للسعر
+https://souqoneom.com/s/bus/b8",
+    "status": "[undefined]",
+    "title": "بدون سعر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard noTitleNoMake 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "10 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إعلان حافلة
+السعر: 10 ر.ع
+https://souqoneom.com/s/bus/b11",
+    "status": "[undefined]",
+    "title": "إعلان حافلة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard premiumSold 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+      "https://img.test/3.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2012",
+        "variant": "blue",
+      },
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "40 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "5000 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: مباعة
+السعر: 5000 ر.ع
+https://souqoneom.com/s/bus/b10",
+    "status": "[undefined]",
+    "title": "مباعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard priceText 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "اتصل",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: نص
+السعر: اتصل
+https://souqoneom.com/s/bus/b9",
+    "status": "[undefined]",
+    "title": "نص",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalDaily 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+      {
+        "backgroundColor": "#009CB5",
+        "iconName": "person",
+        "key": "driver",
+        "label": "مع سائق",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "14 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "60 ر.ع / يوم",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار حافلة
+السعر: 60 ر.ع / يوم
+https://souqoneom.com/s/bus/b4",
+    "status": "[undefined]",
+    "title": "إيجار حافلة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalMonthly 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "25 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "1200 ر.ع / شهر",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار شهري
+السعر: 1200 ر.ع / شهر
+https://souqoneom.com/s/bus/b5",
+    "status": "[undefined]",
+    "title": "إيجار شهري",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalWithLabel 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "70 ر.ع / يوم",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار
+السعر: 70 ر.ع / يوم
+https://souqoneom.com/s/bus/b6",
+    "status": "[undefined]",
+    "title": "إيجار",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleDetails 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعملة",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "bus-outline",
+        "key": "type",
+        "label": "VAN",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2015",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "عادي",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "300,000 كم",
+        "variant": "amber",
+      },
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "20 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "9000 $",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: حافلة
+السعر: 9000 $
+https://souqoneom.com/s/bus/b3",
+    "status": "[undefined]",
+    "title": "حافلة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleFlat 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعملة",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "bus-outline",
+        "key": "type",
+        "label": "MINIBUS",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2018",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "عادي",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "120,000 كم",
+        "variant": "amber",
+      },
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "30 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "21000 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: تويوتا كوستر
+السعر: 21000 ر.ع
+https://souqoneom.com/s/bus/b1",
+    "status": "[undefined]",
+    "title": "تويوتا كوستر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleNested 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديدة",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "bus-outline",
+        "key": "type",
+        "label": "COACH",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2020",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "أوتوماتيك",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "5,000 كم",
+        "variant": "amber",
+      },
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "45 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "15000 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: Hino 45 مقعد 2020
+السعر: 15000 ر.ع
+https://souqoneom.com/s/bus/b2",
+    "status": "[undefined]",
+    "title": "Hino 45 مقعد 2020",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleWithOperatingContract 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#192435",
+        "borderColor": "rgba(255, 255, 255, 0.30)",
+        "iconName": "document-text",
+        "key": "contract",
+        "label": "بيع مع عقد تشغيل",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "50 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "30000 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: بيع مع عقد
+السعر: 30000 ر.ع
+https://souqoneom.com/s/bus/b7",
+    "status": "[undefined]",
+    "title": "بيع مع عقد",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) BusCard verifiedFromRawUser 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "100 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: موثق
+السعر: 100 ر.ع
+https://souqoneom.com/s/bus/b12",
+    "status": "[undefined]",
+    "title": "موثق",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard compact slider mode (peek) 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعمل",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": true,
+    "disableImageSwipe": true,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": true,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 4,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Camry",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2019",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "أوتوماتيك",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "85,000 كم",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "5200 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا كامري
+السعر: 5200 ر.ع
+https://souqoneom.com/s/car/c1",
+    "status": "[undefined]",
+    "title": "تويوتا كامري",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard equipmentRent 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#FFCC00",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#000000",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "time-outline",
+        "key": "hours",
+        "label": "1200 س",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "information-circle-outline",
+        "key": "cond",
+        "label": "مستعملة",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "90 ر.ع / يوم",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: حفارة
+السعر: 90 ر.ع / يوم
+https://souqoneom.com/s/car/c9",
+    "status": "[undefined]",
+    "title": "حفارة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard equipmentWanted 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مطلوب معدة
+السعر: تواصل للسعر
+https://souqoneom.com/s/car/c10",
+    "status": "[undefined]",
+    "title": "مطلوب معدة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard imageObjects 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/a.jpg",
+      "https://img.test/b.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "100 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: صور كائنات
+السعر: 100 ر.ع
+https://souqoneom.com/s/car/c12",
+    "status": "[undefined]",
+    "title": "صور كائنات",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard noPrice 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: بدون سعر
+السعر: تواصل للسعر
+https://souqoneom.com/s/car/c7",
+    "status": "[undefined]",
+    "title": "بدون سعر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard premiumVerified 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعمل",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+      "https://img.test/3.jpg",
+      "https://img.test/4.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "LX",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2023",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "9000 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مميز
+السعر: 9000 ر.ع
+https://souqoneom.com/s/car/c14",
+    "status": "[undefined]",
+    "title": "مميز",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard priceText 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "السعر عند الاتصال",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: نص سعر
+السعر: السعر عند الاتصال
+https://souqoneom.com/s/car/c8",
+    "status": "[undefined]",
+    "title": "نص سعر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard rentalDaily 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#FFCC00",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#000000",
+      },
+      {
+        "backgroundColor": "#009CB5",
+        "iconName": "person",
+        "key": "driver",
+        "label": "مع سائق",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Accent",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2022",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "18 ر.ع / يوم",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: للإيجار
+السعر: 18 ر.ع / يوم
+https://souqoneom.com/s/car/c4",
+    "status": "[undefined]",
+    "title": "للإيجار",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard rentalMonthly 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#FFCC00",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#000000",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "City",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2021",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "320 ر.ع / شهر",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: إيجار شهري
+السعر: 320 ر.ع / شهر
+https://souqoneom.com/s/car/c5",
+    "status": "[undefined]",
+    "title": "إيجار شهري",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard rentalWithLabel 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#FFCC00",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#000000",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Edge",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2021",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "25 ر.ع / يوم",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: إيجار
+السعر: 25 ر.ع / يوم
+https://souqoneom.com/s/car/c6",
+    "status": "[undefined]",
+    "title": "إيجار",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleDetailsFallback 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "like_new",
+        "label": "شبه جديد",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Rio",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2020",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "أوتوماتيك",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "40,000 كم",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "3000 $",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: سيارة
+السعر: 3000 $
+https://souqoneom.com/s/car/c3",
+    "status": "[undefined]",
+    "title": "سيارة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleFlat 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعمل",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": true,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Camry",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2019",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "أوتوماتيك",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "85,000 كم",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "5200 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا كامري
+السعر: 5200 ر.ع
+https://souqoneom.com/s/car/c1",
+    "status": "[undefined]",
+    "title": "تويوتا كامري",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleNestedCar 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديد",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Patrol",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2024",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "عادي",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "4100 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: Nissan Patrol 2024
+السعر: 4100 ر.ع
+https://souqoneom.com/s/car/c2",
+    "status": "[undefined]",
+    "title": "Nissan Patrol 2024",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard singleImageUrl 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/only.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "100 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: صورة واحدة
+السعر: 100 ر.ع
+https://souqoneom.com/s/car/c13",
+    "status": "[undefined]",
+    "title": "صورة واحدة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard soldStatus 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "X5",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2018",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "6000 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مباعة
+السعر: 6000 ر.ع
+https://souqoneom.com/s/car/c11",
+    "status": "[undefined]",
+    "title": "مباعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard verifiedFromRawSeller 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "100 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: موثق
+السعر: 100 ر.ع
+https://souqoneom.com/s/car/c16",
+    "status": "[undefined]",
+    "title": "موثق",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) CarCard wantedWithPriceAndBudget 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "الميزانية: 7000 $",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مطلوب
+السعر: الميزانية: 7000 $
+https://souqoneom.com/s/car/c15",
+    "status": "[undefined]",
+    "title": "مطلوب",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard noPrice 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: بدون سعر
+السعر: تواصل للسعر
+https://souqoneom.com/s/equipment/e9",
+    "status": "[undefined]",
+    "title": "بدون سعر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard premiumArchived 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Liebherr",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2010",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "4000 ر.ع",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مؤرشفة
+السعر: 4000 ر.ع
+https://souqoneom.com/s/equipment/e10",
+    "status": "[undefined]",
+    "title": "مؤرشفة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard priceText 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "اتصل",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: نص
+السعر: اتصل
+https://souqoneom.com/s/equipment/e12",
+    "status": "[undefined]",
+    "title": "نص",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard refurbished 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "refurbished",
+        "label": "مجددة",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Bobcat",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "11000 ر.ع",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مجددة
+السعر: 11000 ر.ع
+https://souqoneom.com/s/equipment/e8",
+    "status": "[undefined]",
+    "title": "مجددة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentDaily 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+      {
+        "backgroundColor": "#009CB5",
+        "iconName": "person",
+        "key": "driver",
+        "label": "مع سائق/مشغل",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Volvo",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "120 ر.ع / يوم",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار معدة
+السعر: 120 ر.ع / يوم
+https://souqoneom.com/s/equipment/e4",
+    "status": "[undefined]",
+    "title": "إيجار معدة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentMonthly 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Doosan",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "2500 ر.ع / شهر",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار شهري
+السعر: 2500 ر.ع / شهر
+https://souqoneom.com/s/equipment/e5",
+    "status": "[undefined]",
+    "title": "إيجار شهري",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentWithLabel 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Hitachi",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "150 ر.ع / يوم",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار
+السعر: 150 ر.ع / يوم
+https://souqoneom.com/s/equipment/e6",
+    "status": "[undefined]",
+    "title": "إيجار",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleDetails 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "like_new",
+        "label": "شبه جديدة",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "JCB",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2014",
+        "variant": "blue",
+      },
+      {
+        "iconName": "time-outline",
+        "key": "hours",
+        "label": "5000 س",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "7000 $",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: معدة
+السعر: 7000 $
+https://souqoneom.com/s/equipment/e3",
+    "status": "[undefined]",
+    "title": "معدة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleFlat 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعملة",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "نزوى",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Caterpillar",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2016",
+        "variant": "blue",
+      },
+      {
+        "iconName": "time-outline",
+        "key": "hours",
+        "label": "8000 س",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "18000 ر.ع",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: حفارة كاتربيلر
+السعر: 18000 ر.ع
+https://souqoneom.com/s/equipment/e1",
+    "status": "[undefined]",
+    "title": "حفارة كاتربيلر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleNested 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديدة",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Komatsu",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2020",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "25000 ر.ع",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: Komatsu PC200 2020
+السعر: 25000 ر.ع
+https://souqoneom.com/s/equipment/e2",
+    "status": "[undefined]",
+    "title": "Komatsu PC200 2020",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard wantedBudget 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب
+السعر: تواصل للسعر
+https://souqoneom.com/s/equipment/e7",
+    "status": "[undefined]",
+    "title": "مطلوب",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) EquipCard wantedWithPriceAndBudget 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "الميزانية: 7000 $",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب
+السعر: الميزانية: 7000 $
+https://souqoneom.com/s/equipment/e11",
+    "status": "[undefined]",
+    "title": "مطلوب",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard flatItemNoRaw 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعمل",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/flat.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "كهرباء وإلكترونيات",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "barcode-outline",
+        "key": "partNo",
+        "label": "X-1",
+        "variant": "blue",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2000 - 2005",
+        "variant": "blue",
+      },
+      {
+        "iconName": "shield-checkmark-outline",
+        "key": "orig",
+        "label": "أصلي وكالة",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "9 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مسطحة
+السعر: 9 ر.ع
+https://souqoneom.com/s/part/p12",
+    "status": "[undefined]",
+    "title": "مسطحة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard likeNewModelsString 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "like_new",
+        "label": "شبه جديد",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "FILTERS",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "car-sport-outline",
+        "key": "models",
+        "label": "Camry, Yaris",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "حتى 2018",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "3 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: فلتر
+السعر: 3 ر.ع
+https://souqoneom.com/s/part/p3",
+    "status": "[undefined]",
+    "title": "فلتر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard newOriginal 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديد",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": true,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "مسقط",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "فرامل ومكابح",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "barcode-outline",
+        "key": "partNo",
+        "label": "04465-33470",
+        "variant": "blue",
+      },
+      {
+        "iconName": "car-outline",
+        "key": "makes",
+        "label": "تويوتا",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "car-sport-outline",
+        "key": "models",
+        "label": "Camry، Corolla",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2015 - 2020",
+        "variant": "blue",
+      },
+      {
+        "iconName": "shield-checkmark-outline",
+        "key": "orig",
+        "label": "أصلي وكالة",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "shield-checkmark-outline",
+        "key": "warranty",
+        "label": "6 أشهر",
+        "variant": "green",
+      },
+      {
+        "iconName": "construct-outline",
+        "key": "vehTypes",
+        "label": "سيارات، باصات",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "45 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: سفايف أمامية
+السعر: 45 ر.ع
+https://souqoneom.com/s/part/p1",
+    "status": "[undefined]",
+    "title": "سفايف أمامية",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard noPriceAtAll 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
+السعر: تواصل للسعر
+https://souqoneom.com/s/part/p8",
+    "status": "[undefined]",
+    "title": "قطعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard noPriceBrandTitle 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "makes",
+        "label": "كيا",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة Kia
+السعر: تواصل للسعر
+https://souqoneom.com/s/part/p6",
+    "status": "[undefined]",
+    "title": "قطعة Kia",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard noPriceText 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "اسأل عن السعر",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
+السعر: اسأل عن السعر
+https://souqoneom.com/s/part/p7",
+    "status": "[undefined]",
+    "title": "قطعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard originalNoCondition 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#192435",
+        "iconName": "shield-checkmark",
+        "key": "orig",
+        "label": "أصلي وكالة",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "الهيكل والبودي",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "car-outline",
+        "key": "makes",
+        "label": "نيسان",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "20 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مرايا
+السعر: 20 ر.ع
+https://souqoneom.com/s/part/p5",
+    "status": "[undefined]",
+    "title": "مرايا",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard premiumSold 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديد",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "LIGHTING",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "80 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مباعة
+السعر: 80 ر.ع
+https://souqoneom.com/s/part/p11",
+    "status": "[undefined]",
+    "title": "مباعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard refurbished 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "refurbished",
+        "label": "مجدد",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "TRANSMISSION",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "300 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: علبة قير
+السعر: 300 ر.ع
+https://souqoneom.com/s/part/p4",
+    "status": "[undefined]",
+    "title": "علبة قير",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard sellerFromRawSeller 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "5 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
+السعر: 5 ر.ع
+https://souqoneom.com/s/part/p10",
+    "status": "[undefined]",
+    "title": "قطعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard sellerFromRawUser 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "5 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
+السعر: 5 ر.ع
+https://souqoneom.com/s/part/p9",
+    "status": "[undefined]",
+    "title": "قطعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) PartCard usedCommercial 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعمل",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "محرك وملحقاته",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "من 2010",
+        "variant": "blue",
+      },
+      {
+        "iconName": "shield-checkmark-outline",
+        "key": "commercial",
+        "label": "تجاري / بديل",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "12.5 $",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مضخة وقود
+السعر: 12.5 $
+https://souqoneom.com/s/part/p2",
+    "status": "[undefined]",
+    "title": "مضخة وقود",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard fromPrice 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "type",
+        "label": "CAR_WASH",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "business-outline",
+        "key": "provider",
+        "label": "مغسلة",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "build",
+    "priceLabel": "من 5 $",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: غسيل
+المزود: مغسلة
+https://souqoneom.com/s/service/s2",
+    "title": "غسيل",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard fullRange 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "iconName": "home",
+        "key": "home",
+        "label": "خدمة متنقلة",
+        "textColor": "#FFFFFF",
+      },
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "type",
+        "label": "صيانة وميكانيكا",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "مسقط",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "business-outline",
+        "key": "provider",
+        "label": "ورشة النور",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "person-outline",
+        "key": "providerType",
+        "label": "ورشة",
+        "variant": "blue",
+      },
+      {
+        "iconName": "time-outline",
+        "key": "hours",
+        "label": "08:00 - 18:00",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "build",
+    "priceLabel": "10 - 40 ر.ع",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: صيانة سيارات
+المزود: ورشة النور
+https://souqoneom.com/s/service/s1",
+    "title": "صيانة سيارات",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard hoursOpenOnly 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "build",
+    "priceLabel": "من 1 ر.ع",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: ساعات
+المزود: 
+https://souqoneom.com/s/service/s8",
+    "title": "ساعات",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard noPrice 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "build",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: خدمة
+المزود: 
+https://souqoneom.com/s/service/s5",
+    "title": "خدمة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard noRaw 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "build",
+    "priceLabel": "من 15 ر.ع",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: بدون raw
+المزود: 
+https://souqoneom.com/s/service/s6",
+    "title": "بدون raw",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard priceTextOnly 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "build",
+    "priceLabel": "حسب الطلب",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: خدمة
+المزود: 
+https://souqoneom.com/s/service/s4",
+    "title": "خدمة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard priceToNotGreater 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "type",
+        "label": "سطحات ونقل سيارات",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "person-outline",
+        "key": "providerType",
+        "label": "فرد",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "build",
+    "priceLabel": "من 30 ر.ع",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: سحب
+المزود: 
+https://souqoneom.com/s/service/s3",
+    "title": "سحب",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard unknownTypes 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "type",
+        "label": "UNKNOWN_TYPE",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "person-outline",
+        "key": "providerType",
+        "label": "UNKNOWN_PROVIDER",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "build",
+    "priceLabel": "من 1 ر.ع",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: غريب
+المزود: 
+https://souqoneom.com/s/service/s7",
+    "title": "غريب",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard verifiedFromRawUser 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "build",
+    "priceLabel": "من 5 ر.ع",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: موثق
+المزود: 
+https://souqoneom.com/s/service/s9",
+    "title": "موثق",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
