@@ -7,6 +7,11 @@ import type { Part } from '../../../../types/listing.types'
 
 jest.mock('../../../../api/parts')
 
+let mockMakesCatalog: Array<{ id: string; name: string; nameAr: string | null; slug: string }> = []
+jest.mock('../../../../hooks/useMakesCatalog', () => ({
+  useMakesCatalog: () => mockMakesCatalog,
+}))
+
 const mockPart: Part = {
   id: 'part-test-1',
   title: 'سفايف بريك تويوتا كامري',
@@ -43,6 +48,7 @@ describe('usePartDetail', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockMakesCatalog = []
     queryClient = new QueryClient({
       defaultOptions: {
         queries: {
@@ -75,6 +81,21 @@ describe('usePartDetail', () => {
     expect(result.current.vm?.partCategoryLabel).toBe('فرامل ومكابح')
     expect(result.current.raw).toEqual(mockPart)
     expect(result.current.error).toBeNull()
+  })
+
+  it('passes the makes catalog to the mapper so API brand ids get names', async () => {
+    mockMakesCatalog = [{ id: 'cm9x7k2a0001', name: 'Subaru', nameAr: 'سوبارو', slug: 'subaru' }]
+    ;(partsApi.getById as jest.Mock).mockResolvedValueOnce({
+      data: { ...mockPart, compatibleMakes: ['cm9x7k2a0001', 'toyota'] },
+    })
+
+    const { result } = await renderHook(() => usePartDetail('part-test-1'), { wrapper })
+
+    await waitFor(() => {
+      expect(result.current.state).toBe('ready')
+    })
+
+    expect(result.current.vm?.compatibleMakesLabels).toEqual(['سوبارو', 'تويوتا'])
   })
 
   it('classifies 404 response as notFound', async () => {

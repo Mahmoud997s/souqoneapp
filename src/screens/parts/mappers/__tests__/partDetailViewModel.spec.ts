@@ -249,4 +249,63 @@ describe('partDetailViewModel', () => {
       expect(vm.specsSections.length).toBeGreaterThanOrEqual(1)
     })
   })
+
+  describe('compatible makes labels (never show raw ids)', () => {
+    const base = { id: 'p1', title: 'قطعة', status: 'ACTIVE' }
+    const catalog = [
+      { id: 'cm9x7k2a0001', name: 'Subaru', nameAr: 'سوبارو', slug: 'subaru' },
+      { id: 'cm9x7k2a0002', name: 'Peugeot', nameAr: null, slug: 'peugeot' },
+    ]
+
+    it('resolves an API brand id to its Arabic name', () => {
+      const vm = mapPartDetailViewModel(
+        { ...base, compatibleMakes: ['cm9x7k2a0001'] },
+        { now: FIXED_NOW, makesCatalog: catalog }
+      )
+      expect(vm.compatibleMakesLabels).toEqual(['سوبارو'])
+    })
+
+    it('falls back to the English name when nameAr is missing', () => {
+      const vm = mapPartDetailViewModel(
+        { ...base, compatibleMakes: ['cm9x7k2a0002'] },
+        { now: FIXED_NOW, makesCatalog: catalog }
+      )
+      expect(vm.compatibleMakesLabels).toEqual(['Peugeot'])
+    })
+
+    it('still resolves popular makes when the catalog is empty or not loaded', () => {
+      const vm = mapPartDetailViewModel(
+        { ...base, compatibleMakes: ['toyota', 'lexus'] },
+        { now: FIXED_NOW }
+      )
+      expect(vm.compatibleMakesLabels).toEqual(['تويوتا', 'لكزس'])
+    })
+
+    it('never exposes an unresolved raw id as a label', () => {
+      const vm = mapPartDetailViewModel(
+        { ...base, compatibleMakes: ['cm9x7k2a9999', 'toyota'] },
+        { now: FIXED_NOW, makesCatalog: catalog }
+      )
+      expect(vm.compatibleMakesLabels).toEqual(['تويوتا'])
+      expect(vm.compatibleMakesLabels.join(' ')).not.toContain('cm9x7k2a9999')
+      expect(vm.compatibleMakes).toEqual(['toyota'])
+    })
+
+    it('keeps labels and ids aligned when some ids are unresolved', () => {
+      const vm = mapPartDetailViewModel(
+        { ...base, compatibleMakes: ['unknown-id', 'cm9x7k2a0001', 'nissan'] },
+        { now: FIXED_NOW, makesCatalog: catalog }
+      )
+      expect(vm.compatibleMakesLabels).toEqual(['سوبارو', 'نيسان'])
+      expect(vm.compatibleMakes).toEqual(['cm9x7k2a0001', 'nissan'])
+    })
+
+    it('keeps the all-makes label', () => {
+      const vm = mapPartDetailViewModel(
+        { ...base, compatibleMakes: ['all'] },
+        { now: FIXED_NOW }
+      )
+      expect(vm.compatibleMakesLabels).toEqual(['متوافق مع الجميع'])
+    })
+  })
 })

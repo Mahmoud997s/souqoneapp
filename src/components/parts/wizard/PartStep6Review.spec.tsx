@@ -96,6 +96,36 @@ describe('PartStep6Review', () => {
     expect(screen.getByText(/من 2018 إلى 2024/)).toBeTruthy();
   });
 
+  it('never shows a raw make id that is not in the catalog', async () => {
+    const props = {
+      ...defaultProps,
+      formData: {
+        ...defaultPartFormData,
+        compatibleMakes: ['1', 'cm9x7k2a9999'],
+      },
+    };
+
+    await render(<PartStep6Review {...props} />);
+
+    expect(screen.getByText('تويوتا')).toBeTruthy();
+    expect(screen.queryByText(/cm9x7k2a9999/)).toBeNull();
+  });
+
+  it('resolves popular makes stored as slugs even when brands are not loaded', async () => {
+    const props = {
+      ...defaultProps,
+      brands: [],
+      formData: {
+        ...defaultPartFormData,
+        compatibleMakes: ['toyota'],
+      },
+    };
+
+    await render(<PartStep6Review {...props} />);
+
+    expect(screen.getByText('تويوتا')).toBeTruthy();
+  });
+
   it('renders "متوافق مع جميع الماركات" when compatibleMakes includes "all"', async () => {
     const props = {
       ...defaultProps,

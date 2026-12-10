@@ -10,7 +10,6 @@ import type { PartDetailViewModel } from '../../../types/partDetailViewModel.typ
 import {
   PART_CATEGORIES,
   PART_CONDITIONS,
-  POPULAR_PART_MAKES,
   WARRANTY_DURATION_LABELS,
   QUANTITY_LABELS,
   VEHICLE_TYPE_LABELS,
@@ -23,6 +22,7 @@ import {
   parseDecimal,
 } from '../../../utils/listing-detail/formatters'
 import { stripMarkdown } from '../../../utils/listing-detail/stripMarkdown'
+import { resolveMakes, type MakeCatalog } from '../../../utils/partMakes'
 
 const COND_LABELS: Record<string, string> = {
   NEW: 'جديد',
@@ -35,6 +35,8 @@ const COND_LABELS: Record<string, string> = {
 
 export interface MapPartDetailOptions {
   now?: Date
+  /** Brands from the API, used to turn compatible make ids into names. */
+  makesCatalog?: MakeCatalog
 }
 
 export function formatPartYearRange(from?: number | null, to?: number | null): string | undefined {
@@ -190,13 +192,13 @@ export function mapPartDetailViewModel(
   const originalityLabel = isOriginal ? 'أصلي وكالة' : 'تجاري / بديل'
 
   // Compatibility
+  // Only makes we can name are kept: an unknown id is hidden, never shown raw.
+  // ids and labels stay parallel (PartSpecsSection reads them by index).
   const rawMakes = Array.isArray(raw.compatibleMakes) ? raw.compatibleMakes : []
-  const compatibleMakes = rawMakes.map((m) => String(m))
-  const compatibleMakesLabels = compatibleMakes.map((m) => {
-    if (m === 'all') return 'متوافق مع الجميع'
-    const found = POPULAR_PART_MAKES.find((pm) => pm.id.toLowerCase() === m.toLowerCase())
-    return found ? found.label : m
-  })
+  const { ids: compatibleMakes, labels: compatibleMakesLabels } = resolveMakes(
+    rawMakes,
+    options?.makesCatalog
+  )
 
   const rawModels = Array.isArray(raw.compatibleModels) ? raw.compatibleModels : []
   const compatibleModels = rawModels.map((m) => String(m))
