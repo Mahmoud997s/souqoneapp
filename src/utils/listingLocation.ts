@@ -64,13 +64,16 @@ export type CardLocationVertical = 'equipment' | 'part' | 'service'
  * - service returns `undefined`.
  * `undefined` lets ListingCardBase run `resolveListingLocation(item)`. CarCard and BusCard pass no location at all.
  * A governorate that is not a string becomes `''`: ListingCardBase hides a non-string location the same way.
+ * A raw server row (no `raw`, so no mapper ran) carries a code such as `OM_MUS` in `governorate`; it gets the
+ * mapper's own label, `formatLocation(item)`, so it reads the same as the mapped card.
  */
 export function getCardLocation(
   vertical: CardLocationVertical,
   item: CardItemLike,
   rawData: unknown = item
 ): string | undefined {
-  const governorate = getCardItemField(item, 'governorate')
+  const isMapped = getCardItemField(item, 'raw') != null
+  const governorate = isMapped ? getCardItemField(item, 'governorate') : formatLocation(item)
   if (governorate) return typeof governorate === 'string' ? governorate : ''
   if (vertical === 'equipment') return ''
   if (vertical === 'part') return formatLocation(rawData) || undefined
