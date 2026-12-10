@@ -17,6 +17,7 @@ import { useMakesCatalog } from '../../hooks/useMakesCatalog'
 import { resolveMakes } from '../../utils/partMakes'
 import { FEATURES } from '../../constants/features'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
+import { getCardSellerVerified } from '../../utils/cardItemHelpers'
 
 export interface PartCardProps {
   item: any
@@ -77,12 +78,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
     .filter(Boolean) as string[]
 
   // Seller verification
-  const isSellerVerified =
-    item.isVerified ??
-    rawData.isVerified ??
-    rawData.user?.isVerified ??
-    rawData.seller?.isVerified ??
-    false
+  const isSellerVerified = getCardSellerVerified(item)
 
   // Title
   const partTitle =
