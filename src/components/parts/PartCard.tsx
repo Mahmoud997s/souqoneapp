@@ -17,7 +17,7 @@ import { useMakesCatalog } from '../../hooks/useMakesCatalog'
 import { resolveMakes } from '../../utils/partMakes'
 import { FEATURES } from '../../constants/features'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
-import { getCardImages, getCardSellerVerified } from '../../utils/cardItemHelpers'
+import { getCardImages, getCardSellerVerified, getPartPriceLabel } from '../../utils/cardItemHelpers'
 
 export interface PartCardProps {
   item: any
@@ -76,16 +76,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
     rawData.partName ||
     (rawData.brand ? `قطعة ${rawData.brand}` : 'قطعة غيار')
 
-  // Price formatting
-  const rawPrice = rawData.price ?? item.price
-  const priceNum = parseFloat(String(rawPrice ?? '0'))
-  const currency = rawData.currency === 'USD' || item.currency === 'USD' ? '$' : 'ر.ع'
-  let priceLabel = 'تواصل للسعر'
-  if (priceNum > 0) {
-    priceLabel = `${priceNum.toLocaleString('en-US')} ${currency}`
-  } else if (item.priceText) {
-    priceLabel = item.priceText
-  }
+  const priceLabel = getPartPriceLabel(item)
 
   const isPriceNegotiable = Boolean(rawData.isPriceNegotiable ?? item.isPriceNegotiable)
 

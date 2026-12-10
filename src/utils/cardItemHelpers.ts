@@ -128,3 +128,37 @@ export function getVehiclePriceLabel(
   if (isWanted && raw.budgetMax) return `الميزانية: ${withCurrency(raw.budgetMax)}`
   return base
 }
+
+/**
+ * Price line for PartCard. Unlike the vehicle cards, a real price beats `priceText`,
+ * the raw price beats the item price, the amount is formatted with thousands separators,
+ * and USD on either the item or the raw payload switches the symbol.
+ */
+export function getPartPriceLabel(item: CardItemLike): string {
+  const fields = item as Record<string, unknown>
+  const raw = resolveRawPayload(item) as Record<string, unknown>
+  const amount = parseFloat(String(raw.price ?? fields.price ?? '0'))
+  if (amount > 0) {
+    const currency = raw.currency === 'USD' || fields.currency === 'USD' ? '$' : 'ر.ع'
+    return `${amount.toLocaleString('en-US')} ${currency}`
+  }
+  return fields.priceText ? String(fields.priceText) : 'تواصل للسعر'
+}
+
+/**
+ * Price line for ServiceCard: "من X" or a "X - Y" range when the raw payload has a higher `priceTo`.
+ * `priceTo` is read from `item.raw` only (never from the item itself), as the card always did.
+ */
+export function getServicePriceLabel(item: CardItemLike): string {
+  const fields = item as Record<string, unknown>
+  const price = fields.price as number | undefined
+  if (price && price > 0) {
+    const raw = (fields.raw || {}) as Record<string, unknown>
+    const priceTo = raw.priceTo as number | undefined
+    const currency = fields.currency === 'USD' ? '$' : 'ر.ع'
+    return priceTo && priceTo > price
+      ? `${price} - ${priceTo} ${currency}`
+      : `من ${price} ${currency}`
+  }
+  return fields.priceText ? String(fields.priceText) : 'تواصل للسعر'
+}
