@@ -39,11 +39,11 @@ function getWatermarkIconName(operatorType?: string | null): React.ComponentProp
 }
 
 /**
- * OperatorCard
- * Unified operator card component serving all contexts (browse, landing, search, my-listings).
- * Strict token-only styling (zero raw hex/rgba) with lightweight list performance (no GlassSurface/Svg).
+ * OperatorCardContent
+ * Holds every hook of the card. It always receives an item, so it has no early return
+ * and runs the same hooks on every render.
  */
-function OperatorCardComponent({
+function OperatorCardContent({
   item,
   onPress,
   maxChips = 3,
@@ -52,8 +52,6 @@ function OperatorCardComponent({
   fullWidth = true,
   compactBody = false,
 }: OperatorCardProps) {
-  if (!item) return null
-
   const raw = item.raw || item
   const user = item.user || raw.user
   const operatorId = String(item.id || raw?.id || '')
@@ -241,6 +239,17 @@ function OperatorCardComponent({
       )}
     </TouchableOpacity>
   )
+}
+
+/**
+ * OperatorCard
+ * Unified operator card component serving all contexts (browse, landing, search, my-listings).
+ * Strict token-only styling (zero raw hex/rgba) with lightweight list performance (no GlassSurface/Svg).
+ * The outer component only guards a missing item; the hooks live in OperatorCardContent.
+ */
+function OperatorCardComponent(props: OperatorCardProps) {
+  if (!props.item) return null
+  return <OperatorCardContent {...props} />
 }
 
 export const OperatorCard = React.memo(OperatorCardComponent, areCardPropsEqual)
