@@ -1,3 +1,5 @@
+import type { ContactEntityType } from '../hooks/listing-detail/useListingContact'
+
 export interface UnifiedCardItem {
   id: string
   title: string
@@ -19,6 +21,17 @@ export interface UnifiedCardItem {
   isElite?: boolean
   isFavorite?: boolean
   isVerified?: boolean
+  /**
+   * Seller identity, flattened on purpose: the card memo comparator
+   * (`areShallowRecordsEqual`) compares top-level fields with `!==`, so a nested
+   * `seller` object would defeat memoization. Absent when the source (e.g. a
+   * search document) does not carry the owner's name.
+   */
+  sellerId?: string
+  sellerName?: string
+  sellerAvatarUrl?: string
+  /** Entity type the chat/contact API expects for this card's vertical. */
+  contactEntityType?: ContactEntityType
   whatsappEnabled?: boolean
   href?: string
   createdAt?: string

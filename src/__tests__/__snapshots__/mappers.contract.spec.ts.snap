@@ -3,6 +3,7 @@
 exports[`mapBusToCard rental 1`] = `
 {
   "category": "buses",
+  "contactEntityType": "BUS_LISTING",
   "createdAt": undefined,
   "currency": "OMR",
   "details": [
@@ -20,11 +21,15 @@ exports[`mapBusToCard rental 1`] = `
   "imageCount": undefined,
   "images": [],
   "isPriceNegotiable": false,
+  "isVerified": false,
   "listingType": "BUS_RENT",
   "price": 60,
   "priceLabel": "يوم",
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "إيجار",
   "whatsappEnabled": false,
 }
@@ -33,6 +38,7 @@ exports[`mapBusToCard rental 1`] = `
 exports[`mapBusToCard sale 1`] = `
 {
   "category": "buses",
+  "contactEntityType": "BUS_LISTING",
   "createdAt": "2026-12-02T08:00:00Z",
   "currency": "OMR",
   "details": [
@@ -65,11 +71,15 @@ exports[`mapBusToCard sale 1`] = `
     "https://img.test/2.jpg",
   ],
   "isPriceNegotiable": false,
+  "isVerified": true,
   "listingType": "BUS_SALE",
   "price": 21000,
   "priceLabel": undefined,
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "كوستر",
   "whatsappEnabled": false,
 }
@@ -79,6 +89,7 @@ exports[`mapEquipmentToCard rent 1`] = `
 {
   "category": "equipment",
   "condition": undefined,
+  "contactEntityType": "EQUIPMENT_LISTING",
   "createdAt": undefined,
   "currency": "OMR",
   "details": [
@@ -99,6 +110,9 @@ exports[`mapEquipmentToCard rent 1`] = `
   "priceLabel": "يوم",
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "إيجار",
   "whatsappEnabled": false,
 }
@@ -108,6 +122,7 @@ exports[`mapEquipmentToCard sale 1`] = `
 {
   "category": "equipment",
   "condition": "مستعملة",
+  "contactEntityType": "EQUIPMENT_LISTING",
   "createdAt": "2026-12-03T08:00:00Z",
   "currency": "OMR",
   "details": [
@@ -155,6 +170,9 @@ exports[`mapEquipmentToCard sale 1`] = `
   "priceLabel": undefined,
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "حفارة",
   "whatsappEnabled": false,
 }
@@ -164,6 +182,7 @@ exports[`mapEquipmentToCard wanted 1`] = `
 {
   "category": "equipment",
   "condition": undefined,
+  "contactEntityType": "EQUIPMENT_LISTING",
   "createdAt": undefined,
   "currency": "OMR",
   "details": undefined,
@@ -179,6 +198,9 @@ exports[`mapEquipmentToCard wanted 1`] = `
   "priceLabel": undefined,
   "priceText": "5,000 - 9,000 ر.ع.",
   "raw": "[raw]",
+  "sellerAvatarUrl": undefined,
+  "sellerId": undefined,
+  "sellerName": undefined,
   "title": "مطلوب",
   "whatsappEnabled": false,
 }
@@ -188,6 +210,7 @@ exports[`mapListingToCard (cars) noSeller 1`] = `
 {
   "category": "cars",
   "condition": undefined,
+  "contactEntityType": "LISTING",
   "createdAt": undefined,
   "currency": "ر.ع.",
   "details": undefined,
@@ -203,6 +226,9 @@ exports[`mapListingToCard (cars) noSeller 1`] = `
   "priceLabel": undefined,
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": undefined,
+  "sellerId": undefined,
+  "sellerName": undefined,
   "title": "x",
   "whatsappEnabled": false,
 }
@@ -212,6 +238,7 @@ exports[`mapListingToCard (cars) rental 1`] = `
 {
   "category": "cars",
   "condition": undefined,
+  "contactEntityType": "LISTING",
   "createdAt": undefined,
   "currency": "OMR",
   "details": [
@@ -236,6 +263,9 @@ exports[`mapListingToCard (cars) rental 1`] = `
   "priceLabel": "يوم",
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "إيجار",
   "whatsappEnabled": false,
 }
@@ -245,6 +275,7 @@ exports[`mapListingToCard (cars) sale 1`] = `
 {
   "category": "cars",
   "condition": "USED",
+  "contactEntityType": "LISTING",
   "createdAt": "2026-12-01T10:00:00Z",
   "currency": "OMR",
   "details": [
@@ -280,6 +311,9 @@ exports[`mapListingToCard (cars) sale 1`] = `
   "priceLabel": undefined,
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "كامري",
   "whatsappEnabled": true,
 }
@@ -289,6 +323,7 @@ exports[`mapPartToCard brandOnly 1`] = `
 {
   "category": "parts",
   "condition": undefined,
+  "contactEntityType": "SPARE_PART",
   "createdAt": undefined,
   "currency": "ر.ع.",
   "details": [
@@ -308,6 +343,9 @@ exports[`mapPartToCard brandOnly 1`] = `
   "price": undefined,
   "priceText": "تواصل للسعر",
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "قطعة Kia",
   "whatsappEnabled": false,
 }
@@ -317,6 +355,7 @@ exports[`mapPartToCard full 1`] = `
 {
   "category": "parts",
   "condition": "جديد",
+  "contactEntityType": "SPARE_PART",
   "createdAt": "2026-12-04T08:00:00Z",
   "currency": "OMR",
   "details": [
@@ -355,6 +394,9 @@ exports[`mapPartToCard full 1`] = `
   "price": 45,
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "سفايف",
   "whatsappEnabled": false,
 }
@@ -364,6 +406,7 @@ exports[`mapPartToCard userKey 1`] = `
 {
   "category": "parts",
   "condition": undefined,
+  "contactEntityType": "SPARE_PART",
   "createdAt": undefined,
   "currency": "ر.ع.",
   "details": undefined,
@@ -378,6 +421,9 @@ exports[`mapPartToCard userKey 1`] = `
   "price": 3,
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "قطعة",
   "whatsappEnabled": false,
 }
@@ -386,6 +432,7 @@ exports[`mapPartToCard userKey 1`] = `
 exports[`mapServiceToCard full 1`] = `
 {
   "category": "services",
+  "contactEntityType": "CAR_SERVICE",
   "createdAt": "2026-12-05T08:00:00Z",
   "currency": "ر.ع.",
   "details": [
@@ -401,10 +448,14 @@ exports[`mapServiceToCard full 1`] = `
     "https://img.test/1.jpg",
     "https://img.test/2.jpg",
   ],
+  "isVerified": true,
   "price": 10,
   "priceLabel": "ساعة",
   "priceText": undefined,
   "raw": "[raw]",
+  "sellerAvatarUrl": "https://img.test/avatar.jpg",
+  "sellerId": "u-1",
+  "sellerName": "أحمد البلوشي",
   "title": "صيانة سيارات",
   "whatsappEnabled": false,
 }
@@ -413,6 +464,7 @@ exports[`mapServiceToCard full 1`] = `
 exports[`mapServiceToCard minimal 1`] = `
 {
   "category": "services",
+  "contactEntityType": "CAR_SERVICE",
   "createdAt": undefined,
   "currency": "ر.ع.",
   "details": undefined,
@@ -420,10 +472,14 @@ exports[`mapServiceToCard minimal 1`] = `
   "id": "s2",
   "imageCount": undefined,
   "images": [],
+  "isVerified": false,
   "price": undefined,
   "priceLabel": undefined,
   "priceText": "تواصل للسعر",
   "raw": "[raw]",
+  "sellerAvatarUrl": undefined,
+  "sellerId": undefined,
+  "sellerName": undefined,
   "title": "خدمة",
   "whatsappEnabled": false,
 }
