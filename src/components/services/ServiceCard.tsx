@@ -9,6 +9,7 @@ import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { SERVICE_TYPE_LABELS } from '../../constants/services'
 import { getCardImages, getCardSellerVerified, getServicePriceLabel } from '../../utils/cardItemHelpers'
+import { getCardLocation } from '../../utils/listingLocation'
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
@@ -118,7 +119,7 @@ const ServiceCardComponent = ({
       item={item}
       title={item.title}
       priceLabel={priceLabel}
-      location={item.governorate || undefined}
+      location={getCardLocation('service', item)}
       onPress={onPress}
       displayImages={displayImages}
       placeholderIcon="build"

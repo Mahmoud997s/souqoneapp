@@ -1,4 +1,5 @@
 import { GOVERNORATE_OPTIONS, OMAN_LOCATIONS } from '../constants/locations'
+import { formatLocation } from './mappers'
 
 export function resolveListingLocation(item: any, rawData?: any): string {
   const data = rawData || (item as any)?.raw || item || {}
@@ -46,4 +47,25 @@ export function resolveListingLocation(item: any, rawData?: any): string {
     return `${govLabel}، ${wilLabel}`
   }
   return wilLabel || govLabel || data.location || item?.location || ''
+}
+
+export type CardLocationVertical = 'equipment' | 'part' | 'service'
+
+/**
+ * The `location` prop a card wrapper passes to ListingCardBase, exactly as each wrapper computed it before.
+ * All three use the mapped `governorate` first; when it is empty they differ:
+ * - equipment returns `''`, which hides the location row;
+ * - part formats the raw payload, then returns `undefined`;
+ * - service returns `undefined`.
+ * `undefined` lets ListingCardBase run `resolveListingLocation(item)`. CarCard and BusCard pass no location at all.
+ */
+export function getCardLocation(
+  vertical: CardLocationVertical,
+  item: { governorate?: string | null },
+  rawData: unknown = item
+): string | undefined {
+  if (item.governorate) return item.governorate
+  if (vertical === 'equipment') return ''
+  if (vertical === 'part') return formatLocation(rawData) || undefined
+  return undefined
 }

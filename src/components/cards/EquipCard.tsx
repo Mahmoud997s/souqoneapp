@@ -18,6 +18,7 @@ import {
   getCardSellerVerified,
   getVehiclePriceLabel,
 } from '../../utils/cardItemHelpers'
+import { getCardLocation } from '../../utils/listingLocation'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
 export interface EquipCardProps {
@@ -84,7 +85,7 @@ const EquipCardComponent = ({
       ? `${make} ${model} ${year !== 'N/A' ? year : ''}`.trim()
       : 'إعلان معدة')
 
-  const location = (item as any).governorate || ''
+  const location = getCardLocation('equipment', item)
 
   // Badges
   const badges: ListingCardBadge[] = []
