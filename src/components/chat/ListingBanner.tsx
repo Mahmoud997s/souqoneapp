@@ -82,6 +82,8 @@ export interface ListingBannerProps {
     status?: string
   }
   entityType?: string | null
+  /** True while the real price is still being fetched: show nothing instead of a wrong label. */
+  priceLoading?: boolean
   onPress: () => void
   onClose?: () => void
 }
@@ -115,6 +117,7 @@ const COND_LABELS: Record<string, string> = {
 export const ListingBanner: React.FC<ListingBannerProps> = ({
   listing,
   entityType,
+  priceLoading,
   onPress,
   onClose,
 }) => {
@@ -127,7 +130,9 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
     normalizedStatus === 'SOLD' ||
     normalizedStatus === 'ARCHIVED' ||
     normalizedStatus === 'SUSPENDED'
-  const price = fmtPrice(listing.price, listing.currency, listing.listingType)
+  const hasPrice = typeof listing.price === 'number' && listing.price > 0
+  const price =
+    priceLoading && !hasPrice ? '' : fmtPrice(listing.price, listing.currency, listing.listingType)
   const pillKey =
     normalizedStatus === 'SOLD'
       ? 'SOLD'

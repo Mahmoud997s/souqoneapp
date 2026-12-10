@@ -32,6 +32,7 @@ import { useChatRooms } from '../../src/hooks/useChat'
 import { ChatRoom } from '../../src/types/listing.types'
 import { useChatStore } from '../../src/store/chatStore'
 import { ListingBanner } from '../../src/components/chat/ListingBanner'
+import { useChatEntityCard } from '../../src/hooks/useChatEntityCard'
 import { ChatSkeleton } from '../../src/components/chat/ChatSkeleton'
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner'
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
@@ -82,6 +83,7 @@ export default function ChatRoomScreen() {
   const { data: queriedRooms } = useChatRooms()
   const chatRooms = queriedRooms ?? queryClient.getQueryData<ChatRoom[]>(['chat-rooms'])
   const room = chatRooms?.find(r => r.id === id)
+  const { listing: bannerListing, isLoadingDetails: isBannerLoading } = useChatEntityCard(room)
   const roomOtherParticipant = room?.participants?.find(p => p.id !== user?.id)
   const otherUserId = otherUser?.id || roomOtherParticipant?.id
 
@@ -366,11 +368,12 @@ export default function ChatRoomScreen() {
 
       <ChatConnectionBanner message="لا يوجد اتصال، قد تفشل الرسائل ويمكنك إعادة المحاولة" />
 
-      {room?.listing && isListingBannerVisible && (
+      {room && bannerListing && isListingBannerVisible && (
         <ListingBanner
-          listing={room.listing}
+          listing={bannerListing}
           entityType={room.entityType}
-          onPress={() => router.push(detailRoute(room?.entityType, room.listing!.id))}
+          priceLoading={isBannerLoading}
+          onPress={() => router.push(detailRoute(room.entityType, bannerListing.id))}
           onClose={() => setIsListingBannerVisible(false)}
         />
       )}
