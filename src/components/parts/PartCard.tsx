@@ -17,10 +17,17 @@ import {
 import { useMakesCatalog } from '../../hooks/useMakesCatalog'
 import { resolveMakes } from '../../utils/partMakes'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
-import { getCardImages, getCardSellerVerified, getPartPriceLabel } from '../../utils/cardItemHelpers'
+import {
+  type CardItemLike,
+  getCardImages,
+  getCardItemField,
+  getCardSellerVerified,
+  getPartPriceLabel,
+} from '../../utils/cardItemHelpers'
 
 export interface PartCardProps {
-  item: any
+  /** A mapped part, or a raw part row ("إعلاناتي" passes `item.raw` straight in). */
+  item: CardItemLike
   onPress: () => void
   fullWidth?: boolean
   gridMode?: boolean
@@ -72,7 +79,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   const isPriceNegotiable = Boolean(rawData.isPriceNegotiable ?? item.isPriceNegotiable)
 
   // Category
-  const rawCategory = rawData.partCategory || rawData.category || item.partCategory
+  const rawCategory = rawData.partCategory || rawData.category || getCardItemField(item, 'partCategory')
   const categoryLabel = PART_CATEGORY_LABELS[rawCategory] || rawCategory || ''
 
   // Condition
@@ -80,10 +87,10 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   const conditionLabel = PART_CONDITION_LABELS[rawCondition] || rawCondition
 
   // Originality
-  const isOriginal = rawData.isOriginal ?? item.isOriginal
+  const isOriginal = rawData.isOriginal ?? getCardItemField(item, 'isOriginal')
 
   // Part Number
-  const partNumber = rawData.partNumber || item.partNumber
+  const partNumber = rawData.partNumber || getCardItemField(item, 'partNumber')
 
   // Compatibility (Makes, Models, Years)
   const makes: string[] = Array.isArray(rawData.compatibleMakes)
@@ -100,8 +107,8 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       ? rawData.compatibleModels.join('، ')
       : ''
 
-  const yearFrom = rawData.yearFrom || item.yearFrom
-  const yearTo = rawData.yearTo || item.yearTo
+  const yearFrom = rawData.yearFrom || getCardItemField(item, 'yearFrom')
+  const yearTo = rawData.yearTo || getCardItemField(item, 'yearTo')
   let yearRange = ''
   if (yearFrom && yearTo) {
     yearRange = `${yearFrom} - ${yearTo}`
@@ -212,8 +219,8 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       variant: 'amber',
     })
   }
-  if (rawData.hasWarranty ?? item.hasWarranty) {
-    const duration = rawData.warrantyDuration ?? item.warrantyDuration
+  if (rawData.hasWarranty ?? getCardItemField(item, 'hasWarranty')) {
+    const duration = rawData.warrantyDuration ?? getCardItemField(item, 'warrantyDuration')
     pills.push({
       key: 'warranty',
       label: duration ? (WARRANTY_DURATION_LABELS[duration] ?? 'ضمان') : 'يوجد ضمان',
@@ -221,7 +228,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       variant: 'green',
     })
   }
-  const vehicleTypes = rawData.compatibleVehicleTypes ?? item.compatibleVehicleTypes
+  const vehicleTypes = rawData.compatibleVehicleTypes ?? getCardItemField(item, 'compatibleVehicleTypes')
   if (Array.isArray(vehicleTypes) && vehicleTypes.length > 0) {
     const typeLabels = vehicleTypes.map((t: string) => VEHICLE_TYPE_LABELS[t] ?? t)
     pills.push({

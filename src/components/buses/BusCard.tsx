@@ -13,6 +13,7 @@ import { TRANSMISSION_LABELS } from '../../constants/cars'
 import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
+  getCardItemDetailsField,
   getCardListingType,
   getCardPriceNegotiable,
   getCardSellerVerified,
@@ -61,7 +62,7 @@ const BusCardComponent = ({
   liquidGlass,
   glassSupport,
 }: BusCardProps) => {
-  const rawData = (item as any).raw || item
+  const rawData = item.raw || item
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
@@ -80,17 +81,17 @@ const BusCardComponent = ({
     rawData.capacity ||
     rawData.bus?.capacity ||
     rawData.details?.capacity ||
-    (item as any).details?.capacity
+    getCardItemDetailsField(item, 'capacity')
   const busTypeRaw =
     rawData.busType ||
     rawData.bus?.busType ||
     rawData.details?.busType ||
-    (item as any).details?.busType
+    getCardItemDetailsField(item, 'busType')
   const condition =
     rawData.condition ||
     rawData.bus?.condition ||
     rawData.details?.condition ||
-    (item as any).details?.condition
+    getCardItemDetailsField(item, 'condition')
 
   const transRaw =
     rawData.transmission || rawData.bus?.transmission || rawData.details?.transmission

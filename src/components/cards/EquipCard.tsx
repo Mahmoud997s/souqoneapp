@@ -13,6 +13,7 @@ import { EQUIPMENT_CARD_CONDITION_LABELS } from '../../constants/equipment'
 import { formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
+  getCardItemDetailsField,
   getCardListingType,
   getCardPriceNegotiable,
   getCardSellerVerified,
@@ -54,7 +55,7 @@ const EquipCardComponent = ({
   liquidGlass,
   glassSupport,
 }: EquipCardProps) => {
-  const rawData = (item as any).raw || item
+  const rawData = item.raw || item
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
@@ -74,9 +75,9 @@ const EquipCardComponent = ({
   const year = formatCardYear(yearData)
 
   const hoursUsedData =
-    rawData.hoursUsed || rawData.details?.hoursUsed || (item as any).details?.hoursUsed
+    rawData.hoursUsed || rawData.details?.hoursUsed || getCardItemDetailsField(item, 'hoursUsed')
   const eqCondition =
-    rawData.condition || rawData.details?.condition || (item as any).details?.condition
+    rawData.condition || rawData.details?.condition || getCardItemDetailsField(item, 'condition')
   const equipmentConditionLabel = labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, eqCondition)
 
   const equipName =

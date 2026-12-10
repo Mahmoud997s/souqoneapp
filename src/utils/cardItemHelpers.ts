@@ -168,3 +168,14 @@ export function getCardListingType(item: CardItemLike): string {
   const fields = item as Record<string, unknown>
   return String(fields.listingType || fields.type || '')
 }
+
+/** A top-level field of a card item that its declared types do not list (raw rows carry more than the types say). */
+export function getCardItemField(item: CardItemLike, key: string): unknown {
+  return (item as Record<string, unknown>)[key]
+}
+
+/** `item.details?.[key]` on a raw row, read without an `any` cast. */
+export function getCardItemDetailsField(item: CardItemLike, key: string): unknown {
+  const details = getCardItemField(item, 'details')
+  return details == null ? undefined : (details as Record<string, unknown>)[key]
+}
