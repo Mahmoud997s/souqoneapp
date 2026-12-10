@@ -409,7 +409,7 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "locationPropPassed": false,
     "resolvedFavoriteType": "LISTING",
     "resolvedImageCount": 2,
-    "resolvedLocation": "مسقط، مطرح، مطرح",
+    "resolvedLocation": "مسقط، مطرح",
     "resolvedStatus": "ACTIVE",
   },
   "customBadgeTexts": [],
