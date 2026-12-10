@@ -49,7 +49,7 @@ jest.mock('../../api/favorites', () => ({
   },
 }))
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: { push: jest.fn(), back: jest.fn() },
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
   useLocalSearchParams: () => ({}),

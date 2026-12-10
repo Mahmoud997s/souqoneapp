@@ -27,7 +27,7 @@ const mockRouter = {
 
 let mockSearchId = 'op-edit-1'
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => ({ id: mockSearchId }),
   usePathname: () => '/equipment',

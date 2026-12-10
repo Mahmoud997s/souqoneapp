@@ -14,7 +14,7 @@ const extractText = (node: any): string => {
 };
 
 // Mock dependencies
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('./helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     replace: jest.fn(),
     push: jest.fn(),

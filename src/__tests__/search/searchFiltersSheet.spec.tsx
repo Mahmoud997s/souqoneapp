@@ -14,7 +14,7 @@ import {
 } from '../../screens/search/components/SearchFiltersSheet'
 import type { SearchTabId } from '../../screens/search/searchTypes'
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: { navigate: jest.fn(), back: jest.fn() },
 }))
 

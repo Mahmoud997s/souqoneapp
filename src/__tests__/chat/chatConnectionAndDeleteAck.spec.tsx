@@ -64,7 +64,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
   }
 })
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: { push: jest.fn(), back: jest.fn() },
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
   useLocalSearchParams: () => ({ id: 'room-test-1' }),
@@ -119,6 +119,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock')
   return {
     ...reanimated,
+    useReducedMotion: jest.fn(() => false),
     FadeInDown: { duration: () => ({}) },
     useSharedValue: jest.fn((init) => ({ value: init })),
     useAnimatedScrollHandler: jest.fn(() => jest.fn()),

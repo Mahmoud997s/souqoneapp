@@ -78,7 +78,7 @@ jest.mock('../components/ui/AnimatedHeroHeader', () => ({
 
 const mockReplace = jest.fn()
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('./helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     push: jest.fn(),
     replace: (...args: unknown[]) => mockReplace(...args),
@@ -143,6 +143,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock')
   return {
     ...reanimated,
+    useReducedMotion: jest.fn(() => false),
     FadeInDown: {
       delay: () => ({ springify: () => ({ damping: () => ({}) }) }),
       duration: () => ({}),

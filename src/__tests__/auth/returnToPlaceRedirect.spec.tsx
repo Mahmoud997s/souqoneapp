@@ -8,10 +8,8 @@ const mockPush = jest.fn()
 const mockReplace = jest.fn()
 let mockCurrentPathname = '/'
 
-jest.mock('expo-router', () => {
-  const actual = jest.requireActual('expo-router')
-  return {
-    ...actual,
+jest.mock('expo-router', () =>
+  require('../helpers/mockExpoRouter').createExpoRouterMock({
     router: {
       push: (...args: any[]) => mockPush(...args),
       replace: (...args: any[]) => mockReplace(...args),
@@ -24,8 +22,8 @@ jest.mock('expo-router', () => {
     }),
     usePathname: () => mockCurrentPathname,
     useSegments: () => ['(tabs)'],
-  }
-})
+  })
+)
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),

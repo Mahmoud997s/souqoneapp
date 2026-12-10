@@ -26,7 +26,7 @@ jest.mock('../store/dialogStore', () => ({
 
 let focusCallback: (() => void) | null = null
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../__tests__/helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     push: jest.fn(),
     replace: jest.fn(),

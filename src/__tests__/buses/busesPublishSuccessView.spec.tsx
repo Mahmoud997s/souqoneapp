@@ -13,7 +13,7 @@ const mockReplace = jest.fn()
 const mockBack = jest.fn()
 const mockPush = jest.fn()
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     replace: (...args: any[]) => mockReplace(...args),
     back: (...args: any[]) => mockBack(...args),

@@ -30,7 +30,7 @@ jest.mock('@expo/vector-icons', () => {
   }
 })
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: { push: jest.fn(), back: jest.fn() },
   useLocalSearchParams: () => ({ id: 'room-d398', otherUserName: 'محمد الكندي' }),
 }))
