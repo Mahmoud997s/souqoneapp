@@ -1,0 +1,97 @@
+/**
+ * The "مميز" badge and the listing type read, shared by the listing cards (stage 3.4).
+ * Payments are disabled in the shipped app, so the cards' snapshots never show this badge;
+ * here the flag is switched on to check each card still adds it, last, exactly as before.
+ */
+import React from 'react'
+import { capture, capturedCalls, noop } from '../helpers/cardContractCapture'
+import { CarCard } from '../../components/cars/CarCard'
+import { BusCard } from '../../components/buses/BusCard'
+import { EquipCard } from '../../components/cards/EquipCard'
+import { PartCard } from '../../components/parts/PartCard'
+import { premiumBadges } from '../../components/ui/listingCardBadges'
+import { Colors } from '../../constants/colors'
+import { CardItemLike, getCardListingType } from '../../utils/cardItemHelpers'
+
+const mockFeatures = { JOBS_ENABLED: false, TRANSPORT_ENABLED: false, PAYMENTS_ENABLED: true }
+
+jest.mock('../../constants/features', () => ({
+  get FEATURES() {
+    return mockFeatures
+  },
+}))
+
+jest.mock('../../components/ui/ListingCardBase', () => ({
+  ListingCardBase: require('../helpers/cardContractCapture').ListingCardBaseStub,
+}))
+
+jest.mock('../../hooks/useMakesCatalog', () => ({ useMakesCatalog: () => [] }))
+
+const expectedBadge = {
+  key: 'premium',
+  label: 'مميز',
+  backgroundColor: Colors.primaryDark,
+  textColor: Colors.white,
+  iconName: 'star',
+}
+
+type Badge = { key: string }
+
+function lastBadges(): Badge[] {
+  const props = capturedCalls[capturedCalls.length - 1] ?? {}
+  return (props.badges as Badge[] | undefined) ?? []
+}
+
+afterEach(() => {
+  mockFeatures.PAYMENTS_ENABLED = true
+})
+
+describe('premiumBadges', () => {
+  it('returns the badge when payments are enabled and the item is premium', () => {
+    expect(premiumBadges(true)).toEqual([expectedBadge])
+  })
+
+  it('returns nothing for a non-premium item', () => {
+    expect(premiumBadges(false)).toEqual([])
+    expect(premiumBadges(undefined)).toEqual([])
+  })
+
+  it('returns nothing while payments are disabled', () => {
+    mockFeatures.PAYMENTS_ENABLED = false
+    expect(premiumBadges(true)).toEqual([])
+  })
+})
+
+describe('cards add the premium badge last', () => {
+  const premiumSale = { id: 'p1', title: 'x', price: 10, listingType: 'SALE', condition: 'NEW', isPremium: true }
+
+  it.each([
+    ['CarCard', () => capture(<CarCard item={premiumSale as never} onPress={noop} />)],
+    ['BusCard', () => capture(<BusCard item={{ ...premiumSale, listingType: 'BUS_SALE' } as never} onPress={noop} />)],
+    ['EquipCard', () => capture(<EquipCard item={{ ...premiumSale, listingType: 'EQUIPMENT_SALE' } as never} onPress={noop} />)],
+    ['PartCard (item flag)', () => capture(<PartCard item={premiumSale} onPress={noop} />)],
+    ['PartCard (raw flag)', () => capture(<PartCard item={{ ...premiumSale, isPremium: false, raw: { isPremium: true } }} onPress={noop} />)],
+  ])('%s', async (_name, render) => {
+    await render()
+    const badges = lastBadges()
+    expect(badges[badges.length - 1]).toEqual(expectedBadge)
+    expect(badges.filter((b) => b.key === 'premium')).toHaveLength(1)
+  })
+
+  it('a card without the flag has no premium badge', async () => {
+    await capture(<CarCard item={{ ...premiumSale, isPremium: false } as never} onPress={noop} />)
+    expect(lastBadges().some((b) => b.key === 'premium')).toBe(false)
+  })
+})
+
+describe('getCardListingType', () => {
+  it.each([
+    [{ listingType: 'RENTAL' }, 'RENTAL'],
+    [{ type: 'BUS_RENT' }, 'BUS_RENT'],
+    [{ listingType: '', type: 'SALE' }, 'SALE'],
+    [{ listingType: 'EQUIPMENT_WANTED', type: 'SALE' }, 'EQUIPMENT_WANTED'],
+    [{}, ''],
+  ])('%j -> %s', (input, expected) => {
+    expect(getCardListingType(input as CardItemLike)).toBe(expected)
+  })
+})

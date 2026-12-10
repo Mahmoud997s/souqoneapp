@@ -7,6 +7,7 @@ import {
 } from '../ui/ListingCardBase'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
+import { premiumBadges } from '../ui/listingCardBadges'
 import { PART_CATEGORY_LABELS } from '../../constants/parts'
 import { formatLocation } from '../../utils/mappers'
 import {
@@ -15,7 +16,6 @@ import {
 } from '../../constants/parts'
 import { useMakesCatalog } from '../../hooks/useMakesCatalog'
 import { resolveMakes } from '../../utils/partMakes'
-import { FEATURES } from '../../constants/features'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import { getCardImages, getCardSellerVerified, getPartPriceLabel } from '../../utils/cardItemHelpers'
 
@@ -164,15 +164,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
     }
   }
 
-  if (FEATURES.PAYMENTS_ENABLED && (rawData.isPremium || item.isPremium)) {
-    badges.push({
-      key: 'premium',
-      label: 'مميز',
-      backgroundColor: Colors.primaryDark,
-      textColor: Colors.white,
-      iconName: 'star',
-    })
-  }
+  badges.push(...premiumBadges(rawData.isPremium || item.isPremium))
 
   // Pills
   const pills: ListingCardPill[] = []
