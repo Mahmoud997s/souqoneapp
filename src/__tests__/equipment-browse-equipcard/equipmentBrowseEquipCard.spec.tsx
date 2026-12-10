@@ -75,6 +75,10 @@ jest.mock('../../../src/context/NavVisibilityContext', () => ({
     navHidden: { value: 0 },
     setNavVisible: jest.fn(),
   }),
+  useOptionalNavVisibility: () => ({
+    navHidden: { value: 0 },
+    setNavVisible: jest.fn(),
+  }),
 }))
 
 jest.mock('../../../src/api/locations', () => ({

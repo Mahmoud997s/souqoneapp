@@ -48,6 +48,9 @@ jest.mock('../../context/NavVisibilityContext', () => ({
   useNavVisibility: () => ({
     navHidden: mockNavHidden,
   }),
+  useOptionalNavVisibility: () => ({
+    navHidden: mockNavHidden,
+  }),
 }))
 
 describe('GlassBottomBarShell & BottomBarTokens (Task D-166 & D-166c)', () => {

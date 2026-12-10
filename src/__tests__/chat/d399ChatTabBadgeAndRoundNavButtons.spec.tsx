@@ -30,6 +30,7 @@ jest.mock('../../store/authStore', () => ({
 
 jest.mock('../../context/NavVisibilityContext', () => ({
   useNavVisibility: () => ({ navHidden: { value: mockNavHiddenValue } }),
+  useOptionalNavVisibility: () => ({ navHidden: { value: mockNavHiddenValue } }),
 }))
 
 jest.mock('../../utils/listing-detail/useAppReducedMotion', () => ({
