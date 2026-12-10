@@ -67,10 +67,6 @@ export function ContactActions({
 }: ContactActionsProps) {
   const insets = useSafeAreaInsets()
 
-  if (availability.mode === 'hidden') {
-    return null
-  }
-
   const anyBusy = busyAction != null
   const isChatBusy = busyAction === 'chat'
   const isWhatsappBusy = busyAction === 'whatsapp'
@@ -93,6 +89,11 @@ export function ContactActions({
       pointerEvents: scrollY.value >= threshold - 30 ? 'auto' : 'none',
     }
   })
+
+  // Every hook above runs on every render; the early return stays below them.
+  if (availability.mode === 'hidden') {
+    return null
+  }
 
   const content = (
     <View style={s.buttonsRow}>
