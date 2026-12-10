@@ -16,7 +16,7 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useRouter, router as expoRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { startEdit } from '../../navigation/listingRoutes'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
@@ -141,7 +141,7 @@ export interface PartDetailScreenProps {
  */
 export function PartDetailScreen({ id }: PartDetailScreenProps) {
   const insets = useSafeAreaInsets()
-  const router = typeof useRouter === 'function' ? useRouter() : expoRouter
+  const router = useRouter()
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
 

@@ -102,15 +102,7 @@ export function useWizardExitGuard({
   onPrevStep,
   onExit,
 }: UseWizardExitGuardOptions): UseWizardExitGuardResult {
-  let navigation: GuardNavigation | null = null
-  try {
-    navigation =
-      typeof useNavigation === 'function'
-        ? (useNavigation() as unknown as GuardNavigation | null)
-        : null
-  } catch {
-    navigation = null
-  }
+  const navigation = useNavigation() as unknown as GuardNavigation | null
 
   const shouldGuard =
     !disabled && !isSubmitting && !isPublished && (isEditMode ? isDirty : hasData)

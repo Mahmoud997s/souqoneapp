@@ -1,6 +1,6 @@
 import { useState, useCallback, useContext } from 'react'
 import { Linking } from 'react-native'
-import { router, useRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { QueryClientContext } from '@tanstack/react-query'
 import { useAuthStore } from '../../store/authStore'
 import type { ChatRoom } from '../../types/listing.types'
@@ -100,15 +100,7 @@ export function useListingContact(
   const queryClient = useContext(QueryClientContext)
   const currentUserId = useAuthStore((s) => s.user?.id)
 
-  let navRouter: any = router
-  try {
-    if (typeof useRouter === 'function') {
-      const r = useRouter()
-      if (r && typeof r.push === 'function') {
-        navRouter = r
-      }
-    }
-  } catch {}
+  const navRouter = useRouter()
 
   const startChatInternal = useCallback(async () => {
     try {

@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { router, useRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useAuthStore } from '../../store/authStore'
 import { loginRoute } from '../../navigation/listingRoutes'
 
@@ -19,15 +19,7 @@ export interface UseRequireAuthReturn {
 export function useRequireAuth(): UseRequireAuthReturn {
   const { isLoggedIn } = useAuthStore()
 
-  let navRouter: any = router
-  try {
-    if (typeof useRouter === 'function') {
-      const r = useRouter()
-      if (r && typeof r.push === 'function') {
-        navRouter = r
-      }
-    }
-  } catch {}
+  const navRouter = useRouter()
 
   const requireAuth = useCallback(
     (redirectPath: string, then: () => void) => {

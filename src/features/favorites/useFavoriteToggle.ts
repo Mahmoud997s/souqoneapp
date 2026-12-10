@@ -70,13 +70,7 @@ export function useFavoriteToggle(
     requireAuthRef.current = requireAuth
   }, [requireAuth])
 
-  let isLoggedIn = false
-  try {
-    const authState = typeof useAuthStore === 'function' ? useAuthStore((s: any) => s?.isLoggedIn) : false
-    isLoggedIn = Boolean(authState)
-  } catch {
-    isLoggedIn = false
-  }
+  const isLoggedIn = Boolean(useAuthStore((s) => s.isLoggedIn))
 
   // Compute single source of truth favorite state (D-092e)
   // State = optimistic (in-flight) ?? shared ids store when loaded ?? initialIsFavorite

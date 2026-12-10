@@ -274,7 +274,7 @@ export default function NotificationsScreen() {
   const [activeTab, setActiveTab] = useState('الكل')
   const [now, setNow] = useState(() => new Date())
   const glassSupport = useGlassSupport()
-  const reducedMotion = typeof useReducedMotion === 'function' ? Boolean(useReducedMotion()) : false
+  const reducedMotion = Boolean(useReducedMotion())
   const refreshNow = useCallback(() => {
     setNow(new Date())
   }, [])

@@ -42,7 +42,7 @@ export function DecisionToastCard() {
   const decision = useToastStore((s) => s.activeDecision)
   const resolveDecision = useToastStore((s) => s.resolveDecision)
   const insets = useSafeAreaInsets()
-  const pathname = typeof usePathname === 'function' ? usePathname() : ''
+  const pathname = usePathname()
   const measuredBottomBarTop = useBottomBarLayoutStore((s) => s.measuredBottomBarTop)
   const shouldReduceMotion = useAppReducedMotion()
   const [keyboardHeight, setKeyboardHeight] = useState(0)

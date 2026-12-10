@@ -432,7 +432,6 @@ describe('D-400 Action Menu Popover & Solid-White Sheet', () => {
     })
 
     it('all Ionicons used across D-400 action menus exist in Ionicons.json glyphMap', () => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
       const glyphMap = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json') as Record<string, number>
       const iconNames = [
         'checkmark-done-outline',

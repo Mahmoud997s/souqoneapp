@@ -142,7 +142,7 @@ export function ToastNoticeBanner() {
   const insets = useSafeAreaInsets()
   const current = useToastStore((s) => s.current)
   const measuredBottomBarTop = useBottomBarLayoutStore((s) => s.measuredBottomBarTop)
-  const pathname = typeof usePathname === 'function' ? usePathname() : ''
+  const pathname = usePathname()
   const shouldReduceMotion = useAppReducedMotion()
   const [keyboardHeight, setKeyboardHeight] = useState(0)
 

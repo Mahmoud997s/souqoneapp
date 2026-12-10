@@ -8,13 +8,7 @@ export const FAVORITE_IDS_QUERY_KEY = ['favorite-ids'] as const
 const EMPTY_SET = new Set<string>()
 
 export function useFavoriteIds() {
-  let isLoggedIn = false
-  try {
-    const authState = typeof useAuthStore === 'function' ? useAuthStore((s: any) => s?.isLoggedIn) : false
-    isLoggedIn = Boolean(authState)
-  } catch {
-    isLoggedIn = false
-  }
+  const isLoggedIn = Boolean(useAuthStore((s) => s.isLoggedIn))
 
   const query = useQuery({
     queryKey: FAVORITE_IDS_QUERY_KEY,
