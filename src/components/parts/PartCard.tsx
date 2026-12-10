@@ -17,7 +17,7 @@ import { useMakesCatalog } from '../../hooks/useMakesCatalog'
 import { resolveMakes } from '../../utils/partMakes'
 import { FEATURES } from '../../constants/features'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
-import { getCardSellerVerified } from '../../utils/cardItemHelpers'
+import { getCardImages, getCardSellerVerified } from '../../utils/cardItemHelpers'
 
 export interface PartCardProps {
   item: any
@@ -64,18 +64,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   const rawData = item.raw || item
   const makesCatalog = useMakesCatalog()
 
-  // Images
-  const rawImages = (rawData.images && rawData.images.length > 0)
-    ? rawData.images
-    : (item.images && item.images.length > 0)
-      ? item.images
-      : (item.imageUrl || rawData.imageUrl || item.image || rawData.image)
-        ? [item.imageUrl || rawData.imageUrl || item.image || rawData.image]
-        : []
-
-  const displayImages = rawImages
-    .map((img: any) => (typeof img === 'string' ? img : img?.url || img?.path))
-    .filter(Boolean) as string[]
+  const displayImages = getCardImages(item, { rawFirst: true })
 
   // Seller verification
   const isSellerVerified = getCardSellerVerified(item)

@@ -8,7 +8,7 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { SERVICE_TYPE_LABELS } from '../../constants/services'
-import { getCardSellerVerified } from '../../utils/cardItemHelpers'
+import { getCardImages, getCardSellerVerified } from '../../utils/cardItemHelpers'
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
@@ -51,17 +51,8 @@ const ServiceCardComponent = ({
   glassSupport,
 }: ServiceCardProps) => {
   const rawData = item.raw || {}
-  const rawImages = (item.images && item.images.length > 0)
-    ? item.images
-    : (rawData.images && rawData.images.length > 0)
-      ? rawData.images
-      : ((item as any).imageUrl || rawData.imageUrl || (item as any).image || rawData.image)
-        ? [(item as any).imageUrl || rawData.imageUrl || (item as any).image || rawData.image]
-        : []
 
-  const displayImages = rawImages
-    .map((img: any) => (typeof img === 'string' ? img : img?.url || img?.path))
-    .filter(Boolean) as string[]
+  const displayImages = getCardImages(item)
   const providerName = rawData.providerName || ''
   const providerType = rawData.providerType || ''
   const isHomeService = rawData.isHomeService || false

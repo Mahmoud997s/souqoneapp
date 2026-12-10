@@ -10,6 +10,7 @@ import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { FEATURES } from '../../constants/features'
 import {
+  getCardImages,
   getCardPriceNegotiable,
   getCardSellerVerified,
 } from '../../utils/cardItemHelpers'
@@ -49,16 +50,7 @@ const EquipCardComponent = ({
   glassSupport,
 }: EquipCardProps) => {
   const rawData = (item as any).raw || item
-  const rawImages = (item.images && item.images.length > 0)
-    ? item.images
-    : (rawData.images && rawData.images.length > 0)
-      ? rawData.images
-      : ((item as any).imageUrl || rawData.imageUrl || (item as any).image || rawData.image)
-        ? [(item as any).imageUrl || rawData.imageUrl || (item as any).image || rawData.image]
-        : []
-  const displayImages = rawImages
-    .map((img: any) => (typeof img === 'string' ? img : img?.url || img?.path))
-    .filter(Boolean) as string[]
+  const displayImages = getCardImages(item)
 
   const listingTypeStr = String(item.listingType || (item as any).type || '')
   const isRental = listingTypeStr === 'RENTAL' || listingTypeStr === 'EQUIPMENT_RENT'
