@@ -13,6 +13,7 @@ import {
   getCardImages,
   getCardPriceNegotiable,
   getCardSellerVerified,
+  getVehiclePriceLabel,
 } from '../../utils/cardItemHelpers'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
@@ -66,30 +67,7 @@ const BusCardComponent = ({
 
   const isSellerVerified = getCardSellerVerified(item)
 
-  // Price Calculation
-  let priceLabel = `${item.price} ${item.currency === 'USD' ? '$' : 'ر.ع'}`
-  if ((item as any).priceText) {
-    priceLabel = (item as any).priceText
-  } else if (!item.price && !rawData.price && !rawData.dailyPrice && !rawData.monthlyPrice) {
-    priceLabel = 'تواصل للسعر'
-  } else {
-    const p =
-      item.price ||
-      rawData.price ||
-      rawData.dailyPrice ||
-      rawData.monthlyPrice ||
-      rawData.budgetMax
-    priceLabel = `${p} ${item.currency === 'USD' ? '$' : 'ر.ع'}`
-    if (isRental) {
-      if ((item as any).priceLabel) {
-        priceLabel += ` / ${(item as any).priceLabel}`
-      } else if (rawData.dailyPrice) {
-        priceLabel = `${rawData.dailyPrice} ${item.currency === 'USD' ? '$' : 'ر.ع'} / يوم`
-      } else if (rawData.monthlyPrice) {
-        priceLabel = `${rawData.monthlyPrice} ${item.currency === 'USD' ? '$' : 'ر.ع'} / شهر`
-      }
-    }
-  }
+  const priceLabel = getVehiclePriceLabel(item, { isRental })
 
   // Specifications
   const make = rawData.make || rawData.bus?.make || rawData.details?.make

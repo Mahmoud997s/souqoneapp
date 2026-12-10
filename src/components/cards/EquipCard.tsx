@@ -13,6 +13,7 @@ import {
   getCardImages,
   getCardPriceNegotiable,
   getCardSellerVerified,
+  getVehiclePriceLabel,
 } from '../../utils/cardItemHelpers'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
@@ -57,32 +58,10 @@ const EquipCardComponent = ({
   const isSale = listingTypeStr === 'SALE' || listingTypeStr === 'EQUIPMENT_SALE'
   const isSellerVerified = getCardSellerVerified(item)
 
-  // Price Calculation
-  let priceLabel = `${item.price} ${item.currency === 'USD' ? '$' : 'ر.ع'}`
-  if ((item as any).priceText) {
-    priceLabel = (item as any).priceText
-  } else if (!item.price && !rawData.price && !rawData.dailyPrice && !rawData.monthlyPrice) {
-    priceLabel = 'تواصل للسعر'
-  } else {
-    const p =
-      item.price ||
-      rawData.price ||
-      rawData.dailyPrice ||
-      rawData.monthlyPrice ||
-      rawData.budgetMax
-    priceLabel = `${p} ${item.currency === 'USD' ? '$' : 'ر.ع'}`
-    if (isRental) {
-      if ((item as any).priceLabel) {
-        priceLabel += ` / ${(item as any).priceLabel}`
-      } else if (rawData.dailyPrice) {
-        priceLabel = `${rawData.dailyPrice} ${item.currency === 'USD' ? '$' : 'ر.ع'} / يوم`
-      } else if (rawData.monthlyPrice) {
-        priceLabel = `${rawData.monthlyPrice} ${item.currency === 'USD' ? '$' : 'ر.ع'} / شهر`
-      }
-    } else if (listingTypeStr === 'EQUIPMENT_WANTED' && rawData.budgetMax) {
-      priceLabel = `الميزانية: ${rawData.budgetMax} ${item.currency === 'USD' ? '$' : 'ر.ع'}`
-    }
-  }
+  const priceLabel = getVehiclePriceLabel(item, {
+    isRental,
+    isWanted: listingTypeStr === 'EQUIPMENT_WANTED',
+  })
 
   // Specs
   const make = rawData.make || rawData.car?.make || rawData.details?.make
