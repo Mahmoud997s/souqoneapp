@@ -26,9 +26,10 @@ import { equipmentApi } from '../../src/api/equipment'
 import { busesApi } from '../../src/api/buses'
 import { uploadsApi } from '../../src/api/uploads'
 import { getPostGovLabel, getPostCityLabel } from '../../src/constants/locations'
-import { PART_CATEGORIES, PART_CONDITIONS, POPULAR_PART_MAKES } from '../../src/constants/parts'
+import { PART_CATEGORIES, PART_CONDITIONS } from '../../src/constants/parts'
 
-import { useBrands } from '../../src/hooks/useCars'
+import { useMakesCatalog } from '../../src/hooks/useMakesCatalog'
+import { resolveMakes } from '../../src/utils/partMakes'
 import { useQueryClient } from '@tanstack/react-query'
 import { dialogService } from '../../src/store/dialogStore'
 
@@ -40,7 +41,7 @@ export default function PostStep5Screen() {
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const store = usePostStore()
   const queryClient = useQueryClient()
-  const { data: brands } = useBrands()
+  const makesCatalog = useMakesCatalog()
 
   const cardWidth = Math.min(SCREEN_WIDTH - 24, 568)
 
@@ -299,15 +300,9 @@ export default function PostStep5Screen() {
     const partCat = PART_CATEGORIES.find((c) => c.id === store.details?.partCategory)
     const partCond = PART_CONDITIONS.find((c) => c.id === store.details?.condition)
     const makesList = Array.isArray(store.details?.compatibleMakes)
-      ? store.details.compatibleMakes
-          .map((m: string) => {
-            if (m === 'all') return 'متوافق مع جميع السيارات'
-            const foundApi = brands?.find((b) => b.id === m)
-            if (foundApi) return foundApi.nameAr || foundApi.name
-            const foundLocal = POPULAR_PART_MAKES.find((p) => p.id === m)
-            return foundLocal ? foundLocal.label : m
-          })
-          .join('، ')
+      ? resolveMakes(store.details.compatibleMakes, makesCatalog, {
+          allLabel: 'متوافق مع جميع السيارات',
+        }).labels.join('، ')
       : ''
 
     const yearsText = [store.details?.yearFrom, store.details?.yearTo]

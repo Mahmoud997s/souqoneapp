@@ -10,11 +10,11 @@ import { Colors } from '../../constants/colors'
 import { PART_CATEGORY_LABELS } from '../../constants/parts'
 import { formatLocation } from '../../utils/mappers'
 import {
-  POPULAR_PART_MAKES,
   WARRANTY_DURATION_LABELS,
   VEHICLE_TYPE_LABELS,
 } from '../../constants/parts'
-import { useBrands } from '../../hooks/useCars'
+import { useMakesCatalog } from '../../hooks/useMakesCatalog'
+import { resolveMakes } from '../../utils/partMakes'
 import { FEATURES } from '../../constants/features'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
@@ -61,7 +61,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   glassSupport,
 }) => {
   const rawData = item.raw || item
-  const { data: brands } = useBrands()
+  const makesCatalog = useMakesCatalog()
 
   // Images
   const rawImages = (rawData.images && rawData.images.length > 0)
@@ -124,15 +124,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
     : rawData.brand
     ? [rawData.brand]
     : []
-  const makeLabels = makes
-    .map((m) => {
-      if (m === 'all') return 'متوافق مع الجميع'
-      const foundApi = brands?.find((b) => b.id === m)
-      if (foundApi) return foundApi.nameAr || foundApi.name
-      const foundLocal = POPULAR_PART_MAKES.find((pm) => pm.id === m)
-      return foundLocal ? foundLocal.label : m
-    })
-    .filter(Boolean)
+  const makeLabels = resolveMakes(makes, makesCatalog).labels
 
   const compatibleModels =
     typeof rawData.compatibleModels === 'string'

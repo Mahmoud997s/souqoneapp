@@ -5,6 +5,7 @@ import { PartDetailViewModel } from '../../../types/partDetailViewModel.types'
 import { mapPartDetailViewModel } from '../mappers/partDetailViewModel'
 import { partQueryKeys } from './partQueryKeys'
 import { useAuthStore } from '../../../store/authStore'
+import { useMakesCatalog } from '../../../hooks/useMakesCatalog'
 import { getDetailErrorKind, DetailErrorKind } from '../../../utils/listing-detail/getDetailErrorKind'
 
 export type PartDetailState = 'loading' | 'ready' | 'notFound' | 'offline' | 'error'
@@ -36,6 +37,7 @@ export function usePartDetail(
   options?: { now?: Date }
 ): UsePartDetailResult {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
+  const makesCatalog = useMakesCatalog()
   const queryClient = useQueryClient()
   const disableRetry = queryClient.getDefaultOptions().queries?.retry === false
 
@@ -67,6 +69,7 @@ export function usePartDetail(
     raw = query.data
     vm = mapPartDetailViewModel(query.data, {
       now: options?.now,
+      makesCatalog,
     })
   } else if (query.isLoading) {
     state = 'loading'

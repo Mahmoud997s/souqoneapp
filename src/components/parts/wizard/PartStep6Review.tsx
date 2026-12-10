@@ -25,6 +25,7 @@ import {
   QUANTITY_OPTIONS,
   WARRANTY_DURATION_OPTIONS,
 } from '../../../constants/parts'
+import { resolveMakes } from '../../../utils/partMakes'
 
 const VEHICLE_TYPE_LABELS: Record<string, string> = {
   CAR: 'سيارات',
@@ -73,12 +74,7 @@ export function PartStep6Review({ formData, onEditStep, brands = [] }: PartStep6
   const isAllMakes = formData.compatibleMakes.includes('all')
   const makesDisplay = isAllMakes
     ? 'متوافق مع جميع الماركات'
-    : formData.compatibleMakes
-        .map((id) => {
-          const brand = brands.find((b) => String(b.id) === String(id))
-          return brand?.nameAr || brand?.name || id
-        })
-        .join('، ')
+    : resolveMakes(formData.compatibleMakes, brands).labels.join('، ')
 
   return (
     <View style={s.stepWrap}>
