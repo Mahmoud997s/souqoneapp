@@ -1,0 +1,823 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) CarCard with raw Listing rows (cars browse, cars landing, cars search) rentalStringDailyWithDriver 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-02T10:00:00Z",
+    "itemHasRaw": false,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": false,
+    "resolvedFavoriteType": "LISTING",
+    "resolvedImageCount": 1,
+    "resolvedLocation": "مسقط، بوشر",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#FFCC00",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#000000",
+      },
+      {
+        "backgroundColor": "#009CB5",
+        "iconName": "person",
+        "key": "driver",
+        "label": "مع سائق",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Pegas",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2023",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "15 ر.ع / يوم",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: كيا للإيجار
+السعر: 15 ر.ع / يوم
+https://souqoneom.com/s/car/r2",
+    "status": "[undefined]",
+    "title": "كيا للإيجار",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) CarCard with raw Listing rows (cars browse, cars landing, cars search) saleWithRefsAndSeller 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-01T10:00:00Z",
+    "itemHasRaw": false,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": false,
+    "resolvedFavoriteType": "LISTING",
+    "resolvedImageCount": 3,
+    "resolvedLocation": "مسقط، السيب",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "used",
+        "label": "مستعمل",
+        "textColor": "#11232E",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+      "https://img.test/2.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": true,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Land Cruiser",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2021",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "أوتوماتيك",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "64,000 كم",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "12500 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا لاندكروزر
+السعر: 12500 ر.ع
+https://souqoneom.com/s/car/r1",
+    "status": "ACTIVE",
+    "title": "تويوتا لاندكروزر",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) CarCard with raw Listing rows (cars browse, cars landing, cars search) soldWithNullImage 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-03T10:00:00Z",
+    "itemHasRaw": false,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": false,
+    "resolvedFavoriteType": "LISTING",
+    "resolvedImageCount": 2,
+    "resolvedLocation": "",
+    "resolvedStatus": "SOLD",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "like_new",
+        "label": "شبه جديد",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/9.jpg",
+      "p/1.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Sunny",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2018",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "2100 $",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: نيسان صني
+السعر: 2100 $
+https://souqoneom.com/s/car/r3",
+    "status": "SOLD",
+    "title": "نيسان صني",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) CarCard with raw Listing rows (cars browse, cars landing, cars search) wantedNoPrice 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-04T10:00:00Z",
+    "itemHasRaw": false,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": false,
+    "resolvedFavoriteType": "LISTING",
+    "resolvedImageCount": "[undefined]",
+    "resolvedLocation": "ظفار",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "تواصل للسعر",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مطلوب سيارة
+السعر: تواصل للسعر
+https://souqoneom.com/s/car/r4",
+    "status": "[undefined]",
+    "title": "مطلوب سيارة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) BusCard ← mapBusToCard (BUS_RENT with withDriver) 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": true,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": false,
+    "resolvedFavoriteType": "BUS_LISTING",
+    "resolvedImageCount": 2,
+    "resolvedLocation": "مسقط",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "bus-outline",
+        "key": "type",
+        "label": "ميني باص",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "30 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "60 ر.ع / يوم",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: باص 30 راكب
+السعر: 60 ر.ع / يوم
+https://souqoneom.com/s/bus/b1",
+    "status": "[undefined]",
+    "title": "باص 30 راكب",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) BusCard ← mapBusToCard (BUS_SALE_WITH_CONTRACT) 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": true,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": false,
+    "resolvedFavoriteType": "BUS_LISTING",
+    "resolvedImageCount": "[undefined]",
+    "resolvedLocation": "مسقط",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#192435",
+        "borderColor": "rgba(255, 255, 255, 0.30)",
+        "iconName": "document-text",
+        "key": "contract",
+        "label": "بيع مع عقد تشغيل",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "bus-outline",
+        "key": "type",
+        "label": "حافلة كبيرة",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2019",
+        "variant": "blue",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "210,000 كم",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "18000 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: باص مع عقد
+السعر: 18000 ر.ع
+https://souqoneom.com/s/bus/b2",
+    "status": "[undefined]",
+    "title": "باص مع عقد",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) CarCard ← mapListingToCard (rental with withDriver) 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": true,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": false,
+    "resolvedFavoriteType": "LISTING",
+    "resolvedImageCount": 2,
+    "resolvedLocation": "مسقط، مطرح، مطرح",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#FFCC00",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#000000",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "Elantra",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2022",
+        "variant": "blue",
+      },
+      {
+        "iconFamily": "MaterialCommunityIcons",
+        "iconName": "car-shift-pattern",
+        "key": "trans",
+        "label": "أوتوماتيك",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "speedometer-outline",
+        "key": "mileage",
+        "label": "30,000 كم",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "12 ر.ع / يوم",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: هيونداي إلنترا
+السعر: 12 ر.ع / يوم
+https://souqoneom.com/s/car/m1",
+    "status": "[undefined]",
+    "title": "هيونداي إلنترا",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) EquipCard ← mapEquipmentToCard (EQUIPMENT_RENT with withOperator) 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": true,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": true,
+    "resolvedFavoriteType": "EQUIPMENT_LISTING",
+    "resolvedImageCount": 1,
+    "resolvedLocation": "مسقط، السيب",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#192435",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "مسقط، السيب",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "CAT",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2018",
+        "variant": "blue",
+      },
+      {
+        "iconName": "time-outline",
+        "key": "hours",
+        "label": "5400 س",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "information-circle-outline",
+        "key": "cond",
+        "label": "مستعملة",
+        "variant": "amber",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "95 ر.ع / يوم",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: حفار CAT 320 2018
+السعر: 95 ر.ع / يوم
+https://souqoneom.com/s/equipment/e1",
+    "status": "[undefined]",
+    "title": "حفار CAT 320 2018",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) EquipCard ← mapEquipmentToCard (EQUIPMENT_WANTED with a budget range) 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": true,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": true,
+    "resolvedFavoriteType": "EQUIPMENT_LISTING",
+    "resolvedImageCount": "[undefined]",
+    "resolvedLocation": "ظفار",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "ظفار",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "3,000 - 6,000 ر.ع.",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب رافعة
+السعر: 3,000 - 6,000 ر.ع.
+https://souqoneom.com/s/equipment/e2",
+    "status": "[undefined]",
+    "title": "مطلوب رافعة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) PartCard ← mapPartToCard 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": true,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": true,
+    "resolvedFavoriteType": "SPARE_PART",
+    "resolvedImageCount": 2,
+    "resolvedLocation": "مسقط",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديد",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": true,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "مسقط",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "محرك وملحقاته",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "car-outline",
+        "key": "makes",
+        "label": "تويوتا",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2015 - 2020",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "8 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: فلتر زيت
+السعر: 8 ر.ع
+https://souqoneom.com/s/part/p1",
+    "status": "[undefined]",
+    "title": "فلتر زيت",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) PartCard ← raw part row (MyListingOwnerCard) 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": false,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": true,
+    "resolvedFavoriteType": "SPARE_PART",
+    "resolvedImageCount": 2,
+    "resolvedLocation": "OM_MUS",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديد",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+      "https://img.test/1.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": true,
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "OM_MUS",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "محرك وملحقاته",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "car-outline",
+        "key": "makes",
+        "label": "تويوتا",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2015 - 2020",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "8 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: عنوان الإعلان
+السعر: 8 ر.ع
+https://souqoneom.com/s/part/p1",
+    "status": "[undefined]",
+    "title": "عنوان الإعلان",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) ServiceCard ← mapServiceToCard 1`] = `
+{
+  "baseSide": {
+    "createdAt": "2026-12-05T10:00:00Z",
+    "itemHasRaw": true,
+    "itemIsInput": true,
+    "itemRawIsItself": false,
+    "locationPropPassed": true,
+    "resolvedFavoriteType": "CAR_SERVICE",
+    "resolvedImageCount": 1,
+    "resolvedLocation": "مسقط",
+    "resolvedStatus": "ACTIVE",
+  },
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "iconName": "home",
+        "key": "home",
+        "label": "خدمة متنقلة",
+        "textColor": "#FFFFFF",
+      },
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "type",
+        "label": "صيانة وميكانيكا",
+        "textColor": "#009CB5",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "CAR_SERVICE",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isSellerVerified": true,
+    "liquidGlass": true,
+    "location": "مسقط",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "business-outline",
+        "key": "provider",
+        "label": "ورشة",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "person-outline",
+        "key": "providerType",
+        "label": "ورشة",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "build",
+    "priceLabel": "10 - 25 ر.ع",
+    "shareMessage": "شاهد هذه الخدمة على سوق ون: صيانة مكيفات
+المزود: ورشة
+https://souqoneom.com/s/service/s1",
+    "title": "صيانة مكيفات",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
