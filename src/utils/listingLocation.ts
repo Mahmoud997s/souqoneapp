@@ -1,5 +1,6 @@
 import { GOVERNORATE_OPTIONS, OMAN_LOCATIONS } from '../constants/locations'
 import { formatLocation } from './mappers'
+import { type CardItemLike, getCardItemField } from './cardItemHelpers'
 
 export function resolveListingLocation(item: any, rawData?: any): string {
   const data = rawData || (item as any)?.raw || item || {}
@@ -58,13 +59,15 @@ export type CardLocationVertical = 'equipment' | 'part' | 'service'
  * - part formats the raw payload, then returns `undefined`;
  * - service returns `undefined`.
  * `undefined` lets ListingCardBase run `resolveListingLocation(item)`. CarCard and BusCard pass no location at all.
+ * A governorate that is not a string becomes `''`: ListingCardBase hides a non-string location the same way.
  */
 export function getCardLocation(
   vertical: CardLocationVertical,
-  item: { governorate?: string | null },
+  item: CardItemLike,
   rawData: unknown = item
 ): string | undefined {
-  if (item.governorate) return item.governorate
+  const governorate = getCardItemField(item, 'governorate')
+  if (governorate) return typeof governorate === 'string' ? governorate : ''
   if (vertical === 'equipment') return ''
   if (vertical === 'part') return formatLocation(rawData) || undefined
   return undefined
