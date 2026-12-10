@@ -69,6 +69,27 @@ function safePrice(val: any): number {
   return isNaN(n) ? 0 : n
 }
 
+/**
+ * Single source for the seller facts every card needs. The server nests the owner
+ * under `seller` (cars, parts) or `user` (buses, equipment, services, operators);
+ * this is the only place that knows about both keys. Fields are flat on purpose
+ * (see `UnifiedCardItem`), and a missing name/avatar stays `undefined`.
+ */
+function resolveSellerFields(
+  item: any,
+): Pick<UnifiedCardItem, 'sellerId' | 'sellerName' | 'sellerAvatarUrl' | 'isVerified'> {
+  const seller = item?.seller ?? item?.user
+  const text = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined)
+  return {
+    sellerId: text(seller?.id),
+    sellerName: text(seller?.displayName) ?? text(seller?.username),
+    sellerAvatarUrl: text(seller?.avatarUrl),
+    // `item.isVerified` (listing-level) is kept as a fallback: buses and services used to
+    // read it from `raw` before the owner object, so dropping it would lose that case.
+    isVerified: seller?.isVerified ?? item?.isVerified ?? false,
+  }
+}
+
 import { formatOmanLocation } from './omanLocationMapper';
 
 /**
@@ -140,7 +161,8 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     condition: item.condition?.toUpperCase(),
     listingType: (item.listingType || item.type)?.toUpperCase(),
     isPremium: item.isPremium ?? false,
-    isVerified: item.seller?.isVerified ?? false,
+    ...resolveSellerFields(item),
+    contactEntityType: 'LISTING',
     category: item.category ?? 'cars',
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
@@ -166,6 +188,8 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     governorate: formatLocation(item),
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
+    ...resolveSellerFields(item),
+    contactEntityType: 'CAR_SERVICE',
     category: 'services',
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
@@ -247,7 +271,8 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
     isPremium: item.isPremium ?? false,
-    isVerified: item.seller?.isVerified ?? item.user?.isVerified ?? false,
+    ...resolveSellerFields(item),
+    contactEntityType: 'SPARE_PART',
     condition: conditionLabel,
     category: 'parts',
     listingType: (item.listingType || item.type)?.toUpperCase(),
@@ -320,6 +345,8 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
     listingType: (item.busListingType || item.listingType || item.type)?.toUpperCase(),
+    ...resolveSellerFields(item),
+    contactEntityType: 'BUS_LISTING',
     category: 'buses',
     details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
@@ -398,7 +425,8 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
     isPremium: item.isPremium ?? false,
-    isVerified: item.seller?.isVerified ?? item.user?.isVerified ?? false,
+    ...resolveSellerFields(item),
+    contactEntityType: 'EQUIPMENT_LISTING',
     condition: item.condition ? require('./equipment-mappers').getEquipmentConditionLabel(item.condition) : undefined,
     category: 'equipment',
     listingType: (item.listingType || item.type)?.toUpperCase(),
@@ -449,7 +477,8 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     governorate: formatLocation(item),
     images: extractImages(item.images),
     isPremium: item.isPremium ?? false,
-    isVerified: item.seller?.isVerified ?? item.user?.isVerified ?? false,
+    ...resolveSellerFields(item),
+    contactEntityType: 'OPERATOR_LISTING',
     category: 'operators',
     listingType: 'OPERATOR',
     details: details.length > 0 ? details : undefined,
