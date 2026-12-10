@@ -32,7 +32,7 @@ export function resolveLocationGov(code: string | undefined): string {
 
 function extractImages(images: any): string[] {
   return (images ?? []).map((img: any) =>
-    typeof img === 'string' ? img : img.url ?? img.path ?? ''
+    typeof img === 'string' ? img : img?.url ?? img?.path ?? ''
   ).filter(Boolean)
 }
 
