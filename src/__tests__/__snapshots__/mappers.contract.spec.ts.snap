@@ -1,0 +1,430 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`mapBusToCard rental 1`] = `
+{
+  "category": "buses",
+  "createdAt": undefined,
+  "currency": "OMR",
+  "details": [
+    {
+      "icon": "time-outline",
+      "value": "تأجير",
+    },
+    {
+      "icon": "bus-outline",
+      "value": "Isuzu",
+    },
+  ],
+  "governorate": "",
+  "id": "b2",
+  "imageCount": undefined,
+  "images": [],
+  "isPriceNegotiable": false,
+  "listingType": "BUS_RENT",
+  "price": 60,
+  "priceLabel": "يوم",
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "إيجار",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapBusToCard sale 1`] = `
+{
+  "category": "buses",
+  "createdAt": "2026-12-02T08:00:00Z",
+  "currency": "OMR",
+  "details": [
+    {
+      "icon": "pricetag-outline",
+      "value": "للبيع",
+    },
+    {
+      "icon": "list-outline",
+      "value": "MINIBUS",
+    },
+    {
+      "icon": "people-outline",
+      "value": "30 راكب",
+    },
+    {
+      "icon": "calendar-outline",
+      "value": "2018",
+    },
+    {
+      "icon": "speedometer-outline",
+      "value": "120k كم",
+    },
+  ],
+  "governorate": "صحار",
+  "id": "b1",
+  "imageCount": 3,
+  "images": [
+    "https://img.test/1.jpg",
+    "https://img.test/2.jpg",
+  ],
+  "isPriceNegotiable": false,
+  "listingType": "BUS_SALE",
+  "price": 21000,
+  "priceLabel": undefined,
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "كوستر",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapEquipmentToCard rent 1`] = `
+{
+  "category": "equipment",
+  "condition": undefined,
+  "createdAt": undefined,
+  "currency": "OMR",
+  "details": [
+    {
+      "icon": "car-sport-outline",
+      "value": "Volvo",
+    },
+  ],
+  "governorate": "",
+  "id": "e2",
+  "imageCount": undefined,
+  "images": [],
+  "isPremium": false,
+  "isPriceNegotiable": false,
+  "isVerified": false,
+  "listingType": "EQUIPMENT_RENT",
+  "price": 120,
+  "priceLabel": "يوم",
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "إيجار",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapEquipmentToCard sale 1`] = `
+{
+  "category": "equipment",
+  "condition": "مستعملة",
+  "createdAt": "2026-12-03T08:00:00Z",
+  "currency": "OMR",
+  "details": [
+    {
+      "icon": "hardware-chip-outline",
+      "value": "حفار",
+    },
+    {
+      "icon": "car-sport-outline",
+      "value": "Caterpillar 320D",
+    },
+    {
+      "icon": "calendar-outline",
+      "value": "2016",
+    },
+    {
+      "icon": "time-outline",
+      "value": "8,000 ساعة",
+    },
+    {
+      "icon": "cube-outline",
+      "value": "السعة: 20",
+    },
+    {
+      "icon": "flash-outline",
+      "value": "القوة: 150",
+    },
+    {
+      "icon": "barbell-outline",
+      "value": "الوزن: 21",
+    },
+  ],
+  "governorate": "",
+  "id": "e1",
+  "imageCount": 2,
+  "images": [
+    "https://img.test/1.jpg",
+    "https://img.test/2.jpg",
+  ],
+  "isPremium": false,
+  "isPriceNegotiable": true,
+  "isVerified": true,
+  "listingType": "EQUIPMENT_SALE",
+  "price": 18000,
+  "priceLabel": undefined,
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "حفارة",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapEquipmentToCard wanted 1`] = `
+{
+  "category": "equipment",
+  "condition": undefined,
+  "createdAt": undefined,
+  "currency": "OMR",
+  "details": undefined,
+  "governorate": "",
+  "id": "e3",
+  "imageCount": undefined,
+  "images": [],
+  "isPremium": false,
+  "isPriceNegotiable": false,
+  "isVerified": false,
+  "listingType": "EQUIPMENT_WANTED",
+  "price": 9000,
+  "priceLabel": undefined,
+  "priceText": "5,000 - 9,000 ر.ع.",
+  "raw": "[raw]",
+  "title": "مطلوب",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapListingToCard (cars) noSeller 1`] = `
+{
+  "category": "cars",
+  "condition": undefined,
+  "createdAt": undefined,
+  "currency": "ر.ع.",
+  "details": undefined,
+  "governorate": "",
+  "id": "l3",
+  "imageCount": undefined,
+  "images": [],
+  "isPremium": false,
+  "isPriceNegotiable": false,
+  "isVerified": false,
+  "listingType": undefined,
+  "price": 1,
+  "priceLabel": undefined,
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "x",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapListingToCard (cars) rental 1`] = `
+{
+  "category": "cars",
+  "condition": undefined,
+  "createdAt": undefined,
+  "currency": "OMR",
+  "details": [
+    {
+      "icon": "calendar-outline",
+      "value": "2022",
+    },
+    {
+      "icon": "car-outline",
+      "value": "Hyundai Accent",
+    },
+  ],
+  "governorate": "",
+  "id": "l2",
+  "imageCount": undefined,
+  "images": [],
+  "isPremium": false,
+  "isPriceNegotiable": false,
+  "isVerified": false,
+  "listingType": "RENTAL",
+  "price": 18,
+  "priceLabel": "يوم",
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "إيجار",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapListingToCard (cars) sale 1`] = `
+{
+  "category": "cars",
+  "condition": "USED",
+  "createdAt": "2026-12-01T10:00:00Z",
+  "currency": "OMR",
+  "details": [
+    {
+      "icon": "calendar-outline",
+      "value": "2019",
+    },
+    {
+      "icon": "car-outline",
+      "value": "Toyota Camry",
+    },
+    {
+      "icon": "speedometer-outline",
+      "value": "85,000 كم",
+    },
+    {
+      "icon": "settings-outline",
+      "value": "أوتوماتيك",
+    },
+  ],
+  "governorate": "مسقط، بوشر",
+  "id": "l1",
+  "imageCount": 6,
+  "images": [
+    "https://img.test/1.jpg",
+    "https://img.test/2.jpg",
+  ],
+  "isPremium": false,
+  "isPriceNegotiable": true,
+  "isVerified": true,
+  "listingType": "SALE",
+  "price": 5200,
+  "priceLabel": undefined,
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "كامري",
+  "whatsappEnabled": true,
+}
+`;
+
+exports[`mapPartToCard brandOnly 1`] = `
+{
+  "category": "parts",
+  "condition": undefined,
+  "createdAt": undefined,
+  "currency": "ر.ع.",
+  "details": [
+    {
+      "icon": "car-outline",
+      "value": "Kia",
+    },
+  ],
+  "governorate": "",
+  "id": "p2",
+  "imageCount": undefined,
+  "images": [],
+  "isPremium": false,
+  "isPriceNegotiable": false,
+  "isVerified": false,
+  "listingType": undefined,
+  "price": undefined,
+  "priceText": "تواصل للسعر",
+  "raw": "[raw]",
+  "title": "قطعة Kia",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapPartToCard full 1`] = `
+{
+  "category": "parts",
+  "condition": "جديد",
+  "createdAt": "2026-12-04T08:00:00Z",
+  "currency": "OMR",
+  "details": [
+    {
+      "icon": "grid-outline",
+      "value": "فرامل ومكابح",
+    },
+    {
+      "icon": "barcode-outline",
+      "value": "04465-33470",
+    },
+    {
+      "icon": "car-outline",
+      "value": "Toyota، Nissan",
+    },
+    {
+      "icon": "car-sport-outline",
+      "value": "Camry، Corolla",
+    },
+    {
+      "icon": "calendar-outline",
+      "value": "2015 - 2020",
+    },
+  ],
+  "governorate": "مسقط",
+  "id": "p1",
+  "imageCount": 2,
+  "images": [
+    "https://img.test/1.jpg",
+    "https://img.test/2.jpg",
+  ],
+  "isPremium": false,
+  "isPriceNegotiable": true,
+  "isVerified": true,
+  "listingType": undefined,
+  "price": 45,
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "سفايف",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapPartToCard userKey 1`] = `
+{
+  "category": "parts",
+  "condition": undefined,
+  "createdAt": undefined,
+  "currency": "ر.ع.",
+  "details": undefined,
+  "governorate": "",
+  "id": "p3",
+  "imageCount": undefined,
+  "images": [],
+  "isPremium": false,
+  "isPriceNegotiable": false,
+  "isVerified": true,
+  "listingType": undefined,
+  "price": 3,
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "قطعة",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapServiceToCard full 1`] = `
+{
+  "category": "services",
+  "createdAt": "2026-12-05T08:00:00Z",
+  "currency": "ر.ع.",
+  "details": [
+    {
+      "icon": "build-outline",
+      "value": "MAINTENANCE",
+    },
+  ],
+  "governorate": "نزوى",
+  "id": "s1",
+  "imageCount": 2,
+  "images": [
+    "https://img.test/1.jpg",
+    "https://img.test/2.jpg",
+  ],
+  "price": 10,
+  "priceLabel": "ساعة",
+  "priceText": undefined,
+  "raw": "[raw]",
+  "title": "صيانة سيارات",
+  "whatsappEnabled": false,
+}
+`;
+
+exports[`mapServiceToCard minimal 1`] = `
+{
+  "category": "services",
+  "createdAt": undefined,
+  "currency": "ر.ع.",
+  "details": undefined,
+  "governorate": "",
+  "id": "s2",
+  "imageCount": undefined,
+  "images": [],
+  "price": undefined,
+  "priceLabel": undefined,
+  "priceText": "تواصل للسعر",
+  "raw": "[raw]",
+  "title": "خدمة",
+  "whatsappEnabled": false,
+}
+`;

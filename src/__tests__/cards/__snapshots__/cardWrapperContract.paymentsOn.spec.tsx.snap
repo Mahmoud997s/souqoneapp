@@ -1,0 +1,277 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`card wrapper → ListingCardBase contract with payments enabled (frozen) BusCard premium 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#192435",
+        "iconName": "star",
+        "key": "premium",
+        "label": "مميز",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "BUS_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "people-outline",
+        "key": "cap",
+        "label": "30 مقعد",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "bus-outline",
+    "priceLabel": "22000 ر.ع",
+    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: مميزة
+السعر: 22000 ر.ع
+https://souqoneom.com/s/bus/b1",
+    "status": "[undefined]",
+    "title": "مميزة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract with payments enabled (frozen) CarCard premium 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديد",
+        "textColor": "#009CB5",
+      },
+      {
+        "backgroundColor": "#192435",
+        "iconName": "star",
+        "key": "premium",
+        "label": "مميز",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "ES",
+        "variant": "neutral",
+      },
+      {
+        "iconName": "calendar-outline",
+        "key": "year",
+        "label": "2024",
+        "variant": "blue",
+      },
+    ],
+    "placeholderIcon": "car-sport",
+    "priceLabel": "8000 ر.ع",
+    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مميزة
+السعر: 8000 ر.ع
+https://souqoneom.com/s/car/c1",
+    "status": "[undefined]",
+    "title": "مميزة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract with payments enabled (frozen) EquipCard premium 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#192435",
+        "iconName": "star",
+        "key": "premium",
+        "label": "مميز",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "EQUIPMENT_LISTING",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "construct-outline",
+        "key": "make",
+        "label": "Caterpillar",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "hardware-chip-outline",
+    "priceLabel": "18000 ر.ع",
+    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مميزة
+السعر: 18000 ر.ع
+https://souqoneom.com/s/equipment/e1",
+    "status": "[undefined]",
+    "title": "مميزة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract with payments enabled (frozen) PartCard premium 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "new",
+        "label": "جديد",
+        "textColor": "#009CB5",
+      },
+      {
+        "backgroundColor": "#192435",
+        "iconName": "star",
+        "key": "premium",
+        "label": "مميز",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "فرامل ومكابح",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "50 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مميزة
+السعر: 50 ر.ع
+https://souqoneom.com/s/part/p1",
+    "status": "[undefined]",
+    "title": "مميزة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
+
+exports[`card wrapper → ListingCardBase contract with payments enabled (frozen) PartCard premium with originality badge (no condition) 1`] = `
+{
+  "customBadgeTexts": [],
+  "props": {
+    "actionMenu": "[undefined]",
+    "badges": [
+      {
+        "backgroundColor": "#F7F8FA",
+        "key": "commercial",
+        "label": "تجاري / بديل",
+        "textColor": "#11232E",
+      },
+      {
+        "backgroundColor": "#192435",
+        "iconName": "star",
+        "key": "premium",
+        "label": "مميز",
+        "textColor": "#FFFFFF",
+      },
+    ],
+    "compactBody": false,
+    "disableImageSwipe": false,
+    "displayImages": [
+      "https://img.test/0.jpg",
+    ],
+    "favoriteType": "SPARE_PART",
+    "fullWidth": true,
+    "glassSupport": "[undefined]",
+    "gridMode": false,
+    "imageHeight": "[undefined]",
+    "isPriceNegotiable": false,
+    "isSellerVerified": false,
+    "liquidGlass": true,
+    "location": "[undefined]",
+    "maxChips": 3,
+    "onPress": "[fn]",
+    "ownerActions": "[undefined]",
+    "pills": [
+      {
+        "iconName": "grid-outline",
+        "key": "cat",
+        "label": "الهيكل والبودي",
+        "variant": "neutral",
+      },
+    ],
+    "placeholderIcon": "construct-outline",
+    "priceLabel": "50 ر.ع",
+    "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مميزة
+السعر: 50 ر.ع
+https://souqoneom.com/s/part/p2",
+    "status": "[undefined]",
+    "title": "مميزة",
+    "titleNumberOfLines": 1,
+  },
+}
+`;
