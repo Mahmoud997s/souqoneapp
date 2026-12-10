@@ -36,3 +36,7 @@ export function useNavVisibility(): NavVisibilityContextType {
   if (!ctx) throw new Error('useNavVisibility must be inside NavVisibilityProvider')
   return ctx
 }
+
+export function useOptionalNavVisibility(): NavVisibilityContextType | null {
+  return useContext(NavVisibilityContext)
+}

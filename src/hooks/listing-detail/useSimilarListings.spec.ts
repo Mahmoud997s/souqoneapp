@@ -21,15 +21,42 @@ function createTestQueryClient() {
   })
 }
 
-function renderSimilarListingsHook(
+function renderSimilarListingsHook(id: string, queryClient: QueryClient) {
+  let hookValue: UseSimilarListingsResult | undefined
+
+  function Consumer() {
+    hookValue = useSimilarListings(id)
+    return null
+  }
+
+  const rendered = render(
+    React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      React.createElement(Consumer)
+    )
+  )
+
+  return {
+    get current(): UseSimilarListingsResult {
+      if (!hookValue) {
+        throw new Error('Hook value not yet populated')
+      }
+      return hookValue
+    },
+    ...rendered,
+  }
+}
+
+function renderSimilarListingsHookWithLimit(
   id: string,
-  limit: number | undefined,
+  limit: number,
   queryClient: QueryClient
 ) {
   let hookValue: UseSimilarListingsResult | undefined
 
   function Consumer() {
-    hookValue = limit !== undefined ? useSimilarListings(id, limit) : useSimilarListings(id)
+    hookValue = useSimilarListings(id, limit)
     return null
   }
 
@@ -102,7 +129,7 @@ describe('useSimilarListings', () => {
     })
 
     const queryClient = createTestQueryClient()
-    const hook = renderSimilarListingsHook('car-100', undefined, queryClient)
+    const hook = renderSimilarListingsHook('car-100', queryClient)
 
     await waitFor(() => {
       expect(hook.current.isLoading).toBe(false)
@@ -119,7 +146,7 @@ describe('useSimilarListings', () => {
     })
 
     const queryClient = createTestQueryClient()
-    const hook = renderSimilarListingsHook('car-404', undefined, queryClient)
+    const hook = renderSimilarListingsHook('car-404', queryClient)
 
     await waitFor(() => {
       expect(hook.current.isLoading).toBe(false)
@@ -136,7 +163,7 @@ describe('useSimilarListings', () => {
     })
 
     const queryClient = createTestQueryClient()
-    const hook = renderSimilarListingsHook('car-500', undefined, queryClient)
+    const hook = renderSimilarListingsHook('car-500', queryClient)
 
     await waitFor(() => {
       expect(hook.current.isLoading).toBe(false)
@@ -152,7 +179,7 @@ describe('useSimilarListings', () => {
     })
 
     const queryClient = createTestQueryClient()
-    const hook = renderSimilarListingsHook('car-default-limit', undefined, queryClient)
+    const hook = renderSimilarListingsHook('car-default-limit', queryClient)
 
     await waitFor(() => {
       expect(listingsApi.getSimilar).toHaveBeenCalledWith('car-default-limit', 8)
@@ -169,7 +196,7 @@ describe('useSimilarListings', () => {
     })
 
     const queryClient = createTestQueryClient()
-    const hook = renderSimilarListingsHook('car-custom-limit', 4, queryClient)
+    const hook = renderSimilarListingsHookWithLimit('car-custom-limit', 4, queryClient)
 
     await waitFor(() => {
       expect(hook.current.isLoading).toBe(false)
@@ -188,7 +215,7 @@ describe('useSimilarListings', () => {
     })
 
     const queryClient = createTestQueryClient()
-    const hook = renderSimilarListingsHook('car-refetch', undefined, queryClient)
+    const hook = renderSimilarListingsHook('car-refetch', queryClient)
 
     await waitFor(() => {
       expect(hook.current.isLoading).toBe(false)

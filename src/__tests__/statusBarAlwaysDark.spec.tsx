@@ -26,7 +26,7 @@ jest.mock('expo-notifications', () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }))
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('./helpers/mockExpoRouter').createExpoRouterMock({
   Stack: () => null,
   useRouter: () => ({ replace: jest.fn() }),
   useSegments: () => ['(tabs)'],

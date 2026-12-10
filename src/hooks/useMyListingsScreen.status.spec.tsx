@@ -15,7 +15,7 @@ import type { User } from '../types/auth.types'
 
 const mockRefetch = jest.fn().mockResolvedValue(undefined)
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../__tests__/helpers/mockExpoRouter').createExpoRouterMock({
   router: { push: jest.fn() },
 }))
 

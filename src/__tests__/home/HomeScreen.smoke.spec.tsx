@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import HomeScreen from '../../../app/(tabs)/index'
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     push: jest.fn(),
   },
@@ -28,6 +28,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock')
   return {
     ...reanimated,
+    useReducedMotion: jest.fn(() => false),
     FadeInDown: {
       duration: () => ({}),
     },

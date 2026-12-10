@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react-native'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import ServiceDetailScreen from '../../../app/services/[id]'
 import EditListingLoader from '../../../app/post/edit/[id]'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
@@ -64,17 +65,22 @@ const mockServiceData: ServiceDetailResponse = {
   },
 }
 
+function renderWithQueryClient(element: React.ReactElement) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(<QueryClientProvider client={queryClient}>{element}</QueryClientProvider>)
+}
+
 jest.mock('expo-router', () => {
   const sharedRouter = {
     push: jest.fn(),
     replace: jest.fn(),
     back: jest.fn(),
   }
-  return {
+  return require('../helpers/mockExpoRouter').createExpoRouterMock({
     router: sharedRouter,
     useRouter: () => sharedRouter,
     useLocalSearchParams: () => ({ id: 'srv-999', type: 'service' }),
-  }
+  })
 })
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -161,7 +167,7 @@ describe('Services Edit Flow (Phase 5)', () => {
 
   describe('ServiceDetailScreen Edit button', () => {
     it('renders Edit button for the owner and populates serviceWizardStore on press', async () => {
-      await render(<ServiceDetailScreen />)
+      await renderWithQueryClient(<ServiceDetailScreen />)
 
       const editBtn = screen.getByText('تعديل')
       expect(editBtn).toBeTruthy()
@@ -214,7 +220,7 @@ describe('Services Edit Flow (Phase 5)', () => {
 
   describe('ServiceDetailScreen Delete button', () => {
     it('shows confirmation dialog and deletes service on confirm', async () => {
-      await render(<ServiceDetailScreen />)
+      await renderWithQueryClient(<ServiceDetailScreen />)
 
       const deleteBtn = screen.getByText('حذف')
       expect(deleteBtn).toBeTruthy()
@@ -243,7 +249,7 @@ describe('Services Edit Flow (Phase 5)', () => {
     it('handles delete error gracefully and displays unified Arabic fallback alert without crashing', async () => {
       ;(servicesApi.remove as jest.Mock).mockRejectedValueOnce(new Error('Network error on delete'))
 
-      await render(<ServiceDetailScreen />)
+      await renderWithQueryClient(<ServiceDetailScreen />)
 
       const deleteBtn = screen.getByText('حذف')
       await act(async () => {

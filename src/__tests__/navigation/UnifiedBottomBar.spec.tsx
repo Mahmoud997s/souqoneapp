@@ -64,6 +64,9 @@ jest.mock('../../context/NavVisibilityContext', () => ({
   useNavVisibility: () => ({
     navHidden: mockNavHidden,
   }),
+  useOptionalNavVisibility: () => ({
+    navHidden: mockNavHidden,
+  }),
 }))
 
 // Mock useAppReducedMotion

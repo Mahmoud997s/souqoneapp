@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { router as expoRouter, useRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useAuthStore } from '../store/authStore'
 import { toastService } from '../store/toastStore'
 import { listingsApi } from '../api/listings'
@@ -24,17 +24,7 @@ function unwrapApiData<T>(res: T | { data: T }): T {
 }
 
 export function useListingNavigation() {
-  let router = expoRouter
-  try {
-    if (typeof useRouter === 'function') {
-      const r = useRouter()
-      if (r && typeof r.push === 'function') {
-        router = r
-      }
-    }
-  } catch {
-    // Fallback to global expo-router singleton in unit tests that only mock `router`
-  }
+  const router = useRouter()
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   const [isEditingLoading, setIsEditingLoading] = useState(false)
 

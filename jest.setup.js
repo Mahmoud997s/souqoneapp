@@ -17,6 +17,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock');
   return {
     ...reanimated,
+    useReducedMotion: jest.fn(() => false),
     configureReanimatedLogger: jest.fn(),
     ReanimatedLogLevel: {
       log: 0,

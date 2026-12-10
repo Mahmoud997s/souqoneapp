@@ -15,9 +15,9 @@ import Animated, {
   FadeInDown,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useRouter, router as globalRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { startEdit } from '../../navigation/listingRoutes'
-import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
@@ -126,13 +126,8 @@ const OWNER_ACTIONS: OwnerAction[] = [
  */
 export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
   const insets = useSafeAreaInsets()
-  const router = typeof useRouter === 'function' ? useRouter() : globalRouter
-  let queryClient: QueryClient | null = null
-  try {
-    queryClient = useQueryClient()
-  } catch {
-    queryClient = null
-  }
+  const router = useRouter()
+  const queryClient = useQueryClient()
   const { user } = useAuthStore()
 
   // 1. Data Query

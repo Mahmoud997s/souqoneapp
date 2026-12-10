@@ -10,11 +10,10 @@ import {
 import Animated, {
   useAnimatedStyle,
   withSpring,
-  type SharedValue,
 } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
-import { useNavVisibility } from '../../context/NavVisibilityContext'
+import { useOptionalNavVisibility } from '../../context/NavVisibilityContext'
 import { useBottomBarLayoutStore } from '../../store/bottomBarLayoutStore'
 import {
   BottomBarTokens,
@@ -114,13 +113,7 @@ export function GlassBottomBarShell({
   const windowDimensions = useWindowDimensions()
   const windowWidth = windowDimensions?.width > 0 ? windowDimensions.width : 390
 
-  // Gracefully resolve navVisibility context or fallback to static expanded state
-  let navCtx: { navHidden: SharedValue<number> } | null = null
-  try {
-    navCtx = useNavVisibility()
-  } catch {
-    navCtx = null
-  }
+  const navCtx = useOptionalNavVisibility()
   const navHidden = scrollAware ? (navCtx?.navHidden ?? null) : null
 
   // Layout calculations

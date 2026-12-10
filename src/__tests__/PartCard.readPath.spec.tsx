@@ -20,7 +20,7 @@ jest.mock('../../src/hooks/useCars', () => ({
 jest.mock('expo-image', () => ({
   Image: ({ source, style }: any) => <></>,
 }))
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('./helpers/mockExpoRouter').createExpoRouterMock({
   useRouter: () => ({
     push: jest.fn(),
   }),

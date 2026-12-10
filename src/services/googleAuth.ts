@@ -18,7 +18,6 @@ let isNativeModuleAvailable = false
 
 try {
   // Dynamically require to prevent crash in Expo Go where native binary is missing
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const RNGoogleSignin = require('@react-native-google-signin/google-signin')
   if (RNGoogleSignin?.GoogleSignin) {
     GoogleSigninModule = RNGoogleSignin.GoogleSignin

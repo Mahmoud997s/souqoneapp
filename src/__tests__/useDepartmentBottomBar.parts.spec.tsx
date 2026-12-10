@@ -34,14 +34,7 @@ jest.mock('expo-router', () => ({
   },
 }))
 
-function TestBottomBarHarness({ hookType }: { hookType: string }) {
-  let bar: any
-  if (hookType === 'parts') bar = usePartsBottomBar()
-  else if (hookType === 'cars') bar = useCarsBottomBar()
-  else if (hookType === 'services') bar = useServicesBottomBar()
-  else if (hookType === 'equipment') bar = useEquipmentBottomBar()
-  else bar = useBusesBottomBar()
-
+function renderBottomBar(bar: ReturnType<typeof usePartsBottomBar>) {
   return (
     <View>
       <TouchableOpacity testID="btn-post" onPress={bar.handlePostPress}>
@@ -52,6 +45,26 @@ function TestBottomBarHarness({ hookType }: { hookType: string }) {
   )
 }
 
+function PartsBottomBarHarness() {
+  return renderBottomBar(usePartsBottomBar())
+}
+
+function CarsBottomBarHarness() {
+  return renderBottomBar(useCarsBottomBar())
+}
+
+function ServicesBottomBarHarness() {
+  return renderBottomBar(useServicesBottomBar())
+}
+
+function EquipmentBottomBarHarness() {
+  return renderBottomBar(useEquipmentBottomBar())
+}
+
+function BusesBottomBarHarness() {
+  return renderBottomBar(useBusesBottomBar())
+}
+
 describe('useDepartmentBottomBar Specialized Hooks', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -59,7 +72,7 @@ describe('useDepartmentBottomBar Specialized Hooks', () => {
   })
 
   it('usePartsBottomBar delegates handlePostPress to navigateToPartForm', async () => {
-    await render(<TestBottomBarHarness hookType="parts" />)
+    await render(<PartsBottomBarHarness />)
 
     fireEvent.press(screen.getByTestId('btn-post'))
 
@@ -67,7 +80,7 @@ describe('useDepartmentBottomBar Specialized Hooks', () => {
   })
 
   it('useCarsBottomBar delegates handlePostPress to navigateToCarForm', async () => {
-    await render(<TestBottomBarHarness hookType="cars" />)
+    await render(<CarsBottomBarHarness />)
 
     fireEvent.press(screen.getByTestId('btn-post'))
 
@@ -75,7 +88,7 @@ describe('useDepartmentBottomBar Specialized Hooks', () => {
   })
 
   it('useServicesBottomBar delegates handlePostPress to navigateToServiceForm', async () => {
-    await render(<TestBottomBarHarness hookType="services" />)
+    await render(<ServicesBottomBarHarness />)
 
     fireEvent.press(screen.getByTestId('btn-post'))
 
@@ -83,17 +96,17 @@ describe('useDepartmentBottomBar Specialized Hooks', () => {
   })
 
   it('useEquipmentBottomBar configures 5 tabs', async () => {
-    await render(<TestBottomBarHarness hookType="equipment" />)
+    await render(<EquipmentBottomBarHarness />)
     expect(screen.getByTestId('tab-count').props.children).toBe('5')
   })
 
   it('useBusesBottomBar configures 5 tabs', async () => {
-    await render(<TestBottomBarHarness hookType="buses" />)
+    await render(<BusesBottomBarHarness />)
     expect(screen.getByTestId('tab-count').props.children).toBe('5')
   })
 
   it('useBusesBottomBar delegates handlePostPress to navigateToBusForm', async () => {
-    await render(<TestBottomBarHarness hookType="buses" />)
+    await render(<BusesBottomBarHarness />)
 
     fireEvent.press(screen.getByTestId('btn-post'))
 

@@ -35,7 +35,7 @@ const mockServicesResult = {
   isRefetching: false,
 }
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: { push: jest.fn() },
   useRouter: () => ({ push: jest.fn() }),
 }))
@@ -56,6 +56,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock')
   return {
     ...reanimated,
+    useReducedMotion: jest.fn(() => false),
     FadeInDown: { duration: () => ({}) },
     useSharedValue: jest.fn((init) => ({ value: init })),
     useAnimatedScrollHandler: jest.fn(() => jest.fn()),

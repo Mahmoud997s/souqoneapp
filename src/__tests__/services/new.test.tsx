@@ -9,7 +9,7 @@ import { router } from 'expo-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as serviceQueryKeysModule from '../../screens/services/hooks/serviceQueryKeys'
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     push: jest.fn(),
     replace: jest.fn(),

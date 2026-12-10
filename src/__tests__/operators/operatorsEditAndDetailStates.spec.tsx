@@ -20,7 +20,7 @@ jest.mock('../../components/ui/GovernorateWilayaSelect', () => ({
   GovernorateWilayaSelect: () => null,
 }))
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
   useLocalSearchParams: () => ({ id: 'op-test-123' }),
   usePathname: () => '/equipment/operators/edit/op-test-123',

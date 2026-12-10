@@ -50,7 +50,7 @@ jest.mock('@expo/vector-icons', () => {
 })
 
 // Mock expo-router
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
   router: { push: jest.fn(), back: jest.fn() },
 }))
@@ -68,6 +68,7 @@ jest.mock('react-native-reanimated', () => {
 
   return {
     ...ReanimatedMock,
+    useReducedMotion: jest.fn(() => false),
     default: {
       ...ReanimatedMock.default,
       View: (props: Record<string, unknown>) =>

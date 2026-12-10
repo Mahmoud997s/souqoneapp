@@ -18,7 +18,7 @@ jest.mock('../constants/features', () => ({
   },
 }))
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('./helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     push: jest.fn(),
     replace: jest.fn(),

@@ -49,12 +49,7 @@ const profileCameraAdapter: PermissionAdapter = {
 
 export function useEditProfile() {
   const { user } = useAuthStore()
-  let navigation: any = null
-  try {
-    navigation = typeof useNavigation === 'function' ? useNavigation() : null
-  } catch {
-    navigation = null
-  }
+  const navigation = useNavigation()
 
   const [displayName, setDisplayName] = useState(user?.displayName || '')
   const [email, setEmail] = useState(user?.email || '')

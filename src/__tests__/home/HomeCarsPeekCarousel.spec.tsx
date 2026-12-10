@@ -31,7 +31,7 @@ import {
   computeStaticSkeletonBodyHeight,
 } from '../helpers/cardHeightEstimate'
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: {
     push: jest.fn(),
   },
@@ -52,6 +52,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock')
   return {
     ...reanimated,
+    useReducedMotion: jest.fn(() => false),
     FadeInDown: {
       duration: () => ({}),
     },

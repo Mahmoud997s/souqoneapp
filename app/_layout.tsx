@@ -63,8 +63,8 @@ export default function RootLayout() {
   const isBlocked = useBlockedStore((s) => s.isBlocked)
   const segments = useSegments()
   const router = useRouter()
-  const pathname = typeof usePathname === 'function' ? usePathname() : ''
-  const globalParams = typeof useGlobalSearchParams === 'function' ? useGlobalSearchParams() : {}
+  const pathname = usePathname()
+  const globalParams = useGlobalSearchParams()
 
   useEffect(() => {
     const currentSegments = segments as readonly string[]

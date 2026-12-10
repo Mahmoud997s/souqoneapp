@@ -9,16 +9,6 @@ import { useReducedMotion } from 'react-native-reanimated'
 export function useAppReducedMotion(
   fallbackOrGetter?: () => boolean
 ): boolean {
-  if (fallbackOrGetter) {
-    return fallbackOrGetter()
-  }
-
-  if (typeof useReducedMotion === 'function') {
-    try {
-      return Boolean(useReducedMotion())
-    } catch {
-      return false
-    }
-  }
-  return false
+  const reducedMotion = useReducedMotion()
+  return fallbackOrGetter ? fallbackOrGetter() : Boolean(reducedMotion)
 }
