@@ -1,4 +1,5 @@
 import type { ContactEntityType } from '../hooks/listing-detail/useListingContact'
+import type { Listing } from './listing.types'
 
 export interface UnifiedCardItem {
   id: string
@@ -32,7 +33,15 @@ export interface UnifiedCardItem {
   sellerAvatarUrl?: string
   /** Entity type the chat/contact API expects for this card's vertical. */
   contactEntityType?: ContactEntityType
+  /** Rental cards only. Mappers do not set it; raw `Listing` rows and search hits carry it. */
+  withDriver?: boolean
   whatsappEnabled?: boolean
   href?: string
   createdAt?: string
 }
+
+/**
+ * What the car/bus/equipment cards really receive: raw `Listing` rows from the
+ * browse pages and horizontal lists, or a mapped `UnifiedCardItem` (public profile).
+ */
+export type ListingCardInput = Listing | UnifiedCardItem

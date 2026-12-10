@@ -1,5 +1,5 @@
 import React from 'react'
-import { Listing } from '../../types/listing.types'
+import { ListingCardInput } from '../../types/unified-card.types'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
 import {
   ListingCardBase,
@@ -16,7 +16,7 @@ import {
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
 export interface CarCardProps {
-  item: Listing
+  item: ListingCardInput
   onPress: () => void
   fullWidth?: boolean
   gridMode?: boolean
