@@ -19,6 +19,16 @@ export const PART_CATEGORIES: PartCategoryOption[] = [
   { id: 'OTHER', label: 'أخرى', icon: 'dots-horizontal', ionicon: 'ellipsis-horizontal-outline' },
 ]
 
+/** Part condition code -> Arabic label, shared by PartCard and mapPartToCard. */
+export const PART_CONDITION_LABELS: Record<string, string> = {
+  NEW: 'جديد',
+  LIKE_NEW: 'شبه جديد',
+  USED: 'مستعمل',
+  REFURBISHED: 'مجدد',
+  GOOD: 'جيد',
+  FAIR: 'مقبول',
+}
+
 export const PART_CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   PART_CATEGORIES.map((c) => [c.id, c.label])
 )

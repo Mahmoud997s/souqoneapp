@@ -9,6 +9,9 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
+import { TRANSMISSION_LABELS } from '../../constants/cars'
+import { EQUIPMENT_CARD_CONDITION_LABELS } from '../../constants/equipment'
+import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
   getCardListingType,
@@ -73,11 +76,10 @@ const CarCardComponent = ({
 
   const transRaw =
     rawData.transmission || rawData.car?.transmission || rawData.details?.transmission
-  const transLabel =
-    transRaw === 'AUTOMATIC' ? 'أوتوماتيك' : transRaw === 'MANUAL' ? 'عادي' : transRaw
+  const transLabel = labelOrValue(TRANSMISSION_LABELS, transRaw)
 
-  const year = yearData ? String(yearData) : 'N/A'
-  const mileage = mileageData ? `${Number(mileageData).toLocaleString('en-US')} كم` : ''
+  const year = formatCardYear(yearData)
+  const mileage = formatCardMileage(mileageData)
 
   const isEquipment =
     listingTypeStr.startsWith('EQUIPMENT') ||
@@ -87,16 +89,7 @@ const CarCardComponent = ({
     rawData.hoursUsed || rawData.details?.hoursUsed || (item as any).details?.hoursUsed
   const eqCondition =
     rawData.condition || rawData.details?.condition || (item as any).details?.condition
-  const equipmentConditionLabel =
-    eqCondition === 'NEW'
-      ? 'جديدة'
-      : eqCondition === 'USED'
-      ? 'مستعملة'
-      : eqCondition === 'LIKE_NEW'
-      ? 'شبه جديدة'
-      : eqCondition === 'REFURBISHED'
-      ? 'مجددة'
-      : eqCondition
+  const equipmentConditionLabel = labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, eqCondition)
 
   const carName =
     item.title ||

@@ -1,7 +1,8 @@
 import { UnifiedCardItem } from '../types/unified-card.types'
 import { GOVERNORATE_OPTIONS, FilterOption } from '../constants/filters'
 import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '../constants/locations'
-import { PART_CATEGORY_LABELS } from '../constants/parts'
+import { PART_CATEGORY_LABELS, PART_CONDITION_LABELS } from '../constants/parts'
+import { TRANSMISSION_LABELS } from '../constants/cars'
 
 export function translateEnum(value: string | undefined | null, options: FilterOption[]): string {
   if (!value) return '';
@@ -9,9 +10,6 @@ export function translateEnum(value: string | undefined | null, options: FilterO
   return opt ? opt.labelAr : value;
 }
 
-const TRANS_LABELS: Record<string, string> = {
-  AUTOMATIC: 'أوتوماتيك', MANUAL: 'عادي',
-}
 
 
 function formatBudget(min: any, max: any): string {
@@ -147,7 +145,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
   if (item.mileage && item.mileage > 0)
     details.push({ icon: 'speedometer-outline', value: `${Number(item.mileage).toLocaleString('en-US')} كم` })
   if (item.transmission)
-    details.push({ icon: 'settings-outline', value: TRANS_LABELS[item.transmission?.toUpperCase()] ?? item.transmission })
+    details.push({ icon: 'settings-outline', value: TRANSMISSION_LABELS[item.transmission?.toUpperCase()] ?? item.transmission })
 
   return {
     id: item.id,
@@ -211,15 +209,6 @@ export function mapPartToCard(item: any): UnifiedCardItem {
   const price = safePrice(item.price)
   const details: { icon: string; value: string }[] = []
 
-  const CONDITION_MAP: Record<string, string> = {
-    NEW: 'جديد',
-    LIKE_NEW: 'شبه جديد',
-    USED: 'مستعمل',
-    REFURBISHED: 'مجدد',
-    GOOD: 'جيد',
-    FAIR: 'مقبول',
-  }
-
   const rawCat = item.partCategory || item.category
   if (rawCat && PART_CATEGORY_LABELS[rawCat]) {
     details.push({ icon: 'grid-outline', value: PART_CATEGORY_LABELS[rawCat] })
@@ -258,7 +247,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
   }
 
   const rawCond = String(item.condition || '').toUpperCase()
-  const conditionLabel = CONDITION_MAP[rawCond] || item.condition
+  const conditionLabel = PART_CONDITION_LABELS[rawCond] || item.condition
 
   return {
     id: item.id,

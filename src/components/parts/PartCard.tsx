@@ -8,7 +8,7 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
-import { PART_CATEGORY_LABELS } from '../../constants/parts'
+import { PART_CATEGORY_LABELS, PART_CONDITION_LABELS } from '../../constants/parts'
 import { formatLocation } from '../../utils/mappers'
 import {
   WARRANTY_DURATION_LABELS,
@@ -34,15 +34,6 @@ export interface PartCardProps {
   compactBody?: boolean
   liquidGlass?: boolean
   glassSupport?: GlassSupport
-}
-
-const CONDITION_MAP: Record<string, string> = {
-  NEW: 'جديد',
-  LIKE_NEW: 'شبه جديد',
-  USED: 'مستعمل',
-  REFURBISHED: 'مجدد',
-  GOOD: 'جيد',
-  FAIR: 'مقبول',
 }
 
 const PartCardComponent: React.FC<PartCardProps> = ({
@@ -86,7 +77,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
 
   // Condition
   const rawCondition = String(rawData.condition || item.condition || '').toUpperCase()
-  const conditionLabel = CONDITION_MAP[rawCondition] || rawCondition
+  const conditionLabel = PART_CONDITION_LABELS[rawCondition] || rawCondition
 
   // Originality
   const isOriginal = rawData.isOriginal ?? item.isOriginal
