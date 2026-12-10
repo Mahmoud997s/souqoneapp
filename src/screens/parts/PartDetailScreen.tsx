@@ -434,7 +434,7 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
                 const card = mapPartToCard(part)
                 const priceDisplay =
                   card.price !== undefined
-                    ? `${card.price.toLocaleString('en-US')} ${card.currency ?? 'ر.ع.'}`
+                    ? `${card.price.toLocaleString('en-US')} ${card.currency ?? 'ر.ع'}`
                     : card.priceText
                 const rawCount = (part as { _count?: { images?: number } })._count?.images
                 return (

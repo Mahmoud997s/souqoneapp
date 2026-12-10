@@ -16,11 +16,11 @@ function formatBudget(min: any, max: any): string {
   const minN = parseFloat(String(min ?? '0'))
   const maxN = parseFloat(String(max ?? '0'))
   if (minN > 0 && maxN > 0)
-    return `${minN.toLocaleString('en-US')} - ${maxN.toLocaleString('en-US')} ر.ع.`
+    return `${minN.toLocaleString('en-US')} - ${maxN.toLocaleString('en-US')} ر.ع`
   if (minN > 0)
-    return `من ${minN.toLocaleString('en-US')} ر.ع.`
+    return `من ${minN.toLocaleString('en-US')} ر.ع`
   if (maxN > 0)
-    return `حتى ${maxN.toLocaleString('en-US')} ر.ع.`
+    return `حتى ${maxN.toLocaleString('en-US')} ر.ع`
   return 'تواصل للسعر'
 }
 
@@ -152,7 +152,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     title: item.title ?? '',
     price, priceText, priceLabel,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
-    currency: item.currency ?? 'ر.ع.',
+    currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
@@ -182,7 +182,7 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     price: price > 0 ? price : undefined,
     priceLabel: price > 0 ? 'ساعة' : undefined,
     priceText: price <= 0 ? 'تواصل للسعر' : undefined,
-    currency: 'ر.ع.',
+    currency: 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
@@ -255,7 +255,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     price: price > 0 ? price : undefined,
     priceText: price <= 0 ? 'تواصل للسعر' : undefined,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
-    currency: item.currency ?? 'ر.ع.',
+    currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
@@ -329,7 +329,7 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     priceText: price <= 0 ? 'تواصل للسعر' : priceText,
     priceLabel,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
-    currency: item.currency ?? 'ر.ع.',
+    currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
@@ -409,7 +409,7 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     priceText,
     priceLabel,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
-    currency: item.currency ?? 'ر.ع.',
+    currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
@@ -462,7 +462,7 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     priceText,
     priceLabel,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
-    currency: item.currency ?? 'ر.ع.',
+    currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
     isPremium: item.isPremium ?? false,

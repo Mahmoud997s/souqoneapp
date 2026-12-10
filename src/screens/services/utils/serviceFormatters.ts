@@ -194,7 +194,7 @@ export function formatServicePrice(
   price?: unknown,
   currency?: string
 ): ServicePriceViewModel {
-  const curr = currency === 'OMR' || currency === 'ر.ع' || !currency ? 'ر.ع.' : currency
+  const curr = currency === 'OMR' || currency === 'ر.ع' || !currency ? 'ر.ع' : currency
 
   const parseNum = (v: unknown): number | null => {
     if (v === null || v === undefined) return null

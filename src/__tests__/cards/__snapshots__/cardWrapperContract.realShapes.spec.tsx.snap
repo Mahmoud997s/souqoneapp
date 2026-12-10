@@ -591,9 +591,9 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "ownerActions": "[undefined]",
     "pills": [],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "3,000 - 6,000 ر.ع.",
+    "priceLabel": "3,000 - 6,000 ر.ع",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب رافعة
-السعر: 3,000 - 6,000 ر.ع.
+السعر: 3,000 - 6,000 ر.ع
 https://souqoneom.com/s/equipment/e2",
     "status": "[undefined]",
     "title": "مطلوب رافعة",

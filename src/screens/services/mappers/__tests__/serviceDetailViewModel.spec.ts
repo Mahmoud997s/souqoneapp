@@ -96,7 +96,7 @@ describe('mapServiceDetailViewModel', () => {
 
     // Price
     expect(vm.price.isRange).toBe(true)
-    expect(vm.price.amountLabel).toBe('15 - 45 ر.ع.')
+    expect(vm.price.amountLabel).toBe('15 - 45 ر.ع')
     expect(vm.price.typeLabel).toBe('نطاق السعر التقريبي')
 
     // Schedule
@@ -167,7 +167,7 @@ describe('mapServiceDetailViewModel', () => {
 
     const vm = mapServiceDetailViewModel(service)
     expect(vm.price.isRange).toBe(false)
-    expect(vm.price.amountLabel).toBe('25 ر.ع.')
+    expect(vm.price.amountLabel).toBe('25 ر.ع')
     expect(vm.price.typeLabel).toBe('السعر يبدأ من')
   })
 })

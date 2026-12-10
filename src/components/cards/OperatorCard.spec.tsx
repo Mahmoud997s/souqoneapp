@@ -155,7 +155,7 @@ describe('OperatorCard', () => {
       expect(queryByText('حفار')).toBeNull()
     })
 
-    it('teeth check 2: falls back to "السعر عند التواصل" when price is 0 or missing, and never shows "0 ر.ع."', async () => {
+    it('teeth check 2: falls back to "السعر عند التواصل" when price is 0 or missing, and never shows "0 ر.ع"', async () => {
       const zeroRateItem = {
         ...baseItem,
         dailyRate: 0,
@@ -171,7 +171,7 @@ describe('OperatorCard', () => {
       )
 
       expect(getByText('السعر عند التواصل')).toBeTruthy()
-      expect(queryByText(/0\s*ر\.ع\./)).toBeNull()
+      expect(queryByText(/0\s*ر\.ع/)).toBeNull()
     })
 
     it('displays formatted daily rate when dailyRate is positive', async () => {
@@ -181,7 +181,7 @@ describe('OperatorCard', () => {
         </QueryClientProvider>
       )
 
-      expect(getByText('40 ر.ع. / يوم')).toBeTruthy()
+      expect(getByText('40 ر.ع / يوم')).toBeTruthy()
     })
 
     it('renders verified badge with accessibility label when isVerified is true', async () => {
@@ -378,7 +378,7 @@ describe('OperatorCard', () => {
       const typeNode = getByText('مشغل معدات')
       const expNode = getByText('6 سنوات خبرة')
       const certNode = getByText('شهادة معتمدة')
-      const priceNode = getByText('40 ر.ع. / يوم')
+      const priceNode = getByText('40 ر.ع / يوم')
       const callTextNode = getByText('اتصال')
 
       expect(StyleSheet.flatten(nameNode.props.style).fontFamily).toBe('Almarai_800ExtraBold')
@@ -399,11 +399,11 @@ describe('OperatorCard', () => {
 
       const card = getByTestId('operator-card')
       expect(card.props.accessibilityRole).toBe('button')
-      expect(card.props.accessibilityLabel).toBe('أحمد الحارثي، مسقط، 40 ر.ع. / يوم')
+      expect(card.props.accessibilityLabel).toBe('أحمد الحارثي، مسقط، 40 ر.ع / يوم')
 
       const priceBadge = getByTestId('operator-price-badge')
       expect(priceBadge.props.accessible).toBe(true)
-      expect(priceBadge.props.accessibilityLabel).toBe('الأجر: 40 ر.ع. / يوم')
+      expect(priceBadge.props.accessibilityLabel).toBe('الأجر: 40 ر.ع / يوم')
       expect(StyleSheet.flatten(priceBadge.props.style).width).toBe('100%')
 
       const extraChip = getByTestId('operator-chip-extra')
@@ -412,7 +412,7 @@ describe('OperatorCard', () => {
 
       const nameNode = getByText('أحمد الحارثي')
       const locNode = getByText('مسقط')
-      const priceNode = getByText('40 ر.ع. / يوم')
+      const priceNode = getByText('40 ر.ع / يوم')
       expect(nameNode.props.numberOfLines).toBe(1)
       expect(nameNode.props.ellipsizeMode).toBe('tail')
       expect(locNode.props.numberOfLines).toBe(1)

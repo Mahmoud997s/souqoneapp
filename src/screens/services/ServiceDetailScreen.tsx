@@ -515,7 +515,7 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
                 const card = mapServiceToCard(svc)
                 const priceDisplay =
                   card.price !== undefined
-                    ? `${card.price.toLocaleString('en-US')} ${card.currency ?? 'ر.ع.'}`
+                    ? `${card.price.toLocaleString('en-US')} ${card.currency ?? 'ر.ع'}`
                     : card.priceText
                 const rawCount = (svc as { _count?: { images?: number } })._count?.images
                 return (

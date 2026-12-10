@@ -112,7 +112,7 @@ function OperatorCardContent({
   // Price formatting: daily rate as primary, hourly rate as secondary, fallback to "السعر عند التواصل"
   const dailyRate = Number(raw?.dailyRate ?? item.dailyRate ?? item.price ?? 0)
   const hourlyRate = Number(raw?.hourlyRate ?? item.hourlyRate ?? 0)
-  const currencySymbol = (item.currency || raw?.currency) === 'USD' ? '$' : 'ر.ع.'
+  const currencySymbol = (item.currency || raw?.currency) === 'USD' ? '$' : 'ر.ع'
 
   let displayPrice = 'السعر عند التواصل'
   if (dailyRate > 0) {
