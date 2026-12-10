@@ -62,7 +62,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   const rawData = item.raw || item
   const makesCatalog = useMakesCatalog()
 
-  const displayImages = getCardImages(item, { rawFirst: true })
+  const displayImages = getCardImages(item)
 
   // Seller verification
   const isSellerVerified = getCardSellerVerified(item)

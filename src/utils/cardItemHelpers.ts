@@ -50,14 +50,6 @@ export function getCardSellerVerified(item: CardItemLike | null | undefined): bo
   )
 }
 
-export interface CardImagesOptions {
-  /**
-   * PartCard reads `raw.images` before `item.images`; every other card reads `item.images` first.
-   * Kept as an option so each card keeps its exact current order.
-   */
-  rawFirst?: boolean
-}
-
 function nonEmptyList(value: unknown): unknown[] | undefined {
   return Array.isArray(value) && value.length > 0 ? value : undefined
 }
@@ -73,20 +65,17 @@ function imageUrlOf(entry: unknown): string | undefined {
 /**
  * Returns the image URLs a card displays.
  * Preserves the exact runtime precedence of the five card wrappers:
- * the first non-empty list of `item.images` / `raw.images` (order per `rawFirst`),
+ * the first non-empty list of `item.images`, then `raw.images`,
  * else the single `item.imageUrl || raw.imageUrl || item.image || raw.image`;
  * each entry is a URL string or an object read as `url || path`; empty entries are dropped.
  */
-export function getCardImages(
-  item: CardItemLike | null | undefined,
-  { rawFirst = false }: CardImagesOptions = {},
-): string[] {
+export function getCardImages(item: CardItemLike | null | undefined): string[] {
   if (!item) return []
   const fields = item as Record<string, unknown>
   const raw = resolveRawPayload(item)
   const itemList = nonEmptyList(fields.images)
   const rawList = nonEmptyList(raw.images)
-  const list = rawFirst ? rawList ?? itemList : itemList ?? rawList
+  const list = itemList ?? rawList
   const single = fields.imageUrl || raw.imageUrl || fields.image || raw.image
   const entries = list ?? (single ? [single] : [])
   return entries.map(imageUrlOf).filter((url): url is string => url !== undefined)
