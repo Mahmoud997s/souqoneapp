@@ -1,6 +1,6 @@
 export const formatPrice = (amount: number, currency = 'OMR'): string => {
   if (currency === 'OMR') {
-    return `${amount.toLocaleString('ar-OM')} ر.ع.`
+    return `${amount.toLocaleString('ar-OM')} ر.ع`
   }
   return `${amount.toLocaleString()} ${currency}`
 }
@@ -53,7 +53,7 @@ export function formatSalary(
   currency?: string | null,
 ): string {
   if (!salary) return 'قابل للتفاوض'
-  const cur = !currency || currency === 'OMR' ? 'ر.ع.' : currency
+  const cur = !currency || currency === 'OMR' ? 'ر.ع' : currency
   const per = period ? SALARY_PERIOD_AR[period] ?? period : ''
   return per ? `${salary.toLocaleString('en-US')} ${cur} / ${per}` : `${salary.toLocaleString('en-US')} ${cur}`
 }

@@ -22,7 +22,7 @@ export interface ServicePriceHeaderProps {
 
 /**
  * Extracts "من" and "إلى" labels for range prices, supporting both structured
- * fromLabel/toLabel fields and legacy formattedRange strings like "15 - 45 ر.ع.".
+ * fromLabel/toLabel fields and legacy formattedRange strings like "15 - 45 ر.ع".
  */
 function resolveRangeParts(
   price: ServicePriceViewModel,

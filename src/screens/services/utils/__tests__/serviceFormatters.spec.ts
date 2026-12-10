@@ -121,21 +121,21 @@ describe('serviceFormatters', () => {
       const price = formatServicePrice(15, 30, null, 'OMR')
       expect(price.isRange).toBe(true)
       expect(price.typeLabel).toBe('نطاق السعر التقريبي')
-      expect(price.amountLabel).toBe('15 - 30 ر.ع.')
+      expect(price.amountLabel).toBe('15 - 30 ر.ع')
     })
 
     it('formats starting price when only priceFrom is provided', () => {
       const price = formatServicePrice(20, null, null, 'OMR')
       expect(price.isRange).toBe(false)
       expect(price.typeLabel).toBe('السعر يبدأ من')
-      expect(price.amountLabel).toBe('20 ر.ع.')
+      expect(price.amountLabel).toBe('20 ر.ع')
     })
 
     it('formats exact price when only price is provided', () => {
       const price = formatServicePrice(null, null, 50, 'OMR')
       expect(price.isRange).toBe(false)
       expect(price.typeLabel).toBeUndefined()
-      expect(price.amountLabel).toBe('50 ر.ع.')
+      expect(price.amountLabel).toBe('50 ر.ع')
     })
 
     it('returns contact for price when price is 0 or missing', () => {

@@ -196,7 +196,7 @@ exports[`mapEquipmentToCard wanted 1`] = `
   "listingType": "EQUIPMENT_WANTED",
   "price": 9000,
   "priceLabel": undefined,
-  "priceText": "5,000 - 9,000 ر.ع.",
+  "priceText": "5,000 - 9,000 ر.ع",
   "raw": "[raw]",
   "sellerAvatarUrl": undefined,
   "sellerId": undefined,
@@ -212,7 +212,7 @@ exports[`mapListingToCard (cars) noSeller 1`] = `
   "condition": undefined,
   "contactEntityType": "LISTING",
   "createdAt": undefined,
-  "currency": "ر.ع.",
+  "currency": "ر.ع",
   "details": undefined,
   "governorate": "",
   "id": "l3",
@@ -325,7 +325,7 @@ exports[`mapPartToCard brandOnly 1`] = `
   "condition": undefined,
   "contactEntityType": "SPARE_PART",
   "createdAt": undefined,
-  "currency": "ر.ع.",
+  "currency": "ر.ع",
   "details": [
     {
       "icon": "car-outline",
@@ -408,7 +408,7 @@ exports[`mapPartToCard userKey 1`] = `
   "condition": undefined,
   "contactEntityType": "SPARE_PART",
   "createdAt": undefined,
-  "currency": "ر.ع.",
+  "currency": "ر.ع",
   "details": undefined,
   "governorate": "",
   "id": "p3",
@@ -434,7 +434,7 @@ exports[`mapServiceToCard full 1`] = `
   "category": "services",
   "contactEntityType": "CAR_SERVICE",
   "createdAt": "2026-12-05T08:00:00Z",
-  "currency": "ر.ع.",
+  "currency": "ر.ع",
   "details": [
     {
       "icon": "build-outline",
@@ -466,7 +466,7 @@ exports[`mapServiceToCard minimal 1`] = `
   "category": "services",
   "contactEntityType": "CAR_SERVICE",
   "createdAt": undefined,
-  "currency": "ر.ع.",
+  "currency": "ر.ع",
   "details": undefined,
   "governorate": "",
   "id": "s2",
