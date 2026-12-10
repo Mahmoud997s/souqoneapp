@@ -98,9 +98,9 @@ import { formatOmanLocation } from './omanLocationMapper';
  */
 export const formatLocation = (item: any): string => {
   if (item.governorateRef) {
-    const govName = item.governorateRef.nameAr || item.governorateRef.name;
-    const wilName = item.wilayaRef ? (item.wilayaRef.nameAr || item.wilayaRef.name) : '';
-    return wilName ? `${govName}، ${wilName}` : govName;
+    const govName = item.governorateRef.nameAr || item.governorateRef.name || '';
+    const wilName = item.wilayaRef ? (item.wilayaRef.nameAr || item.wilayaRef.name || '') : '';
+    return govName && wilName && govName !== wilName ? `${govName}، ${wilName}` : govName || wilName;
   }
   return formatOmanLocation(item.governorate, item.region || item.city);
 }

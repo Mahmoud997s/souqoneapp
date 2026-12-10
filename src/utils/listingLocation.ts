@@ -3,6 +3,10 @@ import { formatLocation } from './mappers'
 import { type CardItemLike, getCardItemField } from './cardItemHelpers'
 
 export function resolveListingLocation(item: any, rawData?: any): string {
+  // A mapped item's `governorate` is already the full label (governorate، wilaya) built by
+  // `formatLocation`; mixing it with the raw city below would repeat the city.
+  if (item?.raw && typeof item.governorate === 'string' && item.governorate) return item.governorate
+
   const data = rawData || (item as any)?.raw || item || {}
   const govRef = data.governorateRef || item?.governorateRef
   const wilRef = data.wilayaRef || item?.wilayaRef
