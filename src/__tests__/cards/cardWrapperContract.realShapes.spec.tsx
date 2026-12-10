@@ -62,6 +62,7 @@ function baseSideInputs(input: Row) {
   const raw = (item?.raw ?? undefined) as Row | undefined
   const displayImages = (props.displayImages as string[] | undefined) ?? []
   const location = props.location !== undefined ? props.location : resolveListingLocation(item)
+  const itemCount = item?._count as Row | undefined
   const rawCount = raw?._count as Row | undefined
   return {
     itemIsInput: item === input,
@@ -77,6 +78,7 @@ function baseSideInputs(input: Row) {
         : (props.imageCount as number | undefined) ??
           (item?.imageCount as number | undefined) ??
           (raw?.imageCount as number | undefined) ??
+          (itemCount?.images as number | undefined) ??
           (rawCount?.images as number | undefined) ??
           (displayImages.length > 0 ? displayImages.length : '[undefined]'),
     createdAt: (item?.createdAt as string | undefined) ?? '[undefined]',
