@@ -21,14 +21,13 @@ import {
   BusDetailViewModel,
 } from '../../types/busDetailViewModel.types'
 import {
-  formatDetailPrice,
   formatMemberSince,
   formatMileage,
   formatNumberWestern,
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
-import { currencySymbol } from '../numberFormat'
+import { currencySymbol, formatPriceAmount } from '../numberFormat'
 
 /**
  * Translates an enum or code against a constant list of { id, label }.
@@ -143,8 +142,8 @@ function mapPrice(raw: BusDetailApi): PriceView {
   if (dailyAmount !== undefined) {
     dailyRate = {
       amount: dailyAmount,
-      formatted: formatDetailPrice(dailyAmount, currency),
-      label: `${formatDetailPrice(dailyAmount, currency)} / يوم`,
+      formatted: formatPriceAmount(dailyAmount, currency),
+      label: `${formatPriceAmount(dailyAmount, currency)} / يوم`,
     }
   }
 
@@ -153,12 +152,12 @@ function mapPrice(raw: BusDetailApi): PriceView {
   if (monthlyAmount !== undefined) {
     monthlyRate = {
       amount: monthlyAmount,
-      formatted: formatDetailPrice(monthlyAmount, currency),
-      label: `${formatDetailPrice(monthlyAmount, currency)} / شهر`,
+      formatted: formatPriceAmount(monthlyAmount, currency),
+      label: `${formatPriceAmount(monthlyAmount, currency)} / شهر`,
     }
   }
 
-  let fullPriceLabel = formatDetailPrice(amount, currency)
+  let fullPriceLabel = formatPriceAmount(amount, currency)
 
   if (raw.busListingType === 'BUS_RENT') {
     caption = 'للإيجار'

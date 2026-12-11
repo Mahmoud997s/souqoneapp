@@ -25,13 +25,12 @@ import {
   RENTAL_DURATIONS,
 } from '../../constants/equipment'
 import {
-  formatDetailPrice,
   formatMemberSince,
   formatNumberWestern,
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
-import { currencySymbol } from '../numberFormat'
+import { currencySymbol, formatPriceAmount } from '../numberFormat'
 import { stripMarkdown } from './stripMarkdown'
 
 /**
@@ -162,8 +161,8 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
   if (dailyAmount !== undefined) {
     dailyRate = {
       amount: dailyAmount,
-      formatted: formatDetailPrice(dailyAmount, currency),
-      label: `${formatDetailPrice(dailyAmount, currency)} / يوم`,
+      formatted: formatPriceAmount(dailyAmount, currency),
+      label: `${formatPriceAmount(dailyAmount, currency)} / يوم`,
     }
   }
 
@@ -172,8 +171,8 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
   if (monthlyAmount !== undefined) {
     monthlyRate = {
       amount: monthlyAmount,
-      formatted: formatDetailPrice(monthlyAmount, currency),
-      label: `${formatDetailPrice(monthlyAmount, currency)} / شهر`,
+      formatted: formatPriceAmount(monthlyAmount, currency),
+      label: `${formatPriceAmount(monthlyAmount, currency)} / شهر`,
     }
   }
 
@@ -198,7 +197,7 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
     const parsedPrice = parseDecimal(raw.price)
     if (parsedPrice !== undefined && parsedPrice > 0) {
       amount = parsedPrice
-      fullPriceLabel = formatDetailPrice(amount, currency)
+      fullPriceLabel = formatPriceAmount(amount, currency)
     } else {
       amount = 0
       fullPriceLabel = 'السعر عند التواصل'
@@ -232,9 +231,9 @@ function mapRental(raw: EquipmentDetailApi): EquipmentRentalView | null {
 
   return {
     dailyPrice,
-    dailyPriceFormatted: dailyPrice !== undefined ? formatDetailPrice(dailyPrice, currency) : undefined,
+    dailyPriceFormatted: dailyPrice !== undefined ? formatPriceAmount(dailyPrice, currency) : undefined,
     monthlyPrice,
-    monthlyPriceFormatted: monthlyPrice !== undefined ? formatDetailPrice(monthlyPrice, currency) : undefined,
+    monthlyPriceFormatted: monthlyPrice !== undefined ? formatPriceAmount(monthlyPrice, currency) : undefined,
     withOperator: Boolean(raw.withOperator),
     deliveryAvailable: Boolean(raw.deliveryAvailable),
   }
@@ -254,20 +253,20 @@ function mapWanted(raw: EquipmentDetailApi): EquipmentWantedView | null {
 
   let budgetRangeFormatted: string | undefined
   if (budgetMin !== undefined && budgetMax !== undefined) {
-    budgetRangeFormatted = `${formatDetailPrice(budgetMin, currency)} - ${formatDetailPrice(budgetMax, currency)}`
+    budgetRangeFormatted = `${formatPriceAmount(budgetMin, currency)} - ${formatPriceAmount(budgetMax, currency)}`
   } else if (budgetMin !== undefined) {
-    budgetRangeFormatted = `من ${formatDetailPrice(budgetMin, currency)}`
+    budgetRangeFormatted = `من ${formatPriceAmount(budgetMin, currency)}`
   } else if (budgetMax !== undefined) {
-    budgetRangeFormatted = `حتى ${formatDetailPrice(budgetMax, currency)}`
+    budgetRangeFormatted = `حتى ${formatPriceAmount(budgetMax, currency)}`
   }
 
   const rentalDurationLabel = translateFromConstants(RENTAL_DURATIONS, raw.rentalDuration)
 
   return {
     budgetMin,
-    budgetMinFormatted: budgetMin !== undefined ? formatDetailPrice(budgetMin, currency) : undefined,
+    budgetMinFormatted: budgetMin !== undefined ? formatPriceAmount(budgetMin, currency) : undefined,
     budgetMax,
-    budgetMaxFormatted: budgetMax !== undefined ? formatDetailPrice(budgetMax, currency) : undefined,
+    budgetMaxFormatted: budgetMax !== undefined ? formatPriceAmount(budgetMax, currency) : undefined,
     budgetRangeFormatted,
     rentalDuration: raw.rentalDuration || undefined,
     rentalDurationLabel,

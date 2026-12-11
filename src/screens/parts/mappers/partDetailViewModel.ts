@@ -15,13 +15,13 @@ import {
   VEHICLE_TYPE_LABELS,
 } from '../../../constants/parts'
 import {
-  formatDetailPrice,
   formatMemberSince,
   formatNumberWestern,
   formatRelativeTimeAr,
   parseDecimal,
 } from '../../../utils/listing-detail/formatters'
 import { stripMarkdown } from '../../../utils/listing-detail/stripMarkdown'
+import { currencySymbol, formatPriceAmount } from '../../../utils/numberFormat'
 import { resolveMakes, type MakeCatalog } from '../../../utils/partMakes'
 
 const COND_LABELS: Record<string, string> = {
@@ -239,8 +239,8 @@ export function mapPartDetailViewModel(
   const price: PriceView = {
     amount,
     formattedAmount: formatNumberWestern(amount),
-    currency: 'ر.ع',
-    fullPriceLabel: amount > 0 ? formatDetailPrice(amount, 'ر.ع') : 'تواصل للسعر',
+    currency: currencySymbol(raw.currency),
+    fullPriceLabel: amount > 0 ? formatPriceAmount(amount, raw.currency) : 'تواصل للسعر',
     isNegotiable: isPriceNegotiable,
     listingType: 'SALE',
   }

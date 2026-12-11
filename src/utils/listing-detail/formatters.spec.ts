@@ -1,11 +1,11 @@
 import {
   formatNumberWestern,
-  formatDetailPrice,
   formatMileage,
   formatRelativeTimeAr,
   formatMemberSince,
   parseDecimal,
 } from './formatters'
+import { formatPriceAmount } from '../numberFormat'
 
 describe('formatters', () => {
   describe('formatNumberWestern', () => {
@@ -24,18 +24,18 @@ describe('formatters', () => {
     })
   })
 
-  describe('formatDetailPrice', () => {
+  describe('formatPriceAmount (the one price function detail pages use)', () => {
     it('formats prices with default currency "ر.ع"', () => {
-      expect(formatDetailPrice(0)).toBe('0 ر.ع')
-      expect(formatDetailPrice(5000)).toBe('5,000 ر.ع')
-      expect(formatDetailPrice(150000)).toBe('150,000 ر.ع')
-      expect(formatDetailPrice(5000.5)).toBe('5,000.5 ر.ع')
-      expect(formatDetailPrice(null)).toBe('0 ر.ع')
-      expect(formatDetailPrice(undefined)).toBe('0 ر.ع')
+      expect(formatPriceAmount(0)).toBe('0 ر.ع')
+      expect(formatPriceAmount(5000)).toBe('5,000 ر.ع')
+      expect(formatPriceAmount(150000)).toBe('150,000 ر.ع')
+      expect(formatPriceAmount(5000.5)).toBe('5,000.5 ر.ع')
+      expect(formatPriceAmount(null)).toBe('0 ر.ع')
+      expect(formatPriceAmount(undefined)).toBe('0 ر.ع')
     })
 
     it('supports custom currency', () => {
-      expect(formatDetailPrice(100, '$')).toBe('100 $')
+      expect(formatPriceAmount(100, '$')).toBe('100 $')
     })
   })
 
