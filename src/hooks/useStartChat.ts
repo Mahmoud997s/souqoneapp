@@ -27,7 +27,20 @@ export interface UseStartChatReturn {
  *
  * It does not check sign-in; callers gate it (useListingContact uses useRequireAuth).
  */
-export function useStartChat(entityType: ContactEntityType, entityId: string): UseStartChatReturn {
+export interface UseStartChatOptions {
+  /**
+   * Toast every error the user is not told about already (the terms gate opens on its own,
+   * and a blocked user is always toasted). For callers with no error area, like a card.
+   */
+  toastErrors?: boolean
+}
+
+export function useStartChat(
+  entityType: ContactEntityType,
+  entityId: string,
+  options: UseStartChatOptions = {}
+): UseStartChatReturn {
+  const { toastErrors = false } = options
   const queryClient = useContext(QueryClientContext)
   const navRouter = useRouter()
 
@@ -70,12 +83,12 @@ export function useStartChat(entityType: ContactEntityType, entityId: string): U
       const message = contactErrorMessage(err, 'تعذر فتح المحادثة')
       if (isTermsNotAcceptedError(err)) {
         useTermsGateStore.getState().openFromActionError()
-      } else if (isUserBlockedError(err)) {
+      } else if (isUserBlockedError(err) || toastErrors) {
         toastService.show({ kind: 'error', title: message })
       }
       return message
     }
-  }, [entityType, entityId, navRouter, queryClient])
+  }, [entityType, entityId, navRouter, queryClient, toastErrors])
 
   return { startChat }
 }

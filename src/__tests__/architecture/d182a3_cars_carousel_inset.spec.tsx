@@ -133,7 +133,7 @@ describe('D-182a3 — Home Cars Carousel Edge Inset & Skeleton Geometry', () => 
     it('uses Spacing.space5 (20pt) as leading right inset and compensates exact removed right distance on the left peek at 360pt and 412pt', () => {
       expect(CARS_PEEK_WIDTH_RATIO).toBe(0.8)
       expect(CARS_PEEK_GAP).toBe(6)
-      expect(CARS_PEEK_IMAGE_HEIGHT).toBe(133)
+      expect(CARS_PEEK_IMAGE_HEIGHT).toBe(170)
       expect(getPeekLeadingInset()).toBe(Spacing.space5)
       expect(getPeekLeadingInset()).toBe(20)
 
@@ -338,15 +338,15 @@ describe('D-182a3 — Home Cars Carousel Edge Inset & Skeleton Geometry', () => 
       expect(getByTestId('card-slot-2-depth')).toBeTruthy()
     })
 
-    it('asserts exact equality of left/right edges, image height (133pt), body height (115pt), total height (250pt), and border/radius for skeleton vs real card at 360pt and 412pt', () => {
+    it('asserts exact equality of left/right edges, image height (170pt), body height (78pt), total height (250pt), and border/radius for skeleton vs real card at 360pt and 412pt', () => {
       for (const screenWidth of [360, 412]) {
         const realLayout = computePeekLayoutFromSource(screenWidth, false)
         const skeletonLayout = computePeekLayoutFromSource(screenWidth, true)
 
         expect(skeletonLayout).toEqual(realLayout)
         expect(skeletonLayout.leadingRightInset).toBe(Spacing.space5)
-        expect(skeletonLayout.imageHeight).toBe(133)
-        expect(skeletonLayout.bodyHeight).toBe(115)
+        expect(skeletonLayout.imageHeight).toBe(170)
+        expect(skeletonLayout.bodyHeight).toBe(78)
         expect(skeletonLayout.borderHeight).toBe(2)
         expect(skeletonLayout.totalCardHeight).toBe(250)
         expect(skeletonLayout.borderRadius).toBe(CardSystem.radius.outer)

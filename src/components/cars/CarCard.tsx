@@ -8,8 +8,7 @@ import {
 } from '../ui/ListingCardBase'
 import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
-import { Colors } from '../../constants/colors'
-import { premiumBadges } from '../ui/listingCardBadges'
+import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { TRANSMISSION_LABELS } from '../../constants/cars'
 import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
@@ -32,6 +31,8 @@ export interface CarCardProps {
   disableImageSwipe?: boolean
   titleNumberOfLines?: number
   imageHeight?: number
+  /** Search results: no seller photo or name on the card (the time stays). */
+  hideSeller?: boolean
   compactBody?: boolean
   liquidGlass?: boolean
   glassSupport?: GlassSupport
@@ -48,6 +49,7 @@ const CarCardComponent = ({
   disableImageSwipe = false,
   titleNumberOfLines = 1,
   imageHeight,
+  hideSeller = false,
   compactBody = false,
   liquidGlass,
   glassSupport,
@@ -77,36 +79,16 @@ const CarCardComponent = ({
   // Badges
   const badges: ListingCardBadge[] = []
   if (isRental) {
-    badges.push({
-      key: 'rental',
-      label: 'إيجار',
-      backgroundColor: Colors.warningYellow,
-      textColor: Colors.shadowBlack,
-    })
+    badges.push(cardImagePill('rental', 'إيجار', 'teal'))
   }
   if (isSale && item.condition === 'NEW') {
-    badges.push({
-      key: 'new',
-      label: 'جديد',
-      backgroundColor: Colors.paleMint,
-      textColor: Colors.primary,
-    })
+    badges.push(cardImagePill('new', 'جديد', 'soft'))
   }
   if (isSale && item.condition === 'LIKE_NEW') {
-    badges.push({
-      key: 'like_new',
-      label: 'شبه جديد',
-      backgroundColor: Colors.forestGreen,
-      textColor: Colors.white,
-    })
+    badges.push(cardImagePill('like_new', 'شبه جديد', 'soft'))
   }
   if (isSale && item.condition === 'USED') {
-    badges.push({
-      key: 'used',
-      label: 'مستعمل',
-      backgroundColor: Colors.surfaceAlt,
-      textColor: Colors.text2,
-    })
+    badges.push(cardImagePill('used', 'مستعمل', 'soft'))
   }
   badges.push(...premiumBadges(item.isPremium))
 
@@ -155,6 +137,7 @@ const CarCardComponent = ({
       disableImageSwipe={disableImageSwipe}
       titleNumberOfLines={titleNumberOfLines}
       imageHeight={imageHeight}
+      hideSeller={hideSeller}
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}

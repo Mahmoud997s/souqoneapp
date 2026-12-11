@@ -13,6 +13,7 @@ import { getCardImages, getCardSellerVerified, getServicePriceLabel } from '../.
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import { getServiceOpenState } from '../../utils/serviceOpenNow'
+import { cardImagePill } from '../ui/listingCardBadges'
 
 const PROVIDER_TYPE_LABELS: Record<string, string> = {
   WORKSHOP: 'ورشة',
@@ -30,6 +31,8 @@ export interface ServiceCardProps {
   disableImageSwipe?: boolean
   titleNumberOfLines?: number
   imageHeight?: number
+  /** Search results: no seller photo or name on the card (the time stays). */
+  hideSeller?: boolean
   compactBody?: boolean
   actionMenu?: React.ReactNode
   ownerActions?: React.ReactNode
@@ -46,6 +49,7 @@ const ServiceCardComponent = ({
   disableImageSwipe = false,
   titleNumberOfLines = 1,
   imageHeight,
+  hideSeller = false,
   compactBody = false,
   actionMenu,
   ownerActions,
@@ -69,13 +73,7 @@ const ServiceCardComponent = ({
   // Badges
   const badges: ListingCardBadge[] = []
   if (isHomeService) {
-    badges.push({
-      key: 'home',
-      label: 'خدمة متنقلة',
-      backgroundColor: Colors.primary,
-      textColor: Colors.white,
-      iconName: 'home',
-    })
+    badges.push(cardImagePill('home', 'خدمة متنقلة', 'teal'))
   }
 
   // Pills: open or closed now, service type, provider type (his order, stage 4).
@@ -113,6 +111,7 @@ const ServiceCardComponent = ({
       disableImageSwipe={disableImageSwipe}
       titleNumberOfLines={titleNumberOfLines}
       imageHeight={imageHeight}
+      hideSeller={hideSeller}
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}

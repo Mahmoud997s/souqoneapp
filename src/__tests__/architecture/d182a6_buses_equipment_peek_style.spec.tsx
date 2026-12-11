@@ -314,7 +314,7 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
   })
 
   describe('1. Five-Card Same-Size Proof: CarCard, ServiceCard, PartCard, BusCard & EquipCard (Width & 250pt Height)', () => {
-    it('renders all 5 Home card types with identical peek width constant and identical 250pt total height (133 image + 115 compact body + 2 borders)', async () => {
+    it('renders all 5 Home card types with identical peek width constant and identical 250pt total height (170 image + 78 compact body + 2 borders)', async () => {
       const peekWidth = getPeekCardWidth(SW)
       expect(peekWidth).toBe(Math.round(SW * CARS_PEEK_WIDTH_RATIO))
       expect(getPeekCardWidth(360)).toBe(288)
@@ -416,22 +416,22 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
       expect(busDims).toEqual(carDims)
       expect(equipDims).toEqual(carDims)
 
-      // Explicit numeric proof: 133 image + 115 compact body + 2 borders = 250pt
+      // Explicit numeric proof: 170 image + 78 compact body + 2 borders = 250pt
       expect(carDims.rootWidth).toBe('100%')
-      expect(carDims.imageContainerHeight).toBe(133)
+      expect(carDims.imageContainerHeight).toBe(170)
       expect(carDims.detailsPaddingTop).toBe(7)
-      expect(carDims.detailsPaddingBottom).toBe(5)
-      expect(carDims.staticBodyHeight).toBe(115)
+      expect(carDims.detailsPaddingBottom).toBe(7)
+      expect(carDims.staticBodyHeight).toBe(78)
       expect(carDims.borderWidth).toBe(1)
       expect(carDims.totalStaticHeight).toBe(250)
       expect(carDims.borderRadius).toBe(CardSystem.radius.outer)
 
-      expect(busDims.imageContainerHeight).toBe(133)
-      expect(busDims.staticBodyHeight).toBe(115)
+      expect(busDims.imageContainerHeight).toBe(170)
+      expect(busDims.staticBodyHeight).toBe(78)
       expect(busDims.totalStaticHeight).toBe(250)
 
-      expect(equipDims.imageContainerHeight).toBe(133)
-      expect(equipDims.staticBodyHeight).toBe(115)
+      expect(equipDims.imageContainerHeight).toBe(170)
+      expect(equipDims.staticBodyHeight).toBe(78)
       expect(equipDims.totalStaticHeight).toBe(250)
     })
 
@@ -456,34 +456,34 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
       const busDefaultDims = measureRenderedPeekCard(roots[0] as never, details[0] as never)
       expect(busDefaultDims.rootWidth).toBe(SW * 0.6)
       expect(busDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
-      expect(busDefaultDims.detailsPaddingTop).toBe(8)
-      expect(busDefaultDims.detailsPaddingBottom).toBe(6)
-      expect(busDefaultDims.staticBodyHeight).toBe(121)
+      expect(busDefaultDims.detailsPaddingTop).toBe(10)
+      expect(busDefaultDims.detailsPaddingBottom).toBe(10)
+      expect(busDefaultDims.staticBodyHeight).toBe(119)
 
       const equipDefaultDims = measureRenderedPeekCard(roots[1] as never, details[1] as never)
       expect(equipDefaultDims.rootWidth).toBe(SW * 0.6)
       expect(equipDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
-      expect(equipDefaultDims.detailsPaddingTop).toBe(8)
-      expect(equipDefaultDims.detailsPaddingBottom).toBe(6)
-      expect(equipDefaultDims.staticBodyHeight).toBe(121)
+      expect(equipDefaultDims.detailsPaddingTop).toBe(10)
+      expect(equipDefaultDims.detailsPaddingBottom).toBe(10)
+      expect(equipDefaultDims.staticBodyHeight).toBe(119)
 
       // 2. Landing / Search / My Listings fullWidth card (fullWidth=true, imageHeight=undefined, compactBody=false):
       const busFullDims = measureRenderedPeekCard(roots[2] as never, details[2] as never)
       expect(busFullDims.rootWidth).toBe('100%')
       expect(busFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(busFullDims.staticBodyHeight).toBe(121)
-      expect(busFullDims.totalStaticHeight).toBe(303)
+      expect(busFullDims.staticBodyHeight).toBe(119)
+      expect(busFullDims.totalStaticHeight).toBe(301)
 
       const equipFullDims = measureRenderedPeekCard(roots[3] as never, details[3] as never)
       expect(equipFullDims.rootWidth).toBe('100%')
       expect(equipFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(equipFullDims.staticBodyHeight).toBe(121)
-      expect(equipFullDims.totalStaticHeight).toBe(303)
+      expect(equipFullDims.staticBodyHeight).toBe(119)
+      expect(equipFullDims.totalStaticHeight).toBe(301)
     })
   })
 
   describe('2. HomeScreen Integration: All 5 Sections (Cars, Services, Parts, Buses, Equipment) in Peek Mode & Skeleton Parity', () => {
-    it('renders all 5 Home sections in peek mode (80% width, 6pt gap, 20pt leading inset, dots, depth, 133pt image, compact 115pt body = 250pt total)', async () => {
+    it('renders all 5 Home sections in peek mode (80% width, 6pt gap, 20pt leading inset, dots, depth, 170pt image, compact 78pt body = 250pt total)', async () => {
       const { getAllByTestId } = await render(
         <QueryClientProvider client={queryClient}>
           <HomeScreen />
@@ -513,7 +513,7 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
       const depthSlot0Nodes = getAllByTestId('card-slot-0-depth')
       expect(depthSlot0Nodes).toHaveLength(5)
 
-      // All 10 rendered cards (2 per section across 5 sections) have 133pt image + 115pt compact body + 2pt border = 250pt:
+      // All 10 rendered cards (2 per section across 5 sections) have 170pt image + 78pt compact body + 2pt border = 250pt:
       const cardRoots = getAllByTestId('listing-card-root')
       const cardDetails = getAllByTestId('listing-card-details')
       expect(cardRoots).toHaveLength(10)
@@ -526,7 +526,7 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
         )
         expect(dims.rootWidth).toBe('100%')
         expect(dims.imageContainerHeight).toBe(CARS_PEEK_IMAGE_HEIGHT)
-        expect(dims.staticBodyHeight).toBe(115)
+        expect(dims.staticBodyHeight).toBe(78)
         expect(dims.totalStaticHeight).toBe(250)
       }
     })
@@ -572,18 +572,18 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
         expect(secSlot2.left).toBe(leadingInset + 2 * peekStep)
       }
 
-      // All 15 skeletons (5 sections * 3 skeletons) use compactBody (115pt body + 133pt image + 2pt border = 250pt):
+      // All 15 skeletons (5 sections * 3 skeletons) use compactBody (78pt body + 170pt image + 2pt border = 250pt):
       const skeletonBodies = getAllByTestId('skeleton-card-body')
       expect(skeletonBodies).toHaveLength(15)
 
       const staticSkeletonBodyCompact = computeStaticSkeletonBodyHeight(skeletonCardStyles, true)
-      expect(staticSkeletonBodyCompact).toBe(115)
+      expect(staticSkeletonBodyCompact).toBe(78)
       expect(CARS_PEEK_IMAGE_HEIGHT + staticSkeletonBodyCompact + 2).toBe(250)
 
       for (let skelIdx = 0; skelIdx < 15; skelIdx++) {
         const bodyFlat = StyleSheet.flatten(skeletonBodies[skelIdx].props.style)
         expect(bodyFlat.paddingTop).toBe(7)
-        expect(bodyFlat.paddingBottom).toBe(5)
+        expect(bodyFlat.paddingBottom).toBe(7)
       }
     })
   })

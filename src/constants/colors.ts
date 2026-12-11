@@ -61,6 +61,7 @@ export const Colors = {
   primarySoft14: 'rgba(0, 156, 181, 0.14)',
   primarySoft15: 'rgba(0, 156, 181, 0.15)',
   primarySoft25: 'rgba(0, 156, 181, 0.25)',
+  primarySoft28: 'rgba(0, 156, 181, 0.28)', // card quick chat button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
   primaryHex12:  '#009CB512',
   primaryHex14:  '#009CB514',
@@ -117,6 +118,10 @@ export const Colors = {
   scrimDark35:   'rgba(0, 0, 0, 0.35)',
   scrimDark40:   'rgba(0, 0, 0, 0.40)',
   scrimDark50:   'rgba(0, 0, 0, 0.50)',
+  // Card image shade (stage 3 card look): clear at the top, dark under the price.
+  scrimDark00:   'rgba(0, 0, 0, 0)',
+  scrimDark55:   'rgba(0, 0, 0, 0.55)',
+  scrimDark85:   'rgba(0, 0, 0, 0.85)',
   navyDarkSoft85:'rgba(25, 36, 53, 0.85)',
   emeraldBrightSoft10: 'rgba(22, 163, 74, 0.10)',
   emeraldBrightSoft25: 'rgba(22, 163, 74, 0.25)',

@@ -146,20 +146,16 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     expect(driverWash.backgroundColor).toBe(CardSystem.glass.negotiableTint)
     expect(driverWash.borderColor).toBe(CardSystem.glass.negotiableBorderColor)
 
+    // 4. Stage 3 look: price and "negotiable" sit on the photo as plain text, so they mount no glass and no wash
     expect(rendered.queryByTestId('listing-card-negotiable-pill-glass-liquid')).toBeNull()
-    const negWash = rendered.getByTestId('listing-card-negotiable-pill-layered-wash')
-    const negWashStyle = StyleSheet.flatten(negWash.props.style)
-    expect(negWashStyle.backgroundColor).toBe(CardSystem.glass.negotiableTint)
-    expect(negWashStyle.borderColor).toBe(CardSystem.glass.negotiableBorderColor)
-
+    expect(rendered.queryByTestId('listing-card-negotiable-pill-layered-wash')).toBeNull()
     expect(rendered.queryByTestId('listing-card-price-pill-glass-liquid')).toBeNull()
-    const priceWash = rendered.getByTestId('listing-card-price-pill-layered-wash')
-    const priceWashStyle = StyleSheet.flatten(priceWash.props.style)
-    expect(priceWashStyle.backgroundColor).toBe(CardSystem.glass.negotiableTint)
-    expect(priceWashStyle.borderColor).toBe(CardSystem.glass.negotiableBorderColor)
+    expect(rendered.queryByTestId('listing-card-price-pill-layered-wash')).toBeNull()
+    expect(rendered.getByTestId('listing-card-price').props.children).toBe('28,500 ر.ع')
+    expect(rendered.getByTestId('listing-card-negotiable')).toBeTruthy()
   })
 
-  it('(b) with constant true (via pillNativeGlass={true} prop override AND via CARD_PILL_NATIVE_GLASS = true), restores per-pill native GlassSurface (7 total, still no card surface)', async () => {
+  it('(b) with constant true (via pillNativeGlass={true} prop override AND via CARD_PILL_NATIVE_GLASS = true), restores per-pill native GlassSurface (5 total, still no card surface)', async () => {
     // 1. Prop override verification
     const renderedProp = await render(
       <ListingCardBase
@@ -176,14 +172,15 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     )
     await act(async () => {})
 
-    // 0 card surface + 1 extra glass pill + 4 spec pills + 1 negotiable pill + 1 price pill = 7 native GlassViews
-    expect(renderedProp.getAllByTestId('mock-native-glass-view')).toHaveLength(7)
+    // 0 card surface + 1 extra glass pill + 4 spec pills = 5 native GlassViews
+    // (stage 3: price and "negotiable" moved onto the photo and are no longer pills)
+    expect(renderedProp.getAllByTestId('mock-native-glass-view')).toHaveLength(5)
     expect(renderedProp.queryByTestId('listing-card-surface-glass-liquid')).toBeNull()
     expect(renderedProp.getByTestId('listing-card-pill-model-glass-liquid')).toBeTruthy()
     expect(renderedProp.getByTestId('listing-card-pill-driver-glass-liquid')).toBeTruthy()
     expect(renderedProp.queryByTestId('listing-card-pill-remaining-glass-liquid')).toBeNull()
-    expect(renderedProp.getByTestId('listing-card-negotiable-pill-glass-liquid')).toBeTruthy()
-    expect(renderedProp.getByTestId('listing-card-price-pill-glass-liquid')).toBeTruthy()
+    expect(renderedProp.queryByTestId('listing-card-negotiable-pill-glass-liquid')).toBeNull()
+    expect(renderedProp.queryByTestId('listing-card-price-pill-glass-liquid')).toBeNull()
     await cleanup()
 
     // 2. Exported constant switch verification (flipping CARD_PILL_NATIVE_GLASS to true)
@@ -203,7 +200,7 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
       )
       await act(async () => {})
 
-      expect(renderedConst.getAllByTestId('mock-native-glass-view')).toHaveLength(7)
+      expect(renderedConst.getAllByTestId('mock-native-glass-view')).toHaveLength(5)
     } finally {
       ;(CardSystemModule as { CARD_PILL_NATIVE_GLASS: boolean }).CARD_PILL_NATIVE_GLASS = false
     }
@@ -229,12 +226,6 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     const nonNativeModelWrap = StyleSheet.flatten(
       renderedNonNative.getByTestId('listing-card-pill-wrap-model').props.style
     )
-    const nonNativeNegWrap = StyleSheet.flatten(
-      renderedNonNative.getByTestId('listing-card-negotiable-pill-wrap').props.style
-    )
-    const nonNativePriceWrap = StyleSheet.flatten(
-      renderedNonNative.getByTestId('listing-card-price-pill-wrap').props.style
-    )
     await cleanup()
 
     const renderedNative = await render(
@@ -244,16 +235,8 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     const nativeModelWrap = StyleSheet.flatten(
       renderedNative.getByTestId('listing-card-pill-wrap-model').props.style
     )
-    const nativeNegWrap = StyleSheet.flatten(
-      renderedNative.getByTestId('listing-card-negotiable-pill-wrap').props.style
-    )
-    const nativePriceWrap = StyleSheet.flatten(
-      renderedNative.getByTestId('listing-card-price-pill-wrap').props.style
-    )
 
     expect(nonNativeModelWrap).toEqual(nativeModelWrap)
-    expect(nonNativeNegWrap).toEqual(nativeNegWrap)
-    expect(nonNativePriceWrap).toEqual(nativePriceWrap)
 
     // React.memo comparator keeps working
     expect(areListingCardBasePropsEqual(baseProps, { ...baseProps })).toBe(true)

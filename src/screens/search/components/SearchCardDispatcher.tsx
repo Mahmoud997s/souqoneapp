@@ -12,6 +12,8 @@ import {
 interface SearchCardDispatcherProps {
   item: SearchHit
   glassSupport?: GlassSupport
+  /** Only the search screen passes this: its cards hide the seller's photo and name. */
+  hideSeller?: boolean
 }
 
 /** Unknown raw types already reported in this JS session (dev-only, one log per type). */
@@ -32,6 +34,7 @@ function reportUnknownType(item: SearchHit): void {
 export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
   item,
   glassSupport,
+  hideSeller = false,
 }: SearchCardDispatcherProps) {
   const { width: windowWidth } = useWindowDimensions()
   const entityType = React.useMemo(() => resolveSearchHitType(item), [item])
@@ -53,5 +56,11 @@ export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
     router.push(config.detailRoute(id) as Href)
   }
 
-  return config.renderCard({ item: mappedItem, onPress: handlePress, glassSupport, windowWidth })
+  return config.renderCard({
+    item: mappedItem,
+    onPress: handlePress,
+    glassSupport,
+    windowWidth,
+    hideSeller,
+  })
 })

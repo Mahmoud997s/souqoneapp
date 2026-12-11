@@ -5,7 +5,7 @@ const { width: SW } = Dimensions.get('window')
 
 export const CARS_PEEK_WIDTH_RATIO = 0.80
 export const CARS_PEEK_GAP = 6
-export const CARS_PEEK_IMAGE_HEIGHT = 133
+export const CARS_PEEK_IMAGE_HEIGHT = 170
 
 export const getPeekCardWidth = (screenWidth: number = SW): number =>
   Math.round(screenWidth * CARS_PEEK_WIDTH_RATIO)
@@ -18,7 +18,7 @@ export const getPeekLeadingInset = (): number => Spacing.space5
 export const getPeekLeftRemainder = (screenWidth: number = SW): number =>
   screenWidth - getPeekLeadingInset() - getPeekCardWidth(screenWidth) - CARS_PEEK_GAP
 
-export const PEEK_COMPACT_BODY_HEIGHT = 115
+export const PEEK_COMPACT_BODY_HEIGHT = 78
 export const PEEK_CARD_BORDER_HEIGHT = 2
 export const MY_LISTINGS_OWNER_ACTIONS_HEIGHT = 92
 
