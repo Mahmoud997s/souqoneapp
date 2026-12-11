@@ -10,7 +10,7 @@ import type {
   OperatorPendingDeletionView,
   OperatorRatesView,
 } from '../../types/operatorDetailViewModel.types'
-import type { LocationView, SellerView } from '../../types/listingDetail.types'
+import type { SellerView } from '../../types/listingDetail.types'
 import type { EquipmentType } from '../../types/equipment.types'
 import {
   getOperatorTypeLabel,
@@ -26,42 +26,7 @@ import {
   parseDecimal,
 } from './formatters'
 import { stripMarkdown } from './stripMarkdown'
-
-/**
- * Maps location details from governorate/wilaya refs or fallback fields.
- */
-function mapLocation(raw: OperatorDetailApi): LocationView {
-  const governorateName = raw.governorateRef?.nameAr || raw.governorate || undefined
-  const wilayaName = raw.wilayaRef?.nameAr || raw.city || undefined
-
-  let fullLocationText = 'سلطنة عُمان'
-  if (governorateName && wilayaName) {
-    if (governorateName === wilayaName) {
-      fullLocationText = governorateName
-    } else {
-      fullLocationText = `${governorateName}، ${wilayaName}`
-    }
-  } else if (governorateName) {
-    fullLocationText = governorateName
-  } else if (wilayaName) {
-    fullLocationText = wilayaName
-  }
-
-  const hasCoords =
-    typeof raw.latitude === 'number' &&
-    typeof raw.longitude === 'number' &&
-    !isNaN(raw.latitude) &&
-    !isNaN(raw.longitude)
-
-  return {
-    governorateName,
-    wilayaName,
-    fullLocationText,
-    hasCoordinates: hasCoords,
-    latitude: hasCoords ? (raw.latitude as number) : undefined,
-    longitude: hasCoords ? (raw.longitude as number) : undefined,
-  }
-}
+import { mapDetailLocation } from './mapDetailLocation'
 
 /**
  * Maps seller info into a safe UI view model.
@@ -254,7 +219,7 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
   const certifications = mapCertifications(raw.certifications)
   const rates = mapRates(raw)
   const seller = mapSeller(raw.user)
-  const location = mapLocation(raw)
+  const location = mapDetailLocation(raw)
   const pendingDeletion = mapPendingDeletion(raw.pendingDeletionRequest)
 
   const postedAtLabel = formatRelativeTimeAr(raw.createdAt)

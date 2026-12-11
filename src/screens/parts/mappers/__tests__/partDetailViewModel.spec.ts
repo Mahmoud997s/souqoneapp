@@ -2,9 +2,9 @@ import {
   mapPartDetailViewModel,
   formatPartYearRange,
   mapPartImages,
-  mapPartLocation,
   mapPartSeller,
 } from '../partDetailViewModel'
+import { mapDetailLocation } from '../../../../utils/listing-detail/mapDetailLocation'
 
 describe('partDetailViewModel', () => {
   const FIXED_NOW = new Date('2026-10-27T10:00:00.000Z')
@@ -65,9 +65,9 @@ describe('partDetailViewModel', () => {
     })
   })
 
-  describe('mapPartLocation', () => {
+  describe('mapDetailLocation (part detail)', () => {
     it('combines governorate and wilaya when both exist', () => {
-      const loc = mapPartLocation({
+      const loc = mapDetailLocation({
         governorate: 'مسقط',
         city: 'السيب',
       })
@@ -77,7 +77,7 @@ describe('partDetailViewModel', () => {
     })
 
     it('uses governorateName when governorate equals wilaya', () => {
-      const loc = mapPartLocation({
+      const loc = mapDetailLocation({
         governorate: 'مسقط',
         city: 'مسقط',
       })
@@ -85,7 +85,7 @@ describe('partDetailViewModel', () => {
     })
 
     it('prefers governorateRef and wilayaRef when present', () => {
-      const loc = mapPartLocation({
+      const loc = mapDetailLocation({
         governorateRef: { nameAr: 'ظفار' },
         wilayaRef: { nameAr: 'صلالة' },
       })
@@ -93,16 +93,16 @@ describe('partDetailViewModel', () => {
     })
 
     it('falls back to "سلطنة عُمان" when location is missing', () => {
-      const loc = mapPartLocation({})
+      const loc = mapDetailLocation({})
       expect(loc.fullLocationText).toBe('سلطنة عُمان')
     })
 
     it('detects valid coordinates correctly', () => {
-      const locValid = mapPartLocation({ latitude: 23.588, longitude: 58.3829 })
+      const locValid = mapDetailLocation({ latitude: 23.588, longitude: 58.3829 })
       expect(locValid.hasCoordinates).toBe(true)
       expect(locValid.latitude).toBe(23.588)
 
-      const locZero = mapPartLocation({ latitude: 0, longitude: 0 })
+      const locZero = mapDetailLocation({ latitude: 0, longitude: 0 })
       expect(locZero.hasCoordinates).toBe(false)
     })
   })
