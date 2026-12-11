@@ -16,15 +16,11 @@ import { normalizeSearchEnvelope } from '../../../hooks/useSearchLogic'
 import { searchQueryKeys } from '../../../hooks/searchQueryKeys'
 import { parseListEnvelope } from '../../../utils/parseListEnvelope'
 import { ALL_SEARCH_TAB_ID, entityTypeForTab, supportsSearchFilter, type SearchTabId } from '../searchTypes'
+import { LISTING_CONDITION_OPTIONS } from '../../../constants/conditions'
 
 export const PRICE_RANGE_ERROR = 'الحد الأدنى لا يمكن أن يكون أكبر من الحد الأعلى'
 
-export const SEARCH_CONDITION_OPTIONS = [
-  { value: 'ALL', label: 'الكل' },
-  { value: 'NEW', label: 'جديد' },
-  { value: 'LIKE_NEW', label: 'شبه جديد' },
-  { value: 'USED', label: 'مستعمل' },
-] as const
+export const SEARCH_CONDITION_OPTIONS = [{ value: 'ALL', label: 'الكل' }, ...LISTING_CONDITION_OPTIONS] as const
 
 export const SEARCH_LISTING_TYPE_OPTIONS = [
   { value: 'ALL', label: 'الكل' },

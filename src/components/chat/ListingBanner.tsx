@@ -10,6 +10,7 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
+import { getListingConditionLabel } from '../../constants/conditions'
 import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
 import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
 
@@ -108,12 +109,6 @@ const PILL_STYLES: Record<string, { label: string; bg: string; text: string }> =
   UNAVAILABLE: { label: 'غير متاح', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
 }
 
-const COND_LABELS: Record<string, string> = {
-  NEW: 'جديد',
-  LIKE_NEW: 'شبه جديد',
-  USED: 'مستعمل',
-}
-
 export const ListingBanner: React.FC<ListingBannerProps> = ({
   listing,
   entityType,
@@ -146,8 +141,9 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
   const metaParts: string[] = []
   if (listing.year) {
     metaParts.push(String(listing.year))
-  } else if (listing.condition && COND_LABELS[listing.condition]) {
-    metaParts.push(COND_LABELS[listing.condition])
+  } else {
+    const conditionLabel = listing.condition ? getListingConditionLabel(listing.condition) : undefined
+    if (conditionLabel) metaParts.push(conditionLabel)
   }
   if (listing.governorate) {
     metaParts.push(listing.governorate)

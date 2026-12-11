@@ -1,5 +1,6 @@
 import type { Ionicons } from '@expo/vector-icons'
 import { OMAN_GOVERNORATES_INDEXED } from '../../constants/locations'
+import { getListingConditionLabel } from '../../constants/conditions'
 import {
   ALL_SEARCH_TAB_ID,
   SEARCH_TYPES,
@@ -32,12 +33,6 @@ export interface SearchActiveCriteria {
   governorateId?: number
   wilayaId?: number
   wilayaName?: string
-}
-
-const CONDITION_LABELS: Record<string, string> = {
-  NEW: 'جديد',
-  LIKE_NEW: 'شبه جديد',
-  USED: 'مستعمل',
 }
 
 const LISTING_TYPE_LABELS: Record<string, string> = {
@@ -89,7 +84,7 @@ export function buildSearchActiveChips({
     chips.push({ key: 'maxPrice', label: `إلى ${maxPrice} ر.ع` })
   }
   if (condition && condition !== 'ALL' && supportsSearchFilter(category, 'condition')) {
-    chips.push({ key: 'condition', label: `الحالة: ${CONDITION_LABELS[condition] || condition}` })
+    chips.push({ key: 'condition', label: `الحالة: ${getListingConditionLabel(condition) ?? condition}` })
   }
   if (listingType && listingType !== 'ALL' && supportsSearchFilter(category, 'listingType')) {
     chips.push({ key: 'listingType', label: LISTING_TYPE_LABELS[listingType] || listingType })
