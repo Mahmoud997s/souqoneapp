@@ -1,21 +1,32 @@
-import { labelOrValue } from '../utils/cardSpecs'
+import { CONDITION_TYPES } from './cars'
+import { BUS_CONDITIONS } from './buses'
+import { PART_CONDITIONS, PART_CONDITION_LABELS } from './parts'
+import { EQUIPMENT_CONDITIONS, EQUIPMENT_CARD_CONDITION_LABELS } from './equipment'
+
+export interface ConditionOption {
+  value: string
+  label: string
+}
+
+export type ConditionSection = 'cars' | 'buses' | 'parts' | 'equipment'
 
 /**
- * The short condition words that search and chat share: the search filter options,
- * the active search chip and the chat listing banner.
+ * Each section's conditions: the codes its own form offers, in the form's order,
+ * with the short words its cards use. Search filters and chips read this.
  */
-export const LISTING_CONDITION_OPTIONS = [
-  { value: 'NEW', label: 'جديد' },
-  { value: 'LIKE_NEW', label: 'شبه جديد' },
-  { value: 'USED', label: 'مستعمل' },
-] as const
+export const SECTION_CONDITION_OPTIONS: Record<ConditionSection, readonly ConditionOption[]> = {
+  cars: CONDITION_TYPES,
+  buses: BUS_CONDITIONS.map(({ id, label }) => ({ value: id, label })),
+  parts: PART_CONDITIONS.map(({ id }) => ({ value: id, label: PART_CONDITION_LABELS[id] })),
+  equipment: EQUIPMENT_CONDITIONS.map(({ id }) => ({ value: id, label: EQUIPMENT_CARD_CONDITION_LABELS[id] })),
+}
 
-const LISTING_CONDITION_LABELS: Record<string, string> = Object.fromEntries(
-  LISTING_CONDITION_OPTIONS.map((option) => [option.value, option.label]),
-)
+/** A section's short word for a condition code, or undefined when the section has no such condition. */
+export function getSectionConditionLabel(section: ConditionSection, code: string): string | undefined {
+  return SECTION_CONDITION_OPTIONS[section].find((option) => option.value === code)?.label
+}
 
-/** Condition code -> its short word, or undefined when the code has none. */
+/** Condition code -> its short word on the chat banner (new, like new, used), or undefined. */
 export function getListingConditionLabel(code: string): string | undefined {
-  const label = labelOrValue(LISTING_CONDITION_LABELS, code)
-  return label === code ? undefined : label
+  return getSectionConditionLabel('cars', code)
 }

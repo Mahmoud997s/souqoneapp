@@ -19,6 +19,7 @@ import {
   type SearchTabId,
 } from '../screens/search/searchTypes'
 import { buildSearchActiveChips, type SearchChipKey } from '../screens/search/searchActiveChips'
+import { searchConditionFor } from '../screens/search/searchConditions'
 
 export interface SearchSection {
   entityType: SearchEntityType
@@ -125,7 +126,7 @@ export function useSearchLogic() {
   // Numeric, Condition, ListingType & Location Filters from URL params or local state
   const minPrice = params.minPrice ? Number(params.minPrice) : undefined
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined
-  const condition = params.condition as string | undefined
+  const condition = searchConditionFor(category, params.condition as string | undefined)
   const listingType = params.listingType as string | undefined
   const governorateId = params.governorateId ? Number(params.governorateId) : undefined
   const wilayaId =
@@ -164,7 +165,7 @@ export function useSearchLogic() {
       category !== ALL_SEARCH_TAB_ID ||
       minPrice !== undefined ||
       maxPrice !== undefined ||
-      (condition && condition !== 'ALL' && supportsSearchFilter(category, 'condition')) ||
+      condition !== undefined ||
       (listingType && listingType !== 'ALL' && supportsSearchFilter(category, 'listingType')) ||
       governorateId !== undefined
     )
@@ -242,7 +243,7 @@ export function useSearchLogic() {
       if (maxPrice !== undefined) {
         searchParams.maxPrice = maxPrice
       }
-      if (condition && condition !== 'ALL' && supportsSearchFilter(category, 'condition')) {
+      if (condition) {
         searchParams.condition = condition
       }
       if (listingType && listingType !== 'ALL' && supportsSearchFilter(category, 'listingType')) {

@@ -168,6 +168,35 @@ describe('SearchFiltersSheet (D-451 §4)', () => {
     })
   })
 
+  it('parts offers the part conditions: new, used and refurbished, with no like-new', async () => {
+    await renderSheet('parts', EMPTY_SEARCH_FILTER_DRAFT)
+    expect(screen.getByText('جديد')).toBeTruthy()
+    expect(screen.getByText('مستعمل')).toBeTruthy()
+    expect(screen.getByText('مجدد')).toBeTruthy()
+    expect(screen.queryByText('شبه جديد')).toBeNull()
+  })
+
+  it('equipment offers the equipment condition words', async () => {
+    await renderSheet('equipment', EMPTY_SEARCH_FILTER_DRAFT)
+    for (const word of ['جديدة', 'شبه جديدة', 'مستعملة', 'تحتاج صيانة بسيطة', 'حالة متوسطة', 'للصيانة أو قطع غيار']) {
+      expect(screen.getByText(word)).toBeTruthy()
+    }
+    expect(screen.queryByText('جديد')).toBeNull()
+  })
+
+  it('«الكل» offers only the conditions every section has: new and used', async () => {
+    await renderSheet('all', EMPTY_SEARCH_FILTER_DRAFT)
+    expect(screen.getByText('جديد')).toBeTruthy()
+    expect(screen.getByText('مستعمل')).toBeTruthy()
+    expect(screen.queryByText('شبه جديد')).toBeNull()
+  })
+
+  it('the count probe drops a condition the section does not have', async () => {
+    await renderSheet('parts', { ...EMPTY_SEARCH_FILTER_DRAFT, condition: 'LIKE_NEW' })
+    await waitFor(() => expect(searchApi.search).toHaveBeenCalled())
+    expect((searchApi.search as jest.Mock).mock.calls[0][0]).not.toHaveProperty('condition')
+  })
+
   it('hides listingType and condition on unsupported verticals (buses/services)', async () => {
     await renderSheet('buses', EMPTY_SEARCH_FILTER_DRAFT)
     expect(screen.queryByText('نوع الإعلان')).toBeNull()

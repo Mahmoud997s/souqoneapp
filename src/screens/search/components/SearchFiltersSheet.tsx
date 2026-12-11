@@ -16,11 +16,9 @@ import { normalizeSearchEnvelope } from '../../../hooks/useSearchLogic'
 import { searchQueryKeys } from '../../../hooks/searchQueryKeys'
 import { parseListEnvelope } from '../../../utils/parseListEnvelope'
 import { ALL_SEARCH_TAB_ID, entityTypeForTab, supportsSearchFilter, type SearchTabId } from '../searchTypes'
-import { LISTING_CONDITION_OPTIONS } from '../../../constants/conditions'
+import { searchConditionFor, searchConditionOptions } from '../searchConditions'
 
 export const PRICE_RANGE_ERROR = 'الحد الأدنى لا يمكن أن يكون أكبر من الحد الأعلى'
-
-export const SEARCH_CONDITION_OPTIONS = [{ value: 'ALL', label: 'الكل' }, ...LISTING_CONDITION_OPTIONS] as const
 
 export const SEARCH_LISTING_TYPE_OPTIONS = [
   { value: 'ALL', label: 'الكل' },
@@ -116,9 +114,8 @@ export function buildSearchCountProbeParams(
   const max = toNumber(draft.maxPrice)
   if (min !== undefined) params.minPrice = min
   if (max !== undefined) params.maxPrice = max
-  if (draft.condition && draft.condition !== 'ALL' && supportsSearchFilter(context.category, 'condition')) {
-    params.condition = draft.condition
-  }
+  const condition = searchConditionFor(context.category, draft.condition)
+  if (condition) params.condition = condition
   if (draft.listingType && draft.listingType !== 'ALL' && supportsSearchFilter(context.category, 'listingType')) {
     params.listingType = draft.listingType
   }
@@ -170,7 +167,8 @@ export function SearchFiltersSheet({
     govIdNum && Number.isFinite(govIdNum) ? govIdNum : undefined,
     visible
   )
-  const showCondition = supportsSearchFilter(category, 'condition')
+  const conditionOptions = [{ value: 'ALL', label: 'الكل' }, ...searchConditionOptions(category)]
+  const showCondition = conditionOptions.length > 1
   const showListingType = supportsSearchFilter(category, 'listingType')
 
   const selectGovernorate = (nextGovId: string) => {
@@ -286,7 +284,7 @@ export function SearchFiltersSheet({
         {showCondition ? (
           <FilterSection title="الحالة">
             <View style={s.chipsRow}>
-              {SEARCH_CONDITION_OPTIONS.map((option) => (
+              {conditionOptions.map((option) => (
                 <FilterChip
                   key={option.value}
                   label={option.label}
