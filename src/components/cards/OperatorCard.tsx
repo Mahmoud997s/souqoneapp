@@ -17,16 +17,16 @@ import { CardSystem, getHomeStandardCardWidth } from '../../constants/cardSystem
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { getOperatorTypeLabel, getEquipmentTypeLabel } from '../../utils/equipment-mappers'
-import { getListingLocationText } from '../../utils/listingLocation'
 import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
 import { OperatorCardHeader } from './operator/OperatorCardHeader'
 import { OperatorCardChips } from './operator/OperatorCardChips'
 import { OperatorCardActions } from './operator/OperatorCardActions'
 import { buildOperatorChips } from './operator/buildOperatorChips'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 export interface OperatorCardProps {
-  item: any
+  item: UnifiedCardItem
   onPress?: () => void
   maxChips?: number
   actionMenu?: React.ReactNode
@@ -54,52 +54,31 @@ function OperatorCardContent({
   fullWidth = true,
   compactBody = false,
 }: OperatorCardProps) {
-  const raw = item.raw || item
-  const user = item.user || raw.user
-  const operatorId = String(item.id || raw?.id || '')
+  const operatorId = String(item.id || '')
+  const name = item.sellerName || item.title || 'مشغل في سوق ون'
+  const userAvatar = item.profileImageUrl || item.sellerAvatarUrl
+  const images = item.images ?? []
+  const isVerified = Boolean(item.isVerified)
+  const isOnline = Boolean(item.isOnline)
 
-  const name =
-    user?.displayName ||
-    user?.username ||
-    item.title ||
-    raw.title ||
-    'مشغل في سوق ون'
+  const locationDisplay = item.governorate || 'سلطنة عمان'
 
-  const userAvatar = item.avatar || item.profileImageUrl || raw?.profileImageUrl || user?.avatarUrl || raw?.user?.avatarUrl || item.avatarUrl
-  const images: string[] = Array.isArray(item.images)
-    ? item.images
-    : Array.isArray(raw?.images)
-    ? raw.images
-    : []
-  const isVerified = Boolean(item.isVerified ?? raw?.isVerified ?? user?.isVerified ?? false)
-  const isOnline = Boolean((raw?.isOnline ?? item.isOnline ?? user?.isOnline) === true)
-
-  const locationDisplay = getListingLocationText(item) || 'سلطنة عمان'
-
-  const operatorType = raw?.operatorType || item.operatorType
+  const operatorType = item.operatorType
   const operatorTypeLabel = operatorType ? getOperatorTypeLabel(operatorType) : null
 
-  const experienceYearsNum = Number(raw?.experienceYears ?? item.experienceYears ?? 0)
+  const experienceYearsNum = item.experienceYears ?? 0
   const experienceText =
     experienceYearsNum > 0
       ? `${experienceYearsNum} سنوات خبرة`
       : null
 
-  const rawEquip: string[] = raw?.equipmentTypes || item.equipmentTypes || []
-  const equipmentTags = rawEquip.length > 0
-    ? rawEquip.map((t) => getEquipmentTypeLabel(t))
-    : []
+  const equipmentTags = (item.equipmentTypes ?? []).map((t) => getEquipmentTypeLabel(t))
 
-  const certificationsList: unknown[] = Array.isArray(raw?.certifications)
-    ? raw.certifications
-    : Array.isArray(item.certifications)
-    ? item.certifications
-    : []
-  const certsCount = certificationsList.length
+  const certsCount = item.certificationCount ?? 0
   const hasCertifications = certsCount > 0
 
-  const averageRating = Number(raw?.averageRating ?? item.averageRating ?? 0)
-  const reviewCount = Number(raw?.reviewCount ?? item.reviewCount ?? 0)
+  const averageRating = item.averageRating ?? 0
+  const reviewCount = item.reviewCount ?? 0
 
   // Assemble chip badges using strict total budget (tighter cap for narrow slider slots)
   const effectiveMaxChips = compactBody ? Math.min(maxChips, 2) : maxChips
@@ -111,19 +90,13 @@ function OperatorCardContent({
     maxChips: effectiveMaxChips,
   })
 
-  // Price: daily rate first, then hourly rate, then priceText, then PRICE_ON_REQUEST
-  const dailyRate = Number(raw?.dailyRate ?? item.dailyRate ?? item.price ?? 0)
-  const hourlyRate = Number(raw?.hourlyRate ?? item.hourlyRate ?? 0)
-  const currency = item.currency || raw?.currency
-
-  let displayPrice = PRICE_ON_REQUEST
-  if (dailyRate > 0) {
-    displayPrice = `${formatPriceAmount(dailyRate, currency)} / يوم`
-  } else if (hourlyRate > 0) {
-    displayPrice = `${formatPriceAmount(hourlyRate, currency)} / ساعة`
-  } else if (item.priceText || raw?.priceText) {
-    displayPrice = item.priceText || raw.priceText
-  }
+  // The mapper picks the daily rate, then the hourly rate, and names the period in priceLabel.
+  const ratePeriod = item.priceLabel
+  const rate = item.price ?? 0
+  const displayPrice =
+    rate > 0 && ratePeriod
+      ? `${formatPriceAmount(rate, item.currency)} / ${ratePeriod}`
+      : item.priceText || PRICE_ON_REQUEST
 
   // Contact & Favorite actions (public mode only)
   const isOwnerMode = Boolean(actionMenu || ownerActions)
@@ -134,7 +107,7 @@ function OperatorCardContent({
     name
   )
 
-  const fav = useFavoriteToggle('OPERATOR_LISTING', operatorId, Boolean(item.isFavorite ?? raw?.isFavorite), {
+  const fav = useFavoriteToggle('OPERATOR_LISTING', operatorId, Boolean(item.isFavorite), {
     redirectPath: `/equipment/operators/${operatorId}`,
     title: name,
   })
@@ -159,13 +132,11 @@ function OperatorCardContent({
     fav.toggle()
   }
 
-  const isWhatsappEnabled = Boolean(
-    item.whatsappEnabled || raw?.whatsappEnabled || raw?.whatsapp || item.whatsapp
-  )
+  const isWhatsappEnabled = Boolean(item.whatsappEnabled)
 
-  const showStatsRow = certsCount > 0 || experienceYearsNum > 0 || averageRating > 0
-
-  const hasExplicitPrice = dailyRate > 0 || hourlyRate > 0 || Boolean(item.priceText || raw?.priceText)
+  // The mapper writes the "on request" text into priceText when there is no rate, so a mapped
+  // card always counts as having a price here and the price box keeps its coloured style.
+  const hasExplicitPrice = rate > 0 || Boolean(item.priceText)
   const operatorTypeIcon = getWatermarkIconName(operatorType)
 
   return (
@@ -246,7 +217,7 @@ function OperatorCardContent({
 /**
  * OperatorCard
  * Unified operator card component serving all contexts (browse, landing, search, my-listings).
- * Strict token-only styling (zero raw hex/rgba) with lightweight list performance (no GlassSurface/Svg).
+ * Strict token-only styling (no hex/rgba literals) with lightweight list performance (no GlassSurface/Svg).
  * The outer component only guards a missing item; the hooks live in OperatorCardContent.
  */
 function OperatorCardComponent(props: OperatorCardProps) {

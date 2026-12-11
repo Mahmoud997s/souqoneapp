@@ -4,9 +4,8 @@ import path from 'path'
 const ROOT = path.resolve(__dirname, '../../..')
 
 /**
- * The listing cards and the base card take the mapped card item (UnifiedCardItem), so a wrong
- * field name is a type error, not a blank line on a card. OperatorCard still takes `item: any`
- * until its own wrapper reads only the mapped item.
+ * The listing cards, the operator card and the base card take the mapped card item
+ * (UnifiedCardItem), so a wrong field name is a type error, not a blank line on a card.
  */
 const TYPED_CARD_FILES = [
   'src/components/cars/CarCard.tsx',
@@ -15,6 +14,7 @@ const TYPED_CARD_FILES = [
   'src/components/parts/PartCard.tsx',
   'src/components/services/ServiceCard.tsx',
   'src/components/ui/ListingCardBase.tsx',
+  'src/components/cards/OperatorCard.tsx',
   'src/components/cards/operator/OperatorCardActions.tsx',
   'src/components/cards/operator/OperatorCardHeader.tsx',
   'src/utils/cardItemHelpers.ts',
@@ -31,6 +31,11 @@ describe('Card files declare no any', () => {
       .filter(({ line }) => !line.startsWith('//') && !line.startsWith('*') && ANY_TYPE.test(line))
       .map(({ line, number }) => `${file}:${number}: ${line}`)
     expect(offenders).toEqual([])
+  })
+
+  it('the operator card takes the mapped card item', () => {
+    const source = fs.readFileSync(path.join(ROOT, 'src/components/cards/OperatorCard.tsx'), 'utf8')
+    expect(source).toMatch(/^\s*item: UnifiedCardItem$/m)
   })
 
   it('the base card takes the mapped card item', () => {

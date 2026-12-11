@@ -19,15 +19,12 @@ import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
 import { CardSystem } from '../../../constants/cardSystem'
 import { type GlassSupport } from '../../navigation/glassSupport'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
-import { OperatorListing } from '../../../types/equipment.types'
 import { UnifiedCardItem } from '../../../types/unified-card.types'
 
 export const OPERATOR_SWIPER_WIDTH_RATIO = 0.65
 
-export type OperatorHorizontalListItem =
-  | UnifiedCardItem
-  | OperatorListing
-  | { id: string; title: string; [key: string]: unknown }
+/** Operators come from useOperatorsInfinite, already mapped by mapOperatorToCard. */
+export type OperatorHorizontalListItem = UnifiedCardItem
 
 interface Props {
   title: string

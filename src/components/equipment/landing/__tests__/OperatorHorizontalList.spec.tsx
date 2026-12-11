@@ -4,6 +4,7 @@ import * as path from 'path'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { OperatorHorizontalList } from '../OperatorHorizontalList'
+import { mapOperatorToCard } from '../../../../utils/mappers'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -94,7 +95,7 @@ describe('OperatorHorizontalList (D-225)', () => {
     const realOperators = [
       { id: 'real-op-1', title: 'مشغل كرين محترف معتمد' },
       { id: 'real-op-2', title: 'سائق شاحنة ثقيلة' },
-    ]
+    ].map(mapOperatorToCard)
 
     const { getByTestId, getByText } = await renderWithClient(
       <OperatorHorizontalList

@@ -14,6 +14,7 @@ import {
 } from 'react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { OperatorCard } from './OperatorCard'
+import { mapOperatorToCard } from '../../utils/mappers'
 import { OperatorHorizontalList } from '../equipment/landing/OperatorHorizontalList'
 import { SearchCardDispatcher } from '../../screens/search/components/SearchCardDispatcher'
 import { Colors } from '../../constants/colors'
@@ -97,14 +98,14 @@ describe('OperatorCard', () => {
     governorate: 'مسقط',
     isVerified: true,
     whatsappEnabled: true,
-    avatar: 'https://example.com/avatar.jpg',
+    profileImageUrl: 'https://example.com/avatar.jpg',
   }
 
   describe('Public Mode', () => {
     it('always fills container width with width: 100% on the card root', async () => {
       const { getByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -116,7 +117,7 @@ describe('OperatorCard', () => {
     it('teeth check Part A: no Text inside the rendered OperatorCard has textAlign === "right"', async () => {
       const { toJSON } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -132,7 +133,7 @@ describe('OperatorCard', () => {
       const onPressMock = jest.fn()
       const { getByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} onPress={onPressMock} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} onPress={onPressMock} />
         </QueryClientProvider>
       )
 
@@ -144,7 +145,7 @@ describe('OperatorCard', () => {
     it('limits chips to maxChips and displays extra count badge', async () => {
       const { getByText, queryByText } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} maxChips={3} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} maxChips={3} />
         </QueryClientProvider>
       )
 
@@ -166,7 +167,7 @@ describe('OperatorCard', () => {
 
       const { getByText, queryByText } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={zeroRateItem} />
+          <OperatorCard item={mapOperatorToCard(zeroRateItem)} />
         </QueryClientProvider>
       )
 
@@ -178,7 +179,7 @@ describe('OperatorCard', () => {
     it('displays formatted daily rate when dailyRate is positive', async () => {
       const { getByText } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -188,7 +189,7 @@ describe('OperatorCard', () => {
     it('renders verified badge with accessibility label when isVerified is true', async () => {
       const { getByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -201,13 +202,13 @@ describe('OperatorCard', () => {
     it('renders fallback icon without crashing when avatar is missing', async () => {
       const noAvatarItem = {
         ...baseItem,
-        avatar: null,
+        profileImageUrl: null,
         user: { avatarUrl: null },
       }
 
       const { getByTestId, queryByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={noAvatarItem} />
+          <OperatorCard item={mapOperatorToCard(noAvatarItem)} />
         </QueryClientProvider>
       )
 
@@ -218,7 +219,7 @@ describe('OperatorCard', () => {
     it('renders call and whatsapp buttons with proper accessibility labels in public mode', async () => {
       const { getByLabelText } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -240,7 +241,7 @@ describe('OperatorCard', () => {
 
       const { getByTestId, getByText, queryByLabelText } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} actionMenu={actionMenuNode} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} actionMenu={actionMenuNode} />
         </QueryClientProvider>
       )
 
@@ -255,7 +256,7 @@ describe('OperatorCard', () => {
     it('does not render any fake availability status dot in owner mode', async () => {
       const { queryByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} actionMenu={<View />} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} actionMenu={<View />} />
         </QueryClientProvider>
       )
 
@@ -280,7 +281,7 @@ describe('OperatorCard', () => {
         <QueryClientProvider client={queryClient}>
           <OperatorHorizontalList
             title="مشغلو المعدات"
-            data={[baseItem]}
+            data={[mapOperatorToCard(baseItem)]}
             isLoading={false}
             emptyText="لا يوجد مشغلون"
             onSeeAll={jest.fn()}
@@ -332,7 +333,7 @@ describe('OperatorCard', () => {
 
       const { getByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
       const card = getByTestId('operator-card')
@@ -344,7 +345,7 @@ describe('OperatorCard', () => {
     it('enforces 11pt minimum font size floor and Arabic line heights on all styled Text nodes', async () => {
       const { toJSON } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -371,7 +372,7 @@ describe('OperatorCard', () => {
     it('applies clear visual hierarchy (ExtraBold name > Bold type & price > Regular secondary chips) and high-contrast tokens', async () => {
       const { getByText } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -394,7 +395,7 @@ describe('OperatorCard', () => {
     it('enforces single-line tail truncation on header texts, >= 44pt touch targets, and Arabic accessibility labels', async () => {
       const { getByTestId, getByLabelText, getByText } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
 
@@ -430,7 +431,7 @@ describe('OperatorCard', () => {
     it('enforces >= 44pt touch target container for owner actionMenu in owner mode', async () => {
       const { getByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} actionMenu={<View />} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} actionMenu={<View />} />
         </QueryClientProvider>
       )
 
@@ -444,7 +445,7 @@ describe('OperatorCard', () => {
       // 1. Default (omitted) -> 100%
       const { getByTestId, rerender } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
       const cardDefault = getByTestId('operator-card')
@@ -453,7 +454,7 @@ describe('OperatorCard', () => {
       // 2. Explicit fullWidth={true} -> 100%
       await rerender(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} fullWidth={true} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} fullWidth={true} />
         </QueryClientProvider>
       )
       const cardFull = getByTestId('operator-card')
@@ -462,7 +463,7 @@ describe('OperatorCard', () => {
       // 3. Explicit fullWidth={false} -> 60% window width
       await rerender(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} fullWidth={false} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} fullWidth={false} />
         </QueryClientProvider>
       )
       const cardFixed = getByTestId('operator-card')
@@ -476,21 +477,21 @@ describe('OperatorCard', () => {
     it('renders "متصل الآن" pill ONLY when isOnline === true and hides when false or omitted', async () => {
       const { queryByTestId, rerender } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={{ ...baseItem, isOnline: true }} />
+          <OperatorCard item={mapOperatorToCard({ ...baseItem, isOnline: true })} />
         </QueryClientProvider>
       )
       expect(queryByTestId('operator-online-pill')).toBeTruthy()
 
       await rerender(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={{ ...baseItem, isOnline: false }} />
+          <OperatorCard item={mapOperatorToCard({ ...baseItem, isOnline: false })} />
         </QueryClientProvider>
       )
       expect(queryByTestId('operator-online-pill')).toBeNull()
 
       await rerender(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={{ ...baseItem }} />
+          <OperatorCard item={mapOperatorToCard({ ...baseItem })} />
         </QueryClientProvider>
       )
       expect(queryByTestId('operator-online-pill')).toBeNull()
@@ -499,7 +500,7 @@ describe('OperatorCard', () => {
     it('renders "محادثة" secondary button when whatsappEnabled is false, and "واتساب" when true', async () => {
       const { getByTestId, queryByTestId, rerender } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={{ ...baseItem, whatsappEnabled: false }} />
+          <OperatorCard item={mapOperatorToCard({ ...baseItem, whatsappEnabled: false })} />
         </QueryClientProvider>
       )
       expect(getByTestId('operator-chat-btn')).toBeTruthy()
@@ -507,7 +508,7 @@ describe('OperatorCard', () => {
 
       await rerender(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={{ ...baseItem, whatsappEnabled: true }} />
+          <OperatorCard item={mapOperatorToCard({ ...baseItem, whatsappEnabled: true })} />
         </QueryClientProvider>
       )
       expect(getByTestId('operator-whatsapp-btn')).toBeTruthy()
@@ -517,14 +518,14 @@ describe('OperatorCard', () => {
     it('renders favorite heart button in public mode and hides it in owner mode', async () => {
       const { getByTestId, queryByTestId, rerender } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} />
         </QueryClientProvider>
       )
       expect(getByTestId('operator-favorite-btn')).toBeTruthy()
 
       await rerender(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={baseItem} ownerActions={<View />} />
+          <OperatorCard item={mapOperatorToCard(baseItem)} ownerActions={<View />} />
         </QueryClientProvider>
       )
       expect(queryByTestId('operator-favorite-btn')).toBeNull()
@@ -534,13 +535,13 @@ describe('OperatorCard', () => {
       const { getByTestId, queryByTestId, rerender } = await render(
         <QueryClientProvider client={queryClient}>
           <OperatorCard
-            item={{
+            item={mapOperatorToCard({
               ...baseItem,
               certifications: ['C1', 'C2'],
               experienceYears: 6,
               averageRating: 4.8,
               reviewCount: 12,
-            }}
+            })}
           />
         </QueryClientProvider>
       )
@@ -551,13 +552,13 @@ describe('OperatorCard', () => {
       await rerender(
         <QueryClientProvider client={queryClient}>
           <OperatorCard
-            item={{
+            item={mapOperatorToCard({
               ...baseItem,
               certifications: [],
               experienceYears: 0,
               averageRating: null,
               reviewCount: 0,
-            }}
+            })}
           />
         </QueryClientProvider>
       )
@@ -569,7 +570,7 @@ describe('OperatorCard', () => {
     it('renders carousel arrows ONLY when images.length > 1 and renders low-opacity watermark', async () => {
       const { queryByTestId, getByTestId, rerender } = await render(
         <QueryClientProvider client={queryClient}>
-          <OperatorCard item={{ ...baseItem, images: ['https://example.com/1.jpg'] }} />
+          <OperatorCard item={mapOperatorToCard({ ...baseItem, images: ['https://example.com/1.jpg'] })} />
         </QueryClientProvider>
       )
       expect(queryByTestId('operator-photo-next')).toBeNull()
@@ -579,10 +580,10 @@ describe('OperatorCard', () => {
       await rerender(
         <QueryClientProvider client={queryClient}>
           <OperatorCard
-            item={{
+            item={mapOperatorToCard({
               ...baseItem,
               images: ['https://example.com/1.jpg', 'https://example.com/2.jpg'],
-            }}
+            })}
           />
         </QueryClientProvider>
       )
@@ -608,7 +609,7 @@ describe('OperatorCard', () => {
       const { getByTestId, queryByTestId, getByText } = await render(
         <QueryClientProvider client={queryClient}>
           <OperatorCard
-            item={{ ...baseItem, whatsappEnabled: false }}
+            item={mapOperatorToCard({ ...baseItem, whatsappEnabled: false })}
             actionMenu={<Text>قائمة المالك</Text>}
             ownerActions={<Text>طلب حذف معلق</Text>}
           />
@@ -633,7 +634,7 @@ describe('OperatorCard', () => {
         title: baseItem.title,
         status: 'ACTIVE',
         raw: baseItem,
-        mapped: { ...baseItem, avatar: 'https://example.com/avatar.jpg', images: [] },
+        mapped: mapOperatorToCard({ ...baseItem, images: [] }),
       }
 
       const { getByTestId, queryByTestId, rerender } = await render(
@@ -663,11 +664,11 @@ describe('OperatorCard', () => {
           <MyListingOwnerCard
             item={{
               ...ownerItem,
-              mapped: {
+              mapped: mapOperatorToCard({
                 ...baseItem,
-                avatar: null,
+                profileImageUrl: null,
                 images: ['https://example.com/eq1.jpg', 'https://example.com/eq2.jpg'],
-              },
+              }),
             }}
             onView={jest.fn()}
             onEdit={jest.fn()}

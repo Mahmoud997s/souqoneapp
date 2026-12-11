@@ -125,6 +125,13 @@ export const formatLocation = (item: any): string => {
   return legacy || (item.wilayaRef ? item.wilayaRef.nameAr || item.wilayaRef.name || '' : '');
 }
 
+/** A number from the server row, or undefined when it is missing or not a number. */
+function finiteNumber(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined
+  const n = Number(value)
+  return Number.isFinite(n) ? n : undefined
+}
+
 /** A rental period price from the server row, kept only when it is above zero. */
 function positiveAmount(value: unknown): number | undefined {
   const amount = parsePriceAmount(value)
@@ -422,7 +429,20 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     contactEntityType: 'OPERATOR_LISTING',
     category: 'operators',
     listingType: 'OPERATOR',
-    whatsappEnabled: item.whatsappEnabled === true,
+    // Same rule the operator card used before it read only this item: the flag, or a legacy
+    // `whatsapp` number on the row. The API's sanitize interceptor strips that number today.
+    whatsappEnabled: Boolean(item.whatsappEnabled) || Boolean(item.whatsapp),
+    isFavorite: item.isFavorite === true,
+    operatorType: typeof item.operatorType === 'string' && item.operatorType ? item.operatorType : undefined,
+    experienceYears: positiveAmount(item.experienceYears),
+    equipmentTypes: Array.isArray(item.equipmentTypes)
+      ? item.equipmentTypes.filter((t: unknown): t is string => typeof t === 'string')
+      : undefined,
+    certificationCount: Array.isArray(item.certifications) ? item.certifications.length : undefined,
+    profileImageUrl: typeof item.profileImageUrl === 'string' && item.profileImageUrl ? item.profileImageUrl : undefined,
+    isOnline: (item.isOnline ?? item.user?.isOnline) === true,
+    averageRating: finiteNumber(item.averageRating),
+    reviewCount: finiteNumber(item.reviewCount),
     createdAt: item.createdAt,
     raw: item,
   }
