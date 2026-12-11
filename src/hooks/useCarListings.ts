@@ -1,15 +1,17 @@
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
 import { listingsApi } from '../api/listings'
 import { Listing } from '../types/listing.types'
+import { UnifiedCardItem } from '../types/unified-card.types'
+import { mapListingToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 
 export function useCarListings(params?: Record<string, unknown>, options?: any) {
-  return useQuery<Listing[], Error>({
+  return useQuery<UnifiedCardItem[], Error>({
     queryKey: ['car-listings', params],
     queryFn: async () => {
       const res = await listingsApi.getAll(params)
       const { items } = parseListEnvelope<Listing>(res.data)
-      return items
+      return items.map(mapListingToCard)
     },
     ...options,
   })
@@ -27,7 +29,7 @@ export function useInfiniteCarListings(params?: Record<string, unknown>, options
       const resolvedHasNextPage = meta !== undefined ? hasNextPage : items.length === limit
 
       return {
-        items,
+        items: items.map(mapListingToCard),
         nextPage: resolvedHasNextPage ? pageNum + 1 : undefined,
       }
     },

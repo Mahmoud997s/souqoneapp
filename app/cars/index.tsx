@@ -22,7 +22,7 @@ import { usePostStore } from '../../src/store/postStore';
 import { navigateToCarForm, showDraftResumePrompt, hasMeaningfulPostData } from '../../src/components/ui/DraftResumePrompt';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
 import { scheduleIdleTask } from '../../src/utils/scheduleIdleTask';
-import { Listing } from '../../src/types/listing.types';
+import { UnifiedCardItem } from '../../src/types/unified-card.types';
 
 export default function CarsLandingScreen() {
   const router = useRouter();
@@ -32,7 +32,7 @@ export default function CarsLandingScreen() {
   const glassSupport = useGlassSupport();
 
   const handleAddCar = useCallback(() => navigateToCarForm(), []);
-  const handlePressCar = useCallback((item: Listing) => router.push(`/cars/${item.id}` as any), [router]);
+  const handlePressCar = useCallback((item: UnifiedCardItem) => router.push(`/cars/${item.id}` as any), [router]);
   const handleSeeAllSale = useCallback(() => router.push('/cars/browse?type=sale' as any), [router]);
   const handleSeeAllRent = useCallback(() => router.push('/cars/browse?type=rent' as any), [router]);
   const handleSeeAllWanted = useCallback(() => router.push('/cars/browse?type=wanted' as any), [router]);

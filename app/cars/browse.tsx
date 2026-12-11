@@ -58,7 +58,7 @@ import { SkeletonCard } from '../../src/components/ui/SkeletonCard';
 import { CarsBottomBar } from '../../src/components/cars/CarsBottomBar';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
-import { Listing } from '../../src/types/listing.types';
+import { UnifiedCardItem } from '../../src/types/unified-card.types';
 
 // Constants
 import { Colors } from '../../src/constants/colors';
@@ -103,7 +103,7 @@ export default function CarsBrowseScreen() {
   const selectedBrandName = typeof filters.make === 'string' ? filters.make : undefined;
 
   // G-06: FlatList ref to scroll to top when filters change
-  const flatListRef = useRef<FlatList<Listing>>(null);
+  const flatListRef = useRef<FlatList<UnifiedCardItem>>(null);
 
   // Sync state whenever navigation params change (G-07: MERGE incoming route params into existing state)
   useEffect(() => {
@@ -245,7 +245,7 @@ export default function CarsBrowseScreen() {
     return handler;
   }, []);
 
-  const keyExtractor = useCallback((item: Listing) => item.id, []);
+  const keyExtractor = useCallback((item: UnifiedCardItem) => item.id, []);
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -254,7 +254,7 @@ export default function CarsBrowseScreen() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const renderItem = useCallback(
-    ({ item }: { item: Listing }) => (
+    ({ item }: { item: UnifiedCardItem }) => (
       <View style={s.cardWrapper}>
         <CarCard
           item={item}
