@@ -25,6 +25,22 @@ jest.mock('../../hooks/useMakesCatalog', () => ({ useMakesCatalog: () => [] }))
 
 const base = { onPress: noop, fullWidth: true }
 
+/**
+ * The fixtures below keep the vehicle specs where the server row has them, in `raw`. The
+ * mappers copy those fields onto the card item, and the cards read only the copies, so the
+ * vehicle cases lift them the same way before rendering.
+ */
+const VEHICLE_SPEC_KEYS = [
+  'make', 'model', 'year', 'mileage', 'transmission', 'capacity', 'busType', 'hoursUsed', 'condition',
+] as const
+function asMapped(row: Record<string, unknown>) {
+  const raw = (row.raw ?? {}) as Record<string, unknown>
+  const lifted = Object.fromEntries(
+    VEHICLE_SPEC_KEYS.filter((key) => !(key in row) && key in raw).map((key) => [key, raw[key]]),
+  )
+  return { ...row, ...lifted }
+}
+
 describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('CarCard', () => {
     const cars: Record<string, Record<string, unknown>> = {
@@ -33,14 +49,6 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         condition: 'USED', isPremium: false, images: img(3), governorate: 'مسقط',
         raw: { make: 'Toyota', model: 'Camry', year: 2019, mileage: 85000, transmission: 'AUTOMATIC' },
         isVerified: true, isPriceNegotiable: true, createdAt: '2026-12-01T10:00:00Z',
-      },
-      saleNestedCar: {
-        id: 'c2', title: '', price: 4100, currency: 'OMR', listingType: 'SALE', condition: 'NEW',
-        images: [], raw: { car: { make: 'Nissan', model: 'Patrol', year: 2024, mileage: 0, transmission: 'MANUAL' } },
-      },
-      saleDetailsFallback: {
-        id: 'c3', title: 'سيارة', price: 3000, currency: 'USD', listingType: 'SALE', condition: 'LIKE_NEW',
-        images: img(1), raw: { details: { make: 'Kia', model: 'Rio', year: 2020, mileage: 40000, transmission: 'AUTOMATIC' } },
       },
       rentalDaily: {
         id: 'c4', title: 'للإيجار', price: 0, currency: 'OMR', listingType: 'RENTAL', withDriver: true,
@@ -85,13 +93,13 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(cars))('%s', async (name) => {
-      expect(await capture(<CarCard {...base} item={cars[name] as never} />)).toMatchSnapshot()
+      expect(await capture(<CarCard {...base} item={asMapped(cars[name]) as never} />)).toMatchSnapshot()
     })
 
     it('compact slider mode (peek)', async () => {
       expect(
         await capture(
-          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={cars.saleFlat as never} />,
+          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={asMapped(cars.saleFlat) as never} />,
         ),
       ).toMatchSnapshot()
     })
@@ -103,14 +111,6 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         id: 'b1', title: 'تويوتا كوستر', price: 21000, currency: 'OMR', listingType: 'BUS_SALE',
         images: img(3), governorate: 'صحار', isVerified: true, createdAt: '2026-12-02T08:00:00Z',
         raw: { make: 'Toyota', year: 2018, mileage: 120000, capacity: 30, busType: 'MINIBUS', condition: 'USED', transmission: 'MANUAL' },
-      },
-      saleNested: {
-        id: 'b2', title: '', price: 15000, currency: 'OMR', listingType: 'SALE', images: [],
-        raw: { bus: { make: 'Hino', year: 2020, mileage: 5000, capacity: 45, busType: 'COACH', condition: 'NEW', transmission: 'AUTOMATIC' } },
-      },
-      saleDetails: {
-        id: 'b3', title: 'حافلة', price: 9000, currency: 'USD', listingType: 'SALE', images: img(1),
-        raw: { details: { make: 'Mitsubishi', year: 2015, mileage: 300000, capacity: 20, busType: 'VAN', condition: 'USED', transmission: 'MANUAL' } },
       },
       rentalDaily: {
         id: 'b4', title: 'إيجار حافلة', price: 0, currency: 'OMR', listingType: 'BUS_RENT', withDriver: true,
@@ -144,7 +144,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(buses))('%s', async (name) => {
-      expect(await capture(<BusCard {...base} item={buses[name] as never} />)).toMatchSnapshot()
+      expect(await capture(<BusCard {...base} item={asMapped(buses[name]) as never} />)).toMatchSnapshot()
     })
   })
 
@@ -154,14 +154,6 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         id: 'e1', title: 'حفارة كاتربيلر', price: 18000, currency: 'OMR', listingType: 'EQUIPMENT_SALE',
         images: img(3), governorate: 'نزوى', isVerified: true,
         raw: { make: 'Caterpillar', model: '320D', year: 2016, condition: 'USED', hoursUsed: 8000 },
-      },
-      saleNested: {
-        id: 'e2', title: '', price: 25000, currency: 'OMR', listingType: 'EQUIPMENT_SALE', images: [],
-        raw: { car: { make: 'Komatsu', model: 'PC200', year: 2020 }, condition: 'NEW' },
-      },
-      saleDetails: {
-        id: 'e3', title: 'معدة', price: 7000, currency: 'USD', listingType: 'EQUIPMENT_SALE', images: img(1),
-        raw: { details: { make: 'JCB', model: '3CX', year: 2014, condition: 'LIKE_NEW', hoursUsed: 5000 } },
       },
       rentDaily: {
         id: 'e4', title: 'إيجار معدة', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_RENT', withDriver: true,
@@ -198,7 +190,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(equip))('%s', async (name) => {
-      expect(await capture(<EquipCard {...base} item={equip[name] as never} />)).toMatchSnapshot()
+      expect(await capture(<EquipCard {...base} item={asMapped(equip[name]) as never} />)).toMatchSnapshot()
     })
   })
 

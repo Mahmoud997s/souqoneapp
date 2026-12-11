@@ -65,10 +65,10 @@ describe('equipment condition words follow the form', () => {
     }
   })
 
-  it('the review step and the card mapper say what the form said for GOOD, FAIR and POOR', () => {
+  it('the review step says what the form said for GOOD, FAIR and POOR; the card mapper keeps the code for the card to word', () => {
     for (const code of ['GOOD', 'FAIR', 'POOR']) {
       expect(getEquipmentConditionLabel(code)).toBe(expected[code])
-      expect(mapEquipmentToCard(rentRow(code)).condition).toBe(expected[code])
+      expect(mapEquipmentToCard(rentRow(code)).condition).toBe(code)
     }
   })
 

@@ -13,7 +13,6 @@ import { EQUIPMENT_CARD_CONDITION_LABELS } from '../../constants/equipment'
 import { formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
-  getCardItemDetailsField,
   getCardListingType,
   getCardPriceNegotiable,
   getCardSellerVerified,
@@ -52,7 +51,6 @@ const EquipCardComponent = ({
   liquidGlass,
   glassSupport,
 }: EquipCardProps) => {
-  const rawData = item.raw || item
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
@@ -66,15 +64,9 @@ const EquipCardComponent = ({
   })
 
   // Specs
-  const make = rawData.make || rawData.car?.make || rawData.details?.make
-  const model = rawData.model || rawData.car?.model || rawData.details?.model
-  const yearData = rawData.year || rawData.car?.year || rawData.details?.year
-  const year = formatCardYear(yearData)
+  const { make, model, hoursUsed: hoursUsedData, condition: eqCondition } = item
+  const year = formatCardYear(item.year)
 
-  const hoursUsedData =
-    rawData.hoursUsed || rawData.details?.hoursUsed || getCardItemDetailsField(item, 'hoursUsed')
-  const eqCondition =
-    rawData.condition || rawData.details?.condition || getCardItemDetailsField(item, 'condition')
   const equipmentConditionLabel = labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, eqCondition)
 
   const equipName =
@@ -185,7 +177,7 @@ const EquipCardComponent = ({
       badges={badges}
       maxChips={maxChips}
       isSellerVerified={isSellerVerified}
-      status={rawData.status}
+      status={item.status}
       fullWidth={fullWidth}
       gridMode={gridMode}
       actionMenu={actionMenu}

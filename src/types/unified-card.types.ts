@@ -13,6 +13,10 @@ export interface UnifiedCardItem {
   imageCount?: number
   category?: string
   listingType?: string
+  /**
+   * The condition code as the server sends it (NEW, USED, ...). Each card turns it into its
+   * own words, so the mapper never stores a translated label here.
+   */
   condition?: string
   description?: string
   raw?: any
@@ -36,4 +40,19 @@ export interface UnifiedCardItem {
   whatsappEnabled?: boolean
   href?: string
   createdAt?: string
+  /** Listing status as the server sends it (ACTIVE, SOLD, ARCHIVED, SUSPENDED, ...). */
+  status?: string
+  /** Vehicle specs the car, bus and equipment cards show, copied from the server row by the mappers. */
+  make?: string
+  model?: string
+  year?: number
+  mileage?: number
+  /** Gearbox code (AUTOMATIC, MANUAL, ...). */
+  transmission?: string
+  /** Buses: number of seats. */
+  capacity?: number
+  /** Buses: bus type code (COACH, MINIBUS, ...). */
+  busType?: string
+  /** Equipment: hours of use. */
+  hoursUsed?: number
 }
