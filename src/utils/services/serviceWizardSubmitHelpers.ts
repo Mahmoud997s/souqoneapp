@@ -9,7 +9,8 @@ export interface ServiceBackendPayload {
   providerName: string
   specializations?: string[]
   priceFrom: number
-  priceTo?: number
+  /** `null` on edit clears the top price on the server. */
+  priceTo?: number | null
   currency: string
   isHomeService: boolean
   workingHoursOpen?: string | null
@@ -96,7 +97,11 @@ export function buildServiceListingPayload(
         ? formData.specializations
         : undefined,
     priceFrom: Number(formData.priceFrom),
-    ...(formData.priceTo != null ? { priceTo: Number(formData.priceTo) } : {}),
+    ...(formData.priceTo != null
+      ? { priceTo: Number(formData.priceTo) }
+      : isEdit
+        ? { priceTo: null }
+        : {}),
     currency: formData.currency || 'OMR',
     isHomeService: Boolean(formData.isHomeService),
     workingHoursOpen,
