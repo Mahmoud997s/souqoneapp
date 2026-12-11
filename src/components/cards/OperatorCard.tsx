@@ -16,7 +16,7 @@ import { CardSystem, getHomeStandardCardWidth } from '../../constants/cardSystem
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { getOperatorTypeLabel, getEquipmentTypeLabel } from '../../utils/equipment-mappers'
-import { formatLocation } from '../../utils/mappers'
+import { getListingLocationText } from '../../utils/listingLocation'
 import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
 import { OperatorCardHeader } from './operator/OperatorCardHeader'
 import { OperatorCardChips } from './operator/OperatorCardChips'
@@ -73,7 +73,7 @@ function OperatorCardContent({
   const isVerified = Boolean(item.isVerified ?? raw?.isVerified ?? user?.isVerified ?? false)
   const isOnline = Boolean((raw?.isOnline ?? item.isOnline ?? user?.isOnline) === true)
 
-  const locationDisplay = item.governorate || formatLocation(raw) || 'سلطنة عمان'
+  const locationDisplay = getListingLocationText(item) || 'سلطنة عمان'
 
   const operatorType = raw?.operatorType || item.operatorType
   const operatorTypeLabel = operatorType ? getOperatorTypeLabel(operatorType) : null

@@ -9,7 +9,6 @@ import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
 import { PART_CATEGORY_LABELS, PART_CONDITION_LABELS } from '../../constants/parts'
-import { getCardLocation } from '../../utils/listingLocation'
 import {
   WARRANTY_DURATION_LABELS,
   VEHICLE_TYPE_LABELS,
@@ -115,7 +114,6 @@ const PartCardComponent: React.FC<PartCardProps> = ({
     yearRange = `حتى ${yearTo}`
   }
 
-  const location = getCardLocation('part', item, rawData)
 
   // Badges: ONE consistent primary overlay badge (matching Cars/Buses/Equipment)
   const badges: ListingCardBadge[] = []
@@ -242,7 +240,6 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       title={partTitle}
       priceLabel={priceLabel}
       isPriceNegotiable={isPriceNegotiable}
-      location={location}
       onPress={onPress}
       displayImages={displayImages}
       placeholderIcon="construct-outline"

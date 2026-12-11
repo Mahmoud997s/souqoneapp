@@ -20,7 +20,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { capture, capturedCalls, noop } from '../helpers/cardContractCapture'
 import { CarCard } from '../../components/cars/CarCard'
 import { mapListingToCard } from '../../utils/mappers'
-import { resolveListingLocation } from '../../utils/listingLocation'
+import { getListingLocationText } from '../../utils/listingLocation'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
 import { formatDate } from '../../utils/format'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
@@ -137,7 +137,7 @@ function baseDerivations() {
   const itemCount = item?._count as Row | undefined
   const rawCount = raw?._count as Row | undefined
   return {
-    location: (props.location !== undefined ? props.location : resolveListingLocation(item)) ?? null,
+    location: (props.location !== undefined ? props.location : getListingLocationText(item)) ?? null,
     status: (props.status as string) || (item?.status as string) || 'ACTIVE',
     favoriteType: favoriteTypeForCard(item, props.favoriteType as string | undefined),
     share:

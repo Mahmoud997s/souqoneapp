@@ -27,7 +27,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useFavoriteToggle } from '../../features/favorites/useFavoriteToggle'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
 import { formatDate } from '../../utils/format'
-import { resolveListingLocation } from '../../utils/listingLocation'
+import { getListingLocationText } from '../../utils/listingLocation'
 import { isOwnListing } from '../../utils/isOwnListing'
 import { CardImageSwiper } from './CardImageSwiper'
 import { VerifiedBadge } from './VerifiedBadge'
@@ -217,7 +217,7 @@ const ListingCardBaseComponent = ({
     }
   }, [])
 
-  const resolvedLocation = location !== undefined ? location : resolveListingLocation(item)
+  const resolvedLocation = location !== undefined ? location : getListingLocationText(item)
   const trimmedLocation = typeof resolvedLocation === 'string' ? resolvedLocation.trim() : ''
   const hasLocation =
     trimmedLocation.length > 0 && trimmedLocation !== 'موقع غير محدد'

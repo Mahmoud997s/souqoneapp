@@ -28,7 +28,7 @@ import {
   mapPartToCard,
   mapServiceToCard,
 } from '../../utils/mappers'
-import { resolveListingLocation } from '../../utils/listingLocation'
+import { getListingLocationText } from '../../utils/listingLocation'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
@@ -60,7 +60,7 @@ function baseSideInputs(input: Row) {
   const item = props.item as Row | undefined
   const raw = (item?.raw ?? undefined) as Row | undefined
   const displayImages = (props.displayImages as string[] | undefined) ?? []
-  const location = props.location !== undefined ? props.location : resolveListingLocation(item)
+  const location = props.location !== undefined ? props.location : getListingLocationText(item)
   const itemCount = item?._count as Row | undefined
   const rawCount = raw?._count as Row | undefined
   return {

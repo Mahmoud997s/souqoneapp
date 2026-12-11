@@ -2,7 +2,7 @@ import React from 'react'
 import { render } from '@testing-library/react-native'
 import { PartCard } from '../../components/parts/PartCard'
 import { mapPartToCard } from '../../utils/mappers'
-import { getCardLocation } from '../../utils/listingLocation'
+import { getListingLocationText } from '../../utils/listingLocation'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -68,6 +68,6 @@ describe('A raw part row shows the location name, not the governorate code', () 
 
   it('a mapped part card keeps its mapped label', () => {
     const mapped = mapPartToCard(rawPart({ governorate: 'OM_MUS', city: 'مطرح' }))
-    expect(getCardLocation('part', mapped, mapped.raw)).toBe('مسقط، مطرح')
+    expect(getListingLocationText(mapped)).toBe('مسقط، مطرح')
   })
 })
