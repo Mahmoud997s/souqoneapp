@@ -33,7 +33,7 @@ export interface UnifiedCardItem {
   sellerAvatarUrl?: string
   /** Entity type the chat/contact API expects for this card's vertical. */
   contactEntityType?: ContactEntityType
-  /** Rental cards only. Mappers do not set it; raw `Listing` rows and search hits carry it. */
+  /** Rental cards only: driver (cars, buses) or operator (equipment) comes with the rental. */
   withDriver?: boolean
   whatsappEnabled?: boolean
   href?: string
