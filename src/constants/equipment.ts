@@ -61,12 +61,18 @@ export const EQUIPMENT_CONDITIONS = [
   { id: 'POOR', label: 'للصيانة أو قطع غيار' },
 ]
 
-/** Short (feminine) condition labels shown on equipment cards; the form uses EQUIPMENT_CONDITIONS. */
+/**
+ * Short (feminine) condition labels for equipment cards and the wizard review step.
+ * Each keeps the meaning of its EQUIPMENT_CONDITIONS form option.
+ */
 export const EQUIPMENT_CARD_CONDITION_LABELS: Record<string, string> = {
   NEW: 'جديدة',
   USED: 'مستعملة',
   LIKE_NEW: 'شبه جديدة',
   REFURBISHED: 'مجددة',
+  GOOD: 'تحتاج صيانة بسيطة',
+  FAIR: 'حالة متوسطة',
+  POOR: 'للصيانة أو قطع غيار',
 }
 
 export const RENTAL_DURATIONS = [

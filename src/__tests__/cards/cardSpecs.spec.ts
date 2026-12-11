@@ -33,7 +33,8 @@ describe('labelOrValue matches the old inline lookups', () => {
     expect(labelOrValue(TRANSMISSION_LABELS, code)).toEqual(legacy.trans(code))
   })
 
-  it.each(codes)('equipment condition %p', (code) => {
+  // GOOD now shows the form's meaning on purpose (see condition/equipmentConditionLabel.spec.tsx).
+  it.each(codes.filter((code) => code !== 'GOOD'))('equipment condition %p', (code) => {
     expect(labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, code)).toEqual(legacy.equipmentCondition(code))
   })
 })
