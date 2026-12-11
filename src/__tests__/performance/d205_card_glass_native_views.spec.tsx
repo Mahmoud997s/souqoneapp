@@ -59,14 +59,13 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
   const originalOS = Platform.OS
 
   const samplePills: ListingCardPill[] = [
-    { key: 'model', label: 'لاندكروزر', iconName: 'car-outline' },
-    { key: 'year', label: '2024', iconName: 'calendar-outline' },
-    { key: 'trans', label: 'أوتوماتيك', iconName: 'cog-outline' },
-    { key: 'mileage', label: '12,000 كم', iconName: 'speedometer-outline' },
-    { key: 'fuel', label: 'بنزين', iconName: 'flame-outline' },
-    // The one extra glass pill (stage 4): shown first, not counted in maxChips. The fifth spec pill
-    // ('fuel') is cut by maxChips={4} with no "+N" pill.
-    { key: 'driver', label: 'مع سائق', iconName: 'person-outline', glass: true },
+    { key: 'model', label: 'لاندكروزر' },
+    { key: 'year', label: '2024' },
+    { key: 'trans', label: 'أوتوماتيك' },
+    { key: 'mileage', label: '12 ألف كم' },
+    // The fifth spec pill ('fuel') is cut by maxChips={4} with no "+N" pill. ("مع سائق" is a photo
+    // pill since Dec 11, not a spec pill.)
+    { key: 'fuel', label: 'بنزين' },
   ]
 
   const sampleItem = {
@@ -138,13 +137,9 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
       expect(highlightStyle.backgroundColor).toBe(Colors.white)
     }
 
-    // 3. No "+N" pill; the extra glass pill, negotiable and price pills also use non-native layered wash
+    // 3. No "+N" pill, and the pill past maxChips is not drawn
     expect(rendered.queryByTestId('listing-card-pill-remaining-layered-wash')).toBeNull()
     expect(rendered.queryByTestId('listing-card-pill-fuel-layered-wash')).toBeNull()
-    expect(rendered.queryByTestId('listing-card-pill-driver-glass-liquid')).toBeNull()
-    const driverWash = StyleSheet.flatten(rendered.getByTestId('listing-card-pill-driver-layered-wash').props.style)
-    expect(driverWash.backgroundColor).toBe(CardSystem.glass.negotiableTint)
-    expect(driverWash.borderColor).toBe(CardSystem.glass.negotiableBorderColor)
 
     // 4. Stage 3 look: price and "negotiable" sit on the photo as plain text, so they mount no glass and no wash
     expect(rendered.queryByTestId('listing-card-negotiable-pill-glass-liquid')).toBeNull()
@@ -155,7 +150,7 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     expect(rendered.getByTestId('listing-card-negotiable')).toBeTruthy()
   })
 
-  it('(b) with constant true (via pillNativeGlass={true} prop override AND via CARD_PILL_NATIVE_GLASS = true), restores per-pill native GlassSurface (5 total, still no card surface)', async () => {
+  it('(b) with constant true (via pillNativeGlass={true} prop override AND via CARD_PILL_NATIVE_GLASS = true), restores per-pill native GlassSurface (4 total, still no card surface)', async () => {
     // 1. Prop override verification
     const renderedProp = await render(
       <ListingCardBase
@@ -172,12 +167,12 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     )
     await act(async () => {})
 
-    // 0 card surface + 1 extra glass pill + 4 spec pills = 5 native GlassViews
+    // 0 card surface + 4 spec pills = 4 native GlassViews
     // (stage 3: price and "negotiable" moved onto the photo and are no longer pills)
-    expect(renderedProp.getAllByTestId('mock-native-glass-view')).toHaveLength(5)
+    expect(renderedProp.getAllByTestId('mock-native-glass-view')).toHaveLength(4)
     expect(renderedProp.queryByTestId('listing-card-surface-glass-liquid')).toBeNull()
     expect(renderedProp.getByTestId('listing-card-pill-model-glass-liquid')).toBeTruthy()
-    expect(renderedProp.getByTestId('listing-card-pill-driver-glass-liquid')).toBeTruthy()
+    expect(renderedProp.queryByTestId('listing-card-pill-fuel-glass-liquid')).toBeNull()
     expect(renderedProp.queryByTestId('listing-card-pill-remaining-glass-liquid')).toBeNull()
     expect(renderedProp.queryByTestId('listing-card-negotiable-pill-glass-liquid')).toBeNull()
     expect(renderedProp.queryByTestId('listing-card-price-pill-glass-liquid')).toBeNull()
@@ -200,7 +195,7 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
       )
       await act(async () => {})
 
-      expect(renderedConst.getAllByTestId('mock-native-glass-view')).toHaveLength(5)
+      expect(renderedConst.getAllByTestId('mock-native-glass-view')).toHaveLength(4)
     } finally {
       ;(CardSystemModule as { CARD_PILL_NATIVE_GLASS: boolean }).CARD_PILL_NATIVE_GLASS = false
     }

@@ -61,7 +61,7 @@ jest.mock('../../hooks/useStartChat', () => ({
   useStartChat: (type: string, id: string, options?: { toastErrors?: boolean }) => mockUseStartChat(type, id, options),
 }))
 
-const pills: ListingCardPill[] = [{ key: 'year', label: '2024', iconName: 'calendar-outline' }]
+const pills: ListingCardPill[] = [{ key: 'year', label: '2024' }]
 const originalOS = Platform.OS
 
 const photos = ['https://img.test/1.jpg', 'https://img.test/2.jpg']

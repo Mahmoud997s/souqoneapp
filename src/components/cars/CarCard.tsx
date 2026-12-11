@@ -90,30 +90,24 @@ const CarCardComponent = ({
   if (isSale && item.condition === 'USED') {
     badges.push(cardImagePill('used', 'مستعمل', 'soft'))
   }
+  if (isRental && item.withDriver) {
+    badges.push(cardImagePill('driver', 'مع سائق', 'soft'))
+  }
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills: the extra glass pill, then year, mileage, gearbox, model (his order, stage 4).
+  // Pills: year, mileage, gearbox, model (his order); the card shows the first 3 that exist.
   const pills: ListingCardPill[] = []
-  if (isRental && item.withDriver) {
-    pills.push({ key: 'driver', label: 'مع سائق', iconName: 'person-outline', glass: true })
-  }
   if (year !== 'N/A') {
-    pills.push({ key: 'year', label: year, iconName: 'calendar-outline', variant: 'blue' })
+    pills.push({ key: 'year', label: year, variant: 'blue' })
   }
   if (mileage) {
-    pills.push({ key: 'mileage', label: mileage, iconName: 'speedometer-outline', variant: 'amber' })
+    pills.push({ key: 'mileage', label: mileage, variant: 'amber' })
   }
   if (transLabel) {
-    pills.push({
-      key: 'trans',
-      label: transLabel,
-      iconName: 'car-shift-pattern',
-      iconFamily: 'MaterialCommunityIcons',
-      variant: 'neutral',
-    })
+    pills.push({ key: 'trans', label: transLabel, variant: 'neutral' })
   }
   if (model) {
-    pills.push({ key: 'model', label: model, iconName: 'car-outline', variant: 'neutral' })
+    pills.push({ key: 'model', label: model, variant: 'neutral' })
   }
 
   return (

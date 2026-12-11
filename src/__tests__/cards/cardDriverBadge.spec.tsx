@@ -10,6 +10,8 @@ import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
 import { mapBusToCard, mapEquipmentToCard, mapListingToCard } from '../../utils/mappers'
+import { cardImagePill } from '../../components/ui/listingCardBadges'
+import type { ListingCardBadge } from '../../components/ui/ListingCardBase'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
   ListingCardBase: require('../helpers/cardContractCapture').ListingCardBaseStub,
@@ -27,28 +29,49 @@ const equipment = (o: Row): Row => ({
   id: 'e1', title: 'حفارة', price: 0, dailyPrice: 90, currency: 'OMR', listingType: 'EQUIPMENT_RENT', images: [], ...o,
 })
 
-/** The driver mark moved from an image badge to the one extra glass pill, first in the pill row. */
+/** The driver mark is a pill on the photo again (his pick on Dec 11): never in the spec pill row. */
 async function badgeKeys(element: React.ReactElement): Promise<string[]> {
   const { props } = await capture(element)
-  const { badges = [], pills = [] } = props as { badges?: { key: string }[]; pills?: { key: string; glass?: boolean }[] }
-  return [...badges.map((b) => b.key), ...pills.filter((p) => p.glass).map((p) => p.key)]
+  return ((props as { badges?: { key: string }[] }).badges ?? []).map((b) => b.key)
 }
 
-async function firstPill(element: React.ReactElement): Promise<{ key: string; glass?: boolean } | undefined> {
+async function pillKeys(element: React.ReactElement): Promise<string[]> {
   const { props } = await capture(element)
-  return ((props as { pills?: { key: string; glass?: boolean }[] }).pills ?? [])[0]
+  return ((props as { pills?: { key: string }[] }).pills ?? []).map((p) => p.key)
 }
 
 describe('driver badge on mapped cards', () => {
-  it('the driver mark is the first pill and is glass, not an image badge', async () => {
+  it('the driver mark is a soft pill on the photo, after the other photo pills, and not in the pill row', async () => {
     const carItem = mapListingToCard(car({ withDriver: true }))
-    expect(await firstPill(<CarCard item={carItem} onPress={noop} />)).toMatchObject({ key: 'driver', glass: true })
     const busItem = mapBusToCard(bus({ withDriver: true }))
-    expect(await firstPill(<BusCard item={busItem} onPress={noop} />)).toMatchObject({ key: 'driver', glass: true })
     const equipItem = mapEquipmentToCard(equipment({ withOperator: true }))
-    expect(await firstPill(<EquipCard item={equipItem} onPress={noop} />)).toMatchObject({ key: 'driver', glass: true })
-    const { props } = await capture(<CarCard item={carItem} onPress={noop} />)
-    expect(((props as { badges?: { key: string }[] }).badges ?? []).map((b) => b.key)).not.toContain('driver')
+    for (const element of [
+      <CarCard key="car" item={carItem} onPress={noop} />,
+      <BusCard key="bus" item={busItem} onPress={noop} />,
+      <EquipCard key="equipment" item={equipItem} onPress={noop} />,
+    ]) {
+      const { props } = await capture(element)
+      const badges = (props as { badges?: ListingCardBadge[] }).badges ?? []
+      const driver = badges.find((b) => b.key === 'driver')
+      expect(driver).toEqual(cardImagePill('driver', driver?.label ?? '', 'soft'))
+      expect(badges.map((b) => b.key)).toEqual(['rental', 'driver'])
+      expect(await pillKeys(element)).not.toContain('driver')
+    }
+    expect((await capture(<CarCard item={carItem} onPress={noop} />)).props).toMatchObject({
+      badges: [expect.anything(), expect.objectContaining({ label: 'مع سائق' })],
+    })
+    expect((await capture(<EquipCard item={equipItem} onPress={noop} />)).props).toMatchObject({
+      badges: [expect.anything(), expect.objectContaining({ label: 'مع سائق/مشغل' })],
+    })
+  })
+
+  it('a bus sold with an operating contract shows that on the photo', async () => {
+    const item = mapBusToCard(bus({ busListingType: 'BUS_SALE_WITH_CONTRACT', price: 19000, condition: 'USED' }))
+    const { props } = await capture(<BusCard item={item} onPress={noop} />)
+    const badges = (props as { badges?: ListingCardBadge[] }).badges ?? []
+    expect(badges.map((b) => b.key)).toEqual(['contract'])
+    expect(badges[0]).toEqual(cardImagePill('contract', 'بيع مع عقد تشغيل', 'soft'))
+    expect(await pillKeys(<BusCard item={item} onPress={noop} />)).not.toContain('contract')
   })
 
   it('mapped car rental with a driver shows the driver badge', async () => {

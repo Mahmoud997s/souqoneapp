@@ -89,8 +89,6 @@ export function arePillsEqual(
     if (
       pa.key !== pb.key ||
       pa.label !== pb.label ||
-      pa.iconName !== pb.iconName ||
-      pa.iconFamily !== pb.iconFamily ||
       pa.variant !== pb.variant ||
       pa.textColor !== pb.textColor
     ) {

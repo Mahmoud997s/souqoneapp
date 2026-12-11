@@ -9,6 +9,7 @@ import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { SERVICE_TYPE_LABELS } from '../../constants/services'
+import { CARD_PROVIDER_TYPE_SHORT, CARD_SERVICE_TYPE_SHORT } from '../../constants/cardShortLabels'
 import { getCardImages, getCardSellerVerified, getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
@@ -63,8 +64,11 @@ const ServiceCardComponent = ({
   const serviceType = item.serviceType || ''
   const isSellerVerified = getCardSellerVerified(item)
 
-  const serviceTypeLabel = SERVICE_TYPE_LABELS[serviceType] || serviceType
-  const providerTypeLabel = PROVIDER_TYPE_LABELS[providerType] || providerType
+  // Short names on the card (his pick); the full names stay on the listing page.
+  const serviceTypeLabel =
+    CARD_SERVICE_TYPE_SHORT[serviceType] || SERVICE_TYPE_LABELS[serviceType] || serviceType
+  const providerTypeLabel =
+    CARD_PROVIDER_TYPE_SHORT[providerType] || PROVIDER_TYPE_LABELS[providerType] || providerType
   // Open or closed now, in Oman time; undefined (no pill) when the schedule cannot tell.
   const openState = getServiceOpenState(item)
 
@@ -76,22 +80,21 @@ const ServiceCardComponent = ({
     badges.push(cardImagePill('home', 'خدمة متنقلة', 'teal'))
   }
 
-  // Pills: open or closed now, service type, provider type (his order, stage 4).
+  // Pills: open or closed now, service type, provider type (his order), in short words.
   const pills: ListingCardPill[] = []
   if (openState) {
     pills.push({
       key: openState === 'open' ? 'openNow' : 'closedNow',
       label: openState === 'open' ? 'متاح الآن' : 'مغلق الآن',
-      iconName: 'time-outline',
       variant: 'neutral',
       textColor: openState === 'open' ? Colors.primary : undefined,
     })
   }
   if (serviceTypeLabel) {
-    pills.push({ key: 'type', label: serviceTypeLabel, iconName: 'build-outline', variant: 'neutral' })
+    pills.push({ key: 'type', label: serviceTypeLabel, variant: 'neutral' })
   }
   if (providerTypeLabel) {
-    pills.push({ key: 'providerType', label: providerTypeLabel, iconName: 'person-outline', variant: 'blue' })
+    pills.push({ key: 'providerType', label: providerTypeLabel, variant: 'blue' })
   }
 
   return (
