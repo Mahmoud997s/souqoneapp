@@ -26,7 +26,7 @@ import {
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
-import { currencySymbol, formatPriceAmount } from '../numberFormat'
+import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
 import { mapDetailLocation } from './mapDetailLocation'
 
 /**
@@ -134,6 +134,10 @@ function mapPrice(raw: BusDetailApi): PriceView {
     }
   } else if (raw.busListingType === 'BUS_SALE_WITH_CONTRACT') {
     caption = 'بيع مع عقد تشغيل'
+  }
+
+  if (amount <= 0) {
+    fullPriceLabel = PRICE_ON_REQUEST
   }
 
   return {

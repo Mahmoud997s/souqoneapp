@@ -17,7 +17,7 @@ import {
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
-import { currencySymbol, formatPriceAmount } from '../numberFormat'
+import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
 import { mapDetailLocation } from './mapDetailLocation'
 
 /**
@@ -154,6 +154,10 @@ function mapPrice(raw: CarDetailApi): PriceView {
     }
   } else if (listingType === 'WANTED') {
     caption = 'الميزانية المتوقعة'
+  }
+
+  if (amount <= 0) {
+    fullPriceLabel = PRICE_ON_REQUEST
   }
 
   return {
