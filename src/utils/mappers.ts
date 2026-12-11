@@ -2,6 +2,7 @@ import { UnifiedCardItem } from '../types/unified-card.types'
 import { GOVERNORATE_OPTIONS, FilterOption } from '../constants/filters'
 import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '../constants/locations'
 import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount, parsePriceAmount } from './numberFormat'
+import { extractListingOwnerId } from './isOwnListing'
 
 export function translateEnum(value: string | undefined | null, options: FilterOption[]): string {
   if (!value) return '';
@@ -90,7 +91,7 @@ export function extractImageCount(item: Record<string, unknown> | null | undefin
  */
 function resolveSellerFields(
   item: any,
-): Pick<UnifiedCardItem, 'sellerId' | 'sellerName' | 'sellerAvatarUrl' | 'isVerified'> {
+): Pick<UnifiedCardItem, 'sellerId' | 'sellerName' | 'sellerAvatarUrl' | 'isVerified' | 'ownerId' | 'isOwn'> {
   const seller = item?.seller ?? item?.user
   const text = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined)
   return {
@@ -100,6 +101,8 @@ function resolveSellerFields(
     // `item.isVerified` (listing-level) is kept as a fallback: buses and services used to
     // read it from `raw` before the owner object, so dropping it would lose that case.
     isVerified: seller?.isVerified ?? item?.isVerified ?? false,
+    ownerId: extractListingOwnerId(item) ?? undefined,
+    isOwn: typeof item?.isOwn === 'boolean' ? item.isOwn : undefined,
   }
 }
 
