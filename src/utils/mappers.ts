@@ -124,6 +124,7 @@ export function formatSpec(value: any, prefix: string): string {
 export function mapListingToCard(item: any): UnifiedCardItem {
   const rawPrice  = safePrice(item.price)
   const dailyPrice = safePrice(item.dailyPrice)
+  const monthlyPrice = safePrice(item.monthlyPrice)
   const isRental  = item.listingType === 'RENTAL'
 
   let price: number | undefined
@@ -132,6 +133,8 @@ export function mapListingToCard(item: any): UnifiedCardItem {
 
   if (isRental && rawPrice === 0 && dailyPrice > 0) {
     price = dailyPrice; priceLabel = 'يوم'
+  } else if (isRental && rawPrice === 0 && monthlyPrice > 0) {
+    price = monthlyPrice; priceLabel = 'شهر'
   } else if (rawPrice > 0) {
     price = rawPrice
   } else {
