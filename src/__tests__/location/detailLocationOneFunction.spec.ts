@@ -6,6 +6,7 @@ import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
 import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
 import { mapOperatorDetail } from '../../utils/listing-detail/mapOperatorDetail'
 import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailViewModel'
+import { mapServiceDetailViewModel } from '../../screens/services/mappers/serviceDetailViewModel'
 
 const NOW = new Date('2026-12-11T00:00:00Z')
 
@@ -29,6 +30,7 @@ const detailMappers: Array<[string, (loc: Loc) => { location: unknown }]> = [
   ['equipment', (loc) => mapEquipmentDetail({ ...base, ...loc } as never, { now: NOW })],
   ['operator', (loc) => mapOperatorDetail({ ...base, ...loc } as never)],
   ['part', (loc) => mapPartDetailViewModel({ ...base, ...loc } as never, { now: NOW })],
+  ['service', (loc) => mapServiceDetailViewModel({ ...base, serviceType: 'MAINTENANCE', description: '', ...loc } as never)],
 ]
 
 describe('mapDetailLocation: one location function for detail pages', () => {
@@ -106,6 +108,32 @@ describe('mapDetailLocation: one location function for detail pages', () => {
     })
   })
 
+  describe('service detail page', () => {
+    const service = (loc: Loc) =>
+      mapServiceDetailViewModel({ ...base, serviceType: 'MAINTENANCE', description: '', ...loc } as never)
+
+    it('shows "سلطنة عُمان" when the service has no location', () => {
+      expect(service({ governorateRef: null, wilayaRef: null }).location.fullLocationText).toBe('سلطنة عُمان')
+    })
+
+    it('shows the name once when governorate and wilaya are the same', () => {
+      expect(
+        service({ governorateRef: { nameAr: 'مسقط' }, wilayaRef: { nameAr: 'مسقط' } }).location.fullLocationText,
+      ).toBe('مسقط')
+    })
+
+    it('shows no map when a coordinate is NaN', () => {
+      const vm = service({ latitude: NaN, longitude: 58.5 })
+      expect(vm.location.hasCoordinates).toBe(false)
+      expect(vm.location.latitude).toBeUndefined()
+    })
+
+    it('keeps the trimmed street address next to the shared location', () => {
+      const input = { governorateRef: { nameAr: 'مسقط' }, wilayaRef: { nameAr: 'السيب' }, address: '  شارع 12  ' }
+      expect(service(input).location).toEqual({ ...mapDetailLocation(input), address: 'شارع 12' })
+    })
+  })
+
   it('no detail mapper keeps its own copy of the location code', () => {
     const root = path.resolve(__dirname, '../..')
     const files = [
@@ -114,10 +142,11 @@ describe('mapDetailLocation: one location function for detail pages', () => {
       'utils/listing-detail/mapEquipmentDetail.ts',
       'utils/listing-detail/mapOperatorDetail.ts',
       'screens/parts/mappers/partDetailViewModel.ts',
+      'screens/services/mappers/serviceDetailViewModel.ts',
     ]
     for (const rel of files) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8')
-      expect({ rel, ownCopy: /function map(Part)?Location\b|سلطنة عُمان/.test(src) }).toEqual({ rel, ownCopy: false })
+      expect({ rel, ownCopy: /function map(Part)?Location\b|عُمان|locationParts/.test(src) }).toEqual({ rel, ownCopy: false })
       expect({ rel, usesShared: /mapDetailLocation\(/.test(src) }).toEqual({ rel, usesShared: true })
     }
   })
