@@ -24,15 +24,6 @@ import { mapDetailLocation } from '../../../utils/listing-detail/mapDetailLocati
 import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../../../utils/numberFormat'
 import { resolveMakes, type MakeCatalog } from '../../../utils/partMakes'
 
-const COND_LABELS: Record<string, string> = {
-  NEW: 'جديد',
-  LIKE_NEW: 'شبه جديد',
-  USED: 'مستعمل',
-  GOOD: 'جيد',
-  FAIR: 'مقبول',
-  REFURBISHED: 'مجدد / فحص',
-}
-
 export interface MapPartDetailOptions {
   now?: Date
   /** Brands from the API, used to turn compatible make ids into names. */
@@ -148,7 +139,7 @@ export function mapPartDetailViewModel(
   // Condition
   const condition = typeof raw.condition === 'string' ? raw.condition : 'USED'
   const foundCond = PART_CONDITIONS.find((c) => c.id.toUpperCase() === condition.toUpperCase())
-  const conditionLabel = COND_LABELS[condition] ?? foundCond?.label ?? condition
+  const conditionLabel = foundCond?.label ?? condition
 
   // Part Number
   const partNumber = typeof raw.partNumber === 'string' && raw.partNumber.trim() ? raw.partNumber.trim() : undefined
