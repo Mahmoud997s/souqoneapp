@@ -70,9 +70,10 @@ jest.mock('../../../api/services', () => ({
   },
 }))
 
+let mockSimilarItems: unknown[] = []
 jest.mock('../../../hooks/listing-detail/useSimilarListings', () => ({
   useVerticalSimilarListings: () => ({
-    items: [],
+    items: mockSimilarItems,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -284,6 +285,7 @@ describe('ServiceDetailScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockSimilarItems = []
     mockUseActualQueryClient = false
     mockUseActualServiceDetail = false
     mockCurrentUser = null
@@ -317,6 +319,20 @@ describe('ServiceDetailScreen', () => {
       expect(screen.getByText('مسقط - السيب - شارع 12 مبنى 45')).toBeTruthy()
     })
     queryClient.clear()
+  })
+
+  describe('Similar services price (F2b: same text as the service card)', () => {
+    it('shows "من" before a single price', async () => {
+      mockSimilarItems = [{ id: 'sim-1', serviceName: 'غسيل سيارات', priceFrom: 50, images: [] }]
+      await render(<ServiceDetailScreen id="srv-101" />)
+      expect(screen.getByText('من 50 ر.ع')).toBeTruthy()
+    })
+
+    it('shows a range when the service has a higher end price', async () => {
+      mockSimilarItems = [{ id: 'sim-2', serviceName: 'تلميع', priceFrom: 20, priceTo: 40, images: [] }]
+      await render(<ServiceDetailScreen id="srv-101" />)
+      expect(screen.getByText('20 - 40 ر.ع')).toBeTruthy()
+    })
   })
 
   describe('Visitor View', () => {
