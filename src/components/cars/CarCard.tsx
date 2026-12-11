@@ -10,12 +10,9 @@ import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
 import { TRANSMISSION_LABELS } from '../../constants/cars'
-import { EQUIPMENT_CARD_CONDITION_LABELS } from '../../constants/equipment'
 import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
-  getCardItemDetailsField,
-  getCardItemField,
   getCardListingType,
   getCardPriceNegotiable,
   getCardSellerVerified,
@@ -59,14 +56,11 @@ const CarCardComponent = ({
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
-  const isRental = listingTypeStr === 'RENTAL' || listingTypeStr === 'EQUIPMENT_RENT'
-  const isSale = listingTypeStr === 'SALE' || listingTypeStr === 'EQUIPMENT_SALE'
+  const isRental = listingTypeStr === 'RENTAL'
+  const isSale = listingTypeStr === 'SALE'
   const isSellerVerified = getCardSellerVerified(item)
 
-  const priceLabel = getVehiclePriceLabel(item, {
-    isRental,
-    isWanted: listingTypeStr === 'EQUIPMENT_WANTED',
-  })
+  const priceLabel = getVehiclePriceLabel(item, { isRental })
 
   // Specifications
   const make = rawData.make || rawData.car?.make || rawData.details?.make
@@ -80,16 +74,6 @@ const CarCardComponent = ({
 
   const year = formatCardYear(yearData)
   const mileage = formatCardMileage(mileageData)
-
-  const isEquipment =
-    listingTypeStr.startsWith('EQUIPMENT') ||
-    getCardItemField(item, 'category') === 'equipment' ||
-    rawData.category === 'equipment'
-  const hoursUsedData =
-    rawData.hoursUsed || rawData.details?.hoursUsed || getCardItemDetailsField(item, 'hoursUsed')
-  const eqCondition =
-    rawData.condition || rawData.details?.condition || getCardItemDetailsField(item, 'condition')
-  const equipmentConditionLabel = labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, eqCondition)
 
   const carName =
     item.title ||
@@ -143,73 +127,38 @@ const CarCardComponent = ({
 
   // Pills
   const pills: ListingCardPill[] = []
-  if (isEquipment) {
-    if (make) {
-      pills.push({
-        key: 'make',
-        label: make,
-        iconName: 'construct-outline',
-        variant: 'neutral',
-      })
-    }
-    if (year !== 'N/A') {
-      pills.push({
-        key: 'year',
-        label: year,
-        iconName: 'calendar-outline',
-        variant: 'blue',
-      })
-    }
-    if (hoursUsedData) {
-      pills.push({
-        key: 'hours',
-        label: `${hoursUsedData} س`,
-        iconName: 'time-outline',
-        variant: 'neutral',
-      })
-    }
-    if (equipmentConditionLabel) {
-      pills.push({
-        key: 'cond',
-        label: equipmentConditionLabel,
-        iconName: 'information-circle-outline',
-        variant: 'amber',
-      })
-    }
-  } else {
-    if (model) {
-      pills.push({
-        key: 'model',
-        label: model,
-        iconName: 'car-outline',
-        variant: 'neutral',
-      })
-    }
-    if (year !== 'N/A') {
-      pills.push({
-        key: 'year',
-        label: year,
-        iconName: 'calendar-outline',
-        variant: 'blue',
-      })
-    }
-    if (transLabel) {
-      pills.push({
-        key: 'trans',
-        label: transLabel,
-        iconName: 'car-shift-pattern',
-        iconFamily: 'MaterialCommunityIcons',
-        variant: 'neutral',
-      })
-    }
-    if (mileage) {
-      pills.push({
-        key: 'mileage',
-        label: mileage,
-        iconName: 'speedometer-outline',
-        variant: 'amber',
-      })
-    }
+  if (model) {
+    pills.push({
+      key: 'model',
+      label: model,
+      iconName: 'car-outline',
+      variant: 'neutral',
+    })
+  }
+  if (year !== 'N/A') {
+    pills.push({
+      key: 'year',
+      label: year,
+      iconName: 'calendar-outline',
+      variant: 'blue',
+    })
+  }
+  if (transLabel) {
+    pills.push({
+      key: 'trans',
+      label: transLabel,
+      iconName: 'car-shift-pattern',
+      iconFamily: 'MaterialCommunityIcons',
+      variant: 'neutral',
+    })
+  }
+  if (mileage) {
+    pills.push({
+      key: 'mileage',
+      label: mileage,
+      iconName: 'speedometer-outline',
+      variant: 'amber',
+    })
   }
 
   return (

@@ -673,92 +673,6 @@ https://souqoneom.com/s/car/c1",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract (frozen) CarCard equipmentRent 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [
-      {
-        "backgroundColor": "#FFCC00",
-        "key": "rental",
-        "label": "إيجار",
-        "textColor": "#000000",
-      },
-    ],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [
-      "https://img.test/0.jpg",
-    ],
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [
-      {
-        "iconName": "time-outline",
-        "key": "hours",
-        "label": "1200 س",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "information-circle-outline",
-        "key": "cond",
-        "label": "مستعملة",
-        "variant": "amber",
-      },
-    ],
-    "placeholderIcon": "car-sport",
-    "priceLabel": "90 ر.ع / يوم",
-    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: حفارة
-السعر: 90 ر.ع / يوم
-https://souqoneom.com/s/car/c9",
-    "status": "[undefined]",
-    "title": "حفارة",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
-exports[`card wrapper → ListingCardBase contract (frozen) CarCard equipmentWanted 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [],
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [],
-    "placeholderIcon": "car-sport",
-    "priceLabel": "تواصل للسعر",
-    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مطلوب معدة
-السعر: تواصل للسعر
-https://souqoneom.com/s/car/c10",
-    "status": "[undefined]",
-    "title": "مطلوب معدة",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
 exports[`card wrapper → ListingCardBase contract (frozen) CarCard imageObjects 1`] = `
 {
   "customBadgeTexts": [],
@@ -1392,38 +1306,6 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard verifiedFrom
 https://souqoneom.com/s/car/c16",
     "status": "[undefined]",
     "title": "موثق",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
-exports[`card wrapper → ListingCardBase contract (frozen) CarCard wantedWithPriceAndBudget 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [],
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [],
-    "placeholderIcon": "car-sport",
-    "priceLabel": "الميزانية: 7000 $",
-    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مطلوب
-السعر: الميزانية: 7000 $
-https://souqoneom.com/s/car/c15",
-    "status": "[undefined]",
-    "title": "مطلوب",
     "titleNumberOfLines": 1,
   },
 }
