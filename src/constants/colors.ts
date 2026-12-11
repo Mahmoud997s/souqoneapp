@@ -121,7 +121,6 @@ export const Colors = {
   // Card image shade (stage 3 card look): clear at the top, dark under the price.
   scrimDark00:   'rgba(0, 0, 0, 0)',
   scrimDark55:   'rgba(0, 0, 0, 0.55)',
-  scrimDark85:   'rgba(0, 0, 0, 0.85)',
   navyDarkSoft85:'rgba(25, 36, 53, 0.85)',
   emeraldBrightSoft10: 'rgba(22, 163, 74, 0.10)',
   emeraldBrightSoft25: 'rgba(22, 163, 74, 0.25)',

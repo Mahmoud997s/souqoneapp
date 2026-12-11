@@ -319,12 +319,13 @@ const ListingCardBaseComponent = ({
   const showQuickChat =
     !compactBody && !isOwner && !ownerActions && Boolean(chatEntityType) && Boolean(targetId)
 
-  // The dark shade under the price: drawn inside the photo, under the dots and the count.
+  // A light shade under the price (bottom 40%, up to black 55%), so the photo stays visible;
+  // the halo on the text keeps it readable on bright photos. Drawn under the dots and the count.
   const imageShade = (
     <LinearGradient
       testID="listing-card-image-shade"
       pointerEvents="none"
-      colors={[Colors.scrimDark00, Colors.scrimDark55, Colors.scrimDark85]}
+      colors={[Colors.scrimDark00, Colors.scrimDark30, Colors.scrimDark55]}
       locations={[0, 0.5, 1]}
       style={[
         s.imageShade,
@@ -988,9 +989,9 @@ const s = StyleSheet.create({
     color: Colors.textMuted,
   },
   onShadeText: {
-    textShadowColor: Colors.scrimDark50,
+    textShadowColor: Colors.scrimDark65,
     textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
+    textShadowRadius: 4,
   },
   imageCountInRow: {
     position: 'relative',
