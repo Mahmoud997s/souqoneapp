@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, ViewStyle } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { formatNumberWestern } from '../../utils/numberFormat'
 
 interface PriceBadgeProps {
   price: number | string
@@ -22,7 +23,7 @@ export function PriceBadge({
   return (
     <View style={[s.row, style]}>
       <Text style={priceStyle}>
-        {typeof price === 'number' ? price.toLocaleString() : price}
+        {typeof price === 'number' ? formatNumberWestern(price) : price}
       </Text>
       <Text style={currencyStyle}> {currency}</Text>
     </View>

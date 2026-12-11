@@ -1,5 +1,5 @@
 import { WORKING_DAYS_AR } from '../../../constants/services'
-import { PRICE_ON_REQUEST, currencySymbol } from '../../../utils/numberFormat'
+import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount } from '../../../utils/numberFormat'
 import type {
   ServicePriceViewModel,
   ServiceWebsiteViewModel,
@@ -195,8 +195,6 @@ export function formatServicePrice(
   price?: unknown,
   currency?: string
 ): ServicePriceViewModel {
-  const curr = currencySymbol(currency)
-
   const parseNum = (v: unknown): number | null => {
     if (v === null || v === undefined) return null
     const n = typeof v === 'number' ? v : parseFloat(String(v))
@@ -209,9 +207,9 @@ export function formatServicePrice(
 
   // 1. Range: both from and to exist and to > from
   if (pFrom !== null && pTo !== null && pTo > pFrom) {
-    const fromLabel = `${pFrom.toLocaleString('en-US')} ${curr}`
-    const toLabel = `${pTo.toLocaleString('en-US')} ${curr}`
-    const formattedRange = `${pFrom.toLocaleString('en-US')} - ${pTo.toLocaleString('en-US')} ${curr}`
+    const fromLabel = formatPriceAmount(pFrom, currency)
+    const toLabel = formatPriceAmount(pTo, currency)
+    const formattedRange = `${formatNumberWestern(pFrom)} - ${toLabel}`
     return {
       amountLabel: formattedRange,
       typeLabel: 'نطاق السعر التقريبي',
@@ -225,7 +223,7 @@ export function formatServicePrice(
   // 2. Starting price or exact price
   const singlePrice = pFrom ?? pExact
   if (singlePrice !== null) {
-    const formatted = `${singlePrice.toLocaleString('en-US')} ${curr}`
+    const formatted = formatPriceAmount(singlePrice, currency)
     return {
       amountLabel: formatted,
       typeLabel: pFrom !== null ? 'السعر يبدأ من' : undefined,
