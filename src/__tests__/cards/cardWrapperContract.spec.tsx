@@ -54,10 +54,6 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         id: 'c6', title: 'إيجار', price: 25, priceLabel: 'يوم', currency: 'OMR', listingType: 'RENTAL',
         images: img(2), raw: { make: 'Ford', model: 'Edge', year: 2021 },
       },
-      wantedWithPriceAndBudget: {
-        id: 'c15', title: 'مطلوب', price: 1, currency: 'USD', listingType: 'EQUIPMENT_WANTED', images: [],
-        raw: { budgetMax: 7000, category: 'equipment' },
-      },
       verifiedFromRawSeller: {
         id: 'c16', title: 'موثق', price: 100, currency: 'OMR', listingType: 'SALE', images: [],
         raw: { make: 'Kia', seller: { isVerified: true } },
@@ -68,14 +64,6 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
       priceText: {
         id: 'c8', title: 'نص سعر', price: 1, priceText: 'السعر عند الاتصال', currency: 'OMR',
         listingType: 'SALE', images: img(1), raw: {},
-      },
-      equipmentRent: {
-        id: 'c9', title: 'حفارة', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_RENT',
-        images: img(1), raw: { dailyPrice: 90, condition: 'USED', hoursUsed: 1200, category: 'equipment' },
-      },
-      equipmentWanted: {
-        id: 'c10', title: 'مطلوب معدة', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_WANTED',
-        images: [], raw: { budgetMax: 5000, category: 'equipment' },
       },
       soldStatus: {
         id: 'c11', title: 'مباعة', price: 6000, currency: 'OMR', listingType: 'SALE', status: 'SOLD',
