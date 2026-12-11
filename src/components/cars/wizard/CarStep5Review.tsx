@@ -16,6 +16,7 @@ import {
 } from '../../ui/WizardReviewCard'
 import { formatRtlUnit } from '../../../utils/wizardHelpers'
 import { Colors } from '../../../constants/colors'
+import { formatNumberWestern, parsePriceAmount } from '../../../utils/numberFormat'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { CardSystem } from '../../../constants/cardSystem'
@@ -349,7 +350,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
               ) : null}
             </View>
             <Text style={s.priceBigNumber}>
-              {formData.price ? Number(formData.price).toLocaleString('en-US') : '0'}{' '}
+              {formatNumberWestern(parsePriceAmount(formData.price))}{' '}
               <Text style={s.priceCurrency}>ر.ع</Text>
             </Text>
           </View>
@@ -368,7 +369,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
               <View style={s.rentRateCard}>
                 <Text style={s.rentRateLabel}>الإيجار اليومي</Text>
                 <Text style={s.rentRateValue}>
-                  {formData.dailyPrice ? Number(formData.dailyPrice).toLocaleString('en-US') : '—'}{' '}
+                  {formData.dailyPrice ? formatNumberWestern(parsePriceAmount(formData.dailyPrice)) : '—'}{' '}
                   <Text style={s.priceCurrencySm}>ر.ع</Text>
                 </Text>
               </View>
@@ -376,7 +377,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
               <View style={s.rentRateCard}>
                 <Text style={s.rentRateLabel}>الإيجار الشهري</Text>
                 <Text style={s.rentRateValue}>
-                  {formData.monthlyPrice ? Number(formData.monthlyPrice).toLocaleString('en-US') : '—'}{' '}
+                  {formData.monthlyPrice ? formatNumberWestern(parsePriceAmount(formData.monthlyPrice)) : '—'}{' '}
                   <Text style={s.priceCurrencySm}>ر.ع</Text>
                 </Text>
               </View>
