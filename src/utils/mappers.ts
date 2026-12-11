@@ -429,8 +429,8 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     contactEntityType: 'OPERATOR_LISTING',
     category: 'operators',
     listingType: 'OPERATOR',
-    // Older rows may still hold a WhatsApp number with the flag off; the card has always
-    // shown WhatsApp as available for them.
+    // Same rule the operator card used before it read only this item: the flag, or a legacy
+    // `whatsapp` number on the row. The API's sanitize interceptor strips that number today.
     whatsappEnabled: Boolean(item.whatsappEnabled) || Boolean(item.whatsapp),
     isFavorite: item.isFavorite === true,
     operatorType: typeof item.operatorType === 'string' && item.operatorType ? item.operatorType : undefined,
