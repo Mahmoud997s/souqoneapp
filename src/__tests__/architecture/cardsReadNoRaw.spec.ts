@@ -11,6 +11,7 @@ const CARDS_WITHOUT_RAW = [
   'src/components/cars/CarCard.tsx',
   'src/components/buses/BusCard.tsx',
   'src/components/cards/EquipCard.tsx',
+  'src/components/parts/PartCard.tsx',
 ]
 
 describe('Cards do not read the server row', () => {

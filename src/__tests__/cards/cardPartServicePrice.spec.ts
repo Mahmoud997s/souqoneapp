@@ -1,4 +1,5 @@
 import { CardItemLike, getPartPriceLabel, getServicePriceLabel } from '../../utils/cardItemHelpers'
+import { mapPartToCard } from '../../utils/mappers'
 
 type Loose = Record<string, unknown>
 
@@ -41,17 +42,23 @@ interface Case {
   expected: string
 }
 
-const partCases: Case[] = [
-  { description: 'raw price beats item price', input: { price: 10, raw: { price: 1250 } }, expected: '1,250 ر.ع' },
-  { description: 'item price when raw has none', input: { price: 85, raw: { title: 'x' } }, expected: '85 ر.ع' },
-  { description: 'string price is parsed', input: { raw: { price: '2500.5' } }, expected: '2,500.5 ر.ع' },
-  { description: 'USD on raw switches the symbol', input: { raw: { price: 40, currency: 'USD' } }, expected: '40 $' },
-  { description: 'USD on item switches the symbol', input: { currency: 'USD', raw: { price: 40 } }, expected: '40 $' },
-  { description: 'real price beats priceText', input: { priceText: 'تواصل للسعر', raw: { price: 60 } }, expected: '60 ر.ع' },
-  { description: 'zero price falls back to priceText', input: { priceText: 'حسب الطلب', raw: { price: 0 } }, expected: 'حسب الطلب' },
-  { description: 'null raw price uses item price', input: { price: 70, raw: { price: null } }, expected: '70 ر.ع' },
-  { description: 'no price and no text', input: { raw: {} }, expected: 'تواصل للسعر' },
-  { description: 'raw part row without raw field', input: { price: 15 }, expected: '15 ر.ع' },
+/** Part rows as the server sends them; the card gets them through mapPartToCard. */
+const partRowCases: Case[] = [
+  { description: 'number price', input: { price: 1250 }, expected: '1,250 ر.ع' },
+  { description: 'string price is parsed', input: { price: '2500.5' }, expected: '2,500.5 ر.ع' },
+  { description: 'USD switches the symbol', input: { price: 40, currency: 'USD' }, expected: '40 $' },
+  { description: 'zero price', input: { price: 0 }, expected: 'تواصل للسعر' },
+  { description: 'null price', input: { price: null }, expected: 'تواصل للسعر' },
+  { description: 'no price', input: {}, expected: 'تواصل للسعر' },
+]
+
+/** Card items built by hand: the helper reads only the flat fields. */
+const partItemCases: Case[] = [
+  { description: 'item price', input: { price: 85 }, expected: '85 ر.ع' },
+  { description: 'USD on item switches the symbol', input: { price: 40, currency: 'USD' }, expected: '40 $' },
+  { description: 'zero price falls back to priceText', input: { price: 0, priceText: 'حسب الطلب' }, expected: 'حسب الطلب' },
+  { description: 'no price and no text', input: {}, expected: 'تواصل للسعر' },
+  { description: 'a price only on raw is ignored', input: { raw: { price: 30 } }, expected: 'تواصل للسعر' },
 ]
 
 const serviceCases: Case[] = [
@@ -65,12 +72,17 @@ const serviceCases: Case[] = [
 ]
 
 describe('getPartPriceLabel', () => {
-  it.each(partCases)('$description', ({ input, expected }) => {
-    expect(getPartPriceLabel(input as CardItemLike)).toBe(expected)
+  it.each(partRowCases)('server row through the mapper: $description', ({ input, expected }) => {
+    expect(getPartPriceLabel(mapPartToCard(input))).toBe(expected)
   })
 
-  it.each(partCases)('matches the legacy PartCard block: $description', ({ input }) => {
-    expect(getPartPriceLabel(input as CardItemLike)).toBe(legacyPartPrice(input))
+  it.each(partRowCases)('matches the legacy PartCard block that read raw: $description', ({ input }) => {
+    const mapped = mapPartToCard(input)
+    expect(getPartPriceLabel(mapped)).toBe(legacyPartPrice(mapped as unknown as Loose))
+  })
+
+  it.each(partItemCases)('card item: $description', ({ input, expected }) => {
+    expect(getPartPriceLabel(input as CardItemLike)).toBe(expected)
   })
 })
 

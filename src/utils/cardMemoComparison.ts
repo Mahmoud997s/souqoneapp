@@ -39,7 +39,20 @@ function areShallowRecordsEqual(
       if (!areImageListsEqual(a.images, b.images)) return false
       continue
     }
+    if (Array.isArray(a[key]) && Array.isArray(b[key])) {
+      if (!areArraysEqual(a[key] as unknown[], b[key] as unknown[])) return false
+      continue
+    }
     if (a[key] !== b[key]) return false
+  }
+  return true
+}
+
+/** Lists the mappers copy from the server row (makes, vehicle types) are equal when their items are. */
+function areArraysEqual(a: unknown[], b: unknown[]): boolean {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false
   }
   return true
 }

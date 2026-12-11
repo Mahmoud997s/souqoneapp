@@ -1913,7 +1913,7 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard premiumSold
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مباعة
 السعر: 80 ر.ع
 https://souqoneom.com/s/part/p11",
-    "status": "[undefined]",
+    "status": "SOLD",
     "title": "مباعة",
     "titleNumberOfLines": 1,
   },

@@ -1,7 +1,6 @@
 import { UnifiedCardItem } from '../types/unified-card.types'
 import { GOVERNORATE_OPTIONS, FilterOption } from '../constants/filters'
 import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '../constants/locations'
-import { PART_CONDITION_LABELS } from '../constants/parts'
 import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount, parsePriceAmount } from './numberFormat'
 
 export function translateEnum(value: string | undefined | null, options: FilterOption[]): string {
@@ -169,6 +168,11 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
   }
 }
 
+function compatibleModelsText(models: unknown): string {
+  if (typeof models === 'string') return models
+  return Array.isArray(models) ? models.join('، ') : ''
+}
+
 // ── Parts ────────────────────────────────────────────────────────────────────
 export function mapPartToCard(item: any): UnifiedCardItem {
   if (!item || typeof item !== 'object') {
@@ -180,12 +184,11 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     } as UnifiedCardItem;
   }
   const price = parsePriceAmount(item.price)
-  const rawCond = String(item.condition || '').toUpperCase()
-  const conditionLabel = PART_CONDITION_LABELS[rawCond] || item.condition
+  const conditionCode = String(item.condition || '').toUpperCase()
 
   return {
     id: item.id,
-    title: item.partName ?? item.title ?? (item.brand ? `قطعة ${item.brand}` : 'قطعة غيار'),
+    title: item.partName || item.title || (item.brand ? `قطعة ${item.brand}` : 'قطعة غيار'),
     price: price > 0 ? price : undefined,
     priceText: price <= 0 ? PRICE_ON_REQUEST : undefined,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
@@ -196,7 +199,23 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     isPremium: item.isPremium ?? false,
     ...resolveSellerFields(item),
     contactEntityType: 'SPARE_PART',
-    condition: conditionLabel,
+    condition: conditionCode || undefined,
+    // Part details the card shows; the card never reads them from `raw`.
+    partCategory: item.partCategory || item.category,
+    isOriginal: item.isOriginal,
+    partNumber: item.partNumber,
+    compatibleMakes: Array.isArray(item.compatibleMakes)
+      ? item.compatibleMakes
+      : item.brand
+        ? [item.brand]
+        : undefined,
+    compatibleModelsText: compatibleModelsText(item.compatibleModels),
+    yearFrom: item.yearFrom,
+    yearTo: item.yearTo,
+    hasWarranty: item.hasWarranty,
+    warrantyDuration: item.warrantyDuration,
+    compatibleVehicleTypes: item.compatibleVehicleTypes,
+    status: item.status,
     category: 'parts',
     listingType: (item.listingType || item.type)?.toUpperCase(),
     whatsappEnabled: item.whatsappEnabled === true,

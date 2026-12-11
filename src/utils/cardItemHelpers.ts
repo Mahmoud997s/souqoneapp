@@ -124,10 +124,9 @@ export function getVehiclePriceLabel(
  */
 export function getPartPriceLabel(item: CardItemLike): string {
   const fields = item as Record<string, unknown>
-  const raw = resolveRawPayload(item) as Record<string, unknown>
-  const amount = parsePriceAmount(raw.price ?? fields.price)
+  const amount = parsePriceAmount(fields.price)
   if (amount > 0) {
-    return formatPriceAmount(amount, raw.currency ?? fields.currency)
+    return formatPriceAmount(amount, fields.currency)
   }
   return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
 }
