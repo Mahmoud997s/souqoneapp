@@ -9,7 +9,7 @@
  * Do NOT update these snapshots with `-u` unless the change in output is intended and reviewed.
  */
 import React from 'react'
-import { capture, img, noop } from '../helpers/cardContractCapture'
+import { capture, img, noop, withMappedBasics } from '../helpers/cardContractCapture'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
@@ -130,13 +130,13 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(cars))('%s', async (name) => {
-      expect(await capture(<CarCard {...base} item={asMapped(cars[name]) as never} />)).toMatchSnapshot()
+      expect(await capture(<CarCard {...base} item={withMappedBasics(asMapped(cars[name])) as never} />)).toMatchSnapshot()
     })
 
     it('compact slider mode (peek)', async () => {
       expect(
         await capture(
-          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={asMapped(cars.saleFlat) as never} />,
+          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={withMappedBasics(asMapped(cars.saleFlat)) as never} />,
         ),
       ).toMatchSnapshot()
     })
@@ -181,7 +181,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(buses))('%s', async (name) => {
-      expect(await capture(<BusCard {...base} item={asMapped(buses[name]) as never} />)).toMatchSnapshot()
+      expect(await capture(<BusCard {...base} item={withMappedBasics(asMapped(buses[name])) as never} />)).toMatchSnapshot()
     })
   })
 
@@ -227,7 +227,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(equip))('%s', async (name) => {
-      expect(await capture(<EquipCard {...base} item={asMapped(equip[name]) as never} />)).toMatchSnapshot()
+      expect(await capture(<EquipCard {...base} item={withMappedBasics(asMapped(equip[name])) as never} />)).toMatchSnapshot()
     })
   })
 
@@ -280,7 +280,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(parts))('%s', async (name) => {
-      expect(await capture(<PartCard {...base} item={asMappedPart(parts[name]) as never} />)).toMatchSnapshot()
+      expect(await capture(<PartCard {...base} item={withMappedBasics(asMappedPart(parts[name])) as never} />)).toMatchSnapshot()
     })
   })
 
@@ -318,7 +318,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(services))('%s', async (name) => {
-      expect(await capture(<ServiceCard onPress={noop} fullWidth item={asMappedService(services[name]) as never} />)).toMatchSnapshot()
+      expect(await capture(<ServiceCard onPress={noop} fullWidth item={withMappedBasics(asMappedService(services[name])) as never} />)).toMatchSnapshot()
     })
   })
 })

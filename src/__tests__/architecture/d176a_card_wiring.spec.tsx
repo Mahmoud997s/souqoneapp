@@ -5,8 +5,7 @@ import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
 import { ServiceCard } from '../../components/services/ServiceCard'
-import type { Listing } from '../../types/listing.types'
-import type { UnifiedCardItem } from '../../types/unified-card.types'
+import { mapBusToCard, mapEquipmentToCard, mapListingToCard, mapServiceToCard } from '../../utils/mappers'
 
 // Mock expo-blur
 jest.mock('expo-blur', () => {
@@ -86,14 +85,14 @@ function createWrapper() {
   )
 }
 
-describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)', () => {
+describe('D-176a Card Helper Wiring Tests (cards show what the mapper put on the row they were given)', () => {
   afterEach(() => {
     cleanup()
   })
 
   describe('1. CarCard helper wiring', () => {
-    it('(a) renders negotiable badge when isPriceNegotiable is provided ONLY in raw', async () => {
-      const item: Listing = {
+    it('(a) renders negotiable badge when isPriceNegotiable is only on the row', async () => {
+      const row = {
         id: 'car-wire-1',
         title: 'تويوتا كامري 2024',
         description: 'سيارة بحالة الوكالة',
@@ -108,20 +107,18 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         user: { id: 'u1', username: 'ahmed', displayName: 'أحمد' },
         images: [],
         createdAt: '2026-11-01',
-        raw: {
-          isPriceNegotiable: true,
-        },
+        isPriceNegotiable: true,
       }
 
-      const { getByText } = await render(<CarCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
+      const { getByText } = await render(<CarCard item={mapListingToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
       expect(getByText('قابل للتفاوض')).toBeTruthy()
     })
 
-    it('(b) renders verified badge when seller is verified ONLY in raw.seller.isVerified', async () => {
-      const item: Listing = {
+    it('(b) renders verified badge when seller is verified only on the row seller', async () => {
+      const row = {
         id: 'car-wire-2',
         title: 'هوندا أكورد 2023',
         description: 'سيارة نظيفة',
@@ -136,12 +133,10 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         user: { id: 'u2', username: 'salem', displayName: 'سالم' },
         images: [],
         createdAt: '2026-11-01',
-        raw: {
-          seller: { isVerified: true },
-        },
+        seller: { isVerified: true },
       }
 
-      const { getByTestId } = await render(<CarCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<CarCard item={mapListingToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -150,8 +145,8 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
   })
 
   describe('2. BusCard helper wiring', () => {
-    it('(a) renders negotiable badge when isPriceNegotiable is provided ONLY in raw', async () => {
-      const item: Listing = {
+    it('(a) renders negotiable badge when isPriceNegotiable is only on the row', async () => {
+      const row = {
         id: 'bus-wire-1',
         title: 'تويوتا كوستر 2022',
         description: 'حافلة 30 راكب',
@@ -166,20 +161,18 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         user: { id: 'u3', username: 'khalid', displayName: 'خالد' },
         images: [],
         createdAt: '2026-11-01',
-        raw: {
-          isPriceNegotiable: true,
-        },
+        isPriceNegotiable: true,
       }
 
-      const { getByText } = await render(<BusCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
+      const { getByText } = await render(<BusCard item={mapBusToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
       expect(getByText('قابل للتفاوض')).toBeTruthy()
     })
 
-    it('(b) renders verified badge when seller is verified ONLY in raw.user.isVerified', async () => {
-      const item: Listing = {
+    it('(b) renders verified badge when seller is verified only on the row owner', async () => {
+      const row = {
         id: 'bus-wire-2',
         title: 'ميتسوبيشي روزا 2021',
         description: 'حافلة نظيفة',
@@ -191,15 +184,12 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         city: 'صلالة',
         isPremium: false,
         views: 8,
-        user: { id: 'u4', username: 'ali', displayName: 'علي' },
+        user: { id: 'u4', username: 'ali', displayName: 'علي', isVerified: true },
         images: [],
         createdAt: '2026-11-01',
-        raw: {
-          user: { isVerified: true },
-        },
       }
 
-      const { getByTestId } = await render(<BusCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<BusCard item={mapBusToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -208,8 +198,8 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
   })
 
   describe('3. EquipCard helper wiring', () => {
-    it('(a) renders negotiable badge when isPriceNegotiable is provided ONLY in raw', async () => {
-      const item: Listing = {
+    it('(a) renders negotiable badge when isPriceNegotiable is only on the row', async () => {
+      const row = {
         id: 'eq-wire-1',
         title: 'حفار كاتربيلر 320',
         description: 'حفار مجنزرة بحالة ممتازة',
@@ -224,12 +214,10 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         user: { id: 'u5', username: 'saeed', displayName: 'سعيد' },
         images: [],
         createdAt: '2026-11-01',
-        raw: {
-          isPriceNegotiable: true,
-        },
+        isPriceNegotiable: true,
       }
 
-      const { getByText } = await render(<EquipCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
+      const { getByText } = await render(<EquipCard item={mapEquipmentToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -237,7 +225,7 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
     })
 
     it('(b) renders verified badge when seller is verified via top-level isVerified', async () => {
-      const item: Listing = {
+      const row = {
         id: 'eq-wire-2',
         title: 'شيول كوماتسو WA380',
         description: 'شيول نظيف وجاهز للعمل',
@@ -253,10 +241,9 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         images: [],
         createdAt: '2026-11-01',
         isVerified: true,
-        raw: {},
       }
 
-      const { getByTestId } = await render(<EquipCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<EquipCard item={mapEquipmentToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -265,36 +252,32 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
   })
 
   describe('4. ServiceCard helper wiring', () => {
-    it('(a) renders verified badge when seller is verified ONLY in raw.user.isVerified', async () => {
-      const item: UnifiedCardItem = {
+    it('(a) renders verified badge when seller is verified only on the row owner', async () => {
+      const row = {
         id: 'svc-wire-1',
         title: 'فحص كمبيوتر سيارات وبرمجة',
         priceText: 'تبدأ من 10 ر.ع',
         images: [],
-        raw: {
-          user: { isVerified: true },
-        },
+        user: { isVerified: true },
       }
 
-      const { getByTestId } = await render(<ServiceCard item={item} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<ServiceCard item={mapServiceToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
       expect(getByTestId('verified-badge-3d-image')).toBeTruthy()
     })
 
-    it('(b) renders verified badge when seller is verified ONLY in raw.isVerified', async () => {
-      const item: UnifiedCardItem = {
+    it('(b) renders verified badge when seller is verified only on the row', async () => {
+      const row = {
         id: 'svc-wire-2',
         title: 'تظليل وحماية نانو سيراميك',
         priceText: 'تبدأ من 50 ر.ع',
         images: [],
-        raw: {
-          isVerified: true,
-        },
+        isVerified: true,
       }
 
-      const { getByTestId } = await render(<ServiceCard item={item} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<ServiceCard item={mapServiceToCard(row)} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
