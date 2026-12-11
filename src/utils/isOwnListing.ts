@@ -54,13 +54,32 @@ export function extractListingOwnerId(item: unknown): string | null {
 }
 
 /**
+ * The backend's own answer, when it sent one. Search hits carry no owner id (the backend
+ * strips it) and a boolean `isOwn` for the logged-in viewer instead.
+ */
+function backendIsOwn(item: unknown): boolean | null {
+  if (!item || typeof item !== 'object') return null
+  const it = item as Record<string, unknown>
+  if (typeof it.isOwn === 'boolean') return it.isOwn
+  const raw = it.raw && typeof it.raw === 'object' ? (it.raw as Record<string, unknown>) : null
+  if (raw && typeof raw.isOwn === 'boolean') return raw.isOwn
+  return null
+}
+
+/**
  * Returns true if the listing belongs to the currently authenticated user.
- * Returns false if currentUserId is missing/empty, if the item is invalid,
- * or if the listing owner ID cannot be extracted.
+ * Returns false if currentUserId is missing/empty or if the item is invalid.
+ * A boolean `isOwn` from the backend decides first; otherwise the owner id is compared,
+ * and false is returned when it cannot be extracted.
  */
 export function isOwnListing(item: unknown, currentUserId?: string | null): boolean {
   if (!currentUserId || typeof currentUserId !== 'string' || currentUserId.trim().length === 0) {
     return false
+  }
+
+  const fromBackend = backendIsOwn(item)
+  if (fromBackend !== null) {
+    return fromBackend
   }
 
   const ownerId = extractListingOwnerId(item)
