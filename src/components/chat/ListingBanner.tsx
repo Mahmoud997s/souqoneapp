@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
 import { getSectionConditionLabel } from '../../constants/conditions'
 import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
+import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
 import { conditionSectionForEntityType } from '../../utils/contactEntityType'
 
@@ -73,6 +74,8 @@ export interface ListingBannerProps {
     title: string
     entityType?: string | null
     price?: number
+    /** Services: the highest price; the banner then follows the service card's price line. */
+    priceTo?: number
     currency?: string
     images?: { url: string }[]
     listingType?: 'SALE' | 'RENTAL' | 'WANTED'
@@ -101,6 +104,12 @@ function fmtPrice(
   return listingType === 'RENTAL' ? `${base} / يوم` : base
 }
 
+const SERVICE_ENTITY_TYPES = new Set(['CAR_SERVICE', 'CAR_SERVICES', 'SERVICE', 'SERVICES'])
+
+function isServiceEntity(entityType?: string | null): boolean {
+  return SERVICE_ENTITY_TYPES.has((entityType ?? '').trim().toUpperCase())
+}
+
 const PILL_STYLES: Record<string, { label: string; bg: string; text: string }> = {
   SALE: { label: 'للبيع', bg: Colors.infoSoftBg, text: Colors.infoPrimary },
   RENTAL: { label: 'للإيجار', bg: Colors.warningBg, text: Colors.amberText },
@@ -126,9 +135,16 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
     normalizedStatus === 'SOLD' ||
     normalizedStatus === 'ARCHIVED' ||
     normalizedStatus === 'SUSPENDED'
-  const hasPrice = typeof listing.price === 'number' && listing.price > 0
+  const isService = isServiceEntity(resolvedEntity)
+  const hasPrice =
+    (typeof listing.price === 'number' && listing.price > 0) ||
+    (isService && typeof listing.priceTo === 'number' && listing.priceTo > 0)
   const price =
-    priceLoading && !hasPrice ? '' : fmtPrice(listing.price, listing.currency, listing.listingType)
+    priceLoading && !hasPrice
+      ? ''
+      : isService
+        ? getServicePriceLabel({ price: listing.price, priceTo: listing.priceTo, currency: listing.currency })
+        : fmtPrice(listing.price, listing.currency, listing.listingType)
   const pillKey =
     normalizedStatus === 'SOLD'
       ? 'SOLD'
