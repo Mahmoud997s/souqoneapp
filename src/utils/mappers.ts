@@ -122,6 +122,12 @@ export const formatLocation = (item: any): string => {
   return legacy || (item.wilayaRef ? item.wilayaRef.nameAr || item.wilayaRef.name || '' : '');
 }
 
+/** A rental period price from the server row, kept only when it is above zero. */
+function positiveAmount(value: unknown): number | undefined {
+  const amount = parsePriceAmount(value)
+  return amount > 0 ? amount : undefined
+}
+
 // ── Listings (cars + general) ────────────────────────────────────────────────
 export function mapListingToCard(item: any): UnifiedCardItem {
   const rawPrice  = parsePriceAmount(item.price)
@@ -147,6 +153,8 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     id: item.id,
     title: item.title ?? '',
     price, priceText, priceLabel,
+    dailyPrice: positiveAmount(item.dailyPrice),
+    monthlyPrice: positiveAmount(item.monthlyPrice),
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
@@ -282,6 +290,8 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     price: price > 0 ? price : undefined,
     priceText: price <= 0 ? PRICE_ON_REQUEST : priceText,
     priceLabel,
+    dailyPrice: positiveAmount(item.dailyPrice),
+    monthlyPrice: positiveAmount(item.monthlyPrice),
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
@@ -348,6 +358,8 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     price,
     priceText,
     priceLabel,
+    dailyPrice: positiveAmount(item.dailyPrice),
+    monthlyPrice: positiveAmount(item.monthlyPrice),
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),

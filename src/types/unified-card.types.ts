@@ -6,6 +6,12 @@ export interface UnifiedCardItem {
   price?: number
   priceText?: string
   priceLabel?: string
+  /**
+   * Cars, buses and equipment: the rental period prices from the server row, kept only when
+   * above zero. A rental card shows the daily price, then the monthly one, after `priceLabel`.
+   */
+  dailyPrice?: number
+  monthlyPrice?: number
   isPriceNegotiable?: boolean
   currency?: string
   governorate?: string
