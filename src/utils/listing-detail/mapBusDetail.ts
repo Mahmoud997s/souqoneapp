@@ -10,7 +10,6 @@ import {
 } from '../../constants/buses'
 import {
   GalleryImage,
-  LocationView,
   PriceView,
   SellerView,
   SpecItemView,
@@ -28,6 +27,7 @@ import {
   parseDecimal,
 } from './formatters'
 import { currencySymbol, formatPriceAmount } from '../numberFormat'
+import { mapDetailLocation } from './mapDetailLocation'
 
 /**
  * Translates an enum or code against a constant list of { id, label }.
@@ -66,42 +66,6 @@ function mapImages(rawImages?: BusDetailApiImage[] | null): GalleryImage[] {
       order: img.order ?? 0,
       isPrimary: Boolean(img.isPrimary),
     }))
-}
-
-/**
- * Maps location details and checks coordinate validity.
- */
-function mapLocation(raw: BusDetailApi): LocationView {
-  const governorateName = raw.governorateRef?.nameAr || undefined
-  const wilayaName = raw.wilayaRef?.nameAr || undefined
-
-  let fullLocationText = 'سلطنة عُمان'
-  if (governorateName && wilayaName) {
-    if (governorateName === wilayaName) {
-      fullLocationText = governorateName
-    } else {
-      fullLocationText = `${governorateName}، ${wilayaName}`
-    }
-  } else if (governorateName) {
-    fullLocationText = governorateName
-  } else if (wilayaName) {
-    fullLocationText = wilayaName
-  }
-
-  const hasCoords =
-    typeof raw.latitude === 'number' &&
-    typeof raw.longitude === 'number' &&
-    !isNaN(raw.latitude) &&
-    !isNaN(raw.longitude)
-
-  return {
-    governorateName,
-    wilayaName,
-    fullLocationText,
-    hasCoordinates: hasCoords,
-    latitude: hasCoords ? (raw.latitude as number) : undefined,
-    longitude: hasCoords ? (raw.longitude as number) : undefined,
-  }
 }
 
 /**
@@ -250,7 +214,7 @@ export function mapBusDetail(
 ): BusDetailViewModel {
   const price = mapPrice(api)
   const images = mapImages(api.images)
-  const location = mapLocation(api)
+  const location = mapDetailLocation(api)
   const seller = mapSeller(api.user)
   const contract = mapContract(api, opts)
 

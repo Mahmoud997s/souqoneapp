@@ -11,7 +11,6 @@ import type {
 } from '../../types/equipmentDetailViewModel.types'
 import type {
   GalleryImage,
-  LocationView,
   PriceView,
   SellerView,
   SpecItemView,
@@ -31,6 +30,7 @@ import {
   parseDecimal,
 } from './formatters'
 import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
+import { mapDetailLocation } from './mapDetailLocation'
 import { stripMarkdown } from './stripMarkdown'
 
 /**
@@ -75,42 +75,6 @@ function mapImages(rawImages?: EquipmentDetailApiImage[] | null): GalleryImage[]
       order: img.order ?? img.sortOrder ?? 0,
       isPrimary: Boolean(img.isPrimary),
     }))
-}
-
-/**
- * Maps location details and checks coordinate validity.
- */
-function mapLocation(raw: EquipmentDetailApi): LocationView {
-  const governorateName = raw.governorateRef?.nameAr || raw.governorate || undefined
-  const wilayaName = raw.wilayaRef?.nameAr || raw.city || undefined
-
-  let fullLocationText = 'سلطنة عُمان'
-  if (governorateName && wilayaName) {
-    if (governorateName === wilayaName) {
-      fullLocationText = governorateName
-    } else {
-      fullLocationText = `${governorateName}، ${wilayaName}`
-    }
-  } else if (governorateName) {
-    fullLocationText = governorateName
-  } else if (wilayaName) {
-    fullLocationText = wilayaName
-  }
-
-  const hasCoords =
-    typeof raw.latitude === 'number' &&
-    typeof raw.longitude === 'number' &&
-    !isNaN(raw.latitude) &&
-    !isNaN(raw.longitude)
-
-  return {
-    governorateName,
-    wilayaName,
-    fullLocationText,
-    hasCoordinates: hasCoords,
-    latitude: hasCoords ? (raw.latitude as number) : undefined,
-    longitude: hasCoords ? (raw.longitude as number) : undefined,
-  }
 }
 
 /**
@@ -303,7 +267,7 @@ export function mapEquipmentDetail(
 ): EquipmentDetailViewModel {
   const price = mapPrice(api)
   const images = mapImages(api.images)
-  const location = mapLocation(api)
+  const location = mapDetailLocation(api)
   const seller = mapSeller(api.user)
   const rental = mapRental(api)
   const wanted = mapWanted(api)

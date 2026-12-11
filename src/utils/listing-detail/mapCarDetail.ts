@@ -4,7 +4,6 @@ import { CAR_FEATURE_KEYS } from '../../constants/cars'
 import {
   CarDetailViewModel,
   GalleryImage,
-  LocationView,
   PriceView,
   RentalTermsView,
   SellerView,
@@ -19,6 +18,7 @@ import {
   parseDecimal,
 } from './formatters'
 import { currencySymbol, formatPriceAmount } from '../numberFormat'
+import { mapDetailLocation } from './mapDetailLocation'
 
 /**
  * Arabic label dictionary for standard vehicle enums.
@@ -90,42 +90,6 @@ function mapImages(rawImages?: CarDetailApiImage[] | null): GalleryImage[] {
       order: img.order ?? 0,
       isPrimary: Boolean(img.isPrimary),
     }))
-}
-
-/**
- * Maps location details and checks coordinate validity.
- */
-function mapLocation(raw: CarDetailApi): LocationView {
-  const governorateName = raw.governorateRef?.nameAr || raw.governorate || undefined
-  const wilayaName = raw.wilayaRef?.nameAr || raw.city || undefined
-
-  let fullLocationText = 'سلطنة عُمان'
-  if (governorateName && wilayaName) {
-    if (governorateName === wilayaName) {
-      fullLocationText = governorateName
-    } else {
-      fullLocationText = `${governorateName}، ${wilayaName}`
-    }
-  } else if (governorateName) {
-    fullLocationText = governorateName
-  } else if (wilayaName) {
-    fullLocationText = wilayaName
-  }
-
-  const hasCoords =
-    typeof raw.latitude === 'number' &&
-    typeof raw.longitude === 'number' &&
-    !isNaN(raw.latitude) &&
-    !isNaN(raw.longitude)
-
-  return {
-    governorateName,
-    wilayaName,
-    fullLocationText,
-    hasCoordinates: hasCoords,
-    latitude: hasCoords ? raw.latitude! : undefined,
-    longitude: hasCoords ? raw.longitude! : undefined,
-  }
 }
 
 /**
@@ -296,7 +260,7 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
   const currency = currencySymbol(raw.currency)
   const price = mapPrice(raw)
   const images = mapImages(raw.images)
-  const location = mapLocation(raw)
+  const location = mapDetailLocation(raw)
   const seller = mapSeller(raw.seller)
   const rentalTerms = mapRentalTerms(raw, currency)
 

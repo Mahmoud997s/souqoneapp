@@ -1,6 +1,5 @@
 import type {
   GalleryImage,
-  LocationView,
   PriceView,
   SellerView,
   SpecItemView,
@@ -21,6 +20,7 @@ import {
   parseDecimal,
 } from '../../../utils/listing-detail/formatters'
 import { stripMarkdown } from '../../../utils/listing-detail/stripMarkdown'
+import { mapDetailLocation } from '../../../utils/listing-detail/mapDetailLocation'
 import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../../../utils/numberFormat'
 import { resolveMakes, type MakeCatalog } from '../../../utils/partMakes'
 
@@ -85,40 +85,6 @@ export function mapPartImages(rawImages?: unknown): GalleryImage[] {
       if (!a.isPrimary && b.isPrimary) return 1
       return (a.order ?? 0) - (b.order ?? 0)
     })
-}
-
-export function mapPartLocation(raw: Record<string, unknown>): LocationView {
-  const govRef = raw.governorateRef as { nameAr?: string } | undefined
-  const wilRef = raw.wilayaRef as { nameAr?: string } | undefined
-
-  const governorateName = govRef?.nameAr || (typeof raw.governorate === 'string' ? raw.governorate : undefined)
-  const wilayaName = wilRef?.nameAr || (typeof raw.city === 'string' ? raw.city : undefined)
-
-  let fullLocationText = 'سلطنة عُمان'
-  if (governorateName && wilayaName) {
-    if (governorateName === wilayaName) {
-      fullLocationText = governorateName
-    } else {
-      fullLocationText = `${governorateName}، ${wilayaName}`
-    }
-  } else if (governorateName) {
-    fullLocationText = governorateName
-  } else if (wilayaName) {
-    fullLocationText = wilayaName
-  }
-
-  const lat = typeof raw.latitude === 'number' && !isNaN(raw.latitude) ? raw.latitude : undefined
-  const lng = typeof raw.longitude === 'number' && !isNaN(raw.longitude) ? raw.longitude : undefined
-  const hasCoordinates = Boolean(lat !== undefined && lng !== undefined && (lat !== 0 || lng !== 0))
-
-  return {
-    governorateName,
-    wilayaName,
-    fullLocationText,
-    hasCoordinates,
-    latitude: lat,
-    longitude: lng,
-  }
 }
 
 export function mapPartSeller(raw: Record<string, unknown>): SellerView {
@@ -247,7 +213,7 @@ export function mapPartDetailViewModel(
 
   // Images, location, seller
   const images = mapPartImages(raw.images ?? raw.existingImages)
-  const location = mapPartLocation(raw)
+  const location = mapDetailLocation(raw)
   const seller = mapPartSeller(raw)
 
   const whatsappEnabled = Boolean(raw.whatsappEnabled)
