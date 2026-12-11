@@ -59,7 +59,7 @@ describe('vehicle cards read the mapped item, not item.raw', () => {
   it('CarCard shows the year, mileage, gearbox, model and status from the mapped item', async () => {
     const { props } = await capture(<CarCard item={withoutRaw(mapListingToCard(carRow))} onPress={noop} />)
     expect((props as { pills: { label: string }[] }).pills.map((p) => p.label)).toEqual([
-      '2021', '54,000 كم', 'أوتوماتيك', 'Patrol',
+      '2021', '54 ألف كم', 'أوتوماتيك', 'Patrol',
     ])
     expect((props as { status: string }).status).toBe('SOLD')
     expect((props as { title: string }).title).toBe('Nissan Patrol 2021')
@@ -68,15 +68,16 @@ describe('vehicle cards read the mapped item, not item.raw', () => {
   it('BusCard shows the seats, year, mileage, model, condition and status from the mapped item', async () => {
     const { props } = await capture(<BusCard item={withoutRaw(mapBusToCard(busRow))} onPress={noop} />)
     const p = props as { pills: { label: string }[]; badges: { key: string }[]; status: string }
-    expect(p.pills.map((x) => x.label)).toEqual(['45 مقعد', '2020', '5,000 كم', 'Liesse'])
+    expect(p.pills.map((x) => x.label)).toEqual(['45 مقعد', '2020', '5 ألف كم', 'Liesse'])
     expect(p.badges.map((b) => b.key)).toContain('new')
     expect(p.status).toBe('ARCHIVED')
   })
 
-  it('EquipCard shows the with-operator pill, type, make, model, year and status from the mapped item', async () => {
+  it('EquipCard shows the with-operator photo badge, type, make, model, year and status from the mapped item', async () => {
     const rent = (await capture(<EquipCard item={withoutRaw(mapEquipmentToCard(equipmentRentRow))} onPress={noop} />))
-      .props as { pills: { label: string }[]; status: string }
-    expect(rent.pills.map((x) => x.label)).toEqual(['مع سائق/مشغل', 'حفار', 'Komatsu', 'PC200', '2019'])
+      .props as { pills: { label: string }[]; badges: { key: string; label: string }[]; status: string }
+    expect(rent.pills.map((x) => x.label)).toEqual(['حفار', 'Komatsu', 'PC200', '2019'])
+    expect(rent.badges.find((b) => b.key === 'driver')?.label).toBe('مع سائق/مشغل')
     expect(rent.status).toBe('SUSPENDED')
 
     const sale = (await capture(<EquipCard item={withoutRaw(mapEquipmentToCard(equipmentSaleRow))} onPress={noop} />))

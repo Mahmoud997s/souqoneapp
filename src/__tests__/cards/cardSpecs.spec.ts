@@ -8,8 +8,6 @@ const legacy = {
   trans: (transRaw: unknown) =>
     transRaw === 'AUTOMATIC' ? 'أوتوماتيك' : transRaw === 'MANUAL' ? 'عادي' : transRaw,
   year: (yearData: unknown) => (yearData ? String(yearData) : 'N/A'),
-  mileage: (mileageData: unknown) =>
-    mileageData ? `${Number(mileageData).toLocaleString('en-US')} كم` : '',
   equipmentCondition: (eqCondition: unknown) =>
     eqCondition === 'NEW'
       ? 'جديدة'
@@ -39,19 +37,32 @@ describe('labelOrValue matches the old inline lookups', () => {
   })
 })
 
-describe('formatCardYear / formatCardMileage match the old inline expressions', () => {
+describe('formatCardYear matches the old inline expression', () => {
   const values: unknown[] = [2021, '2019', 0, '', undefined, null, 120000, '85000', 'abc']
 
   it.each(values)('year %p', (value) => {
     expect(formatCardYear(value)).toBe(legacy.year(value))
   })
+})
 
-  it.each(values)('mileage %p', (value) => {
-    expect(formatCardMileage(value)).toBe(legacy.mileage(value))
+describe('formatCardMileage: short words on the card (his pick, Dec 11)', () => {
+  it.each([
+    [15000, '15 ألف كم'],
+    [120000, '120 ألف كم'],
+    ['85000', '85 ألف كم'],
+    [125500, '126 ألف كم'],
+    [1500, '1.5 ألف كم'],
+    [2000, '2 ألف كم'],
+    [9960, '10 ألف كم'],
+    [800, '800 كم'],
+    [1, '1 كم'],
+    [1250000, '1,250 ألف كم'],
+  ])('%p -> %p', (value, label) => {
+    expect(formatCardMileage(value)).toBe(label)
   })
 
-  it('formats mileage with thousands separators', () => {
-    expect(formatCardMileage(120000)).toBe('120,000 كم')
+  it.each([0, '', undefined, null, 'abc', -5])('no pill for %p', (value) => {
+    expect(formatCardMileage(value)).toBe('')
   })
 })
 

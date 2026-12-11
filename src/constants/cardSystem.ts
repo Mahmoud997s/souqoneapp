@@ -8,8 +8,8 @@ import { Colors } from './colors'
  */
 export const CARD_PILL_NATIVE_GLASS = false
 
-/** The spec pills a card row shows at most, after the one extra glass pill (stage 4). */
-export const CARD_SPEC_PILL_LIMIT = 4
+/** The spec pills a card row shows at most (3 on his ask, so the row is not crowded). */
+export const CARD_SPEC_PILL_LIMIT = 3
 
 /** How much of the image height the light shade under the price covers (card look, lighter on his ask). */
 export const CARD_IMAGE_SHADE_RATIO = 0.4

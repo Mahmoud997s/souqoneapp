@@ -9,6 +9,7 @@ import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { PART_CATEGORY_LABELS, VEHICLE_TYPE_LABELS } from '../../constants/parts'
+import { CARD_PART_CATEGORY_SHORT } from '../../constants/cardShortLabels'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import { type UnifiedCardItem } from '../../types/unified-card.types'
 import {
@@ -63,7 +64,10 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   const isPriceNegotiable = Boolean(item.isPriceNegotiable)
 
   const { partCategory, isOriginal, partNumber } = item
-  const categoryLabel = (partCategory && PART_CATEGORY_LABELS[partCategory]) || partCategory || ''
+  const categoryLabel =
+    (partCategory && (CARD_PART_CATEGORY_SHORT[partCategory] || PART_CATEGORY_LABELS[partCategory])) ||
+    partCategory ||
+    ''
 
   const conditionCode = String(item.condition || '').toUpperCase()
 
@@ -81,31 +85,22 @@ const PartCardComponent: React.FC<PartCardProps> = ({
 
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills: original or commercial, category, part number, vehicle type (his order, stage 4).
+  // Pills: original or commercial, category, part number, vehicle type (his order); the card
+  // shows the first 3 that exist, in short words.
   const pills: ListingCardPill[] = []
   if (typeof isOriginal === 'boolean') {
-    pills.push({
-      key: isOriginal ? 'orig' : 'commercial',
-      label: isOriginal ? 'أصلي وكالة' : 'تجاري / بديل',
-      iconName: 'shield-checkmark-outline',
-      variant: 'neutral',
-    })
+    pills.push({ key: isOriginal ? 'orig' : 'commercial', label: isOriginal ? 'أصلي' : 'تجاري', variant: 'neutral' })
   }
   if (categoryLabel) {
-    pills.push({ key: 'cat', label: categoryLabel, iconName: 'grid-outline', variant: 'neutral' })
+    pills.push({ key: 'cat', label: categoryLabel, variant: 'neutral' })
   }
   if (partNumber) {
-    pills.push({ key: 'partNo', label: partNumber, iconName: 'barcode-outline', variant: 'blue' })
+    pills.push({ key: 'partNo', label: partNumber, variant: 'blue' })
   }
   const vehicleTypes = item.compatibleVehicleTypes
   if (Array.isArray(vehicleTypes) && vehicleTypes.length > 0) {
     const typeLabels = vehicleTypes.map((t) => VEHICLE_TYPE_LABELS[t] ?? t)
-    pills.push({
-      key: 'vehTypes',
-      label: typeLabels.join('، '),
-      iconName: 'construct-outline',
-      variant: 'neutral',
-    })
+    pills.push({ key: 'vehTypes', label: typeLabels.join('، '), variant: 'neutral' })
   }
 
   return (

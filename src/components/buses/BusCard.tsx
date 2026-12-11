@@ -86,26 +86,26 @@ const BusCardComponent = ({
   if (isSale && condition === 'USED') {
     badges.push(cardImagePill('used', 'مستعملة', 'soft'))
   }
+  if (listingTypeStr === 'BUS_SALE_WITH_CONTRACT') {
+    badges.push(cardImagePill('contract', 'بيع مع عقد تشغيل', 'soft'))
+  } else if (isRental && item.withDriver) {
+    badges.push(cardImagePill('driver', 'مع سائق', 'soft'))
+  }
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills: the extra glass pill, then seats, year, mileage, model (his order, stage 4).
+  // Pills: seats, year, mileage, model (his order); the card shows the first 3 that exist.
   const pills: ListingCardPill[] = []
-  if (listingTypeStr === 'BUS_SALE_WITH_CONTRACT') {
-    pills.push({ key: 'contract', label: 'بيع مع عقد تشغيل', iconName: 'document-text-outline', glass: true })
-  } else if (isRental && item.withDriver) {
-    pills.push({ key: 'driver', label: 'مع سائق', iconName: 'person-outline', glass: true })
-  }
   if (busCapacity) {
-    pills.push({ key: 'cap', label: `${busCapacity} مقعد`, iconName: 'people-outline', variant: 'neutral' })
+    pills.push({ key: 'cap', label: `${busCapacity} مقعد`, variant: 'neutral' })
   }
   if (year !== 'N/A') {
-    pills.push({ key: 'year', label: year, iconName: 'calendar-outline', variant: 'blue' })
+    pills.push({ key: 'year', label: year, variant: 'blue' })
   }
   if (mileage) {
-    pills.push({ key: 'mileage', label: mileage, iconName: 'speedometer-outline', variant: 'amber' })
+    pills.push({ key: 'mileage', label: mileage, variant: 'amber' })
   }
   if (model) {
-    pills.push({ key: 'model', label: model, iconName: 'bus-outline', variant: 'neutral' })
+    pills.push({ key: 'model', label: model, variant: 'neutral' })
   }
 
   return (

@@ -61,7 +61,7 @@ describe('PartCard reads the mapped item, not item.raw', () => {
     const p = props as Captured
     expect(p.title).toBe('مضخة وقود')
     expect(p.pills.map((x) => x.key)).toEqual(['orig', 'cat', 'partNo', 'vehTypes'])
-    expect(p.pills.find((x) => x.key === 'orig')?.label).toBe('أصلي وكالة')
+    expect(p.pills.find((x) => x.key === 'orig')?.label).toBe('أصلي')
     expect(p.pills.find((x) => x.key === 'partNo')?.label).toBe('23221-0E010')
     expect(p.badges.map((b) => b.key)).toContain('used')
     expect(p.status).toBe('SOLD')
@@ -72,7 +72,7 @@ describe('PartCard reads the mapped item, not item.raw', () => {
   it('shows the commercial pill first, and no condition badge, when the part has no condition', async () => {
     const { props } = await capture(<PartCard item={withoutRaw(mapPartToCard(commercialPartRow))} onPress={noop} />)
     const p = props as Captured
-    expect(p.pills[0]).toMatchObject({ key: 'commercial', label: 'تجاري / بديل' })
+    expect(p.pills[0]).toMatchObject({ key: 'commercial', label: 'تجاري' })
     expect(p.badges.map((b) => b.key)).not.toContain('commercial')
     expect(p.pills.map((x) => x.key)).toEqual(['commercial', 'cat', 'partNo', 'vehTypes'])
   })

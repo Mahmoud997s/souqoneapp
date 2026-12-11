@@ -92,29 +92,24 @@ const EquipCardComponent = ({
   if (isSale && eqCondition === 'REFURBISHED') {
     badges.push(cardImagePill('refurbished', 'مجددة', 'soft'))
   }
+  if (isRental && item.withDriver) {
+    badges.push(cardImagePill('driver', 'مع سائق/مشغل', 'soft'))
+  }
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills: the extra glass pill, then equipment type, make, model, year (his order, stage 4).
+  // Pills: equipment type, make, model, year (his order); the card shows the first 3 that exist.
   const pills: ListingCardPill[] = []
-  if (isRental && item.withDriver) {
-    pills.push({ key: 'driver', label: 'مع سائق/مشغل', iconName: 'person-outline', glass: true })
-  }
   if (item.equipmentType) {
-    pills.push({
-      key: 'type',
-      label: getEquipmentTypeLabel(item.equipmentType),
-      iconName: 'construct-outline',
-      variant: 'neutral',
-    })
+    pills.push({ key: 'type', label: getEquipmentTypeLabel(item.equipmentType), variant: 'neutral' })
   }
   if (make) {
-    pills.push({ key: 'make', label: make, iconName: 'pricetag-outline', variant: 'neutral' })
+    pills.push({ key: 'make', label: make, variant: 'neutral' })
   }
   if (model) {
-    pills.push({ key: 'model', label: model, iconName: 'cube-outline', variant: 'neutral' })
+    pills.push({ key: 'model', label: model, variant: 'neutral' })
   }
   if (year !== 'N/A') {
-    pills.push({ key: 'year', label: year, iconName: 'calendar-outline', variant: 'blue' })
+    pills.push({ key: 'year', label: year, variant: 'blue' })
   }
 
   return (

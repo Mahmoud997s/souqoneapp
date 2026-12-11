@@ -13,7 +13,7 @@ import {
   ViewStyle,
   LayoutChangeEvent,
 } from 'react-native'
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
+import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { BlurView } from 'expo-blur'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -41,18 +41,15 @@ import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
+/**
+ * A spec pill under the title: words only, no icon (his pick on Dec 11). "مع سائق" and
+ * "بيع مع عقد تشغيل" are photo pills (`badges`), not spec pills.
+ */
 export interface ListingCardPill {
   key: string
   label: string
-  iconName?: string
-  iconFamily?: 'Ionicons' | 'MaterialCommunityIcons'
   variant?: 'neutral' | 'blue' | 'amber' | 'green' | 'red' | 'orange'
   textColor?: string
-  /**
-   * The one extra pill a card may carry ("مع سائق", "بيع مع عقد تشغيل"): teal glass, shown
-   * first in the row and not counted in `maxChips`.
-   */
-  glass?: boolean
 }
 
 export interface ListingCardBadge {
@@ -104,18 +101,25 @@ export interface ListingCardBaseProps {
   style?: StyleProp<ViewStyle>
 }
 
+const PILL_PAD_H = 5
+const PILL_PAD_V = 2.5
+const PILL_PAD_V_COMPACT = 2
+/** A pill's border, top and bottom (pillNeutral and pillGlass both draw a 1pt border). */
+const PILL_BORDER = 1
+/** One pill's height: the pill row is exactly one pill tall, as before, so the card keeps its height. */
+const PILL_ROW_HEIGHT = PILL_PAD_V * 2 + PILL_BORDER * 2 + CardSystem.typography.pillText.lineHeight
+const PILL_ROW_HEIGHT_COMPACT =
+  PILL_PAD_V_COMPACT * 2 + PILL_BORDER * 2 + CardSystem.typography.pillText.lineHeight
+
 interface CardPillGlassLayerProps {
   testID: string
   nativeGlass: boolean
-  /** Teal tint, for the negotiable pill and a pill marked `glass`. */
-  tinted?: boolean
   support: GlassSupport
 }
 
 function CardPillGlassLayer({
   testID,
   nativeGlass,
-  tinted = false,
   support,
 }: CardPillGlassLayerProps) {
   if (nativeGlass) {
@@ -124,7 +128,6 @@ function CardPillGlassLayer({
         testID={testID}
         variant="capsule"
         borderRadius={CardSystem.glass.capsuleRadius}
-        tintOverlayColor={tinted ? CardSystem.glass.negotiableTint : undefined}
         noBorder={true}
         support={support}
       />
@@ -135,10 +138,7 @@ function CardPillGlassLayer({
     <View
       testID={`${testID}-layered-wash`}
       pointerEvents="none"
-      style={[
-        s.pillLayeredWash,
-        tinted && s.pillLayeredWashNegotiable,
-      ]}
+      style={s.pillLayeredWash}
     >
       <View
         testID={`${testID}-top-highlight`}
@@ -242,6 +242,8 @@ const ListingCardBaseComponent = ({
 }: ListingCardBaseProps) => {
   const effectivePillNativeGlass =
     pillNativeGlass ?? CardSystemModule.CARD_PILL_NATIVE_GLASS
+  // At most maxChips spec pills, with no "+N".
+  const visiblePills = pills.slice(0, Math.max(0, maxChips))
   const router = useRouter()
   const { user } = useAuthStore()
   const hookGlass = useGlassSupport(Boolean(liquidGlass && !glassSupport))
@@ -545,70 +547,44 @@ const ListingCardBaseComponent = ({
           {title}
         </Text>
 
-        {/* Details Pills List */}
-        <View style={[s.detailsList, compactBody && s.detailsListCompact]}>
-          {(() => {
-            if (!pills || pills.length === 0) return null
-            // The extra glass pill comes first; then the spec pills, cut at maxChips with no "+N".
-            const visiblePills = [
-              ...pills.filter((pill) => pill.glass),
-              ...pills.filter((pill) => !pill.glass).slice(0, Math.max(0, maxChips)),
-            ]
-
-            return (
-              <>
-                {visiblePills.map((pill) => {
-                  const pillBgStyle = pill.glass ? s.pillGreen : s.pillNeutral
-                  const defaultTextColor = pill.glass ? Colors.primary : Colors.text2
-                  const textColor = pill.textColor || defaultTextColor
-
-                  return (
-                    <View
-                      key={pill.key}
-                      testID={`listing-card-pill-wrap-${pill.key}`}
-                      style={[
-                        s.detailPill,
-                        compactBody && s.detailPillCompact,
-                        liquidGlass
-                          ? [s.pillGlass, pill.glass && s.pillGlassNegotiable]
-                          : pillBgStyle,
-                        pill.glass && s.extraGlassPill,
-                      ]}
-                    >
-                      {liquidGlass && (
-                        <CardPillGlassLayer
-                          testID={`listing-card-pill-${pill.key}`}
-                          nativeGlass={effectivePillNativeGlass}
-                          tinted={pill.glass === true}
-                          support={glass}
-                        />
-                      )}
-                      {pill.iconFamily === 'MaterialCommunityIcons' ? (
-                        <MaterialCommunityIcons
-                          name={pill.iconName as keyof typeof MaterialCommunityIcons.glyphMap}
-                          size={12}
-                          color={textColor}
-                        />
-                      ) : pill.iconName ? (
-                        <Ionicons
-                          name={pill.iconName as keyof typeof Ionicons.glyphMap}
-                          size={13}
-                          color={textColor}
-                        />
-                      ) : null}
-                      <Text
-                        style={[s.detailText, { color: textColor }]}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                      >
-                        {pill.label}
-                      </Text>
-                    </View>
-                  )
-                })}
-              </>
-            )
-          })()}
+        {/* Spec pills: one line of fixed height. Each pill is as wide as its words; a pill that
+            does not fit wraps to a second line that the row hides, so no pill shows "...". */}
+        <View
+          testID="listing-card-pill-row"
+          style={[
+            s.detailsList,
+            compactBody && s.detailsListCompact,
+            visiblePills.length > 0 && {
+              height: compactBody ? PILL_ROW_HEIGHT_COMPACT : PILL_ROW_HEIGHT,
+            },
+          ]}
+        >
+          {visiblePills.map((pill) => (
+            <View
+              key={pill.key}
+              testID={`listing-card-pill-wrap-${pill.key}`}
+              style={[
+                s.detailPill,
+                compactBody && s.detailPillCompact,
+                liquidGlass ? s.pillGlass : s.pillNeutral,
+              ]}
+            >
+              {liquidGlass && (
+                <CardPillGlassLayer
+                  testID={`listing-card-pill-${pill.key}`}
+                  nativeGlass={effectivePillNativeGlass}
+                  support={glass}
+                />
+              )}
+              <Text
+                style={[s.detailText, { color: pill.textColor || Colors.text2 }]}
+                numberOfLines={1}
+                ellipsizeMode="clip"
+              >
+                {pill.label}
+              </Text>
+            </View>
+          ))}
         </View>
 
         {compactBody ? (
@@ -954,7 +930,7 @@ const s = StyleSheet.create({
 
   detailsList: {
     flexDirection: 'row',
-    flexWrap: 'nowrap',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 3.5,
     marginBottom: 10,
@@ -966,14 +942,14 @@ const s = StyleSheet.create({
   detailPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 5,
-    paddingVertical: 2.5,
+    paddingHorizontal: PILL_PAD_H,
+    paddingVertical: PILL_PAD_V,
     borderRadius: CardSystem.radius.inner,
-    flexShrink: 1,
+    flexShrink: 0,
+    maxWidth: '100%',
   },
   detailPillCompact: {
-    paddingVertical: 2,
+    paddingVertical: PILL_PAD_V_COMPACT,
   },
   pillGlass: {
     backgroundColor: 'transparent',
@@ -982,19 +958,12 @@ const s = StyleSheet.create({
     borderColor: CardSystem.glass.capsuleBorderColor,
     overflow: 'hidden',
   },
-  pillGlassNegotiable: {
-    borderColor: CardSystem.glass.negotiableBorderColor,
-  },
   pillLayeredWash: {
     ...StyleSheet.absoluteFill,
     borderRadius: CardSystem.glass.capsuleRadius,
     backgroundColor: CardSystem.glass.capsuleBlurWashBg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CardSystem.glass.capsuleBorderColor,
-  },
-  pillLayeredWashNegotiable: {
-    backgroundColor: CardSystem.glass.negotiableTint,
-    borderColor: CardSystem.glass.negotiableBorderColor,
   },
   pillTopHighlight: {
     position: 'absolute',
@@ -1005,21 +974,12 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   pillNeutral: CardSystem.styles.pillNeutral,
-  pillBlue: CardSystem.styles.pillBlue,
-  pillAmber: CardSystem.styles.pillAmber,
-  pillGreen: CardSystem.styles.pillGreen,
-  pillRed: CardSystem.styles.pillRed,
-  pillOrange: CardSystem.styles.pillOrange,
   detailText: {
     ...CardSystem.typography.pillText,
     // Regular weight inside the pills (stage 3 card look).
     fontFamily: 'Almarai_400Regular',
     color: Colors.text2,
     writingDirection: 'rtl',
-    flexShrink: 1,
-  },
-  extraGlassPill: {
-    flexShrink: 0,
   },
 
   // ── Seller: photo or first letter, name, verified mark, time; the quick chat button ──

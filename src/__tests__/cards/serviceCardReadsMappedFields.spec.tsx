@@ -58,7 +58,7 @@ describe('ServiceCard reads the mapped item, not item.raw', () => {
       const p = props as Captured
       expect(p.priceLabel).toBe('10 - 40 ر.ع')
       expect(p.pills.map((x) => x.key)).toEqual(['openNow', 'type', 'providerType'])
-      expect(p.pills.map((x) => x.label)).toEqual(['متاح الآن', 'صيانة وميكانيكا', 'ورشة'])
+      expect(p.pills.map((x) => x.label)).toEqual(['متاح الآن', 'صيانة', 'ورشة'])
       expect(p.badges.map((b) => b.key)).toEqual(['home'])
       expect(p.shareMessage).toContain('المزود: ورشة النور')
     } finally {
