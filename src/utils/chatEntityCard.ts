@@ -27,12 +27,15 @@ function pickImages(value: unknown): { url: string }[] {
   return urls.map((url) => ({ url }))
 }
 
+/** The place the banner shows. A wilaya with no governorate still names the place, as on the card. */
 function governorateName(raw: Raw): string | undefined {
   const ref = raw.governorateRef as Raw | undefined
+  const wilaya = raw.wilayaRef as Raw | null | undefined
   return (
     asString(raw.governorate) ??
     asString(raw.governorateNameAr) ??
-    asString(ref?.nameAr)
+    asString(ref?.nameAr) ??
+    asString(wilaya?.nameAr)
   )
 }
 
