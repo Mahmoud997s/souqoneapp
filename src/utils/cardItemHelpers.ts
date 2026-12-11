@@ -24,35 +24,21 @@ function resolveRawPayload(item: CardItemLike): CardRawPayload {
 }
 
 /**
- * Returns whether price is negotiable for a card item.
- * Preserves the exact runtime precedence:
- * item.isPriceNegotiable ?? raw.isPriceNegotiable
+ * Whether the price is negotiable, as the mapper set it on the card item.
+ * The server row is not read: a missing flag stays unknown.
  */
 export function getCardPriceNegotiable(item: CardItemLike | null | undefined): boolean | undefined {
   if (!item) return undefined
-  const raw = resolveRawPayload(item)
-  return item.isPriceNegotiable ?? raw.isPriceNegotiable
+  return item.isPriceNegotiable
 }
 
 /**
- * Returns whether the seller is verified for a card item.
- * Preserves the exact runtime precedence:
- * item.isVerified ?? raw.isVerified ?? raw.user?.isVerified ?? raw.seller?.isVerified ?? false
+ * Whether the seller is verified, as the mapper set it on the card item
+ * (owner object first, then the listing flag). The server row is not read.
  */
 export function getCardSellerVerified(item: CardItemLike | null | undefined): boolean {
   if (!item) return false
-  const raw = resolveRawPayload(item)
-  return Boolean(
-    item.isVerified ??
-    raw.isVerified ??
-    raw.user?.isVerified ??
-    raw.seller?.isVerified ??
-    false
-  )
-}
-
-function nonEmptyList(value: unknown): unknown[] | undefined {
-  return Array.isArray(value) && value.length > 0 ? value : undefined
+  return Boolean(item.isVerified)
 }
 
 function imageUrlOf(entry: unknown): string | undefined {
@@ -64,22 +50,15 @@ function imageUrlOf(entry: unknown): string | undefined {
 }
 
 /**
- * Returns the image URLs a card displays.
- * Preserves the exact runtime precedence of the five card wrappers:
- * the first non-empty list of `item.images`, then `raw.images`,
- * else the single `item.imageUrl || raw.imageUrl || item.image || raw.image`;
- * each entry is a URL string or an object read as `url || path`; empty entries are dropped.
+ * The image URLs a card displays: the mapped `images` list (the mapper already falls back
+ * to the row's single `imageUrl` or `image`). Each entry is a URL string or an object read
+ * as `url || path`; empty entries are dropped. The server row is not read.
  */
 export function getCardImages(item: CardItemLike | null | undefined): string[] {
   if (!item) return []
-  const fields = item as Record<string, unknown>
-  const raw = resolveRawPayload(item)
-  const itemList = nonEmptyList(fields.images)
-  const rawList = nonEmptyList(raw.images)
-  const list = itemList ?? rawList
-  const single = fields.imageUrl || raw.imageUrl || fields.image || raw.image
-  const entries = list ?? (single ? [single] : [])
-  return entries.map(imageUrlOf).filter((url): url is string => url !== undefined)
+  const { images } = item as { images?: unknown }
+  if (!Array.isArray(images)) return []
+  return images.map(imageUrlOf).filter((url): url is string => url !== undefined)
 }
 
 export interface VehiclePriceOptions {

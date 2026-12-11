@@ -15,7 +15,7 @@
  * reviewed.
  */
 import React from 'react'
-import { capture, capturedCalls, noop } from '../helpers/cardContractCapture'
+import { capture, capturedCalls, noop, withMappedBasics } from '../helpers/cardContractCapture'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
@@ -61,8 +61,6 @@ function baseSideInputs(input: Row) {
   const raw = (item?.raw ?? undefined) as Row | undefined
   const displayImages = (props.displayImages as string[] | undefined) ?? []
   const location = props.location !== undefined ? props.location : getListingLocationText(item)
-  const itemCount = item?._count as Row | undefined
-  const rawCount = raw?._count as Row | undefined
   return {
     itemIsInput: item === input,
     itemHasRaw: raw !== undefined,
@@ -76,9 +74,6 @@ function baseSideInputs(input: Row) {
         ? null
         : (props.imageCount as number | undefined) ??
           (item?.imageCount as number | undefined) ??
-          (raw?.imageCount as number | undefined) ??
-          (itemCount?.images as number | undefined) ??
-          (rawCount?.images as number | undefined) ??
           (displayImages.length > 0 ? displayImages.length : '[undefined]'),
     createdAt: (item?.createdAt as string | undefined) ?? '[undefined]',
   }
@@ -119,8 +114,10 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
       },
     }
 
+    // Cars screens now map these rows first; the pictures and seller flag are lifted the way the
+    // card used to read them from the row, so this frozen card stays the same.
     it.each(Object.keys(rows))('%s', async (name) => {
-      const row = rows[name]
+      const row = withMappedBasics(rows[name])
       expect(await contract(<CarCard {...base} item={row as never} />, row)).toMatchSnapshot()
     })
   })

@@ -17,7 +17,7 @@
 import React from 'react'
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { capture, capturedCalls, noop } from '../helpers/cardContractCapture'
+import { capture, capturedCalls, noop, withMappedBasics } from '../helpers/cardContractCapture'
 import { CarCard } from '../../components/cars/CarCard'
 import { mapListingToCard } from '../../utils/mappers'
 import { getListingLocationText } from '../../utils/listingLocation'
@@ -132,10 +132,7 @@ const ROWS: Record<string, Row> = {
 function baseDerivations() {
   const props = capturedCalls[capturedCalls.length - 1] ?? {}
   const item = props.item as Row
-  const raw = item?.raw as Row | undefined
   const shown = (props.displayImages as string[] | undefined) ?? []
-  const itemCount = item?._count as Row | undefined
-  const rawCount = raw?._count as Row | undefined
   return {
     location: (props.location !== undefined ? props.location : getListingLocationText(item)) ?? null,
     status: (props.status as string) || (item?.status as string) || 'ACTIVE',
@@ -143,16 +140,14 @@ function baseDerivations() {
     share:
       (props.shareMessage as string | undefined) ||
       buildListingShareUrl((props.favoriteType as string | undefined) ?? (item?.category as string | undefined), item?.id as string),
+    // ListingCardBase hands the count only to the photo strip, which it draws only when there are photos.
     imageCount:
-      props.imageCount === null
+      props.imageCount === null || shown.length === 0
         ? null
         : (props.imageCount as number | undefined) ??
           (item?.imageCount as number | undefined) ??
-          (raw?.imageCount as number | undefined) ??
-          (itemCount?.images as number | undefined) ??
-          (rawCount?.images as number | undefined) ??
           (shown.length > 0 ? shown.length : null),
-    targetId: (item?.id as string) || (raw?.id as string),
+    targetId: item?.id as string,
     isFavorite: Boolean(item?.isFavorite),
     date: item?.createdAt ? formatDate(item.createdAt as string) : null,
   }
@@ -202,14 +197,14 @@ describe('F1a: CarCard shows the same card for a mapped row as for the raw row',
   it.each(Object.keys(ROWS))('%s', async (name) => {
     const raw = ROWS[name]
     const mapped = mapListingToCard(raw as unknown as Listing) as unknown as Row
-    expect(await cardFor(mapped)).toEqual(await cardFor(raw))
+    expect(await cardFor(mapped)).toEqual(await cardFor(withMappedBasics(raw)))
   })
 })
 
 describe('F1a: the one intended difference', () => {
   it('a sale with price 0 shows "تواصل للسعر" like home, not "0 ر.ع"', async () => {
     const raw = row({ price: '0' })
-    const before = await cardFor(raw)
+    const before = await cardFor(withMappedBasics(raw))
     const after = await cardFor(mapListingToCard(raw as unknown as Listing) as unknown as Row)
     const beforeProps = before.props as Row
     const afterProps = after.props as Row

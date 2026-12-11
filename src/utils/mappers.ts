@@ -32,6 +32,30 @@ function extractImages(images: any): string[] {
   ).filter(Boolean)
 }
 
+function urlOrPath(entry: unknown): string {
+  if (typeof entry === 'string') return entry
+  if (!entry || typeof entry !== 'object') return ''
+  const { url, path } = entry as { url?: unknown; path?: unknown }
+  const resolved = url || path
+  return typeof resolved === 'string' ? resolved : ''
+}
+
+/**
+ * The pictures a card shows. Same rule the cards used to apply to the row:
+ * the image list; if it yields nothing, the list read as `url || path`;
+ * only a row with no list falls back to its single `imageUrl`, then `image`.
+ */
+function extractCardImages(
+  item: { images?: unknown; imageUrl?: unknown; image?: unknown } | null | undefined,
+): string[] {
+  const list = extractImages(item?.images)
+  if (list.length > 0) return list
+  const rowList = item?.images
+  if (Array.isArray(rowList) && rowList.length > 0) return rowList.map(urlOrPath).filter(Boolean)
+  const single = item?.imageUrl || item?.image
+  return single ? [urlOrPath(single)].filter(Boolean) : []
+}
+
 /**
  * Shared single-source image count resolver across all 5 main vertical mappers.
  * Prefers explicit backend counts (`_count.images` / `imageCount`), falling back to
@@ -126,7 +150,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
-    images: extractImages(item.images),
+    images: extractCardImages(item),
     imageCount: extractImageCount(item),
     condition: item.condition?.toUpperCase(),
     listingType: (item.listingType || item.type)?.toUpperCase(),
@@ -167,7 +191,7 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     workingHoursOpen: item.workingHoursOpen || undefined,
     workingHoursClose: item.workingHoursClose || undefined,
     governorate: formatLocation(item),
-    images: extractImages(item.images),
+    images: extractCardImages(item),
     imageCount: extractImageCount(item),
     ...resolveSellerFields(item),
     contactEntityType: 'CAR_SERVICE',
@@ -204,7 +228,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
-    images: extractImages(item.images),
+    images: extractCardImages(item),
     imageCount: extractImageCount(item),
     isPremium: item.isPremium ?? false,
     ...resolveSellerFields(item),
@@ -261,7 +285,7 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
-    images: extractImages(item.images),
+    images: extractCardImages(item),
     imageCount: extractImageCount(item),
     listingType: (item.busListingType || item.listingType || item.type)?.toUpperCase(),
     withDriver: item.withDriver === true,
@@ -327,7 +351,7 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
-    images: extractImages(item.images),
+    images: extractCardImages(item),
     imageCount: extractImageCount(item),
     isPremium: item.isPremium ?? false,
     ...resolveSellerFields(item),

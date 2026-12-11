@@ -3,6 +3,13 @@ import {
   getCardSellerVerified,
   CardItemLike,
 } from '../../utils/cardItemHelpers'
+import {
+  mapBusToCard,
+  mapEquipmentToCard,
+  mapListingToCard,
+  mapPartToCard,
+  mapServiceToCard,
+} from '../../utils/mappers'
 
 describe('D-174b: Type Holes & Card Item Helpers', () => {
   describe('getCardPriceNegotiable - table-driven tests', () => {
@@ -24,14 +31,14 @@ describe('D-174b: Type Holes & Card Item Helpers', () => {
         expected: false,
       },
       {
-        description: '2. Field only on raw (true)',
+        description: '2. Field only on raw (true): the row is not read',
         input: { raw: { isPriceNegotiable: true } },
-        expected: true,
+        expected: undefined,
       },
       {
-        description: '2. Field only on raw (false)',
+        description: '2. Field only on raw (false): the row is not read',
         input: { raw: { isPriceNegotiable: false } },
-        expected: false,
+        expected: undefined,
       },
       {
         description: '3. Field on both (item=false, raw=true -> item precedence)',
@@ -91,19 +98,19 @@ describe('D-174b: Type Holes & Card Item Helpers', () => {
         expected: false,
       },
       {
-        description: '2. Field only on raw (true)',
+        description: '2. Field only on raw (true): the row is not read',
         input: { raw: { isVerified: true } },
-        expected: true,
+        expected: false,
       },
       {
-        description: '2. Field only on raw user (true)',
+        description: '2. Field only on raw user (true): the row is not read',
         input: { raw: { user: { isVerified: true } } },
-        expected: true,
+        expected: false,
       },
       {
-        description: '2. Field only on raw seller (true)',
+        description: '2. Field only on raw seller (true): the row is not read',
         input: { raw: { seller: { isVerified: true } } },
-        expected: true,
+        expected: false,
       },
       {
         description: '3. Field on both (item=false, raw.isVerified=true -> item precedence)',
@@ -116,7 +123,7 @@ describe('D-174b: Type Holes & Card Item Helpers', () => {
         expected: true,
       },
       {
-        description: '3. Hierarchy precedence (raw.user over raw.seller)',
+        description: '3. Row owner flags are not read',
         input: {
           raw: {
             user: { isVerified: false },
@@ -154,66 +161,50 @@ describe('D-174b: Type Holes & Card Item Helpers', () => {
     })
   })
 
-  describe('Parity across the 4 card types (Car, Bus, Equip, Service)', () => {
-    const inputShapes: CardItemLike[] = [
-      { isPriceNegotiable: true, isVerified: true },
-      { raw: { isPriceNegotiable: true, isVerified: true, user: { isVerified: false } } },
-      {
-        isPriceNegotiable: false,
-        isVerified: false,
-        raw: { isPriceNegotiable: true, isVerified: true },
-      },
-      { raw: {} },
+  /**
+   * Cards only ever get a mapped item (every list hook maps its rows), so the old raw fallbacks
+   * never ran past the mapped flags. For every row shape, the helpers on the mapped item give
+   * what the old helpers gave on that same mapped item.
+   */
+  describe('Parity on mapped items', () => {
+    type Loose = Record<string, unknown>
+    const legacyNegotiable = (item: Loose) => {
+      const rawData = ((item.raw as Loose | undefined) || item) as Loose
+      return item.isPriceNegotiable ?? rawData.isPriceNegotiable
+    }
+    const legacyVerified = (item: Loose) => {
+      const rawData = ((item.raw as Loose | undefined) || item) as Loose
+      const owner = (key: string) => (rawData[key] as { isVerified?: boolean } | undefined)?.isVerified
+      return Boolean(item.isVerified ?? rawData.isVerified ?? owner('user') ?? owner('seller') ?? false)
+    }
+
+    const rows: Loose[] = [
+      { id: 'r1', isPriceNegotiable: true, user: { isVerified: true } },
+      { id: 'r2', isPriceNegotiable: true, isVerified: true, user: { isVerified: false } },
+      { id: 'r3', isPriceNegotiable: false, isVerified: false, seller: { isVerified: true } },
+      { id: 'r4', isVerified: true },
+      { id: 'r5' },
     ]
+    const mappers = [
+      ['mapListingToCard', mapListingToCard],
+      ['mapBusToCard', mapBusToCard],
+      ['mapEquipmentToCard', mapEquipmentToCard],
+      ['mapPartToCard', mapPartToCard],
+      ['mapServiceToCard', mapServiceToCard],
+    ] as const
 
-    it('CarCard: matches old inline isPriceNegotiable logic', () => {
-      inputShapes.forEach((item) => {
-        // Note: 'as any' is intentionally preserved here to test exact equivalence against the legacy pre-D-174b inline expression
-        const rawData = (item as any).raw || item
-        const oldLogicSale = Boolean(true && ((item as any).isPriceNegotiable ?? rawData.isPriceNegotiable))
-        const oldLogicNotSale = Boolean(false && ((item as any).isPriceNegotiable ?? rawData.isPriceNegotiable))
-
-        const newLogicSale = Boolean(true && getCardPriceNegotiable(item))
-        const newLogicNotSale = Boolean(false && getCardPriceNegotiable(item))
-
-        expect(newLogicSale).toBe(oldLogicSale)
-        expect(newLogicNotSale).toBe(oldLogicNotSale)
+    it.each(mappers)('%s: the seller badge matches the old helper', (_name, mapper) => {
+      rows.forEach((row) => {
+        const mapped = mapper(row) as unknown as Loose
+        expect(getCardSellerVerified(mapped as CardItemLike)).toBe(legacyVerified(mapped))
       })
     })
 
-    it('BusCard: matches old inline isPriceNegotiable logic', () => {
-      inputShapes.forEach((item) => {
-        // Note: 'as any' is intentionally preserved here to test exact equivalence against the legacy pre-D-174b inline expression
-        const rawData = (item as any).raw || item
-        const oldLogic = Boolean(true && ((item as any).isPriceNegotiable ?? rawData.isPriceNegotiable))
-        const newLogic = Boolean(true && getCardPriceNegotiable(item))
-        expect(newLogic).toBe(oldLogic)
-      })
-    })
-
-    it('EquipCard: matches old inline isPriceNegotiable logic', () => {
-      inputShapes.forEach((item) => {
-        // Note: 'as any' is intentionally preserved here to test exact equivalence against the legacy pre-D-174b inline expression
-        const rawData = (item as any).raw || item
-        const oldLogic = Boolean(true && ((item as any).isPriceNegotiable ?? rawData.isPriceNegotiable))
-        const newLogic = Boolean(true && getCardPriceNegotiable(item))
-        expect(newLogic).toBe(oldLogic)
-      })
-    })
-
-    it('ServiceCard: matches old inline isSellerVerified logic', () => {
-      inputShapes.forEach((item) => {
-        // Note: 'as any' is intentionally preserved here to test exact equivalence against the legacy pre-D-174b inline expression
-        const rawData = (item as any).raw || item
-        const oldLogic =
-          (item as any).isVerified ??
-          rawData.isVerified ??
-          rawData.user?.isVerified ??
-          rawData.seller?.isVerified ??
-          false
-
-        const newLogic = getCardSellerVerified(item)
-        expect(newLogic).toBe(Boolean(oldLogic))
+    // Only CarCard, BusCard and EquipCard show the negotiable flag.
+    it.each(mappers.slice(0, 3))('%s: negotiable matches the old helper', (_name, mapper) => {
+      rows.forEach((row) => {
+        const mapped = mapper(row) as unknown as Loose
+        expect(Boolean(getCardPriceNegotiable(mapped as CardItemLike))).toBe(Boolean(legacyNegotiable(mapped)))
       })
     })
   })

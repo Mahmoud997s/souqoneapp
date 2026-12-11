@@ -50,3 +50,34 @@ export async function capture(element: React.ReactElement) {
 export const noop = () => undefined
 
 export const img = (n: number) => Array.from({ length: n }, (_, i) => `https://img.test/${i}.jpg`)
+
+type Row = Record<string, unknown>
+
+function nonEmpty(value: unknown): unknown[] | undefined {
+  return Array.isArray(value) && value.length > 0 ? value : undefined
+}
+
+/**
+ * Card fixtures and older specs keep pictures and seller flags where the server row has them
+ * (in `raw`, or on a row passed with no `raw`). The mappers put them on the flat card item and the
+ * cards read only that, so this lifts them by the rule the cards used to apply themselves:
+ * the item list, then the row list, then the single `imageUrl` or `image`; the seller flag from the
+ * item, then the row, its `user`, its `seller`; the negotiable flag from the item, then the row;
+ * the photo total from `imageCount`, then `_count.images`, on the item, then the row.
+ */
+export function withMappedBasics(item: Row): Row {
+  const row = (item.raw && typeof item.raw === 'object' ? item.raw : item) as Row
+  const owner = (key: string) => (row[key] as { isVerified?: boolean } | undefined)?.isVerified
+  const single = item.imageUrl || row.imageUrl || item.image || row.image
+  const images = nonEmpty(item.images) ?? nonEmpty(row.images) ?? (single ? [single] : [])
+  const lifted: Row = {
+    images,
+    isVerified: Boolean(item.isVerified ?? row.isVerified ?? owner('user') ?? owner('seller') ?? false),
+  }
+  const negotiable = item.isPriceNegotiable ?? row.isPriceNegotiable
+  if (negotiable !== undefined) lifted.isPriceNegotiable = negotiable
+  const total = (value: unknown) => (value as { images?: number } | undefined)?.images
+  const imageCount = item.imageCount ?? row.imageCount ?? total(item._count) ?? total(row._count)
+  if (imageCount !== undefined) lifted.imageCount = imageCount
+  return { ...item, ...lifted }
+}
