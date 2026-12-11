@@ -7,7 +7,7 @@ import {
   TRANSMISSION_TYPES,
   BODY_TYPES,
   DRIVE_TYPES,
-  CONDITION_TYPES,
+  getCarConditionLabel,
   CANCELLATION_POLICIES,
   CAR_FEATURE_KEYS,
 } from '../../constants/cars'
@@ -112,14 +112,7 @@ export const carFieldRegistry: FieldRegistry = [
     label: CAR_FIELD_LABELS.condition,
     format: (raw) => {
       if (!raw.condition) return null
-      return (
-        CONDITION_TYPES.find((c) => c.value === raw.condition)?.label ||
-        (raw.condition === 'NEW'
-          ? 'جديد'
-          : raw.condition === 'USED'
-          ? 'مستعمل'
-          : raw.condition)
-      )
+      return getCarConditionLabel(raw.condition) ?? null
     },
   },
 

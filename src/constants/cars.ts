@@ -29,6 +29,14 @@ export const CONDITION_TYPES = [
   { value: 'LIKE_NEW', label: 'شبه جديد' },
 ]
 
+/** Car condition code -> the label the wizard shows. An unknown code is returned as it came. */
+export function getCarConditionLabel(code: unknown): string | undefined {
+  if (typeof code !== 'string') return undefined
+  const trimmed = code.trim()
+  if (!trimmed) return undefined
+  return CONDITION_TYPES.find((c) => c.value === trimmed.toUpperCase())?.label ?? trimmed
+}
+
 export const CAR_FEATURE_KEYS = [
   { id: 'lfFeatureTouchscreen', label: 'شاشة لمس', icon: 'tablet-portrait-outline' },
   { id: 'lfFeatureRearCamera', label: 'كاميرا خلفية', icon: 'camera-outline' },

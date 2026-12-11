@@ -1,6 +1,6 @@
 import { CarDetailApi, CarDetailApiImage, CarDetailApiSeller } from '../../types/carDetailApi.types'
 import { carFieldRegistry, FieldDef } from '../../config/listing-detail/carFieldRegistry'
-import { CAR_FEATURE_KEYS } from '../../constants/cars'
+import { CAR_FEATURE_KEYS, getCarConditionLabel } from '../../constants/cars'
 import {
   CarDetailViewModel,
   GalleryImage,
@@ -55,11 +55,6 @@ const BODY_TYPE_MAP: Record<string, string> = {
   CONVERTIBLE: 'مكشوفة / كابريوليه',
   VAN: 'فان',
   WAGON: 'واجن',
-}
-
-const CONDITION_MAP: Record<string, string> = {
-  NEW: 'جديد',
-  USED: 'مستعمل',
 }
 
 function translateEnum(map: Record<string, string>, val?: string | null): string | undefined {
@@ -264,7 +259,7 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
   const seller = mapSeller(raw.seller)
   const rentalTerms = mapRentalTerms(raw, currency)
 
-  const conditionLabel = translateEnum(CONDITION_MAP, raw.condition)
+  const conditionLabel = getCarConditionLabel(raw.condition)
   const transmissionLabel = translateEnum(TRANSMISSION_MAP, raw.transmission)
   const fuelTypeLabel = translateEnum(FUEL_TYPE_MAP, raw.fuelType)
   const driveTypeLabel = translateEnum(DRIVE_TYPE_MAP, raw.driveType)
