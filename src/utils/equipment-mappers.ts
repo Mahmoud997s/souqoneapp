@@ -1,4 +1,6 @@
 import { EquipmentType, OperatorType, EquipmentListingType } from '../types/equipment.types'
+import { EQUIPMENT_CARD_CONDITION_LABELS } from '../constants/equipment'
+import { labelOrValue } from './cardSpecs'
 
 export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: string }> = {
   EXCAVATOR: { label: 'حفار', icon: 'excavator' },
@@ -31,15 +33,6 @@ export const EQUIPMENT_LISTING_TYPES: Record<EquipmentListingType, { label: stri
   EQUIPMENT_WANTED: { label: 'مطلوب' },
 }
 
-export const EQUIPMENT_CONDITIONS: Record<string, { label: string }> = {
-  NEW: { label: 'جديدة' },
-  LIKE_NEW: { label: 'شبه جديدة' },
-  USED: { label: 'مستعملة' },
-  GOOD: { label: 'بحالة جيدة' },
-  FAIR: { label: 'بحالة متوسطة' },
-  POOR: { label: 'تحتاج صيانة' },
-}
-
 export const getEquipmentTypeLabel = (type?: string | null): string => {
   if (!type) return 'غير محدد'
   return EQUIPMENT_TYPES[type as EquipmentType]?.label || type
@@ -57,5 +50,5 @@ export const getEquipmentListingTypeLabel = (type?: string | null): string => {
 
 export const getEquipmentConditionLabel = (condition?: string | null): string => {
   if (!condition) return 'غير محدد'
-  return EQUIPMENT_CONDITIONS[condition]?.label || condition
+  return labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, condition)
 }
