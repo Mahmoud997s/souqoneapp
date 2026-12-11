@@ -1,3 +1,5 @@
+import type { LocationView } from './listingDetail.types'
+
 export interface ServicePriceViewModel {
   amountLabel: string
   typeLabel?: string
@@ -15,12 +17,8 @@ export interface ServiceScheduleViewModel {
   isOpenHoursProvided: boolean
 }
 
-export interface ServiceLocationViewModel {
-  fullLocationText: string
+export interface ServiceLocationViewModel extends LocationView {
   address?: string
-  hasCoordinates: boolean
-  latitude?: number
-  longitude?: number
 }
 
 export interface ServiceWebsiteViewModel {

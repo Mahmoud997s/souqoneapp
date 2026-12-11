@@ -8,6 +8,7 @@ import {
   sanitizeWebsiteUrl,
 } from '../utils/serviceFormatters'
 import { formatDate } from '../../../utils/format'
+import { mapDetailLocation } from '../../../utils/listing-detail/mapDetailLocation'
 
 export interface MapServiceDetailOptions {
   now?: Date
@@ -82,31 +83,12 @@ export function mapServiceDetailViewModel(
     .filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
 
   // 9. Location & Coordinates
-  const govName = raw.governorateRef?.nameAr || ''
-  const wilayaName = raw.wilayaRef?.nameAr || ''
-  const locationParts = [govName, wilayaName].filter(Boolean)
-  const fullLocationText =
-    locationParts.length > 0 ? locationParts.join(' - ') : 'عُمان'
-
   const address =
     typeof raw.address === 'string' && raw.address.trim().length > 0
       ? raw.address.trim()
       : undefined
 
-  const lat = typeof raw.latitude === 'number' ? raw.latitude : undefined
-  const lng = typeof raw.longitude === 'number' ? raw.longitude : undefined
-
-  const hasCoordinates = Boolean(
-    lat !== undefined && lng !== undefined && (lat !== 0 || lng !== 0)
-  )
-
-  const location = {
-    fullLocationText,
-    address,
-    hasCoordinates,
-    latitude: lat,
-    longitude: lng,
-  }
+  const location = { ...mapDetailLocation(raw), address }
 
   // 10. Website
   const website = sanitizeWebsiteUrl(raw.website ?? undefined)

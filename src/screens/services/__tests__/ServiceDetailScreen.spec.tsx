@@ -316,7 +316,7 @@ describe('ServiceDetailScreen', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByText('مسقط - السيب - شارع 12 مبنى 45')).toBeTruthy()
+      expect(screen.getByText('مسقط، السيب - شارع 12 مبنى 45')).toBeTruthy()
     })
     queryClient.clear()
   })

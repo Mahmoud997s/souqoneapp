@@ -105,7 +105,7 @@ describe('mapServiceDetailViewModel', () => {
     expect(vm.workingSchedule.workingHoursLabel).toBe('من 08:00 ص إلى 09:00 م')
 
     // Location & Website
-    expect(vm.location.fullLocationText).toBe('مسقط - السيب')
+    expect(vm.location.fullLocationText).toBe('مسقط، السيب')
     expect(vm.location.address).toBe('شارع المعارض، بجانب محطة شل')
     expect(vm.location.hasCoordinates).toBe(true)
     expect(vm.website).toEqual({
@@ -150,7 +150,7 @@ describe('mapServiceDetailViewModel', () => {
     expect(vm.specializations).toEqual([])
     expect(vm.price.amountLabel).toBe('تواصل للسعر')
     expect(vm.workingSchedule.hasSchedule).toBe(false)
-    expect(vm.location.fullLocationText).toBe('عُمان')
+    expect(vm.location.fullLocationText).toBe('سلطنة عُمان')
     expect(vm.location.hasCoordinates).toBe(false)
     expect(vm.website).toBeUndefined()
     expect(vm.seller.name).toBe('مقدم الخدمة')
