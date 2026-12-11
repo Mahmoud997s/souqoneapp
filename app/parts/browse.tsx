@@ -395,7 +395,6 @@ export default function PartsBrowseScreen() {
           item={item}
           onPress={getItemPressHandler(item.id)}
           fullWidth
-          maxChips={5}
           glassSupport={glassSupport}
         />
       </View>

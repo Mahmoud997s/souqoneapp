@@ -56,27 +56,27 @@ describe('vehicle cards read the mapped item, not item.raw', () => {
     expect(flatOnly).toEqual(withRaw)
   })
 
-  it('CarCard shows the model, year, gearbox, mileage and status from the mapped item', async () => {
+  it('CarCard shows the year, mileage, gearbox, model and status from the mapped item', async () => {
     const { props } = await capture(<CarCard item={withoutRaw(mapListingToCard(carRow))} onPress={noop} />)
     expect((props as { pills: { label: string }[] }).pills.map((p) => p.label)).toEqual([
-      'Patrol', '2021', 'أوتوماتيك', '54,000 كم',
+      '2021', '54,000 كم', 'أوتوماتيك', 'Patrol',
     ])
     expect((props as { status: string }).status).toBe('SOLD')
     expect((props as { title: string }).title).toBe('Nissan Patrol 2021')
   })
 
-  it('BusCard shows the bus type, year, gearbox, mileage, seats, condition and status from the mapped item', async () => {
+  it('BusCard shows the seats, year, mileage, model, condition and status from the mapped item', async () => {
     const { props } = await capture(<BusCard item={withoutRaw(mapBusToCard(busRow))} onPress={noop} />)
     const p = props as { pills: { label: string }[]; badges: { key: string }[]; status: string }
-    expect(p.pills.map((x) => x.label)).toEqual(['كوستر', '2020', 'عادي', '5,000 كم', '45 مقعد'])
+    expect(p.pills.map((x) => x.label)).toEqual(['45 مقعد', '2020', '5,000 كم', 'Liesse'])
     expect(p.badges.map((b) => b.key)).toContain('new')
     expect(p.status).toBe('ARCHIVED')
   })
 
-  it('EquipCard shows the make, year, hours, condition and status from the mapped item', async () => {
+  it('EquipCard shows the with-operator pill, type, make, model, year and status from the mapped item', async () => {
     const rent = (await capture(<EquipCard item={withoutRaw(mapEquipmentToCard(equipmentRentRow))} onPress={noop} />))
       .props as { pills: { label: string }[]; status: string }
-    expect(rent.pills.map((x) => x.label)).toEqual(['Komatsu', '2019', '5200 س', 'تحتاج صيانة بسيطة'])
+    expect(rent.pills.map((x) => x.label)).toEqual(['مع سائق/مشغل', 'حفار', 'Komatsu', 'PC200', '2019'])
     expect(rent.status).toBe('SUSPENDED')
 
     const sale = (await capture(<EquipCard item={withoutRaw(mapEquipmentToCard(equipmentSaleRow))} onPress={noop} />))

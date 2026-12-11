@@ -15,7 +15,7 @@ const createWrapper = () => {
 }
 
 describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
-  it('correctly displays all sale equipment fields: price, location, condition, make, year, hours', async () => {
+  it('correctly displays the sale equipment fields: price, location, condition, type, make, model, year', async () => {
     const rawBackendSaleEquipment = {
       id: 'eq-sale-1',
       title: 'حفارة كاتربيلر 320D',
@@ -58,10 +58,12 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
     // 4. Condition badge is displayed
     expect(screen.getByText('مستعملة')).toBeTruthy()
 
-    // 5. Specs pills are displayed with hours in 'س' (not kilometers 'كم' like old CarCard)
+    // 5. Spec pills in the stage 4 order: type, make, model, year. Hours are on the detail page only.
+    expect(screen.getByText('حفار')).toBeTruthy()
     expect(screen.getByText('Caterpillar')).toBeTruthy()
+    expect(screen.getByText('320D')).toBeTruthy()
     expect(screen.getByText('2021')).toBeTruthy()
-    expect(screen.getByText('3500 س')).toBeTruthy()
+    expect(screen.queryByText('3500 س')).toBeNull()
 
     // 6. Premium badge respects FEATURES.PAYMENTS_ENABLED
     if (FEATURES.PAYMENTS_ENABLED) {
@@ -71,7 +73,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
     }
   })
 
-  it('correctly displays all rental equipment fields: daily price with / يوم, rental badge, driver badge', async () => {
+  it('correctly displays the rental equipment fields: daily price with / يوم, rental badge, operator pill', async () => {
     const rawBackendRentEquipment = {
       id: 'eq-rent-1',
       title: 'رافعة شوكية تويوتا 3 طن',
@@ -114,13 +116,14 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
     // 3. Rental Badge
     expect(screen.getByText('إيجار')).toBeTruthy()
 
-    // 4. With Driver Badge
+    // 4. With operator: the one extra glass pill, first in the pill row
     expect(screen.getByText('مع سائق/مشغل')).toBeTruthy()
 
-    // 5. Condition Pill (for non-sale)
-    expect(screen.getByText('شبه جديدة')).toBeTruthy()
-
-    // 6. Hours worked in 'س'
-    expect(screen.getByText('400 س')).toBeTruthy()
+    // 5. The rent row is type, make, model, year. The condition word and the hours are no longer on the card.
+    expect(screen.getByText('Toyota')).toBeTruthy()
+    expect(screen.getByText('8FD30')).toBeTruthy()
+    expect(screen.getByText('2023')).toBeTruthy()
+    expect(screen.queryByText('شبه جديدة')).toBeNull()
+    expect(screen.queryByText('400 س')).toBeNull()
   })
 })

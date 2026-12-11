@@ -221,7 +221,7 @@ describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
   })
 
   describe('ServiceCard', () => {
-    it('omits hours pill when working hours are empty / unspecified', async () => {
+    it('shows no open-state pill when working hours are empty / unspecified', async () => {
       const item: UnifiedCardItem = mapServiceToCard({
         id: 'srv-1',
         title: 'خدمة بدون جدول عمل',
@@ -241,13 +241,14 @@ describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
         { wrapper: createWrapper() }
       )
 
-      // Provider name pill exists
-      expect(getByText('كراج الفلاح')).toBeTruthy()
-      // No hours pill is present
+      // Stage 4 row: open/closed now, service type, provider type. With no hours it cannot tell.
+      expect(getByText('ورشة')).toBeTruthy()
+      expect(queryByText('متاح الآن')).toBeNull()
+      expect(queryByText('مغلق الآن')).toBeNull()
       expect(queryByText(/-/)).toBeNull()
     })
 
-    it('displays hours pill when working hours are specified even if days are empty (D-233)', async () => {
+    it('shows no open-state pill when the hours are set but the days are empty, and no hours pill (stage 4)', async () => {
       const item: UnifiedCardItem = mapServiceToCard({
         id: 'srv-2',
         title: 'خدمة مع جدول عمل بساعات فقط',
@@ -262,12 +263,17 @@ describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
         workingDays: [], // Empty days
       })
 
-      const { getByText } = await render(
+      const { getByText, queryByText } = await render(
         <ServiceCard item={item} onPress={jest.fn()} />,
         { wrapper: createWrapper() }
       )
 
-      expect(getByText('08:00 - 18:00')).toBeTruthy()
+      // D-233 showed "08:00 - 18:00" here. The stage 4 row has no hours pill; without days the card
+      // cannot tell open or closed, so it shows neither. The hours stay on the detail page.
+      expect(getByText('ورشة')).toBeTruthy()
+      expect(queryByText('08:00 - 18:00')).toBeNull()
+      expect(queryByText('متاح الآن')).toBeNull()
+      expect(queryByText('مغلق الآن')).toBeNull()
     })
   })
 })

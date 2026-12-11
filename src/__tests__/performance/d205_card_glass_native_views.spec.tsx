@@ -64,6 +64,9 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     { key: 'trans', label: 'أوتوماتيك', iconName: 'cog-outline' },
     { key: 'mileage', label: '12,000 كم', iconName: 'speedometer-outline' },
     { key: 'fuel', label: 'بنزين', iconName: 'flame-outline' },
+    // The one extra glass pill (stage 4): shown first, not counted in maxChips. The fifth spec pill
+    // ('fuel') is cut by maxChips={4} with no "+N" pill.
+    { key: 'driver', label: 'مع سائق', iconName: 'person-outline', glass: true },
   ]
 
   const sampleItem = {
@@ -135,9 +138,13 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
       expect(highlightStyle.backgroundColor).toBe(Colors.white)
     }
 
-    // 3. Remaining (+1), negotiable, and price pills also use non-native layered wash
-    expect(rendered.queryByTestId('listing-card-pill-remaining-glass-liquid')).toBeNull()
-    expect(rendered.getByTestId('listing-card-pill-remaining-layered-wash')).toBeTruthy()
+    // 3. No "+N" pill; the extra glass pill, negotiable and price pills also use non-native layered wash
+    expect(rendered.queryByTestId('listing-card-pill-remaining-layered-wash')).toBeNull()
+    expect(rendered.queryByTestId('listing-card-pill-fuel-layered-wash')).toBeNull()
+    expect(rendered.queryByTestId('listing-card-pill-driver-glass-liquid')).toBeNull()
+    const driverWash = StyleSheet.flatten(rendered.getByTestId('listing-card-pill-driver-layered-wash').props.style)
+    expect(driverWash.backgroundColor).toBe(CardSystem.glass.negotiableTint)
+    expect(driverWash.borderColor).toBe(CardSystem.glass.negotiableBorderColor)
 
     expect(rendered.queryByTestId('listing-card-negotiable-pill-glass-liquid')).toBeNull()
     const negWash = rendered.getByTestId('listing-card-negotiable-pill-layered-wash')
@@ -169,11 +176,12 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
     )
     await act(async () => {})
 
-    // 0 card surface + 4 spec pills + 1 remaining pill + 1 negotiable pill + 1 price pill = 7 native GlassViews
+    // 0 card surface + 1 extra glass pill + 4 spec pills + 1 negotiable pill + 1 price pill = 7 native GlassViews
     expect(renderedProp.getAllByTestId('mock-native-glass-view')).toHaveLength(7)
     expect(renderedProp.queryByTestId('listing-card-surface-glass-liquid')).toBeNull()
     expect(renderedProp.getByTestId('listing-card-pill-model-glass-liquid')).toBeTruthy()
-    expect(renderedProp.getByTestId('listing-card-pill-remaining-glass-liquid')).toBeTruthy()
+    expect(renderedProp.getByTestId('listing-card-pill-driver-glass-liquid')).toBeTruthy()
+    expect(renderedProp.queryByTestId('listing-card-pill-remaining-glass-liquid')).toBeNull()
     expect(renderedProp.getByTestId('listing-card-negotiable-pill-glass-liquid')).toBeTruthy()
     expect(renderedProp.getByTestId('listing-card-price-pill-glass-liquid')).toBeTruthy()
     await cleanup()

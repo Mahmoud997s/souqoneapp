@@ -87,11 +87,14 @@ describe('equipment condition words follow the form', () => {
     expect((equipmentMappers as Record<string, unknown>).EQUIPMENT_CONDITIONS).toBeUndefined()
   })
 
-  it.each(['GOOD', 'FAIR', 'POOR'])('a rent card shows the word for %s, not the code', async (code) => {
+  // Stage 4: the equipment pill row is type, make, model, year (Mahmoud's pick, Dec 11), so a rent card
+  // no longer shows a condition word. It must still never show the raw code. The word stays on the
+  // review step and the detail page (getEquipmentConditionLabel above).
+  it.each(['GOOD', 'FAIR', 'POOR'])('a rent card never shows the code %s, and no longer shows its word', async (code) => {
     const shown = await shownTexts(
       <EquipCard item={mapEquipmentToCard(rentRow(code))} onPress={jest.fn()} fullWidth disableImageSwipe />,
     )
-    expect(shown).toContain(expected[code])
     expect(shown).not.toContain(code)
+    expect(shown).not.toContain(expected[code])
   })
 })

@@ -4,7 +4,8 @@
  * Oman (Asia/Muscat) is UTC+4 all year and has no daylight saving, so the clock is the UTC
  * clock moved by four hours; this avoids relying on the device's time-zone data.
  *
- * Days are the Arabic names the server stores ('السبت', 'الأحد', ...). Hours are "HH:mm".
+ * Days come in two spellings: the app saves the Arabic names ('السبت', 'الأحد', ...) and the web
+ * form saves three-letter codes ('SAT', 'SUN', ...). Both are read. Hours are "HH:mm".
  * A shift that ends after midnight (open 22:00, close 02:00) belongs to the day it starts on.
  * Equal open and close times mean the service works the whole day.
  */
@@ -14,6 +15,17 @@ const MINUTES_PER_DAY = 24 * 60
 
 /** Day names in the order of Date#getUTCDay (Sunday first), spelled as WORKING_DAYS_AR spells them. */
 const DAY_NAMES_BY_INDEX = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] as const
+/** The web form's day codes, in the same order (souqone/souqOneOm apps/web service form types). */
+const DAY_CODES_BY_INDEX = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const
+
+/** Index of a day in Date#getUTCDay order, from either spelling. Undefined when it is neither. */
+function dayIndexOf(day: string): number | undefined {
+  const trimmed = day.trim()
+  const byName = (DAY_NAMES_BY_INDEX as readonly string[]).indexOf(trimmed)
+  if (byName >= 0) return byName
+  const byCode = (DAY_CODES_BY_INDEX as readonly string[]).indexOf(trimmed.toUpperCase())
+  return byCode >= 0 ? byCode : undefined
+}
 
 export type ServiceOpenState = 'open' | 'closed'
 
@@ -38,7 +50,7 @@ export function parseClockMinutes(value: unknown): number | undefined {
 
 /**
  * 'open' or 'closed' in Oman time at `now`. Undefined when the schedule cannot tell:
- * no working days, or an opening or closing time that is missing or not "HH:mm".
+ * no working day it can read, or an opening or closing time that is missing or not "HH:mm".
  */
 export function getServiceOpenState(
   schedule: ServiceSchedule,
@@ -46,14 +58,18 @@ export function getServiceOpenState(
 ): ServiceOpenState | undefined {
   const open = parseClockMinutes(schedule.workingHoursOpen)
   const close = parseClockMinutes(schedule.workingHoursClose)
-  const days = (schedule.workingDays ?? []).map((d) => d.trim())
-  if (open === undefined || close === undefined || days.length === 0) return undefined
+  const days = new Set<number>()
+  for (const day of schedule.workingDays ?? []) {
+    const index = typeof day === 'string' ? dayIndexOf(day) : undefined
+    if (index !== undefined) days.add(index)
+  }
+  if (open === undefined || close === undefined || days.size === 0) return undefined
 
   const omanNow = new Date(now.getTime() + OMAN_UTC_OFFSET_MINUTES * 60 * 1000)
   const dayIndex = omanNow.getUTCDay()
   const minuteOfDay = omanNow.getUTCHours() * 60 + omanNow.getUTCMinutes()
-  const worksToday = days.includes(DAY_NAMES_BY_INDEX[dayIndex])
-  const workedYesterday = days.includes(DAY_NAMES_BY_INDEX[(dayIndex + 6) % 7])
+  const worksToday = days.has(dayIndex)
+  const workedYesterday = days.has((dayIndex + 6) % 7)
 
   let isOpen: boolean
   if (open === close) {
