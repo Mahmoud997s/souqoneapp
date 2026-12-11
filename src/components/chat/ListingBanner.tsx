@@ -10,9 +10,10 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
-import { getListingConditionLabel } from '../../constants/conditions'
+import { getSectionConditionLabel } from '../../constants/conditions'
 import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
 import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
+import { conditionSectionForEntityType } from '../../utils/contactEntityType'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -75,7 +76,7 @@ export interface ListingBannerProps {
     currency?: string
     images?: { url: string }[]
     listingType?: 'SALE' | 'RENTAL' | 'WANTED'
-    condition?: 'NEW' | 'USED' | 'LIKE_NEW'
+    condition?: string
     governorate?: string
     isPriceNegotiable?: boolean
     make?: string
@@ -142,7 +143,11 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
   if (listing.year) {
     metaParts.push(String(listing.year))
   } else {
-    const conditionLabel = listing.condition ? getListingConditionLabel(listing.condition) : undefined
+    const conditionSection = conditionSectionForEntityType(resolvedEntity)
+    const conditionLabel =
+      listing.condition && conditionSection
+        ? getSectionConditionLabel(conditionSection, listing.condition)
+        : undefined
     if (conditionLabel) metaParts.push(conditionLabel)
   }
   if (listing.governorate) {

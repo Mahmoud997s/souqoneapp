@@ -1,5 +1,6 @@
 import { ContactEntityType } from '../hooks/listing-detail/useListingContact'
 import { UnifiedCardItem } from '../types/unified-card.types'
+import type { ConditionSection } from '../constants/conditions'
 
 const VALID_EXACT_ENTITY_TYPES: Set<string> = new Set([
   'LISTING',
@@ -133,4 +134,23 @@ export function resolveContactEntityType(
 
   // Fallback to LISTING
   return 'LISTING'
+}
+
+const ENTITY_CONDITION_SECTION: Readonly<Record<string, ConditionSection>> = {
+  LISTING: 'cars',
+  BUS_LISTING: 'buses',
+  SPARE_PART: 'parts',
+  EQUIPMENT_LISTING: 'equipment',
+}
+
+/**
+ * The section whose condition words a listing entity type uses.
+ * A missing entity type means a car, like the backend default for old chats.
+ * Undefined for entity types that have no condition (operators, services, jobs).
+ */
+export function conditionSectionForEntityType(entityType?: string | null): ConditionSection | undefined {
+  const key = (entityType ?? '').trim().toUpperCase() || 'LISTING'
+  return Object.prototype.hasOwnProperty.call(ENTITY_CONDITION_SECTION, key)
+    ? ENTITY_CONDITION_SECTION[key]
+    : undefined
 }

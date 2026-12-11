@@ -219,7 +219,7 @@ export interface ChatRoom {
     currency?: string
     images?: { url: string }[]
     listingType?: 'SALE' | 'RENTAL' | 'WANTED'
-    condition?: 'NEW' | 'USED' | 'LIKE_NEW'
+    condition?: string
     governorate?: string
     isPriceNegotiable?: boolean
     make?: string

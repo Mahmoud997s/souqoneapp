@@ -18,7 +18,7 @@ describe('mapEntityToBannerListing', () => {
     expect(mapEntityToBannerListing('LISTING', 'c1', car)).toMatchObject({ price: 4500, listingType: 'SALE', condition: 'USED', year: 2019, governorate: 'مسقط' })
     expect(mapEntityToBannerListing('BUS_LISTING', 'b1', bus)).toMatchObject({ price: 120, listingType: 'RENTAL', governorate: 'ظفار', images: [{ url: 'https://x/b.jpg' }] })
     expect(mapEntityToBannerListing('EQUIPMENT_LISTING', 'e1', equipment)).toMatchObject({ price: 9000, listingType: 'SALE', governorate: 'صحار', status: 'SOLD' })
-    expect(mapEntityToBannerListing('SPARE_PART', 'p1', part)).toMatchObject({ price: 35, listingType: 'SALE', condition: undefined })
+    expect(mapEntityToBannerListing('SPARE_PART', 'p1', part)).toMatchObject({ price: 35, listingType: 'SALE', condition: 'REFURBISHED' })
     expect(mapEntityToBannerListing('CAR_SERVICE', 's1', service)).toMatchObject({ price: 5 })
     expect(mapEntityToBannerListing('OPERATOR_LISTING', 'o1', operator)).toMatchObject({ price: 40, listingType: 'RENTAL', images: [{ url: 'https://x/o.jpg' }] })
   })

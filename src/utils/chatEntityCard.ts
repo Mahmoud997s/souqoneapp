@@ -4,8 +4,6 @@ export type ChatBannerListing = NonNullable<ChatRoom['listing']>
 
 type Raw = Record<string, unknown>
 
-const CONDITIONS = new Set(['NEW', 'USED', 'LIKE_NEW'])
-
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value : undefined
 }
@@ -77,7 +75,6 @@ export function mapEntityToBannerListing(
     ? pickImages(asString(r.profileImageUrl) ? [r.profileImageUrl] : r.images)
     : pickImages(r.images)
 
-  const condition = asString(r.condition)
   const year = asNumber(r.year)
 
   return {
@@ -87,7 +84,7 @@ export function mapEntityToBannerListing(
     currency: asString(r.currency),
     images,
     listingType: isOperator ? 'RENTAL' : listingTypeFor(entityType, r),
-    condition: condition && CONDITIONS.has(condition) ? (condition as 'NEW' | 'USED' | 'LIKE_NEW') : undefined,
+    condition: asString(r.condition),
     governorate: governorateName(r),
     isPriceNegotiable: typeof r.isPriceNegotiable === 'boolean' ? r.isPriceNegotiable : undefined,
     year,
