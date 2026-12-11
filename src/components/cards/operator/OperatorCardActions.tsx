@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, type GestureResponderEvent } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
@@ -7,9 +7,9 @@ import { Radius } from '../../../constants/radius'
 import { lineHeightFor } from '../../../constants/typography'
 
 export interface OperatorCardActionsProps {
-  onCall: (e: any) => void
-  onWhatsApp: (e: any) => void
-  onChat?: (e: any) => void
+  onCall: (e: GestureResponderEvent) => void
+  onWhatsApp: (e: GestureResponderEvent) => void
+  onChat?: (e: GestureResponderEvent) => void
   isWhatsappEnabled: boolean
 }
 

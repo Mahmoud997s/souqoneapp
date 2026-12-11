@@ -67,6 +67,7 @@ describe('Card favorite heart - hide for owner', () => {
   describe('ListingCardBase (all verticals)', () => {
     it('hides favorite heart when current user owns the car listing (item.user.id)', async () => {
       const carItem = {
+        images: [] as string[],
         id: 'car-1',
         title: 'Toyota Camry 2022',
         user: { id: CURRENT_USER.id },
@@ -88,6 +89,7 @@ describe('Card favorite heart - hide for owner', () => {
 
     it('hides favorite heart when current user owns the bus listing (item.userId)', async () => {
       const busItem = {
+        images: [] as string[],
         id: 'bus-1',
         title: 'Toyota Coaster 2021',
         userId: CURRENT_USER.id,
@@ -109,6 +111,7 @@ describe('Card favorite heart - hide for owner', () => {
 
     it('hides favorite heart when current user owns the equipment listing (item.raw.userId)', async () => {
       const eqItem = {
+        images: [] as string[],
         id: 'eq-1',
         title: 'Caterpillar Excavator',
         raw: { userId: CURRENT_USER.id },
@@ -130,6 +133,7 @@ describe('Card favorite heart - hide for owner', () => {
 
     it('hides favorite heart when current user owns the spare part listing (item.sellerId)', async () => {
       const partItem = {
+        images: [] as string[],
         id: 'part-1',
         title: 'Brake Pads',
         sellerId: CURRENT_USER.id,
@@ -151,6 +155,7 @@ describe('Card favorite heart - hide for owner', () => {
 
     it('hides favorite heart when current user owns the car service listing (item.userId)', async () => {
       const serviceItem = {
+        images: [] as string[],
         id: 'svc-1',
         title: 'Oil Change',
         userId: CURRENT_USER.id,
@@ -172,6 +177,7 @@ describe('Card favorite heart - hide for owner', () => {
 
     it('shows favorite heart when listing belongs to another user', async () => {
       const anotherItem = {
+        images: [] as string[],
         id: 'car-other',
         title: 'Nissan Patrol',
         user: { id: 'other-user-999' },
@@ -195,6 +201,7 @@ describe('Card favorite heart - hide for owner', () => {
       useAuthStore.setState({ user: null, isLoggedIn: false, isGuest: true })
 
       const item = {
+        images: [] as string[],
         id: 'car-guest-view',
         title: 'Honda Accord',
         user: { id: CURRENT_USER.id },

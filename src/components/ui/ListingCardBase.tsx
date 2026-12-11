@@ -33,6 +33,7 @@ import { CardImageSwiper } from './CardImageSwiper'
 import { VerifiedBadge } from './VerifiedBadge'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 export interface ListingCardPill {
   key: string
@@ -53,7 +54,7 @@ export interface ListingCardBadge {
 }
 
 export interface ListingCardBaseProps {
-  item: any
+  item: UnifiedCardItem
   title: string
   priceLabel: string
   isPriceNegotiable?: boolean
