@@ -14,7 +14,6 @@ export interface UnifiedCardItem {
   category?: string
   listingType?: string
   condition?: string
-  details?: { icon: string; value: string }[]
   description?: string
   raw?: any
   isPremium?: boolean

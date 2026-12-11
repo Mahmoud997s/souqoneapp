@@ -1,8 +1,7 @@
 import { UnifiedCardItem } from '../types/unified-card.types'
 import { GOVERNORATE_OPTIONS, FilterOption } from '../constants/filters'
 import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '../constants/locations'
-import { PART_CATEGORY_LABELS, PART_CONDITION_LABELS } from '../constants/parts'
-import { TRANSMISSION_LABELS } from '../constants/cars'
+import { PART_CONDITION_LABELS } from '../constants/parts'
 import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount, parsePriceAmount } from './numberFormat'
 
 export function translateEnum(value: string | undefined | null, options: FilterOption[]): string {
@@ -98,21 +97,6 @@ export const formatLocation = (item: any): string => {
   return formatOmanLocation(item.governorate, item.region || item.city);
 }
 
-export function formatSpec(value: any, prefix: string): string {
-  if (!value) return '';
-  try {
-    const parsed = typeof value === 'string' ? JSON.parse(value) : value;
-    if (parsed && typeof parsed === 'object') {
-      const v = parsed.value ?? '';
-      const u = parsed.unit ?? '';
-      return `${prefix}: ${v} ${u}`.trim();
-    }
-  } catch (e) {
-    // not json
-  }
-  return `${prefix}: ${value}`;
-}
-
 // ── Listings (cars + general) ────────────────────────────────────────────────
 export function mapListingToCard(item: any): UnifiedCardItem {
   const rawPrice  = parsePriceAmount(item.price)
@@ -134,15 +118,6 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     priceText = PRICE_ON_REQUEST
   }
 
-  const details: { icon: string; value: string }[] = []
-  if (item.year) details.push({ icon: 'calendar-outline', value: String(item.year) })
-  if (item.make && item.model) details.push({ icon: 'car-outline', value: `${item.make} ${item.model}` })
-  else if (item.make) details.push({ icon: 'car-outline', value: item.make })
-  if (item.mileage && item.mileage > 0)
-    details.push({ icon: 'speedometer-outline', value: `${Number(item.mileage).toLocaleString('en-US')} كم` })
-  if (item.transmission)
-    details.push({ icon: 'settings-outline', value: TRANSMISSION_LABELS[item.transmission?.toUpperCase()] ?? item.transmission })
-
   return {
     id: item.id,
     title: item.title ?? '',
@@ -159,7 +134,6 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     ...resolveSellerFields(item),
     contactEntityType: 'LISTING',
     category: item.category ?? 'cars',
-    details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
@@ -169,10 +143,6 @@ export function mapListingToCard(item: any): UnifiedCardItem {
 // ── Services ─────────────────────────────────────────────────────────────────
 export function mapServiceToCard(item: any): UnifiedCardItem {
   const price = parsePriceAmount(item.pricePerHour ?? item.price ?? item.priceFrom)
-  const details: { icon: string; value: string }[] = []
-  if (item.serviceType)
-    details.push({ icon: 'build-outline', value: item.serviceType })
-
   return {
     id: item.id,
     title: item.serviceName ?? item.title ?? '',
@@ -186,7 +156,6 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     ...resolveSellerFields(item),
     contactEntityType: 'CAR_SERVICE',
     category: 'services',
-    details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
@@ -204,45 +173,6 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     } as UnifiedCardItem;
   }
   const price = parsePriceAmount(item.price)
-  const details: { icon: string; value: string }[] = []
-
-  const rawCat = item.partCategory || item.category
-  if (rawCat && PART_CATEGORY_LABELS[rawCat]) {
-    details.push({ icon: 'grid-outline', value: PART_CATEGORY_LABELS[rawCat] })
-  }
-
-  if (item.partNumber) {
-    details.push({ icon: 'barcode-outline', value: item.partNumber })
-  }
-
-  if (Array.isArray(item.compatibleMakes) && item.compatibleMakes.length > 0) {
-    const makesStr = item.compatibleMakes.filter((m: string) => m !== 'all').join('، ')
-    if (makesStr) {
-      details.push({ icon: 'car-outline', value: makesStr })
-    } else if (item.compatibleMakes.includes('all')) {
-      details.push({ icon: 'car-outline', value: 'متوافق مع الجميع' })
-    }
-  } else if (item.brand) {
-    details.push({ icon: 'car-outline', value: item.brand })
-  }
-
-  if (item.compatibleModels) {
-    const modelsStr = Array.isArray(item.compatibleModels)
-      ? item.compatibleModels.join('، ')
-      : String(item.compatibleModels)
-    if (modelsStr) {
-      details.push({ icon: 'car-sport-outline', value: modelsStr })
-    }
-  }
-
-  if (item.yearFrom && item.yearTo) {
-    details.push({ icon: 'calendar-outline', value: `${item.yearFrom} - ${item.yearTo}` })
-  } else if (item.yearFrom) {
-    details.push({ icon: 'calendar-outline', value: `من ${item.yearFrom}` })
-  } else if (item.yearTo) {
-    details.push({ icon: 'calendar-outline', value: `حتى ${item.yearTo}` })
-  }
-
   const rawCond = String(item.condition || '').toUpperCase()
   const conditionLabel = PART_CONDITION_LABELS[rawCond] || item.condition
 
@@ -262,7 +192,6 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     condition: conditionLabel,
     category: 'parts',
     listingType: (item.listingType || item.type)?.toUpperCase(),
-    details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
@@ -272,7 +201,6 @@ export function mapPartToCard(item: any): UnifiedCardItem {
 // ── Buses ────────────────────────────────────────────────────────────────────
 export function mapBusToCard(item: any): UnifiedCardItem {
   const isRent = item.busListingType === 'BUS_RENT'
-  const isContract = item.busListingType === 'BUS_SALE_WITH_CONTRACT'
   
   let price = parsePriceAmount(item.price)
   let priceText: string | undefined
@@ -286,37 +214,6 @@ export function mapBusToCard(item: any): UnifiedCardItem {
       price = parsePriceAmount(item.monthlyPrice)
       priceLabel = 'شهر'
     }
-  }
-
-  const details: { icon: string; value: string }[] = []
-  
-  if (isRent) {
-    details.push({ icon: 'time-outline', value: 'تأجير' })
-  } else if (!isContract) {
-    details.push({ icon: 'pricetag-outline', value: 'للبيع' })
-  }
-  
-  if (item.busType) {
-    const types: Record<string, string> = {
-      'MINI_BUS': 'ميني باص', 'MEDIUM_BUS': 'حافلة متوسطة', 'LARGE_BUS': 'حافلة كبيرة',
-      'COASTER': 'كوستر', 'SCHOOL_BUS': 'حافلة مدرسية',
-    }
-    details.push({ icon: 'list-outline', value: types[item.busType] || item.busType })
-  }
-  
-  if (item.capacity)
-    details.push({ icon: 'people-outline', value: `${item.capacity} راكب` })
-  
-  if (item.year)
-    details.push({ icon: 'calendar-outline', value: String(item.year) })
-    
-  if (item.mileage)
-    details.push({ icon: 'speedometer-outline', value: `${(Number(item.mileage)/1000).toFixed(0)}k كم` })
-  else if (item.make)
-    details.push({ icon: 'bus-outline', value: item.make })
-    
-  if (isContract) {
-    details.push({ icon: 'document-text-outline', value: 'عقد تشغيل' })
   }
 
   return {
@@ -335,7 +232,6 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     ...resolveSellerFields(item),
     contactEntityType: 'BUS_LISTING',
     category: 'buses',
-    details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
@@ -367,33 +263,6 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     priceText = PRICE_ON_REQUEST
   }
 
-  const details: { icon: string; value: string }[] = []
-  
-  if (item.equipmentType) {
-    const { getEquipmentTypeLabel } = require('./equipment-mappers')
-    details.push({ icon: 'hardware-chip-outline', value: getEquipmentTypeLabel(item.equipmentType) })
-  }
-  
-  if (item.make && item.model)
-    details.push({ icon: 'car-sport-outline', value: `${item.make} ${item.model}` })
-  else if (item.make)
-    details.push({ icon: 'car-sport-outline', value: item.make })
-
-  if (item.year)
-    details.push({ icon: 'calendar-outline', value: String(item.year) })
-    
-  if (item.hoursUsed && item.hoursUsed > 0)
-    details.push({ icon: 'time-outline', value: `${item.hoursUsed.toLocaleString('en-US')} ساعة` })
-
-  if (item.capacity)
-    details.push({ icon: 'cube-outline', value: formatSpec(item.capacity, 'السعة') })
-    
-  if (item.power)
-    details.push({ icon: 'flash-outline', value: formatSpec(item.power, 'القوة') })
-    
-  if (item.weight)
-    details.push({ icon: 'barbell-outline', value: formatSpec(item.weight, 'الوزن') })
-
   return {
     id: item.id,
     title: (() => {
@@ -419,7 +288,6 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     listingType: (item.listingType || item.type)?.toUpperCase(),
     // Equipment names the flag `withOperator`; the cards read `withDriver`.
     withDriver: item.withOperator === true,
-    details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
@@ -445,16 +313,6 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     priceText = PRICE_ON_REQUEST
   }
 
-  const details: { icon: string; value: string }[] = []
-  
-  if (item.operatorType) {
-    const { getOperatorTypeLabel } = require('./equipment-mappers')
-    details.push({ icon: 'person-outline', value: getOperatorTypeLabel(item.operatorType) })
-  }
-  
-  if (item.experienceYears && item.experienceYears > 0)
-    details.push({ icon: 'star-outline', value: `${item.experienceYears} سنة خبرة` })
-
   return {
     id: item.id,
     title: item.title ?? '',
@@ -470,7 +328,6 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     contactEntityType: 'OPERATOR_LISTING',
     category: 'operators',
     listingType: 'OPERATOR',
-    details: details.length > 0 ? details : undefined,
     whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,

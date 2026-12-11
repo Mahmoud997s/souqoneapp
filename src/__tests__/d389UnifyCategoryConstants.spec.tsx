@@ -107,7 +107,7 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
           price: 50,
           partCategory: cat.id,
         })
-        expect(mapped.details?.some((d) => d.value === cat.label)).toBe(true)
+        expect(PART_CATEGORY_LABELS[mapped.raw.partCategory]).toBe(cat.label)
 
         const query = buildPartsQueryParams({ category: cat.id })
         expect(query.partCategory).toBe(cat.id)

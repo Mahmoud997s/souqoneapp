@@ -6,16 +6,6 @@ exports[`mapBusToCard rental 1`] = `
   "contactEntityType": "BUS_LISTING",
   "createdAt": undefined,
   "currency": "OMR",
-  "details": [
-    {
-      "icon": "time-outline",
-      "value": "تأجير",
-    },
-    {
-      "icon": "bus-outline",
-      "value": "Isuzu",
-    },
-  ],
   "governorate": "",
   "id": "b2",
   "imageCount": undefined,
@@ -42,28 +32,6 @@ exports[`mapBusToCard sale 1`] = `
   "contactEntityType": "BUS_LISTING",
   "createdAt": "2026-12-02T08:00:00Z",
   "currency": "OMR",
-  "details": [
-    {
-      "icon": "pricetag-outline",
-      "value": "للبيع",
-    },
-    {
-      "icon": "list-outline",
-      "value": "MINIBUS",
-    },
-    {
-      "icon": "people-outline",
-      "value": "30 راكب",
-    },
-    {
-      "icon": "calendar-outline",
-      "value": "2018",
-    },
-    {
-      "icon": "speedometer-outline",
-      "value": "120k كم",
-    },
-  ],
   "governorate": "صحار",
   "id": "b1",
   "imageCount": 3,
@@ -94,12 +62,6 @@ exports[`mapEquipmentToCard rent 1`] = `
   "contactEntityType": "EQUIPMENT_LISTING",
   "createdAt": undefined,
   "currency": "OMR",
-  "details": [
-    {
-      "icon": "car-sport-outline",
-      "value": "Volvo",
-    },
-  ],
   "governorate": "",
   "id": "e2",
   "imageCount": undefined,
@@ -128,36 +90,6 @@ exports[`mapEquipmentToCard sale 1`] = `
   "contactEntityType": "EQUIPMENT_LISTING",
   "createdAt": "2026-12-03T08:00:00Z",
   "currency": "OMR",
-  "details": [
-    {
-      "icon": "hardware-chip-outline",
-      "value": "حفار",
-    },
-    {
-      "icon": "car-sport-outline",
-      "value": "Caterpillar 320D",
-    },
-    {
-      "icon": "calendar-outline",
-      "value": "2016",
-    },
-    {
-      "icon": "time-outline",
-      "value": "8,000 ساعة",
-    },
-    {
-      "icon": "cube-outline",
-      "value": "السعة: 20",
-    },
-    {
-      "icon": "flash-outline",
-      "value": "القوة: 150",
-    },
-    {
-      "icon": "barbell-outline",
-      "value": "الوزن: 21",
-    },
-  ],
   "governorate": "",
   "id": "e1",
   "imageCount": 2,
@@ -189,7 +121,6 @@ exports[`mapEquipmentToCard wanted 1`] = `
   "contactEntityType": "EQUIPMENT_LISTING",
   "createdAt": undefined,
   "currency": "OMR",
-  "details": undefined,
   "governorate": "",
   "id": "e3",
   "imageCount": undefined,
@@ -218,7 +149,6 @@ exports[`mapListingToCard (cars) noSeller 1`] = `
   "contactEntityType": "LISTING",
   "createdAt": undefined,
   "currency": "ر.ع",
-  "details": undefined,
   "governorate": "",
   "id": "l3",
   "imageCount": undefined,
@@ -247,16 +177,6 @@ exports[`mapListingToCard (cars) rental 1`] = `
   "contactEntityType": "LISTING",
   "createdAt": undefined,
   "currency": "OMR",
-  "details": [
-    {
-      "icon": "calendar-outline",
-      "value": "2022",
-    },
-    {
-      "icon": "car-outline",
-      "value": "Hyundai Accent",
-    },
-  ],
   "governorate": "",
   "id": "l2",
   "imageCount": undefined,
@@ -285,24 +205,6 @@ exports[`mapListingToCard (cars) sale 1`] = `
   "contactEntityType": "LISTING",
   "createdAt": "2026-12-01T10:00:00Z",
   "currency": "OMR",
-  "details": [
-    {
-      "icon": "calendar-outline",
-      "value": "2019",
-    },
-    {
-      "icon": "car-outline",
-      "value": "Toyota Camry",
-    },
-    {
-      "icon": "speedometer-outline",
-      "value": "85,000 كم",
-    },
-    {
-      "icon": "settings-outline",
-      "value": "أوتوماتيك",
-    },
-  ],
   "governorate": "مسقط، بوشر",
   "id": "l1",
   "imageCount": 6,
@@ -334,12 +236,6 @@ exports[`mapPartToCard brandOnly 1`] = `
   "contactEntityType": "SPARE_PART",
   "createdAt": undefined,
   "currency": "ر.ع",
-  "details": [
-    {
-      "icon": "car-outline",
-      "value": "Kia",
-    },
-  ],
   "governorate": "",
   "id": "p2",
   "imageCount": undefined,
@@ -366,28 +262,6 @@ exports[`mapPartToCard full 1`] = `
   "contactEntityType": "SPARE_PART",
   "createdAt": "2026-12-04T08:00:00Z",
   "currency": "OMR",
-  "details": [
-    {
-      "icon": "grid-outline",
-      "value": "فرامل ومكابح",
-    },
-    {
-      "icon": "barcode-outline",
-      "value": "04465-33470",
-    },
-    {
-      "icon": "car-outline",
-      "value": "Toyota، Nissan",
-    },
-    {
-      "icon": "car-sport-outline",
-      "value": "Camry، Corolla",
-    },
-    {
-      "icon": "calendar-outline",
-      "value": "2015 - 2020",
-    },
-  ],
   "governorate": "مسقط",
   "id": "p1",
   "imageCount": 2,
@@ -417,7 +291,6 @@ exports[`mapPartToCard userKey 1`] = `
   "contactEntityType": "SPARE_PART",
   "createdAt": undefined,
   "currency": "ر.ع",
-  "details": undefined,
   "governorate": "",
   "id": "p3",
   "imageCount": undefined,
@@ -443,12 +316,6 @@ exports[`mapServiceToCard full 1`] = `
   "contactEntityType": "CAR_SERVICE",
   "createdAt": "2026-12-05T08:00:00Z",
   "currency": "ر.ع",
-  "details": [
-    {
-      "icon": "build-outline",
-      "value": "MAINTENANCE",
-    },
-  ],
   "governorate": "نزوى",
   "id": "s1",
   "imageCount": 2,
@@ -475,7 +342,6 @@ exports[`mapServiceToCard minimal 1`] = `
   "contactEntityType": "CAR_SERVICE",
   "createdAt": undefined,
   "currency": "ر.ع",
-  "details": undefined,
   "governorate": "",
   "id": "s2",
   "imageCount": undefined,
