@@ -36,12 +36,24 @@ export function parsePriceAmount(value: unknown): number {
 }
 
 /**
+ * The one rule that turns a listing's currency into the symbol shown next to a price.
+ * Missing, "OMR" or the rial sign (with or without a final dot) -> "ر.ع"; "USD" or "$" (any case) -> "$"; any other code as sent.
+ */
+export function currencySymbol(currency: unknown): string {
+  const code = typeof currency === 'string' ? currency.trim() : ''
+  if (!code) return 'ر.ع'
+  const upper = code.toUpperCase()
+  if (upper === 'OMR' || code.replace(/\.$/, '') === 'ر.ع') return 'ر.ع'
+  if (upper === 'USD' || code === '$') return '$'
+  return code
+}
+
+/**
  * The one card price format: Western digits with thousands separators, then the
- * currency symbol ("18,000 ر.ع", "1,250 $"). Only "USD" switches the symbol.
+ * currency symbol from `currencySymbol` ("18,000 ر.ع", "1,250 $").
  */
 export function formatPriceAmount(value: unknown, currency?: unknown): string {
-  const symbol = currency === 'USD' ? '$' : 'ر.ع'
-  return `${formatNumberWestern(parsePriceAmount(value))} ${symbol}`
+  return `${formatNumberWestern(parsePriceAmount(value))} ${currencySymbol(currency)}`
 }
 
 function parseFiniteBound(val: string | number | null | undefined): number | undefined {

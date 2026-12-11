@@ -19,6 +19,7 @@ import {
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
+import { currencySymbol } from '../numberFormat'
 
 /**
  * Arabic label dictionary for standard vehicle enums.
@@ -67,17 +68,6 @@ function translateEnum(map: Record<string, string>, val?: string | null): string
   const trimmed = val.trim()
   if (!trimmed) return undefined
   return map[trimmed.toUpperCase()] ?? trimmed
-}
-
-/**
- * Normalizes currency code into display symbol.
- */
-export function normalizeCurrency(code?: string | null): string {
-  if (!code) return 'ر.ع'
-  const upper = code.trim().toUpperCase()
-  if (upper === 'OMR') return 'ر.ع'
-  if (upper === 'USD') return '$'
-  return code
 }
 
 /**
@@ -166,7 +156,7 @@ function mapSeller(seller: CarDetailApiSeller): SellerView {
  * Maps price and rental rates based on listing type.
  */
 function mapPrice(raw: CarDetailApi): PriceView {
-  const currency = normalizeCurrency(raw.currency)
+  const currency = currencySymbol(raw.currency)
   const listingType = raw.listingType || 'SALE'
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
@@ -304,7 +294,7 @@ function buildSpecsSections(raw: CarDetailApi): SpecSectionView[] {
  * Guarantees zero null/undefined field pollution in specifications and sections.
  */
 export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
-  const currency = normalizeCurrency(raw.currency)
+  const currency = currencySymbol(raw.currency)
   const price = mapPrice(raw)
   const images = mapImages(raw.images)
   const location = mapLocation(raw)

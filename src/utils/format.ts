@@ -1,3 +1,5 @@
+import { currencySymbol } from './numberFormat'
+
 export const formatDate = (iso: string): string => {
   const date = new Date(iso)
   const now = new Date()
@@ -46,7 +48,7 @@ export function formatSalary(
   currency?: string | null,
 ): string {
   if (!salary) return 'قابل للتفاوض'
-  const cur = !currency || currency === 'OMR' ? 'ر.ع' : currency
+  const cur = currencySymbol(currency)
   const per = period ? SALARY_PERIOD_AR[period] ?? period : ''
   return per ? `${salary.toLocaleString('en-US')} ${cur} / ${per}` : `${salary.toLocaleString('en-US')} ${cur}`
 }

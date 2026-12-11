@@ -1,4 +1,5 @@
 import { WORKING_DAYS_AR } from '../../../constants/services'
+import { currencySymbol } from '../../../utils/numberFormat'
 import type {
   ServicePriceViewModel,
   ServiceWebsiteViewModel,
@@ -194,7 +195,7 @@ export function formatServicePrice(
   price?: unknown,
   currency?: string
 ): ServicePriceViewModel {
-  const curr = currency === 'OMR' || currency === 'ر.ع' || !currency ? 'ر.ع' : currency
+  const curr = currencySymbol(currency)
 
   const parseNum = (v: unknown): number | null => {
     if (v === null || v === undefined) return null

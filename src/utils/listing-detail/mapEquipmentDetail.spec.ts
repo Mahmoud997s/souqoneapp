@@ -1,4 +1,5 @@
-import { mapEquipmentDetail, formatHoursUsed, normalizeCurrency } from './mapEquipmentDetail'
+import { mapEquipmentDetail, formatHoursUsed } from './mapEquipmentDetail'
+import { currencySymbol } from '../numberFormat'
 import type { EquipmentDetailApi } from '../../types/equipmentDetailApi.types'
 
 describe('mapEquipmentDetail', () => {
@@ -312,10 +313,10 @@ describe('mapEquipmentDetail', () => {
   })
 
   it('normalizes currency correctly', () => {
-    expect(normalizeCurrency('OMR')).toBe('ر.ع')
-    expect(normalizeCurrency('omr')).toBe('ر.ع')
-    expect(normalizeCurrency('USD')).toBe('$')
-    expect(normalizeCurrency(null)).toBe('ر.ع')
+    expect(currencySymbol('OMR')).toBe('ر.ع')
+    expect(currencySymbol('omr')).toBe('ر.ع')
+    expect(currencySymbol('USD')).toBe('$')
+    expect(currencySymbol(null)).toBe('ر.ع')
   })
 
   it('formats hoursUsed correctly', () => {
