@@ -6,6 +6,7 @@ import { MyListingOwnerCard } from '../../components/profile/my-listings/MyListi
 import { PartCard } from '../../components/parts/PartCard'
 import { normalizeAndMerge } from '../../utils/normalizeAndMerge'
 import { mapPartToCard } from '../../utils/mappers'
+import { getListingLocationText } from '../../utils/listingLocation'
 import type { MyListingItem } from '../../types/my-listings.types'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
@@ -86,8 +87,8 @@ describe('إعلاناتي part card takes the mapped item', () => {
     expect(props.priceLabel).toBe('1,250 ر.ع')
     expect(props.isPriceNegotiable).toBe(true)
     expect(props.status).toBe('SOLD')
-    expect(props.location).toBe(mapPartToCard(partRow).governorate)
-    expect(props.location).toBeTruthy()
+    expect(getListingLocationText(capturedCalls[capturedCalls.length - 1].item as never)).toBe(mapPartToCard(partRow).governorate)
+    expect(getListingLocationText(capturedCalls[capturedCalls.length - 1].item as never)).toBeTruthy()
     expect(props.displayImages).toEqual(['https://img.test/0.jpg'])
     expect(props.isSellerVerified).toBe(true)
     expect(props.favoriteType).toBe('SPARE_PART')

@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { formatLocation, mapBusToCard, mapListingToCard } from '../../utils/mappers'
-import { resolveListingLocation } from '../../utils/listingLocation'
+import { getListingLocationText } from '../../utils/listingLocation'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -68,11 +68,11 @@ describe('A card shows the governorate and the city once', () => {
 
   it('a mapped item resolves to the label its mapper built', () => {
     const item = mapListingToCard(row('OM_MUS', 'مطرح'))
-    expect(resolveListingLocation(item)).toBe(item.governorate)
+    expect(getListingLocationText(item)).toBe(item.governorate)
   })
 
   it('a raw row with no mapping keeps resolving from its own fields', () => {
-    expect(resolveListingLocation(row('OM_MUS', 'مطرح'))).toBe('مسقط، مطرح')
+    expect(getListingLocationText(row('OM_MUS', 'مطرح'))).toBe('مسقط، مطرح')
   })
 })
 

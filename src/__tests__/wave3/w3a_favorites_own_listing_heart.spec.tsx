@@ -2,6 +2,7 @@ import React from 'react'
 import { render } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ServiceCard } from '../../components/services/ServiceCard'
+import { mapServiceToCard } from '../../utils/mappers'
 import { SearchCardDispatcher } from '../../screens/search/components/SearchCardDispatcher'
 import FavoritesScreen from '../../../app/profile/favorites'
 
@@ -88,18 +89,11 @@ describe('Wave 3a (3.10 / S-10): Own listing favorite heart & favorites card ren
     mockCurrentUserId = 'owner-1'
   })
 
-  it('falls back to resolveListingLocation in ServiceCard when item.governorate is empty', async () => {
+  it('shows the mapped location in ServiceCard', async () => {
     const { getByText } = await render(
       <QueryClientProvider client={queryClient}>
         <ServiceCard
-          item={{
-            id: 'svc-loc-1',
-            title: 'صيانة سريعة',
-            governorate: '',
-            images: [],
-            category: 'services',
-            raw: { id: 'svc-loc-1', governorate: 'مسقط', city: 'بوشر', userId: 'other-user' },
-          }}
+          item={mapServiceToCard({ id: 'svc-loc-1', title: 'صيانة سريعة', governorate: 'مسقط', city: 'بوشر', userId: 'other-user' })}
           onPress={jest.fn()}
         />
       </QueryClientProvider>
