@@ -118,23 +118,48 @@ describe('ListingCardBase stage 3 look', () => {
   })
 
   describe('on the photo', () => {
-    it('draws the dark shade over the bottom 60% of the photo, from clear to black 55% to black 85%', async () => {
+    it('draws a light shade over the bottom 40% of the photo, from clear to black 30% to black 55%', async () => {
       const view = await renderCard()
       const shade = view.getByTestId('listing-card-image-shade')
       // The native gradient view gets the colours already converted to numbers
       expect(shade.props.colors).toEqual(
-        [Colors.scrimDark00, Colors.scrimDark55, Colors.scrimDark85].map((c) => processColor(c)),
+        [Colors.scrimDark00, Colors.scrimDark30, Colors.scrimDark55].map((c) => processColor(c)),
       )
+      expect(Colors.scrimDark30).toBe('rgba(0, 0, 0, 0.30)')
       expect(Colors.scrimDark55).toBe('rgba(0, 0, 0, 0.55)')
-      expect(Colors.scrimDark85).toBe('rgba(0, 0, 0, 0.85)')
       const style = StyleSheet.flatten(shade.props.style)
       expect(style.position).toBe('absolute')
       expect(style.bottom).toBe(0)
       expect(style.height).toBe(Math.round(CardSystem.fullWidthHeight * CARD_IMAGE_SHADE_RATIO))
-      expect(CARD_IMAGE_SHADE_RATIO).toBe(0.6)
+      expect(CARD_IMAGE_SHADE_RATIO).toBe(0.4)
       // The shade and the text on it let taps and swipes through to the photo
       expect(shade.props.pointerEvents).toBe('none')
       expect(view.getByTestId('listing-card-image-info').props.pointerEvents).toBe('none')
+    })
+
+    it('gives the price, "قابل للتفاوض" and the place a soft dark halo, so white text reads on a bright photo', async () => {
+      const view = await renderCard({ isPriceNegotiable: true })
+      for (const id of ['listing-card-price', 'listing-card-negotiable']) {
+        const style = StyleSheet.flatten(view.getByTestId(id).props.style)
+        expect(style.textShadowColor).toBe(Colors.scrimDark65)
+        expect(style.textShadowOffset).toEqual({ width: 0, height: 1 })
+        expect(style.textShadowRadius).toBe(4)
+      }
+      const place = StyleSheet.flatten(view.getByText('مسقط، بوشر').props.style)
+      expect(place.textShadowColor).toBe(Colors.scrimDark65)
+      expect(place.textShadowRadius).toBe(4)
+    })
+
+    it('keeps the photo the same size: only the shade changed', async () => {
+      const view = await renderCard()
+      const container = StyleSheet.flatten(view.getByTestId('listing-card-image-container').props.style)
+      expect(container.height).toBe(CardSystem.fullWidthHeight)
+    })
+
+    it('keeps the slider photo at 170, with the shade on its bottom 68', async () => {
+      const slider = await renderCard({ compactBody: true, imageHeight: 170 })
+      expect(StyleSheet.flatten(slider.getByTestId('listing-card-image-container').props.style).height).toBe(170)
+      expect(StyleSheet.flatten(slider.getByTestId('listing-card-image-shade').props.style).height).toBe(68)
     })
 
     it('puts the price, "قابل للتفاوض", the place and the photo count on the photo in light text', async () => {
