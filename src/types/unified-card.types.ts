@@ -93,4 +93,18 @@ export interface UnifiedCardItem {
   isHomeService?: boolean
   workingHoursOpen?: string
   workingHoursClose?: string
+  /** Operators: role code (DRIVER, OPERATOR, ...). */
+  operatorType?: string
+  /** Operators: years of experience, when above zero. */
+  experienceYears?: number
+  /** Operators: equipment type codes the operator works with. */
+  equipmentTypes?: string[]
+  /** Operators: how many certificates the operator listed. */
+  certificationCount?: number
+  /** Operators: the listing's own photo, shown before the owner's avatar. */
+  profileImageUrl?: string
+  /** Operators: the backend's presence flag. */
+  isOnline?: boolean
+  averageRating?: number
+  reviewCount?: number
 }

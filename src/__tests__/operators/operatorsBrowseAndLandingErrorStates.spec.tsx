@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import BrowseOperatorsScreen from '../../../app/equipment/operators/browse'
 import { OperatorHorizontalList } from '../../components/equipment/landing/OperatorHorizontalList'
 import { useOperatorsInfinite, useMyOperators } from '../../hooks/useEquipment'
+import { mapOperatorToCard } from '../../utils/mappers'
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
@@ -212,7 +213,7 @@ describe('Operators Browse & Landing Error States (D-283 / R5-1)', () => {
       const operators = [
         { id: 'card-1', title: 'مشغل كرين 50 طن' },
         { id: 'card-2', title: 'مشغل بوكلين' },
-      ]
+      ].map(mapOperatorToCard)
 
       const { getByTestId } = await renderWithClient(
         <OperatorHorizontalList

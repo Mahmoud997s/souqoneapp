@@ -2,6 +2,7 @@ import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { OperatorCard } from './OperatorCard'
+import { mapOperatorToCard } from '../../utils/mappers'
 
 jest.mock('../../api/contact', () => ({
   contactApi: { getContact: jest.fn() },
@@ -12,7 +13,7 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
 }))
 
-const item = { id: 'op-1', title: 'مشغل حفار', user: { displayName: 'أحمد المشغل' } }
+const item = mapOperatorToCard({ id: 'op-1', title: 'مشغل حفار', user: { displayName: 'أحمد المشغل' } })
 
 const tree = (client: QueryClient, value: unknown) => (
   <QueryClientProvider client={client}>
