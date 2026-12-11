@@ -45,6 +45,7 @@ import {
 } from '../../hooks/listing-detail/useSimilarListings'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import { mapPartToCard } from '../../utils/mappers'
+import { getPartPriceLabel } from '../../utils/cardItemHelpers'
 
 // Presentational Components
 import { ImageGallery } from '../../components/listing-detail/ImageGallery'
@@ -432,10 +433,6 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
               onPageChange={setSimilarPage}
               renderItem={(part) => {
                 const card = mapPartToCard(part)
-                const priceDisplay =
-                  card.price !== undefined
-                    ? `${card.price.toLocaleString('en-US')} ${card.currency ?? 'ر.ع'}`
-                    : card.priceText
                 const rawCount = (part as { _count?: { images?: number } })._count?.images
                 return (
                   <SimilarListingCard
@@ -443,7 +440,7 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
                     title={card.title}
                     imageUri={card.images[0]}
                     knownImageCount={typeof rawCount === 'number' && rawCount >= 1 ? rawCount : undefined}
-                    priceLabel={priceDisplay}
+                    priceLabel={getPartPriceLabel(card)}
                     metaLabel={card.governorate || undefined}
                     placeholderIcon="construct-outline"
                     onPress={() => router.push(`/parts/${part.id}`)}

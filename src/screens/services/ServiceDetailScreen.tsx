@@ -44,6 +44,7 @@ import {
   type SimilarServiceItem,
 } from '../../hooks/listing-detail/useSimilarListings'
 import { mapServiceToCard } from '../../utils/mappers'
+import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 
 // Presentational Components
 import {
@@ -513,10 +514,6 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
               onPageChange={setSimilarPage}
               renderItem={(svc) => {
                 const card = mapServiceToCard(svc)
-                const priceDisplay =
-                  card.price !== undefined
-                    ? `${card.price.toLocaleString('en-US')} ${card.currency ?? 'ر.ع'}`
-                    : card.priceText
                 const rawCount = (svc as { _count?: { images?: number } })._count?.images
                 return (
                   <SimilarListingCard
@@ -524,7 +521,7 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
                     title={card.title}
                     imageUri={card.images[0]}
                     knownImageCount={typeof rawCount === 'number' && rawCount >= 1 ? rawCount : undefined}
-                    priceLabel={priceDisplay}
+                    priceLabel={getServicePriceLabel(card)}
                     metaLabel={card.governorate || undefined}
                     placeholderIcon="build"
                     onPress={() => router.push(`/services/${svc.id}`)}

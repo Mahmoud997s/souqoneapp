@@ -77,9 +77,10 @@ jest.mock('../../../api/parts', () => ({
   },
 }))
 
+let mockSimilarItems: unknown[] = []
 jest.mock('../../../hooks/listing-detail/useSimilarListings', () => ({
   useVerticalSimilarListings: () => ({
-    items: [],
+    items: mockSimilarItems,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -224,6 +225,7 @@ describe('PartDetailScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockSimilarItems = []
     mockCurrentUser = null
     mockRouterPush.mockClear()
     mockRouterBack.mockClear()
@@ -243,6 +245,15 @@ describe('PartDetailScreen', () => {
       errorKind: 'unknown',
       isRefetchError: false,
     }
+  })
+
+  describe('Similar parts price (F2b: same text as the part card)', () => {
+    it('shows "ر.ع" for an OMR part, never the code "OMR"', async () => {
+      mockSimilarItems = [{ id: 'sim-1', partName: 'فلتر زيت', price: '50', currency: 'OMR', images: [] }]
+      await render(<PartDetailScreen id="part-101" />)
+      expect(screen.getByText('50 ر.ع')).toBeTruthy()
+      expect(screen.queryByText(/OMR/)).toBeNull()
+    })
   })
 
   describe('Non-ready states', () => {
