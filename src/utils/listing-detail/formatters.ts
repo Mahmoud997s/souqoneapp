@@ -19,18 +19,6 @@ const ARABIC_MONTHS = [
 ]
 
 /**
- * Formats prices using Western digits and the OMR currency symbol.
- * Example: 15000 -> "15,000 ر.ع"
- */
-export function formatDetailPrice(
-  amount: number | null | undefined,
-  currency = 'ر.ع'
-): string {
-  const formatted = formatNumberWestern(amount)
-  return `${formatted} ${currency}`
-}
-
-/**
  * Formats mileage with Western digits and the Arabic kilometer unit.
  * Example: 50000 -> "50,000 كم"
  */

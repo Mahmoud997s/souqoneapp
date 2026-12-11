@@ -20,7 +20,6 @@ import {
 import { normalizeOperatorEquipmentType } from '../../constants/operators'
 import { currencySymbol } from '../numberFormat'
 import {
-  formatDetailPrice,
   formatMemberSince,
   formatNumberWestern,
   formatRelativeTimeAr,

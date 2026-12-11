@@ -12,14 +12,13 @@ import {
   SpecSectionView,
 } from '../../types/carDetailViewModel.types'
 import {
-  formatDetailPrice,
   formatMemberSince,
   formatMileage,
   formatNumberWestern,
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
-import { currencySymbol } from '../numberFormat'
+import { currencySymbol, formatPriceAmount } from '../numberFormat'
 
 /**
  * Arabic label dictionary for standard vehicle enums.
@@ -168,8 +167,8 @@ function mapPrice(raw: CarDetailApi): PriceView {
   if (dailyAmount !== undefined) {
     dailyRate = {
       amount: dailyAmount,
-      formatted: formatDetailPrice(dailyAmount, currency),
-      label: `${formatDetailPrice(dailyAmount, currency)} / يوم`,
+      formatted: formatPriceAmount(dailyAmount, currency),
+      label: `${formatPriceAmount(dailyAmount, currency)} / يوم`,
     }
   }
 
@@ -178,12 +177,12 @@ function mapPrice(raw: CarDetailApi): PriceView {
   if (monthlyAmount !== undefined) {
     monthlyRate = {
       amount: monthlyAmount,
-      formatted: formatDetailPrice(monthlyAmount, currency),
-      label: `${formatDetailPrice(monthlyAmount, currency)} / شهر`,
+      formatted: formatPriceAmount(monthlyAmount, currency),
+      label: `${formatPriceAmount(monthlyAmount, currency)} / شهر`,
     }
   }
 
-  let fullPriceLabel = formatDetailPrice(amount, currency)
+  let fullPriceLabel = formatPriceAmount(amount, currency)
 
   if (listingType === 'RENTAL') {
     caption = 'للإيجار'
@@ -229,7 +228,7 @@ function mapRentalTerms(raw: CarDetailApi, currency: string): RentalTermsView | 
     minRentalDays: raw.minRentalDays ?? undefined,
     depositAmount,
     depositLabel:
-      depositAmount !== undefined ? formatDetailPrice(depositAmount, currency) : undefined,
+      depositAmount !== undefined ? formatPriceAmount(depositAmount, currency) : undefined,
     kmLimitPerDay,
     kmLimitLabel:
       kmLimitPerDay !== undefined ? `${formatNumberWestern(kmLimitPerDay)} كم / يوم` : undefined,
