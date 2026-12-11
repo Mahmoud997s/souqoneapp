@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
-import { Listing } from '../../types/listing.types'
+import { UnifiedCardItem } from '../../types/unified-card.types'
 import { SkeletonCard } from '../ui/SkeletonCard'
 import { CarCard } from './CarCard'
 import { EmptyState } from '../ui/EmptyState'
@@ -23,7 +23,7 @@ import { HorizontalScrollCard } from '../ui/HorizontalScrollCard'
 export interface CarHorizontalListProps {
   title: string
   subTitle: string
-  data: Listing[]
+  data: UnifiedCardItem[]
   isLoading: boolean
   isError?: boolean
   error?: unknown
@@ -32,7 +32,7 @@ export interface CarHorizontalListProps {
   isRefetching?: boolean
   emptyText: string
   onSeeAll: () => void
-  onPressItem: (item: Listing) => void
+  onPressItem: (item: UnifiedCardItem) => void
   glassSupport?: GlassSupport
 }
 
@@ -56,7 +56,7 @@ export const CarHorizontalList = memo(function CarHorizontalList({
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل السيارات') : null
   const showStaleBanner = data.length > 0 && Boolean(isRefetchError || isError)
   const renderLoadedItem = useCallback(
-    ({ item }: { item: Listing }) => (
+    ({ item }: { item: UnifiedCardItem }) => (
       <View style={{ width: CARD_WIDTH }}>
         <CarCard
           item={item}
