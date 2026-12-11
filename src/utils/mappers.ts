@@ -3,6 +3,7 @@ import { GOVERNORATE_OPTIONS, FilterOption } from '../constants/filters'
 import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '../constants/locations'
 import { PART_CATEGORY_LABELS, PART_CONDITION_LABELS } from '../constants/parts'
 import { TRANSMISSION_LABELS } from '../constants/cars'
+import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount, parsePriceAmount } from './numberFormat'
 
 export function translateEnum(value: string | undefined | null, options: FilterOption[]): string {
   if (!value) return '';
@@ -12,16 +13,13 @@ export function translateEnum(value: string | undefined | null, options: FilterO
 
 
 
-function formatBudget(min: any, max: any): string {
-  const minN = parseFloat(String(min ?? '0'))
-  const maxN = parseFloat(String(max ?? '0'))
-  if (minN > 0 && maxN > 0)
-    return `${minN.toLocaleString('en-US')} - ${maxN.toLocaleString('en-US')} ر.ع`
-  if (minN > 0)
-    return `من ${minN.toLocaleString('en-US')} ر.ع`
-  if (maxN > 0)
-    return `حتى ${maxN.toLocaleString('en-US')} ر.ع`
-  return 'تواصل للسعر'
+function formatBudget(min: unknown, max: unknown): string {
+  const minN = parsePriceAmount(min)
+  const maxN = parsePriceAmount(max)
+  if (minN > 0 && maxN > 0) return `${formatNumberWestern(minN)} - ${formatPriceAmount(maxN)}`
+  if (minN > 0) return `من ${formatPriceAmount(minN)}`
+  if (maxN > 0) return `حتى ${formatPriceAmount(maxN)}`
+  return PRICE_ON_REQUEST
 }
 
 import { getStrictGovernorate } from './omanLocationMapper';
@@ -60,11 +58,6 @@ export function extractImageCount(item: Record<string, unknown> | null | undefin
   }
   const imgs = Array.isArray(item.images) ? item.images : Array.isArray(raw?.images) ? raw.images : []
   return imgs.length > 0 ? imgs.length : undefined
-}
-
-function safePrice(val: any): number {
-  const n = parseFloat(String(val ?? '0'))
-  return isNaN(n) ? 0 : n
 }
 
 /**
@@ -122,9 +115,9 @@ export function formatSpec(value: any, prefix: string): string {
 
 // ── Listings (cars + general) ────────────────────────────────────────────────
 export function mapListingToCard(item: any): UnifiedCardItem {
-  const rawPrice  = safePrice(item.price)
-  const dailyPrice = safePrice(item.dailyPrice)
-  const monthlyPrice = safePrice(item.monthlyPrice)
+  const rawPrice  = parsePriceAmount(item.price)
+  const dailyPrice = parsePriceAmount(item.dailyPrice)
+  const monthlyPrice = parsePriceAmount(item.monthlyPrice)
   const isRental  = item.listingType === 'RENTAL'
 
   let price: number | undefined
@@ -138,7 +131,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
   } else if (rawPrice > 0) {
     price = rawPrice
   } else {
-    priceText = 'تواصل للسعر'
+    priceText = PRICE_ON_REQUEST
   }
 
   const details: { icon: string; value: string }[] = []
@@ -175,7 +168,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
 
 // ── Services ─────────────────────────────────────────────────────────────────
 export function mapServiceToCard(item: any): UnifiedCardItem {
-  const price = safePrice(item.pricePerHour ?? item.price ?? item.priceFrom)
+  const price = parsePriceAmount(item.pricePerHour ?? item.price ?? item.priceFrom)
   const details: { icon: string; value: string }[] = []
   if (item.serviceType)
     details.push({ icon: 'build-outline', value: item.serviceType })
@@ -185,7 +178,7 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     title: item.serviceName ?? item.title ?? '',
     price: price > 0 ? price : undefined,
     priceLabel: price > 0 ? 'ساعة' : undefined,
-    priceText: price <= 0 ? 'تواصل للسعر' : undefined,
+    priceText: price <= 0 ? PRICE_ON_REQUEST : undefined,
     currency: 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
@@ -210,7 +203,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
       images: [],
     } as UnifiedCardItem;
   }
-  const price = safePrice(item.price)
+  const price = parsePriceAmount(item.price)
   const details: { icon: string; value: string }[] = []
 
   const rawCat = item.partCategory || item.category
@@ -257,7 +250,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     id: item.id,
     title: item.partName ?? item.title ?? (item.brand ? `قطعة ${item.brand}` : 'قطعة غيار'),
     price: price > 0 ? price : undefined,
-    priceText: price <= 0 ? 'تواصل للسعر' : undefined,
+    priceText: price <= 0 ? PRICE_ON_REQUEST : undefined,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
     governorate: formatLocation(item),
@@ -281,16 +274,16 @@ export function mapBusToCard(item: any): UnifiedCardItem {
   const isRent = item.busListingType === 'BUS_RENT'
   const isContract = item.busListingType === 'BUS_SALE_WITH_CONTRACT'
   
-  let price = safePrice(item.price)
+  let price = parsePriceAmount(item.price)
   let priceText: string | undefined
   let priceLabel: string | undefined
 
   if (isRent) {
-    if (safePrice(item.dailyPrice) > 0) {
-      price = safePrice(item.dailyPrice)
+    if (parsePriceAmount(item.dailyPrice) > 0) {
+      price = parsePriceAmount(item.dailyPrice)
       priceLabel = 'يوم'
-    } else if (safePrice(item.monthlyPrice) > 0) {
-      price = safePrice(item.monthlyPrice)
+    } else if (parsePriceAmount(item.monthlyPrice) > 0) {
+      price = parsePriceAmount(item.monthlyPrice)
       priceLabel = 'شهر'
     }
   }
@@ -330,7 +323,7 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     id: item.id,
     title: item.title ?? item.model ?? item.make ?? 'حافلة',
     price: price > 0 ? price : undefined,
-    priceText: price <= 0 ? 'تواصل للسعر' : priceText,
+    priceText: price <= 0 ? PRICE_ON_REQUEST : priceText,
     priceLabel,
     isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
     currency: item.currency ?? 'ر.ع',
@@ -351,8 +344,8 @@ export function mapBusToCard(item: any): UnifiedCardItem {
 
 // ── Equipment ────────────────────────────────────────────────────────────────
 export function mapEquipmentToCard(item: any): UnifiedCardItem {
-  const rawPrice = safePrice(item.price)
-  const dailyPrice = safePrice(item.dailyPrice)
+  const rawPrice = parsePriceAmount(item.price)
+  const dailyPrice = parsePriceAmount(item.dailyPrice)
   const isRental = item.listingType === 'EQUIPMENT_RENT' || item.listingType === 'RENTAL'
   const isWanted = item.listingType === 'EQUIPMENT_WANTED' || item.listingType === 'WANTED'
 
@@ -362,8 +355,8 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
 
   if (isWanted) {
     priceText = formatBudget(item.budgetMin, item.budgetMax)
-    if (priceText !== 'تواصل للسعر') {
-      price = safePrice(item.budgetMax ?? item.budgetMin)
+    if (priceText !== PRICE_ON_REQUEST) {
+      price = parsePriceAmount(item.budgetMax ?? item.budgetMin)
     }
   } else if (isRental && rawPrice === 0 && dailyPrice > 0) {
     price = dailyPrice
@@ -371,7 +364,7 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
   } else if (rawPrice > 0) {
     price = rawPrice
   } else {
-    priceText = 'تواصل للسعر'
+    priceText = PRICE_ON_REQUEST
   }
 
   const details: { icon: string; value: string }[] = []
@@ -435,8 +428,8 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
 
 // ── Operators ────────────────────────────────────────────────────────────────
 export function mapOperatorToCard(item: any): UnifiedCardItem {
-  const dailyRate = safePrice(item.dailyRate)
-  const hourlyRate = safePrice(item.hourlyRate)
+  const dailyRate = parsePriceAmount(item.dailyRate)
+  const hourlyRate = parsePriceAmount(item.hourlyRate)
 
   let price: number | undefined
   let priceText: string | undefined
@@ -449,7 +442,7 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     price = hourlyRate
     priceLabel = 'ساعة'
   } else {
-    priceText = 'تواصل للسعر'
+    priceText = PRICE_ON_REQUEST
   }
 
   const details: { icon: string; value: string }[] = []

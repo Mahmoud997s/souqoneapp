@@ -1,5 +1,6 @@
 import { Listing, CardRawPayload } from '../types/listing.types'
 import { UnifiedCardItem } from '../types/unified-card.types'
+import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount, parsePriceAmount } from './numberFormat'
 
 export type { CardRawPayload }
 
@@ -91,7 +92,7 @@ export interface VehiclePriceOptions {
 /**
  * Price line shared by CarCard, BusCard and EquipCard.
  * Keeps the exact runtime precedence of the inline block it replaced:
- * `priceText`, then "تواصل للسعر", then the first price found, with the rental
+ * `priceText`, then PRICE_ON_REQUEST, then the first price found, with the rental
  * suffix or the wanted budget on top. The currency is read from the item only.
  */
 export function getVehiclePriceLabel(
@@ -102,10 +103,9 @@ export function getVehiclePriceLabel(
   if (fields.priceText) return String(fields.priceText)
 
   const raw = resolveRawPayload(item) as Record<string, unknown>
-  if (!fields.price && !raw.price && !raw.dailyPrice && !raw.monthlyPrice) return 'تواصل للسعر'
+  if (!fields.price && !raw.price && !raw.dailyPrice && !raw.monthlyPrice) return PRICE_ON_REQUEST
 
-  const currency = fields.currency === 'USD' ? '$' : 'ر.ع'
-  const withCurrency = (amount: unknown) => `${String(amount)} ${currency}`
+  const withCurrency = (amount: unknown) => formatPriceAmount(amount, fields.currency)
   const base = withCurrency(fields.price || raw.price || raw.dailyPrice || raw.monthlyPrice || raw.budgetMax)
 
   if (isRental) {
@@ -120,18 +120,18 @@ export function getVehiclePriceLabel(
 
 /**
  * Price line for PartCard. Unlike the vehicle cards, a real price beats `priceText`,
- * the raw price beats the item price, the amount is formatted with thousands separators,
+ * the raw price beats the item price,
  * and USD on either the item or the raw payload switches the symbol.
  */
 export function getPartPriceLabel(item: CardItemLike): string {
   const fields = item as Record<string, unknown>
   const raw = resolveRawPayload(item) as Record<string, unknown>
-  const amount = parseFloat(String(raw.price ?? fields.price ?? '0'))
+  const amount = parsePriceAmount(raw.price ?? fields.price)
   if (amount > 0) {
-    const currency = raw.currency === 'USD' || fields.currency === 'USD' ? '$' : 'ر.ع'
-    return `${amount.toLocaleString('en-US')} ${currency}`
+    const currency = raw.currency === 'USD' || fields.currency === 'USD' ? 'USD' : undefined
+    return formatPriceAmount(amount, currency)
   }
-  return fields.priceText ? String(fields.priceText) : 'تواصل للسعر'
+  return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
 }
 
 /**
@@ -144,12 +144,11 @@ export function getServicePriceLabel(item: CardItemLike): string {
   if (price && price > 0) {
     const raw = (fields.raw || {}) as Record<string, unknown>
     const priceTo = raw.priceTo as number | undefined
-    const currency = fields.currency === 'USD' ? '$' : 'ر.ع'
     return priceTo && priceTo > price
-      ? `${price} - ${priceTo} ${currency}`
-      : `من ${price} ${currency}`
+      ? `${formatNumberWestern(price)} - ${formatPriceAmount(priceTo, fields.currency)}`
+      : `من ${formatPriceAmount(price, fields.currency)}`
   }
-  return fields.priceText ? String(fields.priceText) : 'تواصل للسعر'
+  return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
 }
 
 /** Listing type as the cards compare it: `listingType`, else the legacy `type` field, else ''. Not upper-cased. */
