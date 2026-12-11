@@ -25,8 +25,3 @@ export const SECTION_CONDITION_OPTIONS: Record<ConditionSection, readonly Condit
 export function getSectionConditionLabel(section: ConditionSection, code: string): string | undefined {
   return SECTION_CONDITION_OPTIONS[section].find((option) => option.value === code)?.label
 }
-
-/** Condition code -> its short word on the chat banner (new, like new, used), or undefined. */
-export function getListingConditionLabel(code: string): string | undefined {
-  return getSectionConditionLabel('cars', code)
-}

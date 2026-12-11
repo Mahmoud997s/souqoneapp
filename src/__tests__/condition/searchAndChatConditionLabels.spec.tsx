@@ -26,7 +26,7 @@ describe('the chat banner reads the shared condition table', () => {
     const view = await render(
       <ListingBanner
         listing={{ id: 'l-1', title: 'إعلان', price: 100, condition: code, governorate: 'مسقط' }}
-        entityType="SPARE_PART"
+        entityType="LISTING"
         onPress={jest.fn()}
       />,
     )
