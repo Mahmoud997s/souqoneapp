@@ -2,6 +2,7 @@ import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PartHorizontalList } from '../PartHorizontalList'
+import { UnifiedCardItem } from '../../../types/unified-card.types'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -27,7 +28,7 @@ async function renderWithClient(ui: React.ReactElement) {
 }
 
 describe('PartHorizontalList Error and Empty States (D-235)', () => {
-  const mockItem = { id: 'p1', title: 'مساعدات تويوتا أصلية' }
+  const mockItem: UnifiedCardItem = { id: 'p1', title: 'مساعدات تويوتا أصلية', images: [] }
 
   it('renders error state on first-request failure (isError: true, data: []), displays retry and hides empty state', async () => {
     const onRetryMock = jest.fn()

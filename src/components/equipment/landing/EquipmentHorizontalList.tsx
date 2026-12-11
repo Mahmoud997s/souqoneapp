@@ -19,8 +19,6 @@ import { CardSystem } from '../../../constants/cardSystem'
 import { type GlassSupport } from '../../navigation/glassSupport'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
-import { Listing } from '../../../types/listing.types'
-import { EquipmentListing } from '../../../types/equipment.types'
 import { UnifiedCardItem } from '../../../types/unified-card.types'
 import {
   CARS_PEEK_GAP,
@@ -31,11 +29,7 @@ import {
 
 const CARD_WIDTH = getPeekCardWidth()
 
-export type EquipmentHorizontalListItem =
-  | UnifiedCardItem
-  | Listing
-  | EquipmentListing
-  | { id: string; title: string; [key: string]: unknown }
+export type EquipmentHorizontalListItem = UnifiedCardItem
 
 interface Props {
   title: string
@@ -74,7 +68,7 @@ export const EquipmentHorizontalList = memo(function EquipmentHorizontalList({
     ({ item }: { item: EquipmentHorizontalListItem }) => (
       <View style={{ width: CARD_WIDTH }}>
         <EquipCard
-          item={item as unknown as Listing}
+          item={item}
           onPress={() => onPressItem(item)}
           fullWidth={true}
           imageHeight={CARS_PEEK_IMAGE_HEIGHT}

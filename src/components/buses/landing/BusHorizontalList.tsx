@@ -18,6 +18,7 @@ import { EmptyState } from '../../ui/EmptyState'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
 import { CardSystem } from '../../../constants/cardSystem'
+import { UnifiedCardItem } from '../../../types/unified-card.types'
 import { type GlassSupport } from '../../navigation/glassSupport'
 import {
   CARS_PEEK_GAP,
@@ -31,7 +32,7 @@ const CARD_WIDTH = getPeekCardWidth()
 export interface BusHorizontalListProps {
   title: string
   subTitle?: string
-  data: any[]
+  data: UnifiedCardItem[]
   isLoading: boolean
   isError?: boolean
   error?: unknown
@@ -40,7 +41,7 @@ export interface BusHorizontalListProps {
   isRefetching?: boolean
   emptyText: string
   onSeeAll: () => void
-  onPressItem: (item: any) => void
+  onPressItem: (item: UnifiedCardItem) => void
   glassSupport?: GlassSupport
 }
 
@@ -61,7 +62,7 @@ export const BusHorizontalList = memo(function BusHorizontalList({
 }: BusHorizontalListProps) {
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل الحافلات') : null
   const renderLoadedItem = useCallback(
-    ({ item }: { item: any }) => (
+    ({ item }: { item: UnifiedCardItem }) => (
       <View style={{ width: CARD_WIDTH }}>
         <BusCard
           item={item}
