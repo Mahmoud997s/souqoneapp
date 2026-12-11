@@ -120,16 +120,14 @@ export function getVehiclePriceLabel(
 
 /**
  * Price line for PartCard. Unlike the vehicle cards, a real price beats `priceText`,
- * the raw price beats the item price,
- * and USD on either the item or the raw payload switches the symbol.
+ * and the raw price and currency beat the item's.
  */
 export function getPartPriceLabel(item: CardItemLike): string {
   const fields = item as Record<string, unknown>
   const raw = resolveRawPayload(item) as Record<string, unknown>
   const amount = parsePriceAmount(raw.price ?? fields.price)
   if (amount > 0) {
-    const currency = raw.currency === 'USD' || fields.currency === 'USD' ? 'USD' : undefined
-    return formatPriceAmount(amount, currency)
+    return formatPriceAmount(amount, raw.currency ?? fields.currency)
   }
   return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
 }

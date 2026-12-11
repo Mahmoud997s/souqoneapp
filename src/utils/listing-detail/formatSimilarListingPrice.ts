@@ -1,5 +1,5 @@
 import { formatNumberWestern, parseDecimal } from './formatters'
-import { normalizeCurrency } from './mapBusDetail'
+import { currencySymbol } from '../numberFormat'
 
 export interface FormatSimilarPriceInput {
   price?: number | string | null
@@ -32,6 +32,6 @@ export function formatSimilarListingPrice(input?: FormatSimilarPriceInput | null
         ? ' / شهر'
         : ''
 
-  const currencyLabel = normalizeCurrency(input.currency)
+  const currencyLabel = currencySymbol(input.currency)
   return `${formatNumberWestern(parsed)} ${currencyLabel}${periodSuffix}`
 }

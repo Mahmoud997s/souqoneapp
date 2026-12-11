@@ -31,6 +31,7 @@ import {
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
+import { currencySymbol } from '../numberFormat'
 import { stripMarkdown } from './stripMarkdown'
 
 /**
@@ -50,14 +51,6 @@ function translateFromConstants(
     return candidate ? candidate.toUpperCase() === upper : false
   })
   return found?.label ?? trimmed
-}
-
-export function normalizeCurrency(code?: string | null): string {
-  if (!code) return 'ر.ع'
-  const upper = code.trim().toUpperCase()
-  if (upper === 'OMR') return 'ر.ع'
-  if (upper === 'USD') return '$'
-  return code
 }
 
 /**
@@ -157,7 +150,7 @@ export function formatHoursUsed(hours: number | null | undefined): string | unde
  * Maps price and rental rates based on equipment listing type.
  */
 function mapPrice(raw: EquipmentDetailApi): PriceView {
-  const currency = normalizeCurrency(raw.currency)
+  const currency = currencySymbol(raw.currency)
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
   let amount = 0
@@ -233,7 +226,7 @@ function mapRental(raw: EquipmentDetailApi): EquipmentRentalView | null {
     return null
   }
 
-  const currency = normalizeCurrency(raw.currency)
+  const currency = currencySymbol(raw.currency)
   const dailyPrice = parseDecimal(raw.dailyPrice)
   const monthlyPrice = parseDecimal(raw.monthlyPrice)
 
@@ -255,7 +248,7 @@ function mapWanted(raw: EquipmentDetailApi): EquipmentWantedView | null {
     return null
   }
 
-  const currency = normalizeCurrency(raw.currency)
+  const currency = currencySymbol(raw.currency)
   const budgetMin = parseDecimal(raw.budgetMin)
   const budgetMax = parseDecimal(raw.budgetMax)
 

@@ -18,7 +18,7 @@ import {
   EQUIPMENT_TYPES,
 } from '../equipment-mappers'
 import { normalizeOperatorEquipmentType } from '../../constants/operators'
-import { normalizeCurrency } from './mapEquipmentDetail'
+import { currencySymbol } from '../numberFormat'
 import {
   formatDetailPrice,
   formatMemberSince,
@@ -27,8 +27,6 @@ import {
   parseDecimal,
 } from './formatters'
 import { stripMarkdown } from './stripMarkdown'
-
-export { normalizeCurrency }
 
 /**
  * Maps location details from governorate/wilaya refs or fallback fields.
@@ -96,7 +94,7 @@ function mapSeller(user?: OperatorDetailApiSeller | null): SellerView {
  * - strictly avoids "0 ر.ع" (uses "السعر عند التواصل" when no rate is present)
  */
 function mapRates(raw: OperatorDetailApi): OperatorRatesView {
-  const currency = normalizeCurrency(raw.currency)
+  const currency = currencySymbol(raw.currency)
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
   const parsedDaily = parseDecimal(raw.dailyRate)

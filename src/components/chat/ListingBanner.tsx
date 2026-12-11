@@ -10,6 +10,7 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
+import { currencySymbol } from '../../utils/numberFormat'
 import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
@@ -94,7 +95,7 @@ function fmtPrice(
   listingType?: 'SALE' | 'RENTAL' | 'WANTED'
 ): string {
   if (!price || price <= 0) return 'تواصل للسعر'
-  const sym = currency === 'OMR' || !currency ? 'ر.ع' : currency
+  const sym = currencySymbol(currency)
   const base = `${Number(price).toLocaleString('en-US')} ${sym}`
   return listingType === 'RENTAL' ? `${base} / يوم` : base
 }

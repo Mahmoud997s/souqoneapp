@@ -28,6 +28,7 @@ import {
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
+import { currencySymbol } from '../numberFormat'
 
 /**
  * Translates an enum or code against a constant list of { id, label }.
@@ -43,17 +44,6 @@ function translateFromConstants(
   const upper = trimmed.toUpperCase()
   const found = list.find((item) => item.id.toUpperCase() === upper)
   return found?.label ?? trimmed
-}
-
-/**
- * Normalizes currency code into display symbol.
- */
-export function normalizeCurrency(code?: string | null): string {
-  if (!code) return 'ر.ع'
-  const upper = code.trim().toUpperCase()
-  if (upper === 'OMR') return 'ر.ع'
-  if (upper === 'USD') return '$'
-  return code
 }
 
 /**
@@ -142,7 +132,7 @@ function mapSeller(user?: BusDetailApiSeller | null): SellerView {
  * Maps price and rental rates based on bus listing type.
  */
 function mapPrice(raw: BusDetailApi): PriceView {
-  const currency = normalizeCurrency(raw.currency)
+  const currency = currencySymbol(raw.currency)
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
   let amount = parseDecimal(raw.price) ?? 0

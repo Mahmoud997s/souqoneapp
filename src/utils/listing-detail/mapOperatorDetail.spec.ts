@@ -1,4 +1,5 @@
-import { mapOperatorDetail, formatExperienceYears, normalizeCurrency } from './mapOperatorDetail'
+import { mapOperatorDetail, formatExperienceYears } from './mapOperatorDetail'
+import { currencySymbol } from '../numberFormat'
 import type { OperatorDetailApi } from '../../types/operatorDetailApi.types'
 
 describe('mapOperatorDetail', () => {
@@ -249,11 +250,11 @@ describe('mapOperatorDetail', () => {
     })
 
     it('normalizes currency correctly', () => {
-      expect(normalizeCurrency('OMR')).toBe('ر.ع')
-      expect(normalizeCurrency('omr')).toBe('ر.ع')
-      expect(normalizeCurrency('USD')).toBe('$')
-      expect(normalizeCurrency(null)).toBe('ر.ع')
-      expect(normalizeCurrency('AED')).toBe('AED')
+      expect(currencySymbol('OMR')).toBe('ر.ع')
+      expect(currencySymbol('omr')).toBe('ر.ع')
+      expect(currencySymbol('USD')).toBe('$')
+      expect(currencySymbol(null)).toBe('ر.ع')
+      expect(currencySymbol('AED')).toBe('AED')
     })
   })
 })
