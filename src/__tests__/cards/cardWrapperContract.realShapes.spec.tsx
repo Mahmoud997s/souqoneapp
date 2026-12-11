@@ -5,7 +5,6 @@
  * - CarCard gets RAW `Listing` rows on cars browse, the cars landing list and cars search.
  * - Every card gets the output of its `map*ToCard` mapper on home, buses, equipment, my listings,
  *   the public profile and non-car search.
- * - PartCard gets the RAW part row from MyListingOwnerCard.
  *
  * Besides what each wrapper hands to ListingCardBase, it also freezes what ListingCardBase then
  * derives from `item` on its own (location fallback, status fallback, favorite type, image count
@@ -195,10 +194,6 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
     it('PartCard ← mapPartToCard', async () => {
       const item = mapPartToCard(partRow) as unknown as Row
       expect(await contract(<PartCard {...base} item={item as never} />, item)).toMatchSnapshot()
-    })
-
-    it('PartCard ← raw part row (MyListingOwnerCard)', async () => {
-      expect(await contract(<PartCard {...base} item={partRow as never} />, partRow)).toMatchSnapshot()
     })
 
     it('ServiceCard ← mapServiceToCard', async () => {

@@ -17,8 +17,8 @@ import {
 import { useMakesCatalog } from '../../hooks/useMakesCatalog'
 import { resolveMakes } from '../../utils/partMakes'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
+import { type UnifiedCardItem } from '../../types/unified-card.types'
 import {
-  type CardItemLike,
   getCardImages,
   getCardItemField,
   getCardSellerVerified,
@@ -26,8 +26,7 @@ import {
 } from '../../utils/cardItemHelpers'
 
 export interface PartCardProps {
-  /** A mapped part, or a raw part row ("إعلاناتي" passes `item.raw` straight in). */
-  item: CardItemLike
+  item: UnifiedCardItem
   onPress: () => void
   fullWidth?: boolean
   gridMode?: boolean
