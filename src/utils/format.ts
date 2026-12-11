@@ -1,10 +1,3 @@
-export const formatPrice = (amount: number, currency = 'OMR'): string => {
-  if (currency === 'OMR') {
-    return `${amount.toLocaleString('ar-OM')} ر.ع`
-  }
-  return `${amount.toLocaleString()} ${currency}`
-}
-
 export const formatDate = (iso: string): string => {
   const date = new Date(iso)
   const now = new Date()

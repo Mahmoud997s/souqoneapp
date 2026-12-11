@@ -106,9 +106,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard premiumSold 
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "5000 ر.ع",
+    "priceLabel": "5,000 ر.ع",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: مباعة
-السعر: 5000 ر.ع
+السعر: 5,000 ر.ع
 https://souqoneom.com/s/bus/b10",
     "status": "[undefined]",
     "title": "مباعة",
@@ -245,9 +245,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalMonthl
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "1200 ر.ع / شهر",
+    "priceLabel": "1,200 ر.ع / شهر",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار شهري
-السعر: 1200 ر.ع / شهر
+السعر: 1,200 ر.ع / شهر
 https://souqoneom.com/s/bus/b5",
     "status": "[undefined]",
     "title": "إيجار شهري",
@@ -361,9 +361,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleDetails 
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "9000 $",
+    "priceLabel": "9,000 $",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: حافلة
-السعر: 9000 $
+السعر: 9,000 $
 https://souqoneom.com/s/bus/b3",
     "status": "[undefined]",
     "title": "حافلة",
@@ -437,9 +437,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleFlat 1`]
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "21000 ر.ع",
+    "priceLabel": "21,000 ر.ع",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: تويوتا كوستر
-السعر: 21000 ر.ع
+السعر: 21,000 ر.ع
 https://souqoneom.com/s/bus/b1",
     "status": "[undefined]",
     "title": "تويوتا كوستر",
@@ -509,9 +509,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleNested 1
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "15000 ر.ع",
+    "priceLabel": "15,000 ر.ع",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: Hino 45 مقعد 2020
-السعر: 15000 ر.ع
+السعر: 15,000 ر.ع
 https://souqoneom.com/s/bus/b2",
     "status": "[undefined]",
     "title": "Hino 45 مقعد 2020",
@@ -560,9 +560,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleWithOper
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "30000 ر.ع",
+    "priceLabel": "30,000 ر.ع",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: بيع مع عقد
-السعر: 30000 ر.ع
+السعر: 30,000 ر.ع
 https://souqoneom.com/s/bus/b7",
     "status": "[undefined]",
     "title": "بيع مع عقد",
@@ -662,9 +662,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard compact slid
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "5200 ر.ع",
+    "priceLabel": "5,200 ر.ع",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا كامري
-السعر: 5200 ر.ع
+السعر: 5,200 ر.ع
 https://souqoneom.com/s/car/c1",
     "status": "[undefined]",
     "title": "تويوتا كامري",
@@ -787,9 +787,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard premiumVerif
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "9000 ر.ع",
+    "priceLabel": "9,000 ر.ع",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مميز
-السعر: 9000 ر.ع
+السعر: 9,000 ر.ع
 https://souqoneom.com/s/car/c14",
     "status": "[undefined]",
     "title": "مميز",
@@ -1059,9 +1059,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleDetailsF
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "3000 $",
+    "priceLabel": "3,000 $",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: سيارة
-السعر: 3000 $
+السعر: 3,000 $
 https://souqoneom.com/s/car/c3",
     "status": "[undefined]",
     "title": "سيارة",
@@ -1128,9 +1128,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleFlat 1`]
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "5200 ر.ع",
+    "priceLabel": "5,200 ر.ع",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا كامري
-السعر: 5200 ر.ع
+السعر: 5,200 ر.ع
 https://souqoneom.com/s/car/c1",
     "status": "[undefined]",
     "title": "تويوتا كامري",
@@ -1187,9 +1187,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleNestedCa
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "4100 ر.ع",
+    "priceLabel": "4,100 ر.ع",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: Nissan Patrol 2024
-السعر: 4100 ر.ع
+السعر: 4,100 ر.ع
 https://souqoneom.com/s/car/c2",
     "status": "[undefined]",
     "title": "Nissan Patrol 2024",
@@ -1268,9 +1268,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard soldStatus 1
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "6000 ر.ع",
+    "priceLabel": "6,000 ر.ع",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مباعة
-السعر: 6000 ر.ع
+السعر: 6,000 ر.ع
 https://souqoneom.com/s/car/c11",
     "status": "[undefined]",
     "title": "مباعة",
@@ -1384,9 +1384,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard premiumArc
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "4000 ر.ع",
+    "priceLabel": "4,000 ر.ع",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مؤرشفة
-السعر: 4000 ر.ع
+السعر: 4,000 ر.ع
 https://souqoneom.com/s/equipment/e10",
     "status": "[undefined]",
     "title": "مؤرشفة",
@@ -1468,9 +1468,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard refurbishe
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "11000 ر.ع",
+    "priceLabel": "11,000 ر.ع",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مجددة
-السعر: 11000 ر.ع
+السعر: 11,000 ر.ع
 https://souqoneom.com/s/equipment/e8",
     "status": "[undefined]",
     "title": "مجددة",
@@ -1576,9 +1576,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentMonthl
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "2500 ر.ع / شهر",
+    "priceLabel": "2,500 ر.ع / شهر",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار شهري
-السعر: 2500 ر.ع / شهر
+السعر: 2,500 ر.ع / شهر
 https://souqoneom.com/s/equipment/e5",
     "status": "[undefined]",
     "title": "إيجار شهري",
@@ -1688,9 +1688,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleDetail
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "7000 $",
+    "priceLabel": "7,000 $",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: معدة
-السعر: 7000 $
+السعر: 7,000 $
 https://souqoneom.com/s/equipment/e3",
     "status": "[undefined]",
     "title": "معدة",
@@ -1752,9 +1752,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleFlat 1
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "18000 ر.ع",
+    "priceLabel": "18,000 ر.ع",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: حفارة كاتربيلر
-السعر: 18000 ر.ع
+السعر: 18,000 ر.ع
 https://souqoneom.com/s/equipment/e1",
     "status": "[undefined]",
     "title": "حفارة كاتربيلر",
@@ -1806,9 +1806,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleNested
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "25000 ر.ع",
+    "priceLabel": "25,000 ر.ع",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: Komatsu PC200 2020
-السعر: 25000 ر.ع
+السعر: 25,000 ر.ع
 https://souqoneom.com/s/equipment/e2",
     "status": "[undefined]",
     "title": "Komatsu PC200 2020",
@@ -1874,9 +1874,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard wantedWith
     "ownerActions": "[undefined]",
     "pills": [],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "الميزانية: 7000 $",
+    "priceLabel": "الميزانية: 7,000 $",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب
-السعر: الميزانية: 7000 $
+السعر: الميزانية: 7,000 $
 https://souqoneom.com/s/equipment/e11",
     "status": "[undefined]",
     "title": "مطلوب",

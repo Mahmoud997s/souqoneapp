@@ -155,7 +155,7 @@ describe('OperatorCard', () => {
       expect(queryByText('حفار')).toBeNull()
     })
 
-    it('teeth check 2: falls back to "السعر عند التواصل" when price is 0 or missing, and never shows "0 ر.ع"', async () => {
+    it('teeth check 2: falls back to the shared "تواصل للسعر" when price is 0 or missing, and never shows "0 ر.ع"', async () => {
       const zeroRateItem = {
         ...baseItem,
         dailyRate: 0,
@@ -170,7 +170,8 @@ describe('OperatorCard', () => {
         </QueryClientProvider>
       )
 
-      expect(getByText('السعر عند التواصل')).toBeTruthy()
+      expect(getByText('تواصل للسعر')).toBeTruthy()
+      expect(queryByText('السعر عند التواصل')).toBeNull()
       expect(queryByText(/0\s*ر\.ع/)).toBeNull()
     })
 

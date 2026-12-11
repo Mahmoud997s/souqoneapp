@@ -39,9 +39,9 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "22000 ر.ع",
+    "priceLabel": "22,000 ر.ع",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: مميزة
-السعر: 22000 ر.ع
+السعر: 22,000 ر.ع
 https://souqoneom.com/s/bus/b1",
     "status": "[undefined]",
     "title": "مميزة",
@@ -100,9 +100,9 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "8000 ر.ع",
+    "priceLabel": "8,000 ر.ع",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مميزة
-السعر: 8000 ر.ع
+السعر: 8,000 ر.ع
 https://souqoneom.com/s/car/c1",
     "status": "[undefined]",
     "title": "مميزة",
@@ -151,9 +151,9 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "18000 ر.ع",
+    "priceLabel": "18,000 ر.ع",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مميزة
-السعر: 18000 ر.ع
+السعر: 18,000 ر.ع
 https://souqoneom.com/s/equipment/e1",
     "status": "[undefined]",
     "title": "مميزة",

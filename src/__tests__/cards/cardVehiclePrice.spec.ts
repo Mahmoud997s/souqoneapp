@@ -28,6 +28,11 @@ function legacyPriceLabel(item: Loose, isRental: boolean, listingTypeStr: string
   return priceLabel
 }
 
+/** F2a: the one intended difference from the legacy block is thousands separators on amounts. */
+function withThousands(label: string): string {
+  return label.replace(/\d{4,}/g, (digits) => Number(digits).toLocaleString('en-US'))
+}
+
 interface Case {
   description: string
   input: Loose
@@ -40,8 +45,8 @@ const cases: Case[] = [
   { description: 'priceText wins', input: { priceText: 'تواصل للسعر', price: 50 }, isRental: false, listingType: 'SALE', expected: 'تواصل للسعر' },
   { description: 'no price anywhere', input: { raw: { title: 'x' } }, isRental: false, listingType: 'SALE', expected: 'تواصل للسعر' },
   { description: 'only budgetMax still counts as no price', input: { raw: { budgetMax: 900 } }, isRental: false, listingType: 'EQUIPMENT_WANTED', expected: 'تواصل للسعر' },
-  { description: 'sale price on item', input: { price: 4500 }, isRental: false, listingType: 'SALE', expected: '4500 ر.ع' },
-  { description: 'sale price in USD', input: { price: 12000, currency: 'USD' }, isRental: false, listingType: 'SALE', expected: '12000 $' },
+  { description: 'sale price on item', input: { price: 4500 }, isRental: false, listingType: 'SALE', expected: '4,500 ر.ع' },
+  { description: 'sale price in USD', input: { price: 12000, currency: 'USD' }, isRental: false, listingType: 'SALE', expected: '12,000 $' },
   { description: 'currency on raw is ignored', input: { raw: { price: 70, currency: 'USD' } }, isRental: false, listingType: 'SALE', expected: '70 ر.ع' },
   { description: 'zero item price falls back to raw price', input: { price: 0, raw: { price: 300 } }, isRental: false, listingType: 'SALE', expected: '300 ر.ع' },
   { description: 'rental with priceLabel', input: { price: 25, priceLabel: 'يوم' }, isRental: true, listingType: 'RENTAL', expected: '25 ر.ع / يوم' },
@@ -50,6 +55,8 @@ const cases: Case[] = [
   { description: 'rental with no period', input: { price: 40 }, isRental: true, listingType: 'EQUIPMENT_RENT', expected: '40 ر.ع' },
   { description: 'daily price on a sale listing has no suffix', input: { raw: { dailyPrice: 30 } }, isRental: false, listingType: 'SALE', expected: '30 ر.ع' },
   { description: 'wanted shows the budget', input: { price: 100, raw: { budgetMax: 900 } }, isRental: false, listingType: 'EQUIPMENT_WANTED', expected: 'الميزانية: 900 ر.ع' },
+  { description: 'Decimal string rental price gets separators', input: { raw: { dailyPrice: '1250.5' } }, isRental: true, listingType: 'RENTAL', expected: '1,250.5 ر.ع / يوم' },
+  { description: 'wanted budget gets separators', input: { price: 100, raw: { budgetMax: 12000 } }, isRental: false, listingType: 'EQUIPMENT_WANTED', expected: 'الميزانية: 12,000 ر.ع' },
   { description: 'budget is ignored when not wanted', input: { price: 100, raw: { budgetMax: 900 } }, isRental: false, listingType: 'EQUIPMENT_SALE', expected: '100 ر.ع' },
 ]
 
@@ -62,12 +69,12 @@ describe('getVehiclePriceLabel', () => {
     expect(label).toBe(expected)
   })
 
-  it.each(cases)('matches the legacy card block: $description', ({ input, isRental, listingType }) => {
+  it.each(cases)('matches the legacy card block except thousands separators: $description', ({ input, isRental, listingType }) => {
     const label = getVehiclePriceLabel(input as CardItemLike, {
       isRental,
       isWanted: listingType === 'EQUIPMENT_WANTED',
     })
-    expect(label).toBe(legacyPriceLabel(input, isRental, listingType))
+    expect(label).toBe(withThousands(legacyPriceLabel(input, isRental, listingType)))
   })
 
   it('BusCard (no isWanted) never shows a budget', () => {

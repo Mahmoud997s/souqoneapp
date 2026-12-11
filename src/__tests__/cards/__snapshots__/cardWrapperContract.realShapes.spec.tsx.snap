@@ -140,9 +140,9 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) C
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "12500 ر.ع",
+    "priceLabel": "12,500 ر.ع",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا لاندكروزر
-السعر: 12500 ر.ع
+السعر: 12,500 ر.ع
 https://souqoneom.com/s/car/r1",
     "status": "ACTIVE",
     "title": "تويوتا لاندكروزر",
@@ -206,9 +206,9 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) C
       },
     ],
     "placeholderIcon": "car-sport",
-    "priceLabel": "2100 $",
+    "priceLabel": "2,100 $",
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: نيسان صني
-السعر: 2100 $
+السعر: 2,100 $
 https://souqoneom.com/s/car/r3",
     "status": "SOLD",
     "title": "نيسان صني",
@@ -395,9 +395,9 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "18000 ر.ع",
+    "priceLabel": "18,000 ر.ع",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: باص مع عقد
-السعر: 18000 ر.ع
+السعر: 18,000 ر.ع
 https://souqoneom.com/s/bus/b2",
     "status": "[undefined]",
     "title": "باص مع عقد",

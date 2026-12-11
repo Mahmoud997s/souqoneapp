@@ -17,6 +17,7 @@ import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { getOperatorTypeLabel, getEquipmentTypeLabel } from '../../utils/equipment-mappers'
 import { formatLocation } from '../../utils/mappers'
+import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
 import { OperatorCardHeader } from './operator/OperatorCardHeader'
 import { OperatorCardChips } from './operator/OperatorCardChips'
 import { OperatorCardActions } from './operator/OperatorCardActions'
@@ -109,16 +110,16 @@ function OperatorCardContent({
     maxChips: effectiveMaxChips,
   })
 
-  // Price formatting: daily rate as primary, hourly rate as secondary, fallback to "السعر عند التواصل"
+  // Price: daily rate first, then hourly rate, then priceText, then PRICE_ON_REQUEST
   const dailyRate = Number(raw?.dailyRate ?? item.dailyRate ?? item.price ?? 0)
   const hourlyRate = Number(raw?.hourlyRate ?? item.hourlyRate ?? 0)
-  const currencySymbol = (item.currency || raw?.currency) === 'USD' ? '$' : 'ر.ع'
+  const currency = item.currency || raw?.currency
 
-  let displayPrice = 'السعر عند التواصل'
+  let displayPrice = PRICE_ON_REQUEST
   if (dailyRate > 0) {
-    displayPrice = `${dailyRate} ${currencySymbol} / يوم`
+    displayPrice = `${formatPriceAmount(dailyRate, currency)} / يوم`
   } else if (hourlyRate > 0) {
-    displayPrice = `${hourlyRate} ${currencySymbol} / ساعة`
+    displayPrice = `${formatPriceAmount(hourlyRate, currency)} / ساعة`
   } else if (item.priceText || raw?.priceText) {
     displayPrice = item.priceText || raw.priceText
   }

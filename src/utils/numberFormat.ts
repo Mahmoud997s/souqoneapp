@@ -23,6 +23,27 @@ export function formatNumberWestern(num: number | null | undefined): string {
   return num.toLocaleString('en-US')
 }
 
+/** The one text every card shows when a listing has no usable price. */
+export const PRICE_ON_REQUEST = 'تواصل للسعر'
+
+/**
+ * Reads a price the API may send as a number or a Prisma Decimal string ("4500.5").
+ * Anything missing or not a number reads as 0, which callers treat as "no price".
+ */
+export function parsePriceAmount(value: unknown): number {
+  const n = parseFloat(String(value ?? '0'))
+  return Number.isNaN(n) ? 0 : n
+}
+
+/**
+ * The one card price format: Western digits with thousands separators, then the
+ * currency symbol ("18,000 ر.ع", "1,250 $"). Only "USD" switches the symbol.
+ */
+export function formatPriceAmount(value: unknown, currency?: unknown): string {
+  const symbol = currency === 'USD' ? '$' : 'ر.ع'
+  return `${formatNumberWestern(parsePriceAmount(value))} ${symbol}`
+}
+
 function parseFiniteBound(val: string | number | null | undefined): number | undefined {
   if (val === null || val === undefined || val === '') return undefined
   const n = typeof val === 'number' ? val : Number(val)

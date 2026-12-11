@@ -50,7 +50,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
     expect(screen.getByText('حفارة كاتربيلر 320D')).toBeTruthy()
 
     // 2. Price is formatted in OMR
-    expect(screen.getByText('25000 ر.ع')).toBeTruthy()
+    expect(screen.getByText('25,000 ر.ع')).toBeTruthy()
 
     // 3. Location is formatted
     expect(screen.getByText('مسقط، السيب')).toBeTruthy()
