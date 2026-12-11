@@ -15,6 +15,7 @@ import {
   WIZARD_REVIEW_ROW_STYLES,
 } from '../../ui/WizardReviewCard'
 import { Colors } from '../../../constants/colors'
+import { formatNumberWestern, formatPriceAmount, parsePriceAmount } from '../../../utils/numberFormat'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { BusWizardData } from '../../../store/busWizardStore'
@@ -322,7 +323,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
               ) : null}
             </View>
             <Text style={s.priceBigNumber}>
-              {data.price ? Number(data.price).toLocaleString('en-US') : '0'}{' '}
+              {formatNumberWestern(parsePriceAmount(data.price))}{' '}
               <Text style={s.priceCurrency}>ر.ع</Text>
             </Text>
           </View>
@@ -336,7 +337,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
                 <View style={s.row}>
                   <Text style={s.label}>الإيجار اليومي</Text>
                   <Text style={[s.value, s.valueHighlight]}>
-                    {Number(data.dailyPrice).toLocaleString('en-US')} ر.ع / يوم
+                    {formatPriceAmount(data.dailyPrice)} / يوم
                   </Text>
                 </View>
               ) : null}
@@ -345,7 +346,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
                 <View style={s.row}>
                   <Text style={s.label}>الإيجار الشهري</Text>
                   <Text style={[s.value, s.valueHighlight]}>
-                    {Number(data.monthlyPrice).toLocaleString('en-US')} ر.ع / شهر
+                    {formatPriceAmount(data.monthlyPrice)} / شهر
                   </Text>
                 </View>
               ) : null}
@@ -370,7 +371,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
                 <Text style={s.priceBoxTitle}>سعر البيع المطلوب</Text>
               </View>
               <Text style={s.priceBigNumber}>
-                {data.price ? Number(data.price).toLocaleString('en-US') : '0'}{' '}
+                {formatNumberWestern(parsePriceAmount(data.price))}{' '}
                 <Text style={s.priceCurrency}>ر.ع</Text>
               </Text>
             </View>
@@ -396,7 +397,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
                   <Text style={s.gridLabel}>الدخل الشهري</Text>
                   <Text style={[s.gridVal, { color: Colors.emerald }]} numberOfLines={1}>
                     {data.contractMonthly
-                      ? `${Number(data.contractMonthly).toLocaleString('en-US')} ر.ع`
+                      ? formatPriceAmount(data.contractMonthly)
                       : '—'}
                   </Text>
                 </View>

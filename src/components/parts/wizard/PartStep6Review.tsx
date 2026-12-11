@@ -15,6 +15,7 @@ import {
   WIZARD_REVIEW_ROW_STYLES,
 } from '../../ui/WizardReviewCard'
 import { Colors } from '../../../constants/colors'
+import { formatNumberWestern, parsePriceAmount } from '../../../utils/numberFormat'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { PartStep6Props } from '../../../types/partForm.types'
@@ -367,7 +368,7 @@ export function PartStep6Review({ formData, onEditStep, brands = [] }: PartStep6
             ) : null}
           </View>
           <Text style={s.priceBigNumber}>
-            {formData.price != null ? Number(formData.price).toLocaleString('en-US') : '0'}{' '}
+            {formatNumberWestern(parsePriceAmount(formData.price))}{' '}
             <Text style={s.priceCurrency}>ر.ع</Text>
           </Text>
         </View>
