@@ -10,6 +10,7 @@ import { type GlassSupport } from '../../components/navigation/glassSupport'
 import {
   mapBusToCard,
   mapEquipmentToCard,
+  mapListingToCard,
   mapOperatorToCard,
   mapPartToCard,
   mapServiceToCard,
@@ -55,7 +56,7 @@ export const SEARCH_TYPES = {
     label: 'سيارات',
     icon: 'car-sport-outline',
     aliases: ['car', 'cars', 'listing', 'listings'],
-    mapHit: (item) => item,
+    mapHit: mapListingToCard,
     supportsCondition: true,
     supportsListingType: true,
     renderCard: ({ item, onPress, glassSupport }) =>
