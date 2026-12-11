@@ -1476,9 +1476,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard wantedWith
     "ownerActions": "[undefined]",
     "pills": [],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "الميزانية: 7,000 $",
+    "priceLabel": "1 $",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب
-السعر: الميزانية: 7,000 $
+السعر: 1 $
 https://souqoneom.com/s/equipment/e11",
     "status": "[undefined]",
     "title": "مطلوب",

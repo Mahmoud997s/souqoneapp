@@ -58,7 +58,7 @@ describe('one currency rule (F4a)', () => {
 
   it('car card and part card show the listing currency like the detail page does', () => {
     const car = mapListingToCard({ id: 'c1', title: 'x', price: 9000, currency: 'AED', listingType: 'SALE' }) as UnifiedCardItem
-    expect(getVehiclePriceLabel(car, { isRental: false, isWanted: false })).toBe('9,000 AED')
+    expect(getVehiclePriceLabel(car, { isRental: false })).toBe('9,000 AED')
     const part = mapPartToCard({ id: 'p1', partName: 'x', price: 40, currency: 'AED' })
     expect(getPartPriceLabel(part)).toBe('40 AED')
     const detail = mapCarDetail({ id: 'c1', title: 'x', price: 9000, currency: 'AED', listingType: 'SALE', seller: { id: 'u1' } } as never)
