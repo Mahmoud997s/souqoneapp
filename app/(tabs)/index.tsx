@@ -82,7 +82,7 @@ export const CARD_WIDTH = getHomeStandardCardWidth(SW)
 const IMG_H = getHomeStandardImageHeight() // 140px
 
 export interface HomeCustomCardProps {
-  item: any
+  item: UnifiedCardItem
   onPress: () => void
   imageHeight?: number
   compactBody?: boolean
@@ -126,7 +126,7 @@ export const HomeCarCard = memo(function HomeCarCard({
 }: HomeCustomCardProps) {
   return (
     <CarCard
-      item={item as any}
+      item={item}
       onPress={onPress}
       fullWidth={fullWidth ?? true}
       imageHeight={imageHeight}
@@ -149,7 +149,7 @@ export const HomeServiceCard = memo(function HomeServiceCard({
 }: HomeCustomCardProps) {
   return (
     <ServiceCard
-      item={item as any}
+      item={item}
       onPress={onPress}
       fullWidth={fullWidth ?? true}
       imageHeight={imageHeight}
@@ -172,7 +172,7 @@ export const HomePartCard = memo(function HomePartCard({
 }: HomeCustomCardProps) {
   return (
     <PartCard
-      item={item as any}
+      item={item}
       onPress={onPress}
       fullWidth={fullWidth ?? true}
       imageHeight={imageHeight}
@@ -195,7 +195,7 @@ export const HomeBusCard = memo(function HomeBusCard({
 }: HomeCustomCardProps) {
   return (
     <BusCard
-      item={item as any}
+      item={item}
       onPress={onPress}
       fullWidth={fullWidth ?? true}
       imageHeight={imageHeight}
@@ -218,7 +218,7 @@ export const HomeEquipCard = memo(function HomeEquipCard({
 }: HomeCustomCardProps) {
   return (
     <EquipCard
-      item={item as any}
+      item={item}
       onPress={onPress}
       fullWidth={fullWidth ?? true}
       imageHeight={imageHeight}

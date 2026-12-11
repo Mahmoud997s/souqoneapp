@@ -3,6 +3,7 @@ import axios from 'axios'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { EquipmentHorizontalList } from '../EquipmentHorizontalList'
+import { UnifiedCardItem } from '../../../../types/unified-card.types'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -28,7 +29,7 @@ async function renderWithClient(ui: React.ReactElement) {
 }
 
 describe('EquipmentHorizontalList Error, Stale, and Empty States (D-264)', () => {
-  const mockItem = { id: 'eq-1', title: 'حفارة كاتربيلر 320D' }
+  const mockItem: UnifiedCardItem = { id: 'eq-1', title: 'حفارة كاتربيلر 320D', images: [] }
 
   it('renders error state with retry button on isError=true with empty data and hides emptyText', async () => {
     const onRetryMock = jest.fn()
