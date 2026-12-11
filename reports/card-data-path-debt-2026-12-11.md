@@ -3,14 +3,18 @@
 Goal of the card plan: the API row goes through one mapper (`src/utils/mappers.ts`) into a flat
 `UnifiedCardItem`, and a card only shows what that item holds. It never reads `item.raw`.
 
-Line numbers are from master at `8399f5b`.
+Line numbers are from master at `8399f5b`, except where a line names another commit.
 
 ## Done
 
-- CarCard, BusCard, EquipCard, PartCard, ServiceCard and ListingCardBase never mention `raw`
-  (guard: `src/__tests__/architecture/cardsReadNoRaw.spec.ts`).
+- CarCard, BusCard, EquipCard, PartCard, ServiceCard, OperatorCard and ListingCardBase never
+  mention `raw` (guard: `src/__tests__/architecture/cardsReadNoRaw.spec.ts`).
 - Those files, the operator actions and header, and `src/utils/cardItemHelpers.ts` declare no
-  `any` (guard: `src/__tests__/architecture/cardsHaveNoAny.spec.ts`).
+  `any` (guard: `src/__tests__/architecture/cardsHaveNoAny.spec.ts`). OperatorCard takes
+  `item: UnifiedCardItem`; an hourly-only operator rate now reads per hour (#348).
+- Starting a chat from a listing goes through one hook, `src/hooks/useStartChat.ts`, which reads
+  the signed-in user when the chat starts (#347; guard:
+  `src/__tests__/chat/startChatSinglePath.spec.ts`).
 - `cardItemHelpers.ts` has no code that reads the server row: images, seller badge, negotiable
   flag, vehicle price line (with the daily and monthly rental prices) and service price line all
   come from mapper fields (#340, #342).
@@ -32,8 +36,10 @@ because screens outside the cards still pass server rows or wrapped items.
    (`src/features/favorites/favoriteEntityTypes.ts:33`) still casts with `(item as any)`.
 3. `src/utils/listingLocation.ts:12`: the presence of `raw` is used as the sign that the item is
    mapped. It reads no field from `raw`, but the check should become a field the mapper sets.
-4. `src/components/cards/OperatorCard.tsx:29` takes `item: any`, and 27 of its lines mention `raw` (from
-   `:57`). It needs the same wrapper change the five listing cards had.
+4. Two other callers of `chatApi.createRoom` remain, both allowed by the guard above: the public
+   profile screen (`app/profile/[userId].tsx:75`, at `4cf7ee3`) finds the seller's newest listing
+   first and uses the profile's own name; `useCreateRoom` (`src/hooks/useChat.ts:181`) is exported
+   and used nowhere.
 
 ## Still loosely typed
 
@@ -41,6 +47,12 @@ because screens outside the cards still pass server rows or wrapped items.
    server hits and mapped card items, so this needs its own split into two types.
 6. `src/utils/cardItemHelpers.ts:13`: `CardItemLike` still allows `raw?: CardRawPayload`, so old
    test fixtures that put fields only in `raw` still compile. Remove once items 1 to 3 are done.
+
+## Open question
+
+- `mapOperatorToCard` writes "تواصل للسعر" into `priceText` when there is no rate, so the operator
+  card counts every operator as priced and never uses its grey "no price" style. Changing that
+  changes how the card looks, so it waits for a design decision.
 
 ## Not tested on a device
 
