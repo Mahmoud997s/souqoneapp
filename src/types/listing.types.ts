@@ -216,6 +216,8 @@ export interface ChatRoom {
     title: string
     userId?: string
     price?: number
+    /** Services: the highest price, so the banner shows a range or "حتى Y" like the service card. */
+    priceTo?: number
     currency?: string
     images?: { url: string }[]
     listingType?: 'SALE' | 'RENTAL' | 'WANTED'
