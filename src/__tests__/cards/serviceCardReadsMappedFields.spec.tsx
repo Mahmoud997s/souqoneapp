@@ -50,20 +50,39 @@ describe('ServiceCard reads the mapped item, not item.raw', () => {
     expect(flatOnly).toEqual(withRaw)
   })
 
-  it('shows the provider, type, hours and price range from the mapped item', async () => {
-    const { props } = await capture(<ServiceCard item={withoutRaw(mapServiceToCard(rangeRow))} onPress={noop} />)
-    const p = props as Captured
-    expect(p.priceLabel).toBe('10 - 40 ر.ع')
-    expect(p.pills.map((x) => x.label)).toEqual(['ورشة النور', 'ورشة', '08:00 - 18:00'])
-    expect(p.badges.map((b) => b.key)).toEqual(['home', 'type'])
-    expect(p.shareMessage).toContain('المزود: ورشة النور')
+  it('shows the open state, type, provider type and price range from the mapped item', async () => {
+    // 2026-12-13 is a Sunday; 10:00 in Muscat is inside 08:00 - 18:00 and 'SUN' is a working day.
+    jest.useFakeTimers({ now: new Date('2026-12-13T10:00:00+04:00') })
+    try {
+      const { props } = await capture(<ServiceCard item={withoutRaw(mapServiceToCard(rangeRow))} onPress={noop} />)
+      const p = props as Captured
+      expect(p.priceLabel).toBe('10 - 40 ر.ع')
+      expect(p.pills.map((x) => x.key)).toEqual(['openNow', 'type', 'providerType'])
+      expect(p.pills.map((x) => x.label)).toEqual(['متاح الآن', 'صيانة وميكانيكا', 'ورشة'])
+      expect(p.badges.map((b) => b.key)).toEqual(['home'])
+      expect(p.shareMessage).toContain('المزود: ورشة النور')
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('shows "closed now" outside the hours', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-13T19:00:00+04:00') })
+    try {
+      const { props } = await capture(<ServiceCard item={withoutRaw(mapServiceToCard(rangeRow))} onPress={noop} />)
+      expect((props as Captured).pills[0]).toMatchObject({ key: 'closedNow', label: 'مغلق الآن' })
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   it('shows "up to" from the mapped item when there is no lowest price', async () => {
     const { props } = await capture(<ServiceCard item={withoutRaw(mapServiceToCard(upToRow))} onPress={noop} />)
     const p = props as Captured
     expect(p.priceLabel).toBe('حتى 25 ر.ع')
-    expect(p.badges.map((b) => b.key)).toEqual(['type'])
+    expect(p.badges.map((b) => b.key)).toEqual([])
+    // No hours, so the card cannot tell open or closed and shows no open-state pill.
+    expect(p.pills.map((x) => x.key)).toEqual(['type', 'providerType'])
   })
 })
 

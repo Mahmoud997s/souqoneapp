@@ -71,7 +71,7 @@ describe('Phase 11: PartCard & Filters Read Path', () => {
     expect(VEHICLE_TYPE_FILTER_OPTIONS).toHaveLength(3)
   })
 
-  it('PartCard renders warranty and vehicle types pills', async () => {
+  it('PartCard renders the part number and vehicle types pills, and no warranty pill', async () => {
     await render(
       <PartCard
         item={mockPartItem}
@@ -83,11 +83,13 @@ describe('Phase 11: PartCard & Filters Read Path', () => {
     )
 
     expect(screen.getByText('سفايف كامري أصلية')).toBeTruthy()
-    expect(screen.getByText('6 أشهر')).toBeTruthy()
+    expect(screen.getByText('04465-33470')).toBeTruthy()
     expect(screen.getByText('سيارات، باصات')).toBeTruthy()
+    // Stage 4 row: original/commercial, category, part number, vehicle type. Warranty is on the detail page.
+    expect(screen.queryByText('6 أشهر')).toBeNull()
   })
 
-  it('PartCard handles maxChips cutoff and renders +N badge correctly', async () => {
+  it('PartCard cuts the row at maxChips and shows no +N pill', async () => {
     await render(
       <PartCard
         item={mockPartItem}
@@ -98,8 +100,10 @@ describe('Phase 11: PartCard & Filters Read Path', () => {
       { wrapper: createWrapper() }
     )
 
-    // With maxChips=2, remaining chips show +N (D-386 removed duplicate condition pill)
-    expect(screen.getByText('+2')).toBeTruthy()
+    // Row is category, part number, vehicle types; maxChips=2 keeps the first two and drops the rest quietly.
+    expect(screen.getByText('04465-33470')).toBeTruthy()
+    expect(screen.queryByText('سيارات، باصات')).toBeNull()
+    expect(screen.queryByText('+1')).toBeNull()
   })
 
   it('PartsFilterBottomSheet displays hasWarranty and compatibleVehicleType correctly', async () => {

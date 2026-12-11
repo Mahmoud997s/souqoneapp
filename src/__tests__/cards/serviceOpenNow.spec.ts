@@ -88,8 +88,22 @@ describe('getServiceOpenState in Oman time', () => {
     })
   })
 
+  it('reads the web form day codes too (SAT, SUN, ...), the same as the Arabic names', () => {
+    // The web service form saves 'SAT'..'THU'; the app saves Arabic names. Both reach the card.
+    const web = { workingDays: ['SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU'], workingHoursOpen: '08:00', workingHoursClose: '20:00' }
+    expect(getServiceOpenState(web, oman('2026-12-12T10:00:00'))).toBe('open')
+    expect(getServiceOpenState(web, oman('2026-12-18T10:00:00'))).toBe('closed')
+    const codes = ['SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI']
+    codes.forEach((code, i) => {
+      const date = `2026-12-${String(12 + i).padStart(2, '0')}T12:00:00`
+      const onlyThatDay = { workingDays: [code.toLowerCase()], workingHoursOpen: '00:00', workingHoursClose: '23:59' }
+      expect(getServiceOpenState(onlyThatDay, oman(date))).toBe('open')
+    })
+  })
+
   it.each([
     ['no working days', { workingHoursOpen: '08:00', workingHoursClose: '20:00' }],
+    ['only day names it cannot read', { workingDays: ['weekdays', ''], workingHoursOpen: '08:00', workingHoursClose: '20:00' }],
     ['an empty days list', { workingDays: [], workingHoursOpen: '08:00', workingHoursClose: '20:00' }],
     ['no opening time', { workingDays: SAT_TO_THU, workingHoursClose: '20:00' }],
     ['no closing time', { workingDays: SAT_TO_THU, workingHoursOpen: '08:00' }],

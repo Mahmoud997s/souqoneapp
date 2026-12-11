@@ -5,16 +5,11 @@ import {
   ListingCardPill,
   ListingCardBadge,
 } from '../ui/ListingCardBase'
+import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
-import { PART_CATEGORY_LABELS, PART_CONDITION_LABELS } from '../../constants/parts'
-import {
-  WARRANTY_DURATION_LABELS,
-  VEHICLE_TYPE_LABELS,
-} from '../../constants/parts'
-import { useMakesCatalog } from '../../hooks/useMakesCatalog'
-import { resolveMakes } from '../../utils/partMakes'
+import { PART_CATEGORY_LABELS, VEHICLE_TYPE_LABELS } from '../../constants/parts'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import { type UnifiedCardItem } from '../../types/unified-card.types'
 import {
@@ -44,7 +39,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   onPress,
   fullWidth = false,
   gridMode = false,
-  maxChips = 3,
+  maxChips = CARD_SPEC_PILL_LIMIT,
   actionMenu,
   ownerActions,
   disableImageSwipe = false,
@@ -54,8 +49,6 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   liquidGlass,
   glassSupport,
 }) => {
-  const makesCatalog = useMakesCatalog()
-
   const displayImages = getCardImages(item)
 
   // Seller verification
@@ -67,108 +60,28 @@ const PartCardComponent: React.FC<PartCardProps> = ({
 
   const isPriceNegotiable = Boolean(item.isPriceNegotiable)
 
-  const { partCategory, isOriginal, partNumber, yearFrom, yearTo } = item
+  const { partCategory, isOriginal, partNumber } = item
   const categoryLabel = (partCategory && PART_CATEGORY_LABELS[partCategory]) || partCategory || ''
 
   const conditionCode = String(item.condition || '').toUpperCase()
-  const conditionLabel = PART_CONDITION_LABELS[conditionCode] || conditionCode
 
-  const makeLabels = resolveMakes(item.compatibleMakes ?? [], makesCatalog).labels
-  const compatibleModels = item.compatibleModelsText || ''
-  let yearRange = ''
-  if (yearFrom && yearTo) {
-    yearRange = `${yearFrom} - ${yearTo}`
-  } else if (yearFrom) {
-    yearRange = `من ${yearFrom}`
-  } else if (yearTo) {
-    yearRange = `حتى ${yearTo}`
-  }
-
-
-  // Badges: ONE consistent primary overlay badge (matching Cars/Buses/Equipment)
+  // Badges: the condition on the image (matching Cars/Buses/Equipment).
   const badges: ListingCardBadge[] = []
-  let hasConditionOverlayBadge = false
   if (conditionCode === 'NEW') {
     badges.push({ key: 'new', label: 'جديد', backgroundColor: Colors.paleMint, textColor: Colors.primary })
-    hasConditionOverlayBadge = true
   } else if (conditionCode === 'LIKE_NEW') {
     badges.push({ key: 'like_new', label: 'شبه جديد', backgroundColor: Colors.forestGreen, textColor: Colors.white })
-    hasConditionOverlayBadge = true
   } else if (conditionCode === 'USED') {
     badges.push({ key: 'used', label: 'مستعمل', backgroundColor: Colors.surfaceAlt, textColor: Colors.text2 })
-    hasConditionOverlayBadge = true
   } else if (conditionCode === 'REFURBISHED') {
     badges.push({ key: 'refurbished', label: 'مجدد', backgroundColor: Colors.forestGreen, textColor: Colors.white })
-    hasConditionOverlayBadge = true
-  }
-
-  let hasOriginalityOverlayBadge = false
-  if (!hasConditionOverlayBadge) {
-    if (isOriginal === true) {
-      badges.push({
-        key: 'orig',
-        label: 'أصلي وكالة',
-        backgroundColor: Colors.primaryDark,
-        textColor: Colors.white,
-        iconName: 'shield-checkmark',
-      })
-      hasOriginalityOverlayBadge = true
-    } else if (isOriginal === false) {
-      badges.push({
-        key: 'commercial',
-        label: 'تجاري / بديل',
-        backgroundColor: Colors.surfaceAlt,
-        textColor: Colors.text2,
-      })
-      hasOriginalityOverlayBadge = true
-    }
   }
 
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills
+  // Pills: original or commercial, category, part number, vehicle type (his order, stage 4).
   const pills: ListingCardPill[] = []
-  if (categoryLabel) {
-    pills.push({
-      key: 'cat',
-      label: categoryLabel,
-      iconName: 'grid-outline',
-      variant: 'neutral',
-    })
-  }
-  if (partNumber) {
-    pills.push({
-      key: 'partNo',
-      label: partNumber,
-      iconName: 'barcode-outline',
-      variant: 'blue',
-    })
-  }
-  if (makeLabels.length > 0) {
-    pills.push({
-      key: 'makes',
-      label: makeLabels.slice(0, 2).join('، '),
-      iconName: 'car-outline',
-      variant: 'neutral',
-    })
-  }
-  if (compatibleModels) {
-    pills.push({
-      key: 'models',
-      label: compatibleModels,
-      iconName: 'car-sport-outline',
-      variant: 'neutral',
-    })
-  }
-  if (yearRange) {
-    pills.push({
-      key: 'year',
-      label: yearRange,
-      iconName: 'calendar-outline',
-      variant: 'blue',
-    })
-  }
-  if (!hasOriginalityOverlayBadge && typeof isOriginal === 'boolean') {
+  if (typeof isOriginal === 'boolean') {
     pills.push({
       key: isOriginal ? 'orig' : 'commercial',
       label: isOriginal ? 'أصلي وكالة' : 'تجاري / بديل',
@@ -176,22 +89,11 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       variant: 'neutral',
     })
   }
-  if (!hasConditionOverlayBadge && conditionLabel) {
-    pills.push({
-      key: 'cond',
-      label: conditionLabel,
-      iconName: 'information-circle-outline',
-      variant: 'amber',
-    })
+  if (categoryLabel) {
+    pills.push({ key: 'cat', label: categoryLabel, iconName: 'grid-outline', variant: 'neutral' })
   }
-  if (item.hasWarranty) {
-    const duration = item.warrantyDuration
-    pills.push({
-      key: 'warranty',
-      label: duration ? (WARRANTY_DURATION_LABELS[duration] ?? 'ضمان') : 'يوجد ضمان',
-      iconName: 'shield-checkmark-outline',
-      variant: 'green',
-    })
+  if (partNumber) {
+    pills.push({ key: 'partNo', label: partNumber, iconName: 'barcode-outline', variant: 'blue' })
   }
   const vehicleTypes = item.compatibleVehicleTypes
   if (Array.isArray(vehicleTypes) && vehicleTypes.length > 0) {

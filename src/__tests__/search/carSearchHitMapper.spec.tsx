@@ -198,11 +198,13 @@ describe('Stage 1c: car search hits through mapListingToCard', () => {
     expect(after).toEqual(before)
   })
 
-  it('keeps the live rental and wanted cards as they are today (driver badge, daily price label)', async () => {
+  it('keeps the live rental and wanted cards as they are today (driver mark, daily price label)', async () => {
+    // The driver mark is the one extra glass pill now, first in the pill row (stage 4), not an image badge.
     const keys = async (hit: Row) => {
       const { props } = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as unknown as Row)
-      const p = props as { badges?: { key: string }[]; priceLabel?: string }
-      return { badges: (p.badges ?? []).map((b) => b.key), priceLabel: p.priceLabel }
+      const p = props as { badges?: { key: string }[]; pills?: { key: string; glass?: boolean }[]; priceLabel?: string }
+      const glassPills = (p.pills ?? []).filter((x) => x.glass).map((x) => x.key)
+      return { badges: [...(p.badges ?? []).map((b) => b.key), ...glassPills], priceLabel: p.priceLabel }
     }
     expect((await keys(PROD_AUDI_RENTAL_WITH_DRIVER)).badges).toContain('driver')
     expect((await keys(PROD_SEAT_RENTAL_WITH_DRIVER)).badges).toContain('driver')

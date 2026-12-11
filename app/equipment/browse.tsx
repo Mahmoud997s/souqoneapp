@@ -358,7 +358,6 @@ export default function EquipmentBrowseScreen() {
           item={item}
           onPress={getItemPressHandler(item.id)}
           fullWidth
-          maxChips={3}
           glassSupport={glassSupport}
         />
       </View>

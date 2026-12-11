@@ -8,6 +8,9 @@ import { Colors } from './colors'
  */
 export const CARD_PILL_NATIVE_GLASS = false
 
+/** The spec pills a card row shows at most, after the one extra glass pill (stage 4). */
+export const CARD_SPEC_PILL_LIMIT = 4
+
 export const CardSystem = {
   // Dimensions
   aspectRatioHeight: 140, 

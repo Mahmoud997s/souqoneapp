@@ -60,7 +60,7 @@ export const SEARCH_TYPES = {
     supportsCondition: true,
     supportsListingType: true,
     renderCard: ({ item, onPress, glassSupport }) =>
-      React.createElement(CarCard, { item, onPress, fullWidth: true, maxChips: 3, glassSupport }),
+      React.createElement(CarCard, { item, onPress, fullWidth: true, glassSupport }),
     detailRoute: (id) => `/cars/${id}`,
   },
   parts: {
@@ -72,7 +72,7 @@ export const SEARCH_TYPES = {
     supportsCondition: true,
     supportsListingType: false,
     renderCard: ({ item, onPress, glassSupport }) =>
-      React.createElement(PartCard, { item, onPress, fullWidth: true, maxChips: 3, glassSupport }),
+      React.createElement(PartCard, { item, onPress, fullWidth: true, glassSupport }),
     detailRoute: (id) => `/parts/${id}`,
   },
   buses: {
@@ -84,7 +84,7 @@ export const SEARCH_TYPES = {
     supportsCondition: false,
     supportsListingType: false,
     renderCard: ({ item, onPress, glassSupport }) =>
-      React.createElement(BusCard, { item, onPress, fullWidth: true, maxChips: 3, glassSupport }),
+      React.createElement(BusCard, { item, onPress, fullWidth: true, glassSupport }),
     detailRoute: (id) => `/buses/${id}`,
   },
   equipment: {
@@ -96,7 +96,7 @@ export const SEARCH_TYPES = {
     supportsCondition: true,
     supportsListingType: true,
     renderCard: ({ item, onPress, glassSupport }) =>
-      React.createElement(EquipCard, { item, onPress, fullWidth: true, maxChips: 3, glassSupport }),
+      React.createElement(EquipCard, { item, onPress, fullWidth: true, glassSupport }),
     detailRoute: (id) => `/equipment/${id}`,
   },
   services: {

@@ -56,26 +56,25 @@ describe('PartCard reads the mapped item, not item.raw', () => {
     expect(flatOnly).toEqual(withRaw)
   })
 
-  it('shows the category, part number, fit, warranty and status from the mapped item', async () => {
+  it('shows original, category, part number, vehicle type and status from the mapped item', async () => {
     const { props } = await capture(<PartCard item={withoutRaw(mapPartToCard(usedPartRow))} onPress={noop} />)
     const p = props as Captured
     expect(p.title).toBe('مضخة وقود')
-    expect(p.pills.map((x) => x.key)).toEqual(['cat', 'partNo', 'makes', 'models', 'year', 'orig', 'warranty', 'vehTypes'])
+    expect(p.pills.map((x) => x.key)).toEqual(['orig', 'cat', 'partNo', 'vehTypes'])
+    expect(p.pills.find((x) => x.key === 'orig')?.label).toBe('أصلي وكالة')
     expect(p.pills.find((x) => x.key === 'partNo')?.label).toBe('23221-0E010')
-    expect(p.pills.find((x) => x.key === 'models')?.label).toBe('Camry، ES')
-    expect(p.pills.find((x) => x.key === 'year')?.label).toBe('2015 - 2020')
     expect(p.badges.map((b) => b.key)).toContain('used')
     expect(p.status).toBe('SOLD')
     expect(p.isPriceNegotiable).toBe(true)
     expect(p.shareMessage).toContain('/p1')
   })
 
-  it('shows the commercial badge when the part has no condition', async () => {
+  it('shows the commercial pill first, and no condition badge, when the part has no condition', async () => {
     const { props } = await capture(<PartCard item={withoutRaw(mapPartToCard(commercialPartRow))} onPress={noop} />)
     const p = props as Captured
-    expect(p.badges.map((b) => b.key)).toContain('commercial')
-    expect(p.pills.map((x) => x.key)).not.toContain('models')
-    expect(p.pills.map((x) => x.key)).not.toContain('warranty')
+    expect(p.pills[0]).toMatchObject({ key: 'commercial', label: 'تجاري / بديل' })
+    expect(p.badges.map((b) => b.key)).not.toContain('commercial')
+    expect(p.pills.map((x) => x.key)).toEqual(['commercial', 'cat', 'partNo', 'vehTypes'])
   })
 })
 

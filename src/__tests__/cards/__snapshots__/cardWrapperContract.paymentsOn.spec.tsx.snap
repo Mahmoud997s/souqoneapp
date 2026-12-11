@@ -27,7 +27,7 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "isPriceNegotiable": false,
     "isSellerVerified": false,
     "liquidGlass": true,
-    "maxChips": 3,
+    "maxChips": 4,
     "onPress": "[fn]",
     "ownerActions": "[undefined]",
     "pills": [
@@ -82,21 +82,21 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "isPriceNegotiable": false,
     "isSellerVerified": false,
     "liquidGlass": true,
-    "maxChips": 3,
+    "maxChips": 4,
     "onPress": "[fn]",
     "ownerActions": "[undefined]",
     "pills": [
-      {
-        "iconName": "car-outline",
-        "key": "model",
-        "label": "ES",
-        "variant": "neutral",
-      },
       {
         "iconName": "calendar-outline",
         "key": "year",
         "label": "2024",
         "variant": "blue",
+      },
+      {
+        "iconName": "car-outline",
+        "key": "model",
+        "label": "ES",
+        "variant": "neutral",
       },
     ],
     "placeholderIcon": "car-sport",
@@ -138,12 +138,12 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "isPriceNegotiable": false,
     "isSellerVerified": false,
     "liquidGlass": true,
-    "maxChips": 3,
+    "maxChips": 4,
     "onPress": "[fn]",
     "ownerActions": "[undefined]",
     "pills": [
       {
-        "iconName": "construct-outline",
+        "iconName": "pricetag-outline",
         "key": "make",
         "label": "Caterpillar",
         "variant": "neutral",
@@ -194,7 +194,7 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "isPriceNegotiable": false,
     "isSellerVerified": false,
     "liquidGlass": true,
-    "maxChips": 3,
+    "maxChips": 4,
     "onPress": "[fn]",
     "ownerActions": "[undefined]",
     "pills": [
@@ -224,12 +224,6 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "actionMenu": "[undefined]",
     "badges": [
       {
-        "backgroundColor": "#F7F8FA",
-        "key": "commercial",
-        "label": "تجاري / بديل",
-        "textColor": "#11232E",
-      },
-      {
         "backgroundColor": "#192435",
         "iconName": "star",
         "key": "premium",
@@ -250,10 +244,16 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "isPriceNegotiable": false,
     "isSellerVerified": false,
     "liquidGlass": true,
-    "maxChips": 3,
+    "maxChips": 4,
     "onPress": "[fn]",
     "ownerActions": "[undefined]",
     "pills": [
+      {
+        "iconName": "shield-checkmark-outline",
+        "key": "commercial",
+        "label": "تجاري / بديل",
+        "variant": "neutral",
+      },
       {
         "iconName": "grid-outline",
         "key": "cat",

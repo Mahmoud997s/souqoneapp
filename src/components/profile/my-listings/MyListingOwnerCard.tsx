@@ -75,7 +75,6 @@ export function MyListingOwnerCard({
           fullWidth={fullWidth}
           imageHeight={imageHeight}
           compactBody={compactBody}
-          maxChips={3}
           ownerActions={ownerActions}
           disableImageSwipe
           glassSupport={glassSupport}
@@ -89,7 +88,6 @@ export function MyListingOwnerCard({
           fullWidth={fullWidth}
           imageHeight={imageHeight}
           compactBody={compactBody}
-          maxChips={3}
           ownerActions={ownerActions}
           disableImageSwipe
           glassSupport={glassSupport}
@@ -103,7 +101,6 @@ export function MyListingOwnerCard({
           fullWidth={fullWidth}
           imageHeight={imageHeight}
           compactBody={compactBody}
-          maxChips={3}
           ownerActions={ownerActions}
           disableImageSwipe
           glassSupport={glassSupport}
@@ -117,7 +114,6 @@ export function MyListingOwnerCard({
           fullWidth={fullWidth}
           imageHeight={imageHeight}
           compactBody={compactBody}
-          maxChips={3}
           ownerActions={ownerActions}
           disableImageSwipe
           glassSupport={glassSupport}

@@ -25,7 +25,7 @@ const car = {
  */
 describe('CarCard renders a car as a car', () => {
   it('a car sale shows the car pills and the condition badge', async () => {
-    expect(await keys(car)).toEqual({ pills: ['model', 'year', 'trans', 'mileage'], badges: ['used'] })
+    expect(await keys(car)).toEqual({ pills: ['year', 'mileage', 'trans', 'model'], badges: ['used'] })
   })
 
   it('a car rental shows the rental badge', async () => {
@@ -34,14 +34,14 @@ describe('CarCard renders a car as a car', () => {
 
   it('equipment-only fields do not switch CarCard to an equipment layout', async () => {
     const withEquipmentFields = { ...car, category: 'equipment', hoursUsed: 1200 }
-    expect((await keys(withEquipmentFields)).pills).toEqual(['model', 'year', 'trans', 'mileage'])
+    expect((await keys(withEquipmentFields)).pills).toEqual(['year', 'mileage', 'trans', 'model'])
   })
 
   it('equipment listing types are not read as car rental or sale', async () => {
     for (const listingType of ['EQUIPMENT_RENT', 'EQUIPMENT_SALE', 'EQUIPMENT_WANTED']) {
       const { pills, badges } = await keys({ ...car, listingType })
       expect(badges).toEqual([])
-      expect(pills).toEqual(['model', 'year', 'trans', 'mileage'])
+      expect(pills).toEqual(['year', 'mileage', 'trans', 'model'])
     }
   })
 })

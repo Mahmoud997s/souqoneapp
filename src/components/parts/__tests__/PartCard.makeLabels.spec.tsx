@@ -38,6 +38,9 @@ const renderCard = (compatibleMakes: string[]) =>
     { wrapper }
   )
 
+// Stage 4 (Mahmoud's pick, Dec 11): the parts pill row is original/commercial, category, part number,
+// vehicle type. The fitting makes moved off the card; their labels are still worked out by
+// resolveMakes for the review step and the detail page. The card must never show a raw make id.
 describe('PartCard make labels', () => {
   beforeEach(() => {
     mockBrands = [
@@ -45,19 +48,19 @@ describe('PartCard make labels', () => {
     ]
   })
 
-  it('shows the Arabic name for an API brand id', async () => {
-    await renderCard(['cm9x7k2a0001'])
-    expect(screen.getByText('سوبارو')).toBeTruthy()
+  it('no longer shows the fitting makes on the card', async () => {
+    await renderCard(['cm9x7k2a0001', 'toyota'])
+    expect(screen.queryByText(/سوبارو/)).toBeNull()
+    expect(screen.queryByText(/تويوتا/)).toBeNull()
   })
 
   it('never shows a raw id that is not in any catalog', async () => {
     await renderCard(['cm9x7k2a9999', 'toyota'])
-    expect(screen.getByText('تويوتا')).toBeTruthy()
     expect(screen.queryByText(/cm9x7k2a9999/)).toBeNull()
   })
 
-  it('shows the all-makes label', async () => {
+  it('does not show the all-makes label on the card', async () => {
     await renderCard(['all'])
-    expect(screen.getByText('متوافق مع الجميع')).toBeTruthy()
+    expect(screen.queryByText('متوافق مع الجميع')).toBeNull()
   })
 })

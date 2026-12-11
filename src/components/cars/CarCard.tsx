@@ -6,6 +6,7 @@ import {
   ListingCardPill,
   ListingCardBadge,
 } from '../ui/ListingCardBase'
+import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
@@ -41,7 +42,7 @@ const CarCardComponent = ({
   onPress,
   fullWidth = false,
   gridMode = false,
-  maxChips = 3,
+  maxChips = CARD_SPEC_PILL_LIMIT,
   actionMenu,
   ownerActions,
   disableImageSwipe = false,
@@ -83,14 +84,6 @@ const CarCardComponent = ({
       textColor: Colors.shadowBlack,
     })
   }
-  if (isRental && item.withDriver) {
-    badges.push({
-      key: 'driver',
-      label: 'مع سائق',
-      backgroundColor: Colors.primary,
-      iconName: 'person',
-    })
-  }
   if (isSale && item.condition === 'NEW') {
     badges.push({
       key: 'new',
@@ -117,23 +110,16 @@ const CarCardComponent = ({
   }
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills
+  // Pills: the extra glass pill, then year, mileage, gearbox, model (his order, stage 4).
   const pills: ListingCardPill[] = []
-  if (model) {
-    pills.push({
-      key: 'model',
-      label: model,
-      iconName: 'car-outline',
-      variant: 'neutral',
-    })
+  if (isRental && item.withDriver) {
+    pills.push({ key: 'driver', label: 'مع سائق', iconName: 'person-outline', glass: true })
   }
   if (year !== 'N/A') {
-    pills.push({
-      key: 'year',
-      label: year,
-      iconName: 'calendar-outline',
-      variant: 'blue',
-    })
+    pills.push({ key: 'year', label: year, iconName: 'calendar-outline', variant: 'blue' })
+  }
+  if (mileage) {
+    pills.push({ key: 'mileage', label: mileage, iconName: 'speedometer-outline', variant: 'amber' })
   }
   if (transLabel) {
     pills.push({
@@ -144,13 +130,8 @@ const CarCardComponent = ({
       variant: 'neutral',
     })
   }
-  if (mileage) {
-    pills.push({
-      key: 'mileage',
-      label: mileage,
-      iconName: 'speedometer-outline',
-      variant: 'amber',
-    })
+  if (model) {
+    pills.push({ key: 'model', label: model, iconName: 'car-outline', variant: 'neutral' })
   }
 
   return (

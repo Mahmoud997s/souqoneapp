@@ -22,7 +22,7 @@ import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { lineHeightFor } from '../../constants/typography'
 import * as CardSystemModule from '../../constants/cardSystem'
-import { CardSystem } from '../../constants/cardSystem'
+import { CardSystem, CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { useAuthStore } from '../../store/authStore'
 import { useFavoriteToggle } from '../../features/favorites/useFavoriteToggle'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
@@ -42,6 +42,11 @@ export interface ListingCardPill {
   iconFamily?: 'Ionicons' | 'MaterialCommunityIcons'
   variant?: 'neutral' | 'blue' | 'amber' | 'green' | 'red' | 'orange'
   textColor?: string
+  /**
+   * The one extra pill a card may carry ("مع سائق", "بيع مع عقد تشغيل"): teal glass, shown
+   * first in the row and not counted in `maxChips`.
+   */
+  glass?: boolean
 }
 
 export interface ListingCardBadge {
@@ -94,14 +99,15 @@ export interface ListingCardBaseProps {
 interface CardPillGlassLayerProps {
   testID: string
   nativeGlass: boolean
-  isNegotiable?: boolean
+  /** Teal tint, for the negotiable pill and a pill marked `glass`. */
+  tinted?: boolean
   support: GlassSupport
 }
 
 function CardPillGlassLayer({
   testID,
   nativeGlass,
-  isNegotiable = false,
+  tinted = false,
   support,
 }: CardPillGlassLayerProps) {
   if (nativeGlass) {
@@ -110,7 +116,7 @@ function CardPillGlassLayer({
         testID={testID}
         variant="capsule"
         borderRadius={CardSystem.glass.capsuleRadius}
-        tintOverlayColor={isNegotiable ? CardSystem.glass.negotiableTint : undefined}
+        tintOverlayColor={tinted ? CardSystem.glass.negotiableTint : undefined}
         noBorder={true}
         support={support}
       />
@@ -123,7 +129,7 @@ function CardPillGlassLayer({
       pointerEvents="none"
       style={[
         s.pillLayeredWash,
-        isNegotiable && s.pillLayeredWashNegotiable,
+        tinted && s.pillLayeredWashNegotiable,
       ]}
     >
       <View
@@ -164,7 +170,7 @@ const ListingCardBaseComponent = ({
   pills = [],
   badges = [],
   customBadges,
-  maxChips = 3,
+  maxChips = CARD_SPEC_PILL_LIMIT,
   isSellerVerified = false,
   isSold = false,
   status = 'ACTIVE',
@@ -452,14 +458,17 @@ const ListingCardBaseComponent = ({
         <View style={s.detailsList}>
           {(() => {
             if (!pills || pills.length === 0) return null
-            const visiblePills = pills.slice(0, maxChips)
-            const remainingCount = pills.length - maxChips
+            // The extra glass pill comes first; then the spec pills, cut at maxChips with no "+N".
+            const visiblePills = [
+              ...pills.filter((pill) => pill.glass),
+              ...pills.filter((pill) => !pill.glass).slice(0, Math.max(0, maxChips)),
+            ]
 
             return (
               <>
                 {visiblePills.map((pill) => {
-                  const pillBgStyle = s.pillNeutral
-                  const defaultTextColor = Colors.text2
+                  const pillBgStyle = pill.glass ? s.pillGreen : s.pillNeutral
+                  const defaultTextColor = pill.glass ? Colors.primary : Colors.text2
                   const textColor = pill.textColor || defaultTextColor
 
                   return (
@@ -468,13 +477,17 @@ const ListingCardBaseComponent = ({
                       testID={`listing-card-pill-wrap-${pill.key}`}
                       style={[
                         s.detailPill,
-                        liquidGlass ? s.pillGlass : pillBgStyle,
+                        liquidGlass
+                          ? [s.pillGlass, pill.glass && s.pillGlassNegotiable]
+                          : pillBgStyle,
+                        pill.glass && s.extraGlassPill,
                       ]}
                     >
                       {liquidGlass && (
                         <CardPillGlassLayer
                           testID={`listing-card-pill-${pill.key}`}
                           nativeGlass={effectivePillNativeGlass}
+                          tinted={pill.glass === true}
                           support={glass}
                         />
                       )}
@@ -501,27 +514,6 @@ const ListingCardBaseComponent = ({
                     </View>
                   )
                 })}
-                {remainingCount > 0 && (
-                  <View
-                    testID="listing-card-pill-wrap-remaining"
-                    style={[
-                      s.detailPill,
-                      liquidGlass ? s.pillGlass : s.pillNeutral,
-                      s.remainingPill,
-                    ]}
-                  >
-                    {liquidGlass && (
-                      <CardPillGlassLayer
-                        testID="listing-card-pill-remaining"
-                        nativeGlass={effectivePillNativeGlass}
-                        support={glass}
-                      />
-                    )}
-                    <Text style={s.remainingText} numberOfLines={1}>
-                      +{remainingCount}
-                    </Text>
-                  </View>
-                )}
               </>
             )
           })()}
@@ -544,7 +536,7 @@ const ListingCardBaseComponent = ({
                 <CardPillGlassLayer
                   testID="listing-card-negotiable-pill"
                   nativeGlass={effectivePillNativeGlass}
-                  isNegotiable={true}
+                  tinted={true}
                   support={glass}
                 />
               )}
@@ -575,7 +567,7 @@ const ListingCardBaseComponent = ({
               <CardPillGlassLayer
                 testID="listing-card-price-pill"
                 nativeGlass={effectivePillNativeGlass}
-                isNegotiable={isPriceNegotiable}
+                tinted={isPriceNegotiable}
                 support={glass}
               />
             )}
@@ -950,15 +942,8 @@ const s = StyleSheet.create({
     writingDirection: 'rtl',
     flexShrink: 1,
   },
-  remainingPill: {
-    paddingHorizontal: 4.5,
+  extraGlassPill: {
     flexShrink: 0,
-  },
-  remainingText: {
-    fontFamily: 'Almarai_700Bold',
-    color: Colors.text2,
-    fontSize: 11,
-    lineHeight: 16,
   },
   footerRow: {
     flexDirection: 'row',

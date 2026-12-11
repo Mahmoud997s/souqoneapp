@@ -6,11 +6,11 @@ import {
   ListingCardPill,
   ListingCardBadge,
 } from '../ui/ListingCardBase'
+import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
-import { EQUIPMENT_CARD_CONDITION_LABELS } from '../../constants/equipment'
-import { formatCardYear, labelOrValue } from '../../utils/cardSpecs'
+import { formatCardYear } from '../../utils/cardSpecs'
 import {
   getCardImages,
   getCardListingType,
@@ -19,6 +19,7 @@ import {
   getVehiclePriceLabel,
 } from '../../utils/cardItemHelpers'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
+import { getEquipmentTypeLabel } from '../../utils/equipment-mappers'
 
 export interface EquipCardProps {
   item: UnifiedCardItem
@@ -41,7 +42,7 @@ const EquipCardComponent = ({
   onPress,
   fullWidth = false,
   gridMode = false,
-  maxChips = 3,
+  maxChips = CARD_SPEC_PILL_LIMIT,
   actionMenu,
   ownerActions,
   disableImageSwipe = false,
@@ -61,10 +62,9 @@ const EquipCardComponent = ({
   const priceLabel = getVehiclePriceLabel(item, { isRental })
 
   // Specs
-  const { make, model, hoursUsed: hoursUsedData, condition: eqCondition } = item
+  const { make, model, condition: eqCondition } = item
   const year = formatCardYear(item.year)
 
-  const equipmentConditionLabel = labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, eqCondition)
 
   const equipName =
     item.title ||
@@ -81,15 +81,6 @@ const EquipCardComponent = ({
       label: 'إيجار',
       backgroundColor: Colors.paleMint,
       textColor: Colors.primaryDark,
-    })
-  }
-  if (isRental && item.withDriver) {
-    badges.push({
-      key: 'driver',
-      label: 'مع سائق/مشغل',
-      backgroundColor: Colors.primary,
-      textColor: Colors.white,
-      iconName: 'person',
     })
   }
   if (isSale && eqCondition === 'NEW') {
@@ -126,39 +117,27 @@ const EquipCardComponent = ({
   }
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills
+  // Pills: the extra glass pill, then equipment type, make, model, year (his order, stage 4).
   const pills: ListingCardPill[] = []
-  if (make) {
+  if (isRental && item.withDriver) {
+    pills.push({ key: 'driver', label: 'مع سائق/مشغل', iconName: 'person-outline', glass: true })
+  }
+  if (item.equipmentType) {
     pills.push({
-      key: 'make',
-      label: make,
+      key: 'type',
+      label: getEquipmentTypeLabel(item.equipmentType),
       iconName: 'construct-outline',
       variant: 'neutral',
     })
   }
+  if (make) {
+    pills.push({ key: 'make', label: make, iconName: 'pricetag-outline', variant: 'neutral' })
+  }
+  if (model) {
+    pills.push({ key: 'model', label: model, iconName: 'cube-outline', variant: 'neutral' })
+  }
   if (year !== 'N/A') {
-    pills.push({
-      key: 'year',
-      label: year,
-      iconName: 'calendar-outline',
-      variant: 'blue',
-    })
-  }
-  if (hoursUsedData) {
-    pills.push({
-      key: 'hours',
-      label: `${hoursUsedData} س`,
-      iconName: 'time-outline',
-      variant: 'neutral',
-    })
-  }
-  if (equipmentConditionLabel && !isSale) {
-    pills.push({
-      key: 'cond',
-      label: equipmentConditionLabel,
-      iconName: 'information-circle-outline',
-      variant: 'amber',
-    })
+    pills.push({ key: 'year', label: year, iconName: 'calendar-outline', variant: 'blue' })
   }
 
   return (

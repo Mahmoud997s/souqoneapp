@@ -6,11 +6,11 @@ import {
   ListingCardPill,
   ListingCardBadge,
 } from '../ui/ListingCardBase'
+import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { premiumBadges } from '../ui/listingCardBadges'
-import { TRANSMISSION_LABELS } from '../../constants/cars'
-import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
+import { formatCardMileage, formatCardYear } from '../../utils/cardSpecs'
 import {
   getCardImages,
   getCardListingType,
@@ -19,14 +19,6 @@ import {
   getVehiclePriceLabel,
 } from '../../utils/cardItemHelpers'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
-
-const BUS_TYPE_NAMES: Record<string, string> = {
-  MINI_BUS: 'ميني باص',
-  MEDIUM_BUS: 'حافلة متوسطة',
-  LARGE_BUS: 'حافلة كبيرة',
-  COASTER: 'كوستر',
-  SCHOOL_BUS: 'حافلة مدرسية',
-}
 
 export interface BusCardProps {
   item: UnifiedCardItem
@@ -49,7 +41,7 @@ const BusCardComponent = ({
   onPress,
   fullWidth = false,
   gridMode = false,
-  maxChips = 3,
+  maxChips = CARD_SPEC_PILL_LIMIT,
   actionMenu,
   ownerActions,
   disableImageSwipe = false,
@@ -70,12 +62,10 @@ const BusCardComponent = ({
   const priceLabel = getVehiclePriceLabel(item, { isRental })
 
   // Specifications
-  const { make, capacity: busCapacity, busType: busTypeRaw, condition } = item
-  const transLabel = labelOrValue(TRANSMISSION_LABELS, item.transmission)
+  const { make, model, capacity: busCapacity, condition } = item
 
   const year = formatCardYear(item.year)
   const mileage = formatCardMileage(item.mileage)
-  const busTypeLabel = busTypeRaw ? BUS_TYPE_NAMES[busTypeRaw] || busTypeRaw : ''
 
   const busName =
     item.title ||
@@ -91,25 +81,6 @@ const BusCardComponent = ({
       label: 'إيجار',
       backgroundColor: Colors.paleMint,
       textColor: Colors.primaryDark,
-    })
-  }
-  if (listingTypeStr === 'BUS_SALE_WITH_CONTRACT') {
-    badges.push({
-      key: 'contract',
-      label: 'بيع مع عقد تشغيل',
-      backgroundColor: Colors.primaryDark,
-      textColor: Colors.white,
-      borderColor: Colors.whiteAlpha30,
-      iconName: 'document-text',
-    })
-  }
-  if (isRental && item.withDriver) {
-    badges.push({
-      key: 'driver',
-      label: 'مع سائق',
-      backgroundColor: Colors.primary,
-      textColor: Colors.white,
-      iconName: 'person',
     })
   }
   if (isSale && condition === 'NEW') {
@@ -130,48 +101,24 @@ const BusCardComponent = ({
   }
   badges.push(...premiumBadges(item.isPremium))
 
-  // Pills
+  // Pills: the extra glass pill, then seats, year, mileage, model (his order, stage 4).
   const pills: ListingCardPill[] = []
-  if (busTypeLabel) {
-    pills.push({
-      key: 'type',
-      label: busTypeLabel,
-      iconName: 'bus-outline',
-      variant: 'neutral',
-    })
-  }
-  if (year !== 'N/A') {
-    pills.push({
-      key: 'year',
-      label: year,
-      iconName: 'calendar-outline',
-      variant: 'blue',
-    })
-  }
-  if (transLabel) {
-    pills.push({
-      key: 'trans',
-      label: transLabel,
-      iconName: 'car-shift-pattern',
-      iconFamily: 'MaterialCommunityIcons',
-      variant: 'neutral',
-    })
-  }
-  if (mileage) {
-    pills.push({
-      key: 'mileage',
-      label: mileage,
-      iconName: 'speedometer-outline',
-      variant: 'amber',
-    })
+  if (listingTypeStr === 'BUS_SALE_WITH_CONTRACT') {
+    pills.push({ key: 'contract', label: 'بيع مع عقد تشغيل', iconName: 'document-text-outline', glass: true })
+  } else if (isRental && item.withDriver) {
+    pills.push({ key: 'driver', label: 'مع سائق', iconName: 'person-outline', glass: true })
   }
   if (busCapacity) {
-    pills.push({
-      key: 'cap',
-      label: `${busCapacity} مقعد`,
-      iconName: 'people-outline',
-      variant: 'neutral',
-    })
+    pills.push({ key: 'cap', label: `${busCapacity} مقعد`, iconName: 'people-outline', variant: 'neutral' })
+  }
+  if (year !== 'N/A') {
+    pills.push({ key: 'year', label: year, iconName: 'calendar-outline', variant: 'blue' })
+  }
+  if (mileage) {
+    pills.push({ key: 'mileage', label: mileage, iconName: 'speedometer-outline', variant: 'amber' })
+  }
+  if (model) {
+    pills.push({ key: 'model', label: model, iconName: 'bus-outline', variant: 'neutral' })
   }
 
   return (

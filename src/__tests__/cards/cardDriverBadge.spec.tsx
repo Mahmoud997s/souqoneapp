@@ -27,12 +27,30 @@ const equipment = (o: Row): Row => ({
   id: 'e1', title: 'حفارة', price: 0, dailyPrice: 90, currency: 'OMR', listingType: 'EQUIPMENT_RENT', images: [], ...o,
 })
 
+/** The driver mark moved from an image badge to the one extra glass pill, first in the pill row. */
 async function badgeKeys(element: React.ReactElement): Promise<string[]> {
   const { props } = await capture(element)
-  return ((props as { badges: { key: string }[] }).badges ?? []).map((b) => b.key)
+  const { badges = [], pills = [] } = props as { badges?: { key: string }[]; pills?: { key: string; glass?: boolean }[] }
+  return [...badges.map((b) => b.key), ...pills.filter((p) => p.glass).map((p) => p.key)]
+}
+
+async function firstPill(element: React.ReactElement): Promise<{ key: string; glass?: boolean } | undefined> {
+  const { props } = await capture(element)
+  return ((props as { pills?: { key: string; glass?: boolean }[] }).pills ?? [])[0]
 }
 
 describe('driver badge on mapped cards', () => {
+  it('the driver mark is the first pill and is glass, not an image badge', async () => {
+    const carItem = mapListingToCard(car({ withDriver: true }))
+    expect(await firstPill(<CarCard item={carItem} onPress={noop} />)).toMatchObject({ key: 'driver', glass: true })
+    const busItem = mapBusToCard(bus({ withDriver: true }))
+    expect(await firstPill(<BusCard item={busItem} onPress={noop} />)).toMatchObject({ key: 'driver', glass: true })
+    const equipItem = mapEquipmentToCard(equipment({ withOperator: true }))
+    expect(await firstPill(<EquipCard item={equipItem} onPress={noop} />)).toMatchObject({ key: 'driver', glass: true })
+    const { props } = await capture(<CarCard item={carItem} onPress={noop} />)
+    expect(((props as { badges?: { key: string }[] }).badges ?? []).map((b) => b.key)).not.toContain('driver')
+  })
+
   it('mapped car rental with a driver shows the driver badge', async () => {
     const item = mapListingToCard(car({ withDriver: true }))
     expect(await badgeKeys(<CarCard item={item} onPress={noop} />)).toContain('driver')

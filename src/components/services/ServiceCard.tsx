@@ -5,12 +5,14 @@ import {
   ListingCardPill,
   ListingCardBadge,
 } from '../ui/ListingCardBase'
+import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { SERVICE_TYPE_LABELS } from '../../constants/services'
 import { getCardImages, getCardSellerVerified, getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
+import { getServiceOpenState } from '../../utils/serviceOpenNow'
 
 const PROVIDER_TYPE_LABELS: Record<string, string> = {
   WORKSHOP: 'ورشة',
@@ -40,7 +42,7 @@ const ServiceCardComponent = ({
   onPress,
   fullWidth = false,
   gridMode = false,
-  maxChips = 3,
+  maxChips = CARD_SPEC_PILL_LIMIT,
   disableImageSwipe = false,
   titleNumberOfLines = 1,
   imageHeight,
@@ -59,8 +61,8 @@ const ServiceCardComponent = ({
 
   const serviceTypeLabel = SERVICE_TYPE_LABELS[serviceType] || serviceType
   const providerTypeLabel = PROVIDER_TYPE_LABELS[providerType] || providerType
-  const workingHoursOpen = item.workingHoursOpen || ''
-  const workingHoursClose = item.workingHoursClose || ''
+  // Open or closed now, in Oman time; undefined (no pill) when the schedule cannot tell.
+  const openState = getServiceOpenState(item)
 
   const priceLabel = getServicePriceLabel(item)
 
@@ -75,40 +77,23 @@ const ServiceCardComponent = ({
       iconName: 'home',
     })
   }
-  if (serviceTypeLabel) {
-    badges.push({
-      key: 'type',
-      label: serviceTypeLabel,
-      backgroundColor: Colors.paleMint,
-      textColor: Colors.primary,
-    })
-  }
 
-  // Pills
+  // Pills: open or closed now, service type, provider type (his order, stage 4).
   const pills: ListingCardPill[] = []
-  if (providerName) {
+  if (openState) {
     pills.push({
-      key: 'provider',
-      label: providerName,
-      iconName: 'business-outline',
-      variant: 'neutral',
-    })
-  }
-  if (providerTypeLabel) {
-    pills.push({
-      key: 'providerType',
-      label: providerTypeLabel,
-      iconName: 'person-outline',
-      variant: 'blue',
-    })
-  }
-  if (workingHoursOpen && workingHoursClose) {
-    pills.push({
-      key: 'hours',
-      label: `${workingHoursOpen} - ${workingHoursClose}`,
+      key: openState === 'open' ? 'openNow' : 'closedNow',
+      label: openState === 'open' ? 'متاح الآن' : 'مغلق الآن',
       iconName: 'time-outline',
       variant: 'neutral',
+      textColor: openState === 'open' ? Colors.primary : undefined,
     })
+  }
+  if (serviceTypeLabel) {
+    pills.push({ key: 'type', label: serviceTypeLabel, iconName: 'build-outline', variant: 'neutral' })
+  }
+  if (providerTypeLabel) {
+    pills.push({ key: 'providerType', label: providerTypeLabel, iconName: 'person-outline', variant: 'blue' })
   }
 
   return (
