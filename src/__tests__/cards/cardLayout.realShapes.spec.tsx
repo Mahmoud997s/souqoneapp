@@ -5,9 +5,9 @@
  * cannot see the look itself. This spec renders the real wrappers and ListingCardBase together,
  * for the five sections and the four places a card shows:
  *
- * - browse: a full card (browse lists, favourites, public profile);
+ * - browse: a full card (browse lists, favourites);
  * - slider: the compact peek card (home and landing sliders), 170 photo;
- * - search: a full card with the seller hidden;
+ * - search: a full card with the seller hidden (search, and a seller's public profile);
  * - owner: the viewer owns the listing and the card carries the owner buttons (my listings);
  * - ownInBrowse: the viewer's own listing met on a browse or search list (no chat, no heart).
  *

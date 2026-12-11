@@ -14,19 +14,21 @@ export interface ListingCardByTypeProps {
   item: UnifiedCardItem
   onPress: () => void
   fullWidth?: boolean
+  /** Hide the seller row: the public profile already shows the seller at the top (same as search). */
+  hideSeller?: boolean
 }
 
-export function ListingCardByType({ vertical, item, onPress, fullWidth = true }: ListingCardByTypeProps) {
+export function ListingCardByType({ vertical, item, onPress, fullWidth = true, hideSeller = false }: ListingCardByTypeProps) {
   switch (vertical) {
     case 'car':
-      return <CarCard item={item} onPress={onPress} fullWidth={fullWidth} />
+      return <CarCard item={item} onPress={onPress} fullWidth={fullWidth} hideSeller={hideSeller} />
     case 'bus':
-      return <BusCard item={item} onPress={onPress} fullWidth={fullWidth} />
+      return <BusCard item={item} onPress={onPress} fullWidth={fullWidth} hideSeller={hideSeller} />
     case 'equipment':
-      return <EquipCard item={item} onPress={onPress} fullWidth={fullWidth} />
+      return <EquipCard item={item} onPress={onPress} fullWidth={fullWidth} hideSeller={hideSeller} />
     case 'part':
-      return <PartCard item={item} onPress={onPress} fullWidth={fullWidth} />
+      return <PartCard item={item} onPress={onPress} fullWidth={fullWidth} hideSeller={hideSeller} />
     case 'service':
-      return <ServiceCard item={item} onPress={onPress} fullWidth={fullWidth} />
+      return <ServiceCard item={item} onPress={onPress} fullWidth={fullWidth} hideSeller={hideSeller} />
   }
 }

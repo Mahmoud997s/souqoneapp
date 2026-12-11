@@ -54,7 +54,7 @@ export function PublicProfileSectionList({
             </View>
           : items.length === 0
             ? <View style={s.state}><Text style={s.stateText}>{EMPTY_LABELS[vertical]}</Text></View>
-            : items.map((item) => <ListingCardByType key={`${vertical}-${item.id}`} vertical={vertical} item={item} onPress={() => onPressItem(item)} />)}
+            : items.map((item) => <ListingCardByType key={`${vertical}-${item.id}`} vertical={vertical} item={item} onPress={() => onPressItem(item)} hideSeller />)}
       {!isLoading && isError && items.length > 0 && (
         <TouchableOpacity style={s.action} onPress={onRetry} accessibilityRole="button" accessibilityLabel="إعادة تحميل الإعلانات">
           <Text style={s.actionText}>إعادة المحاولة</Text>
