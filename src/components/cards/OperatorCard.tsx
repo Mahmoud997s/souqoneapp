@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  type GestureResponderEvent,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
@@ -138,22 +139,22 @@ function OperatorCardContent({
     title: name,
   })
 
-  const handleCall = (e: any) => {
+  const handleCall = (e: GestureResponderEvent) => {
     e.stopPropagation?.()
     contact.call()
   }
 
-  const handleWhatsApp = (e: any) => {
+  const handleWhatsApp = (e: GestureResponderEvent) => {
     e.stopPropagation?.()
     contact.whatsApp()
   }
 
-  const handleChat = (e: any) => {
+  const handleChat = (e: GestureResponderEvent) => {
     e.stopPropagation?.()
     contact.chat()
   }
 
-  const handleToggleFavorite = (e: any) => {
+  const handleToggleFavorite = (e: GestureResponderEvent) => {
     e.stopPropagation?.()
     fav.toggle()
   }

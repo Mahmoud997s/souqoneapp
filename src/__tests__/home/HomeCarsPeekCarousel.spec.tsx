@@ -219,7 +219,7 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
       expect(listingCardBaseStyles.footerDivider.marginBottom).toBe(6)
 
       // 2. Render ListingCardBase and assert flattened styles from component tree:
-      const dummyItem = { id: 'car-1', title: 'تويوتا كامري', price: 8500, createdAt: '2026-10-30T10:00:00Z' }
+      const dummyItem = { id: 'car-1', title: 'تويوتا كامري', price: 8500, createdAt: '2026-10-30T10:00:00Z', images: [] as string[] }
       const { getByTestId: getListingCompact } = await render(
         <ListingCardBase
           item={dummyItem}

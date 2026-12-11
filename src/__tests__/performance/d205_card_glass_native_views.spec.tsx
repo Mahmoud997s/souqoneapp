@@ -68,6 +68,7 @@ describe('D-205 — Card Glass Native View Reduction (0 GlassSurface per Card)',
 
   const sampleItem = {
     id: 'car-d205',
+    images: [] as string[],
     title: 'تويوتا لاندكروزر 2024',
     price: 28500,
     currency: 'OMR',
