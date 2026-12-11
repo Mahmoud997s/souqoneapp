@@ -37,6 +37,13 @@ export interface UnifiedCardItem {
    * search document) does not carry the owner's name.
    */
   sellerId?: string
+  /**
+   * The owner's id as the server row names it (userId, sellerId, ownerId, authorId, then the
+   * user or seller object), so the owner check never reads `raw`.
+   */
+  ownerId?: string
+  /** The backend's own answer for the viewer, when it sent one (search hits carry no owner id). */
+  isOwn?: boolean
   sellerName?: string
   sellerAvatarUrl?: string
   /** Entity type the chat/contact API expects for this card's vertical. */
