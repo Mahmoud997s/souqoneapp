@@ -1,11 +1,18 @@
 import { CardItemLike, getCardImages } from '../../utils/cardItemHelpers'
+import {
+  mapBusToCard,
+  mapEquipmentToCard,
+  mapListingToCard,
+  mapPartToCard,
+  mapServiceToCard,
+} from '../../utils/mappers'
 
 type Loose = Record<string, unknown>
 
 type ImageEntry = string | { url?: string; path?: string } | null
 
 /**
- * Copy of the image expression each card used before the shared helper.
+ * Copy of the image expression each card used before the shared helper (it read the row as `raw`).
  * `serviceRaw` mirrors ServiceCard's `item.raw || {}`.
  */
 function legacyImages(
@@ -30,90 +37,77 @@ function legacyImages(
     .filter(Boolean) as string[]
 }
 
+/** Copy of the mapper's image list before the single-picture fallback moved into it. */
+function oldMappedImages(images: unknown): string[] {
+  return ((images ?? []) as ImageEntry[])
+    .map((img) => (typeof img === 'string' ? img : img?.url ?? img?.path ?? ''))
+    .filter(Boolean) as string[]
+}
+
 interface Case {
   description: string
-  input: Loose
+  /** A server row, as the list hooks hand it to the mappers. */
+  row: Loose
   expected: string[]
 }
 
 const cases: Case[] = [
-  {
-    description: 'string list on item',
-    input: { images: ['a.jpg', 'b.jpg'] },
-    expected: ['a.jpg', 'b.jpg'],
-  },
+  { description: 'string list', row: { images: ['a.jpg', 'b.jpg'] }, expected: ['a.jpg', 'b.jpg'] },
   {
     description: 'object list with url and path entries',
-    input: { images: [{ url: 'u.jpg' }, { path: 'p.jpg' }, { url: '', path: 'q.jpg' }] },
-    expected: ['u.jpg', 'p.jpg', 'q.jpg'],
+    row: { images: [{ url: 'u.jpg' }, { path: 'p.jpg' }, { url: '', path: 'q.jpg' }] },
+    expected: ['u.jpg', 'p.jpg'],
   },
   {
     description: 'null, empty and blank entries are dropped',
-    input: { images: [null, '', { url: '' }, {}, 'ok.jpg'] },
+    row: { images: [null, '', { url: '' }, {}, 'ok.jpg'] },
     expected: ['ok.jpg'],
   },
   {
-    description: 'empty item list falls back to raw list',
-    input: { images: [], raw: { images: [{ url: 'raw.jpg' }] } },
-    expected: ['raw.jpg'],
+    description: 'a list with only an empty url falls back to its path',
+    row: { images: [{ url: '', path: 'q.jpg' }] },
+    expected: ['q.jpg'],
   },
   {
-    description: 'both lists present: item list first',
-    input: { images: ['item.jpg'], raw: { images: ['raw.jpg'] } },
-    expected: ['item.jpg'],
-  },
-  {
-    description: 'single imageUrl on item beats raw imageUrl',
-    input: { imageUrl: 'item-url.jpg', raw: { imageUrl: 'raw-url.jpg' } },
-    expected: ['item-url.jpg'],
-  },
-  {
-    description: 'raw imageUrl beats item image',
-    input: { image: 'item-image.jpg', raw: { imageUrl: 'raw-url.jpg' } },
-    expected: ['raw-url.jpg'],
-  },
-  {
-    description: 'item image beats raw image',
-    input: { image: 'item-image.jpg', raw: { image: 'raw-image.jpg' } },
-    expected: ['item-image.jpg'],
-  },
-  {
-    description: 'raw image is the last fallback',
-    input: { raw: { image: 'raw-image.jpg' } },
-    expected: ['raw-image.jpg'],
-  },
-  {
-    description: 'single object fallback reads url',
-    input: { imageUrl: { url: 'obj.jpg' } },
-    expected: ['obj.jpg'],
-  },
-  {
-    description: 'lists win over single fields',
-    input: { imageUrl: 'single.jpg', raw: { images: ['list.jpg'] } },
-    expected: ['list.jpg'],
-  },
-  {
-    description: 'no images anywhere',
-    input: { raw: { title: 'x' } },
+    description: 'a list that yields nothing does not fall back to the single picture',
+    row: { images: [{ url: '' }], imageUrl: 'single.jpg' },
     expected: [],
   },
-  {
-    description: 'no raw, images on item only',
-    input: { images: [{ url: 'only.jpg' }] },
-    expected: ['only.jpg'],
-  },
+  { description: 'single imageUrl', row: { imageUrl: 'url.jpg' }, expected: ['url.jpg'] },
+  { description: 'single image', row: { image: 'image.jpg' }, expected: ['image.jpg'] },
+  { description: 'imageUrl beats image', row: { imageUrl: 'url.jpg', image: 'image.jpg' }, expected: ['url.jpg'] },
+  { description: 'single object reads url', row: { imageUrl: { url: 'obj.jpg' } }, expected: ['obj.jpg'] },
+  { description: 'an empty list falls back to the single picture', row: { images: [], imageUrl: 'url.jpg' }, expected: ['url.jpg'] },
+  { description: 'lists win over single fields', row: { images: ['list.jpg'], imageUrl: 'single.jpg' }, expected: ['list.jpg'] },
+  { description: 'no images anywhere', row: { title: 'x' }, expected: [] },
 ]
 
-describe('getCardImages', () => {
-  it.each(cases)('$description', ({ input, expected }) => {
-    const item = input as CardItemLike
-    expect(getCardImages(item)).toEqual(expected)
+const mappers = [
+  ['mapListingToCard', mapListingToCard],
+  ['mapBusToCard', mapBusToCard],
+  ['mapEquipmentToCard', mapEquipmentToCard],
+  ['mapPartToCard', mapPartToCard],
+  ['mapServiceToCard', mapServiceToCard],
+] as const
+
+describe('Card pictures come from the mapped item', () => {
+  describe.each(mappers)('%s', (_name, mapper) => {
+    it.each(cases)('$description', ({ row, expected }) => {
+      expect(getCardImages(mapper({ id: 'r1', ...row }))).toEqual(expected)
+    })
+
+    it.each(cases)('same pictures as the cards showed before: $description', ({ row }) => {
+      const fullRow: Loose = { id: 'r1', ...row }
+      const before = { images: oldMappedImages(fullRow.images), raw: fullRow }
+      expect(getCardImages(mapper(fullRow))).toEqual(legacyImages(before))
+      expect(getCardImages(mapper(fullRow))).toEqual(legacyImages(before, { serviceRaw: true }))
+    })
   })
 
-  it.each(cases)('matches the legacy card expression: $description', ({ input }) => {
-    const item = input as CardItemLike
-    expect(getCardImages(item)).toEqual(legacyImages(input))
-    expect(getCardImages(item)).toEqual(legacyImages(input, { serviceRaw: true }))
+  it('the helper reads only the mapped list', () => {
+    const item = { images: [], raw: { images: ['row.jpg'], imageUrl: 'row-url.jpg' } } as CardItemLike
+    expect(getCardImages(item)).toEqual([])
+    expect(getCardImages({ images: [{ url: 'u.jpg' }, { path: 'p.jpg' }, ''] } as CardItemLike)).toEqual(['u.jpg', 'p.jpg'])
   })
 
   it('returns an empty list for a missing item', () => {

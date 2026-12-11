@@ -193,7 +193,7 @@ const ListingCardBaseComponent = ({
   const glass = glassSupport ?? hookGlass
   const isOwner = isOwnListing(item, user?.id)
   const resolvedType = favoriteTypeForCard(item, favoriteType)
-  const targetId = item?.id || item?.raw?.id
+  const targetId = item?.id
   const { isFavorite: isFav, toggle: toggleFavorite } = useFavoriteToggle(
     resolvedType,
     targetId,
@@ -221,17 +221,14 @@ const ListingCardBaseComponent = ({
   const trimmedLocation = typeof resolvedLocation === 'string' ? resolvedLocation.trim() : ''
   const hasLocation =
     trimmedLocation.length > 0 && trimmedLocation !== 'موقع غير محدد'
-  const rawStatus = status || item?.status || 'ACTIVE'
-  const isActuallySold = isSold || rawStatus === 'SOLD'
+  const listingStatus = status || item?.status || 'ACTIVE'
+  const isActuallySold = isSold || listingStatus === 'SOLD'
 
   const effectiveImageCount: number | null | undefined =
     imageCount === null
       ? null
       : imageCount ??
         item?.imageCount ??
-        item?.raw?.imageCount ??
-        item?._count?.images ??
-        item?.raw?._count?.images ??
         (displayImages.length > 0 ? displayImages.length : undefined)
 
 
@@ -355,17 +352,17 @@ const ListingCardBaseComponent = ({
 
         {/* Badges Overlay */}
         <View style={s.badgesContainer}>
-          {rawStatus === 'SOLD' && (
+          {listingStatus === 'SOLD' && (
             <View style={[s.badge, { backgroundColor: Colors.error }]}>
               <Text style={[s.badgeTxt, { color: Colors.white }]}>مباع</Text>
             </View>
           )}
-          {rawStatus === 'ARCHIVED' && (
+          {listingStatus === 'ARCHIVED' && (
             <View style={[s.badge, { backgroundColor: Colors.textMuted }]}>
               <Text style={[s.badgeTxt, { color: Colors.white }]}>مؤرشف</Text>
             </View>
           )}
-          {rawStatus === 'SUSPENDED' && (
+          {listingStatus === 'SUSPENDED' && (
             <View style={[s.badge, { backgroundColor: Colors.warning }]}>
               <Text style={[s.badgeTxt, { color: Colors.white }]}>معلق</Text>
             </View>

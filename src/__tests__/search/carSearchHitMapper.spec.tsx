@@ -6,7 +6,7 @@
  * ListingCardBase derives from `item` itself) are compared raw vs mapped.
  */
 import React from 'react'
-import { capture, capturedCalls, noop } from '../helpers/cardContractCapture'
+import { capture, capturedCalls, noop, withMappedBasics } from '../helpers/cardContractCapture'
 import { CarCard } from '../../components/cars/CarCard'
 import { mapListingToCard } from '../../utils/mappers'
 import { getListingLocationText } from '../../utils/listingLocation'
@@ -25,10 +25,7 @@ type Row = Record<string, unknown>
 function baseDerivations() {
   const props = capturedCalls[capturedCalls.length - 1] ?? {}
   const item = props.item as Row
-  const raw = item?.raw as Row | undefined
   const shown = (props.displayImages as string[] | undefined) ?? []
-  const itemCount = item?._count as Row | undefined
-  const rawCount = raw?._count as Row | undefined
   return {
     location: (props.location !== undefined ? props.location : getListingLocationText(item)) ?? null,
     status: (props.status as string) || (item?.status as string) || 'ACTIVE',
@@ -36,16 +33,14 @@ function baseDerivations() {
     share:
       (props.shareMessage as string | undefined) ||
       buildListingShareUrl((props.favoriteType as string | undefined) ?? (item?.category as string | undefined), item?.id as string),
+    // ListingCardBase hands the count only to the photo strip, which it draws only when there are photos.
     imageCount:
-      props.imageCount === null
+      props.imageCount === null || shown.length === 0
         ? null
         : (props.imageCount as number | undefined) ??
           (item?.imageCount as number | undefined) ??
-          (raw?.imageCount as number | undefined) ??
-          (itemCount?.images as number | undefined) ??
-          (rawCount?.images as number | undefined) ??
           (shown.length > 0 ? shown.length : null),
-    targetId: (item?.id as string) || (raw?.id as string),
+    targetId: item?.id as string,
     isFavorite: Boolean(item?.isFavorite),
     date: item?.createdAt ? formatDate(item.createdAt as string) : null,
   }
@@ -198,7 +193,7 @@ describe('Stage 1c: car search hits through mapListingToCard', () => {
 
   it.each(Object.keys(SHAPES))('%s: the card looks the same raw and mapped', async (name) => {
     const hit = SHAPES[name]
-    const before = await cardFor(hit)
+    const before = await cardFor(withMappedBasics(hit))
     const after = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as unknown as Row)
     expect(after).toEqual(before)
   })
