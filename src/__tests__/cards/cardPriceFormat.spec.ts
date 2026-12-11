@@ -43,7 +43,7 @@ describe('one card price format (F2a)', () => {
   it('service card price and range get separators', () => {
     const base = { id: 's', title: 't', images: [] }
     expect(getServicePriceLabel({ ...base, price: 1500 })).toBe('من 1,500 ر.ع')
-    expect(getServicePriceLabel({ ...base, price: 1500, raw: { priceTo: 2500 } })).toBe('1,500 - 2,500 ر.ع')
+    expect(getServicePriceLabel({ ...base, price: 1500, priceTo: 2500 })).toBe('1,500 - 2,500 ر.ع')
     expect(getServicePriceLabel(base)).toBe(PRICE_ON_REQUEST)
   })
 

@@ -66,6 +66,18 @@ function asMappedPart(row: Record<string, unknown>) {
   return { ...row, ...lifted }
 }
 
+/** Service fixtures keep their details in `raw`; this lifts them the way mapServiceToCard does. */
+const SERVICE_DETAIL_KEYS = [
+  'providerName', 'providerType', 'serviceType', 'isHomeService', 'workingHoursOpen', 'workingHoursClose', 'priceTo',
+] as const
+function asMappedService(row: Record<string, unknown>) {
+  const raw = (row.raw ?? {}) as Record<string, unknown>
+  const lifted = Object.fromEntries(
+    SERVICE_DETAIL_KEYS.filter((key) => !(key in row) && key in raw).map((key) => [key, raw[key]]),
+  )
+  return { ...row, ...lifted }
+}
+
 describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('CarCard', () => {
     const cars: Record<string, Record<string, unknown>> = {
@@ -306,7 +318,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(services))('%s', async (name) => {
-      expect(await capture(<ServiceCard onPress={noop} fullWidth item={services[name] as never} />)).toMatchSnapshot()
+      expect(await capture(<ServiceCard onPress={noop} fullWidth item={asMappedService(services[name]) as never} />)).toMatchSnapshot()
     })
   })
 })

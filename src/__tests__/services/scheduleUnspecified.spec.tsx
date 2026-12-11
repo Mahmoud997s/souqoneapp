@@ -9,6 +9,7 @@ import { defaultServiceFormData } from '../../store/serviceWizardStore'
 import { WORKING_DAYS_AR } from '../../constants/services'
 import type { ServiceScheduleViewModel } from '../../types/serviceDetailViewModel.types'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
+import { mapServiceToCard } from '../../utils/mappers'
 
 // Mocks
 jest.mock('expo-haptics', () => ({
@@ -221,22 +222,19 @@ describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
 
   describe('ServiceCard', () => {
     it('omits hours pill when working hours are empty / unspecified', async () => {
-      const item: UnifiedCardItem = {
+      const item: UnifiedCardItem = mapServiceToCard({
         id: 'srv-1',
         title: 'خدمة بدون جدول عمل',
-        price: 25,
+        priceFrom: 25,
         currency: 'OMR',
-        governorate: 'مسقط',
         images: [],
-        raw: {
-          serviceType: 'MAINTENANCE',
-          providerName: 'كراج الفلاح',
-          providerType: 'WORKSHOP',
-          workingHoursOpen: null,
-          workingHoursClose: null,
-          workingDays: [],
-        },
-      }
+        serviceType: 'MAINTENANCE',
+        providerName: 'كراج الفلاح',
+        providerType: 'WORKSHOP',
+        workingHoursOpen: null,
+        workingHoursClose: null,
+        workingDays: [],
+      })
 
       const { getByText, queryByText } = await render(
         <ServiceCard item={item} onPress={jest.fn()} />,
@@ -250,22 +248,19 @@ describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
     })
 
     it('displays hours pill when working hours are specified even if days are empty (D-233)', async () => {
-      const item: UnifiedCardItem = {
+      const item: UnifiedCardItem = mapServiceToCard({
         id: 'srv-2',
         title: 'خدمة مع جدول عمل بساعات فقط',
-        price: 40,
+        priceFrom: 40,
         currency: 'OMR',
-        governorate: 'مسقط',
         images: [],
-        raw: {
-          serviceType: 'MAINTENANCE',
-          providerName: 'كراج الفلاح',
-          providerType: 'WORKSHOP',
-          workingHoursOpen: '08:00',
-          workingHoursClose: '18:00',
-          workingDays: [], // Empty days
-        },
-      }
+        serviceType: 'MAINTENANCE',
+        providerName: 'كراج الفلاح',
+        providerType: 'WORKSHOP',
+        workingHoursOpen: '08:00',
+        workingHoursClose: '18:00',
+        workingDays: [], // Empty days
+      })
 
       const { getByText } = await render(
         <ServiceCard item={item} onPress={jest.fn()} />,

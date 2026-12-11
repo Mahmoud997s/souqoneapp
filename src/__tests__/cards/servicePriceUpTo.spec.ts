@@ -38,8 +38,8 @@ describe('service price "حتى Y" when only the highest price is set', () => {
       expect(label({ priceFrom: 10, priceTo: 10 })).toBe('من 10 ر.ع')
     })
 
-    it('a hand-built card item with only raw.priceTo shows "حتى"', () => {
-      const item = { price: undefined, priceText: PRICE_ON_REQUEST, raw: { priceTo: 20 } }
+    it('a card item with only priceTo shows "حتى"', () => {
+      const item = { price: undefined, priceText: PRICE_ON_REQUEST, priceTo: 20 }
       expect(getServicePriceLabel(item as CardItemLike)).toBe('حتى 20 ر.ع')
     })
   })

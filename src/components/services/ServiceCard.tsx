@@ -50,19 +50,17 @@ const ServiceCardComponent = ({
   liquidGlass,
   glassSupport,
 }: ServiceCardProps) => {
-  const rawData = item.raw || {}
-
   const displayImages = getCardImages(item)
-  const providerName = rawData.providerName || ''
-  const providerType = rawData.providerType || ''
-  const isHomeService = rawData.isHomeService || false
-  const serviceType = rawData.serviceType || ''
+  const providerName = item.providerName || ''
+  const providerType = item.providerType || ''
+  const isHomeService = item.isHomeService === true
+  const serviceType = item.serviceType || ''
   const isSellerVerified = getCardSellerVerified(item)
 
   const serviceTypeLabel = SERVICE_TYPE_LABELS[serviceType] || serviceType
   const providerTypeLabel = PROVIDER_TYPE_LABELS[providerType] || providerType
-  const workingHoursOpen = rawData.workingHoursOpen || ''
-  const workingHoursClose = rawData.workingHoursClose || ''
+  const workingHoursOpen = item.workingHoursOpen || ''
+  const workingHoursClose = item.workingHoursClose || ''
 
   const priceLabel = getServicePriceLabel(item)
 
