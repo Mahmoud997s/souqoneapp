@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  type GestureResponderEvent,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
@@ -30,7 +31,7 @@ export interface OperatorCardHeaderProps {
   reviewCount?: number
   actionMenu?: React.ReactNode
   isFavorite?: boolean
-  onToggleFavorite?: (e: any) => void
+  onToggleFavorite?: (e: GestureResponderEvent) => void
   chipsNode?: React.ReactNode
 }
 
@@ -73,13 +74,13 @@ export function OperatorCardHeader({
   const activeEquipmentPhoto = hasEquipmentImages ? images[safeIndex] : null
   const activeDotIndex = hasEquipmentImages ? safeIndex % 3 : 0
 
-  const handlePrevPhoto = (e: any) => {
+  const handlePrevPhoto = (e: GestureResponderEvent) => {
     e.stopPropagation?.()
     if (!hasEquipmentImages) return
     setImageIndex((prev) => (prev - 1 + images.length) % images.length)
   }
 
-  const handleNextPhoto = (e: any) => {
+  const handleNextPhoto = (e: GestureResponderEvent) => {
     e.stopPropagation?.()
     if (!hasEquipmentImages) return
     setImageIndex((prev) => (prev + 1) % images.length)
