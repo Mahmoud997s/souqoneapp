@@ -49,7 +49,7 @@ import { Spacing } from '../../src/constants/spacing';
 import { BusesBottomBar } from '../../src/components/buses/BusesBottomBar';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
-import { Listing } from '../../src/types/listing.types';
+import { UnifiedCardItem } from '../../src/types/unified-card.types';
 
 const DROPDOWN_FILTERS = [
   { id: 'governorate', label: 'المدينة', icon: 'location-outline' },
@@ -70,7 +70,7 @@ export default function BusesBrowseScreen() {
   const insets = useSafeAreaInsets();
   const glassSupport = useGlassSupport();
   const { scrollHandler } = useScrollAwareNav();
-  const listRef = useRef<FlatList<Listing>>(null);
+  const listRef = useRef<FlatList<UnifiedCardItem>>(null);
   const searchParams = useLocalSearchParams<{
     type?: string;
     featured?: string;
@@ -311,7 +311,7 @@ export default function BusesBrowseScreen() {
     ({ item }: { item: (typeof listings)[number] }) => (
       <View style={s.cardWrapper}>
         <BusCard
-          item={item as unknown as Listing}
+          item={item}
           onPress={getItemPressHandler(item.id)}
           fullWidth
           glassSupport={glassSupport}

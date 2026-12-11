@@ -1,5 +1,4 @@
 import type { ContactEntityType } from '../hooks/listing-detail/useListingContact'
-import type { Listing } from './listing.types'
 
 export interface UnifiedCardItem {
   id: string
@@ -39,9 +38,3 @@ export interface UnifiedCardItem {
   href?: string
   createdAt?: string
 }
-
-/**
- * What the car/bus/equipment cards really receive: raw `Listing` rows from the
- * browse pages and horizontal lists, or a mapped `UnifiedCardItem` (public profile).
- */
-export type ListingCardInput = Listing | UnifiedCardItem

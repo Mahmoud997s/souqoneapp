@@ -12,7 +12,7 @@ import {
 } from '../../components/ui/ListingCardBase'
 import { CardImageSwiper } from '../../components/ui/CardImageSwiper'
 import * as gestureSwiperHook from '../../hooks/useGestureSwiper'
-import type { Listing } from '../../types/listing.types'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
@@ -186,7 +186,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
 
       const { rerender } = await render(
         <QueryClientProvider client={qc}>
-          <CarCard item={baseItem as unknown as Listing} onPress={onPress} fullWidth />
+          <CarCard item={baseItem as unknown as UnifiedCardItem} onPress={onPress} fullWidth />
         </QueryClientProvider>
       )
 
@@ -195,7 +195,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
       // Re-render parent with exact same props -> CarCard must skip re-render
       await rerender(
         <QueryClientProvider client={qc}>
-          <CarCard item={baseItem as unknown as Listing} onPress={onPress} fullWidth />
+          <CarCard item={baseItem as unknown as UnifiedCardItem} onPress={onPress} fullWidth />
         </QueryClientProvider>
       )
       expect(renderSpy).toHaveBeenCalledTimes(1)
@@ -204,7 +204,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
       await rerender(
         <QueryClientProvider client={qc}>
           <CarCard
-            item={{ ...baseItem, images: ['https://example.com/1.jpg'] } as unknown as Listing}
+            item={{ ...baseItem, images: ['https://example.com/1.jpg'] } as unknown as UnifiedCardItem}
             onPress={onPress}
             fullWidth
           />
@@ -233,7 +233,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
       const { rerender, getByTestId, queryAllByText, getAllByText, getAllByTestId } = await render(
         <QueryClientProvider client={qc}>
           <CarCard
-            item={baseItem as unknown as Listing}
+            item={baseItem as unknown as UnifiedCardItem}
             onPress={onPress}
             fullWidth
             disableImageSwipe
@@ -262,7 +262,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
       await rerender(
         <QueryClientProvider client={qc}>
           <CarCard
-            item={{ ...baseItem, isFavorite: true } as unknown as Listing}
+            item={{ ...baseItem, isFavorite: true } as unknown as UnifiedCardItem}
             onPress={onPress}
             fullWidth
             disableImageSwipe
@@ -276,7 +276,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
       await rerender(
         <QueryClientProvider client={qc}>
           <CarCard
-            item={{ ...baseItem, isFavorite: true, status: 'SOLD' } as unknown as Listing}
+            item={{ ...baseItem, isFavorite: true, status: 'SOLD' } as unknown as UnifiedCardItem}
             onPress={onPress}
             fullWidth
             disableImageSwipe
@@ -297,7 +297,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
                 isFavorite: true,
                 status: 'SOLD',
                 images: ['https://example.com/b.jpg'],
-              } as unknown as Listing
+              } as unknown as UnifiedCardItem
             }
             onPress={onPress}
             fullWidth
@@ -414,7 +414,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
             {sampleCards.map((item) => (
               <CarCard
                 key={item.id}
-                item={item as unknown as Listing}
+                item={item as unknown as UnifiedCardItem}
                 onPress={noop}
                 fullWidth
                 glassSupport={glassSupport}
@@ -548,7 +548,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
                 {items.map((item) => (
                   <CarCard
                     key={item.id}
-                    item={item as unknown as Listing}
+                    item={item as unknown as UnifiedCardItem}
                     onPress={getItemPressHandler(item.id)}
                     fullWidth
                     disableImageSwipe
@@ -619,7 +619,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
 
         const { getByTestId } = await render(
           <QueryClientProvider client={qc}>
-            <CarCard item={multiImageCar as unknown as Listing} onPress={() => {}} fullWidth />
+            <CarCard item={multiImageCar as unknown as UnifiedCardItem} onPress={() => {}} fullWidth />
           </QueryClientProvider>
         )
 

@@ -1,5 +1,5 @@
 import React from 'react'
-import { ListingCardInput } from '../../types/unified-card.types'
+import { UnifiedCardItem } from '../../types/unified-card.types'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
 import {
   ListingCardBase,
@@ -30,7 +30,7 @@ const BUS_TYPE_NAMES: Record<string, string> = {
 }
 
 export interface BusCardProps {
-  item: ListingCardInput
+  item: UnifiedCardItem
   onPress: () => void
   fullWidth?: boolean
   gridMode?: boolean

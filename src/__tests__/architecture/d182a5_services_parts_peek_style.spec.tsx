@@ -23,7 +23,6 @@ import {
   computeStaticCardBodyHeight,
   computeStaticSkeletonBodyHeight,
 } from '../helpers/cardHeightEstimate'
-import type { Listing } from '../../types/listing.types'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 jest.mock('expo-router', () => ({
@@ -76,7 +75,7 @@ reanimatedModule.FadeInDown = {
 
 let mockLoadingState = false
 
-const sampleCarItem: Listing = {
+const sampleCarItem = {
   id: 'car-peek-1',
   title: 'تويوتا لاندكروزر 2024 فل كامل',
   description: 'بحالة الوكالة',
@@ -100,7 +99,7 @@ const sampleCarItem: Listing = {
     mileage: 12000,
     transmission: 'AUTOMATIC',
   },
-} as unknown as Listing
+} as unknown as UnifiedCardItem
 
 const sampleServiceItem: UnifiedCardItem = {
   id: 'svc-peek-1',

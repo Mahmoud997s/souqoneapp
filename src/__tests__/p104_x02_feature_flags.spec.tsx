@@ -311,21 +311,21 @@ describe('M-033: Premium badge and buses premium section gating', () => {
 
   it('CarCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<CarCard item={premiumListing} onPress={jest.fn()} />)
+    const screen = await render(<CarCard item={premiumListing as unknown as UnifiedCardItem} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })
 
   it('BusCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<BusCard item={premiumListing} onPress={jest.fn()} />)
+    const screen = await render(<BusCard item={premiumListing as unknown as UnifiedCardItem} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })
 
   it('EquipCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<EquipCard item={premiumListing} onPress={jest.fn()} />)
+    const screen = await render(<EquipCard item={premiumListing as unknown as UnifiedCardItem} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })

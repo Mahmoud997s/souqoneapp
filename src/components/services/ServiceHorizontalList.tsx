@@ -13,7 +13,6 @@ import { type GlassSupport } from '../navigation/glassSupport'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 import { StaleDataBanner } from '../listing-detail/StaleDataBanner'
 import { UnifiedCardItem } from '../../types/unified-card.types'
-import { Service } from '../../types/listing.types'
 import {
   CARS_PEEK_GAP,
   CARS_PEEK_IMAGE_HEIGHT,
@@ -26,7 +25,7 @@ const CARD_WIDTH = getPeekCardWidth()
 export interface ServiceHorizontalListProps {
   title: string
   subTitle?: string
-  data: Array<Service | UnifiedCardItem | { id: string; title: string; [key: string]: unknown }>
+  data: UnifiedCardItem[]
   isLoading: boolean
   isError?: boolean
   error?: unknown
@@ -35,7 +34,7 @@ export interface ServiceHorizontalListProps {
   isRefetching?: boolean
   emptyText: string
   onSeeAll: () => void
-  onPressItem: (item: any) => void
+  onPressItem: (item: UnifiedCardItem) => void
   glassSupport?: GlassSupport
 }
 
@@ -56,7 +55,7 @@ export const ServiceHorizontalList = memo(function ServiceHorizontalList({
 }: ServiceHorizontalListProps) {
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل الخدمات') : null
   const renderLoadedItem = useCallback(
-    ({ item }: { item: any }) => (
+    ({ item }: { item: UnifiedCardItem }) => (
       <View style={{ width: CARD_WIDTH }}>
         <ServiceCard
           item={item}

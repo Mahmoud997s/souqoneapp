@@ -2,6 +2,7 @@ import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ServiceHorizontalList } from '../ServiceHorizontalList'
+import type { UnifiedCardItem } from '../../../types/unified-card.types'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -27,7 +28,7 @@ async function renderWithClient(ui: React.ReactElement) {
 }
 
 describe('ServiceHorizontalList Error and Empty States (D-262)', () => {
-  const mockItem = { id: 's1', title: 'فحص كمبيوتر متنقل' }
+  const mockItem: UnifiedCardItem = { id: 's1', title: 'فحص كمبيوتر متنقل', images: [] }
 
   it('renders error state on first-request failure (isError: true, data: []), displays retry and hides empty state', async () => {
     const onRetryMock = jest.fn()
