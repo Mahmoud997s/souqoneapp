@@ -93,7 +93,9 @@ export const formatLocation = (item: any): string => {
     const wilName = item.wilayaRef ? (item.wilayaRef.nameAr || item.wilayaRef.name || '') : '';
     return govName && wilName && govName !== wilName ? `${govName}، ${wilName}` : govName || wilName;
   }
-  return formatOmanLocation(item.governorate, item.region || item.city);
+  const legacy = formatOmanLocation(item.governorate, item.region || item.city);
+  // A wilaya with no governorate relation still names the place; show it when the legacy text is empty.
+  return legacy || (item.wilayaRef ? item.wilayaRef.nameAr || item.wilayaRef.name || '' : '');
 }
 
 // ── Listings (cars + general) ────────────────────────────────────────────────
