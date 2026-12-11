@@ -7,7 +7,7 @@ import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { PriceBadge } from '../ui/PriceBadge'
 import { DetailViewCountItem } from './DetailViewCountItem'
-import { normalizeArabicIndicDigits } from '../../utils/numberFormat'
+import { PRICE_ON_REQUEST, normalizeArabicIndicDigits } from '../../utils/numberFormat'
 import type { PriceView } from '../../types/carDetailViewModel.types'
 import { RTLText } from '../../constants/rtl'
 import { lineHeightFor } from '../../constants/typography'
@@ -92,13 +92,17 @@ export function ListingHeaderBlock({
         {/* Primary price row — hidden for rental listings (rates row covers it) */}
         {!hasRates ? (
           <View style={s.priceRow}>
-            {price.isNegotiable ? (
+            {price.isNegotiable && price.amount > 0 ? (
               <View style={s.negotiableBadge}>
                 <Text style={s.negotiableText}>قابل للتفاوض</Text>
               </View>
             ) : null}
 
-            <PriceBadge price={price.formattedAmount} currency={price.currency} size="lg" />
+            {price.amount > 0 ? (
+              <PriceBadge price={price.formattedAmount} currency={price.currency} size="lg" />
+            ) : (
+              <Text style={s.contactPriceText}>{PRICE_ON_REQUEST}</Text>
+            )}
           </View>
         ) : null}
 
@@ -265,6 +269,13 @@ const s = StyleSheet.create({
     fontFamily: 'Almarai_700Bold',
     fontSize: 11,
     lineHeight: lineHeightFor(11),
+    color: Colors.primary,
+  },
+  contactPriceText: {
+    ...RTLText,
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 18,
+    lineHeight: lineHeightFor(18),
     color: Colors.primary,
   },
   ratesRow: {
