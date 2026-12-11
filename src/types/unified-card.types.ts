@@ -68,6 +68,8 @@ export interface UnifiedCardItem {
   busType?: string
   /** Equipment: hours of use. */
   hoursUsed?: number
+  /** Equipment: equipment type code (EXCAVATOR, LOADER, ...). */
+  equipmentType?: string
   /** Parts: category code (ENGINE, BRAKES, ...). */
   partCategory?: string
   /** Parts: true for an original (agency) part, false for commercial; absent when unknown. */
@@ -93,6 +95,8 @@ export interface UnifiedCardItem {
   isHomeService?: boolean
   workingHoursOpen?: string
   workingHoursClose?: string
+  /** Services: the days the provider works, as the server stores them ('السبت', 'الأحد', ...). */
+  workingDays?: string[]
   /** Operators: role code (DRIVER, OPERATOR, ...). */
   operatorType?: string
   /** Operators: years of experience, when above zero. */

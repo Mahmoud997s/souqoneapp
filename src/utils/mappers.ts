@@ -208,6 +208,7 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     isHomeService: item.isHomeService === true,
     workingHoursOpen: item.workingHoursOpen || undefined,
     workingHoursClose: item.workingHoursClose || undefined,
+    workingDays: workingDaysList(item.workingDays),
     governorate: formatLocation(item),
     images: extractCardImages(item),
     imageCount: extractImageCount(item),
@@ -218,6 +219,13 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     createdAt: item.createdAt,
     raw: item,
   }
+}
+
+/** The service's working days as the server sent them; undefined when it sent none. */
+function workingDaysList(days: unknown): string[] | undefined {
+  if (!Array.isArray(days)) return undefined
+  const list = days.filter((d): d is string => typeof d === 'string' && d.trim() !== '')
+  return list.length > 0 ? list : undefined
 }
 
 function compatibleModelsText(models: unknown): string {
@@ -312,6 +320,7 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     ...resolveSellerFields(item),
     // Specs and status the card shows; the card never reads them from `raw`.
     make: item.make,
+    model: item.model || undefined,
     year: item.year,
     mileage: item.mileage,
     capacity: item.capacity,
@@ -382,6 +391,7 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     model: item.model,
     year: item.year,
     hoursUsed: item.hoursUsed,
+    equipmentType: item.equipmentType || item.details?.equipmentType || undefined,
     status: item.status,
     contactEntityType: 'EQUIPMENT_LISTING',
     condition: item.condition,
