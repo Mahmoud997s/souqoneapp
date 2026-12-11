@@ -51,7 +51,6 @@ import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
-import { Listing } from '../../src/types/listing.types';
 import { navigateToEquipmentForm } from '../../src/components/ui/DraftResumePrompt';
 
 // Constants
@@ -356,7 +355,7 @@ export default function EquipmentBrowseScreen() {
     ({ item }: { item: UnifiedCardItem }) => (
       <View style={s.cardWrapper}>
         <EquipCard
-          item={item as unknown as Listing}
+          item={item}
           onPress={getItemPressHandler(item.id)}
           fullWidth
           maxChips={3}

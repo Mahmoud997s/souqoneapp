@@ -113,7 +113,7 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         },
       }
 
-      const { getByText } = await render(<CarCard item={item} onPress={jest.fn()} />, {
+      const { getByText } = await render(<CarCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -141,7 +141,7 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         },
       }
 
-      const { getByTestId } = await render(<CarCard item={item} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<CarCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -171,7 +171,7 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         },
       }
 
-      const { getByText } = await render(<BusCard item={item} onPress={jest.fn()} />, {
+      const { getByText } = await render(<BusCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -199,7 +199,7 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         },
       }
 
-      const { getByTestId } = await render(<BusCard item={item} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<BusCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -229,7 +229,7 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         },
       }
 
-      const { getByText } = await render(<EquipCard item={item} onPress={jest.fn()} />, {
+      const { getByText } = await render(<EquipCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
@@ -256,7 +256,7 @@ describe('D-176a Card Helper Wiring Tests (Proves Cards Consume Shared Helpers)'
         raw: {},
       }
 
-      const { getByTestId } = await render(<EquipCard item={item} onPress={jest.fn()} />, {
+      const { getByTestId } = await render(<EquipCard item={item as unknown as UnifiedCardItem} onPress={jest.fn()} />, {
         wrapper: createWrapper(),
       })
 
