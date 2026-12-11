@@ -3,8 +3,6 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { render } from '@testing-library/react-native'
 import { ListingBanner } from '../../components/chat/ListingBanner'
-import { buildSearchActiveChips } from '../../screens/search/searchActiveChips'
-import { SEARCH_CONDITION_OPTIONS } from '../../screens/search/components/SearchFiltersSheet'
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
@@ -19,33 +17,7 @@ jest.mock('@expo/vector-icons', () => {
   }
 })
 
-const conditionChip = (condition: string) =>
-  buildSearchActiveChips({ category: 'cars', condition }).find((chip) => chip.key === 'condition')?.label
-
-const optionLabel = (value: string) => SEARCH_CONDITION_OPTIONS.find((option) => option.value === value)?.label
-
-describe('search chips and chat banner read one condition table', () => {
-  it('offers All first, then new, like new and used, in the search filter', () => {
-    expect(SEARCH_CONDITION_OPTIONS).toEqual([
-      { value: 'ALL', label: 'الكل' },
-      { value: 'NEW', label: 'جديد' },
-      { value: 'LIKE_NEW', label: 'شبه جديد' },
-      { value: 'USED', label: 'مستعمل' },
-    ])
-  })
-
-  it.each(['NEW', 'LIKE_NEW', 'USED'])('the %s chip uses the same word as the filter option', (code) => {
-    expect(conditionChip(code)).toBe(`الحالة: ${optionLabel(code)}`)
-  })
-
-  it('shows an unknown code as it came', () => {
-    expect(conditionChip('REFURBISHED')).toBe('الحالة: REFURBISHED')
-  })
-
-  it('does not read object built-ins as a word', () => {
-    expect(conditionChip('toString')).toBe('الحالة: toString')
-  })
-
+describe('the chat banner reads the shared condition table', () => {
   it.each([
     ['NEW', 'جديد'],
     ['LIKE_NEW', 'شبه جديد'],
@@ -77,8 +49,7 @@ describe('search chips and chat banner read one condition table', () => {
     const root = path.resolve(__dirname, '../..')
     const files = [
       'components/chat/ListingBanner.tsx',
-      'screens/search/searchActiveChips.ts',
-      'screens/search/components/SearchFiltersSheet.tsx',
+      'screens/search/searchConditions.ts',
     ]
     for (const rel of files) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8')

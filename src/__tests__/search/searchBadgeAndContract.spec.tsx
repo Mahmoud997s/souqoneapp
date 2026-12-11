@@ -165,6 +165,22 @@ describe('Mobile search params are a subset of the backend DTO (D-451 §4, D-453
     expectWithinDto(sent)
   })
 
+  it('a condition the tab does not have is not sent: like-new on parts', async () => {
+    mockParams = { q: 'فلتر', category: 'parts', condition: 'LIKE_NEW' }
+    await renderScreen()
+    await waitFor(() => expect(searchApi.search).toHaveBeenCalled())
+    const sent = (searchApi.search as jest.Mock).mock.calls.at(-1)[0] as SearchParams
+    expect(sent).not.toHaveProperty('condition')
+  })
+
+  it('refurbished is sent on parts', async () => {
+    mockParams = { q: 'فلتر', category: 'parts', condition: 'REFURBISHED' }
+    await renderScreen()
+    await waitFor(() => expect(searchApi.search).toHaveBeenCalled())
+    const sent = (searchApi.search as jest.Mock).mock.calls.at(-1)[0] as SearchParams
+    expect(sent.condition).toBe('REFURBISHED')
+  })
+
   it('the filters sheet count probe stays inside the DTO whitelist', () => {
     const probe = buildSearchCountProbeParams(
       { minPrice: '5', maxPrice: '50', condition: 'LIKE_NEW', listingType: 'SALE', governorateId: '3', wilayaId: '17' },
