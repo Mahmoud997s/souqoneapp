@@ -1,5 +1,5 @@
 import { CardItemLike, getPartPriceLabel, getServicePriceLabel } from '../../utils/cardItemHelpers'
-import { mapPartToCard } from '../../utils/mappers'
+import { mapPartToCard, mapServiceToCard } from '../../utils/mappers'
 
 type Loose = Record<string, unknown>
 
@@ -61,14 +61,21 @@ const partItemCases: Case[] = [
   { description: 'a price only on raw is ignored', input: { raw: { price: 30 } }, expected: 'تواصل للسعر' },
 ]
 
-const serviceCases: Case[] = [
-  { description: 'single price shows "from"', input: { price: 20, raw: {} }, expected: 'من 20 ر.ع' },
-  { description: 'higher priceTo shows a range', input: { price: 20, raw: { priceTo: 50 } }, expected: '20 - 50 ر.ع' },
-  { description: 'lower priceTo is ignored', input: { price: 20, raw: { priceTo: 10 } }, expected: 'من 20 ر.ع' },
-  { description: 'USD on item', input: { price: 20, currency: 'USD', raw: { priceTo: 50 } }, expected: '20 - 50 $' },
-  { description: 'priceTo on the item itself is ignored', input: { price: 20, priceTo: 50 }, expected: 'من 20 ر.ع' },
+/** Car service rows as the server sends them; the card gets them through mapServiceToCard. */
+const serviceRowCases: Case[] = [
+  { description: 'single price shows "from"', input: { priceFrom: 20 }, expected: 'من 20 ر.ع' },
+  { description: 'higher priceTo shows a range', input: { priceFrom: 20, priceTo: 50 }, expected: '20 - 50 ر.ع' },
+  { description: 'lower priceTo is ignored', input: { priceFrom: 20, priceTo: 10 }, expected: 'من 20 ر.ع' },
+  { description: 'USD row', input: { priceFrom: 20, priceTo: 50, currency: 'USD' }, expected: '20 - 50 $' },
+  { description: 'zero price', input: { priceFrom: 0 }, expected: 'تواصل للسعر' },
+]
+
+/** Card items built by hand: the helper reads only the flat fields. */
+const serviceItemCases: Case[] = [
+  { description: 'priceTo on the item shows a range', input: { price: 20, priceTo: 50 }, expected: '20 - 50 ر.ع' },
   { description: 'zero price falls back to priceText', input: { price: 0, priceText: 'تواصل للسعر' }, expected: 'تواصل للسعر' },
   { description: 'price on raw only is ignored', input: { raw: { price: 30 } }, expected: 'تواصل للسعر' },
+  { description: 'priceTo on raw only is ignored', input: { price: 20, raw: { priceTo: 50 } }, expected: 'من 20 ر.ع' },
 ]
 
 describe('getPartPriceLabel', () => {
@@ -87,11 +94,16 @@ describe('getPartPriceLabel', () => {
 })
 
 describe('getServicePriceLabel', () => {
-  it.each(serviceCases)('$description', ({ input, expected }) => {
-    expect(getServicePriceLabel(input as CardItemLike)).toBe(expected)
+  it.each(serviceRowCases)('server row through the mapper: $description', ({ input, expected }) => {
+    expect(getServicePriceLabel(mapServiceToCard(input))).toBe(expected)
   })
 
-  it.each(serviceCases)('matches the legacy ServiceCard block: $description', ({ input }) => {
-    expect(getServicePriceLabel(input as CardItemLike)).toBe(legacyServicePrice(input))
+  it.each(serviceRowCases)('matches the legacy ServiceCard block that read raw: $description', ({ input }) => {
+    const mapped = mapServiceToCard(input)
+    expect(getServicePriceLabel(mapped)).toBe(legacyServicePrice(mapped as unknown as Loose))
+  })
+
+  it.each(serviceItemCases)('card item: $description', ({ input, expected }) => {
+    expect(getServicePriceLabel(input as CardItemLike)).toBe(expected)
   })
 })

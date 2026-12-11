@@ -70,4 +70,14 @@ export interface UnifiedCardItem {
   warrantyDuration?: string
   /** Parts: vehicle type codes the part fits (CAR, BUS, EQUIPMENT). */
   compatibleVehicleTypes?: string[]
+  /** Services: the highest price, when the provider gave a range or only a top price. */
+  priceTo?: number
+  providerName?: string
+  /** Services: provider type code (WORKSHOP, INDIVIDUAL, MOBILE, COMPANY). */
+  providerType?: string
+  /** Services: service type code (MAINTENANCE, CAR_WASH, ...). */
+  serviceType?: string
+  isHomeService?: boolean
+  workingHoursOpen?: string
+  workingHoursClose?: string
 }

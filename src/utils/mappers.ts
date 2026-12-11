@@ -149,13 +149,21 @@ export function mapListingToCard(item: any): UnifiedCardItem {
 // ── Services ─────────────────────────────────────────────────────────────────
 export function mapServiceToCard(item: any): UnifiedCardItem {
   const price = parsePriceAmount(item.pricePerHour ?? item.price ?? item.priceFrom)
+  const priceTo = parsePriceAmount(item.priceTo)
   return {
     id: item.id,
     title: item.serviceName ?? item.title ?? '',
     price: price > 0 ? price : undefined,
-    priceLabel: price > 0 ? 'ساعة' : undefined,
+    priceTo: priceTo > 0 ? priceTo : undefined,
     priceText: price <= 0 ? PRICE_ON_REQUEST : undefined,
-    currency: 'ر.ع',
+    currency: item.currency ?? 'ر.ع',
+    // Service details the card shows; the card never reads them from `raw`.
+    providerName: item.providerName || undefined,
+    providerType: item.providerType || undefined,
+    serviceType: item.serviceType || undefined,
+    isHomeService: item.isHomeService === true,
+    workingHoursOpen: item.workingHoursOpen || undefined,
+    workingHoursClose: item.workingHoursClose || undefined,
     governorate: formatLocation(item),
     images: extractImages(item.images),
     imageCount: extractImageCount(item),
