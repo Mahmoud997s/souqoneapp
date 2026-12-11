@@ -196,14 +196,14 @@ describe('mapEquipmentDetail', () => {
     expect(result.rental?.deliveryAvailable).toBe(false)
   })
 
-  it('maps SALE listing with price 0 or null to "السعر عند التواصل"', () => {
+  it('maps SALE listing with price 0 or null to "تواصل للسعر"', () => {
     const saleZero = mapEquipmentDetail({ ...baseListing, price: 0 }, { now: fixedNow })
     expect(saleZero.price.amount).toBe(0)
-    expect(saleZero.price.fullPriceLabel).toBe('السعر عند التواصل')
+    expect(saleZero.price.fullPriceLabel).toBe('تواصل للسعر')
 
     const saleNull = mapEquipmentDetail({ ...baseListing, price: null }, { now: fixedNow })
     expect(saleNull.price.amount).toBe(0)
-    expect(saleNull.price.fullPriceLabel).toBe('السعر عند التواصل')
+    expect(saleNull.price.fullPriceLabel).toBe('تواصل للسعر')
   })
 
   it('maps EQUIPMENT_WANTED with budget range, duration, quantity and site details', () => {
@@ -290,7 +290,7 @@ describe('mapEquipmentDetail', () => {
     expect(result.hoursUsed).toBeUndefined()
     expect(result.hoursUsedLabel).toBeUndefined()
     expect(result.keySpecs.some((s) => s.key === 'hoursUsed')).toBe(false)
-    expect(result.price.fullPriceLabel).toBe('السعر عند التواصل')
+    expect(result.price.fullPriceLabel).toBe('تواصل للسعر')
   })
 
   it('handles hoursUsed = 0 vs null properly', () => {

@@ -65,7 +65,7 @@ describe('OperatorRatesCard', () => {
     const rates: OperatorRatesView = {
       currency: 'ر.ع',
       isNegotiable: false,
-      primaryLabel: 'السعر عند التواصل',
+      primaryLabel: 'تواصل للسعر',
       hasAnyRate: false,
     }
 
@@ -74,7 +74,7 @@ describe('OperatorRatesCard', () => {
     expect(screen.getByTestId('operator-rates-empty')).toBeTruthy()
     expect(screen.queryByTestId('operator-daily-rate-row')).toBeNull()
     expect(screen.queryByTestId('operator-hourly-rate-row')).toBeNull()
-    expect(screen.getByText('السعر عند التواصل')).toBeTruthy()
+    expect(screen.getByText('تواصل للسعر')).toBeTruthy()
   })
 
   it('styles daily and hourly rates with Cars-style paleMint + Radius.md badges (D-333b)', async () => {

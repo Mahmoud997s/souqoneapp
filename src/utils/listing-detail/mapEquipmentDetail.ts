@@ -30,7 +30,7 @@ import {
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
-import { currencySymbol, formatPriceAmount } from '../numberFormat'
+import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
 import { stripMarkdown } from './stripMarkdown'
 
 /**
@@ -185,7 +185,7 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
       amount = monthlyRate.amount
       fullPriceLabel = monthlyRate.label
     } else {
-      fullPriceLabel = 'السعر عند التواصل'
+      fullPriceLabel = PRICE_ON_REQUEST
     }
   } else if (raw.listingType === 'EQUIPMENT_WANTED') {
     caption = 'مطلوب معدة'
@@ -200,7 +200,7 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
       fullPriceLabel = formatPriceAmount(amount, currency)
     } else {
       amount = 0
-      fullPriceLabel = 'السعر عند التواصل'
+      fullPriceLabel = PRICE_ON_REQUEST
     }
   }
 

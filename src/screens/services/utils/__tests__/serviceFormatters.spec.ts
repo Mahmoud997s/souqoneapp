@@ -139,8 +139,8 @@ describe('serviceFormatters', () => {
     })
 
     it('returns contact for price when price is 0 or missing', () => {
-      expect(formatServicePrice(0, 0, 0).amountLabel).toBe('تواصل لمعرفة السعر')
-      expect(formatServicePrice(null, null, null).amountLabel).toBe('تواصل لمعرفة السعر')
+      expect(formatServicePrice(0, 0, 0).amountLabel).toBe('تواصل للسعر')
+      expect(formatServicePrice(null, null, null).amountLabel).toBe('تواصل للسعر')
     })
   })
 

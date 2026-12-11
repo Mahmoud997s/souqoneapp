@@ -127,7 +127,7 @@ describe('mapOperatorDetail', () => {
       expect(vm.rates.hasAnyRate).toBe(true)
     })
 
-    it('strictly renders "السعر عند التواصل" and never "0 ر.ع" when neither rate is present or 0', () => {
+    it('strictly renders "تواصل للسعر" and never "0 ر.ع" when neither rate is present or 0', () => {
       const vm = mapOperatorDetail({
         ...baseApiData,
         dailyRate: 0,
@@ -136,7 +136,7 @@ describe('mapOperatorDetail', () => {
 
       expect(vm.rates.dailyRate).toBeUndefined()
       expect(vm.rates.hourlyRate).toBeUndefined()
-      expect(vm.rates.primaryLabel).toBe('السعر عند التواصل')
+      expect(vm.rates.primaryLabel).toBe('تواصل للسعر')
       expect(vm.rates.hasAnyRate).toBe(false)
     })
 
@@ -228,7 +228,7 @@ describe('mapOperatorDetail', () => {
       expect(vm.operatorTypeLabel).toBe('سائق')
       expect(vm.equipmentTypes).toEqual([])
       expect(vm.certifications).toEqual([])
-      expect(vm.rates.primaryLabel).toBe('السعر عند التواصل')
+      expect(vm.rates.primaryLabel).toBe('تواصل للسعر')
       expect(vm.location.fullLocationText).toBe('سلطنة عُمان')
       expect(vm.location.hasCoordinates).toBe(false)
     })
