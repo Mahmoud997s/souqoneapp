@@ -69,8 +69,8 @@ describe('cards add the premium badge last', () => {
     ['CarCard', () => capture(<CarCard item={premiumSale as never} onPress={noop} />)],
     ['BusCard', () => capture(<BusCard item={{ ...premiumSale, listingType: 'BUS_SALE' } as never} onPress={noop} />)],
     ['EquipCard', () => capture(<EquipCard item={{ ...premiumSale, listingType: 'EQUIPMENT_SALE' } as never} onPress={noop} />)],
-    ['PartCard (item flag)', () => capture(<PartCard item={premiumSale} onPress={noop} />)],
-    ['PartCard (raw flag)', () => capture(<PartCard item={{ ...premiumSale, isPremium: false, raw: { isPremium: true } }} onPress={noop} />)],
+    ['PartCard (item flag)', () => capture(<PartCard item={premiumSale as never} onPress={noop} />)],
+    ['PartCard (raw flag)', () => capture(<PartCard item={{ ...premiumSale, isPremium: false, raw: { isPremium: true } } as never} onPress={noop} />)],
   ])('%s', async (_name, render) => {
     await render()
     const badges = lastBadges()

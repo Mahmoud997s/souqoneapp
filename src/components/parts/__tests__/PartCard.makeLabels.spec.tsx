@@ -34,7 +34,7 @@ const baseItem = {
 
 const renderCard = (compatibleMakes: string[]) =>
   render(
-    <PartCard item={{ ...baseItem, compatibleMakes }} onPress={jest.fn()} fullWidth maxChips={6} />,
+    <PartCard item={{ ...baseItem, compatibleMakes } as never} onPress={jest.fn()} fullWidth maxChips={6} />,
     { wrapper }
   )
 

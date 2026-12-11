@@ -112,7 +112,7 @@ export function MyListingOwnerCard({
     case 'part':
       return (
         <PartCard
-          item={item.raw as any}
+          item={item.mapped as any}
           onPress={() => onView(item)}
           fullWidth={fullWidth}
           imageHeight={imageHeight}

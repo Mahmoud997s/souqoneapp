@@ -20,10 +20,12 @@ describe('card item shape (F1b)', () => {
     'src/components/cars/CarCard.tsx',
     'src/components/buses/BusCard.tsx',
     'src/components/cards/EquipCard.tsx',
+    'src/components/parts/PartCard.tsx',
   ])('%s takes a UnifiedCardItem only', (rel) => {
     const src = read(rel)
     expect(src).toMatch(/\n {2}item: UnifiedCardItem\n/)
     expect(src).not.toMatch(/ListingCardInput/)
+    expect(src).not.toMatch(/CardItemLike/)
   })
 
   it.each(['app/buses/browse.tsx', 'app/equipment/browse.tsx'])(
