@@ -37,5 +37,19 @@ jobs:
       - name: Run lint (ESLint)
         run: npm run lint
 
+      - name: Fetch backend contract fixtures (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: souqone/souqOneOm
+          ref: main
+          path: .backend-fixtures
+          sparse-checkout: |
+            apps/api/contract-fixtures/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Point Jest at the backend contract fixtures
+        run: echo "BACKEND_FIXTURES_DIR=$GITHUB_WORKSPACE/.backend-fixtures/apps/api/contract-fixtures/search-hits" >> "$GITHUB_ENV"
+
       - name: Run tests (Jest)
         run: npx jest --ci
