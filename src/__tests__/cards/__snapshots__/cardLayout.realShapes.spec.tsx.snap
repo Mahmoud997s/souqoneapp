@@ -1,0 +1,740 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`card layout map per section and place (frozen) busSaleWithContractNoPhoto / browse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    listing-card-image-placeholder: [bus-outline] | لا توجد صورة",
+  "    listing-card-image-info",
+  "      listing-card-price: 18,000 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "  listing-card-details: باص مع عقد",
+  "    listing-card-pill-wrap-contract: [document-text-outline] | بيع مع عقد تشغيل",
+  "    listing-card-pill-wrap-cap: [people-outline] | 50 مقعد",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2019",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 210,000 كم",
+  "    listing-card-pill-wrap-model: [bus-outline] | Coaster",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) busSaleWithContractNoPhoto / ownInBrowse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    listing-card-image-placeholder: [bus-outline] | لا توجد صورة",
+  "    listing-card-image-info",
+  "      listing-card-price: 18,000 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "    listing-card-share: [share-social-outline]",
+  "  listing-card-details: باص مع عقد",
+  "    listing-card-pill-wrap-contract: [document-text-outline] | بيع مع عقد تشغيل",
+  "    listing-card-pill-wrap-cap: [people-outline] | 50 مقعد",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2019",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 210,000 كم",
+  "    listing-card-pill-wrap-model: [bus-outline] | Coaster",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) busSaleWithContractNoPhoto / owner 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    listing-card-image-placeholder: [bus-outline] | لا توجد صورة",
+  "    listing-card-image-info",
+  "      listing-card-price: 18,000 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "    listing-card-share: [share-social-outline]",
+  "  listing-card-details: باص مع عقد",
+  "    listing-card-pill-wrap-contract: [document-text-outline] | بيع مع عقد تشغيل",
+  "    listing-card-pill-wrap-cap: [people-outline] | 50 مقعد",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2019",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 210,000 كم",
+  "    listing-card-pill-wrap-model: [bus-outline] | Coaster",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "    listing-card-owner-actions-row",
+  "      owner-actions-stub",
+]
+`;
+
+exports[`card layout map per section and place (frozen) busSaleWithContractNoPhoto / search 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    listing-card-image-placeholder: [bus-outline] | لا توجد صورة",
+  "    listing-card-image-info",
+  "      listing-card-price: 18,000 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "  listing-card-details: باص مع عقد",
+  "    listing-card-pill-wrap-contract: [document-text-outline] | بيع مع عقد تشغيل",
+  "    listing-card-pill-wrap-cap: [people-outline] | 50 مقعد",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2019",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 210,000 كم",
+  "    listing-card-pill-wrap-model: [bus-outline] | Coaster",
+  "    listing-card-seller-row",
+  "      listing-card-time: [time-outline] | منذ 3 أيام",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) busSaleWithContractNoPhoto / slider 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    listing-card-image-placeholder: [bus-outline] | لا توجد صورة",
+  "    listing-card-image-info",
+  "      listing-card-price: 18,000 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "  listing-card-details: باص مع عقد",
+  "    listing-card-pill-wrap-contract: [document-text-outline] | بيع مع عقد تشغيل",
+  "    listing-card-pill-wrap-cap: [people-outline] | 50 مقعد",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2019",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 210,000 كم",
+  "    listing-card-pill-wrap-model: [bus-outline] | Coaster",
+  "    listing-card-seller-line: بائع تجريبي | • | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carRentalWithDriver / browse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 12 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، مطرح",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: هيونداي إلنترا",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2022",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 30,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Elantra",
+  "    listing-card-seller-row: سالم | منذ يوم",
+  "      listing-card-seller-initial: س",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carRentalWithDriver / ownInBrowse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 12 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، مطرح",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: هيونداي إلنترا",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2022",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 30,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Elantra",
+  "    listing-card-seller-row: سالم | منذ يوم",
+  "      listing-card-seller-initial: س",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carRentalWithDriver / owner 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-static",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 12 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، مطرح",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: هيونداي إلنترا",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2022",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 30,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Elantra",
+  "    listing-card-seller-row: سالم | منذ يوم",
+  "      listing-card-seller-initial: س",
+  "    listing-card-owner-actions-row",
+  "      owner-actions-stub",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carRentalWithDriver / search 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 12 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، مطرح",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: هيونداي إلنترا",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2022",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 30,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Elantra",
+  "    listing-card-seller-row",
+  "      listing-card-time: [time-outline] | منذ يوم",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carRentalWithDriver / slider 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 12 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، مطرح",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: هيونداي إلنترا",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2022",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 30,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Elantra",
+  "    listing-card-seller-line: سالم | • | منذ يوم",
+  "      listing-card-seller-initial: س",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carSaleNegotiable / browse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 12,500 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 3",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-used: مستعمل",
+  "  listing-card-details: تويوتا لاندكروزر",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2021",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 64,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Land Cruiser",
+  "    listing-card-seller-row: بائع تجريبي | منذ أسبوع",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carSaleNegotiable / ownInBrowse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 12,500 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 3",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-used: مستعمل",
+  "  listing-card-details: تويوتا لاندكروزر",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2021",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 64,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Land Cruiser",
+  "    listing-card-seller-row: بائع تجريبي | منذ أسبوع",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carSaleNegotiable / owner 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-static",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 12,500 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 3",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-used: مستعمل",
+  "  listing-card-details: تويوتا لاندكروزر",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2021",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 64,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Land Cruiser",
+  "    listing-card-seller-row: بائع تجريبي | منذ أسبوع",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "    listing-card-owner-actions-row",
+  "      owner-actions-stub",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carSaleNegotiable / search 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 12,500 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 3",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-used: مستعمل",
+  "  listing-card-details: تويوتا لاندكروزر",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2021",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 64,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Land Cruiser",
+  "    listing-card-seller-row",
+  "      listing-card-time: [time-outline] | منذ أسبوع",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) carSaleNegotiable / slider 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 12,500 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 3",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-used: مستعمل",
+  "  listing-card-details: تويوتا لاندكروزر",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2021",
+  "    listing-card-pill-wrap-mileage: [speedometer-outline] | 64,000 كم",
+  "    listing-card-pill-wrap-trans: [car-shift-pattern] | أوتوماتيك",
+  "    listing-card-pill-wrap-model: [car-outline] | Land Cruiser",
+  "    listing-card-seller-line: بائع تجريبي | • | منذ أسبوع",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) equipRentWithOperator / browse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 95 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: حفار CAT 320 2018",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق/مشغل",
+  "    listing-card-pill-wrap-type: [construct-outline] | حفار",
+  "    listing-card-pill-wrap-make: [pricetag-outline] | CAT",
+  "    listing-card-pill-wrap-model: [cube-outline] | 320",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2018",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) equipRentWithOperator / ownInBrowse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 95 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: حفار CAT 320 2018",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق/مشغل",
+  "    listing-card-pill-wrap-type: [construct-outline] | حفار",
+  "    listing-card-pill-wrap-make: [pricetag-outline] | CAT",
+  "    listing-card-pill-wrap-model: [cube-outline] | 320",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2018",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) equipRentWithOperator / owner 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-static",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 95 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: حفار CAT 320 2018",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق/مشغل",
+  "    listing-card-pill-wrap-type: [construct-outline] | حفار",
+  "    listing-card-pill-wrap-make: [pricetag-outline] | CAT",
+  "    listing-card-pill-wrap-model: [cube-outline] | 320",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2018",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "    listing-card-owner-actions-row",
+  "      owner-actions-stub",
+]
+`;
+
+exports[`card layout map per section and place (frozen) equipRentWithOperator / search 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 95 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: حفار CAT 320 2018",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق/مشغل",
+  "    listing-card-pill-wrap-type: [construct-outline] | حفار",
+  "    listing-card-pill-wrap-make: [pricetag-outline] | CAT",
+  "    listing-card-pill-wrap-model: [cube-outline] | 320",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2018",
+  "    listing-card-seller-row",
+  "      listing-card-time: [time-outline] | منذ 3 أيام",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) equipRentWithOperator / slider 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 95 ر.ع / يوم",
+  "      listing-card-location-row: [location-outline] | مسقط، السيب",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-rental: إيجار",
+  "  listing-card-details: حفار CAT 320 2018",
+  "    listing-card-pill-wrap-driver: [person-outline] | مع سائق/مشغل",
+  "    listing-card-pill-wrap-type: [construct-outline] | حفار",
+  "    listing-card-pill-wrap-make: [pricetag-outline] | CAT",
+  "    listing-card-pill-wrap-model: [cube-outline] | 320",
+  "    listing-card-pill-wrap-year: [calendar-outline] | 2018",
+  "    listing-card-seller-line: بائع تجريبي | • | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) partNew / browse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 8 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-new: جديد",
+  "  listing-card-details: فلتر زيت",
+  "    listing-card-pill-wrap-orig: [shield-checkmark-outline] | أصلي وكالة",
+  "    listing-card-pill-wrap-cat: [grid-outline] | محرك وملحقاته",
+  "    listing-card-pill-wrap-partNo: [barcode-outline] | 04152-YZZA1",
+  "    listing-card-pill-wrap-vehTypes: [construct-outline] | سيارات، باصات",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) partNew / ownInBrowse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 8 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-new: جديد",
+  "  listing-card-details: فلتر زيت",
+  "    listing-card-pill-wrap-orig: [shield-checkmark-outline] | أصلي وكالة",
+  "    listing-card-pill-wrap-cat: [grid-outline] | محرك وملحقاته",
+  "    listing-card-pill-wrap-partNo: [barcode-outline] | 04152-YZZA1",
+  "    listing-card-pill-wrap-vehTypes: [construct-outline] | سيارات، باصات",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) partNew / owner 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-static",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 8 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-new: جديد",
+  "  listing-card-details: فلتر زيت",
+  "    listing-card-pill-wrap-orig: [shield-checkmark-outline] | أصلي وكالة",
+  "    listing-card-pill-wrap-cat: [grid-outline] | محرك وملحقاته",
+  "    listing-card-pill-wrap-partNo: [barcode-outline] | 04152-YZZA1",
+  "    listing-card-pill-wrap-vehTypes: [construct-outline] | سيارات، باصات",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "    listing-card-owner-actions-row",
+  "      owner-actions-stub",
+]
+`;
+
+exports[`card layout map per section and place (frozen) partNew / search 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 8 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-new: جديد",
+  "  listing-card-details: فلتر زيت",
+  "    listing-card-pill-wrap-orig: [shield-checkmark-outline] | أصلي وكالة",
+  "    listing-card-pill-wrap-cat: [grid-outline] | محرك وملحقاته",
+  "    listing-card-pill-wrap-partNo: [barcode-outline] | 04152-YZZA1",
+  "    listing-card-pill-wrap-vehTypes: [construct-outline] | سيارات، باصات",
+  "    listing-card-seller-row",
+  "      listing-card-time: [time-outline] | منذ 3 أيام",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) partNew / slider 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-swipeable",
+  "      listing-card-image-shade",
+  "      card-image-swiper-dots",
+  "    listing-card-image-info",
+  "      listing-card-price: 8 ر.ع",
+  "      listing-card-negotiable: قابل للتفاوض",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 2",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-new: جديد",
+  "  listing-card-details: فلتر زيت",
+  "    listing-card-pill-wrap-orig: [shield-checkmark-outline] | أصلي وكالة",
+  "    listing-card-pill-wrap-cat: [grid-outline] | محرك وملحقاته",
+  "    listing-card-pill-wrap-partNo: [barcode-outline] | 04152-YZZA1",
+  "    listing-card-pill-wrap-vehTypes: [construct-outline] | سيارات، باصات",
+  "    listing-card-seller-line: بائع تجريبي | • | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) serviceHomeRange / browse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 10 - 25 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-home: خدمة متنقلة",
+  "  listing-card-details: صيانة مكيفات",
+  "    listing-card-pill-wrap-openNow: [time-outline] | متاح الآن",
+  "    listing-card-pill-wrap-type: [build-outline] | صيانة وميكانيكا",
+  "    listing-card-pill-wrap-providerType: [person-outline] | ورشة",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) serviceHomeRange / ownInBrowse 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 10 - 25 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-home: خدمة متنقلة",
+  "  listing-card-details: صيانة مكيفات",
+  "    listing-card-pill-wrap-openNow: [time-outline] | متاح الآن",
+  "    listing-card-pill-wrap-type: [build-outline] | صيانة وميكانيكا",
+  "    listing-card-pill-wrap-providerType: [person-outline] | ورشة",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
+
+exports[`card layout map per section and place (frozen) serviceHomeRange / owner 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-static",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 10 - 25 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-badge-home: خدمة متنقلة",
+  "  listing-card-details: صيانة مكيفات",
+  "    listing-card-pill-wrap-openNow: [time-outline] | متاح الآن",
+  "    listing-card-pill-wrap-type: [build-outline] | صيانة وميكانيكا",
+  "    listing-card-pill-wrap-providerType: [person-outline] | ورشة",
+  "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+  "    listing-card-owner-actions-row",
+  "      owner-actions-stub",
+]
+`;
+
+exports[`card layout map per section and place (frozen) serviceHomeRange / search 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 10 - 25 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-home: خدمة متنقلة",
+  "  listing-card-details: صيانة مكيفات",
+  "    listing-card-pill-wrap-openNow: [time-outline] | متاح الآن",
+  "    listing-card-pill-wrap-type: [build-outline] | صيانة وميكانيكا",
+  "    listing-card-pill-wrap-providerType: [person-outline] | ورشة",
+  "    listing-card-seller-row",
+  "      listing-card-time: [time-outline] | منذ 3 أيام",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+]
+`;
+
+exports[`card layout map per section and place (frozen) serviceHomeRange / slider 1`] = `
+[
+  "listing-card-root",
+  "  listing-card-image-container",
+  "    card-image-single",
+  "      listing-card-image-shade",
+  "    listing-card-image-info",
+  "      listing-card-price: 10 - 25 ر.ع",
+  "      listing-card-location-row: [location-outline] | مسقط",
+  "      card-image-count-badge: [images-outline] | 1",
+  "    listing-card-share: [share-social-outline]",
+  "    listing-card-favorite: [heart-outline]",
+  "    listing-card-badge-home: خدمة متنقلة",
+  "  listing-card-details: صيانة مكيفات",
+  "    listing-card-pill-wrap-openNow: [time-outline] | متاح الآن",
+  "    listing-card-pill-wrap-type: [build-outline] | صيانة وميكانيكا",
+  "    listing-card-pill-wrap-providerType: [person-outline] | ورشة",
+  "    listing-card-seller-line: بائع تجريبي | • | منذ 3 أيام",
+  "      listing-card-seller-photo",
+  "      verified-badge-3d-image",
+]
+`;
