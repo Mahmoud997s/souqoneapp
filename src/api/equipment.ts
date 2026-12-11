@@ -2,6 +2,7 @@ import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
 import { EquipmentListing, OperatorListing } from '../types/equipment.types'
 import { PaginatedResponse } from '../types/api.types'
+import { PaginatedResult } from '../types/my-listings.types'
 import { EquipmentDetailApi, EquipmentSimilarItemApi } from '../types/equipmentDetailApi.types'
 
 export interface EquipmentStatusUpdatePayload {
@@ -21,7 +22,8 @@ export const equipmentApi = {
     apiClient.get<EquipmentDetailApi>(`/equipment/${id}`, config),
   getSimilar: (id: string, limit = 8) =>
     apiClient.get<EquipmentSimilarItemApi[]>(`/equipment/${id}/similar`, { params: { limit } }),
-  getMy: () => apiClient.get<EquipmentListing[]>('/equipment/my'),
+  getMy: (params?: { page?: number; limit?: number }) =>
+    apiClient.get<PaginatedResult<EquipmentListing>>('/equipment/my', { params }),
   create: (data: Partial<EquipmentListing>) => apiClient.post<EquipmentListing>('/equipment', data),
   update: (id: string, data: EquipmentUpdatePayload | EquipmentStatusUpdatePayload) =>
     apiClient.patch<EquipmentListing>(`/equipment/${id}`, data),

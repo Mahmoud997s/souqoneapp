@@ -2,7 +2,7 @@ import { useMemo, useCallback } from 'react'
 import { useMyCarsInfinite } from './queries/useMyCarsInfinite'
 import { useMyBusesInfinite } from './queries/useMyBusesInfinite'
 import { useMyServicesInfinite } from './queries/useMyServicesInfinite'
-import { useMyEquipment } from './queries/useMyEquipment'
+import { useMyEquipmentInfinite } from './queries/useMyEquipmentInfinite'
 import { useMyParts } from './queries/useMyParts'
 import { normalizeAndMerge, extractArray } from '../utils/normalizeAndMerge'
 import { MyListingItem } from '../types/my-listings.types'
@@ -27,7 +27,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
   const cars = useMyCarsInfinite()
   const buses = useMyBusesInfinite()
   const services = useMyServicesInfinite()
-  const equipment = useMyEquipment()
+  const equipment = useMyEquipmentInfinite()
   const parts = useMyParts()
 
   const items = useMemo(() => {
@@ -36,7 +36,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
       buses: extractPagesItems(buses.data?.pages),
       services: extractPagesItems(services.data?.pages),
       jobs: [],
-      equipment: equipment.data,
+      equipment: extractPagesItems(equipment.data?.pages),
       operators: [],
       parts: parts.data,
     })
@@ -89,22 +89,24 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
     if (activeCategory === 'cars') return cars.isFetchingNextPage
     if (activeCategory === 'buses') return buses.isFetchingNextPage
     if (activeCategory === 'services') return services.isFetchingNextPage
+    if (activeCategory === 'equipment') return equipment.isFetchingNextPage
     if (activeCategory === 'all') {
-      return cars.isFetchingNextPage || buses.isFetchingNextPage || services.isFetchingNextPage
+      return cars.isFetchingNextPage || buses.isFetchingNextPage || services.isFetchingNextPage || equipment.isFetchingNextPage
     }
     return false
-  }, [activeCategory, cars.isFetchingNextPage, buses.isFetchingNextPage, services.isFetchingNextPage])
+  }, [activeCategory, cars.isFetchingNextPage, buses.isFetchingNextPage, services.isFetchingNextPage, equipment.isFetchingNextPage])
 
   // Isolate has next page to only the active category tab
   const hasNextPage = useMemo(() => {
     if (activeCategory === 'cars') return Boolean(cars.hasNextPage)
     if (activeCategory === 'buses') return Boolean(buses.hasNextPage)
     if (activeCategory === 'services') return Boolean(services.hasNextPage)
+    if (activeCategory === 'equipment') return Boolean(equipment.hasNextPage)
     if (activeCategory === 'all') {
-      return Boolean(cars.hasNextPage || buses.hasNextPage || services.hasNextPage)
+      return Boolean(cars.hasNextPage || buses.hasNextPage || services.hasNextPage || equipment.hasNextPage)
     }
     return false
-  }, [activeCategory, cars.hasNextPage, buses.hasNextPage, services.hasNextPage])
+  }, [activeCategory, cars.hasNextPage, buses.hasNextPage, services.hasNextPage, equipment.hasNextPage])
 
   const fetchNextPage = useCallback(() => {
     if ((activeCategory === 'cars' || activeCategory === 'all') && cars.hasNextPage && !cars.isFetchingNextPage) {
@@ -116,11 +118,15 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
     if ((activeCategory === 'services' || activeCategory === 'all') && services.hasNextPage && !services.isFetchingNextPage) {
       services.fetchNextPage()
     }
+    if ((activeCategory === 'equipment' || activeCategory === 'all') && equipment.hasNextPage && !equipment.isFetchingNextPage) {
+      equipment.fetchNextPage()
+    }
   }, [
     activeCategory,
     cars.hasNextPage, cars.isFetchingNextPage, cars.fetchNextPage,
     buses.hasNextPage, buses.isFetchingNextPage, buses.fetchNextPage,
     services.hasNextPage, services.isFetchingNextPage, services.fetchNextPage,
+    equipment.hasNextPage, equipment.isFetchingNextPage, equipment.fetchNextPage,
   ])
 
   const refetch = useCallback(async () => {
