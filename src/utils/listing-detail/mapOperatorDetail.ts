@@ -18,7 +18,7 @@ import {
   EQUIPMENT_TYPES,
 } from '../equipment-mappers'
 import { normalizeOperatorEquipmentType } from '../../constants/operators'
-import { currencySymbol } from '../numberFormat'
+import { PRICE_ON_REQUEST, currencySymbol } from '../numberFormat'
 import {
   formatMemberSince,
   formatNumberWestern,
@@ -90,7 +90,7 @@ function mapSeller(user?: OperatorDetailApiSeller | null): SellerView {
  * Maps rates view:
  * - daily rate is primary
  * - hourly rate is secondary
- * - strictly avoids "0 ر.ع" (uses "السعر عند التواصل" when no rate is present)
+ * - strictly avoids "0 ر.ع" (uses PRICE_ON_REQUEST when no rate is present)
  */
 function mapRates(raw: OperatorDetailApi): OperatorRatesView {
   const currency = currencySymbol(raw.currency)
@@ -106,7 +106,7 @@ function mapRates(raw: OperatorDetailApi): OperatorRatesView {
 
   const hasAnyRate = Boolean(dailyRate !== undefined || hourlyRate !== undefined)
 
-  let primaryLabel = 'السعر عند التواصل'
+  let primaryLabel = PRICE_ON_REQUEST
   if (dailyRateFormatted && hourlyRateFormatted) {
     primaryLabel = `${dailyRateFormatted} • ${hourlyRateFormatted}`
   } else if (dailyRateFormatted) {

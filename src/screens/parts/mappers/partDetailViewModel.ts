@@ -21,7 +21,7 @@ import {
   parseDecimal,
 } from '../../../utils/listing-detail/formatters'
 import { stripMarkdown } from '../../../utils/listing-detail/stripMarkdown'
-import { currencySymbol, formatPriceAmount } from '../../../utils/numberFormat'
+import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../../../utils/numberFormat'
 import { resolveMakes, type MakeCatalog } from '../../../utils/partMakes'
 
 const COND_LABELS: Record<string, string> = {
@@ -240,7 +240,7 @@ export function mapPartDetailViewModel(
     amount,
     formattedAmount: formatNumberWestern(amount),
     currency: currencySymbol(raw.currency),
-    fullPriceLabel: amount > 0 ? formatPriceAmount(amount, raw.currency) : 'تواصل للسعر',
+    fullPriceLabel: amount > 0 ? formatPriceAmount(amount, raw.currency) : PRICE_ON_REQUEST,
     isNegotiable: isPriceNegotiable,
     listingType: 'SALE',
   }

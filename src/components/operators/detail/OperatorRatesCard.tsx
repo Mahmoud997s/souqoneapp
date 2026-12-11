@@ -7,6 +7,7 @@ import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
 import { RTLText } from '../../../constants/rtl'
 import { lineHeightFor } from '../../../constants/typography'
+import { PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { OperatorRatesView } from '../../../types/operatorDetailViewModel.types'
 
 export interface OperatorRatesCardProps {
@@ -20,7 +21,7 @@ export interface OperatorRatesCardProps {
  * - Daily rate row (primary) when dailyRateFormatted is present
  * - Hourly rate row (secondary) when hourlyRateFormatted is present
  * - Negotiable notice note
- * - Fallback: 'السعر عند التواصل' when hasAnyRate is false
+ * - Fallback: PRICE_ON_REQUEST when hasAnyRate is false
  */
 export function OperatorRatesCard({ rates }: OperatorRatesCardProps) {
   const hasDaily = Boolean(rates.dailyRateFormatted)
@@ -36,7 +37,7 @@ export function OperatorRatesCard({ rates }: OperatorRatesCardProps) {
         <View style={s.noRateRow} testID="operator-rates-empty">
           <Ionicons name="pricetag-outline" size={18} color={Colors.textMuted} />
           <Text style={s.noRateText} maxFontSizeMultiplier={1.3}>
-            السعر عند التواصل
+            {PRICE_ON_REQUEST}
           </Text>
         </View>
       )}

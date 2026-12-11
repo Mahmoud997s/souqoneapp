@@ -1,5 +1,5 @@
 import { WORKING_DAYS_AR } from '../../../constants/services'
-import { currencySymbol } from '../../../utils/numberFormat'
+import { PRICE_ON_REQUEST, currencySymbol } from '../../../utils/numberFormat'
 import type {
   ServicePriceViewModel,
   ServiceWebsiteViewModel,
@@ -235,7 +235,7 @@ export function formatServicePrice(
 
   // 3. Fallback: contact for price
   return {
-    amountLabel: 'تواصل لمعرفة السعر',
+    amountLabel: PRICE_ON_REQUEST,
     typeLabel: undefined,
     isRange: false,
   }

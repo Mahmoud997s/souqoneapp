@@ -8,7 +8,7 @@ import { RTLText } from '../../../constants/rtl'
 import { lineHeightFor } from '../../../constants/typography'
 import { PriceBadge } from '../../ui/PriceBadge'
 import { DetailViewCountItem } from '../../listing-detail/DetailViewCountItem'
-import { normalizeArabicIndicDigits } from '../../../utils/numberFormat'
+import { PRICE_ON_REQUEST, normalizeArabicIndicDigits } from '../../../utils/numberFormat'
 import { EquipmentOperatorBadge } from './EquipmentOperatorBadge'
 import type { PriceView } from '../../../types/listingDetail.types'
 import type { EquipmentOperatorBadge as EquipmentOperatorBadgeType } from '../../../types/equipmentDetailViewModel.types'
@@ -120,7 +120,7 @@ export function EquipmentHeaderBlock({
                 <PriceBadge price={price.formattedAmount} currency={price.currency} size="lg" />
               ) : (
                 <Text style={s.contactPriceText} maxFontSizeMultiplier={1.3}>
-                  {price.fullPriceLabel || 'السعر عند التواصل'}
+                  {price.fullPriceLabel || PRICE_ON_REQUEST}
                 </Text>
               )}
             </View>

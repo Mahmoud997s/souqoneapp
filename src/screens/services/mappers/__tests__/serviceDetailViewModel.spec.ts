@@ -148,7 +148,7 @@ describe('mapServiceDetailViewModel', () => {
     expect(vm.isHomeService).toBe(false)
     expect(vm.homeServiceLabel).toBeUndefined()
     expect(vm.specializations).toEqual([])
-    expect(vm.price.amountLabel).toBe('تواصل لمعرفة السعر')
+    expect(vm.price.amountLabel).toBe('تواصل للسعر')
     expect(vm.workingSchedule.hasSchedule).toBe(false)
     expect(vm.location.fullLocationText).toBe('عُمان')
     expect(vm.location.hasCoordinates).toBe(false)
