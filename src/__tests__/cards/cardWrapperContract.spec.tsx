@@ -204,6 +204,8 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         id: 'e6', title: 'إيجار', price: 150, priceLabel: 'يوم', currency: 'OMR', listingType: 'EQUIPMENT_RENT',
         images: img(1), raw: { make: 'Hitachi' },
       },
+      // Hand-made item: a real wanted row always gets its price line (the budget) from
+      // mapEquipmentToCard as priceText, so the card never reads the budget itself.
       wantedWithPriceAndBudget: {
         id: 'e11', title: 'مطلوب', price: 1, currency: 'USD', listingType: 'EQUIPMENT_WANTED', images: [],
         raw: { budgetMax: 7000 },

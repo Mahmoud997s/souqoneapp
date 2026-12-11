@@ -16,13 +16,6 @@ export type CardItemLike =
       [key: string]: unknown
     }
 
-function resolveRawPayload(item: CardItemLike): CardRawPayload {
-  if ('raw' in item && item.raw && typeof item.raw === 'object') {
-    return item.raw
-  }
-  return item as CardRawPayload
-}
-
 /**
  * Whether the price is negotiable, as the mapper set it on the card item.
  * The server row is not read: a missing flag stays unknown.
@@ -64,42 +57,35 @@ export function getCardImages(item: CardItemLike | null | undefined): string[] {
 export interface VehiclePriceOptions {
   /** The card treats this listing as a rental (each card has its own rental listing types). */
   isRental: boolean
-  /** `EQUIPMENT_WANTED` on CarCard and EquipCard; BusCard never shows a budget. */
-  isWanted?: boolean
 }
 
 /**
- * Price line shared by CarCard, BusCard and EquipCard.
- * Keeps the exact runtime precedence of the inline block it replaced:
- * `priceText`, then PRICE_ON_REQUEST, then the first price found, with the rental
- * suffix or the wanted budget on top. The currency is read from the item only.
+ * Price line shared by CarCard, BusCard and EquipCard. Reads only the mapped card fields.
+ * `priceText` wins (the mapper sets it for "on request" and for a wanted budget), then the
+ * price with the rental period: the mapper's `priceLabel`, else the daily price, else the
+ * monthly price. The currency is read from the item only.
  */
-export function getVehiclePriceLabel(
-  item: CardItemLike,
-  { isRental, isWanted = false }: VehiclePriceOptions,
-): string {
+export function getVehiclePriceLabel(item: CardItemLike, { isRental }: VehiclePriceOptions): string {
   const fields = item as Record<string, unknown>
   if (fields.priceText) return String(fields.priceText)
 
-  const raw = resolveRawPayload(item) as Record<string, unknown>
-  if (!fields.price && !raw.price && !raw.dailyPrice && !raw.monthlyPrice) return PRICE_ON_REQUEST
+  const amount = fields.price || fields.dailyPrice || fields.monthlyPrice
+  if (!amount) return PRICE_ON_REQUEST
 
-  const withCurrency = (amount: unknown) => formatPriceAmount(amount, fields.currency)
-  const base = withCurrency(fields.price || raw.price || raw.dailyPrice || raw.monthlyPrice || raw.budgetMax)
+  const withCurrency = (value: unknown) => formatPriceAmount(value, fields.currency)
+  const base = withCurrency(amount)
 
   if (isRental) {
     if (fields.priceLabel) return `${base} / ${String(fields.priceLabel)}`
-    if (raw.dailyPrice) return `${withCurrency(raw.dailyPrice)} / يوم`
-    if (raw.monthlyPrice) return `${withCurrency(raw.monthlyPrice)} / شهر`
-    return base
+    if (fields.dailyPrice) return `${withCurrency(fields.dailyPrice)} / يوم`
+    if (fields.monthlyPrice) return `${withCurrency(fields.monthlyPrice)} / شهر`
   }
-  if (isWanted && raw.budgetMax) return `الميزانية: ${withCurrency(raw.budgetMax)}`
   return base
 }
 
 /**
- * Price line for PartCard. Unlike the vehicle cards, a real price beats `priceText`,
- * and the raw price and currency beat the item's.
+ * Price line for PartCard. Unlike the vehicle cards, a real price beats `priceText`.
+ * Reads only the mapped price and currency.
  */
 export function getPartPriceLabel(item: CardItemLike): string {
   const fields = item as Record<string, unknown>

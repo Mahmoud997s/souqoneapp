@@ -6,6 +6,7 @@
  */
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
+import { parsePriceAmount } from '../../utils/numberFormat'
 
 export const capturedCalls: Record<string, unknown>[] = []
 
@@ -63,7 +64,9 @@ function nonEmpty(value: unknown): unknown[] | undefined {
  * cards read only that, so this lifts them by the rule the cards used to apply themselves:
  * the item list, then the row list, then the single `imageUrl` or `image`; the seller flag from the
  * item, then the row, its `user`, its `seller`; the negotiable flag from the item, then the row;
- * the photo total from `imageCount`, then `_count.images`, on the item, then the row.
+ * the photo total from `imageCount`, then `_count.images`, on the item, then the row; the daily
+ * and monthly rental prices from the item, then the row, kept only when above zero, as the
+ * vehicle mappers do.
  */
 export function withMappedBasics(item: Row): Row {
   const row = (item.raw && typeof item.raw === 'object' ? item.raw : item) as Row
@@ -79,5 +82,9 @@ export function withMappedBasics(item: Row): Row {
   const total = (value: unknown) => (value as { images?: number } | undefined)?.images
   const imageCount = item.imageCount ?? row.imageCount ?? total(item._count) ?? total(row._count)
   if (imageCount !== undefined) lifted.imageCount = imageCount
+  for (const key of ['dailyPrice', 'monthlyPrice']) {
+    const amount = parsePriceAmount(item[key] ?? row[key])
+    if (amount > 0) lifted[key] = amount
+  }
   return { ...item, ...lifted }
 }

@@ -58,10 +58,7 @@ const EquipCardComponent = ({
   const isSale = listingTypeStr === 'SALE' || listingTypeStr === 'EQUIPMENT_SALE'
   const isSellerVerified = getCardSellerVerified(item)
 
-  const priceLabel = getVehiclePriceLabel(item, {
-    isRental,
-    isWanted: listingTypeStr === 'EQUIPMENT_WANTED',
-  })
+  const priceLabel = getVehiclePriceLabel(item, { isRental })
 
   // Specs
   const { make, model, hoursUsed: hoursUsedData, condition: eqCondition } = item
