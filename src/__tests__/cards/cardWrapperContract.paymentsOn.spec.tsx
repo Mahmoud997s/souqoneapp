@@ -52,7 +52,7 @@ describe('card wrapper → ListingCardBase contract with payments enabled (froze
   it('PartCard premium', async () => {
     const item = {
       id: 'p1', title: 'مميزة', price: 50, currency: 'OMR', isPremium: true, images: img(1),
-      raw: { partCategory: 'BRAKES', condition: 'NEW' },
+      partCategory: 'BRAKES', condition: 'NEW', raw: { partCategory: 'BRAKES', condition: 'NEW' },
     }
     expect(await capture(<PartCard {...base} item={item as never} />)).toMatchSnapshot()
   })
@@ -60,7 +60,7 @@ describe('card wrapper → ListingCardBase contract with payments enabled (froze
   it('PartCard premium with originality badge (no condition)', async () => {
     const item = {
       id: 'p2', title: 'مميزة', price: 50, currency: 'OMR', isPremium: true, images: img(1),
-      raw: { partCategory: 'BODY', isOriginal: false },
+      partCategory: 'BODY', isOriginal: false, raw: { partCategory: 'BODY', isOriginal: false },
     }
     expect(await capture(<PartCard {...base} item={item as never} />)).toMatchSnapshot()
   })

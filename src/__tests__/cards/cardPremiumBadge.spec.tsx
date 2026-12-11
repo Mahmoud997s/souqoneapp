@@ -12,6 +12,7 @@ import { PartCard } from '../../components/parts/PartCard'
 import { premiumBadges } from '../../components/ui/listingCardBadges'
 import { Colors } from '../../constants/colors'
 import { CardItemLike, getCardListingType } from '../../utils/cardItemHelpers'
+import { mapPartToCard } from '../../utils/mappers'
 
 const mockFeatures = { JOBS_ENABLED: false, TRANSPORT_ENABLED: false, PAYMENTS_ENABLED: true }
 
@@ -70,7 +71,7 @@ describe('cards add the premium badge last', () => {
     ['BusCard', () => capture(<BusCard item={{ ...premiumSale, listingType: 'BUS_SALE' } as never} onPress={noop} />)],
     ['EquipCard', () => capture(<EquipCard item={{ ...premiumSale, listingType: 'EQUIPMENT_SALE' } as never} onPress={noop} />)],
     ['PartCard (item flag)', () => capture(<PartCard item={premiumSale as never} onPress={noop} />)],
-    ['PartCard (raw flag)', () => capture(<PartCard item={{ ...premiumSale, isPremium: false, raw: { isPremium: true } } as never} onPress={noop} />)],
+    ['PartCard (flag from the server row)', () => capture(<PartCard item={mapPartToCard({ ...premiumSale })} onPress={noop} />)],
   ])('%s', async (_name, render) => {
     await render()
     const badges = lastBadges()

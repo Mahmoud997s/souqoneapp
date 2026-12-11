@@ -41,6 +41,31 @@ function asMapped(row: Record<string, unknown>) {
   return { ...row, ...lifted }
 }
 
+/**
+ * Part fixtures keep their details in `raw`, the way the server row carries them. The card reads
+ * only the flat item, so this lifts the details the way mapPartToCard does before rendering.
+ */
+const PART_DETAIL_KEYS = [
+  'partCategory', 'isOriginal', 'partNumber', 'yearFrom', 'yearTo', 'hasWarranty', 'warrantyDuration',
+  'compatibleVehicleTypes', 'isPremium', 'isPriceNegotiable', 'status',
+] as const
+function asMappedPart(row: Record<string, unknown>) {
+  if (!row.raw) return row
+  const raw = row.raw as Record<string, unknown>
+  const lifted: Record<string, unknown> = Object.fromEntries(
+    PART_DETAIL_KEYS.filter((key) => !(key in row) && key in raw).map((key) => [key, raw[key]]),
+  )
+  if (!('partCategory' in lifted) && raw.category) lifted.partCategory = raw.category
+  if (!('condition' in row) && raw.condition) lifted.condition = String(raw.condition).toUpperCase()
+  if (Array.isArray(raw.compatibleMakes)) lifted.compatibleMakes = raw.compatibleMakes
+  else if (raw.brand) lifted.compatibleMakes = [raw.brand]
+  const models = raw.compatibleModels
+  if (models) lifted.compatibleModelsText = Array.isArray(models) ? models.join('، ') : String(models)
+  const title = row.title || raw.title || raw.partName || (raw.brand ? `قطعة ${raw.brand}` : '')
+  if (title) lifted.title = title
+  return { ...row, ...lifted }
+}
+
 describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('CarCard', () => {
     const cars: Record<string, Record<string, unknown>> = {
@@ -243,7 +268,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(parts))('%s', async (name) => {
-      expect(await capture(<PartCard {...base} item={parts[name] as never} />)).toMatchSnapshot()
+      expect(await capture(<PartCard {...base} item={asMappedPart(parts[name]) as never} />)).toMatchSnapshot()
     })
   })
 

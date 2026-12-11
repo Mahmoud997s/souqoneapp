@@ -55,4 +55,19 @@ export interface UnifiedCardItem {
   busType?: string
   /** Equipment: hours of use. */
   hoursUsed?: number
+  /** Parts: category code (ENGINE, BRAKES, ...). */
+  partCategory?: string
+  /** Parts: true for an original (agency) part, false for commercial; absent when unknown. */
+  isOriginal?: boolean
+  partNumber?: string
+  /** Parts: make ids or names the part fits; the card turns them into names with the makes catalog. */
+  compatibleMakes?: string[]
+  /** Parts: the models the part fits, ready to show ("Camry، Corolla"). */
+  compatibleModelsText?: string
+  yearFrom?: number
+  yearTo?: number
+  hasWarranty?: boolean
+  warrantyDuration?: string
+  /** Parts: vehicle type codes the part fits (CAR, BUS, EQUIPMENT). */
+  compatibleVehicleTypes?: string[]
 }

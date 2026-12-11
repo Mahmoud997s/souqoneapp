@@ -19,7 +19,6 @@ import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import { type UnifiedCardItem } from '../../types/unified-card.types'
 import {
   getCardImages,
-  getCardItemField,
   getCardSellerVerified,
   getPartPriceLabel,
 } from '../../utils/cardItemHelpers'
@@ -55,7 +54,6 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   liquidGlass,
   glassSupport,
 }) => {
-  const rawData = item.raw || item
   const makesCatalog = useMakesCatalog()
 
   const displayImages = getCardImages(item)
@@ -63,48 +61,20 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   // Seller verification
   const isSellerVerified = getCardSellerVerified(item)
 
-  // Title
-  const partTitle =
-    item.title ||
-    rawData.title ||
-    rawData.partName ||
-    (rawData.brand ? `قطعة ${rawData.brand}` : 'قطعة غيار')
+  const partTitle = item.title || 'قطعة غيار'
 
   const priceLabel = getPartPriceLabel(item)
 
-  const isPriceNegotiable = Boolean(rawData.isPriceNegotiable ?? item.isPriceNegotiable)
+  const isPriceNegotiable = Boolean(item.isPriceNegotiable)
 
-  // Category
-  const rawCategory = rawData.partCategory || rawData.category || getCardItemField(item, 'partCategory')
-  const categoryLabel = PART_CATEGORY_LABELS[rawCategory] || rawCategory || ''
+  const { partCategory, isOriginal, partNumber, yearFrom, yearTo } = item
+  const categoryLabel = (partCategory && PART_CATEGORY_LABELS[partCategory]) || partCategory || ''
 
-  // Condition
-  const rawCondition = String(rawData.condition || item.condition || '').toUpperCase()
-  const conditionLabel = PART_CONDITION_LABELS[rawCondition] || rawCondition
+  const conditionCode = String(item.condition || '').toUpperCase()
+  const conditionLabel = PART_CONDITION_LABELS[conditionCode] || conditionCode
 
-  // Originality
-  const isOriginal = rawData.isOriginal ?? getCardItemField(item, 'isOriginal')
-
-  // Part Number
-  const partNumber = rawData.partNumber || getCardItemField(item, 'partNumber')
-
-  // Compatibility (Makes, Models, Years)
-  const makes: string[] = Array.isArray(rawData.compatibleMakes)
-    ? rawData.compatibleMakes
-    : rawData.brand
-    ? [rawData.brand]
-    : []
-  const makeLabels = resolveMakes(makes, makesCatalog).labels
-
-  const compatibleModels =
-    typeof rawData.compatibleModels === 'string'
-      ? rawData.compatibleModels
-      : Array.isArray(rawData.compatibleModels)
-      ? rawData.compatibleModels.join('، ')
-      : ''
-
-  const yearFrom = rawData.yearFrom || getCardItemField(item, 'yearFrom')
-  const yearTo = rawData.yearTo || getCardItemField(item, 'yearTo')
+  const makeLabels = resolveMakes(item.compatibleMakes ?? [], makesCatalog).labels
+  const compatibleModels = item.compatibleModelsText || ''
   let yearRange = ''
   if (yearFrom && yearTo) {
     yearRange = `${yearFrom} - ${yearTo}`
@@ -118,16 +88,16 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   // Badges: ONE consistent primary overlay badge (matching Cars/Buses/Equipment)
   const badges: ListingCardBadge[] = []
   let hasConditionOverlayBadge = false
-  if (rawCondition === 'NEW') {
+  if (conditionCode === 'NEW') {
     badges.push({ key: 'new', label: 'جديد', backgroundColor: Colors.paleMint, textColor: Colors.primary })
     hasConditionOverlayBadge = true
-  } else if (rawCondition === 'LIKE_NEW') {
+  } else if (conditionCode === 'LIKE_NEW') {
     badges.push({ key: 'like_new', label: 'شبه جديد', backgroundColor: Colors.forestGreen, textColor: Colors.white })
     hasConditionOverlayBadge = true
-  } else if (rawCondition === 'USED') {
+  } else if (conditionCode === 'USED') {
     badges.push({ key: 'used', label: 'مستعمل', backgroundColor: Colors.surfaceAlt, textColor: Colors.text2 })
     hasConditionOverlayBadge = true
-  } else if (rawCondition === 'REFURBISHED') {
+  } else if (conditionCode === 'REFURBISHED') {
     badges.push({ key: 'refurbished', label: 'مجدد', backgroundColor: Colors.forestGreen, textColor: Colors.white })
     hasConditionOverlayBadge = true
   }
@@ -154,7 +124,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
     }
   }
 
-  badges.push(...premiumBadges(rawData.isPremium || item.isPremium))
+  badges.push(...premiumBadges(item.isPremium))
 
   // Pills
   const pills: ListingCardPill[] = []
@@ -214,8 +184,8 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       variant: 'amber',
     })
   }
-  if (rawData.hasWarranty ?? getCardItemField(item, 'hasWarranty')) {
-    const duration = rawData.warrantyDuration ?? getCardItemField(item, 'warrantyDuration')
+  if (item.hasWarranty) {
+    const duration = item.warrantyDuration
     pills.push({
       key: 'warranty',
       label: duration ? (WARRANTY_DURATION_LABELS[duration] ?? 'ضمان') : 'يوجد ضمان',
@@ -223,9 +193,9 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       variant: 'green',
     })
   }
-  const vehicleTypes = rawData.compatibleVehicleTypes ?? getCardItemField(item, 'compatibleVehicleTypes')
+  const vehicleTypes = item.compatibleVehicleTypes
   if (Array.isArray(vehicleTypes) && vehicleTypes.length > 0) {
-    const typeLabels = vehicleTypes.map((t: string) => VEHICLE_TYPE_LABELS[t] ?? t)
+    const typeLabels = vehicleTypes.map((t) => VEHICLE_TYPE_LABELS[t] ?? t)
     pills.push({
       key: 'vehTypes',
       label: typeLabels.join('، '),
@@ -247,7 +217,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       badges={badges}
       maxChips={maxChips}
       isSellerVerified={isSellerVerified}
-      status={rawData.status}
+      status={item.status}
       fullWidth={fullWidth}
       gridMode={gridMode}
       actionMenu={actionMenu}
@@ -259,7 +229,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}
       favoriteType="SPARE_PART"
-      shareMessage={`شاهد هذه القطعة المعروضة على سوق ون: ${partTitle}\nالسعر: ${priceLabel}\n${buildListingShareUrl('SPARE_PART', String(rawData.id || item.id))}`}
+      shareMessage={`شاهد هذه القطعة المعروضة على سوق ون: ${partTitle}\nالسعر: ${priceLabel}\n${buildListingShareUrl('SPARE_PART', String(item.id))}`}
     />
   )
 }

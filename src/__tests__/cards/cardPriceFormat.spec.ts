@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { PRICE_ON_REQUEST, formatPriceAmount, parsePriceAmount } from '../../utils/numberFormat'
 import { CardItemLike, getPartPriceLabel, getServicePriceLabel } from '../../utils/cardItemHelpers'
-import { mapEquipmentToCard } from '../../utils/mappers'
+import { mapEquipmentToCard, mapPartToCard } from '../../utils/mappers'
 
 const ROOT = path.resolve(__dirname, '../../..')
 const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8')
@@ -34,9 +34,9 @@ describe('one card price format (F2a)', () => {
     })
   })
 
-  it('part card price gets separators and keeps USD from the raw row', () => {
+  it('part card price gets separators and keeps USD from the server row', () => {
     expect(getPartPriceLabel({ id: 'p', title: 't', images: [], price: 12500 })).toBe('12,500 ر.ع')
-    expect(getPartPriceLabel({ raw: { price: '3200', currency: 'USD' } } as CardItemLike)).toBe('3,200 $')
+    expect(getPartPriceLabel(mapPartToCard({ id: 'p', price: '3200', currency: 'USD' }))).toBe('3,200 $')
     expect(getPartPriceLabel({ id: 'p', title: 't', images: [] })).toBe(PRICE_ON_REQUEST)
   })
 
