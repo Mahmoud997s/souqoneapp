@@ -133,19 +133,22 @@ export function getPartPriceLabel(item: CardItemLike): string {
 }
 
 /**
- * Price line for ServiceCard: "من X" or a "X - Y" range when the raw payload has a higher `priceTo`.
+ * Price line for ServiceCard: "من X" or a "X - Y" range when the raw payload has a higher `priceTo`,
+ * and "حتى Y" when there is no positive lowest price but `priceTo` is positive.
  * `priceTo` is read from `item.raw` only (never from the item itself), as the card always did.
  */
 export function getServicePriceLabel(item: CardItemLike): string {
   const fields = item as Record<string, unknown>
   const price = fields.price as number | undefined
+  const raw = (fields.raw || {}) as Record<string, unknown>
   if (price && price > 0) {
-    const raw = (fields.raw || {}) as Record<string, unknown>
     const priceTo = raw.priceTo as number | undefined
     return priceTo && priceTo > price
       ? `${formatNumberWestern(price)} - ${formatPriceAmount(priceTo, fields.currency)}`
       : `من ${formatPriceAmount(price, fields.currency)}`
   }
+  const upTo = parsePriceAmount(raw.priceTo)
+  if (upTo > 0) return `حتى ${formatPriceAmount(upTo, fields.currency)}`
   return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
 }
 

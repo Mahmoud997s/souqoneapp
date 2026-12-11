@@ -187,7 +187,7 @@ export function formatServiceWorkingHours(
 }
 
 /**
- * Formats service pricing supporting price ranges, starting prices, and contact for price.
+ * Formats service pricing supporting price ranges, starting prices, "حتى Y" when only the highest price is set, and contact for price.
  */
 export function formatServicePrice(
   priceFrom?: unknown,
@@ -231,7 +231,16 @@ export function formatServicePrice(
     }
   }
 
-  // 3. Fallback: contact for price
+  // 3. Only a highest price (lowest is 0 or missing): "حتى Y"
+  if (pTo !== null) {
+    return {
+      amountLabel: `حتى ${formatPriceAmount(pTo, currency)}`,
+      typeLabel: undefined,
+      isRange: false,
+    }
+  }
+
+  // 4. Fallback: contact for price
   return {
     amountLabel: PRICE_ON_REQUEST,
     typeLabel: undefined,
