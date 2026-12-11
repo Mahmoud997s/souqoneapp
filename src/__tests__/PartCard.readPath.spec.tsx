@@ -71,13 +71,12 @@ describe('Phase 11: PartCard & Filters Read Path', () => {
     expect(VEHICLE_TYPE_FILTER_OPTIONS).toHaveLength(3)
   })
 
-  it('PartCard renders warranty and vehicle types pills when showChips=true', async () => {
+  it('PartCard renders warranty and vehicle types pills', async () => {
     await render(
       <PartCard
         item={mockPartItem}
         onPress={jest.fn()}
         fullWidth
-        showChips
         maxChips={5}
       />,
       { wrapper: createWrapper() }
@@ -94,7 +93,6 @@ describe('Phase 11: PartCard & Filters Read Path', () => {
         item={mockPartItem}
         onPress={jest.fn()}
         fullWidth
-        showChips
         maxChips={2}
       />,
       { wrapper: createWrapper() }

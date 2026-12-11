@@ -314,7 +314,6 @@ export default function BusesBrowseScreen() {
           item={item as unknown as Listing}
           onPress={getItemPressHandler(item.id)}
           fullWidth
-          showChips
           glassSupport={glassSupport}
         />
       </View>

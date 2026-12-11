@@ -359,7 +359,6 @@ export default function EquipmentBrowseScreen() {
           item={item as unknown as Listing}
           onPress={getItemPressHandler(item.id)}
           fullWidth
-          showChips
           maxChips={3}
           glassSupport={glassSupport}
         />

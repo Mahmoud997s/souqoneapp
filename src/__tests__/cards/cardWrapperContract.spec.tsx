@@ -23,7 +23,7 @@ jest.mock('../../components/ui/ListingCardBase', () => ({
 // PartCard reads the makes catalog through react-query; an empty catalog is the stable baseline.
 jest.mock('../../hooks/useMakesCatalog', () => ({ useMakesCatalog: () => [] }))
 
-const base = { onPress: noop, fullWidth: true, showChips: true }
+const base = { onPress: noop, fullWidth: true }
 
 describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('CarCard', () => {

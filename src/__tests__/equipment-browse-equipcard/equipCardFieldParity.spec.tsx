@@ -41,7 +41,6 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
         item={mappedItem as any}
         onPress={jest.fn()}
         fullWidth
-        showChips
         maxChips={4}
       />,
       { wrapper: createWrapper() }
@@ -101,7 +100,6 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
         item={mappedItem as any}
         onPress={jest.fn()}
         fullWidth
-        showChips
         maxChips={4}
       />,
       { wrapper: createWrapper() }

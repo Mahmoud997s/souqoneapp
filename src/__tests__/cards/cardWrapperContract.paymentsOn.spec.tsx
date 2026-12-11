@@ -21,7 +21,7 @@ jest.mock('../../constants/features', () => {
   return { ...actual, FEATURES: { ...actual.FEATURES, PAYMENTS_ENABLED: true } }
 })
 
-const base = { onPress: noop, fullWidth: true, showChips: true }
+const base = { onPress: noop, fullWidth: true }
 
 describe('card wrapper → ListingCardBase contract with payments enabled (frozen)', () => {
   it('CarCard premium', async () => {

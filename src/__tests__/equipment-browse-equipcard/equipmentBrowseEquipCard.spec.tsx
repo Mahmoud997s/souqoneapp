@@ -174,12 +174,11 @@ describe('EquipmentBrowseScreen - EquipCard Parity', () => {
     expect(CarCard).not.toHaveBeenCalled()
     expect(screen.queryByTestId('car-card-unexpected')).toBeNull()
 
-    // Verify EquipCard was called with fullWidth=true, showChips=true, maxChips=3
+    // Verify EquipCard was called with fullWidth=true, maxChips=3
     const mockEquipCalls = (EquipCard as unknown as jest.Mock).mock.calls
     const firstCall = mockEquipCalls.find((call) => call[0]?.item?.id === 'eq-1')
     expect(firstCall).toBeTruthy()
     expect(firstCall[0].fullWidth).toBe(true)
-    expect(firstCall[0].showChips).toBe(true)
     expect(firstCall[0].maxChips).toBe(3)
     expect(firstCall[0].item.title).toBe('حفارة كاتربيلر 320D')
 
@@ -192,7 +191,6 @@ describe('EquipmentBrowseScreen - EquipCard Parity', () => {
     const secondCall = mockEquipCalls.find((call) => call[0]?.item?.id === 'eq-2')
     expect(secondCall).toBeTruthy()
     expect(secondCall[0].fullWidth).toBe(true)
-    expect(secondCall[0].showChips).toBe(true)
     expect(secondCall[0].maxChips).toBe(3)
     expect(secondCall[0].item.title).toBe('رافعة شوكية تويوتا 3 طن')
   })

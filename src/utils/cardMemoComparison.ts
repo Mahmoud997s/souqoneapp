@@ -117,7 +117,6 @@ export function areCardPropsEqual<
     onPress?: () => void
     fullWidth?: boolean
     gridMode?: boolean
-    showChips?: boolean
     maxChips?: number
     actionMenu?: unknown
     ownerActions?: unknown
@@ -133,7 +132,6 @@ export function areCardPropsEqual<
     prev.onPress === next.onPress &&
     prev.fullWidth === next.fullWidth &&
     prev.gridMode === next.gridMode &&
-    prev.showChips === next.showChips &&
     prev.maxChips === next.maxChips &&
     prev.actionMenu === next.actionMenu &&
     prev.ownerActions === next.ownerActions &&

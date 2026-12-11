@@ -260,7 +260,6 @@ export default function CarsBrowseScreen() {
           item={item}
           onPress={getItemPressHandler(item.id)}
           fullWidth
-          showChips
           glassSupport={glassSupport}
         />
       </View>
