@@ -242,6 +242,7 @@ export function mapBusToCard(item: any): UnifiedCardItem {
 export function mapEquipmentToCard(item: any): UnifiedCardItem {
   const rawPrice = parsePriceAmount(item.price)
   const dailyPrice = parsePriceAmount(item.dailyPrice)
+  const monthlyPrice = parsePriceAmount(item.monthlyPrice)
   const isRental = item.listingType === 'EQUIPMENT_RENT' || item.listingType === 'RENTAL'
   const isWanted = item.listingType === 'EQUIPMENT_WANTED' || item.listingType === 'WANTED'
 
@@ -257,6 +258,9 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
   } else if (isRental && rawPrice === 0 && dailyPrice > 0) {
     price = dailyPrice
     priceLabel = 'يوم'
+  } else if (isRental && rawPrice === 0 && monthlyPrice > 0) {
+    price = monthlyPrice
+    priceLabel = 'شهر'
   } else if (rawPrice > 0) {
     price = rawPrice
   } else {
