@@ -7,8 +7,7 @@ import {
 } from '../ui/ListingCardBase'
 import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
-import { Colors } from '../../constants/colors'
-import { premiumBadges } from '../ui/listingCardBadges'
+import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { PART_CATEGORY_LABELS, VEHICLE_TYPE_LABELS } from '../../constants/parts'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import { type UnifiedCardItem } from '../../types/unified-card.types'
@@ -29,6 +28,8 @@ export interface PartCardProps {
   disableImageSwipe?: boolean
   titleNumberOfLines?: number
   imageHeight?: number
+  /** Search results: no seller photo or name on the card (the time stays). */
+  hideSeller?: boolean
   compactBody?: boolean
   liquidGlass?: boolean
   glassSupport?: GlassSupport
@@ -45,6 +46,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   disableImageSwipe = false,
   titleNumberOfLines = 1,
   imageHeight,
+  hideSeller = false,
   compactBody = false,
   liquidGlass,
   glassSupport,
@@ -68,13 +70,13 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   // Badges: the condition on the image (matching Cars/Buses/Equipment).
   const badges: ListingCardBadge[] = []
   if (conditionCode === 'NEW') {
-    badges.push({ key: 'new', label: 'جديد', backgroundColor: Colors.paleMint, textColor: Colors.primary })
+    badges.push(cardImagePill('new', 'جديد', 'soft'))
   } else if (conditionCode === 'LIKE_NEW') {
-    badges.push({ key: 'like_new', label: 'شبه جديد', backgroundColor: Colors.forestGreen, textColor: Colors.white })
+    badges.push(cardImagePill('like_new', 'شبه جديد', 'soft'))
   } else if (conditionCode === 'USED') {
-    badges.push({ key: 'used', label: 'مستعمل', backgroundColor: Colors.surfaceAlt, textColor: Colors.text2 })
+    badges.push(cardImagePill('used', 'مستعمل', 'soft'))
   } else if (conditionCode === 'REFURBISHED') {
-    badges.push({ key: 'refurbished', label: 'مجدد', backgroundColor: Colors.forestGreen, textColor: Colors.white })
+    badges.push(cardImagePill('refurbished', 'مجدد', 'soft'))
   }
 
   badges.push(...premiumBadges(item.isPremium))
@@ -127,6 +129,7 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       disableImageSwipe={disableImageSwipe}
       titleNumberOfLines={titleNumberOfLines}
       imageHeight={imageHeight}
+      hideSeller={hideSeller}
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}

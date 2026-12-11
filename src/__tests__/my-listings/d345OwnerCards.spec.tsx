@@ -100,18 +100,18 @@ describe('D-345 Commit 3: Shared Home dimensions, OwnerCardActions, & useMyListi
     await cleanup()
   })
 
-  it('matches exact Home peek card width (0.80) and image height (133) via peekCarousel helpers (D-350)', () => {
+  it('matches exact Home peek card width (0.80) and image height (170) via peekCarousel helpers (D-350)', () => {
     expect(getPeekCardWidth(375)).toBe(Math.round(375 * CARS_PEEK_WIDTH_RATIO))
     expect(getPeekCardWidth(375)).toBe(300)
     expect(getPeekCardWidth(430)).toBe(Math.round(430 * CARS_PEEK_WIDTH_RATIO))
     expect(getPeekCardWidth(430)).toBe(344)
-    expect(CARS_PEEK_IMAGE_HEIGHT).toBe(133)
+    expect(CARS_PEEK_IMAGE_HEIGHT).toBe(170)
     expect(CARS_PEEK_GAP).toBe(6)
     expect(getPeekSliderConfig(375)).toEqual({
       cardWidth: 300,
       gap: 6,
       paddingEnd: getPeekLeadingInset(),
-      imageHeight: 133,
+      imageHeight: 170,
       fullWidth: true,
       compactBody: true,
       paging: true,

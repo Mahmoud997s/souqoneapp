@@ -18,3 +18,23 @@ export function premiumBadges(isPremium: unknown): ListingCardBadge[] {
     },
   ]
 }
+
+/**
+ * The pill on a card's photo, in one of the two colours of the card look (stage 3):
+ * - 'teal': teal with white text, for rent and mobile service;
+ * - 'soft': pale mint with teal text, for the condition and every other pill.
+ */
+export function cardImagePill(
+  key: string,
+  label: string,
+  tone: 'teal' | 'soft',
+  iconName?: string
+): ListingCardBadge {
+  return {
+    key,
+    label,
+    backgroundColor: tone === 'teal' ? Colors.primary : Colors.paleMint,
+    textColor: tone === 'teal' ? Colors.white : Colors.primary,
+    ...(iconName ? { iconName } : {}),
+  }
+}

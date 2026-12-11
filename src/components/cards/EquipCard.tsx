@@ -8,8 +8,7 @@ import {
 } from '../ui/ListingCardBase'
 import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
 import { type GlassSupport } from '../navigation/glassSupport'
-import { Colors } from '../../constants/colors'
-import { premiumBadges } from '../ui/listingCardBadges'
+import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { formatCardYear } from '../../utils/cardSpecs'
 import {
   getCardImages,
@@ -32,6 +31,8 @@ export interface EquipCardProps {
   disableImageSwipe?: boolean
   titleNumberOfLines?: number
   imageHeight?: number
+  /** Search results: no seller photo or name on the card (the time stays). */
+  hideSeller?: boolean
   compactBody?: boolean
   liquidGlass?: boolean
   glassSupport?: GlassSupport
@@ -48,6 +49,7 @@ const EquipCardComponent = ({
   disableImageSwipe = false,
   titleNumberOfLines = 1,
   imageHeight,
+  hideSeller = false,
   compactBody = false,
   liquidGlass,
   glassSupport,
@@ -76,44 +78,19 @@ const EquipCardComponent = ({
   // Badges
   const badges: ListingCardBadge[] = []
   if (isRental) {
-    badges.push({
-      key: 'rental',
-      label: 'إيجار',
-      backgroundColor: Colors.paleMint,
-      textColor: Colors.primaryDark,
-    })
+    badges.push(cardImagePill('rental', 'إيجار', 'teal'))
   }
   if (isSale && eqCondition === 'NEW') {
-    badges.push({
-      key: 'new',
-      label: 'جديدة',
-      backgroundColor: Colors.paleMint,
-      textColor: Colors.primary,
-    })
+    badges.push(cardImagePill('new', 'جديدة', 'soft'))
   }
   if (isSale && eqCondition === 'LIKE_NEW') {
-    badges.push({
-      key: 'like_new',
-      label: 'شبه جديدة',
-      backgroundColor: Colors.forestGreen,
-      textColor: Colors.white,
-    })
+    badges.push(cardImagePill('like_new', 'شبه جديدة', 'soft'))
   }
   if (isSale && eqCondition === 'USED') {
-    badges.push({
-      key: 'used',
-      label: 'مستعملة',
-      backgroundColor: Colors.surfaceAlt,
-      textColor: Colors.text2,
-    })
+    badges.push(cardImagePill('used', 'مستعملة', 'soft'))
   }
   if (isSale && eqCondition === 'REFURBISHED') {
-    badges.push({
-      key: 'refurbished',
-      label: 'مجددة',
-      backgroundColor: Colors.forestGreen,
-      textColor: Colors.white,
-    })
+    badges.push(cardImagePill('refurbished', 'مجددة', 'soft'))
   }
   badges.push(...premiumBadges(item.isPremium))
 
@@ -161,6 +138,7 @@ const EquipCardComponent = ({
       disableImageSwipe={disableImageSwipe}
       titleNumberOfLines={titleNumberOfLines}
       imageHeight={imageHeight}
+      hideSeller={hideSeller}
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}

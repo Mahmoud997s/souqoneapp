@@ -229,10 +229,10 @@ describe('D-182a10 — Landing Horizontal Lists Peek Style & 250pt Parity', () =
   })
 
   describe('1. Extracted Constants Module (src/constants/peekCarousel.ts) & Home Re-export Parity', () => {
-    it('exports exact peek constants (80%, 6, 133, 20) and re-exports them identically from app/(tabs)/index.tsx', () => {
+    it('exports exact peek constants (80%, 6, 170, 20) and re-exports them identically from app/(tabs)/index.tsx', () => {
       expect(PeekCarousel.CARS_PEEK_WIDTH_RATIO).toBe(0.8)
       expect(PeekCarousel.CARS_PEEK_GAP).toBe(6)
-      expect(PeekCarousel.CARS_PEEK_IMAGE_HEIGHT).toBe(133)
+      expect(PeekCarousel.CARS_PEEK_IMAGE_HEIGHT).toBe(170)
       expect(PeekCarousel.getPeekLeadingInset()).toBe(Spacing.space5)
       expect(PeekCarousel.getPeekLeadingInset()).toBe(20)
 
@@ -320,7 +320,7 @@ describe('D-182a10 — Landing Horizontal Lists Peek Style & 250pt Parity', () =
     ]
 
     it.each(cases)(
-      '$name renders 80% peek cardWidth, gap=6, paddingEnd=20, depthEffect, see-all end card, and 250pt total height (133 image + 115 compact body + 2 border)',
+      '$name renders 80% peek cardWidth, gap=6, paddingEnd=20, depthEffect, see-all end card, and 250pt total height (170 image + 78 compact body + 2 border)',
       async ({ Component, items }) => {
         const onSeeAll = jest.fn()
         const onPressItem = jest.fn()
@@ -353,7 +353,7 @@ describe('D-182a10 — Landing Horizontal Lists Peek Style & 250pt Parity', () =
         expect(getByTestId('card-slot-1-depth')).toBeTruthy()
         expect(getByTestId('card-slot-see-all-depth')).toBeTruthy()
 
-        // Measure rendered card dimensions: 133 image + 115 compact body + 2 border = 250pt
+        // Measure rendered card dimensions: 170 image + 78 compact body + 2 border = 250pt
         const roots = getAllByTestId('listing-card-root')
         const details = getAllByTestId('listing-card-details')
         expect(roots).toHaveLength(2)
@@ -362,10 +362,10 @@ describe('D-182a10 — Landing Horizontal Lists Peek Style & 250pt Parity', () =
         for (const idx of [0, 1]) {
           const dims = measureRenderedPeekCard(roots[idx] as never, details[idx] as never)
           expect(dims.rootWidth).toBe('100%')
-          expect(dims.imageContainerHeight).toBe(133)
+          expect(dims.imageContainerHeight).toBe(170)
           expect(dims.detailsPaddingTop).toBe(7)
-          expect(dims.detailsPaddingBottom).toBe(5)
-          expect(dims.staticBodyHeight).toBe(115)
+          expect(dims.detailsPaddingBottom).toBe(7)
+          expect(dims.staticBodyHeight).toBe(78)
           expect(dims.borderWidth).toBe(1)
           expect(dims.totalStaticHeight).toBe(250)
           expect(dims.borderRadius).toBe(CardSystem.radius.outer)
@@ -456,13 +456,13 @@ describe('D-182a10 — Landing Horizontal Lists Peek Style & 250pt Parity', () =
           skeletonCardStyles,
           true
         )
-        expect(staticSkeletonBodyCompact).toBe(115)
+        expect(staticSkeletonBodyCompact).toBe(78)
         expect(PeekCarousel.CARS_PEEK_IMAGE_HEIGHT + staticSkeletonBodyCompact + 2).toBe(250)
 
         for (const bodyNode of skeletonBodies) {
           const bodyFlat = StyleSheet.flatten(bodyNode.props.style)
           expect(bodyFlat.paddingTop).toBe(7)
-          expect(bodyFlat.paddingBottom).toBe(5)
+          expect(bodyFlat.paddingBottom).toBe(7)
         }
       }
     )

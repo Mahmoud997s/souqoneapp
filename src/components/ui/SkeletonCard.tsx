@@ -42,35 +42,30 @@ export function SkeletonCard({
         <View style={[s.image, { height: imageHeight }, s.placeholder]} />
 
         <View testID="skeleton-card-body" style={[s.body, compactBody && s.bodyCompact]}>
-          {/* Title row */}
-          <View style={s.row}>
+          {/* Title */}
+          <View style={[s.titleRow, compactBody && s.titleRowCompact]}>
             <View style={[s.titleLine, s.placeholder]} />
-            <View style={[s.badge, s.placeholder]} />
           </View>
 
-          {/* Location row */}
-          <View style={[s.locationRow, compactBody && s.locationRowCompact]}>
-            <View style={[s.locLine, s.placeholder]} />
+          {/* Spec pills */}
+          <View style={[s.chipsRow, compactBody && s.chipsRowCompact]}>
+            <View style={[s.chip, compactBody && s.chipCompact, s.placeholder]} />
+            <View style={[s.chip, compactBody && s.chipCompact, s.placeholder]} />
+            <View style={[s.chip, compactBody && s.chipCompact, s.placeholder]} />
           </View>
 
-          {/* Divider */}
-          <View style={[s.divider, compactBody && s.dividerCompact]} />
-
-          {/* Chips row */}
-          <View style={s.chipsRow}>
-            <View style={[s.chip, s.placeholder]} />
-            <View style={[s.chip, s.placeholder]} />
-            <View style={[s.chip, s.placeholder]} />
-          </View>
-
-          {/* Footer divider */}
-          <View style={[s.divider, compactBody && s.dividerCompact]} />
-
-          {/* Footer */}
-          <View style={s.footer}>
-            <View style={[s.timeLine, s.placeholder]} />
-            <View style={[s.priceLine, s.placeholder]} />
-          </View>
+          {/* Seller: a full row with the quick chat button, or one short line on slider cards */}
+          {compactBody ? (
+            <View style={s.sellerLine}>
+              <View style={[s.sellerLineFill, s.placeholder]} />
+            </View>
+          ) : (
+            <View style={s.sellerRow}>
+              <View style={[s.avatar, s.placeholder]} />
+              <View style={[s.sellerNameFill, s.placeholder]} />
+              <View style={[s.chatFill, s.placeholder]} />
+            </View>
+          )}
         </View>
       </Animated.View>
     </View>
@@ -92,79 +87,83 @@ const s = StyleSheet.create({
   image: {
     width: '100%',
   },
+  // Same sizes as ListingCardBase's body, so the swap from skeleton to card does not jump.
   body: {
-    paddingHorizontal: 10,
-    paddingTop: 8,
-    paddingBottom: 6,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   bodyCompact: {
     paddingHorizontal: 10,
     paddingTop: 7,
-    paddingBottom: 5,
+    paddingBottom: 7,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: CardSystem.gap.primary,
-  },
-  titleLine: {
-    flex: 1,
-    height: 14,
-    borderRadius: 7,
-  },
-  badge: {
-    width: 44,
+  titleRow: {
     height: 20,
-    borderRadius: CardSystem.radius.badge,
+    marginBottom: 8,
+    justifyContent: 'center',
   },
-  locationRow: {
-    marginTop: 3,
-    marginBottom: 5,
-  },
-  locationRowCompact: {
-    marginTop: 2,
+  titleRowCompact: {
+    height: 18,
     marginBottom: 4,
   },
-  locLine: {
-    width: 75,
-    height: 15,
-    borderRadius: 7.5,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.slateSubtleBg,
-    marginTop: 1,
-    marginBottom: 5,
-  },
-  dividerCompact: {
-    marginTop: 1,
-    marginBottom: 5,
+  titleLine: {
+    width: '70%',
+    height: 14,
+    borderRadius: 7,
   },
   chipsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    marginBottom: 10,
+  },
+  chipsRowCompact: {
     marginBottom: 4,
   },
   chip: {
     width: 48,
-    height: 22,
+    height: 23,
     borderRadius: CardSystem.radius.inner,
   },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  chipCompact: {
+    height: 22,
   },
-  timeLine: {
-    width: 55,
+  // paddingTop 8 + top border 1 + 29 content = 38
+  sellerRow: {
+    height: 38,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: Colors.slateSubtleBg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  avatar: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+  },
+  sellerNameFill: {
+    flex: 1,
     height: 11,
     borderRadius: 5.5,
+    maxWidth: 90,
+    marginRight: 'auto',
   },
-  priceLine: {
-    width: 75,
-    height: 22,
-    borderRadius: 11,
+  chatFill: {
+    width: 92,
+    height: 29,
+    borderRadius: 12,
+  },
+  sellerLine: {
+    height: 16,
+    justifyContent: 'center',
+  },
+  sellerLineFill: {
+    width: 110,
+    height: 10,
+    borderRadius: 5,
   },
 })
 

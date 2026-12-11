@@ -91,7 +91,7 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, get: () => originalOS })
   })
 
-  it('(a) Liquid branch (iOS 26): renders a solid card background (no glass surface), spec capsules, price & negotiable capsules, and floating action buttons', async () => {
+  it('(a) Liquid branch (iOS 26): renders a solid card background (no glass surface), spec capsules, price & negotiable on the photo, and floating action buttons', async () => {
     jest.spyOn(AccessibilityInfo, 'isReduceTransparencyEnabled').mockResolvedValue(false)
 
     const { getByTestId, queryByTestId, queryAllByTestId } = await render(
@@ -122,9 +122,11 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
       expect(getByTestId(`listing-card-pill-${key}-top-highlight`)).toBeTruthy()
     }
 
-    // 4. Footer price capsule & negotiable capsule render non-native layered wash
-    expect(getByTestId('listing-card-price-pill-layered-wash')).toBeTruthy()
-    expect(getByTestId('listing-card-negotiable-pill-layered-wash')).toBeTruthy()
+    // 4. Stage 3 look: price and "negotiable" sit on the photo as plain text, with no capsule
+    expect(queryByTestId('listing-card-price-pill-layered-wash')).toBeNull()
+    expect(queryByTestId('listing-card-negotiable-pill-layered-wash')).toBeNull()
+    expect(getByTestId('listing-card-image-info')).toBeTruthy()
+    expect(getByTestId('listing-card-negotiable')).toBeTruthy()
 
     // 5. Floating share & favorite buttons render frosted styling with primary turquoise outline icons
     const shareBtn = getByTestId('listing-card-share')
@@ -147,8 +149,8 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     expect(queryByTestId('listing-card-surface-glass-blur')).toBeNull()
     expect(getByTestId('listing-card-pill-model-layered-wash')).toBeTruthy()
     expect(getByTestId('listing-card-pill-year-layered-wash')).toBeTruthy()
-    expect(getByTestId('listing-card-price-pill-layered-wash')).toBeTruthy()
-    expect(getByTestId('listing-card-negotiable-pill-layered-wash')).toBeTruthy()
+    expect(queryByTestId('listing-card-price-pill-layered-wash')).toBeNull()
+    expect(queryByTestId('listing-card-negotiable-pill-layered-wash')).toBeNull()
 
     // The card mounts ZERO BlurViews (no card surface blur, no nested BlurViews inside capsules)
     expect(queryAllByTestId('mock-blur-view')).toHaveLength(0)
@@ -245,40 +247,30 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     expect(queryDisabled('listing-card-surface-glass-blur')).toBeNull()
   })
 
-  it('(e) Footer capsules arrangement & responsive inline padding: negotiable in flex:1 and price in responsive compact pill', async () => {
-    // 1. With negotiable=true: negotiable pill gets flex:1, price pill gets flexShrink:0
+  it('(e) Price and "negotiable" on the photo: white text over the shade with a photo, the negotiable word only when set', async () => {
+    // 1. Negotiable: the word shows beside the price, both in light text over the dark shade
     const { getByTestId } = await render(
       <CarCard
         item={{ ...sampleCarListing, isPriceNegotiable: true, price: 12500 }}
         onPress={jest.fn()}
       />
     )
-    const negWrap = getByTestId('listing-card-negotiable-pill-wrap')
-    const priceWrap = getByTestId('listing-card-price-pill-wrap')
-    const negStyle = StyleSheet.flatten(negWrap.props.style)
-    const priceStyle = StyleSheet.flatten(priceWrap.props.style)
+    expect(getByTestId('listing-card-image-shade')).toBeTruthy()
+    const priceStyle = StyleSheet.flatten(getByTestId('listing-card-price').props.style)
+    expect(priceStyle.color).toBe(Colors.white)
+    const negStyle = StyleSheet.flatten(getByTestId('listing-card-negotiable').props.style)
+    expect(negStyle.color).toBe(Colors.whiteAlpha90)
 
-    expect(negStyle.flex).toBe(1)
-    expect(negStyle.paddingHorizontal).toBe(8)
-    expect(negStyle.paddingVertical).toBe(3.5)
-
-    expect(priceStyle.flexShrink).toBe(0)
-    expect(priceStyle.paddingHorizontal).toBe(8)
-    expect(priceStyle.paddingVertical).toBe(3.5)
-
-    // 2. With negotiable=false: price pill maintains exact compact size and position (flexShrink: 0) without stretching
-    const { getByTestId: getNoNeg, queryByTestId: queryNoNeg } = await render(
+    // 2. Not negotiable: no word, and no old footer capsules
+    const { queryByTestId: queryNoNeg, getByTestId: getNoNeg } = await render(
       <CarCard
         item={{ ...sampleCarListing, isPriceNegotiable: false, price: 5000 }}
         onPress={jest.fn()}
       />
     )
+    expect(queryNoNeg('listing-card-negotiable')).toBeNull()
     expect(queryNoNeg('listing-card-negotiable-pill-wrap')).toBeNull()
-    const priceOnlyWrap = getNoNeg('listing-card-price-pill-wrap')
-    const priceOnlyStyle = StyleSheet.flatten(priceOnlyWrap.props.style)
-    expect(priceOnlyStyle.flexShrink).toBe(0)
-    expect(priceOnlyStyle.flex).toBeUndefined()
-    expect(priceOnlyStyle.paddingHorizontal).toBe(8)
-    expect(priceOnlyStyle.paddingVertical).toBe(3.5)
+    expect(queryNoNeg('listing-card-price-pill-wrap')).toBeNull()
+    expect(getNoNeg('listing-card-price')).toBeTruthy()
   })
 })

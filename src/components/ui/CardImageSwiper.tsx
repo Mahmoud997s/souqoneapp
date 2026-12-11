@@ -45,6 +45,13 @@ export interface CardImageSwiperProps {
   onActiveIndexChange?: (index: number) => void
   /** Additional container style */
   style?: StyleProp<ViewStyle>
+  /**
+   * Drawn right above the photos and under the dots and the count badge (the listing
+   * card's dark shade), so the dots stay bright.
+   */
+  shade?: React.ReactNode
+  /** Distance of the dots from the bottom edge (default 10). */
+  dotsBottom?: number
 }
 
 interface StaticCardImageProps {
@@ -54,12 +61,33 @@ interface StaticCardImageProps {
   containerHeightStyle: ViewStyle
   onPress?: () => void
   style?: StyleProp<ViewStyle>
+  shade?: React.ReactNode
 }
 
-function ImageCountBadge({ count }: { count: number | null }) {
+/**
+ * The photo count a card shows: null hides the badge. An explicit `imageCount` wins
+ * (null = unknown), else the number of images the card has.
+ */
+export function resolveImageBadgeCount(
+  images: readonly string[],
+  imageCount: number | null | undefined,
+  hideImageCountBadge: boolean = false
+): number | null {
+  if (hideImageCountBadge || imageCount === null) return null
+  if (imageCount !== undefined) return imageCount
+  return images.length > 0 ? images.length : null
+}
+
+export function ImageCountBadge({
+  count,
+  style,
+}: {
+  count: number | null
+  style?: StyleProp<ViewStyle>
+}) {
   if (count === null || count < 1) return null
   return (
-    <View style={styles.imageCountBadge} testID="card-image-count-badge">
+    <View style={[styles.imageCountBadge, style]} testID="card-image-count-badge">
       <Ionicons name="images-outline" size={11} color={Colors.white} />
       <Text style={styles.imageCountText}>{formatNumberWestern(count)}</Text>
     </View>
@@ -73,6 +101,7 @@ function StaticCardImage({
   containerHeightStyle,
   onPress,
   style,
+  shade,
 }: StaticCardImageProps) {
   return (
     <Pressable
@@ -88,6 +117,7 @@ function StaticCardImage({
         cachePolicy="memory-disk"
         priority="high"
       />
+      {shade}
       <ImageCountBadge count={badgeCount} />
     </Pressable>
   )
@@ -103,6 +133,8 @@ interface SwipeableCardImagesProps {
   onPress?: () => void
   onActiveIndexChange?: (index: number) => void
   style?: StyleProp<ViewStyle>
+  shade?: React.ReactNode
+  dotsBottom?: number
 }
 
 function SwipeableCardImages({
@@ -115,6 +147,8 @@ function SwipeableCardImages({
   onPress,
   onActiveIndexChange,
   style,
+  shade,
+  dotsBottom,
 }: SwipeableCardImagesProps) {
   const { panGesture, animatedTrackStyle, activeIndex } = useGestureSwiper({
     count,
@@ -174,11 +208,17 @@ function SwipeableCardImages({
           })}
         </Animated.View>
 
+        {shade}
+
         {/* Pagination Dots */}
         <View
           pointerEvents="none"
           testID="card-image-swiper-dots"
-          style={[styles.dotsWrapper, { flexDirection: physicalRowDirection() }]}
+          style={[
+            styles.dotsWrapper,
+            { flexDirection: physicalRowDirection() },
+            dotsBottom !== undefined && { bottom: dotsBottom },
+          ]}
         >
           {images.map((_, i) => (
             <View
@@ -218,16 +258,11 @@ export function CardImageSwiper({
   onPress,
   onActiveIndexChange,
   style,
+  shade,
+  dotsBottom,
 }: CardImageSwiperProps) {
   const swipeCount = images.length
-  const resolvedBadgeCount =
-    hideImageCountBadge || imageCount === null
-      ? null
-      : imageCount !== undefined
-      ? imageCount
-      : images.length > 0
-      ? images.length
-      : null
+  const resolvedBadgeCount = resolveImageBadgeCount(images, imageCount, hideImageCountBadge)
 
   const containerHeightStyle = useMemo<ViewStyle>(() => {
     if (imageHeight) return { height: imageHeight, aspectRatio: undefined }
@@ -245,6 +280,7 @@ export function CardImageSwiper({
         containerHeightStyle={containerHeightStyle}
         onPress={onPress}
         style={style}
+        shade={shade}
       />
     )
   }
@@ -261,6 +297,8 @@ export function CardImageSwiper({
       onPress={onPress}
       onActiveIndexChange={onActiveIndexChange}
       style={style}
+      shade={shade}
+      dotsBottom={dotsBottom}
     />
   )
 }

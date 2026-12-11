@@ -16,20 +16,26 @@ import {
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { BlurView } from 'expo-blur'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { lineHeightFor } from '../../constants/typography'
 import * as CardSystemModule from '../../constants/cardSystem'
-import { CardSystem, CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
+import {
+  CardSystem,
+  CARD_IMAGE_SHADE_RATIO,
+  CARD_SPEC_PILL_LIMIT,
+} from '../../constants/cardSystem'
 import { useAuthStore } from '../../store/authStore'
 import { useFavoriteToggle } from '../../features/favorites/useFavoriteToggle'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
 import { formatDate } from '../../utils/format'
 import { getListingLocationText } from '../../utils/listingLocation'
 import { isOwnListing } from '../../utils/isOwnListing'
-import { CardImageSwiper } from './CardImageSwiper'
+import { CardImageSwiper, ImageCountBadge, resolveImageBadgeCount } from './CardImageSwiper'
+import { CardQuickChatButton } from './CardQuickChatButton'
 import { VerifiedBadge } from './VerifiedBadge'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
@@ -86,6 +92,8 @@ export interface ListingCardBaseProps {
   titleNumberOfLines?: number
   imageHeight?: number
   compactBody?: boolean
+  /** Search results: no seller photo or name (the time and the chat button stay). */
+  hideSeller?: boolean
   favoriteType?: string
   /** Notification callback fired AFTER the toggle pipeline executes. MUST NEVER perform the API call. */
   onFavorite?: (isFav: boolean) => void
@@ -140,6 +148,45 @@ function CardPillGlassLayer({
   )
 }
 
+/** The first letter of a name, kept whole when it is a surrogate pair. */
+function firstLetter(name: string): string {
+  const first = Array.from(name.trim())[0]
+  return first ?? ''
+}
+
+interface SellerAvatarProps {
+  name: string
+  uri?: string
+  size: number
+}
+
+/** The seller's photo on a card, or the first letter of the name when there is none. */
+function SellerAvatar({ name, uri, size }: SellerAvatarProps) {
+  const [failed, setFailed] = useState(false)
+  const sizeStyle = { width: size, height: size, borderRadius: size / 2 }
+  const photo = typeof uri === 'string' ? uri.trim() : ''
+  if (photo.length > 0 && !failed) {
+    return (
+      <Image
+        testID="listing-card-seller-photo"
+        source={{ uri: photo }}
+        style={[s.sellerAvatar, sizeStyle]}
+        contentFit="cover"
+        recyclingKey={photo}
+        cachePolicy="memory-disk"
+        onError={() => setFailed(true)}
+      />
+    )
+  }
+  return (
+    <View testID="listing-card-seller-initial" style={[s.sellerAvatar, s.sellerAvatarInitial, sizeStyle]}>
+      <Text style={[s.sellerInitialText, size < 20 && s.sellerInitialTextSmall]}>
+        {firstLetter(name)}
+      </Text>
+    </View>
+  )
+}
+
 export function computeInitialCardWidth(
   fullWidth: boolean = false,
   initialCardWidth?: number
@@ -184,6 +231,7 @@ const ListingCardBaseComponent = ({
   titleNumberOfLines = 1,
   imageHeight,
   compactBody = false,
+  hideSeller = false,
   favoriteType,
   onFavorite,
   liquidGlass = true,
@@ -258,6 +306,33 @@ const ListingCardBaseComponent = ({
     ? CardSystem.fullWidthHeight
     : CardSystem.aspectRatioHeight
 
+  const hasImage = displayImages.length > 0
+  const imageBadgeCount = hasImage
+    ? resolveImageBadgeCount(displayImages, effectiveImageCount, hideImageCountBadge)
+    : null
+  const sellerName = typeof item?.sellerName === 'string' ? item.sellerName.trim() : ''
+  const showSeller = !hideSeller && sellerName.length > 0
+  // A verified seller with no name on the row still gets the mark (not in search, which shows the time only).
+  const showVerifiedAlone = !hideSeller && !showSeller && isSellerVerified
+  const timeLabel = item?.createdAt ? formatDate(item.createdAt) : ''
+  const chatEntityType = item?.contactEntityType
+  const showQuickChat =
+    !compactBody && !isOwner && !ownerActions && Boolean(chatEntityType) && Boolean(targetId)
+
+  // The dark shade under the price: drawn inside the photo, under the dots and the count.
+  const imageShade = (
+    <LinearGradient
+      testID="listing-card-image-shade"
+      pointerEvents="none"
+      colors={[Colors.scrimDark00, Colors.scrimDark55, Colors.scrimDark85]}
+      locations={[0, 0.5, 1]}
+      style={[
+        s.imageShade,
+        { height: Math.round(imageContainerHeight * CARD_IMAGE_SHADE_RATIO) },
+      ]}
+    />
+  )
+
   return (
     <View
       testID="listing-card-root"
@@ -282,16 +357,18 @@ const ListingCardBaseComponent = ({
         ]}
         onLayout={handleImageContainerLayout}
       >
-        {displayImages.length > 0 ? (
+        {hasImage ? (
           <CardImageSwiper
             images={displayImages}
             imageCount={effectiveImageCount}
-            hideImageCountBadge={hideImageCountBadge}
+            hideImageCountBadge={true}
             cardWidth={cardWidth}
             imageHeight={imageHeight}
             fullWidth={fullWidth}
             disableImageSwipe={disableImageSwipe}
             onPress={onPress}
+            shade={imageShade}
+            dotsBottom={4}
           />
         ) : (
           <Pressable
@@ -316,6 +393,50 @@ const ListingCardBaseComponent = ({
             <Text style={s.imagePlaceholderText}>لا توجد صورة</Text>
           </Pressable>
         )}
+
+        {/* Price, "قابل للتفاوض" and the place on the photo; the photo count at the other end */}
+        <View
+          testID="listing-card-image-info"
+          pointerEvents="none"
+          style={s.imageInfoRow}
+        >
+          <View style={s.imageInfoMain}>
+            <View style={s.imagePriceLine}>
+              <Text
+                testID="listing-card-price"
+                numberOfLines={1}
+                style={[s.imagePrice, hasImage ? s.onShadeText : s.imagePriceNoPhoto]}
+              >
+                {priceLabel}
+              </Text>
+              {isPriceNegotiable && (
+                <Text
+                  testID="listing-card-negotiable"
+                  numberOfLines={1}
+                  style={[s.imageNegotiable, hasImage ? s.onShadeText : s.imageNegotiableNoPhoto]}
+                >
+                  قابل للتفاوض
+                </Text>
+              )}
+            </View>
+            {hasLocation && (
+              <View testID="listing-card-location-row" style={s.imageLocationRow}>
+                <Ionicons
+                  name="location-outline"
+                  size={12}
+                  color={hasImage ? Colors.whiteAlpha90 : Colors.textMuted}
+                />
+                <Text
+                  numberOfLines={1}
+                  style={[s.imageLocation, hasImage ? s.onShadeText : s.imageLocationNoPhoto]}
+                >
+                  {trimmedLocation}
+                </Text>
+              </View>
+            )}
+          </View>
+          <ImageCountBadge count={imageBadgeCount} style={s.imageCountInRow} />
+        </View>
 
         {/* Action Buttons (Share & Favorite) */}
         <View style={s.actionsContainer}>
@@ -378,10 +499,11 @@ const ListingCardBaseComponent = ({
           {badges.map((b) => (
             <View
               key={b.key}
+              testID={`listing-card-badge-${b.key}`}
               style={[
                 s.badge,
                 { backgroundColor: b.backgroundColor },
-                b.borderColor && { borderWidth: 1, borderColor: b.borderColor },
+                b.borderColor && { borderColor: b.borderColor },
               ]}
             >
               {b.iconName && (
@@ -414,48 +536,16 @@ const ListingCardBaseComponent = ({
           compactBody && s.cardDetailsCompact,
         ]}
       >
-        <View style={s.headerRow}>
-          <Text
-            style={[s.cardTitle, { flex: 1 }]}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-          >
-            {title}
-          </Text>
-          {isSellerVerified && (
-            <VerifiedBadge size={17} style={{ marginTop: 2 }} />
-          )}
-        </View>
-
-        {(hasLocation || Boolean(item?.createdAt)) && (
-          <View
-            testID="listing-card-location-row"
-            style={[s.locationRow, compactBody && s.locationRowCompact]}
-          >
-            {hasLocation && (
-              <View style={s.locationInner}>
-                <Ionicons name="location-outline" size={14} color={Colors.textMuted} />
-                <Text style={s.locationTxt} numberOfLines={1}>
-                  {trimmedLocation}
-                </Text>
-              </View>
-            )}
-            {hasLocation && !!item?.createdAt && (
-              <Text style={s.dotSeparator}>•</Text>
-            )}
-            {!!item?.createdAt && (
-              <View style={s.timeInner}>
-                <Ionicons name="time-outline" size={12} color={Colors.textMuted} />
-                <Text style={s.timeTxt}>{formatDate(item.createdAt)}</Text>
-              </View>
-            )}
-          </View>
-        )}
-
-        <View style={[s.divider, compactBody && s.dividerCompact, liquidGlass && s.dividerGlass]} />
+        <Text
+          style={[s.cardTitle, compactBody && s.cardTitleCompact]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >
+          {title}
+        </Text>
 
         {/* Details Pills List */}
-        <View style={s.detailsList}>
+        <View style={[s.detailsList, compactBody && s.detailsListCompact]}>
           {(() => {
             if (!pills || pills.length === 0) return null
             // The extra glass pill comes first; then the spec pills, cut at maxChips with no "+N".
@@ -477,6 +567,7 @@ const ListingCardBaseComponent = ({
                       testID={`listing-card-pill-wrap-${pill.key}`}
                       style={[
                         s.detailPill,
+                        compactBody && s.detailPillCompact,
                         liquidGlass
                           ? [s.pillGlass, pill.glass && s.pillGlassNegotiable]
                           : pillBgStyle,
@@ -519,74 +610,73 @@ const ListingCardBaseComponent = ({
           })()}
         </View>
 
-        <View style={[s.footerDivider, compactBody && s.footerDividerCompact, liquidGlass && s.dividerGlass]} />
-
-        {/* Footer Row (Negotiable in flex:1 & Price in responsive compact slot) */}
-        <View style={s.footerRow}>
-          {isPriceNegotiable ? (
-            <View
-              testID="listing-card-negotiable-pill-wrap"
-              style={[
-                s.footerPill,
-                liquidGlass ? [s.pillGlass, s.pillGlassNegotiable] : s.pillGreen,
-                s.footerNegotiablePill,
-              ]}
-            >
-              {liquidGlass && (
-                <CardPillGlassLayer
-                  testID="listing-card-negotiable-pill"
-                  nativeGlass={effectivePillNativeGlass}
-                  tinted={true}
-                  support={glass}
-                />
+        {compactBody ? (
+          (showSeller || showVerifiedAlone || timeLabel.length > 0) && (
+            <View testID="listing-card-seller-line" style={s.sellerLine}>
+              {showVerifiedAlone && <VerifiedBadge size={11} />}
+              {showSeller && (
+                <>
+                  <SellerAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={16} />
+                  <Text style={s.sellerLineName} numberOfLines={1}>
+                    {sellerName}
+                  </Text>
+                  {isSellerVerified && <VerifiedBadge size={11} />}
+                </>
               )}
-              <Text
-                numberOfLines={1}
-                style={s.negotiableText}
-              >
-                قابل للتفاوض
-              </Text>
+              {showSeller && timeLabel.length > 0 && (
+                <Text style={s.dotSeparator}>•</Text>
+              )}
+              {timeLabel.length > 0 && (
+                <Text style={s.sellerLineTime} numberOfLines={1}>
+                  {timeLabel}
+                </Text>
+              )}
             </View>
-          ) : (
-            <View style={s.footerNegotiableSpacer} pointerEvents="none" />
-          )}
-
-          <View
-            testID="listing-card-price-pill-wrap"
-            style={[
-              s.footerPill,
-              liquidGlass
-                ? [s.pillGlass, isPriceNegotiable && s.pillGlassNegotiable]
-                : isPriceNegotiable
-                ? s.pillGreen
-                : s.pillNeutral,
-              s.footerPricePillCompact,
-            ]}
-          >
-            {liquidGlass && (
-              <CardPillGlassLayer
-                testID="listing-card-price-pill"
-                nativeGlass={effectivePillNativeGlass}
-                tinted={isPriceNegotiable}
-                support={glass}
-              />
-            )}
-            <Ionicons
-              name="wallet-outline"
-              size={14}
-              color={isPriceNegotiable ? Colors.primary : Colors.text2}
-            />
-            <Text
-              numberOfLines={1}
-              style={[
-                s.budgetValText,
-                isPriceNegotiable && { color: Colors.primary },
-              ]}
+          )
+        ) : (
+          (showSeller || showVerifiedAlone || timeLabel.length > 0 || showQuickChat) && (
+            <View
+              testID="listing-card-seller-row"
+              style={[s.sellerRow, liquidGlass && s.sellerRowGlass]}
             >
-              {priceLabel}
-            </Text>
-          </View>
-        </View>
+              {showSeller ? (
+                <View style={s.sellerInfo}>
+                  <SellerAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={24} />
+                  <View style={s.sellerTextCol}>
+                    <View style={s.sellerNameLine}>
+                      <Text style={s.sellerName} numberOfLines={1}>
+                        {sellerName}
+                      </Text>
+                      {isSellerVerified && <VerifiedBadge size={13} />}
+                    </View>
+                    {timeLabel.length > 0 && (
+                      <Text style={s.sellerTime} numberOfLines={1}>
+                        {timeLabel}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              ) : timeLabel.length > 0 || showVerifiedAlone ? (
+                <View testID="listing-card-time" style={s.timeOnly}>
+                  {showVerifiedAlone && <VerifiedBadge size={13} />}
+                  {timeLabel.length > 0 && (
+                    <>
+                      <Ionicons name="time-outline" size={12} color={Colors.textMuted} />
+                      <Text style={s.timeTxt} numberOfLines={1}>
+                        {timeLabel}
+                      </Text>
+                    </>
+                  )}
+                </View>
+              ) : (
+                <View style={s.sellerInfo} />
+              )}
+              {showQuickChat && chatEntityType && targetId ? (
+                <CardQuickChatButton entityType={chatEntityType} entityId={targetId} />
+              ) : null}
+            </View>
+          )
+        )}
 
         {(ownerActions || cardActions) && (
           <View testID="listing-card-owner-actions-row" style={s.cardActionsRow}>
@@ -781,16 +871,21 @@ const s = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: 10,
     paddingVertical: 2,
     borderRadius: CardSystem.radius.badge,
+    borderWidth: 1,
+    borderColor: Colors.whiteAlpha35,
     ...CardSystem.styles.badgeShadow,
   },
   badgeIcon: {
     marginRight: 2,
   },
   badgeTxt: {
-    ...CardSystem.typography.badgeText,
+    // Regular weight on the photo pill (stage 3 card look).
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 10,
+    lineHeight: 15,
     color: Colors.white,
     writingDirection: 'rtl',
   },
@@ -802,95 +897,117 @@ const s = StyleSheet.create({
     elevation: 6,
   },
   cardDetails: {
-    paddingHorizontal: 10,
-    paddingTop: 8,
-    paddingBottom: 6,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   cardDetailsCompact: {
     paddingHorizontal: 10,
     paddingTop: 7,
-    paddingBottom: 5,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: CardSystem.gap.primary,
+    paddingBottom: 7,
   },
   cardTitle: {
     ...CardSystem.typography.title,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
+    marginBottom: 8,
   },
-
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 4,
-    marginTop: 2,
-    marginBottom: 5,
-  },
-  locationRowCompact: {
-    marginTop: 2,
+  cardTitleCompact: {
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 13,
+    lineHeight: 18,
     marginBottom: 4,
   },
-  locationInner: {
+
+  // ── On the photo: shade, price, place, photo count ──
+  imageShade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  imageInfoRow: {
+    position: 'absolute',
+    left: 10,
+    right: 10,
+    bottom: 10,
+    zIndex: 6,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  imageInfoMain: {
+    flex: 1,
+    minWidth: 0,
+  },
+  imagePriceLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+  },
+  imagePrice: {
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.white,
+    textAlign: 'left',
+    writingDirection: 'rtl',
     flexShrink: 1,
   },
-  locationTxt: {
-    ...CardSystem.typography.subtitle,
-    color: Colors.textMuted,
-    marginStart: 4,
+  imagePriceNoPhoto: {
+    color: Colors.text,
+  },
+  imageNegotiable: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 10,
+    lineHeight: 15,
+    color: Colors.whiteAlpha90,
     writingDirection: 'rtl',
-  },
-  dotSeparator: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    color: Colors.border,
-  },
-  timeInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
     flexShrink: 0,
   },
-  timeTxt: {
-    ...CardSystem.typography.subtitle,
-    color: Colors.textMuted,
-    marginStart: 3,
+  imageNegotiableNoPhoto: {
+    color: Colors.primary,
+  },
+  imageLocationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  imageLocation: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 10,
+    lineHeight: 15,
+    color: Colors.whiteAlpha90,
+    textAlign: 'left',
     writingDirection: 'rtl',
+    flexShrink: 1,
   },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.inputBg,
-    marginBottom: 6,
+  imageLocationNoPhoto: {
+    color: Colors.textMuted,
   },
-  dividerCompact: {
-    marginBottom: 5,
+  onShadeText: {
+    textShadowColor: Colors.scrimDark50,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
-  dividerGlass: {
-    backgroundColor: CardSystem.glass.dividerColor,
+  imageCountInRow: {
+    position: 'relative',
+    left: 0,
+    bottom: 0,
   },
-  footerDivider: {
-    height: 1,
-    backgroundColor: Colors.inputBg,
-    marginTop: 2,
-    marginBottom: 6,
-  },
-  footerDividerCompact: {
-    marginTop: 1,
-    marginBottom: 5,
-  },
+
   detailsList: {
     flexDirection: 'row',
     flexWrap: 'nowrap',
     alignItems: 'center',
     gap: 3.5,
-    marginBottom: 4,
+    marginBottom: 10,
     overflow: 'hidden',
+  },
+  detailsListCompact: {
+    marginBottom: 4,
   },
   detailPill: {
     flexDirection: 'row',
@@ -900,6 +1017,9 @@ const s = StyleSheet.create({
     paddingVertical: 2.5,
     borderRadius: CardSystem.radius.inner,
     flexShrink: 1,
+  },
+  detailPillCompact: {
+    paddingVertical: 2,
   },
   pillGlass: {
     backgroundColor: 'transparent',
@@ -938,6 +1058,8 @@ const s = StyleSheet.create({
   pillOrange: CardSystem.styles.pillOrange,
   detailText: {
     ...CardSystem.typography.pillText,
+    // Regular weight inside the pills (stage 3 card look).
+    fontFamily: 'Almarai_400Regular',
     color: Colors.text2,
     writingDirection: 'rtl',
     flexShrink: 1,
@@ -945,46 +1067,113 @@ const s = StyleSheet.create({
   extraGlassPill: {
     flexShrink: 0,
   },
-  footerRow: {
+
+  // ── Seller: photo or first letter, name, verified mark, time; the quick chat button ──
+  sellerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 5,
+    justifyContent: 'space-between',
+    gap: 8,
+    minHeight: 30,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: Colors.inputBg,
   },
-  footerPill: {
+  sellerRowGlass: {
+    borderTopColor: CardSystem.glass.dividerColor,
+  },
+  sellerInfo: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    gap: 5,
-    borderRadius: CardSystem.radius.inner,
+    gap: 6,
   },
-  footerNegotiablePill: {
-    flex: 1,
-    minWidth: 0,
-    justifyContent: 'flex-start',
-  },
-  footerNegotiableSpacer: {
+  sellerTextCol: {
     flex: 1,
     minWidth: 0,
   },
-  footerPricePillCompact: {
+  sellerNameLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  sellerName: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 11,
+    lineHeight: 15,
+    color: Colors.text,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+    flexShrink: 1,
+  },
+  sellerTime: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 10,
+    lineHeight: 14,
+    color: Colors.textMuted,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+  },
+  sellerAvatar: {
     flexShrink: 0,
+    backgroundColor: Colors.surfaceAlt,
+  },
+  sellerAvatarInitial: {
+    backgroundColor: Colors.paleMint,
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  negotiableText: {
-    fontSize: 11,
-    fontFamily: 'Almarai_700Bold',
-    color: Colors.primary,
-    lineHeight: 15,
-    writingDirection: 'rtl',
-    textAlign: 'right',
-  },
-  budgetValText: {
-    fontSize: 12.5,
+  sellerInitialText: {
     fontFamily: 'Almarai_800ExtraBold',
-    color: Colors.accent,
-    lineHeight: 15,
+    fontSize: 10,
+    lineHeight: 14,
+    color: Colors.primary,
+  },
+  sellerInitialTextSmall: {
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 9,
+    lineHeight: 12,
+  },
+  sellerLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 16,
+  },
+  sellerLineName: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 10,
+    lineHeight: 14,
+    color: Colors.textMuted,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+    flexShrink: 1,
+  },
+  sellerLineTime: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 10,
+    lineHeight: 14,
+    color: Colors.textMuted,
+    writingDirection: 'rtl',
+    flexShrink: 0,
+  },
+  dotSeparator: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 10,
+    lineHeight: 14,
+    color: Colors.textMuted,
+  },
+  timeOnly: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  timeTxt: {
+    ...CardSystem.typography.subtitle,
+    color: Colors.textMuted,
     writingDirection: 'rtl',
   },
   cardActionsRow: {

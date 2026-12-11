@@ -125,7 +125,7 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
     it('defines depth constants and peek width ratio 80% (D-164e)', () => {
       expect(CARS_PEEK_WIDTH_RATIO).toBe(0.80)
       expect(CARS_PEEK_GAP).toBe(6)
-      expect(CARS_PEEK_IMAGE_HEIGHT).toBe(133)
+      expect(CARS_PEEK_IMAGE_HEIGHT).toBe(170)
       expect(SIDE_SCALE).toBe(0.88)
       expect(SIDE_TRANSLATE_Y).toBe(14)
       expect(SIDE_OPACITY).toBe(0.85)
@@ -191,32 +191,29 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
     })
 
     it('teeth proof (D-164h / D-165 / D-165b): reads real styles and asserts static body height and compact body trimming from real code (static estimate from styles, NOT device-measured)', async () => {
-      expect(CARS_PEEK_IMAGE_HEIGHT).toBe(133)
+      expect(CARS_PEEK_IMAGE_HEIGHT).toBe(170)
       expect(CARS_PEEK_GAP).toBe(6)
 
-      // 1. Assert real style values directly from exported StyleSheet objects:
+      // 1. Assert real style values directly from exported StyleSheet objects (stage 3 body: title, pills, seller):
       expect(listingCardBaseStyles.cardDetailsCompact.paddingTop).toBe(7)
-      expect(listingCardBaseStyles.cardDetailsCompact.paddingBottom).toBe(5)
-      expect(listingCardBaseStyles.locationRowCompact.marginTop).toBe(2)
-      expect(listingCardBaseStyles.locationRowCompact.marginBottom).toBe(4)
-      expect(listingCardBaseStyles.dividerCompact.marginBottom).toBe(5)
-      expect(listingCardBaseStyles.footerDividerCompact.marginTop).toBe(1)
-      expect(listingCardBaseStyles.footerDividerCompact.marginBottom).toBe(5)
+      expect(listingCardBaseStyles.cardDetailsCompact.paddingBottom).toBe(7)
+      expect(listingCardBaseStyles.cardTitleCompact.lineHeight).toBe(18)
+      expect(listingCardBaseStyles.cardTitleCompact.marginBottom).toBe(4)
+      expect(listingCardBaseStyles.detailsListCompact.marginBottom).toBe(4)
+      expect(listingCardBaseStyles.sellerLine.height).toBe(16)
 
-      // SkeletonCard compact style values hoisted to StyleSheet (F2):
-      expect(skeletonCardStyles.locationRowCompact.marginTop).toBe(2)
-      expect(skeletonCardStyles.locationRowCompact.marginBottom).toBe(4)
-      expect(skeletonCardStyles.dividerCompact.marginTop).toBe(1)
-      expect(skeletonCardStyles.dividerCompact.marginBottom).toBe(5)
+      // SkeletonCard compact style values mirror the card:
+      expect(skeletonCardStyles.bodyCompact.paddingTop).toBe(7)
+      expect(skeletonCardStyles.bodyCompact.paddingBottom).toBe(7)
+      expect(skeletonCardStyles.titleRowCompact.height).toBe(18)
+      expect(skeletonCardStyles.sellerLine.height).toBe(16)
 
       // Non-compact baseline style values:
-      expect(listingCardBaseStyles.cardDetails.paddingTop).toBe(8)
-      expect(listingCardBaseStyles.cardDetails.paddingBottom).toBe(6)
-      expect(listingCardBaseStyles.locationRow.marginTop).toBe(2)
-      expect(listingCardBaseStyles.locationRow.marginBottom).toBe(5)
-      expect(listingCardBaseStyles.divider.marginBottom).toBe(6)
-      expect(listingCardBaseStyles.footerDivider.marginTop).toBe(2)
-      expect(listingCardBaseStyles.footerDivider.marginBottom).toBe(6)
+      expect(listingCardBaseStyles.cardDetails.paddingTop).toBe(10)
+      expect(listingCardBaseStyles.cardDetails.paddingBottom).toBe(10)
+      expect(listingCardBaseStyles.cardTitle.marginBottom).toBe(8)
+      expect(listingCardBaseStyles.detailsList.marginBottom).toBe(10)
+      expect(listingCardBaseStyles.sellerRow.paddingTop).toBe(8)
 
       // 2. Render ListingCardBase and assert flattened styles from component tree:
       const dummyItem = { id: 'car-1', title: 'تويوتا كامري', price: 8500, createdAt: '2026-10-30T10:00:00Z', images: [] as string[] }
@@ -233,7 +230,7 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
       const compactDetails = getListingCompact('listing-card-details')
       const compactDetailsStyle = StyleSheet.flatten(compactDetails.props.style)
       expect(compactDetailsStyle.paddingTop).toBe(7)
-      expect(compactDetailsStyle.paddingBottom).toBe(5)
+      expect(compactDetailsStyle.paddingBottom).toBe(7)
 
       const { getByTestId: getListingStandard } = await render(
         <ListingCardBase
@@ -247,8 +244,8 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
       )
       const standardDetails = getListingStandard('listing-card-details')
       const standardDetailsStyle = StyleSheet.flatten(standardDetails.props.style)
-      expect(standardDetailsStyle.paddingTop).toBe(8)
-      expect(standardDetailsStyle.paddingBottom).toBe(6)
+      expect(standardDetailsStyle.paddingTop).toBe(10)
+      expect(standardDetailsStyle.paddingBottom).toBe(10)
 
       // 3. Compute static totals through the pure helper deriving from actual style objects & CardSystem:
       // Regression totals: static estimate from styles, NOT device-measured.
@@ -257,41 +254,32 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
       const staticBodyCompact = computeStaticCardBodyHeight(listingCardBaseStyles, true)
 
       // Exact static calculation:
-      // Standard body: 14 pad + 20 title + 22 loc + 7 div + 27 chips + 9 fdiv + 22 footer = 121
-      expect(staticBodyStandard).toBe(121)
-      // Compact body: 12 pad + 20 title + 21 loc + 6 div + 27 chips + 7 fdiv + 22 footer = 115
-      expect(staticBodyCompact).toBe(115)
+      // Standard body: 20 pad + 20 title + 8 gap + 23 pills + 10 gap + 38 seller row = 119
+      expect(staticBodyStandard).toBe(119)
+      // Compact body: 14 pad + 18 title + 4 gap + 22 pills + 4 gap + 16 seller line = 78
+      expect(staticBodyCompact).toBe(78)
 
-      // The trimming between standard and compact body is exactly 6pt (no more than 6pt as specified in D-164h):
-      const bodyTrim = staticBodyStandard - staticBodyCompact
-      expect(bodyTrim).toBe(6)
-      expect(bodyTrim).toBeLessThanOrEqual(6)
-
-      // Total static estimate for original full-width cars card:
-      // Image: 180 (CardSystem.fullWidthHeight) + Body: 121 + Card borders (top+bottom = 2) = 303pt
+      // Total static estimate for the full-width card:
+      // Image: 180 (CardSystem.fullWidthHeight) + Body: 119 + Card borders (top+bottom = 2) = 301pt
       const staticOriginalTotal = CardSystem.fullWidthHeight + staticBodyStandard + 2
-      expect(staticOriginalTotal).toBe(303)
+      expect(staticOriginalTotal).toBe(301)
 
-      // Total static estimate for D-164h peek cars card:
-      // Image: 133 (CARS_PEEK_IMAGE_HEIGHT) + Body: 115 + Card borders: 2 = 250pt
+      // Total static estimate for the peek (slider) card stays 250pt:
+      // Image: 170 (CARS_PEEK_IMAGE_HEIGHT) + Body: 78 + Card borders: 2 = 250pt
       const staticCompactTotal = CARS_PEEK_IMAGE_HEIGHT + staticBodyCompact + 2
       expect(staticCompactTotal).toBe(250)
 
-      // Percent of original:
-      const pctOfOriginal = (staticCompactTotal / staticOriginalTotal) * 100
-      expect(pctOfOriginal).toBeCloseTo(82.5, 1)
-
       // 4. SkeletonCard render & static body height comparison (B6):
       const { getByTestId: getSkeletonCompact } = await render(
-        <SkeletonCard compactBody={true} imageHeight={133} />
+        <SkeletonCard compactBody={true} imageHeight={170} />
       )
       const skeletonCompactBodyView = getSkeletonCompact('skeleton-card-body')
       const skeletonCompactStyle = StyleSheet.flatten(skeletonCompactBodyView.props.style)
       expect(skeletonCompactStyle.paddingTop).toBe(7)
-      expect(skeletonCompactStyle.paddingBottom).toBe(5)
+      expect(skeletonCompactStyle.paddingBottom).toBe(7)
 
       const staticSkeletonCompact = computeStaticSkeletonBodyHeight(skeletonCardStyles, true)
-      expect(staticSkeletonCompact).toBe(115)
+      expect(staticSkeletonCompact).toBe(78)
 
       // Skeleton body height matches real card compact body to the millimetre (D-182a3):
       const skeletonDiff = staticBodyCompact - staticSkeletonCompact
@@ -300,7 +288,7 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
       // 5. Card width & aspect ratio math:
       const cardWidth390 = getPeekCardWidth(390) // 312
       const aspectRatio = cardWidth390 / CARS_PEEK_IMAGE_HEIGHT
-      expect(aspectRatio).toBeCloseTo(2.35, 1)
+      expect(aspectRatio).toBeCloseTo(1.84, 2)
       const step390 = cardWidth390 + CARS_PEEK_GAP
       expect(step390).toBe(318)
     })

@@ -278,7 +278,7 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
   })
 
   describe('1. Same Size Proof: CarCard, ServiceCard & PartCard Peek Geometry (Width & 250pt Height)', () => {
-    it('renders CarCard, ServiceCard, and PartCard with identical peek width constant and identical 250pt total height (133 image + 115 compact body + 2 borders)', async () => {
+    it('renders CarCard, ServiceCard, and PartCard with identical peek width constant and identical 250pt total height (170 image + 78 compact body + 2 borders)', async () => {
       const peekWidth = getPeekCardWidth(SW)
       expect(peekWidth).toBe(Math.round(SW * CARS_PEEK_WIDTH_RATIO))
       expect(getPeekCardWidth(360)).toBe(288)
@@ -361,22 +361,22 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       expect(serviceDims).toEqual(carDims)
       expect(partDims).toEqual(carDims)
 
-      // Explicit numeric proof: 133 image + 115 compact body + 2 borders = 250pt
+      // Explicit numeric proof: 170 image + 78 compact body + 2 borders = 250pt
       expect(carDims.rootWidth).toBe('100%')
-      expect(carDims.imageContainerHeight).toBe(133)
+      expect(carDims.imageContainerHeight).toBe(170)
       expect(carDims.detailsPaddingTop).toBe(7)
-      expect(carDims.detailsPaddingBottom).toBe(5)
-      expect(carDims.staticBodyHeight).toBe(115)
+      expect(carDims.detailsPaddingBottom).toBe(7)
+      expect(carDims.staticBodyHeight).toBe(78)
       expect(carDims.borderWidth).toBe(1)
       expect(carDims.totalStaticHeight).toBe(250)
       expect(carDims.borderRadius).toBe(CardSystem.radius.outer)
 
-      expect(serviceDims.imageContainerHeight).toBe(133)
-      expect(serviceDims.staticBodyHeight).toBe(115)
+      expect(serviceDims.imageContainerHeight).toBe(170)
+      expect(serviceDims.staticBodyHeight).toBe(78)
       expect(serviceDims.totalStaticHeight).toBe(250)
 
-      expect(partDims.imageContainerHeight).toBe(133)
-      expect(partDims.staticBodyHeight).toBe(115)
+      expect(partDims.imageContainerHeight).toBe(170)
+      expect(partDims.staticBodyHeight).toBe(78)
       expect(partDims.totalStaticHeight).toBe(250)
     })
 
@@ -393,9 +393,9 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       )
       expect(svcDefaultDims.rootWidth).toBe(SW * 0.6)
       expect(svcDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
-      expect(svcDefaultDims.detailsPaddingTop).toBe(8)
-      expect(svcDefaultDims.detailsPaddingBottom).toBe(6)
-      expect(svcDefaultDims.staticBodyHeight).toBe(121)
+      expect(svcDefaultDims.detailsPaddingTop).toBe(10)
+      expect(svcDefaultDims.detailsPaddingBottom).toBe(10)
+      expect(svcDefaultDims.staticBodyHeight).toBe(119)
 
       const partDefault = await render(
         <QueryClientProvider client={queryClient}>
@@ -408,9 +408,9 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       )
       expect(partDefaultDims.rootWidth).toBe(SW * 0.6)
       expect(partDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
-      expect(partDefaultDims.detailsPaddingTop).toBe(8)
-      expect(partDefaultDims.detailsPaddingBottom).toBe(6)
-      expect(partDefaultDims.staticBodyHeight).toBe(121)
+      expect(partDefaultDims.detailsPaddingTop).toBe(10)
+      expect(partDefaultDims.detailsPaddingBottom).toBe(10)
+      expect(partDefaultDims.staticBodyHeight).toBe(119)
 
       // 2. Landing / Search / My Listings fullWidth card (fullWidth=true, imageHeight=undefined, compactBody=false):
       const svcFullWidth = await render(
@@ -424,8 +424,8 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       )
       expect(svcFullDims.rootWidth).toBe('100%')
       expect(svcFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(svcFullDims.staticBodyHeight).toBe(121)
-      expect(svcFullDims.totalStaticHeight).toBe(303)
+      expect(svcFullDims.staticBodyHeight).toBe(119)
+      expect(svcFullDims.totalStaticHeight).toBe(301)
 
       const partFullWidth = await render(
         <QueryClientProvider client={queryClient}>
@@ -438,13 +438,13 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       )
       expect(partFullDims.rootWidth).toBe('100%')
       expect(partFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(partFullDims.staticBodyHeight).toBe(121)
-      expect(partFullDims.totalStaticHeight).toBe(303)
+      expect(partFullDims.staticBodyHeight).toBe(119)
+      expect(partFullDims.totalStaticHeight).toBe(301)
     })
   })
 
   describe('2. HomeScreen Integration: Cars, Services, and Parts Peek Sections & Skeleton Parity', () => {
-    it('renders Cars, Services, and Parts sections in peek mode (80% width, 6pt gap, 20pt leading inset, dots, depth, 133pt image, compact 115pt body)', async () => {
+    it('renders Cars, Services, and Parts sections in peek mode (80% width, 6pt gap, 20pt leading inset, dots, depth, 170pt image, compact 78pt body)', async () => {
       const { getAllByTestId } = await render(
         <QueryClientProvider client={queryClient}>
           <HomeScreen />
@@ -489,7 +489,7 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
         )
         expect(dims.rootWidth).toBe('100%')
         expect(dims.imageContainerHeight).toBe(CARS_PEEK_IMAGE_HEIGHT)
-        expect(dims.staticBodyHeight).toBe(115)
+        expect(dims.staticBodyHeight).toBe(78)
         expect(dims.totalStaticHeight).toBe(250)
       }
     })
@@ -536,18 +536,18 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
         expect(secSlot2.left).toBe(leadingInset + 2 * peekStep)
       }
 
-      // Skeleton body styles for Cars (0..2), Services (3..5), and Parts (6..8) all use compactBody (115pt body + 133pt image + 2pt border = 250pt):
+      // Skeleton body styles for Cars (0..2), Services (3..5), and Parts (6..8) all use compactBody (78pt body + 170pt image + 2pt border = 250pt):
       const skeletonBodies = getAllByTestId('skeleton-card-body')
       expect(skeletonBodies).toHaveLength(15) // 5 sections * 3 skeletons
 
       const staticSkeletonBodyCompact = computeStaticSkeletonBodyHeight(skeletonCardStyles, true)
-      expect(staticSkeletonBodyCompact).toBe(115)
+      expect(staticSkeletonBodyCompact).toBe(78)
       expect(CARS_PEEK_IMAGE_HEIGHT + staticSkeletonBodyCompact + 2).toBe(250)
 
       for (const skelIdx of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
         const bodyFlat = StyleSheet.flatten(skeletonBodies[skelIdx].props.style)
         expect(bodyFlat.paddingTop).toBe(7)
-        expect(bodyFlat.paddingBottom).toBe(5)
+        expect(bodyFlat.paddingBottom).toBe(7)
       }
     })
   })

@@ -11,6 +11,9 @@ export const CARD_PILL_NATIVE_GLASS = false
 /** The spec pills a card row shows at most, after the one extra glass pill (stage 4). */
 export const CARD_SPEC_PILL_LIMIT = 4
 
+/** How much of the image height the dark shade under the price covers (stage 3 card look). */
+export const CARD_IMAGE_SHADE_RATIO = 0.6
+
 export const CardSystem = {
   // Dimensions
   aspectRatioHeight: 140, 

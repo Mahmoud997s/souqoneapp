@@ -293,7 +293,7 @@ export function SearchScreen() {
             )}
             renderItem={({ item }) => (
               <View style={s.cardWrapper}>
-                <SearchCardDispatcher item={item} />
+                <SearchCardDispatcher item={item} hideSeller />
               </View>
             )}
             ListHeaderComponent={renderResultsHeader}
@@ -318,7 +318,7 @@ export function SearchScreen() {
           keyExtractor={(item) => searchHitKey(item)}
           renderItem={({ item }) => (
             <View style={s.cardWrapper}>
-              <SearchCardDispatcher item={item} />
+              <SearchCardDispatcher item={item} hideSeller />
             </View>
           )}
           ListHeaderComponent={renderResultsHeader}

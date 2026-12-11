@@ -22,8 +22,14 @@ jest.mock('../../api/chat', () => ({ chatApi: { createRoom: jest.fn() } }))
 
 let lastResult: string | null | undefined
 
+let harnessToastErrors: boolean | undefined
+
 function Harness() {
-  const { startChat } = useStartChat('BUS_LISTING', 'bus-9')
+  const { startChat } = useStartChat(
+    'BUS_LISTING',
+    'bus-9',
+    harnessToastErrors === undefined ? undefined : { toastErrors: harnessToastErrors },
+  )
   return (
     <View>
       <TouchableOpacity
@@ -62,6 +68,7 @@ describe('useStartChat', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     lastResult = undefined
+    harnessToastErrors = undefined
     useAuthStore.setState({ isLoggedIn: true, user: { id: me.id } as User })
     useTermsGateStore.getState().reset()
     toastSpy = jest.spyOn(toastService, 'show').mockImplementation(() => undefined as never)
@@ -140,5 +147,46 @@ describe('useStartChat', () => {
     await pressStart()
     expect(lastResult).toBe('الإعلان غير متاح')
     expect(toastSpy).not.toHaveBeenCalled()
+  })
+
+  describe('toastErrors (cards have no error area of their own)', () => {
+    it('toasts any other error too, with the same message it returns', async () => {
+      harnessToastErrors = true
+      jest.mocked(chatApi.createRoom).mockRejectedValue({
+        response: { status: 400, data: { message: 'الإعلان غير متاح' } },
+      })
+      await pressStart()
+      expect(lastResult).toBe('الإعلان غير متاح')
+      expect(toastSpy).toHaveBeenCalledTimes(1)
+      expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title: 'الإعلان غير متاح' })
+    })
+
+    it('still opens the terms gate on a terms error, with no toast', async () => {
+      harnessToastErrors = true
+      jest.mocked(chatApi.createRoom).mockRejectedValue({
+        response: { status: 403, data: { code: 'TERMS_NOT_ACCEPTED', message: 'terms' } },
+      })
+      await pressStart()
+      expect(useTermsGateStore.getState().visible).toBe(true)
+      expect(toastSpy).not.toHaveBeenCalled()
+    })
+
+    it('toasts a blocked-user error once, not twice', async () => {
+      harnessToastErrors = true
+      jest.mocked(chatApi.createRoom).mockRejectedValue({
+        response: { status: 403, data: { code: 'USER_BLOCKED', message: 'blocked' } },
+      })
+      await pressStart()
+      expect(toastSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('false keeps the old behaviour: no toast for other errors', async () => {
+      harnessToastErrors = false
+      jest.mocked(chatApi.createRoom).mockRejectedValue({
+        response: { status: 400, data: { message: 'الإعلان غير متاح' } },
+      })
+      await pressStart()
+      expect(toastSpy).not.toHaveBeenCalled()
+    })
   })
 })
