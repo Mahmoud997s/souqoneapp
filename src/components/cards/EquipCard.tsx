@@ -27,7 +27,6 @@ export interface EquipCardProps {
   onPress: () => void
   fullWidth?: boolean
   gridMode?: boolean
-  showChips?: boolean
   maxChips?: number
   actionMenu?: React.ReactNode
   ownerActions?: React.ReactNode
@@ -44,7 +43,6 @@ const EquipCardComponent = ({
   onPress,
   fullWidth = false,
   gridMode = false,
-  showChips = false,
   maxChips = 3,
   actionMenu,
   ownerActions,

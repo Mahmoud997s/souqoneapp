@@ -442,8 +442,8 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
           <View>
             <BusCard item={sampleBusItem} onPress={jest.fn()} />
             <EquipCard item={sampleEquipItem} onPress={jest.fn()} />
-            <BusCard item={sampleBusItem} onPress={jest.fn()} fullWidth showChips />
-            <EquipCard item={sampleEquipItem} onPress={jest.fn()} fullWidth showChips maxChips={3} />
+            <BusCard item={sampleBusItem} onPress={jest.fn()} fullWidth />
+            <EquipCard item={sampleEquipItem} onPress={jest.fn()} fullWidth maxChips={3} />
           </View>
         </QueryClientProvider>
       )

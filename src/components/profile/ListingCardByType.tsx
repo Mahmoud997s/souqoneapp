@@ -19,13 +19,13 @@ export interface ListingCardByTypeProps {
 export function ListingCardByType({ vertical, item, onPress, fullWidth = true }: ListingCardByTypeProps) {
   switch (vertical) {
     case 'car':
-      return <CarCard item={item} onPress={onPress} fullWidth={fullWidth} showChips />
+      return <CarCard item={item} onPress={onPress} fullWidth={fullWidth} />
     case 'bus':
-      return <BusCard item={item} onPress={onPress} fullWidth={fullWidth} showChips />
+      return <BusCard item={item} onPress={onPress} fullWidth={fullWidth} />
     case 'equipment':
-      return <EquipCard item={item} onPress={onPress} fullWidth={fullWidth} showChips />
+      return <EquipCard item={item} onPress={onPress} fullWidth={fullWidth} />
     case 'part':
-      return <PartCard item={item} onPress={onPress} fullWidth={fullWidth} showChips />
+      return <PartCard item={item} onPress={onPress} fullWidth={fullWidth} />
     case 'service':
       return <ServiceCard item={item} onPress={onPress} fullWidth={fullWidth} />
   }

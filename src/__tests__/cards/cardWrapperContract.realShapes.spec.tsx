@@ -41,7 +41,7 @@ jest.mock('../../hooks/useMakesCatalog', () => ({ useMakesCatalog: () => [] }))
 
 type Row = Record<string, unknown>
 
-const base = { onPress: noop, fullWidth: true, showChips: true }
+const base = { onPress: noop, fullWidth: true }
 
 const seller = {
   id: 'u1', username: 'seller_one', displayName: 'بائع تجريبي', avatarUrl: 'https://img.test/a.jpg',

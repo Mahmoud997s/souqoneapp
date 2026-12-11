@@ -417,7 +417,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
                 item={item as unknown as Listing}
                 onPress={noop}
                 fullWidth
-                showChips
                 glassSupport={glassSupport}
               />
             ))}
@@ -552,7 +551,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
                     item={item as unknown as Listing}
                     onPress={getItemPressHandler(item.id)}
                     fullWidth
-                    showChips
                     disableImageSwipe
                     glassSupport={glassSupport}
                   />
