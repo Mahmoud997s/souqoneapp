@@ -1,21 +1,11 @@
-import { useState, useCallback, useContext } from 'react'
+import { useState, useCallback } from 'react'
 import { Linking } from 'react-native'
-import { useRouter } from 'expo-router'
-import { QueryClientContext } from '@tanstack/react-query'
-import { useAuthStore } from '../../store/authStore'
-import type { ChatRoom } from '../../types/listing.types'
 import { contactApi, ContactInfo } from '../../api/contact'
-import { chatApi } from '../../api/chat'
 import { toastService } from '../../store/toastStore'
 import { useRequireAuth } from './useRequireAuth'
-import { toExpoHref } from '../../components/auth/authRedirect'
-import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
-import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
-import { useTermsGateStore } from '../../store/termsGateStore'
-import {
-  TERMS_NOT_ACCEPTED_MESSAGE_AR,
-  isTermsNotAcceptedError,
-} from '../../utils/termsAndContentErrors'
+import { isUserBlockedError } from '../../utils/moderationErrors'
+import { contactErrorMessage } from '../../utils/contactErrorMessage'
+import { useStartChat } from '../useStartChat'
 import type { ContactActionType } from '../../components/listing-detail/ContactActions'
 
 export type ContactEntityType =
@@ -46,30 +36,6 @@ export interface UseListingContactReturn {
   getContact: () => Promise<ContactInfo | null>
 }
 
-function extractErrorMessage(err: any, fallback: string): string {
-  if (isTermsNotAcceptedError(err)) {
-    return TERMS_NOT_ACCEPTED_MESSAGE_AR
-  }
-  if (isUserBlockedError(err)) {
-    return USER_BLOCKED_MESSAGE_AR
-  }
-  const kind = getDetailErrorKind(err)
-  if (kind === 'offline') {
-    return 'تعذر الاتصال بالإنترنت. يرجى التحقق من اتصالك والمحاولة مجدداً'
-  }
-  if (kind === 'timeout') {
-    return 'انتهت مهلة الاتصال بالخادم. يرجى إعادة المحاولة'
-  }
-  const msg = err?.response?.data?.message ?? err?.message ?? fallback
-  if (Array.isArray(msg)) {
-    return msg.join('\n')
-  }
-  if (typeof msg === 'string') {
-    return msg
-  }
-  return fallback
-}
-
 /**
  * useListingContact
  * Secure contact interaction hook for listings across all verticals.
@@ -81,7 +47,7 @@ function extractErrorMessage(err: any, fallback: string): string {
  * Gated on authentication via useRequireAuth.
  * - call(): opens tel: URL, or falls back to chat if phone is null.
  * - whatsApp(): opens whatsapp://send URL, or falls back to chat if whatsappNumber is null.
- * - chat(): creates/opens a chat room via chatApi.createRoom.
+ * - chat(): creates/opens a chat room via useStartChat.
  * - Surfaces backend Arabic error messages in reactive error state.
  * - Strictly zero PII logging (never logs phone or WhatsApp numbers).
  */
@@ -97,56 +63,12 @@ export function useListingContact(
   const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null)
 
   const { requireAuth } = useRequireAuth()
-  const queryClient = useContext(QueryClientContext)
-  const currentUserId = useAuthStore((s) => s.user?.id)
-
-  const navRouter = useRouter()
+  const { startChat } = useStartChat(entityType, id)
 
   const startChatInternal = useCallback(async () => {
-    try {
-      const res = await chatApi.createRoom({
-        entityType,
-        entityId: id,
-      })
-      if (res.data?.id) {
-        const createdRoom = res.data
-        if (queryClient) {
-          queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
-            if (!Array.isArray(old)) return [createdRoom]
-            const exists = old.some((r) => r.id === createdRoom.id)
-            if (exists) {
-              return old.map((r) => (r.id === createdRoom.id ? { ...r, ...createdRoom } : r))
-            }
-            return [createdRoom, ...old]
-          })
-          void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
-        }
-        const otherP = createdRoom.participants?.find((p) => p.id !== currentUserId)
-        const otherName = otherP?.displayName || otherP?.username
-        const otherAvatar = otherP?.avatarUrl || otherP?.avatar
-        if (otherName || otherAvatar) {
-          navRouter.push({
-            pathname: '/chat/[id]',
-            params: {
-              id: createdRoom.id,
-              ...(otherName ? { otherUserName: otherName } : {}),
-              ...(otherAvatar ? { otherUserAvatar: otherAvatar } : {}),
-            },
-          })
-        } else {
-          navRouter.push(toExpoHref(`/chat/${createdRoom.id}`))
-        }
-      }
-    } catch (err: any) {
-      const message = extractErrorMessage(err, 'تعذر فتح المحادثة')
-      setError(message)
-      if (isTermsNotAcceptedError(err)) {
-        useTermsGateStore.getState().openFromActionError()
-      } else if (isUserBlockedError(err)) {
-        toastService.show({ kind: 'error', title: message })
-      }
-    }
-  }, [entityType, id, navRouter])
+    const message = await startChat()
+    if (message) setError(message)
+  }, [startChat])
 
   const chat = useCallback(async () => {
     if (busyAction !== null) return
@@ -171,8 +93,8 @@ export function useListingContact(
         return res.data
       }
       return null
-    } catch (err: any) {
-      setError(extractErrorMessage(err, 'تعذر جلب بيانات الاتصال'))
+    } catch (err: unknown) {
+      setError(contactErrorMessage(err, 'تعذر جلب بيانات الاتصال'))
       return null
     }
   }, [entityType, id])
@@ -203,8 +125,8 @@ export function useListingContact(
             // Fall back to chat when phone is absent
             await startChatInternal()
           }
-        } catch (err: any) {
-          const message = extractErrorMessage(err, 'تعذر جلب بيانات الاتصال')
+        } catch (err: unknown) {
+          const message = contactErrorMessage(err, 'تعذر جلب بيانات الاتصال')
           setError(message)
           if (isUserBlockedError(err)) {
             toastService.show({ kind: 'error', title: message })
@@ -246,8 +168,8 @@ export function useListingContact(
             // Fall back to chat when WhatsApp is disabled / absent
             await startChatInternal()
           }
-        } catch (err: any) {
-          const message = extractErrorMessage(err, 'تعذر جلب بيانات التواصل')
+        } catch (err: unknown) {
+          const message = contactErrorMessage(err, 'تعذر جلب بيانات التواصل')
           setError(message)
           if (isUserBlockedError(err)) {
             toastService.show({ kind: 'error', title: message })
