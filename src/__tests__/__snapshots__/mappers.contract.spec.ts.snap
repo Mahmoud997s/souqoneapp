@@ -2,7 +2,10 @@
 
 exports[`mapBusToCard rental 1`] = `
 {
+  "busType": undefined,
+  "capacity": undefined,
   "category": "buses",
+  "condition": undefined,
   "contactEntityType": "BUS_LISTING",
   "createdAt": undefined,
   "currency": "OMR",
@@ -13,6 +16,8 @@ exports[`mapBusToCard rental 1`] = `
   "isPriceNegotiable": false,
   "isVerified": false,
   "listingType": "BUS_RENT",
+  "make": "Isuzu",
+  "mileage": undefined,
   "price": 60,
   "priceLabel": "يوم",
   "priceText": undefined,
@@ -20,15 +25,21 @@ exports[`mapBusToCard rental 1`] = `
   "sellerAvatarUrl": "https://img.test/avatar.jpg",
   "sellerId": "u-1",
   "sellerName": "أحمد البلوشي",
+  "status": undefined,
   "title": "إيجار",
+  "transmission": undefined,
   "whatsappEnabled": false,
   "withDriver": false,
+  "year": undefined,
 }
 `;
 
 exports[`mapBusToCard sale 1`] = `
 {
+  "busType": "MINIBUS",
+  "capacity": 30,
   "category": "buses",
+  "condition": undefined,
   "contactEntityType": "BUS_LISTING",
   "createdAt": "2026-12-02T08:00:00Z",
   "currency": "OMR",
@@ -42,6 +53,8 @@ exports[`mapBusToCard sale 1`] = `
   "isPriceNegotiable": false,
   "isVerified": true,
   "listingType": "BUS_SALE",
+  "make": "Toyota",
+  "mileage": 120000,
   "price": 21000,
   "priceLabel": undefined,
   "priceText": undefined,
@@ -49,9 +62,12 @@ exports[`mapBusToCard sale 1`] = `
   "sellerAvatarUrl": "https://img.test/avatar.jpg",
   "sellerId": "u-1",
   "sellerName": "أحمد البلوشي",
+  "status": undefined,
   "title": "كوستر",
+  "transmission": undefined,
   "whatsappEnabled": false,
   "withDriver": false,
+  "year": 2018,
 }
 `;
 
@@ -63,6 +79,7 @@ exports[`mapEquipmentToCard rent 1`] = `
   "createdAt": undefined,
   "currency": "OMR",
   "governorate": "",
+  "hoursUsed": undefined,
   "id": "e2",
   "imageCount": undefined,
   "images": [],
@@ -70,6 +87,8 @@ exports[`mapEquipmentToCard rent 1`] = `
   "isPriceNegotiable": false,
   "isVerified": false,
   "listingType": "EQUIPMENT_RENT",
+  "make": "Volvo",
+  "model": undefined,
   "price": 120,
   "priceLabel": "يوم",
   "priceText": undefined,
@@ -77,20 +96,23 @@ exports[`mapEquipmentToCard rent 1`] = `
   "sellerAvatarUrl": "https://img.test/avatar.jpg",
   "sellerId": "u-1",
   "sellerName": "أحمد البلوشي",
+  "status": undefined,
   "title": "إيجار",
   "whatsappEnabled": false,
   "withDriver": false,
+  "year": undefined,
 }
 `;
 
 exports[`mapEquipmentToCard sale 1`] = `
 {
   "category": "equipment",
-  "condition": "مستعملة",
+  "condition": "USED",
   "contactEntityType": "EQUIPMENT_LISTING",
   "createdAt": "2026-12-03T08:00:00Z",
   "currency": "OMR",
   "governorate": "",
+  "hoursUsed": 8000,
   "id": "e1",
   "imageCount": 2,
   "images": [
@@ -101,6 +123,8 @@ exports[`mapEquipmentToCard sale 1`] = `
   "isPriceNegotiable": true,
   "isVerified": true,
   "listingType": "EQUIPMENT_SALE",
+  "make": "Caterpillar",
+  "model": "320D",
   "price": 18000,
   "priceLabel": undefined,
   "priceText": undefined,
@@ -108,9 +132,11 @@ exports[`mapEquipmentToCard sale 1`] = `
   "sellerAvatarUrl": "https://img.test/avatar.jpg",
   "sellerId": "u-1",
   "sellerName": "أحمد البلوشي",
+  "status": undefined,
   "title": "حفارة",
   "whatsappEnabled": false,
   "withDriver": false,
+  "year": 2016,
 }
 `;
 
@@ -122,6 +148,7 @@ exports[`mapEquipmentToCard wanted 1`] = `
   "createdAt": undefined,
   "currency": "OMR",
   "governorate": "",
+  "hoursUsed": undefined,
   "id": "e3",
   "imageCount": undefined,
   "images": [],
@@ -129,6 +156,8 @@ exports[`mapEquipmentToCard wanted 1`] = `
   "isPriceNegotiable": false,
   "isVerified": false,
   "listingType": "EQUIPMENT_WANTED",
+  "make": undefined,
+  "model": undefined,
   "price": 9000,
   "priceLabel": undefined,
   "priceText": "5,000 - 9,000 ر.ع",
@@ -136,9 +165,11 @@ exports[`mapEquipmentToCard wanted 1`] = `
   "sellerAvatarUrl": undefined,
   "sellerId": undefined,
   "sellerName": undefined,
+  "status": undefined,
   "title": "مطلوب",
   "whatsappEnabled": false,
   "withDriver": false,
+  "year": undefined,
 }
 `;
 
@@ -157,6 +188,9 @@ exports[`mapListingToCard (cars) noSeller 1`] = `
   "isPriceNegotiable": false,
   "isVerified": false,
   "listingType": undefined,
+  "make": undefined,
+  "mileage": undefined,
+  "model": undefined,
   "price": 1,
   "priceLabel": undefined,
   "priceText": undefined,
@@ -164,9 +198,12 @@ exports[`mapListingToCard (cars) noSeller 1`] = `
   "sellerAvatarUrl": undefined,
   "sellerId": undefined,
   "sellerName": undefined,
+  "status": undefined,
   "title": "x",
+  "transmission": undefined,
   "whatsappEnabled": false,
   "withDriver": false,
+  "year": undefined,
 }
 `;
 
@@ -185,6 +222,9 @@ exports[`mapListingToCard (cars) rental 1`] = `
   "isPriceNegotiable": false,
   "isVerified": false,
   "listingType": "RENTAL",
+  "make": "Hyundai",
+  "mileage": undefined,
+  "model": "Accent",
   "price": 18,
   "priceLabel": "يوم",
   "priceText": undefined,
@@ -192,9 +232,12 @@ exports[`mapListingToCard (cars) rental 1`] = `
   "sellerAvatarUrl": "https://img.test/avatar.jpg",
   "sellerId": "u-1",
   "sellerName": "أحمد البلوشي",
+  "status": undefined,
   "title": "إيجار",
+  "transmission": undefined,
   "whatsappEnabled": false,
   "withDriver": false,
+  "year": 2022,
 }
 `;
 
@@ -216,6 +259,9 @@ exports[`mapListingToCard (cars) sale 1`] = `
   "isPriceNegotiable": true,
   "isVerified": true,
   "listingType": "SALE",
+  "make": "Toyota",
+  "mileage": 85000,
+  "model": "Camry",
   "price": 5200,
   "priceLabel": undefined,
   "priceText": undefined,
@@ -223,9 +269,12 @@ exports[`mapListingToCard (cars) sale 1`] = `
   "sellerAvatarUrl": "https://img.test/avatar.jpg",
   "sellerId": "u-1",
   "sellerName": "أحمد البلوشي",
+  "status": undefined,
   "title": "كامري",
+  "transmission": "automatic",
   "whatsappEnabled": true,
   "withDriver": false,
+  "year": 2019,
 }
 `;
 

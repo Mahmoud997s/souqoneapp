@@ -13,7 +13,6 @@ import { TRANSMISSION_LABELS } from '../../constants/cars'
 import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
 import {
   getCardImages,
-  getCardItemDetailsField,
   getCardListingType,
   getCardPriceNegotiable,
   getCardSellerVerified,
@@ -60,7 +59,6 @@ const BusCardComponent = ({
   liquidGlass,
   glassSupport,
 }: BusCardProps) => {
-  const rawData = item.raw || item
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
@@ -72,31 +70,11 @@ const BusCardComponent = ({
   const priceLabel = getVehiclePriceLabel(item, { isRental })
 
   // Specifications
-  const make = rawData.make || rawData.bus?.make || rawData.details?.make
-  const yearData = rawData.year || rawData.bus?.year || rawData.details?.year
-  const mileageData = rawData.mileage || rawData.bus?.mileage || rawData.details?.mileage
-  const busCapacity =
-    rawData.capacity ||
-    rawData.bus?.capacity ||
-    rawData.details?.capacity ||
-    getCardItemDetailsField(item, 'capacity')
-  const busTypeRaw =
-    rawData.busType ||
-    rawData.bus?.busType ||
-    rawData.details?.busType ||
-    getCardItemDetailsField(item, 'busType')
-  const condition =
-    rawData.condition ||
-    rawData.bus?.condition ||
-    rawData.details?.condition ||
-    getCardItemDetailsField(item, 'condition')
+  const { make, capacity: busCapacity, busType: busTypeRaw, condition } = item
+  const transLabel = labelOrValue(TRANSMISSION_LABELS, item.transmission)
 
-  const transRaw =
-    rawData.transmission || rawData.bus?.transmission || rawData.details?.transmission
-  const transLabel = labelOrValue(TRANSMISSION_LABELS, transRaw)
-
-  const year = formatCardYear(yearData)
-  const mileage = formatCardMileage(mileageData)
+  const year = formatCardYear(item.year)
+  const mileage = formatCardMileage(item.mileage)
   const busTypeLabel = busTypeRaw ? BUS_TYPE_NAMES[busTypeRaw] || busTypeRaw : ''
 
   const busName =
@@ -209,7 +187,7 @@ const BusCardComponent = ({
       badges={badges}
       maxChips={maxChips}
       isSellerVerified={isSellerVerified}
-      status={rawData.status}
+      status={item.status}
       fullWidth={fullWidth}
       gridMode={gridMode}
       actionMenu={actionMenu}

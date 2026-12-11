@@ -110,7 +110,7 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard premiumSold 
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: مباعة
 السعر: 5,000 ر.ع
 https://souqoneom.com/s/bus/b10",
-    "status": "[undefined]",
+    "status": "SOLD",
     "title": "مباعة",
     "titleNumberOfLines": 1,
   },
@@ -298,80 +298,6 @@ https://souqoneom.com/s/bus/b6",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleDetails 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [
-      {
-        "backgroundColor": "#F7F8FA",
-        "key": "used",
-        "label": "مستعملة",
-        "textColor": "#11232E",
-      },
-    ],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [
-      "https://img.test/0.jpg",
-    ],
-    "favoriteType": "BUS_LISTING",
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [
-      {
-        "iconName": "bus-outline",
-        "key": "type",
-        "label": "VAN",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "calendar-outline",
-        "key": "year",
-        "label": "2015",
-        "variant": "blue",
-      },
-      {
-        "iconFamily": "MaterialCommunityIcons",
-        "iconName": "car-shift-pattern",
-        "key": "trans",
-        "label": "عادي",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "speedometer-outline",
-        "key": "mileage",
-        "label": "300,000 كم",
-        "variant": "amber",
-      },
-      {
-        "iconName": "people-outline",
-        "key": "cap",
-        "label": "20 مقعد",
-        "variant": "neutral",
-      },
-    ],
-    "placeholderIcon": "bus-outline",
-    "priceLabel": "9,000 $",
-    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: حافلة
-السعر: 9,000 $
-https://souqoneom.com/s/bus/b3",
-    "status": "[undefined]",
-    "title": "حافلة",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
 exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleFlat 1`] = `
 {
   "customBadgeTexts": [],
@@ -443,78 +369,6 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleFlat 1`]
 https://souqoneom.com/s/bus/b1",
     "status": "[undefined]",
     "title": "تويوتا كوستر",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
-exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleNested 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [
-      {
-        "backgroundColor": "#ECF8FA",
-        "key": "new",
-        "label": "جديدة",
-        "textColor": "#009CB5",
-      },
-    ],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [],
-    "favoriteType": "BUS_LISTING",
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [
-      {
-        "iconName": "bus-outline",
-        "key": "type",
-        "label": "COACH",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "calendar-outline",
-        "key": "year",
-        "label": "2020",
-        "variant": "blue",
-      },
-      {
-        "iconFamily": "MaterialCommunityIcons",
-        "iconName": "car-shift-pattern",
-        "key": "trans",
-        "label": "أوتوماتيك",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "speedometer-outline",
-        "key": "mileage",
-        "label": "5,000 كم",
-        "variant": "amber",
-      },
-      {
-        "iconName": "people-outline",
-        "key": "cap",
-        "label": "45 مقعد",
-        "variant": "neutral",
-      },
-    ],
-    "placeholderIcon": "bus-outline",
-    "priceLabel": "15,000 ر.ع",
-    "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: Hino 45 مقعد 2020
-السعر: 15,000 ر.ع
-https://souqoneom.com/s/bus/b2",
-    "status": "[undefined]",
-    "title": "Hino 45 مقعد 2020",
     "titleNumberOfLines": 1,
   },
 }
@@ -1003,73 +857,6 @@ https://souqoneom.com/s/car/c6",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleDetailsFallback 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [
-      {
-        "backgroundColor": "#009CB5",
-        "key": "like_new",
-        "label": "شبه جديد",
-        "textColor": "#FFFFFF",
-      },
-    ],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [
-      "https://img.test/0.jpg",
-    ],
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [
-      {
-        "iconName": "car-outline",
-        "key": "model",
-        "label": "Rio",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "calendar-outline",
-        "key": "year",
-        "label": "2020",
-        "variant": "blue",
-      },
-      {
-        "iconFamily": "MaterialCommunityIcons",
-        "iconName": "car-shift-pattern",
-        "key": "trans",
-        "label": "أوتوماتيك",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "speedometer-outline",
-        "key": "mileage",
-        "label": "40,000 كم",
-        "variant": "amber",
-      },
-    ],
-    "placeholderIcon": "car-sport",
-    "priceLabel": "3,000 $",
-    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: سيارة
-السعر: 3,000 $
-https://souqoneom.com/s/car/c3",
-    "status": "[undefined]",
-    "title": "سيارة",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
 exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleFlat 1`] = `
 {
   "customBadgeTexts": [],
@@ -1134,65 +921,6 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleFlat 1`]
 https://souqoneom.com/s/car/c1",
     "status": "[undefined]",
     "title": "تويوتا كامري",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
-exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleNestedCar 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [
-      {
-        "backgroundColor": "#ECF8FA",
-        "key": "new",
-        "label": "جديد",
-        "textColor": "#009CB5",
-      },
-    ],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [],
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [
-      {
-        "iconName": "car-outline",
-        "key": "model",
-        "label": "Patrol",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "calendar-outline",
-        "key": "year",
-        "label": "2024",
-        "variant": "blue",
-      },
-      {
-        "iconFamily": "MaterialCommunityIcons",
-        "iconName": "car-shift-pattern",
-        "key": "trans",
-        "label": "عادي",
-        "variant": "neutral",
-      },
-    ],
-    "placeholderIcon": "car-sport",
-    "priceLabel": "4,100 ر.ع",
-    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: Nissan Patrol 2024
-السعر: 4,100 ر.ع
-https://souqoneom.com/s/car/c2",
-    "status": "[undefined]",
-    "title": "Nissan Patrol 2024",
     "titleNumberOfLines": 1,
   },
 }
@@ -1272,7 +1000,7 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard soldStatus 1
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مباعة
 السعر: 6,000 ر.ع
 https://souqoneom.com/s/car/c11",
-    "status": "[undefined]",
+    "status": "SOLD",
     "title": "مباعة",
     "titleNumberOfLines": 1,
   },
@@ -1386,7 +1114,7 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard premiumArc
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مؤرشفة
 السعر: 4,000 ر.ع
 https://souqoneom.com/s/equipment/e10",
-    "status": "[undefined]",
+    "status": "ARCHIVED",
     "title": "مؤرشفة",
     "titleNumberOfLines": 1,
   },
@@ -1630,67 +1358,6 @@ https://souqoneom.com/s/equipment/e6",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleDetails 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [
-      {
-        "backgroundColor": "#009CB5",
-        "key": "like_new",
-        "label": "شبه جديدة",
-        "textColor": "#FFFFFF",
-      },
-    ],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [
-      "https://img.test/0.jpg",
-    ],
-    "favoriteType": "EQUIPMENT_LISTING",
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [
-      {
-        "iconName": "construct-outline",
-        "key": "make",
-        "label": "JCB",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "calendar-outline",
-        "key": "year",
-        "label": "2014",
-        "variant": "blue",
-      },
-      {
-        "iconName": "time-outline",
-        "key": "hours",
-        "label": "5000 س",
-        "variant": "neutral",
-      },
-    ],
-    "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "7,000 $",
-    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: معدة
-السعر: 7,000 $
-https://souqoneom.com/s/equipment/e3",
-    "status": "[undefined]",
-    "title": "معدة",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
 exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleFlat 1`] = `
 {
   "customBadgeTexts": [],
@@ -1749,59 +1416,6 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleFlat 1
 https://souqoneom.com/s/equipment/e1",
     "status": "[undefined]",
     "title": "حفارة كاتربيلر",
-    "titleNumberOfLines": 1,
-  },
-}
-`;
-
-exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleNested 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [
-      {
-        "backgroundColor": "#ECF8FA",
-        "key": "new",
-        "label": "جديدة",
-        "textColor": "#009CB5",
-      },
-    ],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [],
-    "favoriteType": "EQUIPMENT_LISTING",
-    "fullWidth": true,
-    "glassSupport": "[undefined]",
-    "gridMode": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [
-      {
-        "iconName": "construct-outline",
-        "key": "make",
-        "label": "Komatsu",
-        "variant": "neutral",
-      },
-      {
-        "iconName": "calendar-outline",
-        "key": "year",
-        "label": "2020",
-        "variant": "blue",
-      },
-    ],
-    "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "25,000 ر.ع",
-    "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: Komatsu PC200 2020
-السعر: 25,000 ر.ع
-https://souqoneom.com/s/equipment/e2",
-    "status": "[undefined]",
-    "title": "Komatsu PC200 2020",
     "titleNumberOfLines": 1,
   },
 }

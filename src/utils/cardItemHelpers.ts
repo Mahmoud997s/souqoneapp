@@ -162,9 +162,3 @@ export function getCardListingType(item: CardItemLike): string {
 export function getCardItemField(item: CardItemLike, key: string): unknown {
   return (item as Record<string, unknown>)[key]
 }
-
-/** `item.details?.[key]` on a raw row, read without an `any` cast. */
-export function getCardItemDetailsField(item: CardItemLike, key: string): unknown {
-  const details = getCardItemField(item, 'details')
-  return details == null ? undefined : (details as Record<string, unknown>)[key]
-}

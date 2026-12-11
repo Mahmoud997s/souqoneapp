@@ -51,8 +51,6 @@ const CarCardComponent = ({
   liquidGlass,
   glassSupport,
 }: CarCardProps) => {
-  const rawData = item.raw || item
-
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
@@ -63,17 +61,11 @@ const CarCardComponent = ({
   const priceLabel = getVehiclePriceLabel(item, { isRental })
 
   // Specifications
-  const make = rawData.make || rawData.car?.make || rawData.details?.make
-  const model = rawData.model || rawData.car?.model || rawData.details?.model
-  const yearData = rawData.year || rawData.car?.year || rawData.details?.year
-  const mileageData = rawData.mileage || rawData.car?.mileage || rawData.details?.mileage
+  const { make, model } = item
+  const transLabel = labelOrValue(TRANSMISSION_LABELS, item.transmission)
 
-  const transRaw =
-    rawData.transmission || rawData.car?.transmission || rawData.details?.transmission
-  const transLabel = labelOrValue(TRANSMISSION_LABELS, transRaw)
-
-  const year = formatCardYear(yearData)
-  const mileage = formatCardMileage(mileageData)
+  const year = formatCardYear(item.year)
+  const mileage = formatCardMileage(item.mileage)
 
   const carName =
     item.title ||
@@ -174,7 +166,7 @@ const CarCardComponent = ({
       badges={badges}
       maxChips={maxChips}
       isSellerVerified={isSellerVerified}
-      status={rawData.status}
+      status={item.status}
       fullWidth={fullWidth}
       gridMode={gridMode}
       actionMenu={actionMenu}
