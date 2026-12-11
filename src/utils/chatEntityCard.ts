@@ -81,6 +81,7 @@ export function mapEntityToBannerListing(
     id: entityId,
     title: asString(r.title) ?? asString(r.serviceName) ?? '',
     price,
+    priceTo: isService ? asNumber(r.priceTo) : undefined,
     currency: asString(r.currency),
     images,
     listingType: isOperator ? 'RENTAL' : listingTypeFor(entityType, r),
