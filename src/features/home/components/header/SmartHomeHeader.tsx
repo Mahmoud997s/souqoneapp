@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react'
-import { I18nManager, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
+import React, { useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg'
 import Animated, {
@@ -7,8 +7,6 @@ import Animated, {
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
-  useSharedValue,
-  withSpring,
   type SharedValue,
 } from 'react-native-reanimated'
 import { Colors } from '../../../../constants/colors'
@@ -16,8 +14,7 @@ import { TopBarTokens } from '../../../../constants/topBarTokens'
 import { AuthLogoDisc } from '../../../../components/auth/AuthLogoDisc'
 import { GlassSurface, type GlassSupport } from '../../../../components/navigation/glassSupport'
 import { NotificationBellBadge } from '../../../../components/ui/NotificationBellBadge'
-import type { HomeFeedSection } from '../../api/homeFeedTypes'
-import { SMART_HOME_CATEGORIES, activeCategoryId, type SmartHomeCategory } from '../../utils/homeCategories'
+import { HOME_CATEGORIES, type HomeCategoryItem } from '../../../../constants/homeCategories'
 import {
   HEADER_TABS_H,
   easeBack,
@@ -39,8 +36,6 @@ const BAR_H = 44
 const BAR_H_COMPACT = 38
 const SEARCH_PLACEHOLDER = 'عن ماذا تبحث اليوم؟ (سيارات، معدات، قطع غيار...)'
 const BRAND_BORDER = Colors.primarySoft32
-const SOFT_BORDER = Colors.borderSoft80
-const TAB_SPRING = { damping: 14, stiffness: 180, mass: 0.7 } as const
 
 /** Top of the first row: the safe area, or 12 on a phone without one, plus 6. */
 export function headerRowTop(insetTop: number): number {
@@ -57,11 +52,11 @@ export interface SmartHomeHeaderProps {
   motionY: SharedValue<number>
   gridHeight: SharedValue<number>
   insetTop: number
-  section: HomeFeedSection
   userName: string | null
   unreadCount: number
   glassSupport: GlassSupport
-  onCategoryPress: (category: SmartHomeCategory) => void
+  /** A tile or tab was tapped: open that section's page. */
+  onCategoryPress: (category: HomeCategoryItem) => void
   onSearchPress: () => void
   onChatPress: () => void
   onBellPress: () => void
@@ -71,13 +66,13 @@ export interface SmartHomeHeaderProps {
  * Smart home header (plan 6.6, prototype "sq-header"): logo, title and the
  * location pill, chat and bell in the first row; one search bar that starts in
  * the second row and rises into the title's place as the page scrolls; and the
- * category tabs that open under it once the page grid has folded away.
+ * category tabs that open under it once the page grid has folded away. Each
+ * tab opens its section's page, like the grid tile it stands for.
  */
 export function SmartHomeHeader({
   motionY,
   gridHeight,
   insetTop,
-  section,
   userName,
   unreadCount,
   glassSupport,
@@ -130,6 +125,11 @@ export function SmartHomeHeader({
       height: h,
       borderRadius: lerp(12, h / 2, pm),
     }
+  })
+  // The glass layers follow the bar's corners (a native glass view is not clipped by its parent).
+  const barRadiusStyle = useAnimatedStyle(() => {
+    const h = lerp(BAR_H, BAR_H_COMPACT, p.value.bar)
+    return { borderRadius: lerp(12, h / 2, p.value.bar) }
   })
   const barIconStyle = useAnimatedStyle(() => ({ transform: [{ scale: lerp(1, 16 / 18, p.value.bar) }] }))
   const barTextStyle = useAnimatedStyle(() => ({ fontFamily: 'Almarai_400Regular', fontSize: lerp(13, 12, p.value.bar) }))
@@ -199,6 +199,14 @@ export function SmartHomeHeader({
         </View>
 
         <Animated.View style={[s.bar, barStyle]}>
+          {/* The app's search bar look (design system, as on the landing headers): ice backing under glass. */}
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.iceBacking, barRadiusStyle]} />
+          <GlassSurface
+            testID="smart-home-search-glass"
+            radiusStyle={barRadiusStyle}
+            washColor={TopBarTokens.iceGlass}
+            support={glassSupport}
+          />
           <Pressable
             style={s.barPress}
             onPress={onSearchPress}
@@ -212,14 +220,21 @@ export function SmartHomeHeader({
             <Animated.Text style={[s.placeholder, barTextStyle]} numberOfLines={1}>
               {SEARCH_PLACEHOLDER}
             </Animated.Text>
-            <Animated.View style={[s.filter, filterStyle]}>
+            <Animated.View style={[s.filter, filterStyle]} testID="smart-home-search-filter">
+              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.iceBacking, filterStyle]} />
+              <GlassSurface
+                testID="smart-home-search-filter-glass"
+                radiusStyle={filterStyle}
+                washColor={TopBarTokens.iceGlass}
+                support={glassSupport}
+              />
               <Ionicons name="options-outline" size={16} color={Colors.primary} />
             </Animated.View>
           </Pressable>
         </Animated.View>
 
         <Animated.View style={[s.tabsRow, tabsRowStyle]} pointerEvents="box-none">
-          <HeaderTabs fold={fold} section={section} onPress={onCategoryPress} />
+          <HeaderTabs fold={fold} onOpen={onCategoryPress} />
         </Animated.View>
       </View>
     </Animated.View>
@@ -264,60 +279,14 @@ function CircleButton({
   )
 }
 
-interface TabLayout {
-  x: number
-  w: number
-}
-
-/** Header tabs (prototype "sq-tabs") with one sliding indicator behind the open one. */
+/** Header tabs (prototype "sq-tabs"): the grid's entries, each opening its section's page. */
 function HeaderTabs({
   fold,
-  section,
-  onPress,
+  onOpen,
 }: {
   fold: SharedValue<number>
-  section: HomeFeedSection
-  onPress: (category: SmartHomeCategory) => void
+  onOpen: (category: HomeCategoryItem) => void
 }) {
-  const activeId = activeCategoryId(section)
-  const activeIndex = SMART_HOME_CATEGORIES.findIndex((c) => c.id === activeId)
-  const [layouts, setLayouts] = useState<Record<number, TabLayout>>({})
-  const [rowW, setRowW] = useState(0)
-
-  const onTabLayout = useCallback((i: number, e: LayoutChangeEvent) => {
-    const { x, width } = e.nativeEvent.layout
-    setLayouts((prev) => (prev[i]?.x === x && prev[i]?.w === width ? prev : { ...prev, [i]: { x, w: width } }))
-  }, [])
-
-  const target = activeIndex >= 0 ? layouts[activeIndex] : undefined
-  // onLayout x is physical; the indicator is pinned to the start edge, so in RTL
-  // it moves by the distance from the right edge.
-  const indX = target ? (I18nManager.isRTL ? -(rowW - target.x - target.w) : target.x) : 0
-  const indW = target?.w ?? 0
-  const placed = useSharedValue(false)
-  const x = useSharedValue(indX)
-  const w = useSharedValue(indW)
-  React.useEffect(() => {
-    if (!target || rowW <= 0) return
-    if (!placed.value) {
-      x.value = indX
-      w.value = indW
-      placed.value = true
-    } else {
-      x.value = withSpring(indX, TAB_SPRING)
-      w.value = withSpring(indW, TAB_SPRING)
-    }
-  }, [indX, indW, target, rowW, placed, x, w])
-
-  const indStyle = useAnimatedStyle(() => {
-    const k = activeIndex >= 0 ? tabFold(fold.value, activeIndex) : 0
-    return {
-      width: w.value,
-      opacity: target ? easeInOut(k) : 0,
-      transform: [{ translateX: x.value }, { scale: 0.78 + 0.22 * easeBack(k) }],
-    }
-  })
-
   return (
     <ScrollView
       horizontal
@@ -325,18 +294,9 @@ function HeaderTabs({
       contentContainerStyle={s.tabsContent}
       testID="smart-home-header-tabs"
     >
-      <View style={s.tabsInner} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}>
-        <Animated.View style={[s.tabInd, indStyle]} pointerEvents="none" testID="smart-home-tab-indicator" />
-        {SMART_HOME_CATEGORIES.map((c, i) => (
-          <HeaderTab
-            key={c.id}
-            category={c}
-            index={i}
-            active={c.id === activeId}
-            fold={fold}
-            onPress={onPress}
-            onLayout={onTabLayout}
-          />
+      <View style={s.tabsInner}>
+        {HOME_CATEGORIES.map((c, i) => (
+          <HeaderTab key={c.id} category={c} index={i} fold={fold} onOpen={onOpen} />
         ))}
       </View>
     </ScrollView>
@@ -346,17 +306,13 @@ function HeaderTabs({
 function HeaderTab({
   category,
   index,
-  active,
   fold,
-  onPress,
-  onLayout,
+  onOpen,
 }: {
-  category: SmartHomeCategory
+  category: HomeCategoryItem
   index: number
-  active: boolean
   fold: SharedValue<number>
-  onPress: (category: SmartHomeCategory) => void
-  onLayout: (i: number, e: LayoutChangeEvent) => void
+  onOpen: (category: HomeCategoryItem) => void
 }) {
   const style = useAnimatedStyle(() => {
     const k = tabFold(fold.value, index)
@@ -372,18 +328,17 @@ function HeaderTab({
     return tabFold(fold.value, index) > 0.5
   }, false)
 
-  const color = active ? Colors.white : category.isAction ? Colors.primary : Colors.text
+  const color = category.isAction ? Colors.primary : Colors.text
   return (
-    <Animated.View style={style} onLayout={(e) => onLayout(index, e)} pointerEvents={live ? 'auto' : 'none'}>
+    <Animated.View style={style} pointerEvents={live ? 'auto' : 'none'}>
       <Pressable
-        onPress={() => onPress(category)}
-        style={[s.tab, category.isAction && s.tabAction, active && s.tabActive]}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: active }}
+        onPress={() => onOpen(category)}
+        style={[s.tab, category.isAction && s.tabAction]}
+        accessibilityRole="button"
         accessibilityLabel={category.label}
         testID={`smart-home-tab-${category.id}`}
       >
-        <MaterialCommunityIcons name={category.icon} size={15} color={active ? Colors.white : Colors.primary} />
+        <MaterialCommunityIcons name={category.icon} size={15} color={Colors.primary} />
         <Text style={[s.tabText, { color }, category.isAction && s.tabTextAction]}>{category.label}</Text>
       </Pressable>
     </Animated.View>
@@ -403,9 +358,8 @@ const s = StyleSheet.create({
   clip: {
     flex: 1,
     overflow: 'hidden',
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    backgroundColor: Colors.whiteAlpha82,
+    borderBottomWidth: TopBarTokens.borderBottomWidth,
+    borderBottomColor: TopBarTokens.borderBottomColor,
   },
   hidden: { overflow: 'hidden' },
   tint: {
@@ -417,9 +371,9 @@ const s = StyleSheet.create({
   center: { flex: 1, height: BAR_H_COMPACT, overflow: 'hidden' },
   titleCol: { ...StyleSheet.absoluteFill, justifyContent: 'center', paddingHorizontal: 2 },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 22,
+    fontFamily: TopBarTokens.titleFontFamily,
+    fontSize: TopBarTokens.titleFontSize,
+    lineHeight: TopBarTokens.titleLineHeight,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -427,9 +381,9 @@ const s = StyleSheet.create({
   subRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
   hello: {
     flexShrink: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    fontFamily: TopBarTokens.subTitleFontFamily,
+    fontSize: TopBarTokens.subTitleFontSize,
+    lineHeight: TopBarTokens.subTitleLineHeight,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -455,19 +409,16 @@ const s = StyleSheet.create({
     width: BTN,
     height: BTN,
     borderRadius: BTN / 2,
-    borderWidth: 1,
-    borderColor: SOFT_BORDER,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     ...TopBarTokens.buttonShadow,
   },
   circleBacking: { backgroundColor: TopBarTokens.iceGlass, borderRadius: TopBarTokens.buttonRadius },
+  iceBacking: { backgroundColor: TopBarTokens.iceGlass },
   pressed: { transform: [{ scale: 0.94 }] },
   bar: {
     position: 'absolute',
-    backgroundColor: TopBarTokens.iceGlass,
-    borderWidth: 1,
-    borderColor: SOFT_BORDER,
     overflow: 'hidden',
   },
   barPress: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
@@ -483,23 +434,13 @@ const s = StyleSheet.create({
   filter: {
     width: 28,
     height: 28,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
   tabsRow: { position: 'absolute', start: 0, end: 0, height: HEADER_TABS_H },
   tabsContent: { paddingTop: 2, paddingBottom: 8, paddingHorizontal: 12 },
   tabsInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tabInd: {
-    position: 'absolute',
-    top: 0,
-    start: 0,
-    height: 30,
-    borderRadius: 999,
-    backgroundColor: Colors.primary,
-  },
   tab: {
     height: 30,
     flexDirection: 'row',
@@ -513,8 +454,6 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   tabAction: { borderColor: Colors.primarySoft25 },
-  // The sliding indicator draws the fill, so the open tab itself is clear.
-  tabActive: { backgroundColor: 'transparent', borderColor: 'transparent' },
   tabText: { fontFamily: 'Almarai_700Bold', fontSize: 11, lineHeight: 15 },
   tabTextAction: { fontFamily: 'Almarai_800ExtraBold' },
 })

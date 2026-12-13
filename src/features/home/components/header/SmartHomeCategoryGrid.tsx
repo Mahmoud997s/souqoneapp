@@ -1,34 +1,42 @@
 import React from 'react'
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
+import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
-import { Colors } from '../../../../constants/colors'
-import type { HomeFeedSection } from '../../api/homeFeedTypes'
-import { SMART_HOME_CATEGORIES, activeCategoryId, type SmartHomeCategory } from '../../utils/homeCategories'
+import { Spacing } from '../../../../constants/spacing'
+import { HOME_CATEGORIES, type HomeCategoryItem } from '../../../../constants/homeCategories'
+import {
+  CATEGORY_GRID_GAP,
+  CATEGORY_GRID_PADDING_H,
+  CATEGORY_TILE_CONTENT_HEIGHT,
+  CategoryTile,
+  calculateCategoryItemHeight,
+  calculateCategoryItemWidth,
+} from '../../../../components/home/HomeCategoriesGrid'
+import type { GlassSupport } from '../../../../components/navigation/glassSupport'
+import { useAppReducedMotion } from '../../../../utils/listing-detail/useAppReducedMotion'
 import { foldProgress, tileFold } from '../../utils/homeHeaderMotion'
 import { useWorkletFlag } from './SmartHomeHeader'
 
-const COLS = 5
-const GAP = 6
-const SIDE = 12
-const ACTION_BORDER = Colors.primarySoft25
+/** Five to a row on the smart home; everything else about the tile is the app's own. */
+export const SMART_HOME_GRID_COLUMNS = 5
 
 export interface SmartHomeCategoryGridProps {
   motionY: SharedValue<number>
   gridHeight: SharedValue<number>
-  section: HomeFeedSection
-  onPress: (category: SmartHomeCategory) => void
+  glassSupport: GlassSupport
+  onPress: (category: HomeCategoryItem) => void
 }
 
 /**
- * The page's category grid (prototype "hc-grid"): five to a row; once the
- * header has closed, the tiles fold away one after another while the same
- * entries drop into the header tabs.
+ * The page's category grid: the app's glass category tiles (as on the old home),
+ * five to a row. Once the header has closed, the tiles fold away one after
+ * another while the same entries drop into the header tabs. Each tile opens its
+ * section's page.
  */
-export function SmartHomeCategoryGrid({ motionY, gridHeight, section, onPress }: SmartHomeCategoryGridProps) {
+export function SmartHomeCategoryGrid({ motionY, gridHeight, glassSupport, onPress }: SmartHomeCategoryGridProps) {
   const { width } = useWindowDimensions()
-  const tileW = Math.floor((width - SIDE * 2 - GAP * (COLS - 1)) / COLS)
-  const activeId = activeCategoryId(section)
+  const reducedMotion = useAppReducedMotion()
+  const tileW = calculateCategoryItemWidth(width, SMART_HOME_GRID_COLUMNS)
+  const tileH = Math.max(calculateCategoryItemHeight(width, SMART_HOME_GRID_COLUMNS), CATEGORY_TILE_CONTENT_HEIGHT)
   const fold = useDerivedValue(() => foldProgress(motionY.value, gridHeight.value))
 
   return (
@@ -39,28 +47,24 @@ export function SmartHomeCategoryGrid({ motionY, gridHeight, section, onPress }:
       }}
       testID="smart-home-category-grid"
     >
-      {SMART_HOME_CATEGORIES.map((c, i) => (
-        <Tile key={c.id} category={c} index={i} width={tileW} active={c.id === activeId} fold={fold} onPress={onPress} />
+      {HOME_CATEGORIES.map((c, i) => (
+        <FoldingTile key={c.id} index={i} fold={fold}>
+          <CategoryTile
+            item={c}
+            reducedMotion={reducedMotion}
+            onPress={onPress}
+            support={glassSupport}
+            width={tileW}
+            height={tileH}
+          />
+        </FoldingTile>
       ))}
     </View>
   )
 }
 
-function Tile({
-  category,
-  index,
-  width,
-  active,
-  fold,
-  onPress,
-}: {
-  category: SmartHomeCategory
-  index: number
-  width: number
-  active: boolean
-  fold: SharedValue<number>
-  onPress: (category: SmartHomeCategory) => void
-}) {
+/** Folds one tile away as the header tabs come in; it takes taps only while mostly shown. */
+function FoldingTile({ index, fold, children }: { index: number; fold: SharedValue<number>; children: React.ReactNode }) {
   const style = useAnimatedStyle(() => {
     const k = tileFold(fold.value, index)
     return { opacity: 1 - k, transform: [{ translateY: -18 * k }, { scale: 1 - 0.32 * k }] }
@@ -71,75 +75,19 @@ function Tile({
   }, true)
 
   return (
-    <Animated.View style={[{ width }, style]} pointerEvents={live ? 'auto' : 'none'}>
-      <Pressable
-        onPress={() => onPress(category)}
-        style={({ pressed }) => [s.tile, active && s.tileActive, pressed && s.pressed]}
-        accessibilityRole="button"
-        accessibilityState={{ selected: active }}
-        accessibilityLabel={category.label}
-        testID={`smart-home-tile-${category.id}`}
-      >
-        {active ? <View pointerEvents="none" style={s.ring} /> : null}
-        <View style={[s.iconBox, category.isAction && s.iconBoxAction, active && s.iconBoxActive]}>
-          <MaterialCommunityIcons name={category.icon} size={18} color={Colors.primary} />
-        </View>
-        <Text style={[s.label, category.isAction && s.labelAction]} numberOfLines={1}>
-          {category.label}
-        </Text>
-      </Pressable>
+    <Animated.View style={style} pointerEvents={live ? 'auto' : 'none'}>
+      {children}
     </Animated.View>
   )
 }
 
 const s = StyleSheet.create({
+  // The old home grid's spacing: 16 at the sides, 6 between tiles and rows.
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: GAP,
-    paddingHorizontal: SIDE,
-    marginBottom: 14,
+    gap: CATEGORY_GRID_GAP,
+    paddingHorizontal: CATEGORY_GRID_PADDING_H,
+    marginBottom: Spacing.space4,
   },
-  tile: {
-    height: 62,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.whiteAlpha78,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 5,
-    paddingHorizontal: 2,
-    paddingBottom: 4,
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  tileActive: { borderColor: Colors.primary },
-  // Prototype: a 1px brand ring just outside the 1px brand border (absolute children sit inside the border).
-  ring: { position: 'absolute', top: -2, bottom: -2, start: -2, end: -2, borderRadius: 16, borderWidth: 1, borderColor: Colors.primary },
-  pressed: { transform: [{ scale: 0.96 }] },
-  iconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 11,
-    backgroundColor: Colors.inputBg,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 3,
-  },
-  iconBoxAction: { backgroundColor: Colors.white, borderColor: ACTION_BORDER },
-  iconBoxActive: { backgroundColor: Colors.paleMint, borderColor: ACTION_BORDER },
-  label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10.5,
-    lineHeight: 16,
-    color: Colors.text,
-    textAlign: 'center',
-  },
-  labelAction: { fontFamily: 'Almarai_800ExtraBold', color: Colors.primary },
 })
