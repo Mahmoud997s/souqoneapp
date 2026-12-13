@@ -14,6 +14,9 @@ import { isOwnListing } from '../../utils/isOwnListing'
 import { formatNumberWestern } from '../../utils/numberFormat'
 import { resolveImageBadgeCount } from './CardImageSwiper'
 import { VerifiedBadge } from './VerifiedBadge'
+import Animated from 'react-native-reanimated'
+import { ParallaxImageLayer } from './motion/CardImageParallax'
+import { useHeartPulse } from './motion/useHeartPulse'
 import { pickPrimaryBadge } from './listingCardBadges'
 import type { ListingCardBaseProps } from './ListingCardBase'
 
@@ -78,8 +81,10 @@ export function ListingCardCompact({
   const isNewCondition = badges.some((b) => b.key === 'new')
   const showHeart = !isMicro && resolvedType !== null && !isOwner
 
+  const heart = useHeartPulse()
   const handleFavorite = () => {
     toggle()
+    heart.pulse(!isFavorite)
     onFavorite?.(!isFavorite)
   }
 
@@ -89,12 +94,8 @@ export function ListingCardCompact({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}، ${priceLabel}`}
-      style={({ pressed }) => [
-        s.card,
-        isMicro ? s.cardMicro : s.cardSmall,
-        pressed && s.cardPressed,
-        style,
-      ]}
+      // The press shrink comes from the home's card motion (plan 6.6), so the card adds none.
+      style={[s.card, isMicro ? s.cardMicro : s.cardSmall, style]}
     >
       <View
         testID="listing-card-compact-image"
@@ -102,13 +103,15 @@ export function ListingCardCompact({
       >
         {hasImage ? (
           <>
-            <Image
-              source={{ uri: primaryUri }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              recyclingKey={primaryUri}
-              cachePolicy="memory-disk"
-            />
+            <ParallaxImageLayer>
+              <Image
+                source={{ uri: primaryUri }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                recyclingKey={primaryUri}
+                cachePolicy="memory-disk"
+              />
+            </ParallaxImageLayer>
             <LinearGradient
               testID="listing-card-compact-shade"
               pointerEvents="none"
@@ -156,11 +159,13 @@ export function ListingCardCompact({
             accessibilityRole="button"
             accessibilityLabel={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
           >
-            <Ionicons
-              name={isFavorite ? 'heart' : 'heart-outline'}
-              size={14}
-              color={isFavorite ? Colors.error : Colors.white}
-            />
+            <Animated.View style={heart.style}>
+              <Ionicons
+                name={isFavorite ? 'heart' : 'heart-outline'}
+                size={14}
+                color={isFavorite ? Colors.error : Colors.white}
+              />
+            </Animated.View>
           </TouchableOpacity>
         )}
 
@@ -238,7 +243,6 @@ const s = StyleSheet.create({
     width: MICRO_CARD_WIDTH,
     borderRadius: 12,
   },
-  cardPressed: { opacity: 0.95, transform: [{ scale: 0.98 }] },
   image: {
     width: '100%',
     overflow: 'hidden',

@@ -14,6 +14,7 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
+import Animated from 'react-native-reanimated'
 import { BlurView } from 'expo-blur'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
@@ -40,6 +41,7 @@ import { CardAvatar } from './CardAvatar'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
 import { ListingCardCompact } from './ListingCardCompact'
+import { useHeartPulse } from './motion/useHeartPulse'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 /**
@@ -227,9 +229,11 @@ const ListingCardBaseComponent = ({
     { title }
   )
 
+  const heart = useHeartPulse()
   const handleFavorite = () => {
     if (isOwner) return
     toggleFavorite()
+    heart.pulse(!isFav)
     onFavorite?.(!isFav)
   }
   const [cardWidth, setCardWidth] = useState(() =>
@@ -431,11 +435,13 @@ const ListingCardBaseComponent = ({
               onPress={handleFavorite}
               activeOpacity={0.8}
             >
-              <Ionicons
-                name={isFav ? 'heart' : 'heart-outline'}
-                size={16}
-                color={isFav ? Colors.error : liquidGlass ? Colors.primary : Colors.white}
-              />
+              <Animated.View style={heart.style}>
+                <Ionicons
+                  name={isFav ? 'heart' : 'heart-outline'}
+                  size={16}
+                  color={isFav ? Colors.error : liquidGlass ? Colors.primary : Colors.white}
+                />
+              </Animated.View>
             </TouchableOpacity>
           )}
         </View>

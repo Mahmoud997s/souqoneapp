@@ -16,6 +16,7 @@ import { Radius } from '../../constants/radius'
 import { CardSystem } from '../../constants/cardSystem'
 import { physicalRightStyle, physicalRowDirection } from '../../utils/physicalDirection'
 import { useGestureSwiper } from '../../hooks/useGestureSwiper'
+import { ParallaxImageLayer } from './motion/CardImageParallax'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
 export interface CardImageSwiperProps {
@@ -109,14 +110,16 @@ function StaticCardImage({
       style={[styles.container, containerHeightStyle, style]}
       testID={disableImageSwipe ? 'card-image-static' : 'card-image-single'}
     >
-      <Image
-        source={{ uri: primaryUri }}
-        style={styles.imageFill}
-        contentFit="cover"
-        recyclingKey={primaryUri}
-        cachePolicy="memory-disk"
-        priority="high"
-      />
+      <ParallaxImageLayer>
+        <Image
+          source={{ uri: primaryUri }}
+          style={styles.imageFill}
+          contentFit="cover"
+          recyclingKey={primaryUri}
+          cachePolicy="memory-disk"
+          priority="high"
+        />
+      </ParallaxImageLayer>
       {shade}
       <ImageCountBadge count={badgeCount} />
     </Pressable>

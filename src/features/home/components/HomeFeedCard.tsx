@@ -7,6 +7,7 @@ import { PartCard } from '../../../components/parts/PartCard'
 import { ServiceCard } from '../../../components/services/ServiceCard'
 import { OperatorCard } from '../../../components/cards/OperatorCard'
 import { detailRoute } from '../../../navigation/listingRoutes'
+import { viaHomeFeed } from '../../../navigation/listingSheetTransition'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -16,6 +17,7 @@ import {
   mapServiceToCard,
 } from '../../../utils/mappers'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
+import { HomeCardMotion } from '../motion/HomeCardMotion'
 import type { HomeFeedCard as HomeFeedCardPayload, HomeFeedEntityType } from '../api/homeFeedTypes'
 
 /** Contract entityType → the app's route entity type. */
@@ -83,39 +85,46 @@ export const HomeFeedCard = memo(function HomeFeedCard({
 }: HomeFeedCardProps) {
   const item = useMemo(() => mapHomeCard(entityType, card), [entityType, card])
   const onPress = useCallback(() => {
-    router.push(detailRoute(HOME_ROUTE_ENTITY[entityType], id))
+    router.push(viaHomeFeed(detailRoute(HOME_ROUTE_ENTITY[entityType], id)))
   }, [entityType, id])
 
   if (!item) return null
 
+  let body: React.ReactElement | null = null
   if (entityType === 'OPERATOR') {
-    return <OperatorCard item={item} onPress={onPress} fullWidth layout={operatorLayout} maxChips={3} />
+    body = <OperatorCard item={item} onPress={onPress} fullWidth layout={operatorLayout} maxChips={3} />
+  } else {
+    const common =
+      size === 'large'
+        ? {
+            item,
+            onPress,
+            fullWidth: true,
+            imageHeight,
+            maxChips: 3,
+            disableImageSwipe: true,
+            titleNumberOfLines: 1,
+          }
+        : { item, onPress, variant: size, showLocation }
+    switch (entityType) {
+      case 'CAR':
+        body = <CarCard {...common} />
+        break
+      case 'BUS':
+        body = <BusCard {...common} />
+        break
+      case 'EQUIPMENT':
+        body = <EquipCard {...common} />
+        break
+      case 'PART':
+        body = <PartCard {...common} />
+        break
+      case 'SERVICE':
+        body = <ServiceCard {...common} />
+        break
+    }
   }
-
-  const common =
-    size === 'large'
-      ? {
-          item,
-          onPress,
-          fullWidth: true,
-          imageHeight,
-          maxChips: 3,
-          disableImageSwipe: true,
-          titleNumberOfLines: 1,
-        }
-      : { item, onPress, variant: size, showLocation }
-  switch (entityType) {
-    case 'CAR':
-      return <CarCard {...common} />
-    case 'BUS':
-      return <BusCard {...common} />
-    case 'EQUIPMENT':
-      return <EquipCard {...common} />
-    case 'PART':
-      return <PartCard {...common} />
-    case 'SERVICE':
-      return <ServiceCard {...common} />
-    default:
-      return null
-  }
+  if (!body) return null
+  // Plan 6.6: every home card enters and answers the finger the same way.
+  return <HomeCardMotion motionKey={`${entityType}:${id}`}>{body}</HomeCardMotion>
 })
