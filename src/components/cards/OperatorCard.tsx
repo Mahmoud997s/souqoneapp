@@ -24,6 +24,8 @@ import { OperatorCardActions } from './operator/OperatorCardActions'
 import { buildOperatorChips } from './operator/buildOperatorChips'
 import { OperatorRowCard } from './operator/OperatorRowCard'
 import { useCardDesign } from '../../context/CardDesignContext'
+import { useAuthStore } from '../../store/authStore'
+import { isOwnListing } from '../../utils/isOwnListing'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
@@ -102,6 +104,9 @@ function OperatorCardContent({
 
   // Contact & Favorite actions (public mode only)
   const isOwnerMode = Boolean(actionMenu || ownerActions)
+  const userId = useAuthStore((st) => st.user?.id)
+  // Your own ad gets no contact or favorite buttons: the API refuses both for the owner.
+  const showPublicActions = !isOwnerMode && !isOwnListing(item, userId)
   const contact = useListingContact(
     'OPERATOR_LISTING',
     operatorId,
@@ -181,7 +186,7 @@ function OperatorCardContent({
         reviewCount={reviewCount}
         actionMenu={actionMenu}
         isFavorite={fav.isFavorite}
-        onToggleFavorite={isOwnerMode ? undefined : handleToggleFavorite}
+        onToggleFavorite={showPublicActions ? handleToggleFavorite : undefined}
         chipsNode={
           <OperatorCardChips
             chips={visibleChips}
@@ -199,7 +204,7 @@ function OperatorCardContent({
         </View>
       )}
 
-      {!isOwnerMode && (
+      {showPublicActions && (
         <OperatorCardActions
           onCall={handleCall}
           onWhatsApp={handleWhatsApp}
