@@ -10,6 +10,15 @@ import type {
 
 export const HOME_FEED_PAGE_LIMIT = 20
 
+/** Decimal places kept from a GPS reading before it is sent: 2 places is about 1.1 km. */
+export const FEED_COORDINATE_DECIMALS = 2
+
+/** Rounds a latitude or longitude on the phone, so the exact spot is never sent. */
+export function roundFeedCoordinate(value: number): number {
+  const f = 10 ** FEED_COORDINATE_DECIMALS
+  return Math.round(value * f) / f
+}
+
 async function deviceHeaders(): Promise<Record<string, string>> {
   const id = await getDeviceId()
   return id ? { 'X-Device-Id': id } : {}
@@ -51,8 +60,9 @@ export const homeFeedApi = {
     if (cursor) params.cursor = cursor
     if (location && 'wilayaId' in location) params.wilayaId = location.wilayaId
     if (location && 'lat' in location) {
-      params.lat = location.lat
-      params.lng = location.lng
+      // Privacy: only a rounded place leaves the phone (about 1 km), enough to pick the wilaya.
+      params.lat = roundFeedCoordinate(location.lat)
+      params.lng = roundFeedCoordinate(location.lng)
     }
     const res = await apiClient.get('/home/feed', {
       params,
