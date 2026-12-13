@@ -21,6 +21,7 @@ import { useBlockedStore } from '../src/store/blockedStore'
 import { isChatPushNotification, registerForPushNotifications } from '../src/services/notifications'
 import { navigateFromNotification } from '../src/utils/notificationRouter'
 import { installNavigationGuard } from '../src/navigation/navigationGuard'
+import { listingSheetScreenOptions } from '../src/navigation/listingSheetTransition'
 import { usersApi } from '../src/api/users'
 import { NavVisibilityProvider } from '../src/context/NavVisibilityContext'
 import { GlobalSocketHandler } from '../src/components/GlobalSocketHandler'
@@ -205,7 +206,12 @@ export default function RootLayout() {
           <NavVisibilityProvider>
             <BottomSheetModalProvider>
               <GlobalSocketHandler />
-              <Stack screenOptions={{ headerShown: false }}>
+              <Stack
+                screenOptions={({ route }) => ({
+                  headerShown: false,
+                  ...listingSheetScreenOptions(route.params),
+                })}
+              >
                 <Stack.Screen
                   name="(modals)"
                   options={{

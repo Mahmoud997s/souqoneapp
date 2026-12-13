@@ -1,10 +1,11 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
-import { RefreshControl, StyleSheet, View } from 'react-native'
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
-import Animated, { runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
+import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
 import { Colors } from '../../../constants/colors'
+import { CardImageParallaxProvider } from '../../../components/ui/motion/CardImageParallax'
 import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
 import { useHomeFeed } from '../hooks/useHomeFeed'
@@ -18,11 +19,17 @@ import { HomeFeedSkeleton } from './HomeFeedSkeleton'
 import { HomeFeedEmptyState, HomeFeedErrorState, HomeNewAdsPill, HomeOfflineBar } from './HomeFeedStates'
 import { HomeLargeRow, HomeOperatorRow, HomeOperatorsRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
 import { settleTarget } from '../utils/homeHeaderMotion'
+import { HomeMotionProvider, type HomeMotionValue } from '../motion/HomeCardMotion'
+import { createEnterTracker } from '../motion/homeEnterTracker'
+import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
 
 /** Prototype: the header rests open or closed, 160ms after the page stops with the finger up. */
 const SETTLE_DELAY_MS = 160
+
+/** Plan 6.6: the loading shape fades in. */
+const SKELETON_FADE_MS = 250
 
 /** Plan 6.2: ask for more once 60% of what is loaded has been scrolled. */
 export const LOAD_MORE_AT = 0.6
@@ -194,10 +201,39 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
     wasOnline.current = isOnline
   }, [isOnline, feed])
 
+  // Plan 6.6: cards enter once per round; a new section or a finished refresh starts a new round.
+  const [tracker] = useState(createEnterTracker)
+  const [round, setRound] = useState(0)
+  const enteredSection = useRef(section)
+  const wasRefreshing = useRef(feed.isRefreshing)
+  useEffect(() => {
+    const sectionChanged = enteredSection.current !== section
+    const refreshDone = wasRefreshing.current && !feed.isRefreshing
+    enteredSection.current = section
+    wasRefreshing.current = feed.isRefreshing
+    if (sectionChanged || refreshDone) {
+      tracker.reset()
+      setRound((r) => r + 1)
+    }
+  }, [section, feed.isRefreshing, tracker])
+  const reduceMotion = useAppReducedMotion()
+  const motion = useMemo<HomeMotionValue>(() => ({ tracker, round, reduceMotion }), [tracker, round, reduceMotion])
+  const { height: viewportHeight } = useWindowDimensions()
+  const parallax = useMemo(
+    () => ({ scrollY, viewportHeight, reduceMotion }),
+    [scrollY, viewportHeight, reduceMotion],
+  )
+
   const guestLimited = !isLoggedIn && feed.errorKind === 'rate_limited'
 
   let emptyComponent: React.ReactElement | null = null
-  if (feed.isInitialLoading) emptyComponent = <HomeFeedSkeleton slow={slow} />
+  if (feed.isInitialLoading) {
+    emptyComponent = (
+      <Animated.View entering={FadeIn.duration(SKELETON_FADE_MS)}>
+        <HomeFeedSkeleton slow={slow} />
+      </Animated.View>
+    )
+  }
   else if (feed.isInitialError) emptyComponent = <HomeFeedErrorState kind={feed.errorKind ?? 'server'} onRetry={feed.retry} />
   else if (feed.isEmpty) emptyComponent = <HomeFeedEmptyState section={section} onAddListing={onAddListing} />
 
@@ -225,29 +261,33 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
 
   return (
     <View style={s.fill} testID="home-feed-list">
-      <AnimatedFlashList
-        ref={listRef}
-        data={data}
-        renderItem={renderRow}
-        keyExtractor={getHomeRowKey}
-        getItemType={getHomeRowType}
-        ListHeaderComponent={header}
-        ListEmptyComponent={emptyComponent}
-        ListFooterComponent={footer}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
-        onEndReached={feed.loadMore}
-        onEndReachedThreshold={1}
-        refreshControl={
-          <RefreshControl
-            refreshing={feed.isRefreshing}
-            onRefresh={() => void feed.refresh()}
-            tintColor={Colors.primary}
-            progressViewOffset={topInset}
+      <HomeMotionProvider value={motion}>
+        <CardImageParallaxProvider value={parallax}>
+          <AnimatedFlashList
+            ref={listRef}
+            data={data}
+            renderItem={renderRow}
+            keyExtractor={getHomeRowKey}
+            getItemType={getHomeRowType}
+            ListHeaderComponent={header}
+            ListEmptyComponent={emptyComponent}
+            ListFooterComponent={footer}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
+            onEndReached={feed.loadMore}
+            onEndReachedThreshold={1}
+            refreshControl={
+              <RefreshControl
+                refreshing={feed.isRefreshing}
+                onRefresh={() => void feed.refresh()}
+                tintColor={Colors.primary}
+                progressViewOffset={topInset}
+              />
+            }
           />
-        }
-      />
+        </CardImageParallaxProvider>
+      </HomeMotionProvider>
       <HomeNewAdsPill count={newAds.count} capped={newAds.capped} onPress={scrollToTopAndRefresh} />
     </View>
   )

@@ -9,6 +9,7 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
+import Animated from 'react-native-reanimated'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { CardSystem, getHomeStandardCardWidth } from '../../../constants/cardSystem'
@@ -22,6 +23,7 @@ import { PRICE_ON_REQUEST, formatPriceAmount } from '../../../utils/numberFormat
 import { CardAvatar } from '../../ui/CardAvatar'
 import { CardMintShine } from '../../ui/CardMintShine'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
+import { useHeartPulse } from '../../ui/motion/useHeartPulse'
 import { buildOperatorChips } from './buildOperatorChips'
 import type { OperatorCardProps } from '../OperatorCard'
 
@@ -101,6 +103,11 @@ export function OperatorRowCard({
     redirectPath: `/equipment/operators/${operatorId}`,
     title: name,
   })
+  const heart = useHeartPulse()
+  const toggleFavorite = () => {
+    fav.toggle()
+    heart.pulse(!fav.isFavorite)
+  }
 
   const stop = (handler: () => void) => (e: GestureResponderEvent) => {
     e.stopPropagation?.()
@@ -152,18 +159,20 @@ export function OperatorRowCard({
             <TouchableOpacity
               testID="operator-row-favorite"
               style={CardSystem.styles.glassActionButton}
-              onPress={stop(fav.toggle)}
+              onPress={stop(toggleFavorite)}
               activeOpacity={0.8}
               hitSlop={9}
               accessibilityRole="button"
               accessibilityLabel={fav.isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
               accessibilityState={{ selected: fav.isFavorite }}
             >
-              <Ionicons
-                name={fav.isFavorite ? 'heart' : 'heart-outline'}
-                size={16}
-                color={fav.isFavorite ? Colors.error : Colors.primary}
-              />
+              <Animated.View style={heart.style}>
+                <Ionicons
+                  name={fav.isFavorite ? 'heart' : 'heart-outline'}
+                  size={16}
+                  color={fav.isFavorite ? Colors.error : Colors.primary}
+                />
+              </Animated.View>
             </TouchableOpacity>
           )}
       </View>
@@ -508,6 +517,8 @@ const s = StyleSheet.create({
   // ── 'strip': the home's "مشغلين معدات" slider card (approved preview, Dec 13) ──
   cardStrip: {
     width: OPERATOR_STRIP_CARD_WIDTH,
+    // Fills the slider's height, so the buttons rows of all its cards line up.
+    flexGrow: 1,
     padding: 10,
     marginBottom: 0,
   },
