@@ -15,6 +15,8 @@ import { Spacing } from '../../../constants/spacing'
 import { CardSystem, getHomeStandardCardWidth } from '../../../constants/cardSystem'
 import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
 import { useFavoriteToggle } from '../../../hooks/listing-detail/useFavoriteToggle'
+import { useAuthStore } from '../../../store/authStore'
+import { isOwnListing } from '../../../utils/isOwnListing'
 import { getOperatorTypeLabel, getEquipmentTypeLabel } from '../../../utils/equipment-mappers'
 import { formatExperienceYears } from '../../../utils/listing-detail/mapOperatorDetail'
 import { PRICE_ON_REQUEST, formatPriceAmount } from '../../../utils/numberFormat'
@@ -80,7 +82,15 @@ export function OperatorRowCard({
   const priceA11y = hasRate ? `${priceAmount} / ${ratePeriod}` : priceFallback
 
   const isOwnerMode = Boolean(actionMenu || ownerActions)
-  const contact = useListingContact('OPERATOR_LISTING', operatorId, `/equipment/operators/${operatorId}`, name)
+  // The viewer's own operator ad in a public list (home, operators page, search): the API
+  // refuses contact with your own ad, so the card shows no heart and no contact buttons,
+  // as ListingCardBase does for every other own listing.
+  const userId = useAuthStore((st) => st.user?.id)
+  const isOwn = !isOwnerMode && isOwnListing(item, userId)
+  const showPublicActions = !isOwnerMode && !isOwn
+  const contact = useListingContact('OPERATOR_LISTING', operatorId, `/equipment/operators/${operatorId}`, name, {
+    toastErrors: true,
+  })
   const fav = useFavoriteToggle('OPERATOR_LISTING', operatorId, Boolean(item.isFavorite), {
     redirectPath: `/equipment/operators/${operatorId}`,
     title: name,
@@ -104,7 +114,7 @@ export function OperatorRowCard({
       <View style={s.corner}>
         {isOwnerMode
           ? actionMenu
-          : (
+          : showPublicActions && (
             <TouchableOpacity
               testID="operator-row-favorite"
               style={CardSystem.styles.glassActionButton}
@@ -195,7 +205,7 @@ export function OperatorRowCard({
         </View>
       )}
 
-      {!isOwnerMode && (
+      {showPublicActions && (
         <View style={s.actions}>
           <TouchableOpacity
             testID="operator-row-call"

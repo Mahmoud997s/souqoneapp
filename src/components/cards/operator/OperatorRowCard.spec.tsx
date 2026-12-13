@@ -7,12 +7,14 @@ import { CardDesignProvider } from '../../../context/CardDesignContext'
 import { mapOperatorToCard } from '../../../utils/mappers'
 import { PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
+import { useAuthStore } from '../../../store/authStore'
 
 const mockContact = { call: jest.fn(), whatsApp: jest.fn(), chat: jest.fn() }
 const mockFav = { toggle: jest.fn(), isFavorite: false }
 
+const mockUseListingContact = jest.fn((..._args: unknown[]) => mockContact)
 jest.mock('../../../hooks/listing-detail/useListingContact', () => ({
-  useListingContact: () => mockContact,
+  useListingContact: (...args: unknown[]) => mockUseListingContact(...args),
 }))
 jest.mock('../../../hooks/listing-detail/useFavoriteToggle', () => ({
   useFavoriteToggle: () => mockFav,
@@ -42,6 +44,7 @@ const pressEvent = { stopPropagation: jest.fn() }
 beforeEach(() => {
   jest.clearAllMocks()
   mockFav.isFavorite = false
+  useAuthStore.setState({ user: { id: 'viewer-1' } as never })
 })
 
 describe('OperatorRowCard', () => {
@@ -83,6 +86,30 @@ describe('OperatorRowCard', () => {
     expect(onPress).not.toHaveBeenCalled()
     await fireEvent.press(r.getByTestId('operator-row-card'))
     expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('wires the real contact actions for this operator, with errors shown as toasts', async () => {
+    const r = await render(<OperatorRowCard item={item()} />)
+    expect(mockUseListingContact).toHaveBeenCalledWith(
+      'OPERATOR_LISTING',
+      'op-1',
+      '/equipment/operators/op-1',
+      'أحمد الحارثي',
+      { toastErrors: true },
+    )
+    await fireEvent.press(r.getByTestId('operator-row-whatsapp'), pressEvent)
+    expect(mockContact.whatsApp).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['the API marks it as the viewer\'s own', { isOwn: true }],
+    ['the owner id is the viewer', { userId: 'viewer-1' }],
+  ])('hides the heart and contact buttons on the viewer\'s own ad when %s', async (_label, over) => {
+    const r = await render(<OperatorRowCard item={item(over)} />)
+    expect(r.queryByTestId('operator-row-favorite')).toBeNull()
+    expect(r.queryByTestId('operator-row-call')).toBeNull()
+    expect(r.queryByTestId('operator-row-whatsapp')).toBeNull()
+    expect(r.getByText('أحمد الحارثي')).toBeTruthy()
   })
 
   it('shows the first letter when there is no photo', async () => {

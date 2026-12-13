@@ -106,7 +106,8 @@ function OperatorCardContent({
     'OPERATOR_LISTING',
     operatorId,
     `/equipment/operators/${operatorId}`,
-    name
+    name,
+    { toastErrors: true }
   )
 
   const fav = useFavoriteToggle('OPERATOR_LISTING', operatorId, Boolean(item.isFavorite), {
