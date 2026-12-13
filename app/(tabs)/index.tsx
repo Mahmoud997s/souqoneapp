@@ -56,6 +56,8 @@ import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav'
 import { usePullToRefresh } from '../../src/hooks/usePullToRefresh'
 import { useNavVisibility } from '../../src/context/NavVisibilityContext'
 import { useAuthStore } from '../../src/store/authStore'
+import { useHomeFeedConfig } from '../../src/features/home/hooks/useHomeFeedConfig'
+import { SmartHomeScreen } from '../../src/features/home/components/SmartHomeScreen'
 const AnimatedLinearGradient = Animated.createAnimatedComponent(LinearGradient)
 
 import {
@@ -392,7 +394,17 @@ export const CategorySection = memo(function CategorySection({
   )
 })
 
+/**
+ * Smart home switch (plan G15): the server flag picks the new home for this
+ * viewer. Until it answers, or when it says off or fails, the old home below
+ * shows exactly as before, and no new-home call goes out.
+ */
 export default function HomeScreen() {
+  const { enabled } = useHomeFeedConfig()
+  return enabled ? <SmartHomeScreen /> : <LegacyHomeScreen />
+}
+
+function LegacyHomeScreen() {
   const insets = useSafeAreaInsets()
   const { user } = useAuthStore()
   const glassSupport = useGlassSupport()

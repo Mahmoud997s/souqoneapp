@@ -156,9 +156,12 @@ describe('useHomeFeed', () => {
 
 describe('useHomeFeedConfig', () => {
   it('is off until the server says on, and off when the call fails', async () => {
-    getConfig.mockResolvedValueOnce({ enabled: true })
+    // Hold the answer until after the first look, so "off while waiting" is checked for real.
+    let answer: (v: { enabled: boolean }) => void = () => {}
+    getConfig.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
     const on = await renderHook(() => useHomeFeedConfig(), { wrapper })
     expect(on.result.current).toEqual({ enabled: false, isSettled: false })
+    answer({ enabled: true })
     await waitFor(() => expect(on.result.current).toEqual({ enabled: true, isSettled: true }))
 
     client.clear()
@@ -195,5 +198,17 @@ describe('useNewAdsCount', () => {
     } finally {
       jest.useRealTimers()
     }
+  })
+})
+
+describe('homeFeedRetry while offline', () => {
+  it('does not retry a network error while offline, and does once online', () => {
+    const { homeFeedRetry } = require('../hooks/useHomeFeed')
+    const { onlineManager: om } = require('@tanstack/react-query')
+    const netErr = Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' })
+    om.setOnline(false)
+    expect(homeFeedRetry(0, netErr)).toBe(false)
+    om.setOnline(true)
+    expect(homeFeedRetry(0, netErr)).toBe(true)
   })
 })
