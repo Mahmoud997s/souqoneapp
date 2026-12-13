@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Dimensions,
   Pressable,
-  Platform,
   Share,
   StyleProp,
   ViewStyle,
@@ -37,6 +36,7 @@ import { isOwnListing } from '../../utils/isOwnListing'
 import { CardImageSwiper, ImageCountBadge, resolveImageBadgeCount } from './CardImageSwiper'
 import { CardQuickChatButton } from './CardQuickChatButton'
 import { VerifiedBadge } from './VerifiedBadge'
+import { CardAvatar } from './CardAvatar'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
@@ -144,45 +144,6 @@ function CardPillGlassLayer({
         testID={`${testID}-top-highlight`}
         style={s.pillTopHighlight}
       />
-    </View>
-  )
-}
-
-/** The first letter of a name, kept whole when it is a surrogate pair. */
-function firstLetter(name: string): string {
-  const first = Array.from(name.trim())[0]
-  return first ?? ''
-}
-
-interface SellerAvatarProps {
-  name: string
-  uri?: string
-  size: number
-}
-
-/** The seller's photo on a card, or the first letter of the name when there is none. */
-function SellerAvatar({ name, uri, size }: SellerAvatarProps) {
-  const [failed, setFailed] = useState(false)
-  const sizeStyle = { width: size, height: size, borderRadius: size / 2 }
-  const photo = typeof uri === 'string' ? uri.trim() : ''
-  if (photo.length > 0 && !failed) {
-    return (
-      <Image
-        testID="listing-card-seller-photo"
-        source={{ uri: photo }}
-        style={[s.sellerAvatar, sizeStyle]}
-        contentFit="cover"
-        recyclingKey={photo}
-        cachePolicy="memory-disk"
-        onError={() => setFailed(true)}
-      />
-    )
-  }
-  return (
-    <View testID="listing-card-seller-initial" style={[s.sellerAvatar, s.sellerAvatarInitial, sizeStyle]}>
-      <Text style={[s.sellerInitialText, size < 20 && s.sellerInitialTextSmall]}>
-        {firstLetter(name)}
-      </Text>
     </View>
   )
 }
@@ -593,7 +554,7 @@ const ListingCardBaseComponent = ({
               {showVerifiedAlone && <VerifiedBadge size={11} />}
               {showSeller && (
                 <>
-                  <SellerAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={16} />
+                  <CardAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={16} testIDPrefix="listing-card-seller" />
                   <Text style={s.sellerLineName} numberOfLines={1}>
                     {sellerName}
                   </Text>
@@ -618,7 +579,7 @@ const ListingCardBaseComponent = ({
             >
               {showSeller ? (
                 <View style={s.sellerInfo}>
-                  <SellerAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={24} />
+                  <CardAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={24} testIDPrefix="listing-card-seller" />
                   <View style={s.sellerTextCol}>
                     <View style={s.sellerNameLine}>
                       <Text style={s.sellerName} numberOfLines={1}>
@@ -749,20 +710,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   actionBtnGlass: {
-    backgroundColor: CardSystem.glass.actionBtnBg,
-    borderWidth: 1,
-    borderColor: CardSystem.glass.actionBtnBorderColor,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
-        shadowRadius: 2,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+    ...CardSystem.styles.glassActionButton,
   },
   soldOverlay: {
     zIndex: 10,
@@ -1028,26 +976,6 @@ const s = StyleSheet.create({
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
-  },
-  sellerAvatar: {
-    flexShrink: 0,
-    backgroundColor: Colors.surfaceAlt,
-  },
-  sellerAvatarInitial: {
-    backgroundColor: Colors.paleMint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sellerInitialText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 10,
-    lineHeight: 14,
-    color: Colors.primary,
-  },
-  sellerInitialTextSmall: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 9,
-    lineHeight: 12,
   },
   sellerLine: {
     flexDirection: 'row',

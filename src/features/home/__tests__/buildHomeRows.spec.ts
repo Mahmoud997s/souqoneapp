@@ -3,7 +3,7 @@ import { card, strip } from './fixtures'
 
 const shape = (rows: ReturnType<typeof buildHomeRows>) =>
   rows.map((r) =>
-    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : 'end',
+    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'operator' ? `operator(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : 'end',
   )
 
 describe('buildHomeRows', () => {
@@ -26,6 +26,21 @@ describe('buildHomeRows', () => {
   it('shows a lone small card at the very end of the feed, then the end row', () => {
     const rows = buildHomeRows([card('1', 'small'), card('2', 'small'), card('3', 'small')], { hasMore: false })
     expect(shape(rows)).toEqual(['pair(1,2)', 'pair(3)', 'end'])
+  })
+
+  it('gives an operator its own full-width row whatever its layout', () => {
+    const items = [card('1', 'large'), card('o1', 'small', 'OPERATOR'), card('o2', 'large', 'OPERATOR'), card('2', 'small'), card('3', 'small')]
+    const rows = buildHomeRows(items, { hasMore: false })
+    expect(shape(rows)).toEqual(['large(1)', 'operator(o1)', 'operator(o2)', 'pair(2,3)', 'end'])
+    expect(rows.map(getHomeRowType)).toContain('operator')
+    expect(rows[1].key).toBe('OPERATOR:o1')
+  })
+
+  it('lets a waiting small card pair with the next small card after an operator, so no hole shows', () => {
+    const items = [card('1', 'small'), card('o1', 'small', 'OPERATOR'), card('2', 'small')]
+    expect(shape(buildHomeRows(items, { hasMore: false }))).toEqual(['operator(o1)', 'pair(1,2)', 'end'])
+    // While more pages come, the waiting card stays hidden and the operator row shows.
+    expect(shape(buildHomeRows(items.slice(0, 2), { hasMore: true }))).toEqual(['operator(o1)'])
   })
 
   it('never puts a strip inside a pair', () => {

@@ -14,6 +14,10 @@ export const CARD_SPEC_PILL_LIMIT = 3
 /** How much of the image height the light shade under the price covers (card look, lighter on his ask). */
 export const CARD_IMAGE_SHADE_RATIO = 0.4
 
+/** Fill and edge of the round white-glass buttons on a card (favourite, share). */
+const CARD_ACTION_BTN_BG = 'rgba(255, 255, 255, 0.88)'
+const CARD_ACTION_BTN_BORDER = 'rgba(255, 255, 255, 0.95)'
+
 export const CardSystem = {
   // Dimensions
   aspectRatioHeight: 140, 
@@ -24,6 +28,8 @@ export const CardSystem = {
     outer: 16,
     inner: 6,
     badge: 100,
+    /** The rounder pill of the v2 card look (operator row card, Dec 13: "دائرية شوية"). */
+    softPill: 10,
   },
 
   // Liquid Glass Tokens for Cards & Capsules
@@ -42,8 +48,8 @@ export const CardSystem = {
     negotiableTint: 'rgba(0, 156, 181, 0.12)',
     negotiableBorderColor: 'rgba(0, 156, 181, 0.30)',
     dividerColor: 'rgba(17, 35, 46, 0.06)',
-    actionBtnBg: 'rgba(255, 255, 255, 0.88)',
-    actionBtnBorderColor: 'rgba(255, 255, 255, 0.95)',
+    actionBtnBg: CARD_ACTION_BTN_BG,
+    actionBtnBorderColor: CARD_ACTION_BTN_BORDER,
     verifiedBadgeDarkBorderColor: 'rgba(0, 156, 181, 0.35)',
   },
 
@@ -73,6 +79,28 @@ export const CardSystem = {
         elevation: 3,
       },
     }),
+    /** The round glass button on a card (favourite, share): 26pt, white glass, soft shadow. */
+    glassActionButton: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      backgroundColor: CARD_ACTION_BTN_BG,
+      borderWidth: 1,
+      borderColor: CARD_ACTION_BTN_BORDER,
+      ...Platform.select({
+        ios: {
+          shadowColor: Colors.primaryDark,
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.12,
+          shadowRadius: 2,
+        },
+        android: {
+          elevation: 2,
+        },
+      }),
+    },
     badgeShadow: {
       shadowColor: Colors.primaryDark,
       shadowOffset: { width: 0, height: 1 },
@@ -87,6 +115,8 @@ export const CardSystem = {
     pillGreen:   { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.border },
     pillRed:     { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     pillOrange:  { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+    /** The mint pill of the v2 card look: pale mint, teal text, soft teal edge. */
+    pillMint:    { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.primarySoft32 },
   },
 
   // Common Typography configurations

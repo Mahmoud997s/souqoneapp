@@ -1,0 +1,137 @@
+import React from 'react'
+import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native'
+import { fireEvent, render } from '@testing-library/react-native'
+import { OperatorCard } from '../OperatorCard'
+import { OperatorRowCard } from './OperatorRowCard'
+import { CardDesignProvider } from '../../../context/CardDesignContext'
+import { mapOperatorToCard } from '../../../utils/mappers'
+import { PRICE_ON_REQUEST } from '../../../utils/numberFormat'
+import type { UnifiedCardItem } from '../../../types/unified-card.types'
+
+const mockContact = { call: jest.fn(), whatsApp: jest.fn(), chat: jest.fn() }
+const mockFav = { toggle: jest.fn(), isFavorite: false }
+
+jest.mock('../../../hooks/listing-detail/useListingContact', () => ({
+  useListingContact: () => mockContact,
+}))
+jest.mock('../../../hooks/listing-detail/useFavoriteToggle', () => ({
+  useFavoriteToggle: () => mockFav,
+}))
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), router: { push: jest.fn() } }))
+
+const base = {
+  id: 'op-1',
+  title: 'أحمد الحارثي',
+  operatorType: 'OPERATOR',
+  experienceYears: 6,
+  equipmentTypes: ['EXCAVATOR'],
+  certifications: ['CERT_1'],
+  dailyRate: 40,
+  currency: 'OMR',
+  governorate: 'مسقط',
+  isVerified: true,
+  isOnline: true,
+  whatsappEnabled: true,
+  averageRating: 4.8,
+  reviewCount: 12,
+}
+
+const item = (over: Record<string, unknown> = {}) => mapOperatorToCard({ ...base, ...over }) as UnifiedCardItem
+const pressEvent = { stopPropagation: jest.fn() }
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockFav.isFavorite = false
+})
+
+describe('OperatorRowCard', () => {
+  it('shows the name, rating, wilaya, daily price, online pill and mint pills', async () => {
+    const r = await render(<OperatorRowCard item={item()} />)
+    expect(r.getByText('أحمد الحارثي')).toBeTruthy()
+    expect(r.getByTestId('operator-row-rating').props.children.join('')).toBe('4.8 (12)')
+    expect(r.getByTestId('operator-row-wilaya').props.children).toBe('مسقط')
+    expect(r.getByText(/\/ يوم/)).toBeTruthy()
+    expect(r.getByTestId('operator-row-online')).toBeTruthy()
+    expect(r.getByTestId('operator-row-pill-type')).toBeTruthy()
+    expect(r.getByTestId('operator-row-pill-exp')).toBeTruthy()
+    // The app's own label for a certificate stays (the preview said "رخصة معتمدة").
+    expect(r.getByText('شهادة معتمدة')).toBeTruthy()
+    expect(r.getByTestId('operator-row-verified')).toBeTruthy()
+  })
+
+  it('shows the wilaya alone with no rating, grey "on request" with no rate, and no online pill when offline', async () => {
+    const r = await render(
+      <OperatorRowCard item={item({ averageRating: 0, reviewCount: 0, dailyRate: null, hourlyRate: null, isOnline: false })} />,
+    )
+    expect(r.queryByTestId('operator-row-rating')).toBeNull()
+    expect(r.getByTestId('operator-row-wilaya')).toBeTruthy()
+    expect(r.getByText(PRICE_ON_REQUEST)).toBeTruthy()
+    expect(r.queryByTestId('operator-row-online')).toBeNull()
+  })
+
+  it('offers chat in place of WhatsApp when WhatsApp is off, and each button stops the card press', async () => {
+    const onPress = jest.fn()
+    const r = await render(<OperatorRowCard item={item({ whatsappEnabled: false })} onPress={onPress} />)
+    expect(r.queryByTestId('operator-row-whatsapp')).toBeNull()
+    await fireEvent.press(r.getByTestId('operator-row-chat'), pressEvent)
+    await fireEvent.press(r.getByTestId('operator-row-call'), pressEvent)
+    await fireEvent.press(r.getByTestId('operator-row-favorite'), pressEvent)
+    expect(mockContact.chat).toHaveBeenCalledTimes(1)
+    expect(mockContact.call).toHaveBeenCalledTimes(1)
+    expect(mockFav.toggle).toHaveBeenCalledTimes(1)
+    expect(pressEvent.stopPropagation).toHaveBeenCalledTimes(3)
+    expect(onPress).not.toHaveBeenCalled()
+    await fireEvent.press(r.getByTestId('operator-row-card'))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the first letter when there is no photo', async () => {
+    const r = await render(<OperatorRowCard item={item()} />)
+    expect(r.getByTestId('operator-row-avatar-initial')).toBeTruthy()
+  })
+
+  it('in owner mode hides the heart and contact buttons and shows the owner actions', async () => {
+    const r = await render(<OperatorRowCard item={item()} ownerActions={<Text>إدارة</Text>} />)
+    expect(r.queryByTestId('operator-row-favorite')).toBeNull()
+    expect(r.queryByTestId('operator-row-call')).toBeNull()
+    expect(r.getByTestId('operator-card-owner-actions')).toBeTruthy()
+  })
+
+  it('never aligns text right (RTL rule) and every sized text has an Almarai font', async () => {
+    const r = await render(<OperatorRowCard item={item()} />)
+    const texts: { props: { style?: unknown } }[] = []
+    const walk = (n: unknown): void => {
+      if (!n || typeof n !== 'object') return
+      if (Array.isArray(n)) return n.forEach(walk)
+      const node = n as { type?: string; props: { style?: unknown }; children?: unknown[] }
+      if (node.type === 'Text') texts.push(node)
+      node.children?.forEach(walk)
+    }
+    walk(r.toJSON())
+    expect(texts.length).toBeGreaterThan(5)
+    for (const node of texts) {
+      const st: TextStyle = StyleSheet.flatten(node.props.style as StyleProp<TextStyle>) || {}
+      expect(st.textAlign).not.toBe('right')
+      // Icons draw as Text in their own font; every word text uses Almarai.
+      if (st.fontSize && st.fontFamily !== 'ionicons') expect(String(st.fontFamily)).toMatch(/^Almarai_/)
+    }
+  })
+})
+
+describe('OperatorCard look switch', () => {
+  it('draws the legacy card without a provider', async () => {
+    const r = await render(<OperatorCard item={item()} />)
+    expect(r.getByTestId('operator-card')).toBeTruthy()
+    expect(r.queryByTestId('operator-row-card')).toBeNull()
+  })
+
+  it('draws the row card under the v2 look', async () => {
+    const r = await render(
+      <CardDesignProvider design="v2">
+        <OperatorCard item={item()} />
+      </CardDesignProvider>,
+    )
+    expect(r.getByTestId('operator-row-card')).toBeTruthy()
+    expect(r.queryByTestId('operator-card')).toBeNull()
+  })
+})
