@@ -124,7 +124,10 @@ export function useHomeFeed({ section, location, enabled = false, removedKeys }:
   const lastPage = data?.pages[data.pages.length - 1]
   const firstPage = data?.pages[0]
   const hasMore = Boolean(lastPage?.hasMore && lastPage?.nextCursor)
-  const rows: HomeRow[] = useMemo(() => buildHomeRows(items, { hasMore, removedKeys }), [items, hasMore, removedKeys])
+  const rows: HomeRow[] = useMemo(
+    () => buildHomeRows(items, { hasMore, removedKeys, groupOperators: section === 'all' }),
+    [items, hasMore, removedKeys, section],
+  )
 
   const hasData = Boolean(data && data.pages.length > 0)
   // A lost session that is (or is about to be) restarted shows no error.

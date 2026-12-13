@@ -1,17 +1,20 @@
-import React, { memo } from 'react'
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { router } from 'expo-router'
+import React, { memo, useMemo } from 'react'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
-import { Spacing } from '../../../../constants/spacing'
-import type { HomeFeedStripEntry, HomeFeedStripItem } from '../../api/homeFeedTypes'
+import { CardSystem } from '../../../../constants/cardSystem'
+import type { HomeFeedCardItem, HomeFeedStripEntry, HomeFeedStripItem } from '../../api/homeFeedTypes'
 import type { HomeRow } from '../../utils/buildHomeRows'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
-import { HomeFeedCard } from '../HomeFeedCard'
+import { HomeFeedCard, mapHomeCard } from '../HomeFeedCard'
 
-export const LARGE_IMAGE_HEIGHT = 210
-export const SMALL_IMAGE_HEIGHT = 120
-export const STRIP_CARD_WIDTH = 200
-export const STRIP_IMAGE_HEIGHT = 110
+/** The large card's photo: the listing cards' full-width height (prototype .lc-img, 180). */
+export const LARGE_IMAGE_HEIGHT = CardSystem.fullWidthHeight
+/** The feed's side padding and the gap between its cards (prototype: px-3, gap-2.5). */
+export const FEED_SIDE_PADDING = 12
+export const FEED_GAP = 10
+/** The gap between the cards of a slider (prototype: gap-2). */
+const SLIDER_GAP = 8
 
 export const HomeLargeRow = memo(function HomeLargeRow({ row }: { row: Extract<HomeRow, { type: 'large' }> }) {
   const { item } = row
@@ -22,12 +25,12 @@ export const HomeLargeRow = memo(function HomeLargeRow({ row }: { row: Extract<H
   )
 })
 
-/** An operator: one full-width row card (the card draws its own bottom gap). */
+/** An operator in the operators section: one full-width row card (the card draws its own bottom gap). */
 export const HomeOperatorRow = memo(function HomeOperatorRow({ row }: { row: Extract<HomeRow, { type: 'operator' }> }) {
   const { item } = row
   return (
     <View style={s.operatorRow} testID={`home-row-operator-${item.key}`}>
-      <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" imageHeight={LARGE_IMAGE_HEIGHT} />
+      <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" />
     </View>
   )
 })
@@ -37,73 +40,175 @@ export const HomePairRow = memo(function HomePairRow({ row }: { row: Extract<Hom
   return (
     <View style={[s.row, s.pair]} testID={`home-row-pair-${a.key}`}>
       <View style={s.half}>
-        <HomeFeedCard entityType={a.entityType} id={a.id} card={a.card} size="small" imageHeight={SMALL_IMAGE_HEIGHT} />
+        <HomeFeedCard entityType={a.entityType} id={a.id} card={a.card} size="small" />
       </View>
-      <View style={s.half}>
-        {b ? <HomeFeedCard entityType={b.entityType} id={b.id} card={b.card} size="small" imageHeight={SMALL_IMAGE_HEIGHT} /> : null}
-      </View>
+      <View style={s.half}>{b ? <HomeFeedCard entityType={b.entityType} id={b.id} card={b.card} size="small" /> : null}</View>
     </View>
   )
 })
+
+interface SliderSectionProps {
+  testID: string
+  icon: React.ReactNode
+  title: string
+  /** Next to the title, e.g. how many operators are online now. */
+  titleExtra?: React.ReactNode
+  children: React.ReactNode
+}
+
+/**
+ * The home's slider section (prototype "خدمات بالقرب منك", "مختارات سريعة", "مشغلين معدات"):
+ * a framed box with an icon, the title and the swipe hint, then one horizontal row of cards.
+ */
+function HomeSliderSection({ testID, icon, title, titleExtra, children }: SliderSectionProps) {
+  return (
+    <View style={s.sliderRow} testID={testID}>
+      <View style={s.slider}>
+        <View style={s.sliderHeader}>
+          <View style={s.sliderTitleWrap}>
+            {icon}
+            <Text style={s.sliderTitle} numberOfLines={1}>
+              {title}
+            </Text>
+            {titleExtra}
+          </View>
+          <Text style={s.swipeHint}>{HOME_FEED_TEXTS.swipeHint}</Text>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={s.sliderContent}
+          style={s.sliderScroll}
+        >
+          {children}
+        </ScrollView>
+      </View>
+    </View>
+  )
+}
 
 const stripKey = (e: HomeFeedStripEntry) => `${e.entityType}:${e.id}`
 
-/** Where "see all" goes for each strip type. Strips never carry a link the app follows blindly. */
-const STRIP_SEE_ALL: Record<HomeFeedStripItem['strip']['type'], string | null> = {
-  nearby_services: '/services',
-  quick_picks: null,
+const STRIP_ICONS: Record<HomeFeedStripItem['strip']['type'], { name: keyof typeof Ionicons.glyphMap; color: string }> = {
+  nearby_services: { name: 'location-outline', color: Colors.primary },
+  quick_picks: { name: 'flame-outline', color: Colors.warning },
 }
 
+/** A server strip: micro cards; the nearby services strip adds each card's place. */
 export const HomeStripRow = memo(function HomeStripRow({ row }: { row: Extract<HomeRow, { type: 'strip' }> }) {
   const { strip } = row
-  const seeAll = STRIP_SEE_ALL[strip.type]
+  const icon = STRIP_ICONS[strip.type] ?? STRIP_ICONS.quick_picks
+  const showLocation = strip.type === 'nearby_services'
   return (
-    <View style={s.strip} testID={`home-row-strip-${row.key}`}>
-      <View style={s.stripHeader}>
-        <Text style={s.stripTitle} numberOfLines={1}>
-          {strip.title}
-        </Text>
-        {seeAll ? (
-          <TouchableOpacity onPress={() => router.push(seeAll as any)} accessibilityRole="button" hitSlop={8}>
-            <Text style={s.seeAll}>{HOME_FEED_TEXTS.seeAll}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
-      <FlatList
-        horizontal
-        data={strip.items}
-        keyExtractor={stripKey}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.stripContent}
-        ItemSeparatorComponent={StripGap}
-        renderItem={({ item }) => (
-          <View style={{ width: STRIP_CARD_WIDTH }}>
-            <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="small" imageHeight={STRIP_IMAGE_HEIGHT} />
-          </View>
-        )}
-      />
-    </View>
+    <HomeSliderSection
+      testID={`home-row-strip-${row.key}`}
+      icon={<Ionicons name={icon.name} size={14} color={icon.color} />}
+      title={strip.title}
+    >
+      {strip.items.map((entry) => (
+        <HomeFeedCard
+          key={stripKey(entry)}
+          entityType={entry.entityType}
+          id={entry.id}
+          card={entry.card}
+          size="micro"
+          showLocation={showLocation}
+        />
+      ))}
+    </HomeSliderSection>
   )
 })
 
-function StripGap() {
-  return <View style={{ width: Spacing.space3 }} />
-}
+/** Online is read through the operator mapper, the same field the card's own online pill shows. */
+const onlineCount = (items: readonly HomeFeedCardItem[]) =>
+  items.filter((i) => mapHomeCard(i.entityType, i.card)?.isOnline === true).length
+
+/** "مشغلين معدات": every operator of the mixed home in one slider (approved preview, Dec 13). */
+export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: Extract<HomeRow, { type: 'operators' }> }) {
+  const online = useMemo(() => onlineCount(row.items), [row.items])
+  return (
+    <HomeSliderSection
+      testID={`home-row-operators-${row.key}`}
+      icon={<MaterialCommunityIcons name="hard-hat" size={14} color={Colors.primary} />}
+      title={HOME_FEED_TEXTS.operatorsTitle}
+      titleExtra={
+        online > 0 ? (
+          <View style={s.onlinePill} testID="home-operators-online">
+            <View style={s.onlineDot} />
+            <Text style={s.onlineText}>{HOME_FEED_TEXTS.operatorsOnline(online)}</Text>
+          </View>
+        ) : null
+      }
+    >
+      {row.items.map((item) => (
+        <HomeFeedCard
+          key={item.key}
+          entityType={item.entityType}
+          id={item.id}
+          card={item.card}
+          size="large"
+          operatorLayout="strip"
+        />
+      ))}
+    </HomeSliderSection>
+  )
+})
 
 const s = StyleSheet.create({
-  row: { paddingHorizontal: Spacing.space4, paddingBottom: Spacing.space3 },
-  operatorRow: { paddingHorizontal: Spacing.space4 },
-  pair: { flexDirection: 'row', gap: Spacing.space3 },
+  row: { paddingHorizontal: FEED_SIDE_PADDING, paddingBottom: FEED_GAP },
+  operatorRow: { paddingHorizontal: FEED_SIDE_PADDING },
+  pair: { flexDirection: 'row', alignItems: 'stretch', gap: FEED_GAP },
   half: { flex: 1 },
-  strip: { paddingBottom: Spacing.space4 },
-  stripHeader: {
+  sliderRow: { paddingHorizontal: FEED_SIDE_PADDING, paddingTop: 4, paddingBottom: 4 + FEED_GAP },
+  slider: {
+    backgroundColor: Colors.white,
+    borderRadius: CardSystem.radius.outer,
+    ...CardSystem.styles.border,
+    padding: 10,
+    overflow: 'hidden',
+  },
+  sliderHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space2,
+    gap: 8,
+    marginBottom: 8,
   },
-  stripTitle: { flex: 1, fontSize: 16, fontFamily: 'Almarai_700Bold', color: Colors.text, textAlign: 'left', writingDirection: 'rtl' },
-  seeAll: { fontSize: 13, fontFamily: 'Almarai_400Regular', color: Colors.primary },
-  stripContent: { paddingHorizontal: Spacing.space4 },
+  sliderTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
+  sliderTitle: {
+    flexShrink: 1,
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 11,
+    lineHeight: 16,
+    color: Colors.text,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+  },
+  swipeHint: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 10,
+    lineHeight: 15,
+    color: Colors.primary,
+    writingDirection: 'rtl',
+  },
+  // The cards scroll to the box's edges: the scroll view takes back the box's side padding.
+  sliderScroll: { marginHorizontal: -10 },
+  sliderContent: { paddingHorizontal: 10, paddingBottom: 2, gap: SLIDER_GAP, alignItems: 'stretch' },
+  onlinePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 18,
+    paddingHorizontal: 7,
+    borderRadius: CardSystem.radius.badge,
+    backgroundColor: Colors.paleMint,
+  },
+  onlineDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: Colors.primary },
+  onlineText: {
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: Colors.primary,
+    writingDirection: 'rtl',
+  },
 })

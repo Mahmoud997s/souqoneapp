@@ -3,7 +3,7 @@ import { card, strip } from './fixtures'
 
 const shape = (rows: ReturnType<typeof buildHomeRows>) =>
   rows.map((r) =>
-    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'operator' ? `operator(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : 'end',
+    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'operator' ? `operator(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : r.type === 'operators' ? `operators(${r.items.map((i) => i.id).join(',')})` : 'end',
   )
 
 describe('buildHomeRows', () => {
@@ -79,5 +79,24 @@ describe('buildHomeRows', () => {
   it('names each row type for FlashList recycling', () => {
     const rows = buildHomeRows([card('1', 'large'), card('2', 'small'), card('3', 'small'), strip('s', ['a'])], { hasMore: false })
     expect(rows.map(getHomeRowType)).toEqual(['large', 'pair', 'strip', 'end'])
+  })
+
+  it('on the mixed home, puts every operator in one slider row where the first one was, across pages', () => {
+    const items = [card('1', 'large'), card('o1', 'small', 'OPERATOR'), card('2', 'small'), card('3', 'small'), card('o2', 'large', 'OPERATOR')]
+    const rows = buildHomeRows(items, { hasMore: false, groupOperators: true })
+    expect(shape(rows)).toEqual(['large(1)', 'operators(o1,o2)', 'pair(2,3)', 'end'])
+    expect(rows[1].key).toBe('operators:OPERATOR:o1')
+    expect(getHomeRowType(rows[1])).toBe('operators')
+  })
+
+  it('keeps operator rows as they are when operators are not grouped (the operators section)', () => {
+    const items = [card('o1', 'small', 'OPERATOR'), card('o2', 'small', 'OPERATOR')]
+    expect(shape(buildHomeRows(items, { hasMore: false }))).toEqual(['operator(o1)', 'operator(o2)', 'end'])
+  })
+
+  it('leaves operators out of a strip, since they have their own slider', () => {
+    const s1 = strip('strip:1', ['a', 'b'])
+    s1.strip.items.push({ entityType: 'OPERATOR', id: 'o9', card: { id: 'o9' } })
+    expect(shape(buildHomeRows([s1, card('1', 'large')], { hasMore: false }))).toEqual(['strip(2)', 'large(1)', 'end'])
   })
 })

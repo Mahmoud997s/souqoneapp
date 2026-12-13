@@ -1,6 +1,7 @@
 import React from 'react'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
 import {
+  type ListingCardVariant,
   ListingCardBase,
   ListingCardPill,
   ListingCardBadge,
@@ -34,6 +35,10 @@ export interface PartCardProps {
   compactBody?: boolean
   liquidGlass?: boolean
   glassSupport?: GlassSupport
+  /** The home's compact cards (ListingCardCompact). */
+  variant?: ListingCardVariant
+  /** Micro card: a place line under the title. */
+  showLocation?: boolean
 }
 
 const PartCardComponent: React.FC<PartCardProps> = ({
@@ -51,6 +56,8 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   compactBody = false,
   liquidGlass,
   glassSupport,
+  variant,
+  showLocation,
 }) => {
   const displayImages = getCardImages(item)
 
@@ -128,6 +135,8 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}
+      variant={variant}
+      showLocation={showLocation}
       favoriteType="SPARE_PART"
       shareMessage={`شاهد هذه القطعة المعروضة على سوق ون: ${partTitle}\nالسعر: ${priceLabel}\n${buildListingShareUrl('SPARE_PART', String(item.id))}`}
     />

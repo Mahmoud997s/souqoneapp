@@ -60,5 +60,8 @@ export const HOME_FEED_TEXTS = {
   guestLimit: 'سجّل دخولك لتكمل تصفح الإعلانات.',
   signIn: 'تسجيل الدخول',
 
-  seeAll: 'عرض الكل',
+  // The home's sliders (approved preview, Dec 12-13): a swipe hint in place of a "see all" link.
+  swipeHint: 'اسحب لليسار ←',
+  operatorsTitle: 'مشغلين معدات',
+  operatorsOnline: (count: number) => `${count} متصلين الآن`,
 } as const
