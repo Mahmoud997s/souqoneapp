@@ -22,6 +22,8 @@ import { OperatorCardHeader } from './operator/OperatorCardHeader'
 import { OperatorCardChips } from './operator/OperatorCardChips'
 import { OperatorCardActions } from './operator/OperatorCardActions'
 import { buildOperatorChips } from './operator/buildOperatorChips'
+import { OperatorRowCard } from './operator/OperatorRowCard'
+import { useCardDesign } from '../../context/CardDesignContext'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
@@ -219,9 +221,14 @@ function OperatorCardContent({
  * Unified operator card component serving all contexts (browse, landing, search, my-listings).
  * Strict token-only styling (no hex/rgba literals) with lightweight list performance (no GlassSurface/Svg).
  * The outer component only guards a missing item; the hooks live in OperatorCardContent.
+ * When the card look is 'v2' (smart home flag on) it draws OperatorRowCard instead, so all
+ * five places that show an operator switch together.
  */
 function OperatorCardComponent(props: OperatorCardProps) {
+  // The look is read before the item guard so the hook order never changes.
+  const design = useCardDesign()
   if (!props.item) return null
+  if (design === 'v2') return <OperatorRowCard {...props} />
   return <OperatorCardContent {...props} />
 }
 

@@ -16,7 +16,7 @@ import { getHomeRowKey, getHomeRowType, type HomeRow } from '../utils/buildHomeR
 import { HomeFeedFooter } from './HomeFeedFooter'
 import { HomeFeedSkeleton } from './HomeFeedSkeleton'
 import { HomeFeedEmptyState, HomeFeedErrorState, HomeNewAdsPill, HomeOfflineBar } from './HomeFeedStates'
-import { HomeLargeRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
+import { HomeLargeRow, HomeOperatorRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
 import { settleTarget } from '../utils/homeHeaderMotion'
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
@@ -60,6 +60,8 @@ function renderRow({ item }: { item: HomeRow }) {
   switch (item.type) {
     case 'large':
       return <HomeLargeRow row={item} />
+    case 'operator':
+      return <HomeOperatorRow row={item} />
     case 'pair':
       return <HomePairRow row={item} />
     case 'strip':

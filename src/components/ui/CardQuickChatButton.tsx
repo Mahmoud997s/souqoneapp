@@ -8,12 +8,12 @@ import {
   View,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Colors } from '../../constants/colors'
 import { useStartChat } from '../../hooks/useStartChat'
 import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
 import type { ContactEntityType } from '../../hooks/listing-detail/useListingContact'
 import { detailRoute } from '../../navigation/listingRoutes'
+import { CardMintShine } from './CardMintShine'
 
 export const CARD_QUICK_CHAT_LABEL = 'محادثة سريعة'
 
@@ -66,12 +66,7 @@ export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButto
         hitSlop={6}
         style={s.button}
       >
-        <LinearGradient
-          pointerEvents="none"
-          colors={[Colors.white, Colors.paleMint]}
-          style={StyleSheet.absoluteFill}
-        />
-        <View pointerEvents="none" style={s.topHighlight} />
+        <CardMintShine />
         <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.primary} />
         <Text style={s.label} numberOfLines={1}>
           {CARD_QUICK_CHAT_LABEL}
@@ -108,14 +103,6 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.primarySoft28,
     overflow: 'hidden',
-  },
-  topHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.white,
   },
   label: {
     fontFamily: 'Almarai_800ExtraBold',

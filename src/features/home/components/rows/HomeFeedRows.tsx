@@ -22,6 +22,16 @@ export const HomeLargeRow = memo(function HomeLargeRow({ row }: { row: Extract<H
   )
 })
 
+/** An operator: one full-width row card (the card draws its own bottom gap). */
+export const HomeOperatorRow = memo(function HomeOperatorRow({ row }: { row: Extract<HomeRow, { type: 'operator' }> }) {
+  const { item } = row
+  return (
+    <View style={s.operatorRow} testID={`home-row-operator-${item.key}`}>
+      <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" imageHeight={LARGE_IMAGE_HEIGHT} />
+    </View>
+  )
+})
+
 export const HomePairRow = memo(function HomePairRow({ row }: { row: Extract<HomeRow, { type: 'pair' }> }) {
   const [a, b] = row.items
   return (
@@ -82,6 +92,7 @@ function StripGap() {
 
 const s = StyleSheet.create({
   row: { paddingHorizontal: Spacing.space4, paddingBottom: Spacing.space3 },
+  operatorRow: { paddingHorizontal: Spacing.space4 },
   pair: { flexDirection: 'row', gap: Spacing.space3 },
   half: { flex: 1 },
   strip: { paddingBottom: Spacing.space4 },

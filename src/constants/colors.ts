@@ -64,6 +64,9 @@ export const Colors = {
   primarySoft28: 'rgba(0, 156, 181, 0.28)', // card quick chat button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
   primarySoft32: 'rgba(0, 156, 181, 0.32)', // smart home: location pill border (prototype --brand-border)
+  primarySoft22: 'rgba(0, 156, 181, 0.22)', // smart home: glass pill gradient start (operator card "online now")
+  paleMintAlpha55: 'rgba(236, 248, 250, 0.55)', // smart home: glass pill gradient end
+  separatorDot:  '#CBD2D9', // smart home: the "·" between facts on a card line
   primaryHex12:  '#009CB512',
   primaryHex14:  '#009CB514',
   primaryHex15:  '#009CB515',

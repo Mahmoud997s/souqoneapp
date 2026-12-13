@@ -11,6 +11,7 @@ import {
  */
 export type HomeRow =
   | { type: 'large'; key: string; item: HomeFeedCardItem }
+  | { type: 'operator'; key: string; item: HomeFeedCardItem }
   | { type: 'pair'; key: string; items: [HomeFeedCardItem] | [HomeFeedCardItem, HomeFeedCardItem] }
   | { type: 'strip'; key: string; strip: HomeFeedStripItem['strip'] }
   | { type: 'end'; key: 'end' }
@@ -34,6 +35,9 @@ function isKnownCard(item: HomeFeedItem): item is HomeFeedCardItem {
  * Turns the loaded items of every page, in order, into rows.
  *
  * - A large card is one row; two small cards in a row are one row.
+ * - An operator is always its own full-width row, whatever its layout (Dec 13:
+ *   "سطر لوحدة بعرض الشاشة"). A small card waiting for its partner keeps waiting,
+ *   so it pairs with the next small card after the operator and no hole shows.
  * - Small cards pair across page edges. While more pages are coming, a last
  *   small card with no partner waits, so a row never redraws from one card to
  *   two under the user's finger.
@@ -74,7 +78,9 @@ export function buildHomeRows(items: readonly HomeFeedItem[], { hasMore, removed
     if (!isKnownCard(item) || removedKeys?.has(item.key)) continue
     shownCards++
 
-    if (item.layout === 'large') {
+    if (item.entityType === 'OPERATOR') {
+      rows.push({ type: 'operator', key: item.key, item })
+    } else if (item.layout === 'large') {
       flushPending()
       rows.push({ type: 'large', key: item.key, item })
     } else if (pendingSmall) {
