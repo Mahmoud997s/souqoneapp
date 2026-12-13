@@ -8,6 +8,11 @@ const mockPush = jest.fn()
 const mockReplace = jest.fn()
 let mockCurrentPathname = '/'
 
+// The tab bar reads the smart home flag; these tests cover today's bar (flag off).
+jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
+  useHomeFeedConfig: () => ({ enabled: false, isSettled: true }),
+}))
+
 jest.mock('expo-router', () =>
   require('../helpers/mockExpoRouter').createExpoRouterMock({
     router: {

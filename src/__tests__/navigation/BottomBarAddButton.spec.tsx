@@ -9,6 +9,11 @@ import { CustomTabBar } from '../../../app/(tabs)/_layout';
 import { BottomBarTokens } from '../../constants/bottomBarTokens';
 import { Colors } from '../../constants/colors';
 
+// The tab bar reads the smart home flag; these tests cover today's bar (flag off).
+jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
+  useHomeFeedConfig: () => ({ enabled: false, isSettled: true }),
+}))
+
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
