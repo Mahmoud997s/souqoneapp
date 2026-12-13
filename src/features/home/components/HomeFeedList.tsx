@@ -1,6 +1,9 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
-import { RefreshControl, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
+import { RefreshControl, StyleSheet, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
+import Animated, { runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
+import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
+import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
 import { Colors } from '../../../constants/colors'
 import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
@@ -14,7 +17,12 @@ import { HomeFeedFooter } from './HomeFeedFooter'
 import { HomeFeedSkeleton } from './HomeFeedSkeleton'
 import { HomeFeedEmptyState, HomeFeedErrorState, HomeNewAdsPill, HomeOfflineBar } from './HomeFeedStates'
 import { HomeLargeRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
-import { HomeSectionTabs } from './HomeSectionTabs'
+import { settleTarget } from '../utils/homeHeaderMotion'
+
+const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
+
+/** Prototype: the header rests open or closed, 160ms after the page stops with the finger up. */
+const SETTLE_DELAY_MS = 160
 
 /** Plan 6.2: ask for more once 60% of what is loaded has been scrolled. */
 export const LOAD_MORE_AT = 0.6
@@ -26,7 +34,6 @@ export interface HomeFeedListHandle {
 
 export interface HomeFeedListProps {
   section: HomeFeedSection
-  onSectionChange: (section: HomeFeedSection) => void
   /** The server flag. Every call below waits for it (privacy: nothing goes out from the old home). */
   flagOn: boolean
   /** The home is the screen in front (new-listings checks run only then). */
@@ -34,8 +41,19 @@ export interface HomeFeedListProps {
   location?: HomeFeedLocationParams
   onAddListing: () => void
   onSignIn: () => void
-  /** Content above the tabs (banners, categories), kept inside the one list. */
+  /** Content at the top of the list (the category grid), kept inside the one list. */
   ListTopComponent?: React.ReactElement | null
+  /** List scroll, written on the UI thread; the header and grid read it. */
+  scrollY?: SharedValue<number>
+  /** Space under the floating header. */
+  topInset?: number
+  /** Rest the header open or closed when the page stops half way (off with reduced motion). */
+  settleHeader?: boolean
+  /**
+   * Where a section opened for the first time starts, given the scroll of the
+   * one being left (the smart home keeps its header closed when it was closed).
+   */
+  firstOffsetFor?: (leavingY: number) => number
 }
 
 function renderRow({ item }: { item: HomeRow }) {
@@ -63,9 +81,12 @@ function renderRow({ item }: { item: HomeRow }) {
  * keeps its scroll · 14 home tab tap: top and refresh.
  */
 export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(function HomeFeedList(
-  { section, onSectionChange, flagOn, focused, location, onAddListing, onSignIn, ListTopComponent },
+  { section, flagOn, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, settleHeader = false, firstOffsetFor },
   ref,
 ) {
+  const ownScrollY = useSharedValue(0)
+  const scrollY = scrollYProp ?? ownScrollY
+  const nav = useOptionalNavVisibility()
   const listRef = useRef<FlashListRef<HomeRow>>(null)
   const isLoggedIn = useAuthStore((s) => Boolean(s.isLoggedIn))
   const removedKeys = useHomeRemovedStore((s) => s.keys)
@@ -86,20 +107,18 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
 
   useImperativeHandle(ref, () => ({ scrollToTopAndRefresh }), [scrollToTopAndRefresh])
 
-  // 13: each tab keeps its own scroll.
+  // 13: each tab keeps its own scroll. The scroll of the tab being left is
+  // read when the section changes, then the new tab's scroll comes back.
   const offsets = useRef<Partial<Record<HomeFeedSection, number>>>({})
-  const changeSection = useCallback(
-    (next: HomeFeedSection) => {
-      if (next === section) {
-        scrollToTop()
-        return
-      }
-      onSectionChange(next)
-    },
-    [section, onSectionChange, scrollToTop],
-  )
+  const shownSection = useRef(section)
   const hasRows = feed.rows.length > 0
   useEffect(() => {
+    if (shownSection.current !== section) {
+      const leavingY = scrollY.value
+      offsets.current[shownSection.current] = leavingY
+      shownSection.current = section
+      if (offsets.current[section] === undefined && firstOffsetFor) offsets.current[section] = firstOffsetFor(leavingY)
+    }
     if (!hasRows) return
     const offset = offsets.current[section] ?? 0
     const id = requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset, animated: false }))
@@ -108,16 +127,57 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section, hasRows])
 
-  // 3: load more at 60%, never twice at once (the hook guards it).
-  const onScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent
-      offsets.current[section] = contentOffset.y
-      if (contentSize.height > 0 && contentOffset.y + layoutMeasurement.height >= contentSize.height * LOAD_MORE_AT) {
-        feed.loadMore()
-      }
+  // 3: load more at 60%, asked once per content height (the hook also guards it).
+  const loadMoreRef = useRef(feed.loadMore)
+  loadMoreRef.current = feed.loadMore
+  const requestMore = useCallback(() => loadMoreRef.current(), [])
+  const askedAtHeight = useSharedValue(-1)
+
+  // Header rest point (plan 6.6), only when the finger is up and the page stopped.
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancelSettle = useCallback(() => {
+    if (settleTimer.current) clearTimeout(settleTimer.current)
+    settleTimer.current = null
+  }, [])
+  const settleSoon = useCallback(() => {
+    cancelSettle()
+    settleTimer.current = setTimeout(() => {
+      settleTimer.current = null
+      const target = settleTarget(scrollY.value)
+      if (target !== null) listRef.current?.scrollToOffset({ offset: target, animated: true })
+    }, SETTLE_DELAY_MS)
+  }, [cancelSettle, scrollY])
+  useEffect(() => cancelSettle, [cancelSettle])
+
+  const navHidden = nav?.navHidden
+  const lastY = useSharedValue(0)
+  const onScroll = useAnimatedScrollHandler(
+    {
+      onScroll: (e) => {
+        const y = e.contentOffset.y
+        scrollY.value = y
+        if (navHidden) stepNavVisibility(navHidden, y, lastY)
+        const h = e.contentSize.height
+        if (h > 0 && h !== askedAtHeight.value && y + e.layoutMeasurement.height >= h * LOAD_MORE_AT) {
+          askedAtHeight.value = h
+          runOnJS(requestMore)()
+        }
+      },
+      onBeginDrag: () => {
+        if (settleHeader) runOnJS(cancelSettle)()
+      },
+      onEndDrag: () => {
+        if (settleHeader) runOnJS(settleSoon)()
+      },
+      onMomentumBegin: () => {
+        if (settleHeader) runOnJS(cancelSettle)()
+      },
+      onMomentumEnd: (e) => {
+        if (navHidden) restoreNavAtTop(navHidden, e.contentOffset.y)
+        if (settleHeader) runOnJS(settleSoon)()
+      },
     },
-    [section, feed],
+    [settleHeader, navHidden, requestMore, settleSoon, cancelSettle],
   )
 
   // 6: when the connection comes back, retry what failed.
@@ -140,7 +200,6 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const header = (
     <View>
       {ListTopComponent ?? null}
-      <HomeSectionTabs value={section} onChange={changeSection} />
       {!isOnline && hasRows ? <HomeOfflineBar /> : null}
     </View>
   )
@@ -162,7 +221,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
 
   return (
     <View style={s.fill} testID="home-feed-list">
-      <FlashList
+      <AnimatedFlashList
         ref={listRef}
         data={data}
         renderItem={renderRow}
@@ -172,11 +231,17 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
         ListEmptyComponent={emptyComponent}
         ListFooterComponent={footer}
         onScroll={onScroll}
-        scrollEventThrottle={64}
+        scrollEventThrottle={16}
+        contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
         onEndReached={feed.loadMore}
         onEndReachedThreshold={1}
         refreshControl={
-          <RefreshControl refreshing={feed.isRefreshing} onRefresh={() => void feed.refresh()} tintColor={Colors.primary} />
+          <RefreshControl
+            refreshing={feed.isRefreshing}
+            onRefresh={() => void feed.refresh()}
+            tintColor={Colors.primary}
+            progressViewOffset={topInset}
+          />
         }
       />
       <HomeNewAdsPill count={newAds.count} capped={newAds.capped} onPress={scrollToTopAndRefresh} />

@@ -24,6 +24,25 @@ jest.mock('../../../components/ui/SupportHelpButton', () => {
   return { SupportHelpButton: () => <T testID="support-button">support</T> }
 })
 
+// The list's scroll handler runs on the UI thread; here it runs straight on
+// the test's scroll events. `phase` picks the drag / momentum callbacks.
+jest.mock('react-native-reanimated', () => {
+  const base = jest.requireActual('react-native-reanimated/mock')
+  return {
+    ...base,
+    useReducedMotion: jest.fn(() => false),
+    useAnimatedScrollHandler: (h: any) => (e: any) => {
+      const ev = e?.nativeEvent ?? e
+      const phase = ev?.phase
+      if (phase === 'beginDrag') h.onBeginDrag?.(ev)
+      else if (phase === 'endDrag') h.onEndDrag?.(ev)
+      else if (phase === 'momentumBegin') h.onMomentumBegin?.(ev)
+      else if (phase === 'momentumEnd') h.onMomentumEnd?.(ev)
+      else h.onScroll?.(ev)
+    },
+  }
+})
+
 const mockScrollToOffset = jest.fn()
 jest.mock('@shopify/flash-list', () => {
   const R = require('react')
@@ -53,7 +72,6 @@ let client: QueryClient
 async function renderList(over: Partial<React.ComponentProps<typeof HomeFeedList>> = {}, ref?: React.Ref<HomeFeedListHandle>) {
   const props = {
     section: 'all' as const,
-    onSectionChange: jest.fn(),
     flagOn: true,
     focused: true,
     onAddListing: jest.fn(),
@@ -194,14 +212,76 @@ describe('HomeFeedList states', () => {
     expect(ui.props.onSignIn).toHaveBeenCalled()
   })
 
-  it('13: tabs call back, and the same tab again goes to the top', async () => {
-    getFeed.mockResolvedValueOnce(p2)
-    const ui = await renderList()
+  it('13: each section keeps its scroll; a first visit starts where firstOffsetFor says', async () => {
+    getFeed.mockResolvedValue(p2)
+    const firstOffsetFor = jest.fn(() => 133)
+    // The screen owns the scroll value and passes the same one every render.
+    const scrollY = { value: 0 } as any
+    const ui = await renderList({ firstOffsetFor, scrollY })
     await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
-    await fireEvent.press(ui.getByTestId('home-tab-cars'))
-    expect(ui.props.onSectionChange).toHaveBeenCalledWith('cars')
-    await fireEvent.press(ui.getByTestId('home-tab-all'))
+    await fireEvent.scroll(ui.getByTestId('flash-list'), {
+      nativeEvent: { contentOffset: { y: 300 }, layoutMeasurement: { height: 400 }, contentSize: { height: 5000 } },
+    })
+    const rerender = async (section: 'all' | 'cars') =>
+      ui.rerender(
+        <QueryClientProvider client={client}>
+          <HomeFeedList {...ui.props} section={section} firstOffsetFor={firstOffsetFor} scrollY={scrollY} />
+        </QueryClientProvider>,
+      )
+    await rerender('cars')
+    expect(firstOffsetFor).toHaveBeenCalledWith(300)
+    await waitFor(() => expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 133, animated: false }))
+    await rerender('all')
+    await waitFor(() => expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 300, animated: false }))
+    expect(firstOffsetFor).toHaveBeenCalledTimes(1)
+  })
+
+  it('rests the header open or closed 160ms after the page stops half way', async () => {
+    const wait = (ms: number) => act(async () => new Promise((r) => setTimeout(r, ms)))
+    getFeed.mockResolvedValue(p2)
+    const scrollY = { value: 0 } as any
+    const ui = await renderList({ settleHeader: true, scrollY })
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    const list = ui.getByTestId('flash-list')
+    const at = (y: number, phase?: string) =>
+      fireEvent.scroll(list, {
+        nativeEvent: { phase, contentOffset: { y }, layoutMeasurement: { height: 400 }, contentSize: { height: 5000 } },
+      })
+
+    await at(60)
+    await at(60, 'endDrag')
+    mockScrollToOffset.mockClear()
+    await wait(80)
+    expect(mockScrollToOffset).not.toHaveBeenCalled()
+    await wait(120)
+    expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 90, animated: true })
+
+    // Stopped near the top: back open.
+    await at(30)
+    await at(30, 'momentumEnd')
+    mockScrollToOffset.mockClear()
+    await wait(200)
     expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
+
+    // A new drag before the delay cancels the rest point.
+    await at(50)
+    await at(50, 'endDrag')
+    await at(50, 'beginDrag')
+    mockScrollToOffset.mockClear()
+    await wait(200)
+    expect(mockScrollToOffset).not.toHaveBeenCalled()
+  })
+
+  it('never moves the page by itself with reduced motion', async () => {
+    getFeed.mockResolvedValue(p2)
+    const ui = await renderList({ settleHeader: false, scrollY: { value: 0 } as any })
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    await fireEvent.scroll(ui.getByTestId('flash-list'), {
+      nativeEvent: { phase: 'momentumEnd', contentOffset: { y: 60 }, layoutMeasurement: { height: 400 }, contentSize: { height: 5000 } },
+    })
+    mockScrollToOffset.mockClear()
+    await act(async () => new Promise((r) => setTimeout(r, 200)))
+    expect(mockScrollToOffset).not.toHaveBeenCalled()
   })
 
   it('14: the home tab tap goes to the top with a fresh session', async () => {
