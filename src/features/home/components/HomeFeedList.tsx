@@ -22,8 +22,14 @@ import { settleTarget } from '../utils/homeHeaderMotion'
 import { HomeMotionProvider, type HomeMotionValue } from '../motion/HomeCardMotion'
 import { createEnterTracker } from '../motion/homeEnterTracker'
 import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
+import { trackFeedEvent } from '../events/feedEventsQueue'
+import { createHomeImpressionTracker, feedPositions } from '../events/homeImpressions'
+import { HomeImpressionsContext, type HomeImpressionsValue } from '../events/useSliderImpressions'
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
+
+/** Contract section 7: a card is seen when half of it has been on screen for a second. */
+const IMPRESSION_VIEWABILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 1000 }
 
 /** Prototype: the header rests open or closed, 160ms after the page stops with the finger up. */
 const SETTLE_DELAY_MS = 160
@@ -54,6 +60,8 @@ export interface HomeFeedListProps {
   scrollY?: SharedValue<number>
   /** Space under the floating header. */
   topInset?: number
+  /** Bottom edge of the screen's header as it moves; the new-ads pill sits under it. */
+  headerBottom?: SharedValue<number>
   /** Rest the header open or closed when the page stops half way (off with reduced motion). */
   settleHeader?: boolean
   /**
@@ -92,7 +100,7 @@ function renderRow({ item }: { item: HomeRow }) {
  * keeps its scroll · 14 home tab tap: top and refresh.
  */
 export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(function HomeFeedList(
-  { section, flagOn, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, settleHeader = false, firstOffsetFor },
+  { section, flagOn, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor },
   ref,
 ) {
   const ownScrollY = useSharedValue(0)
@@ -257,38 +265,68 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   ) : null
 
   // The end row is drawn by the footer, so the list shows card rows only.
-  const data = feed.rows[feed.rows.length - 1]?.type === 'end' ? feed.rows.slice(0, -1) : feed.rows
+  const data = useMemo(
+    () => (feed.rows[feed.rows.length - 1]?.type === 'end' ? feed.rows.slice(0, -1) : feed.rows),
+    [feed.rows],
+  )
+
+  // Plan 6.4: impressions, once per card per feed session. Events only leave the
+  // device while the flag is on (the queue is off otherwise).
+  const [impressions] = useState(() => createHomeImpressionTracker(trackFeedEvent))
+  useEffect(() => impressions.setSession(feed.sessionId), [impressions, feed.sessionId])
+  const positions = useMemo(() => feedPositions(data), [data])
+  const impressionsValue = useMemo<HomeImpressionsValue>(() => ({ tracker: impressions, positions }), [impressions, positions])
+  const positionsRef = useRef(positions)
+  positionsRef.current = positions
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }: { viewableItems: { item: HomeRow | null | undefined; isViewable: boolean }[] }) => {
+      const rows: HomeRow[] = []
+      for (const v of viewableItems) if (v.isViewable && v.item) rows.push(v.item)
+      impressions.setVisibleRows(rows, positionsRef.current)
+    },
+    [impressions],
+  )
 
   return (
     <View style={s.fill} testID="home-feed-list">
-      <HomeMotionProvider value={motion}>
-        <CardImageParallaxProvider value={parallax}>
-          <AnimatedFlashList
-            ref={listRef}
-            data={data}
-            renderItem={renderRow}
-            keyExtractor={getHomeRowKey}
-            getItemType={getHomeRowType}
-            ListHeaderComponent={header}
-            ListEmptyComponent={emptyComponent}
-            ListFooterComponent={footer}
-            onScroll={onScroll}
-            scrollEventThrottle={16}
-            contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
-            onEndReached={feed.loadMore}
-            onEndReachedThreshold={1}
-            refreshControl={
-              <RefreshControl
-                refreshing={feed.isRefreshing}
-                onRefresh={() => void feed.refresh()}
-                tintColor={Colors.primary}
-                progressViewOffset={topInset}
-              />
-            }
-          />
-        </CardImageParallaxProvider>
-      </HomeMotionProvider>
-      <HomeNewAdsPill count={newAds.count} capped={newAds.capped} onPress={scrollToTopAndRefresh} />
+      <HomeImpressionsContext.Provider value={impressionsValue}>
+        <HomeMotionProvider value={motion}>
+          <CardImageParallaxProvider value={parallax}>
+            <AnimatedFlashList
+              ref={listRef}
+              data={data}
+              renderItem={renderRow}
+              keyExtractor={getHomeRowKey}
+              getItemType={getHomeRowType}
+              ListHeaderComponent={header}
+              ListEmptyComponent={emptyComponent}
+              ListFooterComponent={footer}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
+              onEndReached={feed.loadMore}
+              onEndReachedThreshold={1}
+              viewabilityConfig={IMPRESSION_VIEWABILITY}
+              onViewableItemsChanged={onViewableItemsChanged}
+              refreshControl={
+                <RefreshControl
+                  refreshing={feed.isRefreshing}
+                  onRefresh={() => void feed.refresh()}
+                  tintColor={Colors.primary}
+                  progressViewOffset={topInset}
+                />
+              }
+            />
+          </CardImageParallaxProvider>
+        </HomeMotionProvider>
+      </HomeImpressionsContext.Provider>
+      <HomeNewAdsPill
+        count={newAds.count}
+        capped={newAds.capped}
+        onPress={scrollToTopAndRefresh}
+        headerBottom={headerBottom}
+        reduceMotion={reduceMotion}
+      />
     </View>
   )
 })

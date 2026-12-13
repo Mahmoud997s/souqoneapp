@@ -1,5 +1,5 @@
 import { apiClient } from '../../../api/client'
-import { getDeviceId } from './deviceId'
+import { deviceIdHeaders } from './deviceId'
 import type {
   HomeFeedConfig,
   HomeFeedLocationParams,
@@ -17,11 +17,6 @@ export const FEED_COORDINATE_DECIMALS = 2
 export function roundFeedCoordinate(value: number): number {
   const f = 10 ** FEED_COORDINATE_DECIMALS
   return Math.round(value * f) / f
-}
-
-async function deviceHeaders(): Promise<Record<string, string>> {
-  const id = await getDeviceId()
-  return id ? { 'X-Device-Id': id } : {}
 }
 
 export interface GetHomeFeedParams {
@@ -67,7 +62,7 @@ export const homeFeedApi = {
     const res = await apiClient.get('/home/feed', {
       params,
       signal,
-      headers: await deviceHeaders(),
+      headers: await deviceIdHeaders(),
       skipErrorDialog: true,
     } as any)
     return res.data as HomeFeedPage
@@ -77,7 +72,7 @@ export const homeFeedApi = {
     const res = await apiClient.get('/home/feed/new-count', {
       params: { section, since },
       signal,
-      headers: await deviceHeaders(),
+      headers: await deviceIdHeaders(),
       skipErrorDialog: true,
     } as any)
     return res.data as HomeFeedNewCount

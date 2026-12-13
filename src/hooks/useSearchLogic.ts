@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, router } from 'expo-router'
 import { searchApi, EntityType, SortBy, SearchParams } from '../api/search'
@@ -20,6 +20,8 @@ import {
 } from '../screens/search/searchTypes'
 import { buildSearchActiveChips, type SearchChipKey } from '../screens/search/searchActiveChips'
 import { searchConditionFor } from '../screens/search/searchConditions'
+import { trackFeedEvent } from '../features/home/events/feedEventsQueue'
+import { filterApplyEvent, searchEvent } from '../features/home/events/searchEvents'
 
 export interface SearchSection {
   entityType: SearchEntityType
@@ -157,6 +159,23 @@ export function useSearchLogic() {
     [category, minPrice, maxPrice, condition, listingType, governorateId, wilayaId, wilayaName]
   )
   const activeFiltersCount = activeChips.length
+
+  // Smart home events (contract section 7): a changed set of filters on one
+  // section's tab. Not on the first render, which only shows what was opened.
+  // Nothing leaves the device unless the smart home flag turned the queue on.
+  const filterEvent = useMemo(
+    () => filterApplyEvent(category, { minPrice, maxPrice, condition, governorateId, wilayaId }),
+    [category, minPrice, maxPrice, condition, governorateId, wilayaId]
+  )
+  const filterSignature = filterEvent ? JSON.stringify(filterEvent) : null
+  const lastFilterSignature = useRef(filterSignature)
+  useEffect(() => {
+    if (filterSignature === lastFilterSignature.current) return
+    lastFilterSignature.current = filterSignature
+    if (filterEvent) trackFeedEvent(filterEvent)
+    // The signature carries every value of the event.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterSignature])
 
   // Whether user has entered any search or filter criteria
   const hasActiveCriteria = useMemo(() => {
@@ -336,8 +355,10 @@ export function useSearchLogic() {
     if (finalTerm) {
       addSearch(finalTerm)
       setQuery(finalTerm)
+      const event = searchEvent(category, finalTerm)
+      if (event) trackFeedEvent(event)
     }
-  }, [query, addSearch])
+  }, [query, addSearch, category])
 
   // Clear Handlers
   const clearQuery = useCallback(() => {

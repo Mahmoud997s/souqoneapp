@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
@@ -51,15 +52,53 @@ export function HomeOfflineBar() {
 }
 
 /** "New listings" pill (plan 6.3). Its final look and motion come in phase 5. */
-export function HomeNewAdsPill({ count, capped, onPress }: { count: number; capped: boolean; onPress: () => void }) {
+/** Prototype popIn: rises 12 px and grows from 0.95 with spring-fast's small overshoot. */
+const PILL_RISE = 12
+const PILL_FROM_SCALE = 0.95
+const PILL_SPRING = { damping: 13, stiffness: 260, mass: 0.7 }
+const PILL_REDUCED_FADE = { duration: 200 }
+
+export interface HomeNewAdsPillProps {
+  count: number
+  capped: boolean
+  onPress: () => void
+  /** Bottom edge of the header as it opens and folds; the pill sits just under it. */
+  headerBottom?: SharedValue<number>
+  reduceMotion?: boolean
+}
+
+/** "New listings" pill (plan 6.3, motion 6.6): springs in under the header. */
+export function HomeNewAdsPill({ count, capped, onPress, headerBottom, reduceMotion = false }: HomeNewAdsPillProps) {
   if (count <= 0) return null
   return (
-    <View pointerEvents="box-none" style={s.pillWrap}>
+    <PillBody count={count} capped={capped} onPress={onPress} headerBottom={headerBottom} reduceMotion={reduceMotion} />
+  )
+}
+
+function PillBody({ count, capped, onPress, headerBottom, reduceMotion }: Required<Omit<HomeNewAdsPillProps, 'headerBottom'>> & Pick<HomeNewAdsPillProps, 'headerBottom'>) {
+  const shown = useSharedValue(0)
+  useEffect(() => {
+    shown.value = reduceMotion ? withTiming(1, PILL_REDUCED_FADE) : withSpring(1, PILL_SPRING)
+  }, [reduceMotion, shown])
+
+  const wrapStyle = useAnimatedStyle(() => {
+    const p = shown.value
+    return {
+      top: (headerBottom ? headerBottom.value : 0) + Spacing.space3,
+      opacity: Math.min(1, Math.max(0, p)),
+      transform: reduceMotion
+        ? []
+        : [{ translateY: -PILL_RISE * (1 - p) }, { scale: PILL_FROM_SCALE + (1 - PILL_FROM_SCALE) * p }],
+    }
+  })
+
+  return (
+    <Animated.View pointerEvents="box-none" style={[s.pillWrap, wrapStyle]}>
       <TouchableOpacity style={s.pill} onPress={onPress} accessibilityRole="button" testID="home-new-ads-pill">
         <Ionicons name="arrow-up" size={14} color={Colors.white} />
         <Text style={s.pillText}>{HOME_FEED_TEXTS.newAds(count, capped)}</Text>
       </TouchableOpacity>
-    </View>
+    </Animated.View>
   )
 }
 
@@ -77,7 +116,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surfaceAlt,
   },
   offlineText: { flex: 1, fontSize: 13, fontFamily: 'Almarai_400Regular', color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl' },
-  pillWrap: { position: 'absolute', top: Spacing.space3, left: 0, right: 0, alignItems: 'center' },
+  pillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

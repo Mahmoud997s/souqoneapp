@@ -2,16 +2,16 @@ import React, { useCallback, useRef } from 'react'
 import { StatusBar, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
-import { useAnimatedReaction, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
+import { useAnimatedReaction, useDerivedValue, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import { Colors } from '../../../constants/colors'
 import { useAuthStore } from '../../../store/authStore'
 import { useGlassSupport } from '../../../components/navigation/glassSupport'
 import { clampUnreadCount, useUnreadNotificationsCount } from '../../../hooks/useProfile'
 import type { HomeCategoryItem } from '../../../constants/homeCategories'
-import { HEADER_FOLLOW_SPRING, motionCeiling } from '../utils/homeHeaderMotion'
+import { HEADER_FOLLOW_SPRING, foldProgress, headerProgress, motionCeiling, tabsOpen } from '../utils/homeHeaderMotion'
 import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
 import { SmartHomeCategoryGrid } from './header/SmartHomeCategoryGrid'
-import { SmartHomeHeader, headerFullHeight } from './header/SmartHomeHeader'
+import { SmartHomeHeader, headerFullHeight, headerLiveHeight } from './header/SmartHomeHeader'
 
 /**
  * The new home, shown only when the server flag is on for this viewer: the
@@ -37,6 +37,11 @@ export function SmartHomeScreen() {
       motionY.value = reduceMotion ? y : withSpring(y, HEADER_FOLLOW_SPRING)
     },
     [reduceMotion],
+  )
+  // The header's live bottom edge, so the new-ads pill stays just under it.
+  const insetTop = insets.top
+  const headerBottom = useDerivedValue(() =>
+    headerLiveHeight(insetTop, headerProgress(motionY.value).bar, tabsOpen(foldProgress(motionY.value, gridHeight.value))),
   )
 
   // 14: tapping the home tab while on home goes to the top and refreshes.
@@ -94,6 +99,7 @@ export function SmartHomeScreen() {
         onSignIn={onSignIn}
         scrollY={scrollY}
         topInset={headerFullHeight(insets.top) + 12}
+        headerBottom={headerBottom}
         settleHeader={!reduceMotion}
         ListTopComponent={
           <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />
