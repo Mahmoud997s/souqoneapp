@@ -37,6 +37,11 @@ export interface OperatorCardProps {
   ownerActions?: React.ReactNode
   fullWidth?: boolean
   compactBody?: boolean
+  /**
+   * v2 look only: 'strip' is the narrower card of the home's "مشغلين معدات" slider,
+   * with the wage at the start of the buttons row (approved preview, Dec 13).
+   */
+  layout?: 'row' | 'strip'
 }
 
 function getWatermarkIconName(operatorType?: string | null): React.ComponentProps<typeof Ionicons>['name'] {

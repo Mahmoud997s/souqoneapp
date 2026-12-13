@@ -1,6 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native'
-import { fireEvent, render } from '@testing-library/react-native'
+import { fireEvent, render, within } from '@testing-library/react-native'
 import { OperatorCard } from '../OperatorCard'
 import { OperatorRowCard } from './OperatorRowCard'
 import { CardDesignProvider } from '../../../context/CardDesignContext'
@@ -162,3 +162,22 @@ describe('OperatorCard look switch', () => {
     expect(r.queryByTestId('operator-card')).toBeNull()
   })
 })
+
+describe('OperatorRowCard strip (the home slider "مشغلين معدات")', () => {
+  it('puts the wage in the buttons row in the strip, and in the top row in the full-width row', async () => {
+    const strip = await render(<OperatorRowCard item={item()} layout="strip" />)
+    expect(within(strip.getByTestId('operator-row-actions')).getByTestId('operator-row-price')).toBeTruthy()
+    expect(within(strip.getByTestId('operator-row-top')).queryByTestId('operator-row-price')).toBeNull()
+    const row = await render(<OperatorRowCard item={item()} />)
+    expect(within(row.getByTestId('operator-row-top')).getByTestId('operator-row-price')).toBeTruthy()
+  })
+
+  it('keeps the wage on your own card while the contact buttons go', async () => {
+    useAuthStore.setState({ user: { id: 'viewer-1' } as never })
+    const r = await render(<OperatorRowCard item={item({ isOwn: true })} layout="strip" />)
+    expect(r.getByTestId('operator-row-price')).toBeTruthy()
+    expect(r.queryByTestId('operator-row-call')).toBeNull()
+    expect(r.queryByTestId('operator-row-whatsapp')).toBeNull()
+  })
+})
+

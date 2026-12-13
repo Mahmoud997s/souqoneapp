@@ -16,7 +16,10 @@ jest.mock('../api/homeFeed', () => {
 
 jest.mock('../components/HomeFeedCard', () => {
   const { Text: T } = require('react-native')
-  return { HomeFeedCard: ({ entityType, id }: any) => <T testID={`card-${entityType}:${id}`}>{id}</T> }
+  return {
+    HomeFeedCard: ({ entityType, id }: any) => <T testID={`card-${entityType}:${id}`}>{id}</T>,
+    mapHomeCard: (_type: string, c: any) => c,
+  }
 })
 
 jest.mock('../../../components/ui/SupportHelpButton', () => {

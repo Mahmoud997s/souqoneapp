@@ -39,6 +39,7 @@ import { VerifiedBadge } from './VerifiedBadge'
 import { CardAvatar } from './CardAvatar'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
+import { ListingCardCompact } from './ListingCardCompact'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 /**
@@ -60,6 +61,9 @@ export interface ListingCardBadge {
   iconName?: string
   borderColor?: string
 }
+
+/** 'small' and 'micro' are the home's compact cards (ListingCardCompact); 'standard' is the full card. */
+export type ListingCardVariant = 'standard' | 'small' | 'micro'
 
 export interface ListingCardBaseProps {
   item: UnifiedCardItem
@@ -99,6 +103,10 @@ export interface ListingCardBaseProps {
   glassSupport?: GlassSupport
   initialCardWidth?: number
   style?: StyleProp<ViewStyle>
+  /** The compact home cards: no pills, no share, one badge (approved prototype, Dec 12). */
+  variant?: ListingCardVariant
+  /** Micro card only: a place line under the title (the nearby services strip). */
+  showLocation?: boolean
 }
 
 const PILL_PAD_H = 5
@@ -626,8 +634,19 @@ const ListingCardBaseComponent = ({
   )
 }
 
+/**
+ * Picks the card shape before any hook runs, so each shape keeps its own hook order:
+ * the compact home cards draw ListingCardCompact, everything else the full card.
+ */
+function ListingCardBaseSwitch(props: ListingCardBaseProps) {
+  if (props.variant === 'small' || props.variant === 'micro') {
+    return <ListingCardCompact {...props} variant={props.variant} />
+  }
+  return <ListingCardBaseComponent {...props} />
+}
+
 export const ListingCardBase = React.memo(
-  ListingCardBaseComponent,
+  ListingCardBaseSwitch,
   areListingCardBasePropsEqual
 )
 

@@ -1,7 +1,6 @@
 import React from 'react'
 import {
   Dimensions,
-  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -30,7 +29,12 @@ import type { OperatorCardProps } from '../OperatorCard'
 const PILL_LINE_HEIGHT = 16
 const PILL_PAD_V = 2
 const PILL_ROW_HEIGHT = PILL_LINE_HEIGHT + PILL_PAD_V * 2 + 2
+const PILL_LINE_HEIGHT_STRIP = 14
+const PILL_ROW_HEIGHT_STRIP = PILL_LINE_HEIGHT_STRIP + PILL_PAD_V * 2 + 2
 const AVATAR_SIZE = 40
+const AVATAR_SIZE_STRIP = 36
+/** Width of one card in the home's "مشغلين معدات" slider (approved preview). */
+export const OPERATOR_STRIP_CARD_WIDTH = 268
 /** Room the top row leaves at its end for the round favourite button (26) and its gap. */
 const HEART_ROOM = 34
 
@@ -51,7 +55,9 @@ export function OperatorRowCard({
   actionMenu,
   ownerActions,
   fullWidth = true,
+  layout = 'row',
 }: OperatorCardProps) {
+  const isStrip = layout === 'strip'
   const operatorId = String(item.id || '')
   const name = item.sellerName || item.title || 'مشغل في سوق ون'
   const avatarUrl = item.profileImageUrl || item.sellerAvatarUrl
@@ -102,16 +108,44 @@ export function OperatorRowCard({
   }
   const isWhatsappEnabled = Boolean(item.whatsappEnabled)
 
+  // In the strip the wage sits at the start of the buttons row, amount over period,
+  // so the name keeps the whole top line.
+  const priceNode = (
+    <View style={[s.priceBox, isStrip && s.priceBoxStrip]} testID="operator-row-price">
+      {hasRate ? (
+        isStrip ? (
+          <>
+            <Text style={[s.priceAmount, s.priceAmountStrip]} numberOfLines={1}>
+              {priceAmount}
+            </Text>
+            <Text style={[s.pricePeriod, s.pricePeriodStrip]} numberOfLines={1}>
+              {`/ ${ratePeriod}`}
+            </Text>
+          </>
+        ) : (
+          <Text style={s.priceLine} numberOfLines={1}>
+            <Text style={s.priceAmount}>{priceAmount}</Text>
+            <Text style={s.pricePeriod}>{` / ${ratePeriod}`}</Text>
+          </Text>
+        )
+      ) : (
+        <Text style={[s.priceOnRequest, isStrip && s.priceOnRequestStrip]} numberOfLines={1}>
+          {priceFallback}
+        </Text>
+      )}
+    </View>
+  )
+
   return (
     <TouchableOpacity
-      style={[s.card, fullWidth ? s.cardFull : s.cardFixed]}
+      style={[s.card, isStrip ? s.cardStrip : fullWidth ? s.cardFull : s.cardFixed]}
       onPress={onPress}
       activeOpacity={0.88}
       accessibilityRole="button"
       accessibilityLabel={`${name}، ${wilaya}، ${priceA11y}`}
       testID="operator-row-card"
     >
-      <View style={s.corner}>
+      <View style={[s.corner, isStrip && s.cornerStrip]}>
         {isOwnerMode
           ? actionMenu
           : showPublicActions && (
@@ -134,9 +168,14 @@ export function OperatorRowCard({
           )}
       </View>
 
-      <View style={s.topRow}>
-        <View style={s.avatarWrap}>
-          <CardAvatar name={name} uri={avatarUrl} size={AVATAR_SIZE} testIDPrefix="operator-row-avatar" />
+      <View style={[s.topRow, isStrip && s.topRowStrip]} testID="operator-row-top">
+        <View style={isStrip ? s.avatarWrapStrip : s.avatarWrap}>
+          <CardAvatar
+            name={name}
+            uri={avatarUrl}
+            size={isStrip ? AVATAR_SIZE_STRIP : AVATAR_SIZE}
+            testIDPrefix="operator-row-avatar"
+          />
           {isVerified && (
             <View style={s.verifiedWrap} testID="operator-row-verified">
               <VerifiedBadge size={14} variant="pure" />
@@ -145,14 +184,14 @@ export function OperatorRowCard({
         </View>
 
         <View style={s.identity}>
-          <Text style={s.name} numberOfLines={1}>
+          <Text style={[s.name, isStrip && s.nameStrip]} numberOfLines={1}>
             {name}
           </Text>
           <View style={s.subLine}>
             {hasRating && (
               <>
                 <Ionicons name="star" size={11} color={Colors.warning} />
-                <Text style={s.subText} testID="operator-row-rating">
+                <Text style={[s.subText, isStrip && s.subTextStrip]} testID="operator-row-rating">
                   {averageRating.toFixed(1)}
                   {reviewCount > 0 ? ` (${reviewCount})` : ''}
                 </Text>
@@ -160,30 +199,19 @@ export function OperatorRowCard({
               </>
             )}
             <Ionicons name="location-outline" size={11} color={Colors.textMuted} />
-            <Text style={s.subText} numberOfLines={1} testID="operator-row-wilaya">
+            <Text style={[s.subText, isStrip && s.subTextStrip]} numberOfLines={1} testID="operator-row-wilaya">
               {wilaya}
             </Text>
           </View>
         </View>
 
-        <View style={s.priceBox} testID="operator-row-price">
-          {hasRate ? (
-            <Text style={s.priceLine} numberOfLines={1}>
-              <Text style={s.priceAmount}>{priceAmount}</Text>
-              <Text style={s.pricePeriod}>{` / ${ratePeriod}`}</Text>
-            </Text>
-          ) : (
-            <Text style={s.priceOnRequest} numberOfLines={1}>
-              {priceFallback}
-            </Text>
-          )}
-        </View>
+        {!isStrip && priceNode}
       </View>
 
       {(isOnline || chips.length > 0) && (
-        <View style={s.pillRow} testID="operator-row-pills">
+        <View style={[s.pillRow, isStrip && s.pillRowStrip]} testID="operator-row-pills">
           {isOnline && (
-            <View style={[s.pill, s.pillOnline]} testID="operator-row-online">
+            <View style={[s.pill, isStrip && s.pillStrip, s.pillOnline]} testID="operator-row-online">
               <LinearGradient
                 pointerEvents="none"
                 colors={[Colors.primarySoft22, Colors.paleMintAlpha55]}
@@ -192,12 +220,16 @@ export function OperatorRowCard({
                 style={StyleSheet.absoluteFill}
               />
               <View style={s.onlineDot} />
-              <Text style={s.pillText}>متصل الآن</Text>
+              <Text style={[s.pillText, isStrip && s.pillTextStrip]}>متصل الآن</Text>
             </View>
           )}
           {chips.map((chip) => (
-            <View key={chip.key} style={[s.pill, CardSystem.styles.pillMint]} testID={`operator-row-pill-${chip.key}`}>
-              <Text style={s.pillText} numberOfLines={1}>
+            <View
+              key={chip.key}
+              style={[s.pill, isStrip && s.pillStrip, CardSystem.styles.pillMint]}
+              testID={`operator-row-pill-${chip.key}`}
+            >
+              <Text style={[s.pillText, isStrip && s.pillTextStrip]} numberOfLines={1}>
                 {chip.label}
               </Text>
             </View>
@@ -205,52 +237,57 @@ export function OperatorRowCard({
         </View>
       )}
 
-      {showPublicActions && (
-        <View style={s.actions}>
-          <TouchableOpacity
-            testID="operator-row-call"
-            style={s.callBtn}
-            onPress={stop(contact.call)}
-            activeOpacity={0.8}
-            hitSlop={5}
-            accessibilityRole="button"
-            accessibilityLabel="اتصال بالمشغل"
-          >
-            <View pointerEvents="none" style={s.callHighlight} />
-            <Ionicons name="call" size={14} color={Colors.white} />
-            <Text style={s.callText}>اتصال</Text>
-          </TouchableOpacity>
-          <View style={s.softShadow}>
-            {isWhatsappEnabled ? (
+      {(showPublicActions || isStrip) && (
+        <View style={[s.actions, isStrip && s.actionsStrip]} testID="operator-row-actions">
+          {isStrip && priceNode}
+          {showPublicActions && (
+            <>
               <TouchableOpacity
-                testID="operator-row-whatsapp"
-                style={s.softBtn}
-                onPress={stop(contact.whatsApp)}
+                testID="operator-row-call"
+                style={[s.callBtn, isStrip && s.actionBtnStrip]}
+                onPress={stop(contact.call)}
                 activeOpacity={0.8}
                 hitSlop={5}
                 accessibilityRole="button"
-                accessibilityLabel="تواصل عبر واتساب"
+                accessibilityLabel="اتصال بالمشغل"
               >
-                <CardMintShine />
-                <Ionicons name="logo-whatsapp" size={14} color={Colors.primary} />
-                <Text style={s.softText}>واتساب</Text>
+                <View pointerEvents="none" style={s.callHighlight} />
+                <Ionicons name="call" size={isStrip ? 13 : 14} color={Colors.white} />
+                <Text style={[s.callText, isStrip && s.actionTextStrip]}>اتصال</Text>
               </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                testID="operator-row-chat"
-                style={s.softBtn}
-                onPress={stop(contact.chat)}
-                activeOpacity={0.8}
-                hitSlop={5}
-                accessibilityRole="button"
-                accessibilityLabel="محادثة المشغل"
-              >
-                <CardMintShine />
-                <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.primary} />
-                <Text style={s.softText}>محادثة</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+              <View style={[s.softWrap, isStrip && s.softWrapStrip]}>
+                {isWhatsappEnabled ? (
+                  <TouchableOpacity
+                    testID="operator-row-whatsapp"
+                    style={[s.softBtn, isStrip && s.actionBtnStrip]}
+                    onPress={stop(contact.whatsApp)}
+                    activeOpacity={0.8}
+                    hitSlop={5}
+                    accessibilityRole="button"
+                    accessibilityLabel="تواصل عبر واتساب"
+                  >
+                    <CardMintShine />
+                    <Ionicons name="logo-whatsapp" size={isStrip ? 13 : 14} color={Colors.primary} />
+                    <Text style={[s.softText, isStrip && s.actionTextStrip]}>واتساب</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    testID="operator-row-chat"
+                    style={[s.softBtn, isStrip && s.actionBtnStrip]}
+                    onPress={stop(contact.chat)}
+                    activeOpacity={0.8}
+                    hitSlop={5}
+                    accessibilityRole="button"
+                    accessibilityLabel="محادثة المشغل"
+                  >
+                    <CardMintShine />
+                    <Ionicons name="chatbubble-ellipses-outline" size={isStrip ? 13 : 14} color={Colors.primary} />
+                    <Text style={[s.softText, isStrip && s.actionTextStrip]}>محادثة</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </>
+          )}
         </View>
       )}
 
@@ -423,15 +460,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     backgroundColor: Colors.primary,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primary,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3,
-      },
-      android: { elevation: 2 },
-    }),
+    // No outer shadow (Dec 13 review): the hairline highlight inside carries the depth.
+    overflow: 'hidden',
   },
   callHighlight: {
     position: 'absolute',
@@ -448,20 +478,11 @@ const s = StyleSheet.create({
     color: Colors.white,
     writingDirection: 'rtl',
   },
-  // The shadow sits on an outer view: iOS drops the shadow of a view that clips.
-  softShadow: {
+  // Holds the soft button's width and white base; no outer shadow (Dec 13 review).
+  softWrap: {
     flex: 1,
     borderRadius: ACTION_RADIUS,
     backgroundColor: Colors.white,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primary,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
-        shadowRadius: 3,
-      },
-      android: { elevation: 1 },
-    }),
   },
   softBtn: {
     height: ACTION_HEIGHT,
@@ -484,4 +505,39 @@ const s = StyleSheet.create({
   ownerActions: {
     marginTop: Spacing.space2,
   },
+  // ── 'strip': the home's "مشغلين معدات" slider card (approved preview, Dec 13) ──
+  cardStrip: {
+    width: OPERATOR_STRIP_CARD_WIDTH,
+    padding: 10,
+    marginBottom: 0,
+  },
+  cornerStrip: { top: 9, right: 9 },
+  topRowStrip: { gap: 7, paddingEnd: 32 },
+  avatarWrapStrip: { width: AVATAR_SIZE_STRIP, height: AVATAR_SIZE_STRIP },
+  nameStrip: { fontFamily: 'Almarai_800ExtraBold', fontSize: 12.5, lineHeight: 17 },
+  subTextStrip: { fontFamily: 'Almarai_400Regular', fontSize: 10, lineHeight: 14 },
+  pillRowStrip: { marginTop: 8, marginBottom: 9, height: PILL_ROW_HEIGHT_STRIP },
+  pillStrip: { paddingHorizontal: 6 },
+  pillTextStrip: { fontFamily: 'Almarai_400Regular', fontSize: 10, lineHeight: PILL_LINE_HEIGHT_STRIP },
+  // The buttons row sits at the card's bottom, so cards of one slider line up.
+  actionsStrip: { marginTop: 'auto', paddingTop: 8, gap: 6 },
+  priceBoxStrip: { justifyContent: 'center', paddingEnd: 2 },
+  priceAmountStrip: {
+    fontFamily: 'Almarai_800ExtraBold',
+    lineHeight: 16,
+    fontSize: 13,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+  },
+  pricePeriodStrip: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 9.5,
+    lineHeight: 12,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+  },
+  priceOnRequestStrip: { fontFamily: 'Almarai_700Bold', fontSize: 10.5, lineHeight: 14 },
+  actionBtnStrip: { height: 30, borderRadius: 11 },
+  softWrapStrip: { borderRadius: 11 },
+  actionTextStrip: { fontFamily: 'Almarai_800ExtraBold', fontSize: 11, lineHeight: 15 },
 })

@@ -53,38 +53,57 @@ export function mapHomeCard(entityType: HomeFeedEntityType, card: HomeFeedCardPa
   }
 }
 
+export type HomeFeedCardSize = 'large' | 'small' | 'micro'
+
 export interface HomeFeedCardProps {
   entityType: HomeFeedEntityType
   id: string
   card: HomeFeedCardPayload
-  /** Large card: full width with a tall image. Small: half width, short body. */
-  size: 'large' | 'small'
-  imageHeight: number
+  /**
+   * large: the full card at full width. small: the compact half-width card.
+   * micro: the strips' compact card. An operator draws its own card: the full-width
+   * row, or the narrower slider card with `operatorLayout="strip"`.
+   */
+  size: HomeFeedCardSize
+  /** Large cards only: the photo height. */
+  imageHeight?: number
+  /** Micro cards only: a place line under the title (the nearby services strip). */
+  showLocation?: boolean
+  operatorLayout?: 'row' | 'strip'
 }
 
-export const HomeFeedCard = memo(function HomeFeedCard({ entityType, id, card, size, imageHeight }: HomeFeedCardProps) {
+export const HomeFeedCard = memo(function HomeFeedCard({
+  entityType,
+  id,
+  card,
+  size,
+  imageHeight,
+  showLocation,
+  operatorLayout = 'row',
+}: HomeFeedCardProps) {
   const item = useMemo(() => mapHomeCard(entityType, card), [entityType, card])
   const onPress = useCallback(() => {
     router.push(detailRoute(HOME_ROUTE_ENTITY[entityType], id))
   }, [entityType, id])
 
   if (!item) return null
-  const compactBody = size === 'small'
 
   if (entityType === 'OPERATOR') {
-    return <OperatorCard item={item} onPress={onPress} fullWidth compactBody={compactBody} maxChips={3} />
+    return <OperatorCard item={item} onPress={onPress} fullWidth layout={operatorLayout} maxChips={3} />
   }
 
-  const common = {
-    item,
-    onPress,
-    fullWidth: true,
-    imageHeight,
-    compactBody,
-    maxChips: 3,
-    disableImageSwipe: true,
-    titleNumberOfLines: 1,
-  }
+  const common =
+    size === 'large'
+      ? {
+          item,
+          onPress,
+          fullWidth: true,
+          imageHeight,
+          maxChips: 3,
+          disableImageSwipe: true,
+          titleNumberOfLines: 1,
+        }
+      : { item, onPress, variant: size, showLocation }
   switch (entityType) {
     case 'CAR':
       return <CarCard {...common} />
