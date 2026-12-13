@@ -7,7 +7,7 @@ import { PartCard } from '../../../components/parts/PartCard'
 import { ServiceCard } from '../../../components/services/ServiceCard'
 import { OperatorCard } from '../../../components/cards/OperatorCard'
 import { detailRoute } from '../../../navigation/listingRoutes'
-import { viaHomeFeed } from '../../../navigation/listingSheetTransition'
+import { viaHomeFeed, type HomeFeedVia } from '../../../navigation/listingSheetTransition'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -72,6 +72,8 @@ export interface HomeFeedCardProps {
   /** Micro cards only: a place line under the title (the nearby services strip). */
   showLocation?: boolean
   operatorLayout?: 'row' | 'strip'
+  /** Where the card sits, carried to the listing page for its events: the feed or a strip. */
+  feedSource?: HomeFeedVia
 }
 
 export const HomeFeedCard = memo(function HomeFeedCard({
@@ -82,11 +84,12 @@ export const HomeFeedCard = memo(function HomeFeedCard({
   imageHeight,
   showLocation,
   operatorLayout = 'row',
+  feedSource = 'home',
 }: HomeFeedCardProps) {
   const item = useMemo(() => mapHomeCard(entityType, card), [entityType, card])
   const onPress = useCallback(() => {
-    router.push(viaHomeFeed(detailRoute(HOME_ROUTE_ENTITY[entityType], id)))
-  }, [entityType, id])
+    router.push(viaHomeFeed(detailRoute(HOME_ROUTE_ENTITY[entityType], id), feedSource))
+  }, [entityType, id, feedSource])
 
   if (!item) return null
 

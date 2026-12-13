@@ -5,6 +5,8 @@ import { Colors } from '../../../../constants/colors'
 import { CardSystem } from '../../../../constants/cardSystem'
 import type { HomeFeedCardItem, HomeFeedStripEntry, HomeFeedStripItem } from '../../api/homeFeedTypes'
 import type { HomeRow } from '../../utils/buildHomeRows'
+import type { ImpressionEntry } from '../../events/homeImpressions'
+import { useHomeFeedPositions, useSliderImpressions } from '../../events/useSliderImpressions'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
 import { HomeFeedCard, mapHomeCard } from '../HomeFeedCard'
 
@@ -49,6 +51,10 @@ export const HomePairRow = memo(function HomePairRow({ row }: { row: Extract<Hom
 
 interface SliderSectionProps {
   testID: string
+  /** The row's key, for its impressions. */
+  rowKey: string
+  /** One entry per card, in the order of the cards (plan 6.4). */
+  impressions: readonly ImpressionEntry[]
   icon: React.ReactNode
   title: string
   /** Next to the title, e.g. how many operators are online now. */
@@ -60,7 +66,8 @@ interface SliderSectionProps {
  * The home's slider section (prototype "خدمات بالقرب منك", "مختارات سريعة", "مشغلين معدات"):
  * a framed box with an icon, the title and the swipe hint, then one horizontal row of cards.
  */
-function HomeSliderSection({ testID, icon, title, titleExtra, children }: SliderSectionProps) {
+function HomeSliderSection({ testID, rowKey, impressions, icon, title, titleExtra, children }: SliderSectionProps) {
+  const { cardRef, scrollHandlers } = useSliderImpressions(rowKey, impressions)
   return (
     <View style={s.sliderRow} testID={testID}>
       <View style={s.slider}>
@@ -79,8 +86,14 @@ function HomeSliderSection({ testID, icon, title, titleExtra, children }: Slider
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.sliderContent}
           style={s.sliderScroll}
+          scrollEventThrottle={16}
+          {...scrollHandlers}
         >
-          {children}
+          {React.Children.map(children, (child, i) => (
+            <View ref={cardRef(i)} collapsable={false}>
+              {child}
+            </View>
+          ))}
         </ScrollView>
       </View>
     </View>
@@ -99,9 +112,15 @@ export const HomeStripRow = memo(function HomeStripRow({ row }: { row: Extract<H
   const { strip } = row
   const icon = STRIP_ICONS[strip.type] ?? STRIP_ICONS.quick_picks
   const showLocation = strip.type === 'nearby_services'
+  const impressions = useMemo<ImpressionEntry[]>(
+    () => strip.items.map((e, position) => ({ entityType: e.entityType, id: e.id, position, source: 'home_strip' })),
+    [strip.items],
+  )
   return (
     <HomeSliderSection
       testID={`home-row-strip-${row.key}`}
+      rowKey={row.key}
+      impressions={impressions}
       icon={<Ionicons name={icon.name} size={14} color={icon.color} />}
       title={strip.title}
     >
@@ -113,6 +132,7 @@ export const HomeStripRow = memo(function HomeStripRow({ row }: { row: Extract<H
           card={entry.card}
           size="micro"
           showLocation={showLocation}
+          feedSource="home_strip"
         />
       ))}
     </HomeSliderSection>
@@ -125,10 +145,18 @@ const onlineCount = (items: readonly HomeFeedCardItem[]) =>
 
 /** "مشغلين معدات": every operator of the mixed home in one slider (approved preview, Dec 13). */
 export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: Extract<HomeRow, { type: 'operators' }> }) {
+  const positions = useHomeFeedPositions()
   const online = useMemo(() => onlineCount(row.items), [row.items])
+  const impressions = useMemo<ImpressionEntry[]>(
+    () =>
+      row.items.map((i) => ({ entityType: i.entityType, id: i.id, position: positions?.get(i.key) ?? 0, source: 'home' })),
+    [row.items, positions],
+  )
   return (
     <HomeSliderSection
       testID={`home-row-operators-${row.key}`}
+      rowKey={row.key}
+      impressions={impressions}
       icon={<MaterialCommunityIcons name="hard-hat" size={14} color={Colors.primary} />}
       title={HOME_FEED_TEXTS.operatorsTitle}
       titleExtra={

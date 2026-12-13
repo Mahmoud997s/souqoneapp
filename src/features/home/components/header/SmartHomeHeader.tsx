@@ -39,12 +39,23 @@ const BRAND_BORDER = Colors.primarySoft32
 
 /** Top of the first row: the safe area, or 12 on a phone without one, plus 6. */
 export function headerRowTop(insetTop: number): number {
+  'worklet'
   return (insetTop > 0 ? insetTop : 12) + 6
 }
 
 /** Full height of the open header; the list starts 12 below it. */
 export function headerFullHeight(insetTop: number): number {
   return headerRowTop(insetTop) + ROW_H + ROW2_H
+}
+
+/**
+ * The header's height at a given motion (worklet): the second row folds away as
+ * the search bar rises, and the section tabs open after the fold. The list and
+ * the new-ads pill read it so they sit under the header as it changes.
+ */
+export function headerLiveHeight(insetTop: number, barProgress: number, tabsProgress: number): number {
+  'worklet'
+  return headerRowTop(insetTop) + ROW_H + ROW2_H * (1 - barProgress) + HEADER_TABS_H * tabsProgress
 }
 
 export interface SmartHomeHeaderProps {
@@ -90,7 +101,7 @@ export function SmartHomeHeader({
   const shellStyle = useAnimatedStyle(() => {
     const pm = p.value.bar
     return {
-      height: rowTop + ROW_H + ROW2_H * (1 - pm) + HEADER_TABS_H * tabsOpen(fold.value),
+      height: headerLiveHeight(insetTop, pm, tabsOpen(fold.value)),
       shadowOffset: { width: 0, height: 2 + 4 * pm },
       shadowRadius: 8 + 14 * pm,
       shadowOpacity: 0.05 + 0.06 * pm,

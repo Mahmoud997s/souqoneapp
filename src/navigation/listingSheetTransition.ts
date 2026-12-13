@@ -6,23 +6,35 @@ import type { Href } from 'expo-router'
  * pushes with `via=home`; every other way into a listing keeps the usual slide.
  */
 export const LISTING_SHEET_VIA = 'home'
+/** A listing opened from one of the home's strips (sliders). Same sheet, its own source for events. */
+export const LISTING_SHEET_VIA_STRIP = 'home_strip'
+
+export type HomeFeedVia = typeof LISTING_SHEET_VIA | typeof LISTING_SHEET_VIA_STRIP
+
+const HOME_VIAS: readonly unknown[] = [LISTING_SHEET_VIA, LISTING_SHEET_VIA_STRIP]
 
 type RouteParams = { via?: unknown; params?: unknown } | undefined | null
 
 /** Marks a listing route pushed from the home feed. */
-export function viaHomeFeed(href: Href): Href {
+export function viaHomeFeed(href: Href, via: HomeFeedVia = LISTING_SHEET_VIA): Href {
   if (typeof href !== 'string') return href
   const sep = href.includes('?') ? '&' : '?'
-  return `${href}${sep}via=${LISTING_SHEET_VIA}` as Href
+  return `${href}${sep}via=${via}` as Href
+}
+
+/** The home source a listing route was opened from, or null when it was opened elsewhere. */
+export function homeFeedVia(params: unknown): HomeFeedVia | null {
+  const p = params as RouteParams
+  if (!p || typeof p !== 'object') return null
+  if (HOME_VIAS.includes(p.via)) return p.via as HomeFeedVia
+  const nested = p.params as RouteParams
+  if (nested && typeof nested === 'object' && HOME_VIAS.includes(nested.via)) return nested.via as HomeFeedVia
+  return null
 }
 
 /** True when the route (or the first screen of a nested stack it opens) came from the home feed. */
 export function isOpenedFromHomeFeed(params: unknown): boolean {
-  const p = params as RouteParams
-  if (!p || typeof p !== 'object') return false
-  if (p.via === LISTING_SHEET_VIA) return true
-  const nested = p.params as RouteParams
-  return Boolean(nested && typeof nested === 'object' && nested.via === LISTING_SHEET_VIA)
+  return homeFeedVia(params) !== null
 }
 
 export interface ListingSheetOptions {

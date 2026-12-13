@@ -22,6 +22,8 @@ jest.mock('../components/HomeFeedCard', () => {
   }
 })
 
+jest.mock('../events/feedEventsQueue', () => ({ trackFeedEvent: jest.fn() }))
+
 jest.mock('../../../components/ui/SupportHelpButton', () => {
   const { Text: T } = require('react-native')
   return { SupportHelpButton: () => <T testID="support-button">support</T> }
@@ -47,11 +49,13 @@ jest.mock('react-native-reanimated', () => {
 })
 
 const mockScrollToOffset = jest.fn()
+let mockListProps: any = null
 jest.mock('@shopify/flash-list', () => {
   const R = require('react')
   const { View } = require('react-native')
   const FlashList = R.forwardRef((props: any, ref: any) => {
     R.useImperativeHandle(ref, () => ({ scrollToOffset: mockScrollToOffset }))
+    mockListProps = props
     const { data, renderItem, ListHeaderComponent, ListEmptyComponent, ListFooterComponent, onScroll } = props
     return (
       <View testID="flash-list" onScroll={onScroll}>
@@ -67,6 +71,7 @@ jest.mock('@shopify/flash-list', () => {
 // The new-listings check runs only while the app is in front.
 Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
 
+const trackFeedEvent = jest.requireMock('../events/feedEventsQueue').trackFeedEvent as jest.Mock
 const getFeed = homeFeedApi.getFeed as jest.Mock
 const getNewCount = homeFeedApi.getNewCount as jest.Mock
 
@@ -195,6 +200,22 @@ describe('HomeFeedList states', () => {
     expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
     await waitFor(() => expect(getFeed).toHaveBeenCalledTimes(2))
     expect(getFeed.mock.calls[1][0]).toMatchObject({ cursor: null })
+  })
+
+  it('counts a card seen when half of it was on screen for a second, once per session (plan 6.4)', async () => {
+    getFeed.mockResolvedValueOnce(p1)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    expect(mockListProps.viewabilityConfig).toEqual({ itemVisiblePercentThreshold: 50, minimumViewTime: 1000 })
+    const rows = mockListProps.data
+    await act(() => mockListProps.onViewableItemsChanged({ viewableItems: rows.map((item: any) => ({ item, isViewable: true })) }))
+    await act(() => mockListProps.onViewableItemsChanged({ viewableItems: rows.map((item: any) => ({ item, isViewable: true })) }))
+    expect(trackFeedEvent.mock.calls.map((c) => [c[0].entityId, c[0].position, c[0].source])).toEqual([
+      ['1', 0, 'home'],
+      ['2', 1, 'home'],
+      ['3', 2, 'home'],
+    ])
+    expect(trackFeedEvent.mock.calls[0][0]).toMatchObject({ type: 'impression', sessionId: p1.sessionId })
   })
 
   it('11: a removed listing drops out at once', async () => {

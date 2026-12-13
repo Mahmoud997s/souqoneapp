@@ -38,6 +38,12 @@ export function getDeviceId(): Promise<string | null> {
   return pending
 }
 
+/** The X-Device-Id header for the home's requests, or none when there is no id. */
+export async function deviceIdHeaders(): Promise<Record<string, string>> {
+  const id = await getDeviceId()
+  return id ? { 'X-Device-Id': id } : {}
+}
+
 /** Tests only. */
 export function __resetDeviceIdForTests(): void {
   cached = null
