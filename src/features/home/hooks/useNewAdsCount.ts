@@ -1,22 +1,12 @@
-import { useEffect, useState } from 'react'
-import { AppState, type AppStateStatus } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '../../../store/authStore'
+import { useAppActive } from '../../../hooks/useAppActive'
 import { homeFeedApi } from '../api/homeFeed'
 import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { homeFeedKeys, homeViewerKey } from './homeFeedKeys'
 
 /** Plan D9: ask once a minute while the home is open. */
 export const NEW_ADS_POLL_MS = 60 * 1000
-
-function useAppActive(): boolean {
-  const [active, setActive] = useState(AppState.currentState === 'active')
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (s: AppStateStatus) => setActive(s === 'active'))
-    return () => sub.remove()
-  }, [])
-  return active
-}
 
 export interface UseNewAdsCountOptions {
   section: HomeFeedSection
