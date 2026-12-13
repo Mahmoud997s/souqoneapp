@@ -40,7 +40,7 @@ const page2 = page([card('4', 'large')], { hasMore: false, nextCursor: null })
 describe('useHomeFeed', () => {
   it('shows the skeleton, then rows from page one', async () => {
     getFeed.mockResolvedValueOnce(page1)
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all' }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
     expect(result.current.isInitialLoading).toBe(true)
     await waitFor(() => expect(result.current.rows).toHaveLength(2))
     expect(result.current.isInitialLoading).toBe(false)
@@ -52,7 +52,7 @@ describe('useHomeFeed', () => {
     getFeed.mockResolvedValueOnce(page1)
     let release!: () => void
     getFeed.mockImplementationOnce(() => new Promise((r) => (release = () => r(page2))))
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all' }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
     await waitFor(() => expect(result.current.hasMore).toBe(true))
 
     await act(async () => {
@@ -72,7 +72,7 @@ describe('useHomeFeed', () => {
   it('shows an inline error for a failed later page and retries only on tap', async () => {
     // 400 is not retried, so the error shows at once.
     getFeed.mockResolvedValueOnce(page1).mockRejectedValueOnce(httpError(400, 'VALIDATION_FAILED')).mockResolvedValueOnce(page2)
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all' }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
     await waitFor(() => expect(result.current.hasMore).toBe(true))
 
     await act(async () => result.current.loadMore())
@@ -91,7 +91,7 @@ describe('useHomeFeed', () => {
   it('restarts the tab silently from page one when the session is lost', async () => {
     const fresh = page([card('9', 'large')], { sessionId: 's2', hasMore: false })
     getFeed.mockResolvedValueOnce(page1).mockRejectedValueOnce(httpError(410, 'FEED_SESSION_EXPIRED')).mockResolvedValueOnce(fresh)
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all' }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
     await waitFor(() => expect(result.current.hasMore).toBe(true))
 
     await act(async () => result.current.loadMore())
@@ -105,7 +105,7 @@ describe('useHomeFeed', () => {
   it('pull to refresh keeps page one on screen and opens a new session', async () => {
     const fresh = page([card('7', 'large')], { sessionId: 's2' })
     getFeed.mockResolvedValueOnce(page1).mockResolvedValueOnce(page2).mockResolvedValueOnce(fresh)
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all' }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
     await waitFor(() => expect(result.current.hasMore).toBe(true))
     await act(async () => result.current.loadMore())
     await waitFor(() => expect(result.current.hasMore).toBe(false))
@@ -121,31 +121,33 @@ describe('useHomeFeed', () => {
 
   it('reports a first-load error with its kind, and the disabled flag', async () => {
     getFeed.mockRejectedValueOnce(httpError(429))
-    const { result } = await renderHook(() => useHomeFeed({ section: 'cars' }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'cars', enabled: true }), { wrapper })
     await waitFor(() => expect(result.current.isInitialError).toBe(true))
     expect(result.current.errorKind).toBe('rate_limited')
 
     getFeed.mockRejectedValueOnce(httpError(404, 'HOME_FEED_DISABLED'))
-    const other = await renderHook(() => useHomeFeed({ section: 'parts' }), { wrapper })
+    const other = await renderHook(() => useHomeFeed({ section: 'parts', enabled: true }), { wrapper })
     await waitFor(() => expect(other.result.current.isDisabled).toBe(true))
   })
 
   it('says empty when the tab has nothing', async () => {
     getFeed.mockResolvedValueOnce(page([]))
-    const { result } = await renderHook(() => useHomeFeed({ section: 'buses' }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'buses', enabled: true }), { wrapper })
     await waitFor(() => expect(result.current.isEmpty).toBe(true))
   })
 
-  it('makes no call while off', async () => {
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: false }), { wrapper })
-    expect(result.current.isInitialLoading).toBe(false)
+  it('makes no call while off, and is off unless the flag is passed', async () => {
+    const off = await renderHook(() => useHomeFeed({ section: 'all', enabled: false }), { wrapper })
+    const unset = await renderHook(() => useHomeFeed({ section: 'cars', location: { wilayaId: 3 } }), { wrapper })
+    expect(off.result.current.isInitialLoading).toBe(false)
+    expect(unset.result.current.isInitialLoading).toBe(false)
     expect(getFeed).not.toHaveBeenCalled()
   })
 
   it('keeps each tab apart in the cache', async () => {
     getFeed.mockResolvedValueOnce(page1).mockResolvedValueOnce(page([card('5', 'large', 'PART')], { section: 'parts' }))
-    const all = await renderHook(() => useHomeFeed({ section: 'all' }), { wrapper })
-    const parts = await renderHook(() => useHomeFeed({ section: 'parts' }), { wrapper })
+    const all = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
+    const parts = await renderHook(() => useHomeFeed({ section: 'parts', enabled: true }), { wrapper })
     await waitFor(() => expect(parts.result.current.rows).toHaveLength(2))
     expect(all.result.current.rows).toHaveLength(2)
     expect(getFeed).toHaveBeenCalledTimes(2)

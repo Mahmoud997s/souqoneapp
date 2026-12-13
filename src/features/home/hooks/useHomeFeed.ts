@@ -36,7 +36,10 @@ function keepFirstPage(data: FeedData | undefined): FeedData | undefined {
 export interface UseHomeFeedOptions {
   section: HomeFeedSection
   location?: HomeFeedLocationParams
-  /** Off while the flag is unknown or off, so the old home makes no feed call. */
+  /**
+   * Pass the server flag (useHomeFeedConfig().enabled). Off by default, so the
+   * old home never makes a feed call or sends a device id or a place.
+   */
   enabled?: boolean
   /** Listings removed while scrolling; they drop out of the rows at once. */
   removedKeys?: ReadonlySet<string>
@@ -55,7 +58,7 @@ export interface UseHomeFeedOptions {
  * - A lost session (410, or a cursor the server no longer reads) restarts the
  *   tab silently from page one, as the contract says.
  */
-export function useHomeFeed({ section, location, enabled = true, removedKeys }: UseHomeFeedOptions) {
+export function useHomeFeed({ section, location, enabled = false, removedKeys }: UseHomeFeedOptions) {
   const queryClient = useQueryClient()
   const userId = useAuthStore((s) => s.user?.id ?? null)
   const queryKey = homeFeedKeys.feed(homeViewerKey(userId), section, homeLocationKey(location))

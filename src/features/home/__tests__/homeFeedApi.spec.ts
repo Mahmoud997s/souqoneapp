@@ -44,6 +44,13 @@ describe('homeFeedApi', () => {
     expect(get.mock.calls[0][0]).toBe('/home/feed/config')
   })
 
+  it('makes and sends no device id for the flag check, which old-home users make too', async () => {
+    get.mockResolvedValue({ data: { enabled: false } })
+    await homeFeedApi.getConfig()
+    expect(get.mock.calls[0][1].headers).toBeUndefined()
+    expect(await AsyncStorage.getItem('souqone.home.deviceId')).toBeNull()
+  })
+
   it('asks the new-count with section and since', async () => {
     get.mockResolvedValue({ data: { count: 3, capped: false, checkedAt: 'x' } })
     expect((await homeFeedApi.getNewCount('parts', '2026-12-13T10:00:00.000Z')).count).toBe(3)

@@ -24,15 +24,23 @@ export interface GetHomeFeedParams {
 }
 
 /**
- * The home's own calls. Every one skips the global error toast, because the
+ * The home's own calls. Only getConfig runs while the flag is off; the feed
+ * and the new-count (with the device id and any place) run only after the
+ * server said the new home is on, because the hooks gate them on the flag.
+ * This layer sends no events and no search history.
+ *
+ * Every one skips the global error toast, because the
  * home shows its own states (first-load error, inline error, offline bar).
  */
 export const homeFeedApi = {
-  /** Is the new home on for this viewer (server flag G15)? */
+  /**
+   * Is the new home on for this viewer (server flag G15)? Every user makes
+   * this call, the old home's users too, so it carries no device id: nothing
+   * about the phone is made, kept or sent until the flag is on.
+   */
   async getConfig(signal?: AbortSignal): Promise<HomeFeedConfig> {
     const res = await apiClient.get('/home/feed/config', {
       signal,
-      headers: await deviceHeaders(),
       skipErrorDialog: true,
     } as any)
     return { enabled: res.data?.enabled === true }
