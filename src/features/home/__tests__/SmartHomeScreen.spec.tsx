@@ -1,5 +1,4 @@
 import React from 'react'
-import { StyleSheet } from 'react-native'
 import { fireEvent, render } from '@testing-library/react-native'
 import { SmartHomeScreen } from '../components/SmartHomeScreen'
 import { headerFullHeight, headerRowTop } from '../components/header/SmartHomeHeader'
@@ -94,7 +93,9 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
     const ui = await renderScreen()
     expect(ui.getByTestId('smart-home-category-grid')).toBeTruthy()
     for (const id of ['cars', 'services', 'parts', 'equipment', 'buses', 'operators', 'browse']) {
-      expect(ui.getByTestId(`smart-home-tile-${id}`)).toBeTruthy()
+      expect(ui.getByTestId(`category-tile-${id}`)).toBeTruthy()
+      // the app's own glass tile (CategoryTile), not a flat prototype tile
+      expect(ui.queryAllByTestId(new RegExp(`^category-tile-${id}-glass-(blur|liquid)$`)).length).toBe(1)
     }
     expect(mockListProps.current.topInset).toBe(headerFullHeight(44) + 12)
     expect(headerRowTop(44)).toBe(50)
@@ -103,40 +104,34 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
     expect(mockListProps.current.settleHeader).toBe(true)
   })
 
-  it('a tile opens its section; the same tile again goes back to all', async () => {
-    const ui = await renderScreen()
-    await fireEvent.press(ui.getByTestId('smart-home-tile-cars'))
-    expect(mockListProps.current.section).toBe('cars')
-    expect(ui.getByTestId('smart-home-tile-cars').props.accessibilityState).toEqual({ selected: true })
-    const ring = StyleSheet.flatten(ui.getByTestId('smart-home-tile-cars').props.style)
-    expect(ring.borderColor).toBe('#009CB5')
-    await fireEvent.press(ui.getByTestId('smart-home-tile-cars'))
-    expect(mockListProps.current.section).toBe('all')
-  })
+  const SECTION_PAGES: [string, string][] = [
+    ['cars', '/cars'],
+    ['services', '/services'],
+    ['parts', '/parts'],
+    ['equipment', '/equipment'],
+    ['buses', '/buses'],
+    ['operators', '/equipment/operators/browse'],
+    ['browse', '/(tabs)/search'],
+  ]
 
-  it('operators and browse all open their pages and keep the section', async () => {
+  it('each grid tile opens its section page, and the home list stays on all', async () => {
     const ui = await renderScreen()
-    await fireEvent.press(ui.getByTestId('smart-home-tile-operators'))
-    expect(mockPush).toHaveBeenLastCalledWith('/equipment/operators/browse')
-    await fireEvent.press(ui.getByTestId('smart-home-tile-browse'))
-    expect(mockPush).toHaveBeenLastCalledWith('/(tabs)/search')
-    expect(mockListProps.current.section).toBe('all')
-  })
-
-  it('a first section opened while the grid is folded keeps the header tabs in view', async () => {
-    await renderScreen()
-    const { firstOffsetFor } = mockListProps.current
-    expect(firstOffsetFor(0)).toBe(0)
-    expect(firstOffsetFor(60)).toBe(0)
-    // Grid height is 0 before layout: the fold ends at 90 + 60 + 1.
-    expect(firstOffsetFor(400)).toBe(151)
-  })
-
-  it('has the header tabs with the same seven entries, hidden until the grid folds', async () => {
-    const ui = await renderScreen()
-    for (const id of ['cars', 'services', 'parts', 'equipment', 'buses', 'operators', 'browse']) {
-      expect(ui.getByTestId(`smart-home-tab-${id}`)).toBeTruthy()
+    for (const [id, route] of SECTION_PAGES) {
+      await fireEvent.press(ui.getByTestId(`category-tile-${id}`))
+      expect(mockPush).toHaveBeenLastCalledWith(route)
     }
-    expect(ui.getByTestId('smart-home-tab-indicator')).toBeTruthy()
+    expect(mockPush).toHaveBeenCalledTimes(SECTION_PAGES.length)
+    expect(mockListProps.current.section).toBe('all')
+    expect(ui.getByTestId('category-tile-cars').props.accessibilityState?.selected).toBeUndefined()
+  })
+
+  it('has the header tabs with the same seven entries and no selected tab', async () => {
+    const ui = await renderScreen()
+    for (const [id] of SECTION_PAGES) {
+      const tab = ui.getByTestId(`smart-home-tab-${id}`)
+      expect(tab.props.accessibilityRole).toBe('button')
+      expect(tab.props.accessibilityState?.selected).toBeUndefined()
+    }
+    expect(ui.queryByTestId('smart-home-tab-indicator')).toBeNull()
   })
 })

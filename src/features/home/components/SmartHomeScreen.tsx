@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useRef } from 'react'
 import { StatusBar, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
@@ -7,8 +7,7 @@ import { Colors } from '../../../constants/colors'
 import { useAuthStore } from '../../../store/authStore'
 import { useGlassSupport } from '../../../components/navigation/glassSupport'
 import { clampUnreadCount, useUnreadNotificationsCount } from '../../../hooks/useProfile'
-import type { HomeFeedSection } from '../api/homeFeedTypes'
-import { resolveCategoryTap, type SmartHomeCategory } from '../utils/homeCategories'
+import type { HomeCategoryItem } from '../../../constants/homeCategories'
 import { HEADER_FOLLOW_SPRING, motionCeiling } from '../utils/homeHeaderMotion'
 import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
 import { SmartHomeCategoryGrid } from './header/SmartHomeCategoryGrid'
@@ -26,7 +25,6 @@ export function SmartHomeScreen() {
   const glassSupport = useGlassSupport()
   const reduceMotion = useReducedMotion()
   const unread = clampUnreadCount(useUnreadNotificationsCount())
-  const [section, setSection] = useState<HomeFeedSection>('all')
   const listRef = useRef<HomeFeedListHandle>(null)
 
   // The header follows the scroll with a short spring (plan 6.6), straight with reduced motion.
@@ -77,24 +75,10 @@ export function SmartHomeScreen() {
     router.push('/profile/notifications')
   }, [])
 
-  const onCategory = useCallback(
-    (category: SmartHomeCategory) => {
-      const action = resolveCategoryTap(category, section)
-      if (action.kind === 'section') setSection(action.section)
-      else router.push(action.route as never)
-    },
-    [section],
-  )
-
-  // Prototype: changing section keeps the page where it is, so a section opened
-  // for the first time while the grid is folded starts with the header tabs shown.
-  const firstOffsetFor = useCallback(
-    (leavingY: number) => {
-      const folded = motionCeiling(gridHeight.value)
-      return leavingY >= folded ? folded : 0
-    },
-    [gridHeight],
-  )
+  // A grid tile or header tab opens its section's page, as in the rest of the app.
+  const onCategory = useCallback((category: HomeCategoryItem) => {
+    router.push(category.route as never)
+  }, [])
 
   const userName = user?.displayName || user?.username || null
 
@@ -103,7 +87,7 @@ export function SmartHomeScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <HomeFeedList
         ref={listRef}
-        section={section}
+        section="all"
         flagOn
         focused={focused}
         onAddListing={onAddListing}
@@ -111,16 +95,14 @@ export function SmartHomeScreen() {
         scrollY={scrollY}
         topInset={headerFullHeight(insets.top) + 12}
         settleHeader={!reduceMotion}
-        firstOffsetFor={firstOffsetFor}
         ListTopComponent={
-          <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} section={section} onPress={onCategory} />
+          <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />
         }
       />
       <SmartHomeHeader
         motionY={motionY}
         gridHeight={gridHeight}
         insetTop={insets.top}
-        section={section}
         userName={userName}
         unreadCount={unread}
         glassSupport={glassSupport}

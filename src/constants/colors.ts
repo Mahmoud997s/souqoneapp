@@ -43,7 +43,6 @@ export const Colors = {
   // Borders & Dividers
   border:       '#E5E7EB', // الحدود والفواصل: للإطارات والخطوط الفاصلة الخفيفة
   borderStrong: '#009CB5', // حدود العناصر النشطة والمركّزة
-  borderSoft80: 'rgba(229, 231, 235, 0.8)', // smart home: search bar and round header buttons (prototype)
 
   // Semantic
   success:      '#009CB5',
@@ -102,7 +101,6 @@ export const Colors = {
   whiteAlpha70:  'rgba(255,255,255,0.7)',
   whiteAlpha72:  'rgba(255, 255, 255, 0.72)',
   whiteAlpha75:  'rgba(255, 255, 255, 0.75)',
-  whiteAlpha78:  'rgba(255, 255, 255, 0.78)', // smart home: category tile fill
   whiteAlpha80:  'rgba(255,255,255,0.8)',
   whiteAlpha82:  'rgba(255, 255, 255, 0.82)',
   whiteAlpha88:  'rgba(255, 255, 255, 0.88)',
