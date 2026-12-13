@@ -104,7 +104,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "يستخدم سوق ون موقعك أثناء استخدام التطبيق لتحديد موقع إعلانك وإظهار الخدمات القريبة منك. — SouqOne uses your location while using the app to set your listing location and show nearby services.",
+          "locationWhenInUsePermission": "يستخدم سوق ون موقعك أثناء استخدام التطبيق لتحديد موقع إعلانك، وإظهار الخدمات والإعلانات القريبة منك في الصفحة الرئيسية. — SouqOne uses your location while using the app to set your listing location and to show nearby services and listings on the home screen.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": "قد تستخدم مكونات الخرائط والواجهة في سوق ون حركة الجهاز لعرض اتجاه البوصلة وتحريك العناصر. لا يجمع سوق ون بيانات الحركة ولا يخزنها. — SouqOne's map and interface components may use device motion for compass direction and animations. SouqOne does not collect or store motion data.",
