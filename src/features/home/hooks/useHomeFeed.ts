@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { onlineManager, useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { shouldRetryQuery } from '../../../api/queryClient'
 import { useAuthStore } from '../../../store/authStore'
 import {
   homeFeedApi,
   homeFeedErrorKind,
+  isFeedNetworkError,
   isFeedRateLimited,
   isFeedSessionLost,
   isHomeFeedDisabled,
@@ -24,6 +25,8 @@ type FeedData = InfiniteData<HomeFeedPage, string | null>
 
 export function homeFeedRetry(failureCount: number, error: unknown): boolean {
   if (isFeedSessionLost(error) || isHomeFeedDisabled(error) || isFeedRateLimited(error)) return false
+  // Offline: retrying now only fails again. The list retries when the net returns.
+  if (isFeedNetworkError(error) && !onlineManager.isOnline()) return false
   return shouldRetryQuery(failureCount, error)
 }
 

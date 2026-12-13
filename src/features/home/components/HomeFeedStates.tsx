@@ -1,0 +1,91 @@
+import React from 'react'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { Colors } from '../../../constants/colors'
+import { Spacing } from '../../../constants/spacing'
+import type { HomeFeedErrorKind } from '../api/homeFeed'
+import type { HomeFeedSection } from '../api/homeFeedTypes'
+import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
+
+/** First open failed (plan 6.3): full-height error with one retry. */
+export function HomeFeedErrorState({ kind, onRetry }: { kind: HomeFeedErrorKind; onRetry: () => void }) {
+  const t = HOME_FEED_TEXTS.error[kind]
+  return (
+    <View testID={`home-feed-error-${kind}`} style={s.state}>
+      <EmptyState
+        icon={kind === 'network' ? 'cloud-offline-outline' : 'alert-circle-outline'}
+        title={t.title}
+        subtitle={t.subtitle}
+        actionLabel={HOME_FEED_TEXTS.retry}
+        onAction={onRetry}
+      />
+    </View>
+  )
+}
+
+/** Loaded and empty, for all or for one tab (plan 6.3), with "add listing". */
+export function HomeFeedEmptyState({ section, onAddListing }: { section: HomeFeedSection; onAddListing: () => void }) {
+  const t = HOME_FEED_TEXTS.empty[section]
+  return (
+    <View testID={`home-feed-empty-${section}`} style={s.state}>
+      <EmptyState
+        icon="albums-outline"
+        title={t.title}
+        subtitle={t.subtitle}
+        actionLabel={HOME_FEED_TEXTS.addListing}
+        onAction={onAddListing}
+      />
+    </View>
+  )
+}
+
+/** Offline with what is already loaded (plan 6.3). */
+export function HomeOfflineBar() {
+  return (
+    <View style={s.offline} testID="home-feed-offline" accessibilityLiveRegion="polite">
+      <Ionicons name="cloud-offline-outline" size={16} color={Colors.textMuted} />
+      <Text style={s.offlineText}>{HOME_FEED_TEXTS.offlineBar}</Text>
+    </View>
+  )
+}
+
+/** "New listings" pill (plan 6.3). Its final look and motion come in phase 5. */
+export function HomeNewAdsPill({ count, capped, onPress }: { count: number; capped: boolean; onPress: () => void }) {
+  if (count <= 0) return null
+  return (
+    <View pointerEvents="box-none" style={s.pillWrap}>
+      <TouchableOpacity style={s.pill} onPress={onPress} accessibilityRole="button" testID="home-new-ads-pill">
+        <Ionicons name="arrow-up" size={14} color={Colors.white} />
+        <Text style={s.pillText}>{HOME_FEED_TEXTS.newAds(count, capped)}</Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
+const s = StyleSheet.create({
+  state: { paddingTop: Spacing.space8, paddingHorizontal: Spacing.space5 },
+  offline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.space2,
+    marginHorizontal: Spacing.space4,
+    marginBottom: Spacing.space3,
+    paddingHorizontal: Spacing.space3,
+    paddingVertical: Spacing.space2,
+    borderRadius: 10,
+    backgroundColor: Colors.surfaceAlt,
+  },
+  offlineText: { flex: 1, fontSize: 13, fontFamily: 'Almarai_400Regular', color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl' },
+  pillWrap: { position: 'absolute', top: Spacing.space3, left: 0, right: 0, alignItems: 'center' },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.space1,
+    paddingHorizontal: Spacing.space4,
+    paddingVertical: Spacing.space2,
+    borderRadius: 999,
+    backgroundColor: Colors.primary,
+  },
+  pillText: { color: Colors.white, fontSize: 13, fontFamily: 'Almarai_700Bold' },
+})
