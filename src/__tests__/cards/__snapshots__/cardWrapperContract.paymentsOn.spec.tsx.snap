@@ -43,9 +43,11 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: مميزة
 السعر: 22,000 ر.ع
 https://souqoneom.com/s/bus/b1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مميزة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -103,9 +105,11 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مميزة
 السعر: 8,000 ر.ع
 https://souqoneom.com/s/car/c1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مميزة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -153,9 +157,11 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مميزة
 السعر: 18,000 ر.ع
 https://souqoneom.com/s/equipment/e1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مميزة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -209,9 +215,11 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مميزة
 السعر: 50 ر.ع
 https://souqoneom.com/s/part/p1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مميزة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -264,9 +272,11 @@ exports[`card wrapper → ListingCardBase contract with payments enabled (frozen
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مميزة
 السعر: 50 ر.ع
 https://souqoneom.com/s/part/p2",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مميزة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;

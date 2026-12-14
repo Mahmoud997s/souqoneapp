@@ -1,9 +1,9 @@
-import { buildHomeRows, getHomeRowType } from '../utils/buildHomeRows'
+import { buildHomeRows, getHomeRowType, reuseHomeRows } from '../utils/buildHomeRows'
 import { card, strip } from './fixtures'
 
 const shape = (rows: ReturnType<typeof buildHomeRows>) =>
   rows.map((r) =>
-    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : 'end',
+    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'operator' ? `operator(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : r.type === 'operators' ? `operators(${r.items.map((i) => i.id).join(',')})` : 'end',
   )
 
 describe('buildHomeRows', () => {
@@ -26,6 +26,21 @@ describe('buildHomeRows', () => {
   it('shows a lone small card at the very end of the feed, then the end row', () => {
     const rows = buildHomeRows([card('1', 'small'), card('2', 'small'), card('3', 'small')], { hasMore: false })
     expect(shape(rows)).toEqual(['pair(1,2)', 'pair(3)', 'end'])
+  })
+
+  it('gives an operator its own full-width row whatever its layout', () => {
+    const items = [card('1', 'large'), card('o1', 'small', 'OPERATOR'), card('o2', 'large', 'OPERATOR'), card('2', 'small'), card('3', 'small')]
+    const rows = buildHomeRows(items, { hasMore: false })
+    expect(shape(rows)).toEqual(['large(1)', 'operator(o1)', 'operator(o2)', 'pair(2,3)', 'end'])
+    expect(rows.map(getHomeRowType)).toContain('operator')
+    expect(rows[1].key).toBe('OPERATOR:o1')
+  })
+
+  it('lets a waiting small card pair with the next small card after an operator, so no hole shows', () => {
+    const items = [card('1', 'small'), card('o1', 'small', 'OPERATOR'), card('2', 'small')]
+    expect(shape(buildHomeRows(items, { hasMore: false }))).toEqual(['operator(o1)', 'pair(1,2)', 'end'])
+    // While more pages come, the waiting card stays hidden and the operator row shows.
+    expect(shape(buildHomeRows(items.slice(0, 2), { hasMore: true }))).toEqual(['operator(o1)'])
   })
 
   it('never puts a strip inside a pair', () => {
@@ -64,5 +79,56 @@ describe('buildHomeRows', () => {
   it('names each row type for FlashList recycling', () => {
     const rows = buildHomeRows([card('1', 'large'), card('2', 'small'), card('3', 'small'), strip('s', ['a'])], { hasMore: false })
     expect(rows.map(getHomeRowType)).toEqual(['large', 'pair', 'strip', 'end'])
+  })
+
+  it('on the mixed home, puts every operator in one slider row where the first one was, across pages', () => {
+    const items = [card('1', 'large'), card('o1', 'small', 'OPERATOR'), card('2', 'small'), card('3', 'small'), card('o2', 'large', 'OPERATOR')]
+    const rows = buildHomeRows(items, { hasMore: false, groupOperators: true })
+    expect(shape(rows)).toEqual(['large(1)', 'operators(o1,o2)', 'pair(2,3)', 'end'])
+    expect(rows[1].key).toBe('operators:OPERATOR:o1')
+    expect(getHomeRowType(rows[1])).toBe('operators')
+  })
+
+  it('keeps operator rows as they are when operators are not grouped (the operators section)', () => {
+    const items = [card('o1', 'small', 'OPERATOR'), card('o2', 'small', 'OPERATOR')]
+    expect(shape(buildHomeRows(items, { hasMore: false }))).toEqual(['operator(o1)', 'operator(o2)', 'end'])
+  })
+
+  it('leaves operators out of a strip, since they have their own slider', () => {
+    const s1 = strip('strip:1', ['a', 'b'])
+    s1.strip.items.push({ entityType: 'OPERATOR', id: 'o9', card: { id: 'o9' } })
+    expect(shape(buildHomeRows([s1, card('1', 'large')], { hasMore: false }))).toEqual(['strip(2)', 'large(1)', 'end'])
+  })
+})
+
+describe('reuseHomeRows', () => {
+  const page1 = [card('1', 'large'), card('2', 'small'), card('3', 'small'), strip('s1', ['4'])]
+  const page2 = [card('5', 'large'), card('6', 'small'), card('7', 'small')]
+
+  it('keeps every row of the earlier pages as the same object when a page comes', () => {
+    const first = reuseHomeRows([], buildHomeRows(page1, { hasMore: true }))
+    const second = reuseHomeRows(first, buildHomeRows([...page1, ...page2], { hasMore: true }))
+    expect(second).toHaveLength(first.length + 2)
+    first.forEach((row, i) => expect(second[i]).toBe(row))
+  })
+
+  it('gives the same array back when nothing changed', () => {
+    const first = reuseHomeRows([], buildHomeRows(page1, { hasMore: true }))
+    expect(reuseHomeRows(first, buildHomeRows(page1, { hasMore: true }))).toBe(first)
+  })
+
+  it('gives a new row when its cards changed: the operators slider grows, a removed card re-pairs', () => {
+    const op = (id: string) => card(id, 'small', 'OPERATOR')
+    const a = [op('o1'), card('1', 'large')]
+    const first = reuseHomeRows([], buildHomeRows(a, { hasMore: true, groupOperators: true }))
+    const second = reuseHomeRows(first, buildHomeRows([...a, op('o2')], { hasMore: true, groupOperators: true }))
+    expect(second[0]).not.toBe(first[0])
+    expect(second[0].type === 'operators' && second[0].items).toHaveLength(2)
+    expect(second[1]).toBe(first[1])
+
+    const rows = reuseHomeRows([], buildHomeRows([...page1, ...page2], { hasMore: true }))
+    const removed = reuseHomeRows(rows, buildHomeRows([...page1, ...page2], { hasMore: true, removedKeys: new Set([page1[1].key]) }))
+    const pair = removed.find((r) => r.type === 'pair')
+    expect(rows).not.toContain(pair)
   })
 })

@@ -123,7 +123,8 @@ describeWithFixtures('backend search hits contract (F6)', () => {
     // The operator card leads with the person's name; every other card leads with the listing title.
     const headline = type === 'operators' ? guest.user?.displayName : guest.title
     expect(headline).toBeTruthy()
-    const element = SEARCH_TYPES[type].renderCard({
+    // Typed as the config's contract (SearchTypeConfig.renderCard), not the union of each card's element.
+    const element: React.ReactElement = SEARCH_TYPES[type].renderCard({
       item: SEARCH_TYPES[type].mapHit(guest),
       onPress: jest.fn(),
       windowWidth: 390,

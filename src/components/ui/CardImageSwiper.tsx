@@ -17,6 +17,7 @@ import { CardSystem } from '../../constants/cardSystem'
 import { physicalRightStyle, physicalRowDirection } from '../../utils/physicalDirection'
 import { useGestureSwiper } from '../../hooks/useGestureSwiper'
 import { formatNumberWestern } from '../../utils/numberFormat'
+import { useCardPressFeedback } from './cardPressFeedback'
 
 export interface CardImageSwiperProps {
   /** Array of image URLs to display */
@@ -103,15 +104,17 @@ function StaticCardImage({
   style,
   shade,
 }: StaticCardImageProps) {
+  const pressFeedback = useCardPressFeedback()
   return (
     <Pressable
       onPress={onPress}
+      {...pressFeedback}
       style={[styles.container, containerHeightStyle, style]}
       testID={disableImageSwipe ? 'card-image-static' : 'card-image-single'}
     >
       <Image
         source={{ uri: primaryUri }}
-        style={styles.imageFill}
+        style={StyleSheet.absoluteFill}
         contentFit="cover"
         recyclingKey={primaryUri}
         cachePolicy="memory-disk"

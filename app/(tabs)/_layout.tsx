@@ -24,6 +24,9 @@ import { Typography } from '../../src/constants/typography'
 import { BottomBarTokens } from '../../src/constants/bottomBarTokens'
 import { BottomBarAddButton } from '../../src/components/navigation/BottomBarAddButton'
 import { GlassBottomBarShell } from '../../src/components/navigation/GlassBottomBarShell'
+import { GlassAddButton } from '../../src/components/navigation/GlassAddButton'
+import { useHomeFeedConfig } from '../../src/features/home/hooks/useHomeFeedConfig'
+import { SearchBarSurface } from '../../src/constants/topBarTokens'
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 const T = {
@@ -52,19 +55,29 @@ const TABS = [
   { name: 'profile', label: 'حسابي',    icon: 'person'     as const, iconO: 'person-outline'     as const },
 ] as const
 
+/**
+ * How the selected tab looks. `mint`: the app's bar, a mint bubble behind the
+ * icon and a dot under the label. `solid`: the smart home bar (prototype Dec
+ * 12), the whole tab a solid pill with a white icon and label.
+ */
+type TabItemVariant = 'mint' | 'solid'
+
+const ADD_LABEL = 'أضف إعلان'
+
 // ─── Regular Tab Item ─────────────────────────────────────────────────────────
 interface TabItemProps {
   meta: typeof TABS[number]
   focused: boolean
   onPress: () => void
   badgeCount?: number
+  variant?: TabItemVariant
 }
 
 function formatBadgeCount(count: number): string {
   return count > 99 ? '99+' : String(count)
 }
 
-function TabItem({ meta, focused, onPress, badgeCount = 0 }: TabItemProps) {
+function TabItem({ meta, focused, onPress, badgeCount = 0, variant = 'mint' }: TabItemProps) {
   const scale   = useSharedValue(1)
   const dotW    = useSharedValue(focused ? 1 : 0)
   const bgAlpha = useSharedValue(focused ? 1 : 0)
@@ -91,6 +104,11 @@ function TabItem({ meta, focused, onPress, badgeCount = 0 }: TabItemProps) {
     ],
   }))
 
+  // Solid pill: the colour fades in and out, no scale (prototype background-color transition)
+  const pillStyle = useAnimatedStyle(() => ({
+    opacity: bgAlpha.value,
+  }))
+
   const dotStyle = useAnimatedStyle(() => ({
     width: interpolate(dotW.value, [0, 1], [0, 16], Extrapolation.CLAMP),
     opacity: dotW.value,
@@ -103,6 +121,8 @@ function TabItem({ meta, focused, onPress, badgeCount = 0 }: TabItemProps) {
     onPress()
   }, [onPress])
 
+  const solid = variant === 'solid'
+  const iconColor = focused ? (solid ? BottomBarTokens.solidPillContent : T.primary) : T.inactive
   const hasUnread = badgeCount > 0
   const badgeText = hasUnread ? formatBadgeCount(badgeCount) : ''
   const tabAccessibilityLabel = hasUnread
@@ -114,23 +134,33 @@ function TabItem({ meta, focused, onPress, badgeCount = 0 }: TabItemProps) {
       onPress={handlePress}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         s.tabItem,
-        hovered && s.tabItemHovered,
+        solid && s.tabItemSolid,
+        hovered && !solid && s.tabItemHovered,
         pressed && s.tabItemPressed,
       ]}
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
       accessibilityLabel={tabAccessibilityLabel}
     >
+      {/* Selected solid pill (smart home bar) */}
+      {solid && (
+        <Animated.View
+          testID={`tab-${meta.name}-solid-pill`}
+          pointerEvents="none"
+          style={[s.solidPill, pillStyle]}
+        />
+      )}
+
       {/* Icon + badge */}
       <View style={s.iconContainer}>
         {/* Active bg bubble */}
-        <Animated.View style={[s.iconBg, bgStyle]} />
+        {!solid && <Animated.View style={[s.iconBg, bgStyle]} />}
 
         <Animated.View style={iconAnimStyle}>
           <Ionicons
             name={focused ? meta.icon : meta.iconO}
             size={ICON_SIZE}
-            color={focused ? T.primary : T.inactive}
+            color={iconColor}
           />
         </Animated.View>
 
@@ -145,14 +175,14 @@ function TabItem({ meta, focused, onPress, badgeCount = 0 }: TabItemProps) {
 
       {/* Label */}
       <Text
-        style={[s.label, focused && s.labelActive]}
+        style={[s.label, focused && s.labelActive, focused && solid && s.labelSolid]}
         numberOfLines={1}
       >
         {meta.label}
       </Text>
 
       {/* Active dot indicator */}
-      <Animated.View style={[s.dot, dotStyle]} />
+      {!solid && <Animated.View style={[s.dot, dotStyle]} />}
     </Pressable>
   )
 }
@@ -163,6 +193,10 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
   const router = useRouter()
   const { isLoggedIn } = useAuthStore()
   const chatUnreadCount = useChatTabUnreadCount(isLoggedIn)
+  // The smart home's bar follows the home flag, so every other viewer keeps
+  // today's bar (each merge reaches everyone by OTA).
+  const { showNewHome: smartHome } = useHomeFeedConfig()
+  const variant: TabItemVariant = smartHome ? 'solid' : 'mint'
 
   const handlePost = useCallback(() => {
     const { loginRoute, postEntryRoute } = require('../../src/navigation/listingRoutes')
@@ -204,16 +238,20 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
   return (
     <GlassBottomBarShell
       bottomPad={bottomPad}
+      surface={smartHome ? SearchBarSurface : undefined}
       collapsedIcon={collapsedIcon}
       badge={collapsedBadge}
       testID="custom-tab-bar"
     >
-      <View style={s.bar}>
+      <View style={[s.bar, smartHome && s.barSolid]}>
         {state.routes.map((route: BottomTabBarProps['state']['routes'][number], index: number) => {
           const meta    = TABS[index]
           const focused = state.index === index
 
           if (route.name === 'post') {
+            if (smartHome) {
+              return <GlassAddButton key={route.key} onPress={handlePost} testID="tab-post-fab" label={ADD_LABEL} />
+            }
             return (
               <BottomBarAddButton
                 key={route.key}
@@ -246,6 +284,7 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
               focused={focused}
               onPress={onPress}
               badgeCount={route.name === 'chat' ? chatUnreadCount : 0}
+              variant={variant}
             />
           )
         })}
@@ -280,6 +319,14 @@ const s = StyleSheet.create({
     paddingHorizontal: 6,
   },
 
+  // Smart home bar: pills fill the bar with a thin inset (prototype .sq-bar-content)
+  barSolid: {
+    alignItems: 'stretch',
+    paddingHorizontal: BottomBarTokens.solidPillInset,
+    paddingVertical: BottomBarTokens.solidPillInset,
+    gap: BottomBarTokens.solidPillGap,
+  },
+
   // ── Regular tab item ──
   tabItem: {
     flex: 1,
@@ -290,6 +337,17 @@ const s = StyleSheet.create({
     paddingTop: 3,
     paddingBottom: 4,
     borderRadius: 14,
+  },
+  tabItemSolid: {
+    height: '100%',
+    paddingTop: 0,
+    paddingBottom: 0,
+    borderRadius: BAR_H / 2,
+  },
+  solidPill: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: BAR_H / 2,
+    backgroundColor: BottomBarTokens.solidPillBg,
   },
   tabItemHovered: {
     backgroundColor: T.primaryBg,
@@ -328,6 +386,9 @@ const s = StyleSheet.create({
   labelActive: {
     fontFamily: FONT_ACT,
     color: T.primary,
+  },
+  labelSolid: {
+    color: BottomBarTokens.solidPillContent,
   },
 
   // Small pill dot at the bottom

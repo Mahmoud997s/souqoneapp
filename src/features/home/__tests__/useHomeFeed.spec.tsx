@@ -1,5 +1,6 @@
 import React from 'react'
 import { AppState } from 'react-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { homeFeedApi } from '../api/homeFeed'
@@ -155,11 +156,44 @@ describe('useHomeFeed', () => {
 })
 
 describe('useHomeFeedConfig', () => {
-  it('is off until the server says on, and off when the call fails', async () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear()
+  })
+
+  it('until the server answers, draws the home it chose last time, but stays off for every call', async () => {
     getConfig.mockResolvedValueOnce({ enabled: true })
+    const first = await renderHook(() => useHomeFeedConfig(), { wrapper })
+    await waitFor(() => expect(first.result.current.enabled).toBe(true))
+    await first.unmount()
+
+    // Next open: the answer is held, so only the phone's copy speaks.
+    client.clear()
+    let answer: (v: { enabled: boolean }) => void = () => {}
+    getConfig.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+    const next = await renderHook(() => useHomeFeedConfig(), { wrapper })
+    await waitFor(() => expect(next.result.current.showNewHome).toBe(true))
+    expect(next.result.current.enabled).toBe(false)
+
+    // The server now says off: the old home, and it is remembered for next time.
+    await act(async () => answer({ enabled: false }))
+    await waitFor(() => expect(next.result.current).toEqual({ enabled: false, isSettled: true, showNewHome: false }))
+    await next.unmount()
+
+    client.clear()
+    getConfig.mockImplementationOnce(() => new Promise(() => {}))
+    const later = await renderHook(() => useHomeFeedConfig(), { wrapper })
+    await waitFor(() => expect(later.result.current.isSettled).toBe(false))
+    expect(later.result.current.showNewHome).toBe(false)
+  })
+
+  it('is off until the server says on, and off when the call fails', async () => {
+    // Hold the answer until after the first look, so "off while waiting" is checked for real.
+    let answer: (v: { enabled: boolean }) => void = () => {}
+    getConfig.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
     const on = await renderHook(() => useHomeFeedConfig(), { wrapper })
-    expect(on.result.current).toEqual({ enabled: false, isSettled: false })
-    await waitFor(() => expect(on.result.current).toEqual({ enabled: true, isSettled: true }))
+    expect(on.result.current).toEqual({ enabled: false, isSettled: false, showNewHome: false })
+    await act(async () => answer({ enabled: true }))
+    await waitFor(() => expect(on.result.current).toEqual({ enabled: true, isSettled: true, showNewHome: true }))
 
     client.clear()
     getConfig.mockRejectedValue(httpError(503))
@@ -195,5 +229,17 @@ describe('useNewAdsCount', () => {
     } finally {
       jest.useRealTimers()
     }
+  })
+})
+
+describe('homeFeedRetry while offline', () => {
+  it('does not retry a network error while offline, and does once online', () => {
+    const { homeFeedRetry } = require('../hooks/useHomeFeed')
+    const { onlineManager: om } = require('@tanstack/react-query')
+    const netErr = Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' })
+    om.setOnline(false)
+    expect(homeFeedRetry(0, netErr)).toBe(false)
+    om.setOnline(true)
+    expect(homeFeedRetry(0, netErr)).toBe(true)
   })
 })

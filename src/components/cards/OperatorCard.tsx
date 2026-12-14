@@ -22,6 +22,10 @@ import { OperatorCardHeader } from './operator/OperatorCardHeader'
 import { OperatorCardChips } from './operator/OperatorCardChips'
 import { OperatorCardActions } from './operator/OperatorCardActions'
 import { buildOperatorChips } from './operator/buildOperatorChips'
+import { OperatorRowCard } from './operator/OperatorRowCard'
+import { useCardDesign } from '../../context/CardDesignContext'
+import { useAuthStore } from '../../store/authStore'
+import { isOwnListing } from '../../utils/isOwnListing'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
@@ -33,6 +37,11 @@ export interface OperatorCardProps {
   ownerActions?: React.ReactNode
   fullWidth?: boolean
   compactBody?: boolean
+  /**
+   * v2 look only: 'strip' is the narrower card of the home's "مشغلين معدات" slider,
+   * with the wage at the start of the buttons row (approved preview, Dec 13).
+   */
+  layout?: 'row' | 'strip'
 }
 
 function getWatermarkIconName(operatorType?: string | null): React.ComponentProps<typeof Ionicons>['name'] {
@@ -100,11 +109,15 @@ function OperatorCardContent({
 
   // Contact & Favorite actions (public mode only)
   const isOwnerMode = Boolean(actionMenu || ownerActions)
+  const userId = useAuthStore((st) => st.user?.id)
+  // Your own ad gets no contact or favorite buttons: the API refuses both for the owner.
+  const showPublicActions = !isOwnerMode && !isOwnListing(item, userId)
   const contact = useListingContact(
     'OPERATOR_LISTING',
     operatorId,
     `/equipment/operators/${operatorId}`,
-    name
+    name,
+    { toastErrors: true }
   )
 
   const fav = useFavoriteToggle('OPERATOR_LISTING', operatorId, Boolean(item.isFavorite), {
@@ -178,7 +191,7 @@ function OperatorCardContent({
         reviewCount={reviewCount}
         actionMenu={actionMenu}
         isFavorite={fav.isFavorite}
-        onToggleFavorite={isOwnerMode ? undefined : handleToggleFavorite}
+        onToggleFavorite={showPublicActions ? handleToggleFavorite : undefined}
         chipsNode={
           <OperatorCardChips
             chips={visibleChips}
@@ -196,7 +209,7 @@ function OperatorCardContent({
         </View>
       )}
 
-      {!isOwnerMode && (
+      {showPublicActions && (
         <OperatorCardActions
           onCall={handleCall}
           onWhatsApp={handleWhatsApp}
@@ -219,9 +232,14 @@ function OperatorCardContent({
  * Unified operator card component serving all contexts (browse, landing, search, my-listings).
  * Strict token-only styling (no hex/rgba literals) with lightweight list performance (no GlassSurface/Svg).
  * The outer component only guards a missing item; the hooks live in OperatorCardContent.
+ * When the card look is 'v2' (smart home flag on) it draws OperatorRowCard instead, so all
+ * five places that show an operator switch together.
  */
 function OperatorCardComponent(props: OperatorCardProps) {
+  // The look is read before the item guard so the hook order never changes.
+  const design = useCardDesign()
   if (!props.item) return null
+  if (design === 'v2') return <OperatorRowCard {...props} />
   return <OperatorCardContent {...props} />
 }
 

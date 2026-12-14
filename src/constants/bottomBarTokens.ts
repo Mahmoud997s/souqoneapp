@@ -92,6 +92,15 @@ export const BottomBarTokens = {
   activePillBg: Colors.paleMint,
   activeIconColor: Colors.primary,
 
+  // ── Smart home tab bar (prototype Dec 12): the selected tab is a solid pill ──
+  // White icon and label sit on primaryStrong, the app's colour for white
+  // content (WCAG AA), with no icon bubble or dot.
+  solidPillBg: Colors.primaryStrong,
+  solidPillContent: Colors.white,
+  /** Space between the bar's edge and the pills, and between two pills. */
+  solidPillInset: 3,
+  solidPillGap: 2,
+
   // ── Animation Timings & Thresholds ──
   animation: {
     /** Labels fade out completely during the first 20% of progress (~60ms in 300ms transition) */

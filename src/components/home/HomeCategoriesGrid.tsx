@@ -19,24 +19,9 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
+import { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
 
-export interface HomeCategoryItem {
-  id: string
-  label: string
-  route: string
-  icon: keyof typeof MaterialCommunityIcons.glyphMap
-  isAction?: boolean
-}
-
-export const HOME_CATEGORIES: HomeCategoryItem[] = [
-  { id: 'cars',      label: 'سيارات',    route: '/cars',                     icon: 'car-sports' },
-  { id: 'services',  label: 'خدمات',     route: '/services',                 icon: 'car-wrench' },
-  { id: 'parts',     label: 'قطع غيار',  route: '/parts',                    icon: 'car-cog' },
-  { id: 'equipment', label: 'معدات',     route: '/equipment',                icon: 'excavator' },
-  { id: 'buses',     label: 'حافلات',    route: '/buses',                    icon: 'bus-side' },
-  { id: 'operators', label: 'المشغلين',  route: '/equipment/operators/browse', icon: 'account-hard-hat' },
-  { id: 'browse',    label: 'تصفح الكل', route: '/(tabs)/search',            icon: 'grid-large', isAction: true },
-]
+export { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window')
 export const CATEGORY_GRID_COLUMNS = 4
@@ -45,19 +30,32 @@ export const CATEGORY_GRID_PADDING_H = 16
 export const CATEGORY_ICON_SIZE = 21
 
 /**
- * Calculates item width so that 4 tiles with gaps and padding fit on any screen width.
+ * Calculates item width so that `columns` tiles (4 on the old home) with gaps and padding
+ * fit on any screen width.
  */
-export function calculateCategoryItemWidth(screenWidth: number = SCREEN_WIDTH): number {
-  const available = screenWidth - (CATEGORY_GRID_PADDING_H * 2) - (CATEGORY_GRID_GAP * (CATEGORY_GRID_COLUMNS - 1))
-  return Math.floor(available / CATEGORY_GRID_COLUMNS)
+export function calculateCategoryItemWidth(
+  screenWidth: number = SCREEN_WIDTH,
+  columns: number = CATEGORY_GRID_COLUMNS,
+): number {
+  const available = screenWidth - (CATEGORY_GRID_PADDING_H * 2) - (CATEGORY_GRID_GAP * (columns - 1))
+  return Math.floor(available / columns)
 }
 
 /**
  * Calculates item height with 10% reduction from width while preserving geometric harmony.
  */
-export function calculateCategoryItemHeight(screenWidth: number = SCREEN_WIDTH): number {
-  return Math.round(calculateCategoryItemWidth(screenWidth) * 0.9)
+export function calculateCategoryItemHeight(
+  screenWidth: number = SCREEN_WIDTH,
+  columns: number = CATEGORY_GRID_COLUMNS,
+): number {
+  return Math.round(calculateCategoryItemWidth(screenWidth, columns) * 0.9)
 }
+
+/**
+ * Height a tile's content needs: padding 5 + 4, icon box 38, gap 3, label 18, border 1 + 1.
+ * A narrower tile (five to a row) is never shorter than this, so nothing is cut.
+ */
+export const CATEGORY_TILE_CONTENT_HEIGHT = 5 + 4 + 38 + 3 + 18 + 2
 
 export function calculateCategoryGridGap(_screenWidth: number = SCREEN_WIDTH): number {
   return CATEGORY_GRID_GAP
@@ -67,18 +65,24 @@ export const CATEGORY_ITEM_WIDTH = calculateCategoryItemWidth(SCREEN_WIDTH)
 export const CATEGORY_ITEM_HEIGHT = calculateCategoryItemHeight(SCREEN_WIDTH)
 export const CATEGORY_ITEM_SIZE = CATEGORY_ITEM_WIDTH
 
-interface CategoryTileProps {
+export interface CategoryTileProps {
   item: HomeCategoryItem
   reducedMotion: boolean
-  onPress: (route: string) => void
+  onPress: (item: HomeCategoryItem) => void
   support?: GlassSupport
+  /** Tile size; the old home's four-to-a-row size when left out. */
+  width?: number
+  height?: number
 }
 
-const CategoryTile = memo(function CategoryTile({
+/** The app's category tile: glass card, icon box and label (old home and smart home). */
+export const CategoryTile = memo(function CategoryTile({
   item,
   reducedMotion,
   onPress,
   support,
+  width = CATEGORY_ITEM_WIDTH,
+  height = CATEGORY_ITEM_HEIGHT,
 }: CategoryTileProps) {
   const pressed = useSharedValue(0)
 
@@ -92,8 +96,8 @@ const CategoryTile = memo(function CategoryTile({
   }, [pressed])
 
   const handlePress = useCallback(() => {
-    onPress(item.route)
-  }, [onPress, item.route])
+    onPress(item)
+  }, [onPress, item])
 
   const animatedCardStyle = useAnimatedStyle(() => {
     if (reducedMotion) return {}
@@ -124,7 +128,7 @@ const CategoryTile = memo(function CategoryTile({
   })
 
   return (
-    <View style={s.itemWrap}>
+    <View style={[s.itemWrap, { width, height }]}>
       <Pressable
         testID={`category-tile-${item.id}`}
         onPress={handlePress}
@@ -135,7 +139,9 @@ const CategoryTile = memo(function CategoryTile({
         hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
         style={s.pressable}
       >
-        <Animated.View style={[s.card, item.isAction && s.actionCard, animatedCardStyle]}>
+        <Animated.View
+          style={[s.card, { width, height, minHeight: height }, item.isAction && s.actionCard, animatedCardStyle]}
+        >
           <GlassSurface
             testID={`category-tile-${item.id}`}
             borderRadius={14}
@@ -184,8 +190,8 @@ export const HomeCategoriesGrid = memo(function HomeCategoriesGrid({
   const hookGlass = useGlassSupport(!supportProp)
   const glass = supportProp ?? hookGlass
 
-  const handleNavigate = useCallback((route: string) => {
-    router.push(route as any)
+  const handleNavigate = useCallback((item: HomeCategoryItem) => {
+    router.push(item.route as any)
   }, [])
 
   const topRowItems = HOME_CATEGORIES.slice(0, 4)

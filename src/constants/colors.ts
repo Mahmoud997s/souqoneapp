@@ -2,6 +2,7 @@ export const Colors = {
   // Official SouqOne Turquoise (#009CB5)
   primary:       '#009CB5', // الفيروزي الرئيسي: لأيقونات الأقسام والعناصر والخلفيات بدون نص أبيض
   primaryStrong: '#007F95', // الفيروزي الغامق: للأزرار والخلفيات الحاملة لنص أو أيقونة بيضاء (WCAG AA 4.70:1)
+  primaryBright: '#12A9C4', // smart home: line drawing of the camera add button (prototype stroke)
   primaryDark:  '#192435', // الكحلي: لخلفية البانر الداكن والبطاقات العميقة
   primaryMid:   '#009CB5', // الفيروزي الرئيسي
   primaryLight: '#009CB5', // الفيروزي الرئيسي
@@ -63,6 +64,10 @@ export const Colors = {
   primarySoft25: 'rgba(0, 156, 181, 0.25)',
   primarySoft28: 'rgba(0, 156, 181, 0.28)', // card quick chat button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
+  primarySoft32: 'rgba(0, 156, 181, 0.32)', // smart home: location pill border (prototype --brand-border)
+  primarySoft22: 'rgba(0, 156, 181, 0.22)', // smart home: glass pill gradient start (operator card "online now")
+  paleMintAlpha55: 'rgba(236, 248, 250, 0.55)', // smart home: glass pill gradient end
+  separatorDot:  '#CBD2D9', // smart home: the "·" between facts on a card line
   primaryHex12:  '#009CB512',
   primaryHex14:  '#009CB514',
   primaryHex15:  '#009CB515',

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { useSyncExternalStore, type ComponentType } from 'react'
 import { AccessibilityInfo, Platform } from 'react-native'
 import type { GlassViewProps } from 'expo-glass-effect'
 
@@ -83,47 +83,70 @@ export function getGlassSupport(reduceTransparencyEnabled: boolean): GlassSuppor
 }
 
 /**
+ * The Reduce Transparency setting, shared by every glass surface on screen: one
+ * read and one listener for the whole app while any surface is mounted, instead
+ * of one per card. A surface that mounts later reads the last known value.
+ */
+const reduceTransparencyListeners = new Set<() => void>()
+let reduceTransparencySubscription: { remove(): void } | null = null
+
+function setReduceTransparency(next: boolean): void {
+  if (cachedReduceTransparency === next) return
+  cachedReduceTransparency = next
+  reduceTransparencyListeners.forEach((listener) => listener())
+}
+
+function subscribeReduceTransparency(listener: () => void): () => void {
+  reduceTransparencyListeners.add(listener)
+  if (reduceTransparencyListeners.size === 1) {
+    reduceTransparencySubscription = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduceTransparency)
+    AccessibilityInfo.isReduceTransparencyEnabled()
+      .then(setReduceTransparency)
+      // Setting unreadable: keep blur (safe default).
+      .catch(() => setReduceTransparency(true))
+  }
+  return () => {
+    reduceTransparencyListeners.delete(listener)
+    if (reduceTransparencyListeners.size === 0) {
+      reduceTransparencySubscription?.remove()
+      reduceTransparencySubscription = null
+    }
+  }
+}
+
+const subscribeNothing = (): (() => void) => () => {}
+
+/** Blur until the setting has been read once. */
+function readReduceTransparency(): boolean {
+  return cachedReduceTransparency ?? true
+}
+
+/**
  * Reactive glass decision for components.
  * Starts from the last known Reduce Transparency setting (blur only on very first read
  * if setting has not yet resolved, then liquid on subsequent mounts if disabled),
- * then follows the setting live. Subscribes only when the binary supports liquid glass.
+ * then follows the setting live. Listens only when the binary supports liquid glass,
+ * through the one shared listener above.
  */
 export function useGlassSupport(enabled: boolean = true): GlassSupport {
   const isLiquidCapable = enabled && resolveNativeGlassSupport().kind === 'liquid'
-  const [reduceTransparency, setReduceTransparency] = useState<boolean>(() => {
-    return cachedReduceTransparency ?? true
-  })
-
-  useEffect(() => {
-    if (!isLiquidCapable) {
-      return
-    }
-    let isMounted = true
-    AccessibilityInfo.isReduceTransparencyEnabled()
-      .then((enabledSetting) => {
-        cachedReduceTransparency = enabledSetting
-        if (isMounted) setReduceTransparency(enabledSetting)
-      })
-      .catch(() => {
-        // Setting unreadable: keep blur (safe default).
-        if (isMounted) setReduceTransparency(true)
-      })
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceTransparencyChanged',
-      (enabledSetting) => {
-        cachedReduceTransparency = enabledSetting
-        setReduceTransparency(enabledSetting)
-      }
-    )
-    return () => {
-      isMounted = false
-      subscription.remove()
-    }
-  }, [isLiquidCapable])
+  const reduceTransparency = useSyncExternalStore(
+    isLiquidCapable ? subscribeReduceTransparency : subscribeNothing,
+    readReduceTransparency,
+  )
 
   if (!enabled) {
     return BLUR_SUPPORT
   }
 
   return getGlassSupport(reduceTransparency)
+}
+
+/** Tests only: forget the shared setting and its listener. */
+export function resetGlassSupportForTests(): void {
+  reduceTransparencySubscription?.remove()
+  reduceTransparencySubscription = null
+  reduceTransparencyListeners.clear()
+  cachedReduceTransparency = null
+  cachedNativeSupport = null
 }

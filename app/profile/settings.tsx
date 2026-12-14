@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
-import { QueryClientContext } from '@tanstack/react-query'
+import { QueryClientContext, QueryClientProvider } from '@tanstack/react-query'
 import { queryClient as appQueryClient } from '../../src/api/queryClient'
 import { Colors } from '../../src/constants/colors'
 import { useAuthStore } from '../../src/store/authStore'
@@ -33,6 +33,9 @@ import {
   saveNotificationPrefs,
 } from '../../src/utils/notificationPrefsStorage'
 import { logWarn } from '../../src/utils/safeLog'
+import { dialogService } from '../../src/store/dialogStore'
+import { useHomeFeedConfig } from '../../src/features/home/hooks/useHomeFeedConfig'
+import { usePersonalization } from '../../src/features/home/hooks/usePersonalization'
 import type { User } from '../../src/types/auth.types'
 import type {
   ProfileContactVisibilityFields,
@@ -170,6 +173,78 @@ const SettingItem = React.memo(function SettingItem({
     </TouchableOpacity>
   )
 })
+
+/**
+ * "الخصوصية" (smart home, phase 4): the "ads based on your interests" switch
+ * and "clear my data", for an account or a guest. Shown only while the new
+ * home is on; with the flag off it reads and sends nothing.
+ */
+function HomePrivacySection() {
+  const { enabled: homeOn } = useHomeFeedConfig()
+  const { personalized, isSaving, isClearing, setPersonalized, clearData } = usePersonalization({ enabled: homeOn })
+  if (!homeOn) return null
+
+  const onToggle = async (next: boolean) => {
+    try {
+      await setPersonalized(next)
+      if (!next) {
+        toastService.show({
+          kind: 'success',
+          title: 'تم إيقاف التخصيص',
+          message: 'مسحنا اهتماماتك المسجّلة. يمكنك تشغيله في أي وقت.',
+        })
+      }
+    } catch {
+      toastService.show({ kind: 'error', title: 'تعذر حفظ الإعداد، حاول مرة أخرى' })
+    }
+  }
+
+  const onClear = () => {
+    dialogService.confirm(
+      'مسح بياناتك؟',
+      'سنمسح سجل بحثك واهتماماتك. حسابك وإعلاناتك لن تتأثر.',
+      async () => {
+        try {
+          await clearData()
+          toastService.show({ kind: 'success', title: 'تم مسح بياناتك' })
+        } catch {
+          toastService.show({ kind: 'error', title: 'تعذر مسح البيانات، حاول مرة أخرى' })
+        }
+      },
+      'مسح',
+      'إلغاء',
+      true
+    )
+  }
+
+  return (
+    <View style={s.sectionWrap} testID="settings-privacy-section">
+      <Text style={s.sectionHeaderTitle}>الخصوصية</Text>
+      <View style={s.cardGroup}>
+        <SettingItem
+          switchTestID="settings-personalization-switch"
+          icon="sparkles-outline"
+          iconColor={Colors.primary}
+          title="إعلانات حسب اهتماماتك"
+          subtitle={personalized ? 'نرتّب الإعلانات حسب ما تتصفحه وتبحث عنه' : 'متوقف. تظهر لك الإعلانات الأحدث أولاً'}
+          hasSwitch
+          switchVal={personalized}
+          switchDisabled={isSaving}
+          onSwitch={onToggle}
+        />
+        <SettingItem
+          testID="settings-clear-my-data"
+          icon="trash-outline"
+          title="امسح بياناتي"
+          subtitle="سجل البحث والاهتمامات فقط"
+          danger
+          onPress={isClearing ? undefined : onClear}
+          isLast
+        />
+      </View>
+    </View>
+  )
+}
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets()
@@ -486,6 +561,11 @@ export default function SettingsScreen() {
             />
           </View>
         </View>
+
+        {/* ── Section 2.5: Privacy (smart home flag only) ── */}
+        <QueryClientProvider client={queryClient}>
+          <HomePrivacySection />
+        </QueryClientProvider>
 
         {/* ── Section 3: App & Legal ── */}
         <View style={s.sectionWrap}>

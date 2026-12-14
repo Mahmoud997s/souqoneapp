@@ -324,3 +324,41 @@ describe('ListingCardBase stage 3 look', () => {
     })
   })
 })
+
+describe('cards pass the press on to the home card motion', () => {
+  it('every button on the large and compact cards reports press in and out', async () => {
+    const { CardPressFeedbackProvider } = require('../../components/ui/cardPressFeedback')
+    const onPressIn = jest.fn()
+    const onPressOut = jest.fn()
+    const wrap = (node: React.ReactElement) => (
+      <CardPressFeedbackProvider value={{ onPressIn, onPressOut }}>{node}</CardPressFeedbackProvider>
+    )
+    const common = {
+      item: baseItem,
+      title: 'تويوتا كامري',
+      priceLabel: '8,500 ر.ع',
+      location: 'مسقط، بوشر',
+      onPress: jest.fn(),
+      pills,
+      displayImages: photos,
+    }
+
+    const large = await render(wrap(<ListingCardBase {...common} fullWidth disableImageSwipe />))
+    await act(async () => {})
+    const ids = ['card-image-static', 'listing-card-details', 'listing-card-share', 'listing-card-favorite', 'listing-card-quick-chat']
+    for (const id of ids) {
+      await fireEvent(large.getByTestId(id), 'pressIn')
+      await fireEvent(large.getByTestId(id), 'pressOut')
+    }
+    expect(onPressIn).toHaveBeenCalledTimes(ids.length)
+    expect(onPressOut).toHaveBeenCalledTimes(ids.length)
+    await large.unmount()
+
+    onPressIn.mockClear()
+    const small = await render(wrap(<ListingCardBase {...common} variant="small" />))
+    await act(async () => {})
+    await fireEvent(small.getByTestId('listing-card-small'), 'pressIn')
+    await fireEvent(small.getByTestId('listing-card-favorite'), 'pressIn')
+    expect(onPressIn).toHaveBeenCalledTimes(2)
+  })
+})

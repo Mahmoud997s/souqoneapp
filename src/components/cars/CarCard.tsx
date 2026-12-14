@@ -2,6 +2,7 @@ import React from 'react'
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
 import {
+  type ListingCardVariant,
   ListingCardBase,
   ListingCardPill,
   ListingCardBadge,
@@ -36,6 +37,10 @@ export interface CarCardProps {
   compactBody?: boolean
   liquidGlass?: boolean
   glassSupport?: GlassSupport
+  /** The home's compact cards (ListingCardCompact). */
+  variant?: ListingCardVariant
+  /** Micro card: a place line under the title. */
+  showLocation?: boolean
 }
 
 const CarCardComponent = ({
@@ -53,6 +58,8 @@ const CarCardComponent = ({
   compactBody = false,
   liquidGlass,
   glassSupport,
+  variant,
+  showLocation,
 }: CarCardProps) => {
   const displayImages = getCardImages(item)
 
@@ -135,6 +142,8 @@ const CarCardComponent = ({
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}
+      variant={variant}
+      showLocation={showLocation}
       shareMessage={`شاهد هذه السيارة المعروضة على سوق ون: ${carName}\nالسعر: ${priceLabel}\n${buildListingShareUrl('LISTING', item.id)}`}
     />
   )

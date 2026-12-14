@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Dimensions,
   Pressable,
-  Platform,
   Share,
   StyleProp,
   ViewStyle,
@@ -15,6 +14,7 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
+import Animated from 'react-native-reanimated'
 import { BlurView } from 'expo-blur'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
@@ -37,8 +37,12 @@ import { isOwnListing } from '../../utils/isOwnListing'
 import { CardImageSwiper, ImageCountBadge, resolveImageBadgeCount } from './CardImageSwiper'
 import { CardQuickChatButton } from './CardQuickChatButton'
 import { VerifiedBadge } from './VerifiedBadge'
+import { CardAvatar } from './CardAvatar'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
+import { ListingCardCompact } from './ListingCardCompact'
+import { useCardPressFeedback } from './cardPressFeedback'
+import { useHeartPulse } from './motion/useHeartPulse'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 /**
@@ -60,6 +64,9 @@ export interface ListingCardBadge {
   iconName?: string
   borderColor?: string
 }
+
+/** 'small' and 'micro' are the home's compact cards (ListingCardCompact); 'standard' is the full card. */
+export type ListingCardVariant = 'standard' | 'small' | 'micro'
 
 export interface ListingCardBaseProps {
   item: UnifiedCardItem
@@ -99,6 +106,10 @@ export interface ListingCardBaseProps {
   glassSupport?: GlassSupport
   initialCardWidth?: number
   style?: StyleProp<ViewStyle>
+  /** The compact home cards: no pills, no share, one badge (approved prototype, Dec 12). */
+  variant?: ListingCardVariant
+  /** Micro card only: a place line under the title (the nearby services strip). */
+  showLocation?: boolean
 }
 
 const PILL_PAD_H = 5
@@ -144,45 +155,6 @@ function CardPillGlassLayer({
         testID={`${testID}-top-highlight`}
         style={s.pillTopHighlight}
       />
-    </View>
-  )
-}
-
-/** The first letter of a name, kept whole when it is a surrogate pair. */
-function firstLetter(name: string): string {
-  const first = Array.from(name.trim())[0]
-  return first ?? ''
-}
-
-interface SellerAvatarProps {
-  name: string
-  uri?: string
-  size: number
-}
-
-/** The seller's photo on a card, or the first letter of the name when there is none. */
-function SellerAvatar({ name, uri, size }: SellerAvatarProps) {
-  const [failed, setFailed] = useState(false)
-  const sizeStyle = { width: size, height: size, borderRadius: size / 2 }
-  const photo = typeof uri === 'string' ? uri.trim() : ''
-  if (photo.length > 0 && !failed) {
-    return (
-      <Image
-        testID="listing-card-seller-photo"
-        source={{ uri: photo }}
-        style={[s.sellerAvatar, sizeStyle]}
-        contentFit="cover"
-        recyclingKey={photo}
-        cachePolicy="memory-disk"
-        onError={() => setFailed(true)}
-      />
-    )
-  }
-  return (
-    <View testID="listing-card-seller-initial" style={[s.sellerAvatar, s.sellerAvatarInitial, sizeStyle]}>
-      <Text style={[s.sellerInitialText, size < 20 && s.sellerInitialTextSmall]}>
-        {firstLetter(name)}
-      </Text>
     </View>
   )
 }
@@ -246,6 +218,7 @@ const ListingCardBaseComponent = ({
   const visiblePills = pills.slice(0, Math.max(0, maxChips))
   const router = useRouter()
   const { user } = useAuthStore()
+  const pressFeedback = useCardPressFeedback()
   const hookGlass = useGlassSupport(Boolean(liquidGlass && !glassSupport))
   const glass = glassSupport ?? hookGlass
   const isOwner = isOwnListing(item, user?.id)
@@ -258,9 +231,11 @@ const ListingCardBaseComponent = ({
     { title }
   )
 
+  const heart = useHeartPulse()
   const handleFavorite = () => {
     if (isOwner) return
     toggleFavorite()
+    heart.pulse(!isFav)
     onFavorite?.(!isFav)
   }
   const [cardWidth, setCardWidth] = useState(() =>
@@ -358,7 +333,8 @@ const ListingCardBaseComponent = ({
             ? s.imageContainerFullWidth
             : s.imageContainerAspect,
         ]}
-        onLayout={handleImageContainerLayout}
+        // Only the swiping photo needs the measured width; a still photo would only redraw the card.
+        onLayout={disableImageSwipe ? undefined : handleImageContainerLayout}
       >
         {hasImage ? (
           <CardImageSwiper
@@ -377,6 +353,7 @@ const ListingCardBaseComponent = ({
           <Pressable
             testID="listing-card-image-placeholder"
             onPress={onPress}
+            {...pressFeedback}
             style={[
               s.imagePlaceholder,
               imageHeight
@@ -447,6 +424,7 @@ const ListingCardBaseComponent = ({
             testID="listing-card-share"
             style={[s.actionBtn, liquidGlass && s.actionBtnGlass]}
             onPress={handleShare}
+            {...pressFeedback}
             activeOpacity={0.8}
           >
             <Ionicons
@@ -460,13 +438,16 @@ const ListingCardBaseComponent = ({
               style={[s.actionBtn, liquidGlass && s.actionBtnGlass]}
               testID="listing-card-favorite"
               onPress={handleFavorite}
+              {...pressFeedback}
               activeOpacity={0.8}
             >
-              <Ionicons
-                name={isFav ? 'heart' : 'heart-outline'}
-                size={16}
-                color={isFav ? Colors.error : liquidGlass ? Colors.primary : Colors.white}
-              />
+              <Animated.View style={heart.style}>
+                <Ionicons
+                  name={isFav ? 'heart' : 'heart-outline'}
+                  size={16}
+                  color={isFav ? Colors.error : liquidGlass ? Colors.primary : Colors.white}
+                />
+              </Animated.View>
             </TouchableOpacity>
           )}
         </View>
@@ -534,6 +515,7 @@ const ListingCardBaseComponent = ({
       <Pressable
         testID="listing-card-details"
         onPress={onPress}
+        {...pressFeedback}
         style={[
           s.cardDetails,
           compactBody && s.cardDetailsCompact,
@@ -593,7 +575,7 @@ const ListingCardBaseComponent = ({
               {showVerifiedAlone && <VerifiedBadge size={11} />}
               {showSeller && (
                 <>
-                  <SellerAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={16} />
+                  <CardAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={16} testIDPrefix="listing-card-seller" />
                   <Text style={s.sellerLineName} numberOfLines={1}>
                     {sellerName}
                   </Text>
@@ -618,7 +600,7 @@ const ListingCardBaseComponent = ({
             >
               {showSeller ? (
                 <View style={s.sellerInfo}>
-                  <SellerAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={24} />
+                  <CardAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={24} testIDPrefix="listing-card-seller" />
                   <View style={s.sellerTextCol}>
                     <View style={s.sellerNameLine}>
                       <Text style={s.sellerName} numberOfLines={1}>
@@ -665,8 +647,19 @@ const ListingCardBaseComponent = ({
   )
 }
 
+/**
+ * Picks the card shape before any hook runs, so each shape keeps its own hook order:
+ * the compact home cards draw ListingCardCompact, everything else the full card.
+ */
+function ListingCardBaseSwitch(props: ListingCardBaseProps) {
+  if (props.variant === 'small' || props.variant === 'micro') {
+    return <ListingCardCompact {...props} variant={props.variant} />
+  }
+  return <ListingCardBaseComponent {...props} />
+}
+
 export const ListingCardBase = React.memo(
-  ListingCardBaseComponent,
+  ListingCardBaseSwitch,
   areListingCardBasePropsEqual
 )
 
@@ -749,20 +742,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   actionBtnGlass: {
-    backgroundColor: CardSystem.glass.actionBtnBg,
-    borderWidth: 1,
-    borderColor: CardSystem.glass.actionBtnBorderColor,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
-        shadowRadius: 2,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+    ...CardSystem.styles.glassActionButton,
   },
   soldOverlay: {
     zIndex: 10,
@@ -1028,26 +1008,6 @@ const s = StyleSheet.create({
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
-  },
-  sellerAvatar: {
-    flexShrink: 0,
-    backgroundColor: Colors.surfaceAlt,
-  },
-  sellerAvatarInitial: {
-    backgroundColor: Colors.paleMint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sellerInitialText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 10,
-    lineHeight: 14,
-    color: Colors.primary,
-  },
-  sellerInitialTextSmall: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 9,
-    lineHeight: 12,
   },
   sellerLine: {
     flexDirection: 'row',
