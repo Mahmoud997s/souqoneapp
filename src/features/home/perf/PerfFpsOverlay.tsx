@@ -6,6 +6,7 @@ import { Colors } from '../../../constants/colors'
 import { FPS_WINDOW_MS, fpsLabel, fpsOf, pushFps } from './fpsWindows'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
+const UI_FAILED_LABEL = 'UI !'
 
 /**
  * Owner-only FPS counter (see perfHudAccess).
@@ -23,24 +24,41 @@ export function PerfFpsOverlay() {
   const uiHistory = useSharedValue<number[]>([])
   const uiFrames = useSharedValue(0)
   const uiStart = useSharedValue(-1)
+  /** Set if the counter's own UI code ever throws: it then stops and shows "UI !". */
+  const uiFailed = useSharedValue(false)
+  // The UI thread runs every frame callback and animation from one queue, and an
+  // error thrown there stops that queue for the whole app (animations freeze).
+  // This counter is a diagnostic, so it must never be the one that throws.
   useFrameCallback((frame) => {
     'worklet'
-    const now = frame.timestamp
-    if (uiStart.value < 0) {
-      uiStart.value = now
-      uiFrames.value = 0
-      return
-    }
-    uiFrames.value += 1
-    const elapsed = now - uiStart.value
-    if (elapsed >= FPS_WINDOW_MS) {
-      uiHistory.value = pushFps(uiHistory.value, fpsOf(uiFrames.value, elapsed))
-      uiStart.value = now
-      uiFrames.value = 0
+    if (uiFailed.value) return
+    try {
+      const now = frame.timestamp
+      if (uiStart.value < 0) {
+        uiStart.value = now
+        uiFrames.value = 0
+        return
+      }
+      uiFrames.value += 1
+      const elapsed = now - uiStart.value
+      if (elapsed >= FPS_WINDOW_MS) {
+        uiHistory.value = pushFps(uiHistory.value, fpsOf(uiFrames.value, elapsed))
+        uiStart.value = now
+        uiFrames.value = 0
+      }
+    } catch {
+      uiFailed.value = true
     }
   })
   const uiProps = useAnimatedProps(() => {
-    const text = fpsLabel('UI', uiHistory.value)
+    let text = UI_FAILED_LABEL
+    if (!uiFailed.value) {
+      try {
+        text = fpsLabel('UI', uiHistory.value)
+      } catch {
+        text = UI_FAILED_LABEL
+      }
+    }
     return { text, defaultValue: text } as never
   })
 
@@ -67,8 +85,10 @@ export function PerfFpsOverlay() {
 
   const reset = useCallback(() => {
     uiHistory.value = []
+    uiFailed.value = false
+    uiStart.value = -1
     setJs([])
-  }, [uiHistory])
+  }, [uiHistory, uiFailed, uiStart])
 
   return (
     <Pressable

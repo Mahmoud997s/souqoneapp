@@ -17,9 +17,15 @@ export function fpsOf(frames: number, elapsedMs: number): number {
   return Math.round((frames * 1000) / elapsedMs)
 }
 
-/** Adds one window's value and keeps only the recent history (newest last). */
-export function pushFps(history: readonly number[], fps: number, max = FPS_HISTORY_WINDOWS): number[] {
+/**
+ * Adds one window's value and keeps only the recent history (newest last).
+ * No default parameters here or in any worklet: on the UI thread a default is
+ * evaluated before the worklet reads its captured values, so a default that names
+ * a module constant throws there (it ran fine in tests on the JS thread).
+ */
+export function pushFps(history: readonly number[], fps: number): number[] {
   'worklet'
+  const max = FPS_HISTORY_WINDOWS
   const next = history.length >= max ? history.slice(history.length - max + 1) : history.slice()
   next.push(fps)
   return next
