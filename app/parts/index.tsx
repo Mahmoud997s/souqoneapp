@@ -1,10 +1,11 @@
-import React, { useCallback, useMemo } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import React, { useCallback, useMemo, useRef } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 
-import { AnimatedHeroHeader } from '../../src/components/ui/AnimatedHeroHeader';
+import { SectionHeader } from '../../src/components/navigation/SectionHeader';
+import { headerContentTop } from '../../src/components/navigation/BrandHeader';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { Colors } from '../../src/constants/colors';
 import { Gradients } from '../../src/constants/gradients';
@@ -24,7 +25,9 @@ import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBa
 export default function PartsLandingScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { scrollHandler, scrollY } = useScrollAwareNav();
+  const scrollRef = useRef<Animated.ScrollView>(null);
+  const scrollTo = useCallback((y: number) => scrollRef.current?.scrollTo({ y, animated: true }), []);
+  const { scrollHandler, scrollY } = useScrollAwareNav({ settleHeaderTo: scrollTo });
   const glassSupport = useGlassSupport();
 
   const handleAddPart = useCallback(() => navigateToPartForm(), []);
@@ -72,41 +75,24 @@ export default function PartsLandingScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar barStyle="dark-content" />
-
-      {/* ═══════════════ ANIMATED STICKY HEADER ═══════════════ */}
-      <AnimatedHeroHeader
+      <SectionHeader
         scrollY={scrollY}
         glassSupport={glassSupport}
         title="ســوق ون لقطع الغيار"
-        titleAccent="قطع أصلية وتجارية وسكراب بأفضل الأسعار"
-        navSearchPlaceholder="ابحث عن قطعة غيار..."
-        onNavSearchPress={handleBrowseAll}
-        heroSearchPlaceholder="عن أي قطعة تبحث؟ (محرك، فحمات، كشاف...)"
-        onHeroSearchPress={handleBrowseAll}
+        subtitle="قطع أصلية وتجارية وسكراب بأفضل الأسعار"
+        searchPlaceholder="عن أي قطعة تبحث؟ (محرك، فحمات، كشاف...)"
+        onSearchPress={handleBrowseAll}
         onBackPress={handleBack}
-        headerIcon="notifications-outline"
-        onHeaderIconPress={handleNotifications}
-        primaryCta={{
-          label: 'أضف قطعة غيار',
-          icon: 'add-circle-outline',
-          onPress: handleAddPart,
-          bgColor: Colors.accent,
-          textColor: Colors.white
-        }}
-        outlineCta={{
-          label: 'تصفح القطع',
-          icon: 'search-outline',
-          onPress: handleBrowseAll,
-        }}
+        onBellPress={handleNotifications}
       />
 
       {/* ═══════════════ MAIN CONTENT ═══════════════ */}
       <Animated.ScrollView
+        ref={scrollRef}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + 106 + Spacing.space5, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingTop: headerContentTop(insets.top), paddingBottom: 100 }}
       >
         <View style={s.content}>
           {(isAllPartsRefetchError || isOriginalRefetchError) && (allParts.length > 0 || originalPartsData.length > 0) && (

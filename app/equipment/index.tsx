@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react'
-import { View, StyleSheet, StatusBar } from 'react-native'
+import React, { useState, useCallback, useRef } from 'react'
+import { View, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated from 'react-native-reanimated'
@@ -10,7 +10,8 @@ import { Spacing } from '../../src/constants/spacing'
 import { useEquipment, useOperatorsInfinite } from '../../src/hooks/useEquipment'
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav'
 import { navigateToEquipmentForm } from '../../src/components/ui/DraftResumePrompt'
-import { AnimatedHeroHeader } from '../../src/components/ui/AnimatedHeroHeader'
+import { SectionHeader } from '../../src/components/navigation/SectionHeader'
+import { headerContentTop } from '../../src/components/navigation/BrandHeader'
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar'
 import { useGlassSupport } from '../../src/components/navigation/glassSupport'
 
@@ -27,7 +28,9 @@ import { scheduleIdleTask } from '../../src/utils/scheduleIdleTask'
 export default function EquipmentLandingScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { scrollHandler, scrollY } = useScrollAwareNav()
+  const scrollRef = useRef<Animated.ScrollView>(null)
+  const scrollTo = useCallback((y: number) => scrollRef.current?.scrollTo({ y, animated: true }), [])
+  const { scrollHandler, scrollY } = useScrollAwareNav({ settleHeaderTo: scrollTo })
   const glassSupport = useGlassSupport()
 
   const handleAddEquip = useCallback(() => navigateToEquipmentForm('push'), [])
@@ -104,42 +107,25 @@ export default function EquipmentLandingScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar barStyle="dark-content" />
-
-      {/* ═══════════════ ANIMATED STICKY HEADER ═══════════════ */}
-      <AnimatedHeroHeader
+      <SectionHeader
         scrollY={scrollY}
         glassSupport={glassSupport}
         title="ســوق ون للمعدات"
-        titleAccent="معدات ثقيلة وخفيفة ومشغلون معتمدون"
-        navSearchPlaceholder="ابحث عن معدة أو مشغل..."
-        onNavSearchPress={handleBrowseAll}
-        heroSearchPlaceholder="عن أي معدة أو مشغل تبحث؟"
-        onHeroSearchPress={handleBrowseAll}
+        subtitle="معدات ثقيلة وخفيفة ومشغلون معتمدون"
+        searchPlaceholder="عن أي معدة أو مشغل تبحث؟"
+        onSearchPress={handleBrowseAll}
         onBackPress={handleBack}
-        headerIcon="notifications-outline"
-        onHeaderIconPress={handleNotifications}
-        primaryCta={{
-          label: 'اعرض معدتك',
-          icon: 'add',
-          onPress: handleAddEquip,
-          bgColor: Colors.whiteAlpha20,
-          textColor: Colors.white,
-        }}
-        outlineCta={{
-          label: 'تصفح المعدات',
-          icon: 'construct-outline',
-          onPress: handleBrowseAll,
-        }}
+        onBellPress={handleNotifications}
       />
 
       {/* ═══════════════ MAIN CONTENT ═══════════════ */}
       <Animated.ScrollView
+        ref={scrollRef}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top + 106 + Spacing.space5,
+          paddingTop: headerContentTop(insets.top),
           paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
         }}
       >

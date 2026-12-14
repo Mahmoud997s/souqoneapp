@@ -2,16 +2,17 @@ import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { StatusBar, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
-import { useAnimatedReaction, useDerivedValue, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
+import { useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated'
 import { Colors } from '../../../constants/colors'
 import { useAuthStore } from '../../../store/authStore'
 import { useGlassSupport } from '../../../components/navigation/glassSupport'
 import { clampUnreadCount, useUnreadNotificationsCount } from '../../../hooks/useProfile'
 import type { HomeCategoryItem } from '../../../constants/homeCategories'
-import { HEADER_FOLLOW_SPRING, foldProgress, headerProgress, motionCeiling, tabsOpen } from '../utils/homeHeaderMotion'
+import { HEADER_TABS_H, foldProgress, headerProgress, tabsOpen } from '../utils/homeHeaderMotion'
 import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
 import { SmartHomeCategoryCard } from './header/SmartHomeCategoryCard'
-import { SmartHomeHeader, headerFullHeight, headerLiveHeight } from './header/SmartHomeHeader'
+import { SmartHomeHeader } from './header/SmartHomeHeader'
+import { headerContentTop, headerLiveHeight, useHeaderMotion } from '../../../components/navigation/BrandHeader'
 import type { HomeFeedLocation } from '../api/homeFeedTypes'
 import { useHomeLocation } from '../location/useHomeLocation'
 import { HomeLocationSheet } from '../location/HomeLocationSheet'
@@ -49,18 +50,15 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
   // The header follows the scroll with a short spring (plan 6.6), straight with reduced motion.
   const scrollY = useSharedValue(0)
   const gridHeight = useSharedValue(0)
-  const motionY = useSharedValue(0)
-  useAnimatedReaction(
-    () => Math.min(Math.max(scrollY.value, 0), motionCeiling(gridHeight.value)),
-    (y) => {
-      motionY.value = reduceMotion ? y : withSpring(y, HEADER_FOLLOW_SPRING)
-    },
-    [reduceMotion],
-  )
+  const motionY = useHeaderMotion(scrollY, gridHeight)
   // The header's live bottom edge, so the new-ads pill stays just under it.
   const insetTop = insets.top
   const headerBottom = useDerivedValue(() =>
-    headerLiveHeight(insetTop, headerProgress(motionY.value).bar, tabsOpen(foldProgress(motionY.value, gridHeight.value))),
+    headerLiveHeight(
+      insetTop,
+      headerProgress(motionY.value).bar,
+      HEADER_TABS_H * tabsOpen(foldProgress(motionY.value, gridHeight.value)),
+    ),
   )
 
   // 14: tapping the home tab while on home goes to the top and refreshes.
@@ -127,7 +125,7 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
         onAddListing={onAddListing}
         onSignIn={onSignIn}
         scrollY={scrollY}
-        topInset={headerFullHeight(insets.top) + 12}
+        topInset={headerContentTop(insets.top)}
         headerBottom={headerBottom}
         settleHeader={!reduceMotion}
         ListTopComponent={grid}

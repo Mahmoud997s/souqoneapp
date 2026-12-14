@@ -1,10 +1,11 @@
-import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import React, { useState, useCallback, useRef } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 
-import { AnimatedHeroHeader } from '../../src/components/ui/AnimatedHeroHeader';
+import { SectionHeader } from '../../src/components/navigation/SectionHeader';
+import { headerContentTop } from '../../src/components/navigation/BrandHeader';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { Colors } from '../../src/constants/colors';
 import { Spacing } from '../../src/constants/spacing';
@@ -27,7 +28,9 @@ import { UnifiedCardItem } from '../../src/types/unified-card.types';
 export default function CarsLandingScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { scrollHandler, scrollY } = useScrollAwareNav();
+  const scrollRef = useRef<Animated.ScrollView>(null);
+  const scrollTo = useCallback((y: number) => scrollRef.current?.scrollTo({ y, animated: true }), []);
+  const { scrollHandler, scrollY } = useScrollAwareNav({ settleHeaderTo: scrollTo });
   const { set, reset } = usePostStore();
   const glassSupport = useGlassSupport();
 
@@ -87,42 +90,25 @@ export default function CarsLandingScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar barStyle="dark-content" />
-
-      {/* ═══════════════ ANIMATED STICKY HEADER ═══════════════ */}
-      <AnimatedHeroHeader
+      <SectionHeader
         scrollY={scrollY}
         glassSupport={glassSupport}
         title="ســوق ون للسيارات"
-        titleAccent="أفضل عروض وإعلانات السيارات"
-        navSearchPlaceholder="ابحث عن سيارة..."
-        onNavSearchPress={handleBrowseAll}
-        heroSearchPlaceholder="عن أي سيارة تبحث؟"
-        onHeroSearchPress={handleBrowseAll}
+        subtitle="أفضل عروض وإعلانات السيارات"
+        searchPlaceholder="عن أي سيارة تبحث؟"
+        onSearchPress={handleBrowseAll}
         onBackPress={handleBack}
-        headerIcon="notifications-outline"
-        onHeaderIconPress={handleNotifications}
-        primaryCta={{
-          label: 'اعرض سيارتك',
-          icon: 'add',
-          onPress: handleAddCar,
-          bgColor: Colors.whiteAlpha20,
-          textColor: Colors.white
-        }}
-        outlineCta={{
-          label: 'تصفح المعارض',
-          icon: 'business-outline',
-          onPress: handleBrowseAll
-        }}
+        onBellPress={handleNotifications}
       />
 
       {/* ═══════════════ MAIN CONTENT ═══════════════ */}
       <Animated.ScrollView
+        ref={scrollRef}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top + 106 + Spacing.space5,
+          paddingTop: headerContentTop(insets.top),
           paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
         }}
       >

@@ -11,7 +11,7 @@ import { GlassFace } from '../../../../components/navigation/GlassFace'
 import type { GlassSupport } from '../../../../components/navigation/glassSupport'
 import { FEED_SIDE_PADDING } from '../rows/HomeFeedRows'
 import { cardOpacity, foldProgress, tileFold } from '../../utils/homeHeaderMotion'
-import { useWorkletFlag } from './SmartHomeHeader'
+import { useWorkletFlag } from '../../../../components/navigation/BrandHeader'
 
 // Prototype `.hc-card` geometry (approved Dec 14).
 const COLUMNS = 3

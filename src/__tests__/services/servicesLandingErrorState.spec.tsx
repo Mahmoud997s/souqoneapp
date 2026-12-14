@@ -24,8 +24,8 @@ jest.mock('../../components/navigation/glassSupport', () => ({
   useGlassSupport: () => ({ isSupported: false }),
 }))
 
-jest.mock('../../components/ui/AnimatedHeroHeader', () => ({
-  AnimatedHeroHeader: () => null,
+jest.mock('../../components/navigation/SectionHeader', () => ({
+  SectionHeader: () => null,
 }))
 
 jest.mock('../../components/services/ServicesCategoriesGrid', () => ({

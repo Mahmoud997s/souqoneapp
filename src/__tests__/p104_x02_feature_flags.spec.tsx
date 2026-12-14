@@ -68,8 +68,8 @@ jest.mock('../components/buses/BusesBottomBar', () => ({
   BusesBottomBar: () => null,
 }))
 
-jest.mock('../components/ui/AnimatedHeroHeader', () => ({
-  AnimatedHeroHeader: ({ title }: { title: string }) => {
+jest.mock('../components/navigation/SectionHeader', () => ({
+  SectionHeader: ({ title }: { title: string }) => {
     const ReactLib = require('react')
     const { Text } = require('react-native')
     return ReactLib.createElement(Text, null, title)

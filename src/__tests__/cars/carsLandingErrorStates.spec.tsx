@@ -10,6 +10,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
   usePathname: () => '/cars',
   useSegments: () => ['cars'],
+  useIsFocused: () => true,
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }))
 
