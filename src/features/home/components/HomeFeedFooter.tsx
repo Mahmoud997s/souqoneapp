@@ -5,6 +5,7 @@ import { SupportHelpButton } from '../../../components/ui/SupportHelpButton'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { CardSystem } from '../../../constants/cardSystem'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
 
 export interface HomeFeedFooterProps {
@@ -19,6 +20,32 @@ export interface HomeFeedFooterProps {
   onSignIn: () => void
 }
 
+/** A page is loading (bottom of the list, or a gap left at the top, P9). */
+export function HomeFeedLoadingBox({ testID }: { testID: string }) {
+  return (
+    <View style={s.box} testID={testID}>
+      <ActivityIndicator color={Colors.primary} />
+    </View>
+  )
+}
+
+/** A page failed: the inline error with its retry. */
+export function HomeFeedRetryBox({ testID, onRetry }: { testID: string; onRetry: () => void }) {
+  return (
+    <View style={s.box} testID={testID}>
+      <Text style={s.text} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+        {HOME_FEED_TEXTS.moreError}
+      </Text>
+      <TouchableOpacity style={s.button} onPress={onRetry} accessibilityRole="button">
+        <Ionicons name="refresh" size={16} color={Colors.primary} />
+        <Text style={s.buttonText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+          {HOME_FEED_TEXTS.retry}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
 /** Bottom of the list (plan 6.1): loading more, inline error, or the end. */
 export function HomeFeedFooter({
   isFetchingMore,
@@ -29,44 +56,28 @@ export function HomeFeedFooter({
   onBackToTop,
   onSignIn,
 }: HomeFeedFooterProps) {
-  if (isFetchingMore) {
-    return (
-      <View style={s.box} testID="home-feed-loading-more">
-        <ActivityIndicator color={Colors.primary} />
-      </View>
-    )
-  }
+  if (isFetchingMore) return <HomeFeedLoadingBox testID="home-feed-loading-more" />
 
   if (isMoreError && guestLimited) {
     return (
       <View style={s.box} testID="home-feed-guest-limit">
-        <Text style={s.text}>{HOME_FEED_TEXTS.guestLimit}</Text>
+        <Text style={s.text} maxFontSizeMultiplier={CardSystem.maxFontScale}>{HOME_FEED_TEXTS.guestLimit}</Text>
         <TouchableOpacity style={s.button} onPress={onSignIn} accessibilityRole="button">
-          <Text style={s.buttonText}>{HOME_FEED_TEXTS.signIn}</Text>
+          <Text style={s.buttonText} maxFontSizeMultiplier={CardSystem.maxFontScale}>{HOME_FEED_TEXTS.signIn}</Text>
         </TouchableOpacity>
       </View>
     )
   }
 
-  if (isMoreError) {
-    return (
-      <View style={s.box} testID="home-feed-more-error">
-        <Text style={s.text}>{HOME_FEED_TEXTS.moreError}</Text>
-        <TouchableOpacity style={s.button} onPress={onRetryMore} accessibilityRole="button">
-          <Ionicons name="refresh" size={16} color={Colors.primary} />
-          <Text style={s.buttonText}>{HOME_FEED_TEXTS.retry}</Text>
-        </TouchableOpacity>
-      </View>
-    )
-  }
+  if (isMoreError) return <HomeFeedRetryBox testID="home-feed-more-error" onRetry={onRetryMore} />
 
   if (isEnd) {
     return (
       <View style={s.box} testID="home-feed-end">
-        <Text style={s.text}>{HOME_FEED_TEXTS.end}</Text>
+        <Text style={s.text} maxFontSizeMultiplier={CardSystem.maxFontScale}>{HOME_FEED_TEXTS.end}</Text>
         <TouchableOpacity style={s.button} onPress={onBackToTop} accessibilityRole="button" testID="home-feed-back-to-top">
           <Ionicons name="arrow-up" size={16} color={Colors.primary} />
-          <Text style={s.buttonText}>{HOME_FEED_TEXTS.backToTop}</Text>
+          <Text style={s.buttonText} maxFontSizeMultiplier={CardSystem.maxFontScale}>{HOME_FEED_TEXTS.backToTop}</Text>
         </TouchableOpacity>
         <SupportHelpButton style={s.support} />
       </View>

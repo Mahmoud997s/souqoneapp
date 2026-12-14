@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../../../store/authStore'
 import { personalizationApi, type PersonalizationState } from '../api/personalization'
+import { forgetHomeFeedSnapshots } from '../utils/homeFeedSnapshot'
 import { homeFeedKeys, homeViewerKey } from './homeFeedKeys'
 
 /**
@@ -12,7 +13,8 @@ import { homeFeedKeys, homeViewerKey } from './homeFeedKeys'
 export function usePersonalization({ enabled }: { enabled: boolean }) {
   const queryClient = useQueryClient()
   const userId = useAuthStore((s) => s.user?.id ?? null)
-  const key = homeFeedKeys.personalization(homeViewerKey(userId))
+  const viewer = homeViewerKey(userId)
+  const key = homeFeedKeys.personalization(viewer)
 
   const query = useQuery({
     queryKey: key,
@@ -22,7 +24,11 @@ export function usePersonalization({ enabled }: { enabled: boolean }) {
     retry: 1,
   })
 
-  const dropFeed = () => queryClient.removeQueries({ queryKey: [...homeFeedKeys.all, 'feed'] })
+  // The pages and the phone's copy of page one (P11) were ranked the old way.
+  const dropFeed = () => {
+    queryClient.removeQueries({ queryKey: [...homeFeedKeys.all, 'feed'] })
+    void forgetHomeFeedSnapshots(viewer)
+  }
 
   const setMutation = useMutation({
     mutationFn: (next: boolean) => personalizationApi.set(next),

@@ -16,6 +16,8 @@ export type HomeRow =
   | { type: 'pair'; key: string; items: [HomeFeedCardItem] | [HomeFeedCardItem, HomeFeedCardItem] }
   | { type: 'strip'; key: string; strip: HomeFeedStripItem['strip'] }
   | { type: 'end'; key: 'end' }
+  /** P9: pages above here were let go to keep memory flat; reaching this row loads them back. */
+  | { type: 'gap'; key: 'gap' }
 
 export type HomeRowType = HomeRow['type']
 
@@ -30,6 +32,11 @@ export interface BuildHomeRowsOptions {
    * section keeps one full-width row per operator.
    */
   groupOperators?: boolean
+  /**
+   * P9: the number of items (page one's) before the pages that were let go.
+   * A gap row stands there, and small cards do not pair across it.
+   */
+  gapAt?: number | null
 }
 
 const KNOWN_ENTITY_TYPES: ReadonlySet<string> = new Set(HOME_FEED_ENTITY_TYPES)
@@ -61,7 +68,7 @@ function isKnownCard(item: HomeFeedItem): item is HomeFeedCardItem {
  */
 export function buildHomeRows(
   items: readonly HomeFeedItem[],
-  { hasMore, removedKeys, groupOperators = false }: BuildHomeRowsOptions,
+  { hasMore, removedKeys, groupOperators = false, gapAt = null }: BuildHomeRowsOptions,
 ): HomeRow[] {
   const rows: HomeRow[] = []
   const seen = new Set<string>()
@@ -76,7 +83,12 @@ export function buildHomeRows(
     }
   }
 
-  for (const item of items) {
+  for (let index = 0; index < items.length; index++) {
+    if (index === gapAt) {
+      flushPending()
+      rows.push({ type: 'gap', key: 'gap' })
+    }
+    const item = items[index]
     if (!item || seen.has(item.key)) continue
     seen.add(item.key)
 
@@ -116,6 +128,11 @@ export function buildHomeRows(
     }
   }
 
+  if (gapAt !== null && gapAt >= items.length) {
+    flushPending()
+    rows.push({ type: 'gap', key: 'gap' })
+  }
+
   if (!hasMore) {
     flushPending()
     if (shownCards > 0) rows.push({ type: 'end', key: 'end' })
@@ -149,7 +166,8 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
       return aKeys.every((k) => aRest[k] === bRest[k]) && sameList(ai, bi)
     }
     case 'end':
-      return b.type === 'end'
+    case 'gap':
+      return b.type === a.type
     default:
       return false
   }

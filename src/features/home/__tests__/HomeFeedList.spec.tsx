@@ -1,4 +1,5 @@
 import React from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { AppState, Text } from 'react-native'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
@@ -105,7 +106,9 @@ async function renderList(over: Partial<React.ComponentProps<typeof HomeFeedList
 const scrollEnd = (el: any) =>
   fireEvent.scroll(el, { nativeEvent: { contentOffset: { y: 700 }, layoutMeasurement: { height: 400 }, contentSize: { height: 1000 } } })
 
-beforeEach(() => {
+beforeEach(async () => {
+  // P11: no copy of page one from an earlier test.
+  await AsyncStorage.clear()
   jest.clearAllMocks()
   // Drop queued once-answers a test left unused, so they never leak into the next.
   getFeed.mockReset()
