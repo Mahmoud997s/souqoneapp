@@ -11,21 +11,9 @@ jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Light: 'light' },
 }))
 
-jest.mock('react-native-svg', () => {
-  const React = require('react')
-  const { View } = require('react-native')
-  const Svg = (props: any) => React.createElement(View, props)
-  return { __esModule: true, default: Svg, Svg, Path: Svg }
-})
-
 // Mock expo-router
 const mockPush = jest.fn()
 let mockTabsFocused = true
-// Smart home flag on for this viewer.
-jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: true, isSettled: true, showNewHome: true }),
-}))
-
 jest.mock('expo-router', () => {
   const React = require('react')
   const { View } = require('react-native')
@@ -153,7 +141,7 @@ function makeProps(overrides?: {
   return { state, navigation, descriptors, insets }
 }
 
-describe('CustomTabBar, smart home bar (prototype Dec 12, plan 5.2)', () => {
+describe('CustomTabBar, the marble bar of the whole app (prototype Dec 14)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockIsLoggedIn = true
@@ -166,22 +154,31 @@ describe('CustomTabBar, smart home bar (prototype Dec 12, plan 5.2)', () => {
     cleanup()
   })
 
-  it('puts the selected tab on a solid pill with a white icon and label, no bubble or dot', async () => {
+  it('puts the selected tab on a marble pill with the glass edge and a white icon and label', async () => {
     const r = await render(<CustomTabBar {...makeProps({ index: 1 })} />)
     const bar = within(r.getByTestId('custom-tab-bar-content'))
-    const pill = StyleSheet.flatten(r.getByTestId('tab-search-solid-pill').props.style)
-    expect(pill.backgroundColor).toBe(BottomBarTokens.solidPillBg)
+    const pill = within(r.getByTestId('tab-search-pill'))
+    const marble = StyleSheet.flatten(pill.getByTestId('tab-search-marble').props.style)
+    expect(marble.height).toBe(BottomBarTokens.pillHeight)
+    expect(marble.borderRadius).toBe(BottomBarTokens.pillHeight / 2)
+    expect(pill.getByTestId('tab-search-marble-edge')).toBeTruthy()
+    // A tab never selected draws no pill at all.
+    expect(r.queryByTestId('tab-index-pill')).toBeNull()
     expect(StyleSheet.flatten(r.getByText('البحث').props.style).color).toBe(Colors.white)
     expect(bar.getByTestId('icon-Ionicons-search').props.color).toBe(Colors.white)
     expect(StyleSheet.flatten(r.getByText('الرئيسية').props.style).color).toBe(Colors.textMuted)
     expect(bar.getByTestId('icon-Ionicons-home-outline').props.color).toBe(Colors.textMuted)
   })
 
-  it('shows the round glass add button with its label, with no camera drawing or picture', async () => {
+  it('shows the round marble add button (42) with a white plus and its label, with no camera drawing or picture', async () => {
     const r = await render(<CustomTabBar {...makeProps({ index: 0 })} />)
     expect(r.getByText('أضف إعلان')).toBeTruthy()
-    const circle = r.getByTestId('tab-post-fab-circle')
-    expect(within(circle).getByTestId('icon-Ionicons-add')).toBeTruthy()
+    const circle = within(r.getByTestId('tab-post-fab-circle'))
+    const marble = StyleSheet.flatten(circle.getByTestId('tab-post-fab-marble').props.style)
+    expect(marble.width).toBe(42)
+    expect(marble.height).toBe(42)
+    expect(circle.getByTestId('tab-post-fab-marble-edge')).toBeTruthy()
+    expect(circle.getByTestId('icon-Ionicons-add').props.color).toBe(Colors.white)
     expect(r.queryByTestId('tab-post-fab-picture')).toBeNull()
     expect(r.queryByTestId('tab-post-fab-drawing')).toBeNull()
     expect(r.queryByTestId('tab-post-fab-face')).toBeNull()
@@ -192,6 +189,16 @@ describe('CustomTabBar, smart home bar (prototype Dec 12, plan 5.2)', () => {
     const r = await render(<CustomTabBar {...makeProps({ index: 0 })} />)
     const backing = StyleSheet.flatten(r.getByTestId('custom-tab-bar-backing').props.style)
     expect(backing.backgroundColor).toBe(SearchBarSurface.backingColor)
+  })
+
+  it('folds into a marble circle with the open tab\'s white icon', async () => {
+    mockNavHidden.value = 1
+    const r = await render(<CustomTabBar {...makeProps({ index: 1 })} />)
+    const folded = within(r.getByTestId('bottom-bar-collapsed-button'))
+    expect(StyleSheet.flatten(folded.getByTestId('bottom-bar-collapsed-marble').props.style).width).toBe(
+      BottomBarTokens.collapsedSize,
+    )
+    expect(folded.getByTestId('icon-Ionicons-search').props.color).toBe(Colors.white)
   })
 
   it('keeps the add flow: logged in opens posting', async () => {
@@ -213,6 +220,6 @@ describe('CustomTabBar, smart home bar (prototype Dec 12, plan 5.2)', () => {
     const r = await render(<CustomTabBar {...props} />)
     await fireEvent.press(r.getByText('البحث'))
     expect(props.navigation.navigate).toHaveBeenCalledWith('search')
-    expect(within(r.getByTestId('chat-tab-badge')).getByText('4')).toBeTruthy()
+    expect(within(r.getByTestId('tab-chat-badge')).getByText('4')).toBeTruthy()
   })
 })

@@ -8,11 +8,6 @@ const mockPush = jest.fn()
 const mockReplace = jest.fn()
 let mockCurrentPathname = '/'
 
-// The tab bar reads the smart home flag; these tests cover today's bar (flag off).
-jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: false, isSettled: true, showNewHome: false }),
-}))
-
 jest.mock('expo-router', () =>
   require('../helpers/mockExpoRouter').createExpoRouterMock({
     router: {
@@ -81,7 +76,7 @@ describe('G2 / K8: Return-to-place redirect propagation', () => {
       }
 
       const { getByLabelText } = await render(<CustomTabBar {...props} />)
-      const fabBtn = getByLabelText('إضافة إعلان')
+      const fabBtn = getByLabelText('أضف إعلان')
 
       fireEvent.press(fabBtn)
 

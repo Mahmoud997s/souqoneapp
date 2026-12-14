@@ -1,27 +1,18 @@
-import React, { useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import React, { useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-  interpolate,
-  Extrapolation,
-} from 'react-native-reanimated';
 
-import { Colors } from '../../constants/colors';
 import { BottomBarTokens } from '../../constants/bottomBarTokens';
 import { BottomBarAddButton } from './BottomBarAddButton';
 import { GlassBottomBarShell } from './GlassBottomBarShell';
 import { type GlassSupport } from './glassSupport';
+import { BottomBarBadge, BottomBarIcon, BottomBarRow, BottomBarTab, type IconFamily } from './BottomBarTab';
 import { useTabDragSelect } from '../../hooks/useTabDragSelect';
+
+export type { IconFamily } from './BottomBarTab';
 
 export const UNIFIED_BOTTOM_BAR_HEIGHT = BottomBarTokens.expandedHeight;
 
-export type IconFamily = 'Ionicons' | 'MaterialCommunityIcons';
+const ADD_LABEL = 'أضف إعلان';
 
 export interface BottomBarTabItem {
   id: string;
@@ -39,177 +30,20 @@ export interface UnifiedBottomBarProps {
   activeTab: string;
   onTabPress: (tab: BottomBarTabItem) => void;
   onPostPress: () => void;
-  activeColor?: string;
-  activeBgColor?: string;
   scrollAware?: boolean;
   glassSupport?: GlassSupport;
 }
 
-function DynamicTabIcon({
-  family = 'Ionicons',
-  name,
-  size,
-  color,
-}: {
-  family?: IconFamily;
-  name: string;
-  size: number;
-  color: string;
-}) {
-  if (family === 'MaterialCommunityIcons') {
-    return <MaterialCommunityIcons name={name as any} size={size} color={color} />;
-  }
-  return <Ionicons name={name as any} size={size} color={color} />;
-}
-
-function TabItem({
-  tab,
-  isActive,
-  onPress,
-  activeColor,
-  activeBgColor,
-}: {
-  tab: BottomBarTabItem;
-  isActive: boolean;
-  onPress: () => void;
-  activeColor: string;
-  activeBgColor: string;
-}) {
-  const iconScale = useSharedValue(isActive ? 1.08 : 1);
-  const activeProgress = useSharedValue(isActive ? 1 : 0);
-
-  React.useEffect(() => {
-    if (isActive) {
-      iconScale.value = withSpring(1.08, { damping: 12, stiffness: 250 });
-      activeProgress.value = withSpring(1, { damping: 14, stiffness: 220 });
-    } else {
-      iconScale.value = withSpring(1, { damping: 14, stiffness: 250 });
-      activeProgress.value = withTiming(0, { duration: 150 });
-    }
-  }, [isActive, iconScale, activeProgress]);
-
-  const animatedIconStyle = useAnimatedStyle(() => ({
-    transform: [
-      { scale: iconScale.value },
-      {
-        translateY: interpolate(
-          activeProgress.value,
-          [0, 1],
-          [0, -1],
-          Extrapolation.CLAMP
-        ),
-      },
-    ],
-  }));
-
-  const animatedBgStyle = useAnimatedStyle(() => ({
-    opacity: activeProgress.value,
-    transform: [
-      {
-        scale: interpolate(
-          activeProgress.value,
-          [0, 1],
-          [0.75, 1],
-          Extrapolation.CLAMP
-        ),
-      },
-    ],
-  }));
-
-  const animatedDotStyle = useAnimatedStyle(() => ({
-    width: interpolate(
-      activeProgress.value,
-      [0, 1],
-      [0, 14],
-      Extrapolation.CLAMP
-    ),
-    opacity: activeProgress.value,
-  }));
-
-  const handlePress = useCallback(() => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
-    iconScale.value = withSpring(0.82, { damping: 8, stiffness: 350 }, () => {
-      iconScale.value = withSpring(1.08, { damping: 12, stiffness: 250 });
-    });
-    onPress();
-  }, [onPress, iconScale]);
-
-  const iconName = isActive
-    ? tab.icon || tab.iconOutline || 'ellipse'
-    : tab.iconOutline || tab.icon || 'ellipse-outline';
-
-  const iconSize = tab.family === 'MaterialCommunityIcons' ? 22 : 21;
-
-  return (
-    <Pressable
-      style={({ pressed, hovered }: any) => [
-        s.tabItem,
-        hovered && s.tabItemHovered,
-        pressed && s.tabItemPressed,
-      ]}
-      onPress={handlePress}
-      hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: isActive }}
-      accessibilityLabel={tab.label}
-    >
-      <View style={s.iconContainer}>
-        <Animated.View
-          style={[
-            s.iconBg,
-            {
-              backgroundColor: activeBgColor,
-              borderColor: activeColor + '30',
-            },
-            animatedBgStyle,
-          ]}
-        />
-        <Animated.View style={animatedIconStyle}>
-          <DynamicTabIcon
-            family={tab.family}
-            name={iconName}
-            size={iconSize}
-            color={isActive ? activeColor : Colors.textMuted}
-          />
-        </Animated.View>
-        {tab.badgeCount != null && tab.badgeCount > 0 && (
-          <View style={s.badge}>
-            <Text style={s.badgeText}>
-              {tab.badgeCount > 99 ? '99+' : tab.badgeCount}
-            </Text>
-          </View>
-        )}
-      </View>
-      {tab.label ? (
-        <Text
-          style={[
-            s.label,
-            isActive && {
-              color: activeColor,
-              fontFamily: 'Almarai_700Bold',
-            },
-          ]}
-          numberOfLines={1}
-        >
-          {tab.label}
-        </Text>
-      ) : null}
-      <Animated.View
-        style={[s.dot, { backgroundColor: activeColor }, animatedDotStyle]}
-      />
-    </Pressable>
-  );
-}
-
+/**
+ * The section pages' bottom bar: the same bar as the main tabs (the shared tab,
+ * add button and shell), with its own tabs and a finger dragged along it
+ * selecting the tab under it.
+ */
 export function UnifiedBottomBar({
   tabs,
   activeTab,
   onTabPress,
   onPostPress,
-  activeColor = Colors.primary,
-  activeBgColor = BottomBarTokens.activePillBg,
   scrollAware = true,
   glassSupport,
 }: UnifiedBottomBarProps) {
@@ -229,63 +63,19 @@ export function UnifiedBottomBar({
     return tabs.find((t) => t.id === effectiveActiveTab) ?? tabs[0];
   }, [tabs, effectiveActiveTab]);
 
-  const collapsedIconName = activeTabItem
-    ? activeTabItem.icon || activeTabItem.iconOutline || 'ellipse'
-    : 'ellipse';
-
-  const collapsedIconSize = activeTabItem?.family === 'MaterialCommunityIcons' ? 24 : 22;
-
   const collapsedIcon = activeTabItem ? (
-    <DynamicTabIcon
+    <BottomBarIcon
       family={activeTabItem.family}
-      name={collapsedIconName}
-      size={collapsedIconSize}
-      color={activeColor}
+      name={activeTabItem.icon || activeTabItem.iconOutline || 'ellipse'}
+      size={BottomBarTokens.collapsedIconSize}
+      onMarble
     />
   ) : undefined;
 
   const collapsedBadge =
     activeTabItem?.badgeCount != null && activeTabItem.badgeCount > 0 ? (
-      <View style={s.badge}>
-        <Text style={s.badgeText}>
-          {activeTabItem.badgeCount > 99 ? '99+' : activeTabItem.badgeCount}
-        </Text>
-      </View>
+      <BottomBarBadge count={activeTabItem.badgeCount} testID="section-collapsed-badge" />
     ) : undefined;
-
-  const content = (
-    <View
-      style={s.bar}
-      onLayout={onBarLayout}
-      {...panHandlers}
-    >
-      {tabs.map((tab) => {
-        if (tab.isPost) {
-          return (
-            <BottomBarAddButton
-              key={tab.id}
-              onPress={onPostPress}
-              isHovered={effectiveActiveTab === tab.id}
-              testID="section-bottom-bar-add-button"
-              accessibilityLabel="إضافة إعلان جديد"
-            />
-          );
-        }
-
-        const isActive = effectiveActiveTab === tab.id;
-        return (
-          <TabItem
-            key={tab.id}
-            tab={tab}
-            isActive={isActive}
-            onPress={() => onTabPress(tab)}
-            activeColor={activeColor}
-            activeBgColor={activeBgColor}
-          />
-        );
-      })}
-    </View>
-  );
 
   return (
     <GlassBottomBarShell
@@ -296,81 +86,34 @@ export function UnifiedBottomBar({
       support={glassSupport}
       testID="unified-bottom-bar"
     >
-      {content}
+      <BottomBarRow onLayout={onBarLayout} {...panHandlers}>
+        {tabs.map((tab) => {
+          if (tab.isPost) {
+            return (
+              <BottomBarAddButton
+                key={tab.id}
+                onPress={onPostPress}
+                hovered={effectiveActiveTab === tab.id}
+                testID="section-bottom-bar-add-button"
+                label={ADD_LABEL}
+              />
+            );
+          }
+          return (
+            <BottomBarTab
+              key={tab.id}
+              testID={`section-tab-${tab.id}`}
+              label={tab.label}
+              icon={tab.icon || tab.iconOutline || 'ellipse'}
+              iconOutline={tab.iconOutline || tab.icon || 'ellipse-outline'}
+              family={tab.family}
+              focused={effectiveActiveTab === tab.id}
+              onPress={() => onTabPress(tab)}
+              badgeCount={tab.badgeCount}
+            />
+          );
+        })}
+      </BottomBarRow>
     </GlassBottomBarShell>
   );
 }
-
-const s = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    height: UNIFIED_BOTTOM_BAR_HEIGHT,
-    alignItems: 'center',
-    paddingHorizontal: 6,
-  },
-  tabItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: UNIFIED_BOTTOM_BAR_HEIGHT,
-    gap: 1,
-    paddingTop: 3,
-    paddingBottom: 4,
-    borderRadius: 14,
-  },
-  tabItemHovered: {
-    backgroundColor: Colors.paleMint,
-  },
-  tabItemPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.96 }],
-  },
-  iconContainer: {
-    width: 36,
-    height: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  iconBg: {
-    position: 'absolute',
-    width: 38,
-    height: 25,
-    borderRadius: 13,
-    borderWidth: 1,
-  },
-  label: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10,
-    lineHeight: 14,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-    paddingTop: 1,
-  },
-  dot: {
-    height: 3,
-    borderRadius: 1.5,
-    marginTop: 1,
-  },
-  badge: {
-    position: 'absolute',
-    top: -2,
-    right: -4,
-    backgroundColor: Colors.dangerBright,
-    minWidth: 14,
-    height: 14,
-    borderRadius: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 3,
-    borderWidth: 1.5,
-    borderColor: Colors.white,
-  },
-  badgeText: {
-    color: Colors.white,
-    fontSize: 8.5,
-    fontFamily: 'Almarai_800ExtraBold',
-    lineHeight: 11,
-  },
-});

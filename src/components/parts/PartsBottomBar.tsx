@@ -9,8 +9,6 @@ export const PartsBottomBar = ({ glassSupport }: { glassSupport?: GlassSupport }
     activeTab,
     handleTabPress,
     handlePostPress,
-    activeColor,
-    activeBgColor,
     scrollAware,
   } = usePartsBottomBar();
 
@@ -20,8 +18,6 @@ export const PartsBottomBar = ({ glassSupport }: { glassSupport?: GlassSupport }
       activeTab={activeTab}
       onTabPress={handleTabPress}
       onPostPress={handlePostPress}
-      activeColor={activeColor}
-      activeBgColor={activeBgColor}
       scrollAware={scrollAware}
       glassSupport={glassSupport}
     />

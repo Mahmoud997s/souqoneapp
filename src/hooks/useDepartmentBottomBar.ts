@@ -4,7 +4,6 @@ import { loginRoute } from '../navigation/listingRoutes';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../store/authStore';
 import { usePostStore } from '../store/postStore';
-import { Colors } from '../constants/colors';
 import { buildFavoritesRoute } from '../utils/favoritesCategoryTabs';
 import { BottomBarTabItem, IconFamily } from '../components/navigation/UnifiedBottomBar';
 import { showDraftResumePrompt, hasMeaningfulPostData, navigateToCarForm, navigateToBusForm, navigateToPartForm, navigateToServiceForm, navigateToEquipmentForm } from '../components/ui/DraftResumePrompt';
@@ -30,8 +29,6 @@ export interface DepartmentBottomBarConfig {
   homeFamily?: IconFamily;
   favoritesTab?: string;
   postRoute?: string;
-  activeColor?: string;
-  activeBgColor?: string;
   onPost?: () => void;
   onHomePress?: () => void;
   scrollAware?: boolean;
@@ -45,8 +42,6 @@ export function useDepartmentBottomBar({
   homeFamily = 'Ionicons',
   favoritesTab,
   postRoute,
-  activeColor = Colors.primary,
-  activeBgColor = Colors.paleMint,
   onPost,
   onHomePress,
   scrollAware = true,
@@ -213,8 +208,6 @@ export function useDepartmentBottomBar({
     setActiveTab,
     handleTabPress,
     handlePostPress,
-    activeColor,
-    activeBgColor,
     scrollAware,
   };
 }
@@ -224,8 +217,6 @@ export function useDepartmentBottomBar({
 export function useCarsBottomBar() {
   return useDepartmentBottomBar({
     category: 'cars',
-    activeColor: Colors.primary,
-    activeBgColor: Colors.paleMint,
     onPost: navigateToCarForm,
     customTabs: [
       { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/cars' },
@@ -241,8 +232,6 @@ export function useCarsBottomBar() {
 export function useServicesBottomBar() {
   return useDepartmentBottomBar({
     category: 'services',
-    activeColor: Colors.primary,
-    activeBgColor: Colors.paleMint,
     onPost: navigateToServiceForm,
     customTabs: [
       { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/services' },
@@ -257,8 +246,6 @@ export function useServicesBottomBar() {
 export function usePartsBottomBar() {
   return useDepartmentBottomBar({
     category: 'parts',
-    activeColor: Colors.primary,
-    activeBgColor: Colors.paleMint,
     onPost: navigateToPartForm,
     customTabs: [
       { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/parts' },
@@ -274,8 +261,6 @@ export function useEquipmentBottomBar() {
   return useDepartmentBottomBar({
     category: 'equipment',
     onPost: navigateToEquipmentForm,
-    activeColor: Colors.primary,
-    activeBgColor: Colors.paleMint,
     customTabs: [
       { id: 'home', label: 'الرئيسية', icon: 'hammer-wrench', iconOutline: 'hammer-wrench', family: 'MaterialCommunityIcons', route: '/equipment' },
       { id: 'browse', label: 'المعدات', icon: 'excavator', iconOutline: 'excavator', family: 'MaterialCommunityIcons', route: '/equipment/browse' },
@@ -289,8 +274,6 @@ export function useEquipmentBottomBar() {
 export function useBusesBottomBar() {
   return useDepartmentBottomBar({
     category: 'buses',
-    activeColor: Colors.primary,
-    activeBgColor: Colors.paleMint,
     onPost: navigateToBusForm,
     customTabs: [
       { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/buses' },

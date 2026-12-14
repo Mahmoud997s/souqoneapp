@@ -4,6 +4,8 @@ import { Colors } from './colors'
 const BLUR_INTENSITY_IOS = 65
 const BLUR_INTENSITY_ANDROID = 45
 const COLLAPSED_RADIUS = 28
+const EXPANDED_HEIGHT = 52
+const CONTENT_INSET = 3
 
 export const CHAT_INPUT_PADDING_TOP = 10
 export const CHAT_INPUT_PADDING_BOTTOM = 10
@@ -24,7 +26,7 @@ export const CHAT_INPUT_BAR_HEIGHT =
  */
 export const BottomBarTokens = {
   // ── Layout Dimensions (Expanded) ──
-  expandedHeight: 52,
+  expandedHeight: EXPANDED_HEIGHT,
   expandedRadius: 26,
   marginHorizontal: 16,
   maxWidth: 480,
@@ -33,11 +35,6 @@ export const BottomBarTokens = {
   collapsedSize: 56,
   collapsedIconSize: 24,
   minTouchTarget: 44, // Meets Apple HIG (>= 44pt) and WCAG standards
-  addButtonSize: 40,
-  addButtonRadius: 13.7,
-  addButtonTopHighlightColor: Colors.whiteAlpha50,
-  addButtonPressedOverlayColor: Colors.scrimDark10,
-  addButtonFaceSheenColors: [Colors.whiteAlpha20, Colors.transparent] as const,
 
   // ── Glass Background Layers ──
   blurIntensity: Platform.OS === 'ios' ? BLUR_INTENSITY_IOS : BLUR_INTENSITY_ANDROID,
@@ -65,41 +62,28 @@ export const BottomBarTokens = {
       elevation: 6,
     },
   }),
-  addButtonShadow: Platform.select({
-    ios: {
-      shadowColor: Colors.primary,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.24,
-      shadowRadius: 12,
-    },
-    android: {
-      elevation: 5,
-    },
-  }),
-  addButtonShadowPressed: Platform.select({
-    ios: {
-      shadowColor: Colors.primary,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.16,
-      shadowRadius: 5,
-    },
-    android: {
-      elevation: 2,
-    },
-  }),
 
-  // ── Active Pill & Tab Item (used by D-167 section bars & D-168 tab bar) ──
-  activePillBg: Colors.paleMint,
-  activeIconColor: Colors.primary,
-
-  // ── Smart home tab bar (prototype Dec 12): the selected tab is a solid pill ──
-  // White icon and label sit on primaryStrong, the app's colour for white
-  // content (WCAG AA), with no icon bubble or dot.
-  solidPillBg: Colors.primaryStrong,
-  solidPillContent: Colors.white,
-  /** Space between the bar's edge and the pills, and between two pills. */
-  solidPillInset: 3,
-  solidPillGap: 2,
+  // ── Bar content and its pieces (prototype Dec 14, `.sq-bar` / `.sq-marble`) ──
+  /** Space between the bar's edge and the pieces, and between two pieces. */
+  contentInset: CONTENT_INSET,
+  contentGap: 2,
+  /** The selected tab's marble pill fills its slot: the bar less its inset. */
+  pillHeight: EXPANDED_HEIGHT - 2 * CONTENT_INSET,
+  tabIconSize: 20,
+  /** The add button's round marble circle, in a 48 x 26 slot under its label's line. */
+  addCircleSize: 42,
+  addSlot: { width: 48, height: 26, circleBottom: 4 },
+  addIconSize: 22,
+  /** White icons and labels on marble; grey for the tabs at rest. */
+  activeContent: Colors.white,
+  inactiveContent: Colors.textMuted,
+  /** The prototype's drop shadow under white content on marble. */
+  glyphShadow: {
+    textShadowColor: 'rgba(0, 70, 75, 0.35)',
+    textShadowOffset: { width: 0, height: 0.5 },
+    textShadowRadius: 1,
+  },
+  badgeBg: Colors.primaryStrong,
 
   // ── Animation Timings & Thresholds ──
   animation: {

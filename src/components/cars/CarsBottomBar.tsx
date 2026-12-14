@@ -9,8 +9,6 @@ export const CarsBottomBar = ({ glassSupport }: { glassSupport?: GlassSupport })
     activeTab,
     handleTabPress,
     handlePostPress,
-    activeColor,
-    activeBgColor,
     scrollAware,
   } = useCarsBottomBar();
 
@@ -20,8 +18,6 @@ export const CarsBottomBar = ({ glassSupport }: { glassSupport?: GlassSupport })
       activeTab={activeTab}
       onTabPress={handleTabPress}
       onPostPress={handlePostPress}
-      activeColor={activeColor}
-      activeBgColor={activeBgColor}
       scrollAware={scrollAware}
       glassSupport={glassSupport}
     />
