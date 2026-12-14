@@ -5,7 +5,6 @@ import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
 import { CategoryCardTokens } from '../../../../constants/topBarTokens'
 import { HOME_CATEGORIES, HOME_GRID_TILES, type HomeCategoryItem, type HomeGridTile } from '../../../../constants/homeCategories'
-import { TopBarGlassSurface } from '../../../../components/ui/TopBarGlassSurface'
 import { BAR_WAVES, BrandFill, ICON_WAVES } from '../../../../components/ui/BrandFill'
 import { GlassFace } from '../../../../components/navigation/GlassFace'
 import type { GlassSupport } from '../../../../components/navigation/glassSupport'
@@ -73,14 +72,12 @@ export function SmartHomeCategoryCard({ motionY, gridHeight, glassSupport, onPre
       }}
       testID="smart-home-category-card"
     >
-      <View style={s.material} pointerEvents="none">
-        <TopBarGlassSurface
-          testID="smart-home-category-card-material"
-          kind="background"
-          borderRadius={CategoryCardTokens.radius}
-          support={glassSupport}
-        />
-      </View>
+      <GlassFace
+        support={glassSupport}
+        preset="onLight"
+        radius={CategoryCardTokens.radius}
+        testID="smart-home-category-card-material"
+      />
       <Folding index={0} fold={fold} style={s.head}>
         <Text style={s.title} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
           اكتشف ما تبحث عنه
@@ -229,17 +226,13 @@ const s = StyleSheet.create({
     marginTop: 2,
     marginBottom: 14,
     marginHorizontal: FEED_SIDE_PADDING,
-    paddingTop: 10,
-    paddingBottom: 11,
-    paddingHorizontal: CARD_PAD_H,
-    borderRadius: CategoryCardTokens.radius,
-    borderWidth: CARD_BORDER,
-    borderColor: CategoryCardTokens.borderColor,
-    boxShadow: CategoryCardTokens.shadow,
+    // The shared glass face draws the 1pt rim inside the card, so the padding keeps room for it.
+    paddingTop: 10 + CARD_BORDER,
+    paddingBottom: 11 + CARD_BORDER,
+    paddingHorizontal: CARD_PAD_H + CARD_BORDER,
   },
-  material: { ...StyleSheet.absoluteFill, borderRadius: CategoryCardTokens.radius, overflow: 'hidden' },
-  head: { height: 17, paddingHorizontal: 2 },
-  title: { ...rtl, fontFamily: 'Almarai_800ExtraBold', fontSize: 14, lineHeight: 15, color: Colors.text },
+  head: { height: 18, paddingHorizontal: 2 },
+  title: { ...rtl, fontFamily: 'Almarai_800ExtraBold', fontSize: 16, lineHeight: 18, color: Colors.text },
   sub: {
     ...rtl,
     marginTop: 1,
@@ -261,8 +254,16 @@ const s = StyleSheet.create({
     textShadowRadius: 1,
   },
   text: { position: 'absolute', start: 42, end: 23 },
-  label: { ...rtl, fontFamily: 'Almarai_800ExtraBold', fontSize: 9, lineHeight: 11, color: Colors.text },
-  tileSub: { ...rtl, marginTop: 3, fontFamily: 'Almarai_400Regular', fontSize: 6.5, lineHeight: 8, color: Colors.textMuted },
+  label: { ...rtl, fontFamily: 'Almarai_800ExtraBold', fontSize: 11, lineHeight: 13, color: Colors.text },
+  tileSub: {
+    ...rtl,
+    marginTop: 3,
+    height: 16,
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 6.5,
+    lineHeight: 8,
+    color: Colors.textMuted,
+  },
   chev: {
     position: 'absolute',
     end: 5,
@@ -276,7 +277,7 @@ const s = StyleSheet.create({
   widePressed: { transform: [{ scale: 0.98 }] },
   wideIn: { ...StyleSheet.absoluteFill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11 },
   wideDivider: { width: 1.5, height: 23, borderRadius: 1, backgroundColor: CategoryCardTokens.wideDividerColor },
-  wideLabel: { ...rtl, fontFamily: 'Almarai_800ExtraBold', fontSize: 9, lineHeight: 11, color: Colors.white },
+  wideLabel: { ...rtl, fontFamily: 'Almarai_800ExtraBold', fontSize: 11, lineHeight: 13, color: Colors.white },
   wideSub: {
     ...rtl,
     marginTop: 2,

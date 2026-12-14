@@ -166,12 +166,10 @@ export const BrandHeaderTokens = {
 
 /**
  * The smart home's categories card (prototype `.hc-card`, approved Dec 14): the
- * header's glass material in a card, glass tiles, and the browse bar in the brand fill.
+ * same glass face as the header buttons and bottom bar, glass tiles, and the browse bar in the brand fill.
  */
 export const CategoryCardTokens = {
   radius: 15,
-  borderColor: Colors.border,
-  shadow: '0px 2px 8px rgba(15, 23, 42, 0.05)',
   /** White glyph on the icon square, with a soft teal shadow under it. */
   glyphShadowColor: 'rgba(0, 70, 75, 0.35)',
   wideSubColor: '#F7FFFF',
