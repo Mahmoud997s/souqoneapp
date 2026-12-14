@@ -80,7 +80,8 @@ describe('settings privacy section (smart home)', () => {
     await fireEvent(ui.getByTestId('settings-personalization-switch'), 'valueChange', false)
     await waitFor(() => expect(api.set).toHaveBeenCalledWith(false))
     await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success', title: 'تم إيقاف التخصيص' })))
-    expect(ui.getByText('متوقف. تظهر لك الإعلانات الأحدث أولاً')).toBeTruthy()
+    // The saved state re-renders on React Query's next notify tick, after the toast; wait for it.
+    expect(await ui.findByText('متوقف. تظهر لك الإعلانات الأحدث أولاً')).toBeTruthy()
   })
 
   it('puts the switch back and shows an error when saving fails', async () => {
@@ -90,7 +91,8 @@ describe('settings privacy section (smart home)', () => {
     await waitFor(() => expect(api.get).toHaveBeenCalled())
     await fireEvent(ui.getByTestId('settings-personalization-switch'), 'valueChange', false)
     await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ kind: 'error' })))
-    expect(ui.getByTestId('settings-personalization-switch').props.value).toBe(true)
+    // The rollback re-renders on React Query's next notify tick, after the toast; wait for it.
+    await waitFor(() => expect(ui.getByTestId('settings-personalization-switch').props.value).toBe(true))
   })
 
   it('clear my data asks first (danger), then clears and confirms', async () => {
