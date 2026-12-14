@@ -10,7 +10,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 import { Colors } from '../../../../constants/colors'
-import { TopBarTokens } from '../../../../constants/topBarTokens'
+import { SearchBarSurface, TopBarTokens } from '../../../../constants/topBarTokens'
 import { AuthLogoDisc } from '../../../../components/auth/AuthLogoDisc'
 import { GlassSurface, type GlassSupport } from '../../../../components/navigation/glassSupport'
 import { NotificationBellBadge } from '../../../../components/ui/NotificationBellBadge'
@@ -80,7 +80,7 @@ export interface SmartHomeHeaderProps {
  * category tabs that open under it once the page grid has folded away. Each
  * tab opens its section's page, like the grid tile it stands for.
  */
-export function SmartHomeHeader({
+export const SmartHomeHeader = React.memo(function SmartHomeHeader({
   motionY,
   gridHeight,
   insetTop,
@@ -215,7 +215,7 @@ export function SmartHomeHeader({
           <GlassSurface
             testID="smart-home-search-glass"
             radiusStyle={barRadiusStyle}
-            washColor={TopBarTokens.iceGlass}
+            washColor={SearchBarSurface.washColor}
             support={glassSupport}
           />
           <Pressable
@@ -236,7 +236,7 @@ export function SmartHomeHeader({
               <GlassSurface
                 testID="smart-home-search-filter-glass"
                 radiusStyle={filterStyle}
-                washColor={TopBarTokens.iceGlass}
+                washColor={SearchBarSurface.washColor}
                 support={glassSupport}
               />
               <Ionicons name="options-outline" size={16} color={Colors.primary} />
@@ -250,7 +250,7 @@ export function SmartHomeHeader({
       </View>
     </Animated.View>
   )
-}
+})
 
 /** A yes/no read on the UI thread (`read` must be a worklet), mirrored to React state only when it flips. */
 export function useWorkletFlag(read: () => boolean, initial: boolean): boolean {
@@ -426,7 +426,7 @@ const s = StyleSheet.create({
     ...TopBarTokens.buttonShadow,
   },
   circleBacking: { backgroundColor: TopBarTokens.iceGlass, borderRadius: TopBarTokens.buttonRadius },
-  iceBacking: { backgroundColor: TopBarTokens.iceGlass },
+  iceBacking: { backgroundColor: SearchBarSurface.backingColor },
   pressed: { transform: [{ scale: 0.94 }] },
   bar: {
     position: 'absolute',

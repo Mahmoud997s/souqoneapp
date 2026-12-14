@@ -1,5 +1,6 @@
-import React, { memo, useMemo } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { memo, useCallback, useMemo } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+import { FlashList } from '@shopify/flash-list'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
 import { CardSystem } from '../../../../constants/cardSystem'
@@ -49,7 +50,7 @@ export const HomePairRow = memo(function HomePairRow({ row }: { row: Extract<Hom
   )
 })
 
-interface SliderSectionProps {
+interface SliderSectionProps<T> {
   testID: string
   /** The row's key, for its impressions. */
   rowKey: string
@@ -59,15 +60,45 @@ interface SliderSectionProps {
   title: string
   /** Next to the title, e.g. how many operators are online now. */
   titleExtra?: React.ReactNode
-  children: React.ReactNode
+  /** The slider's cards, in order. */
+  data: readonly T[]
+  keyOf: (item: T) => string
+  /** Draws one card; kept the same function across renders so reused cells are not redrawn. */
+  renderCard: (item: T) => React.ReactElement
+}
+
+/** The space between two slider cards (the old row's gap). */
+function SliderGap() {
+  return <View style={s.sliderGap} />
 }
 
 /**
  * The home's slider section (prototype "خدمات بالقرب منك", "مختارات سريعة", "مشغلين معدات"):
  * a framed box with an icon, the title and the swipe hint, then one horizontal row of cards.
+ * The row is a recycling list: only the cards near the screen are drawn, and a card
+ * swiped away is reused for the next one instead of being drawn again.
  */
-function HomeSliderSection({ testID, rowKey, impressions, icon, title, titleExtra, children }: SliderSectionProps) {
+function HomeSliderSection<T>({
+  testID,
+  rowKey,
+  impressions,
+  icon,
+  title,
+  titleExtra,
+  data,
+  keyOf,
+  renderCard,
+}: SliderSectionProps<T>) {
   const { cardRef, scrollHandlers } = useSliderImpressions(rowKey, impressions)
+  const renderItem = useCallback(
+    ({ item, index }: { item: T; index: number }) => (
+      <View ref={cardRef(index)} collapsable={false}>
+        {renderCard(item)}
+      </View>
+    ),
+    [cardRef, renderCard],
+  )
+  const keyExtractor = useCallback((item: T) => keyOf(item), [keyOf])
   return (
     <View style={s.sliderRow} testID={testID}>
       <View style={s.slider}>
@@ -81,20 +112,18 @@ function HomeSliderSection({ testID, rowKey, impressions, icon, title, titleExtr
           </View>
           <Text style={s.swipeHint}>{HOME_FEED_TEXTS.swipeHint}</Text>
         </View>
-        <ScrollView
+        <FlashList
           horizontal
+          data={data as T[]}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          ItemSeparatorComponent={SliderGap}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.sliderContent}
           style={s.sliderScroll}
           scrollEventThrottle={16}
           {...scrollHandlers}
-        >
-          {React.Children.map(children, (child, i) => (
-            <View ref={cardRef(i)} collapsable={false}>
-              {child}
-            </View>
-          ))}
-        </ScrollView>
+        />
       </View>
     </View>
   )
@@ -116,6 +145,19 @@ export const HomeStripRow = memo(function HomeStripRow({ row }: { row: Extract<H
     () => strip.items.map((e, position) => ({ entityType: e.entityType, id: e.id, position, source: 'home_strip' })),
     [strip.items],
   )
+  const renderCard = useCallback(
+    (entry: HomeFeedStripEntry) => (
+      <HomeFeedCard
+        entityType={entry.entityType}
+        id={entry.id}
+        card={entry.card}
+        size="micro"
+        showLocation={showLocation}
+        feedSource="home_strip"
+      />
+    ),
+    [showLocation],
+  )
   return (
     <HomeSliderSection
       testID={`home-row-strip-${row.key}`}
@@ -123,25 +165,22 @@ export const HomeStripRow = memo(function HomeStripRow({ row }: { row: Extract<H
       impressions={impressions}
       icon={<Ionicons name={icon.name} size={14} color={icon.color} />}
       title={strip.title}
-    >
-      {strip.items.map((entry) => (
-        <HomeFeedCard
-          key={stripKey(entry)}
-          entityType={entry.entityType}
-          id={entry.id}
-          card={entry.card}
-          size="micro"
-          showLocation={showLocation}
-          feedSource="home_strip"
-        />
-      ))}
-    </HomeSliderSection>
+      data={strip.items}
+      keyOf={stripKey}
+      renderCard={renderCard}
+    />
   )
 })
 
 /** Online is read through the operator mapper, the same field the card's own online pill shows. */
 const onlineCount = (items: readonly HomeFeedCardItem[]) =>
   items.filter((i) => mapHomeCard(i.entityType, i.card)?.isOnline === true).length
+
+const operatorKey = (item: HomeFeedCardItem) => item.key
+
+const renderOperatorCard = (item: HomeFeedCardItem) => (
+  <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" operatorLayout="strip" />
+)
 
 /** "مشغلين معدات": every operator of the mixed home in one slider (approved preview, Dec 13). */
 export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: Extract<HomeRow, { type: 'operators' }> }) {
@@ -167,18 +206,10 @@ export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: E
           </View>
         ) : null
       }
-    >
-      {row.items.map((item) => (
-        <HomeFeedCard
-          key={item.key}
-          entityType={item.entityType}
-          id={item.id}
-          card={item.card}
-          size="large"
-          operatorLayout="strip"
-        />
-      ))}
-    </HomeSliderSection>
+      data={row.items}
+      keyOf={operatorKey}
+      renderCard={renderOperatorCard}
+    />
   )
 })
 
@@ -221,7 +252,8 @@ const s = StyleSheet.create({
   },
   // The cards scroll to the box's edges: the scroll view takes back the box's side padding.
   sliderScroll: { marginHorizontal: -10 },
-  sliderContent: { paddingHorizontal: 10, paddingBottom: 2, gap: SLIDER_GAP, alignItems: 'stretch' },
+  sliderContent: { paddingHorizontal: 10, paddingBottom: 2 },
+  sliderGap: { width: SLIDER_GAP },
   onlinePill: {
     flexDirection: 'row',
     alignItems: 'center',

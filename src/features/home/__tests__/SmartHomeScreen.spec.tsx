@@ -47,7 +47,7 @@ jest.mock('../components/HomeFeedList', () => {
   }
 })
 
-const renderScreen = () => render(<SmartHomeScreen />)
+const renderScreen = () => render(<SmartHomeScreen flagOn waitingForFlag={false} />)
 
 beforeEach(() => {
   mockPush.mockClear()

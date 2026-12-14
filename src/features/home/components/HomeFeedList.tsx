@@ -5,7 +5,7 @@ import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, ty
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
 import { Colors } from '../../../constants/colors'
-import { CardImageParallaxProvider } from '../../../components/ui/motion/CardImageParallax'
+import { CardImageParallaxProvider, ParallaxListCell } from '../../../components/ui/motion/CardImageParallax'
 import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
 import { useHomeFeed } from '../hooks/useHomeFeed'
@@ -49,6 +49,8 @@ export interface HomeFeedListProps {
   section: HomeFeedSection
   /** The server flag. Every call below waits for it (privacy: nothing goes out from the old home). */
   flagOn: boolean
+  /** The server has not answered yet: show the first-open loading shape meanwhile. */
+  waitingForFlag?: boolean
   /** The home is the screen in front (new-listings checks run only then). */
   focused: boolean
   location?: HomeFeedLocationParams
@@ -100,7 +102,7 @@ function renderRow({ item }: { item: HomeRow }) {
  * keeps its scroll · 14 home tab tap: top and refresh.
  */
 export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(function HomeFeedList(
-  { section, flagOn, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor },
+  { section, flagOn, waitingForFlag = false, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor },
   ref,
 ) {
   const ownScrollY = useSharedValue(0)
@@ -227,15 +229,20 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const reduceMotion = useAppReducedMotion()
   const motion = useMemo<HomeMotionValue>(() => ({ tracker, round, reduceMotion }), [tracker, round, reduceMotion])
   const { height: viewportHeight } = useWindowDimensions()
+  // Bumped when the list header changes height (offline bar), which moves every card on screen.
+  const layoutVersion = useSharedValue(0)
+  const onHeaderLayout = useCallback(() => {
+    layoutVersion.value = layoutVersion.value + 1
+  }, [layoutVersion])
   const parallax = useMemo(
-    () => ({ scrollY, viewportHeight, reduceMotion }),
-    [scrollY, viewportHeight, reduceMotion],
+    () => ({ scrollY, viewportHeight, reduceMotion, layoutVersion }),
+    [scrollY, viewportHeight, reduceMotion, layoutVersion],
   )
 
   const guestLimited = !isLoggedIn && feed.errorKind === 'rate_limited'
 
   let emptyComponent: React.ReactElement | null = null
-  if (feed.isInitialLoading) {
+  if (feed.isInitialLoading || (!flagOn && waitingForFlag)) {
     emptyComponent = (
       <Animated.View entering={FadeIn.duration(SKELETON_FADE_MS)}>
         <HomeFeedSkeleton slow={slow} />
@@ -245,11 +252,16 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   else if (feed.isInitialError) emptyComponent = <HomeFeedErrorState kind={feed.errorKind ?? 'server'} onRetry={feed.retry} />
   else if (feed.isEmpty) emptyComponent = <HomeFeedEmptyState section={section} onAddListing={onAddListing} />
 
-  const header = (
-    <View>
-      {ListTopComponent ?? null}
-      {!isOnline && hasRows ? <HomeOfflineBar /> : null}
-    </View>
+  const showOfflineBar = !isOnline && hasRows
+  // Kept as the same element while nothing in it changed, so the list does not redraw its top.
+  const header = useMemo(
+    () => (
+      <View onLayout={onHeaderLayout}>
+        {ListTopComponent ?? null}
+        {showOfflineBar ? <HomeOfflineBar /> : null}
+      </View>
+    ),
+    [ListTopComponent, showOfflineBar, onHeaderLayout],
   )
 
   const footer = hasRows ? (
@@ -298,6 +310,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
               renderItem={renderRow}
               keyExtractor={getHomeRowKey}
               getItemType={getHomeRowType}
+              CellRendererComponent={ParallaxListCell}
               ListHeaderComponent={header}
               ListEmptyComponent={emptyComponent}
               ListFooterComponent={footer}

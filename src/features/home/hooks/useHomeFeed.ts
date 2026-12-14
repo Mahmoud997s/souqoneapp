@@ -12,7 +12,7 @@ import {
   type HomeFeedErrorKind,
 } from '../api/homeFeed'
 import type { HomeFeedLocationParams, HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
-import { buildHomeRows, type HomeRow } from '../utils/buildHomeRows'
+import { buildHomeRows, reuseHomeRows, type HomeRow } from '../utils/buildHomeRows'
 import { homeFeedKeys, homeLocationKey, homeViewerKey } from './homeFeedKeys'
 
 /** A feed session lives 30 idle minutes on the server; the pages here live as long. */
@@ -124,10 +124,16 @@ export function useHomeFeed({ section, location, enabled = false, removedKeys }:
   const lastPage = data?.pages[data.pages.length - 1]
   const firstPage = data?.pages[0]
   const hasMore = Boolean(lastPage?.hasMore && lastPage?.nextCursor)
-  const rows: HomeRow[] = useMemo(
-    () => buildHomeRows(items, { hasMore, removedKeys, groupOperators: section === 'all' }),
-    [items, hasMore, removedKeys, section],
-  )
+  // Rows that did not change keep their object, so a new page draws only its new rows.
+  const lastRows = useRef<HomeRow[]>([])
+  const rows: HomeRow[] = useMemo(() => {
+    const next = reuseHomeRows(
+      lastRows.current,
+      buildHomeRows(items, { hasMore, removedKeys, groupOperators: section === 'all' }),
+    )
+    lastRows.current = next
+    return next
+  }, [items, hasMore, removedKeys, section])
 
   const hasData = Boolean(data && data.pages.length > 0)
   // A lost session that is (or is about to be) restarted shows no error.
