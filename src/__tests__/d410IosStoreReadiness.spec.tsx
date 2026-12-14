@@ -116,6 +116,9 @@ describe('D-410: iOS store-readiness small changes', () => {
       expect(opts).toBeDefined()
       expect(hasArabicAndEnglish(opts?.locationWhenInUsePermission)).toBe(true)
       expect(String(opts?.locationWhenInUsePermission)).not.toMatch(/always/i)
+      // The smart home orders listings by distance, so the reason names it in both languages.
+      expect(String(opts?.locationWhenInUsePermission)).toMatch(/الصفحة الرئيسية/)
+      expect(String(opts?.locationWhenInUsePermission)).toMatch(/home screen/)
       expect(opts?.locationAlwaysAndWhenInUsePermission).toBe(false)
       expect(opts?.locationAlwaysPermission).toBe(false)
       expect(hasArabicAndEnglish(opts?.motionUsagePermission)).toBe(true)
