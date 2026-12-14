@@ -9,8 +9,6 @@ export const EquipmentBottomBar = ({ glassSupport }: { glassSupport?: GlassSuppo
     activeTab,
     handleTabPress,
     handlePostPress,
-    activeColor,
-    activeBgColor,
     scrollAware,
   } = useEquipmentBottomBar();
 
@@ -20,8 +18,6 @@ export const EquipmentBottomBar = ({ glassSupport }: { glassSupport?: GlassSuppo
       activeTab={activeTab}
       onTabPress={handleTabPress}
       onPostPress={handlePostPress}
-      activeColor={activeColor}
-      activeBgColor={activeBgColor}
       scrollAware={scrollAware}
       glassSupport={glassSupport}
     />

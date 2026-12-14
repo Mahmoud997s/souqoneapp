@@ -1,150 +1,108 @@
-import React, { useCallback, useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Colors } from '../../constants/colors';
-import { BottomBarTokens } from '../../constants/bottomBarTokens';
+import React, { memo, useCallback, useEffect } from 'react'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import * as Haptics from 'expo-haptics'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import { Colors } from '../../constants/colors'
+import { BottomBarTokens } from '../../constants/bottomBarTokens'
+import { BrandFill, MARBLE_WAVES } from '../ui/BrandFill'
+import { BottomBarIcon } from './BottomBarTab'
+
+const CIRCLE = BottomBarTokens.addCircleSize
+const SLOT = BottomBarTokens.addSlot
 
 export interface BottomBarAddButtonProps {
-  onPress: () => void;
-  testID: string;
-  accessibilityLabel: string;
-  isHovered?: boolean;
+  onPress: () => void
+  testID: string
+  label: string
+  /** A finger dragging along the bar is over the button: it grows a little. */
+  hovered?: boolean
 }
 
 /**
- * Shared centre add-listing squircle button used by BOTH the Home tab bar
- * (`app/(tabs)/_layout.tsx`) and all section bars (`UnifiedBottomBar.tsx`).
- *
- * Uses two nested views so iOS renders the turquoise-tinted outer shadow cleanly:
- * - OUTER view: backgroundColor (`Colors.primary`), squircle radius, shadow, NO `overflow: 'hidden'`.
- * - INNER view: same squircle radius + `overflow: 'hidden'` clipping ONLY the sheen gradient,
- *   subtle top highlight, and instant pressed darken overlay (10% darker turquoise via scrimDark10).
+ * The "add listing" button of every bottom bar (prototype Dec 14): a still,
+ * round marble glass circle with a thin glass edge and a white plus, above its
+ * label. The circle draws once; only a press or a drag over it moves it.
  */
-export function BottomBarAddButton({
-  onPress,
-  testID,
-  accessibilityLabel,
-  isHovered,
-}: BottomBarAddButtonProps) {
-  const pressScale = useSharedValue(1);
-  const [isPressed, setIsPressed] = useState(false);
+export const BottomBarAddButton = memo(function BottomBarAddButton({ onPress, testID, label, hovered = false }: BottomBarAddButtonProps) {
+  const scale = useSharedValue(1)
 
-  React.useEffect(() => {
-    if (isHovered) {
-      pressScale.value = withSpring(1.08, { damping: 10, stiffness: 300 });
-    } else {
-      pressScale.value = withSpring(1, { damping: 12, stiffness: 250 });
-    }
-  }, [isHovered, pressScale]);
+  useEffect(() => {
+    scale.value = hovered
+      ? withSpring(1.08, { damping: 10, stiffness: 300 })
+      : withSpring(1, { damping: 12, stiffness: 250 })
+  }, [hovered, scale])
 
-  const fabAnimStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pressScale.value }],
-  }));
+  const circleStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }))
 
   const handlePress = useCallback(() => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
-    pressScale.value = withSpring(0.85, { damping: 9, stiffness: 350 }, () => {
-      pressScale.value = withSpring(1, { damping: 12, stiffness: 250 });
-    });
-    onPress();
-  }, [onPress, pressScale]);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    onPress()
+  }, [onPress])
 
   return (
-    <View style={s.slot}>
-      <Pressable
-        onPress={handlePress}
-        onPressIn={() => setIsPressed(true)}
-        onPressOut={() => setIsPressed(false)}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        testID={testID}
-      >
-        <Animated.View style={[s.animWrap, fabAnimStyle]}>
-          {/* OUTER shadow view: NO overflow: 'hidden' so iOS never clips the shadow */}
-          <View
-            testID={`${testID}-shadow`}
-            style={[
-              s.outerShadow,
-              isPressed && s.outerShadowPressed,
-            ]}
+    <Pressable
+      testID={testID}
+      onPress={handlePress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={{ top: 8, bottom: 4, left: 4, right: 4 }}
+      style={({ pressed }) => [s.button, pressed && s.pressed]}
+    >
+      <View style={s.slot}>
+        <Animated.View testID={`${testID}-circle`} pointerEvents="none" style={[s.circle, circleStyle]}>
+          <BrandFill
+            width={CIRCLE}
+            height={CIRCLE}
+            radius={CIRCLE / 2}
+            waves={MARBLE_WAVES}
+            tone="marble"
+            edge="glass"
+            style={s.fill}
+            testID={`${testID}-marble`}
           >
-            {/* INNER face view: clips ONLY the sheen gradient, top highlight, and pressed overlay */}
-            <View testID={`${testID}-face`} style={s.innerFace}>
-              <LinearGradient
-                pointerEvents="none"
-                colors={BottomBarTokens.addButtonFaceSheenColors}
-                locations={[0, 0.55]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 0, y: 1 }}
-                style={StyleSheet.absoluteFill}
-              />
-              <View pointerEvents="none" style={s.topHighlight} />
-              {isPressed && (
-                <View
-                  testID={`${testID}-pressed-overlay`}
-                  pointerEvents="none"
-                  style={s.pressedOverlay}
-                />
-              )}
-              <Ionicons name="add" size={20} color={Colors.white} />
-            </View>
-          </View>
+            <BottomBarIcon name="add" size={BottomBarTokens.addIconSize} onMarble />
+          </BrandFill>
         </Animated.View>
-      </Pressable>
-    </View>
-  );
-}
+      </View>
+      <Text style={s.label} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  )
+})
 
 const s = StyleSheet.create({
-  slot: {
+  button: {
     flex: 1,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    height: BottomBarTokens.expandedHeight,
+    borderRadius: BottomBarTokens.expandedRadius,
   },
-  animWrap: {
-    width: BottomBarTokens.addButtonSize,
-    height: BottomBarTokens.addButtonSize,
-    alignItems: 'center',
-    justifyContent: 'center',
+  pressed: {
+    transform: [{ translateY: 1 }, { scale: 0.92 }],
   },
-  outerShadow: {
-    width: BottomBarTokens.addButtonSize,
-    height: BottomBarTokens.addButtonSize,
-    borderRadius: BottomBarTokens.addButtonRadius,
-    backgroundColor: Colors.primaryStrong,
-    ...BottomBarTokens.addButtonShadow,
+  slot: {
+    width: SLOT.width,
+    height: SLOT.height,
   },
-  outerShadowPressed: {
-    transform: [{ translateY: 1 }],
-    ...BottomBarTokens.addButtonShadowPressed,
+  circle: {
+    position: 'absolute',
+    bottom: SLOT.circleBottom,
+    left: (SLOT.width - CIRCLE) / 2,
+    width: CIRCLE,
+    height: CIRCLE,
   },
-  innerFace: {
-    width: '100%',
-    height: '100%',
-    borderRadius: BottomBarTokens.addButtonRadius,
-    overflow: 'hidden',
+  fill: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topHighlight: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: BottomBarTokens.addButtonRadius,
-    borderTopWidth: 1,
-    borderTopColor: BottomBarTokens.addButtonTopHighlightColor,
+  label: {
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 11,
+    lineHeight: 15,
+    color: Colors.primary,
+    textAlign: 'center',
+    writingDirection: 'rtl',
   },
-  pressedOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: BottomBarTokens.addButtonPressedOverlayColor,
-  },
-});
+})

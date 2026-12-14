@@ -6,11 +6,6 @@ import { BottomBarTokens } from '../../constants/bottomBarTokens'
 
 // Mock expo-router
 const mockPush = jest.fn()
-// The tab bar reads the smart home flag; these tests cover today's bar (flag off).
-jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: false, isSettled: true, showNewHome: false }),
-}))
-
 jest.mock('expo-router', () => {
   const React = require('react')
   const { View } = require('react-native')
@@ -250,13 +245,13 @@ describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
     const props = makeProps({ index: 0 })
     const { getByTestId, queryByTestId, rerender } = await render(<CustomTabBar {...props} />)
 
-    const badge = getByTestId('chat-tab-badge')
+    const badge = getByTestId('tab-chat-badge')
     expect(badge).toBeTruthy()
     expect(within(badge).getByText('3')).toBeTruthy()
 
     mockChatUnreadCount = 0
     await rerender(<CustomTabBar {...props} />)
-    expect(queryByTestId('chat-tab-badge')).toBeNull()
+    expect(queryByTestId('tab-chat-badge')).toBeNull()
   })
 
   it('(g2) badge on the chat tab is rendered when chat tab is focused in collapsed circle when unread > 0', async () => {
@@ -274,7 +269,7 @@ describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
     expect(collapsedScope.getByTestId('icon-Ionicons-chatbubble')).toBeTruthy()
   })
 
-  it('Tooth b & d (D-196): main tab bar renders restored vector add button, pressing it triggers post handler and never navigation.navigate, no 3D image', async () => {
+  it('Tooth b & d (D-196): main tab bar renders the vector add button, pressing it triggers post handler and never navigation.navigate, no 3D image', async () => {
     mockNavHidden.value = 0
     mockIsLoggedIn = true
     const props = makeProps({ index: 0 })
@@ -282,7 +277,7 @@ describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
 
     const postFab = getByTestId('tab-post-fab')
     expect(postFab).toBeTruthy()
-    expect(postFab.props.accessibilityLabel).toBe('إضافة إعلان')
+    expect(postFab.props.accessibilityLabel).toBe('أضف إعلان')
 
     // No 3D image rendered
     expect(queryByTestId('tab-post-fab-image')).toBeNull()

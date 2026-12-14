@@ -9,8 +9,6 @@ export const ServicesBottomBar = ({ glassSupport }: { glassSupport?: GlassSuppor
     activeTab,
     handleTabPress,
     handlePostPress,
-    activeColor,
-    activeBgColor,
     scrollAware,
   } = useServicesBottomBar();
 
@@ -20,8 +18,6 @@ export const ServicesBottomBar = ({ glassSupport }: { glassSupport?: GlassSuppor
       activeTab={activeTab}
       onTabPress={handleTabPress}
       onPostPress={handlePostPress}
-      activeColor={activeColor}
-      activeBgColor={activeBgColor}
       scrollAware={scrollAware}
       glassSupport={glassSupport}
     />

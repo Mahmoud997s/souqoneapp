@@ -286,7 +286,7 @@ describe('UnifiedBottomBar (Task D-167 Stage 2 Adoption)', () => {
     expect(collapsedScope.getByTestId('icon-Ionicons-heart')).toBeTruthy()
   })
 
-  it('Tooth a & d (D-173): section bar renders glossy add button image, pressing it calls onPostPress and never onTabPress, no gradient or old icon', async () => {
+  it('Tooth a & d (D-173): section bar renders the vector add button, pressing it calls onPostPress and never onTabPress, no gradient or old icon', async () => {
     const onTabPressMock = jest.fn()
     const onPostPressMock = jest.fn()
 
@@ -302,7 +302,7 @@ describe('UnifiedBottomBar (Task D-167 Stage 2 Adoption)', () => {
     // Add button rendered
     const addBtn = getByTestId('section-bottom-bar-add-button')
     expect(addBtn).toBeTruthy()
-    expect(addBtn.props.accessibilityLabel).toBe('إضافة إعلان جديد')
+    expect(addBtn.props.accessibilityLabel).toBe('أضف إعلان')
 
     // No 3D image rendered
     expect(queryByTestId('section-bottom-bar-add-button-image')).toBeNull()

@@ -13,11 +13,6 @@ import type { ChatRoom } from '../../types/listing.types'
 
 let mockNavHiddenValue = 0
 
-// The tab bar reads the smart home flag; these tests cover today's bar (flag off).
-jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: false, isSettled: true, showNewHome: false }),
-}))
-
 jest.mock('expo-router', () => {
   const React = require('react')
   const { View } = require('react-native')
@@ -181,7 +176,7 @@ describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
       </QueryClientProvider>
     )
     await waitFor(() => expect(chatApi.getRooms).toHaveBeenCalledTimes(1))
-    expect(view0.queryByTestId('chat-tab-badge')).toBeNull()
+    expect(view0.queryByTestId('tab-chat-badge')).toBeNull()
 
     ;(chatApi.getRooms as jest.Mock).mockResolvedValue({
       data: [makeRoom({ id: 'r1', unreadCount: 3 })],
@@ -192,8 +187,8 @@ describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
         <CustomTabBar {...makeTabBarProps(0)} />
       </QueryClientProvider>
     )
-    await waitFor(() => expect(view3.getByTestId('chat-tab-badge')).toBeTruthy())
-    const badge3 = view3.getByTestId('chat-tab-badge')
+    await waitFor(() => expect(view3.getByTestId('tab-chat-badge')).toBeTruthy())
+    const badge3 = view3.getByTestId('tab-chat-badge')
     const badge3Style = StyleSheet.flatten(badge3.props.style)
     expect(badge3Style.backgroundColor).toBe(Colors.primaryStrong)
     expect(badge3Style.end).toBe(-4)
@@ -210,8 +205,8 @@ describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
         <CustomTabBar {...makeTabBarProps(0)} />
       </QueryClientProvider>
     )
-    await waitFor(() => expect(view105.getByTestId('chat-tab-badge')).toBeTruthy())
-    expect(within(view105.getByTestId('chat-tab-badge')).getByText('99+')).toBeTruthy()
+    await waitFor(() => expect(view105.getByTestId('tab-chat-badge')).toBeTruthy())
+    expect(within(view105.getByTestId('tab-chat-badge')).getByText('99+')).toBeTruthy()
   })
 
   it('4. GlassNavBar defaults to rounded (12) for non-chat screens and supports circle (19 = 38/2) for chat', async () => {

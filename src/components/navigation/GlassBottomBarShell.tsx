@@ -11,8 +11,6 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
 } from 'react-native-reanimated'
-import { Ionicons } from '@expo/vector-icons'
-import { Colors } from '../../constants/colors'
 import { useOptionalNavVisibility } from '../../context/NavVisibilityContext'
 import { useBottomBarLayoutStore } from '../../store/bottomBarLayoutStore'
 import {
@@ -21,7 +19,10 @@ import {
   computeBottomBarGeometry,
 } from '../../constants/bottomBarTokens'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { SearchBarSurface } from '../../constants/topBarTokens'
+import { BrandFill, MARBLE_WAVES } from '../ui/BrandFill'
 import { GlassSurface, useGlassSupport, type GlassSupport } from './glassSupport'
+import { BottomBarIcon } from './BottomBarTab'
 
 /**
  * Hook to detect if the software keyboard is currently visible.
@@ -61,12 +62,6 @@ export interface GlassBottomBarShellProps {
   /** When false, the bar remains statically expanded and never collapses with scroll. Defaults to true. */
   scrollAware?: boolean
   support?: GlassSupport
-  /**
-   * Draw the bar in this surface instead of the plain app glass: a solid backing
-   * under the glass and the glass washed with a colour (the smart home bar takes
-   * the search bar's surface).
-   */
-  surface?: { backingColor: string; washColor: string }
 }
 
 /**
@@ -76,7 +71,8 @@ export interface GlassBottomBarShellProps {
  * Driven by `navHidden` (0 = expanded, 1 = collapsed) from `NavVisibilityContext`.
  * - Expanded: full-width glass pill displaying children.
  * - Collapsing: labels fade out first (~60ms / progress 0..0.2), then width morphs.
- * - Collapsed: 56x56 glass circle anchored at physical bottom-left showing collapsedIcon.
+ * - Drawn in the header search bar's surface (prototype Dec 14): a solid backing under the glass.
+ * - Collapsed: 56x56 marble glass circle anchored at physical bottom-left showing collapsedIcon (white).
  * - Tapping collapsed circle calls `onExpand` or smoothly resets `navHidden.value` to 0.
  * - Hides completely while the software keyboard is visible.
  * - Conforms to Apple HIG (>= 44pt touch target) and full accessibility semantics.
@@ -91,7 +87,6 @@ export function GlassBottomBarShell({
   testID = 'glass-bottom-bar-shell',
   scrollAware = true,
   support,
-  surface,
 }: GlassBottomBarShellProps) {
   const isKeyboardVisible = useBottomBarKeyboardHide()
   const setMeasuredBottomBarTop = useBottomBarLayoutStore((s) => s.setMeasuredBottomBarTop)
@@ -234,17 +229,15 @@ export function GlassBottomBarShell({
       }}
     >
       {/* ── Glass Background (liquid or blur), never faded ── */}
-      {surface ? (
-        <Animated.View
-          testID={`${testID}-backing`}
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { backgroundColor: surface.backingColor }, animatedBackgroundStyle]}
-        />
-      ) : null}
+      <Animated.View
+        testID={`${testID}-backing`}
+        pointerEvents="none"
+        style={[s.backing, animatedBackgroundStyle]}
+      />
       <GlassSurface
         testID={testID}
         radiusStyle={animatedBackgroundStyle}
-        washColor={surface?.washColor}
+        washColor={SearchBarSurface.washColor}
         support={glass}
       />
 
@@ -271,12 +264,18 @@ export function GlassBottomBarShell({
           style={s.collapsedTouchTarget}
           android_ripple={{ color: BottomBarTokens.rippleColor, borderless: true, radius: 28 }}
         >
+          <BrandFill
+            width={BottomBarTokens.collapsedSize}
+            height={BottomBarTokens.collapsedSize}
+            radius={BottomBarTokens.collapsedSize / 2}
+            waves={MARBLE_WAVES}
+            tone="marble"
+            edge="glass"
+            style={s.collapsedFill}
+            testID="bottom-bar-collapsed-marble"
+          />
           {collapsedIcon ?? (
-            <Ionicons
-              name="apps-outline"
-              size={BottomBarTokens.collapsedIconSize}
-              color={Colors.primary}
-            />
+            <BottomBarIcon name="apps-outline" size={BottomBarTokens.collapsedIconSize} onMarble />
           )}
           {badge ? <View style={s.badgeContainer}>{badge}</View> : null}
         </Pressable>
@@ -290,6 +289,10 @@ const s = StyleSheet.create({
     position: 'absolute',
     zIndex: 100,
     ...BottomBarTokens.shadow,
+  },
+  backing: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: SearchBarSurface.backingColor,
   },
   contentLayer: {
     ...StyleSheet.absoluteFill,
@@ -307,6 +310,11 @@ const s = StyleSheet.create({
     minHeight: BottomBarTokens.minTouchTarget,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  collapsedFill: {
+    position: 'absolute',
+    top: 0,
+    start: 0,
   },
   badgeContainer: {
     position: 'absolute',
