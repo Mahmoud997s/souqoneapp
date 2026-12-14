@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useLayoutEffect, useMemo } from 'react'
+import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo } from 'react'
 import { StyleSheet } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -9,12 +9,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
+import { CardPressFeedbackProvider, type CardPressFeedback } from '../../../components/ui/cardPressFeedback'
 import type { EnterTracker } from './homeEnterTracker'
 
 /** Pressed card size (plan 6.6: "الكارت يصغر لـ 0.965"). */
 export const PRESS_SCALE = 0.965
-/** A finger that moves this far is scrolling, not pressing. */
-const PRESS_SLOP = 8
 const PRESS_IN = { duration: 140, easing: Easing.out(Easing.quad) }
 /** The card comes back with a quick spring, as the prototype's spring-fast. */
 const PRESS_OUT_SPRING = { damping: 14, stiffness: 320, mass: 0.6 }
@@ -36,23 +35,33 @@ const HomeMotionContext = createContext<HomeMotionValue | null>(null)
 export const HomeMotionProvider = HomeMotionContext.Provider
 
 /**
- * One home card's motion (plan 6.6): it enters once per round with a rise and
+ * One home card's motion (plan 6.6): it enters once per new card with a rise and
  * fade, staggered with the cards around it, and shrinks to PRESS_SCALE under the
- * finger, coming back with a spring. The touch is only watched, never taken, so
- * the card's own buttons and the list's scroll work as before. With reduced
- * motion the card fades in and does not shrink.
+ * finger, coming back with a spring. The card's own buttons report the press
+ * (useCardPressFeedback), and the card itself takes a touch no button took, so
+ * no gesture watches every touch while the list scrolls; a scroll that takes the
+ * touch ends the press as before. With reduced motion the card fades in and does
+ * not shrink.
+ *
+ * The list recycles this view for another card: the old card's animations stop
+ * there and the new card starts from rest.
  */
 export function HomeCardMotion({ motionKey, children }: { motionKey: string; children: React.ReactNode }) {
   const motion = useContext(HomeMotionContext)
   const reduceMotion = Boolean(motion?.reduceMotion)
   const entered = useSharedValue(motion && !motion.tracker.has(motionKey) ? 0 : 1)
   const scale = useSharedValue(1)
-  const touchX = useSharedValue(0)
-  const touchY = useSharedValue(0)
 
   const round = motion?.round
   useLayoutEffect(() => {
-    if (!motion) return
+    // A recycled view may still be running the last card's press or entry.
+    cancelAnimation(scale)
+    scale.value = 1
+    cancelAnimation(entered)
+    if (!motion) {
+      entered.value = 1
+      return
+    }
     const delay = motion.tracker.claim(motionKey)
     if (delay === null) {
       entered.value = 1
@@ -64,34 +73,19 @@ export function HomeCardMotion({ motionKey, children }: { motionKey: string; chi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [motionKey, round])
 
-  const press = useMemo(
+  const press = useMemo<CardPressFeedback>(
     () =>
-      Gesture.Manual()
-        .enabled(!reduceMotion)
-        .shouldCancelWhenOutside(false)
-        .onTouchesDown((e) => {
-          const t = e.changedTouches[0]
-          if (!t) return
-          touchX.value = t.absoluteX
-          touchY.value = t.absoluteY
-          scale.value = withTiming(PRESS_SCALE, PRESS_IN)
-        })
-        .onTouchesMove((e) => {
-          const t = e.changedTouches[0]
-          if (!t) return
-          if (Math.abs(t.absoluteX - touchX.value) > PRESS_SLOP || Math.abs(t.absoluteY - touchY.value) > PRESS_SLOP) {
-            scale.value = withSpring(1, PRESS_OUT_SPRING)
-          }
-        })
-        .onTouchesUp((_e, manager) => {
-          scale.value = withSpring(1, PRESS_OUT_SPRING)
-          manager.fail()
-        })
-        .onTouchesCancelled((_e, manager) => {
-          scale.value = withSpring(1, PRESS_OUT_SPRING)
-          manager.fail()
-        }),
-    [reduceMotion, scale, touchX, touchY],
+      reduceMotion
+        ? {}
+        : {
+            onPressIn: () => {
+              scale.value = withTiming(PRESS_SCALE, PRESS_IN)
+            },
+            onPressOut: () => {
+              scale.value = withSpring(1, PRESS_OUT_SPRING)
+            },
+          },
+    [reduceMotion, scale],
   )
 
   const style = useAnimatedStyle(() => {
@@ -107,12 +101,26 @@ export function HomeCardMotion({ motionKey, children }: { motionKey: string; chi
     }
   })
 
+  // A touch on a part of the card that is not a button (a badge, the border) still
+  // shrinks it, as before, and does nothing else. Buttons answer first, so this
+  // only takes touches no button took; the list's scroll takes it back as usual.
+  const onStartShouldSetResponder = useCallback(() => !reduceMotion, [reduceMotion])
+  const onResponderTerminationRequest = useCallback(() => true, [])
+
   return (
-    <GestureDetector gesture={press}>
-      <Animated.View style={[s.fill, style]} testID={`home-card-motion-${motionKey}`}>
+    <CardPressFeedbackProvider value={press}>
+      <Animated.View
+        style={[s.fill, style]}
+        testID={`home-card-motion-${motionKey}`}
+        onStartShouldSetResponder={onStartShouldSetResponder}
+        onResponderGrant={press.onPressIn}
+        onResponderRelease={press.onPressOut}
+        onResponderTerminate={press.onPressOut}
+        onResponderTerminationRequest={onResponderTerminationRequest}
+      >
         {children}
       </Animated.View>
-    </GestureDetector>
+    </CardPressFeedbackProvider>
   )
 }
 

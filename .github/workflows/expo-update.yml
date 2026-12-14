@@ -31,10 +31,15 @@ jobs:
         run: npm install -g eas-cli
 
       - name: Create .env file for build
+        env:
+          PERF_HUD_USERS: ${{ vars.PERF_HUD_USERS }}
         run: |
           echo "EXPO_PUBLIC_API_URL=https://caroneapi-production-255b.up.railway.app/api/v1" >> .env
           echo "EXPO_PUBLIC_SOCKET_URL=https://caroneapi-production-255b.up.railway.app" >> .env
           echo "EXPO_PUBLIC_CLOUDINARY_CLOUD=dityoyp85" >> .env
+          # Owner-only FPS counter on the new home: account ids from the repository
+          # variable PERF_HUD_USERS (comma separated). Unset = counter never mounted.
+          echo "EXPO_PUBLIC_PERF_HUD_USERS=${PERF_HUD_USERS}" >> .env
 
       - name: Publish Update
         env:

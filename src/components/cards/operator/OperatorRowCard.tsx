@@ -24,6 +24,7 @@ import { CardAvatar } from '../../ui/CardAvatar'
 import { CardMintShine } from '../../ui/CardMintShine'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
 import { useHeartPulse } from '../../ui/motion/useHeartPulse'
+import { useCardPressFeedback } from '../../ui/cardPressFeedback'
 import { buildOperatorChips } from './buildOperatorChips'
 import type { OperatorCardProps } from '../OperatorCard'
 
@@ -60,6 +61,7 @@ export function OperatorRowCard({
   layout = 'row',
 }: OperatorCardProps) {
   const isStrip = layout === 'strip'
+  const pressFeedback = useCardPressFeedback()
   const operatorId = String(item.id || '')
   const name = item.sellerName || item.title || 'مشغل في سوق ون'
   const avatarUrl = item.profileImageUrl || item.sellerAvatarUrl
@@ -147,6 +149,7 @@ export function OperatorRowCard({
     <TouchableOpacity
       style={[s.card, isStrip ? s.cardStrip : fullWidth ? s.cardFull : s.cardFixed]}
       onPress={onPress}
+      {...pressFeedback}
       activeOpacity={0.88}
       accessibilityRole="button"
       accessibilityLabel={`${name}، ${wilaya}، ${priceA11y}`}
@@ -160,6 +163,7 @@ export function OperatorRowCard({
               testID="operator-row-favorite"
               style={CardSystem.styles.glassActionButton}
               onPress={stop(toggleFavorite)}
+              {...pressFeedback}
               activeOpacity={0.8}
               hitSlop={9}
               accessibilityRole="button"
@@ -255,6 +259,7 @@ export function OperatorRowCard({
                 testID="operator-row-call"
                 style={[s.callBtn, isStrip && s.actionBtnStrip]}
                 onPress={stop(contact.call)}
+                {...pressFeedback}
                 activeOpacity={0.8}
                 hitSlop={5}
                 accessibilityRole="button"
@@ -270,6 +275,7 @@ export function OperatorRowCard({
                     testID="operator-row-whatsapp"
                     style={[s.softBtn, isStrip && s.actionBtnStrip]}
                     onPress={stop(contact.whatsApp)}
+                    {...pressFeedback}
                     activeOpacity={0.8}
                     hitSlop={5}
                     accessibilityRole="button"
@@ -284,6 +290,7 @@ export function OperatorRowCard({
                     testID="operator-row-chat"
                     style={[s.softBtn, isStrip && s.actionBtnStrip]}
                     onPress={stop(contact.chat)}
+                    {...pressFeedback}
                     activeOpacity={0.8}
                     hitSlop={5}
                     accessibilityRole="button"

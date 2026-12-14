@@ -14,6 +14,7 @@ import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
 import type { ContactEntityType } from '../../hooks/listing-detail/useListingContact'
 import { detailRoute } from '../../navigation/listingRoutes'
 import { CardMintShine } from './CardMintShine'
+import { useCardPressFeedback } from './cardPressFeedback'
 
 export const CARD_QUICK_CHAT_LABEL = 'محادثة سريعة'
 
@@ -34,6 +35,7 @@ export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButto
   const { requireAuth } = useRequireAuth()
   const { startChat } = useStartChat(entityType, entityId, { toastErrors: true })
   const [busy, setBusy] = useState(false)
+  const pressFeedback = useCardPressFeedback()
   const busyRef = useRef(false)
 
   const handlePress = useCallback(
@@ -61,6 +63,7 @@ export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButto
         accessibilityLabel={CARD_QUICK_CHAT_LABEL}
         accessibilityState={{ busy }}
         onPress={handlePress}
+        {...pressFeedback}
         disabled={busy}
         activeOpacity={0.8}
         hitSlop={6}

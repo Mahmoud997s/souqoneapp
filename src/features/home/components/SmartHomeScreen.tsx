@@ -12,6 +12,8 @@ import { HEADER_FOLLOW_SPRING, foldProgress, headerProgress, motionCeiling, tabs
 import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
 import { SmartHomeCategoryGrid } from './header/SmartHomeCategoryGrid'
 import { SmartHomeHeader, headerFullHeight, headerLiveHeight } from './header/SmartHomeHeader'
+import { PerfFpsOverlay } from '../perf/PerfFpsOverlay'
+import { canShowPerfHud } from '../perf/perfHudAccess'
 
 /**
  * The new home, shown only when the server flag is on for this viewer: the
@@ -31,6 +33,7 @@ export interface SmartHomeScreenProps {
 export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps) {
   const insets = useSafeAreaInsets()
   const user = useAuthStore((s) => s.user)
+  const showPerfHud = canShowPerfHud(user?.id, flagOn)
   const focused = useIsFocused()
   const glassSupport = useGlassSupport()
   const reduceMotion = useReducedMotion()
@@ -132,6 +135,7 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
         onChatPress={onChat}
         onBellPress={onBell}
       />
+      {showPerfHud ? <PerfFpsOverlay /> : null}
     </View>
   )
 }
