@@ -1,8 +1,10 @@
 import React from 'react'
-import { fireEvent, render } from '@testing-library/react-native'
+import { act, fireEvent, render } from '@testing-library/react-native'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SmartHomeScreen } from '../components/SmartHomeScreen'
 import { headerFullHeight, headerRowTop } from '../components/header/SmartHomeHeader'
 import { useAuthStore } from '../../../store/authStore'
+import { useHomeLocationStore } from '../location/homeLocationStore'
 
 const mockPush = jest.fn()
 const mockListProps: { current: any } = { current: null }
@@ -10,6 +12,7 @@ const mockListProps: { current: any } = { current: null }
 jest.mock('expo-router', () => ({
   router: { push: (...a: unknown[]) => mockPush(...a) },
   useIsFocused: () => true,
+  usePathname: () => '/',
   useNavigation: () => ({ addListener: () => () => {}, isFocused: () => true }),
 }))
 
@@ -47,10 +50,37 @@ jest.mock('../components/HomeFeedList', () => {
   }
 })
 
-const renderScreen = () => render(<SmartHomeScreen flagOn waitingForFlag={false} />)
+const mockLocation = {
+  getForegroundPermissionsAsync: jest.fn(),
+  requestForegroundPermissionsAsync: jest.fn(),
+  getLastKnownPositionAsync: jest.fn(),
+  getCurrentPositionAsync: jest.fn(),
+}
+jest.mock('expo-location', () => ({
+  Accuracy: { Low: 2 },
+  getForegroundPermissionsAsync: (...a: unknown[]) => mockLocation.getForegroundPermissionsAsync(...a),
+  requestForegroundPermissionsAsync: (...a: unknown[]) => mockLocation.requestForegroundPermissionsAsync(...a),
+  getLastKnownPositionAsync: (...a: unknown[]) => mockLocation.getLastKnownPositionAsync(...a),
+  getCurrentPositionAsync: (...a: unknown[]) => mockLocation.getCurrentPositionAsync(...a),
+}))
+
+jest.mock('../../../api/locations', () => ({
+  locationsApi: {
+    getGovernorates: jest.fn(async () => [{ id: 1, nameAr: 'مسقط', nameEn: 'Muscat' }]),
+    getWilayas: jest.fn(async () => [{ id: 7, nameAr: 'السيب', nameEn: 'Seeb' }]),
+  },
+}))
+
+let queryClient: QueryClient
+const withQuery = (ui: React.ReactElement) => <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+const renderScreen = () => render(withQuery(<SmartHomeScreen flagOn waitingForFlag={false} />))
 
 beforeEach(() => {
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   mockPush.mockClear()
+  for (const fn of Object.values(mockLocation)) fn.mockReset()
+  mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ status: 'undetermined', canAskAgain: true })
+  useHomeLocationStore.setState({ choice: { kind: 'none' }, introSeen: true, hydrated: false })
   useAuthStore.setState({ isLoggedIn: false, user: null } as any)
 })
 
@@ -133,5 +163,66 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
       expect(tab.props.accessibilityState?.selected).toBeUndefined()
     }
     expect(ui.queryByTestId('smart-home-tab-indicator')).toBeNull()
+  })
+})
+
+describe('SmartHomeScreen place (plan D15, G5)', () => {
+  it('holds the feed until the saved place and the permission are known, then asks once', async () => {
+    let resolvePermission: (v: unknown) => void = () => {}
+    mockLocation.getForegroundPermissionsAsync.mockReturnValue(new Promise((r) => (resolvePermission = r)))
+    const ui = await renderScreen()
+    expect(mockListProps.current.flagOn).toBe(false)
+    expect(mockListProps.current.waitingForFlag).toBe(true)
+    await act(async () => resolvePermission({ status: 'undetermined', canAskAgain: true }))
+    expect(mockListProps.current.flagOn).toBe(true)
+    expect(mockListProps.current.waitingForFlag).toBe(false)
+    expect(mockListProps.current.location).toBeUndefined()
+    expect(ui.queryByTestId('home-location-sheet')).toBeNull()
+  })
+
+  it('sends a picked wilaya with the feed and shows it in the pill', async () => {
+    useHomeLocationStore.setState({
+      choice: { kind: 'manual', wilayaId: 7, wilayaName: 'السيب', governorateId: 1, governorateName: 'مسقط' },
+      introSeen: true,
+      hydrated: true,
+    })
+    const ui = await renderScreen()
+    await act(async () => {})
+    expect(mockListProps.current.location).toEqual({ wilayaId: 7 })
+    expect(ui.getByText('السيب، مسقط')).toBeTruthy()
+  })
+
+  it('shows the server place (the profile governorate) when nothing was picked', async () => {
+    const ui = await renderScreen()
+    await act(async () => {})
+    await act(async () =>
+      mockListProps.current.onServerLocation({
+        source: 'profile',
+        governorateId: 3,
+        governorateName: 'ظفار',
+        wilayaId: null,
+        wilayaName: null,
+      }),
+    )
+    expect(ui.getByText('ظفار')).toBeTruthy()
+  })
+
+  it('opens the chooser from the header pill', async () => {
+    const ui = await renderScreen()
+    await act(async () => {})
+    await fireEvent.press(ui.getByTestId('smart-home-location-pill'))
+    expect(ui.getByTestId('home-location-chooser')).toBeTruthy()
+  })
+
+  it('with the flag off reads no permission, asks nothing and opens no sheet (privacy, as on the old home)', async () => {
+    useHomeLocationStore.setState({ choice: { kind: 'none' }, introSeen: false, hydrated: false })
+    const ui = await render(withQuery(<SmartHomeScreen flagOn={false} waitingForFlag={false} />))
+    await act(async () => {})
+    expect(mockLocation.getForegroundPermissionsAsync).not.toHaveBeenCalled()
+    expect(mockLocation.requestForegroundPermissionsAsync).not.toHaveBeenCalled()
+    expect(mockLocation.getLastKnownPositionAsync).not.toHaveBeenCalled()
+    expect(useHomeLocationStore.getState().hydrated).toBe(false)
+    expect(mockListProps.current.location).toBeUndefined()
+    expect(ui.queryByTestId('home-location-sheet')).toBeNull()
   })
 })

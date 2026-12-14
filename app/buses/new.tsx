@@ -32,6 +32,8 @@ import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { Stepper } from '../../src/components/ui/Stepper'
 import { toastService } from '../../src/store/toastStore'
+import { forgetOwnNewListing, rememberOwnNewListing } from '../../src/features/home/store/ownNewListingStore'
+import { useAuthStore } from '../../src/store/authStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { uploadsApi } from '../../src/api/uploads'
 import { busesApi } from '../../src/api/buses'
@@ -303,6 +305,8 @@ export default function NewBusListingScreen() {
         {
           onSuccess: async () => {
             submitLockRef.current = false
+            // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+            forgetOwnNewListing(editListingId)
             let imagesSuccess = true
             try {
               await reconcileEditSectionImages({
@@ -372,6 +376,10 @@ export default function NewBusListingScreen() {
             }
           }
 
+          // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
+          rememberOwnNewListing('BUS', res, useAuthStore.getState().user?.id, {
+            images: imagesSuccess ? newImageUrls : [],
+          })
           void invalidateBusListingQueries(queryClient, targetId || undefined)
           reset()
           setPublishSuccess({

@@ -28,6 +28,8 @@ import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { Stepper } from '../../src/components/ui/Stepper'
 import { toastService } from '../../src/store/toastStore'
+import { forgetOwnNewListing, rememberOwnNewListing } from '../../src/features/home/store/ownNewListingStore'
+import { useAuthStore } from '../../src/store/authStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { uploadsApi } from '../../src/api/uploads'
 import { servicesApi } from '../../src/api/services'
@@ -358,6 +360,8 @@ export default function NewServiceListingScreen() {
         {
           onSuccess: async () => {
             submitLockRef.current = false
+            // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+            forgetOwnNewListing(formData.editListingId)
             let imagesSuccess = true
             try {
               await reconcileEditSectionImages({
@@ -404,6 +408,8 @@ export default function NewServiceListingScreen() {
           submitLockRef.current = false
           const rawId = res?.data?.id ?? res?.id
           const serviceId = rawId ? String(rawId) : ''
+          // G3: the new listing goes on top of the owner's home for this session.
+          rememberOwnNewListing('SERVICE', res, useAuthStore.getState().user?.id)
           if (serviceId) {
             void invalidateServiceListingQueries(queryClient, serviceId)
           } else {

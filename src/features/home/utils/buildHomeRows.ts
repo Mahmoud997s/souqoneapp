@@ -11,11 +11,15 @@ import {
  */
 export type HomeRow =
   | { type: 'large'; key: string; item: HomeFeedCardItem }
+  /** G3: the listing the user just published, on top of their own home. */
+  | { type: 'own'; key: string; item: HomeFeedCardItem }
   | { type: 'operator'; key: string; item: HomeFeedCardItem }
   | { type: 'operators'; key: string; items: HomeFeedCardItem[] }
   | { type: 'pair'; key: string; items: [HomeFeedCardItem] | [HomeFeedCardItem, HomeFeedCardItem] }
   | { type: 'strip'; key: string; strip: HomeFeedStripItem['strip'] }
   | { type: 'end'; key: 'end' }
+  /** P9: pages above here were let go to keep memory flat; reaching this row loads them back. */
+  | { type: 'gap'; key: 'gap' }
 
 export type HomeRowType = HomeRow['type']
 
@@ -30,6 +34,16 @@ export interface BuildHomeRowsOptions {
    * section keeps one full-width row per operator.
    */
   groupOperators?: boolean
+  /**
+   * P9: the number of items (page one's) before the pages that were let go.
+   * A gap row stands there, and small cards do not pair across it.
+   */
+  gapAt?: number | null
+  /**
+   * G3: the user's own new listing. It goes first, and the feed's own copy of it
+   * (once the server has it) is left out, so it shows once.
+   */
+  own?: HomeFeedCardItem | null
 }
 
 const KNOWN_ENTITY_TYPES: ReadonlySet<string> = new Set(HOME_FEED_ENTITY_TYPES)
@@ -61,13 +75,20 @@ function isKnownCard(item: HomeFeedItem): item is HomeFeedCardItem {
  */
 export function buildHomeRows(
   items: readonly HomeFeedItem[],
-  { hasMore, removedKeys, groupOperators = false }: BuildHomeRowsOptions,
+  { hasMore, removedKeys, groupOperators = false, gapAt = null, own = null }: BuildHomeRowsOptions,
 ): HomeRow[] {
   const rows: HomeRow[] = []
   const seen = new Set<string>()
+  const ownKey = own && !removedKeys?.has(own.key) ? own.key : null
   let pendingSmall: HomeFeedCardItem | null = null
   let operatorsRow: Extract<HomeRow, { type: 'operators' }> | null = null
   let shownCards = 0
+
+  if (own && ownKey) {
+    seen.add(ownKey)
+    rows.push({ type: 'own', key: `own:${ownKey}`, item: own })
+    shownCards++
+  }
 
   const flushPending = () => {
     if (pendingSmall) {
@@ -76,7 +97,12 @@ export function buildHomeRows(
     }
   }
 
-  for (const item of items) {
+  for (let index = 0; index < items.length; index++) {
+    if (index === gapAt) {
+      flushPending()
+      rows.push({ type: 'gap', key: 'gap' })
+    }
+    const item = items[index]
     if (!item || seen.has(item.key)) continue
     seen.add(item.key)
 
@@ -85,6 +111,7 @@ export function buildHomeRows(
         (e) =>
           KNOWN_ENTITY_TYPES.has(e.entityType) &&
           e.entityType !== 'OPERATOR' &&
+          `${e.entityType}:${e.id}` !== ownKey &&
           !removedKeys?.has(`${e.entityType}:${e.id}`),
       )
       if (entries.length === 0) continue
@@ -116,6 +143,11 @@ export function buildHomeRows(
     }
   }
 
+  if (gapAt !== null && gapAt >= items.length) {
+    flushPending()
+    rows.push({ type: 'gap', key: 'gap' })
+  }
+
   if (!hasMore) {
     flushPending()
     if (shownCards > 0) rows.push({ type: 'end', key: 'end' })
@@ -140,6 +172,9 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
     case 'operators':
     case 'pair':
       return b.type === a.type && sameList<HomeFeedCardItem>(a.items, b.items)
+    case 'own':
+      // Built fresh from the store each time: the same listing and card is the same row.
+      return b.type === 'own' && a.item.key === b.item.key && a.item.card === b.item.card
     case 'strip': {
       if (b.type !== 'strip') return false
       const { items: ai, ...aRest } = a.strip
@@ -149,7 +184,8 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
       return aKeys.every((k) => aRest[k] === bRest[k]) && sameList(ai, bi)
     }
     case 'end':
-      return b.type === 'end'
+    case 'gap':
+      return b.type === a.type
     default:
       return false
   }

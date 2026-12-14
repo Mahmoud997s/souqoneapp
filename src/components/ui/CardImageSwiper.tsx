@@ -53,7 +53,19 @@ export interface CardImageSwiperProps {
   shade?: React.ReactNode
   /** Distance of the dots from the bottom edge (default 10). */
   dotsBottom?: number
+  /**
+   * The card reads its title, price and place from one place, so the photo tap
+   * area is left out of VoiceOver (plan G6).
+   */
+  hiddenFromAccessibility?: boolean
 }
+
+const HIDDEN_FROM_ACCESSIBILITY = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const
+
+const NOT_HIDDEN = {} as const
 
 interface StaticCardImageProps {
   primaryUri?: string
@@ -63,6 +75,7 @@ interface StaticCardImageProps {
   onPress?: () => void
   style?: StyleProp<ViewStyle>
   shade?: React.ReactNode
+  hiddenFromAccessibility?: boolean
 }
 
 /**
@@ -90,7 +103,7 @@ export function ImageCountBadge({
   return (
     <View style={[styles.imageCountBadge, style]} testID="card-image-count-badge">
       <Ionicons name="images-outline" size={11} color={Colors.white} />
-      <Text style={styles.imageCountText}>{formatNumberWestern(count)}</Text>
+      <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={styles.imageCountText}>{formatNumberWestern(count)}</Text>
     </View>
   )
 }
@@ -103,6 +116,7 @@ function StaticCardImage({
   onPress,
   style,
   shade,
+  hiddenFromAccessibility,
 }: StaticCardImageProps) {
   const pressFeedback = useCardPressFeedback()
   return (
@@ -111,6 +125,7 @@ function StaticCardImage({
       {...pressFeedback}
       style={[styles.container, containerHeightStyle, style]}
       testID={disableImageSwipe ? 'card-image-static' : 'card-image-single'}
+      {...(hiddenFromAccessibility ? HIDDEN_FROM_ACCESSIBILITY : NOT_HIDDEN)}
     >
       <Image
         source={{ uri: primaryUri }}
@@ -138,6 +153,7 @@ interface SwipeableCardImagesProps {
   style?: StyleProp<ViewStyle>
   shade?: React.ReactNode
   dotsBottom?: number
+  hiddenFromAccessibility?: boolean
 }
 
 function SwipeableCardImages({
@@ -152,6 +168,7 @@ function SwipeableCardImages({
   style,
   shade,
   dotsBottom,
+  hiddenFromAccessibility,
 }: SwipeableCardImagesProps) {
   const { panGesture, animatedTrackStyle, activeIndex } = useGestureSwiper({
     count,
@@ -180,7 +197,11 @@ function SwipeableCardImages({
 
   return (
     <GestureDetector gesture={composedGesture}>
-      <View style={[styles.container, containerHeightStyle, style]} testID="card-image-swipeable">
+      <View
+        style={[styles.container, containerHeightStyle, style]}
+        testID="card-image-swipeable"
+        {...(hiddenFromAccessibility ? HIDDEN_FROM_ACCESSIBILITY : NOT_HIDDEN)}
+      >
         <Animated.View style={[styles.track, animatedTrackStyle]}>
           {images.map((img, i) => {
             const isMountedNeighbour = Math.abs(i - activeIndex) <= 1
@@ -263,6 +284,7 @@ export function CardImageSwiper({
   style,
   shade,
   dotsBottom,
+  hiddenFromAccessibility,
 }: CardImageSwiperProps) {
   const swipeCount = images.length
   const resolvedBadgeCount = resolveImageBadgeCount(images, imageCount, hideImageCountBadge)
@@ -284,6 +306,7 @@ export function CardImageSwiper({
         onPress={onPress}
         style={style}
         shade={shade}
+        hiddenFromAccessibility={hiddenFromAccessibility}
       />
     )
   }
@@ -302,6 +325,7 @@ export function CardImageSwiper({
       style={style}
       shade={shade}
       dotsBottom={dotsBottom}
+      hiddenFromAccessibility={hiddenFromAccessibility}
     />
   )
 }

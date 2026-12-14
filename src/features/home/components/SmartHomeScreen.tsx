@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { StatusBar, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
@@ -12,6 +12,10 @@ import { HEADER_FOLLOW_SPRING, foldProgress, headerProgress, motionCeiling, tabs
 import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
 import { SmartHomeCategoryGrid } from './header/SmartHomeCategoryGrid'
 import { SmartHomeHeader, headerFullHeight, headerLiveHeight } from './header/SmartHomeHeader'
+import type { HomeFeedLocation } from '../api/homeFeedTypes'
+import { useHomeLocation } from '../location/useHomeLocation'
+import { HomeLocationSheet } from '../location/HomeLocationSheet'
+import { useHomeLocationStore } from '../location/homeLocationStore'
 
 /**
  * The new home, shown only when the server flag is on for this viewer: the
@@ -36,6 +40,11 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
   const reduceMotion = useReducedMotion()
   const unread = clampUnreadCount(useUnreadNotificationsCount())
   const listRef = useRef<HomeFeedListHandle>(null)
+
+  // D15, G5: the home's one place. The feed waits for it (no second fetch once GPS answers).
+  const [serverLocation, setServerLocation] = useState<HomeFeedLocation | null>(null)
+  const place = useHomeLocation({ enabled: flagOn, serverLocation })
+  const pickedWilayaId = useHomeLocationStore((st) => (st.choice.kind === 'manual' ? st.choice.wilayaId : null))
 
   // The header follows the scroll with a short spring (plan 6.6), straight with reduced motion.
   const scrollY = useSharedValue(0)
@@ -109,8 +118,10 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
       <HomeFeedList
         ref={listRef}
         section="all"
-        flagOn={flagOn}
-        waitingForFlag={waitingForFlag}
+        flagOn={flagOn && place.ready}
+        waitingForFlag={waitingForFlag || (flagOn && !place.ready)}
+        location={place.params}
+        onServerLocation={setServerLocation}
         focused={focused}
         onAddListing={onAddListing}
         onSignIn={onSignIn}
@@ -131,6 +142,19 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
         onSearchPress={onSearch}
         onChatPress={onChat}
         onBellPress={onBell}
+        locationLabel={place.label.text}
+        locationEmpty={place.label.empty}
+        onLocationPress={place.openChooser}
+      />
+      <HomeLocationSheet
+        mode={place.sheet}
+        permission={place.permission}
+        usingGps={place.usingGps}
+        selectedWilayaId={pickedWilayaId}
+        onClose={place.closeSheet}
+        onShowChooser={place.showChooser}
+        onLocateMe={place.locateMe}
+        onPickWilaya={place.pickWilaya}
       />
     </View>
   )

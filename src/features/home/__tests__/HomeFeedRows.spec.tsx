@@ -1,6 +1,6 @@
 import React from 'react'
 import { render } from '@testing-library/react-native'
-import { HomeOperatorsRow, HomePairRow, HomeStripRow, LARGE_IMAGE_HEIGHT } from '../components/rows/HomeFeedRows'
+import { HomeOperatorsRow, HomeOwnRow, HomePairRow, HomeStripRow, LARGE_IMAGE_HEIGHT } from '../components/rows/HomeFeedRows'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
 import { card, strip } from './fixtures'
 
@@ -62,5 +62,19 @@ describe('home rows', () => {
       <HomeOperatorsRow row={{ type: 'operators', key: 'operators:x', items: [{ ...card('o1', 'small', 'OPERATOR'), card: { id: 'o1' } }] }} />,
     )
     expect(r.queryByTestId('home-operators-online')).toBeNull()
+  })
+
+  it('draws your new listing as the large card under the line "إعلانك اتنشر" (G3)', async () => {
+    const r = await render(<HomeOwnRow row={{ type: 'own', key: 'own:CAR:9', item: card('9', 'large') }} />)
+    expect(r.getByTestId('home-row-own')).toBeTruthy()
+    expect(HOME_FEED_TEXTS.ownPublished).toBe('إعلانك اتنشر')
+    expect(r.getByText(HOME_FEED_TEXTS.ownPublished)).toBeTruthy()
+    expect(mockCard).toHaveBeenCalledTimes(1)
+    expect(mockCard.mock.calls[0][0]).toMatchObject({ entityType: 'CAR', id: '9', size: 'large', imageHeight: LARGE_IMAGE_HEIGHT })
+  })
+
+  it('keeps an operator in its own row card under the same line (G3)', async () => {
+    await render(<HomeOwnRow row={{ type: 'own', key: 'own:OPERATOR:o1', item: card('o1', 'large', 'OPERATOR') }} />)
+    expect(mockCard.mock.calls[0][0]).toMatchObject({ entityType: 'OPERATOR', size: 'large', imageHeight: undefined })
   })
 })

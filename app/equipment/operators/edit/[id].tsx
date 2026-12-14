@@ -22,6 +22,7 @@ import { GlassNavBar } from '../../../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../../../src/components/ui/AppButton'
 import { Stepper } from '../../../../src/components/ui/Stepper'
 import { toastService } from '../../../../src/store/toastStore'
+import { forgetOwnNewListing } from '../../../../src/features/home/store/ownNewListingStore'
 import { useOperatorItem, useUpdateOperator } from '../../../../src/hooks/useEquipment'
 import { useOperatorFormLogic } from '../../../../src/hooks/useOperatorFormLogic'
 import { validateOperatorStep, mapOperatorBackendErrors, OperatorFormErrors } from '../../../../src/hooks/useOperatorValidation'
@@ -196,6 +197,8 @@ export default function EditOperatorScreen() {
       {
         onSuccess: () => {
           submitLockRef.current = false
+          // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+          forgetOwnNewListing(id)
           setPublishSuccess(true)
           toastService.show({ kind: 'success', title: 'تم حفظ التعديلات' })
         },

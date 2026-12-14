@@ -204,7 +204,7 @@ function OperatorCardContent({
         <View style={s.statsRow} testID="operator-stats-row">
           <View style={s.statItem} testID="operator-stat-certs">
             <Ionicons name="ribbon-outline" size={12} color={Colors.primary} />
-            <Text style={s.statText}>{certsCount} شهادة</Text>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.statText}>{certsCount} شهادة</Text>
           </View>
         </View>
       )}

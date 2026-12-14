@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { SMALL_CARD_IMAGE_ASPECT } from '../../../components/ui/ListingCardCompact'
 import { SkeletonCard } from '../../../components/ui/SkeletonCard'
+import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
 import { FEED_GAP, FEED_SIDE_PADDING, LARGE_IMAGE_HEIGHT } from './rows/HomeFeedRows'
@@ -18,7 +19,7 @@ export function HomeFeedSkeleton({ slow = false }: { slow?: boolean }) {
   return (
     <View testID="home-feed-skeleton" accessibilityLabel="جاري التحميل" accessible>
       {slow ? (
-        <Text style={s.slow} testID="home-feed-slow">
+        <Text style={s.slow} testID="home-feed-slow" maxFontSizeMultiplier={CardSystem.maxFontScale}>
           {HOME_FEED_TEXTS.slowNetwork}
         </Text>
       ) : null}

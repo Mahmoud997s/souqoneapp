@@ -6,6 +6,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { lineHeightFor } from '../../../constants/typography'
 import type { OperatorChip } from './buildOperatorChips'
+import { CardSystem } from '../../../constants/cardSystem'
 
 export interface OperatorCardChipsProps {
   chips: OperatorChip[]
@@ -66,7 +67,7 @@ export function OperatorCardChips({
                 style={s.chipIcon}
               />
             )}
-            <Text
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale}
               style={[s.chipText, isType && s.typeChipText, isCert && s.certChipText]}
               numberOfLines={1}
               ellipsizeMode="tail"
@@ -85,7 +86,7 @@ export function OperatorCardChips({
             color={Colors.primary}
             style={s.chipIcon}
           />
-          <Text
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale}
             style={[s.chipText, s.certChipText]}
             numberOfLines={1}
             ellipsizeMode="tail"
@@ -102,7 +103,7 @@ export function OperatorCardChips({
           accessible
           accessibilityLabel={`${extraCount} مهارات إضافية`}
         >
-          <Text style={s.extraChipText} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.extraChipText} numberOfLines={1}>
             +{extraCount}
           </Text>
         </View>

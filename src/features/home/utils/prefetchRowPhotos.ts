@@ -10,6 +10,7 @@ type CardRef = { entityType: HomeFeedEntityType; card: HomeFeedCard }
 
 function cardsOf(row: HomeRow): readonly CardRef[] {
   switch (row.type) {
+    case 'own':
     case 'large':
     case 'operator':
       return [row.item]

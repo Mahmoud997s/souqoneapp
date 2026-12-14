@@ -13,6 +13,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { lineHeightFor } from '../../../constants/typography'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
+import { CardSystem } from '../../../constants/cardSystem'
 
 export interface OperatorCardHeaderProps {
   operatorId?: string
@@ -94,7 +95,7 @@ export function OperatorCardHeader({
           {isOnline === true && (
             <View style={s.onlinePill} testID="operator-online-pill">
               <View style={s.onlineDot} />
-              <Text style={s.onlineText} numberOfLines={1}>
+              <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.onlineText} numberOfLines={1}>
                 متصل الآن
               </Text>
             </View>
@@ -102,7 +103,7 @@ export function OperatorCardHeader({
 
           <View style={s.locationPill} testID="operator-location-pill">
             <Ionicons name="location-outline" size={12} color={Colors.primary} />
-            <Text style={s.locationPillText} numberOfLines={1} ellipsizeMode="tail">
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.locationPillText} numberOfLines={1} ellipsizeMode="tail">
               {locationDisplay}
             </Text>
           </View>
@@ -165,14 +166,14 @@ export function OperatorCardHeader({
           </View>
 
           <View style={s.nameCol}>
-            <Text style={s.nameText} numberOfLines={1} ellipsizeMode="tail">
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.nameText} numberOfLines={1} ellipsizeMode="tail">
               {name}
             </Text>
 
             {averageRating > 0 && (
               <View style={s.ratingRow} testID="operator-stat-rating">
                 <Ionicons name="star" size={13} color={Colors.warning} />
-                <Text style={s.ratingText} numberOfLines={1}>
+                <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.ratingText} numberOfLines={1}>
                   {averageRating.toFixed(1)}
                   {reviewCount > 0 ? ` | (${reviewCount}) تقييم` : ''}
                 </Text>
@@ -248,7 +249,7 @@ export function OperatorCardHeader({
             accessible
             accessibilityLabel={`الأجر: ${displayPrice}`}
           >
-            <Text
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale}
               style={[s.priceText, !hasExplicitPrice && s.priceTextNeutral]}
               numberOfLines={1}
               ellipsizeMode="tail"

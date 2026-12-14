@@ -1,11 +1,15 @@
 import React from 'react'
-import { render, cleanup } from '@testing-library/react-native'
+import { configure, render, cleanup } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
 import { ServiceCard } from '../../components/services/ServiceCard'
 import { mapBusToCard, mapEquipmentToCard, mapListingToCard, mapServiceToCard } from '../../utils/mappers'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 // Mock expo-blur
 jest.mock('expo-blur', () => {

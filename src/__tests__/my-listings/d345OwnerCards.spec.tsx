@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native'
+import { configure, act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   CARS_PEEK_GAP,
@@ -21,6 +21,10 @@ import { useMyListingOwnerActions } from '../../hooks/useMyListingOwnerActions'
 import { listingsApi } from '../../api/listings'
 import { toastService } from '../../store/toastStore'
 import type { MyListingItem } from '../../types/my-listings.types'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 jest.mock('../../components/navigation/glassSupport', () => ({
   useGlassSupport: () => ({ supported: false, reduceTransparency: false }),

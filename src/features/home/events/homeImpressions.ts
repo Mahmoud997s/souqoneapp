@@ -91,13 +91,16 @@ export function createHomeImpressionTracker(track: Track): HomeImpressionTracker
 
 /**
  * Each card's place in the feed, counted in the order the cards come. A server
- * strip's cards are counted inside their strip.
+ * strip's cards are counted inside their strip. Listings let go at the top (P9)
+ * still count, so a card keeps its place: `droppedAtGap` is how many stood
+ * where the gap row is.
  */
-export function feedPositions(rows: readonly HomeRow[]): Map<string, number> {
+export function feedPositions(rows: readonly HomeRow[], droppedAtGap = 0): Map<string, number> {
   const positions = new Map<string, number>()
   let next = 0
   for (const row of rows) {
-    if (row.type === 'large' || row.type === 'operator') positions.set(row.item.key, next++)
+    if (row.type === 'gap') next += droppedAtGap
+    else if (row.type === 'large' || row.type === 'operator') positions.set(row.item.key, next++)
     else if (row.type === 'pair' || row.type === 'operators') row.items.forEach((item) => positions.set(item.key, next++))
   }
   return positions

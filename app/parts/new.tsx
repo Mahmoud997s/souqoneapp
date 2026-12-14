@@ -28,6 +28,8 @@ import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { Stepper } from '../../src/components/ui/Stepper'
 import { toastService } from '../../src/store/toastStore'
+import { forgetOwnNewListing, rememberOwnNewListing } from '../../src/features/home/store/ownNewListingStore'
+import { useAuthStore } from '../../src/store/authStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { partsApi } from '../../src/api/parts'
 import { carsApi, CarBrand } from '../../src/api/cars'
@@ -275,6 +277,8 @@ export default function NewPartListingScreen() {
         {
           onSuccess: async () => {
             submitLockRef.current = false
+            // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+            forgetOwnNewListing(editId)
             imageReconciliation.setListingSaved(true, editId)
 
             // Reconcile images: uploads new images, attaches via /images/url, and removes deleted IDs
@@ -350,6 +354,8 @@ export default function NewPartListingScreen() {
               listingSaved: true,
             })
 
+            // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
+            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id, { images: reconRes.uploadedUrls })
             void invalidatePartListingQueries(queryClient, targetId)
 
             if (reconRes.imagesComplete) {

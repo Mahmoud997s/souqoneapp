@@ -1,11 +1,15 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
-import { render, cleanup } from '@testing-library/react-native'
+import { configure, render, cleanup } from '@testing-library/react-native'
 import { MyListingOwnerCard } from '../../components/profile/my-listings/MyListingOwnerCard'
 import { MyListingSectionSlider } from '../../components/profile/my-listings/MyListingSectionSlider'
 import { MyListingsVisualFilters } from '../../components/profile/MyListingsVisualFilters'
 import { Spacing } from '../../constants/spacing'
 import { MyListingItem } from '../../types/my-listings.types'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 // Mock dependencies
 jest.mock('expo-router', () => ({

@@ -1,9 +1,11 @@
 import { buildHomeRows, getHomeRowType, reuseHomeRows } from '../utils/buildHomeRows'
 import { card, strip } from './fixtures'
+import { feedPositions } from '../events/homeImpressions'
+import { nearGap, LOAD_PREVIOUS_SCREENS } from '../components/HomeFeedList'
 
 const shape = (rows: ReturnType<typeof buildHomeRows>) =>
   rows.map((r) =>
-    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'operator' ? `operator(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : r.type === 'operators' ? `operators(${r.items.map((i) => i.id).join(',')})` : 'end',
+    r.type === 'pair' ? `pair(${r.items.map((i) => i.id).join(',')})` : r.type === 'large' ? `large(${r.item.id})` : r.type === 'operator' ? `operator(${r.item.id})` : r.type === 'strip' ? `strip(${r.strip.items.length})` : r.type === 'operators' ? `operators(${r.items.map((i) => i.id).join(',')})` : r.type,
   )
 
 describe('buildHomeRows', () => {
@@ -130,5 +132,31 @@ describe('reuseHomeRows', () => {
     const removed = reuseHomeRows(rows, buildHomeRows([...page1, ...page2], { hasMore: true, removedKeys: new Set([page1[1].key]) }))
     const pair = removed.find((r) => r.type === 'pair')
     expect(rows).not.toContain(pair)
+  })
+
+  it('P9: puts the gap row where pages were let go, never pairs small cards across it, and keeps one operators slider', () => {
+    const items = [card('1', 'small'), card('o1', 'small', 'OPERATOR'), card('2', 'small'), card('3', 'small'), card('o2', 'large', 'OPERATOR')]
+    expect(shape(buildHomeRows(items, { hasMore: true, gapAt: 2, groupOperators: true }))).toEqual([
+      'operators(o1,o2)',
+      'pair(1)',
+      'gap',
+      'pair(2,3)',
+    ])
+    expect(shape(buildHomeRows(items.slice(0, 2), { hasMore: true, gapAt: 2 }))).toEqual(['operator(o1)', 'pair(1)', 'gap'])
+    expect(shape(buildHomeRows(items, { hasMore: true, gapAt: null }))).not.toContain('gap')
+  })
+
+  it('P9: a card keeps its feed position after the pages above it were let go', () => {
+    const rows = buildHomeRows([card('1', 'large'), card('2', 'large'), card('9', 'large')], { hasMore: true, gapAt: 2 })
+    const positions = feedPositions(rows, 14)
+    expect(positions.get('CAR:1')).toBe(0)
+    expect(positions.get('CAR:2')).toBe(1)
+    expect(positions.get('CAR:9')).toBe(16)
+  })
+
+  it('P9: asks for the pages let go only within two screens of the gap', () => {
+    expect(nearGap(5000, 800, -1)).toBe(false)
+    expect(nearGap(3000 + 800 * LOAD_PREVIOUS_SCREENS, 800, 3000)).toBe(true)
+    expect(nearGap(3001 + 800 * LOAD_PREVIOUS_SCREENS, 800, 3000)).toBe(false)
   })
 })

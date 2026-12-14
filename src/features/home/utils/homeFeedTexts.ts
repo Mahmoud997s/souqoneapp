@@ -6,6 +6,8 @@ import type { HomeFeedSection } from '../api/homeFeedTypes'
  * Change wording here only, so the list, the footer and the tests agree.
  */
 export const HOME_FEED_TEXTS = {
+  /** G3: above the user's own new listing on their home (plan wording). */
+  ownPublished: 'إعلانك اتنشر',
   sections: {
     all: 'الكل',
     cars: 'سيارات',

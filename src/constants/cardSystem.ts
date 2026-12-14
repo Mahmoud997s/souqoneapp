@@ -19,6 +19,13 @@ const CARD_ACTION_BTN_BG = 'rgba(255, 255, 255, 0.88)'
 const CARD_ACTION_BTN_BORDER = 'rgba(255, 255, 255, 0.95)'
 
 export const CardSystem = {
+  /**
+   * Largest text size the phone's font setting can give card and home text
+   * (plan G6): bigger text still works, up to the size where a card's rows
+   * would no longer fit. At the default size it changes nothing.
+   */
+  maxFontScale: 1.3,
+
   // Dimensions
   aspectRatioHeight: 140, 
   fullWidthHeight: 180,

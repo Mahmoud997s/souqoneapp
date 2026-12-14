@@ -21,6 +21,7 @@ import { GlassNavBar } from '../../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../../src/components/ui/AppButton'
 import { Stepper } from '../../../src/components/ui/Stepper'
 import { toastService } from '../../../src/store/toastStore'
+import { rememberOwnNewListing } from '../../../src/features/home/store/ownNewListingStore'
 import { confirmClearDraft } from '../../../src/utils/confirmClearDraft'
 import { useAuthStore } from '../../../src/store/authStore'
 import { useCreateOperator, useMyOperators } from '../../../src/hooks/useEquipment'
@@ -141,6 +142,8 @@ export default function AddOperatorScreen() {
           (response as { id?: string } | undefined)?.id ??
           null
         setCreatedOperatorId(createdId)
+        // G3: the new listing goes on top of the owner's home for this session.
+        rememberOwnNewListing('OPERATOR', response, user?.id)
         resetDraft()
         setPublishSuccess(true)
         toastService.show({ kind: 'success', title: 'تم نشر إعلانك' })

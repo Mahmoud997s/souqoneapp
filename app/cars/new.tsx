@@ -24,6 +24,8 @@ import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { Stepper } from '../../src/components/ui/Stepper'
 import { toastService } from '../../src/store/toastStore'
+import { forgetOwnNewListing, rememberOwnNewListing } from '../../src/features/home/store/ownNewListingStore'
+import { useAuthStore } from '../../src/store/authStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { uploadsApi } from '../../src/api/uploads'
 import { listingsApi } from '../../src/api/listings'
@@ -286,6 +288,8 @@ export default function NewCarListingScreen() {
         {
           onSuccess: async () => {
             submitLockRef.current = false
+            // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+            forgetOwnNewListing(formData.editListingId)
             let imagesSuccess = true
             try {
               await reconcileEditSectionImages({
@@ -351,6 +355,8 @@ export default function NewCarListingScreen() {
         onSuccess: async (res: any) => {
           submitLockRef.current = false
           const createdId = res?.data?.id || res?.id || ''
+          // G3: the new listing goes on top of the owner's home for this session.
+          rememberOwnNewListing('CAR', res, useAuthStore.getState().user?.id)
           await invalidateCarListingQueries(queryClient, createdId || undefined)
           resetForm()
           setPublishSuccess({

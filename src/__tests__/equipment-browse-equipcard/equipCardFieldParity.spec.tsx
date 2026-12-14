@@ -1,9 +1,13 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react-native'
+import { configure, render, screen } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { EquipCard } from '../../../src/components/cards/EquipCard'
 import { FEATURES } from '../../../src/constants/features'
 import { mapEquipmentToCard } from '../../../src/utils/mappers'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 const createWrapper = () => {
   const queryClient = new QueryClient({

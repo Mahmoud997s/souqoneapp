@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import React, { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { RefreshControl, StyleSheet, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
@@ -7,17 +7,17 @@ import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwar
 import { Colors } from '../../../constants/colors'
 import { CardMotionListProvider } from '../../../components/ui/motion/CardMotionList'
 import { useAuthStore } from '../../../store/authStore'
-import type { HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
+import type { HomeFeedLocation, HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
 import { useHomeFeed } from '../hooks/useHomeFeed'
 import { useIsOnline } from '../hooks/useIsOnline'
 import { useNewAdsCount } from '../hooks/useNewAdsCount'
 import { useSlowLoad } from '../hooks/useSlowLoad'
 import { useHomeRemovedStore } from '../store/homeRemovedStore'
 import { getHomeRowKey, getHomeRowType, type HomeRow } from '../utils/buildHomeRows'
-import { HomeFeedFooter } from './HomeFeedFooter'
+import { HomeFeedFooter, HomeFeedLoadingBox, HomeFeedRetryBox } from './HomeFeedFooter'
 import { HomeFeedSkeleton } from './HomeFeedSkeleton'
 import { HomeFeedEmptyState, HomeFeedErrorState, HomeNewAdsPill, HomeOfflineBar } from './HomeFeedStates'
-import { HomeLargeRow, HomeOperatorRow, HomeOperatorsRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
+import { HomeLargeRow, HomeOwnRow, HomeOperatorRow, HomeOperatorsRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
 import { settleTarget } from '../utils/homeHeaderMotion'
 import { HomeMotionProvider, type HomeMotionValue } from '../motion/HomeCardMotion'
 import { createEnterTracker } from '../motion/homeEnterTracker'
@@ -38,6 +38,32 @@ const SKELETON_FADE_MS = 250
 
 /** Plan 6.2: ask for more once 60% of what is loaded has been scrolled. */
 export const LOAD_MORE_AT = 0.6
+
+/** P9: pages let go at the top come back once the reader is this many screens from their gap. */
+export const LOAD_PREVIOUS_SCREENS = 2
+
+interface HomeGapValue {
+  isFetching: boolean
+  isError: boolean
+  retry: () => void
+}
+const HomeGapContext = createContext<HomeGapValue>({ isFetching: false, isError: false, retry: () => {} })
+
+/** P9: where the pages let go at the top stood, while they load back. */
+function HomeGapRow() {
+  const gap = useContext(HomeGapContext)
+  if (gap.isError) return <HomeFeedRetryBox testID="home-feed-gap-error" onRetry={gap.retry} />
+  return <HomeFeedLoadingBox testID="home-feed-gap" />
+}
+
+/**
+ * True when the reader is near the gap row (P9). The worklet asks only once per
+ * gap place, so a page is not asked again on every frame.
+ */
+export function nearGap(y: number, viewport: number, gapBottom: number): boolean {
+  'worklet'
+  return gapBottom >= 0 && y <= gapBottom + viewport * LOAD_PREVIOUS_SCREENS
+}
 
 export interface HomeFeedListHandle {
   /** Home tab tapped while on home (plan 6.3): back to the top and a fresh session. */
@@ -70,10 +96,30 @@ export interface HomeFeedListProps {
    * one being left (the smart home keeps its header closed when it was closed).
    */
   firstOffsetFor?: (leavingY: number) => number
+  /**
+   * The server's answer to "where is this home for" (page one's location), told
+   * only when the place itself changes, so the header pill can name it.
+   */
+  onServerLocation?: (location: HomeFeedLocation | null) => void
+}
+
+/** The same place: the pill would read the same. */
+export function samePlace(a: HomeFeedLocation | null, b: HomeFeedLocation | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return (
+    a.source === b.source &&
+    a.wilayaId === b.wilayaId &&
+    a.governorateId === b.governorateId &&
+    a.wilayaName === b.wilayaName &&
+    a.governorateName === b.governorateName
+  )
 }
 
 function renderRow({ item }: { item: HomeRow }) {
   switch (item.type) {
+    case 'own':
+      return <HomeOwnRow row={item} />
     case 'large':
       return <HomeLargeRow row={item} />
     case 'operator':
@@ -84,6 +130,8 @@ function renderRow({ item }: { item: HomeRow }) {
       return <HomePairRow row={item} />
     case 'strip':
       return <HomeStripRow row={item} />
+    case 'gap':
+      return <HomeGapRow />
     default:
       return null
   }
@@ -101,7 +149,7 @@ function renderRow({ item }: { item: HomeRow }) {
  * keeps its scroll · 14 home tab tap: top and refresh.
  */
 export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(function HomeFeedList(
-  { section, flagOn, waitingForFlag = false, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor },
+  { section, flagOn, waitingForFlag = false, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor, onServerLocation },
   ref,
 ) {
   const ownScrollY = useSharedValue(0)
@@ -115,6 +163,14 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const feed = useHomeFeed({ section, location, enabled: flagOn, removedKeys })
   const newAds = useNewAdsCount({ section, since: feed.since, enabled: flagOn && focused && isOnline })
   const slow = useSlowLoad(feed.isInitialLoading)
+
+  // D15: the header names the place the server ranked by; told only when it changes.
+  const toldPlace = useRef<HomeFeedLocation | null>(null)
+  useEffect(() => {
+    if (!onServerLocation || !feed.location || samePlace(toldPlace.current, feed.location)) return
+    toldPlace.current = feed.location
+    onServerLocation(feed.location)
+  }, [feed.location, onServerLocation])
 
   const scrollToTop = useCallback((animated = true) => {
     listRef.current?.scrollToOffset({ offset: 0, animated })
@@ -153,6 +209,13 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const requestMore = useCallback(() => loadMoreRef.current(), [])
   const askedAtHeight = useSharedValue(-1)
 
+  // P9: the gap row's bottom in the list, read from FlashList's own layout (no measuring per frame).
+  const loadPreviousRef = useRef(feed.loadPrevious)
+  loadPreviousRef.current = feed.loadPrevious
+  const requestPrevious = useCallback(() => loadPreviousRef.current(), [])
+  const gapBottom = useSharedValue(-1)
+  const askedAtGap = useSharedValue(-1)
+
   // The end row is drawn by the footer, so the list shows card rows only.
   const data = useMemo(
     () => (feed.rows[feed.rows.length - 1]?.type === 'end' ? feed.rows.slice(0, -1) : feed.rows),
@@ -165,7 +228,21 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   // device while the flag is on (the queue is off otherwise).
   const [impressions] = useState(() => createHomeImpressionTracker(trackFeedEvent))
   useEffect(() => impressions.setSession(feed.sessionId), [impressions, feed.sessionId])
-  const positions = useMemo(() => feedPositions(data), [data])
+  const positions = useMemo(() => feedPositions(data, feed.droppedItems), [data, feed.droppedItems])
+
+  const gapIndex = useMemo(() => data.findIndex((r) => r.type === 'gap'), [data])
+  const measureGap = useCallback(() => {
+    if (gapIndex < 0) {
+      gapBottom.value = -1
+      return
+    }
+    const layout = listRef.current?.getLayout(gapIndex)
+    gapBottom.value = layout ? layout.y + layout.height + topInset : -1
+  }, [gapIndex, gapBottom, topInset])
+  useEffect(() => {
+    const id = requestAnimationFrame(measureGap)
+    return () => cancelAnimationFrame(id)
+  }, [measureGap, data])
   const impressionsValue = useMemo<HomeImpressionsValue>(() => ({ tracker: impressions, positions }), [impressions, positions])
   const positionsRef = useRef(positions)
   positionsRef.current = positions
@@ -206,6 +283,11 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
           askedAtHeight.value = h
           runOnJS(requestMore)()
         }
+        const gap = gapBottom.value
+        if (gap !== askedAtGap.value && nearGap(y, e.layoutMeasurement.height, gap)) {
+          askedAtGap.value = gap
+          runOnJS(requestPrevious)()
+        }
       },
       onBeginDrag: () => {
         if (settleHeader) runOnJS(cancelSettle)()
@@ -221,19 +303,21 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
       },
       onMomentumEnd: (e) => {
         if (navHidden) restoreNavAtTop(navHidden, e.contentOffset.y)
+        if (gapBottom.value >= 0) runOnJS(measureGap)()
         if (settleHeader) runOnJS(settleSoon)()
         runOnJS(impressionsRest)()
       },
     },
-    [settleHeader, navHidden, requestMore, settleSoon, cancelSettle, impressionsMoveStart, impressionsRest],
+    [settleHeader, navHidden, requestMore, requestPrevious, measureGap, settleSoon, cancelSettle, impressionsMoveStart, impressionsRest],
   )
 
   // 6: when the connection comes back, retry what failed.
   const wasOnline = useRef(isOnline)
   useEffect(() => {
     if (isOnline && !wasOnline.current) {
-      if (feed.isInitialError) feed.retry()
+      if (feed.isInitialError || feed.isSnapshot) feed.retry()
       else if (feed.isMoreError) feed.retryMore()
+      else if (feed.isPreviousError) feed.loadPrevious()
     }
     wasOnline.current = isOnline
   }, [isOnline, feed])
@@ -256,6 +340,11 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const reduceMotion = useAppReducedMotion()
   const motion = useMemo<HomeMotionValue>(() => ({ tracker, round, reduceMotion }), [tracker, round, reduceMotion])
   const cardMotion = useMemo(() => ({ reduceMotion }), [reduceMotion])
+
+  const gapValue = useMemo<HomeGapValue>(
+    () => ({ isFetching: feed.isFetchingPrevious, isError: feed.isPreviousError, retry: feed.loadPrevious }),
+    [feed.isFetchingPrevious, feed.isPreviousError, feed.loadPrevious],
+  )
 
   const guestLimited = !isLoggedIn && feed.errorKind === 'rate_limited'
 
@@ -297,33 +386,35 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   return (
     <View style={s.fill} testID="home-feed-list">
       <HomeImpressionsContext.Provider value={impressionsValue}>
-        <HomeMotionProvider value={motion}>
-          <CardMotionListProvider value={cardMotion}>
-            <AnimatedFlashList
-              ref={listRef}
-              data={data}
-              renderItem={renderRow}
-              keyExtractor={getHomeRowKey}
-              getItemType={getHomeRowType}
-              ListHeaderComponent={header}
-              ListEmptyComponent={emptyComponent}
-              ListFooterComponent={footer}
-              onScroll={onScroll}
-              scrollEventThrottle={16}
-              contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
-              onEndReached={feed.loadMore}
-              onEndReachedThreshold={1}
-              refreshControl={
-                <RefreshControl
-                  refreshing={feed.isRefreshing}
-                  onRefresh={() => void feed.refresh()}
-                  tintColor={Colors.primary}
-                  progressViewOffset={topInset}
-                />
-              }
-            />
-          </CardMotionListProvider>
-        </HomeMotionProvider>
+        <HomeGapContext.Provider value={gapValue}>
+          <HomeMotionProvider value={motion}>
+            <CardMotionListProvider value={cardMotion}>
+              <AnimatedFlashList
+                ref={listRef}
+                data={data}
+                renderItem={renderRow}
+                keyExtractor={getHomeRowKey}
+                getItemType={getHomeRowType}
+                ListHeaderComponent={header}
+                ListEmptyComponent={emptyComponent}
+                ListFooterComponent={footer}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
+                onEndReached={feed.loadMore}
+                onEndReachedThreshold={1}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={feed.isRefreshing}
+                    onRefresh={() => void feed.refresh()}
+                    tintColor={Colors.primary}
+                    progressViewOffset={topInset}
+                  />
+                }
+              />
+            </CardMotionListProvider>
+          </HomeMotionProvider>
+        </HomeGapContext.Provider>
       </HomeImpressionsContext.Provider>
       <HomeNewAdsPill
         count={newAds.count}

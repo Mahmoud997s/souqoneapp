@@ -4,7 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { homeFeedApi } from '../api/homeFeed'
-import { useHomeFeed } from '../hooks/useHomeFeed'
+import { HOME_FEED_MAX_PAGES, nextMoreParam, previousMoreParam, useHomeFeed } from '../hooks/useHomeFeed'
+import { homeFeedSnapshotKey, saveHomeFeedSnapshot } from '../utils/homeFeedSnapshot'
 import { useHomeFeedConfig } from '../hooks/useHomeFeedConfig'
 import { useNewAdsCount, NEW_ADS_POLL_MS } from '../hooks/useNewAdsCount'
 import { useAuthStore } from '../../../store/authStore'
@@ -24,7 +25,9 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={client}>{children}</QueryClientProvider>
 )
 
-beforeEach(() => {
+beforeEach(async () => {
+  // P11: no copy of page one from an earlier test.
+  await AsyncStorage.clear()
   jest.clearAllMocks()
   useAuthStore.setState({ isLoggedIn: false, user: null } as any)
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -152,6 +155,115 @@ describe('useHomeFeed', () => {
     await waitFor(() => expect(parts.result.current.rows).toHaveLength(2))
     expect(all.result.current.rows).toHaveLength(2)
     expect(getFeed).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('useHomeFeed memory cap (P9)', () => {
+  // Page n has two large cards and points to page n+1; 14 pages in all.
+  const nth = (n: number) =>
+    page([card(`${n}a`, 'large'), card(`${n}b`, 'large')], {
+      hasMore: n < 13,
+      nextCursor: n < 13 ? `c${n + 1}` : null,
+    })
+  const byCursor = ({ cursor }: { cursor: string | null }) => Promise.resolve(nth(cursor ? Number(cursor.slice(1)) : 0))
+
+  it('keeps page one and the last 9 pages, lets older ones go behind a gap, and reads them back with their own cursor', async () => {
+    getFeed.mockImplementation(byCursor)
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
+    await waitFor(() => expect(result.current.hasMore).toBe(true))
+    for (let i = 1; i <= 11; i++) {
+      await act(async () => result.current.loadMore())
+      await waitFor(() => expect(result.current.isFetchingMore).toBe(false))
+    }
+    // page one + pages 3..11 in memory: 10 pages, pages 1 and 2 let go
+    const ids = result.current.rows.map((r) => (r.type === 'large' ? r.item.id : r.type))
+    expect(ids.slice(0, 3)).toEqual(['0a', '0b', 'gap'])
+    expect(ids[3]).toBe('3a')
+    expect(ids.at(-1)).toBe('11b')
+    expect(result.current.rows.filter((r) => r.type === 'large')).toHaveLength(HOME_FEED_MAX_PAGES * 2)
+    expect(result.current.hasPrevious).toBe(true)
+    expect(result.current.droppedItems).toBe(4)
+
+    getFeed.mockClear()
+    await act(async () => result.current.loadPrevious())
+    await waitFor(() => expect(result.current.isFetchingPrevious).toBe(false))
+    expect(getFeed).toHaveBeenCalledTimes(1)
+    expect(getFeed.mock.calls[0][0]).toMatchObject({ cursor: 'c2' })
+    // page 2 came back at the top, and the bottom page went instead (still 10 in memory)
+    const back = result.current.rows.map((r) => (r.type === 'large' ? r.item.id : r.type))
+    expect(back.slice(0, 4)).toEqual(['0a', '0b', 'gap', '2a'])
+    expect(back.at(-1)).toBe('10b')
+    expect(result.current.droppedItems).toBe(2)
+
+    await act(async () => result.current.loadPrevious())
+    await waitFor(() => expect(result.current.hasPrevious).toBe(false))
+    expect(getFeed.mock.calls[1][0]).toMatchObject({ cursor: 'c1' })
+    expect(result.current.rows.some((r) => r.type === 'gap')).toBe(false)
+    expect(result.current.droppedItems).toBe(0)
+    // page one is never asked again: it would open a new session
+    expect(getFeed.mock.calls.every(([a]) => a.cursor !== null)).toBe(true)
+  })
+
+  it('chains each page to the one before it, counting the items in between', () => {
+    const first = { cursor: 'c1', prev: null, start: 3 }
+    const second = nextMoreParam(page([card('1', 'large'), card('2', 'large')], { hasMore: true, nextCursor: 'c2' }), first)
+    expect(second).toEqual({ cursor: 'c2', prev: first, start: 5 })
+    expect(previousMoreParam(second!)).toBe(first)
+    expect(previousMoreParam(first)).toBeUndefined()
+    expect(nextMoreParam(page([], { hasMore: false }), first)).toBeUndefined()
+  })
+})
+
+describe('useHomeFeed saved page one (P11)', () => {
+  const saved = page([card('s1', 'large'), card('s2', 'small')], { sessionId: 'old', hasMore: true, nextCursor: 'old-c' })
+
+  it('draws the copy from the last open at once, with no load more and no session, then the fresh page', async () => {
+    saveHomeFeedSnapshot('guest', 'all', saved)
+    let release!: () => void
+    getFeed.mockImplementationOnce(() => new Promise((r) => (release = () => r(page1))))
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
+    await waitFor(() => expect(result.current.isSnapshot).toBe(true))
+    expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'pair'])
+    expect(result.current.isInitialLoading).toBe(false)
+    expect(result.current.sessionId).toBeNull()
+    expect(result.current.since).toBeNull()
+    expect(result.current.hasMore).toBe(false)
+    await act(async () => result.current.loadMore())
+    expect(getFeed).toHaveBeenCalledTimes(1)
+
+    await act(async () => release())
+    await waitFor(() => expect(result.current.isSnapshot).toBe(false))
+    expect(result.current.sessionId).toBe('s1')
+    expect(result.current.rows.map((r) => (r.type === 'large' ? r.item.id : r.type))).toEqual(['1', 'pair'])
+  })
+
+  it('keeps showing the copy when the first open fails, and retries on request', async () => {
+    saveHomeFeedSnapshot('guest', 'all', saved)
+    // 400 is not retried, so the failure shows at once.
+    getFeed.mockRejectedValueOnce(httpError(400, 'VALIDATION_FAILED')).mockResolvedValueOnce(page1)
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
+    await waitFor(() => expect(getFeed).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(result.current.isSnapshot).toBe(true))
+    expect(result.current.isInitialError).toBe(false)
+    await act(async () => result.current.retry())
+    await waitFor(() => expect(result.current.isSnapshot).toBe(false))
+  })
+
+  it('saves page one with no session or cursor, per viewer and tab, and never while off', async () => {
+    getFeed.mockResolvedValueOnce(page1)
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
+    await waitFor(() => expect(result.current.sessionId).toBe('s1'))
+    await waitFor(async () => expect(await AsyncStorage.getItem(homeFeedSnapshotKey('guest', 'all'))).not.toBeNull())
+    const copy = JSON.parse((await AsyncStorage.getItem(homeFeedSnapshotKey('guest', 'all')))!)
+    expect(copy.page.sessionId).toBeNull()
+    expect(copy.page.nextCursor).toBeNull()
+    expect(copy.page.items).toHaveLength(3)
+
+    await AsyncStorage.clear()
+    const off = await renderHook(() => useHomeFeed({ section: 'cars', enabled: false }), { wrapper })
+    await act(async () => {})
+    expect(off.result.current.rows).toEqual([])
+    expect(await AsyncStorage.getAllKeys()).toEqual([])
   })
 })
 

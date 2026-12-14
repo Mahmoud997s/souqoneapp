@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Colors } from '../../constants/colors'
+import { CardSystem } from '../../constants/cardSystem'
 
 /** The first letter of a name, kept whole when it is a surrogate pair. */
 export function firstLetter(name: string): string {
@@ -49,7 +50,7 @@ export function CardAvatar({ name, uri, size, testIDPrefix }: CardAvatarProps) {
   }
   return (
     <View testID={`${testIDPrefix}-initial`} style={[s.avatar, s.initialBox, sizeStyle]}>
-      <Text style={initialStyleFor(size)}>{firstLetter(name)}</Text>
+      <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={initialStyleFor(size)}>{firstLetter(name)}</Text>
     </View>
   )
 }
