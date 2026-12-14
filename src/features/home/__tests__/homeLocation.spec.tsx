@@ -97,10 +97,10 @@ describe('home place: the pill text', () => {
 
   it('a picked wilaya first, then the server answer, then the empty pill', () => {
     const server: HomeFeedLocation = { source: 'gps', governorateId: 2, governorateName: 'ظفار', wilayaId: 9, wilayaName: 'صلالة' }
-    expect(homeLocationLabel({ kind: 'manual', ...SEEB }, server)).toEqual({ text: 'السيب، مسقط', empty: false })
-    expect(homeLocationLabel({ kind: 'gps' }, server)).toEqual({ text: 'صلالة، ظفار', empty: false })
-    expect(homeLocationLabel({ kind: 'none' }, { ...server, source: 'none' })).toEqual({ text: HOME_LOCATION_EMPTY_LABEL, empty: true })
-    expect(homeLocationLabel({ kind: 'none' }, null)).toEqual({ text: HOME_LOCATION_EMPTY_LABEL, empty: true })
+    expect(homeLocationLabel({ kind: 'manual', ...SEEB }, server)).toEqual('السيب، مسقط')
+    expect(homeLocationLabel({ kind: 'gps' }, server)).toEqual('صلالة، ظفار')
+    expect(homeLocationLabel({ kind: 'none' }, { ...server, source: 'none' })).toEqual(HOME_LOCATION_EMPTY_LABEL)
+    expect(homeLocationLabel({ kind: 'none' }, null)).toEqual(HOME_LOCATION_EMPTY_LABEL)
   })
 })
 
@@ -203,7 +203,7 @@ describe('home place: the hook', () => {
     await rerender({ enabled: true, serverLocation: { ...answer } })
     expect(showToast).toHaveBeenCalledTimes(1)
     expect(showToast).toHaveBeenCalledWith({ kind: 'success', title: HOME_LOCATION_TEXTS.rankedNear('السيب') })
-    expect(result.current.label).toEqual({ text: 'السيب، مسقط', empty: false })
+    expect(result.current.label).toEqual('السيب، مسقط')
   })
 
   it('a refused prompt keeps the home on the profile and says where to pick a wilaya', async () => {
@@ -259,7 +259,7 @@ describe('home place: the hook', () => {
     await flush()
     await act(async () => result.current.pickWilaya(SEEB))
     expect(result.current.params).toEqual({ wilayaId: 7 })
-    expect(result.current.label).toEqual({ text: 'السيب، مسقط', empty: false })
+    expect(result.current.label).toEqual('السيب، مسقط')
     expect(result.current.sheet).toBeNull()
     expect(showToast).toHaveBeenCalledWith({ kind: 'success', title: HOME_LOCATION_TEXTS.rankedNear('السيب') })
   })

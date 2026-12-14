@@ -17,8 +17,8 @@ export const CHAT_TO = 90
 export const HEADER_SNAP = 90
 /** Stopped between 0 and HEADER_SNAP: open again below this share, close above it. */
 export const HEADER_SETTLE_AT = 0.45
-/** Height of the section tabs row that opens under the closed header. */
-export const HEADER_TABS_H = 42
+/** Height of the section tabs row that opens under the closed header: 4 + tab 30 + 3. */
+export const HEADER_TABS_H = 37
 /** The category fold starts only after the header has closed. */
 export const FOLD_START = HEADER_SNAP
 export const FOLD_MIN_SPAN = 60

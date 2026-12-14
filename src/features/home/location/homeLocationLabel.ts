@@ -4,12 +4,6 @@ import type { HomeLocationChoice } from './homeLocationStore'
 /** Shown in the header pill when the home has no place (plan D15). */
 export const HOME_LOCATION_EMPTY_LABEL = 'حدد موقعك'
 
-export interface HomeLocationLabel {
-  text: string
-  /** No place: the pill is drawn with its dashed, empty look. */
-  empty: boolean
-}
-
 /** Prototype: "السيب، مسقط", or one name when the wilaya and governorate share it. */
 export function joinPlace(wilayaName: string | null | undefined, governorateName: string | null | undefined): string | null {
   const w = wilayaName?.trim() || null
@@ -23,13 +17,13 @@ export function joinPlace(wilayaName: string | null | undefined, governorateName
  * server's answer (nearest wilaya to the phone, or the profile's governorate);
  * otherwise "حدد موقعك".
  */
-export function homeLocationLabel(choice: HomeLocationChoice, server: HomeFeedLocation | null): HomeLocationLabel {
+export function homeLocationLabel(choice: HomeLocationChoice, server: HomeFeedLocation | null): string {
   if (choice.kind === 'manual') {
-    return { text: joinPlace(choice.wilayaName, choice.governorateName) ?? HOME_LOCATION_EMPTY_LABEL, empty: false }
+    return joinPlace(choice.wilayaName, choice.governorateName) ?? HOME_LOCATION_EMPTY_LABEL
   }
   if (server && server.source !== 'none') {
     const text = joinPlace(server.wilayaName, server.governorateName)
-    if (text) return { text, empty: false }
+    if (text) return text
   }
-  return { text: HOME_LOCATION_EMPTY_LABEL, empty: true }
+  return HOME_LOCATION_EMPTY_LABEL
 }

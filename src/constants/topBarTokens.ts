@@ -131,3 +131,29 @@ export const SearchBarSurface = {
 } as const
 
 export type SearchBarSurfaceValue = typeof SearchBarSurface
+
+/**
+ * The smart home header in the brand fill (prototype approved Dec 14): the
+ * controls on it share one glass face, and its text is white.
+ */
+export const BrandHeaderTokens = {
+  /** Every control on the header: round buttons, logo, search bar, place pill, tabs. */
+  controlBacking: 'rgba(249, 252, 254, 0.88)',
+  controlBorderColor: 'rgba(255, 255, 255, 0.75)',
+  controlBorderWidth: 1,
+  logoBorderWidth: 1.5,
+  /** Inner top highlight and the soft teal shadow under each control. */
+  controlShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.9), 0px 2px 6px rgba(0, 70, 75, 0.18)',
+  /** The filter button inside the search bar: plain white, no second glass. */
+  filterBg: '#FFFFFF',
+  filterBorderColor: 'rgba(229, 231, 235, 0.8)',
+  titleColor: '#FFFFFF',
+  subtitleColor: 'rgba(255, 255, 255, 0.92)',
+  textShadowColor: 'rgba(0, 60, 65, 0.25)',
+  textShadowOffset: { width: 0, height: 1 },
+  textShadowRadius: 2,
+  /** The open header's wavy bottom edge: page colour under the curve, white rim on it. */
+  waveHeight: 10,
+  waveRimColor: 'rgba(255, 255, 255, 0.7)',
+  waveFadeMs: 180,
+} as const

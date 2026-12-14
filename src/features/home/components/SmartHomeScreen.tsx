@@ -114,7 +114,8 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
 
   return (
     <View style={s.screen} testID="smart-home-screen">
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      {/* White status bar text on the brand header while home is on screen; leaving it restores the app's dark text. */}
+      {focused ? <StatusBar barStyle="light-content" backgroundColor="transparent" translucent /> : null}
       <HomeFeedList
         ref={listRef}
         section="all"
@@ -142,8 +143,7 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
         onSearchPress={onSearch}
         onChatPress={onChat}
         onBellPress={onBell}
-        locationLabel={place.label.text}
-        locationEmpty={place.label.empty}
+        locationLabel={place.label}
         onLocationPress={place.openChooser}
       />
       <HomeLocationSheet

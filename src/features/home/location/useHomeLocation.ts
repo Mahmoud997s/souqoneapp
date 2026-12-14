@@ -3,7 +3,7 @@ import { AppState, Linking } from 'react-native'
 import * as Location from 'expo-location'
 import { toastService } from '../../../store/toastStore'
 import type { HomeFeedLocation, HomeFeedLocationParams } from '../api/homeFeedTypes'
-import { homeLocationLabel, type HomeLocationLabel } from './homeLocationLabel'
+import { homeLocationLabel } from './homeLocationLabel'
 import { useHomeLocationStore, type HomeLocationChoice } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS } from './homeLocationTexts'
 
@@ -70,7 +70,8 @@ export interface HomeLocationState {
   /** The feed may ask now (the saved choice is read and, with GPS, the reading is done). */
   ready: boolean
   params: HomeFeedLocationParams
-  label: HomeLocationLabel
+  /** The header pill's text. */
+  label: string
   permission: HomeLocationPermission
   /** Using GPS right now (the chooser's "مستخدم دلوقتي"). */
   usingGps: boolean

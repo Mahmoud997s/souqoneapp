@@ -128,9 +128,9 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
       expect(ui.queryAllByTestId(new RegExp(`^category-tile-${id}-glass-(blur|liquid)$`)).length).toBe(1)
     }
     expect(mockListProps.current.topInset).toBe(headerFullHeight(44) + 12)
-    expect(headerRowTop(44)).toBe(50)
-    expect(headerRowTop(0)).toBe(18)
-    expect(headerFullHeight(44)).toBe(44 + 6 + 44 + 64)
+    expect(headerRowTop(44)).toBe(42)
+    expect(headerRowTop(0)).toBe(10)
+    expect(headerFullHeight(44)).toBe(42 + 44 + 69 + 4)
     expect(mockListProps.current.settleHeader).toBe(true)
   })
 
