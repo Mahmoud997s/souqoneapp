@@ -15,6 +15,8 @@ export function homeLocationKey(location: HomeFeedLocationParams): string {
 export const homeFeedKeys = {
   all: ['home-feed'] as const,
   config: (viewer: string) => ['home-feed', 'config', viewer] as const,
+  /** The phone's copy of the server's last answer (first open draws the right home). */
+  configMemory: (viewer: string) => ['home-feed', 'config-memory', viewer] as const,
   feed: (viewer: string, section: HomeFeedSection, location: string) => ['home-feed', 'feed', viewer, section, location] as const,
   newCount: (viewer: string, section: HomeFeedSection, since: string | null) =>
     ['home-feed', 'new-count', viewer, section, since ?? ''] as const,

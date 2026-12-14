@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import { StatusBar, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
@@ -18,7 +18,17 @@ import { SmartHomeHeader, headerFullHeight, headerLiveHeight } from './header/Sm
  * floating header with its one search bar, the category grid that folds into
  * the header tabs, and the list with all its states.
  */
-export function SmartHomeScreen() {
+export interface SmartHomeScreenProps {
+  /** The server's own answer (useHomeFeedConfig().enabled): every feed call waits for it. */
+  flagOn: boolean
+  /**
+   * The screen is drawn from the last answer and the server has not answered yet:
+   * the list shows its first-open loading shape meanwhile.
+   */
+  waitingForFlag: boolean
+}
+
+export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps) {
   const insets = useSafeAreaInsets()
   const user = useAuthStore((s) => s.user)
   const focused = useIsFocused()
@@ -87,13 +97,20 @@ export function SmartHomeScreen() {
 
   const userName = user?.displayName || user?.username || null
 
+  // The same grid element across renders (focus, unread count), so the list keeps its top as is.
+  const grid = useMemo(
+    () => <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />,
+    [motionY, gridHeight, glassSupport, onCategory],
+  )
+
   return (
     <View style={s.screen} testID="smart-home-screen">
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <HomeFeedList
         ref={listRef}
         section="all"
-        flagOn
+        flagOn={flagOn}
+        waitingForFlag={waitingForFlag}
         focused={focused}
         onAddListing={onAddListing}
         onSignIn={onSignIn}
@@ -101,9 +118,7 @@ export function SmartHomeScreen() {
         topInset={headerFullHeight(insets.top) + 12}
         headerBottom={headerBottom}
         settleHeader={!reduceMotion}
-        ListTopComponent={
-          <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />
-        }
+        ListTopComponent={grid}
       />
       <SmartHomeHeader
         motionY={motionY}

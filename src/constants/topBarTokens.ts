@@ -119,3 +119,15 @@ export const DetailLayoutTokens = {
   /** Default bottom padding when no sticky bottom bar is rendered. */
   noBarContentPadding: 40,
 } as const
+
+/**
+ * The search bar's surface (the smart home header bar): an ice backing under the
+ * app glass washed with the same ice. One source for every surface that has to
+ * match it (the smart home bottom bar, Dec 13).
+ */
+export const SearchBarSurface = {
+  backingColor: TopBarTokens.iceGlass,
+  washColor: TopBarTokens.iceGlass,
+} as const
+
+export type SearchBarSurfaceValue = typeof SearchBarSurface

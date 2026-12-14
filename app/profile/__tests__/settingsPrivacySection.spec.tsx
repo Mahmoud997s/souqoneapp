@@ -28,7 +28,7 @@ jest.mock('../../../src/components/ui/GlassNavBar', () => ({ GlassNavBar: () => 
 jest.mock('../../../src/components/ui/SupportHelpButton', () => ({ SupportHelpButton: () => null }))
 jest.mock('../../../src/components/profile/DeletionScheduledBanner', () => ({ DeletionScheduledBanner: () => null }))
 jest.mock('../../../src/features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: mockHomeOn, isSettled: true }),
+  useHomeFeedConfig: () => ({ enabled: mockHomeOn, isSettled: true, showNewHome: mockHomeOn }),
 }))
 jest.mock('../../../src/features/home/api/personalization', () => ({
   personalizationApi: { get: jest.fn(), set: jest.fn(), clearData: jest.fn() },

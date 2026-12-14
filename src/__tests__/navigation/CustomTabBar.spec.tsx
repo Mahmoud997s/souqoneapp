@@ -8,7 +8,7 @@ import { BottomBarTokens } from '../../constants/bottomBarTokens'
 const mockPush = jest.fn()
 // The tab bar reads the smart home flag; these tests cover today's bar (flag off).
 jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: false, isSettled: true }),
+  useHomeFeedConfig: () => ({ enabled: false, isSettled: true, showNewHome: false }),
 }))
 
 jest.mock('expo-router', () => {

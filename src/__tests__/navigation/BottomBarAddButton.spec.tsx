@@ -11,7 +11,7 @@ import { Colors } from '../../constants/colors';
 
 // The tab bar reads the smart home flag; these tests cover today's bar (flag off).
 jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: false, isSettled: true }),
+  useHomeFeedConfig: () => ({ enabled: false, isSettled: true, showNewHome: false }),
 }))
 
 jest.mock('react-native-safe-area-context', () => ({

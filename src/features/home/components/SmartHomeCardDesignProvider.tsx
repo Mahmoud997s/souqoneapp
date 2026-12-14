@@ -10,9 +10,10 @@ import { HomeFeedEventsPump } from '../events/HomeFeedEventsPump'
  * everyone has today and no event is collected.
  */
 export function SmartHomeCardDesignProvider({ children }: { children: React.ReactNode }) {
-  const { enabled } = useHomeFeedConfig()
+  // The look follows what is drawn; events wait for the server's own answer.
+  const { enabled, showNewHome } = useHomeFeedConfig()
   return (
-    <CardDesignProvider design={enabled ? 'v2' : 'legacy'}>
+    <CardDesignProvider design={showNewHome ? 'v2' : 'legacy'}>
       <HomeFeedEventsPump enabled={enabled} />
       {children}
     </CardDesignProvider>

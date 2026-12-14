@@ -4,7 +4,7 @@ import { render } from '@testing-library/react-native'
 import { SmartHomeCardDesignProvider } from '../components/SmartHomeCardDesignProvider'
 import { useCardDesign } from '../../../context/CardDesignContext'
 
-const mockConfig = { enabled: false, isSettled: false }
+const mockConfig = { enabled: false, isSettled: false, showNewHome: false }
 jest.mock('../hooks/useHomeFeedConfig', () => ({ useHomeFeedConfig: () => mockConfig }))
 
 function Probe() {
@@ -13,11 +13,13 @@ function Probe() {
 
 describe('SmartHomeCardDesignProvider', () => {
   it.each([
-    [false, false, 'legacy'],
-    [false, true, 'legacy'],
-    [true, true, 'v2'],
-  ])('enabled=%s settled=%s gives the %s card look', async (enabled, isSettled, design) => {
-    Object.assign(mockConfig, { enabled, isSettled })
+    [false, false, false, 'legacy'],
+    [false, true, false, 'legacy'],
+    [true, true, true, 'v2'],
+    // Drawn from the last answer while the server has not answered yet.
+    [false, false, true, 'v2'],
+  ])('enabled=%s settled=%s showNewHome=%s gives the %s card look', async (enabled, isSettled, showNewHome, design) => {
+    Object.assign(mockConfig, { enabled, isSettled, showNewHome })
     const r = await render(
       <SmartHomeCardDesignProvider>
         <Probe />

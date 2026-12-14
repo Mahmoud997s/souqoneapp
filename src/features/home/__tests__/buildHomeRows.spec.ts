@@ -1,4 +1,4 @@
-import { buildHomeRows, getHomeRowType } from '../utils/buildHomeRows'
+import { buildHomeRows, getHomeRowType, reuseHomeRows } from '../utils/buildHomeRows'
 import { card, strip } from './fixtures'
 
 const shape = (rows: ReturnType<typeof buildHomeRows>) =>
@@ -98,5 +98,37 @@ describe('buildHomeRows', () => {
     const s1 = strip('strip:1', ['a', 'b'])
     s1.strip.items.push({ entityType: 'OPERATOR', id: 'o9', card: { id: 'o9' } })
     expect(shape(buildHomeRows([s1, card('1', 'large')], { hasMore: false }))).toEqual(['strip(2)', 'large(1)', 'end'])
+  })
+})
+
+describe('reuseHomeRows', () => {
+  const page1 = [card('1', 'large'), card('2', 'small'), card('3', 'small'), strip('s1', ['4'])]
+  const page2 = [card('5', 'large'), card('6', 'small'), card('7', 'small')]
+
+  it('keeps every row of the earlier pages as the same object when a page comes', () => {
+    const first = reuseHomeRows([], buildHomeRows(page1, { hasMore: true }))
+    const second = reuseHomeRows(first, buildHomeRows([...page1, ...page2], { hasMore: true }))
+    expect(second).toHaveLength(first.length + 2)
+    first.forEach((row, i) => expect(second[i]).toBe(row))
+  })
+
+  it('gives the same array back when nothing changed', () => {
+    const first = reuseHomeRows([], buildHomeRows(page1, { hasMore: true }))
+    expect(reuseHomeRows(first, buildHomeRows(page1, { hasMore: true }))).toBe(first)
+  })
+
+  it('gives a new row when its cards changed: the operators slider grows, a removed card re-pairs', () => {
+    const op = (id: string) => card(id, 'small', 'OPERATOR')
+    const a = [op('o1'), card('1', 'large')]
+    const first = reuseHomeRows([], buildHomeRows(a, { hasMore: true, groupOperators: true }))
+    const second = reuseHomeRows(first, buildHomeRows([...a, op('o2')], { hasMore: true, groupOperators: true }))
+    expect(second[0]).not.toBe(first[0])
+    expect(second[0].type === 'operators' && second[0].items).toHaveLength(2)
+    expect(second[1]).toBe(first[1])
+
+    const rows = reuseHomeRows([], buildHomeRows([...page1, ...page2], { hasMore: true }))
+    const removed = reuseHomeRows(rows, buildHomeRows([...page1, ...page2], { hasMore: true, removedKeys: new Set([page1[1].key]) }))
+    const pair = removed.find((r) => r.type === 'pair')
+    expect(rows).not.toContain(pair)
   })
 })

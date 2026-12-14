@@ -124,6 +124,57 @@ export function buildHomeRows(
   return rows
 }
 
+function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
+  if (a === b) return true
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
+/** The same row: same shape and the very same card objects (pages keep their objects). */
+function sameRow(a: HomeRow, b: HomeRow): boolean {
+  switch (a.type) {
+    case 'large':
+    case 'operator':
+      return b.type === a.type && a.item === b.item
+    case 'operators':
+    case 'pair':
+      return b.type === a.type && sameList<HomeFeedCardItem>(a.items, b.items)
+    case 'strip': {
+      if (b.type !== 'strip') return false
+      const { items: ai, ...aRest } = a.strip
+      const { items: bi, ...bRest } = b.strip
+      const aKeys = Object.keys(aRest) as (keyof typeof aRest)[]
+      if (aKeys.length !== Object.keys(bRest).length) return false
+      return aKeys.every((k) => aRest[k] === bRest[k]) && sameList(ai, bi)
+    }
+    case 'end':
+      return b.type === 'end'
+    default:
+      return false
+  }
+}
+
+/**
+ * Keeps each row object from the last build when nothing in it changed, so a new
+ * page only draws its new rows: the list and the row components see the same
+ * object and leave the rows already on screen as they are. A row that changed
+ * (the operators slider gaining operators of the new page) is the new object.
+ */
+export function reuseHomeRows(previous: readonly HomeRow[], next: HomeRow[]): HomeRow[] {
+  if (previous.length === 0) return next
+  const byKey = new Map<string, HomeRow>()
+  for (const row of previous) byKey.set(row.key, row)
+  let changed = previous.length !== next.length
+  const rows = next.map((row, i) => {
+    const old = byKey.get(row.key)
+    const kept = old && sameRow(old, row) ? old : row
+    if (kept !== previous[i]) changed = true
+    return kept
+  })
+  return changed ? rows : (previous as HomeRow[])
+}
+
 export function getHomeRowType(row: HomeRow): HomeRowType {
   return row.type
 }

@@ -6,9 +6,6 @@ import { StyleSheet } from 'react-native'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { Colors } from '../../constants/colors'
 
-// The app is in front in these tests (jest has no real AppState).
-jest.mock('../../hooks/useAppActive', () => ({ useAppActive: () => true }))
-
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
   ImpactFeedbackStyle: { Light: 'light' },
@@ -26,7 +23,7 @@ const mockPush = jest.fn()
 let mockTabsFocused = true
 // Smart home flag on for this viewer.
 jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: true, isSettled: true }),
+  useHomeFeedConfig: () => ({ enabled: true, isSettled: true, showNewHome: true }),
 }))
 
 jest.mock('expo-router', () => {
@@ -180,19 +177,21 @@ describe('CustomTabBar, smart home bar (prototype Dec 12, plan 5.2)', () => {
     expect(bar.getByTestId('icon-Ionicons-home-outline').props.color).toBe(Colors.textMuted)
   })
 
-  it('shows the camera add button with its label in place of the "+" square', async () => {
+  it('shows the round glass add button with its label, with no camera drawing or picture', async () => {
     const r = await render(<CustomTabBar {...makeProps({ index: 0 })} />)
     expect(r.getByText('أضف إعلان')).toBeTruthy()
-    expect(r.getByTestId('tab-post-fab-picture')).toBeTruthy()
-    expect(r.getByTestId('tab-post-fab-drawing')).toBeTruthy()
+    const circle = r.getByTestId('tab-post-fab-circle')
+    expect(within(circle).getByTestId('icon-Ionicons-add')).toBeTruthy()
+    expect(r.queryByTestId('tab-post-fab-picture')).toBeNull()
+    expect(r.queryByTestId('tab-post-fab-drawing')).toBeNull()
     expect(r.queryByTestId('tab-post-fab-face')).toBeNull()
   })
 
-  it('stops the drawing loop when the tabs are covered by another screen', async () => {
-    mockTabsFocused = false
+  it('draws the bar in the header search bar surface', async () => {
+    const { SearchBarSurface } = require('../../constants/topBarTokens')
     const r = await render(<CustomTabBar {...makeProps({ index: 0 })} />)
-    expect(r.queryByTestId('tab-post-fab-drawing')).toBeNull()
-    expect(r.getByTestId('tab-post-fab-picture')).toBeTruthy()
+    const backing = StyleSheet.flatten(r.getByTestId('custom-tab-bar-backing').props.style)
+    expect(backing.backgroundColor).toBe(SearchBarSurface.backingColor)
   })
 
   it('keeps the add flow: logged in opens posting', async () => {

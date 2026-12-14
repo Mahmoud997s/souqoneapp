@@ -1,4 +1,4 @@
-import { Tabs, useIsFocused, useRouter } from 'expo-router'
+import { Tabs, useRouter } from 'expo-router'
 import React, { useCallback } from 'react'
 import {
   View,
@@ -24,9 +24,9 @@ import { Typography } from '../../src/constants/typography'
 import { BottomBarTokens } from '../../src/constants/bottomBarTokens'
 import { BottomBarAddButton } from '../../src/components/navigation/BottomBarAddButton'
 import { GlassBottomBarShell } from '../../src/components/navigation/GlassBottomBarShell'
-import { CameraAddButton } from '../../src/components/navigation/camera/CameraAddButton'
+import { GlassAddButton } from '../../src/components/navigation/GlassAddButton'
 import { useHomeFeedConfig } from '../../src/features/home/hooks/useHomeFeedConfig'
-import { useAppActive } from '../../src/hooks/useAppActive'
+import { SearchBarSurface } from '../../src/constants/topBarTokens'
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 const T = {
@@ -187,24 +187,6 @@ function TabItem({ meta, focused, onPress, badgeCount = 0, variant = 'mint' }: T
   )
 }
 
-// ─── Smart home add button ────────────────────────────────────────────────────
-/**
- * The camera add button loops only while the bar is on screen (its tabs are
- * the focused screen) and the app is in front (plan P10).
- */
-function SmartHomeAddButton({ onPress }: { onPress: () => void }) {
-  const onScreen = useIsFocused()
-  const appActive = useAppActive()
-  return (
-    <CameraAddButton
-      onPress={onPress}
-      testID="tab-post-fab"
-      label={ADD_LABEL}
-      animate={onScreen && appActive}
-    />
-  )
-}
-
 // ─── Custom Tab Bar ───────────────────────────────────────────────────────────
 export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarProps) {
   const insets = useSafeAreaInsets()
@@ -213,7 +195,7 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
   const chatUnreadCount = useChatTabUnreadCount(isLoggedIn)
   // The smart home's bar follows the home flag, so every other viewer keeps
   // today's bar (each merge reaches everyone by OTA).
-  const { enabled: smartHome } = useHomeFeedConfig()
+  const { showNewHome: smartHome } = useHomeFeedConfig()
   const variant: TabItemVariant = smartHome ? 'solid' : 'mint'
 
   const handlePost = useCallback(() => {
@@ -256,6 +238,7 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
   return (
     <GlassBottomBarShell
       bottomPad={bottomPad}
+      surface={smartHome ? SearchBarSurface : undefined}
       collapsedIcon={collapsedIcon}
       badge={collapsedBadge}
       testID="custom-tab-bar"
@@ -267,7 +250,7 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
 
           if (route.name === 'post') {
             if (smartHome) {
-              return <SmartHomeAddButton key={route.key} onPress={handlePost} />
+              return <GlassAddButton key={route.key} onPress={handlePost} testID="tab-post-fab" label={ADD_LABEL} />
             }
             return (
               <BottomBarAddButton
