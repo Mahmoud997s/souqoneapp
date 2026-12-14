@@ -38,9 +38,15 @@ export const queryClient = new QueryClient({
     queries: {
       retry: shouldRetryQuery,
       staleTime: 1000 * 60 * 5,
+      // Requests still go out when the phone reports offline and fail into the
+      // screen's error state, as before the connection listener existed
+      // (onlineManagerSetup.ts). Without this, TanStack would pause them and
+      // the screen would show its loader with no end.
+      networkMode: 'always',
     },
     mutations: {
       retry: false,
+      networkMode: 'always',
     },
   },
 })

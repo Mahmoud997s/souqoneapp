@@ -1,6 +1,7 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import Constants from 'expo-constants'
 import { Colors } from '../../constants/colors'
 
 interface ProfileLogoutSectionProps {
@@ -19,7 +20,7 @@ export function ProfileLogoutSection({ onLogout }: ProfileLogoutSectionProps) {
       </View>
 
       {/* ── Version Info ── */}
-      <Text style={s.version}>سوق ون © الإصدار 1.0.0</Text>
+      <Text style={s.version}>{`سوق ون © الإصدار ${Constants.expoConfig?.version ?? ''}`}</Text>
     </>
   )
 }
