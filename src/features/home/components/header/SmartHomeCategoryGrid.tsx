@@ -1,5 +1,5 @@
 import React from 'react'
-import { StyleSheet, useWindowDimensions } from 'react-native'
+import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { Spacing } from '../../../../constants/spacing'
 import { HOME_CATEGORIES, type HomeCategoryItem } from '../../../../constants/homeCategories'
@@ -11,7 +11,7 @@ import {
   calculateCategoryItemHeight,
   calculateCategoryItemWidth,
 } from '../../../../components/home/HomeCategoriesGrid'
-import { SharedGlassGroup } from '../../../../components/chrome/SharedGlass'
+import type { GlassSupport } from '../../../../components/navigation/glassSupport'
 import { useAppReducedMotion } from '../../../../utils/listing-detail/useAppReducedMotion'
 import { foldProgress, tileFold } from '../../utils/homeHeaderMotion'
 import { useWorkletFlag } from './SmartHomeHeader'
@@ -22,16 +22,17 @@ export const SMART_HOME_GRID_COLUMNS = 5
 export interface SmartHomeCategoryGridProps {
   motionY: SharedValue<number>
   gridHeight: SharedValue<number>
+  glassSupport: GlassSupport
   onPress: (category: HomeCategoryItem) => void
 }
 
 /**
- * The page's category grid: the app's category tiles, five to a row. The tiles keep
- * the app glass but share one effect (SharedGlassGroup) instead of one per tile.
- * Once the header has closed, the tiles fold away one after another while the same
- * entries drop into the header tabs. Each tile opens its section's page.
+ * The page's category grid: the app's glass category tiles (as on the old home),
+ * five to a row. Once the header has closed, the tiles fold away one after
+ * another while the same entries drop into the header tabs. Each tile opens its
+ * section's page.
  */
-export function SmartHomeCategoryGrid({ motionY, gridHeight, onPress }: SmartHomeCategoryGridProps) {
+export function SmartHomeCategoryGrid({ motionY, gridHeight, glassSupport, onPress }: SmartHomeCategoryGridProps) {
   const { width } = useWindowDimensions()
   const reducedMotion = useAppReducedMotion()
   const tileW = calculateCategoryItemWidth(width, SMART_HOME_GRID_COLUMNS)
@@ -39,7 +40,7 @@ export function SmartHomeCategoryGrid({ motionY, gridHeight, onPress }: SmartHom
   const fold = useDerivedValue(() => foldProgress(motionY.value, gridHeight.value))
 
   return (
-    <SharedGlassGroup
+    <View
       style={s.grid}
       onLayout={(e) => {
         gridHeight.value = e.nativeEvent.layout.height
@@ -47,64 +48,35 @@ export function SmartHomeCategoryGrid({ motionY, gridHeight, onPress }: SmartHom
       testID="smart-home-category-grid"
     >
       {HOME_CATEGORIES.map((c, i) => (
-        <FoldingTile
-          key={c.id}
-          index={i}
-          fold={fold}
-          item={c}
-          reducedMotion={reducedMotion}
-          onPress={onPress}
-          width={tileW}
-          height={tileH}
-        />
+        <FoldingTile key={c.id} index={i} fold={fold}>
+          <CategoryTile
+            item={c}
+            reducedMotion={reducedMotion}
+            onPress={onPress}
+            support={glassSupport}
+            width={tileW}
+            height={tileH}
+          />
+        </FoldingTile>
       ))}
-    </SharedGlassGroup>
+    </View>
   )
 }
 
-/**
- * Folds one tile away as the header tabs come in; it takes taps only while mostly
- * shown. The tile moves and shrinks by transform; its icon and label fade, and its
- * glass turns off whole at the half-way point (glass under a fading parent breaks).
- */
-function FoldingTile({
-  index,
-  fold,
-  item,
-  reducedMotion,
-  onPress,
-  width,
-  height,
-}: {
-  index: number
-  fold: SharedValue<number>
-  item: HomeCategoryItem
-  reducedMotion: boolean
-  onPress: (category: HomeCategoryItem) => void
-  width: number
-  height: number
-}) {
+/** Folds one tile away as the header tabs come in; it takes taps only while mostly shown. */
+function FoldingTile({ index, fold, children }: { index: number; fold: SharedValue<number>; children: React.ReactNode }) {
   const style = useAnimatedStyle(() => {
     const k = tileFold(fold.value, index)
-    return { transform: [{ translateY: -18 * k }, { scale: 1 - 0.32 * k }] }
+    return { opacity: 1 - k, transform: [{ translateY: -18 * k }, { scale: 1 - 0.32 * k }] }
   })
-  const contentStyle = useAnimatedStyle(() => ({ opacity: 1 - tileFold(fold.value, index) }))
   const live = useWorkletFlag(() => {
     'worklet'
     return tileFold(fold.value, index) <= 0.5
   }, true)
 
   return (
-    <Animated.View style={style} pointerEvents={live ? 'auto' : 'none'} testID={`smart-home-tile-fold-${index}`}>
-      <CategoryTile
-        item={item}
-        reducedMotion={reducedMotion}
-        onPress={onPress}
-        glassShown={live}
-        contentStyle={contentStyle}
-        width={width}
-        height={height}
-      />
+    <Animated.View style={style} pointerEvents={live ? 'auto' : 'none'}>
+      {children}
     </Animated.View>
   )
 }
