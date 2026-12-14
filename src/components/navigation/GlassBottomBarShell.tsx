@@ -23,6 +23,7 @@ import { SearchBarSurface } from '../../constants/topBarTokens'
 import { BrandFill, MARBLE_WAVES } from '../ui/BrandFill'
 import { GlassSurface, useGlassSupport, type GlassSupport } from './glassSupport'
 import { BottomBarIcon } from './BottomBarTab'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 /**
  * Hook to detect if the software keyboard is currently visible.
@@ -261,6 +262,7 @@ export function GlassBottomBarShell({
           accessibilityRole={BottomBarTokens.accessibility.collapsedRole}
           accessibilityLabel={BottomBarTokens.accessibility.collapsedLabelArabic}
           onPress={handleExpand}
+          onPressIn={PressHaptics.button}
           style={s.collapsedTouchTarget}
           android_ripple={{ color: BottomBarTokens.rippleColor, borderless: true, radius: 28 }}
         >

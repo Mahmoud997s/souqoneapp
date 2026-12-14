@@ -19,6 +19,7 @@ import {
   tabFold,
   tabsOpen,
 } from '../../utils/homeHeaderMotion'
+import { PressHaptics } from '../../../../utils/pressHaptics'
 
 const { button: BTN, gap: GAP, padding: PAD, rowHeight: ROW_H, searchRowHeight: ROW2_H } = BrandHeaderLayout
 const LOGO_IMG = 31
@@ -141,6 +142,7 @@ const LocationPill = React.memo(function LocationPill({
     <Pressable
       style={s.loc}
       onPress={onPress}
+      onPressIn={PressHaptics.button}
       disabled={!live}
       hitSlop={LOC_HIT_SLOP}
       accessibilityRole="button"
@@ -214,6 +216,7 @@ function HeaderTab({
     <Animated.View style={style} pointerEvents={live ? 'auto' : 'none'}>
       <Pressable
         onPress={() => onOpen(category)}
+        onPressIn={PressHaptics.tab}
         style={s.tab}
         accessibilityRole="button"
         accessibilityLabel={category.label}

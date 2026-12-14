@@ -6,6 +6,7 @@ import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { Colors } from '../../constants/colors'
 import { PublicProfileTokens } from '../../constants/publicProfileTokens'
 import { Spacing } from '../../constants/spacing'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 type IoniconName = ComponentProps<typeof Ionicons>['name']
 
@@ -74,6 +75,7 @@ export function FloatingGlassBackButton({
       testID={testID}
       style={[s.floatingBackHitArea, { top: topInset + FLOATING_TOP_BAR_TOP_OFFSET }]}
       onPress={onPress}
+      onPressIn={PressHaptics.button}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
@@ -127,6 +129,7 @@ export function FloatingGlassTopBar({
         testID={backTestID}
         style={s.iconButton}
         onPress={onBack}
+        onPressIn={PressHaptics.button}
         accessibilityRole="button"
         accessibilityLabel={backAccessibilityLabel}
         hitSlop={3}
@@ -141,6 +144,7 @@ export function FloatingGlassTopBar({
           testID={trailingAction.testID}
           style={s.iconButton}
           onPress={trailingAction.onPress}
+          onPressIn={PressHaptics.button}
           accessibilityRole="button"
           accessibilityLabel={trailingAction.accessibilityLabel}
           hitSlop={3}

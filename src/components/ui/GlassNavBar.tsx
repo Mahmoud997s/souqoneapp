@@ -6,6 +6,7 @@ import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { GlassSurface, type GlassSupport } from '../navigation/glassSupport'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { TopBarTokens } from '../../constants/topBarTokens'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 const NAV_BUTTON_SIZE = 38
 const NAV_BUTTON_RADIUS = 12
@@ -83,6 +84,7 @@ export function GlassNavBar({
           hitSlop={isHomeAppearance ? TopBarTokens.buttonHitSlop : undefined}
           activeOpacity={0.75}
           onPress={onBackPress}
+          onPressIn={PressHaptics.button}
           accessibilityLabel="رجوع"
           testID={`${testID}-back-btn`}
         >
@@ -146,6 +148,7 @@ export function GlassNavBar({
                   hitSlop={isHomeAppearance ? TopBarTokens.buttonHitSlop : undefined}
                   activeOpacity={0.75}
                   onPress={action.onPress}
+                  onPressIn={PressHaptics.button}
                   disabled={isDisabled}
                   accessibilityLabel={action.accessibilityLabel}
                 >

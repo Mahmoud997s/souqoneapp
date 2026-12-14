@@ -6,9 +6,9 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native'
-import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
+import { pressHaptic } from '../../utils/pressHaptics'
 
 /** Height of the filter tabs row (each tab is at least this tall). */
 export const CHAT_FILTER_TABS_HEIGHT = 38
@@ -41,7 +41,7 @@ export const ChatFilterTabs: React.FC<ChatFilterTabsProps> = ({
 }) => {
   const handleTabPress = (tab: ChatFilterTabType) => {
     if (tab !== activeTab) {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+      pressHaptic('tab')
       onTabChange(tab)
     }
   }
