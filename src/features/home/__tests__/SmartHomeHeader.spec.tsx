@@ -34,7 +34,11 @@ jest.mock('expo-image', () => {
 
 const blurSupport = { kind: 'blur' } as any
 
-async function renderHeader(scroll: number, onCategoryPress = jest.fn()) {
+async function renderHeader(
+  scroll: number,
+  onCategoryPress = jest.fn(),
+  place: { label: string; empty: boolean; onPress: jest.Mock } = { label: 'حدد موقعك', empty: true, onPress: jest.fn() },
+) {
   const ui = await render(
     <SmartHomeHeader
       motionY={{ value: scroll } as any}
@@ -47,9 +51,12 @@ async function renderHeader(scroll: number, onCategoryPress = jest.fn()) {
       onSearchPress={jest.fn()}
       onChatPress={jest.fn()}
       onBellPress={jest.fn()}
+      locationLabel={place.label}
+      locationEmpty={place.empty}
+      onLocationPress={place.onPress}
     />,
   )
-  return { ui, onCategoryPress }
+  return { ui, onCategoryPress, place }
 }
 
 describe('SmartHomeHeader tabs and search bar', () => {
@@ -79,5 +86,42 @@ describe('SmartHomeHeader tabs and search bar', () => {
     for (const w of washes) {
       expect(StyleSheet.flatten(w.props.style).backgroundColor).toBe(TopBarTokens.iceGlass)
     }
+  })
+})
+
+describe('SmartHomeHeader place pill (plan D15)', () => {
+  it('is a real button while the title row shows: it opens the chooser and names the place for VoiceOver', async () => {
+    const onPress = jest.fn()
+    const { ui } = await renderHeader(0, jest.fn(), { label: 'السيب، مسقط', empty: false, onPress })
+    const pill = ui.getByTestId('smart-home-location-pill')
+    expect(ui.getByText('السيب، مسقط')).toBeTruthy()
+    expect(pill.props.accessibilityRole).toBe('button')
+    expect(pill.props.accessibilityLabel).toBe('موقعك: السيب، مسقط، اضغط للتغيير')
+    await fireEvent.press(pill)
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('draws the dashed empty look only with no place', async () => {
+    const empty = await renderHeader(0)
+    const emptyStyle = StyleSheet.flatten(empty.ui.getByTestId('smart-home-location-pill').props.style)
+    expect(emptyStyle.borderStyle).toBe('dashed')
+    expect(emptyStyle.backgroundColor).toBe('transparent')
+
+    const full = await renderHeader(0, jest.fn(), { label: 'صحار، شمال الباطنة', empty: false, onPress: jest.fn() })
+    const fullStyle = StyleSheet.flatten(full.ui.getByTestId('smart-home-location-pill').props.style)
+    expect(fullStyle.borderStyle).toBeUndefined()
+  })
+
+  it('takes no taps once the search bar has risen into the title row', async () => {
+    const onPress = jest.fn()
+    const { ui } = await renderHeader(5000, jest.fn(), { label: 'السيب، مسقط', empty: false, onPress })
+    await fireEvent.press(ui.getByTestId('smart-home-location-pill'))
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  it('caps the header text size so large phone fonts do not break the rows (G6)', async () => {
+    const { ui } = await renderHeader(0)
+    expect(ui.getByText('ســوق ون').props.maxFontSizeMultiplier).toBe(1.3)
+    expect(ui.getByText('حدد موقعك').props.maxFontSizeMultiplier).toBe(1.3)
   })
 })

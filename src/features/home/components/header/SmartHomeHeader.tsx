@@ -10,6 +10,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 import { Colors } from '../../../../constants/colors'
+import { CardSystem } from '../../../../constants/cardSystem'
 import { SearchBarSurface, TopBarTokens } from '../../../../constants/topBarTokens'
 import { AuthLogoDisc } from '../../../../components/auth/AuthLogoDisc'
 import { GlassSurface, type GlassSupport } from '../../../../components/navigation/glassSupport'
@@ -36,6 +37,9 @@ const BAR_H = 44
 const BAR_H_COMPACT = 38
 const SEARCH_PLACEHOLDER = 'عن ماذا تبحث اليوم؟ (سيارات، معدات، قطع غيار...)'
 const BRAND_BORDER = Colors.primarySoft32
+const FONT_SCALE = CardSystem.maxFontScale
+/** The pill is 16 high; a finger needs more room (Apple: 44). */
+const LOC_HIT_SLOP = { top: 14, bottom: 14, left: 6, right: 6 }
 
 /** Top of the first row: the safe area, or 12 on a phone without one, plus 6. */
 export function headerRowTop(insetTop: number): number {
@@ -71,6 +75,12 @@ export interface SmartHomeHeaderProps {
   onSearchPress: () => void
   onChatPress: () => void
   onBellPress: () => void
+  /** The home's place (plan D15): the server's nearest wilaya, a picked one, or "حدد موقعك". */
+  locationLabel: string
+  /** No place: the pill's dashed, empty look. */
+  locationEmpty: boolean
+  /** Opens the place chooser. */
+  onLocationPress: () => void
 }
 
 /**
@@ -91,6 +101,9 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
   onSearchPress,
   onChatPress,
   onBellPress,
+  locationLabel,
+  locationEmpty,
+  onLocationPress,
 }: SmartHomeHeaderProps) {
   const { width } = useWindowDimensions()
   const rowTop = headerRowTop(insetTop)
@@ -172,20 +185,16 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
 
         <View style={[s.row1, { marginTop: rowTop }]} pointerEvents="box-none">
           <AuthLogoDisc variant="logo" size={BTN} imageSize={31} accessibilityLabel="سوق ون" testID="smart-home-logo" />
-          <View style={s.center} pointerEvents="none">
-            <Animated.View style={[s.titleCol, titleStyle]}>
-              <Text style={s.title} numberOfLines={1}>
+          <View style={s.center} pointerEvents="box-none">
+            <Animated.View style={[s.titleCol, titleStyle]} pointerEvents="box-none">
+              <Text style={s.title} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
                 ســوق ون
               </Text>
-              <View style={s.subRow}>
-                <Text style={s.hello} numberOfLines={1}>
+              <View style={s.subRow} pointerEvents="box-none">
+                <Text style={s.hello} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
                   {`أهلاً بك، ${userName || 'ضيف'}`}
                 </Text>
-                <View style={[s.loc, s.locEmpty]} testID="smart-home-location-pill">
-                  <Ionicons name="location-outline" size={10} color={Colors.primaryStrong} />
-                  <Text style={s.locText}>حدد موقعك</Text>
-                  <Ionicons name="chevron-down" size={10} color={Colors.primaryStrong} />
-                </View>
+                <LocationPill motionY={motionY} label={locationLabel} empty={locationEmpty} onPress={onLocationPress} />
               </View>
             </Animated.View>
           </View>
@@ -231,7 +240,7 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
             <Animated.View style={barIconStyle}>
               <Ionicons name="search" size={18} color={Colors.primary} style={s.searchIcon} />
             </Animated.View>
-            <Animated.Text style={[s.placeholder, barTextStyle]} numberOfLines={1}>
+            <Animated.Text style={[s.placeholder, barTextStyle]} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
               {SEARCH_PLACEHOLDER}
             </Animated.Text>
             <Animated.View style={[s.filter, filterStyle]} testID="smart-home-search-filter">
@@ -263,6 +272,45 @@ export function useWorkletFlag(read: () => boolean, initial: boolean): boolean {
   })
   return on
 }
+
+/**
+ * The place pill beside "أهلاً بك" (prototype "sq-loc"): a real button that
+ * opens the place chooser. It takes taps only while the title row is mostly
+ * shown; once the search bar rises into that place, the bar takes them.
+ */
+const LocationPill = React.memo(function LocationPill({
+  motionY,
+  label,
+  empty,
+  onPress,
+}: {
+  motionY: SharedValue<number>
+  label: string
+  empty: boolean
+  onPress: () => void
+}) {
+  const live = useWorkletFlag(() => {
+    'worklet'
+    return headerProgress(motionY.value).title < 0.5
+  }, true)
+  return (
+    <Pressable
+      style={[s.loc, empty && s.locEmpty]}
+      onPress={onPress}
+      disabled={!live}
+      hitSlop={LOC_HIT_SLOP}
+      accessibilityRole="button"
+      accessibilityLabel={`موقعك: ${label}، اضغط للتغيير`}
+      testID="smart-home-location-pill"
+    >
+      <Ionicons name="location-outline" size={10} color={Colors.primaryStrong} />
+      <Text style={s.locText} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
+        {label}
+      </Text>
+      <Ionicons name="chevron-down" size={10} color={Colors.primaryStrong} />
+    </Pressable>
+  )
+})
 
 function CircleButton({
   testID,
@@ -353,7 +401,7 @@ function HeaderTab({
         testID={`smart-home-tab-${category.id}`}
       >
         <MaterialCommunityIcons name={category.icon} size={15} color={Colors.primary} />
-        <Text style={[s.tabText, { color }, category.isAction && s.tabTextAction]}>{category.label}</Text>
+        <Text style={[s.tabText, { color }, category.isAction && s.tabTextAction]} maxFontSizeMultiplier={FONT_SCALE}>{category.label}</Text>
       </Pressable>
     </Animated.View>
   )

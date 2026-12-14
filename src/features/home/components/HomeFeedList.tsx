@@ -7,7 +7,7 @@ import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwar
 import { Colors } from '../../../constants/colors'
 import { CardMotionListProvider } from '../../../components/ui/motion/CardMotionList'
 import { useAuthStore } from '../../../store/authStore'
-import type { HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
+import type { HomeFeedLocation, HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
 import { useHomeFeed } from '../hooks/useHomeFeed'
 import { useIsOnline } from '../hooks/useIsOnline'
 import { useNewAdsCount } from '../hooks/useNewAdsCount'
@@ -70,6 +70,24 @@ export interface HomeFeedListProps {
    * one being left (the smart home keeps its header closed when it was closed).
    */
   firstOffsetFor?: (leavingY: number) => number
+  /**
+   * The server's answer to "where is this home for" (page one's location), told
+   * only when the place itself changes, so the header pill can name it.
+   */
+  onServerLocation?: (location: HomeFeedLocation | null) => void
+}
+
+/** The same place: the pill would read the same. */
+export function samePlace(a: HomeFeedLocation | null, b: HomeFeedLocation | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return (
+    a.source === b.source &&
+    a.wilayaId === b.wilayaId &&
+    a.governorateId === b.governorateId &&
+    a.wilayaName === b.wilayaName &&
+    a.governorateName === b.governorateName
+  )
 }
 
 function renderRow({ item }: { item: HomeRow }) {
@@ -101,7 +119,7 @@ function renderRow({ item }: { item: HomeRow }) {
  * keeps its scroll · 14 home tab tap: top and refresh.
  */
 export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(function HomeFeedList(
-  { section, flagOn, waitingForFlag = false, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor },
+  { section, flagOn, waitingForFlag = false, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor, onServerLocation },
   ref,
 ) {
   const ownScrollY = useSharedValue(0)
@@ -115,6 +133,14 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const feed = useHomeFeed({ section, location, enabled: flagOn, removedKeys })
   const newAds = useNewAdsCount({ section, since: feed.since, enabled: flagOn && focused && isOnline })
   const slow = useSlowLoad(feed.isInitialLoading)
+
+  // D15: the header names the place the server ranked by; told only when it changes.
+  const toldPlace = useRef<HomeFeedLocation | null>(null)
+  useEffect(() => {
+    if (!onServerLocation || !feed.location || samePlace(toldPlace.current, feed.location)) return
+    toldPlace.current = feed.location
+    onServerLocation(feed.location)
+  }, [feed.location, onServerLocation])
 
   const scrollToTop = useCallback((animated = true) => {
     listRef.current?.scrollToOffset({ offset: 0, animated })
