@@ -17,7 +17,7 @@ import { getHomeRowKey, getHomeRowType, type HomeRow } from '../utils/buildHomeR
 import { HomeFeedFooter, HomeFeedLoadingBox, HomeFeedRetryBox } from './HomeFeedFooter'
 import { HomeFeedSkeleton } from './HomeFeedSkeleton'
 import { HomeFeedEmptyState, HomeFeedErrorState, HomeNewAdsPill, HomeOfflineBar } from './HomeFeedStates'
-import { HomeLargeRow, HomeOperatorRow, HomeOperatorsRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
+import { HomeLargeRow, HomeOwnRow, HomeOperatorRow, HomeOperatorsRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
 import { settleTarget } from '../utils/homeHeaderMotion'
 import { HomeMotionProvider, type HomeMotionValue } from '../motion/HomeCardMotion'
 import { createEnterTracker } from '../motion/homeEnterTracker'
@@ -118,6 +118,8 @@ export function samePlace(a: HomeFeedLocation | null, b: HomeFeedLocation | null
 
 function renderRow({ item }: { item: HomeRow }) {
   switch (item.type) {
+    case 'own':
+      return <HomeOwnRow row={item} />
     case 'large':
       return <HomeLargeRow row={item} />
     case 'operator':

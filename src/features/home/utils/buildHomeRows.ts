@@ -11,6 +11,8 @@ import {
  */
 export type HomeRow =
   | { type: 'large'; key: string; item: HomeFeedCardItem }
+  /** G3: the listing the user just published, on top of their own home. */
+  | { type: 'own'; key: string; item: HomeFeedCardItem }
   | { type: 'operator'; key: string; item: HomeFeedCardItem }
   | { type: 'operators'; key: string; items: HomeFeedCardItem[] }
   | { type: 'pair'; key: string; items: [HomeFeedCardItem] | [HomeFeedCardItem, HomeFeedCardItem] }
@@ -37,6 +39,11 @@ export interface BuildHomeRowsOptions {
    * A gap row stands there, and small cards do not pair across it.
    */
   gapAt?: number | null
+  /**
+   * G3: the user's own new listing. It goes first, and the feed's own copy of it
+   * (once the server has it) is left out, so it shows once.
+   */
+  own?: HomeFeedCardItem | null
 }
 
 const KNOWN_ENTITY_TYPES: ReadonlySet<string> = new Set(HOME_FEED_ENTITY_TYPES)
@@ -68,13 +75,20 @@ function isKnownCard(item: HomeFeedItem): item is HomeFeedCardItem {
  */
 export function buildHomeRows(
   items: readonly HomeFeedItem[],
-  { hasMore, removedKeys, groupOperators = false, gapAt = null }: BuildHomeRowsOptions,
+  { hasMore, removedKeys, groupOperators = false, gapAt = null, own = null }: BuildHomeRowsOptions,
 ): HomeRow[] {
   const rows: HomeRow[] = []
   const seen = new Set<string>()
+  const ownKey = own && !removedKeys?.has(own.key) ? own.key : null
   let pendingSmall: HomeFeedCardItem | null = null
   let operatorsRow: Extract<HomeRow, { type: 'operators' }> | null = null
   let shownCards = 0
+
+  if (own && ownKey) {
+    seen.add(ownKey)
+    rows.push({ type: 'own', key: `own:${ownKey}`, item: own })
+    shownCards++
+  }
 
   const flushPending = () => {
     if (pendingSmall) {
@@ -97,6 +111,7 @@ export function buildHomeRows(
         (e) =>
           KNOWN_ENTITY_TYPES.has(e.entityType) &&
           e.entityType !== 'OPERATOR' &&
+          `${e.entityType}:${e.id}` !== ownKey &&
           !removedKeys?.has(`${e.entityType}:${e.id}`),
       )
       if (entries.length === 0) continue
@@ -157,6 +172,9 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
     case 'operators':
     case 'pair':
       return b.type === a.type && sameList<HomeFeedCardItem>(a.items, b.items)
+    case 'own':
+      // Built fresh from the store each time: the same listing and card is the same row.
+      return b.type === 'own' && a.item.key === b.item.key && a.item.card === b.item.card
     case 'strip': {
       if (b.type !== 'strip') return false
       const { items: ai, ...aRest } = a.strip

@@ -13,6 +13,7 @@ import {
 } from '../api/homeFeed'
 import type { HomeFeedItem, HomeFeedLocationParams, HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
 import { buildHomeRows, reuseHomeRows, type HomeRow } from '../utils/buildHomeRows'
+import { ownNewListingItem, useOwnNewListingStore } from '../store/ownNewListingStore'
 import { readHomeFeedSnapshot, saveHomeFeedSnapshot } from '../utils/homeFeedSnapshot'
 import { homeFeedKeys, homeLocationKey, homeViewerKey } from './homeFeedKeys'
 
@@ -93,6 +94,9 @@ export interface UseHomeFeedOptions {
  */
 export function useHomeFeed({ section, location, enabled = false, removedKeys }: UseHomeFeedOptions) {
   const userId = useAuthStore((s) => s.user?.id ?? null)
+  // G3: the user's own new listing, on top of their home for this session.
+  const ownListing = useOwnNewListingStore((s) => s.listing)
+  const own = useMemo(() => ownNewListingItem(ownListing, userId, section), [ownListing, userId, section])
   const viewer = homeViewerKey(userId)
   const placeKey = homeLocationKey(location)
 
@@ -219,12 +223,14 @@ export function useHomeFeed({ section, location, enabled = false, removedKeys }:
       removedKeys,
       groupOperators: section === 'all',
       gapAt: hasPrevious ? headItems.length : null,
+      // G3: on top of a feed that shows, never alone over the skeleton or the error.
+      own: shownHead ? own : null,
     })
     // The copy is a picture of page one: its last small card shows alone, but the feed is not over.
     const next = reuseHomeRows(lastRows.current, stored ? built.filter((r) => r.type !== 'end') : built)
     lastRows.current = next
     return next
-  }, [items, hasMore, removedKeys, section, hasPrevious, headItems.length, stored])
+  }, [items, hasMore, removedKeys, section, hasPrevious, headItems.length, stored, own, shownHead])
 
   const hasData = Boolean(headPage)
   // A lost session that is (or is about to be) restarted shows no error.

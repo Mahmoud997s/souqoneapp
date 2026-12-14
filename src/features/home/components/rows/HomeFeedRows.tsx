@@ -28,6 +28,32 @@ export const HomeLargeRow = memo(function HomeLargeRow({ row }: { row: Extract<H
   )
 })
 
+/**
+ * G3: the listing the user just published, on top of their own home, under the line
+ * "إعلانك اتنشر". The card is the same card the feed draws; an operator keeps its row card.
+ */
+export const HomeOwnRow = memo(function HomeOwnRow({ row }: { row: Extract<HomeRow, { type: 'own' }> }) {
+  const { item } = row
+  const isOperator = item.entityType === 'OPERATOR'
+  return (
+    <View style={isOperator ? s.operatorRow : s.row} testID="home-row-own">
+      <View style={s.ownLine} accessible accessibilityRole="text">
+        <Ionicons name="checkmark-circle" size={14} color={Colors.primary} />
+        <Text style={s.ownText} maxFontSizeMultiplier={CardSystem.maxFontScale} numberOfLines={1}>
+          {HOME_FEED_TEXTS.ownPublished}
+        </Text>
+      </View>
+      <HomeFeedCard
+        entityType={item.entityType}
+        id={item.id}
+        card={item.card}
+        size="large"
+        imageHeight={isOperator ? undefined : LARGE_IMAGE_HEIGHT}
+      />
+    </View>
+  )
+})
+
 /** An operator in the operators section: one full-width row card (the card draws its own bottom gap). */
 export const HomeOperatorRow = memo(function HomeOperatorRow({ row }: { row: Extract<HomeRow, { type: 'operator' }> }) {
   const { item } = row
@@ -216,6 +242,16 @@ export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: E
 const s = StyleSheet.create({
   row: { paddingHorizontal: FEED_SIDE_PADDING, paddingBottom: FEED_GAP },
   operatorRow: { paddingHorizontal: FEED_SIDE_PADDING },
+  ownLine: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 6 },
+  ownText: {
+    flexShrink: 1,
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 11,
+    lineHeight: 16,
+    color: Colors.primary,
+    textAlign: 'left',
+    writingDirection: 'rtl',
+  },
   pair: { flexDirection: 'row', alignItems: 'stretch', gap: FEED_GAP },
   half: { flex: 1 },
   sliderRow: { paddingHorizontal: FEED_SIDE_PADDING, paddingTop: 4, paddingBottom: 4 + FEED_GAP },

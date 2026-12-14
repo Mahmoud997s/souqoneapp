@@ -25,6 +25,7 @@ import { AppButton } from '../../src/components/ui/AppButton'
 import { Stepper } from '../../src/components/ui/Stepper'
 import { PublishSuccessView } from '../../src/components/publish/PublishSuccessView'
 import { toastService } from '../../src/store/toastStore'
+import { forgetOwnNewListing, rememberOwnNewListing } from '../../src/features/home/store/ownNewListingStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { useAuthStore } from '../../src/store/authStore'
 import { uploadsApi } from '../../src/api/uploads'
@@ -222,6 +223,8 @@ export default function NewEquipmentListingScreen() {
         {
           onSuccess: async () => {
             submitLockRef.current = false
+            // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+            forgetOwnNewListing(formData.editListingId)
             let imagesSuccess = true
             try {
               await reconcileEditSectionImages({
@@ -284,6 +287,8 @@ export default function NewEquipmentListingScreen() {
           const resObj = res as { data?: { id?: string | number }; id?: string | number }
           const equipId = resObj?.data?.id ?? resObj?.id
           const targetId = equipId ? String(equipId) : ''
+          // G3: the new listing goes on top of the owner's home for this session.
+          rememberOwnNewListing('EQUIPMENT', res, user?.id)
           void invalidateEquipmentListingQueries(queryClient, targetId || undefined)
           resetDraft()
           setPublishSuccess({
