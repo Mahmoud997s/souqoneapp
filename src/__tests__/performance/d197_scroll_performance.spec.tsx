@@ -1,7 +1,7 @@
 import React from 'react'
 import * as fs from 'fs'
 import * as path from 'path'
-import { render, cleanup, act, fireEvent, waitFor } from '@testing-library/react-native'
+import { configure, render, cleanup, act, fireEvent, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../constants/listVirtualization'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
@@ -36,6 +36,10 @@ import { QuickFilters } from '../../components/ui/QuickFilters'
 import { VisualFiltersBase } from '../../components/ui/VisualFiltersBase'
 import { BrowseResultsBar } from '../../components/ui/BrowseResultsBar'
 import { UnifiedBottomBar } from '../../components/navigation/UnifiedBottomBar'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 let mockActiveFavoriteIds: string[] = []
 jest.mock('../../api/favorites', () => ({

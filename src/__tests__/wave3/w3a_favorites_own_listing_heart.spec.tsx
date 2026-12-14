@@ -1,10 +1,14 @@
 import React from 'react'
-import { render } from '@testing-library/react-native'
+import { configure, render } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ServiceCard } from '../../components/services/ServiceCard'
 import { mapServiceToCard } from '../../utils/mappers'
 import { SearchCardDispatcher } from '../../screens/search/components/SearchCardDispatcher'
 import FavoritesScreen from '../../../app/profile/favorites'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 let mockCurrentUserId: string | null = 'owner-1'
 

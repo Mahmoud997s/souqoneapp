@@ -34,6 +34,7 @@ import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityType
 import { formatDate } from '../../utils/format'
 import { getListingLocationText } from '../../utils/listingLocation'
 import {
+  CARD_NEGOTIABLE_LABEL,
   CARD_SHARE_LABEL,
   cardFavoriteLabel,
   listingCardAccessibilityLabel,
@@ -260,10 +261,11 @@ const ListingCardBaseComponent = ({
     trimmedLocation.length > 0 && trimmedLocation !== 'موقع غير محدد'
   const listingStatus = status || item?.status || 'ACTIVE'
   const isActuallySold = isSold || listingStatus === 'SOLD'
-  // VoiceOver reads the card once, from its details: title, price, place (plan G6).
+  // VoiceOver reads the card once, from its details: title, price, negotiable, place (plan G6).
   const cardLabel = listingCardAccessibilityLabel({
     title,
     priceLabel,
+    negotiable: isPriceNegotiable,
     place: hasLocation ? trimmedLocation : null,
     sold: isActuallySold,
   })
@@ -412,7 +414,7 @@ const ListingCardBaseComponent = ({
                   numberOfLines={1}
                   style={[s.imageNegotiable, hasImage ? s.onShadeText : s.imageNegotiableNoPhoto]}
                 >
-                  قابل للتفاوض
+                  {CARD_NEGOTIABLE_LABEL}
                 </Text>
               )}
             </View>

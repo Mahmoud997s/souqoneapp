@@ -9,12 +9,16 @@
  */
 import React from 'react'
 import { AccessibilityInfo, Platform, StyleSheet, processColor } from 'react-native'
-import { render, act, cleanup, fireEvent } from '@testing-library/react-native'
+import { configure, render, act, cleanup, fireEvent } from '@testing-library/react-native'
 import { ListingCardBase, type ListingCardPill } from '../../components/ui/ListingCardBase'
 import { CARD_QUICK_CHAT_LABEL } from '../../components/ui/CardQuickChatButton'
 import { CardSystem, CARD_IMAGE_SHADE_RATIO } from '../../constants/cardSystem'
 import { Colors } from '../../constants/colors'
 import { loginRoute } from '../../navigation/listingRoutes'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 jest.mock('@expo/vector-icons', () => {
   const ReactLib = require('react')

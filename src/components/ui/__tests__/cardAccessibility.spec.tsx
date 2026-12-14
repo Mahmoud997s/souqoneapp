@@ -35,6 +35,12 @@ describe('listingCardAccessibilityLabel (plan G6)', () => {
     )
   })
 
+  it('reads "قابل للتفاوض" after the price when the card shows it', () => {
+    expect(listingCardAccessibilityLabel({ title: 'كامري', priceLabel: '5,000 ر.ع', negotiable: true, place: 'مسقط' })).toBe(
+      'كامري، 5,000 ر.ع، قابل للتفاوض، مسقط',
+    )
+  })
+
   it('leaves out an empty place and adds sold at the end', () => {
     expect(listingCardAccessibilityLabel({ title: 'كامري', priceLabel: '5,000 ر.ع', place: '  ', sold: true })).toBe(
       'كامري، 5,000 ر.ع، مباع',

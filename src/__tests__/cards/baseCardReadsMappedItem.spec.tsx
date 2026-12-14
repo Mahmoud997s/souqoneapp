@@ -1,5 +1,5 @@
 import React from 'react'
-import { render } from '@testing-library/react-native'
+import { configure, render } from '@testing-library/react-native'
 import { CarCard } from '../../components/cars/CarCard'
 import {
   CardItemLike,
@@ -15,6 +15,10 @@ import {
   mapServiceToCard,
 } from '../../utils/mappers'
 import { UnifiedCardItem } from '../../types/unified-card.types'
+
+// These checks read what the card draws on its photo. VoiceOver skips that part,
+// because the card's own label already reads it (plan G6), so look in hidden parts too.
+configure({ defaultIncludeHiddenElements: true })
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
