@@ -5,7 +5,7 @@ import {
   StyleSheet,
   Pressable,
   Dimensions,
-  Platform,
+  Platform
 } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { router } from 'expo-router'
@@ -18,8 +18,12 @@ import Animated, {
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
+import { ShowableGlass } from '../chrome/ShowableGlass'
 import { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
+
+type AnimatedViewStyle = React.ComponentProps<typeof Animated.View>['style']
 
 export { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
 
@@ -70,6 +74,13 @@ export interface CategoryTileProps {
   reducedMotion: boolean
   onPress: (item: HomeCategoryItem) => void
   support?: GlassSupport
+  /**
+   * Set when the tile can fold away (the smart home): its glass is then turned on and
+   * off whole (never faded), and it shares the effect of the SharedGlassGroup it sits in.
+   */
+  glassShown?: boolean
+  /** Fades the icon and label while the tile folds (opacity is never put on the glass). */
+  contentStyle?: AnimatedViewStyle
   /** Tile size; the old home's four-to-a-row size when left out. */
   width?: number
   height?: number
@@ -81,6 +92,8 @@ export const CategoryTile = memo(function CategoryTile({
   reducedMotion,
   onPress,
   support,
+  glassShown,
+  contentStyle,
   width = CATEGORY_ITEM_WIDTH,
   height = CATEGORY_ITEM_HEIGHT,
 }: CategoryTileProps) {
@@ -140,15 +153,25 @@ export const CategoryTile = memo(function CategoryTile({
         style={s.pressable}
       >
         <Animated.View
-          style={[s.card, { width, height, minHeight: height }, item.isAction && s.actionCard, animatedCardStyle]}
+          style={[
+            s.card,
+            { width, height, minHeight: height },
+            item.isAction && s.actionCard,
+            animatedCardStyle,
+          ]}
         >
-          <GlassSurface
-            testID={`category-tile-${item.id}`}
-            borderRadius={14}
-            noBorder={true}
-            support={support}
-          />
-          <View testID={`icon-container-${item.id}`} style={s.iconContainer}>
+          {glassShown === undefined ? (
+            <GlassSurface testID={`category-tile-${item.id}`} borderRadius={14} noBorder={true} support={support} />
+          ) : (
+            <ShowableGlass
+              testID={`category-tile-glass-${item.id}`}
+              shown={glassShown}
+              radius={14}
+              line={false}
+              washColor={BottomBarTokens.whiteWashBg}
+            />
+          )}
+          <Animated.View testID={`icon-container-${item.id}`} style={[s.iconContainer, contentStyle]}>
             <Animated.View
               testID={`category-tile-icon-box-${item.id}`}
               style={[s.iconBox, item.isAction && s.actionIconBox, animatedIconStyle]}
@@ -160,8 +183,8 @@ export const CategoryTile = memo(function CategoryTile({
                 color={Colors.primary}
               />
             </Animated.View>
-          </View>
-          <View testID="category-tile-label-box" style={s.labelBox}>
+          </Animated.View>
+          <Animated.View testID="category-tile-label-box" style={[s.labelBox, contentStyle]}>
             <Text
               style={[s.label, item.isAction && s.actionLabel]}
               numberOfLines={1}
@@ -171,7 +194,7 @@ export const CategoryTile = memo(function CategoryTile({
             >
               {item.label}
             </Text>
-          </View>
+          </Animated.View>
         </Animated.View>
       </Pressable>
     </View>

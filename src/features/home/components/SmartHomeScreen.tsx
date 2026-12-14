@@ -5,7 +5,6 @@ import { router, useIsFocused, useNavigation } from 'expo-router'
 import { useAnimatedReaction, useDerivedValue, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import { Colors } from '../../../constants/colors'
 import { useAuthStore } from '../../../store/authStore'
-import { useGlassSupport } from '../../../components/navigation/glassSupport'
 import { clampUnreadCount, useUnreadNotificationsCount } from '../../../hooks/useProfile'
 import type { HomeCategoryItem } from '../../../constants/homeCategories'
 import { HEADER_FOLLOW_SPRING, foldProgress, headerProgress, motionCeiling, tabsOpen } from '../utils/homeHeaderMotion'
@@ -35,7 +34,6 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
   const user = useAuthStore((s) => s.user)
   const showPerfHud = canShowPerfHud(user?.id, flagOn)
   const focused = useIsFocused()
-  const glassSupport = useGlassSupport()
   const reduceMotion = useReducedMotion()
   const unread = clampUnreadCount(useUnreadNotificationsCount())
   const listRef = useRef<HomeFeedListHandle>(null)
@@ -102,8 +100,8 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
 
   // The same grid element across renders (focus, unread count), so the list keeps its top as is.
   const grid = useMemo(
-    () => <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />,
-    [motionY, gridHeight, glassSupport, onCategory],
+    () => <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} onPress={onCategory} />,
+    [motionY, gridHeight, onCategory],
   )
 
   return (
@@ -129,7 +127,6 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
         insetTop={insets.top}
         userName={userName}
         unreadCount={unread}
-        glassSupport={glassSupport}
         onCategoryPress={onCategory}
         onSearchPress={onSearch}
         onChatPress={onChat}

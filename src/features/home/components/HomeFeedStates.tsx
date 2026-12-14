@@ -83,12 +83,13 @@ function PillBody({ count, capped, onPress, headerBottom, reduceMotion }: Requir
 
   const wrapStyle = useAnimatedStyle(() => {
     const p = shown.value
+    // Placed under the header with a transform only, so the header's motion never lays it out again.
+    const under = (headerBottom ? headerBottom.value : 0) + Spacing.space3
     return {
-      top: (headerBottom ? headerBottom.value : 0) + Spacing.space3,
       opacity: Math.min(1, Math.max(0, p)),
       transform: reduceMotion
-        ? []
-        : [{ translateY: -PILL_RISE * (1 - p) }, { scale: PILL_FROM_SCALE + (1 - PILL_FROM_SCALE) * p }],
+        ? [{ translateY: under }]
+        : [{ translateY: under - PILL_RISE * (1 - p) }, { scale: PILL_FROM_SCALE + (1 - PILL_FROM_SCALE) * p }],
     }
   })
 
@@ -116,7 +117,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surfaceAlt,
   },
   offlineText: { flex: 1, fontSize: 13, fontFamily: 'Almarai_400Regular', color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl' },
-  pillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  pillWrap: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

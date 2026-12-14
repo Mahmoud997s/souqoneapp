@@ -22,15 +22,20 @@ describe('new listings pill (plan 6.6)', () => {
       <HomeNewAdsPill count={3} capped={false} onPress={onPress} headerBottom={{ value: 180 } as never} />,
     )
     expect(ui.getByText(HOME_FEED_TEXTS.newAds(3, false))).toBeTruthy()
-    expect(wrapStyle(ui)).toMatchObject({ position: 'absolute', top: 180 + Spacing.space3 })
+    // Laid out once at the top; it follows the header by transform, never by layout.
+    expect(wrapStyle(ui)).toMatchObject({ position: 'absolute', top: 0 })
+    // Under the header's bottom, risen from a little higher while it comes in.
+    const y = wrapStyle(ui).transform[0].translateY
+    expect(y).toBeLessThanOrEqual(180 + Spacing.space3)
+    expect(y).toBeGreaterThanOrEqual(180)
     await fireEvent.press(ui.getByTestId('home-new-ads-pill'))
     expect(onPress).toHaveBeenCalled()
   })
 
-  it('only fades in with reduced motion: no rise and no scale', async () => {
+  it('only fades in with reduced motion: no rise and no scale, only its place under the header', async () => {
     const ui = await render(
       <HomeNewAdsPill count={1} capped={false} onPress={jest.fn()} headerBottom={{ value: 100 } as never} reduceMotion />,
     )
-    expect(wrapStyle(ui).transform).toEqual([])
+    expect(wrapStyle(ui).transform).toEqual([{ translateY: 100 + Spacing.space3 }])
   })
 })

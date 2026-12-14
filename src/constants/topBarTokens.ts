@@ -131,3 +131,13 @@ export const SearchBarSurface = {
 } as const
 
 export type SearchBarSurfaceValue = typeof SearchBarSurface
+
+/**
+ * The new home's header background: solid white with a line under it. Only the
+ * background is solid; the search field and round buttons on it keep the app glass.
+ */
+export const SolidChrome = {
+  background: Colors.surface,
+  border: Colors.border,
+  borderWidth: 1,
+} as const
