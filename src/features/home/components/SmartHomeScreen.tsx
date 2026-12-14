@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
-import { StatusBar, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
 import { useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated'
@@ -12,7 +12,7 @@ import { HEADER_TABS_H, foldProgress, headerProgress, tabsOpen } from '../utils/
 import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
 import { SmartHomeCategoryCard } from './header/SmartHomeCategoryCard'
 import { SmartHomeHeader } from './header/SmartHomeHeader'
-import { headerContentTop, headerLiveHeight, useHeaderMotion } from '../../../components/navigation/BrandHeader'
+import { BrandStatusBar, headerContentTop, headerLiveHeight, useHeaderMotion } from '../../../components/navigation/BrandHeader'
 import type { HomeFeedLocation } from '../api/homeFeedTypes'
 import { useHomeLocation } from '../location/useHomeLocation'
 import { HomeLocationSheet } from '../location/HomeLocationSheet'
@@ -113,7 +113,7 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
   return (
     <View style={s.screen} testID="smart-home-screen">
       {/* White status bar text on the brand header while home is on screen; leaving it restores the app's dark text. */}
-      {focused ? <StatusBar barStyle="light-content" backgroundColor="transparent" translucent /> : null}
+      <BrandStatusBar />
       <HomeFeedList
         ref={listRef}
         section="all"

@@ -1,11 +1,10 @@
 import React, { useCallback } from 'react'
-import { StatusBar } from 'react-native'
-import { router, useIsFocused } from 'expo-router'
+import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { SharedValue } from 'react-native-reanimated'
 import { clampUnreadCount, useUnreadNotificationsCount } from '../../hooks/useProfile'
 import type { GlassSupport } from './glassSupport'
-import { BrandHeader, BrandHeaderButton, useHeaderMotion } from './BrandHeader'
+import { BrandHeader, BrandHeaderButton, BrandStatusBar, useHeaderMotion } from './BrandHeader'
 
 export interface SectionHeaderProps {
   /** The page's scroll (useScrollAwareNav). */
@@ -35,15 +34,13 @@ export function SectionHeader({
   onBellPress,
 }: SectionHeaderProps) {
   const insets = useSafeAreaInsets()
-  const focused = useIsFocused()
   const motionY = useHeaderMotion(scrollY)
   const unread = clampUnreadCount(useUnreadNotificationsCount())
   const onChat = useCallback(() => router.push('/(tabs)/chat'), [])
 
   return (
     <>
-      {/* White status bar text on the brand header while the page is on screen, as on home. */}
-      {focused ? <StatusBar barStyle="light-content" backgroundColor="transparent" translucent /> : null}
+      <BrandStatusBar />
       <BrandHeader
         testID="section"
         motionY={motionY}

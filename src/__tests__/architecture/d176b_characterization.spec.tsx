@@ -20,7 +20,6 @@ import {
   OwnerManageBar,
 } from '../../components/listing-detail/OwnerManageBar'
 import { SellerCard } from '../../components/listing-detail/SellerCard'
-import { DetailTopBar } from '../../components/listing-detail/DetailTopBar'
 import { SearchHeaderBar } from '../../screens/search/components/SearchHeaderBar'
 import type { SellerView } from '../../types/carDetailViewModel.types'
 import type { SharedValue } from 'react-native-reanimated'
@@ -295,22 +294,6 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       const washOverlay = getByTestId('seller-card-wash-overlay')
       const flatStyle = StyleSheet.flatten(washOverlay.props.style)
       expect(flatStyle.backgroundColor).toBe(Colors.white)
-    })
-
-    it('(j) DetailTopBar & SearchHeaderBar preserve TopBarTokens.whiteWashBg (0.78)', async () => {
-      const { getByTestId, getAllByTestId } = await render(
-        <DetailTopBar
-          onBack={jest.fn()}
-          support={fallbackSupport}
-        />
-      )
-
-      const blurView = getAllByTestId('mock-blur-view')[0]
-      expect(blurView.props.intensity).toBe(TopBarTokens.blurIntensity) // 65
-
-      const washOverlay = getByTestId('detail-top-bar-wash-overlay')
-      const flatStyle = StyleSheet.flatten(washOverlay.props.style)
-      expect(flatStyle.backgroundColor).toBe(TopBarTokens.whiteWashBg) // rgba(255, 255, 255, 0.78)
     })
   })
 

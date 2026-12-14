@@ -1,7 +1,7 @@
 import React from 'react'
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  Keyboard, KeyboardAvoidingView, Platform, ActivityIndicator, StatusBar
+  Keyboard, KeyboardAvoidingView, Platform, ActivityIndicator
 } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,7 +10,9 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { detailRoute } from '../../src/navigation/listingRoutes'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
-import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
+import { BrandBar, useBrandBarHeight } from '../../src/components/navigation/BrandBar'
+import { BrandHeaderButton } from '../../src/components/navigation/BrandHeader'
+import { useGlassSupport } from '../../src/components/navigation/glassSupport'
 import { ChatRoomNavTitle } from '../../src/components/chat/ChatRoomNavTitle'
 import { ChatConnectionBanner } from '../../src/components/chat/ChatConnectionBanner'
 import { useChatRoomLogic } from '../../src/hooks/useChatRoomLogic'
@@ -63,6 +65,8 @@ export function getDateLabel(iso: string) {
 export default function ChatRoomScreen() {
   const { id, initialText, otherUserName, otherUserAvatar } = useLocalSearchParams<{ id: string; initialText?: string; otherUserName?: string; otherUserAvatar?: string }>()
   const insets = useSafeAreaInsets()
+  const barHeight = useBrandBarHeight()
+  const glassSupport = useGlassSupport()
   const queryClient = useQueryClient()
   const setActiveRoomId = useChatStore((s) => s.setActiveRoomId)
 
@@ -342,14 +346,18 @@ export default function ChatRoomScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar barStyle="dark-content" />
-      <GlassNavBar
-        title={displayName}
-        paddingTop={insets.top}
-        onBackPress={() => router.back()}
-        buttonShape="circle"
+      <BrandBar
         testID="chat-room-nav-bar"
-        titleContent={
+        start={
+          <BrandHeaderButton
+            testID="chat-room-nav-bar-back-btn"
+            label="الرجوع"
+            icon="arrow-forward-outline"
+            glassSupport={glassSupport}
+            onPress={() => router.back()}
+          />
+        }
+        center={
           <ChatRoomNavTitle
             displayName={displayName}
             avatarUri={displayAvatar}
@@ -362,9 +370,18 @@ export default function ChatRoomScreen() {
             }}
           />
         }
-        actions={headerActions}
+        end={headerActions.length > 0 ? headerActions.map((action) => (
+          <BrandHeaderButton
+            key={action.testID}
+            testID={action.testID}
+            label={action.accessibilityLabel}
+            icon={action.icon}
+            glassSupport={glassSupport}
+            onPress={action.onPress}
+          />
+        )) : undefined}
       />
-      <View style={{ height: insets.top + 53 }} />
+      <View style={{ height: barHeight }} />
 
       <ChatConnectionBanner message="لا يوجد اتصال، قد تفشل الرسائل ويمكنك إعادة المحاولة" />
 

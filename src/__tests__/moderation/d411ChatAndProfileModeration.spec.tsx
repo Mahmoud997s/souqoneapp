@@ -55,6 +55,7 @@ let mockChatLogicState = {
 let mockAuthUser: { id: string } | null = { id: 'user-me' }
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   router: {
     push: (...args: unknown[]) => mockRouterPush(...args),
     back: (...args: unknown[]) => mockRouterBack(...args),

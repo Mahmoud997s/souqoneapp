@@ -28,6 +28,7 @@ jest.mock('../../api/cars', () => ({
 }))
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useLocalSearchParams: jest.fn(),
   router: {
     replace: jest.fn(),

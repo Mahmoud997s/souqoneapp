@@ -209,7 +209,7 @@ describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
     expect(within(view105.getByTestId('tab-chat-badge')).getByText('99+')).toBeTruthy()
   })
 
-  it('4. GlassNavBar defaults to rounded (12) for non-chat screens and supports circle (19 = 38/2) for chat', async () => {
+  it('4. GlassNavBar keeps rounded (12) buttons; the chat room uses the brand bar with round glass buttons', async () => {
     const defaultView = await render(
       <GlassNavBar
         title="إضافة سيارة"
@@ -224,27 +224,10 @@ describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
     expect(defaultAction.borderRadius).toBe(12)
     expect(StyleSheet.flatten(defaultView.getByTestId('glass-nav-bar-back-glass-backing').props.style).borderRadius).toBe(12)
 
-    const circleView = await render(
-      <GlassNavBar
-        title="محمد الكندي"
-        paddingTop={20}
-        onBackPress={jest.fn()}
-        buttonShape="circle"
-        testID="chat-room-nav-bar"
-        actions={[{ icon: 'ellipsis-vertical', onPress: jest.fn(), accessibilityLabel: 'خيارات', testID: 'chat-act-btn' }]}
-      />
-    )
-    const circleBack = StyleSheet.flatten(circleView.getByTestId('chat-room-nav-bar-back-btn').props.style)
-    const circleAction = StyleSheet.flatten(circleView.getByTestId('chat-act-btn').props.style)
-    expect(circleBack.width).toBe(38)
-    expect(circleBack.borderRadius).toBe(19)
-    expect(circleAction.borderRadius).toBe(19)
-    expect(StyleSheet.flatten(circleView.getByTestId('chat-room-nav-bar-back-glass-backing').props.style).borderRadius).toBe(19)
-
     const repoRoot = path.resolve(__dirname, '..', '..', '..')
     const chatRoomSrc = fs.readFileSync(path.join(repoRoot, 'app', 'chat', '[id].tsx'), 'utf8')
-    const carsNewSrc = fs.readFileSync(path.join(repoRoot, 'app', 'cars', 'new.tsx'), 'utf8')
-    expect(chatRoomSrc).toContain('buttonShape="circle"')
-    expect(carsNewSrc).not.toContain('buttonShape="circle"')
+    expect(chatRoomSrc).toContain('<BrandBar')
+    expect(chatRoomSrc).toContain('<BrandHeaderButton')
+    expect(chatRoomSrc).not.toContain('GlassNavBar')
   })
 })

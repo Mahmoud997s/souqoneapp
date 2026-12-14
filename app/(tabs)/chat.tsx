@@ -7,19 +7,20 @@ import {
   FlatList,
   ListRenderItemInfo,
 } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { type Swipeable } from 'react-native-gesture-handler'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
+import { TopBarTokens } from '../../src/constants/topBarTokens'
+import { useBrandBarHeight } from '../../src/components/navigation/BrandBar'
 import { useChatRooms, useArchiveRoom, useMarkRoomRead } from '../../src/hooks/useChat'
 import { useAuthStore } from '../../src/store/authStore'
 import { usePinStore } from '../../src/store/pinStore'
 import { useSocketStore } from '../../src/store/socketStore'
 import { toastService, type ActionSheetOption, type ActionSheetAnchor } from '../../src/store/toastStore'
 import { ChatListHeader } from '../../src/components/chat/ChatListHeader'
-import { type ChatFilterTabType } from '../../src/components/chat/ChatFilterTabs'
+import { CHAT_FILTER_TABS_HEIGHT, type ChatFilterTabType } from '../../src/components/chat/ChatFilterTabs'
 import { ChatItemCard } from '../../src/components/chat/ChatItemCard'
 import { ChatListSkeleton } from '../../src/components/chat/ChatListSkeleton'
 import { ChatConnectionBanner } from '../../src/components/chat/ChatConnectionBanner'
@@ -30,8 +31,11 @@ import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import { getMessagePreviewText } from '../../src/utils/chatReplyText'
 
 export default function ChatListScreen() {
-  const insets = useSafeAreaInsets()
-  const [headerHeight, setHeaderHeight] = useState(() => insets.top + 136)
+  const barHeight = useBrandBarHeight()
+  /** The header measures itself; until then, the brand bar plus the tabs row and its edge. */
+  const [headerHeight, setHeaderHeight] = useState(
+    () => barHeight + CHAT_FILTER_TABS_HEIGHT + TopBarTokens.borderBottomWidth,
+  )
   const openSwipeRef = useRef<Swipeable | null>(null)
 
   const { user } = useAuthStore()

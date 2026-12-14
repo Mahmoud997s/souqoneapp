@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router'
 import type { OperatorDetailViewModel } from '../../types/operatorDetailViewModel.types'
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useRouter: jest.fn(),
 }))
 
@@ -315,8 +316,7 @@ describe('OperatorDetailScreen', () => {
     expect(screen.queryByTestId('btn-owner-edit')).toBeNull()
 
     // Operators support favorites (D-333a)
-    expect(screen.queryByTestId('nav-favorite-button')).toBeNull()
-    expect(screen.getByTestId('operator-top-favorite-btn')).toBeTruthy()
+    expect(screen.getByTestId('nav-favorite-button')).toBeTruthy()
     expect(useFavoriteToggle).toHaveBeenCalledWith('OPERATOR_LISTING', 'op-100', false, {
       redirectPath: '/equipment/operators/op-100',
       title: 'مشغل رافعة معتمد',
@@ -479,12 +479,12 @@ describe('OperatorDetailScreen', () => {
     expect(screen.queryByTestId('nav-search-container')).toBeNull()
   })
 
-  it('renders floating circular share button and triggers share on press (D-333a)', async () => {
+  it('renders the brand bar share button and triggers share on press (D-333a)', async () => {
     const shareSpy = jest.spyOn(Share, 'share').mockImplementation(async () => ({ action: 'sharedAction' as const }))
 
     await render(<OperatorDetailScreen id="op-100" />)
 
-    const shareBtn = screen.getByTestId('operator-top-share-btn')
+    const shareBtn = screen.getByTestId('btn-detail-share')
     expect(shareBtn).toBeTruthy()
     await act(async () => {
       fireEvent.press(shareBtn)
@@ -496,17 +496,17 @@ describe('OperatorDetailScreen', () => {
     shareSpy.mockRestore()
   })
 
-  it('renders floating circular back, share, and favorite buttons for visitors with OPERATOR_LISTING toggle (D-333a)', async () => {
+  it('renders the brand bar back, share, and favorite buttons for visitors with OPERATOR_LISTING toggle (D-333a)', async () => {
     await render(<OperatorDetailScreen id="op-100" />)
 
-    const backBtn = screen.getByTestId('operator-top-back-btn')
-    const shareBtn = screen.getByTestId('operator-top-share-btn')
-    const favBtn = screen.getByTestId('operator-top-favorite-btn')
+    const backBtn = screen.getByTestId('nav-back-button')
+    const shareBtn = screen.getByTestId('btn-detail-share')
+    const favBtn = screen.getByTestId('nav-favorite-button')
 
     expect(backBtn).toBeTruthy()
     expect(shareBtn).toBeTruthy()
     expect(favBtn).toBeTruthy()
-    expect(screen.queryByTestId('detail-top-bar')).toBeNull()
+    expect(screen.getByTestId('detail-top-bar')).toBeTruthy()
 
     expect(useFavoriteToggle).toHaveBeenCalledWith('OPERATOR_LISTING', 'op-100', false, {
       redirectPath: '/equipment/operators/op-100',
@@ -533,9 +533,9 @@ describe('OperatorDetailScreen', () => {
 
     const view = await render(<OperatorDetailScreen id="op-100" />)
 
-    expect(view.getByTestId('operator-top-back-btn')).toBeTruthy()
-    expect(view.getByTestId('operator-top-share-btn')).toBeTruthy()
-    expect(view.queryByTestId('operator-top-favorite-btn')).toBeNull()
+    expect(view.getByTestId('nav-back-button')).toBeTruthy()
+    expect(view.getByTestId('btn-detail-share')).toBeTruthy()
+    expect(view.queryByTestId('nav-favorite-button')).toBeNull()
   })
 
   it('renders filled heart state when operator is already favorited on reopen (M-143)', async () => {
@@ -544,7 +544,7 @@ describe('OperatorDetailScreen', () => {
     ;(useFavoriteToggle as jest.Mock).mockReturnValue(mockFavorite)
 
     const view = await render(<OperatorDetailScreen id="op-100" />)
-    const favBtn = view.getByTestId('operator-top-favorite-btn')
+    const favBtn = view.getByTestId('nav-favorite-button')
     expect(favBtn.props.accessibilityLabel).toBe('إزالة من المفضلة')
   })
 
@@ -557,7 +557,7 @@ describe('OperatorDetailScreen', () => {
     const glow = view.getByTestId('operator-detail-top-glow')
     expect(glow).toBeTruthy()
     expect(glow.props.pointerEvents).toBe('none')
-    expect(view.getByTestId('operator-top-back-btn')).toBeTruthy()
+    expect(view.getByTestId('nav-back-button')).toBeTruthy()
     expect(view.getAllByTestId('btn-contact-call').length).toBe(2)
 
     const screenSrc = fs.readFileSync(path.resolve(__dirname, 'OperatorDetailScreen.tsx'), 'utf8')

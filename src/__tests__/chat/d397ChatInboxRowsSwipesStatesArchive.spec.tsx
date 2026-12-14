@@ -7,6 +7,7 @@ import { toastService } from '../../store/toastStore'
 import type { ChatRoom } from '../../types/listing.types'
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   router: { push: jest.fn(), back: jest.fn() },
 }))
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { I18nManager, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { ActivityIndicator, I18nManager, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { useIsFocused } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import Svg, { Path } from 'react-native-svg'
 import Animated, {
@@ -37,10 +38,29 @@ const PAD = 12
 const GAP = 6
 const BAR_H = 44
 const BAR_H_COMPACT = 38
+/** The search bar's inside: side padding, gap, and its icon open and folded. */
+const SEARCH_PAD = 12
+const SEARCH_GAP = 8
+const SEARCH_ICON = 18
+const SEARCH_ICON_COMPACT = 16
+/** The placeholder is laid out once at its open size and scaled to the folded size. */
+const SEARCH_TEXT = 13
+const SEARCH_TEXT_COMPACT = 12
 const FONT_SCALE = CardSystem.maxFontScale
 
 /** The layout numbers a screen needs to place its own rows on the header (the home's section tabs). */
-export const BrandHeaderLayout = { rowHeight: ROW_H, searchRowHeight: ROW2_H, padding: PAD, gap: GAP, button: BTN } as const
+export const BrandHeaderLayout = {
+  rowHeight: ROW_H,
+  searchRowHeight: ROW2_H,
+  padding: PAD,
+  gap: GAP,
+  button: BTN,
+  compactBarHeight: BAR_H_COMPACT,
+  searchPadding: SEARCH_PAD,
+  searchGap: SEARCH_GAP,
+  searchIconCompact: SEARCH_ICON_COMPACT,
+  searchTextCompact: SEARCH_TEXT_COMPACT,
+} as const
 
 /** The open header's wavy edge (prototype `.sq-wave`, 400 x 10): the page colour under the curve, a white rim on it. */
 const WAVE_POINTS =
@@ -62,6 +82,12 @@ export function headerRowTop(insetTop: number): number {
 export function headerFullHeight(insetTop: number): number {
   'worklet'
   return headerRowTop(insetTop) + ROW_H + ROW2_H + BOTTOM_PAD
+}
+
+/** Height of the folded header (its second state): one row, the search bar risen into it. */
+export function headerFoldedHeight(insetTop: number): number {
+  'worklet'
+  return headerRowTop(insetTop) + ROW_H + BOTTOM_PAD
 }
 
 /** Where a page's content starts: 12 under the open header, the same on every page that has it. */
@@ -106,34 +132,146 @@ export function useWorkletFlag(read: () => boolean, initial: boolean): boolean {
   return on
 }
 
-/** A round glass button on the brand header (chat, bell, back). */
+/** White status bar text over the brand header while its page is on screen. */
+export function BrandStatusBar() {
+  const focused = useIsFocused()
+  return focused ? <StatusBar barStyle="light-content" backgroundColor="transparent" translucent /> : null
+}
+
+/** A round glass button on the brand header (chat, bell, back, share, favourite). */
 export const BrandHeaderButton = React.memo(function BrandHeaderButton({
   testID,
   label,
   icon,
+  iconColor = Colors.primary,
+  busy = false,
   glassSupport,
   onPress,
+  children,
 }: {
   testID: string
   label: string
   icon: React.ComponentProps<typeof Ionicons>['name']
+  iconColor?: string
+  /** Shows a spinner in place of the icon and takes no taps (a favourite being saved). */
+  busy?: boolean
   glassSupport: GlassSupport
   onPress: () => void
+  /** Drawn over the button (a badge). */
+  children?: React.ReactNode
 }) {
   return (
     <Pressable
       testID={testID}
       style={({ pressed }) => [s.circle, pressed && s.pressed]}
       onPress={onPress}
+      disabled={busy}
       hitSlop={TopBarTokens.buttonHitSlop}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={busy ? { busy: true, disabled: true } : undefined}
     >
       <GlassFace support={glassSupport} radius={BTN / 2} testID={`${testID}-face`} />
-      <Ionicons name={icon} size={TopBarTokens.buttonIconSize} color={Colors.primary} />
+      {busy ? (
+        <ActivityIndicator size="small" color={Colors.primary} />
+      ) : (
+        <Ionicons name={icon} size={TopBarTokens.buttonIconSize} color={iconColor} />
+      )}
+      {children}
     </Pressable>
   )
 })
+
+/**
+ * The header's brand fill with its thin bottom edge. It is always drawn at the
+ * open header's height, so its gradient and waves are the same on every page;
+ * a header shorter than that (the folded one) shows its lower part.
+ */
+export const BrandHeaderFill = React.memo(function BrandHeaderFill({
+  insetTop,
+  height,
+  motionStyle,
+  testID,
+  children,
+}: {
+  insetTop: number
+  /** The height that shows. */
+  height: number
+  /** Moves the fill with the open header's motion (a transform, never a new height). */
+  motionStyle?: React.ComponentProps<typeof Animated.View>['style']
+  testID: string
+  /** Drawn on the fill's bottom edge (the open header's wavy edge). */
+  children?: React.ReactNode
+}) {
+  const { width } = useWindowDimensions()
+  const fullH = headerFullHeight(insetTop)
+  return (
+    <View style={[s.fillClip, { height }]} pointerEvents="none">
+      <Animated.View style={[s.fillFull, { height: fullH, top: height - fullH }, motionStyle]} testID={testID}>
+        <BrandFill width={width} height={fullH} waves={HEADER_WAVES} />
+        <View style={s.fillEdge} />
+        {children}
+      </Animated.View>
+    </View>
+  )
+})
+
+/** The white title on the brand fill, with its smaller line under it (home, section pages, messages, chat room). */
+export function BrandHeaderTitle({
+  title,
+  subtitle,
+  accessory,
+  titleTestID,
+  subtitleTestID,
+}: {
+  title: string
+  subtitle?: string | null
+  /** Drawn after the line under the title (the home's location chevron). */
+  accessory?: React.ReactNode
+  titleTestID?: string
+  subtitleTestID?: string
+}) {
+  return (
+    <>
+      <Text style={s.title} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE} testID={titleTestID}>
+        {title}
+      </Text>
+      {subtitle || accessory ? (
+        <View style={s.subRow} pointerEvents="box-none">
+          {subtitle ? (
+            <Text style={s.subtitle} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE} testID={subtitleTestID}>
+              {subtitle}
+            </Text>
+          ) : null}
+          {accessory}
+        </View>
+      ) : null}
+    </>
+  )
+}
+
+/** The header's first row: a start control, the middle, and the end controls, on the prototype's grid. */
+export function BrandHeaderRow({
+  top,
+  start,
+  center,
+  end,
+}: {
+  top: number
+  start?: React.ReactNode
+  center?: React.ReactNode
+  end?: React.ReactNode
+}) {
+  return (
+    <View style={[s.row1, { marginTop: top }]} pointerEvents="box-none">
+      {start}
+      <View style={s.center} pointerEvents="box-none">
+        {center}
+      </View>
+      {end ? <View style={s.endGroup}>{end}</View> : null}
+    </View>
+  )
+}
 
 export interface BrandHeaderProps {
   /** Scroll as the header follows it (springy, or raw with reduced motion). */
@@ -249,60 +387,54 @@ export const BrandHeader = React.memo(function BrandHeader({
     const h = lerp(BAR_H, BAR_H_COMPACT, p.value.bar)
     return { borderRadius: lerp(12, h / 2, p.value.bar) }
   })
-  const barIconStyle = useAnimatedStyle(() => ({ transform: [{ scale: lerp(1, 16 / 18, p.value.bar) }] }))
-  const barTextStyle = useAnimatedStyle(() => ({ fontFamily: 'Almarai_400Regular', fontSize: lerp(13, 12, p.value.bar) }))
+  const barIconStyle = useAnimatedStyle(() => ({ transform: [{ scale: lerp(1, SEARCH_ICON_COMPACT / SEARCH_ICON, p.value.bar) }] }))
+  const barTextStyle = useAnimatedStyle(() => ({ transform: [{ scale: lerp(1, SEARCH_TEXT_COMPACT / SEARCH_TEXT, p.value.bar) }] }))
   const filterStyle = useAnimatedStyle(() => ({ borderRadius: lerp(8, 14, p.value.bar) }))
 
   return (
     <View style={[s.shell, { height: fullH }]} testID={`${testID}-header`} pointerEvents="box-none">
-      <Animated.View style={[s.fill, { height: fullH }, fillStyle]} pointerEvents="none" testID={`${testID}-header-fill`}>
-        <BrandFill width={width} height={fullH} waves={HEADER_WAVES} />
-        <View style={s.fillEdge} />
+      <BrandHeaderFill insetTop={insetTop} height={fullH} motionStyle={fillStyle} testID={`${testID}-header-fill`}>
         <Animated.View style={[s.wave, waveStyle]} testID={`${testID}-header-wave`}>
           <Svg width={width} height={BrandHeaderTokens.waveHeight} viewBox="0 0 400 10" preserveAspectRatio="none">
             <Path d={WAVE_FILL} fill={Colors.homeBg} />
             <Path d={WAVE_RIM} fill="none" stroke={BrandHeaderTokens.waveRimColor} strokeWidth={1} vectorEffect="non-scaling-stroke" />
           </Svg>
         </Animated.View>
-      </Animated.View>
+      </BrandHeaderFill>
 
-      <View style={[s.row1, { marginTop: rowTop }]} pointerEvents="box-none">
-        {leading}
-        <View style={s.center} pointerEvents="box-none">
-          <Animated.View style={[s.titleCol, titleStyle]} pointerEvents="box-none">
-            <Text style={s.title} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
-              {title}
-            </Text>
-            <View style={s.subRow} pointerEvents="box-none">
-              <Text style={s.subtitle} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
-                {subtitle}
-              </Text>
-              {subtitleAccessory}
-            </View>
-          </Animated.View>
-        </View>
-        <View style={s.endGroup}>
-          <Animated.View style={[s.chatWrap, chatStyle]}>
-            <BrandHeaderButton
-              testID={`${testID}-chat-btn`}
-              label="المحادثات"
-              icon="chatbubble-ellipses-outline"
-              glassSupport={glassSupport}
-              onPress={onChatPress}
-            />
-          </Animated.View>
-          <View>
+      <BrandHeaderRow
+        top={rowTop}
+        start={leading}
+        center={
+          <View style={s.titleClip} pointerEvents="box-none">
+            <Animated.View style={[s.titleCol, titleStyle]} pointerEvents="box-none">
+              <BrandHeaderTitle title={title} subtitle={subtitle} accessory={subtitleAccessory} />
+            </Animated.View>
+          </View>
+        }
+        end={
+          <>
+            <Animated.View style={[s.chatWrap, chatStyle]}>
+              <BrandHeaderButton
+                testID={`${testID}-chat-btn`}
+                label="المحادثات"
+                icon="chatbubble-ellipses-outline"
+                glassSupport={glassSupport}
+                onPress={onChatPress}
+              />
+            </Animated.View>
             <BrandHeaderButton
               testID={`${testID}-bell-btn`}
               label={unreadCount > 0 ? `الإشعارات، ${unreadCount} غير مقروءة` : 'الإشعارات'}
               icon="notifications-outline"
               glassSupport={glassSupport}
               onPress={onBellPress}
-            />
-            <NotificationBellBadge count={unreadCount} testID={`${testID}-bell-badge`} />
-          </View>
-        </View>
-      </View>
+            >
+              <NotificationBellBadge count={unreadCount} testID={`${testID}-bell-badge`} />
+            </BrandHeaderButton>
+          </>
+        }
+      />
 
       <Animated.View style={[s.bar, barStyle]}>
         <GlassFace support={glassSupport} radiusStyle={barRadiusStyle} testID={`${testID}-search-face`} />
@@ -314,7 +446,7 @@ export const BrandHeader = React.memo(function BrandHeader({
           testID={`${testID}-search`}
         >
           <Animated.View style={barIconStyle}>
-            <Ionicons name="search" size={18} color={Colors.primary} style={s.searchIcon} />
+            <Ionicons name="search" size={SEARCH_ICON} color={Colors.primary} style={s.searchIcon} />
           </Animated.View>
           <Animated.Text style={[s.placeholder, barTextStyle]} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
             {searchPlaceholder}
@@ -344,11 +476,13 @@ const s = StyleSheet.create({
     end: 0,
     zIndex: 50,
   },
-  fill: { position: 'absolute', top: 0, start: 0, end: 0 },
+  fillClip: { position: 'absolute', top: 0, start: 0, end: 0, overflow: 'hidden' },
+  fillFull: { position: 'absolute', start: 0, end: 0 },
   fillEdge: { position: 'absolute', start: 0, end: 0, bottom: 0, height: 1, backgroundColor: BrandFillTokens.edgeColor },
   wave: { position: 'absolute', start: 0, end: 0, bottom: 0, height: BrandHeaderTokens.waveHeight },
   row1: { flexDirection: 'row', alignItems: 'center', height: ROW_H, paddingHorizontal: PAD, gap: GAP },
-  center: { flex: 1, height: BAR_H_COMPACT, overflow: 'hidden' },
+  center: { flex: 1, height: BAR_H_COMPACT, justifyContent: 'center' },
+  titleClip: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   titleCol: { ...StyleSheet.absoluteFill, justifyContent: 'center', paddingHorizontal: 2 },
   title: {
     fontFamily: TopBarTokens.titleFontFamily,
@@ -375,12 +509,14 @@ const s = StyleSheet.create({
   circle: { width: BTN, height: BTN, alignItems: 'center', justifyContent: 'center' },
   pressed: { transform: [{ scale: 0.94 }] },
   bar: { position: 'absolute' },
-  barPress: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
+  barPress: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: SEARCH_PAD, gap: SEARCH_GAP },
   searchIcon: { opacity: TopBarTokens.searchIconOpacity },
   placeholder: {
     flex: 1,
     fontFamily: 'Almarai_400Regular',
+    fontSize: SEARCH_TEXT,
     lineHeight: 18,
+    transformOrigin: I18nManager.isRTL ? 'right center' : 'left center',
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

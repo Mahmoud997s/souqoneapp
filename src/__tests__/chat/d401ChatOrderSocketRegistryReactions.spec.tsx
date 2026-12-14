@@ -136,6 +136,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
 })
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   router: { push: jest.fn(), back: jest.fn() },
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
   useLocalSearchParams: () => ({ id: 'room-order-1', otherUserName: 'سالم' }),

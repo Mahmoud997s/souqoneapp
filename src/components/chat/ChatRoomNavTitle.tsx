@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Image } from 'expo-image'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
+import { BrandHeaderTokens, TopBarTokens } from '../../constants/topBarTokens'
+import { BrandHeaderTitle } from '../navigation/BrandHeader'
 
 export interface ChatRoomNavTitleProps {
   displayName: string
@@ -13,6 +15,9 @@ export interface ChatRoomNavTitleProps {
   testID?: string
 }
 
+const AVATAR = TopBarTokens.buttonSize
+
+/** The chat room's title on the brand bar: the other person's photo, name and status, in the header's white title. */
 export const ChatRoomNavTitle: React.FC<ChatRoomNavTitleProps> = ({
   displayName,
   avatarUri,
@@ -37,36 +42,25 @@ export const ChatRoomNavTitle: React.FC<ChatRoomNavTitleProps> = ({
       activeOpacity={onPress ? 0.7 : 1}
       disabled={!onPress}
       onPress={handlePress}
+      hitSlop={TopBarTokens.buttonHitSlop}
       accessibilityRole="button"
       accessibilityLabel={displayName}
     >
       <View style={s.avatar} testID={`${testID}-avatar`}>
         {avatarUri ? (
-          <Image
-            source={{ uri: avatarUri }}
-            style={s.avatarImg}
-            contentFit="cover"
-            transition={150}
-          />
+          <Image source={{ uri: avatarUri }} style={s.avatarImg} contentFit="cover" transition={150} />
         ) : (
           <Text style={s.avatarInitial}>{initialLetter}</Text>
         )}
       </View>
 
       <View style={s.textCol}>
-        <Text
-          testID={`${testID}-name`}
-          style={s.name}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
-          {displayName}
-        </Text>
-        {statusText ? (
-          <Text testID={`${testID}-status`} style={s.status} numberOfLines={1}>
-            {statusText}
-          </Text>
-        ) : null}
+        <BrandHeaderTitle
+          title={displayName}
+          subtitle={statusText}
+          titleTestID={`${testID}-name`}
+          subtitleTestID={`${testID}-status`}
+        />
       </View>
     </TouchableOpacity>
   )
@@ -74,27 +68,25 @@ export const ChatRoomNavTitle: React.FC<ChatRoomNavTitleProps> = ({
 
 const s = StyleSheet.create({
   container: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
     gap: 10,
-    flex: 1,
   },
   avatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: AVATAR,
+    height: AVATAR,
+    borderRadius: AVATAR / 2,
     backgroundColor: Colors.slateSubtleBg,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderWidth: BrandHeaderTokens.logoBorderWidth,
+    borderColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   avatarImg: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: AVATAR,
+    height: AVATAR,
   },
   avatarInitial: {
     fontFamily: 'Almarai_700Bold',
@@ -105,22 +97,7 @@ const s = StyleSheet.create({
   },
   textCol: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'center',
-  },
-  name: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 22,
-    color: Colors.slateDark,
-    writingDirection: 'rtl',
-    textAlign: 'left',
-  },
-  status: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
-    color: Colors.success,
-    writingDirection: 'rtl',
-    textAlign: 'left',
   },
 })

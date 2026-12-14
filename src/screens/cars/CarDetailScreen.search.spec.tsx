@@ -5,6 +5,7 @@ import { CarDetailScreen } from './CarDetailScreen'
 
 // Mocks
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useRouter: () => ({
     push: jest.fn(),
     back: jest.fn(),

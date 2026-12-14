@@ -10,6 +10,9 @@ import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 
+/** Height of the filter tabs row (each tab is at least this tall). */
+export const CHAT_FILTER_TABS_HEIGHT = 38
+
 export type ChatFilterTabType = 'all' | 'unread' | 'buying' | 'selling' | 'archived'
 
 export interface ChatFilterTabsProps {
@@ -109,7 +112,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 38,
+    minHeight: CHAT_FILTER_TABS_HEIGHT,
     paddingVertical: 8,
     borderBottomWidth: 2,
     borderBottomColor: Colors.transparent,

@@ -19,6 +19,7 @@ let mockUseActualQueryClient = false
 let mockUseActualServiceDetail = false
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useRouter: () => ({
     push: mockRouterPush,
     back: mockRouterBack,
