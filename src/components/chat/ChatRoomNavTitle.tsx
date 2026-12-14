@@ -1,10 +1,10 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Image } from 'expo-image'
-import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
 import { BrandHeaderTokens, TopBarTokens } from '../../constants/topBarTokens'
 import { BrandHeaderTitle } from '../navigation/BrandHeader'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 export interface ChatRoomNavTitleProps {
   displayName: string
@@ -29,19 +29,14 @@ export const ChatRoomNavTitle: React.FC<ChatRoomNavTitleProps> = ({
   const initialLetter = displayName ? displayName.trim().charAt(0) : 'م'
   const statusText = isTyping ? 'يكتب الآن' : isOnline ? 'متصل الآن' : null
 
-  const handlePress = () => {
-    if (!onPress) return
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-    onPress()
-  }
-
   return (
     <TouchableOpacity
       testID={testID}
       style={s.container}
       activeOpacity={onPress ? 0.7 : 1}
       disabled={!onPress}
-      onPress={handlePress}
+      onPress={onPress}
+      onPressIn={onPress ? PressHaptics.button : undefined}
       hitSlop={TopBarTokens.buttonHitSlop}
       accessibilityRole="button"
       accessibilityLabel={displayName}

@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { Typography } from '../../constants/typography'
 import { BrandFill, MARBLE_WAVES } from '../ui/BrandFill'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 export type IconFamily = 'Ionicons' | 'MaterialCommunityIcons'
 
@@ -105,6 +106,7 @@ export function BottomBarTab({
     <Pressable
       testID={testID}
       onPress={handlePress}
+      onPressIn={PressHaptics.tab}
       style={({ pressed }) => [s.tab, pressed && s.pressed]}
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}

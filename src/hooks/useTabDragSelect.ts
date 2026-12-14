@@ -4,7 +4,7 @@ import {
   GestureResponderHandlers,
   LayoutChangeEvent,
 } from 'react-native'
-import * as Haptics from 'expo-haptics'
+import { pressHaptic } from '../utils/pressHaptics'
 
 export interface TabDragSelectTabItem {
   id: string
@@ -75,9 +75,7 @@ export function useTabDragSelect<T extends TabDragSelectTabItem>({
           if (targetTab) {
             currentHoverIdRef.current = targetTab.id
             setDraggingTabId(targetTab.id)
-            try {
-              Haptics.selectionAsync()
-            } catch {}
+            pressHaptic('tab')
           }
         },
 
@@ -89,9 +87,7 @@ export function useTabDragSelect<T extends TabDragSelectTabItem>({
           if (targetTab && targetTab.id !== currentHoverIdRef.current) {
             currentHoverIdRef.current = targetTab.id
             setDraggingTabId(targetTab.id)
-            try {
-              Haptics.selectionAsync()
-            } catch {}
+            pressHaptic('tab')
           }
         },
 
@@ -105,9 +101,7 @@ export function useTabDragSelect<T extends TabDragSelectTabItem>({
           currentHoverIdRef.current = null
 
           if (targetTab) {
-            try {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-            } catch {}
+            pressHaptic(targetTab.isPost ? 'primary' : 'button')
 
             if (targetTab.isPost) {
               onPostPressRef.current()

@@ -1,11 +1,11 @@
-import React, { memo, useCallback, useEffect } from 'react'
+import React, { memo, useEffect } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import * as Haptics from 'expo-haptics'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { Colors } from '../../constants/colors'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { BrandFill, MARBLE_WAVES } from '../ui/BrandFill'
 import { BottomBarIcon } from './BottomBarTab'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 const CIRCLE = BottomBarTokens.addCircleSize
 const SLOT = BottomBarTokens.addSlot
@@ -34,15 +34,11 @@ export const BottomBarAddButton = memo(function BottomBarAddButton({ onPress, te
 
   const circleStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }))
 
-  const handlePress = useCallback(() => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-    onPress()
-  }, [onPress])
-
   return (
     <Pressable
       testID={testID}
-      onPress={handlePress}
+      onPress={onPress}
+      onPressIn={PressHaptics.primary}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={{ top: 8, bottom: 4, left: 4, right: 4 }}

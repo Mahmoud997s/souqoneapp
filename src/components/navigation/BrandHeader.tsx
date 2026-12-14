@@ -24,6 +24,7 @@ import type { GlassSupport } from './glassSupport'
 import { GlassFace } from './GlassFace'
 import { BrandFill, HEADER_WAVES } from '../ui/BrandFill'
 import { NotificationBellBadge } from '../ui/NotificationBellBadge'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 /** Prototype numbers (approved Dec 14), in px. */
 const ROW_H = 44
@@ -165,6 +166,7 @@ export const BrandHeaderButton = React.memo(function BrandHeaderButton({
       testID={testID}
       style={({ pressed }) => [s.circle, pressed && s.pressed]}
       onPress={onPress}
+      onPressIn={PressHaptics.button}
       disabled={busy}
       hitSlop={TopBarTokens.buttonHitSlop}
       accessibilityRole="button"
@@ -441,6 +443,7 @@ export const BrandHeader = React.memo(function BrandHeader({
         <Pressable
           style={s.barPress}
           onPress={onSearchPress}
+          onPressIn={PressHaptics.button}
           accessibilityRole="search"
           accessibilityLabel={searchLabel ?? searchPlaceholder}
           testID={`${testID}-search`}

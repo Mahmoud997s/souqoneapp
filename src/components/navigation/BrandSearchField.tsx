@@ -7,6 +7,7 @@ import { TopBarTokens } from '../../constants/topBarTokens'
 import { BrandHeaderLayout } from './BrandHeader'
 import { GlassFace } from './GlassFace'
 import type { GlassSupport } from './glassSupport'
+import { PressHaptics } from '../../utils/pressHaptics'
 
 export interface BrandSearchFieldProps {
   value: string
@@ -58,6 +59,7 @@ export const BrandSearchField = React.memo(function BrandSearchField({
       {value ? (
         <Pressable
           onPress={() => onChangeText('')}
+          onPressIn={PressHaptics.button}
           hitSlop={CLEAR_HIT_SLOP}
           style={s.clear}
           testID={clearTestID}
