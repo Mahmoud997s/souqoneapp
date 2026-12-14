@@ -54,7 +54,15 @@ jest.mock('@shopify/flash-list', () => {
   const R = require('react')
   const { View } = require('react-native')
   const FlashList = R.forwardRef((props: any, ref: any) => {
-    R.useImperativeHandle(ref, () => ({ scrollToOffset: mockScrollToOffset }))
+    // Each row is 200 tall from the top of a 1000 tall window, so the first five rows show.
+    R.useImperativeHandle(ref, () => ({
+      scrollToOffset: mockScrollToOffset,
+      getWindowSize: () => ({ width: 400, height: 1000 }),
+      getAbsoluteLastScrollOffset: () => 0,
+      getFirstItemOffset: () => 0,
+      computeVisibleIndices: () => ({ startIndex: 0, endIndex: (mockListProps?.data?.length ?? 1) - 1 }),
+      getLayout: (i: number) => ({ x: 0, y: i * 200, width: 400, height: 200 }),
+    }))
     mockListProps = props
     const { data, renderItem, ListHeaderComponent, ListEmptyComponent, ListFooterComponent, onScroll } = props
     return (
@@ -206,10 +214,11 @@ describe('HomeFeedList states', () => {
     getFeed.mockResolvedValueOnce(p1)
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
-    expect(mockListProps.viewabilityConfig).toEqual({ itemVisiblePercentThreshold: 50, minimumViewTime: 1000 })
-    const rows = mockListProps.data
-    await act(() => mockListProps.onViewableItemsChanged({ viewableItems: rows.map((item: any) => ({ item, isViewable: true })) }))
-    await act(() => mockListProps.onViewableItemsChanged({ viewableItems: rows.map((item: any) => ({ item, isViewable: true })) }))
+    // Nothing is read while the list scrolls: no per-frame viewability on the list.
+    expect(mockListProps.viewabilityConfig).toBeUndefined()
+    expect(mockListProps.onViewableItemsChanged).toBeUndefined()
+    // Read a second after the rows arrive with the list still.
+    await waitFor(() => expect(trackFeedEvent).toHaveBeenCalledTimes(3), { timeout: 3000 })
     expect(trackFeedEvent.mock.calls.map((c) => [c[0].entityId, c[0].position, c[0].source])).toEqual([
       ['1', 0, 'home'],
       ['2', 1, 'home'],

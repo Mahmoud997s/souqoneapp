@@ -18,6 +18,7 @@ import Animated from 'react-native-reanimated'
 import { ParallaxImageLayer } from './motion/CardImageParallax'
 import { useHeartPulse } from './motion/useHeartPulse'
 import { pickPrimaryBadge } from './listingCardBadges'
+import { useCardPressFeedback } from './cardPressFeedback'
 import type { ListingCardBaseProps } from './ListingCardBase'
 
 /** The shade under the price: the bottom 45% of the photo (prototype .sc-shade). */
@@ -82,6 +83,7 @@ export function ListingCardCompact({
   const showHeart = !isMicro && resolvedType !== null && !isOwner
 
   const heart = useHeartPulse()
+  const pressFeedback = useCardPressFeedback()
   const handleFavorite = () => {
     toggle()
     heart.pulse(!isFavorite)
@@ -92,6 +94,7 @@ export function ListingCardCompact({
     <Pressable
       testID={`listing-card-${variant}`}
       onPress={onPress}
+      {...pressFeedback}
       accessibilityRole="button"
       accessibilityLabel={`${title}، ${priceLabel}`}
       // The press shrink comes from the home's card motion (plan 6.6), so the card adds none.
@@ -154,6 +157,7 @@ export function ListingCardCompact({
             testID="listing-card-favorite"
             style={s.heart}
             onPress={handleFavorite}
+            {...pressFeedback}
             activeOpacity={0.8}
             hitSlop={6}
             accessibilityRole="button"

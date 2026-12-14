@@ -41,6 +41,7 @@ import { CardAvatar } from './CardAvatar'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
 import { ListingCardCompact } from './ListingCardCompact'
+import { useCardPressFeedback } from './cardPressFeedback'
 import { useHeartPulse } from './motion/useHeartPulse'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
@@ -217,6 +218,7 @@ const ListingCardBaseComponent = ({
   const visiblePills = pills.slice(0, Math.max(0, maxChips))
   const router = useRouter()
   const { user } = useAuthStore()
+  const pressFeedback = useCardPressFeedback()
   const hookGlass = useGlassSupport(Boolean(liquidGlass && !glassSupport))
   const glass = glassSupport ?? hookGlass
   const isOwner = isOwnListing(item, user?.id)
@@ -331,7 +333,8 @@ const ListingCardBaseComponent = ({
             ? s.imageContainerFullWidth
             : s.imageContainerAspect,
         ]}
-        onLayout={handleImageContainerLayout}
+        // Only the swiping photo needs the measured width; a still photo would only redraw the card.
+        onLayout={disableImageSwipe ? undefined : handleImageContainerLayout}
       >
         {hasImage ? (
           <CardImageSwiper
@@ -350,6 +353,7 @@ const ListingCardBaseComponent = ({
           <Pressable
             testID="listing-card-image-placeholder"
             onPress={onPress}
+            {...pressFeedback}
             style={[
               s.imagePlaceholder,
               imageHeight
@@ -420,6 +424,7 @@ const ListingCardBaseComponent = ({
             testID="listing-card-share"
             style={[s.actionBtn, liquidGlass && s.actionBtnGlass]}
             onPress={handleShare}
+            {...pressFeedback}
             activeOpacity={0.8}
           >
             <Ionicons
@@ -433,6 +438,7 @@ const ListingCardBaseComponent = ({
               style={[s.actionBtn, liquidGlass && s.actionBtnGlass]}
               testID="listing-card-favorite"
               onPress={handleFavorite}
+              {...pressFeedback}
               activeOpacity={0.8}
             >
               <Animated.View style={heart.style}>
@@ -509,6 +515,7 @@ const ListingCardBaseComponent = ({
       <Pressable
         testID="listing-card-details"
         onPress={onPress}
+        {...pressFeedback}
         style={[
           s.cardDetails,
           compactBody && s.cardDetailsCompact,

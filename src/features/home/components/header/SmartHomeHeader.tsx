@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { I18nManager, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg'
 import Animated, {
@@ -113,13 +113,15 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
     transform: [{ translateY: -22 * p.value.title }],
   }))
 
+  // The chat button slides into the bell's place as it shrinks and fades. Its slot
+  // keeps its size, so the row is not laid out again on every frame; only the
+  // (already faded) title area beside it stays wider, which nothing shows.
+  const chatShift = (BTN + GAP) * (I18nManager.isRTL ? -1 : 1)
   const chatStyle = useAnimatedStyle(() => {
     const pc = p.value.chat
     return {
-      width: BTN * (1 - pc),
       opacity: 1 - pc,
-      marginEnd: -GAP * pc,
-      transform: [{ scale: 1 - 0.45 * pc }],
+      transform: [{ translateX: chatShift * pc }, { scale: 1 - 0.45 * pc }],
     }
   })
 
@@ -146,9 +148,10 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
   const barTextStyle = useAnimatedStyle(() => ({ fontFamily: 'Almarai_400Regular', fontSize: lerp(13, 12, p.value.bar) }))
   const filterStyle = useAnimatedStyle(() => ({ borderRadius: lerp(8, 14, p.value.bar) }))
 
+  // Moved with a transform from its closed-header place, so it is never laid out again.
   const tabsRowStyle = useAnimatedStyle(() => ({
-    top: rowTop + ROW_H + ROW2_H * (1 - p.value.bar),
     opacity: fold.value > 0 ? 1 : 0,
+    transform: [{ translateY: ROW2_H * (1 - p.value.bar) }],
   }))
 
   return (
@@ -244,7 +247,7 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
           </Pressable>
         </Animated.View>
 
-        <Animated.View style={[s.tabsRow, tabsRowStyle]} pointerEvents="box-none">
+        <Animated.View style={[s.tabsRow, { top: rowTop + ROW_H }, tabsRowStyle]} pointerEvents="box-none">
           <HeaderTabs fold={fold} onOpen={onCategoryPress} />
         </Animated.View>
       </View>
@@ -415,7 +418,7 @@ const s = StyleSheet.create({
   locEmpty: { backgroundColor: 'transparent', borderStyle: 'dashed' },
   locText: { fontFamily: 'Almarai_700Bold', fontSize: 10, lineHeight: 14, color: Colors.primaryStrong },
   endGroup: { flexDirection: 'row', alignItems: 'center', gap: GAP },
-  chatWrap: { height: BTN, overflow: 'visible' },
+  chatWrap: { width: BTN, height: BTN, overflow: 'visible' },
   circle: {
     width: BTN,
     height: BTN,

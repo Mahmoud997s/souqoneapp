@@ -181,3 +181,18 @@ describe('OperatorRowCard strip (the home slider "مشغلين معدات")', ()
   })
 })
 
+
+describe('OperatorRowCard passes the press on to the home card motion', () => {
+  it('the card and its buttons report press in', async () => {
+    const { CardPressFeedbackProvider } = require('../../ui/cardPressFeedback')
+    const onPressIn = jest.fn()
+    const r = await render(
+      <CardPressFeedbackProvider value={{ onPressIn, onPressOut: jest.fn() }}>
+        <OperatorRowCard item={item()} onPress={jest.fn()} />
+      </CardPressFeedbackProvider>,
+    )
+    await fireEvent(r.getByTestId('operator-row-card'), 'pressIn')
+    await fireEvent(r.getByTestId('operator-row-favorite'), 'pressIn')
+    expect(onPressIn).toHaveBeenCalledTimes(2)
+  })
+})

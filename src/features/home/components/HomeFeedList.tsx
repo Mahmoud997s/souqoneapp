@@ -25,11 +25,9 @@ import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReduced
 import { trackFeedEvent } from '../events/feedEventsQueue'
 import { createHomeImpressionTracker, feedPositions } from '../events/homeImpressions'
 import { HomeImpressionsContext, type HomeImpressionsValue } from '../events/useSliderImpressions'
+import { useSettledFeedImpressions } from '../events/settledFeedImpressions'
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
-
-/** Contract section 7: a card is seen when half of it has been on screen for a second. */
-const IMPRESSION_VIEWABILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 1000 }
 
 /** Prototype: the header rests open or closed, 160ms after the page stops with the finger up. */
 const SETTLE_DELAY_MS = 160
@@ -154,6 +152,28 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const requestMore = useCallback(() => loadMoreRef.current(), [])
   const askedAtHeight = useSharedValue(-1)
 
+  // The end row is drawn by the footer, so the list shows card rows only.
+  const data = useMemo(
+    () => (feed.rows[feed.rows.length - 1]?.type === 'end' ? feed.rows.slice(0, -1) : feed.rows),
+    [feed.rows],
+  )
+
+  // Plan 6.4: impressions, once per card per feed session. Events only leave the
+  // device while the flag is on (the queue is off otherwise).
+  const [impressions] = useState(() => createHomeImpressionTracker(trackFeedEvent))
+  useEffect(() => impressions.setSession(feed.sessionId), [impressions, feed.sessionId])
+  const positions = useMemo(() => feedPositions(data), [data])
+  const impressionsValue = useMemo<HomeImpressionsValue>(() => ({ tracker: impressions, positions }), [impressions, positions])
+  const positionsRef = useRef(positions)
+  positionsRef.current = positions
+  const reportVisibleRows = useCallback(
+    (rows: HomeRow[]) => impressions.setVisibleRows(rows, positionsRef.current),
+    [impressions],
+  )
+  const getList = useCallback(() => listRef.current, [])
+
+  const { onMoveStart: impressionsMoveStart, onRest: impressionsRest } = useSettledFeedImpressions(getList, data, reportVisibleRows)
+
   // Header rest point (plan 6.6), only when the finger is up and the page stopped.
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cancelSettle = useCallback(() => {
@@ -186,19 +206,23 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
       },
       onBeginDrag: () => {
         if (settleHeader) runOnJS(cancelSettle)()
+        runOnJS(impressionsMoveStart)()
       },
       onEndDrag: () => {
         if (settleHeader) runOnJS(settleSoon)()
+        runOnJS(impressionsRest)()
       },
       onMomentumBegin: () => {
         if (settleHeader) runOnJS(cancelSettle)()
+        runOnJS(impressionsMoveStart)()
       },
       onMomentumEnd: (e) => {
         if (navHidden) restoreNavAtTop(navHidden, e.contentOffset.y)
         if (settleHeader) runOnJS(settleSoon)()
+        runOnJS(impressionsRest)()
       },
     },
-    [settleHeader, navHidden, requestMore, settleSoon, cancelSettle],
+    [settleHeader, navHidden, requestMore, settleSoon, cancelSettle, impressionsMoveStart, impressionsRest],
   )
 
   // 6: when the connection comes back, retry what failed.
@@ -276,29 +300,6 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
     />
   ) : null
 
-  // The end row is drawn by the footer, so the list shows card rows only.
-  const data = useMemo(
-    () => (feed.rows[feed.rows.length - 1]?.type === 'end' ? feed.rows.slice(0, -1) : feed.rows),
-    [feed.rows],
-  )
-
-  // Plan 6.4: impressions, once per card per feed session. Events only leave the
-  // device while the flag is on (the queue is off otherwise).
-  const [impressions] = useState(() => createHomeImpressionTracker(trackFeedEvent))
-  useEffect(() => impressions.setSession(feed.sessionId), [impressions, feed.sessionId])
-  const positions = useMemo(() => feedPositions(data), [data])
-  const impressionsValue = useMemo<HomeImpressionsValue>(() => ({ tracker: impressions, positions }), [impressions, positions])
-  const positionsRef = useRef(positions)
-  positionsRef.current = positions
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: { item: HomeRow | null | undefined; isViewable: boolean }[] }) => {
-      const rows: HomeRow[] = []
-      for (const v of viewableItems) if (v.isViewable && v.item) rows.push(v.item)
-      impressions.setVisibleRows(rows, positionsRef.current)
-    },
-    [impressions],
-  )
-
   return (
     <View style={s.fill} testID="home-feed-list">
       <HomeImpressionsContext.Provider value={impressionsValue}>
@@ -319,8 +320,6 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
               contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
               onEndReached={feed.loadMore}
               onEndReachedThreshold={1}
-              viewabilityConfig={IMPRESSION_VIEWABILITY}
-              onViewableItemsChanged={onViewableItemsChanged}
               refreshControl={
                 <RefreshControl
                   refreshing={feed.isRefreshing}
