@@ -13,6 +13,11 @@ import type { ChatRoom } from '../../types/listing.types'
 
 let mockNavHiddenValue = 0
 
+// The tab bar reads the smart home flag; these tests cover today's bar (flag off).
+jest.mock('../../features/home/hooks/useHomeFeedConfig', () => ({
+  useHomeFeedConfig: () => ({ enabled: false, isSettled: true, showNewHome: false }),
+}))
+
 jest.mock('expo-router', () => {
   const React = require('react')
   const { View } = require('react-native')

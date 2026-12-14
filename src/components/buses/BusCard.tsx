@@ -2,6 +2,7 @@ import React from 'react'
 import { UnifiedCardItem } from '../../types/unified-card.types'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
 import {
+  type ListingCardVariant,
   ListingCardBase,
   ListingCardPill,
   ListingCardBadge,
@@ -35,6 +36,10 @@ export interface BusCardProps {
   compactBody?: boolean
   liquidGlass?: boolean
   glassSupport?: GlassSupport
+  /** The home's compact cards (ListingCardCompact). */
+  variant?: ListingCardVariant
+  /** Micro card: a place line under the title. */
+  showLocation?: boolean
 }
 
 const BusCardComponent = ({
@@ -52,6 +57,8 @@ const BusCardComponent = ({
   compactBody = false,
   liquidGlass,
   glassSupport,
+  variant,
+  showLocation,
 }: BusCardProps) => {
   const displayImages = getCardImages(item)
 
@@ -133,6 +140,8 @@ const BusCardComponent = ({
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}
+      variant={variant}
+      showLocation={showLocation}
       favoriteType="BUS_LISTING"
       shareMessage={`شاهد هذه الحافلة المعروضة على سوق ون: ${busName}\nالسعر: ${priceLabel}\n${buildListingShareUrl('BUS_LISTING', item.id)}`}
     />

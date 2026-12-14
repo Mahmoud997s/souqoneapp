@@ -27,9 +27,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard noPrice 1`] 
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: بدون سعر
 السعر: تواصل للسعر
 https://souqoneom.com/s/bus/b8",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "بدون سعر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -61,9 +63,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard noTitleNoMak
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إعلان حافلة
 السعر: 10 ر.ع
 https://souqoneom.com/s/bus/b11",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إعلان حافلة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -111,9 +115,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard premiumSold 
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: مباعة
 السعر: 5,000 ر.ع
 https://souqoneom.com/s/bus/b10",
+    "showLocation": "[undefined]",
     "status": "SOLD",
     "title": "مباعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -145,9 +151,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard priceText 1`
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: نص
 السعر: اتصل
 https://souqoneom.com/s/bus/b9",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "نص",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -201,9 +209,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalDaily 
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار حافلة
 السعر: 60 ر.ع / يوم
 https://souqoneom.com/s/bus/b4",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار حافلة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -250,9 +260,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalMonthl
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار شهري
 السعر: 1,200 ر.ع / شهر
 https://souqoneom.com/s/bus/b5",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار شهري",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -293,9 +305,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalWithLa
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار
 السعر: 70 ر.ع / يوم
 https://souqoneom.com/s/bus/b6",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -354,9 +368,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleFlat 1`]
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: تويوتا كوستر
 السعر: 21,000 ر.ع
 https://souqoneom.com/s/bus/b1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "تويوتا كوستر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -403,9 +419,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleWithOper
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: بيع مع عقد
 السعر: 30,000 ر.ع
 https://souqoneom.com/s/bus/b7",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "بيع مع عقد",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -437,9 +455,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard verifiedFrom
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: موثق
 السعر: 100 ر.ع
 https://souqoneom.com/s/bus/b12",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "موثق",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -502,9 +522,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard compact slid
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا كامري
 السعر: 5,200 ر.ع
 https://souqoneom.com/s/car/c1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "تويوتا كامري",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -538,9 +560,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard imageObjects
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: صور كائنات
 السعر: 100 ر.ع
 https://souqoneom.com/s/car/c12",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "صور كائنات",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -571,9 +595,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard noPrice 1`] 
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: بدون سعر
 السعر: تواصل للسعر
 https://souqoneom.com/s/car/c7",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "بدون سعر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -628,9 +654,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard premiumVerif
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مميز
 السعر: 9,000 ر.ع
 https://souqoneom.com/s/car/c14",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مميز",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -663,9 +691,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard priceText 1`
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: نص سعر
 السعر: السعر عند الاتصال
 https://souqoneom.com/s/car/c8",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "نص سعر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -723,9 +753,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard rentalDaily 
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: للإيجار
 السعر: 18 ر.ع / يوم
 https://souqoneom.com/s/car/c4",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "للإيجار",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -777,9 +809,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard rentalMonthl
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: إيجار شهري
 السعر: 320 ر.ع / شهر
 https://souqoneom.com/s/car/c5",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار شهري",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -831,9 +865,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard rentalWithLa
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: إيجار
 السعر: 25 ر.ع / يوم
 https://souqoneom.com/s/car/c6",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -896,9 +932,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard saleFlat 1`]
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا كامري
 السعر: 5,200 ر.ع
 https://souqoneom.com/s/car/c1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "تويوتا كامري",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -931,9 +969,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard singleImageU
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: صورة واحدة
 السعر: 100 ر.ع
 https://souqoneom.com/s/car/c13",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "صورة واحدة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -977,9 +1017,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard soldStatus 1
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مباعة
 السعر: 6,000 ر.ع
 https://souqoneom.com/s/car/c11",
+    "showLocation": "[undefined]",
     "status": "SOLD",
     "title": "مباعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1010,9 +1052,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) CarCard verifiedFrom
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: موثق
 السعر: 100 ر.ع
 https://souqoneom.com/s/car/c16",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "موثق",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1044,9 +1088,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard noPrice 1`
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: بدون سعر
 السعر: تواصل للسعر
 https://souqoneom.com/s/equipment/e9",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "بدون سعر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1092,9 +1138,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard premiumArc
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مؤرشفة
 السعر: 4,000 ر.ع
 https://souqoneom.com/s/equipment/e10",
+    "showLocation": "[undefined]",
     "status": "ARCHIVED",
     "title": "مؤرشفة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1126,9 +1174,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard priceText 
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: نص
 السعر: اتصل
 https://souqoneom.com/s/equipment/e12",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "نص",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1175,9 +1225,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard refurbishe
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مجددة
 السعر: 11,000 ر.ع
 https://souqoneom.com/s/equipment/e8",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مجددة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1231,9 +1283,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentDaily 
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار معدة
 السعر: 120 ر.ع / يوم
 https://souqoneom.com/s/equipment/e4",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار معدة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1280,9 +1334,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentMonthl
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار شهري
 السعر: 2,500 ر.ع / شهر
 https://souqoneom.com/s/equipment/e5",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار شهري",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1329,9 +1385,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentWithLa
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار
 السعر: 150 ر.ع / يوم
 https://souqoneom.com/s/equipment/e6",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "إيجار",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1390,9 +1448,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleFlat 1
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: حفارة كاتربيلر
 السعر: 18,000 ر.ع
 https://souqoneom.com/s/equipment/e1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "حفارة كاتربيلر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1424,9 +1484,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard wantedBudg
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب
 السعر: تواصل للسعر
 https://souqoneom.com/s/equipment/e7",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مطلوب",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1458,9 +1520,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard wantedWith
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب
 السعر: 1 $
 https://souqoneom.com/s/equipment/e11",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مطلوب",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1517,9 +1581,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard flatItemNoR
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مسطحة
 السعر: 9 ر.ع
 https://souqoneom.com/s/part/p12",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مسطحة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1566,9 +1632,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard likeNewMode
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: فلتر
 السعر: 3 ر.ع
 https://souqoneom.com/s/part/p3",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "فلتر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1631,9 +1699,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard newOriginal
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: سفايف أمامية
 السعر: 45 ر.ع
 https://souqoneom.com/s/part/p1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "سفايف أمامية",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1665,9 +1735,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard noPriceAtAl
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
 السعر: تواصل للسعر
 https://souqoneom.com/s/part/p8",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "قطعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1699,9 +1771,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard noPriceBran
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة Kia
 السعر: تواصل للسعر
 https://souqoneom.com/s/part/p6",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "قطعة Kia",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1733,9 +1807,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard noPriceText
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
 السعر: اسأل عن السعر
 https://souqoneom.com/s/part/p7",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "قطعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1780,9 +1856,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard originalNoC
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مرايا
 السعر: 20 ر.ع
 https://souqoneom.com/s/part/p5",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مرايا",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1831,9 +1909,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard premiumSold
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مباعة
 السعر: 80 ر.ع
 https://souqoneom.com/s/part/p11",
+    "showLocation": "[undefined]",
     "status": "SOLD",
     "title": "مباعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1880,9 +1960,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard refurbished
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: علبة قير
 السعر: 300 ر.ع
 https://souqoneom.com/s/part/p4",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "علبة قير",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1914,9 +1996,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard sellerFromR
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
 السعر: 5 ر.ع
 https://souqoneom.com/s/part/p10",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "قطعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -1948,9 +2032,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard sellerFromR
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: قطعة
 السعر: 5 ر.ع
 https://souqoneom.com/s/part/p9",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "قطعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2000,9 +2086,11 @@ exports[`card wrapper → ListingCardBase contract (frozen) PartCard usedCommerc
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: مضخة وقود
 السعر: 12.5 $
 https://souqoneom.com/s/part/p2",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مضخة وقود",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2039,8 +2127,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard fromPric
     "shareMessage": "شاهد هذه الخدمة على سوق ون: غسيل
 المزود: مغسلة
 https://souqoneom.com/s/service/s2",
+    "showLocation": "[undefined]",
     "title": "غسيل",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2092,8 +2182,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard fullRang
     "shareMessage": "شاهد هذه الخدمة على سوق ون: صيانة سيارات
 المزود: ورشة النور
 https://souqoneom.com/s/service/s1",
+    "showLocation": "[undefined]",
     "title": "صيانة سيارات",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2124,8 +2216,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard hoursOpe
     "shareMessage": "شاهد هذه الخدمة على سوق ون: ساعات
 المزود: 
 https://souqoneom.com/s/service/s8",
+    "showLocation": "[undefined]",
     "title": "ساعات",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2156,8 +2250,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard noPrice 
     "shareMessage": "شاهد هذه الخدمة على سوق ون: خدمة
 المزود: 
 https://souqoneom.com/s/service/s5",
+    "showLocation": "[undefined]",
     "title": "خدمة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2190,8 +2286,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard noRaw 1`
     "shareMessage": "شاهد هذه الخدمة على سوق ون: بدون raw
 المزود: 
 https://souqoneom.com/s/service/s6",
+    "showLocation": "[undefined]",
     "title": "بدون raw",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2222,8 +2320,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard priceTex
     "shareMessage": "شاهد هذه الخدمة على سوق ون: خدمة
 المزود: 
 https://souqoneom.com/s/service/s4",
+    "showLocation": "[undefined]",
     "title": "خدمة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2267,8 +2367,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard priceToN
     "shareMessage": "شاهد هذه الخدمة على سوق ون: سحب
 المزود: 
 https://souqoneom.com/s/service/s3",
+    "showLocation": "[undefined]",
     "title": "سحب",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2310,8 +2412,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard unknownT
     "shareMessage": "شاهد هذه الخدمة على سوق ون: غريب
 المزود: 
 https://souqoneom.com/s/service/s7",
+    "showLocation": "[undefined]",
     "title": "غريب",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -2342,8 +2446,10 @@ exports[`card wrapper → ListingCardBase contract (frozen) ServiceCard verified
     "shareMessage": "شاهد هذه الخدمة على سوق ون: موثق
 المزود: 
 https://souqoneom.com/s/service/s9",
+    "showLocation": "[undefined]",
     "title": "موثق",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;

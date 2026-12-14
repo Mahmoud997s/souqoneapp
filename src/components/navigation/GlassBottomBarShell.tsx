@@ -61,6 +61,12 @@ export interface GlassBottomBarShellProps {
   /** When false, the bar remains statically expanded and never collapses with scroll. Defaults to true. */
   scrollAware?: boolean
   support?: GlassSupport
+  /**
+   * Draw the bar in this surface instead of the plain app glass: a solid backing
+   * under the glass and the glass washed with a colour (the smart home bar takes
+   * the search bar's surface).
+   */
+  surface?: { backingColor: string; washColor: string }
 }
 
 /**
@@ -85,6 +91,7 @@ export function GlassBottomBarShell({
   testID = 'glass-bottom-bar-shell',
   scrollAware = true,
   support,
+  surface,
 }: GlassBottomBarShellProps) {
   const isKeyboardVisible = useBottomBarKeyboardHide()
   const setMeasuredBottomBarTop = useBottomBarLayoutStore((s) => s.setMeasuredBottomBarTop)
@@ -126,6 +133,12 @@ export function GlassBottomBarShell({
     ? (windowWidth - expandedWidth) / 2
     : BottomBarTokens.marginHorizontal
   const collapsedOffset = BottomBarTokens.marginHorizontal
+
+  // The bar's height when it rests open and when it rests collapsed.
+  const restHeights = {
+    open: computeBottomBarGeometry(0, windowWidth, isReducedMotion).height,
+    collapsed: computeBottomBarGeometry(1, windowWidth, isReducedMotion).height,
+  }
 
   // Anchor key: In RTL mode, 'right' mirrors to physical left; in LTR, 'left' is physical left
   const anchorKey = getCollapsedCircleAnchorKey()
@@ -212,15 +225,26 @@ export function GlassBottomBarShell({
       style={[s.container, { bottom: bottomPad }, animatedContainerStyle]}
       onLayout={(e) => {
         const h = e.nativeEvent.layout.height
-        if (h > 0) {
+        // Only the bar's resting heights (open or collapsed) are kept. While it morphs, its
+        // height changes every frame, and keeping each one redrew this bar and the toasts
+        // above it on every frame of the morph.
+        if (h > 0 && (Math.abs(h - restHeights.open) < 0.5 || Math.abs(h - restHeights.collapsed) < 0.5)) {
           setMeasuredHeight(h)
         }
       }}
     >
       {/* ── Glass Background (liquid or blur), never faded ── */}
+      {surface ? (
+        <Animated.View
+          testID={`${testID}-backing`}
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: surface.backingColor }, animatedBackgroundStyle]}
+        />
+      ) : null}
       <GlassSurface
         testID={testID}
         radiusStyle={animatedBackgroundStyle}
+        washColor={surface?.washColor}
         support={glass}
       />
 

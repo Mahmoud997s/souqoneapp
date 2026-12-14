@@ -84,5 +84,10 @@
     "test-renderer": "^1.2.0",
     "ts-jest": "^29.4.11",
     "typescript": "~6.0.3"
+  },
+  "reanimated": {
+    "staticFeatureFlags": {
+      "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
+    }
   }
 }

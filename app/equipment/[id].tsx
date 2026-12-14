@@ -1,6 +1,7 @@
 import React from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { EquipmentDetailScreen } from '../../src/screens/equipment/EquipmentDetailScreen'
+import { useListingViewEvents } from '../../src/features/home/events/useListingViewEvents'
 
 /**
  * Route: /equipment/[id]
@@ -8,5 +9,6 @@ import { EquipmentDetailScreen } from '../../src/screens/equipment/EquipmentDeta
  */
 export default function EquipmentDetailRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
+  useListingViewEvents('EQUIPMENT', id)
   return <EquipmentDetailScreen id={id ?? ''} />
 }

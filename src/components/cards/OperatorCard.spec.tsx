@@ -253,6 +253,21 @@ describe('OperatorCard', () => {
       expect(queryByLabelText('تواصل عبر واتساب')).toBeNull()
     })
 
+    it.each([
+      ['the feed marks it isOwn', { isOwn: true }],
+      ['the signed-in user is its seller', { userId: 'usr-1' }],
+    ])('hides contact and favorite buttons on your own ad when %s', async (_label, own) => {
+      const { queryByLabelText, queryByTestId } = await render(
+        <QueryClientProvider client={queryClient}>
+          <OperatorCard item={{ ...mapOperatorToCard(baseItem), ...own }} />
+        </QueryClientProvider>
+      )
+
+      expect(queryByLabelText('اتصال بالمشغل')).toBeNull()
+      expect(queryByLabelText('تواصل عبر واتساب')).toBeNull()
+      expect(queryByTestId('operator-favorite-btn')).toBeNull()
+    })
+
     it('does not render any fake availability status dot in owner mode', async () => {
       const { queryByTestId } = await render(
         <QueryClientProvider client={queryClient}>

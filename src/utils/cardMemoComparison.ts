@@ -138,9 +138,15 @@ export function areCardPropsEqual<
     liquidGlass?: boolean
     glassSupport?: unknown
     hideSeller?: boolean
+    variant?: string
+    showLocation?: boolean
+    layout?: string
   }
 >(prev: T, next: T): boolean {
   return (
+    prev.variant === next.variant &&
+    prev.layout === next.layout &&
+    prev.showLocation === next.showLocation &&
     prev.onPress === next.onPress &&
     prev.fullWidth === next.fullWidth &&
     prev.gridMode === next.gridMode &&
@@ -193,6 +199,8 @@ export function areListingCardBasePropsEqual(
     prev.glassSupport === next.glassSupport &&
     prev.initialCardWidth === next.initialCardWidth &&
     prev.style === next.style &&
+    prev.variant === next.variant &&
+    prev.showLocation === next.showLocation &&
     areImageListsEqual(prev.displayImages, next.displayImages) &&
     arePillsEqual(prev.pills, next.pills) &&
     areBadgesEqual(prev.badges, next.badges) &&

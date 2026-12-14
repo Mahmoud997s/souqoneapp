@@ -8,7 +8,7 @@
  *   const { scrollHandler } = useScrollAwareNav()
  *   <Animated.ScrollView onScroll={scrollHandler} scrollEventThrottle={16} />
  */
-import { useSharedValue, useAnimatedScrollHandler, withSpring, withTiming } from 'react-native-reanimated'
+import { useSharedValue, useAnimatedScrollHandler, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
 import { useNavVisibility, TAB_BAR_H } from '../context/NavVisibilityContext'
 
 // ─── Tuning ──────────────────────────────────────────────
@@ -18,6 +18,50 @@ const HIDE_OFFSET       = TAB_BAR_H + 40  // total translateY to push bar off sc
 
 const SPRING_SHOW  = { damping: 20, stiffness: 280, mass: 0.8 }
 const TIMING_HIDE  = { duration: 220 }
+
+/**
+ * One scroll step of the bar hide/show rule, shared by every scroll handler
+ * that drives the bottom bar (legacy home and the smart home).
+ */
+export function stepNavVisibility(navHidden: SharedValue<number>, y: number, lastY: SharedValue<number>) {
+  'worklet'
+  const dy = y - lastY.value
+
+  // ── Always restore at top ──────────────────────────
+  if (y <= TOP_RESTORE_Y) {
+    if (navHidden.value !== 0) {
+      navHidden.value = withSpring(0, SPRING_SHOW)
+    }
+    lastY.value = y
+    return
+  }
+
+  // ── Ignore micro-jitter ────────────────────────────
+  if (Math.abs(dy) < SCROLL_THRESHOLD) {
+    lastY.value = y
+    return
+  }
+
+  if (dy > 0) {
+    // ── Scrolling DOWN → hide ──────────────────────────
+    if (navHidden.value !== 1) {
+      navHidden.value = withTiming(1, TIMING_HIDE)
+    }
+  } else if (navHidden.value !== 0) {
+    // ── Scrolling UP → show ────────────────────────────
+    navHidden.value = withSpring(0, SPRING_SHOW)
+  }
+
+  lastY.value = y
+}
+
+/** Momentum ended near the top: bring the bar back. */
+export function restoreNavAtTop(navHidden: SharedValue<number>, y: number) {
+  'worklet'
+  if (y <= TOP_RESTORE_Y) {
+    navHidden.value = withSpring(0, SPRING_SHOW)
+  }
+}
 
 export function useScrollAwareNav() {
   const { navHidden } = useNavVisibility()
@@ -32,37 +76,8 @@ export function useScrollAwareNav() {
       const y  = event.contentOffset.y
       scrollY.value = y
       const dy = y - lastY.value
-
-      // ── Always restore at top ──────────────────────────
-      if (y <= TOP_RESTORE_Y) {
-        if (navHidden.value !== 0) {
-          navHidden.value = withSpring(0, SPRING_SHOW)
-        }
-        lastY.value = y
-        return
-      }
-
-      // ── Ignore micro-jitter ────────────────────────────
-      if (Math.abs(dy) < SCROLL_THRESHOLD) {
-        lastY.value = y
-        return
-      }
-
-      velocity.value = dy
-
-      if (dy > 0) {
-        // ── Scrolling DOWN → hide ──────────────────────
-        if (navHidden.value !== 1) {
-          navHidden.value = withTiming(1, TIMING_HIDE)
-        }
-      } else {
-        // ── Scrolling UP → show ────────────────────────
-        if (navHidden.value !== 0) {
-          navHidden.value = withSpring(0, SPRING_SHOW)
-        }
-      }
-
-      lastY.value = y
+      if (Math.abs(dy) >= SCROLL_THRESHOLD) velocity.value = dy
+      stepNavVisibility(navHidden, y, lastY)
     },
 
     onBeginDrag(event) {
@@ -71,9 +86,7 @@ export function useScrollAwareNav() {
 
     onMomentumEnd(event) {
       // Restore if momentum scrolled back to top
-      if (event.contentOffset.y <= TOP_RESTORE_Y) {
-        navHidden.value = withSpring(0, SPRING_SHOW)
-      }
+      restoreNavAtTop(navHidden, event.contentOffset.y)
     },
   })
 

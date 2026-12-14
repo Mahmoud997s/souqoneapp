@@ -121,6 +121,8 @@ jest.mock('expo-router', () => {
   }
   return {
     useLocalSearchParams: jest.fn(),
+    // The listing route reports its view (smart home events).
+    useFocusEffect: jest.fn(),
     router: sharedRouter,
     useRouter: () => sharedRouter,
   }

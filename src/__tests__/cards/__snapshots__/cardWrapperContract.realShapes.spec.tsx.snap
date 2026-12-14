@@ -63,9 +63,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) C
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: كيا للإيجار
 السعر: 15 ر.ع / يوم
 https://souqoneom.com/s/car/r2",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "كيا للإيجار",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -139,9 +141,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) C
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: تويوتا لاندكروزر
 السعر: 12,500 ر.ع
 https://souqoneom.com/s/car/r1",
+    "showLocation": "[undefined]",
     "status": "ACTIVE",
     "title": "تويوتا لاندكروزر",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -204,9 +208,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) C
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: نيسان صني
 السعر: 2,100 $
 https://souqoneom.com/s/car/r3",
+    "showLocation": "[undefined]",
     "status": "SOLD",
     "title": "نيسان صني",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -248,9 +254,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) C
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: مطلوب سيارة
 السعر: تواصل للسعر
 https://souqoneom.com/s/car/r4",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مطلوب سيارة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -315,9 +323,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: باص 30 راكب
 السعر: 60 ر.ع / يوم
 https://souqoneom.com/s/bus/b1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "باص 30 راكب",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -378,9 +388,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: باص مع عقد
 السعر: 18,000 ر.ع
 https://souqoneom.com/s/bus/b2",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "باص مع عقد",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -459,9 +471,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: هيونداي إلنترا
 السعر: 12 ر.ع / يوم
 https://souqoneom.com/s/car/m1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "هيونداي إلنترا",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -540,9 +554,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: حفار CAT 320 2018
 السعر: 95 ر.ع / يوم
 https://souqoneom.com/s/equipment/e1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "حفار CAT 320 2018",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -591,9 +607,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: مطلوب رافعة
 السعر: 3,000 - 6,000 ر.ع
 https://souqoneom.com/s/equipment/e2",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "مطلوب رافعة",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -652,9 +670,11 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "shareMessage": "شاهد هذه القطعة المعروضة على سوق ون: فلتر زيت
 السعر: 8 ر.ع
 https://souqoneom.com/s/part/p1",
+    "showLocation": "[undefined]",
     "status": "[undefined]",
     "title": "فلتر زيت",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;
@@ -716,8 +736,10 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "shareMessage": "شاهد هذه الخدمة على سوق ون: صيانة مكيفات
 المزود: ورشة
 https://souqoneom.com/s/service/s1",
+    "showLocation": "[undefined]",
     "title": "صيانة مكيفات",
     "titleNumberOfLines": 1,
+    "variant": "[undefined]",
   },
 }
 `;

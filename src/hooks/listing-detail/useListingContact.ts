@@ -23,6 +23,15 @@ export type ContactEntityType =
   | 'TRANSPORT_REQUEST'
   | (string & {})
 
+export interface UseListingContactOptions {
+  /**
+   * Show every failure as a toast (own listing, removed listing, network, chat errors).
+   * A card has no place to draw `error`, so without this a failed tap looks like a dead button.
+   * Detail screens draw `error` themselves and leave this off.
+   */
+  toastErrors?: boolean
+}
+
 export interface UseListingContactReturn {
   busy: boolean
   busyAction: ContactActionType | null
@@ -55,15 +64,17 @@ export function useListingContact(
   entityType: ContactEntityType,
   id: string,
   redirectPath: string,
-  listingTitle?: string
+  listingTitle?: string,
+  options: UseListingContactOptions = {}
 ): UseListingContactReturn {
+  const { toastErrors = false } = options
   const [busyAction, setBusyAction] = useState<ContactActionType | null>(null)
   const busy = busyAction !== null
   const [error, setError] = useState<string | null>(null)
   const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null)
 
   const { requireAuth } = useRequireAuth()
-  const { startChat } = useStartChat(entityType, id)
+  const { startChat } = useStartChat(entityType, id, { toastErrors })
 
   const startChatInternal = useCallback(async () => {
     const message = await startChat()
@@ -128,7 +139,7 @@ export function useListingContact(
         } catch (err: unknown) {
           const message = contactErrorMessage(err, 'تعذر جلب بيانات الاتصال')
           setError(message)
-          if (isUserBlockedError(err)) {
+          if (toastErrors || isUserBlockedError(err)) {
             toastService.show({ kind: 'error', title: message })
           }
         } finally {
@@ -136,7 +147,7 @@ export function useListingContact(
         }
       })()
     })
-  }, [busyAction, contactInfo, entityType, id, redirectPath, requireAuth, startChatInternal])
+  }, [busyAction, contactInfo, entityType, id, redirectPath, requireAuth, startChatInternal, toastErrors])
 
   const whatsApp = useCallback(async () => {
     if (busyAction !== null) return
@@ -171,7 +182,7 @@ export function useListingContact(
         } catch (err: unknown) {
           const message = contactErrorMessage(err, 'تعذر جلب بيانات التواصل')
           setError(message)
-          if (isUserBlockedError(err)) {
+          if (toastErrors || isUserBlockedError(err)) {
             toastService.show({ kind: 'error', title: message })
           }
         } finally {
@@ -179,7 +190,7 @@ export function useListingContact(
         }
       })()
     })
-  }, [busyAction, contactInfo, entityType, id, redirectPath, listingTitle, requireAuth, startChatInternal])
+  }, [busyAction, contactInfo, entityType, id, redirectPath, listingTitle, requireAuth, startChatInternal, toastErrors])
 
   return {
     busy,

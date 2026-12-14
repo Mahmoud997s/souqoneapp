@@ -1,6 +1,7 @@
 import React from 'react'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
 import {
+  type ListingCardVariant,
   ListingCardBase,
   ListingCardPill,
   ListingCardBadge,
@@ -39,6 +40,10 @@ export interface ServiceCardProps {
   ownerActions?: React.ReactNode
   liquidGlass?: boolean
   glassSupport?: GlassSupport
+  /** The home's compact cards (ListingCardCompact). */
+  variant?: ListingCardVariant
+  /** Micro card: a place line under the title. */
+  showLocation?: boolean
 }
 
 const ServiceCardComponent = ({
@@ -56,6 +61,8 @@ const ServiceCardComponent = ({
   ownerActions,
   liquidGlass,
   glassSupport,
+  variant,
+  showLocation,
 }: ServiceCardProps) => {
   const displayImages = getCardImages(item)
   const providerName = item.providerName || ''
@@ -118,6 +125,8 @@ const ServiceCardComponent = ({
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
       glassSupport={glassSupport}
+      variant={variant}
+      showLocation={showLocation}
       favoriteType="CAR_SERVICE"
       shareMessage={`شاهد هذه الخدمة على سوق ون: ${item.title}\nالمزود: ${providerName}\n${buildListingShareUrl('CAR_SERVICE', item.id)}`}
       actionMenu={actionMenu}
