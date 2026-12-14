@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import * as Haptics from 'expo-haptics'
 import { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
-import { useCardMotionList } from './CardImageParallax'
+import { useCardMotionList } from './CardMotionList'
 
 /**
  * Heart pop (smart home plan 6.6, prototype sqHeartPop): 1 → 0.72 → 1.28 → 1 over
