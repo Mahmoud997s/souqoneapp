@@ -92,3 +92,10 @@ jest.mock('@ptomasroos/react-native-multi-slider', () => {
 
 
 
+
+// The brand bar shows its status bar only while its page is focused; a test that renders a page
+// outside a navigator (and does not mock expo-router itself) counts as focused.
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useIsFocused: () => true,
+}));

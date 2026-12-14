@@ -11,6 +11,7 @@ let mockCanGoBack = true
 let mockSearchParams: { id?: string | string[] } = { id: 'bus-101' }
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   router: {
     replace: (...args: any[]) => mockReplace(...args),
     back: (...args: any[]) => mockBack(...args),

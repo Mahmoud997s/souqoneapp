@@ -7,7 +7,7 @@ import { BottomBarTokens } from './bottomBarTokens'
 /**
  * TopBarTokens
  * Single source of truth for the glassmorphic compact navigation bar styling,
- * shared between AnimatedHeroHeader (compact state) and DetailTopBar.
+ * used by AnimatedHeroHeader (compact state) and the app's other glass bars.
  * Extracted per task D-160 to guarantee 100% visual parity without style drift.
  */
 export const TopBarTokens = {
@@ -16,13 +16,6 @@ export const TopBarTokens = {
   rowPaddingHorizontal: Spacing.space3, // 12
   rowGap: 6,
   topPadOffset: 6,
-  bottomPad: 6,
-  /**
-   * Detail top bar fixed body height (excluding insets.top):
-   * topPadOffset (6) + rowHeight (44) + bottomPad (6) = 56.
-   * Total bar height in absolute overlay mode = insets.top + detailTopBarBodyHeight.
-   */
-  detailTopBarBodyHeight: 56,
 
   // Glass Background Layers
   blurIntensity: 65,
@@ -62,7 +55,6 @@ export const TopBarTokens = {
   // Circular Action Buttons (38x38)
   buttonSize: 38,
   buttonRadius: 19,
-  buttonBg: '#F9FCFE',
   buttonBorderColor: Colors.border,
   buttonBorderWidth: 1,
   buttonIconSize: 19,
@@ -80,7 +72,6 @@ export const TopBarTokens = {
   // Compact Search Bar (38h)
   searchHeight: 38,
   searchRadius: Radius.pill,
-  searchBg: '#F9FCFE', // Retires #EEF2F5; unified with iceGlass (#F9FCFE)
   searchBorderColor: Colors.border,
   searchBorderWidth: 1,
   searchPaddingHorizontal: 10,

@@ -1,10 +1,9 @@
 import React, { useEffect, useRef } from 'react'
 import { View, StyleSheet, Animated, ScrollView } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
-import { TopBarTokens } from '../../constants/topBarTokens'
+import { useBrandBarHeight } from '../navigation/BrandBar'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import { DetailTopBar } from './DetailTopBar'
 
@@ -31,7 +30,7 @@ export function DetailSkeleton({
   testID = 'detail-skeleton',
   fallbackReducedMotion,
 }: DetailSkeletonProps) {
-  const insets = useSafeAreaInsets()
+  const barHeight = useBrandBarHeight()
   const isReducedMotion = useAppReducedMotion(
     fallbackReducedMotion !== undefined ? () => fallbackReducedMotion : undefined
   )
@@ -68,7 +67,7 @@ export function DetailSkeleton({
         style={s.scroll}
         contentContainerStyle={[
           s.scrollContent,
-          onBack ? { paddingTop: insets.top + TopBarTokens.detailTopBarBodyHeight } : null,
+          onBack ? { paddingTop: barHeight } : null,
         ]}
         showsVerticalScrollIndicator={false}
         scrollEnabled={false}

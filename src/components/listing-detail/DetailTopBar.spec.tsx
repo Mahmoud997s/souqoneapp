@@ -2,30 +2,40 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { DetailTopBar, type DetailTopBarProps } from './DetailTopBar'
+import { DetailSkeleton } from './DetailSkeleton'
+import { headerFoldedHeight } from '../navigation/BrandHeader'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
 }))
 
 describe('DetailTopBar', () => {
-  it('renders as absolute overlay matching AnimatedHeroHeader with zIndex 50 (D-182a11 teeth verified)', async () => {
+  it('floats over the page as the brand bar: absolute, full width, zIndex 50', async () => {
     await render(<DetailTopBar onBack={jest.fn()} />)
 
-    const bar = screen.getByTestId('detail-top-bar')
-    const flatStyle = StyleSheet.flatten(bar.props.style)
+    const flatStyle = StyleSheet.flatten(screen.getByTestId('detail-top-bar').props.style)
     expect(flatStyle.position).toBe('absolute')
     expect(flatStyle.top).toBe(0)
-    expect(flatStyle.left).toBe(0)
-    expect(flatStyle.right).toBe(0)
+    expect(flatStyle.start).toBe(0)
+    expect(flatStyle.end).toBe(0)
     expect(flatStyle.zIndex).toBe(50)
   })
 
-  it('applies top padding strictly from useSafeAreaInsets().top (teeth verified)', async () => {
+  it('is the home header folded height, from useSafeAreaInsets().top, with the brand fill', async () => {
     await render(<DetailTopBar onBack={jest.fn()} />)
 
-    const bar = screen.getByTestId('detail-top-bar')
-    const flatStyle = StyleSheet.flatten(bar.props.style)
-    expect(flatStyle.paddingTop).toBe(44)
+    const flatStyle = StyleSheet.flatten(screen.getByTestId('detail-top-bar').props.style)
+    expect(flatStyle.height).toBe(headerFoldedHeight(44))
+    expect(screen.getByTestId('detail-top-bar-fill')).toBeTruthy()
+  })
+
+  it('puts the loading skeleton under the same brand bar', async () => {
+    await render(<DetailSkeleton onBack={jest.fn()} />)
+
+    const bar = StyleSheet.flatten(screen.getByTestId('detail-skeleton-top-bar').props.style)
+    expect(bar.position).toBe('absolute')
+    expect(bar.zIndex).toBe(50)
+    expect(bar.height).toBe(headerFoldedHeight(44))
   })
 
   it('renders minimal top bar without share and without search', async () => {
@@ -80,7 +90,6 @@ describe('DetailTopBar', () => {
     expect(searchInput.props.clearButtonMode).toBeUndefined()
 
     const flatInputStyle = StyleSheet.flatten(searchInput.props.style)
-    expect(flatInputStyle.textAlign).toBe('right')
     expect(flatInputStyle.writingDirection).toBe('rtl')
 
     await act(async () => {

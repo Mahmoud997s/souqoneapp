@@ -2,7 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 import { DetailStaleBanner } from './DetailStaleBanner'
-import { TopBarTokens } from '../../constants/topBarTokens'
+import { headerFoldedHeight } from '../navigation/BrandHeader'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
@@ -24,7 +24,7 @@ describe('DetailStaleBanner', () => {
     expect(flat.position).toBe('absolute')
     expect(flat.left).toBe(0)
     expect(flat.right).toBe(0)
-    expect(flat.top).toBe(44 + TopBarTokens.detailTopBarBodyHeight)
+    expect(flat.top).toBe(headerFoldedHeight(44))
     expect(flat.zIndex).toBe(49)
 
     expect(screen.getByTestId('stale-data-banner')).toBeTruthy()

@@ -5,7 +5,6 @@ import type { SharedValue } from 'react-native-reanimated'
 import * as fs from 'fs'
 import * as path from 'path'
 import { AnimatedHeroHeader } from '../../components/ui/AnimatedHeroHeader'
-import { DetailTopBar } from '../../components/listing-detail/DetailTopBar'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
@@ -162,11 +161,9 @@ describe('D-182a2: Top Bar Parity, Fixed iceGlass (#F9FCFE) Backing Layer & Home
   })
 
   describe('1. TopBarTokens.iceGlass single source of truth (#F9FCFE)', () => {
-    it('defines TopBarTokens.iceGlass = #F9FCFE and unifies searchPillFill, buttonBg, and searchBg', () => {
+    it('defines TopBarTokens.iceGlass = #F9FCFE and unifies searchPillFill', () => {
       expect(TopBarTokens.iceGlass).toBe('#F9FCFE')
       expect(TopBarTokens.searchPillFill).toBe(TopBarTokens.iceGlass)
-      expect(TopBarTokens.buttonBg).toBe(TopBarTokens.iceGlass)
-      expect(TopBarTokens.searchBg).toBe(TopBarTokens.iceGlass)
     })
   })
 
@@ -227,52 +224,6 @@ describe('D-182a2: Top Bar Parity, Fixed iceGlass (#F9FCFE) Backing Layer & Home
       )
     })
 
-    it('(b) DetailTopBar controls render iceGlass backing layer BEFORE GlassSurface with matching borderRadius and share exact fill tokens', async () => {
-      await render(
-        <DetailTopBar
-          onBack={jest.fn()}
-          onShare={jest.fn()}
-          canFavorite
-          onToggleFavorite={jest.fn()}
-          searchValue="تويوتا"
-          onSearchChange={jest.fn()}
-        />
-      )
-      await act(async () => {})
-
-      assertBackingBeforeGlassWithSameRadius(
-        screen.getByTestId('nav-back-button'),
-        'nav-back-button-backing',
-        'nav-back-button',
-        TopBarTokens.buttonRadius
-      )
-      assertBackingBeforeGlassWithSameRadius(
-        screen.getByTestId('nav-search-container'),
-        'nav-search-container-backing',
-        'nav-search-container',
-        TopBarTokens.searchRadius
-      )
-      assertBackingBeforeGlassWithSameRadius(
-        screen.getByTestId('btn-detail-share'),
-        'btn-detail-share-backing',
-        'btn-detail-share',
-        TopBarTokens.buttonRadius
-      )
-      assertBackingBeforeGlassWithSameRadius(
-        screen.getByTestId('nav-favorite-button'),
-        'nav-favorite-button-backing',
-        'nav-favorite-button',
-        TopBarTokens.buttonRadius
-      )
-
-      // DetailTopBar container styles also resolve to TopBarTokens.iceGlass
-      expect(
-        StyleSheet.flatten(screen.getByTestId('nav-search-container').props.style).backgroundColor
-      ).toBe(TopBarTokens.iceGlass)
-      expect(
-        StyleSheet.flatten(screen.getByTestId('nav-back-button').props.style).backgroundColor
-      ).toBe(TopBarTokens.iceGlass)
-    })
 
     it('(c) Blur fallback branch uses TopBarTokens.iceGlass washColor on AnimatedHeroHeader controls', async () => {
       const spy = jest
@@ -304,25 +255,6 @@ describe('D-182a2: Top Bar Parity, Fixed iceGlass (#F9FCFE) Backing Layer & Home
       spy.mockResolvedValue(false)
     })
 
-    it('(d) Blur fallback branch uses TopBarTokens.iceGlass washColor on DetailTopBar controls', async () => {
-      const { getByTestId } = await render(
-        <DetailTopBar
-          onBack={jest.fn()}
-          searchValue="نيسان"
-          onSearchChange={jest.fn()}
-          support={{ kind: 'blur' }}
-        />
-      )
-
-      const detailSearchWash = getByTestId('nav-search-container-wash-overlay')
-      expect(StyleSheet.flatten(detailSearchWash.props.style).backgroundColor).toBe(
-        TopBarTokens.iceGlass
-      )
-      const detailBackWash = getByTestId('nav-back-button-wash-overlay')
-      expect(StyleSheet.flatten(detailBackWash.props.style).backgroundColor).toBe(
-        TopBarTokens.iceGlass
-      )
-    })
   })
 
   describe('3. Zero Ancestor Opacity < 1 for Every GlassSurface Across Scroll States', () => {
@@ -363,35 +295,6 @@ describe('D-182a2: Top Bar Parity, Fixed iceGlass (#F9FCFE) Backing Layer & Home
       }
     )
 
-    it('DetailTopBar has NO ancestor with opacity < 1 on bar or control GlassSurfaces', async () => {
-      await render(
-        <DetailTopBar
-          onBack={jest.fn()}
-          onShare={jest.fn()}
-          canFavorite
-          onToggleFavorite={jest.fn()}
-          searchValue="لكزس"
-          onSearchChange={jest.fn()}
-        />
-      )
-      await act(async () => {})
-
-      const glassPrefixes = [
-        'detail-top-bar',
-        'nav-back-button',
-        'nav-search-container',
-        'btn-detail-share',
-        'nav-favorite-button',
-      ]
-
-      for (const prefix of glassPrefixes) {
-        const glassNode =
-          screen.queryByTestId(`${prefix}-glass-liquid`, { includeHiddenElements: true }) ||
-          screen.queryByTestId(`${prefix}-glass-blur`, { includeHiddenElements: true })
-        expect(glassNode).toBeTruthy()
-        assertAncestorsHaveFullOpacity(glassNode)
-      }
-    })
   })
 
   describe('4. Home CategorySection Headers: Restored MaterialCommunityIcons Vector Icons, Symmetric Capsule Padding & Nav-Button Token Equality (D-196)', () => {
@@ -450,7 +353,6 @@ describe('D-182a2: Top Bar Parity, Fixed iceGlass (#F9FCFE) Backing Layer & Home
         expect(boxStyle.height).toBe(32)
         expect(boxStyle.borderRadius).toBe(10)
         expect(boxStyle.backgroundColor).toBe(TopBarTokens.iceGlass)
-        expect(boxStyle.backgroundColor).toBe(TopBarTokens.buttonBg)
         expect(boxStyle.borderWidth).toBe(TopBarTokens.buttonBorderWidth)
         expect(boxStyle.borderColor).toBe(TopBarTokens.buttonBorderColor)
         expect(boxStyle.alignItems).toBe('center')
@@ -461,7 +363,6 @@ describe('D-182a2: Top Bar Parity, Fixed iceGlass (#F9FCFE) Backing Layer & Home
         const seeAllBtn = screen.getByTestId(`home-section-see-all-${routeBase}`)
         const seeAllStyle = StyleSheet.flatten(seeAllBtn.props.style)
         expect(seeAllStyle.backgroundColor).toBe(TopBarTokens.iceGlass)
-        expect(seeAllStyle.backgroundColor).toBe(TopBarTokens.buttonBg)
         expect(seeAllStyle.borderRadius).toBe(Radius.pill)
         expect(seeAllStyle.borderWidth).toBe(TopBarTokens.buttonBorderWidth)
         expect(seeAllStyle.borderColor).toBe(TopBarTokens.buttonBorderColor)

@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 jest.mock('../../api/equipment')
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useLocalSearchParams: jest.fn(),
   router: {
     replace: jest.fn(),

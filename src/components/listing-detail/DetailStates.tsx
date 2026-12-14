@@ -1,5 +1,6 @@
 import React from 'react'
-import { View, StyleSheet } from 'react-native'
+import { View, StyleSheet, StatusBar } from 'react-native'
+import { useIsFocused } from 'expo-router'
 import { router } from 'expo-router'
 import { QueryClientContext } from '@tanstack/react-query'
 import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
@@ -27,10 +28,21 @@ export interface DetailStatesProps {
   fallbackReducedMotion?: boolean
 }
 
+/** A message page (not found, offline, error): white, so the status bar is dark while the page is shown. */
+function StateRoot({ testID, children }: { testID: string; children: React.ReactNode }) {
+  const focused = useIsFocused()
+  return (
+    <View style={s.centerContainer} testID={testID}>
+      {focused ? <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent /> : null}
+      {children}
+    </View>
+  )
+}
+
 /**
  * DetailStates
  * Full-page presentational states for loading, error, notFound, offline, timeout, and serverError scenarios.
- * Loading renders DetailSkeleton with accessible label and busy state.
+ * Loading renders DetailSkeleton with accessible label and busy state; its brand bar sets the status bar.
  * Error scenarios reuse EmptyState design primitive with accessible min 44x44 retry controls.
  */
 export function DetailStates({
@@ -69,7 +81,7 @@ export function DetailStates({
 
   if (kind === 'notFound') {
     return (
-      <View style={s.centerContainer} testID="detail-state-not-found">
+      <StateRoot testID="detail-state-not-found">
         <EmptyState
           icon="car-outline"
           iconType="ionicons"
@@ -81,13 +93,13 @@ export function DetailStates({
           secondaryActionLabel={onRetry ? (secondaryActionLabel ?? 'إعادة المحاولة') : undefined}
           onSecondaryAction={onRetry}
         />
-      </View>
+      </StateRoot>
     )
   }
 
   if (kind === 'offline') {
     return (
-      <View style={s.centerContainer} testID="detail-state-offline">
+      <StateRoot testID="detail-state-offline">
         <EmptyState
           icon="cloud-offline-outline"
           iconType="ionicons"
@@ -99,13 +111,13 @@ export function DetailStates({
           secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}
           onSecondaryAction={handleBack}
         />
-      </View>
+      </StateRoot>
     )
   }
 
   if (kind === 'timeout') {
     return (
-      <View style={s.centerContainer} testID="detail-state-timeout">
+      <StateRoot testID="detail-state-timeout">
         <EmptyState
           icon="time-outline"
           iconType="ionicons"
@@ -117,13 +129,13 @@ export function DetailStates({
           secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}
           onSecondaryAction={handleBack}
         />
-      </View>
+      </StateRoot>
     )
   }
 
   if (kind === 'serverError') {
     return (
-      <View style={s.centerContainer} testID="detail-state-server-error">
+      <StateRoot testID="detail-state-server-error">
         <EmptyState
           icon="server-outline"
           iconType="ionicons"
@@ -135,12 +147,12 @@ export function DetailStates({
           secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}
           onSecondaryAction={handleBack}
         />
-      </View>
+      </StateRoot>
     )
   }
 
   return (
-    <View style={s.centerContainer} testID="detail-state-error">
+    <StateRoot testID="detail-state-error">
       <EmptyState
         icon="alert-circle-outline"
         iconType="ionicons"
@@ -152,7 +164,7 @@ export function DetailStates({
         secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}
         onSecondaryAction={handleBack}
       />
-    </View>
+    </StateRoot>
   )
 }
 

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  StatusBar,
   Linking,
   Share,
   RefreshControl,
@@ -15,11 +14,12 @@ import Animated, {
   useAnimatedScrollHandler,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { editRoute, loginRoute } from '../../navigation/listingRoutes'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { TopBarTokens, DetailLayoutTokens } from '../../constants/topBarTokens'
+import { DetailLayoutTokens } from '../../constants/topBarTokens'
 import { PublicProfileTokens } from '../../constants/publicProfileTokens'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
@@ -33,6 +33,7 @@ import { useOperatorOwnerActions } from '../../hooks/listing-detail/useOperatorO
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useGlassSupport } from '../../components/navigation/glassSupport'
+import { DetailTopBar } from '../../components/listing-detail/DetailTopBar'
 import { translateOperatorOwnerError } from '../../utils/listing-detail/operatorOwnerErrors'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
@@ -76,7 +77,6 @@ import {
   OperatorCertificationsCard,
   OperatorReviewsCard,
   OperatorPendingDeletionBanner,
-  OperatorFloatingTopBar,
 } from '../../components/operators/detail'
 
 export interface OperatorDetailScreenProps {
@@ -86,6 +86,7 @@ export interface OperatorDetailScreenProps {
 export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const barHeight = useBrandBarHeight()
   const user = useAuthStore((s) => s.user)
   const reducedMotion = useAppReducedMotion()
 
@@ -228,7 +229,6 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
 
   return (
     <View style={s.container} testID="operator-detail-screen">
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <Svg
         testID="operator-detail-top-glow"
         width="100%"
@@ -262,13 +262,13 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
             onRefresh={onRefresh}
             tintColor={Colors.primary}
             colors={[Colors.primary]}
-            progressViewOffset={insets.top + TopBarTokens.detailTopBarBodyHeight}
+            progressViewOffset={barHeight}
           />
         }
         contentContainerStyle={[
           s.scrollContent,
           {
-            paddingTop: insets.top + TopBarTokens.detailTopBarBodyHeight,
+            paddingTop: barHeight,
             paddingBottom: DetailLayoutTokens.stickyBarContentPadding + insets.bottom,
           },
         ]}
@@ -392,16 +392,14 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
         category="operators"
       />
 
-      {/* Floating Circular Top Bar (Overlay) */}
-      <OperatorFloatingTopBar
-        topInset={insets.top}
+      {/* Brand bar (overlay) */}
+      <DetailTopBar
         onBack={() => router.back()}
         onShare={handleShare}
-        isOwner={isOwner}
+        canFavorite={!isOwner}
         isFavorite={fav.isFavorite}
         favoriteBusy={fav.isBusy}
         onToggleFavorite={fav.toggle}
-        support={glassSupport}
       />
 
       {/* Pinned Stale Data Banner directly below overlaid top bar */}

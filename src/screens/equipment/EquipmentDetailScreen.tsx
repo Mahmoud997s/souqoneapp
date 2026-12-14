@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  StatusBar,
   Linking,
   TouchableOpacity,
   RefreshControl,
@@ -17,6 +16,7 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { editRoute } from '../../navigation/listingRoutes'
 import { Image } from 'expo-image'
@@ -26,7 +26,7 @@ import { matchesArabicQuery } from '../../utils/arabicNormalize'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
-import { TopBarTokens, DetailLayoutTokens } from '../../constants/topBarTokens'
+import { DetailLayoutTokens } from '../../constants/topBarTokens'
 import { RTLText } from '../../constants/rtl'
 import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
@@ -120,6 +120,7 @@ export interface EquipmentDetailScreenProps {
  */
 export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
   const insets = useSafeAreaInsets()
+  const barHeight = useBrandBarHeight()
   const router = useRouter()
   const { user } = useAuthStore()
 
@@ -263,7 +264,6 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
 
     return (
       <View style={s.rootContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor={Colors.white} translucent />
         <DetailStates
           kind={kind}
           onRetry={refetch}
@@ -314,7 +314,6 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
 
   return (
     <View style={s.rootContainer} testID="equipment-detail-screen">
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
       {/* Main Content ScrollView */}
       <Animated.ScrollView
@@ -326,13 +325,13 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
             onRefresh={onRefresh}
             tintColor={Colors.primary}
             colors={[Colors.primary]}
-            progressViewOffset={insets.top + TopBarTokens.detailTopBarBodyHeight}
+            progressViewOffset={barHeight}
           />
         }
         contentContainerStyle={[
           s.scrollContent,
           {
-            paddingTop: insets.top + TopBarTokens.detailTopBarBodyHeight,
+            paddingTop: barHeight,
             paddingBottom: hasBottomBar
               ? DetailLayoutTokens.stickyBarContentPadding + insets.bottom
               : DetailLayoutTokens.noBarContentPadding,

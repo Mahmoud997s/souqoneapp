@@ -11,6 +11,7 @@ const mockRouterPush = jest.fn()
 const mockShowActionSheet = jest.fn()
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   router: { push: (...args: unknown[]) => mockRouterPush(...args), back: jest.fn() },
   useRouter: () => ({ push: (...args: unknown[]) => mockRouterPush(...args), back: jest.fn() }),
   useLocalSearchParams: () => ({ id: 'room-d402', otherUserName: 'سالم' }),

@@ -44,6 +44,9 @@ jest.mock('react-native-svg', () => {
     Circle: MockSvg,
     G: MockSvg,
     Text: MockSvg,
+    LinearGradient: MockSvg,
+    RadialGradient: MockSvg,
+    Stop: MockSvg,
   }
 })
 
@@ -216,6 +219,7 @@ describe('Phase 6 Chat Type Safety & Bus Accordion Accessibility (D-289)', () =>
           unreadCount={5}
           activeTab="all"
           onTabChange={onTabChange}
+          onNotificationsPress={jest.fn()}
         />
       )
 

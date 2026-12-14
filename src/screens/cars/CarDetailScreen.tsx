@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  StatusBar,
   TouchableOpacity,
   Linking,
   RefreshControl,
@@ -18,6 +17,7 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { startEdit } from '../../navigation/listingRoutes'
 import { Image } from 'expo-image'
@@ -26,7 +26,7 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
-import { TopBarTokens, DetailLayoutTokens } from '../../constants/topBarTokens'
+import { DetailLayoutTokens } from '../../constants/topBarTokens'
 import { RTLText } from '../../constants/rtl'
 import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
@@ -128,6 +128,7 @@ export interface CarDetailScreenProps {
  */
 export function CarDetailScreen({ id }: CarDetailScreenProps) {
   const insets = useSafeAreaInsets()
+  const barHeight = useBrandBarHeight()
   const router = useRouter()
   const { user } = useAuthStore()
 
@@ -306,7 +307,6 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
 
     return (
       <View style={s.rootContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor={Colors.white} translucent />
         <DetailStates
           kind={kind}
           onRetry={refetch}
@@ -318,7 +318,6 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
 
   return (
     <View style={s.rootContainer}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
       {/* Main Content ScrollView */}
       <Animated.ScrollView
@@ -331,13 +330,13 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
             onRefresh={onRefresh}
             tintColor={Colors.primary}
             colors={[Colors.primary]}
-            progressViewOffset={insets.top + TopBarTokens.detailTopBarBodyHeight}
+            progressViewOffset={barHeight}
           />
         }
         contentContainerStyle={[
           s.scrollContent,
           {
-            paddingTop: insets.top + TopBarTokens.detailTopBarBodyHeight,
+            paddingTop: barHeight,
             paddingBottom:
               (!isOwner && contactAvailability.mode !== 'hidden') || isOwner
                 ? DetailLayoutTokens.stickyBarContentPadding + insets.bottom

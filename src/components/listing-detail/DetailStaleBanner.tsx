@@ -1,7 +1,6 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { TopBarTokens } from '../../constants/topBarTokens'
+import { useBrandBarHeight } from '../navigation/BrandBar'
 import { StaleDataBanner, type StaleDataBannerProps } from './StaleDataBanner'
 
 export interface DetailStaleBannerProps extends StaleDataBannerProps {
@@ -14,7 +13,7 @@ export interface DetailStaleBannerProps extends StaleDataBannerProps {
  * DetailStaleBanner
  *
  * Fixed overlay banner positioned directly below the overlaid DetailTopBar
- * (top = insets.top + TopBarTokens.detailTopBarBodyHeight, left/right: 0, zIndex: 49).
+ * (top = useBrandBarHeight(), left/right: 0, zIndex: 49).
  * Overlays scrolling content like a toast bar without shifting layout or scroll padding.
  * Only renders when visible is true (default: true).
  */
@@ -26,14 +25,14 @@ export function DetailStaleBanner({
   message,
   testID = 'detail-stale-banner-wrapper',
 }: DetailStaleBannerProps) {
-  const insets = useSafeAreaInsets()
+  const barHeight = useBrandBarHeight()
 
   if (!visible) {
     return null
   }
 
   const computedTop =
-    top !== undefined ? top : insets.top + TopBarTokens.detailTopBarBodyHeight
+    top !== undefined ? top : barHeight
 
   return (
     <View

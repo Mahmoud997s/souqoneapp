@@ -23,14 +23,12 @@ export interface GlassNavBarAction {
 
 export interface GlassNavBarProps {
   title: string
-  titleContent?: React.ReactNode
   paddingTop: number
   onBackPress: () => void
   actions?: GlassNavBarAction[]
   hideBottomBorder?: boolean
   isTransparent?: boolean
   appearance?: 'default' | 'home'
-  buttonShape?: 'rounded' | 'circle'
   support?: GlassSupport
   testID?: string
 }
@@ -47,19 +45,16 @@ const softShadow = Platform.select({
 
 export function GlassNavBar({
   title,
-  titleContent,
   paddingTop,
   onBackPress,
   actions = [],
   hideBottomBorder = false,
   isTransparent = false,
   appearance = 'home',
-  buttonShape = 'rounded',
   support,
   testID = 'glass-nav-bar',
 }: GlassNavBarProps) {
   const isHomeAppearance = appearance === 'home'
-  const buttonRadius = buttonShape === 'circle' ? NAV_BUTTON_SIZE / 2 : NAV_BUTTON_RADIUS
   const content = (
     <>
       {!isTransparent && (
@@ -84,7 +79,7 @@ export function GlassNavBar({
       <View style={s.navBarRow}>
         {/* Back Button (Right in RTL) */}
         <TouchableOpacity
-          style={[s.navBtn, isHomeAppearance && s.navBtnHome, { borderRadius: buttonRadius }]}
+          style={[s.navBtn, isHomeAppearance && s.navBtnHome]}
           hitSlop={isHomeAppearance ? TopBarTokens.buttonHitSlop : undefined}
           activeOpacity={0.75}
           onPress={onBackPress}
@@ -95,7 +90,7 @@ export function GlassNavBar({
             <TopBarGlassSurface
               testID={`${testID}-back-glass`}
               kind="ice-control"
-              borderRadius={buttonRadius}
+              borderRadius={NAV_BUTTON_RADIUS}
               support={support}
             />
           )}
@@ -106,24 +101,18 @@ export function GlassNavBar({
           />
         </TouchableOpacity>
 
-        {/* Title Badge (flex:1) or Custom Title Content */}
-        {titleContent ? (
-          <View style={s.navTitleCustom} accessibilityLabel={title} testID={`${testID}-title-content`}>
-            {titleContent}
-          </View>
-        ) : (
-          <View style={[s.navTitleBadge, isHomeAppearance && s.navTitleBadgeHome]}>
-            {isHomeAppearance && (
-              <TopBarGlassSurface
-                testID={testID + '-title-glass'}
-                kind="ice-control"
-                borderRadius={NAV_BUTTON_RADIUS}
-                support={support}
-              />
-            )}
-            <Text style={s.navTitle} numberOfLines={1}>{title}</Text>
-          </View>
-        )}
+        {/* Title Badge (flex:1) */}
+        <View style={[s.navTitleBadge, isHomeAppearance && s.navTitleBadgeHome]}>
+          {isHomeAppearance && (
+            <TopBarGlassSurface
+              testID={testID + '-title-glass'}
+              kind="ice-control"
+              borderRadius={NAV_BUTTON_RADIUS}
+              support={support}
+            />
+          )}
+          <Text style={s.navTitle} numberOfLines={1}>{title}</Text>
+        </View>
 
         {/* Action Buttons (Left in RTL), or a placeholder to keep the title centered */}
         {actions.length > 0 ? (
@@ -152,7 +141,6 @@ export function GlassNavBar({
                   style={[
                     s.navBtn,
                     isHomeAppearance && s.navBtnHome,
-                    { borderRadius: buttonRadius },
                     isDisabled && !isHomeAppearance && s.navBtnDisabled,
                   ]}
                   hitSlop={isHomeAppearance ? TopBarTokens.buttonHitSlop : undefined}
@@ -165,7 +153,7 @@ export function GlassNavBar({
                     <TopBarGlassSurface
                       testID={`${testID}-action-${idx}-glass`}
                       kind="ice-control"
-                      borderRadius={buttonRadius}
+                      borderRadius={NAV_BUTTON_RADIUS}
                       support={support}
                     />
                   )}
@@ -278,11 +266,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...softShadow,
-  },
-  navTitleCustom: {
-    flex: 1,
-    minHeight: 38,
-    justifyContent: 'center',
   },
   navTitleBadgeHome: {
     backgroundColor: TopBarTokens.iceGlass,

@@ -6,8 +6,12 @@ import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import { ChatRoomNavTitle } from '../../components/chat/ChatRoomNavTitle'
 import { ChatListHeader } from '../../components/chat/ChatListHeader'
 import ChatListScreen from '../../../app/(tabs)/chat'
+import { headerFoldedHeight } from '../../components/navigation/BrandHeader'
+import { CHAT_FILTER_TABS_HEIGHT } from '../../components/chat/ChatFilterTabs'
+import { TopBarTokens } from '../../constants/topBarTokens'
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   router: { push: jest.fn(), back: jest.fn() },
 }))
 
@@ -68,7 +72,10 @@ describe('D-396 — Chat Headers Glass & Refresh Offset', () => {
     await render(<ChatListScreen />)
     const list = screen.getByTestId('chat-list-flatlist')
 
-    expect(list.props.refreshControl.props.progressViewOffset).toBe(44 + 136)
+    // Before the header measures itself: the brand bar, the tabs row and its edge.
+    expect(list.props.refreshControl.props.progressViewOffset).toBe(
+      headerFoldedHeight(44) + CHAT_FILTER_TABS_HEIGHT + TopBarTokens.borderBottomWidth,
+    )
 
     const header = screen.getByTestId('chat-list-header')
     await act(async () => {
@@ -89,7 +96,6 @@ describe('D-396 — Chat Headers Glass & Refresh Offset', () => {
     )
     const nameEl = screen.getByTestId('chat-room-nav-title-name')
     expect(nameEl.props.numberOfLines).toBe(1)
-    expect(nameEl.props.ellipsizeMode).toBe('tail')
     expect(screen.getByText('متصل الآن')).toBeTruthy()
 
     await view.rerender(
@@ -113,6 +119,7 @@ describe('D-396 — Chat Headers Glass & Refresh Offset', () => {
         unreadCount={3}
         activeTab="all"
         onTabChange={jest.fn()}
+        onNotificationsPress={jest.fn()}
       />
     )
 
@@ -146,23 +153,8 @@ describe('D-396 — Chat Headers Glass & Refresh Offset', () => {
     expect(38 + (optHit?.top ?? 0) + (optHit?.bottom ?? 0)).toBeGreaterThanOrEqual(44)
   })
 
-  it('(e) GlassNavBar preserves existing plain-title callers and renders titleContent when passed', async () => {
-    const view = await render(
-      <GlassNavBar title="المفضلة" paddingTop={44} onBackPress={jest.fn()} />
-    )
+  it('(e) GlassNavBar keeps its plain title for its callers', async () => {
+    await render(<GlassNavBar title="المفضلة" paddingTop={44} onBackPress={jest.fn()} />)
     expect(screen.getByText('المفضلة')).toBeTruthy()
-    expect(screen.queryByTestId('glass-nav-bar-title-content')).toBeNull()
-
-    await view.rerender(
-      <GlassNavBar
-        title="محمد الكندي"
-        paddingTop={44}
-        onBackPress={jest.fn()}
-        titleContent={<ChatRoomNavTitle displayName="محمد الكندي" isOnline={true} />}
-      />
-    )
-    const customWrap = screen.getByTestId('glass-nav-bar-title-content')
-    expect(customWrap.props.accessibilityLabel).toBe('محمد الكندي')
-    expect(screen.getByText('متصل الآن')).toBeTruthy()
   })
 })

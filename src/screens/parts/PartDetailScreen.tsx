@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  StatusBar,
   Linking,
   RefreshControl,
 } from 'react-native'
@@ -16,13 +15,14 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { startEdit } from '../../navigation/listingRoutes'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
-import { TopBarTokens, DetailLayoutTokens } from '../../constants/topBarTokens'
+import { DetailLayoutTokens } from '../../constants/topBarTokens'
 import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useQueryClient } from '@tanstack/react-query'
@@ -142,6 +142,7 @@ export interface PartDetailScreenProps {
  */
 export function PartDetailScreen({ id }: PartDetailScreenProps) {
   const insets = useSafeAreaInsets()
+  const barHeight = useBrandBarHeight()
   const router = useRouter()
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
@@ -278,7 +279,6 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
 
     return (
       <View style={s.rootContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor={Colors.white} translucent />
         <DetailStates
           kind={kind}
           onRetry={refetch}
@@ -301,7 +301,6 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
 
   return (
     <View style={s.rootContainer} testID="part-detail-screen">
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
       {/* Main Content ScrollView */}
       <Animated.ScrollView
@@ -313,13 +312,13 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
             onRefresh={onRefresh}
             tintColor={Colors.primary}
             colors={[Colors.primary]}
-            progressViewOffset={insets.top + TopBarTokens.detailTopBarBodyHeight}
+            progressViewOffset={barHeight}
           />
         }
         contentContainerStyle={[
           s.scrollContent,
           {
-            paddingTop: insets.top + TopBarTokens.detailTopBarBodyHeight,
+            paddingTop: barHeight,
             paddingBottom: hasBottomBar
               ? DetailLayoutTokens.stickyBarContentPadding + insets.bottom
               : DetailLayoutTokens.noBarContentPadding,
