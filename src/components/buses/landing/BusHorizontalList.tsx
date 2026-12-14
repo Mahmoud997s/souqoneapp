@@ -19,7 +19,6 @@ import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
 import { CardSystem } from '../../../constants/cardSystem'
 import { UnifiedCardItem } from '../../../types/unified-card.types'
-import { type GlassSupport } from '../../navigation/glassSupport'
 import {
   CARS_PEEK_GAP,
   CARS_PEEK_IMAGE_HEIGHT,
@@ -42,7 +41,6 @@ export interface BusHorizontalListProps {
   emptyText: string
   onSeeAll: () => void
   onPressItem: (item: UnifiedCardItem) => void
-  glassSupport?: GlassSupport
 }
 
 export const BusHorizontalList = memo(function BusHorizontalList({
@@ -58,7 +56,6 @@ export const BusHorizontalList = memo(function BusHorizontalList({
   emptyText,
   onSeeAll,
   onPressItem,
-  glassSupport,
 }: BusHorizontalListProps) {
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل الحافلات') : null
   const renderLoadedItem = useCallback(
@@ -73,11 +70,10 @@ export const BusHorizontalList = memo(function BusHorizontalList({
           maxChips={4}
           disableImageSwipe={true}
           titleNumberOfLines={1}
-          glassSupport={glassSupport}
         />
       </View>
     ),
-    [onPressItem, glassSupport]
+    [onPressItem]
   )
 
   return (

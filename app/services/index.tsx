@@ -182,7 +182,6 @@ export default function ServicesLandingScreen() {
             emptyText="لا توجد خدمات متنقلة حالياً"
             onSeeAll={handleSeeAllHome}
             onPressItem={handlePressService}
-            glassSupport={glassSupport}
           />
 
           {loadRest && (
@@ -200,7 +199,6 @@ export default function ServicesLandingScreen() {
                 emptyText="لا توجد خدمات صيانة حالياً"
                 onSeeAll={handleSeeAllMaintenance}
                 onPressItem={handlePressService}
-                glassSupport={glassSupport}
               />
 
               <ServiceHorizontalList
@@ -216,7 +214,6 @@ export default function ServicesLandingScreen() {
                 emptyText="لا توجد خدمات غسيل حالياً"
                 onSeeAll={handleSeeAllCleaning}
                 onPressItem={handlePressService}
-                glassSupport={glassSupport}
               />
 
               <ServiceHorizontalList
@@ -232,7 +229,6 @@ export default function ServicesLandingScreen() {
                 emptyText="لا توجد خدمات حالياً"
                 onSeeAll={handleSeeAllOther}
                 onPressItem={handlePressService}
-                glassSupport={glassSupport}
               />
             </>
           )}

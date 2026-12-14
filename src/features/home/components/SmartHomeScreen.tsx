@@ -10,7 +10,7 @@ import { clampUnreadCount, useUnreadNotificationsCount } from '../../../hooks/us
 import type { HomeCategoryItem } from '../../../constants/homeCategories'
 import { HEADER_FOLLOW_SPRING, foldProgress, headerProgress, motionCeiling, tabsOpen } from '../utils/homeHeaderMotion'
 import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
-import { SmartHomeCategoryGrid } from './header/SmartHomeCategoryGrid'
+import { SmartHomeCategoryCard } from './header/SmartHomeCategoryCard'
 import { SmartHomeHeader, headerFullHeight, headerLiveHeight } from './header/SmartHomeHeader'
 import type { HomeFeedLocation } from '../api/homeFeedTypes'
 import { useHomeLocation } from '../location/useHomeLocation'
@@ -108,7 +108,7 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
 
   // The same grid element across renders (focus, unread count), so the list keeps its top as is.
   const grid = useMemo(
-    () => <SmartHomeCategoryGrid motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />,
+    () => <SmartHomeCategoryCard motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />,
     [motionY, gridHeight, glassSupport, onCategory],
   )
 

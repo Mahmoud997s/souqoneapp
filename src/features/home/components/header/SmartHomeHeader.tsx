@@ -18,7 +18,7 @@ import { CardSystem } from '../../../../constants/cardSystem'
 import { BrandFillTokens } from '../../../../constants/gradients'
 import { BrandHeaderTokens, TopBarTokens } from '../../../../constants/topBarTokens'
 import type { GlassSupport } from '../../../../components/navigation/glassSupport'
-import { BrandGlassFace } from '../../../../components/navigation/BrandGlassFace'
+import { GlassFace } from '../../../../components/navigation/GlassFace'
 import { BrandFill, HEADER_WAVES } from '../../../../components/ui/BrandFill'
 import { NotificationBellBadge } from '../../../../components/ui/NotificationBellBadge'
 import { HOME_CATEGORIES, type HomeCategoryItem } from '../../../../constants/homeCategories'
@@ -218,7 +218,7 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
 
       <View style={[s.row1, { marginTop: rowTop }]} pointerEvents="box-none">
         <View style={s.logo} accessible accessibilityRole="image" accessibilityLabel="سوق ون" testID="smart-home-logo">
-          <BrandGlassFace support={glassSupport} radius={BTN / 2} borderWidth={BrandHeaderTokens.logoBorderWidth} testID="smart-home-logo-face" />
+          <GlassFace support={glassSupport} radius={BTN / 2} borderWidth={BrandHeaderTokens.logoBorderWidth} testID="smart-home-logo-face" />
           <Image source={LOGO_ASSET} style={s.logoImg} contentFit="contain" />
         </View>
         <View style={s.center} pointerEvents="box-none">
@@ -258,7 +258,7 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
       </View>
 
       <Animated.View style={[s.bar, barStyle]}>
-        <BrandGlassFace support={glassSupport} radiusStyle={barRadiusStyle} testID="smart-home-search-face" />
+        <GlassFace support={glassSupport} radiusStyle={barRadiusStyle} testID="smart-home-search-face" />
         <Pressable
           style={s.barPress}
           onPress={onSearchPress}
@@ -326,7 +326,7 @@ const LocationPill = React.memo(function LocationPill({
       accessibilityLabel={`موقعك: ${label}، اضغط للتغيير`}
       testID="smart-home-location-pill"
     >
-      <BrandGlassFace support={glassSupport} radius={LOC_H / 2} testID="smart-home-location-face" />
+      <GlassFace support={glassSupport} radius={LOC_H / 2} testID="smart-home-location-face" />
       <Ionicons name="location-outline" size={10} color={Colors.primaryStrong} />
       <Text style={s.locText} numberOfLines={1} maxFontSizeMultiplier={FONT_SCALE}>
         {label}
@@ -358,7 +358,7 @@ const CircleButton = React.memo(function CircleButton({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <BrandGlassFace support={glassSupport} radius={BTN / 2} testID={`${testID}-face`} />
+      <GlassFace support={glassSupport} radius={BTN / 2} testID={`${testID}-face`} />
       <Ionicons name={icon} size={TopBarTokens.buttonIconSize} color={Colors.primary} />
     </Pressable>
   )
@@ -426,7 +426,7 @@ function HeaderTab({
         accessibilityLabel={category.label}
         testID={`smart-home-tab-${category.id}`}
       >
-        <BrandGlassFace
+        <GlassFace
           support={glassSupport}
           radius={TAB_H / 2}
           borderColor={category.isAction ? Colors.primarySoft25 : undefined}

@@ -1,7 +1,6 @@
 import React from 'react'
 import { useWindowDimensions } from 'react-native'
 import { router, type Href } from 'expo-router'
-import { type GlassSupport } from '../../../components/navigation/glassSupport'
 import { logWarn } from '../../../utils/safeLog'
 import {
   SEARCH_TYPES,
@@ -11,7 +10,6 @@ import {
 
 interface SearchCardDispatcherProps {
   item: SearchHit
-  glassSupport?: GlassSupport
   /** Only the search screen passes this: its cards hide the seller's photo and name. */
   hideSeller?: boolean
 }
@@ -33,7 +31,6 @@ function reportUnknownType(item: SearchHit): void {
  */
 export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
   item,
-  glassSupport,
   hideSeller = false,
 }: SearchCardDispatcherProps) {
   const { width: windowWidth } = useWindowDimensions()
@@ -59,7 +56,6 @@ export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
   return config.renderCard({
     item: mappedItem,
     onPress: handlePress,
-    glassSupport,
     windowWidth,
     hideSeller,
   })

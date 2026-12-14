@@ -10,6 +10,7 @@ import {
   tabFold,
   tabsOpen,
   tileFold,
+  cardOpacity,
 } from '../utils/homeHeaderMotion'
 
 describe('smart home header motion (prototype numbers)', () => {
@@ -57,5 +58,13 @@ describe('smart home header motion (prototype numbers)', () => {
     expect(tabFold(1, 6)).toBeCloseTo(0.956, 2)
     expect(easeInOut(tabFold(1, 6))).toBeGreaterThan(0.99)
     expect(tabFold(0.5, 0)).toBeGreaterThan(tabFold(0.5, 3))
+  })
+
+  it('fades the categories card out across the middle half of the fold, as in the prototype', () => {
+    expect(cardOpacity(0)).toBe(1)
+    expect(cardOpacity(0.25)).toBe(1)
+    expect(cardOpacity(0.5)).toBeCloseTo(1 - (1 - 0.5 ** 3))
+    expect(cardOpacity(0.75)).toBe(0)
+    expect(cardOpacity(1)).toBe(0)
   })
 })

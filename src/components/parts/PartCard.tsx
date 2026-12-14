@@ -7,7 +7,6 @@ import {
   ListingCardBadge,
 } from '../ui/ListingCardBase'
 import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
-import { type GlassSupport } from '../navigation/glassSupport'
 import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { PART_CATEGORY_LABELS, VEHICLE_TYPE_LABELS } from '../../constants/parts'
 import { CARD_PART_CATEGORY_SHORT } from '../../constants/cardShortLabels'
@@ -34,7 +33,6 @@ export interface PartCardProps {
   hideSeller?: boolean
   compactBody?: boolean
   liquidGlass?: boolean
-  glassSupport?: GlassSupport
   /** The home's compact cards (ListingCardCompact). */
   variant?: ListingCardVariant
   /** Micro card: a place line under the title. */
@@ -55,7 +53,6 @@ const PartCardComponent: React.FC<PartCardProps> = ({
   hideSeller = false,
   compactBody = false,
   liquidGlass,
-  glassSupport,
   variant,
   showLocation,
 }) => {
@@ -134,7 +131,6 @@ const PartCardComponent: React.FC<PartCardProps> = ({
       hideSeller={hideSeller}
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
-      glassSupport={glassSupport}
       variant={variant}
       showLocation={showLocation}
       favoriteType="SPARE_PART"

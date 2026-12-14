@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 import { fireEvent, render } from '@testing-library/react-native'
 import { SmartHomeHeader } from '../components/header/SmartHomeHeader'
 import { HOME_CATEGORIES } from '../../../constants/homeCategories'
-import { BrandHeaderTokens } from '../../../constants/topBarTokens'
+import { BrandHeaderTokens, GlassFaceTokens } from '../../../constants/topBarTokens'
 
 // The Reanimated test mock never runs reactions; run them once, as the UI thread would
 // on its first frame, so a tab knows whether the grid has folded.
@@ -79,8 +79,8 @@ describe('SmartHomeHeader tabs and search bar', () => {
   it('draws the search bar on the shared brand face and keeps the filter a plain white button (no glass on glass)', async () => {
     const { ui } = await renderHeader(0)
     const face = StyleSheet.flatten(ui.getByTestId('smart-home-search-face').props.style)
-    expect(face.backgroundColor).toBe(BrandHeaderTokens.controlBacking)
-    expect(face.borderColor).toBe(BrandHeaderTokens.controlBorderColor)
+    expect(face.backgroundColor).toBe(GlassFaceTokens.onBrand.backing)
+    expect(face.borderColor).toBe(GlassFaceTokens.onBrand.borderColor)
     const filter = StyleSheet.flatten(ui.getByTestId('smart-home-search-filter').props.style)
     expect(filter.backgroundColor).toBe(BrandHeaderTokens.filterBg)
     expect(filter.borderColor).toBe(BrandHeaderTokens.filterBorderColor)

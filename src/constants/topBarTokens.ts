@@ -133,20 +133,35 @@ export const SearchBarSurface = {
 export type SearchBarSurfaceValue = typeof SearchBarSurface
 
 /**
- * The smart home header in the brand fill (prototype approved Dec 14): the
- * controls on it share one glass face, and its text is white.
+ * The one glass face of the smart home's controls (prototype approved Dec 14),
+ * in two presets: on the brand fill (header controls) and on a light surface
+ * (the categories card's tiles and chevrons). Liquid glass goes under it where
+ * the phone has it.
  */
+export const GlassFaceTokens = {
+  onBrand: {
+    backing: 'rgba(249, 252, 254, 0.88)',
+    borderColor: 'rgba(255, 255, 255, 0.75)',
+    borderWidth: 1,
+    /** Inner top highlight and the soft teal shadow under each control. */
+    shadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.9), 0px 2px 6px rgba(0, 70, 75, 0.18)',
+  },
+  onLight: {
+    backing: TopBarTokens.iceGlass,
+    borderColor: 'rgba(229, 231, 235, 0.8)',
+    borderWidth: 1,
+    shadow: '0px 1px 3px rgba(25, 36, 53, 0.05)',
+  },
+} as const
+
+export type GlassFacePreset = keyof typeof GlassFaceTokens
+
+/** The smart home header in the brand fill: its text is white, its controls take GlassFaceTokens.onBrand. */
 export const BrandHeaderTokens = {
-  /** Every control on the header: round buttons, logo, search bar, place pill, tabs. */
-  controlBacking: 'rgba(249, 252, 254, 0.88)',
-  controlBorderColor: 'rgba(255, 255, 255, 0.75)',
-  controlBorderWidth: 1,
   logoBorderWidth: 1.5,
-  /** Inner top highlight and the soft teal shadow under each control. */
-  controlShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.9), 0px 2px 6px rgba(0, 70, 75, 0.18)',
   /** The filter button inside the search bar: plain white, no second glass. */
   filterBg: '#FFFFFF',
-  filterBorderColor: 'rgba(229, 231, 235, 0.8)',
+  filterBorderColor: GlassFaceTokens.onLight.borderColor,
   titleColor: '#FFFFFF',
   subtitleColor: 'rgba(255, 255, 255, 0.92)',
   textShadowColor: 'rgba(0, 60, 65, 0.25)',
@@ -156,4 +171,21 @@ export const BrandHeaderTokens = {
   waveHeight: 10,
   waveRimColor: 'rgba(255, 255, 255, 0.7)',
   waveFadeMs: 180,
+} as const
+
+/**
+ * The smart home's categories card (prototype `.hc-card`, approved Dec 14): the
+ * header's glass material in a card, glass tiles, and the browse bar in the brand fill.
+ */
+export const CategoryCardTokens = {
+  radius: 15,
+  borderColor: Colors.border,
+  shadow: '0px 2px 8px rgba(15, 23, 42, 0.05)',
+  /** White glyph on the icon square, with a soft teal shadow under it. */
+  glyphShadowColor: 'rgba(0, 70, 75, 0.35)',
+  wideSubColor: '#F7FFFF',
+  wideDividerColor: 'rgba(255, 255, 255, 0.75)',
+  wideChevronBg: '#E8FEFD',
+  wideChevronShadow: '0px 1px 3px rgba(0, 60, 65, 0.2)',
+  wideChevronColor: '#075A61',
 } as const

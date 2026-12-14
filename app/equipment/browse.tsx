@@ -358,11 +358,10 @@ export default function EquipmentBrowseScreen() {
           item={item}
           onPress={getItemPressHandler(item.id)}
           fullWidth
-          glassSupport={glassSupport}
         />
       </View>
     ),
-    [getItemPressHandler, glassSupport]
+    [getItemPressHandler]
   );
 
   const listHeaderComponent = useMemo(

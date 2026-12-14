@@ -114,6 +114,12 @@ export function tileFold(fold: number, index: number): number {
   return easeOut((fold - index * 0.06) / 0.55)
 }
 
+/** The categories card's own opacity while its pieces fold away (prototype: from 25% to 75% of the fold). */
+export function cardOpacity(fold: number): number {
+  'worklet'
+  return 1 - easeOut((fold - 0.25) / 0.5)
+}
+
 /** One header tab dropping in, one after another (raw, before easing). */
 export function tabFold(fold: number, index: number): number {
   'worklet'

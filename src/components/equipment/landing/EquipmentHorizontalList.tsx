@@ -16,7 +16,6 @@ import { SkeletonCard } from '../../ui/SkeletonCard'
 import { HorizontalScrollCard } from '../../ui/HorizontalScrollCard'
 import { EmptyState } from '../../ui/EmptyState'
 import { CardSystem } from '../../../constants/cardSystem'
-import { type GlassSupport } from '../../navigation/glassSupport'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
 import { UnifiedCardItem } from '../../../types/unified-card.types'
@@ -44,7 +43,6 @@ interface Props {
   emptyText: string
   onSeeAll: () => void
   onPressItem: (item: EquipmentHorizontalListItem) => void
-  glassSupport?: GlassSupport
 }
 
 export const EquipmentHorizontalList = memo(function EquipmentHorizontalList({
@@ -60,7 +58,6 @@ export const EquipmentHorizontalList = memo(function EquipmentHorizontalList({
   emptyText,
   onSeeAll,
   onPressItem,
-  glassSupport,
 }: Props) {
   const safeData = data ?? []
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل المعدات') : null
@@ -76,11 +73,10 @@ export const EquipmentHorizontalList = memo(function EquipmentHorizontalList({
           maxChips={4}
           disableImageSwipe={true}
           titleNumberOfLines={1}
-          glassSupport={glassSupport}
         />
       </View>
     ),
-    [onPressItem, glassSupport]
+    [onPressItem]
   )
 
   return (

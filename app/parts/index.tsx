@@ -136,7 +136,6 @@ export default function PartsLandingScreen() {
             emptyText="لا توجد قطع غيار مميزة حالياً"
             onSeeAll={handleBrowseAll}
             onPressItem={handlePressPart}
-            glassSupport={glassSupport}
           />
 
           <PartHorizontalList
@@ -152,7 +151,6 @@ export default function PartsLandingScreen() {
             emptyText="لا توجد قطع غيار أصلية حالياً"
             onSeeAll={handleSeeAllOriginal}
             onPressItem={handlePressPart}
-            glassSupport={glassSupport}
           />
 
           <PartHorizontalList
@@ -168,7 +166,6 @@ export default function PartsLandingScreen() {
             emptyText="لا توجد قطع غيار حديثة"
             onSeeAll={handleBrowseAll}
             onPressItem={handlePressPart}
-            glassSupport={glassSupport}
           />
 
           <PartsHowItWorks />

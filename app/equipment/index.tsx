@@ -160,7 +160,6 @@ export default function EquipmentLandingScreen() {
             emptyText="لا توجد معدات مضافة حالياً"
             onSeeAll={handleBrowseAll}
             onPressItem={handlePressEquip}
-            glassSupport={glassSupport}
           />
 
           {loadRest && (
@@ -179,7 +178,6 @@ export default function EquipmentLandingScreen() {
                 emptyText="لا توجد معدات للبيع حالياً"
                 onSeeAll={handleSeeAllSale}
                 onPressItem={handlePressEquip}
-                glassSupport={glassSupport}
               />
 
               {/* معدات للإيجار */}
@@ -196,7 +194,6 @@ export default function EquipmentLandingScreen() {
                 emptyText="لا توجد معدات للإيجار حالياً"
                 onSeeAll={handleSeeAllRental}
                 onPressItem={handlePressEquip}
-                glassSupport={glassSupport}
               />
 
               {/* أمهر المشغلين */}

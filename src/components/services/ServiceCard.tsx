@@ -7,7 +7,6 @@ import {
   ListingCardBadge,
 } from '../ui/ListingCardBase'
 import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
-import { type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { SERVICE_TYPE_LABELS } from '../../constants/services'
 import { CARD_PROVIDER_TYPE_SHORT, CARD_SERVICE_TYPE_SHORT } from '../../constants/cardShortLabels'
@@ -39,7 +38,6 @@ export interface ServiceCardProps {
   actionMenu?: React.ReactNode
   ownerActions?: React.ReactNode
   liquidGlass?: boolean
-  glassSupport?: GlassSupport
   /** The home's compact cards (ListingCardCompact). */
   variant?: ListingCardVariant
   /** Micro card: a place line under the title. */
@@ -60,7 +58,6 @@ const ServiceCardComponent = ({
   actionMenu,
   ownerActions,
   liquidGlass,
-  glassSupport,
   variant,
   showLocation,
 }: ServiceCardProps) => {
@@ -124,7 +121,6 @@ const ServiceCardComponent = ({
       hideSeller={hideSeller}
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
-      glassSupport={glassSupport}
       variant={variant}
       showLocation={showLocation}
       favoriteType="CAR_SERVICE"

@@ -42,5 +42,22 @@ export const BrandFillTokens = {
   },
   /** Thin white edge under the header. */
   edgeColor: 'rgba(255, 255, 255, 0.55)',
+  /** Rims for the small pieces drawn in the fill: a thin glass edge, or the browse bar's white rim. */
+  edges: {
+    glass: {
+      borderWidth: 1,
+      borderColor: 'rgba(255, 255, 255, 0.55)',
+      inner: 'inset 0px 1px 1px rgba(255, 255, 255, 0.6), inset 0px -1px 2px rgba(0, 90, 95, 0.25)',
+      outer: '0px 2px 5px rgba(10, 131, 137, 0.22)',
+    },
+    rim: {
+      borderWidth: 1.5,
+      borderColor: '#FFFFFF',
+      inner: 'inset 0px 1px 0px rgba(255, 255, 255, 0.35)',
+      outer: '0px 3px 8px rgba(10, 110, 115, 0.18)',
+    },
+  },
 } as const
+
+export type BrandFillEdge = keyof typeof BrandFillTokens.edges
 

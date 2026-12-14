@@ -9,7 +9,6 @@ import { EquipCard } from '../../cards/EquipCard'
 import { PartCard } from '../../parts/PartCard'
 import { ServiceCard } from '../../services/ServiceCard'
 import { OperatorCard } from '../../cards/OperatorCard'
-import { type GlassSupport } from '../../navigation/glassSupport'
 
 const STATUS_CHANGE_ENTITIES: readonly MyListingEntityType[] = ['car', 'bus', 'equipment']
 
@@ -25,7 +24,6 @@ export interface MyListingOwnerCardProps {
   fullWidth?: boolean
   imageHeight?: number
   compactBody?: boolean
-  glassSupport?: GlassSupport
 }
 
 export function MyListingOwnerCard({
@@ -40,7 +38,6 @@ export function MyListingOwnerCard({
   fullWidth = false,
   imageHeight,
   compactBody = false,
-  glassSupport,
 }: MyListingOwnerCardProps) {
   const canChangeStatus = STATUS_CHANGE_ENTITIES.includes(item.entityType)
   const statusBadge = getMyListingStatusBadgeForItem(item)
@@ -77,7 +74,6 @@ export function MyListingOwnerCard({
           compactBody={compactBody}
           ownerActions={ownerActions}
           disableImageSwipe
-          glassSupport={glassSupport}
         />
       )
     case 'bus':
@@ -90,7 +86,6 @@ export function MyListingOwnerCard({
           compactBody={compactBody}
           ownerActions={ownerActions}
           disableImageSwipe
-          glassSupport={glassSupport}
         />
       )
     case 'equipment':
@@ -103,7 +98,6 @@ export function MyListingOwnerCard({
           compactBody={compactBody}
           ownerActions={ownerActions}
           disableImageSwipe
-          glassSupport={glassSupport}
         />
       )
     case 'part':
@@ -116,7 +110,6 @@ export function MyListingOwnerCard({
           compactBody={compactBody}
           ownerActions={ownerActions}
           disableImageSwipe
-          glassSupport={glassSupport}
         />
       )
     case 'service':
@@ -129,7 +122,6 @@ export function MyListingOwnerCard({
           compactBody={compactBody}
           ownerActions={ownerActions}
           disableImageSwipe
-          glassSupport={glassSupport}
         />
       )
     case 'operator':

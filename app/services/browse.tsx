@@ -375,12 +375,11 @@ export default function ServicesBrowseScreen() {
             item={item}
             fullWidth
             onPress={getItemPressHandler(item.id)}
-            glassSupport={glassSupport}
           />
         </View>
       );
     },
-    [showSkeleton, getItemPressHandler, glassSupport]
+    [showSkeleton, getItemPressHandler]
   );
 
   const listHeaderComponent = useMemo(

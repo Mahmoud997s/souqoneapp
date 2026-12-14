@@ -136,7 +136,6 @@ export function areCardPropsEqual<
     imageHeight?: number
     compactBody?: boolean
     liquidGlass?: boolean
-    glassSupport?: unknown
     hideSeller?: boolean
     variant?: string
     showLocation?: boolean
@@ -158,7 +157,6 @@ export function areCardPropsEqual<
     prev.imageHeight === next.imageHeight &&
     prev.compactBody === next.compactBody &&
     prev.liquidGlass === next.liquidGlass &&
-    prev.glassSupport === next.glassSupport &&
     prev.hideSeller === next.hideSeller &&
     areCardItemsEqual(prev.item, next.item)
   )
@@ -195,8 +193,6 @@ export function areListingCardBasePropsEqual(
     prev.favoriteType === next.favoriteType &&
     prev.onFavorite === next.onFavorite &&
     prev.liquidGlass === next.liquidGlass &&
-    prev.pillNativeGlass === next.pillNativeGlass &&
-    prev.glassSupport === next.glassSupport &&
     prev.initialCardWidth === next.initialCardWidth &&
     prev.style === next.style &&
     prev.variant === next.variant &&

@@ -114,21 +114,21 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     expect(queryByTestId('listing-card-surface-glass-liquid')).toBeNull()
     expect(queryAllByTestId('mock-native-glass-view')).toHaveLength(0)
 
-    // 3. Specification capsules render non-native layered wash (D-205 default CARD_PILL_NATIVE_GLASS = false) with capsule radius (6px)
-    expect(CardSystem.glass.capsuleRadius).toBe(CardSystem.radius.inner)
+    // 3. Spec pills are the prototype's mint pill (Dec 14): pale mint, brand edge at 32%, radius 6, brand words, no glass
     for (const key of ['model', 'year', 'trans', 'mileage']) {
       const wrap = getByTestId(`listing-card-pill-wrap-${key}`)
       const wrapStyle = StyleSheet.flatten(wrap.props.style)
-      expect(wrapStyle.backgroundColor).toBe('transparent')
+      expect(wrapStyle.backgroundColor).toBe(Colors.paleMint)
+      expect(wrapStyle.borderColor).toBe(Colors.primarySoft32)
+      expect(wrapStyle.borderWidth).toBe(1)
       expect(wrapStyle.borderRadius).toBe(CardSystem.radius.inner)
-      expect(wrapStyle.overflow).toBe('hidden')
-      expect(getByTestId(`listing-card-pill-${key}-layered-wash`)).toBeTruthy()
-      expect(getByTestId(`listing-card-pill-${key}-top-highlight`)).toBeTruthy()
+      expect(wrapStyle.paddingHorizontal).toBe(6)
+      expect(wrap.children.length).toBe(1)
     }
 
     // 4. Stage 3 look: price and "negotiable" sit on the photo as plain text, with no capsule
-    expect(queryByTestId('listing-card-price-pill-layered-wash')).toBeNull()
-    expect(queryByTestId('listing-card-negotiable-pill-layered-wash')).toBeNull()
+    expect(queryByTestId('listing-card-price-pill-wrap')).toBeNull()
+    expect(queryByTestId('listing-card-negotiable-pill-wrap')).toBeNull()
     expect(getByTestId('listing-card-image-info')).toBeTruthy()
     expect(getByTestId('listing-card-negotiable')).toBeTruthy()
 
@@ -142,8 +142,11 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     expect(favIcon.props.color).toBe(Colors.primary)
   })
 
-  it('(b) Blur branch (Reduce Transparency / fallback): renders no blur card surface and frosted capsule wash without any BlurView', async () => {
-    jest.spyOn(AccessibilityInfo, 'isReduceTransparencyEnabled').mockResolvedValue(true)
+  it('(b) Blur branch (Reduce Transparency / fallback): the card mounts no BlurView and asks the system nothing about glass', async () => {
+    const isReduceTransparencySpy = jest
+      .spyOn(AccessibilityInfo, 'isReduceTransparencyEnabled')
+      .mockResolvedValue(true)
+    const addListenerSpy = jest.spyOn(AccessibilityInfo, 'addEventListener')
 
     const { getByTestId, queryByTestId, queryAllByTestId } = await render(
       <CarCard item={sampleCarListing} onPress={jest.fn()} maxChips={4} />
@@ -151,49 +154,15 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     await act(async () => {})
 
     expect(queryByTestId('listing-card-surface-glass-blur')).toBeNull()
-    expect(getByTestId('listing-card-pill-model-layered-wash')).toBeTruthy()
-    expect(getByTestId('listing-card-pill-year-layered-wash')).toBeTruthy()
-    expect(queryByTestId('listing-card-price-pill-layered-wash')).toBeNull()
-    expect(queryByTestId('listing-card-negotiable-pill-layered-wash')).toBeNull()
-
-    // The card mounts ZERO BlurViews (no card surface blur, no nested BlurViews inside capsules)
+    expect(getByTestId('listing-card-pill-wrap-model')).toBeTruthy()
+    expect(getByTestId('listing-card-pill-wrap-year')).toBeTruthy()
     expect(queryAllByTestId('mock-blur-view')).toHaveLength(0)
-  })
-
-  it('(c) Hook deduplication: registers at most 1 reduceTransparencyChanged listener per card (not per capsule), and 0 when glassSupport prop is provided', async () => {
-    const isReduceTransparencySpy = jest
-      .spyOn(AccessibilityInfo, 'isReduceTransparencyEnabled')
-      .mockResolvedValue(false)
-    const addListenerSpy = jest.spyOn(AccessibilityInfo, 'addEventListener')
-
-    await render(<CarCard item={sampleCarListing} onPress={jest.fn()} maxChips={4} />)
-    await act(async () => {})
-
+    // The mint pills need no glass, so a card no longer subscribes to Reduce Transparency at all
     const reduceTransparencyListeners = addListenerSpy.mock.calls.filter(
       (call) => String(call[0]) === 'reduceTransparencyChanged'
     )
-    // useGlassSupport subscribes only ONCE per card (shared by all capsules)
-    expect(isReduceTransparencySpy).toHaveBeenCalledTimes(1)
-    expect(reduceTransparencyListeners.length).toBe(1)
-
-    isReduceTransparencySpy.mockClear()
-    addListenerSpy.mockClear()
-
-    // When glassSupport prop is passed from parent list, 0 reduceTransparency checks/subscriptions are created
-    await render(
-      <CarCard
-        item={sampleCarListing}
-        onPress={jest.fn()}
-        maxChips={4}
-        glassSupport={{ kind: 'blur' }}
-      />
-    )
-    await act(async () => {})
-    const reduceTransparencyListenersWithProp = addListenerSpy.mock.calls.filter(
-      (call) => String(call[0]) === 'reduceTransparencyChanged'
-    )
     expect(isReduceTransparencySpy).toHaveBeenCalledTimes(0)
-    expect(reduceTransparencyListenersWithProp.length).toBe(0)
+    expect(reduceTransparencyListeners.length).toBe(0)
   })
 
   it('(d) Global adoption & opt-out: all cards (EquipCard, BusCard, PartCard, ServiceCard, CarCard) adopt the Liquid Glass look by default without a glass surface, and liquidGlass={false} disables it', async () => {

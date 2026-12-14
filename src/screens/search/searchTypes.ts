@@ -6,7 +6,6 @@ import { EquipCard } from '../../components/cards/EquipCard'
 import { PartCard } from '../../components/parts/PartCard'
 import { ServiceCard } from '../../components/services/ServiceCard'
 import { OperatorCard } from '../../components/cards/OperatorCard'
-import { type GlassSupport } from '../../components/navigation/glassSupport'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -25,7 +24,6 @@ export type SearchHit = any
 export interface SearchCardRenderProps {
   item: SearchHit
   onPress: () => void
-  glassSupport?: GlassSupport
   windowWidth: number
   /** Search results hide the seller's photo and name (stage 3 card look). */
   hideSeller?: boolean
@@ -61,8 +59,8 @@ export const SEARCH_TYPES = {
     mapHit: mapListingToCard,
     supportsCondition: true,
     supportsListingType: true,
-    renderCard: ({ item, onPress, glassSupport, hideSeller }) =>
-      React.createElement(CarCard, { item, onPress, fullWidth: true, glassSupport, hideSeller }),
+    renderCard: ({ item, onPress, hideSeller }) =>
+      React.createElement(CarCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/cars/${id}`,
   },
   parts: {
@@ -73,8 +71,8 @@ export const SEARCH_TYPES = {
     mapHit: mapPartToCard,
     supportsCondition: true,
     supportsListingType: false,
-    renderCard: ({ item, onPress, glassSupport, hideSeller }) =>
-      React.createElement(PartCard, { item, onPress, fullWidth: true, glassSupport, hideSeller }),
+    renderCard: ({ item, onPress, hideSeller }) =>
+      React.createElement(PartCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/parts/${id}`,
   },
   buses: {
@@ -85,8 +83,8 @@ export const SEARCH_TYPES = {
     mapHit: mapBusToCard,
     supportsCondition: false,
     supportsListingType: false,
-    renderCard: ({ item, onPress, glassSupport, hideSeller }) =>
-      React.createElement(BusCard, { item, onPress, fullWidth: true, glassSupport, hideSeller }),
+    renderCard: ({ item, onPress, hideSeller }) =>
+      React.createElement(BusCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/buses/${id}`,
   },
   equipment: {
@@ -97,8 +95,8 @@ export const SEARCH_TYPES = {
     mapHit: mapEquipmentToCard,
     supportsCondition: true,
     supportsListingType: true,
-    renderCard: ({ item, onPress, glassSupport, hideSeller }) =>
-      React.createElement(EquipCard, { item, onPress, fullWidth: true, glassSupport, hideSeller }),
+    renderCard: ({ item, onPress, hideSeller }) =>
+      React.createElement(EquipCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/equipment/${id}`,
   },
   services: {
@@ -109,8 +107,8 @@ export const SEARCH_TYPES = {
     mapHit: mapServiceToCard,
     supportsCondition: false,
     supportsListingType: false,
-    renderCard: ({ item, onPress, glassSupport, hideSeller }) =>
-      React.createElement(ServiceCard, { item, onPress, fullWidth: true, glassSupport, hideSeller }),
+    renderCard: ({ item, onPress, hideSeller }) =>
+      React.createElement(ServiceCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/services/${id}`,
   },
   operators: {

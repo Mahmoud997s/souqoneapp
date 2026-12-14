@@ -321,7 +321,6 @@ describe('D-203 Home + Landing Scroll Safe Fixes', () => {
           isLoading={false}
           routeBase="cars"
           CustomCard={MemoCustomCard as never}
-          glassSupport={sharedGlassSupport}
         />
       )
 
@@ -340,7 +339,6 @@ describe('D-203 Home + Landing Scroll Safe Fixes', () => {
           isLoading={false}
           routeBase="cars"
           CustomCard={MemoCustomCard as never}
-          glassSupport={sharedGlassSupport}
         />
       )
       expect(cardRenderSpy).toHaveBeenCalledTimes(2)
@@ -361,7 +359,6 @@ describe('D-203 Home + Landing Scroll Safe Fixes', () => {
           isLoading={false}
           routeBase="cars"
           CustomCard={MemoCustomCard as never}
-          glassSupport={sharedGlassSupport}
         />
       )
       expect(getByText('Car 1 Updated')).toBeTruthy()

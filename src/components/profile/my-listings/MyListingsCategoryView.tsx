@@ -17,7 +17,6 @@ import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { MyListingItem, MyListingEntityType } from '../../../types/my-listings.types'
 import { MyListingOwnerCard } from './MyListingOwnerCard'
 import { type OwnerCardBusyAction } from './OwnerCardActions'
-import { useGlassSupport } from '../../navigation/glassSupport'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
 
 export interface MyListingsCategoryViewProps {
@@ -65,7 +64,6 @@ export function MyListingsCategoryView({
   onScroll,
   header,
 }: MyListingsCategoryViewProps) {
-  const glassSupport = useGlassSupport()
   const keyExtractor = useCallback(
     (item: MyListingItem) => `${item.entityType}-${item.id}`,
     []
@@ -88,7 +86,6 @@ export function MyListingsCategoryView({
           busyAction={getBusyAction ? getBusyAction(item) : null}
           isEditSupported={isEditSupported(item.entityType)}
           fullWidth={true}
-          glassSupport={glassSupport}
         />
       </View>
     ),
@@ -100,7 +97,6 @@ export function MyListingsCategoryView({
       onCancelDeletionRequest,
       getBusyAction,
       isEditSupported,
-      glassSupport,
     ]
   )
 
