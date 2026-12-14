@@ -91,19 +91,17 @@ describe('Operators Browse Server-Side Filters (D-136 PR-2)', () => {
       expect(params.operatorType).toBeUndefined();
     });
 
-    it('does not leak client-only filters to the server params', () => {
+    it('maps normalized equipmentType and isPriceNegotiable to server params', () => {
       const filters: OperatorFilterState = {
         dailyRateMin: 20,
         equipmentType: 'excavator',
         isPriceNegotiable: true,
-        certification: 'heavy-license',
       };
       const params = buildOperatorQueryParams('', filters);
 
       expect(params.minDailyRate).toBe(20);
-      expect((params as any).equipmentType).toBeUndefined();
-      expect((params as any).isPriceNegotiable).toBeUndefined();
-      expect((params as any).certification).toBeUndefined();
+      expect(params.equipmentType).toBe('EXCAVATOR');
+      expect(params.isPriceNegotiable).toBe(true);
     });
   });
 

@@ -75,6 +75,5 @@ export interface OperatorFilterState {
   dailyRateMin?: number;
   dailyRateMax?: number;
   isPriceNegotiable?: boolean;
-  certification?: string;
   sortBy?: string;
 }
