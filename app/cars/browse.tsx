@@ -260,11 +260,10 @@ export default function CarsBrowseScreen() {
           item={item}
           onPress={getItemPressHandler(item.id)}
           fullWidth
-          glassSupport={glassSupport}
         />
       </View>
     ),
-    [getItemPressHandler, glassSupport]
+    [getItemPressHandler]
   );
 
   const selectedPriceId = (filters as FilterState & { priceId?: string }).priceId;

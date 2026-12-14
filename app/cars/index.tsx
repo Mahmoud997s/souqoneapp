@@ -144,7 +144,6 @@ export default function CarsLandingScreen() {
                 emptyText="لا توجد سيارات للبيع حالياً"
                 onSeeAll={handleSeeAllSale}
                 onPressItem={handlePressCar}
-                glassSupport={glassSupport}
               />
 
               <CarHorizontalList
@@ -160,7 +159,6 @@ export default function CarsLandingScreen() {
                 emptyText="لا توجد سيارات للإيجار حالياً"
                 onSeeAll={handleSeeAllRent}
                 onPressItem={handlePressCar}
-                glassSupport={glassSupport}
               />
 
               <CarHorizontalList
@@ -176,7 +174,6 @@ export default function CarsLandingScreen() {
                 emptyText="لا توجد سيارات مطلوبة حالياً"
                 onSeeAll={handleSeeAllWanted}
                 onPressItem={handlePressCar}
-                glassSupport={glassSupport}
               />
             </>
           )}

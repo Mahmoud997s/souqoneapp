@@ -172,7 +172,6 @@ export default function BusesLandingScreen() {
                 emptyText="لا توجد حافلات مضافة حالياً"
                 onSeeAll={handleSeeAllNewest}
                 onPressItem={handlePressBus}
-                glassSupport={glassSupport}
               />
 
               {FEATURES.PAYMENTS_ENABLED && premiumBuses.length > 0 && (
@@ -187,7 +186,6 @@ export default function BusesLandingScreen() {
                   emptyText="لا توجد حافلات مميزة حالياً"
                   onSeeAll={handleSeeAllPremium}
                   onPressItem={handlePressBus}
-                  glassSupport={glassSupport}
                 />
               )}
 
@@ -204,7 +202,6 @@ export default function BusesLandingScreen() {
                 emptyText="لا توجد حافلات للبيع حالياً"
                 onSeeAll={handleSeeAllSale}
                 onPressItem={handlePressBus}
-                glassSupport={glassSupport}
               />
 
               <BusHorizontalList
@@ -220,7 +217,6 @@ export default function BusesLandingScreen() {
                 emptyText="لا توجد حافلات للبيع بعقد حالياً"
                 onSeeAll={handleSeeAllContract}
                 onPressItem={handlePressBus}
-                glassSupport={glassSupport}
               />
 
               <BusHorizontalList
@@ -236,7 +232,6 @@ export default function BusesLandingScreen() {
                 emptyText="لا توجد حافلات للإيجار حالياً"
                 onSeeAll={handleSeeAllRent}
                 onPressItem={handlePressBus}
-                glassSupport={glassSupport}
               />
             </>
           )}

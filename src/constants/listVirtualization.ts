@@ -6,8 +6,7 @@
  *   OperatorCard row pitch is ~210pt.
  * - Visible scroll viewport between header and bottom bar is ~650-760pt (2-3 full cards, up to 4 operator cards).
  * - Each ListingCardBase mounts ZERO GlassSurface / BlurView / GlassView instances by default: the card
- *   background is a solid colour (CardSystem.glass.cardSolidBg) and pills use a non-native layered wash
- *   (CARD_PILL_NATIVE_GLASS = false).
+ *   background is a solid colour (CardSystem.glass.cardSolidBg) and the spec pills are plain mint views.
  * - React Native's default windowSize=21 and initialNumToRender=10 keep ~50 cards mounted.
  * - windowSize=5 (2 viewports above + 1 visible + 2 below = ~10-12 cards) cuts mounted cards by ~75%
  *   while maintaining a 2-screen buffer above and below to prevent blank areas on normal scroll.

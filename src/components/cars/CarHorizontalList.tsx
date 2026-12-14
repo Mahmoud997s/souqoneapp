@@ -11,7 +11,6 @@ import { EmptyState } from '../ui/EmptyState'
 import { StaleDataBanner } from '../listing-detail/StaleDataBanner'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 import { CardSystem } from '../../constants/cardSystem'
-import { type GlassSupport } from '../navigation/glassSupport'
 import {
   CARS_PEEK_GAP,
   CARS_PEEK_IMAGE_HEIGHT,
@@ -33,7 +32,6 @@ export interface CarHorizontalListProps {
   emptyText: string
   onSeeAll: () => void
   onPressItem: (item: UnifiedCardItem) => void
-  glassSupport?: GlassSupport
 }
 
 const CARD_WIDTH = getPeekCardWidth()
@@ -51,7 +49,6 @@ export const CarHorizontalList = memo(function CarHorizontalList({
   emptyText,
   onSeeAll,
   onPressItem,
-  glassSupport,
 }: CarHorizontalListProps) {
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل السيارات') : null
   const showStaleBanner = data.length > 0 && Boolean(isRefetchError || isError)
@@ -67,11 +64,10 @@ export const CarHorizontalList = memo(function CarHorizontalList({
           maxChips={4}
           disableImageSwipe={true}
           titleNumberOfLines={1}
-          glassSupport={glassSupport}
         />
       </View>
     ),
-    [onPressItem, glassSupport]
+    [onPressItem]
   )
 
   return (

@@ -9,7 +9,6 @@ import { SkeletonCard } from '../ui/SkeletonCard'
 import { HorizontalScrollCard } from '../ui/HorizontalScrollCard'
 import { EmptyState } from '../ui/EmptyState'
 import { CardSystem } from '../../constants/cardSystem'
-import { type GlassSupport } from '../navigation/glassSupport'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 import { StaleDataBanner } from '../listing-detail/StaleDataBanner'
 import { UnifiedCardItem } from '../../types/unified-card.types'
@@ -35,7 +34,6 @@ export interface ServiceHorizontalListProps {
   emptyText: string
   onSeeAll: () => void
   onPressItem: (item: UnifiedCardItem) => void
-  glassSupport?: GlassSupport
 }
 
 export const ServiceHorizontalList = memo(function ServiceHorizontalList({ 
@@ -51,7 +49,6 @@ export const ServiceHorizontalList = memo(function ServiceHorizontalList({
   emptyText, 
   onSeeAll, 
   onPressItem,
-  glassSupport,
 }: ServiceHorizontalListProps) {
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل الخدمات') : null
   const renderLoadedItem = useCallback(
@@ -66,11 +63,10 @@ export const ServiceHorizontalList = memo(function ServiceHorizontalList({
           maxChips={4}
           disableImageSwipe={true}
           titleNumberOfLines={1}
-          glassSupport={glassSupport}
         />
       </View>
     ),
-    [onPressItem, glassSupport]
+    [onPressItem]
   )
 
   return (

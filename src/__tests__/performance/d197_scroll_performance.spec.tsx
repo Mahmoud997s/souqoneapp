@@ -421,7 +421,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
                 item={item as unknown as UnifiedCardItem}
                 onPress={noop}
                 fullWidth
-                glassSupport={glassSupport}
               />
             ))}
             <UnifiedBottomBar
@@ -456,7 +455,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
       'app/equipment/operators/browse.tsx',
       'app/parts/browse.tsx',
       'app/services/browse.tsx',
-    ])('calls useGlassSupport() once in %s and passes glassSupport to header, filters, cards, and bottom bar', (relPath) => {
+    ])('calls useGlassSupport() once in %s and passes glassSupport to header, filters and bottom bar', (relPath) => {
       const content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8')
       const hookMatches = content.match(/useGlassSupport\s*\(\s*\)/g) || []
       expect(hookMatches).toHaveLength(1)
@@ -535,7 +534,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
         const pressedIds: string[] = []
 
         function BrowseListHarness({ parentFilterModalOpen }: { parentFilterModalOpen: boolean }) {
-          const glassSupport = useGlassSupport()
           const itemPressHandlersRef = React.useRef<Map<string, () => void>>(new Map())
           const getItemPressHandler = React.useCallback((id: string) => {
             let fn = itemPressHandlersRef.current.get(id)
@@ -556,7 +554,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
                     onPress={getItemPressHandler(item.id)}
                     fullWidth
                     disableImageSwipe
-                    glassSupport={glassSupport}
                   />
                 ))}
               </View>

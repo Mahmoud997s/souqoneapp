@@ -57,9 +57,9 @@ export default function FavoritesScreen() {
   const keyExtractor = useCallback((i: (typeof filteredData)[number]) => i.id, [])
   const renderItem = useCallback(
     ({ item }: { item: (typeof filteredData)[number] }) => (
-      <SearchCardDispatcher item={item} glassSupport={glassSupport} />
+      <SearchCardDispatcher item={item} />
     ),
-    [glassSupport]
+    []
   )
 
   const hasData = Boolean(data && data.length > 0)

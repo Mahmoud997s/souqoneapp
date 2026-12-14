@@ -44,7 +44,6 @@ import { CardImageSwiper, ImageCountBadge, resolveImageBadgeCount } from './Card
 import { CardQuickChatButton } from './CardQuickChatButton'
 import { VerifiedBadge } from './VerifiedBadge'
 import { CardAvatar } from './CardAvatar'
-import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { areListingCardBasePropsEqual } from '../../utils/cardMemoComparison'
 import { ListingCardCompact } from './ListingCardCompact'
 import { useCardPressFeedback } from './cardPressFeedback'
@@ -108,8 +107,6 @@ export interface ListingCardBaseProps {
   /** Notification callback fired AFTER the toggle pipeline executes. MUST NEVER perform the API call. */
   onFavorite?: (isFav: boolean) => void
   liquidGlass?: boolean
-  pillNativeGlass?: boolean
-  glassSupport?: GlassSupport
   initialCardWidth?: number
   style?: StyleProp<ViewStyle>
   /** The compact home cards: no pills, no share, one badge (approved prototype, Dec 12). */
@@ -118,52 +115,15 @@ export interface ListingCardBaseProps {
   showLocation?: boolean
 }
 
-const PILL_PAD_H = 5
+const PILL_PAD_H = 6
 const PILL_PAD_V = 2.5
 const PILL_PAD_V_COMPACT = 2
-/** A pill's border, top and bottom (pillNeutral and pillGlass both draw a 1pt border). */
+/** A pill's border, top and bottom (the mint pill draws a 1pt border). */
 const PILL_BORDER = 1
 /** One pill's height: the pill row is exactly one pill tall, as before, so the card keeps its height. */
 const PILL_ROW_HEIGHT = PILL_PAD_V * 2 + PILL_BORDER * 2 + CardSystem.typography.pillText.lineHeight
 const PILL_ROW_HEIGHT_COMPACT =
   PILL_PAD_V_COMPACT * 2 + PILL_BORDER * 2 + CardSystem.typography.pillText.lineHeight
-
-interface CardPillGlassLayerProps {
-  testID: string
-  nativeGlass: boolean
-  support: GlassSupport
-}
-
-function CardPillGlassLayer({
-  testID,
-  nativeGlass,
-  support,
-}: CardPillGlassLayerProps) {
-  if (nativeGlass) {
-    return (
-      <GlassSurface
-        testID={testID}
-        variant="capsule"
-        borderRadius={CardSystem.glass.capsuleRadius}
-        noBorder={true}
-        support={support}
-      />
-    )
-  }
-
-  return (
-    <View
-      testID={`${testID}-layered-wash`}
-      pointerEvents="none"
-      style={s.pillLayeredWash}
-    >
-      <View
-        testID={`${testID}-top-highlight`}
-        style={s.pillTopHighlight}
-      />
-    </View>
-  )
-}
 
 export function computeInitialCardWidth(
   fullWidth: boolean = false,
@@ -213,20 +173,14 @@ const ListingCardBaseComponent = ({
   favoriteType,
   onFavorite,
   liquidGlass = true,
-  pillNativeGlass,
-  glassSupport,
   initialCardWidth,
   style,
 }: ListingCardBaseProps) => {
-  const effectivePillNativeGlass =
-    pillNativeGlass ?? CardSystemModule.CARD_PILL_NATIVE_GLASS
   // At most maxChips spec pills, with no "+N".
   const visiblePills = pills.slice(0, Math.max(0, maxChips))
   const router = useRouter()
   const { user } = useAuthStore()
   const pressFeedback = useCardPressFeedback()
-  const hookGlass = useGlassSupport(Boolean(liquidGlass && !glassSupport))
-  const glass = glassSupport ?? hookGlass
   const isOwner = isOwnListing(item, user?.id)
   const resolvedType = favoriteTypeForCard(item, favoriteType)
   const targetId = item?.id
@@ -573,18 +527,10 @@ const ListingCardBaseComponent = ({
               style={[
                 s.detailPill,
                 compactBody && s.detailPillCompact,
-                liquidGlass ? s.pillGlass : s.pillNeutral,
               ]}
             >
-              {liquidGlass && (
-                <CardPillGlassLayer
-                  testID={`listing-card-pill-${pill.key}`}
-                  nativeGlass={effectivePillNativeGlass}
-                  support={glass}
-                />
-              )}
               <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale}
-                style={[s.detailText, { color: pill.textColor || Colors.text2 }]}
+                style={[s.detailText, { color: pill.textColor || Colors.primary }]}
                 numberOfLines={1}
                 ellipsizeMode="clip"
               >
@@ -944,7 +890,9 @@ const s = StyleSheet.create({
   detailsListCompact: {
     marginBottom: 4,
   },
+  // The prototype's mint spec pill (approved Dec 14): pale mint, brand words, brand edge at 32%.
   detailPill: {
+    ...CardSystem.styles.pillMint,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: PILL_PAD_H,
@@ -956,34 +904,11 @@ const s = StyleSheet.create({
   detailPillCompact: {
     paddingVertical: PILL_PAD_V_COMPACT,
   },
-  pillGlass: {
-    backgroundColor: 'transparent',
-    borderRadius: CardSystem.glass.capsuleRadius,
-    borderWidth: 1,
-    borderColor: CardSystem.glass.capsuleBorderColor,
-    overflow: 'hidden',
-  },
-  pillLayeredWash: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: CardSystem.glass.capsuleRadius,
-    backgroundColor: CardSystem.glass.capsuleBlurWashBg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: CardSystem.glass.capsuleBorderColor,
-  },
-  pillTopHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.white,
-  },
-  pillNeutral: CardSystem.styles.pillNeutral,
   detailText: {
     ...CardSystem.typography.pillText,
     // Regular weight inside the pills (stage 3 card look).
     fontFamily: 'Almarai_400Regular',
-    color: Colors.text2,
+    color: Colors.primary,
     writingDirection: 'rtl',
   },
 

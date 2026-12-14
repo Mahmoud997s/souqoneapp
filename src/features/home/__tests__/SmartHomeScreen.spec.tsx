@@ -119,14 +119,20 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/(tabs)/chat')
   })
 
-  it('puts the 5-column grid at the top of the list, under the floating header', async () => {
+  it('puts the categories card at the top of the list, under the floating header', async () => {
     const ui = await renderScreen()
-    expect(ui.getByTestId('smart-home-category-grid')).toBeTruthy()
-    for (const id of ['cars', 'services', 'parts', 'equipment', 'buses', 'operators', 'browse']) {
+    expect(ui.getByTestId('smart-home-category-card')).toBeTruthy()
+    for (const id of ['cars', 'services', 'parts', 'equipment', 'buses', 'operators']) {
       expect(ui.getByTestId(`category-tile-${id}`)).toBeTruthy()
-      // the app's own glass tile (CategoryTile), not a flat prototype tile
-      expect(ui.queryAllByTestId(new RegExp(`^category-tile-${id}-glass-(blur|liquid)$`)).length).toBe(1)
+      // one glass face per tile, a brand icon square with a glass edge, and a face-only chevron
+      expect(ui.getByTestId(`category-tile-${id}-face`)).toBeTruthy()
+      expect(ui.getByTestId(`category-tile-${id}-icon-edge`)).toBeTruthy()
+      expect(ui.getByTestId(`category-tile-${id}-chevron`)).toBeTruthy()
+      expect(ui.queryAllByTestId(new RegExp(`^category-tile-${id}-chevron-glass`)).length).toBe(0)
     }
+    // the browse entry is the wide brand bar with the white rim
+    expect(ui.getByTestId('category-tile-browse-fill-edge')).toBeTruthy()
+    expect(ui.queryByTestId('category-tile-browse-face')).toBeNull()
     expect(mockListProps.current.topInset).toBe(headerFullHeight(44) + 12)
     expect(headerRowTop(44)).toBe(42)
     expect(headerRowTop(0)).toBe(10)

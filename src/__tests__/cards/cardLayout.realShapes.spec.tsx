@@ -177,7 +177,7 @@ function element(card: string, row: Row, mode: Mode): React.ReactElement {
 }
 
 // Inner decoration that says nothing about the layout.
-const SKIP = /(-layered-wash|-top-highlight)$|^card-image-slide-/
+const SKIP = /^card-image-slide-/
 
 /** The card's parts in draw order, each with the words drawn inside it (not inside a later part). */
 function layoutMap(tree: ReactTestRendererJSON | ReactTestRendererJSON[] | null): string[] {

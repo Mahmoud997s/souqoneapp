@@ -8,7 +8,6 @@ import {
   ListingCardBadge,
 } from '../ui/ListingCardBase'
 import { CARD_SPEC_PILL_LIMIT } from '../../constants/cardSystem'
-import { type GlassSupport } from '../navigation/glassSupport'
 import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { TRANSMISSION_LABELS } from '../../constants/cars'
 import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
@@ -36,7 +35,6 @@ export interface CarCardProps {
   hideSeller?: boolean
   compactBody?: boolean
   liquidGlass?: boolean
-  glassSupport?: GlassSupport
   /** The home's compact cards (ListingCardCompact). */
   variant?: ListingCardVariant
   /** Micro card: a place line under the title. */
@@ -57,7 +55,6 @@ const CarCardComponent = ({
   hideSeller = false,
   compactBody = false,
   liquidGlass,
-  glassSupport,
   variant,
   showLocation,
 }: CarCardProps) => {
@@ -141,7 +138,6 @@ const CarCardComponent = ({
       hideSeller={hideSeller}
       compactBody={compactBody}
       liquidGlass={liquidGlass ?? true}
-      glassSupport={glassSupport}
       variant={variant}
       showLocation={showLocation}
       shareMessage={`شاهد هذه السيارة المعروضة على سوق ون: ${carName}\nالسعر: ${priceLabel}\n${buildListingShareUrl('LISTING', item.id)}`}

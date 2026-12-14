@@ -41,7 +41,7 @@ export {
 }
 import { SupportHelpButton } from '../../src/components/ui/SupportHelpButton'
 import { AnimatedHeroHeader } from '../../src/components/ui/AnimatedHeroHeader'
-import { GlassSurface, useGlassSupport, type GlassSupport } from '../../src/components/navigation/glassSupport'
+import { GlassSurface, useGlassSupport } from '../../src/components/navigation/glassSupport'
 import { TopBarTokens } from '../../src/constants/topBarTokens'
 import { HomeCategoriesGrid } from '../../src/components/home/HomeCategoriesGrid'
 import { HomeAddListingBanner } from '../../src/components/home'
@@ -92,7 +92,6 @@ export interface HomeCustomCardProps {
   fullWidth?: boolean
   maxChips?: number
   titleNumberOfLines?: number
-  glassSupport?: GlassSupport
 }
 
 export interface SectionProps {
@@ -110,7 +109,6 @@ export interface SectionProps {
   routeBase: string
   CustomCard: React.ComponentType<HomeCustomCardProps>
   peek?: boolean
-  glassSupport?: GlassSupport
 }
 
 export const SECTION_ICON_BOX_SIZE = 32
@@ -124,7 +122,6 @@ export const HomeCarCard = memo(function HomeCarCard({
   fullWidth,
   imageHeight,
   compactBody,
-  glassSupport,
 }: HomeCustomCardProps) {
   return (
     <CarCard
@@ -136,7 +133,6 @@ export const HomeCarCard = memo(function HomeCarCard({
       maxChips={4}
       disableImageSwipe={true}
       titleNumberOfLines={1}
-      glassSupport={glassSupport}
     />
   )
 })
@@ -147,7 +143,6 @@ export const HomeServiceCard = memo(function HomeServiceCard({
   fullWidth,
   imageHeight,
   compactBody,
-  glassSupport,
 }: HomeCustomCardProps) {
   return (
     <ServiceCard
@@ -159,7 +154,6 @@ export const HomeServiceCard = memo(function HomeServiceCard({
       maxChips={4}
       disableImageSwipe={true}
       titleNumberOfLines={1}
-      glassSupport={glassSupport}
     />
   )
 })
@@ -170,7 +164,6 @@ export const HomePartCard = memo(function HomePartCard({
   fullWidth,
   imageHeight,
   compactBody,
-  glassSupport,
 }: HomeCustomCardProps) {
   return (
     <PartCard
@@ -182,7 +175,6 @@ export const HomePartCard = memo(function HomePartCard({
       maxChips={4}
       disableImageSwipe={true}
       titleNumberOfLines={1}
-      glassSupport={glassSupport}
     />
   )
 })
@@ -193,7 +185,6 @@ export const HomeBusCard = memo(function HomeBusCard({
   fullWidth,
   imageHeight,
   compactBody,
-  glassSupport,
 }: HomeCustomCardProps) {
   return (
     <BusCard
@@ -205,7 +196,6 @@ export const HomeBusCard = memo(function HomeBusCard({
       maxChips={4}
       disableImageSwipe={true}
       titleNumberOfLines={1}
-      glassSupport={glassSupport}
     />
   )
 })
@@ -216,7 +206,6 @@ export const HomeEquipCard = memo(function HomeEquipCard({
   fullWidth,
   imageHeight,
   compactBody,
-  glassSupport,
 }: HomeCustomCardProps) {
   return (
     <EquipCard
@@ -228,7 +217,6 @@ export const HomeEquipCard = memo(function HomeEquipCard({
       maxChips={4}
       disableImageSwipe={true}
       titleNumberOfLines={1}
-      glassSupport={glassSupport}
     />
   )
 })
@@ -248,7 +236,6 @@ export const CategorySection = memo(function CategorySection({
   routeBase,
   CustomCard,
   peek = false,
-  glassSupport,
 }: SectionProps) {
   const sectionCardWidth = peek ? getPeekCardWidth(SW) : CARD_WIDTH
   const sectionGap = peek ? CARS_PEEK_GAP : Spacing.space3
@@ -271,11 +258,10 @@ export const CategorySection = memo(function CategorySection({
           fullWidth={peek}
           imageHeight={peek ? CARS_PEEK_IMAGE_HEIGHT : undefined}
           compactBody={peek}
-          glassSupport={glassSupport}
         />
       </View>
     ),
-    [CustomCard, glassSupport, peek, routeBase, sectionCardWidth]
+    [CustomCard, peek, routeBase, sectionCardWidth]
   )
 
   const hasData = Array.isArray(data) && data.length > 0
@@ -582,7 +568,6 @@ function LegacyHomeScreen() {
           isRefetching={refetchingListings}
           routeBase="cars"
           CustomCard={HomeCarCard}
-          glassSupport={glassSupport}
         />
 
         <CategorySection
@@ -600,7 +585,6 @@ function LegacyHomeScreen() {
           isRefetching={refetchingServices}
           routeBase="services"
           CustomCard={HomeServiceCard}
-          glassSupport={glassSupport}
         />
 
         <CategorySection
@@ -618,7 +602,6 @@ function LegacyHomeScreen() {
           isRefetching={refetchingParts}
           routeBase="parts"
           CustomCard={HomePartCard}
-          glassSupport={glassSupport}
         />
 
         <CategorySection
@@ -636,7 +619,6 @@ function LegacyHomeScreen() {
           isRefetching={refetchingBuses}
           routeBase="buses"
           CustomCard={HomeBusCard}
-          glassSupport={glassSupport}
         />
 
         <CategorySection
@@ -654,7 +636,6 @@ function LegacyHomeScreen() {
           isRefetching={refetchingEquipment}
           routeBase="equipment"
           CustomCard={HomeEquipCard}
-          glassSupport={glassSupport}
         />
 
         <HomeAddListingBanner onPress={handlePost} support={glassSupport} />
