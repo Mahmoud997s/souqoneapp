@@ -16,8 +16,10 @@ export const LARGE_IMAGE_HEIGHT = CardSystem.fullWidthHeight
 /** The feed's side padding and the gap between its cards (prototype: px-3, gap-2.5). */
 export const FEED_SIDE_PADDING = 12
 export const FEED_GAP = 10
-/** The gap between the cards of a slider (prototype: gap-2). */
-const SLIDER_GAP = 8
+/** The gap between the cards of a slider (prototype .mc-row, Dec 14). */
+const SLIDER_GAP = 9
+/** The slider title's icon (prototype .mc-strip-icon). */
+const SLIDER_ICON_SIZE = 15
 
 export const HomeLargeRow = memo(function HomeLargeRow({ row }: { row: Extract<HomeRow, { type: 'large' }> }) {
   const { item } = row
@@ -189,7 +191,7 @@ export const HomeStripRow = memo(function HomeStripRow({ row }: { row: Extract<H
       testID={`home-row-strip-${row.key}`}
       rowKey={row.key}
       impressions={impressions}
-      icon={<Ionicons name={icon.name} size={14} color={icon.color} />}
+      icon={<Ionicons name={icon.name} size={SLIDER_ICON_SIZE} color={icon.color} />}
       title={strip.title}
       data={strip.items}
       keyOf={stripKey}
@@ -222,7 +224,7 @@ export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: E
       testID={`home-row-operators-${row.key}`}
       rowKey={row.key}
       impressions={impressions}
-      icon={<MaterialCommunityIcons name="hard-hat" size={14} color={Colors.primary} />}
+      icon={<MaterialCommunityIcons name="hard-hat" size={SLIDER_ICON_SIZE} color={Colors.primary} />}
       title={HOME_FEED_TEXTS.operatorsTitle}
       titleExtra={
         online > 0 ? (
@@ -267,21 +269,21 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 8,
+    marginBottom: 9,
   },
   sliderTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
   sliderTitle: {
     flexShrink: 1,
     fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 12,
+    lineHeight: 17,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   swipeHint: {
     fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 15,
     color: Colors.primary,
     writingDirection: 'rtl',

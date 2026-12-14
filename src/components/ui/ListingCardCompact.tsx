@@ -26,7 +26,7 @@ const SHADE_RATIO = 0.45
 /** The small card photo is width / height 4:3 (prototype .sc-img). */
 export const SMALL_CARD_IMAGE_ASPECT = 4 / 3
 const MICRO_ASPECT = 16 / 10
-export const MICRO_CARD_WIDTH = 132
+export const MICRO_CARD_WIDTH = 145
 const LOCATION_MAX_WIDTH = 76
 
 type CompactProps = ListingCardBaseProps & { variant: 'small' | 'micro' }
@@ -36,7 +36,8 @@ type CompactProps = ListingCardBaseProps & { variant: 'small' | 'micro' }
  * Small: photo 4:3 with one badge, the heart, the price and the photo count; the title,
  * two facts in one line, then the place and the time under a hairline.
  * Micro (the strips): photo 16:10 with one badge and the price; the title, and the place
- * when the strip asks for it. Neither has pills or a share button.
+ * when the strip asks for it. Its text is the small card's sizes (Dec 14). Neither has
+ * pills or a share button.
  * One badge only, the most important by CARD_BADGE_PRIORITY.
  */
 export function ListingCardCompact({
@@ -125,7 +126,7 @@ export function ListingCardCompact({
           // No photo: the icon sits in the space above the price line, so they never meet.
           <View
             testID="listing-card-compact-placeholder"
-            style={[s.placeholder, isMicro ? s.placeholderMicro : s.placeholderSmall]}
+            style={s.placeholder}
           >
             <Ionicons name={placeholderIcon} size={isMicro ? 18 : 22} color={Colors.textMuted} />
           </View>
@@ -136,14 +137,13 @@ export function ListingCardCompact({
             testID={`listing-card-badge-${badge.key}`}
             style={[
               s.badge,
-              isMicro ? s.badgeMicro : s.badgeSmall,
               { backgroundColor: badge.backgroundColor },
               badge.borderColor ? { borderColor: badge.borderColor } : null,
             ]}
           >
             <Text maxFontSizeMultiplier={CardSystem.maxFontScale}
               numberOfLines={1}
-              style={[s.badgeText, isMicro ? s.badgeTextMicro : s.badgeTextSmall, { color: badge.textColor || Colors.white }]}
+              style={[s.badgeText, { color: badge.textColor || Colors.white }]}
             >
               {badge.label}
             </Text>
@@ -171,11 +171,11 @@ export function ListingCardCompact({
           </TouchableOpacity>
         )}
 
-        <View pointerEvents="none" style={isMicro ? s.infoMicro : s.infoSmall}>
+        <View pointerEvents="none" style={s.info}>
           <Text maxFontSizeMultiplier={CardSystem.maxFontScale}
             testID="listing-card-price"
             numberOfLines={1}
-            style={[s.price, isMicro ? s.priceMicro : s.priceSmall, hasImage ? s.onShade : s.priceNoPhoto]}
+            style={[s.price, hasImage ? s.onShade : s.priceNoPhoto]}
           >
             {priceLabel}
           </Text>
@@ -190,7 +190,7 @@ export function ListingCardCompact({
 
       {isMicro ? (
         <View style={s.bodyMicro}>
-          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} testID="listing-card-title" numberOfLines={1} style={s.titleMicro}>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} testID="listing-card-title" numberOfLines={1} style={s.title}>
             {title}
           </Text>
           {showLocation && hasPlace && (
@@ -204,7 +204,7 @@ export function ListingCardCompact({
         </View>
       ) : (
         <View style={s.bodySmall}>
-          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} testID="listing-card-title" numberOfLines={1} style={s.titleSmall}>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} testID="listing-card-title" numberOfLines={1} style={[s.title, s.titleSmall]}>
             {title}
           </Text>
           <View style={s.bottom}>
@@ -257,17 +257,16 @@ const s = StyleSheet.create({
     bottom: 0,
     height: `${SHADE_RATIO * 100}%`,
   },
+  // Room kept clear at the bottom for the price line (its height plus its gap).
   placeholder: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
+    bottom: 25,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Room kept clear at the bottom for the price line (its height plus its gap).
-  placeholderSmall: { bottom: 25 },
-  placeholderMicro: { bottom: 20 },
   // `left` lands on the physical right under the app's forced RTL, as on the large card.
   badge: {
     position: 'absolute',
@@ -276,16 +275,18 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.whiteAlpha35,
     maxWidth: '70%',
+    top: 8,
+    left: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
     ...CardSystem.styles.badgeShadow,
   },
-  badgeSmall: { top: 8, left: 8, paddingHorizontal: 7, paddingVertical: 1 },
-  badgeMicro: { top: 6, left: 6, paddingHorizontal: 6, paddingVertical: 1 },
   badgeText: {
     fontFamily: 'Almarai_400Regular',
+    fontSize: 9,
+    lineHeight: 13,
     writingDirection: 'rtl',
   },
-  badgeTextSmall: { fontFamily: 'Almarai_400Regular', fontSize: 9, lineHeight: 13 },
-  badgeTextMicro: { fontFamily: 'Almarai_400Regular', fontSize: 8, lineHeight: 12 },
   heart: {
     position: 'absolute',
     top: 8,
@@ -298,7 +299,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoSmall: {
+  info: {
     position: 'absolute',
     left: 8,
     right: 8,
@@ -309,22 +310,15 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 6,
   },
-  infoMicro: {
-    position: 'absolute',
-    left: 6,
-    right: 6,
-    bottom: 5,
-    zIndex: 6,
-  },
   price: {
     fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 13,
+    lineHeight: 18,
     color: Colors.white,
     textAlign: 'left',
     writingDirection: 'rtl',
     flexShrink: 1,
   },
-  priceSmall: { fontFamily: 'Almarai_800ExtraBold', fontSize: 13, lineHeight: 18 },
-  priceMicro: { fontFamily: 'Almarai_800ExtraBold', fontSize: 11, lineHeight: 15 },
   priceNoPhoto: { color: Colors.text },
   onShade: {
     textShadowColor: Colors.scrimDark65,
@@ -354,15 +348,15 @@ const s = StyleSheet.create({
     paddingBottom: 6,
     justifyContent: 'space-between',
   },
-  titleSmall: {
+  title: {
     fontFamily: 'Almarai_700Bold',
     fontSize: 11,
     lineHeight: 15,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
-    marginBottom: 6,
   },
+  titleSmall: { marginBottom: 6 },
   bottom: {},
   factsRow: {
     flexDirection: 'row',
@@ -403,16 +397,8 @@ const s = StyleSheet.create({
     writingDirection: 'rtl',
   },
   bodyMicro: {
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-  },
-  titleMicro: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 14,
-    color: Colors.text,
-    textAlign: 'left',
-    writingDirection: 'rtl',
+    paddingHorizontal: 9,
+    paddingVertical: 7,
   },
   microPlace: {
     flexDirection: 'row',
