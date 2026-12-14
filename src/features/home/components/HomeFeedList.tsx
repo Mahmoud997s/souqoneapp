@@ -2,6 +2,8 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo
 import { RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
+import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
+import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
 import { Colors } from '../../../constants/colors'
 import { CardImageParallaxProvider, ParallaxListCell } from '../../../components/ui/motion/CardImageParallax'
 import { useAuthStore } from '../../../store/authStore'
@@ -104,6 +106,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
 ) {
   const ownScrollY = useSharedValue(0)
   const scrollY = scrollYProp ?? ownScrollY
+  const nav = useOptionalNavVisibility()
   const listRef = useRef<FlashListRef<HomeRow>>(null)
   const isLoggedIn = useAuthStore((s) => Boolean(s.isLoggedIn))
   const removedKeys = useHomeRemovedStore((s) => s.keys)
@@ -190,11 +193,14 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   }, [cancelSettle, scrollY])
   useEffect(() => cancelSettle, [cancelSettle])
 
+  const navHidden = nav?.navHidden
+  const lastY = useSharedValue(0)
   const onScroll = useAnimatedScrollHandler(
     {
       onScroll: (e) => {
         const y = e.contentOffset.y
         scrollY.value = y
+        if (navHidden) stepNavVisibility(navHidden, y, lastY)
         const h = e.contentSize.height
         if (h > 0 && h !== askedAtHeight.value && y + e.layoutMeasurement.height >= h * LOAD_MORE_AT) {
           askedAtHeight.value = h
@@ -214,11 +220,12 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
         runOnJS(impressionsMoveStart)()
       },
       onMomentumEnd: (e) => {
+        if (navHidden) restoreNavAtTop(navHidden, e.contentOffset.y)
         if (settleHeader) runOnJS(settleSoon)()
         runOnJS(impressionsRest)()
       },
     },
-    [settleHeader, requestMore, settleSoon, cancelSettle, impressionsMoveStart, impressionsRest],
+    [settleHeader, navHidden, requestMore, settleSoon, cancelSettle, impressionsMoveStart, impressionsRest],
   )
 
   // 6: when the connection comes back, retry what failed.

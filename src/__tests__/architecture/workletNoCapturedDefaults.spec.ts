@@ -30,7 +30,7 @@ describe('worklets on the UI thread', () => {
   it('finds the worklets it checks', () => {
     const files = filesWithWorklets(SRC)
     expect(files.length).toBeGreaterThan(20)
-    expect(files.some((f) => f.endsWith(path.join('perf', 'fpsWindows.ts')))).toBe(true)
+    expect(files.some((f) => f.endsWith(path.join('utils', 'homeHeaderMotion.ts')))).toBe(true)
   })
 
   it('no worklet reads a captured value in its parameters', () => {

@@ -1,8 +1,6 @@
 import { useSyncExternalStore, type ComponentType } from 'react'
 import { AccessibilityInfo, Platform } from 'react-native'
-import type { GlassContainerProps, GlassEffectStyleConfig, GlassViewProps } from 'expo-glass-effect'
-
-export type { GlassEffectStyleConfig }
+import type { GlassViewProps } from 'expo-glass-effect'
 
 /**
  * glassCapability
@@ -19,11 +17,6 @@ type GlassEffectModule = typeof import('expo-glass-effect')
 export type LiquidGlassSupport = {
   kind: 'liquid'
   GlassView: ComponentType<GlassViewProps>
-  /**
-   * The native glass container (UIGlassContainerEffect): glass views inside it are
-   * drawn together in one pass instead of one by one.
-   */
-  GlassContainer?: ComponentType<GlassContainerProps>
 }
 
 export type BlurGlassSupport = { kind: 'blur' }
@@ -64,7 +57,6 @@ function detectNativeGlassSupport(): GlassSupport {
   return {
     kind: 'liquid',
     GlassView: glassModule.GlassView,
-    GlassContainer: glassModule.GlassContainer,
   }
 }
 

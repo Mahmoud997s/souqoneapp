@@ -13,13 +13,6 @@ import { createContext, useContext } from 'react'
 export interface CardPressFeedback {
   onPressIn?: () => void
   onPressOut?: () => void
-  /**
-   * How long a still finger waits before the press starts (TouchableOpacity's and
-   * Pressable's names for it). A touch that starts a scroll is taken by the list
-   * before then, so no press (and no press animation) starts at all.
-   */
-  delayPressIn?: number
-  unstable_pressDelay?: number
 }
 
 const NONE: CardPressFeedback = Object.freeze({})

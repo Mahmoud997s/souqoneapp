@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
+import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo } from 'react'
 import { StyleSheet } from 'react-native'
 import Animated, {
   cancelAnimation,
@@ -15,13 +15,6 @@ import type { EnterTracker } from './homeEnterTracker'
 /** Pressed card size (plan 6.6: "الكارت يصغر لـ 0.965"). */
 export const PRESS_SCALE = 0.965
 const PRESS_IN = { duration: 140, easing: Easing.out(Easing.quad) }
-/**
- * The card waits this long under a still finger before it shrinks, as iOS lists
- * wait before they highlight a row. A touch that starts a scroll is taken by the
- * list before then, so the card never shrinks and springs back (with its photo,
- * glass and shadow drawn again on every frame) at the start of each scroll.
- */
-export const PRESS_FEEDBACK_DELAY_MS = 130
 /** The card comes back with a quick spring, as the prototype's spring-fast. */
 const PRESS_OUT_SPRING = { damping: 14, stiffness: 320, mass: 0.6 }
 /** Entering: a smooth spring with a slight settle, as the prototype's spring-smooth. */
@@ -80,17 +73,11 @@ export function HomeCardMotion({ motionKey, children }: { motionKey: string; chi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [motionKey, round])
 
-  // The card's buttons wait for the press themselves (delayPressIn), so their press-in
-  // shrinks at once. A touch the card takes itself (no button under it) waits here,
-  // and ends with no animation when the scroll takes it before the wait is over.
-  const ownTouchAt = useRef(0)
   const press = useMemo<CardPressFeedback>(
     () =>
       reduceMotion
         ? {}
         : {
-            delayPressIn: PRESS_FEEDBACK_DELAY_MS,
-            unstable_pressDelay: PRESS_FEEDBACK_DELAY_MS,
             onPressIn: () => {
               scale.value = withTiming(PRESS_SCALE, PRESS_IN)
             },
@@ -100,15 +87,6 @@ export function HomeCardMotion({ motionKey, children }: { motionKey: string; chi
           },
     [reduceMotion, scale],
   )
-  const onOwnTouchStart = useCallback(() => {
-    ownTouchAt.current = Date.now()
-    scale.value = withDelay(PRESS_FEEDBACK_DELAY_MS, withTiming(PRESS_SCALE, PRESS_IN))
-  }, [scale])
-  const onOwnTouchEnd = useCallback(() => {
-    const started = Date.now() - ownTouchAt.current >= PRESS_FEEDBACK_DELAY_MS
-    ownTouchAt.current = 0
-    scale.value = started ? withSpring(1, PRESS_OUT_SPRING) : 1
-  }, [scale])
 
   const style = useAnimatedStyle(() => {
     const p = entered.value
@@ -135,9 +113,9 @@ export function HomeCardMotion({ motionKey, children }: { motionKey: string; chi
         style={[s.fill, style]}
         testID={`home-card-motion-${motionKey}`}
         onStartShouldSetResponder={onStartShouldSetResponder}
-        onResponderGrant={onOwnTouchStart}
-        onResponderRelease={onOwnTouchEnd}
-        onResponderTerminate={onOwnTouchEnd}
+        onResponderGrant={press.onPressIn}
+        onResponderRelease={press.onPressOut}
+        onResponderTerminate={press.onPressOut}
         onResponderTerminationRequest={onResponderTerminationRequest}
       >
         {children}
