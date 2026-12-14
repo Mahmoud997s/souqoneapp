@@ -167,12 +167,18 @@ describe('useHomeFeed memory cap (P9)', () => {
     })
   const byCursor = ({ cursor }: { cursor: string | null }) => Promise.resolve(nth(cursor ? Number(cursor.slice(1)) : 0))
 
+  // Wait for the page itself, not for the fetching flag: the flag reaches the hook a tick
+  // after the call, so it can still read false and let the next call go while this one is
+  // in flight, where loadMore drops it.
+  const idsOf = (rows: { type: string; item?: { id: string } }[]) => rows.map((r) => (r.type === 'large' ? r.item!.id : r.type))
+
   it('keeps page one and the last 9 pages, lets older ones go behind a gap, and reads them back with their own cursor', async () => {
     getFeed.mockImplementation(byCursor)
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
     await waitFor(() => expect(result.current.hasMore).toBe(true))
     for (let i = 1; i <= 11; i++) {
       await act(async () => result.current.loadMore())
+      await waitFor(() => expect(idsOf(result.current.rows as any).at(-1)).toBe(`${i}b`))
       await waitFor(() => expect(result.current.isFetchingMore).toBe(false))
     }
     // page one + pages 3..11 in memory: 10 pages, pages 1 and 2 let go
@@ -186,6 +192,7 @@ describe('useHomeFeed memory cap (P9)', () => {
 
     getFeed.mockClear()
     await act(async () => result.current.loadPrevious())
+    await waitFor(() => expect(idsOf(result.current.rows as any)[3]).toBe('2a'))
     await waitFor(() => expect(result.current.isFetchingPrevious).toBe(false))
     expect(getFeed).toHaveBeenCalledTimes(1)
     expect(getFeed.mock.calls[0][0]).toMatchObject({ cursor: 'c2' })

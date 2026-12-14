@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 import { fireEvent, render } from '@testing-library/react-native'
 import { SmartHomeHeader } from '../components/header/SmartHomeHeader'
 import { HOME_CATEGORIES } from '../../../constants/homeCategories'
-import { TopBarTokens } from '../../../constants/topBarTokens'
+import { BrandHeaderTokens } from '../../../constants/topBarTokens'
 
 // The Reanimated test mock never runs reactions; run them once, as the UI thread would
 // on its first frame, so a tab knows whether the grid has folded.
@@ -33,11 +33,13 @@ jest.mock('expo-image', () => {
 })
 
 const blurSupport = { kind: 'blur' } as any
+const liquidSupport = { kind: 'liquid', GlassView: (p: any) => { const { View } = require('react-native'); return <View {...p} /> } } as any
 
 async function renderHeader(
   scroll: number,
   onCategoryPress = jest.fn(),
-  place: { label: string; empty: boolean; onPress: jest.Mock } = { label: 'حدد موقعك', empty: true, onPress: jest.fn() },
+  place: { label: string; onPress: jest.Mock } = { label: 'حدد موقعك', onPress: jest.fn() },
+  glassSupport = blurSupport,
 ) {
   const ui = await render(
     <SmartHomeHeader
@@ -46,13 +48,12 @@ async function renderHeader(
       insetTop={44}
       userName={null}
       unreadCount={0}
-      glassSupport={blurSupport}
+      glassSupport={glassSupport}
       onCategoryPress={onCategoryPress}
       onSearchPress={jest.fn()}
       onChatPress={jest.fn()}
       onBellPress={jest.fn()}
       locationLabel={place.label}
-      locationEmpty={place.empty}
       onLocationPress={place.onPress}
     />,
   )
@@ -75,16 +76,26 @@ describe('SmartHomeHeader tabs and search bar', () => {
     expect(onCategoryPress).not.toHaveBeenCalled()
   })
 
-  it('draws the search bar and its filter button the design system way: ice backing under glass, no grey border', async () => {
+  it('draws the search bar on the shared brand face and keeps the filter a plain white button (no glass on glass)', async () => {
     const { ui } = await renderHeader(0)
-    expect(ui.getByTestId('smart-home-search-glass-glass-blur')).toBeTruthy()
-    expect(ui.getByTestId('smart-home-search-filter-glass-glass-blur')).toBeTruthy()
+    const face = StyleSheet.flatten(ui.getByTestId('smart-home-search-face').props.style)
+    expect(face.backgroundColor).toBe(BrandHeaderTokens.controlBacking)
+    expect(face.borderColor).toBe(BrandHeaderTokens.controlBorderColor)
     const filter = StyleSheet.flatten(ui.getByTestId('smart-home-search-filter').props.style)
-    expect(filter.borderWidth).toBeUndefined()
-    expect(filter.backgroundColor).toBeUndefined()
-    const washes = ui.getAllByTestId(/smart-home-search(-filter)?-glass-wash-overlay/)
-    for (const w of washes) {
-      expect(StyleSheet.flatten(w.props.style).backgroundColor).toBe(TopBarTokens.iceGlass)
+    expect(filter.backgroundColor).toBe(BrandHeaderTokens.filterBg)
+    expect(filter.borderColor).toBe(BrandHeaderTokens.filterBorderColor)
+    expect(ui.queryByTestId('smart-home-search-filter-face')).toBeNull()
+  })
+
+  it('puts real glass under every control only where liquid glass exists, and none on the blur fallback', async () => {
+    const blur = await renderHeader(0)
+    expect(blur.ui.queryAllByTestId(/-face-glass/).length).toBe(0)
+    const liquid = await renderHeader(0, jest.fn(), undefined, liquidSupport)
+    for (const id of ['smart-home-logo-face', 'smart-home-chat-btn-face', 'smart-home-bell-btn-face', 'smart-home-search-face', 'smart-home-location-face']) {
+      expect(liquid.ui.getByTestId(`${id}-glass-glass-liquid`)).toBeTruthy()
+    }
+    for (const c of HOME_CATEGORIES) {
+      expect(liquid.ui.getByTestId(`smart-home-tab-${c.id}-face-glass-glass-liquid`)).toBeTruthy()
     }
   })
 })
@@ -92,7 +103,7 @@ describe('SmartHomeHeader tabs and search bar', () => {
 describe('SmartHomeHeader place pill (plan D15)', () => {
   it('is a real button while the title row shows: it opens the chooser and names the place for VoiceOver', async () => {
     const onPress = jest.fn()
-    const { ui } = await renderHeader(0, jest.fn(), { label: 'السيب، مسقط', empty: false, onPress })
+    const { ui } = await renderHeader(0, jest.fn(), { label: 'السيب، مسقط', onPress })
     const pill = ui.getByTestId('smart-home-location-pill')
     expect(ui.getByText('السيب، مسقط')).toBeTruthy()
     expect(pill.props.accessibilityRole).toBe('button')
@@ -101,20 +112,18 @@ describe('SmartHomeHeader place pill (plan D15)', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('draws the dashed empty look only with no place', async () => {
+  it('keeps the same glass look with or without a place', async () => {
     const empty = await renderHeader(0)
-    const emptyStyle = StyleSheet.flatten(empty.ui.getByTestId('smart-home-location-pill').props.style)
-    expect(emptyStyle.borderStyle).toBe('dashed')
-    expect(emptyStyle.backgroundColor).toBe('transparent')
-
-    const full = await renderHeader(0, jest.fn(), { label: 'صحار، شمال الباطنة', empty: false, onPress: jest.fn() })
-    const fullStyle = StyleSheet.flatten(full.ui.getByTestId('smart-home-location-pill').props.style)
-    expect(fullStyle.borderStyle).toBeUndefined()
+    const full = await renderHeader(0, jest.fn(), { label: 'صحار، شمال الباطنة', onPress: jest.fn() })
+    const a = StyleSheet.flatten(empty.ui.getByTestId('smart-home-location-face').props.style)
+    const b = StyleSheet.flatten(full.ui.getByTestId('smart-home-location-face').props.style)
+    expect(a).toEqual(b)
+    expect(StyleSheet.flatten(empty.ui.getByTestId('smart-home-location-pill').props.style).borderStyle).toBeUndefined()
   })
 
   it('takes no taps once the search bar has risen into the title row', async () => {
     const onPress = jest.fn()
-    const { ui } = await renderHeader(5000, jest.fn(), { label: 'السيب، مسقط', empty: false, onPress })
+    const { ui } = await renderHeader(5000, jest.fn(), { label: 'السيب، مسقط', onPress })
     await fireEvent.press(ui.getByTestId('smart-home-location-pill'))
     expect(onPress).not.toHaveBeenCalled()
   })
