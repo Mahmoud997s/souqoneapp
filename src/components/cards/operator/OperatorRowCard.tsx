@@ -124,21 +124,21 @@ export function OperatorRowCard({
       {hasRate ? (
         isStrip ? (
           <>
-            <Text style={[s.priceAmount, s.priceAmountStrip]} numberOfLines={1}>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.priceAmount, s.priceAmountStrip]} numberOfLines={1}>
               {priceAmount}
             </Text>
-            <Text style={[s.pricePeriod, s.pricePeriodStrip]} numberOfLines={1}>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.pricePeriod, s.pricePeriodStrip]} numberOfLines={1}>
               {`/ ${ratePeriod}`}
             </Text>
           </>
         ) : (
-          <Text style={s.priceLine} numberOfLines={1}>
-            <Text style={s.priceAmount}>{priceAmount}</Text>
-            <Text style={s.pricePeriod}>{` / ${ratePeriod}`}</Text>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.priceLine} numberOfLines={1}>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.priceAmount}>{priceAmount}</Text>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.pricePeriod}>{` / ${ratePeriod}`}</Text>
           </Text>
         )
       ) : (
-        <Text style={[s.priceOnRequest, isStrip && s.priceOnRequestStrip]} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.priceOnRequest, isStrip && s.priceOnRequestStrip]} numberOfLines={1}>
           {priceFallback}
         </Text>
       )}
@@ -197,22 +197,22 @@ export function OperatorRowCard({
         </View>
 
         <View style={s.identity}>
-          <Text style={[s.name, isStrip && s.nameStrip]} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.name, isStrip && s.nameStrip]} numberOfLines={1}>
             {name}
           </Text>
           <View style={s.subLine}>
             {hasRating && (
               <>
                 <Ionicons name="star" size={11} color={Colors.warning} />
-                <Text style={[s.subText, isStrip && s.subTextStrip]} testID="operator-row-rating">
+                <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.subText, isStrip && s.subTextStrip]} testID="operator-row-rating">
                   {averageRating.toFixed(1)}
                   {reviewCount > 0 ? ` (${reviewCount})` : ''}
                 </Text>
-                <Text style={s.separator}>·</Text>
+                <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.separator}>·</Text>
               </>
             )}
             <Ionicons name="location-outline" size={11} color={Colors.textMuted} />
-            <Text style={[s.subText, isStrip && s.subTextStrip]} numberOfLines={1} testID="operator-row-wilaya">
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.subText, isStrip && s.subTextStrip]} numberOfLines={1} testID="operator-row-wilaya">
               {wilaya}
             </Text>
           </View>
@@ -233,7 +233,7 @@ export function OperatorRowCard({
                 style={StyleSheet.absoluteFill}
               />
               <View style={s.onlineDot} />
-              <Text style={[s.pillText, isStrip && s.pillTextStrip]}>متصل الآن</Text>
+              <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.pillText, isStrip && s.pillTextStrip]}>متصل الآن</Text>
             </View>
           )}
           {chips.map((chip) => (
@@ -242,7 +242,7 @@ export function OperatorRowCard({
               style={[s.pill, isStrip && s.pillStrip, CardSystem.styles.pillMint]}
               testID={`operator-row-pill-${chip.key}`}
             >
-              <Text style={[s.pillText, isStrip && s.pillTextStrip]} numberOfLines={1}>
+              <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.pillText, isStrip && s.pillTextStrip]} numberOfLines={1}>
                 {chip.label}
               </Text>
             </View>
@@ -267,7 +267,7 @@ export function OperatorRowCard({
               >
                 <View pointerEvents="none" style={s.callHighlight} />
                 <Ionicons name="call" size={isStrip ? 13 : 14} color={Colors.white} />
-                <Text style={[s.callText, isStrip && s.actionTextStrip]}>اتصال</Text>
+                <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.callText, isStrip && s.actionTextStrip]}>اتصال</Text>
               </TouchableOpacity>
               <View style={[s.softWrap, isStrip && s.softWrapStrip]}>
                 {isWhatsappEnabled ? (
@@ -283,7 +283,7 @@ export function OperatorRowCard({
                   >
                     <CardMintShine />
                     <Ionicons name="logo-whatsapp" size={isStrip ? 13 : 14} color={Colors.primary} />
-                    <Text style={[s.softText, isStrip && s.actionTextStrip]}>واتساب</Text>
+                    <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.softText, isStrip && s.actionTextStrip]}>واتساب</Text>
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -298,7 +298,7 @@ export function OperatorRowCard({
                   >
                     <CardMintShine />
                     <Ionicons name="chatbubble-ellipses-outline" size={isStrip ? 13 : 14} color={Colors.primary} />
-                    <Text style={[s.softText, isStrip && s.actionTextStrip]}>محادثة</Text>
+                    <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.softText, isStrip && s.actionTextStrip]}>محادثة</Text>
                   </TouchableOpacity>
                 )}
               </View>

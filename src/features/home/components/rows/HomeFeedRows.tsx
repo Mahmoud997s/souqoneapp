@@ -105,12 +105,12 @@ function HomeSliderSection<T>({
         <View style={s.sliderHeader}>
           <View style={s.sliderTitleWrap}>
             {icon}
-            <Text style={s.sliderTitle} numberOfLines={1}>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.sliderTitle} numberOfLines={1}>
               {title}
             </Text>
             {titleExtra}
           </View>
-          <Text style={s.swipeHint}>{HOME_FEED_TEXTS.swipeHint}</Text>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.swipeHint}>{HOME_FEED_TEXTS.swipeHint}</Text>
         </View>
         <FlashList
           horizontal
@@ -202,7 +202,7 @@ export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: E
         online > 0 ? (
           <View style={s.onlinePill} testID="home-operators-online">
             <View style={s.onlineDot} />
-            <Text style={s.onlineText}>{HOME_FEED_TEXTS.operatorsOnline(online)}</Text>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.onlineText}>{HOME_FEED_TEXTS.operatorsOnline(online)}</Text>
           </View>
         ) : null
       }

@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { lineHeightFor } from '../../../constants/typography'
+import { CardSystem } from '../../../constants/cardSystem'
 
 export interface OperatorCardActionsProps {
   onCall: (e: GestureResponderEvent) => void
@@ -35,7 +36,7 @@ export function OperatorCardActions({
         accessibilityLabel="اتصال بالمشغل"
       >
         <Ionicons name="call" size={14} color={Colors.white} />
-        <Text style={s.callBtnTxt}>اتصال</Text>
+        <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.callBtnTxt}>اتصال</Text>
       </TouchableOpacity>
 
       {isWhatsappEnabled ? (
@@ -48,7 +49,7 @@ export function OperatorCardActions({
           accessibilityLabel="تواصل عبر واتساب"
         >
           <Ionicons name="logo-whatsapp" size={15} color={Colors.primary} />
-          <Text style={s.secondaryBtnTxt}>واتساب</Text>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.secondaryBtnTxt}>واتساب</Text>
         </TouchableOpacity>
       ) : (
         onChat && (
@@ -61,7 +62,7 @@ export function OperatorCardActions({
             accessibilityLabel="محادثة المشغل"
           >
             <Ionicons name="chatbubble-ellipses-outline" size={15} color={Colors.primary} />
-            <Text style={s.secondaryBtnTxt}>محادثة</Text>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.secondaryBtnTxt}>محادثة</Text>
           </TouchableOpacity>
         )
       )}

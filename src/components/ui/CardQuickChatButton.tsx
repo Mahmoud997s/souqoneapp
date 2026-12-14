@@ -15,6 +15,7 @@ import type { ContactEntityType } from '../../hooks/listing-detail/useListingCon
 import { detailRoute } from '../../navigation/listingRoutes'
 import { CardMintShine } from './CardMintShine'
 import { useCardPressFeedback } from './cardPressFeedback'
+import { CardSystem } from '../../constants/cardSystem'
 
 export const CARD_QUICK_CHAT_LABEL = 'محادثة سريعة'
 
@@ -71,7 +72,7 @@ export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButto
       >
         <CardMintShine />
         <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.primary} />
-        <Text style={s.label} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.label} numberOfLines={1}>
           {CARD_QUICK_CHAT_LABEL}
         </Text>
       </TouchableOpacity>

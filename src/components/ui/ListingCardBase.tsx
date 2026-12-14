@@ -33,6 +33,11 @@ import { useFavoriteToggle } from '../../features/favorites/useFavoriteToggle'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
 import { formatDate } from '../../utils/format'
 import { getListingLocationText } from '../../utils/listingLocation'
+import {
+  CARD_SHARE_LABEL,
+  cardFavoriteLabel,
+  listingCardAccessibilityLabel,
+} from '../../utils/cardAccessibility'
 import { isOwnListing } from '../../utils/isOwnListing'
 import { CardImageSwiper, ImageCountBadge, resolveImageBadgeCount } from './CardImageSwiper'
 import { CardQuickChatButton } from './CardQuickChatButton'
@@ -255,6 +260,13 @@ const ListingCardBaseComponent = ({
     trimmedLocation.length > 0 && trimmedLocation !== 'موقع غير محدد'
   const listingStatus = status || item?.status || 'ACTIVE'
   const isActuallySold = isSold || listingStatus === 'SOLD'
+  // VoiceOver reads the card once, from its details: title, price, place (plan G6).
+  const cardLabel = listingCardAccessibilityLabel({
+    title,
+    priceLabel,
+    place: hasLocation ? trimmedLocation : null,
+    sold: isActuallySold,
+  })
 
   const effectiveImageCount: number | null | undefined =
     imageCount === null
@@ -348,11 +360,14 @@ const ListingCardBaseComponent = ({
             onPress={onPress}
             shade={imageShade}
             dotsBottom={4}
+            hiddenFromAccessibility
           />
         ) : (
           <Pressable
             testID="listing-card-image-placeholder"
             onPress={onPress}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
             {...pressFeedback}
             style={[
               s.imagePlaceholder,
@@ -370,7 +385,7 @@ const ListingCardBaseComponent = ({
                 color={Colors.primary}
               />
             </View>
-            <Text style={s.imagePlaceholderText}>لا توجد صورة</Text>
+            <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.imagePlaceholderText}>لا توجد صورة</Text>
           </Pressable>
         )}
 
@@ -378,11 +393,13 @@ const ListingCardBaseComponent = ({
         <View
           testID="listing-card-image-info"
           pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
           style={s.imageInfoRow}
         >
           <View style={s.imageInfoMain}>
             <View style={s.imagePriceLine}>
-              <Text
+              <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale}
                 testID="listing-card-price"
                 numberOfLines={1}
                 style={[s.imagePrice, hasImage ? s.onShadeText : s.imagePriceNoPhoto]}
@@ -390,7 +407,7 @@ const ListingCardBaseComponent = ({
                 {priceLabel}
               </Text>
               {isPriceNegotiable && (
-                <Text
+                <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale}
                   testID="listing-card-negotiable"
                   numberOfLines={1}
                   style={[s.imageNegotiable, hasImage ? s.onShadeText : s.imageNegotiableNoPhoto]}
@@ -406,7 +423,7 @@ const ListingCardBaseComponent = ({
                   size={12}
                   color={hasImage ? Colors.whiteAlpha90 : Colors.textMuted}
                 />
-                <Text
+                <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale}
                   numberOfLines={1}
                   style={[s.imageLocation, hasImage ? s.onShadeText : s.imageLocationNoPhoto]}
                 >
@@ -422,6 +439,8 @@ const ListingCardBaseComponent = ({
         <View style={s.actionsContainer}>
           <TouchableOpacity
             testID="listing-card-share"
+            accessibilityRole="button"
+            accessibilityLabel={CARD_SHARE_LABEL}
             style={[s.actionBtn, liquidGlass && s.actionBtnGlass]}
             onPress={handleShare}
             {...pressFeedback}
@@ -437,6 +456,8 @@ const ListingCardBaseComponent = ({
             <TouchableOpacity
               style={[s.actionBtn, liquidGlass && s.actionBtnGlass]}
               testID="listing-card-favorite"
+              accessibilityRole="button"
+              accessibilityLabel={cardFavoriteLabel(isFav)}
               onPress={handleFavorite}
               {...pressFeedback}
               activeOpacity={0.8}
@@ -457,7 +478,7 @@ const ListingCardBaseComponent = ({
           <View style={[StyleSheet.absoluteFill, s.soldOverlay]}>
             <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFill} />
             <View style={s.soldRibbon}>
-              <Text style={s.soldRibbonText}>مباع</Text>
+              <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.soldRibbonText}>مباع</Text>
             </View>
           </View>
         )}
@@ -466,17 +487,17 @@ const ListingCardBaseComponent = ({
         <View style={s.badgesContainer}>
           {listingStatus === 'SOLD' && (
             <View style={[s.badge, { backgroundColor: Colors.error }]}>
-              <Text style={[s.badgeTxt, { color: Colors.white }]}>مباع</Text>
+              <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={[s.badgeTxt, { color: Colors.white }]}>مباع</Text>
             </View>
           )}
           {listingStatus === 'ARCHIVED' && (
             <View style={[s.badge, { backgroundColor: Colors.textMuted }]}>
-              <Text style={[s.badgeTxt, { color: Colors.white }]}>مؤرشف</Text>
+              <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={[s.badgeTxt, { color: Colors.white }]}>مؤرشف</Text>
             </View>
           )}
           {listingStatus === 'SUSPENDED' && (
             <View style={[s.badge, { backgroundColor: Colors.warning }]}>
-              <Text style={[s.badgeTxt, { color: Colors.white }]}>معلق</Text>
+              <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={[s.badgeTxt, { color: Colors.white }]}>معلق</Text>
             </View>
           )}
 
@@ -498,7 +519,7 @@ const ListingCardBaseComponent = ({
                   style={s.badgeIcon}
                 />
               )}
-              <Text style={[s.badgeTxt, { color: b.textColor || Colors.white }]}>
+              <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={[s.badgeTxt, { color: b.textColor || Colors.white }]}>
                 {b.label}
               </Text>
             </View>
@@ -515,13 +536,15 @@ const ListingCardBaseComponent = ({
       <Pressable
         testID="listing-card-details"
         onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={cardLabel}
         {...pressFeedback}
         style={[
           s.cardDetails,
           compactBody && s.cardDetailsCompact,
         ]}
       >
-        <Text
+        <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale}
           style={[s.cardTitle, compactBody && s.cardTitleCompact]}
           numberOfLines={1}
           ellipsizeMode="tail"
@@ -558,7 +581,7 @@ const ListingCardBaseComponent = ({
                   support={glass}
                 />
               )}
-              <Text
+              <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale}
                 style={[s.detailText, { color: pill.textColor || Colors.text2 }]}
                 numberOfLines={1}
                 ellipsizeMode="clip"
@@ -576,17 +599,17 @@ const ListingCardBaseComponent = ({
               {showSeller && (
                 <>
                   <CardAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={16} testIDPrefix="listing-card-seller" />
-                  <Text style={s.sellerLineName} numberOfLines={1}>
+                  <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.sellerLineName} numberOfLines={1}>
                     {sellerName}
                   </Text>
                   {isSellerVerified && <VerifiedBadge size={11} />}
                 </>
               )}
               {showSeller && timeLabel.length > 0 && (
-                <Text style={s.dotSeparator}>•</Text>
+                <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.dotSeparator}>•</Text>
               )}
               {timeLabel.length > 0 && (
-                <Text style={s.sellerLineTime} numberOfLines={1}>
+                <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.sellerLineTime} numberOfLines={1}>
                   {timeLabel}
                 </Text>
               )}
@@ -603,13 +626,13 @@ const ListingCardBaseComponent = ({
                   <CardAvatar name={sellerName} uri={item?.sellerAvatarUrl} size={24} testIDPrefix="listing-card-seller" />
                   <View style={s.sellerTextCol}>
                     <View style={s.sellerNameLine}>
-                      <Text style={s.sellerName} numberOfLines={1}>
+                      <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.sellerName} numberOfLines={1}>
                         {sellerName}
                       </Text>
                       {isSellerVerified && <VerifiedBadge size={13} />}
                     </View>
                     {timeLabel.length > 0 && (
-                      <Text style={s.sellerTime} numberOfLines={1}>
+                      <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.sellerTime} numberOfLines={1}>
                         {timeLabel}
                       </Text>
                     )}
@@ -621,7 +644,7 @@ const ListingCardBaseComponent = ({
                   {timeLabel.length > 0 && (
                     <>
                       <Ionicons name="time-outline" size={12} color={Colors.textMuted} />
-                      <Text style={s.timeTxt} numberOfLines={1}>
+                      <Text maxFontSizeMultiplier={CardSystemModule.CardSystem.maxFontScale} style={s.timeTxt} numberOfLines={1}>
                         {timeLabel}
                       </Text>
                     </>

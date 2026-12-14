@@ -8,6 +8,7 @@ import { Spacing } from '../../../constants/spacing'
 import type { HomeFeedErrorKind } from '../api/homeFeed'
 import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
+import { CardSystem } from '../../../constants/cardSystem'
 
 /** First open failed (plan 6.3): full-height error with one retry. */
 export function HomeFeedErrorState({ kind, onRetry }: { kind: HomeFeedErrorKind; onRetry: () => void }) {
@@ -46,7 +47,7 @@ export function HomeOfflineBar() {
   return (
     <View style={s.offline} testID="home-feed-offline" accessibilityLiveRegion="polite">
       <Ionicons name="cloud-offline-outline" size={16} color={Colors.textMuted} />
-      <Text style={s.offlineText}>{HOME_FEED_TEXTS.offlineBar}</Text>
+      <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.offlineText}>{HOME_FEED_TEXTS.offlineBar}</Text>
     </View>
   )
 }
@@ -97,7 +98,7 @@ function PillBody({ count, capped, onPress, headerBottom, reduceMotion }: Requir
     <Animated.View pointerEvents="box-none" style={[s.pillWrap, wrapStyle]}>
       <TouchableOpacity style={s.pill} onPress={onPress} accessibilityRole="button" testID="home-new-ads-pill">
         <Ionicons name="arrow-up" size={14} color={Colors.white} />
-        <Text style={s.pillText}>{HOME_FEED_TEXTS.newAds(count, capped)}</Text>
+        <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.pillText}>{HOME_FEED_TEXTS.newAds(count, capped)}</Text>
       </TouchableOpacity>
     </Animated.View>
   )

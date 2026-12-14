@@ -9,6 +9,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useFavoriteToggle } from '../../features/favorites/useFavoriteToggle'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
 import { formatDate } from '../../utils/format'
+import { cardFavoriteLabel, listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
 import { getListingLocationText } from '../../utils/listingLocation'
 import { isOwnListing } from '../../utils/isOwnListing'
 import { formatNumberWestern } from '../../utils/numberFormat'
@@ -95,7 +96,7 @@ export function ListingCardCompact({
       onPress={onPress}
       {...pressFeedback}
       accessibilityRole="button"
-      accessibilityLabel={`${title}، ${priceLabel}`}
+      accessibilityLabel={listingCardAccessibilityLabel({ title, priceLabel, place: hasPlace ? place : null })}
       // The press shrink comes from the home's card motion (plan 6.6), so the card adds none.
       style={[s.card, isMicro ? s.cardMicro : s.cardSmall, style]}
     >
@@ -140,7 +141,7 @@ export function ListingCardCompact({
               badge.borderColor ? { borderColor: badge.borderColor } : null,
             ]}
           >
-            <Text
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale}
               numberOfLines={1}
               style={[s.badgeText, isMicro ? s.badgeTextMicro : s.badgeTextSmall, { color: badge.textColor || Colors.white }]}
             >
@@ -158,7 +159,7 @@ export function ListingCardCompact({
             activeOpacity={0.8}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+            accessibilityLabel={cardFavoriteLabel(isFavorite)}
           >
             <Animated.View style={heart.style}>
               <Ionicons
@@ -171,7 +172,7 @@ export function ListingCardCompact({
         )}
 
         <View pointerEvents="none" style={isMicro ? s.infoMicro : s.infoSmall}>
-          <Text
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale}
             testID="listing-card-price"
             numberOfLines={1}
             style={[s.price, isMicro ? s.priceMicro : s.priceSmall, hasImage ? s.onShade : s.priceNoPhoto]}
@@ -181,7 +182,7 @@ export function ListingCardCompact({
           {!isMicro && photoCount !== null && photoCount > 0 && (
             <View testID="card-image-count-badge" style={s.count}>
               <Ionicons name="images-outline" size={10} color={Colors.white} />
-              <Text style={s.countText}>{formatNumberWestern(photoCount)}</Text>
+              <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.countText}>{formatNumberWestern(photoCount)}</Text>
             </View>
           )}
         </View>
@@ -189,13 +190,13 @@ export function ListingCardCompact({
 
       {isMicro ? (
         <View style={s.bodyMicro}>
-          <Text testID="listing-card-title" numberOfLines={1} style={s.titleMicro}>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} testID="listing-card-title" numberOfLines={1} style={s.titleMicro}>
             {title}
           </Text>
           {showLocation && hasPlace && (
             <View testID="listing-card-location-row" style={s.microPlace}>
               <Ionicons name="location-outline" size={10} color={Colors.textMuted} />
-              <Text numberOfLines={1} style={s.mutedText}>
+              <Text maxFontSizeMultiplier={CardSystem.maxFontScale} numberOfLines={1} style={s.mutedText}>
                 {place}
               </Text>
             </View>
@@ -203,23 +204,23 @@ export function ListingCardCompact({
         </View>
       ) : (
         <View style={s.bodySmall}>
-          <Text testID="listing-card-title" numberOfLines={1} style={s.titleSmall}>
+          <Text maxFontSizeMultiplier={CardSystem.maxFontScale} testID="listing-card-title" numberOfLines={1} style={s.titleSmall}>
             {title}
           </Text>
           <View style={s.bottom}>
             <View style={s.factsRow}>
-              <Text testID="listing-card-facts" numberOfLines={1} style={[s.mutedText, s.factsText]}>
+              <Text maxFontSizeMultiplier={CardSystem.maxFontScale} testID="listing-card-facts" numberOfLines={1} style={[s.mutedText, s.factsText]}>
                 {facts}
               </Text>
               {isSellerVerified && <VerifiedBadge size={11} />}
             </View>
             <View style={s.metaRow}>
-              <Text numberOfLines={1} style={[s.mutedText, s.placeText]}>
+              <Text maxFontSizeMultiplier={CardSystem.maxFontScale} numberOfLines={1} style={[s.mutedText, s.placeText]}>
                 {hasPlace ? place : ''}
               </Text>
               <View style={s.timeWrap}>
                 {isNewCondition && <View testID="listing-card-new-dot" style={s.newDot} />}
-                {timeLabel ? <Text style={s.mutedText}>{timeLabel}</Text> : null}
+                {timeLabel ? <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.mutedText}>{timeLabel}</Text> : null}
               </View>
             </View>
           </View>
