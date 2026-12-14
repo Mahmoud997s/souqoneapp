@@ -100,11 +100,11 @@ jest.mock('../../store/toastStore', () => ({
   },
 }))
 
-jest.mock('../../components/ui/AnimatedHeroHeader', () => ({
-  AnimatedHeroHeader: ({ onHeaderIconPress }: { onHeaderIconPress?: () => void }) => {
+jest.mock('../../components/navigation/SectionHeader', () => ({
+  SectionHeader: ({ onBellPress }: { onBellPress?: () => void }) => {
     const { TouchableOpacity, Text } = require('react-native')
     return (
-      <TouchableOpacity testID="hero-header-notif-btn" onPress={onHeaderIconPress}>
+      <TouchableOpacity testID="section-header-notif-btn" onPress={onBellPress}>
         <Text>Notifications</Text>
       </TouchableOpacity>
     )
@@ -369,7 +369,7 @@ describe('D-296 Equipment & Operators Strict Type Safety & Behavioral Parity', (
     await fireEvent.press(getByTestId('operator-card-press-op-route-2'))
     expect(mockRouter.push).toHaveBeenCalledWith('/equipment/operators/op-route-2')
 
-    await fireEvent.press(getByTestId('hero-header-notif-btn'))
+    await fireEvent.press(getByTestId('section-header-notif-btn'))
     expect(mockRouter.push).toHaveBeenCalledWith('/profile/notifications')
   })
 

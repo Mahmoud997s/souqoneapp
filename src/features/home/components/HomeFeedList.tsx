@@ -4,6 +4,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
+import { useHeaderSettle } from '../../../components/navigation/useHeaderSettle'
 import { Colors } from '../../../constants/colors'
 import { CardMotionListProvider } from '../../../components/ui/motion/CardMotionList'
 import { useAuthStore } from '../../../store/authStore'
@@ -18,7 +19,6 @@ import { HomeFeedFooter, HomeFeedLoadingBox, HomeFeedRetryBox } from './HomeFeed
 import { HomeFeedSkeleton } from './HomeFeedSkeleton'
 import { HomeFeedEmptyState, HomeFeedErrorState, HomeNewAdsPill, HomeOfflineBar } from './HomeFeedStates'
 import { HomeLargeRow, HomeOwnRow, HomeOperatorRow, HomeOperatorsRow, HomePairRow, HomeStripRow } from './rows/HomeFeedRows'
-import { settleTarget } from '../utils/homeHeaderMotion'
 import { HomeMotionProvider, type HomeMotionValue } from '../motion/HomeCardMotion'
 import { createEnterTracker } from '../motion/homeEnterTracker'
 import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
@@ -29,9 +29,6 @@ import { useSettledFeedImpressions } from '../events/settledFeedImpressions'
 import { prefetchRowPhotos } from '../utils/prefetchRowPhotos'
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
-
-/** Prototype: the header rests open or closed, 160ms after the page stops with the finger up. */
-const SETTLE_DELAY_MS = 160
 
 /** Plan 6.6: the loading shape fades in. */
 const SKELETON_FADE_MS = 250
@@ -255,20 +252,8 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const { onMoveStart: impressionsMoveStart, onRest: impressionsRest } = useSettledFeedImpressions(getList, data, reportVisibleRows)
 
   // Header rest point (plan 6.6), only when the finger is up and the page stopped.
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const cancelSettle = useCallback(() => {
-    if (settleTimer.current) clearTimeout(settleTimer.current)
-    settleTimer.current = null
-  }, [])
-  const settleSoon = useCallback(() => {
-    cancelSettle()
-    settleTimer.current = setTimeout(() => {
-      settleTimer.current = null
-      const target = settleTarget(scrollY.value)
-      if (target !== null) listRef.current?.scrollToOffset({ offset: target, animated: true })
-    }, SETTLE_DELAY_MS)
-  }, [cancelSettle, scrollY])
-  useEffect(() => cancelSettle, [cancelSettle])
+  const scrollListTo = useCallback((offset: number) => listRef.current?.scrollToOffset({ offset, animated: true }), [])
+  const { settleSoon, cancelSettle } = useHeaderSettle(scrollY, scrollListTo)
 
   const navHidden = nav?.navHidden
   const lastY = useSharedValue(0)

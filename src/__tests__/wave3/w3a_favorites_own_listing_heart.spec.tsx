@@ -26,6 +26,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock')
   return {
     ...reanimated,
+    useReducedMotion: jest.fn(() => false),
     useSharedValue: jest.fn((init) => ({ value: init })),
     useAnimatedScrollHandler: jest.fn(() => jest.fn()),
     useAnimatedStyle: jest.fn((cb) => cb()),

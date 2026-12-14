@@ -44,6 +44,7 @@ export function createExpoRouterMock(overrides: Record<string, unknown> = {}): E
     useSegments: jest.fn(() => []),
     useNavigation: jest.fn(() => navigation),
     useFocusEffect: jest.fn(),
+    useIsFocused: jest.fn(() => true),
     Link: jest.fn(() => null),
     Stack,
     Tabs,

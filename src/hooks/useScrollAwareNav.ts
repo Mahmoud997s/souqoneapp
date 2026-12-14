@@ -8,7 +8,8 @@
  *   const { scrollHandler } = useScrollAwareNav()
  *   <Animated.ScrollView onScroll={scrollHandler} scrollEventThrottle={16} />
  */
-import { useSharedValue, useAnimatedScrollHandler, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
+import { runOnJS, useSharedValue, useAnimatedScrollHandler, useReducedMotion, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
+import { useHeaderSettle } from '../components/navigation/useHeaderSettle'
 import { useNavVisibility, TAB_BAR_H } from '../context/NavVisibilityContext'
 
 // ─── Tuning ──────────────────────────────────────────────
@@ -63,32 +64,59 @@ export function restoreNavAtTop(navHidden: SharedValue<number>, y: number) {
   }
 }
 
-export function useScrollAwareNav() {
+const noScroll = () => {}
+
+export interface ScrollAwareNavOptions {
+  /**
+   * The page has the brand header: once the page stops with the header half
+   * closed, move it to fully open or closed with this (the page's scrollTo).
+   * Skipped with reduced motion.
+   */
+  settleHeaderTo?: (offset: number) => void
+}
+
+export function useScrollAwareNav({ settleHeaderTo }: ScrollAwareNavOptions = {}) {
   const { navHidden } = useNavVisibility()
+  const reduceMotion = useReducedMotion()
+  const settle = !!settleHeaderTo && !reduceMotion
 
   // Track last scroll position on UI thread (no React state)
   const scrollY  = useSharedValue(0)
   const lastY    = useSharedValue(0)
   const velocity = useSharedValue(0)
+  const { settleSoon, cancelSettle } = useHeaderSettle(scrollY, settleHeaderTo ?? noScroll)
 
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll(event) {
-      const y  = event.contentOffset.y
-      scrollY.value = y
-      const dy = y - lastY.value
-      if (Math.abs(dy) >= SCROLL_THRESHOLD) velocity.value = dy
-      stepNavVisibility(navHidden, y, lastY)
-    },
+  const scrollHandler = useAnimatedScrollHandler(
+    {
+      onScroll(event) {
+        const y  = event.contentOffset.y
+        scrollY.value = y
+        const dy = y - lastY.value
+        if (Math.abs(dy) >= SCROLL_THRESHOLD) velocity.value = dy
+        stepNavVisibility(navHidden, y, lastY)
+      },
 
-    onBeginDrag(event) {
-      lastY.value = event.contentOffset.y
-    },
+      onBeginDrag(event) {
+        lastY.value = event.contentOffset.y
+        if (settle) runOnJS(cancelSettle)()
+      },
 
-    onMomentumEnd(event) {
-      // Restore if momentum scrolled back to top
-      restoreNavAtTop(navHidden, event.contentOffset.y)
+      onEndDrag() {
+        if (settle) runOnJS(settleSoon)()
+      },
+
+      onMomentumBegin() {
+        if (settle) runOnJS(cancelSettle)()
+      },
+
+      onMomentumEnd(event) {
+        // Restore if momentum scrolled back to top
+        restoreNavAtTop(navHidden, event.contentOffset.y)
+        if (settle) runOnJS(settleSoon)()
+      },
     },
-  })
+    [settle, settleSoon, cancelSettle],
+  )
 
   return { scrollHandler, HIDE_OFFSET, scrollY }
 }

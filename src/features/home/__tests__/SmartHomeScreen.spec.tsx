@@ -2,7 +2,7 @@ import React from 'react'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SmartHomeScreen } from '../components/SmartHomeScreen'
-import { headerFullHeight, headerRowTop } from '../components/header/SmartHomeHeader'
+import { headerContentTop, headerFullHeight, headerRowTop } from '../../../components/navigation/BrandHeader'
 import { useAuthStore } from '../../../store/authStore'
 import { useHomeLocationStore } from '../location/homeLocationStore'
 
@@ -133,7 +133,8 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
     // the browse entry is the wide brand bar with the white rim
     expect(ui.getByTestId('category-tile-browse-fill-edge')).toBeTruthy()
     expect(ui.queryByTestId('category-tile-browse-face')).toBeNull()
-    expect(mockListProps.current.topInset).toBe(headerFullHeight(44) + 12)
+    expect(mockListProps.current.topInset).toBe(headerContentTop(44))
+    expect(headerContentTop(44)).toBe(headerFullHeight(44) + 12)
     expect(headerRowTop(44)).toBe(42)
     expect(headerRowTop(0)).toBe(10)
     expect(headerFullHeight(44)).toBe(42 + 44 + 69 + 4)
