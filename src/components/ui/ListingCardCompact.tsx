@@ -15,7 +15,6 @@ import { formatNumberWestern } from '../../utils/numberFormat'
 import { resolveImageBadgeCount } from './CardImageSwiper'
 import { VerifiedBadge } from './VerifiedBadge'
 import Animated from 'react-native-reanimated'
-import { ParallaxImageLayer } from './motion/CardImageParallax'
 import { useHeartPulse } from './motion/useHeartPulse'
 import { pickPrimaryBadge } from './listingCardBadges'
 import { useCardPressFeedback } from './cardPressFeedback'
@@ -106,15 +105,13 @@ export function ListingCardCompact({
       >
         {hasImage ? (
           <>
-            <ParallaxImageLayer>
-              <Image
-                source={{ uri: primaryUri }}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                recyclingKey={primaryUri}
-                cachePolicy="memory-disk"
-              />
-            </ParallaxImageLayer>
+            <Image
+              source={{ uri: primaryUri }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              recyclingKey={primaryUri}
+              cachePolicy="memory-disk"
+            />
             <LinearGradient
               testID="listing-card-compact-shade"
               pointerEvents="none"

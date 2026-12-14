@@ -1,101 +1,130 @@
-import React from 'react'
-import { Text } from 'react-native'
-import { render, renderHook, act } from '@testing-library/react-native'
-import * as Haptics from 'expo-haptics'
-import { makeMutable } from 'react-native-reanimated'
-import {
-  CardImageParallaxProvider,
-  PARALLAX_TRAVEL,
-  ParallaxImageLayer,
-  ParallaxListCell,
-  parallaxShift,
-  useCardMotionList,
-} from '../CardImageParallax'
-import { useHeartPulse } from '../useHeartPulse'
+import React from "react";
+import { StyleSheet } from "react-native";
+import { render, renderHook, act } from "@testing-library/react-native";
+import * as Haptics from "expo-haptics";
+import { CardMotionListProvider, useCardMotionList } from "../CardMotionList";
+import { useHeartPulse } from "../useHeartPulse";
+import { CardImageSwiper } from "../../CardImageSwiper";
+import { ListingCardCompact } from "../../ListingCardCompact";
 
-jest.mock('expo-haptics', () => ({
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  router: { push: jest.fn() },
+}));
+jest.mock("../../../../features/favorites/useFavoriteToggle", () => ({
+  useFavoriteToggle: () => ({
+    isFavorite: false,
+    isBusy: false,
+    toggle: jest.fn(),
+  }),
+}));
+jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
-  ImpactFeedbackStyle: { Light: 'light' },
-}))
+  ImpactFeedbackStyle: { Light: "light" },
+}));
 
-const parallax = { scrollY: makeMutable(0), viewportHeight: 800, reduceMotion: false }
 const inList = ({ children }: { children: React.ReactNode }) => (
-  <CardImageParallaxProvider value={parallax}>{children}</CardImageParallaxProvider>
-)
+  <CardMotionListProvider value={{ reduceMotion: false }}>
+    {children}
+  </CardMotionListProvider>
+);
 
-beforeEach(() => jest.mocked(Haptics.impactAsync).mockClear())
+beforeEach(() => jest.mocked(Haptics.impactAsync).mockClear());
 
-describe('card photo parallax', () => {
-  it('stays still outside the home feed', async () => {
-    const screen = await render(<ParallaxImageLayer><Text>photo</Text></ParallaxImageLayer>)
-    expect(screen.getByText('photo')).toBeTruthy()
-    expect(screen.queryByTestId('card-image-parallax')).toBeNull()
-  })
+type Node = {
+  props?: { style?: unknown; source?: unknown };
+  children?: unknown[] | null;
+};
 
-  it('stays still in the home feed with reduced motion', async () => {
-    const still = ({ children }: { children: React.ReactNode }) => (
-      <CardImageParallaxProvider value={{ ...parallax, reduceMotion: true }}>{children}</CardImageParallaxProvider>
-    )
-    const screen = await render(<ParallaxImageLayer><Text>photo</Text></ParallaxImageLayer>, { wrapper: still })
-    expect(screen.queryByTestId('card-image-parallax')).toBeNull()
-  })
+/** Every node from the root down to (and including) the photo, i.e. the nodes that would move it. */
+function pathToPhoto(
+  node: Node | null,
+  uri: string,
+  path: Node[] = [],
+): Node[] | null {
+  if (!node || typeof node !== "object") return null;
+  const here = [...path, node];
+  const raw = node.props?.source;
+  const sources = (Array.isArray(raw) ? raw : [raw]) as (
+    | { uri?: string }
+    | undefined
+  )[];
+  if (sources.some((s) => s?.uri === uri)) return here;
+  for (const child of (node.children ?? []) as Node[]) {
+    const found = pathToPhoto(child, uri, here);
+    if (found) return found;
+  }
+  return null;
+}
 
-  it('moves the photo by where its frame sits on screen: none in the middle, half the travel at the edges', () => {
-    expect(parallaxShift(400, 800)).toBeCloseTo(0)
-    expect(parallaxShift(0, 800)).toBe(PARALLAX_TRAVEL / 2)
-    expect(parallaxShift(800, 800)).toBe(-PARALLAX_TRAVEL / 2)
-    expect(parallaxShift(-500, 800)).toBe(PARALLAX_TRAVEL / 2)
-    expect(parallaxShift(600, 800)).toBeCloseTo(-PARALLAX_TRAVEL / 4)
-    expect(parallaxShift(100, 0)).toBe(0)
-  })
+function expectStillPhoto(tree: unknown, uri: string) {
+  const path = pathToPhoto(tree as Node, uri);
+  expect(path).not.toBeNull();
+  for (const node of path!) {
+    const style = StyleSheet.flatten(node.props?.style as never) as
+      | { transform?: unknown }
+      | undefined;
+    expect(style?.transform).toBeUndefined();
+  }
+}
 
-  it('gives the same move from one measure as from measuring every frame', () => {
-    // Measured once at scroll 120 with the centre at 500 on screen: kept as 620 at scroll 0.
-    const centreAtTop = 500 + 120
-    for (const scroll of [120, 0, 300, 900]) {
-      const measuredEveryFrame = 500 - (scroll - 120)
-      expect(parallaxShift(centreAtTop - scroll, 800)).toBe(parallaxShift(measuredEveryFrame, 800))
-    }
-  })
+const PHOTO = "https://res.cloudinary.com/demo/image/upload/w_400/a.jpg";
 
-  it('draws the list cell as the list would, and passes its layout on', async () => {
-    const onLayout = jest.fn()
+describe("card photos in the home feed", () => {
+  it("large card photo sits still in its frame: nothing above it moves with the scroll", async () => {
     const screen = await render(
-      <ParallaxListCell testID="cell" style={{ top: 10 }} onLayout={onLayout}>
-        <Text>card</Text>
-      </ParallaxListCell>,
-    )
-    const cell = screen.getByTestId('cell')
-    expect(cell.props.style).toEqual({ top: 10 })
-    expect(screen.getByText('card')).toBeTruthy()
-    const { fireEvent } = require('@testing-library/react-native')
-    await fireEvent(cell, 'layout', { nativeEvent: { layout: { x: 0, y: 10, width: 300, height: 200 } } })
-    expect(onLayout).toHaveBeenCalledTimes(1)
-  })
+      <CardImageSwiper images={[PHOTO]} cardWidth={360} disableImageSwipe />,
+      {
+        wrapper: inList,
+      },
+    );
+    expectStillPhoto(screen.toJSON(), PHOTO);
+    expect(screen.queryByTestId("card-image-parallax")).toBeNull();
+  });
 
-  it('moves inside the home feed', async () => {
-    const screen = await render(<ParallaxImageLayer><Text>photo</Text></ParallaxImageLayer>, { wrapper: inList })
-    expect(screen.getByTestId('card-image-parallax')).toBeTruthy()
-  })
+  it.each(["small", "micro"] as const)(
+    "%s card photo sits still in its frame",
+    async (variant) => {
+      const screen = await render(
+        <ListingCardCompact
+          item={{ id: "l-1" } as never}
+          variant={variant}
+          title="t"
+          priceLabel="1 ر.ع"
+          displayImages={[PHOTO]}
+          onPress={() => {}}
+        />,
+        { wrapper: inList },
+      );
+      expectStillPhoto(screen.toJSON(), PHOTO);
+    },
+  );
 
-  it('tells cards whether they are in the home feed', async () => {
-    expect((await renderHook(() => useCardMotionList())).result.current.inList).toBe(false)
-    expect((await renderHook(() => useCardMotionList(), { wrapper: inList })).result.current.inList).toBe(true)
-  })
-})
+  it("tells cards whether they are in the home feed", async () => {
+    expect(
+      (await renderHook(() => useCardMotionList())).result.current.inList,
+    ).toBe(false);
+    expect(
+      (await renderHook(() => useCardMotionList(), { wrapper: inList })).result
+        .current.inList,
+    ).toBe(true);
+  });
+});
 
-describe('heart pop', () => {
-  it('taps the phone when a home card is saved', async () => {
-    const { result } = await renderHook(() => useHeartPulse(), { wrapper: inList })
-    await act(async () => result.current.pulse(true))
-    expect(Haptics.impactAsync).toHaveBeenCalledWith('light')
-  })
+describe("heart pop", () => {
+  it("taps the phone when a home card is saved", async () => {
+    const { result } = await renderHook(() => useHeartPulse(), {
+      wrapper: inList,
+    });
+    await act(async () => result.current.pulse(true));
+    expect(Haptics.impactAsync).toHaveBeenCalledWith("light");
+  });
 
-  it('does nothing on unsave or outside the home feed', async () => {
-    const home = await renderHook(() => useHeartPulse(), { wrapper: inList })
-    await act(async () => home.result.current.pulse(false))
-    const elsewhere = await renderHook(() => useHeartPulse())
-    await act(async () => elsewhere.result.current.pulse(true))
-    expect(Haptics.impactAsync).not.toHaveBeenCalled()
-  })
-})
+  it("does nothing on unsave or outside the home feed", async () => {
+    const home = await renderHook(() => useHeartPulse(), { wrapper: inList });
+    await act(async () => home.result.current.pulse(false));
+    const elsewhere = await renderHook(() => useHeartPulse());
+    await act(async () => elsewhere.result.current.pulse(true));
+    expect(Haptics.impactAsync).not.toHaveBeenCalled();
+  });
+});

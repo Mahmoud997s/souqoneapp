@@ -1,11 +1,11 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { RefreshControl, StyleSheet, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
 import { Colors } from '../../../constants/colors'
-import { CardImageParallaxProvider, ParallaxListCell } from '../../../components/ui/motion/CardImageParallax'
+import { CardMotionListProvider } from '../../../components/ui/motion/CardMotionList'
 import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
 import { useHomeFeed } from '../hooks/useHomeFeed'
@@ -255,16 +255,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   }, [section, feed.isRefreshing, tracker])
   const reduceMotion = useAppReducedMotion()
   const motion = useMemo<HomeMotionValue>(() => ({ tracker, round, reduceMotion }), [tracker, round, reduceMotion])
-  const { height: viewportHeight } = useWindowDimensions()
-  // Bumped when the list header changes height (offline bar), which moves every card on screen.
-  const layoutVersion = useSharedValue(0)
-  const onHeaderLayout = useCallback(() => {
-    layoutVersion.value = layoutVersion.value + 1
-  }, [layoutVersion])
-  const parallax = useMemo(
-    () => ({ scrollY, viewportHeight, reduceMotion, layoutVersion }),
-    [scrollY, viewportHeight, reduceMotion, layoutVersion],
-  )
+  const cardMotion = useMemo(() => ({ reduceMotion }), [reduceMotion])
 
   const guestLimited = !isLoggedIn && feed.errorKind === 'rate_limited'
 
@@ -283,12 +274,12 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   // Kept as the same element while nothing in it changed, so the list does not redraw its top.
   const header = useMemo(
     () => (
-      <View onLayout={onHeaderLayout}>
+      <View>
         {ListTopComponent ?? null}
         {showOfflineBar ? <HomeOfflineBar /> : null}
       </View>
     ),
-    [ListTopComponent, showOfflineBar, onHeaderLayout],
+    [ListTopComponent, showOfflineBar],
   )
 
   const footer = hasRows ? (
@@ -307,14 +298,13 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
     <View style={s.fill} testID="home-feed-list">
       <HomeImpressionsContext.Provider value={impressionsValue}>
         <HomeMotionProvider value={motion}>
-          <CardImageParallaxProvider value={parallax}>
+          <CardMotionListProvider value={cardMotion}>
             <AnimatedFlashList
               ref={listRef}
               data={data}
               renderItem={renderRow}
               keyExtractor={getHomeRowKey}
               getItemType={getHomeRowType}
-              CellRendererComponent={ParallaxListCell}
               ListHeaderComponent={header}
               ListEmptyComponent={emptyComponent}
               ListFooterComponent={footer}
@@ -332,7 +322,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
                 />
               }
             />
-          </CardImageParallaxProvider>
+          </CardMotionListProvider>
         </HomeMotionProvider>
       </HomeImpressionsContext.Provider>
       <HomeNewAdsPill
