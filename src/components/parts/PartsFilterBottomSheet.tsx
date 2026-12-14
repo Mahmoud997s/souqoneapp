@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { StyleSheet, View, TouchableOpacity, Text, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFilterLocations } from '../../hooks/useFilterLocations';
 import { 
-  POPULAR_PART_MAKES, 
   PART_CONDITIONS, 
   PART_CATEGORIES,
   PART_ORIGINALITY_OPTIONS,
@@ -95,14 +94,27 @@ export function PartsFilterBottomSheet({
   const govData = governorates.map(g => ({ id: String(g.id), label: g.nameAr }));
   const cityData = wilayas.map(c => ({ id: String(c.id), label: c.nameAr }));
 
-  const makeData = (brands && brands.length > 0 ? brands : POPULAR_PART_MAKES).map(
-    (b: { id: string; nameAr?: string | null; name?: string; label?: string; slug?: string }) => ({
-      id: b.id,
-      label: b.nameAr || b.name || b.label || '',
-      value: b.name || b.label || '',
-      image: getBrandLogo(b.slug || b.id),
-    })
+  const makeData = useMemo(
+    () =>
+      (brands ?? [])
+        .filter((b) => Boolean(b.name?.trim()))
+        .map((b) => ({
+          id: b.id,
+          label: b.nameAr || b.name,
+          value: b.name,
+          image: getBrandLogo(b.slug || b.id),
+        })),
+    [brands]
   );
+
+  const selectedMakeLabel = useMemo(() => {
+    if (!filters.make) return undefined;
+    const lower = filters.make.toLowerCase();
+    const match = makeData.find(
+      (m) => m.value.toLowerCase() === lower || m.id === filters.makeId
+    );
+    return match ? match.label : filters.make;
+  }, [filters.make, filters.makeId, makeData]);
 
 
   const categoryData = PART_CATEGORIES.map(c => ({ id: c.id, label: c.label }));
@@ -120,8 +132,14 @@ export function PartsFilterBottomSheet({
         data={makeData}
         selectedValue={filters.makeId}
         onSelect={(option: { id: string; label: string } | null) => {
-          if (option) updateFilters({ makeId: option.id, make: option.label });
-          else updateFilters({ makeId: undefined, make: undefined });
+          if (option) {
+            const matched = makeData.find((m) => m.id === option.id);
+            if (matched) {
+              updateFilters({ makeId: matched.id, make: matched.value });
+            }
+          } else {
+            updateFilters({ makeId: undefined, make: undefined });
+          }
           setActiveSelector(null);
         }}
         placeholder="ابحث عن ماركة..."
@@ -267,7 +285,7 @@ export function PartsFilterBottomSheet({
           </View>
           <View style={{ flex: 1 }}>
             <DropdownSelector
-              value={filters.make}
+              value={selectedMakeLabel}
               placeholder="الماركة المتوافقة"
               onPress={() => setActiveSelector('make')}
             />

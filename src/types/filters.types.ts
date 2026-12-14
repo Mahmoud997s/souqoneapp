@@ -40,7 +40,6 @@ export interface PartsFilterState {
   partNumber?: string;
   sortBy?: string;
   sortOrder?: string;
-  isScrap?: boolean;
   hasWarranty?: boolean;
   compatibleVehicleType?: string;
 }

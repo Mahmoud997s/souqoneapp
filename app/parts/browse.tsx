@@ -68,7 +68,6 @@ import { Spacing } from '../../src/constants/spacing';
 import {
   PART_CATEGORIES,
   PART_CONDITIONS,
-  POPULAR_PART_MAKES,
   PARTS_PRICE_RANGES,
   PARTS_SORT_OPTIONS,
   PARTS_LISTING_TABS,
@@ -93,7 +92,6 @@ export default function PartsBrowseScreen() {
     category?: string;
     condition?: string;
     isOriginal?: string;
-    isScrap?: string;
     make?: string;
     city?: string;
     governorateId?: string;
@@ -117,7 +115,7 @@ export default function PartsBrowseScreen() {
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
     setFilters((prev) => mergePartsRouteParams(prev, searchParams as Record<string, string | undefined>));
-  }, [searchParams.category, searchParams.condition, searchParams.isOriginal, searchParams.isScrap, searchParams.make, searchParams.city, searchParams.governorateId, searchParams.wilayaId, searchParams.priceMin, searchParams.priceMax, searchParams.partNumber]);
+  }, [searchParams.category, searchParams.condition, searchParams.isOriginal, searchParams.make, searchParams.city, searchParams.governorateId, searchParams.wilayaId, searchParams.priceMin, searchParams.priceMax, searchParams.partNumber]);
 
   // Sync search query parameter independently to prevent resetting user typing on filter changes
   useEffect(() => {
@@ -136,7 +134,7 @@ export default function PartsBrowseScreen() {
   const { data: brands } = useBrands();
 
   const availableBrands: NormalizedPartBrand[] = useMemo(() => {
-    return normalizePartBrands(brands && brands.length > 0 ? brands : POPULAR_PART_MAKES);
+    return normalizePartBrands(brands ?? []);
   }, [brands]);
 
   const activeDropdownData = useMemo(() => {
@@ -197,16 +195,10 @@ export default function PartsBrowseScreen() {
       const next = { ...prev };
       if (tabId === 'ALL') {
         delete next.isOriginal;
-        delete next.isScrap;
       } else if (tabId === 'ORIGINAL') {
         next.isOriginal = true;
-        delete next.isScrap;
       } else if (tabId === 'AFTERMARKET') {
         next.isOriginal = false;
-        delete next.isScrap;
-      } else if (tabId === 'SCRAP') {
-        next.isScrap = true;
-        delete next.isOriginal;
       }
       return next;
     });
@@ -269,7 +261,12 @@ export default function PartsBrowseScreen() {
       }
     } else if (qf.id === 'make') {
       isActive = !!filters.make;
-      if (isActive) displayLabel = filters.make as string;
+      if (isActive) {
+        const foundBrand = availableBrands.find(
+          (b) => b.value.toLowerCase() === (filters.make as string).toLowerCase()
+        );
+        displayLabel = foundBrand ? foundBrand.label : (filters.make as string);
+      }
     } else if (qf.id === 'condition') {
       isActive = !!filters.condition;
       if (isActive) {
@@ -418,6 +415,7 @@ export default function PartsBrowseScreen() {
         <PartsVisualFilters
           selectedCategory={filters.category}
           selectedMake={filters.make}
+          brands={brands}
           onSelectFilter={handleSelectVisualFilter}
           onViewAll={handleViewAllVisualFilters}
           glassSupport={glassSupport}
@@ -438,6 +436,7 @@ export default function PartsBrowseScreen() {
     [
       filters.category,
       filters.make,
+      brands,
       handleSelectVisualFilter,
       handleViewAllVisualFilters,
       glassSupport,

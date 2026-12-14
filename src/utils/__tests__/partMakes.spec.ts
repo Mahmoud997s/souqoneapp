@@ -16,6 +16,15 @@ describe('resolveMakeLabel', () => {
     expect(resolveMakeLabel('7', catalog)).toBe('Skoda')
   })
 
+  it('matches a brand by name (case-insensitive) before slug', () => {
+    const withSpace = [
+      { id: 'cm9x7k2a0009', name: 'Mercedes Benz', nameAr: 'مرسيدس بنز', slug: 'mercedes-benz' },
+    ]
+    expect(resolveMakeLabel('mercedes benz', withSpace)).toBe('مرسيدس بنز')
+    expect(resolveMakeLabel('Mercedes Benz', withSpace)).toBe('مرسيدس بنز')
+    expect(resolveMakeLabel('mercedes-benz', withSpace)).toBe('مرسيدس بنز')
+  })
+
   it('matches a brand by slug when the stored value is a slug', () => {
     expect(resolveMakeLabel('Subaru', catalog)).toBe('سوبارو')
   })

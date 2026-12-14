@@ -63,8 +63,23 @@ export function PartStep4Compatibility({
       setFetchedModels([])
       return
     }
+    const brandIds = formData.compatibleMakes
+      .map((make) => {
+        const lower = make.toLowerCase()
+        const found = brands.find(
+          (b) => b.name.toLowerCase() === lower || b.id === make
+        )
+        return found?.id
+      })
+      .filter((id): id is string => Boolean(id))
+
+    if (brandIds.length === 0) {
+      setFetchedModels([])
+      return
+    }
+
     Promise.allSettled(
-      formData.compatibleMakes.map((brandId) => carsApi.getModels(brandId))
+      brandIds.map((brandId) => carsApi.getModels(brandId))
     ).then((results) => {
       const all = results
         .filter((r): r is PromiseFulfilledResult<CarModelItem[]> => r.status === 'fulfilled')
@@ -72,7 +87,7 @@ export function PartStep4Compatibility({
       const deduped = Array.from(new Map(all.map((m) => [m.name, m])).values())
       setFetchedModels(deduped)
     })
-  }, [formData.compatibleMakes])
+  }, [formData.compatibleMakes, brands])
 
   const yearOptions = useMemo(() => {
     const start = new Date().getFullYear() + 1
@@ -106,16 +121,21 @@ export function PartStep4Compatibility({
     }
   }
 
+  const makeOptions = useMemo(
+    () => brands.map((b) => ({ id: b.name, label: b.nameAr || b.name })),
+    [brands]
+  )
+
   const openMakesModal = () => {
     if (isAllMakes) return
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     setMultiSelectModal({
       visible: true,
       title: 'اختر الماركات المتوافقة',
-      data: brands.map((b) => ({ id: b.id, label: b.nameAr || b.name })),
+      data: makeOptions,
       selectedValues: formData.compatibleMakes.filter((m) => m !== 'all'),
-      onConfirm: (selectedIds) => {
-        onUpdateField('compatibleMakes', selectedIds)
+      onConfirm: (selectedNames) => {
+        onUpdateField('compatibleMakes', selectedNames)
         onUpdateField('compatibleModels', [])
       },
     })
@@ -253,16 +273,19 @@ export function PartStep4Compatibility({
 
                 {specificMakes.length > 0 && (
                   <View style={s.pillsWrap} testID="selected-makes-pills">
-                    {specificMakes.map((makeId) => {
-                      const brand = brands.find((b) => b.id === makeId)
-                      const label = brand ? brand.nameAr || brand.name : makeId
+                    {specificMakes.map((makeValue) => {
+                      const lower = makeValue.toLowerCase()
+                      const brand = brands.find(
+                        (b) => b.name.toLowerCase() === lower || b.id === makeValue
+                      )
+                      const label = brand ? brand.nameAr || brand.name : makeValue
                       return (
-                        <View key={makeId} style={s.pillItem} testID={`make-pill-${makeId}`}>
+                        <View key={makeValue} style={s.pillItem} testID={`make-pill-${makeValue}`}>
                           <Text style={s.pillItemTxt}>{label}</Text>
                           <TouchableOpacity
-                            onPress={() => handleRemoveMake(makeId)}
+                            onPress={() => handleRemoveMake(makeValue)}
                             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                            testID={`remove-make-${makeId}`}
+                            testID={`remove-make-${makeValue}`}
                           >
                             <Ionicons name="close-circle" size={16} color={Colors.error} />
                           </TouchableOpacity>

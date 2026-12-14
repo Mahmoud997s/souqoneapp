@@ -154,4 +154,23 @@ describe('PartStep4Compatibility', () => {
     expect(screen.getByTestId('year-to-error')).toBeTruthy();
     expect(screen.getByText('سنة النهاية أكبر من سنة البداية')).toBeTruthy();
   });
+
+  it('resolves brand id by Brand.name when loading compatible models and displays Arabic pill', async () => {
+    const { carsApi } = require('../../../api/cars');
+    const propsWithBrandName = {
+      ...defaultProps,
+      formData: {
+        ...defaultPartFormData,
+        compatibleVehicleTypes: ['CAR' as const],
+        compatibleMakes: ['Toyota'],
+        compatibleModels: [],
+      },
+    };
+
+    await render(<PartStep4Compatibility {...propsWithBrandName} />);
+
+    expect(carsApi.getModels).toHaveBeenCalledWith('toyota');
+    expect(screen.getByTestId('make-pill-Toyota')).toBeTruthy();
+    expect(screen.getByText('تويوتا')).toBeTruthy();
+  });
 });
