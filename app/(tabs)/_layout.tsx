@@ -235,9 +235,14 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
     </View>
   ) : undefined
 
+  // Dec 14: on the smart home the bar stays where it is while the page scrolls (no
+  // collapse to a circle); its look is unchanged. Other tabs and the old home keep today's bar.
+  const fixedOnHome = smartHome && activeRoute?.name === 'index'
+
   return (
     <GlassBottomBarShell
       bottomPad={bottomPad}
+      scrollAware={!fixedOnHome}
       surface={smartHome ? SearchBarSurface : undefined}
       collapsedIcon={collapsedIcon}
       badge={collapsedBadge}

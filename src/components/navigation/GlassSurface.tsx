@@ -9,7 +9,7 @@ import Animated, { type useAnimatedStyle } from 'react-native-reanimated'
 import { BlurView } from 'expo-blur'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { CardSystem } from '../../constants/cardSystem'
-import { useGlassSupport, type GlassSupport } from './glassCapability'
+import { useGlassSupport, type GlassEffectStyleConfig, type GlassSupport } from './glassCapability'
 
 export type AnimatedRadiusStyle = ReturnType<typeof useAnimatedStyle<ViewStyle>>
 
@@ -18,7 +18,8 @@ export interface GlassSurfaceProps {
   radiusStyle?: AnimatedRadiusStyle | StyleProp<ViewStyle>
   style?: StyleProp<ViewStyle>
   borderRadius?: number
-  glassEffectStyle?: 'regular' | 'clear'
+  /** A config object turns the glass on or off with UIKit's own animation (liquid glass only). */
+  glassEffectStyle?: 'regular' | 'clear' | GlassEffectStyleConfig
   intensity?: number
   tint?: 'light' | 'default' | 'dark'
   noBorder?: boolean

@@ -94,8 +94,10 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
     expect(ui.getByTestId('smart-home-category-grid')).toBeTruthy()
     for (const id of ['cars', 'services', 'parts', 'equipment', 'buses', 'operators', 'browse']) {
       expect(ui.getByTestId(`category-tile-${id}`)).toBeTruthy()
-      // the app's own glass tile (CategoryTile), not a flat prototype tile
-      expect(ui.queryAllByTestId(new RegExp(`^category-tile-${id}-glass-(blur|liquid)$`)).length).toBe(1)
+      // the app's own glass tile (CategoryTile), one glass shape inside the grid's shared glass
+      expect(
+        ui.queryAllByTestId(new RegExp(`^category-tile-glass-${id}-(glass-glass-(blur|liquid)|wash)$`)).length,
+      ).toBe(1)
     }
     expect(mockListProps.current.topInset).toBe(headerFullHeight(44) + 12)
     expect(headerRowTop(44)).toBe(50)

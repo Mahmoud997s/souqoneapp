@@ -1,7 +1,14 @@
 import React, { useState } from 'react'
-import { I18nManager, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import {
+  I18nManager,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions
+} from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
-import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg'
 import Animated, {
   runOnJS,
   useAnimatedReaction,
@@ -12,7 +19,17 @@ import Animated, {
 import { Colors } from '../../../../constants/colors'
 import { SearchBarSurface, TopBarTokens } from '../../../../constants/topBarTokens'
 import { AuthLogoDisc } from '../../../../components/auth/AuthLogoDisc'
-import { GlassSurface, type GlassSupport } from '../../../../components/navigation/glassSupport'
+import { ChromeBackdrop } from '../../../../components/chrome/ChromeBackdrop'
+import { ShowableGlass } from '../../../../components/chrome/ShowableGlass'
+import {
+  followEnd,
+  followStart,
+  handOver,
+  lerpRect,
+  rectToRect,
+  revealTop,
+  type ChromeRect,
+} from '../../../../components/chrome/rectMorph'
 import { NotificationBellBadge } from '../../../../components/ui/NotificationBellBadge'
 import { HOME_CATEGORIES, type HomeCategoryItem } from '../../../../constants/homeCategories'
 import {
@@ -26,6 +43,8 @@ import {
   tabsOpen,
 } from '../../utils/homeHeaderMotion'
 
+type AnimatedViewStyle = React.ComponentProps<typeof Animated.View>['style']
+
 /** Prototype numbers (approved Dec 12), in px. */
 const ROW_H = 44
 const ROW2_H = 64
@@ -34,8 +53,27 @@ const PAD = 12
 const GAP = 6
 const BAR_H = 44
 const BAR_H_COMPACT = 38
+const BAR_RADIUS = 12
+const BAR_RADIUS_COMPACT = BAR_H_COMPACT / 2
+const BAR_PAD = 12
+const ICON = 18
+const ICON_COMPACT = 16
+const ICON_GAP = 8
+const FILTER = 28
+const FILTER_RADIUS = 8
+const FILTER_RADIUS_COMPACT = 14
+/** Where the closed bar starts: after the logo. */
+const BAR_START_CLOSED = PAD + BTN + GAP
+/** The closed bar is this much narrower than the screen with the chat button gone, and 44 more with it. */
+const BAR_SIDES_CLOSED = 156
 const SEARCH_PLACEHOLDER = 'عن ماذا تبحث اليوم؟ (سيارات، معدات، قطع غيار...)'
 const BRAND_BORDER = Colors.primarySoft32
+/** The two looks of the field hand over in the middle of the motion, so no edge doubles for long. */
+/** Where the field's glass swaps from the wide shape to the pill. */
+const SKIN_SWAP = 0.5
+/** The wide line of text leaves before the bar has narrowed past the filter button; the short one arrives after. */
+const WIDE_TEXT_OUT = 0.5
+const SHORT_TEXT_IN = 0.4
 
 /** Top of the first row: the safe area, or 12 on a phone without one, plus 6. */
 export function headerRowTop(insetTop: number): number {
@@ -45,17 +83,41 @@ export function headerRowTop(insetTop: number): number {
 
 /** Full height of the open header; the list starts 12 below it. */
 export function headerFullHeight(insetTop: number): number {
+  'worklet'
   return headerRowTop(insetTop) + ROW_H + ROW2_H
 }
 
 /**
  * The header's height at a given motion (worklet): the second row folds away as
- * the search bar rises, and the section tabs open after the fold. The list and
- * the new-ads pill read it so they sit under the header as it changes.
+ * the search bar rises, and the section tabs open after the fold. The backdrop
+ * slides to it, and the new-ads pill sits under it.
  */
 export function headerLiveHeight(insetTop: number, barProgress: number, tabsProgress: number): number {
   'worklet'
   return headerRowTop(insetTop) + ROW_H + ROW2_H * (1 - barProgress) + HEADER_TABS_H * tabsProgress
+}
+
+/** The search bar open, in the second row, full width less 16 each side. */
+export function searchBarOpenRect(width: number, insetTop: number): ChromeRect {
+  'worklet'
+  return { start: 16, top: headerRowTop(insetTop) + ROW_H + 8, width: width - 32, height: BAR_H }
+}
+
+/** The search bar closed into the title's place; wider once the chat button has gone (`chat` 0..1). */
+export function searchBarClosedRect(width: number, insetTop: number, chat: number): ChromeRect {
+  'worklet'
+  return {
+    start: BAR_START_CLOSED,
+    top: headerRowTop(insetTop) + (ROW_H - BAR_H_COMPACT) / 2,
+    width: width - BAR_SIDES_CLOSED + 44 * chat,
+    height: BAR_H_COMPACT,
+  }
+}
+
+/** Where the search bar is at this point of the motion. */
+export function searchBarRect(width: number, insetTop: number, bar: number, chat: number): ChromeRect {
+  'worklet'
+  return lerpRect(searchBarOpenRect(width, insetTop), searchBarClosedRect(width, insetTop, chat), bar)
 }
 
 export interface SmartHomeHeaderProps {
@@ -65,7 +127,6 @@ export interface SmartHomeHeaderProps {
   insetTop: number
   userName: string | null
   unreadCount: number
-  glassSupport: GlassSupport
   /** A tile or tab was tapped: open that section's page. */
   onCategoryPress: (category: HomeCategoryItem) => void
   onSearchPress: () => void
@@ -79,6 +140,10 @@ export interface SmartHomeHeaderProps {
  * the second row and rises into the title's place as the page scrolls; and the
  * category tabs that open under it once the page grid has folded away. Each
  * tab opens its section's page, like the grid tile it stands for.
+ *
+ * Dec 14: drawn solid (white backdrop, ice controls), and every part of the
+ * motion is a transform or an opacity on a view laid out once. Nothing in the
+ * header is laid out again while the page scrolls.
  */
 export const SmartHomeHeader = React.memo(function SmartHomeHeader({
   motionY,
@@ -86,7 +151,6 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
   insetTop,
   userName,
   unreadCount,
-  glassSupport,
   onCategoryPress,
   onSearchPress,
   onChatPress,
@@ -94,59 +158,62 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
 }: SmartHomeHeaderProps) {
   const { width } = useWindowDimensions()
   const rowTop = headerRowTop(insetTop)
+  const fullHeight = headerFullHeight(insetTop)
+  const dir = I18nManager.isRTL ? -1 : 1
+  const open = searchBarOpenRect(width, insetTop)
+  const closed = searchBarClosedRect(width, insetTop, 1)
 
   const p = useDerivedValue(() => headerProgress(motionY.value))
   const fold = useDerivedValue(() => foldProgress(motionY.value, gridHeight.value))
+  const bar = useDerivedValue(() => searchBarRect(width, insetTop, p.value.bar, p.value.chat))
 
-  const shellStyle = useAnimatedStyle(() => {
-    const pm = p.value.bar
-    return {
-      height: headerLiveHeight(insetTop, pm, tabsOpen(fold.value)),
-      shadowOffset: { width: 0, height: 2 + 4 * pm },
-      shadowRadius: 8 + 14 * pm,
-      shadowOpacity: 0.05 + 0.06 * pm,
-    }
-  })
+  // The backdrop is laid out at the open height and slides up to the live one.
+  const backdropStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: revealTop(fullHeight, headerLiveHeight(insetTop, p.value.bar, tabsOpen(fold.value))) },
+    ],
+  }))
 
   const titleStyle = useAnimatedStyle(() => ({
     opacity: 1 - p.value.title,
     transform: [{ translateY: -22 * p.value.title }],
   }))
 
-  // The chat button slides into the bell's place as it shrinks and fades. Its slot
-  // keeps its size, so the row is not laid out again on every frame; only the
-  // (already faded) title area beside it stays wider, which nothing shows.
-  const chatShift = (BTN + GAP) * (I18nManager.isRTL ? -1 : 1)
+  // The chat button slides into the bell's place as it shrinks and fades.
+  // Only its icon fades: the glass goes away whole (see ShowableGlass).
   const chatStyle = useAnimatedStyle(() => {
     const pc = p.value.chat
-    return {
-      opacity: 1 - pc,
-      transform: [{ translateX: chatShift * pc }, { scale: 1 - 0.45 * pc }],
-    }
+    return { transform: [{ translateX: dir * (BTN + GAP) * pc }, { scale: 1 - 0.45 * pc }] }
   })
+  const chatIconStyle = useAnimatedStyle(() => ({ opacity: 1 - p.value.chat }))
+  const chatShown = useWorkletFlag(() => {
+    'worklet'
+    return p.value.chat < 0.5
+  }, true)
 
-  // The one bar: from the second row (start 16, full width) to the title's slot.
-  const barStyle = useAnimatedStyle(() => {
-    const pm = p.value.bar
-    const pc = p.value.chat
-    const centerW = width - 156 + 44 * pc
-    const h = lerp(BAR_H, BAR_H_COMPACT, pm)
-    return {
-      start: lerp(16, PAD + BTN + GAP, pm),
-      top: lerp(rowTop + ROW_H + 8, rowTop + (ROW_H - BAR_H_COMPACT) / 2, pm),
-      width: lerp(width - 32, centerW, pm),
-      height: h,
-      borderRadius: lerp(12, h / 2, pm),
-    }
-  })
-  // The glass layers follow the bar's corners (a native glass view is not clipped by its parent).
-  const barRadiusStyle = useAnimatedStyle(() => {
-    const h = lerp(BAR_H, BAR_H_COMPACT, p.value.bar)
-    return { borderRadius: lerp(12, h / 2, p.value.bar) }
-  })
-  const barIconStyle = useAnimatedStyle(() => ({ transform: [{ scale: lerp(1, 16 / 18, p.value.bar) }] }))
-  const barTextStyle = useAnimatedStyle(() => ({ fontFamily: 'Almarai_400Regular', fontSize: lerp(13, 12, p.value.bar) }))
-  const filterStyle = useAnimatedStyle(() => ({ borderRadius: lerp(8, 14, p.value.bar) }))
+  // The field: a wide shape (corners 12) hands over to a pill (corners 19). Each is
+  // laid out once at its own resting size and stretched to where the bar is now.
+  // The glass swaps once, half way, and never fades with the scroll (see ShowableGlass).
+  const pillShown = useWorkletFlag(() => {
+    'worklet'
+    return p.value.bar >= SKIN_SWAP
+  }, false)
+  const wideSkinStyle = useAnimatedStyle(() => ({ transform: rectToRect(open, bar.value, dir) }))
+  const pillSkinStyle = useAnimatedStyle(() => ({ transform: rectToRect(closed, bar.value, dir) }))
+  const hitStyle = useAnimatedStyle(() => ({ transform: rectToRect(open, bar.value, dir) }))
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [...followStart(open, bar.value, dir), { scale: lerp(1, ICON_COMPACT / ICON, p.value.bar) }],
+  }))
+  // Two lines of text, each set once at its own size and width: 13 on the open bar, 12 on the closed one.
+  const wideTextStyle = useAnimatedStyle(() => ({
+    opacity: 1 - handOver(p.value.bar, 0, WIDE_TEXT_OUT),
+    transform: followStart(open, bar.value, dir),
+  }))
+  const shortTextStyle = useAnimatedStyle(() => ({
+    opacity: handOver(p.value.bar, SHORT_TEXT_IN, 1),
+    transform: followStart(closed, bar.value, dir),
+  }))
+  const filterStyle = useAnimatedStyle(() => ({ transform: followEnd(open, bar.value, dir) }))
 
   // Moved with a transform from its closed-header place, so it is never laid out again.
   const tabsRowStyle = useAnimatedStyle(() => ({
@@ -154,104 +221,137 @@ export const SmartHomeHeader = React.memo(function SmartHomeHeader({
     transform: [{ translateY: ROW2_H * (1 - p.value.bar) }],
   }))
 
+  // Everything in the field is placed against the open bar's top-start corner.
+  const inBar = (r: ChromeRect) => ({ start: r.start - open.start, top: r.top - open.top, width: r.width, height: r.height })
+  const wideTextWidth = open.width - 2 * BAR_PAD - ICON - FILTER - 2 * ICON_GAP
+  const shortTextWidth = closed.width - 2 * BAR_PAD - ICON_COMPACT - FILTER - 2 * ICON_GAP
+
   return (
-    <Animated.View style={[s.shell, shellStyle]} testID="smart-home-header" pointerEvents="box-none">
-      <View style={s.clip}>
-        <GlassSurface testID="smart-home-header-glass" variant="surface" noBorder intensity={65} support={glassSupport} />
-        <View style={s.tint} pointerEvents="none" />
-        <View style={[StyleSheet.absoluteFill, s.hidden]} pointerEvents="none">
-          <Svg width="100%" height="100%">
-            <Defs>
-              <Pattern id="smartHomeGrid" width="30" height="30" patternUnits="userSpaceOnUse">
-                <Path d="M 30 0 L 0 0 0 30" fill="none" stroke={Colors.forestGreen} strokeWidth="1" strokeOpacity="0.05" />
-              </Pattern>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#smartHomeGrid)" />
-          </Svg>
-        </View>
+    <View style={[s.shell, { height: fullHeight }]} testID="smart-home-header" pointerEvents="box-none">
+      <ChromeBackdrop testID="smart-home-header-backdrop" height={fullHeight} style={backdropStyle} />
 
-        <View style={[s.row1, { marginTop: rowTop }]} pointerEvents="box-none">
-          <AuthLogoDisc variant="logo" size={BTN} imageSize={31} accessibilityLabel="سوق ون" testID="smart-home-logo" />
-          <View style={s.center} pointerEvents="none">
-            <Animated.View style={[s.titleCol, titleStyle]}>
-              <Text style={s.title} numberOfLines={1}>
-                ســوق ون
+      <View style={[s.row1, { marginTop: rowTop }]} pointerEvents="box-none">
+        <AuthLogoDisc variant="logo" size={BTN} imageSize={31} accessibilityLabel="سوق ون" testID="smart-home-logo" />
+        <View style={s.center} pointerEvents="none">
+          <Animated.View style={[s.titleCol, titleStyle]}>
+            <Text style={s.title} numberOfLines={1}>
+              ســوق ون
+            </Text>
+            <View style={s.subRow}>
+              <Text style={s.hello} numberOfLines={1}>
+                {`أهلاً بك، ${userName || 'ضيف'}`}
               </Text>
-              <View style={s.subRow}>
-                <Text style={s.hello} numberOfLines={1}>
-                  {`أهلاً بك، ${userName || 'ضيف'}`}
-                </Text>
-                <View style={[s.loc, s.locEmpty]} testID="smart-home-location-pill">
-                  <Ionicons name="location-outline" size={10} color={Colors.primaryStrong} />
-                  <Text style={s.locText}>حدد موقعك</Text>
-                  <Ionicons name="chevron-down" size={10} color={Colors.primaryStrong} />
-                </View>
+              <View style={[s.loc, s.locEmpty]} testID="smart-home-location-pill">
+                <Ionicons name="location-outline" size={10} color={Colors.primaryStrong} />
+                <Text style={s.locText}>حدد موقعك</Text>
+                <Ionicons name="chevron-down" size={10} color={Colors.primaryStrong} />
               </View>
-            </Animated.View>
-          </View>
-          <View style={s.endGroup}>
-            <Animated.View style={[s.chatWrap, chatStyle]}>
-              <CircleButton
-                testID="smart-home-chat-btn"
-                label="المحادثات"
-                icon="chatbubble-ellipses-outline"
-                glassSupport={glassSupport}
-                onPress={onChatPress}
-              />
-            </Animated.View>
-            <View>
-              <CircleButton
-                testID="smart-home-bell-btn"
-                label={unreadCount > 0 ? `الإشعارات، ${unreadCount} غير مقروءة` : 'الإشعارات'}
-                icon="notifications-outline"
-                glassSupport={glassSupport}
-                onPress={onBellPress}
-              />
-              <NotificationBellBadge count={unreadCount} testID="smart-home-bell-badge" />
             </View>
+          </Animated.View>
+        </View>
+        <View style={s.endGroup}>
+          <Animated.View style={[s.chatWrap, chatStyle]}>
+            <CircleButton
+              testID="smart-home-chat-btn"
+              label="المحادثات"
+              icon="chatbubble-ellipses-outline"
+              glassShown={chatShown}
+              iconStyle={chatIconStyle}
+              onPress={onChatPress}
+            />
+          </Animated.View>
+          <View>
+            <CircleButton
+              testID="smart-home-bell-btn"
+              label={unreadCount > 0 ? `الإشعارات، ${unreadCount} غير مقروءة` : 'الإشعارات'}
+              icon="notifications-outline"
+              onPress={onBellPress}
+            />
+            <NotificationBellBadge count={unreadCount} testID="smart-home-bell-badge" />
           </View>
         </View>
+      </View>
 
-        <Animated.View style={[s.bar, barStyle]}>
-          {/* The app's search bar look (design system, as on the landing headers): ice backing under glass. */}
-          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.iceBacking, barRadiusStyle]} />
-          <GlassSurface
-            testID="smart-home-search-glass"
-            radiusStyle={barRadiusStyle}
+      <View style={[s.bar, { start: open.start, top: open.top, width: open.width, height: open.height }]} pointerEvents="box-none">
+        <ShowableGlass
+          testID="smart-home-search-field"
+          shown={!pillShown}
+          radius={BAR_RADIUS}
+          backing={SearchBarSurface.backingColor}
+          washColor={SearchBarSurface.washColor}
+          style={wideSkinStyle}
+        />
+        <Animated.View pointerEvents="none" style={[s.abs, inBar(closed), pillSkinStyle]}>
+          <ShowableGlass
+            testID="smart-home-search-pill"
+            shown={pillShown}
+            radius={BAR_RADIUS_COMPACT}
+            backing={SearchBarSurface.backingColor}
             washColor={SearchBarSurface.washColor}
-            support={glassSupport}
           />
+        </Animated.View>
+        <Animated.View pointerEvents="none" style={[s.abs, s.iconBox, { start: BAR_PAD, top: (BAR_H - ICON) / 2 }, iconStyle]}>
+          <Ionicons name="search" size={ICON} color={Colors.primary} style={s.searchIcon} />
+        </Animated.View>
+        <Animated.View
+          pointerEvents="none"
+          style={[s.abs, s.textBox, { start: BAR_PAD + ICON + ICON_GAP, top: 0, width: wideTextWidth, height: BAR_H }, wideTextStyle]}
+        >
+          <Text style={[s.placeholder, s.placeholderWide]} numberOfLines={1}>
+            {SEARCH_PLACEHOLDER}
+          </Text>
+        </Animated.View>
+        {/* Same words as the wide line, faded in when the bar closes: screen readers read the wide one only. */}
+        <Animated.View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[
+            s.abs,
+            s.textBox,
+            { ...inBar(closed), width: shortTextWidth },
+            { start: closed.start - open.start + BAR_PAD + ICON_COMPACT + ICON_GAP },
+            shortTextStyle,
+          ]}
+        >
+          <Text style={[s.placeholder, s.placeholderShort]} numberOfLines={1}>
+            {SEARCH_PLACEHOLDER}
+          </Text>
+        </Animated.View>
+        <Animated.View
+          pointerEvents="none"
+          style={[s.abs, s.filter, { start: open.width - BAR_PAD - FILTER, top: (BAR_H - FILTER) / 2 }, filterStyle]}
+          testID="smart-home-search-filter"
+        >
+          <ShowableGlass
+            shown={!pillShown}
+            radius={FILTER_RADIUS}
+            backing={SearchBarSurface.backingColor}
+            washColor={SearchBarSurface.washColor}
+          />
+          <ShowableGlass
+            shown={pillShown}
+            radius={FILTER_RADIUS_COMPACT}
+            backing={SearchBarSurface.backingColor}
+            washColor={SearchBarSurface.washColor}
+          />
+          <Ionicons name="options-outline" size={16} color={Colors.primary} />
+        </Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, hitStyle]} pointerEvents="box-none">
           <Pressable
-            style={s.barPress}
+            style={StyleSheet.absoluteFill}
             onPress={onSearchPress}
             accessibilityRole="search"
             accessibilityLabel="ابحث في سوق ون"
             testID="smart-home-search"
-          >
-            <Animated.View style={barIconStyle}>
-              <Ionicons name="search" size={18} color={Colors.primary} style={s.searchIcon} />
-            </Animated.View>
-            <Animated.Text style={[s.placeholder, barTextStyle]} numberOfLines={1}>
-              {SEARCH_PLACEHOLDER}
-            </Animated.Text>
-            <Animated.View style={[s.filter, filterStyle]} testID="smart-home-search-filter">
-              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.iceBacking, filterStyle]} />
-              <GlassSurface
-                testID="smart-home-search-filter-glass"
-                radiusStyle={filterStyle}
-                washColor={SearchBarSurface.washColor}
-                support={glassSupport}
-              />
-              <Ionicons name="options-outline" size={16} color={Colors.primary} />
-            </Animated.View>
-          </Pressable>
-        </Animated.View>
-
-        <Animated.View style={[s.tabsRow, { top: rowTop + ROW_H }, tabsRowStyle]} pointerEvents="box-none">
-          <HeaderTabs fold={fold} onOpen={onCategoryPress} />
+          />
         </Animated.View>
       </View>
-    </Animated.View>
+
+      <Animated.View style={[s.tabsRow, { top: rowTop + ROW_H }, tabsRowStyle]} pointerEvents="box-none">
+        <HeaderTabs fold={fold} onOpen={onCategoryPress} />
+      </Animated.View>
+    </View>
   )
 })
 
@@ -268,13 +368,15 @@ function CircleButton({
   testID,
   label,
   icon,
-  glassSupport,
+  glassShown = true,
+  iconStyle,
   onPress,
 }: {
   testID: string
   label: string
   icon: React.ComponentProps<typeof Ionicons>['name']
-  glassSupport: GlassSupport
+  glassShown?: boolean
+  iconStyle?: AnimatedViewStyle
   onPress: () => void
 }) {
   return (
@@ -286,9 +388,15 @@ function CircleButton({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.circleBacking]} />
-      <GlassSurface borderRadius={TopBarTokens.buttonRadius} washColor={TopBarTokens.iceGlass} support={glassSupport} />
-      <Ionicons name={icon} size={19} color={Colors.primary} />
+      <ShowableGlass
+        shown={glassShown}
+        radius={TopBarTokens.buttonRadius}
+        backing={TopBarTokens.iceGlass}
+        washColor={TopBarTokens.iceGlass}
+      />
+      <Animated.View style={iconStyle}>
+        <Ionicons name={icon} size={19} color={Colors.primary} />
+      </Animated.View>
     </Pressable>
   )
 }
@@ -366,20 +474,6 @@ const s = StyleSheet.create({
     start: 0,
     end: 0,
     zIndex: 50,
-    shadowColor: Colors.slateHeading,
-    elevation: 3,
-  },
-  clip: {
-    flex: 1,
-    overflow: 'hidden',
-    borderBottomWidth: TopBarTokens.borderBottomWidth,
-    borderBottomColor: TopBarTokens.borderBottomColor,
-  },
-  hidden: { overflow: 'hidden' },
-  tint: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: TopBarTokens.tintOverlayColor,
-    opacity: TopBarTokens.tintOverlayOpacity,
   },
   row1: { flexDirection: 'row', alignItems: 'center', height: ROW_H, paddingHorizontal: PAD, gap: GAP },
   center: { flex: 1, height: BAR_H_COMPACT, overflow: 'hidden' },
@@ -428,27 +522,22 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     ...TopBarTokens.buttonShadow,
   },
-  circleBacking: { backgroundColor: TopBarTokens.iceGlass, borderRadius: TopBarTokens.buttonRadius },
-  iceBacking: { backgroundColor: SearchBarSurface.backingColor },
   pressed: { transform: [{ scale: 0.94 }] },
-  bar: {
-    position: 'absolute',
-    overflow: 'hidden',
-  },
-  barPress: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
+  bar: { position: 'absolute' },
+  abs: { position: 'absolute' },
+  iconBox: { width: ICON, height: ICON, alignItems: 'center', justifyContent: 'center' },
   searchIcon: { opacity: 0.8 },
+  textBox: { justifyContent: 'center' },
   placeholder: {
-    flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    lineHeight: 18,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
+  placeholderWide: { fontFamily: 'Almarai_400Regular', fontSize: 13, lineHeight: 18 },
+  placeholderShort: { fontFamily: 'Almarai_400Regular', fontSize: 12, lineHeight: 16 },
   filter: {
-    width: 28,
-    height: 28,
-    overflow: 'hidden',
+    width: FILTER,
+    height: FILTER,
     alignItems: 'center',
     justifyContent: 'center',
   },
