@@ -1,7 +1,6 @@
 import { EquipmentQueryContract } from '../../types/contracts/equipmentQuery';
+import { buildConditionParams } from '../../constants/options/conditions';
 import { toSingleString } from './routeParams';
-
-export const EQUIPMENT_USED_CONDITIONS_CSV = 'USED,LIKE_NEW,GOOD,FAIR,POOR' as const;
 
 export interface EquipmentFilterState {
   equipmentType?: string;
@@ -59,11 +58,7 @@ export function buildEquipmentQueryParams(
   }
 
   if (filters.condition) {
-    if (filters.condition.toUpperCase() === 'USED') {
-      params.conditions = EQUIPMENT_USED_CONDITIONS_CSV;
-    } else {
-      params.condition = filters.condition;
-    }
+    Object.assign(params, buildConditionParams(filters.condition));
   }
   if (filters.make) params.make = filters.make;
   if (filters.model) params.model = filters.model;

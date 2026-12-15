@@ -15,8 +15,9 @@ import { EQUIPMENT_MAKES } from '../../equipmentMakes';
 const sorted = (arr: readonly string[]) => [...arr].sort();
 
 describe('options-contract.json parity', () => {
-  // Pending PR #385 (D-551-update) adding CONVERTIBLE to src/constants/cars.ts on master.
-  it.todo('BODY_TYPES matches contract.bodyType');
+  it('BODY_TYPES matches contract.bodyType', () => {
+    expect(sorted(BODY_TYPES.map((o) => o.value))).toEqual(sorted(contract.bodyType));
+  });
 
   it('EQUIPMENT_MAKES matches contract.equipmentMake', () => {
     expect(sorted(EQUIPMENT_MAKES.map((m) => m.key))).toEqual(sorted(contract.equipmentMake));

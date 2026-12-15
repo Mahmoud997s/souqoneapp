@@ -49,6 +49,18 @@ export const KNOWN_EQUIPMENT_MAKE_KEYS: ReadonlySet<string> = new Set<string>(
   EQUIPMENT_MAKES.map((m) => m.key)
 );
 
+export const EQUIPMENT_MAKE_LABELS: Record<string, string> = Object.fromEntries(
+  EQUIPMENT_MAKES.map((m) => [m.key, m.labelAr])
+);
+
+/** Returns the Arabic label for a known contract make key, or the trimmed text for any other make. */
+export function getEquipmentMakeLabel(make?: string | null): string | undefined {
+  if (typeof make !== 'string') return undefined;
+  const trimmed = make.trim();
+  if (!trimmed) return undefined;
+  return EQUIPMENT_MAKE_LABELS[trimmed] ?? trimmed;
+}
+
 export const EQUIPMENT_MAKE_SELECT_OPTIONS: Array<{
   value: string;
   label: string;

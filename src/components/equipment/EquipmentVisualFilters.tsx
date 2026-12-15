@@ -3,7 +3,7 @@ import { View, Text, Image } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
-import { EQUIPMENT_MAKES } from '../../constants/equipmentMakes';
+import { EQUIPMENT_MAKES, type EquipmentMakeItem } from '../../constants/equipmentMakes';
 import { type ResolvedTopCity } from '../../constants/topCities';
 import { useTopCities } from '../../hooks/useTopCities';
 import {
@@ -37,9 +37,6 @@ export const EQUIPMENT_CATEGORIES_DATA: EquipmentCategoryItem[] = [
   { id: 'LIGHT_EQUIPMENT', label: 'معدات خفيفة', icon: 'tools' },
   { id: 'OTHER_EQUIPMENT', label: 'معدات أخرى', icon: 'cog' },
 ];
-
-// ─── 2. POPULAR EQUIPMENT BRANDS IN OMAN & GCC ───
-export const EQUIPMENT_POPULAR_MAKES = EQUIPMENT_MAKES;
 
 // ─── 4. PRICE RANGES (7 items -> 1 row) ───
 const PRICE_RANGES = [
@@ -137,9 +134,9 @@ export function EquipmentVisualFilters({
         id: 'makes' as const,
         label: 'أشهر الماركات',
         icon: 'ribbon-outline' as const,
-        items: EQUIPMENT_POPULAR_MAKES,
+        items: EQUIPMENT_MAKES,
         rows: 1 as const, // 8 items < 10 -> 1 row
-        getItemProps: (item: typeof EQUIPMENT_POPULAR_MAKES[number]) => {
+        getItemProps: (item: EquipmentMakeItem) => {
           const isSelected =
             selectedMake?.toLowerCase() === item.name.toLowerCase() ||
             selectedMake?.toLowerCase() === item.id.toLowerCase() ||

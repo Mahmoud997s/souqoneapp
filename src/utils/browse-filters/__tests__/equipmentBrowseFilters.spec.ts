@@ -7,7 +7,6 @@ import {
   EquipmentFilterState,
 } from '../equipmentBrowseFilters';
 import { EQUIPMENT_QUERY_ALLOW_LIST } from '../../../types/contracts/equipmentQuery';
-import { EQUIPMENT_POPULAR_MAKES } from '../../../components/equipment/EquipmentVisualFilters';
 import { EQUIPMENT_MAKES } from '../../../constants/equipmentMakes';
 
 describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
@@ -70,10 +69,9 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
       expect(newParams.conditions).toBeUndefined();
     });
 
-    it('EQUIPMENT_POPULAR_MAKES derives from EQUIPMENT_MAKES and uses canonical keys like Caterpillar (not cat)', () => {
-      expect(EQUIPMENT_POPULAR_MAKES).toBe(EQUIPMENT_MAKES);
-      expect(EQUIPMENT_POPULAR_MAKES.map((m) => m.id)).toContain('Caterpillar');
-      expect(EQUIPMENT_POPULAR_MAKES.map((m) => m.id)).not.toContain('cat');
+    it('EQUIPMENT_MAKES uses canonical keys like Caterpillar (not cat)', () => {
+      expect(EQUIPMENT_MAKES.map((m) => m.id)).toContain('Caterpillar');
+      expect(EQUIPMENT_MAKES.map((m) => m.id)).not.toContain('cat');
     });
   });
 
