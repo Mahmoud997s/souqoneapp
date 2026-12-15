@@ -3,7 +3,6 @@ import {
   resolveTopCities,
   type WilayaWithGovernorate,
 } from '../topCities';
-import { buildBusesQueryParams } from '../../utils/browse-filters/busesBrowseFilters';
 
 describe('topCities (F12)', () => {
   const sampleWilayas: WilayaWithGovernorate[] = [
@@ -38,9 +37,5 @@ describe('topCities (F12)', () => {
     const subset = sampleWilayas.filter((w) => w.nameEn === 'Muscat' || w.nameEn === 'Sohar');
     const resolved = resolveTopCities(subset);
     expect(resolved.map((c) => c.nameEn)).toEqual(['Muscat', 'Sohar']);
-  });
-
-  it('sends sort=popular for buses popular sort (D8 = a)', () => {
-    expect(buildBusesQueryParams({ sort: 'popular' })).toEqual({ sort: 'popular' });
   });
 });

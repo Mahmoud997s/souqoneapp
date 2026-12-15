@@ -10,7 +10,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBrands, useCarModels } from '../../hooks/useCars';
 import { CarBrand, CarModelItem } from '../../api/cars';
 import { getBrandLogo } from '../../constants/brandLogos';
-import { useTopCities, type ResolvedTopCity } from '../../constants/topCities';
+import { type ResolvedTopCity } from '../../constants/topCities';
+import { useTopCities } from '../../hooks/useTopCities';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
@@ -180,32 +181,36 @@ export function CarsVisualFilters({
           };
         },
       },
-      {
-        id: 'cities',
-        label: 'أهم المدن',
-        icon: 'location-outline' as const,
-        items: topCities,
-        getItemProps: (item: ResolvedTopCity) => {
-          const isSelected = selectedCity === item.name;
-          return {
-            id: item.id,
-            label: item.name,
-            isSelected,
-            icon: (
-              <View style={[visualFiltersStyles.iconBox, { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg }]}>
-                <Ionicons name={isSelected ? 'location' : 'location-outline'} size={14} color={isSelected ? Colors.white : Colors.primary} />
-              </View>
-            ),
-            onPress: () => {
-              if (isSelected) {
-                onSelectFilter('city', '', undefined);
-              } else {
-                onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
-              }
+      ...(topCities.length > 0
+        ? [
+            {
+              id: 'cities',
+              label: 'أهم المدن',
+              icon: 'location-outline' as const,
+              items: topCities,
+              getItemProps: (item: ResolvedTopCity) => {
+                const isSelected = selectedCity === item.name;
+                return {
+                  id: item.id,
+                  label: item.name,
+                  isSelected,
+                  icon: (
+                    <View style={[visualFiltersStyles.iconBox, { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg }]}>
+                      <Ionicons name={isSelected ? 'location' : 'location-outline'} size={14} color={isSelected ? Colors.white : Colors.primary} />
+                    </View>
+                  ),
+                  onPress: () => {
+                    if (isSelected) {
+                      onSelectFilter('city', '', undefined);
+                    } else {
+                      onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
+                    }
+                  },
+                };
+              },
             },
-          };
-        },
-      },
+          ]
+        : []),
       {
         id: 'prices',
         label: 'نطاقات الأسعار',

@@ -4,7 +4,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 import { getBrandLogo } from '../../constants/brandLogos';
-import { useTopCities, type ResolvedTopCity } from '../../constants/topCities';
+import { type ResolvedTopCity } from '../../constants/topCities';
+import { useTopCities } from '../../hooks/useTopCities';
 import {
   VisualFiltersBase,
   VisualFilterTab,
@@ -193,42 +194,46 @@ export function EquipmentVisualFilters({
           };
         },
       },
-      {
-        id: 'cities' as const,
-        label: 'أهم المدن',
-        icon: 'location-outline' as const,
-        items: topCities,
-        rows: 1 as const, // 8 items < 10 -> 1 row
-        getItemProps: (item: ResolvedTopCity) => {
-          const isSelected = selectedCity === item.name || selectedCity === item.id;
-          return {
-            id: item.id,
-            label: item.name,
-            isSelected,
-            icon: (
-              <View
-                style={[
-                  visualFiltersStyles.iconBox,
-                  { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg },
-                ]}
-              >
-                <Ionicons
-                  name={isSelected ? 'location' : 'location-outline'}
-                  size={14}
-                  color={isSelected ? Colors.white : Colors.primary}
-                />
-              </View>
-            ),
-            onPress: () => {
-              if (isSelected) {
-                onSelectFilter('city', '', undefined);
-              } else {
-                onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
-              }
+      ...(topCities.length > 0
+        ? [
+            {
+              id: 'cities' as const,
+              label: 'أهم المدن',
+              icon: 'location-outline' as const,
+              items: topCities,
+              rows: 1 as const, // 8 items < 10 -> 1 row
+              getItemProps: (item: ResolvedTopCity) => {
+                const isSelected = selectedCity === item.name || selectedCity === item.id;
+                return {
+                  id: item.id,
+                  label: item.name,
+                  isSelected,
+                  icon: (
+                    <View
+                      style={[
+                        visualFiltersStyles.iconBox,
+                        { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg },
+                      ]}
+                    >
+                      <Ionicons
+                        name={isSelected ? 'location' : 'location-outline'}
+                        size={14}
+                        color={isSelected ? Colors.white : Colors.primary}
+                      />
+                    </View>
+                  ),
+                  onPress: () => {
+                    if (isSelected) {
+                      onSelectFilter('city', '', undefined);
+                    } else {
+                      onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
+                    }
+                  },
+                };
+              },
             },
-          };
-        },
-      },
+          ]
+        : []),
       {
         id: 'prices' as const,
         label: 'الأسعار',
