@@ -360,11 +360,11 @@ describe('mapCarDetail', () => {
     expect(fuelSpec?.value).toBe('HYDROGEN')
   })
 
-  it('shows Arabic label كشف for CONVERTIBLE bodyType', () => {
-    const convVm = mapCarDetail({ ...baseMockCar, bodyType: 'CONVERTIBLE' })
-    const convBody = convVm.specsSections
+  it('shows Arabic label بيك أب for TRUCK bodyType', () => {
+    const truckVm = mapCarDetail({ ...baseMockCar, bodyType: 'TRUCK' })
+    const truckBody = truckVm.specsSections
       .flatMap((s) => s.items)
       .find((i) => i.key === 'bodyType')
-    expect(convBody?.value).toBe('كشف')
+    expect(truckBody?.value).toBe('بيك أب')
   })
 })

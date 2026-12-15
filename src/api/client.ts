@@ -5,6 +5,10 @@ import { Config } from '../constants/config'
 import { isProfilePhoneRequiredError, promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
 import { isTermsNotAcceptedError } from '../utils/termsAndContentErrors'
 import { logWarn } from '../utils/safeLog'
+import {
+  CLIENT_CONTRACT_HEADER,
+  CLIENT_CONTRACT_VERSION,
+} from '../constants/options/clientContract'
 
 // ── Operation-Aware Timeout Policy Constants (G4) ──────────────────────────
 export const TIMEOUT_INTERACTIVE_MS = 10000 // 10s: default GET detail/profile/auth
@@ -86,10 +90,16 @@ export function notifySessionExpiredOnce() {
 export const apiClient = axios.create({
   baseURL: Config.apiUrl,
   timeout: 60000,
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+    [CLIENT_CONTRACT_HEADER]: String(CLIENT_CONTRACT_VERSION),
+  },
 })
 
 apiClient.interceptors.request.use(async (config) => {
+  config.headers = config.headers || {}
+  config.headers[CLIENT_CONTRACT_HEADER] = String(CLIENT_CONTRACT_VERSION)
+
   // Apply smart operation timeout if unset or default 60000 and not upload
   if (!config.timeout || config.timeout === 60000) {
     config.timeout = resolveRequestTimeoutMs(config)
@@ -210,6 +220,17 @@ apiClient.interceptors.response.use(
     const status = error.response?.status
     const data = error.response?.data
     const code = data?.code
+
+    // 0. Handle 426 Upgrade Required centrally (show blocking update screen; never crash)
+    if (status === 426) {
+      try {
+        const { useClientContractStore } = require('../store/clientContractStore') as typeof import('../store/clientContractStore')
+        useClientContractStore.getState().requireUpgrade(data?.minClientContract, data?.message)
+      } catch (err) {
+        logWarn('ClientContract:RequireUpgrade', err)
+      }
+      return Promise.reject(error)
+    }
 
     // 1. Handle live session 401 with blocked/suspended codes
     if (status === 401 && (code === 'ACCOUNT_BANNED' || code === 'ACCOUNT_SUSPENDED')) {

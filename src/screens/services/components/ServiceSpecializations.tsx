@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
+import { getServiceSpecializationLabel } from '../../../constants/services'
 
 export interface ServiceSpecializationsProps {
   specializations: string[]
@@ -38,7 +39,7 @@ export function ServiceSpecializations({
               size={15}
               color={Colors.success}
             />
-            <Text style={s.specText}>{spec}</Text>
+            <Text style={s.specText}>{getServiceSpecializationLabel(spec)}</Text>
           </View>
         ))}
       </View>

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { sanitizeBusDraftForm } from '../constants/options/sanitizeDraft'
 
 export interface BusWizardData {
   busListingType: string
@@ -170,6 +171,18 @@ export const useBusWizardStore = create<BusWizardState>()(
         editListingId: state.editListingId,
         editVersion: state.editVersion,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<typeof currentState>
+        const mergedData = sanitizeBusDraftForm({
+          ...currentState.data,
+          ...(persisted.data ?? {}),
+        } as unknown as Record<string, unknown>) as unknown as BusWizardData
+        return {
+          ...currentState,
+          ...persisted,
+          data: mergedData,
+        }
+      },
     }
   )
 )

@@ -205,9 +205,9 @@ describe('Cars Browse Filter Logic & Contract', () => {
     });
   });
 
-  describe('D7 body type browse tiles and filter options', () => {
-    it('keeps CONVERTIBLE in full BODY_TYPES but excludes it from browse tiles and filter options', () => {
-      expect(ALL_CAR_BODY_TYPES.find((b) => b.value === 'CONVERTIBLE')?.label).toBe('كشف');
+  describe('body type browse tiles and filter options (contract v2)', () => {
+    it('excludes removed values from BODY_TYPES, browse tiles, and filter options', () => {
+      expect(ALL_CAR_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
       expect(BROWSE_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
       expect(BROWSE_BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
       expect(FILTER_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);

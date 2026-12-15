@@ -3,7 +3,12 @@ import { View, Switch, Text, ScrollView, Linking, Platform, ActivityIndicator } 
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { toastService } from '../../store/toastStore';
-import { SERVICE_TYPES, PROVIDER_TYPES, COMMON_SPECIALIZATIONS } from '../../constants/services';
+import {
+  SERVICE_TYPES,
+  PROVIDER_TYPES,
+  COMMON_SPECIALIZATIONS,
+  getServiceSpecializationLabel,
+} from '../../constants/services';
 import { FilterSection } from '../ui/FilterSection';
 import { DropdownSelector } from '../ui/DropdownSelector';
 import { NestedSearchableList } from '../ui/NestedSearchableList';
@@ -243,7 +248,7 @@ export function ServicesFilterBottomSheet({
                   return (
                     <FilterChip
                       key={spec}
-                      label={spec}
+                      label={getServiceSpecializationLabel(spec)}
                       isActive={isSelected}
                       onPress={() => toggleSpecialization(spec)}
                     />

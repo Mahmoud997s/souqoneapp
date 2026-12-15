@@ -2,7 +2,12 @@ import { GovernorateRef } from '../../types/location.types';
 import { PRICE_RANGES, SORT_OPTIONS, YEARS } from '../../constants/browseFilters';
 import { BROWSE_BODY_TYPES } from '../../constants/cars';
 import { BUS_TYPES } from '../../constants/buses';
-import { SERVICE_TYPES, PROVIDER_TYPES, COMMON_SPECIALIZATIONS } from '../../constants/services';
+import {
+  SERVICE_TYPES,
+  PROVIDER_TYPES,
+  COMMON_SPECIALIZATIONS,
+  getServiceSpecializationLabel,
+} from '../../constants/services';
 import { applyCarsQuickFilter, CarsFilterState } from './carsBrowseFilters';
 import { QuickFilterOption } from '../../components/filters/QuickFilterModal';
 
@@ -67,7 +72,7 @@ export const SERVICE_SORT_OPTIONS: readonly SortOptionItem[] = [
 
 const SERVICE_SPECIALIZATIONS_LIST: QuickFilterOption[] = Array.from(
   new Set(Object.values(COMMON_SPECIALIZATIONS).flat()),
-).map((spec) => ({ id: spec, label: spec }));
+).map((spec) => ({ id: spec, label: getServiceSpecializationLabel(spec) }));
 
 export interface QuickFilterDropdownData {
   title: string;
