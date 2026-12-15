@@ -126,7 +126,6 @@ export const PARTS_LISTING_TABS = [
   { id: 'ALL', label: 'الكل' },
   { id: 'ORIGINAL', label: 'أصلي وكالة' },
   { id: 'AFTERMARKET', label: 'تجاري معتمد' },
-  { id: 'SCRAP', label: 'تشليح وسكراب' },
 ];
 
 
