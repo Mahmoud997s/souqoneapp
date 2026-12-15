@@ -18,9 +18,9 @@ describe('Client contract version gate (TASK 2)', () => {
     useClientContractStore.getState().resetForTests()
   })
 
-  it('sends X-Client-Contract = 2 in apiClient default headers', () => {
-    expect(CLIENT_CONTRACT_VERSION).toBe(2)
-    expect(apiClient.defaults.headers[CLIENT_CONTRACT_HEADER]).toBe('2')
+  it('sends X-Client-Contract = 3 in apiClient default headers', () => {
+    expect(CLIENT_CONTRACT_VERSION).toBe(3)
+    expect(apiClient.defaults.headers[CLIENT_CONTRACT_HEADER]).toBe('3')
   })
 
   it('uses real TestFlight and Play Store URLs with no placeholders', () => {
@@ -31,9 +31,9 @@ describe('Client contract version gate (TASK 2)', () => {
     )
   })
 
-  it('version equal (/app/config returns 2) keeps normal app unblocked', async () => {
+  it('version equal (/app/config returns 3) keeps normal app unblocked', async () => {
     jest.spyOn(apiClient, 'get').mockResolvedValueOnce({
-      data: { minClientContract: 2 },
+      data: { minClientContract: 3 },
     } as never)
 
     const ok = await checkClientContractConfig()
@@ -41,9 +41,9 @@ describe('Client contract version gate (TASK 2)', () => {
     expect(useClientContractStore.getState().upgradeRequired).toBe(false)
   })
 
-  it('version below (/app/config returns 3) triggers blocking update screen', async () => {
+  it('version below (/app/config returns 4) triggers blocking update screen', async () => {
     jest.spyOn(apiClient, 'get').mockResolvedValueOnce({
-      data: { minClientContract: 3 },
+      data: { minClientContract: 4 },
     } as never)
 
     const ok = await checkClientContractConfig()
@@ -72,7 +72,7 @@ describe('Client contract version gate (TASK 2)', () => {
           statusCode: 426,
           code: 'CLIENT_UPGRADE_REQUIRED',
           message: CLIENT_CONTRACT_UPGRADE_MESSAGE,
-          minClientContract: 3,
+          minClientContract: 4,
         },
       },
     }
@@ -84,14 +84,14 @@ describe('Client contract version gate (TASK 2)', () => {
     ).rejects.toBe(error426)
 
     expect(useClientContractStore.getState().upgradeRequired).toBe(true)
-    expect(useClientContractStore.getState().minClientContract).toBe(3)
+    expect(useClientContractStore.getState().minClientContract).toBe(4)
   })
 
   it('/app/config unreachable does NOT block app and retries cleanly on next check', async () => {
     const getSpy = jest
       .spyOn(apiClient, 'get')
       .mockRejectedValueOnce(new Error('Network Error'))
-      .mockResolvedValueOnce({ data: { minClientContract: 2 } } as never)
+      .mockResolvedValueOnce({ data: { minClientContract: 3 } } as never)
 
     const first = await checkClientContractConfig()
     expect(first).toBe(true)

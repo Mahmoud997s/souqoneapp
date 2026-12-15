@@ -21,14 +21,14 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
 
     it('maps vertical classifications and location IDs as strings', () => {
       const filters: BusBrowseFilters = {
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
         busType: 'COASTER',
         make: 'Toyota',
         governorateId: 1,
         wilayaId: 102,
       };
       const params = buildBusesQueryParams(filters);
-      expect(params.busListingType).toBe('BUS_RENT');
+      expect(params.dealType).toBe('RENTAL');
       expect(params.busType).toBe('COASTER');
       expect(params.make).toBe('Toyota');
       expect(params.governorateId).toBe('1');
@@ -120,7 +120,7 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
   describe('Contract Verification', () => {
     it('emits ONLY keys defined in BUSES_QUERY_ALLOW_LIST', () => {
       const filters: BusBrowseFilters = {
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
         busType: 'MICROBUS',
         make: 'Mercedes',
         governorateId: 3,
@@ -159,7 +159,7 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
         condition: 'USED',
         featured: 'true',
       });
-      expect(parsed.busListingType).toBe('BUS_RENT');
+      expect(parsed.dealType).toBe('RENTAL');
       expect(parsed.condition).toBe('USED');
       expect(parsed.isPremium).toBe(true);
     });
@@ -170,7 +170,7 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
         condition: ['USED', 'NEW'] as unknown as string,
         governorateId: ['2', '3'] as unknown as string,
       });
-      expect(parsed.busListingType).toBe('BUS_RENT');
+      expect(parsed.dealType).toBe('RENTAL');
       expect(parsed.condition).toBe('USED');
       expect(parsed.governorateId).toBe(2);
 
@@ -180,10 +180,10 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
       expect(emptyFirstGov.governorateId).toBeUndefined();
 
       const merged = mergeBusesRouteParams({}, {
-        busListingType: ['', 'BUS_SALE', 'BUS_RENT'] as unknown as string,
+        dealType: ['', 'SALE', 'RENTAL'] as unknown as string,
         wilayaId: ['105', '106'] as unknown as string,
       });
-      expect(merged.busListingType).toBe('BUS_SALE');
+      expect(merged.dealType).toBe('SALE');
       expect(merged.wilayaId).toBe(105);
     });
 

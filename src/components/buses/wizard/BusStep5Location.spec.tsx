@@ -62,7 +62,8 @@ jest.mock('../../ui/MapLocationPicker', () => {
 })
 
 const baseMockData: BusWizardData = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'MINI_BUS',
   make: 'Toyota',
   model: 'Coaster',

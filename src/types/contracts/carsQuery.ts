@@ -23,7 +23,7 @@ export interface CarsQuery {
   governorateId?: number;
   wilayaId?: number;
   status?: string;
-  listingType?: string;
+  dealType?: string;
   sortBy?: string;
   sortOrder?: string;
   sellerId?: string;
@@ -52,7 +52,7 @@ export const CARS_QUERY_ALLOWED_KEYS: readonly string[] = [
   'governorateId',
   'wilayaId',
   'status',
-  'listingType',
+  'dealType',
   'sortBy',
   'sortOrder',
   'sellerId',

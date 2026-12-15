@@ -5,7 +5,7 @@ import { toSingleString } from './routeParams';
 export interface EquipmentFilterState {
   equipmentType?: string;
   categoryId?: string;
-  listingType?: string;
+  dealType?: string;
   governorateId?: number;
   wilayaId?: number;
   governorate?: string;
@@ -45,7 +45,7 @@ export function buildEquipmentQueryParams(
   }
 
   if (filters.equipmentType) params.equipmentType = filters.equipmentType;
-  if (filters.listingType) params.listingType = filters.listingType;
+  if (filters.dealType) params.dealType = filters.dealType;
 
   if (filters.governorateId !== undefined && filters.governorateId !== null) {
     const govNum = Number(filters.governorateId);
@@ -160,15 +160,15 @@ export function parseEquipmentInitialFilters(
   if (t === 'used') {
     initial.condition = 'USED';
     initial.conditionId = 'USED';
-    initial.listingType = 'EQUIPMENT_SALE';
+    initial.dealType = 'SALE';
   } else if (t === 'new') {
     initial.condition = 'NEW';
     initial.conditionId = 'NEW';
-    initial.listingType = 'EQUIPMENT_SALE';
+    initial.dealType = 'SALE';
   } else if (t === 'rental' || t === 'rent') {
-    initial.listingType = 'EQUIPMENT_RENT';
+    initial.dealType = 'RENTAL';
   } else if (t === 'sale') {
-    initial.listingType = 'EQUIPMENT_SALE';
+    initial.dealType = 'SALE';
   }
 
   const eqType = toSingleString(params.equipmentType);
@@ -200,15 +200,15 @@ export function mergeEquipmentRouteParams(
   if (t === 'used') {
     next.condition = 'USED';
     next.conditionId = 'USED';
-    next.listingType = 'EQUIPMENT_SALE';
+    next.dealType = 'SALE';
   } else if (t === 'new') {
     next.condition = 'NEW';
     next.conditionId = 'NEW';
-    next.listingType = 'EQUIPMENT_SALE';
+    next.dealType = 'SALE';
   } else if (t === 'rental' || t === 'rent') {
-    next.listingType = 'EQUIPMENT_RENT';
+    next.dealType = 'RENTAL';
   } else if (t === 'sale') {
-    next.listingType = 'EQUIPMENT_SALE';
+    next.dealType = 'SALE';
   }
 
   if (params.equipmentType !== undefined) {

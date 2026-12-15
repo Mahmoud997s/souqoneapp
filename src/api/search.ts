@@ -16,7 +16,7 @@ export interface SearchParams {
   maxPrice?: number
   condition?: string
   make?: string
-  listingType?: string
+  dealType?: string
   sortBy?: SortBy
   page?: number
   limit?: number

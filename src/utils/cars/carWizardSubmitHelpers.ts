@@ -4,7 +4,7 @@ import { validateCarStep } from '../../hooks/useCarValidation'
 export interface CarBackendPayload {
   title: string
   description: string
-  listingType: 'SALE' | 'RENTAL' | 'WANTED'
+  dealType: 'SALE' | 'RENTAL' | 'WANTED'
   condition?: 'USED' | 'NEW' | 'LIKE_NEW'
   year?: number
   mileage?: number
@@ -43,7 +43,7 @@ export interface CarBackendPayload {
 }
 
 export function extractImageUrlsFromCarFormData(
-  existingImages?: Array<string | { url?: string; uri?: string; id?: string } | any>
+  existingImages?: Array<string | { url?: string; uri?: string; id?: string }>
 ): string[] {
   if (!Array.isArray(existingImages) || existingImages.length === 0) {
     return []
@@ -75,7 +75,7 @@ export function validateAllCarStepsBeforeSubmit(
   // Image validation for non-WANTED listings
   const hasNewImages = Array.isArray(formData.images) && formData.images.length > 0
   const hasExistingImages = Array.isArray(formData.existingImages) && formData.existingImages.length > 0
-  if (formData.listingType !== 'WANTED' && !hasNewImages && !hasExistingImages) {
+  if (formData.dealType !== 'WANTED' && !hasNewImages && !hasExistingImages) {
     return {
       isValid: false,
       invalidStep: 2,
@@ -97,7 +97,7 @@ export function buildCarListingPayload(
   const payload: CarBackendPayload = {
     title: formData.title.trim(),
     description: formData.description.trim(),
-    listingType: (formData.listingType as 'SALE' | 'RENTAL' | 'WANTED') || 'SALE',
+    dealType: (formData.dealType as 'SALE' | 'RENTAL' | 'WANTED') || 'SALE',
     condition: (formData.condition as 'USED' | 'NEW' | 'LIKE_NEW') || undefined,
 
     year: formData.year ? Number(formData.year) : undefined,
@@ -147,13 +147,13 @@ export function buildCarListingPayload(
       : { images: finalImageUrls.length > 0 ? finalImageUrls : undefined }),
   }
 
-  if (formData.listingType === 'SALE') {
+  if (formData.dealType === 'SALE') {
     payload.price = formData.price
       ? isNaN(Number(formData.price))
         ? undefined
         : Number(formData.price)
       : undefined
-  } else if (formData.listingType === 'RENTAL') {
+  } else if (formData.dealType === 'RENTAL') {
     payload.price = 0 // Required by backend even for rentals
     payload.dailyPrice = formData.dailyPrice
       ? isNaN(Number(formData.dailyPrice))
@@ -184,7 +184,7 @@ export function buildCarListingPayload(
     payload.cancellationPolicy = formData.cancellationPolicy || undefined
     payload.deliveryAvailable = formData.deliveryAvailable
     payload.insuranceIncluded = formData.insuranceIncluded
-  } else if (formData.listingType === 'WANTED') {
+  } else if (formData.dealType === 'WANTED') {
     payload.price = formData.price
       ? isNaN(Number(formData.price))
         ? 0

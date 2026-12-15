@@ -77,6 +77,7 @@ import {
 } from '../../components/listing-detail/OwnerManageBar'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SpecsSections } from '../../components/listing-detail/SpecsSections'
+import { getDealTypeLabel } from '../../constants/options/dealType'
 import { BusContractSection } from '../../components/buses/detail/BusContractSection'
 import { DetailLocationMap } from '../../components/listing-detail/DetailLocationMap'
 import { SimilarListingsGrid } from '../../components/listing-detail/SimilarListingsGrid'
@@ -96,8 +97,8 @@ const DUMMY_VM: BusDetailViewModel = {
   status: 'ACTIVE',
   title: '',
   description: '',
-  listingType: 'SALE',
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busTypeLabel: '',
   price: {
     amount: 0,
@@ -105,7 +106,7 @@ const DUMMY_VM: BusDetailViewModel = {
     currency: 'ر.ع',
     fullPriceLabel: '0 ر.ع',
     isNegotiable: false,
-    listingType: 'BUS_SALE',
+    dealType: 'SALE',
   },
   images: [],
   location: { fullLocationText: '', hasCoordinates: false },
@@ -327,12 +328,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
     )
   }
 
-  const kindLabel =
-    vm.busListingType === 'BUS_SALE'
-      ? 'للبيع'
-      : vm.busListingType === 'BUS_RENT'
-      ? 'للإيجار'
-      : 'بيع مع عقد'
+  const kindLabel = getDealTypeLabel(vm.dealType, vm.hasContract)
 
   return (
     <View style={s.rootContainer}>
@@ -444,7 +440,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
           <BusContractSection
             contract={vm.contract}
             price={vm.price}
-            busListingType={vm.busListingType}
+            dealType={vm.dealType}
             onRequireLogin={handleRequireLogin}
           />
         </Animated.View>

@@ -1,7 +1,8 @@
 import contract from './options/options-contract.json'
+import { getDealTypeOptions } from './options/dealType'
 
 const contractLabels: {
-  listingType: Record<string, string>
+  dealType: Record<string, string>
   fuelType: Record<string, string>
   transmission: Record<string, string>
   bodyType: Record<string, string>
@@ -11,10 +12,7 @@ const contractLabels: {
 
 export const MAX_CAR_IMAGES = 20
 
-export const CAR_LISTING_TYPES = contract.listingType.map((value) => ({
-  value,
-  label: contractLabels.listingType[value] ?? value,
-}))
+export const CAR_LISTING_TYPES = getDealTypeOptions('cars')
 
 export const FUEL_TYPES = contract.fuelType.map((value) => ({
   value,

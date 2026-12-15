@@ -73,7 +73,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
     const carRes = await render(
       <CarStep5Review
         formData={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           brandName: 'تويوتا',
           modelName: 'كامري',
           year: '2022',
@@ -95,7 +95,8 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
     const busRes = await render(
       <BusStep6Review
         data={{
-          busListingType: 'BUS_SALE_WITH_CONTRACT',
+          dealType: 'SALE',
+          hasContract: true,
           busType: 'COASTER',
           make: 'Toyota',
           model: 'Coaster',
@@ -118,7 +119,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
         onEditStep={jest.fn()}
       />
     )
-    expect(busRes.getByText('بيع مع عقد')).toBeTruthy()
+    expect(busRes.getByText('بيع مع عقد تشغيل')).toBeTruthy()
 
     const svcRes = await render(
       <ServiceStep6Review

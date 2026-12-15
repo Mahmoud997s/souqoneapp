@@ -1,6 +1,7 @@
 import type { Ionicons } from '@expo/vector-icons'
 import { OMAN_GOVERNORATES_INDEXED } from '../../constants/locations'
 import { searchConditionLabel } from './searchConditions'
+import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import {
   ALL_SEARCH_TAB_ID,
   SEARCH_TYPES,
@@ -16,7 +17,7 @@ export type SearchChipKey =
   | 'minPrice'
   | 'maxPrice'
   | 'condition'
-  | 'listingType'
+  | 'dealType'
 
 export interface SearchActiveChip {
   key: SearchChipKey
@@ -29,28 +30,18 @@ export interface SearchActiveCriteria {
   minPrice?: number
   maxPrice?: number
   condition?: string
-  listingType?: string
+  dealType?: string
   governorateId?: number
   wilayaId?: number
   wilayaName?: string
 }
 
-const LISTING_TYPE_LABELS: Record<string, string> = {
-  SALE: 'بيع',
-  RENTAL: 'إيجار',
-}
-
-/**
- * The ONE list of active search filters (D-451 §1, D-453 §5). SearchActiveFiltersBar renders these chips
- * and the header filter badge shows `chips.length`, so the two numbers cannot drift apart.
- * The search text is not a filter and never produces a chip.
- */
 export function buildSearchActiveChips({
   category,
   minPrice,
   maxPrice,
   condition,
-  listingType,
+  dealType,
   governorateId,
   wilayaId,
   wilayaName,
@@ -87,8 +78,8 @@ export function buildSearchActiveChips({
   if (conditionLabel) {
     chips.push({ key: 'condition', label: `الحالة: ${conditionLabel}` })
   }
-  if (listingType && listingType !== 'ALL' && supportsSearchFilter(category, 'listingType')) {
-    chips.push({ key: 'listingType', label: LISTING_TYPE_LABELS[listingType] || listingType })
+  if (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'listingType')) {
+    chips.push({ key: 'dealType', label: DEAL_TYPE_LABELS[dealType] || dealType })
   }
 
   return chips

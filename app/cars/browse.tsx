@@ -401,19 +401,19 @@ export default function CarsBrowseScreen() {
       <CollapsibleSubHeader>
         <ListingTabs 
           tabs={LISTING_TYPES}
-          activeTabId={filters.listingType}
+          activeTabId={filters.dealType}
           onChangeTab={(id) => {
-            if (id === filters.listingType) {
+            if (id === filters.dealType) {
               const newFilters = { ...filters };
-              delete newFilters.listingType;
+              delete newFilters.dealType;
               setFilters(newFilters);
             } else {
-              setFilters({ ...filters, listingType: id });
+              setFilters({ ...filters, dealType: id });
             }
           }}
           onClearTab={() => {
             const newFilters = { ...filters };
-            delete newFilters.listingType;
+            delete newFilters.dealType;
             setFilters(newFilters);
           }}
           glassSupport={glassSupport}

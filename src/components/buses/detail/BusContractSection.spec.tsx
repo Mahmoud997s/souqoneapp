@@ -69,7 +69,7 @@ describe('BusContractSection (Variant C)', () => {
     currency: 'ر.ع',
     fullPriceLabel: '20,000 ر.ع',
     isNegotiable: false,
-    listingType: 'BUS_SALE_WITH_CONTRACT',
+    dealType: 'SALE',
   }
 
   beforeEach(() => {
@@ -83,7 +83,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={contract}
           price={defaultPrice}
-          busListingType="BUS_SALE"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -103,7 +103,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={lockedContract}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -126,7 +126,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={lockedContract}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -153,7 +153,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={visibleContract}
           price={defaultPrice} // 20,000 OMR
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -210,7 +210,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={visibleContract}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -224,8 +224,8 @@ describe('BusContractSection (Variant C)', () => {
       await render(
         <BusContractSection
           contract={visibleContract}
-          price={{ ...defaultPrice, listingType: 'BUS_RENT' }}
-          busListingType="BUS_RENT"
+          price={{ ...defaultPrice, dealType: 'RENTAL' }}
+          dealType="RENTAL"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -248,7 +248,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={contractWithoutDates}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -263,7 +263,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={visibleContract}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -381,7 +381,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={visibleContract}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -399,7 +399,7 @@ describe('BusContractSection (Variant C)', () => {
         <BusContractSection
           contract={lockedContract}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={mockLogin}
           now={refNow}
         />
@@ -430,7 +430,7 @@ describe('BusContractSection (Variant C)', () => {
             currency: 'ر.ع',
             fullPriceLabel: '25,000 ر.ع',
             isNegotiable: true,
-            listingType: 'RENTAL',
+            dealType: 'RENTAL',
             dailyRate: { amount: 45, formatted: '45', label: '45 ر.ع / يوم' },
             monthlyRate: { amount: 650, formatted: '650', label: '650 ر.ع / شهر' },
           }}
@@ -452,7 +452,7 @@ describe('BusContractSection (Variant C)', () => {
             currency: 'ر.ع',
             fullPriceLabel: '25,000 ر.ع',
             isNegotiable: true,
-            listingType: 'SALE',
+            dealType: 'SALE',
           }}
           locationText="مسقط، السيب"
           postedAtLabel="منذ ساعتين"

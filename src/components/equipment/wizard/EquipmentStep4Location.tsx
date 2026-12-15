@@ -21,9 +21,9 @@ export function EquipmentStep4Location({
 }: EquipmentStep4Props) {
   const [mapVisible, setMapVisible] = useState(false)
 
-  const isSale = formData.listingType === 'EQUIPMENT_SALE'
-  const isRent = formData.listingType === 'EQUIPMENT_RENT'
-  const isWanted = formData.listingType === 'EQUIPMENT_WANTED'
+  const isSale = formData.dealType === 'SALE'
+  const isRent = formData.dealType === 'RENTAL'
+  const isWanted = formData.dealType === 'WANTED'
 
   const hasCoords = formData.latitude != null && formData.longitude != null
 

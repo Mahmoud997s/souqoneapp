@@ -15,7 +15,7 @@ jest.mock('../../components/ui/ListingCardBase', () => ({
 type Row = Record<string, unknown>
 
 const rental = (o: Row): Row => ({
-  id: 'e1', title: 'حفار كاتربيلر', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_RENT', images: [], ...o,
+  id: 'e1', title: 'حفار كاتربيلر', price: 0, currency: 'OMR', dealType: 'RENTAL', images: [], ...o,
 })
 
 async function priceLabel(item: unknown): Promise<string> {
@@ -38,7 +38,7 @@ describe('equipment rental with a monthly price only', () => {
   })
 
   it('the legacy RENTAL type reads the monthly price too', () => {
-    const card = mapEquipmentToCard(rental({ listingType: 'RENTAL', monthlyPrice: 450 }))
+    const card = mapEquipmentToCard(rental({ dealType: 'RENTAL', monthlyPrice: 450 }))
     expect(card.price).toBe(450)
     expect(card.priceLabel).toBe('شهر')
   })
@@ -56,13 +56,13 @@ describe('equipment rental with a monthly price only', () => {
   })
 
   it('a sale never reads the monthly price', () => {
-    const card = mapEquipmentToCard(rental({ listingType: 'EQUIPMENT_SALE', monthlyPrice: 450 }))
+    const card = mapEquipmentToCard(rental({ dealType: 'SALE', monthlyPrice: 450 }))
     expect(card.price).toBeUndefined()
     expect(card.priceText).toBe('تواصل للسعر')
   })
 
   it('a wanted request keeps its budget and ignores the monthly price', () => {
-    const card = mapEquipmentToCard(rental({ listingType: 'EQUIPMENT_WANTED', monthlyPrice: 450 }))
+    const card = mapEquipmentToCard(rental({ dealType: 'WANTED', monthlyPrice: 450 }))
     expect(card.priceLabel).toBeUndefined()
     expect(card.price).toBeUndefined()
   })

@@ -32,7 +32,8 @@ describe('busWizardStore', () => {
       modelId: 'mod-coaster-2',
       price: '15000',
       currency: 'OMR',
-      busListingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
+      hasContract: true,
       busType: 'COASTER',
       contractType: 'SCHOOL',
       contractClient: 'مدرسة مسقط الدولية',
@@ -53,7 +54,8 @@ describe('busWizardStore', () => {
     expect(state.data.modelId).toBe('mod-coaster-2');
     expect(state.data.price).toBe('15000');
     expect(state.data.currency).toBe('OMR');
-    expect(state.data.busListingType).toBe('BUS_SALE_WITH_CONTRACT');
+    expect(state.data.dealType).toBe('SALE');
+    expect(state.data.hasContract).toBe(true);
     expect(state.data.busType).toBe('COASTER');
     expect(state.data.contractType).toBe('SCHOOL');
     expect(state.data.contractClient).toBe('مدرسة مسقط الدولية');

@@ -14,7 +14,7 @@ import {
 const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'title',
   'description',
-  'listingType',
+  'dealType',
   'condition',
   'year',
   'price',
@@ -107,8 +107,8 @@ describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
     expect(rentalField).toBeDefined()
     expect(rentalField?.visibleWhen).toBeDefined()
 
-    const saleRaw = { listingType: 'SALE' } as CarDetailApi
-    const rentalRaw = { listingType: 'RENTAL' } as CarDetailApi
+    const saleRaw = { dealType: 'SALE' } as CarDetailApi
+    const rentalRaw = { dealType: 'RENTAL' } as CarDetailApi
 
     expect(rentalField?.visibleWhen!(saleRaw)).toBe(false)
     expect(rentalField?.visibleWhen!(rentalRaw)).toBe(true)

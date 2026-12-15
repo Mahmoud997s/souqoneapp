@@ -8,36 +8,15 @@ import { AppInput } from '../../ui/AppInput'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { CarFormData, CarStep1Props } from '../../../types/carForm.types'
+import { CAR_LISTING_TYPES } from '../../../constants/cars'
 
 export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props) {
-  // Enhanced listing types with icons and descriptions
-  const enrichedTypes = [
-    {
-      key: 'SALE',
-      label: 'للبيع',
-      icon: 'car-outline',
-      desc: 'عرض سيارتك للبيع للباحثين عن شراء سيارات',
-    },
-    {
-      key: 'RENTAL',
-      label: 'للإيجار',
-      icon: 'car-key',
-      desc: 'تأجير سيارتك يومياً أو شهرياً',
-    },
-    {
-      key: 'WANTED',
-      label: 'مطلوب',
-      icon: 'magnify',
-      desc: 'البحث عن سيارة معينة لشرائها',
-    },
-  ]
-
   const listingTypeOptions = useMemo(
     () =>
-      enrichedTypes.map((lt) => ({
-        value: lt.key,
+      CAR_LISTING_TYPES.map((lt) => ({
+        value: lt.value,
         label: lt.label,
-        testID: `listing-type-${lt.key}`,
+        testID: `listing-type-${lt.value}`,
       })),
     []
   )
@@ -60,11 +39,11 @@ export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props)
         <WizardSelectField
           glass
           testID="car-listing-type-select"
-          value={formData.listingType}
+          value={formData.dealType}
           placeholder="اختر نوع الإعلان"
           options={listingTypeOptions}
-          error={errors.listingType}
-          onSelect={(val) => onUpdateField('listingType', val as CarFormData['listingType'])}
+          error={errors.dealType}
+          onSelect={(val) => onUpdateField('dealType', val as CarFormData['dealType'])}
         />
       </WizardCard>
 

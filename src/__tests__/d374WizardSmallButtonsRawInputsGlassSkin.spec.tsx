@@ -56,7 +56,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const view = await render(
       <CarStep3Details
         formData={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           features: [],
         } as any}
         errors={{}}
@@ -108,7 +108,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const onAddEmpty = jest.fn()
     const emptyView = await render(
       <EquipmentStep3Details
-        formData={{ listingType: 'EQUIPMENT_SALE', features: [] } as any}
+        formData={{ dealType: 'SALE', features: [] } as any}
         errors={{}}
         customFeatureInput="   "
         onChangeCustomFeatureInput={jest.fn()}
@@ -134,7 +134,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const onAddFilled = jest.fn()
     const filledView = await render(
       <EquipmentStep3Details
-        formData={{ listingType: 'EQUIPMENT_SALE', features: [] } as any}
+        formData={{ dealType: 'SALE', features: [] } as any}
         errors={{}}
         customFeatureInput="بوم طويل"
         onChangeCustomFeatureInput={jest.fn()}
@@ -160,7 +160,8 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const view = await render(
       <BusStep3Details
         data={{
-          busListingType: 'BUS_SALE',
+          dealType: 'SALE',
+          hasContract: false,
           busType: 'COASTER',
           make: '',
           model: '',

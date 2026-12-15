@@ -55,7 +55,7 @@ describe('useCarDetail', () => {
     status: 'ACTIVE',
     title: 'لكزس LX600 VIP 2023',
     description: 'سيارة بحالة الوكالة فل كامل صيانة دورية',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'USED',
     price: 48000,
     currency: 'OMR',

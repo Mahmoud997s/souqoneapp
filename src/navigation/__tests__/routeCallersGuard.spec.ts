@@ -204,7 +204,7 @@ describe('D-346 route caller guards & edit identity', () => {
     expect(partState).toMatchObject({
       editMode: true,
       editListingId: 'part-frozen-1',
-      listingType: 'SPARE_PART_SALE',
+      dealType: 'SALE',
       title: 'فلتر هواء أصلي',
       description: 'مناسب لكامري 2020-2024',
       partCategory: 'ENGINE',

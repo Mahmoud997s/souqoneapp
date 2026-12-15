@@ -13,7 +13,7 @@ const mockBaseEquipment: EquipmentDetailApi = {
   slug: 'komatsu-2021',
   description: 'حفار كوماتسو بحالة جيدة جداً',
   equipmentType: 'EXCAVATOR',
-  listingType: 'EQUIPMENT_SALE',
+  dealType: 'SALE',
   price: 25000,
   currency: 'OMR',
   features: [],

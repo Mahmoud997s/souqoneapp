@@ -37,11 +37,11 @@ export function parseCarsFiltersFromParams(params: CarsRouteParams): CarsFilterS
   } else if (t === 'new') {
     initialFilters.condition = 'NEW';
   } else if (t === 'wanted') {
-    initialFilters.listingType = 'WANTED';
+    initialFilters.dealType = 'WANTED';
   } else if (t === 'rental' || t === 'rent') {
-    initialFilters.listingType = 'RENTAL';
+    initialFilters.dealType = 'RENTAL';
   } else if (t === 'sale') {
-    initialFilters.listingType = 'SALE';
+    initialFilters.dealType = 'SALE';
   }
 
   const cond = toSingleString(params.condition);

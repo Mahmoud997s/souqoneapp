@@ -170,7 +170,7 @@ function createBaseEquipmentForm(overrides: Partial<EquipmentFormData> = {}): Eq
     title: 'حفار كاتربيلر 320',
     description: 'حفار بحالة ممتازة وجاهز للعمل الفوري',
     equipmentType: 'EXCAVATOR',
-    listingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
     make: 'Caterpillar',
     model: '320D',
     year: '2021',
@@ -292,8 +292,8 @@ describe('D-296 Equipment & Operators Strict Type Safety & Behavioral Parity', (
     )
 
     await fireEvent.press(getByTestId('equipment-listing-type-select'))
-    await fireEvent.press(getByText('معدة للإيجار'))
-    expect(onUpdateField).toHaveBeenCalledWith('listingType', 'EQUIPMENT_RENT')
+    await fireEvent.press(getByText('للإيجار'))
+    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL')
 
     await fireEvent.press(getByTestId('equipment-category-select'))
     await fireEvent.press(getByText('رافعة / كرين'))

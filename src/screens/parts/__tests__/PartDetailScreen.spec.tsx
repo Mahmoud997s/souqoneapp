@@ -155,7 +155,7 @@ function makeSamplePartVm(overrides?: Partial<PartDetailViewModel>): PartDetailV
     status: 'ACTIVE',
     title: 'سفايف تويوتا كامري أصلية',
     description: 'سفايف جديدة ممتازة بحالة الوكالة',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'NEW',
     conditionLabel: 'جديد',
     partCategory: 'BRAKES',
@@ -182,7 +182,7 @@ function makeSamplePartVm(overrides?: Partial<PartDetailViewModel>): PartDetailV
       currency: 'ر.ع',
       fullPriceLabel: '45 ر.ع',
       isNegotiable: true,
-      listingType: 'SALE',
+      dealType: 'SALE',
     },
     images: [
       { id: 'img-1', url: 'https://cdn.example.com/part1.jpg', order: 0, isPrimary: true },

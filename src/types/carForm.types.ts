@@ -1,7 +1,7 @@
 export type CarFormField =
   | 'title'
   | 'description'
-  | 'listingType'
+  | 'dealType'
   | 'condition'
   | 'year'
   | 'price'
@@ -51,7 +51,7 @@ export type CarFormField =
 export interface CarFormData {
   title: string
   description: string
-  listingType: string // 'SALE' | 'RENTAL' | 'WANTED'
+  dealType: string // 'SALE' | 'RENTAL' | 'WANTED'
   condition: string // 'NEW' | 'USED'
 
   year: string

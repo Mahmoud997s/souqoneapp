@@ -13,7 +13,7 @@ jest.mock('@expo/vector-icons', () => ({
 }))
 
 const BASE_FORM = {
-  listingType: 'EQUIPMENT_SALE',
+  dealType: 'SALE',
   equipmentType: 'CRANE',
   title: '',
   description: '',
@@ -39,7 +39,7 @@ describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
       expect.objectContaining({ expanded: false })
     )
 
-    expect(getByText('معدة للبيع')).toBeTruthy()
+    expect(getByText('للبيع')).toBeTruthy()
     expect(getByText('رافعة / كرين')).toBeTruthy()
   })
 
@@ -54,9 +54,9 @@ describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
     )
 
     await fireEvent.press(getByTestId('equipment-listing-type-select'))
-    await fireEvent.press(getByTestId('listing-type-EQUIPMENT_RENT'))
+    await fireEvent.press(getByTestId('listing-type-RENTAL'))
 
-    expect(onUpdateField).toHaveBeenCalledWith('listingType', 'EQUIPMENT_RENT')
+    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL')
   })
 
   it('expands equipmentType with the 5 Arabic group headers and updates equipmentType', async () => {

@@ -146,7 +146,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
       const refetchRent = jest.fn()
 
       mockedUseCarListings.mockImplementation((params: any) => {
-        if (params?.listingType === 'SALE') {
+        if (params?.dealType === 'SALE') {
           return {
             data: [],
             isLoading: false,
@@ -157,7 +157,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
             isRefetching: false,
           } as any
         }
-        if (params?.listingType === 'RENTAL') {
+        if (params?.dealType === 'RENTAL') {
           return {
             data: [{ id: 'rent-1', title: 'تاهو للإيجار', images: [] }],
             isLoading: false,

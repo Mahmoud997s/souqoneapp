@@ -83,7 +83,7 @@ function mapSeller(seller: CarDetailApiSeller): SellerView {
  */
 function mapPrice(raw: CarDetailApi): PriceView {
   const currency = currencySymbol(raw.currency)
-  const listingType = raw.listingType || 'SALE'
+  const dealType = raw.dealType || 'SALE'
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
   let amount = parseDecimal(raw.price) ?? 0
@@ -111,7 +111,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
 
   let fullPriceLabel = formatPriceAmount(amount, currency)
 
-  if (listingType === 'RENTAL') {
+  if (dealType === 'RENTAL') {
     caption = 'للإيجار'
     if (dailyRate) {
       amount = dailyRate.amount
@@ -120,7 +120,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
       amount = monthlyRate.amount
       fullPriceLabel = monthlyRate.label
     }
-  } else if (listingType === 'WANTED') {
+  } else if (dealType === 'WANTED') {
     caption = 'الميزانية المتوقعة'
   }
 
@@ -134,7 +134,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
     currency,
     fullPriceLabel,
     isNegotiable,
-    listingType,
+    dealType,
     caption,
     dailyRate,
     monthlyRate,
@@ -146,7 +146,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
  */
 function mapRentalTerms(raw: CarDetailApi, currency: string): RentalTermsView | undefined {
   const isRental =
-    raw.listingType === 'RENTAL' ||
+    raw.dealType === 'RENTAL' ||
     parseDecimal(raw.dailyPrice) !== undefined ||
     parseDecimal(raw.monthlyPrice) !== undefined
 
@@ -271,7 +271,7 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
     status: raw.status,
     title: raw.title || '',
     description: raw.description || '',
-    listingType: raw.listingType || 'SALE',
+    dealType: raw.dealType || 'SALE',
     condition: raw.condition || undefined,
     conditionLabel,
     price,

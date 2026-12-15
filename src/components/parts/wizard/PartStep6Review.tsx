@@ -28,6 +28,8 @@ import {
 } from '../../../constants/parts'
 import { resolveMakes } from '../../../utils/partMakes'
 
+import { getDealTypeLabel } from '../../../constants/options/dealType'
+
 const VEHICLE_TYPE_LABELS: Record<string, string> = {
   CAR: 'سيارات',
   BUS: 'باصات',
@@ -35,8 +37,8 @@ const VEHICLE_TYPE_LABELS: Record<string, string> = {
 }
 
 export function PartStep6Review({ formData, onEditStep, brands = [] }: PartStep6Props) {
-  const isSale = formData.listingType === 'SPARE_PART_SALE'
-  const isWanted = formData.listingType === 'SPARE_PART_WANTED'
+  const isSale = formData.dealType === 'SALE'
+  const isWanted = formData.dealType === 'WANTED'
 
   const locationText =
     formData.governorateNameAr && formData.wilayaNameAr
@@ -156,7 +158,7 @@ export function PartStep6Review({ formData, onEditStep, brands = [] }: PartStep6
             <Text style={s.label}>نوع الإعلان</Text>
             <View style={[s.badge, isSale ? s.badgeSale : s.badgeWanted]}>
               <Text style={[s.badgeTxt, isSale ? s.badgeTxtSale : s.badgeTxtWanted]}>
-                {isSale ? 'للبيع' : isWanted ? 'مطلوب' : formData.listingType || '—'}
+                {formData.dealType ? getDealTypeLabel(formData.dealType) : '—'}
               </Text>
             </View>
           </View>

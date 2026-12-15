@@ -56,8 +56,8 @@ export function useOwnerActions(vm: CarDetailViewModel): UseOwnerActionsResult {
   const busy = busyAction !== null || deleteMutation.isPending || statusMutation.isPending
 
   const actions = useMemo<OwnerAction[]>(
-    () => buildCarOwnerActions(vm.status, vm.listingType),
-    [vm.status, vm.listingType]
+    () => buildCarOwnerActions(vm.status, vm.dealType),
+    [vm.status, vm.dealType]
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {

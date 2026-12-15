@@ -39,7 +39,7 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
     const onUpdateField = jest.fn()
     const { getByTestId, getByText } = await render(
       <CarStep1Type
-        formData={{ listingType: 'SALE', title: '', description: '' } as any}
+        formData={{ dealType: 'SALE', title: '', description: '' } as any}
         errors={{}}
         onUpdateField={onUpdateField}
       />
@@ -51,14 +51,14 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
 
     await fireEvent.press(select)
     await fireEvent.press(getByTestId('listing-type-RENTAL'))
-    expect(onUpdateField).toHaveBeenCalledWith('listingType', 'RENTAL')
+    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL')
   })
 
   it('BusStep1TypeCategory uses inline WizardSelectField for busListingType and busType', async () => {
     const onUpdateField = jest.fn()
     const { getByTestId, getByText } = await render(
       <BusStep1TypeCategory
-        data={{ busListingType: 'BUS_SALE', busType: 'LARGE_BUS' } as any}
+        data={{ dealType: 'SALE', hasContract: false, busType: 'LARGE_BUS' } as any}
         errors={{}}
         onUpdateField={onUpdateField}
       />
@@ -68,8 +68,8 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
     expect(getByText('حافلة كبيرة')).toBeTruthy()
 
     await fireEvent.press(getByTestId('bus-listing-type-select'))
-    await fireEvent.press(getByTestId('listing-type-BUS_RENT'))
-    expect(onUpdateField).toHaveBeenCalledWith('busListingType', 'BUS_RENT')
+    await fireEvent.press(getByTestId('listing-type-RENTAL'))
+    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL')
 
     await fireEvent.press(getByTestId('bus-type-select'))
     await fireEvent.press(getByTestId('bus-type-COASTER'))
@@ -108,7 +108,8 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
     const { getByTestId, getByText } = await render(
       <BusStep4Pricing
         data={{
-          busListingType: 'BUS_SALE_WITH_CONTRACT',
+          dealType: 'SALE',
+          hasContract: true,
           price: '12000',
           isPriceNegotiable: false,
           condition: 'USED',

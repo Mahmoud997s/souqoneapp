@@ -3,13 +3,12 @@ import type {
   OwnerActionId,
 } from '../../components/listing-detail/OwnerManageBar'
 import type { BaseDetailViewModel } from '../../types/listingDetail.types'
-import type { BusListingType } from '../../types/bus.types'
-import type { EquipmentListingType } from '../../types/equipment.types'
+import type { DealType } from '../../constants/options/dealType'
 import type { CarListingStatusAction } from '../../hooks/listing-detail/useChangeCarListingStatus'
 
 export type { OwnerAction, OwnerActionId }
 export type ListingStatus = BaseDetailViewModel['status']
-export type CarListingType = BaseDetailViewModel['listingType']
+export type CarListingType = DealType
 
 const GENERIC_STATUS_CONFIRM = 'هل أنت متأكد من تغيير حالة الإعلان؟'
 const GENERIC_CONFIRM_TITLE = 'تأكيد الإجراء'
@@ -136,7 +135,7 @@ const DELETE_ACTION: OwnerAction = {
 
 export function buildCarOwnerActions(
   status: ListingStatus,
-  listingType: CarListingType
+  dealType: CarListingType
 ): OwnerAction[] {
   const actions: OwnerAction[] = []
 
@@ -145,9 +144,9 @@ export function buildCarOwnerActions(
   }
 
   if (status === 'ACTIVE') {
-    if (listingType === 'RENTAL') {
+    if (dealType === 'RENTAL') {
       actions.push({ ...PAUSE_ACTION })
-    } else if (listingType === 'WANTED') {
+    } else if (dealType === 'WANTED') {
       actions.push({ ...STOP_SEARCH_ACTION })
     } else {
       actions.push({ ...MARK_SOLD_ACTION })
@@ -166,7 +165,7 @@ export function buildCarOwnerActions(
 
 export function buildBusOwnerActions(
   status: ListingStatus,
-  busListingType: BusListingType
+  dealType: DealType | string
 ): OwnerAction[] {
   const actions: OwnerAction[] = []
 
@@ -175,7 +174,7 @@ export function buildBusOwnerActions(
   }
 
   if (status === 'ACTIVE') {
-    if (busListingType === 'BUS_RENT') {
+    if (dealType === 'RENTAL') {
       actions.push({
         id: 'markRented',
         label: 'تعليم كمؤجر',
@@ -216,7 +215,7 @@ export function buildBusOwnerActions(
 
 export function buildEquipmentOwnerActions(
   status: ListingStatus,
-  equipmentListingType?: EquipmentListingType
+  dealType?: DealType | string
 ): OwnerAction[] {
   const actions: OwnerAction[] = []
 
@@ -225,7 +224,7 @@ export function buildEquipmentOwnerActions(
   }
 
   if (status === 'ACTIVE') {
-    if (equipmentListingType === 'EQUIPMENT_RENT') {
+    if (dealType === 'RENTAL') {
       actions.push({
         id: 'markRented',
         label: 'تعليم كمؤجر',
@@ -238,14 +237,14 @@ export function buildEquipmentOwnerActions(
         confirmLabel: GENERIC_CONFIRM_LABEL,
       })
       actions.push({ ...PAUSE_ACTION })
-    } else if (equipmentListingType === 'EQUIPMENT_WANTED') {
+    } else if (dealType === 'WANTED') {
       actions.push({ ...ARCHIVE_ACTION })
-    } else if (equipmentListingType === 'EQUIPMENT_SALE') {
+    } else if (dealType === 'SALE') {
       actions.push({ ...MARK_SOLD_ACTION })
       actions.push({ ...ARCHIVE_ACTION })
     } else {
-      // Safe fallback for undefined / unrecognized equipment listing types:
-      // backend only allows SOLD for EQUIPMENT_SALE and RENTED for EQUIPMENT_RENT,
+      // Safe fallback for undefined / unrecognized equipment deal types:
+      // backend only allows SOLD for SALE and RENTED for RENTAL,
       // while ARCHIVED is valid for all ACTIVE equipment listings.
       actions.push({ ...ARCHIVE_ACTION })
     }

@@ -6,7 +6,8 @@ const baseMockBus: BusDetailApi = {
   slug: 'bus-toyota-coaster-2022-123',
   title: 'تويوتا كوستر 2022 بحالة ممتازة',
   description: 'حافلة ممتازة جاهزة للعمل والاستخدام الفوري',
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'COASTER',
   make: 'Toyota',
   model: 'Coaster',
@@ -62,7 +63,7 @@ describe('mapBusDetail', () => {
       expect(vm.status).toBe('ACTIVE')
       expect(vm.version).toBe(3)
       expect(vm.title).toBe('تويوتا كوستر 2022 بحالة ممتازة')
-      expect(vm.busListingType).toBe('BUS_SALE')
+      expect(vm.dealType).toBe('SALE')
       expect(vm.make).toBe('Toyota')
       expect(vm.model).toBe('Coaster')
       expect(vm.year).toBe(2022)
@@ -81,7 +82,7 @@ describe('mapBusDetail', () => {
 
       const basicSection = vm.specsSections.find((s) => s.title === 'المواصفات الأساسية')
       expect(basicSection).toBeDefined()
-      const typeItem = basicSection?.items.find((i) => i.key === 'busListingType')
+      const typeItem = basicSection?.items.find((i) => i.key === 'dealType')
       expect(typeItem?.value).toBe('للبيع')
 
       const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
@@ -165,7 +166,7 @@ describe('mapBusDetail', () => {
     it('formats rental listing price with daily/monthly rates', () => {
       const rentalBus: BusDetailApi = {
         ...baseMockBus,
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
         price: null,
         dailyPrice: '35',
         monthlyPrice: '650',
@@ -189,7 +190,8 @@ describe('mapBusDetail', () => {
   describe('Contract Access Rules (BusContractView)', () => {
     const contractBusBase: BusDetailApi = {
       ...baseMockBus,
-      busListingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
+      hasContract: true,
       price: '25000',
       contractType: 'SCHOOL',
       contractClient: 'وزارة التربية والتعليم',
@@ -200,10 +202,10 @@ describe('mapBusDetail', () => {
     }
 
     it('returns hidden when listing type is not BUS_SALE_WITH_CONTRACT', () => {
-      const vmSale = mapBusDetail({ ...contractBusBase, busListingType: 'BUS_SALE' }, { isAuthenticated: true, now: mockNow })
+      const vmSale = mapBusDetail({ ...contractBusBase, dealType: 'SALE', hasContract: false }, { isAuthenticated: true, now: mockNow })
       expect(vmSale.contract).toEqual({ access: 'hidden' })
 
-      const vmRent = mapBusDetail({ ...contractBusBase, busListingType: 'BUS_RENT' }, { isAuthenticated: true, now: mockNow })
+      const vmRent = mapBusDetail({ ...contractBusBase, dealType: 'RENTAL', hasContract: false }, { isAuthenticated: true, now: mockNow })
       expect(vmRent.contract).toEqual({ access: 'hidden' })
     })
 

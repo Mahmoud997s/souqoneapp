@@ -40,16 +40,12 @@ function governorateName(raw: Raw): string | undefined {
 }
 
 function listingTypeFor(
-  entityType: string,
+  _entityType: string,
   raw: Raw
 ): ChatBannerListing['listingType'] | undefined {
-  const type = asString(raw.listingType) ?? asString(raw.busListingType)
+  const type = asString(raw.dealType) ?? asString(raw.listingType)
   if (!type) return undefined
   if (type === 'SALE' || type === 'RENTAL' || type === 'WANTED') return type
-  if (type.endsWith('_RENT')) return 'RENTAL'
-  if (type.endsWith('_WANTED')) return 'WANTED'
-  if (entityType === 'BUS_LISTING' && type === 'BUS_SALE_WITH_CONTRACT') return 'SALE'
-  if (type.endsWith('_SALE')) return 'SALE'
   return undefined
 }
 

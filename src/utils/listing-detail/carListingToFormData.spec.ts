@@ -11,7 +11,7 @@ import { validateCarStep } from '../../hooks/useCarValidation'
 const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'title',
   'description',
-  'listingType',
+  'dealType',
   'condition',
   'year',
   'price',
@@ -70,7 +70,7 @@ const mockRentalListing: CarDetailApi = {
   status: 'ACTIVE',
   title: 'تويوتا لاندكروزر للإيجار اليومي والشهري',
   description: 'سيارة دفع رباعي فاخرة بحالة ممتازة متاحة للإيجار السياحي ورجال الأعمال',
-  listingType: 'RENTAL',
+  dealType: 'RENTAL',
   condition: 'USED',
 
   // Pricing
@@ -148,7 +148,7 @@ const mockSaleListing: CarDetailApi = {
   status: 'ACTIVE',
   title: 'نيسان باترول بلاتينيوم 2022 للبيع بحالة الوكالة',
   description: 'نيسان باترول صبغة وكالة بدون حوادث تشييكات وكالة منتظمة سرفس مجاني',
-  listingType: 'SALE',
+  dealType: 'SALE',
   condition: 'USED',
 
   price: 24500,
@@ -257,7 +257,7 @@ describe('carListingToFormData', () => {
       const formData = carListingToFormData(mockSaleListing)
 
       // Sale fields are populated
-      expect(formData.listingType).toBe('SALE')
+      expect(formData.dealType).toBe('SALE')
       expect(formData.price).toBe('24500')
       expect(formData.isPriceNegotiable).toBe(true)
 
@@ -277,7 +277,7 @@ describe('carListingToFormData', () => {
       const wantedListing: CarDetailApi = {
         ...mockSaleListing,
         id: 'car-wanted-303',
-        listingType: 'WANTED',
+        dealType: 'WANTED',
         title: 'مطلوب لكزس LX600 موديل 2023 أو 2024',
         price: 50000,
         isPriceNegotiable: true,
@@ -286,7 +286,7 @@ describe('carListingToFormData', () => {
 
       const formData = carListingToFormData(wantedListing)
 
-      expect(formData.listingType).toBe('WANTED')
+      expect(formData.dealType).toBe('WANTED')
       expect(formData.price).toBe('50000')
       expect(formData.isPriceNegotiable).toBe(true)
       expect(formData.mileage).toBe('')

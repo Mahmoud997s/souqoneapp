@@ -20,7 +20,6 @@ import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { BusWizardData } from '../../../store/busWizardStore'
 import {
-  BUS_LISTING_TYPES,
   BUS_TYPES,
   BUS_CONDITIONS,
   BUS_TRANSMISSIONS,
@@ -28,6 +27,7 @@ import {
   BUS_CONTRACT_TYPES,
   BUS_FEATURES,
 } from '../../../constants/buses'
+import { getDealTypeLabel } from '../../../constants/options/dealType'
 
 export interface BusStep6Props {
   data: BusWizardData
@@ -35,9 +35,9 @@ export interface BusStep6Props {
 }
 
 export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
-  const isSale = data.busListingType === 'BUS_SALE'
-  const isRent = data.busListingType === 'BUS_RENT'
-  const isContract = data.busListingType === 'BUS_SALE_WITH_CONTRACT'
+  const isSale = data.dealType === 'SALE' && !data.hasContract
+  const isRent = data.dealType === 'RENTAL'
+  const isContract = data.dealType === 'SALE' && Boolean(data.hasContract)
 
   const locationText =
     data.governorateNameAr && data.wilayaNameAr
@@ -53,9 +53,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
     ),
   ].filter(Boolean)
 
-  const listingTypeLabel = isContract
-    ? 'بيع مع عقد'
-    : BUS_LISTING_TYPES.find((t) => t.id === data.busListingType)?.label || data.busListingType || '—'
+  const listingTypeLabel = data.dealType ? getDealTypeLabel(data.dealType, data.hasContract) : '—'
   const busTypeLabel =
     BUS_TYPES.find((t) => t.id === data.busType)?.label || data.busType || '—'
   const conditionLabel =
@@ -310,7 +308,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
           </TouchableOpacity>
         </View>
 
-        {/* Branch 1: BUS_SALE */}
+        {/* Branch 1: SALE */}
         {isSale && (
           <View style={s.priceBox} testID="sale-pricing-box">
             <View style={s.priceBoxTop}>
@@ -329,7 +327,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
           </View>
         )}
 
-        {/* Branch 2: BUS_RENT */}
+        {/* Branch 2: RENTAL */}
         {isRent && (
           <View style={s.rentalBox} testID="rent-pricing-box">
             <View style={s.rowsList}>
@@ -363,7 +361,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
           </View>
         )}
 
-        {/* Branch 3: BUS_SALE_WITH_CONTRACT */}
+        {/* Branch 3: SALE + hasContract */}
         {isContract && (
           <View style={s.contractBox} testID="contract-pricing-box">
             <View style={s.priceBox}>

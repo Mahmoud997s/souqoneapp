@@ -21,7 +21,7 @@ interface CarWizardState {
 const initialFormData: CarFormData = {
   title: '',
   description: '',
-  listingType: '',
+  dealType: '',
   condition: '',
 
   year: '',

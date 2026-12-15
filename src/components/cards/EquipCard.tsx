@@ -61,8 +61,8 @@ const EquipCardComponent = ({
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
-  const isRental = listingTypeStr === 'RENTAL' || listingTypeStr === 'EQUIPMENT_RENT'
-  const isSale = listingTypeStr === 'SALE' || listingTypeStr === 'EQUIPMENT_SALE'
+  const isRental = listingTypeStr === 'RENTAL'
+  const isSale = listingTypeStr === 'SALE'
   const isSellerVerified = getCardSellerVerified(item)
 
   const priceLabel = getVehiclePriceLabel(item, { isRental })

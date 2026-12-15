@@ -28,7 +28,7 @@ import { SUPPORT_MAILTO } from '../../constants/support'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import { usePartWizardStore, resolvePartListingType } from '../../store/partWizardStore'
+import { usePartWizardStore } from '../../store/partWizardStore'
 import { partsApi } from '../../api/parts'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 
@@ -94,7 +94,7 @@ const DUMMY_VM: PartDetailViewModel = {
   status: 'ACTIVE',
   title: '',
   description: '',
-  listingType: 'SALE',
+  dealType: 'SALE',
   condition: 'USED',
   conditionLabel: 'مستعمل',
   price: {
@@ -103,7 +103,7 @@ const DUMMY_VM: PartDetailViewModel = {
     currency: 'ر.ع',
     fullPriceLabel: '0 ر.ع',
     isNegotiable: false,
-    listingType: 'SALE',
+    dealType: 'SALE',
   },
   images: [],
   location: { fullLocationText: '', hasCoordinates: false },

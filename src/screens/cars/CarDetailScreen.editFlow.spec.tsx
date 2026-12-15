@@ -148,7 +148,7 @@ jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
 const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'title',
   'description',
-  'listingType',
+  'dealType',
   'condition',
   'year',
   'price',
@@ -208,7 +208,7 @@ const mockRentalListing: CarDetailApi = {
   status: 'ACTIVE',
   title: 'تويوتا لاندكروزر للإيجار اليومي والشهري',
   description: 'سيارة دفع رباعي فاخرة بحالة ممتازة متاحة للإيجار السياحي ورجال الأعمال',
-  listingType: 'RENTAL',
+  dealType: 'RENTAL',
   condition: 'USED',
 
   // Pricing
@@ -283,7 +283,7 @@ const mockRentalViewModel: CarDetailViewModel = {
   status: 'ACTIVE',
   title: 'تويوتا لاندكروزر للإيجار اليومي والشهري',
   description: 'سيارة دفع رباعي فاخرة بحالة ممتازة متاحة للإيجار السياحي ورجال الأعمال',
-  listingType: 'RENTAL',
+  dealType: 'RENTAL',
   conditionLabel: 'مستعمل',
   price: {
     amount: 0,
@@ -291,7 +291,7 @@ const mockRentalViewModel: CarDetailViewModel = {
     currency: 'ر.ع',
     fullPriceLabel: '0 ر.ع',
     isNegotiable: false,
-    listingType: 'RENTAL',
+    dealType: 'RENTAL',
   },
   images: [
     { id: 'img-1', url: 'https://cdn.souqone.om/lc1.jpg', order: 0, isPrimary: true },

@@ -30,10 +30,10 @@ function legacyVehiclePriceLabel(item: Loose, isRental: boolean, isWanted: boole
 /** The rental and wanted flags each card computes from the mapped listing type. */
 const CARD_FLAGS: Record<'car' | 'bus' | 'equipment', (type?: string) => { isRental: boolean; isWanted: boolean }> = {
   car: (type) => ({ isRental: type === 'RENTAL', isWanted: false }),
-  bus: (type) => ({ isRental: type === 'BUS_RENT' || type === 'RENTAL', isWanted: false }),
+  bus: (type) => ({ isRental: type === 'RENTAL', isWanted: false }),
   equipment: (type) => ({
-    isRental: type === 'RENTAL' || type === 'EQUIPMENT_RENT',
-    isWanted: type === 'EQUIPMENT_WANTED',
+    isRental: type === 'RENTAL',
+    isWanted: type === 'WANTED',
   }),
 }
 
@@ -44,16 +44,16 @@ const MAPPERS = {
 }
 
 const LISTING_TYPES = {
-  car: [{ listingType: 'SALE' }, { listingType: 'RENTAL' }, { listingType: 'WANTED' }],
+  car: [{ dealType: 'SALE' }, { dealType: 'RENTAL' }, { dealType: 'WANTED' }],
   bus: [
-    { busListingType: 'BUS_SALE' },
-    { busListingType: 'BUS_SALE_WITH_CONTRACT' },
-    { busListingType: 'BUS_RENT' },
+    { dealType: 'SALE', hasContract: false },
+    { dealType: 'SALE', hasContract: true },
+    { dealType: 'RENTAL', hasContract: false },
   ],
   equipment: [
-    { listingType: 'EQUIPMENT_SALE' },
-    { listingType: 'EQUIPMENT_RENT' },
-    { listingType: 'EQUIPMENT_WANTED' },
+    { dealType: 'SALE' },
+    { dealType: 'RENTAL' },
+    { dealType: 'WANTED' },
   ],
 }
 
@@ -93,7 +93,7 @@ describe('getVehiclePriceLabel reads the mapped item only', () => {
       const mismatches: string[] = []
       for (const row of serverRows(section)) {
         const mapped = MAPPERS[section](row)
-        const flags = CARD_FLAGS[section](mapped.listingType)
+        const flags = CARD_FLAGS[section](mapped.dealType)
         const withRow = getVehiclePriceLabel(mapped, flags)
         const flatOnly = getVehiclePriceLabel(withoutRaw(mapped), flags)
         if (withRow !== flatOnly) mismatches.push(`${JSON.stringify(row)} -> ${withRow} vs ${flatOnly}`)
@@ -103,12 +103,12 @@ describe('getVehiclePriceLabel reads the mapped item only', () => {
   )
 
   it('a car for rent with a sale price and a daily price still shows the daily price', () => {
-    const mapped = mapListingToCard({ id: 'c1', title: 'x', listingType: 'RENTAL', price: '5000.00', dailyPrice: '30.00' })
+    const mapped = mapListingToCard({ id: 'c1', title: 'x', dealType: 'RENTAL', price: '5000.00', dailyPrice: '30.00' })
     expect(getVehiclePriceLabel(withoutRaw(mapped), { isRental: true })).toBe('30 ر.ع / يوم')
   })
 
   it('a car for rent with a sale price and a monthly price still shows the monthly price', () => {
-    const mapped = mapListingToCard({ id: 'c1', title: 'x', listingType: 'RENTAL', price: 5000, monthlyPrice: '600.00' })
+    const mapped = mapListingToCard({ id: 'c1', title: 'x', dealType: 'RENTAL', price: 5000, monthlyPrice: '600.00' })
     expect(getVehiclePriceLabel(withoutRaw(mapped), { isRental: true })).toBe('600 ر.ع / شهر')
   })
 })
@@ -144,7 +144,7 @@ describe('parity with the old price line', () => {
       const mismatches: string[] = []
       for (const row of serverRows(section)) {
         const mapped = MAPPERS[section](row)
-        const flags = CARD_FLAGS[section](mapped.listingType)
+        const flags = CARD_FLAGS[section](mapped.dealType)
         const before = legacyVehiclePriceLabel(mapped as unknown as Loose, flags.isRental, flags.isWanted)
         const after = getVehiclePriceLabel(mapped, flags)
         if (before === after) continue
@@ -156,13 +156,13 @@ describe('parity with the old price line', () => {
   )
 
   it('a zero daily price written as text no longer shows "0 ر.ع / يوم"', () => {
-    const mapped = mapListingToCard({ id: 'c1', title: 'x', listingType: 'RENTAL', price: 5000, dailyPrice: '0.00' })
+    const mapped = mapListingToCard({ id: 'c1', title: 'x', dealType: 'RENTAL', price: 5000, dailyPrice: '0.00' })
     expect(legacyVehiclePriceLabel(mapped as unknown as Loose, true, false)).toBe('0 ر.ع / يوم')
     expect(getVehiclePriceLabel(mapped, { isRental: true })).toBe('5,000 ر.ع')
   })
 
   it('wanted equipment always gets its price line from the mapper', () => {
-    for (const row of serverRows('equipment').filter((r) => r.listingType === 'EQUIPMENT_WANTED')) {
+    for (const row of serverRows('equipment').filter((r) => r.dealType === 'WANTED')) {
       const mapped = mapEquipmentToCard(row)
       expect(mapped.priceText).toBeTruthy()
       expect(getVehiclePriceLabel(mapped, { isRental: false })).toBe(mapped.priceText)

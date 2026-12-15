@@ -8,7 +8,7 @@ describe('mapCarDetail', () => {
     status: 'ACTIVE',
     title: 'تويوتا لاند كروزر V8 2022',
     description: 'سيارة نظيفة جداً بحالة الوكالة بدون حوادث صيانة دورية',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'USED',
     price: 24500,
     currency: 'OMR',
@@ -57,7 +57,7 @@ describe('mapCarDetail', () => {
 
     expect(vm.id).toBe('car-123')
     expect(vm.title).toBe('تويوتا لاند كروزر V8 2022')
-    expect(vm.listingType).toBe('SALE')
+    expect(vm.dealType).toBe('SALE')
     expect(vm.conditionLabel).toBe('مستعمل')
 
     // Price
@@ -121,7 +121,7 @@ describe('mapCarDetail', () => {
     const rentalMock: CarDetailApi = {
       ...baseMockCar,
       id: 'car-rental-456',
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
       price: 25,
       dailyPrice: 25,
       monthlyPrice: 500,
@@ -136,7 +136,7 @@ describe('mapCarDetail', () => {
 
     const vm = mapCarDetail(rentalMock)
 
-    expect(vm.listingType).toBe('RENTAL')
+    expect(vm.dealType).toBe('RENTAL')
     expect(vm.price.caption).toBe('للإيجار')
     expect(vm.price.amount).toBe(25)
     expect(vm.price.fullPriceLabel).toBe('25 ر.ع / يوم')
@@ -167,14 +167,14 @@ describe('mapCarDetail', () => {
     const wantedMock: CarDetailApi = {
       ...baseMockCar,
       id: 'car-wanted-789',
-      listingType: 'WANTED',
+      dealType: 'WANTED',
       price: 18000,
       isPriceNegotiable: false,
     }
 
     const vm = mapCarDetail(wantedMock)
 
-    expect(vm.listingType).toBe('WANTED')
+    expect(vm.dealType).toBe('WANTED')
     expect(vm.price.caption).toBe('الميزانية المتوقعة')
     expect(vm.price.fullPriceLabel).toBe('18,000 ر.ع')
     expect(vm.price.isNegotiable).toBe(false)
@@ -186,7 +186,7 @@ describe('mapCarDetail', () => {
       status: 'ACTIVE',
       title: 'سيارة عادية',
       description: 'وصف بسيط',
-      listingType: 'SALE',
+      dealType: 'SALE',
       price: 5000,
       currency: 'OMR',
       images: [],
@@ -275,12 +275,12 @@ describe('mapCarDetail', () => {
     })
 
     it('shows rental-only sections only for RENTAL listings', () => {
-      const sale = mapCarDetail({ ...baseMockCar, listingType: 'SALE', depositAmount: 100 })
+      const sale = mapCarDetail({ ...baseMockCar, dealType: 'SALE', depositAmount: 100 })
       expect(sale.specsSections.some((sec) => sec.title === 'شروط الإيجار')).toBe(false)
 
       const rental = mapCarDetail({
         ...baseMockCar,
-        listingType: 'RENTAL',
+        dealType: 'RENTAL',
         dailyPrice: '45',
         depositAmount: 100,
         withDriver: false,
@@ -309,7 +309,7 @@ describe('mapCarDetail', () => {
     it('populates rental rates and terms from string dailyPrice/monthlyPrice/deposit/km', () => {
       const vm = mapCarDetail({
         ...baseMockCar,
-        listingType: 'RENTAL',
+        dealType: 'RENTAL',
         price: '0',
         dailyPrice: '45.5',
         monthlyPrice: '1200',

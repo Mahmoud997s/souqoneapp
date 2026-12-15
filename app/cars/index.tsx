@@ -68,7 +68,7 @@ export default function CarsLandingScreen() {
     refetch: refetchSale,
     isRefetchError: isSaleRefetchError,
     isRefetching: isSaleRefetching,
-  } = useCarListings({ listingType: 'SALE', limit: 10 }, { enabled: loadRest });
+  } = useCarListings({ dealType: 'SALE', limit: 10 }, { enabled: loadRest });
   const {
     data: rentCars = [],
     isLoading: loadingRent,
@@ -77,7 +77,7 @@ export default function CarsLandingScreen() {
     refetch: refetchRent,
     isRefetchError: isRentRefetchError,
     isRefetching: isRentRefetching,
-  } = useCarListings({ listingType: 'RENTAL', limit: 10 }, { enabled: loadRest });
+  } = useCarListings({ dealType: 'RENTAL', limit: 10 }, { enabled: loadRest });
   const {
     data: wantedCars = [],
     isLoading: loadingWanted,
@@ -86,7 +86,7 @@ export default function CarsLandingScreen() {
     refetch: refetchWanted,
     isRefetchError: isWantedRefetchError,
     isRefetching: isWantedRefetching,
-  } = useCarListings({ listingType: 'WANTED', limit: 10 }, { enabled: loadRest });
+  } = useCarListings({ dealType: 'WANTED', limit: 10 }, { enabled: loadRest });
 
   return (
     <View style={s.root}>

@@ -77,7 +77,7 @@ export default function EquipmentLandingScreen() {
     isRefetchError: isRefetchErrorSale,
     isRefetching: isRefetchingSale,
   } = useEquipment(
-    { listingType: 'EQUIPMENT_SALE', limit: 8 },
+    { dealType: 'SALE', limit: 8 },
     { enabled: loadRest }
   )
   const {
@@ -89,7 +89,7 @@ export default function EquipmentLandingScreen() {
     isRefetchError: isRefetchErrorRent,
     isRefetching: isRefetchingRent,
   } = useEquipment(
-    { listingType: 'EQUIPMENT_RENT', limit: 8 },
+    { dealType: 'RENTAL', limit: 8 },
     { enabled: loadRest }
   )
 

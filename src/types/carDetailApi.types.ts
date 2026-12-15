@@ -28,7 +28,7 @@ export interface CarDetailApi {
   status: 'DRAFT' | 'ACTIVE' | 'SOLD' | 'RENTED' | 'ARCHIVED' | 'SUSPENDED'
   title: string
   description: string
-  listingType: 'SALE' | 'RENTAL' | 'WANTED' | string
+  dealType: 'SALE' | 'RENTAL' | 'WANTED' | string
   condition?: 'NEW' | 'USED' | string | null
 
   // Pricing

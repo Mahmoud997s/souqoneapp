@@ -67,7 +67,7 @@ describe('Parts Publish Success and Rate Limiting Flow (D-238)', () => {
 
   const baseValidFormData = {
     ...defaultPartFormData,
-    listingType: 'SPARE_PART_SALE' as const,
+    dealType: 'SALE' as const,
     partCategory: 'ENGINE' as const,
     condition: 'USED' as const,
     isOriginal: true,

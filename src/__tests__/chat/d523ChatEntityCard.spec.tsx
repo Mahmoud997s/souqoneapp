@@ -6,10 +6,10 @@ import { ListingBanner } from '../../components/chat/ListingBanner'
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(), ImpactFeedbackStyle: { Light: 'light' } }))
 
 // Payload shapes copied from the mobile API types (Prisma decimals arrive as strings).
-const car = { id: 'c1', title: 'تويوتا كورولا', price: '4500.000', currency: 'OMR', listingType: 'SALE', condition: 'USED', governorate: 'مسقط', year: 2019, status: 'ACTIVE', images: [{ url: 'https://x/c.jpg' }] }
-const bus = { id: 'b1', title: 'حافلة كوستر', busListingType: 'BUS_RENT', price: 120, currency: 'OMR', year: 2020, governorateNameAr: 'ظفار', status: 'ACTIVE', images: ['https://x/b.jpg'] }
-const equipment = { id: 'e1', title: 'حفار', listingType: 'EQUIPMENT_SALE', price: 9000, currency: 'OMR', governorateRef: { id: 1, nameAr: 'صحار' }, status: 'SOLD', images: [{ url: 'https://x/e.jpg' }] }
-const part = { id: 'p1', title: 'فرامل', listingType: 'SPARE_PART_SALE', price: 35, currency: 'OMR', condition: 'REFURBISHED', governorate: 'نزوى', images: [{ url: 'https://x/p.jpg' }] }
+const car = { id: 'c1', title: 'تويوتا كورولا', price: '4500.000', currency: 'OMR', dealType: 'SALE', condition: 'USED', governorate: 'مسقط', year: 2019, status: 'ACTIVE', images: [{ url: 'https://x/c.jpg' }] }
+const bus = { id: 'b1', title: 'حافلة كوستر', dealType: 'RENTAL', price: 120, currency: 'OMR', year: 2020, governorateNameAr: 'ظفار', status: 'ACTIVE', images: ['https://x/b.jpg'] }
+const equipment = { id: 'e1', title: 'حفار', dealType: 'SALE', price: 9000, currency: 'OMR', governorateRef: { id: 1, nameAr: 'صحار' }, status: 'SOLD', images: [{ url: 'https://x/e.jpg' }] }
+const part = { id: 'p1', title: 'فرامل', dealType: 'SALE', price: 35, currency: 'OMR', condition: 'REFURBISHED', governorate: 'نزوى', images: [{ url: 'https://x/p.jpg' }] }
 const service = { id: 's1', title: 'غسيل', priceFrom: 5, currency: 'OMR', governorate: 'مسقط', images: [] }
 const operator = { id: 'o1', title: 'مشغل', dailyRate: 40, currency: 'OMR', profileImageUrl: 'https://x/o.jpg', governorate: 'صلالة' }
 

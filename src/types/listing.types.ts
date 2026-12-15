@@ -1,4 +1,5 @@
 import { UserSummary } from './auth.types'
+import { DealType } from '../constants/options/dealType'
 
 export interface ListingImage {
   id: string
@@ -31,7 +32,7 @@ export interface Listing {
   description: string
   price: number
   currency: 'OMR' | 'USD'
-  listingType: 'SALE' | 'RENTAL' | 'WANTED'
+  dealType: DealType
   condition: 'NEW' | 'USED' | 'LIKE_NEW'
   governorateId?: number
   wilayaId?: number
@@ -116,7 +117,7 @@ export interface Service {
 
 export interface Part {
   id: string
-  listingType?: 'SPARE_PART_SALE' | 'SPARE_PART_WANTED'
+  dealType?: 'SALE' | 'WANTED'
   title: string
   description?: string
   partName?: string

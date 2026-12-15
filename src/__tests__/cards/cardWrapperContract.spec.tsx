@@ -82,49 +82,49 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('CarCard', () => {
     const cars: Record<string, Record<string, unknown>> = {
       saleFlat: {
-        id: 'c1', title: 'تويوتا كامري', price: 5200, currency: 'OMR', listingType: 'SALE',
+        id: 'c1', title: 'تويوتا كامري', price: 5200, currency: 'OMR', dealType: 'SALE',
         condition: 'USED', isPremium: false, images: img(3), governorate: 'مسقط',
         raw: { make: 'Toyota', model: 'Camry', year: 2019, mileage: 85000, transmission: 'AUTOMATIC' },
         isVerified: true, isPriceNegotiable: true, createdAt: '2026-12-01T10:00:00Z',
       },
       rentalDaily: {
-        id: 'c4', title: 'للإيجار', price: 0, currency: 'OMR', listingType: 'RENTAL', withDriver: true,
+        id: 'c4', title: 'للإيجار', price: 0, currency: 'OMR', dealType: 'RENTAL', withDriver: true,
         images: img(2), raw: { dailyPrice: 18, make: 'Hyundai', model: 'Accent', year: 2022 },
       },
       rentalMonthly: {
-        id: 'c5', title: 'إيجار شهري', price: 0, currency: 'OMR', listingType: 'RENTAL',
+        id: 'c5', title: 'إيجار شهري', price: 0, currency: 'OMR', dealType: 'RENTAL',
         images: img(2), raw: { monthlyPrice: 320, make: 'Honda', model: 'City', year: 2021 },
       },
       rentalWithLabel: {
-        id: 'c6', title: 'إيجار', price: 25, priceLabel: 'يوم', currency: 'OMR', listingType: 'RENTAL',
+        id: 'c6', title: 'إيجار', price: 25, priceLabel: 'يوم', currency: 'OMR', dealType: 'RENTAL',
         images: img(2), raw: { make: 'Ford', model: 'Edge', year: 2021 },
       },
       verifiedFromRawSeller: {
-        id: 'c16', title: 'موثق', price: 100, currency: 'OMR', listingType: 'SALE', images: [],
+        id: 'c16', title: 'موثق', price: 100, currency: 'OMR', dealType: 'SALE', images: [],
         raw: { make: 'Kia', seller: { isVerified: true } },
       },
       noPrice: {
-        id: 'c7', title: 'بدون سعر', currency: 'OMR', listingType: 'SALE', images: [], raw: {},
+        id: 'c7', title: 'بدون سعر', currency: 'OMR', dealType: 'SALE', images: [], raw: {},
       },
       priceText: {
         id: 'c8', title: 'نص سعر', price: 1, priceText: 'السعر عند الاتصال', currency: 'OMR',
-        listingType: 'SALE', images: img(1), raw: {},
+        dealType: 'SALE', images: img(1), raw: {},
       },
       soldStatus: {
-        id: 'c11', title: 'مباعة', price: 6000, currency: 'OMR', listingType: 'SALE', status: 'SOLD',
+        id: 'c11', title: 'مباعة', price: 6000, currency: 'OMR', dealType: 'SALE', status: 'SOLD',
         images: img(1), raw: { make: 'BMW', model: 'X5', year: 2018 },
       },
       imageObjects: {
-        id: 'c12', title: 'صور كائنات', price: 100, currency: 'OMR', listingType: 'SALE',
+        id: 'c12', title: 'صور كائنات', price: 100, currency: 'OMR', dealType: 'SALE',
         images: [{ url: 'https://img.test/a.jpg' }, { path: 'https://img.test/b.jpg' }, {}],
         raw: {},
       },
       singleImageUrl: {
-        id: 'c13', title: 'صورة واحدة', price: 100, currency: 'OMR', listingType: 'SALE',
+        id: 'c13', title: 'صورة واحدة', price: 100, currency: 'OMR', dealType: 'SALE',
         raw: { imageUrl: 'https://img.test/only.jpg' },
       },
       premiumVerified: {
-        id: 'c14', title: 'مميز', price: 9000, currency: 'OMR', listingType: 'SALE', condition: 'USED',
+        id: 'c14', title: 'مميز', price: 9000, currency: 'OMR', dealType: 'SALE', condition: 'USED',
         isPremium: true, isVerified: true, images: img(5), imageCount: 5, raw: { make: 'Lexus', model: 'LX', year: 2023 },
       },
     }
@@ -154,11 +154,11 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         images: img(2), raw: { dailyPrice: 60, make: 'Toyota', capacity: 14 },
       },
       rentalMonthly: {
-        id: 'b5', title: 'إيجار شهري', price: 0, currency: 'OMR', listingType: 'RENTAL',
+        id: 'b5', title: 'إيجار شهري', price: 0, currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { monthlyPrice: 1200, make: 'Isuzu', capacity: 25 },
       },
       rentalWithLabel: {
-        id: 'b6', title: 'إيجار', price: 70, priceLabel: 'يوم', currency: 'OMR', listingType: 'RENTAL',
+        id: 'b6', title: 'إيجار', price: 70, priceLabel: 'يوم', currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { make: 'Nissan' },
       },
       saleWithOperatingContract: {
@@ -169,15 +169,15 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         id: 'b12', title: 'موثق', price: 100, currency: 'OMR', listingType: 'BUS_SALE', images: [],
         raw: { make: 'Toyota', user: { isVerified: true } },
       },
-      noPrice: { id: 'b8', title: 'بدون سعر', currency: 'OMR', listingType: 'SALE', images: [], raw: {} },
+      noPrice: { id: 'b8', title: 'بدون سعر', currency: 'OMR', dealType: 'SALE', images: [], raw: {} },
       priceText: {
-        id: 'b9', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', listingType: 'SALE', images: [], raw: {},
+        id: 'b9', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', dealType: 'SALE', images: [], raw: {},
       },
       premiumSold: {
-        id: 'b10', title: 'مباعة', price: 5000, currency: 'OMR', listingType: 'SALE', status: 'SOLD',
+        id: 'b10', title: 'مباعة', price: 5000, currency: 'OMR', dealType: 'SALE', status: 'SOLD',
         isPremium: true, images: img(4), imageCount: 4, raw: { make: 'MAN', year: 2012, capacity: 40 },
       },
-      noTitleNoMake: { id: 'b11', currency: 'OMR', listingType: 'SALE', price: 10, images: [], raw: {} },
+      noTitleNoMake: { id: 'b11', currency: 'OMR', dealType: 'SALE', price: 10, images: [], raw: {} },
     }
 
     it.each(Object.keys(buses))('%s', async (name) => {

@@ -168,8 +168,8 @@ function makeSampleVm(overrides?: Partial<BusDetailViewModel>): BusDetailViewMod
     status: 'ACTIVE',
     title: 'تويوتا كوستر 2022 للبيع',
     description: 'حافلة بحالة ممتازة وجاهزة للاستخدام',
-    listingType: 'SALE',
-    busListingType: 'BUS_SALE_WITH_CONTRACT',
+    dealType: 'SALE',
+    hasContract: true,
     busTypeLabel: 'كوستر',
     price: {
       amount: 25000,
@@ -177,7 +177,7 @@ function makeSampleVm(overrides?: Partial<BusDetailViewModel>): BusDetailViewMod
       currency: 'ر.ع',
       fullPriceLabel: '25,000 ر.ع',
       isNegotiable: false,
-      listingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
     },
     images: [{ id: 'img-1', url: 'https://images.souqone.om/bus1.jpg', isPrimary: true, order: 0 }],
     location: {
@@ -421,7 +421,8 @@ describe('BusDetailScreen', () => {
     it('omits recoveryPercent, annualYield, and payback metrics on BUS_RENT listings', async () => {
       mockCurrentUser = { id: 'auth-user-9' }
       mockBusDetailResult.vm = makeSampleVm({
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
+        hasContract: false,
         contract: {
           access: 'visible',
           typeLabel: 'تأجير حافلات',

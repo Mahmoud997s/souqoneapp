@@ -20,6 +20,7 @@ import { formatNumberWestern, parsePriceAmount } from '../../../utils/numberForm
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { CardSystem } from '../../../constants/cardSystem'
+import { getDealTypeLabel } from '../../../constants/options/dealType'
 import { CarStep5Props } from '../../../types/carForm.types'
 import {
   CONDITION_TYPES,
@@ -32,9 +33,9 @@ import {
 } from '../../../constants/cars'
 
 export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
-  const isSale = formData.listingType === 'SALE'
-  const isRent = formData.listingType === 'RENTAL'
-  const isWanted = formData.listingType === 'WANTED'
+  const isSale = formData.dealType === 'SALE'
+  const isRent = formData.dealType === 'RENTAL'
+  const isWanted = formData.dealType === 'WANTED'
 
   const locationText =
     formData.governorateName && formData.wilayaName
@@ -49,7 +50,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
   const getLabel = (arr: Array<{ value: string; label: string }>, val: string) => arr.find((a) => a.value === val)?.label || val
   const getColorLabel = (val: string) => CAR_COLORS.find((c) => c.value === val)?.label || val
 
-  const listingTypeLabel = isSale ? 'للبيع' : isRent ? 'للإيجار' : isWanted ? 'مطلوب' : formData.listingType
+  const listingTypeLabel = getDealTypeLabel(formData.dealType)
 
   return (
     <View style={s.stepWrap}>

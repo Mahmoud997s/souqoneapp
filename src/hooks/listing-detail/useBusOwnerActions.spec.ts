@@ -29,13 +29,14 @@ function createTestQueryClient() {
 }
 
 function makeBusVm(
-  overrides: Partial<Pick<BusDetailViewModel, 'status' | 'busListingType' | 'id' | 'version' | 'viewCount'>>
+  overrides: Partial<Pick<BusDetailViewModel, 'status' | 'dealType' | 'hasContract' | 'id' | 'version' | 'viewCount'>>
 ): BusDetailViewModel {
   return {
     id: 'bus-test-1',
     version: 2,
     status: 'ACTIVE',
-    busListingType: 'BUS_SALE',
+    dealType: 'SALE',
+    hasContract: false,
     busTypeLabel: 'كوستر',
     make: 'Toyota',
     model: 'Coaster',
@@ -47,7 +48,7 @@ function makeBusVm(
       currency: 'ر.ع',
       fullPriceLabel: '15,000 ر.ع',
       isNegotiable: false,
-      listingType: 'BUS_SALE',
+      dealType: 'SALE',
     },
     images: [],
     location: { fullLocationText: 'مسقط', hasCoordinates: false },
@@ -61,7 +62,6 @@ function makeBusVm(
     whatsappEnabled: true,
     postedAtLabel: 'الآن',
     viewCount: 50,
-    listingType: 'BUS_SALE',
     keySpecs: [],
     specsSections: [],
     features: [],
@@ -111,7 +111,7 @@ describe('useBusOwnerActions', () => {
   describe('Action Matrix', () => {
     it('ACTIVE + BUS_SALE: returns edit, markSold, archive, delete', async () => {
       const hook = renderOwnerActions(
-        makeBusVm({ status: 'ACTIVE', busListingType: 'BUS_SALE' })
+        makeBusVm({ status: 'ACTIVE', dealType: 'SALE' })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
       expect(ids(hook.current)).toEqual(['edit', 'markSold', 'archive', 'delete'])
@@ -119,7 +119,7 @@ describe('useBusOwnerActions', () => {
 
     it('ACTIVE + BUS_SALE_WITH_CONTRACT: returns edit, markSold, archive, delete', async () => {
       const hook = renderOwnerActions(
-        makeBusVm({ status: 'ACTIVE', busListingType: 'BUS_SALE_WITH_CONTRACT' })
+        makeBusVm({ status: 'ACTIVE', dealType: 'SALE', hasContract: true })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
       expect(ids(hook.current)).toEqual(['edit', 'markSold', 'archive', 'delete'])
@@ -127,7 +127,7 @@ describe('useBusOwnerActions', () => {
 
     it('ACTIVE + BUS_RENT: returns edit, markRented, pause, delete', async () => {
       const hook = renderOwnerActions(
-        makeBusVm({ status: 'ACTIVE', busListingType: 'BUS_RENT' })
+        makeBusVm({ status: 'ACTIVE', dealType: 'RENTAL' })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
       expect(ids(hook.current)).toEqual(['edit', 'markRented', 'pause', 'delete'])
@@ -154,7 +154,7 @@ describe('useBusOwnerActions', () => {
 
     it('RENTED: returns edit, restore (إعادة إتاحة للإيجار), delete', async () => {
       const hook = renderOwnerActions(
-        makeBusVm({ status: 'RENTED', busListingType: 'BUS_RENT' })
+        makeBusVm({ status: 'RENTED', dealType: 'RENTAL' })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
       expect(ids(hook.current)).toEqual(['edit', 'restore', 'delete'])
@@ -194,7 +194,7 @@ describe('useBusOwnerActions', () => {
     it('run("markSold") calls busesApi.update with status SOLD and current version', async () => {
       ;(busesApi.update as jest.Mock).mockResolvedValueOnce({ data: {} })
       const hook = renderOwnerActions(
-        makeBusVm({ id: 'bus-1', version: 3, status: 'ACTIVE', busListingType: 'BUS_SALE' })
+        makeBusVm({ id: 'bus-1', version: 3, status: 'ACTIVE', dealType: 'SALE' })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
       const invalidateSpy = jest.spyOn(hook.queryClient, 'invalidateQueries')
@@ -213,7 +213,7 @@ describe('useBusOwnerActions', () => {
     it('run("markRented") calls busesApi.update with status RENTED and current version', async () => {
       ;(busesApi.update as jest.Mock).mockResolvedValueOnce({ data: {} })
       const hook = renderOwnerActions(
-        makeBusVm({ id: 'bus-rent-1', version: 2, status: 'ACTIVE', busListingType: 'BUS_RENT' })
+        makeBusVm({ id: 'bus-rent-1', version: 2, status: 'ACTIVE', dealType: 'RENTAL' })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
 
@@ -247,7 +247,7 @@ describe('useBusOwnerActions', () => {
     it('run("pause") calls busesApi.update with status ARCHIVED for rental buses', async () => {
       ;(busesApi.update as jest.Mock).mockResolvedValueOnce({ data: {} })
       const hook = renderOwnerActions(
-        makeBusVm({ id: 'bus-rent-1', version: 1, status: 'ACTIVE', busListingType: 'BUS_RENT' })
+        makeBusVm({ id: 'bus-rent-1', version: 1, status: 'ACTIVE', dealType: 'RENTAL' })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
 
@@ -264,7 +264,7 @@ describe('useBusOwnerActions', () => {
     it('run("restore") calls busesApi.update with status ACTIVE when user has phone (ARCHIVED and RENTED)', async () => {
       ;(busesApi.update as jest.Mock).mockResolvedValue({ data: {} })
       const hook = renderOwnerActions(
-        makeBusVm({ id: 'bus-1', version: 4, status: 'RENTED', busListingType: 'BUS_RENT' })
+        makeBusVm({ id: 'bus-1', version: 4, status: 'RENTED', dealType: 'RENTAL' })
       )
       await waitFor(() => expect(hook.current).toBeDefined())
 

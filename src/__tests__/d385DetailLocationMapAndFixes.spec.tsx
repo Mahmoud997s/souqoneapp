@@ -50,7 +50,7 @@ const samplePrice: PriceView = {
   currency: 'ر.ع.',
   fullPriceLabel: '4,500 ر.ع.',
   isNegotiable: false,
-  listingType: 'SALE',
+  dealType: 'SALE',
 }
 
 const sampleOwnerActions: Array<{

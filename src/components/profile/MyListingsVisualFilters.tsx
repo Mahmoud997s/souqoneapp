@@ -70,9 +70,9 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
     items: [
       { id: 'all_buses', label: 'كل الحافلات', icon: 'bus-outline' },
       ...MY_LISTINGS_STATUS_FILTERS,
-      { id: 'BUS_SALE', label: 'بيع حافلات', icon: 'pricetag-outline' },
-      { id: 'BUS_RENT', label: 'تأجير حافلات', icon: 'key-outline' },
-      { id: 'BUS_SALE_WITH_CONTRACT', label: 'عقد تشغيل', icon: 'document-text-outline' },
+      { id: 'SALE', label: 'بيع حافلات', icon: 'pricetag-outline' },
+      { id: 'RENTAL', label: 'تأجير حافلات', icon: 'key-outline' },
+      { id: 'SALE_WITH_CONTRACT', label: 'عقد تشغيل', icon: 'document-text-outline' },
     ],
   },
   {
@@ -82,9 +82,9 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
     items: [
       { id: 'all_equipment', label: 'كل المعدات', icon: 'construct-outline' },
       ...MY_LISTINGS_STATUS_FILTERS,
-      { id: 'EQUIPMENT_SALE', label: 'بيع معدات', icon: 'pricetag-outline' },
-      { id: 'EQUIPMENT_RENT', label: 'تأجير معدات', icon: 'key-outline' },
-      { id: 'EQUIPMENT_WANTED', label: 'مطلوب معدات', icon: 'search-outline' },
+      { id: 'SALE', label: 'بيع معدات', icon: 'pricetag-outline' },
+      { id: 'RENTAL', label: 'تأجير معدات', icon: 'key-outline' },
+      { id: 'WANTED', label: 'مطلوب معدات', icon: 'search-outline' },
     ],
   },
   {

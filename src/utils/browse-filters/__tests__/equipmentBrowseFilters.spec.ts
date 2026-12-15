@@ -120,7 +120,7 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
       const filters: EquipmentFilterState = {
         equipmentType: 'CRANE',
         categoryId: 'CRANE',
-        listingType: 'EQUIPMENT_SALE',
+        dealType: 'SALE',
         governorateId: 1,
         wilayaId: 101,
         governorate: 'مسقط',
@@ -160,7 +160,7 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
         type: 'rental',
         equipmentType: 'FORKLIFT',
       });
-      expect(initial.listingType).toBe('EQUIPMENT_RENT');
+      expect(initial.dealType).toBe('RENTAL');
       expect(initial.equipmentType).toBe('FORKLIFT');
     });
 
@@ -170,7 +170,7 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
         equipmentType: ['FORKLIFT', 'CRANE'] as unknown as string,
         governorateId: ['4', '5'] as unknown as string,
       });
-      expect(initial.listingType).toBe('EQUIPMENT_RENT');
+      expect(initial.dealType).toBe('RENTAL');
       expect(initial.equipmentType).toBe('FORKLIFT');
       expect(initial.governorateId).toBe(4);
 
@@ -199,7 +199,7 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
       expect(merged.equipmentType).toBe('GENERATOR');
       expect(merged.priceMin).toBe('500');
       expect(merged.priceMax).toBe('2000');
-      expect(merged.listingType).toBe('EQUIPMENT_SALE');
+      expect(merged.dealType).toBe('SALE');
     });
 
     it('clears retained wilayaId when route updates governorateId without an explicit wilayaId', () => {

@@ -346,6 +346,12 @@ exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) m
     "badges": [
       {
         "backgroundColor": "#ECF8FA",
+        "key": "used",
+        "label": "مستعملة",
+        "textColor": "#009CB5",
+      },
+      {
+        "backgroundColor": "#ECF8FA",
         "key": "contract",
         "label": "بيع مع عقد تشغيل",
         "textColor": "#009CB5",

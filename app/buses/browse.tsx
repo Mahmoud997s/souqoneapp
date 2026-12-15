@@ -13,7 +13,16 @@ import Animated from 'react-native-reanimated';
 import { useInfiniteBuses, useBusManufacturers } from '../../src/hooks/useBuses';
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav';
 import { useDebounce } from '../../src/hooks/useDebounce';
-import { BUS_LISTING_TYPES, BUS_TYPES, BUS_MAKES } from '../../src/constants/buses';
+import { BUS_DEAL_TYPES, BUS_TYPES, BUS_MAKES } from '../../src/constants/buses';
+import { BUS_SALE_WITH_CONTRACT_LABEL } from '../../src/constants/options/dealType';
+
+const BUS_BROWSE_TABS = [
+  ...BUS_DEAL_TYPES.flatMap((t) =>
+    t.id === 'SALE'
+      ? [t, { id: 'SALE_WITH_CONTRACT', label: BUS_SALE_WITH_CONTRACT_LABEL }]
+      : [t]
+  ),
+];
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization';
 import {
   buildBusesQueryParams,
@@ -74,7 +83,8 @@ export default function BusesBrowseScreen() {
   const searchParams = useLocalSearchParams<{
     type?: string;
     featured?: string;
-    busListingType?: string;
+    dealType?: string;
+    hasContract?: string;
     condition?: string;
     isPremium?: string;
   }>();
@@ -89,20 +99,25 @@ export default function BusesBrowseScreen() {
 
   const [filters, setFilters] = useState<BusBrowseFilters>(() => {
     const initialFilters: BusBrowseFilters = {};
-    if (searchParams.busListingType) {
-      initialFilters.busListingType = searchParams.busListingType as any;
+    if (searchParams.dealType) {
+      initialFilters.dealType = searchParams.dealType.toUpperCase();
     } else if (searchParams.type) {
       const t = searchParams.type.toUpperCase();
-      if (t === 'RENT' || t === 'RENTAL') initialFilters.busListingType = 'BUS_RENT';
-      else if (t === 'SALE') initialFilters.busListingType = 'BUS_SALE';
-      else if (t === 'CONTRACT') initialFilters.busListingType = 'BUS_SALE_WITH_CONTRACT';
-      else initialFilters.busListingType = t as any;
+      if (t === 'RENT' || t === 'RENTAL') initialFilters.dealType = 'RENTAL';
+      else if (t === 'SALE') initialFilters.dealType = 'SALE';
+      else if (t === 'CONTRACT') {
+        initialFilters.dealType = 'SALE';
+        initialFilters.hasContract = true;
+      } else initialFilters.dealType = t;
+    }
+    if (searchParams.hasContract === 'true') {
+      initialFilters.hasContract = true;
     }
     if (searchParams.condition) {
-      initialFilters.condition = searchParams.condition as any;
+      initialFilters.condition = searchParams.condition;
     }
     if (searchParams.featured === 'true' || searchParams.isPremium === 'true') {
-      (initialFilters as any).isPremium = true;
+      initialFilters.isPremium = true;
     }
     return initialFilters;
   });
@@ -110,7 +125,7 @@ export default function BusesBrowseScreen() {
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
     setFilters((prev) => mergeBusesRouteParams(prev, searchParams as Record<string, string | undefined>));
-  }, [searchParams.busListingType, searchParams.type, searchParams.condition, searchParams.featured, searchParams.isPremium]);
+  }, [searchParams.dealType, searchParams.hasContract, searchParams.type, searchParams.condition, searchParams.featured, searchParams.isPremium]);
 
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -144,7 +159,8 @@ export default function BusesBrowseScreen() {
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
-    if (filters.busListingType) count++;
+    if (filters.dealType) count++;
+    if (filters.hasContract) count++;
     if (filters.condition) count++;
     if (filters.governorateId) count++;
     if (filters.make) count++;
@@ -452,20 +468,27 @@ export default function BusesBrowseScreen() {
 
       <CollapsibleSubHeader>
         <ListingTabs
-          tabs={BUS_LISTING_TYPES}
-          activeTabId={filters.busListingType || ''}
+          tabs={BUS_BROWSE_TABS}
+          activeTabId={filters.dealType === 'SALE' && filters.hasContract ? 'SALE_WITH_CONTRACT' : filters.dealType || ''}
           onChangeTab={(id) => {
-            if (id === filters.busListingType) {
+            const currentTab = filters.dealType === 'SALE' && filters.hasContract ? 'SALE_WITH_CONTRACT' : filters.dealType;
+            if (id === currentTab) {
               const newFilters = { ...filters };
-              delete newFilters.busListingType;
+              delete newFilters.dealType;
+              delete newFilters.hasContract;
               setFilters(newFilters);
+            } else if (id === 'SALE_WITH_CONTRACT') {
+              setFilters({ ...filters, dealType: 'SALE', hasContract: true });
             } else {
-              setFilters({ ...filters, busListingType: id as any });
+              const newFilters = { ...filters, dealType: id };
+              delete newFilters.hasContract;
+              setFilters(newFilters);
             }
           }}
           onClearTab={() => {
             const newFilters = { ...filters };
-            delete newFilters.busListingType;
+            delete newFilters.dealType;
+            delete newFilters.hasContract;
             setFilters(newFilters);
           }}
           glassSupport={glassSupport}

@@ -1,4 +1,5 @@
-import type { EquipmentListingType, EquipmentType } from './equipment.types'
+import type { EquipmentType } from './equipment.types'
+import type { DealType } from '../constants/options/dealType'
 import type { BaseDetailViewModel } from './listingDetail.types'
 
 export interface EquipmentDetailApiImage {
@@ -32,7 +33,7 @@ export interface EquipmentDetailApi {
   description?: string | null
 
   equipmentType: EquipmentType
-  listingType: EquipmentListingType
+  dealType: DealType
 
   make?: string | null
   model?: string | null
@@ -52,7 +53,7 @@ export interface EquipmentDetailApi {
   withOperator?: boolean
   deliveryAvailable?: boolean
 
-  // Fields for EQUIPMENT_WANTED
+  // Fields for WANTED
   budgetMin?: number | string | null
   budgetMax?: number | string | null
   rentalDuration?: string | null
@@ -93,7 +94,7 @@ export interface EquipmentSimilarItemApi {
   slug: string
   title: string
   equipmentType: EquipmentType
-  listingType: EquipmentListingType
+  dealType: DealType
   make?: string | null
   model?: string | null
   year?: number | null

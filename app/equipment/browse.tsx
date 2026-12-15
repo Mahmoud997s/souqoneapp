@@ -19,7 +19,7 @@ import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav';
 import { OMAN_LOCATIONS } from '../../src/constants/locations';
 import { useFilterLocations } from '../../src/hooks/useFilterLocations';
 import { EQUIPMENT_TYPES } from '../../src/utils/equipment-mappers';
-import { EQUIPMENT_CONDITIONS } from '../../src/constants/equipment';
+import { EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../src/constants/equipment';
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization';
 import {
   buildEquipmentQueryParams,
@@ -60,11 +60,7 @@ import { Radius } from '../../src/constants/radius';
 
 type FilterState = EquipmentFilterState;
 
-const LISTING_TYPES = [
-  { id: 'EQUIPMENT_SALE', label: 'للبيع' },
-  { id: 'EQUIPMENT_RENT', label: 'للإيجار' },
-  { id: 'EQUIPMENT_WANTED', label: 'مطلوب' },
-];
+const LISTING_TYPES = EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label }));
 
 const DROPDOWN_FILTERS: Array<{
   id: EquipmentDropdownKind;
@@ -114,15 +110,15 @@ export default function EquipmentBrowseScreen() {
     if (t === 'used') {
       initialFilters.condition = 'USED';
       initialFilters.conditionId = 'USED';
-      initialFilters.listingType = 'EQUIPMENT_SALE';
+      initialFilters.dealType = 'SALE';
     } else if (t === 'new') {
       initialFilters.condition = 'NEW';
       initialFilters.conditionId = 'NEW';
-      initialFilters.listingType = 'EQUIPMENT_SALE';
+      initialFilters.dealType = 'SALE';
     } else if (t === 'rental' || t === 'rent') {
-      initialFilters.listingType = 'EQUIPMENT_RENT';
+      initialFilters.dealType = 'RENTAL';
     } else if (t === 'sale') {
-      initialFilters.listingType = 'EQUIPMENT_SALE';
+      initialFilters.dealType = 'SALE';
     }
     
     return initialFilters;
@@ -479,14 +475,14 @@ export default function EquipmentBrowseScreen() {
       <CollapsibleSubHeader>
         <ListingTabs
           tabs={LISTING_TYPES}
-          activeTabId={filters.listingType || ''}
+          activeTabId={filters.dealType || ''}
           onChangeTab={(id) => {
-            if (id === filters.listingType) {
+            if (id === filters.dealType) {
                const newFilters = { ...filters };
-               delete newFilters.listingType;
+               delete newFilters.dealType;
                setFilters(newFilters);
             } else {
-               setFilters({ ...filters, listingType: id as string });
+               setFilters({ ...filters, dealType: id as string });
             }
           }}
           glassSupport={glassSupport}

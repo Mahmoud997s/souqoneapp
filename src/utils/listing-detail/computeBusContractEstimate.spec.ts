@@ -8,7 +8,7 @@ describe('computeBusContractEstimate', () => {
       // 2026-10-20 to 2027-10-20 is exactly 365 days (~12 months).
       // 365 / 30.4375 = 11.9917 -> ceil = 12 months.
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 24000,
         monthlyIncome: 600,
         expiryIso: '2027-10-20T12:00:00.000Z',
@@ -27,7 +27,7 @@ describe('computeBusContractEstimate', () => {
 
     it('works identically for BUS_SALE with contract data', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
         price: 20000,
         monthlyIncome: 500,
         expiryIso: '2027-04-20T12:00:00.000Z', // ~6 months
@@ -48,7 +48,7 @@ describe('computeBusContractEstimate', () => {
   describe('Rental Listings (BUS_RENT)', () => {
     it('returns null for recoveryPercent, annualYieldPercent, and paybackMonths on BUS_RENT', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
         price: 15000,
         monthlyIncome: 450,
         expiryIso: '2027-10-20T12:00:00.000Z',
@@ -70,7 +70,7 @@ describe('computeBusContractEstimate', () => {
   describe('Zero / Missing Price Scenarios', () => {
     it('returns null for price-dependent metrics when price is 0', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 0,
         monthlyIncome: 500,
         expiryIso: '2027-10-20T12:00:00.000Z',
@@ -85,7 +85,7 @@ describe('computeBusContractEstimate', () => {
 
     it('returns null for price-dependent metrics when price is undefined or negative', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: -5000,
         monthlyIncome: 500,
         durationMonths: 10,
@@ -104,7 +104,7 @@ describe('computeBusContractEstimate', () => {
       // 10 days remaining
       const expiry = new Date(refNow.getTime() + 10 * 24 * 60 * 60 * 1000).toISOString()
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 10000,
         monthlyIncome: 400,
         expiryIso: expiry,
@@ -120,7 +120,7 @@ describe('computeBusContractEstimate', () => {
       // Expired yesterday
       const expiry = new Date(refNow.getTime() - 24 * 60 * 60 * 1000).toISOString()
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 10000,
         monthlyIncome: 500,
         expiryIso: expiry,
@@ -135,7 +135,7 @@ describe('computeBusContractEstimate', () => {
 
     it('returns remainingMonths = 0 when expiry is exactly now', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 10000,
         monthlyIncome: 500,
         expiryIso: refNow.toISOString(),
@@ -150,7 +150,7 @@ describe('computeBusContractEstimate', () => {
 
     it('falls back to durationMonths when expiryIso is missing', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 12000,
         monthlyIncome: 600,
         durationMonths: 18,
@@ -165,7 +165,7 @@ describe('computeBusContractEstimate', () => {
 
     it('returns null for remainingMonths and remainingIncome when neither expiryIso nor durationMonths exists', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 12000,
         monthlyIncome: 600,
       }
@@ -185,7 +185,7 @@ describe('computeBusContractEstimate', () => {
     it('allows recoveryPercent > 100% when remaining income exceeds the price', () => {
       // remaining income = 600 * 24 = 14,400. price = 10,000 -> recovery = 144%
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 10000,
         monthlyIncome: 600,
         durationMonths: 24,
@@ -225,7 +225,7 @@ describe('computeBusContractEstimate', () => {
   describe('Determinism', () => {
     it('yields identical outputs given the same inputs and reference date', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 18000,
         monthlyIncome: 750,
         expiryIso: '2028-01-01T00:00:00.000Z',
@@ -242,7 +242,7 @@ describe('computeBusContractEstimate', () => {
     it('computes elapsed progress percent correctly when durationMonths and remainingMonths exist', () => {
       // 24 months total duration, 6 months remaining -> elapsed 18 months -> 18/24 = 75%
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 18000,
         monthlyIncome: 450,
         durationMonths: 24,
@@ -256,7 +256,7 @@ describe('computeBusContractEstimate', () => {
     it('returns 100% progress when contract is fully expired', () => {
       const expiry = new Date(refNow.getTime() - 24 * 60 * 60 * 1000).toISOString()
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 18000,
         monthlyIncome: 450,
         durationMonths: 12,
@@ -269,7 +269,7 @@ describe('computeBusContractEstimate', () => {
 
     it('returns null when durationMonths is missing or non-positive', () => {
       const input: BusContractEstimateInput = {
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
         price: 18000,
         monthlyIncome: 450,
       }

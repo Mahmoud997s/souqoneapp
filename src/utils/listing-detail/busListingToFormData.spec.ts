@@ -7,7 +7,8 @@ describe('busListingToFormData', () => {
     slug: 'toyota-coaster-2022-101',
     title: 'تويوتا كوستر 2022 بحالة ممتازة',
     description: 'حافلة 30 راكب مع عقد نقل مدرسي ساري',
-    busListingType: 'BUS_SALE_WITH_CONTRACT',
+    dealType: 'SALE',
+    hasContract: true,
     busType: 'COASTER',
     make: 'Toyota',
     model: 'Coaster',
@@ -61,7 +62,8 @@ describe('busListingToFormData', () => {
   it('correctly maps all 34 bus form fields from api response', () => {
     const formData = busListingToFormData(sampleBus)
 
-    expect(formData.busListingType).toBe('BUS_SALE_WITH_CONTRACT')
+    expect(formData.dealType).toBe('SALE')
+    expect(formData.hasContract).toBe(true)
     expect(formData.busType).toBe('COASTER')
     expect(formData.make).toBe('Toyota')
     expect(formData.model).toBe('Coaster')

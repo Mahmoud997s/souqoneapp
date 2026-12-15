@@ -137,7 +137,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
 
   describe('Cars Step 3 & Step 4', () => {
     const baseCarFormData: any = {
-      listingType: 'SALE',
+      dealType: 'SALE',
       title: 'تويوتا كامري',
       description: 'سيارة نظيفة',
       make: 'Toyota',
@@ -221,7 +221,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
         <CarStep4Location
           formData={{
             ...baseCarFormData,
-            listingType: 'RENTAL',
+            dealType: 'RENTAL',
             cancellationPolicy: '',
             withDriver: false,
             deliveryAvailable: false,
@@ -251,7 +251,8 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
     it('BusStep3Details: flat features multi-select preserves feature-<id>, edit resume, and 0 glass views', async () => {
       const onUpdateField = jest.fn();
       const busData: BusWizardData = {
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
+        hasContract: false,
         busType: 'COASTER',
         make: '',
         model: '',
@@ -321,7 +322,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
       await render(
         <EquipmentStep3Details
           formData={{
-            listingType: 'EQUIPMENT_SALE',
+            dealType: 'SALE',
             year: '2021',
             hoursUsed: '500',
             condition: '',

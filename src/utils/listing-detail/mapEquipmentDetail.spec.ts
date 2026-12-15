@@ -21,7 +21,7 @@ describe('mapEquipmentDetail', () => {
     slug: 'komatsu-pc200-excavator-eq1',
     description: '### تفاصيل الحفار\n**حفار** قوي جداً جاهز للعمل الفوري في مسقط.\n\n- محرك نظيف\n- هيدروليك ممتاز',
     equipmentType: 'EXCAVATOR',
-    listingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
     make: 'Komatsu',
     model: 'PC200-8',
     year: 2021,
@@ -63,7 +63,7 @@ describe('mapEquipmentDetail', () => {
     expect(result.id).toBe('eq-1')
     expect(result.version).toBe(3)
     expect(result.status).toBe('ACTIVE')
-    expect(result.equipmentListingType).toBe('EQUIPMENT_SALE')
+    expect(result.dealType).toBe('SALE')
     expect(result.equipmentTypeLabel).toBe('حفار')
     expect(result.conditionLabel).toBe('مستعملة بحالة جيدة')
 
@@ -110,7 +110,7 @@ describe('mapEquipmentDetail', () => {
   it('maps EQUIPMENT_RENT with operator badge, daily & monthly rates, and delivery flag', () => {
     const rentListing: EquipmentDetailApi = {
       ...baseListing,
-      listingType: 'EQUIPMENT_RENT',
+      dealType: 'RENTAL',
       price: null,
       dailyPrice: '120.00',
       monthlyPrice: '2500.00',
@@ -120,7 +120,7 @@ describe('mapEquipmentDetail', () => {
 
     const result = mapEquipmentDetail(rentListing, { now: fixedNow })
 
-    expect(result.equipmentListingType).toBe('EQUIPMENT_RENT')
+    expect(result.dealType).toBe('RENTAL')
     expect(result.price.caption).toBe('للإيجار')
     expect(result.price.amount).toBe(120)
     expect(result.price.fullPriceLabel).toBe('120 ر.ع / يوم')
@@ -150,7 +150,7 @@ describe('mapEquipmentDetail', () => {
   it('omits withOperator and deliveryAvailable from specsSections when null or undefined', () => {
     const listingWithoutFlags: EquipmentDetailApi = {
       ...baseListing,
-      listingType: 'EQUIPMENT_RENT',
+      dealType: 'RENTAL',
       withOperator: undefined,
       deliveryAvailable: undefined,
     }
@@ -163,7 +163,7 @@ describe('mapEquipmentDetail', () => {
   it('includes deliveryAvailable in technical specs for EQUIPMENT_SALE when present', () => {
     const saleListing: EquipmentDetailApi = {
       ...baseListing,
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       deliveryAvailable: true,
     }
     const result = mapEquipmentDetail(saleListing, { now: fixedNow })
@@ -179,7 +179,7 @@ describe('mapEquipmentDetail', () => {
   it('maps EQUIPMENT_RENT without operator and fallback to monthly price when daily missing', () => {
     const rentListing: EquipmentDetailApi = {
       ...baseListing,
-      listingType: 'EQUIPMENT_RENT',
+      dealType: 'RENTAL',
       price: null,
       dailyPrice: null,
       monthlyPrice: 3200,
@@ -209,7 +209,7 @@ describe('mapEquipmentDetail', () => {
   it('maps EQUIPMENT_WANTED with budget range, duration, quantity and site details', () => {
     const wantedListing: EquipmentDetailApi = {
       ...baseListing,
-      listingType: 'EQUIPMENT_WANTED',
+      dealType: 'WANTED',
       price: null,
       dailyPrice: null,
       monthlyPrice: null,
@@ -225,7 +225,7 @@ describe('mapEquipmentDetail', () => {
 
     const result = mapEquipmentDetail(wantedListing, { now: fixedNow })
 
-    expect(result.equipmentListingType).toBe('EQUIPMENT_WANTED')
+    expect(result.dealType).toBe('WANTED')
     expect(result.price.amount).toBe(0)
     expect(result.price.fullPriceLabel).toBe('طلب استئجار / شراء')
     expect(result.operatorBadge).toBeNull()
@@ -245,7 +245,7 @@ describe('mapEquipmentDetail', () => {
   it('handles partial budget in EQUIPMENT_WANTED (budgetMin only or budgetMax only)', () => {
     const minOnly = mapEquipmentDetail({
       ...baseListing,
-      listingType: 'EQUIPMENT_WANTED',
+      dealType: 'WANTED',
       budgetMin: 800,
       budgetMax: null,
     })
@@ -253,7 +253,7 @@ describe('mapEquipmentDetail', () => {
 
     const maxOnly = mapEquipmentDetail({
       ...baseListing,
-      listingType: 'EQUIPMENT_WANTED',
+      dealType: 'WANTED',
       budgetMin: null,
       budgetMax: 1500,
     })
@@ -266,7 +266,7 @@ describe('mapEquipmentDetail', () => {
       title: 'معدة بسيطة',
       slug: 'minimal-eq',
       equipmentType: 'OTHER_EQUIPMENT',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       features: [],
       status: 'ACTIVE',
       userId: 'user-0',

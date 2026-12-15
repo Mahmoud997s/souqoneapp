@@ -111,7 +111,7 @@ export function buildEquipmentListingPayload(
     title: formData.title.trim(),
     description: formData.description.trim(),
     equipmentType: formData.equipmentType as EquipmentListing['equipmentType'],
-    listingType: formData.listingType as EquipmentListing['listingType'],
+    dealType: formData.dealType as EquipmentListing['dealType'],
     make: formData.make.trim() || undefined,
     model: formData.model.trim() || undefined,
     year: formData.year ? Number(formData.year) : undefined,
@@ -135,12 +135,12 @@ export function buildEquipmentListingPayload(
     ...(formData.editMode ? {} : { images: finalImageUrls.length > 0 ? (finalImageUrls as any) : undefined }),
   }
 
-  if (formData.listingType === 'EQUIPMENT_SALE') {
+  if (formData.dealType === 'SALE') {
     payload.price = formData.price ? Number(formData.price) : undefined
-  } else if (formData.listingType === 'EQUIPMENT_RENT') {
+  } else if (formData.dealType === 'RENTAL') {
     payload.dailyPrice = formData.dailyPrice ? Number(formData.dailyPrice) : undefined
     payload.monthlyPrice = formData.monthlyPrice ? Number(formData.monthlyPrice) : undefined
-  } else if (formData.listingType === 'EQUIPMENT_WANTED') {
+  } else if (formData.dealType === 'WANTED') {
     payload.budgetMin = formData.budgetMin ? Number(formData.budgetMin) : undefined
     payload.budgetMax = formData.budgetMax ? Number(formData.budgetMax) : undefined
     payload.rentalDuration = formData.rentalDuration || undefined

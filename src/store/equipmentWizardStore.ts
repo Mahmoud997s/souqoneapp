@@ -26,7 +26,7 @@ const initialFormData: EquipmentFormData = {
   title: '',
   description: '',
   equipmentType: '',
-  listingType: 'EQUIPMENT_SALE',
+  dealType: 'SALE',
 
   // Technical Specs
   make: '',
@@ -160,7 +160,7 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
             title: listing.title || '',
             description: listing.description || '',
             equipmentType: listing.equipmentType || '',
-            listingType: listing.listingType || 'EQUIPMENT_SALE',
+            dealType: listing.dealType || 'SALE',
 
             make: listing.make || '',
             model: listing.model || '',

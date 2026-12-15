@@ -97,12 +97,13 @@ import {
   EquipmentWantedCard,
 } from '../../components/equipment/detail'
 
+import { getDealTypeLabel } from '../../constants/options/dealType'
 import type { EquipmentDetailViewModel } from '../../types/equipmentDetailViewModel.types'
 
 const DUMMY_VM: EquipmentDetailViewModel = {
-  id: '', version: 1, status: 'ACTIVE', title: '', description: '', listingType: 'SALE',
-  equipmentListingType: 'EQUIPMENT_SALE', equipmentType: 'EXCAVATOR', equipmentTypeLabel: '',
-  price: { amount: 0, formattedAmount: '0', currency: 'ر.ع', fullPriceLabel: '0 ر.ع', isNegotiable: false, listingType: 'SALE' },
+  id: '', version: 1, status: 'ACTIVE', title: '', description: '', dealType: 'SALE',
+  equipmentType: 'EXCAVATOR', equipmentTypeLabel: '',
+  price: { amount: 0, formattedAmount: '0', currency: 'ر.ع', fullPriceLabel: '0 ر.ع', isNegotiable: false, dealType: 'SALE' },
   images: [], location: { fullLocationText: '', hasCoordinates: false },
   seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
   whatsappEnabled: true, postedAtLabel: '', viewCount: 0, keySpecs: [], specsSections: [],
@@ -273,14 +274,10 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
     )
   }
 
-  const isWanted = vm.equipmentListingType === 'EQUIPMENT_WANTED'
-  const isRental = vm.equipmentListingType === 'EQUIPMENT_RENT'
+  const isWanted = vm.dealType === 'WANTED'
+  const isRental = vm.dealType === 'RENTAL'
 
-  const kindLabel = isWanted
-    ? 'مطلوب معدة'
-    : isRental
-    ? 'للإيجار'
-    : 'للبيع'
+  const kindLabel = getDealTypeLabel(vm.dealType)
 
   // Safety tips resolution (WANTED visitor is supplier/seller; owner is requester/buyer)
   const tipsTitle = isWanted

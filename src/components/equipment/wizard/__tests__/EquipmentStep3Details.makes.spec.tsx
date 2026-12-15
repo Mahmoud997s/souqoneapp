@@ -9,7 +9,7 @@ jest.mock('../../../ui/YearSelect', () => ({
 }));
 
 const baseFormData: EquipmentFormData = {
-  listingType: 'EQUIPMENT_SALE',
+  dealType: 'SALE',
   equipmentType: 'EXCAVATOR',
   title: '',
   description: '',
@@ -99,7 +99,7 @@ describe('EquipmentStep3Details make picker & edit flow (F8 / D-549)', () => {
       title: 'حفار كاتربيلر',
       description: 'حالة ممتازة',
       equipmentType: 'EXCAVATOR',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       make: 'Caterpillar',
       model: '320D',
       year: 2021,
@@ -133,7 +133,7 @@ describe('EquipmentStep3Details make picker & edit flow (F8 / D-549)', () => {
       title: 'حفار ليبهير',
       description: 'حالة ممتازة',
       equipmentType: 'EXCAVATOR',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       make: 'Liebherr',
       model: 'R920',
       year: 2020,

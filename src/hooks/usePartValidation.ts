@@ -9,7 +9,7 @@ export interface ValidationResult {
 function validateStep1(data: PartFormData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (!data.listingType) errors.listingType = 'اختر نوع الإعلان';
+  if (!data.dealType) errors.dealType = 'اختر نوع الإعلان';
   if (!data.partCategory) errors.partCategory = 'اختر فئة القطعة';
   if (!data.condition) errors.condition = 'اختر حالة القطعة';
   if (data.isOriginal === null) errors.isOriginal = 'حدد هل القطعة أصلية';

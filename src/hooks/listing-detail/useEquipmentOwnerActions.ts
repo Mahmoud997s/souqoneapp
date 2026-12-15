@@ -43,8 +43,8 @@ export function useEquipmentOwnerActions(vm: EquipmentDetailViewModel): UseEquip
   const busy = busyAction !== null
 
   const actions = useMemo<OwnerAction[]>(
-    () => buildEquipmentOwnerActions(vm.status, vm.equipmentListingType),
-    [vm.status, vm.equipmentListingType]
+    () => buildEquipmentOwnerActions(vm.status, vm.dealType),
+    [vm.status, vm.dealType]
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {

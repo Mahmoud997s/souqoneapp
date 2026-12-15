@@ -39,9 +39,7 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
         onPress: () =>
-          router.push(
-            '/buses/browse?busListingType=BUS_SALE_WITH_CONTRACT' as any
-          ),
+          router.push('/buses/browse?dealType=SALE&hasContract=true' as '/buses/browse'),
       },
       {
         id: 'rental',
@@ -50,7 +48,7 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
         onPress: () =>
-          router.push('/buses/browse?busListingType=BUS_RENT' as any),
+          router.push('/buses/browse?dealType=RENTAL' as '/buses/browse'),
       },
       {
         id: 'wanted',

@@ -1,4 +1,5 @@
-import type { BusListingType, BusType } from './bus.types'
+import type { BusType } from './bus.types'
+import type { DealType } from '../constants/options/dealType'
 import type { BaseDetailViewModel } from './listingDetail.types'
 
 export interface BusDetailApiImage {
@@ -30,7 +31,12 @@ export interface BusDetailApi {
   title: string
   description?: string | null
 
-  busListingType: BusListingType
+  dealType: DealType
+  hasContract?: boolean
+  governorate?: { nameAr?: string } | null
+  wilaya?: { nameAr?: string } | null
+  governorateNameAr?: string | null
+  wilayaNameAr?: string | null
   busType: BusType
 
   make: string

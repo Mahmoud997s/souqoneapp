@@ -15,7 +15,7 @@ import {
  */
 const BACKEND_SEARCH_DTO_KEYS = [
   'q', 'entityType', 'view', 'minPrice', 'maxPrice', 'category', 'governorateId', 'wilayaId',
-  'make', 'condition', 'listingType', 'sortBy', 'page', 'limit',
+  'make', 'condition', 'dealType', 'sortBy', 'page', 'limit',
 ]
 const BACKEND_ENTITY_TYPES = ['listings', 'parts', 'services', 'jobs', 'buses', 'equipment', 'operators']
 const BACKEND_CONDITIONS = ['NEW', 'USED', 'LIKE_NEW', 'GOOD', 'FAIR', 'POOR', 'REFURBISHED']
@@ -90,7 +90,7 @@ describe('Filter badge = active chips (D-451 §1)', () => {
 
   it.each([
     [{ category: 'cars', minPrice: '100', maxPrice: '900', condition: 'NEW', governorateId: '1' }, 5],
-    [{ category: 'cars', listingType: 'RENTAL', condition: 'LIKE_NEW', governorateId: '1', wilayaId: '2' }, 5],
+    [{ category: 'cars', dealType: 'RENTAL', condition: 'LIKE_NEW', governorateId: '1', wilayaId: '2' }, 5],
     // Unknown governorate id: no chip, so it must not be counted on the badge either.
     [{ category: 'parts', minPrice: '50', governorateId: '999' }, 2],
     // Unknown category from a deep link: ignored, no chip.
@@ -132,7 +132,7 @@ describe('Mobile search params are a subset of the backend DTO (D-451 §4, D-453
       minPrice: '1',
       maxPrice: '9',
       condition: 'LIKE_NEW',
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
       governorateId: '2',
       wilayaId: '10',
     }
@@ -140,7 +140,7 @@ describe('Mobile search params are a subset of the backend DTO (D-451 §4, D-453
     await waitFor(() => expect(searchApi.search).toHaveBeenCalled())
     const sent = (searchApi.search as jest.Mock).mock.calls[0][0] as SearchParams
     expect(sent.entityType).toBe('listings')
-    expect(sent.listingType).toBe('RENTAL')
+    expect(sent.dealType).toBe('RENTAL')
     expect(sent.wilayaId).toBe(10)
     expect(sent.condition).toBe('LIKE_NEW')
     expectWithinDto(sent)
@@ -183,7 +183,7 @@ describe('Mobile search params are a subset of the backend DTO (D-451 §4, D-453
 
   it('the filters sheet count probe stays inside the DTO whitelist', () => {
     const probe = buildSearchCountProbeParams(
-      { minPrice: '5', maxPrice: '50', condition: 'LIKE_NEW', listingType: 'SALE', governorateId: '3', wilayaId: '17' },
+      { minPrice: '5', maxPrice: '50', condition: 'LIKE_NEW', dealType: 'SALE', governorateId: '3', wilayaId: '17' },
       { category: 'equipment', q: 'حفار' }
     )
     expect(probe).not.toBeNull()

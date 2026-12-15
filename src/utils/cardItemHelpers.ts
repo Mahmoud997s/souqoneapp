@@ -114,10 +114,10 @@ export function getServicePriceLabel(item: CardItemLike): string {
   return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
 }
 
-/** Listing type as the cards compare it: `listingType`, else the legacy `type` field, else ''. Not upper-cased. */
+/** Deal type as the cards compare it: `dealType`, else `listingType`, else `type`, else ''. Not upper-cased. */
 export function getCardListingType(item: CardItemLike): string {
   const fields = item as Record<string, unknown>
-  return String(fields.listingType || fields.type || '')
+  return String(fields.dealType || fields.listingType || fields.type || '')
 }
 
 /** A top-level field of a card item that its declared types do not list (raw rows carry more than the types say). */

@@ -7,12 +7,12 @@ import { FilterSection } from '../ui/FilterSection'
 import { DropdownSelector } from '../ui/DropdownSelector'
 import { RangeSlider } from '../ui/RangeSlider'
 import { NestedSearchableList, SelectOption } from '../ui/NestedSearchableList'
-import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from '../../constants/equipment'
+import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../constants/equipment'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
 export interface EquipmentFilterState {
-  listingType?: string
+  dealType?: string
   governorateId?: number
   governorate?: string
   wilayaId?: number
@@ -53,9 +53,11 @@ export const EQUIPMENT_SORT_OPTIONS = [
 
 export const LISTING_TYPE_OPTIONS = [
   { id: 'all', label: 'الكل', value: undefined },
-  { id: 'EQUIPMENT_SALE', label: 'للبيع', value: 'EQUIPMENT_SALE' },
-  { id: 'EQUIPMENT_RENT', label: 'للإيجار', value: 'EQUIPMENT_RENT' },
-  { id: 'EQUIPMENT_WANTED', label: 'مطلوب', value: 'EQUIPMENT_WANTED' },
+  ...EQUIPMENT_DEAL_TYPES.map((t) => ({
+    id: t.key,
+    label: t.label,
+    value: t.key,
+  })),
 ]
 
 // Uses exact values accepted by backend Prisma ItemCondition enum:
@@ -145,8 +147,8 @@ export function EquipmentFilterBottomSheet({
         (c) => c.key === filters.equipmentType || c.key === filters.categoryId
       )
     : undefined
-  const currentListingType = filters.listingType
-    ? LISTING_TYPE_OPTIONS.find((t) => t.value === filters.listingType)
+  const currentListingType = filters.dealType
+    ? LISTING_TYPE_OPTIONS.find((t) => t.value === filters.dealType)
     : undefined
   const currentSort = filters.sortBy
     ? EQUIPMENT_SORT_OPTIONS.find((s) => s.value === filters.sortBy)
@@ -191,7 +193,7 @@ export function EquipmentFilterBottomSheet({
         selectedValue={currentListingType?.id || 'all'}
         onSelect={(opt) => {
           const matched = LISTING_TYPE_OPTIONS.find((t) => t.id === opt?.id)
-          updateFilters({ listingType: matched?.value })
+          updateFilters({ dealType: matched?.value })
           setActiveSelector(null)
         }}
         hideSearch

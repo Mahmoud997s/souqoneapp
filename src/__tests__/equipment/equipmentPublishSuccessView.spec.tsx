@@ -63,7 +63,7 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
 
   function buildValidFormData(overrides: Record<string, any> = {}) {
     return {
-      listingType: 'EQUIPMENT_SALE' as const,
+      dealType: 'SALE' as const,
       equipmentType: 'EXCAVATOR',
       title: 'حفار كاتربيلر 320 بحالة ممتازة',
       description: 'حفار كاتربيلر نظيف جدا ساعات عمل قليلة جاهز للعمل مباشرة',

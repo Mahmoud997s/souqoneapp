@@ -15,7 +15,7 @@ jest.mock('../../components/ui/ListingCardBase', () => ({
 type Row = Record<string, unknown>
 
 const rental = (o: Row): Row => ({
-  id: 'm1', title: 'هوندا سيتي', price: 0, currency: 'OMR', listingType: 'RENTAL', images: [], ...o,
+  id: 'm1', title: 'هوندا سيتي', price: 0, currency: 'OMR', dealType: 'RENTAL', images: [], ...o,
 })
 
 async function priceLabel(item: unknown): Promise<string> {
@@ -50,7 +50,7 @@ describe('car rental with a monthly price only', () => {
   })
 
   it('a sale never reads the monthly price', () => {
-    const card = mapListingToCard(rental({ listingType: 'SALE', monthlyPrice: 300 }))
+    const card = mapListingToCard(rental({ dealType: 'SALE', monthlyPrice: 300 }))
     expect(card.price).toBeUndefined()
     expect(card.priceText).toBe('تواصل للسعر')
   })

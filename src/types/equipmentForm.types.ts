@@ -2,7 +2,7 @@ export type EquipmentFormField =
   | 'title'
   | 'description'
   | 'equipmentType'
-  | 'listingType'
+  | 'dealType'
   | 'make'
   | 'model'
   | 'year'
@@ -38,7 +38,7 @@ export interface EquipmentFormData {
   title: string
   description: string
   equipmentType: string
-  listingType: string
+  dealType: string
 
   make: string
   model: string

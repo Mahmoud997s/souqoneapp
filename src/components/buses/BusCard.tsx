@@ -60,8 +60,8 @@ const BusCardComponent = ({
   const displayImages = getCardImages(item)
 
   const listingTypeStr = getCardListingType(item)
-  const isRental = listingTypeStr === 'BUS_RENT' || listingTypeStr === 'RENTAL'
-  const isSale = listingTypeStr === 'BUS_SALE' || listingTypeStr === 'SALE'
+  const isRental = listingTypeStr === 'RENTAL'
+  const isSale = listingTypeStr === 'SALE'
 
   const isSellerVerified = getCardSellerVerified(item)
 
@@ -90,7 +90,7 @@ const BusCardComponent = ({
   if (isSale && condition === 'USED') {
     badges.push(cardImagePill('used', 'مستعملة', 'soft'))
   }
-  if (listingTypeStr === 'BUS_SALE_WITH_CONTRACT') {
+  if (isSale && item.hasContract) {
     badges.push(cardImagePill('contract', 'بيع مع عقد تشغيل', 'soft'))
   } else if (isRental && item.withDriver) {
     badges.push(cardImagePill('driver', 'مع سائق', 'soft'))

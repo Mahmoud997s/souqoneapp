@@ -199,7 +199,7 @@ export function mapPartDetailViewModel(
     currency: currencySymbol(raw.currency),
     fullPriceLabel: amount > 0 ? formatPriceAmount(amount, raw.currency) : PRICE_ON_REQUEST,
     isNegotiable: isPriceNegotiable,
-    listingType: 'SALE',
+    dealType: 'SALE',
   }
 
   // Images, location, seller
@@ -291,7 +291,7 @@ export function mapPartDetailViewModel(
     status,
     title,
     description,
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition,
     conditionLabel,
     price,

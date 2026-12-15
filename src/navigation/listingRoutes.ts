@@ -4,7 +4,7 @@ import { carListingToFormData } from '../utils/listing-detail/carListingToFormDa
 import { useCarWizardStore } from '../store/carWizardStore'
 import {
   usePartWizardStore,
-  resolvePartListingType,
+  resolvePartDealType,
   type PartCategoryValue,
   type PartConditionValue,
   type WarrantyDurationValue,
@@ -167,6 +167,7 @@ export interface EditableListingPayload {
   id: string
   title?: string
   description?: string | null
+  dealType?: string | null
   listingType?: string | null
   partCategory?: PartCategoryValue | null
   condition?: string | null
@@ -232,7 +233,7 @@ export function startEdit(
 
   if (normalized === 'SPARE_PART') {
     usePartWizardStore.getState().setEditMode(raw.id, {
-      listingType: resolvePartListingType(raw.listingType ?? undefined),
+      dealType: resolvePartDealType((raw.dealType ?? raw.listingType ?? undefined) as string | undefined),
       title: raw.title ?? '',
       description: raw.description ?? '',
       partCategory: raw.partCategory ?? null,

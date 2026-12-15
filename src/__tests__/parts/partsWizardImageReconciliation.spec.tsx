@@ -84,7 +84,7 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
 
   const validPartFormData = {
     ...defaultPartFormData,
-    listingType: 'SPARE_PART_SALE' as const,
+    dealType: 'SALE' as const,
     partCategory: 'ENGINE' as const,
     condition: 'USED' as const,
     isOriginal: true,

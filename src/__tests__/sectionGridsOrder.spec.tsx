@@ -85,13 +85,13 @@ describe('Section Grids Order — New Before Used (D-144)', () => {
       await act(async () => {
         fireEvent.press(getByText('بيع بعقد'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?busListingType=BUS_SALE_WITH_CONTRACT')
+      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?dealType=SALE&hasContract=true')
 
       // 4. تأجير -> /buses/browse?busListingType=BUS_RENT
       await act(async () => {
         fireEvent.press(getByText('تأجير'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?busListingType=BUS_RENT')
+      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?dealType=RENTAL')
 
       // 5. مطلوب -> /buses/browse?type=wanted
       await act(async () => {

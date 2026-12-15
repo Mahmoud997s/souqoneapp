@@ -1,4 +1,5 @@
 import contract from './options-contract.json'
+import { DEAL_TYPE_BY_SECTION, isSectionDealType } from './dealType'
 
 const BODY_TYPE_SET = new Set<string>(contract.bodyType)
 const DRIVE_TYPE_SET = new Set<string>(contract.driveType)
@@ -6,10 +7,7 @@ const CANCELLATION_POLICY_SET = new Set<string>(contract.cancellationPolicy)
 const FUEL_TYPE_SET = new Set<string>(contract.fuelType)
 const TRANSMISSION_SET = new Set<string>(contract.transmission)
 const ITEM_CONDITION_SET = new Set<string>(contract.itemCondition)
-const LISTING_TYPE_SET = new Set<string>(contract.listingType)
-const BUS_LISTING_TYPE_SET = new Set<string>(contract.busListingType)
 const BUS_TYPE_SET = new Set<string>(contract.busType)
-const EQUIPMENT_LISTING_TYPE_SET = new Set<string>(contract.equipmentListingType)
 const EQUIPMENT_TYPE_SET = new Set<string>(contract.equipmentType)
 const PART_CATEGORY_SET = new Set<string>(contract.partCategory)
 const PART_CONDITION_SET = new Set<string>(contract.partCondition)
@@ -32,6 +30,22 @@ function keepIfInSet<V extends string | null | undefined>(
   return (allowed.has(value) ? value : fallback) as V
 }
 
+function keepSectionDealType<V extends string | null | undefined>(
+  section: keyof typeof DEAL_TYPE_BY_SECTION,
+  value: V,
+  fallback: '' | 'SALE',
+): V {
+  if (typeof value !== 'string' || value.length === 0) return value
+  return (isSectionDealType(section, value) ? value : fallback) as V
+}
+
+function stripLegacyDealFields<T extends object>(form: T): T {
+  const copy = { ...form } as Record<string, unknown>
+  delete copy.listingType
+  delete copy.busListingType
+  return copy as T
+}
+
 export interface CarDraftFields {
   bodyType?: string | null
   driveType?: string | null
@@ -39,20 +53,21 @@ export interface CarDraftFields {
   fuelType?: string | null
   transmission?: string | null
   condition?: string | null
-  listingType?: string | null
+  dealType?: string | null
 }
 
 export function sanitizeCarDraftForm<T extends CarDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
+  const clean = stripLegacyDealFields(form)
   return {
-    ...form,
-    bodyType: keepIfInSet(form.bodyType, BODY_TYPE_SET, ''),
-    driveType: keepIfInSet(form.driveType, DRIVE_TYPE_SET, ''),
-    cancellationPolicy: keepIfInSet(form.cancellationPolicy, CANCELLATION_POLICY_SET, ''),
-    fuelType: keepIfInSet(form.fuelType, FUEL_TYPE_SET, ''),
-    transmission: keepIfInSet(form.transmission, TRANSMISSION_SET, ''),
-    condition: keepIfInSet(form.condition, ITEM_CONDITION_SET, ''),
-    listingType: keepIfInSet(form.listingType, LISTING_TYPE_SET, 'SALE'),
+    ...clean,
+    bodyType: keepIfInSet(clean.bodyType, BODY_TYPE_SET, ''),
+    driveType: keepIfInSet(clean.driveType, DRIVE_TYPE_SET, ''),
+    cancellationPolicy: keepIfInSet(clean.cancellationPolicy, CANCELLATION_POLICY_SET, ''),
+    fuelType: keepIfInSet(clean.fuelType, FUEL_TYPE_SET, ''),
+    transmission: keepIfInSet(clean.transmission, TRANSMISSION_SET, ''),
+    condition: keepIfInSet(clean.condition, ITEM_CONDITION_SET, ''),
+    dealType: keepSectionDealType('cars', clean.dealType, 'SALE'),
   }
 }
 
@@ -81,37 +96,42 @@ export function sanitizeServiceDraftForm<T extends ServiceDraftFields>(form: T):
 }
 
 export interface EquipmentDraftFields {
-  listingType?: string | null
+  dealType?: string | null
   equipmentType?: string | null
   condition?: string | null
 }
 
 export function sanitizeEquipmentDraftForm<T extends EquipmentDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
+  const clean = stripLegacyDealFields(form)
   return {
-    ...form,
-    listingType: keepIfInSet(form.listingType, EQUIPMENT_LISTING_TYPE_SET, ''),
-    equipmentType: keepIfInSet(form.equipmentType, EQUIPMENT_TYPE_SET, ''),
-    condition: keepIfInSet(form.condition, ITEM_CONDITION_SET, ''),
+    ...clean,
+    dealType: keepSectionDealType('equipment', clean.dealType, ''),
+    equipmentType: keepIfInSet(clean.equipmentType, EQUIPMENT_TYPE_SET, ''),
+    condition: keepIfInSet(clean.condition, ITEM_CONDITION_SET, ''),
   }
 }
 
 export interface PartDraftFields {
   partCategory?: string | null
+  dealType?: string | null
   condition?: string | null
 }
 
 export function sanitizePartDraftForm<T extends PartDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
+  const clean = stripLegacyDealFields(form)
   return {
-    ...form,
-    partCategory: keepIfInSet(form.partCategory, PART_CATEGORY_SET, ''),
-    condition: keepIfInSet(form.condition, PART_CONDITION_SET, ''),
+    ...clean,
+    partCategory: keepIfInSet(clean.partCategory, PART_CATEGORY_SET, ''),
+    dealType: keepSectionDealType('parts', clean.dealType, 'SALE'),
+    condition: keepIfInSet(clean.condition, PART_CONDITION_SET, ''),
   }
 }
 
 export interface BusDraftFields {
-  busListingType?: string | null
+  dealType?: string | null
+  hasContract?: boolean
   busType?: string | null
   condition?: string | null
   fuelType?: string | null
@@ -120,13 +140,16 @@ export interface BusDraftFields {
 
 export function sanitizeBusDraftForm<T extends BusDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
+  const clean = stripLegacyDealFields(form)
+  const dealType = keepSectionDealType('buses', clean.dealType, '')
   return {
-    ...form,
-    busListingType: keepIfInSet(form.busListingType, BUS_LISTING_TYPE_SET, ''),
-    busType: keepIfInSet(form.busType, BUS_TYPE_SET, ''),
-    condition: keepIfInSet(form.condition, ITEM_CONDITION_SET, ''),
-    fuelType: keepIfInSet(form.fuelType, FUEL_TYPE_SET, ''),
-    transmission: keepIfInSet(form.transmission, TRANSMISSION_SET, ''),
+    ...clean,
+    dealType,
+    hasContract: dealType === 'SALE' ? Boolean(clean.hasContract) : false,
+    busType: keepIfInSet(clean.busType, BUS_TYPE_SET, ''),
+    condition: keepIfInSet(clean.condition, ITEM_CONDITION_SET, ''),
+    fuelType: keepIfInSet(clean.fuelType, FUEL_TYPE_SET, ''),
+    transmission: keepIfInSet(clean.transmission, TRANSMISSION_SET, ''),
   }
 }
 

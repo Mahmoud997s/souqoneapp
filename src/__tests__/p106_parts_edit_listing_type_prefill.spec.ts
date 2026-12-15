@@ -197,14 +197,14 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
 
     const defaulted = usePartWizardStore.getState().formData
-    expect(defaulted.listingType).toBe('SPARE_PART_SALE')
+    expect(defaulted.dealType).toBe('SALE')
     const step1Default = validateStep(1, defaulted)
-    expect(step1Default.errors.listingType).toBeUndefined()
+    expect(step1Default.errors.dealType).toBeUndefined()
     expect(step1Default.isValid).toBe(true)
 
     usePartWizardStore.getState().reset()
     usePartWizardStore.getState().setEditMode('part-wanted', {
-      listingType: 'SPARE_PART_WANTED',
+      dealType: 'WANTED',
       title: 'مطلوب كمبروسر مكيف',
       partCategory: 'ENGINE',
       condition: 'USED',
@@ -212,9 +212,9 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
 
     const wanted = usePartWizardStore.getState().formData
-    expect(wanted.listingType).toBe('SPARE_PART_WANTED')
+    expect(wanted.dealType).toBe('WANTED')
     const step1Wanted = validateStep(1, wanted)
-    expect(step1Wanted.errors.listingType).toBeUndefined()
+    expect(step1Wanted.errors.dealType).toBeUndefined()
     expect(step1Wanted.isValid).toBe(true)
   })
 
@@ -226,7 +226,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     ;(partsApi.getById as jest.Mock).mockResolvedValueOnce({
       data: makePartPayload({
         id: 'part-wanted-1',
-        listingType: 'SPARE_PART_WANTED',
+        dealType: 'WANTED',
       }),
     })
 
@@ -235,9 +235,9 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     await waitFor(() => {
       const formData = usePartWizardStore.getState().formData
       expect(formData.editMode).toBe(true)
-      expect(formData.listingType).toBe('SPARE_PART_WANTED')
+      expect(formData.dealType).toBe('WANTED')
       const step1 = validateStep(1, formData)
-      expect(step1.errors.listingType).toBeUndefined()
+      expect(step1.errors.dealType).toBeUndefined()
       expect(step1.isValid).toBe(true)
     })
 
@@ -250,7 +250,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     ;(partsApi.getById as jest.Mock).mockResolvedValueOnce({
       data: makePartPayload({
         id: 'part-sale-2',
-        listingType: undefined,
+        dealType: undefined,
       }),
     })
 
@@ -259,9 +259,9 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     await waitFor(() => {
       const formData = usePartWizardStore.getState().formData
       expect(formData.editMode).toBe(true)
-      expect(formData.listingType).toBe('SPARE_PART_SALE')
+      expect(formData.dealType).toBe('SALE')
       const step1 = validateStep(1, formData)
-      expect(step1.errors.listingType).toBeUndefined()
+      expect(step1.errors.dealType).toBeUndefined()
       expect(step1.isValid).toBe(true)
     })
   })
@@ -271,7 +271,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
 
     const wantedPart = makePartPayload({
       id: 'part-detail-1',
-      listingType: 'SPARE_PART_WANTED',
+      dealType: 'WANTED',
     })
     ;(usePart as jest.Mock).mockReturnValue({
       data: wantedPart,
@@ -291,15 +291,15 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
 
     const wantedState = usePartWizardStore.getState().formData
     expect(wantedState.editMode).toBe(true)
-    expect(wantedState.listingType).toBe('SPARE_PART_WANTED')
-    expect(validateStep(1, wantedState).errors.listingType).toBeUndefined()
+    expect(wantedState.dealType).toBe('WANTED')
+    expect(validateStep(1, wantedState).errors.dealType).toBeUndefined()
 
     await cleanup()
     usePartWizardStore.getState().reset()
 
     const defaultPart = makePartPayload({
       id: 'part-detail-2',
-      listingType: undefined,
+      dealType: undefined,
     })
     ;(usePart as jest.Mock).mockReturnValue({
       data: defaultPart,
@@ -319,7 +319,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
 
     const defaultState = usePartWizardStore.getState().formData
     expect(defaultState.editMode).toBe(true)
-    expect(defaultState.listingType).toBe('SPARE_PART_SALE')
-    expect(validateStep(1, defaultState).errors.listingType).toBeUndefined()
+    expect(defaultState.dealType).toBe('SALE')
+    expect(validateStep(1, defaultState).errors.dealType).toBeUndefined()
   })
 })

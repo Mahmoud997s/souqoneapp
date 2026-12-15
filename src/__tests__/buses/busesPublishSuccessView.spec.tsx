@@ -96,7 +96,8 @@ const mockedBusesUpdate = jest.mocked(busesApi.update)
 const mockedBusesAddImages = jest.mocked(busesApi.addImages)
 
 const VALID_BUS_WIZARD_DATA = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'COASTER',
   make: 'تويوتا',
   model: 'كوستر',

@@ -196,7 +196,7 @@ describe('EquipmentFilterBottomSheet Component (Cars Parity Design)', () => {
     expect(onApplyFilters).toHaveBeenCalledWith(
       expect.objectContaining({
         sortBy: 'price_asc',
-        listingType: 'EQUIPMENT_SALE',
+        dealType: 'SALE',
         equipmentType: 'EXCAVATOR',
         categoryId: 'EXCAVATOR',
         condition: 'NEW',

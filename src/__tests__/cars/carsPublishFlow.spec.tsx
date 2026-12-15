@@ -97,7 +97,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
   let invalidateSpy: jest.SpyInstance
 
   const validCarData = {
-    listingType: 'SALE' as const,
+    dealType: 'SALE' as const,
     title: 'سيارة تويوتا كامري 2022 بحالة ممتازة',
     description: 'سيارة نظيفة جداً استخدام شخصي بدون حوادث',
     brandId: 'toyota',

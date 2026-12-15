@@ -7,14 +7,15 @@ import { Spacing } from '../../../constants/spacing'
 import { WizardCard } from '../../ui/WizardCard'
 import { AppInput } from '../../ui/AppInput'
 import { WizardSelectField } from '../../ui/WizardSelectField'
-import { LISTING_TYPES, EQUIPMENT_CATEGORY_GROUPS } from '../../../constants/equipment'
+import { EQUIPMENT_DEAL_TYPES, EQUIPMENT_CATEGORY_GROUPS } from '../../../constants/equipment'
+import type { DealType } from '../../../constants/options/dealType'
 import { EquipmentStep1Props } from '../../../types/equipmentForm.types'
-import { EquipmentListingType, EquipmentType } from '../../../types/equipment.types'
+import { EquipmentType } from '../../../types/equipment.types'
 
 export function EquipmentStep1Type({ formData, errors, onUpdateField }: EquipmentStep1Props) {
   const listingTypeOptions = useMemo(
     () =>
-      LISTING_TYPES.map((lt) => ({
+      EQUIPMENT_DEAL_TYPES.map((lt) => ({
         value: lt.key,
         label: lt.label,
         testID: `listing-type-${lt.key}`,
@@ -56,11 +57,11 @@ export function EquipmentStep1Type({ formData, errors, onUpdateField }: Equipmen
         <WizardSelectField
           glass
           testID="equipment-listing-type-select"
-          value={formData.listingType}
+          value={formData.dealType}
           placeholder="اختر نوع الإعلان"
           options={listingTypeOptions}
-          error={errors.listingType}
-          onSelect={(val) => onUpdateField('listingType', val as EquipmentListingType)}
+          error={errors.dealType}
+          onSelect={(val) => onUpdateField('dealType', val as DealType)}
         />
       </WizardCard>
 

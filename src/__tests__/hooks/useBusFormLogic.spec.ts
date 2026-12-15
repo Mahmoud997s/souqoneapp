@@ -21,7 +21,8 @@ jest.mock('../../store/toastStore', () => ({
 }))
 
 const sampleBusData: BusWizardData = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'COASTER',
   make: 'Toyota',
   model: 'Coaster',

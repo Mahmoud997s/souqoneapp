@@ -215,7 +215,7 @@ export function CarStep3Details({
     <View style={s.stepWrap}>
       {/* 1. Main Specs */}
       <WizardCard title="المواصفات الأساسية *">
-        {formData.listingType !== 'WANTED' && (
+        {formData.dealType !== 'WANTED' && (
           <View style={s.inputWrapper}>
             <Text style={s.label}>الحالة *</Text>
             {errors.condition ? <Text style={s.inlineErrorTxt}>{errors.condition}</Text> : null}
@@ -309,7 +309,7 @@ export function CarStep3Details({
           </View>
         </View>
 
-        {formData.listingType !== 'WANTED' && formData.condition !== 'NEW' && (
+        {formData.dealType !== 'WANTED' && formData.condition !== 'NEW' && (
           <AppInput
             glass
             label="الممشى (كم) *"

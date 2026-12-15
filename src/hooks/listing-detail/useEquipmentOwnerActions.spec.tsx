@@ -19,8 +19,7 @@ const createMockEquipmentVm = (
     status: 'ACTIVE',
     title: 'معدة تجريبية',
     description: 'وصف المعدة',
-    listingType: 'EQUIPMENT_SALE',
-    equipmentListingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
     equipmentType: 'EXCAVATOR',
     equipmentTypeLabel: 'حفار',
     price: {
@@ -29,7 +28,7 @@ const createMockEquipmentVm = (
       currency: 'ر.ع',
       fullPriceLabel: '10,000 ر.ع',
       isNegotiable: false,
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
     },
     images: [],
     location: { fullLocationText: 'مسقط', hasCoordinates: false },
@@ -74,7 +73,7 @@ describe('useEquipmentOwnerActions', () => {
 
   describe('Action Matrix Derivation', () => {
     it('derives correct actions for ACTIVE + SALE: edit, markSold, archive, delete', async () => {
-      const vm = createMockEquipmentVm({ status: 'ACTIVE', equipmentListingType: 'EQUIPMENT_SALE' })
+      const vm = createMockEquipmentVm({ status: 'ACTIVE', dealType: 'SALE' })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
@@ -82,7 +81,7 @@ describe('useEquipmentOwnerActions', () => {
     })
 
     it('derives correct actions for ACTIVE + RENT: edit, markRented, pause, delete', async () => {
-      const vm = createMockEquipmentVm({ status: 'ACTIVE', equipmentListingType: 'EQUIPMENT_RENT' })
+      const vm = createMockEquipmentVm({ status: 'ACTIVE', dealType: 'RENTAL' })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
@@ -90,7 +89,7 @@ describe('useEquipmentOwnerActions', () => {
     })
 
     it('derives correct actions for ACTIVE + WANTED: edit, archive, delete', async () => {
-      const vm = createMockEquipmentVm({ status: 'ACTIVE', equipmentListingType: 'EQUIPMENT_WANTED' })
+      const vm = createMockEquipmentVm({ status: 'ACTIVE', dealType: 'WANTED' })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
@@ -106,7 +105,7 @@ describe('useEquipmentOwnerActions', () => {
     })
 
     it('derives correct actions for RENTED: edit, restore, delete', async () => {
-      const vm = createMockEquipmentVm({ status: 'RENTED', equipmentListingType: 'EQUIPMENT_RENT' })
+      const vm = createMockEquipmentVm({ status: 'RENTED', dealType: 'RENTAL' })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
@@ -137,7 +136,7 @@ describe('useEquipmentOwnerActions', () => {
       ;(equipmentApi.update as jest.Mock).mockResolvedValueOnce({ data: {} })
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries')
 
-      const vm = createMockEquipmentVm({ id: 'eq-1', version: 3, status: 'ACTIVE', equipmentListingType: 'EQUIPMENT_SALE' })
+      const vm = createMockEquipmentVm({ id: 'eq-1', version: 3, status: 'ACTIVE', dealType: 'SALE' })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
       await act(async () => {
@@ -154,7 +153,7 @@ describe('useEquipmentOwnerActions', () => {
     it('executes markRented for EQUIPMENT_RENT', async () => {
       ;(equipmentApi.update as jest.Mock).mockResolvedValueOnce({ data: {} })
 
-      const vm = createMockEquipmentVm({ id: 'eq-2', version: 1, status: 'ACTIVE', equipmentListingType: 'EQUIPMENT_RENT' })
+      const vm = createMockEquipmentVm({ id: 'eq-2', version: 1, status: 'ACTIVE', dealType: 'RENTAL' })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
       await act(async () => {

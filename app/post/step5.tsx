@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { AppHeader } from '../../src/components/ui/AppHeader'
 import { Colors } from '../../src/constants/colors'
+import { getDealTypeLabel } from '../../src/constants/options/dealType'
 import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { router } from 'expo-router'
@@ -118,10 +119,10 @@ export default function PostStep5Screen() {
       }
 
       // For WANTED listings, backend explicitly forbids images property
-      const listingTypeStr = String(
-        payload.listingType || payload.type || store.details?.listingType || ''
+      const dealTypeStr = String(
+        payload.dealType || payload.listingType || payload.type || store.details?.dealType || store.details?.listingType || ''
       ).toUpperCase()
-      if (listingTypeStr.includes('WANTED')) {
+      if (dealTypeStr === 'WANTED') {
         delete payload.images
       }
 
@@ -402,7 +403,8 @@ export default function PostStep5Screen() {
   }
 
   const whatsappEnabled = store.details?.whatsappEnabled === true
-  const listingTypeLabel = store.details?.listingType || store.details?.type || null
+  const rawDealType = store.details?.dealType || store.details?.listingType || store.details?.type || null
+  const listingTypeLabel = rawDealType ? getDealTypeLabel(String(rawDealType)) : null
 
   return (
     <View style={s.root}>
@@ -467,10 +469,10 @@ export default function PostStep5Screen() {
                   ? `يبدأ من ${parseFloat(String(store.details.priceFrom)).toLocaleString()} ر.ع`
                   : store.category === 'services' && !store.price && !store.details?.priceFrom
                   ? 'حسب الخدمة والمعاينة'
-                  : ['RENTAL', 'EQUIPMENT_RENT'].includes(store.details?.listingType) &&
+                  : store.details?.dealType === 'RENTAL' &&
                     store.details?.dailyPrice
                   ? `${parseFloat(String(store.details.dailyPrice)).toLocaleString()} ر.ع / يوم`
-                  : ['WANTED', 'EQUIPMENT_WANTED'].includes(store.details?.listingType) &&
+                  : store.details?.dealType === 'WANTED' &&
                     store.details?.budgetMax
                   ? `الميزانية حتى ${parseFloat(String(store.details.budgetMax)).toLocaleString()} ر.ع`
                   : store.price

@@ -57,7 +57,7 @@ const REAL_DOCS = {
     fuelType: 'PETROL',
     transmission: 'AUTOMATIC',
     condition: 'NEW',
-    listingType: 'SALE',
+    dealType: 'SALE',
     price: 18000,
     dailyPrice: null,
     monthlyPrice: null,
@@ -117,7 +117,7 @@ const REAL_DOCS = {
     title: 'باص كوستر للإيجار',
     slug: 'coaster-rent',
     description: 'باص سياحي',
-    busListingType: 'BUS_RENT',
+    dealType: 'RENTAL',
     busType: 'COASTER',
     make: 'Toyota',
     model: 'Coaster',
@@ -153,7 +153,7 @@ const REAL_DOCS = {
     slug: 'gen-1',
     description: 'مولد كهرباء',
     equipmentType: 'GENERATOR',
-    listingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
     make: 'Cummins',
     model: 'KC-1100',
     year: 2026,
@@ -343,7 +343,7 @@ function renderDispatcher(item: unknown) {
 
   it('new filters: route params and active chips include listingType, wilayaId, and LIKE_NEW', () => {
     const routeParams = buildSearchFilterRouteParams(
-      { minPrice: '100', maxPrice: '500', condition: 'LIKE_NEW', listingType: 'RENTAL', governorateId: '1', wilayaId: '101' },
+      { minPrice: '100', maxPrice: '500', condition: 'LIKE_NEW', dealType: 'RENTAL', governorateId: '1', wilayaId: '101' },
       { category: 'cars', q: 'كامري' }
     )
     expect(routeParams).toEqual({
@@ -352,7 +352,7 @@ function renderDispatcher(item: unknown) {
       minPrice: '100',
       maxPrice: '500',
       condition: 'LIKE_NEW',
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
       governorateId: '1',
       wilayaId: '101',
     })
@@ -360,11 +360,11 @@ function renderDispatcher(item: unknown) {
     const chips = buildSearchActiveChips({
       category: 'cars',
       condition: 'LIKE_NEW',
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
       governorateId: 1,
       wilayaId: 101,
       wilayaName: 'السيب',
     })
-    expect(chips.map((c) => c.key)).toEqual(['category', 'governorateId', 'wilayaId', 'condition', 'listingType'])
+    expect(chips.map((c) => c.key)).toEqual(['category', 'governorateId', 'wilayaId', 'condition', 'dealType'])
   })
 })

@@ -13,7 +13,7 @@ describe('EquipmentHeaderBlock', () => {
     currency: 'ر.ع',
     fullPriceLabel: '15,000 ر.ع',
     isNegotiable: true,
-    listingType: 'SALE',
+    dealType: 'SALE',
     caption: 'للبيع',
   }
 
@@ -50,7 +50,7 @@ describe('EquipmentHeaderBlock', () => {
       dailyRate: { amount: 100, formatted: '100', label: '100 ر.ع / يوم' },
       monthlyRate: { amount: 2000, formatted: '2,000', label: '2,000 ر.ع / شهر' },
       isNegotiable: false,
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
       caption: 'للإيجار',
     }
 
@@ -80,7 +80,7 @@ describe('EquipmentHeaderBlock', () => {
       currency: 'ر.ع',
       fullPriceLabel: '0 ر.ع',
       isNegotiable: false,
-      listingType: 'WANTED',
+      dealType: 'WANTED',
     }
 
     await render(
@@ -110,7 +110,7 @@ describe('EquipmentHeaderBlock', () => {
       currency: 'ر.ع',
       fullPriceLabel: 'السعر عند التواصل',
       isNegotiable: false,
-      listingType: 'SALE',
+      dealType: 'SALE',
     }
 
     await render(
@@ -138,7 +138,7 @@ describe('EquipmentHeaderBlock', () => {
       currency: 'ر.ع',
       fullPriceLabel: 'السعر عند التواصل',
       isNegotiable: false,
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
     }
 
     await render(
@@ -168,7 +168,7 @@ describe('EquipmentHeaderBlock', () => {
       dailyRate: { amount: 100, formatted: '100', label: '100 ر.ع / يوم' },
       monthlyRate: { amount: 2000, formatted: '2,000', label: '2,000 ر.ع / شهر' },
       isNegotiable: true,
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
     }
 
     await render(

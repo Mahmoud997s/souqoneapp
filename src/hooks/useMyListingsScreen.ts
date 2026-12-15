@@ -17,8 +17,7 @@ import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
 import { MY_LISTINGS_SECTIONS_CONFIG } from '../components/profile/my-listings/sections.config'
 import { GroupedSectionData } from '../components/profile/my-listings/MyListingsAllView'
 import type { OwnerAction } from '../components/listing-detail/OwnerManageBar'
-import type { BusListingType } from '../types/bus.types'
-import type { EquipmentListingType } from '../types/equipment.types'
+import type { DealType } from '../constants/options/dealType'
 import {
   buildCarOwnerActions,
   buildBusOwnerActions,
@@ -37,10 +36,9 @@ const STATUS_OPTION_CONFIRM_DELAY_MS = 400
 const ENTITY_QUERY_KEYS = MY_LISTING_ENTITY_QUERY_KEYS
 
 interface RawListingTypeHolder {
+  dealType?: string
   listingType?: string
   type?: string
-  busListingType?: string
-  equipmentListingType?: string
 }
 
 function asRawListingTypeHolder(raw: unknown): RawListingTypeHolder {
@@ -127,10 +125,10 @@ export function useMyListingsScreen() {
       }
 
       // Entity-specific granular subfilters
-      const raw = (item.raw || {}) as Record<string, any>
+      const raw = (item.raw || {}) as Record<string, unknown>
       const rawType = String(
+        raw.dealType ||
         raw.listingType ||
-        raw.busListingType ||
         raw.busType ||
         raw.equipmentType ||
         ''
@@ -139,6 +137,9 @@ export function useMyListingsScreen() {
       const rawServiceType = String(raw.serviceType || '').toUpperCase()
       const rawCond = String(raw.condition || '').toUpperCase()
 
+      if (activeSubFilter === 'SALE_WITH_CONTRACT') {
+        return String(raw.dealType || '').toUpperCase() === 'SALE' && raw.hasContract === true
+      }
       if (rawType === activeSubFilter) return true
       if (rawPartCat === activeSubFilter) return true
       if (rawServiceType === activeSubFilter) return true
@@ -230,17 +231,13 @@ export function useMyListingsScreen() {
     let allActions: OwnerAction[] = []
 
     if (item.entityType === 'car') {
-      const carType = String(raw.listingType || raw.type || 'SALE')
+      const carType = String(raw.dealType || raw.listingType || raw.type || 'SALE') as DealType
       allActions = buildCarOwnerActions(status, carType)
     } else if (item.entityType === 'bus') {
-      const busType = String(
-        raw.busListingType || raw.listingType || 'BUS_SALE'
-      ) as BusListingType
+      const busType = String(raw.dealType || raw.listingType || 'SALE')
       allActions = buildBusOwnerActions(status, busType)
     } else if (item.entityType === 'equipment') {
-      const eqType = String(
-        raw.equipmentListingType || raw.listingType || 'EQUIPMENT_SALE'
-      ) as EquipmentListingType
+      const eqType = String(raw.dealType || raw.listingType || 'SALE')
       allActions = buildEquipmentOwnerActions(status, eqType)
     }
 
