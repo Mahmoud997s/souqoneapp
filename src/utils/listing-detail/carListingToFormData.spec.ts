@@ -410,5 +410,13 @@ describe('carListingToFormData', () => {
       expect(step4Result.isValid).toBe(true)
       expect(step4Result.errors).toEqual({})
     })
+
+    it('preserves canonical bodyType as stored in edit mode', () => {
+      const truckForm = carListingToFormData({ ...mockSaleListing, bodyType: 'TRUCK' })
+      expect(truckForm.bodyType).toBe('TRUCK')
+
+      const convertibleForm = carListingToFormData({ ...mockSaleListing, bodyType: 'CONVERTIBLE' })
+      expect(convertibleForm.bodyType).toBe('CONVERTIBLE')
+    })
   })
 })

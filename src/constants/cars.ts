@@ -60,10 +60,30 @@ export const BODY_TYPES = [
   { value: 'SUV', label: 'دفع رباعي (SUV)' },
   { value: 'HATCHBACK', label: 'هاتشباك' },
   { value: 'COUPE', label: 'كوبيه' },
-  { value: 'TRUCK', label: 'شاحنة' },
+  { value: 'CONVERTIBLE', label: 'كشف' },
+  { value: 'TRUCK', label: 'بيك أب' },
   { value: 'VAN', label: 'فان' },
   { value: 'WAGON', label: 'واجون' },
 ]
+
+/** D7: Body types shown in browse tiles and the filter sheet (excludes CONVERTIBLE). */
+export const BROWSE_BODY_TYPES = BODY_TYPES.filter((o) => o.value !== 'CONVERTIBLE')
+
+export const FUEL_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  FUEL_TYPES.map(({ value, label }) => [value, label]),
+)
+
+export const BODY_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  BODY_TYPES.map(({ value, label }) => [value, label]),
+)
+
+/** Car body type code -> Arabic label (direct lookup in BODY_TYPE_LABELS). */
+export function getCarBodyTypeLabel(code: unknown): string | undefined {
+  if (typeof code !== 'string') return undefined
+  const trimmed = code.trim()
+  if (!trimmed) return undefined
+  return BODY_TYPE_LABELS[trimmed.toUpperCase()] ?? trimmed
+}
 
 export const DRIVE_TYPES = [
   { value: 'FWD', label: 'دفع أمامي (FWD)' },
@@ -72,11 +92,19 @@ export const DRIVE_TYPES = [
   { value: '4WD', label: 'دفع رباعي (4WD)' },
 ]
 
+export const DRIVE_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  DRIVE_TYPES.map(({ value, label }) => [value, label]),
+)
+
 export const CANCELLATION_POLICIES = [
   { value: 'FLEXIBLE', label: 'مرنة' },
   { value: 'MODERATE', label: 'متوسطة' },
   { value: 'STRICT', label: 'صارمة' },
 ]
+
+export const CANCELLATION_POLICY_LABELS: Record<string, string> = Object.fromEntries(
+  CANCELLATION_POLICIES.map(({ value, label }) => [value, label]),
+)
 
 export const CAR_COLORS = [
   // Whites

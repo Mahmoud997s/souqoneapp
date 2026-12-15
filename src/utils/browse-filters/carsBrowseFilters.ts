@@ -1,5 +1,6 @@
 import { CarsQuery } from '../../types/contracts/carsQuery';
 import { FilterState } from '../../types/filters.types';
+import { buildConditionParams } from '../../constants/options/conditions';
 import { toSingleString } from './routeParams';
 
 export interface CarsFilterState extends FilterState {
@@ -235,6 +236,8 @@ export function buildCarsQueryParams(
         if (!isNaN(parsed) && parsed > 0) {
           params[key] = parsed;
         }
+      } else if (key === 'condition') {
+        Object.assign(params, buildConditionParams(String(val)));
       } else {
         params[key] = val;
       }

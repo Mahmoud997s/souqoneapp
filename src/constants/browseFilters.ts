@@ -30,11 +30,3 @@ export const LISTING_TYPES = [
   { id: 'RENTAL', label: 'للإيجار' },
   { id: 'WANTED', label: 'مطلوب' },
 ];
-
-export const CAR_TYPES = [
-  { id: 'sedan', name: 'سيدان' },
-  { id: 'suv', name: 'دفع رباعي' },
-  { id: 'hatchback', name: 'هاتشباك' },
-  { id: 'truck', name: 'بيك أب' },
-  { id: 'coupe', name: 'كوبيه' },
-];
