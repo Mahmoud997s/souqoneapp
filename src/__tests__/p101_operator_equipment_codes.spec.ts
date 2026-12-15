@@ -12,7 +12,6 @@ import { mapOperatorDetail } from '../utils/listing-detail/mapOperatorDetail'
 import { getEquipmentTypeLabel } from '../utils/equipment-mappers'
 import {
   buildOperatorQueryParams,
-  refineOperatorsClientSide,
   clearOperatorFilter,
 } from '../utils/browse-filters/operatorsBrowseFilters'
 import { useOperatorWizardStore } from '../store/operatorWizardStore'
@@ -230,31 +229,15 @@ describe('P1-01 Operator Equipment Types Standardization (D-318)', () => {
   })
 
   describe('4. Browse Filters & Bottom Sheet (operatorsBrowseFilters.ts, OperatorsFilterBottomSheet.tsx)', () => {
-    it('buildOperatorQueryParams never emits Arabic or client-only equipmentType in queryParams', () => {
+    it('buildOperatorQueryParams normalizes Arabic equipmentType to canonical enum code and clearOperatorFilter handles category pill', () => {
       const params = buildOperatorQueryParams('سائق', {
         operatorType: 'OPERATOR',
         equipmentType: 'حفار',
       })
 
       expect(params.operatorType).toBe('OPERATOR')
-      expect('equipmentType' in params).toBe(false)
+      expect(params.equipmentType).toBe('EXCAVATOR')
       expect(Object.values(params).filter((v) => v === 'حفار')).toHaveLength(0)
-    })
-
-    it('refineOperatorsClientSide matches across enum and legacy formats and clearOperatorFilter handles category pill', () => {
-      const items = [
-        { id: 'modern', equipmentTypes: ['EXCAVATOR'] },
-        { id: 'legacy', equipmentTypes: ['حفار'] },
-        { id: 'other', equipmentTypes: ['CRANE'] },
-      ]
-
-      expect(
-        refineOperatorsClientSide(items, { equipmentType: 'EXCAVATOR' }).map((i) => i.id)
-      ).toEqual(['modern', 'legacy'])
-
-      expect(
-        refineOperatorsClientSide(items, { equipmentType: 'حفار' }).map((i) => i.id)
-      ).toEqual(['modern', 'legacy'])
 
       const cleared = clearOperatorFilter({ equipmentType: 'EXCAVATOR', dailyRateMin: 20 }, 'category')
       expect(cleared.equipmentType).toBeUndefined()

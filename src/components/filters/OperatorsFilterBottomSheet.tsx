@@ -47,12 +47,6 @@ const SORT_OPTIONS = [
   { id: 'dailyRate_desc', label: 'الأعلى سعراً' },
 ];
 
-const CERTIFICATION_OPTIONS = [
-  { id: 'rop_heavy', label: 'رخصة معدات ثقيلة ROP' },
-  { id: 'opal_pdo', label: 'شهادة سلامة OPAL / PDO' },
-  { id: 'certified_inspector', label: 'شهادة فحص معتمدة' },
-];
-
 export function OperatorsFilterBottomSheet({
   visible,
   onClose,
@@ -312,27 +306,10 @@ export function OperatorsFilterBottomSheet({
           activeOpacity={0.7}
         >
           <Ionicons name="chevron-down-outline" size={16} color={Colors.primary} />
-          <Text style={s.showMoreTxt}>المزيد من الفلاتر والشهادات المهنية</Text>
+          <Text style={s.showMoreTxt}>المزيد من الفلاتر</Text>
         </TouchableOpacity>
       ) : (
         <>
-          {/* Certifications & Licenses */}
-          <FilterSection title="الرخص والشهادات المعتمدة">
-            <View style={s.chipsWrap}>
-              {CERTIFICATION_OPTIONS.map((cert) => {
-                const isSel = filters.certification === cert.id;
-                return (
-                  <FilterChip
-                    key={cert.id}
-                    label={cert.label}
-                    isActive={isSel}
-                    onPress={() => updateFilter('certification', isSel ? undefined : cert.id)}
-                  />
-                );
-              })}
-            </View>
-          </FilterSection>
-
           {/* Negotiable Rate Toggle */}
           <TouchableOpacity
             style={[s.toggleCard, filters.isPriceNegotiable && s.toggleCardActive]}

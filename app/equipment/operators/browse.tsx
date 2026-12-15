@@ -48,13 +48,12 @@ import {
 import { getEquipmentTypeLabel } from '../../../src/utils/equipment-mappers'
 import { OperatorFilterState } from '../../../src/types/filters.types'
 import { OperatorListing } from '../../../src/types/equipment.types'
-import { OMAN_LOCATIONS } from '../../../src/constants/locations'
+import { useFilterLocations } from '../../../src/hooks/useFilterLocations'
 import { EquipmentBottomBar } from '../../../src/components/equipment/EquipmentBottomBar'
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../../src/components/navigation/UnifiedBottomBar'
 import { useGlassSupport } from '../../../src/components/navigation/glassSupport'
 import {
   buildOperatorQueryParams,
-  refineOperatorsClientSide,
   clearOperatorFilter,
   mergeOperatorRouteParams,
 } from '../../../src/utils/browse-filters/operatorsBrowseFilters'
@@ -77,6 +76,7 @@ export default function BrowseOperatorsScreen() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filters, setFilters] = useState<OperatorFilterState>({})
   const [isFilterVisible, setIsFilterVisible] = useState(false)
+  const { governorates } = useFilterLocations()
 
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
@@ -118,10 +118,8 @@ export default function BrowseOperatorsScreen() {
     return data?.pages.flatMap((page) => page.items) || []
   }, [data])
 
-  // Client-side instant filter refinement for specialized operator attributes (not yet supported on server)
-  const operators = useMemo(() => {
-    return refineOperatorsClientSide(rawOperators, filters)
-  }, [rawOperators, filters])
+  // Filtered and paginated directly from the server
+  const operators = rawOperators
 
   const activeFiltersCount = useMemo(() => {
     let count = 0
@@ -132,7 +130,6 @@ export default function BrowseOperatorsScreen() {
     if (filters.experienceLevel || filters.minExperience !== undefined || filters.maxExperience !== undefined) count++
     if (filters.dailyRateMin !== undefined || filters.dailyRateMax !== undefined) count++
     if (filters.isPriceNegotiable) count++
-    if (filters.certification) count++
     if (filters.sortBy && filters.sortBy !== 'newest' && filters.sortBy !== 'createdAt_desc') count++
     return count
   }, [filters])
@@ -158,8 +155,8 @@ export default function BrowseOperatorsScreen() {
     // 2. Location
     let locationLabel = 'المحافظة'
     if (filters.governorateId) {
-      const govObj = OMAN_LOCATIONS.find((g) => g.id === String(filters.governorateId))
-      locationLabel = govObj ? govObj.labelAr : 'المحافظة'
+      const govObj = governorates.find((g) => g.id === filters.governorateId)
+      locationLabel = govObj ? govObj.nameAr : filters.governorateName || 'المحافظة'
     }
 
     // 3. Experience
@@ -178,10 +175,7 @@ export default function BrowseOperatorsScreen() {
       filters.dailyRateMax !== undefined && filters.dailyRateMax < 150 ? filters.dailyRateMax : undefined
     const rateLabel = formatPriceRangeChipLabel(filters.dailyRateMin, effectiveRateMax, 'الأجر', 'ر.ع')
 
-    // 5. Certification
-    const certLabel = filters.certification || 'الشهادات والرخص'
-
-    // 6. Negotiable Price
+    // 5. Negotiable Price
     const negotiableLabel = filters.isPriceNegotiable ? 'قابل للتفاوض' : 'التفاوض'
 
     // 7. Sort
@@ -219,12 +213,6 @@ export default function BrowseOperatorsScreen() {
         isActive: filters.dailyRateMin !== undefined || (filters.dailyRateMax !== undefined && filters.dailyRateMax < 150),
       },
       {
-        id: 'certification',
-        label: certLabel,
-        icon: 'ribbon-outline',
-        isActive: !!filters.certification,
-      },
-      {
         id: 'negotiable',
         label: negotiableLabel,
         icon: 'pricetag-outline',
@@ -237,7 +225,7 @@ export default function BrowseOperatorsScreen() {
         isActive: !!filters.sortBy && filters.sortBy !== 'createdAt_desc' && filters.sortBy !== 'newest',
       },
     ]
-  }, [filters])
+  }, [filters, governorates])
 
   const handleClearQuickFilter = useCallback((id: string) => {
     setFilters((prev) => clearOperatorFilter(prev, id))

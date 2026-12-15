@@ -1,14 +1,10 @@
 import {
   buildOperatorQueryParams,
-  refineOperatorsClientSide,
   clearOperatorFilter,
   mergeOperatorRouteParams,
 } from '../operatorsBrowseFilters';
 import { OperatorFilterState } from '../../../types/filters.types';
-import {
-  OPERATORS_QUERY_ALLOW_LIST,
-  OPERATORS_CLIENT_ONLY_KEYS,
-} from '../../../types/contracts/operatorsQuery';
+import { OPERATORS_QUERY_ALLOW_LIST } from '../../../types/contracts/operatorsQuery';
 
 describe('Operators Browse Pure Filters & Contract (D-185)', () => {
   describe('buildOperatorQueryParams', () => {
@@ -52,62 +48,26 @@ describe('Operators Browse Pure Filters & Contract (D-185)', () => {
       expect(newest).toEqual({ sortBy: 'createdAt', sortOrder: 'desc' });
     });
 
-    // ─── CLIENT-ONLY REFINEMENTS CONTRACT RULE ──────────────────────────
-    it('omits client-only keys from backend query params', () => {
+    it('sends normalized equipmentType and isPriceNegotiable: true to backend query params', () => {
       const filters: OperatorFilterState = {
         dailyRateMin: 30,
-        equipmentType: 'EXCAVATOR',
-        certification: 'HEAVY_LICENSE',
+        equipmentType: 'حفار',
         isPriceNegotiable: true,
       };
       const params = buildOperatorQueryParams('', filters);
 
       expect(params.minDailyRate).toBe(30);
-      OPERATORS_CLIENT_ONLY_KEYS.forEach((key) => {
-        expect(key in params).toBe(false);
-      });
+      expect(params.equipmentType).toBe('EXCAVATOR');
+      expect(params.isPriceNegotiable).toBe(true);
     });
-  });
 
-  describe('refineOperatorsClientSide', () => {
-    const mockOperators = [
-      {
-        id: '1',
-        title: 'مشغل حفار',
-        equipmentTypes: ['EXCAVATOR', 'LOADER'],
-        certifications: ['HEAVY_LICENSE'],
-        isPriceNegotiable: true,
-      },
-      {
-        id: '2',
-        title: 'سائق شاحنة',
-        equipmentTypes: ['TRUCK'],
-        certifications: ['LIGHT_LICENSE'],
+    it('omits invalid equipmentType and false isPriceNegotiable', () => {
+      const params = buildOperatorQueryParams('', {
+        equipmentType: 'UNKNOWN_EQUIP',
         isPriceNegotiable: false,
-      },
-    ];
-
-    it('returns all items when client-only filters are empty', () => {
-      const result = refineOperatorsClientSide(mockOperators, {});
-      expect(result.length).toBe(2);
-    });
-
-    it('filters by equipmentType in-memory', () => {
-      const result = refineOperatorsClientSide(mockOperators, { equipmentType: 'EXCAVATOR' });
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('1');
-    });
-
-    it('filters by certification in-memory', () => {
-      const result = refineOperatorsClientSide(mockOperators, { certification: 'LIGHT_LICENSE' });
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('2');
-    });
-
-    it('filters by isPriceNegotiable in-memory', () => {
-      const result = refineOperatorsClientSide(mockOperators, { isPriceNegotiable: true });
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('1');
+      });
+      expect(params.equipmentType).toBeUndefined();
+      expect(params.isPriceNegotiable).toBeUndefined();
     });
   });
 
@@ -146,7 +106,6 @@ describe('Operators Browse Pure Filters & Contract (D-185)', () => {
         maxExperience: 10,
         sortBy: 'experienceYears',
         equipmentType: 'CRANE',
-        certification: 'CERT_A',
         isPriceNegotiable: true,
       };
 
