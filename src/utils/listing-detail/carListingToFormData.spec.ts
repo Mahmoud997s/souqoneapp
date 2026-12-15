@@ -411,12 +411,9 @@ describe('carListingToFormData', () => {
       expect(step4Result.errors).toEqual({})
     })
 
-    it('normalizes legacy bodyType alias PICKUP to TRUCK so edit mode preselects TRUCK', () => {
-      const pickupForm = carListingToFormData({ ...mockSaleListing, bodyType: 'PICKUP' })
-      expect(pickupForm.bodyType).toBe('TRUCK')
-
-      const lowerPickup = carListingToFormData({ ...mockSaleListing, bodyType: ' pickup ' })
-      expect(lowerPickup.bodyType).toBe('TRUCK')
+    it('preserves canonical bodyType as stored in edit mode', () => {
+      const truckForm = carListingToFormData({ ...mockSaleListing, bodyType: 'TRUCK' })
+      expect(truckForm.bodyType).toBe('TRUCK')
 
       const convertibleForm = carListingToFormData({ ...mockSaleListing, bodyType: 'CONVERTIBLE' })
       expect(convertibleForm.bodyType).toBe('CONVERTIBLE')
