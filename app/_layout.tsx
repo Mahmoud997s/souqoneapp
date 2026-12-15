@@ -28,6 +28,9 @@ import { NavVisibilityProvider } from '../src/context/NavVisibilityContext'
 import { GlobalSocketHandler } from '../src/components/GlobalSocketHandler'
 import { GlobalToast } from '../src/components/ui/GlobalToast'
 import { TermsAcceptanceModal } from '../src/components/moderation'
+import { ForceUpdateScreen } from '../src/components/ui/ForceUpdateScreen'
+import { useClientContractStore } from '../src/store/clientContractStore'
+import { checkClientContractConfig } from '../src/api/appConfig'
 import { useTermsGateStore } from '../src/store/termsGateStore'
 import { needsTermsAcceptance } from '../src/utils/termsAndContentErrors'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -66,6 +69,8 @@ export default function RootLayout() {
 
   const { user, isLoggedIn, isGuest, isLoading, initialize } = useAuthStore()
   const isBlocked = useBlockedStore((s) => s.isBlocked)
+  const upgradeRequired = useClientContractStore((s) => s.upgradeRequired)
+  const upgradeMessage = useClientContractStore((s) => s.message)
   const segments = useSegments()
   const router = useRouter()
   const pathname = usePathname()
@@ -95,12 +100,14 @@ export default function RootLayout() {
   useEffect(() => { 
     initialize()
     ChatSyncService.init(queryClient)
+    void checkClientContractConfig()
   }, [])
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
         void useAuthStore.getState().revalidateSession()
+        void checkClientContractConfig()
       }
     })
     return () => subscription.remove()
@@ -200,6 +207,15 @@ export default function RootLayout() {
   }, [isLoggedIn, isLoading, isBlocked, segments, user?.termsVersion, user?.currentTermsVersion])
 
   if (!rtlReady || !fontsLoaded || isLoading) return null
+
+  if (upgradeRequired) {
+    return (
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <StatusBar barStyle="dark-content" />
+        <ForceUpdateScreen message={upgradeMessage} />
+      </GestureHandlerRootView>
+    )
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

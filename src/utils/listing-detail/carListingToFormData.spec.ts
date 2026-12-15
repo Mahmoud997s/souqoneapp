@@ -415,8 +415,8 @@ describe('carListingToFormData', () => {
       const truckForm = carListingToFormData({ ...mockSaleListing, bodyType: 'TRUCK' })
       expect(truckForm.bodyType).toBe('TRUCK')
 
-      const convertibleForm = carListingToFormData({ ...mockSaleListing, bodyType: 'CONVERTIBLE' })
-      expect(convertibleForm.bodyType).toBe('CONVERTIBLE')
+      const suvForm = carListingToFormData({ ...mockSaleListing, bodyType: 'SUV' })
+      expect(suvForm.bodyType).toBe('SUV')
     })
   })
 })

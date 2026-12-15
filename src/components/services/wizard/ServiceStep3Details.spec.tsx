@@ -59,7 +59,7 @@ describe('ServiceStep3Details', () => {
     ).toBeTruthy()
   })
 
-  it('displays correct specializations with "أخرى" always at the end when serviceType is set', async () => {
+  it('displays contract specializations for selected serviceType', async () => {
     const props: { formData: ServiceFormData; errors: Record<string, string>; onUpdateField: jest.Mock } = {
       ...defaultProps,
       formData: { ...defaultServiceFormData, serviceType: 'MAINTENANCE' },
@@ -74,9 +74,6 @@ describe('ServiceStep3Details', () => {
     maintenanceSpecs.forEach((spec) => {
       expect(screen.getByTestId(`spec-chip-${spec}`)).toBeTruthy()
     })
-
-    const otherChip = screen.getByTestId('spec-chip-أخرى')
-    expect(otherChip).toBeTruthy()
   })
 
   it('changes specializations list when serviceType changes', async () => {
@@ -94,16 +91,15 @@ describe('ServiceStep3Details', () => {
     cleaningSpecs.forEach((spec) => {
       expect(screen.getByTestId(`spec-chip-${spec}`)).toBeTruthy()
     })
-    expect(screen.getByTestId('spec-chip-أخرى')).toBeTruthy()
   })
 
-  it('adds specialization to array on press when not currently selected', async () => {
+  it('adds specialization key to array on press when not currently selected', async () => {
     const props: { formData: ServiceFormData; errors: Record<string, string>; onUpdateField: jest.Mock } = {
       ...defaultProps,
       formData: {
         ...defaultServiceFormData,
         serviceType: 'MAINTENANCE',
-        specializations: ['تغيير زيت وفلاتر'],
+        specializations: ['OIL_AND_FILTERS'],
       },
     }
 
@@ -112,24 +108,24 @@ describe('ServiceStep3Details', () => {
       fireEvent.press(screen.getByTestId('service-specializations-select'))
     })
 
-    const chip = screen.getByTestId('spec-chip-ميكانيكا عامة')
+    const chip = screen.getByTestId('spec-chip-GENERAL_MECHANICS')
     await act(async () => {
       fireEvent.press(chip)
     })
 
     expect(mockOnUpdateField).toHaveBeenCalledWith('specializations', [
-      'تغيير زيت وفلاتر',
-      'ميكانيكا عامة',
+      'OIL_AND_FILTERS',
+      'GENERAL_MECHANICS',
     ])
   })
 
-  it('removes specialization from array on press when already selected', async () => {
+  it('removes specialization key from array on press when already selected', async () => {
     const props: { formData: ServiceFormData; errors: Record<string, string>; onUpdateField: jest.Mock } = {
       ...defaultProps,
       formData: {
         ...defaultServiceFormData,
         serviceType: 'MAINTENANCE',
-        specializations: ['تغيير زيت وفلاتر', 'ميكانيكا عامة'],
+        specializations: ['OIL_AND_FILTERS', 'GENERAL_MECHANICS'],
       },
     }
 
@@ -138,12 +134,12 @@ describe('ServiceStep3Details', () => {
       fireEvent.press(screen.getByTestId('service-specializations-select'))
     })
 
-    const chip = screen.getByTestId('spec-chip-تغيير زيت وفلاتر')
+    const chip = screen.getByTestId('spec-chip-OIL_AND_FILTERS')
     await act(async () => {
       fireEvent.press(chip)
     })
 
-    expect(mockOnUpdateField).toHaveBeenCalledWith('specializations', ['ميكانيكا عامة'])
+    expect(mockOnUpdateField).toHaveBeenCalledWith('specializations', ['GENERAL_MECHANICS'])
   })
 
   it('toggles isHomeService switch when pressed', async () => {

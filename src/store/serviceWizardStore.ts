@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { sanitizeServiceDraftForm } from '../constants/options/sanitizeDraft';
 
 export interface ServiceImageItem {
   uri: string;
@@ -132,10 +133,10 @@ export function mergeServiceWizardState(
   return {
     ...currentState,
     ...typedPersistedState,
-    formData: {
+    formData: sanitizeServiceDraftForm({
       ...defaultServiceFormData,
       ...(typedPersistedState?.formData || {}),
-    },
+    }),
   };
 }
 

@@ -496,14 +496,14 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
         expect(getByText('التخصص')).toBeTruthy();
       });
 
-      const firstSpec = getByText('ميكانيكا عامة');
+      const firstSpec = getByText('شاشات أندرويد وCarPlay');
       expect(firstSpec).toBeTruthy();
       fireEvent.press(firstSpec);
 
       expect(setFilters).toHaveBeenCalledWith(
         expect.objectContaining({
-          specialization: 'ميكانيكا عامة',
-          specializations: ['ميكانيكا عامة'],
+          specialization: 'ANDROID_CARPLAY_SCREENS',
+          specializations: ['ANDROID_CARPLAY_SCREENS'],
         })
       );
       expect(onClose).toHaveBeenCalledTimes(1);

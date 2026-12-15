@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { sanitizePartDraftForm } from '../constants/options/sanitizeDraft';
 import {
   ReconciliationLedger,
   deserializeLedger,
@@ -267,7 +268,13 @@ export const usePartWizardStore = create<PartWizardState>()(
           currentStep: state.currentStep,
         };
       },
-      merge: mergePartWizardState,
+      merge: (persistedState, currentState) => {
+        const merged = mergePartWizardState(persistedState, currentState);
+        return {
+          ...merged,
+          formData: sanitizePartDraftForm(merged.formData),
+        };
+      },
     }
   )
 );

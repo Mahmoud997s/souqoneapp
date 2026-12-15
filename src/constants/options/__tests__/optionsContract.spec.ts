@@ -1,76 +1,59 @@
-import contract from '../options-contract.json';
-import { USED_CONDITIONS, buildConditionParams } from '../conditions';
+import contract from '../options-contract.json'
 import {
   BODY_TYPES,
-  DRIVE_TYPES,
+  BROWSE_BODY_TYPES,
   CANCELLATION_POLICIES,
+  CAR_LISTING_TYPES,
+  DRIVE_TYPES,
   FUEL_TYPES,
   TRANSMISSION_TYPES,
-  CAR_LISTING_TYPES,
-} from '../../cars';
-import { COMMON_SPECIALIZATIONS } from '../../services';
-import { EQUIPMENT_CONDITIONS } from '../../equipment';
-import { EQUIPMENT_MAKES } from '../../equipmentMakes';
+} from '../../cars'
+import { EQUIPMENT_CONDITIONS } from '../../equipment'
+import { EQUIPMENT_MAKES } from '../../equipmentMakes'
+import {
+  COMMON_SPECIALIZATIONS,
+  SERVICE_SPECIALIZATION_LABELS,
+  getServiceSpecializationLabel,
+} from '../../services'
 
-const sorted = (arr: readonly string[]) => [...arr].sort();
+describe('options-contract.json (v2) parity with mobile option lists', () => {
+  it('contract version is 2 and excludes CONVERTIBLE', () => {
+    expect(contract.version).toBe(2)
+    expect(contract.bodyType).not.toContain('CONVERTIBLE')
+    expect(BODY_TYPES.map((b) => b.value)).toEqual(contract.bodyType)
+    expect(BROWSE_BODY_TYPES.map((b) => b.value)).toEqual(contract.bodyType)
+  })
 
-describe('options-contract.json parity', () => {
-  it('BODY_TYPES matches contract.bodyType', () => {
-    expect(sorted(BODY_TYPES.map((o) => o.value))).toEqual(sorted(contract.bodyType));
-  });
+  it('cars option lists match contract values and Arabic labels', () => {
+    expect(DRIVE_TYPES.map((d) => d.value)).toEqual(contract.driveType)
+    expect(CANCELLATION_POLICIES.map((c) => c.value)).toEqual(contract.cancellationPolicy)
+    expect(FUEL_TYPES.map((f) => f.value)).toEqual(contract.fuelType)
+    expect(TRANSMISSION_TYPES.map((t) => t.value)).toEqual(contract.transmission)
+    expect(CAR_LISTING_TYPES.map((l) => l.value)).toEqual(contract.listingType)
 
-  it('EQUIPMENT_MAKES matches contract.equipmentMake', () => {
-    expect(sorted(EQUIPMENT_MAKES.map((m) => m.key))).toEqual(sorted(contract.equipmentMake));
-  });
-
-  it('DRIVE_TYPES matches contract.driveType', () => {
-    expect(sorted(DRIVE_TYPES.map((o) => o.value))).toEqual(sorted(contract.driveType));
-  });
-
-  it('CANCELLATION_POLICIES matches contract.cancellationPolicy', () => {
-    expect(sorted(CANCELLATION_POLICIES.map((o) => o.value))).toEqual(
-      sorted(contract.cancellationPolicy)
-    );
-  });
-
-  it('FUEL_TYPES matches contract.fuelType', () => {
-    expect(sorted(FUEL_TYPES.map((o) => o.value))).toEqual(sorted(contract.fuelType));
-  });
-
-  it('TRANSMISSION_TYPES matches contract.transmission', () => {
-    expect(sorted(TRANSMISSION_TYPES.map((o) => o.value))).toEqual(
-      sorted(contract.transmission)
-    );
-  });
-
-  it('CAR_LISTING_TYPES matches contract.listingType', () => {
-    expect(sorted(CAR_LISTING_TYPES.map((o) => o.value))).toEqual(
-      sorted(contract.listingType)
-    );
-  });
-
-  it('COMMON_SPECIALIZATIONS matches contract.serviceSpecializations', () => {
-    expect(Object.keys(COMMON_SPECIALIZATIONS).sort()).toEqual(
-      Object.keys(contract.serviceSpecializations).sort()
-    );
-    for (const [serviceType, values] of Object.entries(contract.serviceSpecializations)) {
-      expect(sorted(COMMON_SPECIALIZATIONS[serviceType] ?? [])).toEqual(sorted(values));
+    const bodyLabels: Record<string, string> = contract.labels.bodyType
+    for (const item of BODY_TYPES) {
+      expect(item.label).toBe(bodyLabels[item.value])
     }
-  });
+  })
 
-  it('EQUIPMENT_CONDITIONS matches contract.itemCondition', () => {
-    expect(sorted(EQUIPMENT_CONDITIONS.map((o) => o.id))).toEqual(
-      sorted(contract.itemCondition)
-    );
-  });
+  it('equipment makes and conditions match contract', () => {
+    expect(EQUIPMENT_MAKES.map((m) => m.key)).toEqual(contract.equipmentMake)
+    expect(new Set(EQUIPMENT_CONDITIONS.map((c) => c.id))).toEqual(new Set(contract.itemCondition))
+  })
 
-  it('USED_CONDITIONS equals contract.itemCondition minus NEW and buildConditionParams maps USED/other/empty', () => {
-    expect(USED_CONDITIONS).toEqual(contract.itemCondition.filter((c) => c !== 'NEW'));
-    expect(buildConditionParams('USED')).toEqual({
-      conditions: contract.itemCondition.filter((c) => c !== 'NEW').join(','),
-    });
-    expect(buildConditionParams('NEW')).toEqual({ condition: 'NEW' });
-    expect(buildConditionParams('')).toEqual({});
-    expect(buildConditionParams(undefined)).toEqual({});
-  });
-});
+  it('service specializations use stable English keys and Arabic labels from contract', () => {
+    expect(Object.keys(COMMON_SPECIALIZATIONS).sort()).toEqual(
+      Object.keys(contract.serviceSpecializations).sort(),
+    )
+    for (const [serviceType, keys] of Object.entries(contract.serviceSpecializations)) {
+      expect(COMMON_SPECIALIZATIONS[serviceType]).toEqual(keys)
+      for (const key of keys) {
+        expect(SERVICE_SPECIALIZATION_LABELS[key]).toBeTruthy()
+        expect(getServiceSpecializationLabel(key)).toBe(
+          contract.labels.serviceSpecializations[key as keyof typeof contract.labels.serviceSpecializations],
+        )
+      }
+    }
+  })
+})

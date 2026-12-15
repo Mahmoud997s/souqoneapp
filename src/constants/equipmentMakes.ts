@@ -28,15 +28,18 @@ const EQUIPMENT_MAKE_META: Record<
   SANY: { labelAr: 'ساني', en: 'SANY', icon: 'crane' },
 };
 
+const CONTRACT_EQUIPMENT_MAKE_LABELS: Record<string, string> = contract.labels.equipmentMake;
+
 export const EQUIPMENT_MAKES: readonly EquipmentMakeItem[] = (
   contract.equipmentMake as readonly EquipmentMakeKey[]
 ).map((key) => {
   const meta = EQUIPMENT_MAKE_META[key];
+  const labelAr = CONTRACT_EQUIPMENT_MAKE_LABELS[key] ?? meta.labelAr;
   return {
     key,
     id: key,
-    name: meta.labelAr,
-    labelAr: meta.labelAr,
+    name: labelAr,
+    labelAr,
     en: meta.en,
     logo: meta.logoSlug ? getBrandLogo(meta.logoSlug) : null,
     icon: meta.icon,

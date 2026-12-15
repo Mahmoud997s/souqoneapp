@@ -453,7 +453,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
           formData={{
             ...defaultServiceFormData,
             serviceType: 'MAINTENANCE',
-            specializations: ['تغيير زيت وفلاتر'],
+            specializations: ['OIL_AND_FILTERS'],
           }}
           errors={{}}
           onUpdateField={onUpdate3}
@@ -464,15 +464,15 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
       await act(async () => {
         fireEvent.press(screen.getByTestId('service-specializations-select'));
       });
-      expect(screen.getByTestId('spec-chip-تغيير زيت وفلاتر').props.accessibilityState).toEqual({
+      expect(screen.getByTestId('spec-chip-OIL_AND_FILTERS').props.accessibilityState).toEqual({
         checked: true,
       });
       await act(async () => {
-        fireEvent.press(screen.getByTestId('spec-chip-ميكانيكا عامة'));
+        fireEvent.press(screen.getByTestId('spec-chip-GENERAL_MECHANICS'));
       });
       expect(onUpdate3).toHaveBeenCalledWith('specializations', [
-        'تغيير زيت وفلاتر',
-        'ميكانيكا عامة',
+        'OIL_AND_FILTERS',
+        'GENERAL_MECHANICS',
       ]);
       expect(screen.getByTestId('service-specializations-select').props.accessibilityState.expanded).toBe(true);
     });

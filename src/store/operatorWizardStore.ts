@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { validateOperatorStep } from '../hooks/useOperatorValidation'
 import { normalizeOperatorEquipmentTypes } from '../constants/operators'
+import { sanitizeOperatorDraftForm } from '../constants/options/sanitizeDraft'
 
 export interface OperatorWizardFormData {
   operatorType: string
@@ -160,10 +161,11 @@ export const useOperatorWizardStore = create<OperatorWizardState>()(
           ...(persisted.formData ?? {}),
         }
         mergedFormData.equipmentTypes = normalizeOperatorEquipmentTypes(mergedFormData.equipmentTypes)
+        const sanitizedFormData = sanitizeOperatorDraftForm(mergedFormData)
         return {
           ...currentState,
           ...persisted,
-          formData: mergedFormData,
+          formData: sanitizedFormData,
         }
       },
     }

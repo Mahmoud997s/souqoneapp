@@ -1,3 +1,5 @@
+import contract from './options/options-contract.json'
+
 export interface ServiceTypeOption {
   id: string
   label: string
@@ -78,16 +80,16 @@ export const WORKING_DAYS_AR = [
   'الجمعة',
 ]
 
-export const COMMON_SPECIALIZATIONS: Record<string, string[]> = {
-  MAINTENANCE: ['تغيير زيت وفلاتر', 'ميكانيكا عامة', 'إصلاح تكييف', 'ميزان أذرعة وترصيص', 'كهرباء سيارات', 'صيانة دورية'],
-  CLEANING: ['غسيل بخار', 'تلميع داخلي وخارجي', 'نانو سيراميك', 'تظليل وعازل حراري', 'حماية PPF', 'تنظيف محرك'],
-  MODIFICATION: ['برمجة وتيربو', 'أنظمة عوادم (إكزوزت)', 'ترقية محركات', 'تعديل إضاءة', 'تعديل وتنزيل بدي'],
-  INSPECTION: ['فحص كمبيوتر شامل', 'فحص شاسيه وبودي', 'فحص ما قبل الشراء', 'برمجة حساسات', 'إعادة ضبط النظام'],
-  BODYWORK: ['سمكرة وتعديل صدمات', 'رش فرن ودهان وكالة', 'سحب شاسيه', 'تعديل بدون بوية (PDR)', 'تغيير قطع بودي'],
-  ACCESSORIES_INSTALL: ['شاشات أندرويد وCarPlay', 'داش كام وكاميرات 360', 'أنظمة صوت ومكبرات', 'إضاءات محيطية Ambient', 'تنجيد مقاعد جلد'],
-  KEYS_LOCKS: ['برمجة مفاتيح ذكية', 'قص مفاتيح ليزر', 'فتح سيارات مغلقة', 'تبديل بطاريات المفاتيح', 'إصلاح سويتش التشغيل'],
-  TOWING: ['سطحة هيدروليك', 'سطحة ونش عادي', 'نقل بين المدن والمحافظات', 'خدمة مساعدة على الطريق', 'اشتراك بطارية وسحب'],
-  OTHER_SERVICE: ['خدمات عامة', 'استشارات فنية', 'توصيل وتجهيز سيارات'],
+export const COMMON_SPECIALIZATIONS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(contract.serviceSpecializations).map(([k, list]) => [k, [...list]]),
+)
+
+export const SERVICE_SPECIALIZATION_LABELS: Record<string, string> = {
+  ...contract.labels.serviceSpecializations,
+}
+
+export function getServiceSpecializationLabel(key: string): string {
+  return SERVICE_SPECIALIZATION_LABELS[key] ?? key
 }
 
 export const MAX_SERVICE_IMAGES = 10

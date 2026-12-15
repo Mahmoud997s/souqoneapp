@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { CarFormData, CarFormField } from '../types/carForm.types'
+import { sanitizeCarDraftForm } from '../constants/options/sanitizeDraft'
 
 interface CarWizardState {
   currentStep: number
@@ -136,6 +137,18 @@ export const useCarWizardStore = create<CarWizardState>()(
           formData: state.formData,
           currentStep: state.currentStep,
           isDraft: state.isDraft,
+        }
+      },
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<CarWizardState>
+        const mergedFormData = sanitizeCarDraftForm({
+          ...currentState.formData,
+          ...(persisted.formData ?? {}),
+        })
+        return {
+          ...currentState,
+          ...persisted,
+          formData: mergedFormData,
         }
       },
     }

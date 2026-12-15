@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { EquipmentFormData, EquipmentFormErrors, EquipmentFormField } from '../types/equipmentForm.types'
+import { sanitizeEquipmentDraftForm } from '../constants/options/sanitizeDraft'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 
 interface EquipmentWizardState {
@@ -207,6 +208,18 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
         formData: state.formData,
         currentStep: state.currentStep,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<EquipmentWizardState>
+        const mergedFormData = sanitizeEquipmentDraftForm({
+          ...currentState.formData,
+          ...(persisted.formData ?? {}),
+        })
+        return {
+          ...currentState,
+          ...persisted,
+          formData: mergedFormData,
+        }
+      },
     }
   )
 )

@@ -7,7 +7,10 @@ import { Spacing } from '../../../constants/spacing'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField, formatWizardMultiSummary } from '../../ui/WizardSelectField'
 import { AppInput } from '../../ui/AppInput'
-import { COMMON_SPECIALIZATIONS } from '../../../constants/services'
+import {
+  COMMON_SPECIALIZATIONS,
+  getServiceSpecializationLabel,
+} from '../../../constants/services'
 import { ServiceStep3Props } from '../../../types/serviceForm.types'
 
 export function ServiceStep3Details({ formData, errors, onUpdateField }: ServiceStep3Props) {
@@ -19,8 +22,7 @@ export function ServiceStep3Details({ formData, errors, onUpdateField }: Service
     onUpdateField('specializations', next)
   }
 
-  const rawSpecs = formData.serviceType ? COMMON_SPECIALIZATIONS[formData.serviceType] || [] : []
-  const availableSpecs = formData.serviceType ? [...rawSpecs, 'أخرى'] : []
+  const availableSpecs = formData.serviceType ? COMMON_SPECIALIZATIONS[formData.serviceType] || [] : []
 
   return (
     <View style={s.stepWrap}>
@@ -75,7 +77,7 @@ export function ServiceStep3Details({ formData, errors, onUpdateField }: Service
             }
             options={availableSpecs.map((spec) => ({
               value: spec,
-              label: spec,
+              label: getServiceSpecializationLabel(spec),
               testID: `spec-chip-${spec}`,
             }))}
             onToggle={toggleSpecialization}

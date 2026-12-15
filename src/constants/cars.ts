@@ -1,22 +1,30 @@
+import contract from './options/options-contract.json'
+
+const contractLabels: {
+  listingType: Record<string, string>
+  fuelType: Record<string, string>
+  transmission: Record<string, string>
+  bodyType: Record<string, string>
+  driveType: Record<string, string>
+  cancellationPolicy: Record<string, string>
+} = contract.labels
+
 export const MAX_CAR_IMAGES = 20
 
-export const CAR_LISTING_TYPES = [
-  { value: 'SALE', label: 'للبيع' },
-  { value: 'RENTAL', label: 'للإيجار' },
-  { value: 'WANTED', label: 'مطلوب' },
-]
+export const CAR_LISTING_TYPES = contract.listingType.map((value) => ({
+  value,
+  label: contractLabels.listingType[value] ?? value,
+}))
 
-export const FUEL_TYPES = [
-  { value: 'PETROL', label: 'بترول' },
-  { value: 'DIESEL', label: 'ديزل' },
-  { value: 'HYBRID', label: 'هجين' },
-  { value: 'ELECTRIC', label: 'كهربائي' },
-]
+export const FUEL_TYPES = contract.fuelType.map((value) => ({
+  value,
+  label: contractLabels.fuelType[value] ?? value,
+}))
 
-export const TRANSMISSION_TYPES = [
-  { value: 'AUTOMATIC', label: 'أوتوماتيك' },
-  { value: 'MANUAL', label: 'عادي' },
-]
+export const TRANSMISSION_TYPES = contract.transmission.map((value) => ({
+  value,
+  label: contractLabels.transmission[value] ?? value,
+}))
 
 /** Transmission code -> short Arabic label, as shown on listing cards and in mapper details. */
 export const TRANSMISSION_LABELS: Record<string, string> = Object.fromEntries(
@@ -55,19 +63,13 @@ export const CAR_FEATURE_KEYS = [
   { id: 'lfFeatureRemoteStart', label: 'تشغيل عن بعد', icon: 'power-outline' },
 ]
 
-export const BODY_TYPES = [
-  { value: 'SEDAN', label: 'سيدان' },
-  { value: 'SUV', label: 'دفع رباعي (SUV)' },
-  { value: 'HATCHBACK', label: 'هاتشباك' },
-  { value: 'COUPE', label: 'كوبيه' },
-  { value: 'CONVERTIBLE', label: 'كشف' },
-  { value: 'TRUCK', label: 'بيك أب' },
-  { value: 'VAN', label: 'فان' },
-  { value: 'WAGON', label: 'واجون' },
-]
+export const BODY_TYPES = contract.bodyType.map((value) => ({
+  value,
+  label: contractLabels.bodyType[value] ?? value,
+}))
 
-/** D7: Body types shown in browse tiles and the filter sheet (excludes CONVERTIBLE). */
-export const BROWSE_BODY_TYPES = BODY_TYPES.filter((o) => o.value !== 'CONVERTIBLE')
+/** Body types shown in browse tiles and the filter sheet (matches contract.bodyType). */
+export const BROWSE_BODY_TYPES = BODY_TYPES
 
 export const FUEL_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   FUEL_TYPES.map(({ value, label }) => [value, label]),
@@ -85,22 +87,19 @@ export function getCarBodyTypeLabel(code: unknown): string | undefined {
   return BODY_TYPE_LABELS[trimmed.toUpperCase()] ?? trimmed
 }
 
-export const DRIVE_TYPES = [
-  { value: 'FWD', label: 'دفع أمامي (FWD)' },
-  { value: 'RWD', label: 'دفع خلفي (RWD)' },
-  { value: 'AWD', label: 'دفع كلي (AWD)' },
-  { value: '4WD', label: 'دفع رباعي (4WD)' },
-]
+export const DRIVE_TYPES = contract.driveType.map((value) => ({
+  value,
+  label: contractLabels.driveType[value] ?? value,
+}))
 
 export const DRIVE_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   DRIVE_TYPES.map(({ value, label }) => [value, label]),
 )
 
-export const CANCELLATION_POLICIES = [
-  { value: 'FLEXIBLE', label: 'مرنة' },
-  { value: 'MODERATE', label: 'متوسطة' },
-  { value: 'STRICT', label: 'صارمة' },
-]
+export const CANCELLATION_POLICIES = contract.cancellationPolicy.map((value) => ({
+  value,
+  label: contractLabels.cancellationPolicy[value] ?? value,
+}))
 
 export const CANCELLATION_POLICY_LABELS: Record<string, string> = Object.fromEntries(
   CANCELLATION_POLICIES.map(({ value, label }) => [value, label]),

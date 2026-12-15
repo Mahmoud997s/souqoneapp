@@ -53,3 +53,14 @@ jobs:
 
       - name: Run tests (Jest)
         run: npx jest --ci
+
+      - name: Verify options-contract.json SHA-256 matches server main
+        run: |
+          LOCAL_SHA=$(sha256sum src/constants/options/options-contract.json | awk '{print $1}')
+          REMOTE_SHA=$(curl -fsSL https://raw.githubusercontent.com/souqone/souqOneOm/main/apps/api/src/common/options/options-contract.json | sha256sum | awk '{print $1}')
+          echo "Local  SHA-256: $LOCAL_SHA"
+          echo "Server SHA-256: $REMOTE_SHA"
+          if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
+            echo "ERROR: src/constants/options/options-contract.json does not match souqone/souqOneOm main"
+            exit 1
+          fi
