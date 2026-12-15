@@ -78,7 +78,7 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
       const src = readRepoFile('app/equipment/operators/browse.tsx');
       expect(src).not.toMatch(/محافظة\s*#\$\{/);
       expect(src).not.toMatch(/#\$\{[^}]*governorateId/);
-      expect(src).toContain("govObj ? govObj.labelAr : 'المحافظة'");
+      expect(src).toContain("govObj ? govObj.nameAr : filters.governorateName || 'المحافظة'");
     });
   });
 
