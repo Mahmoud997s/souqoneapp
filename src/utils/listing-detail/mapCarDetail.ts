@@ -1,6 +1,11 @@
 import { CarDetailApi, CarDetailApiImage, CarDetailApiSeller } from '../../types/carDetailApi.types'
 import { carFieldRegistry, FieldDef } from '../../config/listing-detail/carFieldRegistry'
-import { CAR_FEATURE_KEYS, getCarConditionLabel } from '../../constants/cars'
+import {
+  CAR_FEATURE_KEYS,
+  FUEL_TYPE_LABELS,
+  TRANSMISSION_LABELS,
+  getCarConditionLabel,
+} from '../../constants/cars'
 import {
   CarDetailViewModel,
   GalleryImage,
@@ -19,43 +24,6 @@ import {
 } from './formatters'
 import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
 import { mapDetailLocation } from './mapDetailLocation'
-
-/**
- * Arabic label dictionary for standard vehicle enums.
- * If a value is not in the dictionary, it passes through safely without error.
- */
-const TRANSMISSION_MAP: Record<string, string> = {
-  AUTOMATIC: 'أوتوماتيك',
-  MANUAL: 'يدوي',
-  CVT: 'CVT',
-}
-
-const FUEL_TYPE_MAP: Record<string, string> = {
-  PETROL: 'بنزين',
-  GASOLINE: 'بنزين',
-  DIESEL: 'ديزل',
-  HYBRID: 'هايبرد',
-  ELECTRIC: 'كهربائي',
-  PLUGIN_HYBRID: 'هايبرد قابل للشحن',
-}
-
-const DRIVE_TYPE_MAP: Record<string, string> = {
-  FWD: 'دفع أمامي',
-  RWD: 'دفع خلفي',
-  AWD: 'دفع كلي مستمر (AWD)',
-  '4WD': 'دفع رباعي (4x4)',
-}
-
-const BODY_TYPE_MAP: Record<string, string> = {
-  SEDAN: 'سيدان',
-  SUV: 'دفع رباعي / SUV',
-  COUPE: 'كوبيه',
-  HATCHBACK: 'هاتشباك',
-  PICKUP: 'بيك أب / شاحنة',
-  CONVERTIBLE: 'مكشوفة / كابريوليه',
-  VAN: 'فان',
-  WAGON: 'واجن',
-}
 
 function translateEnum(map: Record<string, string>, val?: string | null): string | undefined {
   if (!val || typeof val !== 'string') return undefined
@@ -264,10 +232,8 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
   const rentalTerms = mapRentalTerms(raw, currency)
 
   const conditionLabel = getCarConditionLabel(raw.condition)
-  const transmissionLabel = translateEnum(TRANSMISSION_MAP, raw.transmission)
-  const fuelTypeLabel = translateEnum(FUEL_TYPE_MAP, raw.fuelType)
-  const driveTypeLabel = translateEnum(DRIVE_TYPE_MAP, raw.driveType)
-  const bodyTypeLabel = translateEnum(BODY_TYPE_MAP, raw.bodyType)
+  const transmissionLabel = translateEnum(TRANSMISSION_LABELS, raw.transmission)
+  const fuelTypeLabel = translateEnum(FUEL_TYPE_LABELS, raw.fuelType)
 
   const mileageLabel = formatMileage(raw.mileage) || undefined
 

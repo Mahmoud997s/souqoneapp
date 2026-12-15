@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBrands, useCarModels } from '../../hooks/useCars';
 import { CarBrand, CarModelItem } from '../../api/cars';
 import { getBrandLogo } from '../../constants/brandLogos';
+import { BROWSE_BODY_TYPES } from '../../constants/cars';
 import { type ResolvedTopCity } from '../../constants/topCities';
 import { useTopCities } from '../../hooks/useTopCities';
 import { Colors } from '../../constants/colors';
@@ -23,16 +24,22 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport';
 
 // ─── STATIC DATA ───
-const CAR_TYPES: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { id: 'sedan', name: 'سيدان', icon: 'car-outline' },
-  { id: 'suv', name: 'دفع رباعي', icon: 'car-sport-outline' },
-  { id: 'hatchback', name: 'هاتشباك', icon: 'car-outline' },
-  { id: 'pickup', name: 'بيك أب', icon: 'bus-outline' },
-  { id: 'coupe', name: 'كوبيه', icon: 'speedometer-outline' },
-  { id: 'minivan', name: 'عائلية', icon: 'people-outline' },
-  { id: 'convertible', name: 'كشف', icon: 'sunny-outline' },
-  { id: 'wagon', name: 'واجون', icon: 'car-sport-outline' },
-];
+const BODY_TYPE_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  SEDAN: 'car-outline',
+  SUV: 'car-sport-outline',
+  HATCHBACK: 'car-outline',
+  COUPE: 'speedometer-outline',
+  TRUCK: 'bus-outline',
+  VAN: 'people-outline',
+  WAGON: 'car-sport-outline',
+};
+
+const CAR_TYPES: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap }[] =
+  BROWSE_BODY_TYPES.map(({ value, label }) => ({
+    id: value,
+    name: label,
+    icon: BODY_TYPE_ICONS[value] ?? 'car-outline',
+  }));
 
 const PRICE_RANGES = [
   { id: 'p1', label: 'أقل من 1,000 ر.ع', min: 0, max: 1000 },

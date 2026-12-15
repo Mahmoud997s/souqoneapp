@@ -18,6 +18,7 @@ export interface CarsQuery {
   fuelType?: string;
   transmission?: string;
   condition?: string;
+  conditions?: string;
   bodyType?: string;
   governorateId?: number;
   wilayaId?: number;
@@ -46,6 +47,7 @@ export const CARS_QUERY_ALLOWED_KEYS: readonly string[] = [
   'fuelType',
   'transmission',
   'condition',
+  'conditions',
   'bodyType',
   'governorateId',
   'wilayaId',

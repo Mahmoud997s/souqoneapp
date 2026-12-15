@@ -95,7 +95,7 @@ describe('mapCarDetail', () => {
       { key: 'year', label: 'سنة الصنع', value: '2022', icon: 'calendar' },
       { key: 'mileage', label: 'الممشى', value: '45,000 كم', icon: 'speedometer' },
       { key: 'transmission', label: 'ناقل الحركة', value: 'أوتوماتيك', icon: 'git-commit' },
-      { key: 'fuelType', label: 'الوقود', value: 'بنزين', icon: 'droplet' },
+      { key: 'fuelType', label: 'الوقود', value: 'بترول', icon: 'droplet' },
     ])
 
     // Structured Sections
@@ -358,5 +358,13 @@ describe('mapCarDetail', () => {
 
     const fuelSpec = vm.keySpecs.find((s) => s.key === 'fuelType')
     expect(fuelSpec?.value).toBe('HYDROGEN')
+  })
+
+  it('shows Arabic label كشف for CONVERTIBLE bodyType', () => {
+    const convVm = mapCarDetail({ ...baseMockCar, bodyType: 'CONVERTIBLE' })
+    const convBody = convVm.specsSections
+      .flatMap((s) => s.items)
+      .find((i) => i.key === 'bodyType')
+    expect(convBody?.value).toBe('كشف')
   })
 })
