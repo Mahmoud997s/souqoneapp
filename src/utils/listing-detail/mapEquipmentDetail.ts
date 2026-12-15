@@ -23,6 +23,7 @@ import {
   POPULAR_EQUIPMENT_FEATURES,
   RENTAL_DURATIONS,
 } from '../../constants/equipment'
+import { getEquipmentMakeLabel } from '../../constants/equipmentMakes'
 import {
   formatMemberSince,
   formatNumberWestern,
@@ -343,8 +344,9 @@ export function mapEquipmentDetail(
   if (equipmentTypeLabel) {
     basicItems.push({ key: 'equipmentType', label: 'نوع المعدة', value: equipmentTypeLabel })
   }
-  if (api.make?.trim()) {
-    basicItems.push({ key: 'make', label: 'الشركة المصنعة', value: api.make.trim() })
+  const makeLabel = getEquipmentMakeLabel(api.make)
+  if (makeLabel) {
+    basicItems.push({ key: 'make', label: 'الشركة المصنعة', value: makeLabel })
   }
   if (api.model?.trim()) {
     basicItems.push({ key: 'model', label: 'الموديل', value: api.model.trim() })

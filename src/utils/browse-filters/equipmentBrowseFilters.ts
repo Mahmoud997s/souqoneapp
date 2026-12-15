@@ -1,4 +1,5 @@
 import { EquipmentQueryContract } from '../../types/contracts/equipmentQuery';
+import { buildConditionParams } from '../../constants/options/conditions';
 import { toSingleString } from './routeParams';
 
 export interface EquipmentFilterState {
@@ -56,7 +57,9 @@ export function buildEquipmentQueryParams(
     if (!isNaN(wilNum) && wilNum > 0) params.wilayaId = wilNum;
   }
 
-  if (filters.condition) params.condition = filters.condition;
+  if (filters.condition) {
+    Object.assign(params, buildConditionParams(filters.condition));
+  }
   if (filters.make) params.make = filters.make;
   if (filters.model) params.model = filters.model;
   if (filters.sortBy) params.sortBy = filters.sortBy;

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useCallback } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
@@ -10,6 +10,11 @@ import { AppInput } from '../../ui/AppInput'
 import { GlassPickerButton } from '../../ui/GlassPickerButton'
 import { YearSelect } from '../../ui/YearSelect'
 import { EQUIPMENT_CONDITIONS, POPULAR_EQUIPMENT_FEATURES } from '../../../constants/equipment'
+import {
+  EQUIPMENT_MAKE_OTHER,
+  EQUIPMENT_MAKE_SELECT_OPTIONS,
+  KNOWN_EQUIPMENT_MAKE_KEYS,
+} from '../../../constants/equipmentMakes'
 import { EquipmentStep3Props } from '../../../types/equipmentForm.types'
 import { formatRtlPlaceholder } from '../../../utils/wizardHelpers'
 
@@ -24,6 +29,25 @@ export function EquipmentStep3Details({
   onUpdateField,
 }: EquipmentStep3Props) {
   const isWanted = formData.listingType === 'EQUIPMENT_WANTED'
+  const [otherSelected, setOtherSelected] = useState(false)
+  const trimmedMake = formData.make?.trim() ?? ''
+  const isCustomMake = otherSelected || (trimmedMake.length > 0 && !KNOWN_EQUIPMENT_MAKE_KEYS.has(trimmedMake))
+  const selectedMakeValue = isCustomMake ? EQUIPMENT_MAKE_OTHER : formData.make
+
+  const handleSelectMake = useCallback(
+    (val: string) => {
+      if (val === EQUIPMENT_MAKE_OTHER) {
+        setOtherSelected(true)
+        if (KNOWN_EQUIPMENT_MAKE_KEYS.has(trimmedMake)) {
+          onUpdateField('make', '')
+        }
+      } else {
+        setOtherSelected(false)
+        onUpdateField('make', val)
+      }
+    },
+    [onUpdateField, trimmedMake],
+  )
 
   return (
     <View style={s.stepWrap}>
@@ -34,14 +58,15 @@ export function EquipmentStep3Details({
       >
         <View style={s.row}>
           <View style={{ flex: 1 }}>
-            <AppInput
+            <WizardSelectField
               glass
+              testID="equipment-make-select"
               label="الماركة / الشركة *"
-              placeholder="مثال: CAT / Komatsu"
-              value={formData.make}
-              onChangeText={(val) => onUpdateField('make', val)}
-              maxLength={50}
-              error={errors.make}
+              value={selectedMakeValue}
+              placeholder="اختر الماركة"
+              options={EQUIPMENT_MAKE_SELECT_OPTIONS}
+              onSelect={handleSelectMake}
+              error={isCustomMake ? undefined : errors.make}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -56,6 +81,19 @@ export function EquipmentStep3Details({
             />
           </View>
         </View>
+
+        {isCustomMake && (
+          <AppInput
+            glass
+            testID="equipment-make-custom-input"
+            label="اسم الماركة (أخرى) *"
+            placeholder="اكتب اسم الماركة"
+            value={formData.make}
+            onChangeText={(val) => onUpdateField('make', val)}
+            maxLength={50}
+            error={errors.make}
+          />
+        )}
 
         <View style={s.row}>
           <View style={{ flex: 1 }}>

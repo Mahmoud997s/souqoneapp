@@ -325,4 +325,18 @@ describe('mapEquipmentDetail', () => {
     expect(formatHoursUsed(null)).toBeUndefined()
     expect(formatHoursUsed(undefined)).toBeUndefined()
   })
+
+  it('maps known equipment make key to Arabic label and keeps custom make text as stored', () => {
+    const known = mapEquipmentDetail({ ...baseListing, make: 'Caterpillar' }, { now: fixedNow })
+    const knownMakeItem = known.specsSections
+      .flatMap((s) => s.items)
+      .find((i) => i.key === 'make')
+    expect(knownMakeItem?.value).toBe('كاتربيلر')
+
+    const custom = mapEquipmentDetail({ ...baseListing, make: 'Liebherr' }, { now: fixedNow })
+    const customMakeItem = custom.specsSections
+      .flatMap((s) => s.items)
+      .find((i) => i.key === 'make')
+    expect(customMakeItem?.value).toBe('Liebherr')
+  })
 })
