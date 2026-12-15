@@ -7,6 +7,8 @@ import {
   EquipmentFilterState,
 } from '../equipmentBrowseFilters';
 import { EQUIPMENT_QUERY_ALLOW_LIST } from '../../../types/contracts/equipmentQuery';
+import { EQUIPMENT_POPULAR_MAKES } from '../../../components/equipment/EquipmentVisualFilters';
+import { EQUIPMENT_MAKES } from '../../../constants/equipmentMakes';
 
 describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
   describe('buildEquipmentQueryParams', () => {
@@ -56,6 +58,22 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
       expect('hoursMin' in params).toBe(false);
       expect('hoursMax' in params).toBe(false);
       expect('hoursId' in params).toBe(false);
+    });
+
+    it('maps USED condition to conditions=USED,LIKE_NEW,GOOD,FAIR,POOR (D5) and keeps NEW as condition', () => {
+      const usedParams = buildEquipmentQueryParams({ condition: 'USED' });
+      expect(usedParams.conditions).toBe('USED,LIKE_NEW,GOOD,FAIR,POOR');
+      expect(usedParams.condition).toBeUndefined();
+
+      const newParams = buildEquipmentQueryParams({ condition: 'NEW' });
+      expect(newParams.condition).toBe('NEW');
+      expect(newParams.conditions).toBeUndefined();
+    });
+
+    it('EQUIPMENT_POPULAR_MAKES derives from EQUIPMENT_MAKES and uses canonical keys like Caterpillar (not cat)', () => {
+      expect(EQUIPMENT_POPULAR_MAKES).toBe(EQUIPMENT_MAKES);
+      expect(EQUIPMENT_POPULAR_MAKES.map((m) => m.id)).toContain('Caterpillar');
+      expect(EQUIPMENT_POPULAR_MAKES.map((m) => m.id)).not.toContain('cat');
     });
   });
 

@@ -15,6 +15,7 @@ export interface EquipmentQueryContract {
   limit?: number;
   userId?: string;
   condition?: string;
+  conditions?: string;
   minPrice?: number;
   maxPrice?: number;
   make?: string;
@@ -35,6 +36,7 @@ export const EQUIPMENT_QUERY_ALLOW_LIST = [
   'limit',
   'userId',
   'condition',
+  'conditions',
   'minPrice',
   'maxPrice',
   'make',
