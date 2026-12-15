@@ -1,3 +1,11 @@
+import {
+  BODY_TYPES as CAR_BODY_TYPES,
+  TRANSMISSION_TYPES as CAR_TRANSMISSION_TYPES,
+  CONDITION_TYPES as CAR_CONDITION_TYPES,
+  FUEL_TYPES as CAR_FUEL_TYPES,
+  CAR_LISTING_TYPES,
+} from './cars';
+
 export interface FilterOption {
   value: string;
   labelAr: string;
@@ -6,38 +14,19 @@ export interface FilterOption {
 
 export { GOVERNORATE_OPTIONS, WILAYAT_BY_GOVERNORATE } from './locations';
 
-export const BODY_TYPES: FilterOption[] = [
-  { value: 'SEDAN',     labelAr: 'سيدان' },
-  { value: 'SUV',       labelAr: 'SUV' },
-  { value: 'TRUCK',     labelAr: 'بيك أب' },
-  { value: 'HATCHBACK', labelAr: 'هاتشباك' },
-  { value: 'COUPE',     labelAr: 'كوبيه' },
-  { value: 'VAN',       labelAr: 'فان' },
-];
+const toFilterOptions = (
+  items: ReadonlyArray<{ value: string; label: string }>
+): FilterOption[] => items.map(({ value, label }) => ({ value, labelAr: label }));
 
-export const TRANSMISSION_TYPES: FilterOption[] = [
-  { value: 'AUTOMATIC', labelAr: 'أوتوماتيك' },
-  { value: 'MANUAL',    labelAr: 'يدوي' },
-];
+export const BODY_TYPES: FilterOption[] = toFilterOptions(CAR_BODY_TYPES);
 
-export const CONDITIONS: FilterOption[] = [
-  { value: 'NEW',      labelAr: 'جديد' },
-  { value: 'USED',     labelAr: 'مستعمل' },
-  { value: 'LIKE_NEW', labelAr: 'شبه جديد' },
-];
+export const TRANSMISSION_TYPES: FilterOption[] = toFilterOptions(CAR_TRANSMISSION_TYPES);
 
-export const FUEL_TYPES: FilterOption[] = [
-  { value: 'PETROL',   labelAr: 'بنزين' },
-  { value: 'DIESEL',   labelAr: 'ديزل' },
-  { value: 'HYBRID',   labelAr: 'هايبرد' },
-  { value: 'ELECTRIC', labelAr: 'كهربائي' },
-];
+export const CONDITIONS: FilterOption[] = toFilterOptions(CAR_CONDITION_TYPES);
 
-export const LISTING_TYPES: FilterOption[] = [
-  { value: 'SALE',   labelAr: 'للبيع' },
-  { value: 'RENTAL', labelAr: 'للإيجار' },
-  { value: 'WANTED', labelAr: 'مطلوب' },
-];
+export const FUEL_TYPES: FilterOption[] = toFilterOptions(CAR_FUEL_TYPES);
+
+export const LISTING_TYPES: FilterOption[] = toFilterOptions(CAR_LISTING_TYPES);
 
 export const SORT_OPTIONS: FilterOption[] = [
   { value: 'createdAt_desc', labelAr: 'الأحدث' },

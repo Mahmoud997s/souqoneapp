@@ -1,5 +1,6 @@
 import { CarsQuery } from '../../types/contracts/carsQuery';
 import { FilterState } from '../../types/filters.types';
+import { USED_CONDITIONS_CSV } from '../../constants/cars';
 import { toSingleString } from './routeParams';
 
 export interface CarsFilterState extends FilterState {
@@ -235,6 +236,8 @@ export function buildCarsQueryParams(
         if (!isNaN(parsed) && parsed > 0) {
           params[key] = parsed;
         }
+      } else if (key === 'condition' && String(val).toUpperCase() === 'USED') {
+        params.conditions = USED_CONDITIONS_CSV;
       } else {
         params[key] = val;
       }

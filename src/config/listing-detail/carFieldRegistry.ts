@@ -3,12 +3,12 @@ import { CAR_FIELD_LABELS } from '../../constants/listing-detail/carFieldLabels'
 import {
   findCarColor,
   translateCarInterior,
-  FUEL_TYPES,
-  TRANSMISSION_TYPES,
-  BODY_TYPES,
-  DRIVE_TYPES,
+  FUEL_TYPE_LABELS,
+  TRANSMISSION_LABELS,
+  BODY_TYPE_LABELS,
+  DRIVE_TYPE_LABELS,
   getCarConditionLabel,
-  CANCELLATION_POLICIES,
+  CANCELLATION_POLICY_LABELS,
   CAR_FEATURE_KEYS,
 } from '../../constants/cars'
 import { formatNumberWestern, parseDecimal } from '../../utils/listing-detail/formatters'
@@ -132,14 +132,7 @@ export const carFieldRegistry: FieldRegistry = [
     label: CAR_FIELD_LABELS.transmission,
     format: (raw) => {
       if (!raw.transmission) return null
-      return (
-        TRANSMISSION_TYPES.find((t) => t.value === raw.transmission)?.label ||
-        (raw.transmission === 'AUTOMATIC'
-          ? 'أوتوماتيك'
-          : raw.transmission === 'MANUAL'
-          ? 'عادي'
-          : raw.transmission)
-      )
+      return TRANSMISSION_LABELS[raw.transmission.toUpperCase()] ?? raw.transmission
     },
   },
   {
@@ -148,18 +141,7 @@ export const carFieldRegistry: FieldRegistry = [
     label: CAR_FIELD_LABELS.fuelType,
     format: (raw) => {
       if (!raw.fuelType) return null
-      return (
-        FUEL_TYPES.find((f) => f.value === raw.fuelType)?.label ||
-        (raw.fuelType === 'PETROL'
-          ? 'بترول'
-          : raw.fuelType === 'DIESEL'
-          ? 'ديزل'
-          : raw.fuelType === 'HYBRID'
-          ? 'هجين'
-          : raw.fuelType === 'ELECTRIC'
-          ? 'كهربائي'
-          : raw.fuelType)
-      )
+      return FUEL_TYPE_LABELS[raw.fuelType.toUpperCase()] ?? raw.fuelType
     },
   },
   {
@@ -168,9 +150,7 @@ export const carFieldRegistry: FieldRegistry = [
     label: CAR_FIELD_LABELS.bodyType,
     format: (raw) => {
       if (!raw.bodyType) return null
-      return (
-        BODY_TYPES.find((b) => b.value === raw.bodyType)?.label || raw.bodyType
-      )
+      return BODY_TYPE_LABELS[raw.bodyType.toUpperCase()] ?? raw.bodyType
     },
   },
   {
@@ -179,10 +159,7 @@ export const carFieldRegistry: FieldRegistry = [
     label: CAR_FIELD_LABELS.driveType,
     format: (raw) => {
       if (!raw.driveType) return null
-      return (
-        DRIVE_TYPES.find((d) => d.value === raw.driveType)?.label ||
-        raw.driveType
-      )
+      return DRIVE_TYPE_LABELS[raw.driveType.toUpperCase()] ?? raw.driveType
     },
   },
   {
@@ -304,8 +281,8 @@ export const carFieldRegistry: FieldRegistry = [
     format: (raw) => {
       if (!raw.cancellationPolicy) return null
       return (
-        CANCELLATION_POLICIES.find((p) => p.value === raw.cancellationPolicy)
-          ?.label || raw.cancellationPolicy
+        CANCELLATION_POLICY_LABELS[raw.cancellationPolicy.toUpperCase()] ??
+        raw.cancellationPolicy
       )
     },
   },

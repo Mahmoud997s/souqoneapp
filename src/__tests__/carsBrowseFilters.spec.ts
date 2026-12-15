@@ -125,6 +125,16 @@ describe('Cars Browse Filter Logic & Contract', () => {
       expect(query.model).toBeUndefined();
       expect(query.trim).toBeUndefined();
     });
+
+    it('maps USED condition to conditions=USED,LIKE_NEW,GOOD,FAIR,POOR (D5)', () => {
+      const query = buildCarsQueryParams({ condition: 'USED' }, '');
+      expect(query.conditions).toBe('USED,LIKE_NEW,GOOD,FAIR,POOR');
+      expect(query.condition).toBeUndefined();
+
+      const newQuery = buildCarsQueryParams({ condition: 'NEW' }, '');
+      expect(newQuery.condition).toBe('NEW');
+      expect(newQuery.conditions).toBeUndefined();
+    });
   });
 
   describe('countCarsActiveFilters', () => {

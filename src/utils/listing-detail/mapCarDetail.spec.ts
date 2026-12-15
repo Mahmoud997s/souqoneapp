@@ -95,7 +95,7 @@ describe('mapCarDetail', () => {
       { key: 'year', label: 'سنة الصنع', value: '2022', icon: 'calendar' },
       { key: 'mileage', label: 'الممشى', value: '45,000 كم', icon: 'speedometer' },
       { key: 'transmission', label: 'ناقل الحركة', value: 'أوتوماتيك', icon: 'git-commit' },
-      { key: 'fuelType', label: 'الوقود', value: 'بنزين', icon: 'droplet' },
+      { key: 'fuelType', label: 'الوقود', value: 'بترول', icon: 'droplet' },
     ])
 
     // Structured Sections

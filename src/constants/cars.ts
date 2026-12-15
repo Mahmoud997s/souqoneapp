@@ -60,10 +60,20 @@ export const BODY_TYPES = [
   { value: 'SUV', label: 'دفع رباعي (SUV)' },
   { value: 'HATCHBACK', label: 'هاتشباك' },
   { value: 'COUPE', label: 'كوبيه' },
-  { value: 'TRUCK', label: 'شاحنة' },
+  { value: 'TRUCK', label: 'بيك أب' },
   { value: 'VAN', label: 'فان' },
   { value: 'WAGON', label: 'واجون' },
 ]
+
+export const FUEL_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  FUEL_TYPES.map(({ value, label }) => [value, label]),
+)
+
+export const BODY_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  BODY_TYPES.map(({ value, label }) => [value, label]),
+)
+
+export const USED_CONDITIONS_CSV = 'USED,LIKE_NEW,GOOD,FAIR,POOR' as const
 
 export const DRIVE_TYPES = [
   { value: 'FWD', label: 'دفع أمامي (FWD)' },
@@ -72,11 +82,19 @@ export const DRIVE_TYPES = [
   { value: '4WD', label: 'دفع رباعي (4WD)' },
 ]
 
+export const DRIVE_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  DRIVE_TYPES.map(({ value, label }) => [value, label]),
+)
+
 export const CANCELLATION_POLICIES = [
   { value: 'FLEXIBLE', label: 'مرنة' },
   { value: 'MODERATE', label: 'متوسطة' },
   { value: 'STRICT', label: 'صارمة' },
 ]
+
+export const CANCELLATION_POLICY_LABELS: Record<string, string> = Object.fromEntries(
+  CANCELLATION_POLICIES.map(({ value, label }) => [value, label]),
+)
 
 export const CAR_COLORS = [
   // Whites
