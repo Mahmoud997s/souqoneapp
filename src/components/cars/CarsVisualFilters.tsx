@@ -10,6 +10,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBrands, useCarModels } from '../../hooks/useCars';
 import { CarBrand, CarModelItem } from '../../api/cars';
 import { getBrandLogo } from '../../constants/brandLogos';
+import { type ResolvedTopCity } from '../../constants/topCities';
+import { useTopCities } from '../../hooks/useTopCities';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
@@ -21,17 +23,6 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport';
 
 // ─── STATIC DATA ───
-const TOP_CITIES = [
-  { id: '1', extraId: 1, name: 'مسقط' },
-  { id: '33', extraId: 6, name: 'صحار' },
-  { id: '45', extraId: 8, name: 'صور' },
-  { id: '24', extraId: 5, name: 'نزوى' },
-  { id: '7', extraId: 2, name: 'صلالة' },
-  { id: '57', extraId: 10, name: 'عبري' },
-  { id: '21', extraId: 4, name: 'البريمي' },
-  { id: '39', extraId: 7, name: 'الرستاق' },
-];
-
 const CAR_TYPES: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: 'sedan', name: 'سيدان', icon: 'car-outline' },
   { id: 'suv', name: 'دفع رباعي', icon: 'car-sport-outline' },
@@ -85,6 +76,7 @@ export function CarsVisualFilters({
   const [activeTab, setActiveTab] = useState<'brands' | 'models' | 'cities' | 'prices' | 'types'>('brands');
   const { data: brands, isLoading: loadingBrands } = useBrands();
   const { data: models, isLoading: loadingModels } = useCarModels(selectedBrandId || '');
+  const topCities = useTopCities();
 
   const modelsEmptyState = useMemo(() => {
     if (!selectedBrandId) {
@@ -189,32 +181,36 @@ export function CarsVisualFilters({
           };
         },
       },
-      {
-        id: 'cities',
-        label: 'أهم المدن',
-        icon: 'location-outline' as const,
-        items: TOP_CITIES,
-        getItemProps: (item: typeof TOP_CITIES[number]) => {
-          const isSelected = selectedCity === item.name;
-          return {
-            id: item.id,
-            label: item.name,
-            isSelected,
-            icon: (
-              <View style={[visualFiltersStyles.iconBox, { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg }]}>
-                <Ionicons name={isSelected ? 'location' : 'location-outline'} size={14} color={isSelected ? Colors.white : Colors.primary} />
-              </View>
-            ),
-            onPress: () => {
-              if (isSelected) {
-                onSelectFilter('city', '', undefined);
-              } else {
-                onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
-              }
+      ...(topCities.length > 0
+        ? [
+            {
+              id: 'cities',
+              label: 'أهم المدن',
+              icon: 'location-outline' as const,
+              items: topCities,
+              getItemProps: (item: ResolvedTopCity) => {
+                const isSelected = selectedCity === item.name;
+                return {
+                  id: item.id,
+                  label: item.name,
+                  isSelected,
+                  icon: (
+                    <View style={[visualFiltersStyles.iconBox, { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg }]}>
+                      <Ionicons name={isSelected ? 'location' : 'location-outline'} size={14} color={isSelected ? Colors.white : Colors.primary} />
+                    </View>
+                  ),
+                  onPress: () => {
+                    if (isSelected) {
+                      onSelectFilter('city', '', undefined);
+                    } else {
+                      onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
+                    }
+                  },
+                };
+              },
             },
-          };
-        },
-      },
+          ]
+        : []),
       {
         id: 'prices',
         label: 'نطاقات الأسعار',
@@ -279,6 +275,7 @@ export function CarsVisualFilters({
       selectedCity,
       selectedPriceId,
       selectedTypeId,
+      topCities,
       onSelectFilter,
     ]
   );
