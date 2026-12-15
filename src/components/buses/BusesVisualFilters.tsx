@@ -7,6 +7,7 @@ import { getBrandLogo } from '../../constants/brandLogos';
 import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 import { BUS_TYPES } from '../../constants/buses';
+import { useTopCities, type ResolvedTopCity } from '../../constants/topCities';
 import {
   VisualFiltersBase,
   VisualFilterTab,
@@ -15,17 +16,6 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport';
 
 // ─── STATIC DATA ───
-const TOP_CITIES = [
-  { id: '1', extraId: 1, name: 'مسقط' },
-  { id: '33', extraId: 6, name: 'صحار' },
-  { id: '45', extraId: 8, name: 'صور' },
-  { id: '24', extraId: 5, name: 'نزوى' },
-  { id: '7', extraId: 2, name: 'صلالة' },
-  { id: '57', extraId: 10, name: 'عبري' },
-  { id: '21', extraId: 4, name: 'البريمي' },
-  { id: '39', extraId: 7, name: 'الرستاق' },
-];
-
 const CAPACITIES = [
   { id: '10', value: 10, label: '+ 10 مقاعد' },
   { id: '15', value: 15, label: '+ 15 مقعد' },
@@ -73,6 +63,7 @@ export function BusesVisualFilters({
   glassSupport,
 }: BusesVisualFiltersProps) {
   const { data: manufacturers, isLoading: loadingManufacturers } = useBusManufacturers();
+  const topCities = useTopCities();
 
   const tabs = useMemo(
     () => [
@@ -164,8 +155,8 @@ export function BusesVisualFilters({
         id: 'cities',
         label: 'أهم المدن',
         icon: 'location-outline' as const,
-        items: TOP_CITIES,
-        getItemProps: (item: typeof TOP_CITIES[number]) => {
+        items: topCities,
+        getItemProps: (item: ResolvedTopCity) => {
           const isSelected = selectedCity === item.name;
           return {
             id: item.id,
@@ -221,6 +212,7 @@ export function BusesVisualFilters({
       selectedCapacity,
       selectedCity,
       selectedPriceId,
+      topCities,
       onSelectFilter,
     ]
   );
