@@ -213,7 +213,7 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
         const mergedFormData = sanitizeEquipmentDraftForm({
           ...currentState.formData,
           ...(persisted.formData ?? {}),
-        } as unknown as Record<string, unknown>) as unknown as EquipmentFormData
+        })
         return {
           ...currentState,
           ...persisted,

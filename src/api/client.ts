@@ -9,6 +9,7 @@ import {
   CLIENT_CONTRACT_HEADER,
   CLIENT_CONTRACT_VERSION,
 } from '../constants/options/clientContract'
+import { useClientContractStore } from '../store/clientContractStore'
 
 // ── Operation-Aware Timeout Policy Constants (G4) ──────────────────────────
 export const TIMEOUT_INTERACTIVE_MS = 10000 // 10s: default GET detail/profile/auth
@@ -97,9 +98,6 @@ export const apiClient = axios.create({
 })
 
 apiClient.interceptors.request.use(async (config) => {
-  config.headers = config.headers || {}
-  config.headers[CLIENT_CONTRACT_HEADER] = String(CLIENT_CONTRACT_VERSION)
-
   // Apply smart operation timeout if unset or default 60000 and not upload
   if (!config.timeout || config.timeout === 60000) {
     config.timeout = resolveRequestTimeoutMs(config)
@@ -223,12 +221,7 @@ apiClient.interceptors.response.use(
 
     // 0. Handle 426 Upgrade Required centrally (show blocking update screen; never crash)
     if (status === 426) {
-      try {
-        const { useClientContractStore } = require('../store/clientContractStore') as typeof import('../store/clientContractStore')
-        useClientContractStore.getState().requireUpgrade(data?.minClientContract, data?.message)
-      } catch (err) {
-        logWarn('ClientContract:RequireUpgrade', err)
-      }
+      useClientContractStore.getState().requireUpgrade(data?.minClientContract, data?.message)
       return Promise.reject(error)
     }
 

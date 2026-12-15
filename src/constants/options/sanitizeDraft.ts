@@ -23,12 +23,26 @@ const ALL_SERVICE_SPECIALIZATIONS_SET = new Set<string>(
   Object.values(contract.serviceSpecializations).flat(),
 )
 
-function keepIfInSet<T>(value: T, allowed: Set<string>, fallback: T): T {
+function keepIfInSet<V extends string | null | undefined>(
+  value: V,
+  allowed: Set<string>,
+  fallback: '' | 'SALE' | null,
+): V {
   if (typeof value !== 'string' || value.length === 0) return value
-  return allowed.has(value) ? value : fallback
+  return (allowed.has(value) ? value : fallback) as V
 }
 
-export function sanitizeCarDraftForm<T extends Record<string, unknown>>(form: T): T {
+export interface CarDraftFields {
+  bodyType?: string | null
+  driveType?: string | null
+  cancellationPolicy?: string | null
+  fuelType?: string | null
+  transmission?: string | null
+  condition?: string | null
+  listingType?: string | null
+}
+
+export function sanitizeCarDraftForm<T extends CarDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
   return {
     ...form,
@@ -42,7 +56,13 @@ export function sanitizeCarDraftForm<T extends Record<string, unknown>>(form: T)
   }
 }
 
-export function sanitizeServiceDraftForm<T extends Record<string, unknown>>(form: T): T {
+export interface ServiceDraftFields {
+  serviceType?: string | null
+  providerType?: string | null
+  specializations?: string[]
+}
+
+export function sanitizeServiceDraftForm<T extends ServiceDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
   const serviceType = keepIfInSet(form.serviceType, SERVICE_TYPE_SET, '')
   const allowedSpecs =
@@ -60,7 +80,13 @@ export function sanitizeServiceDraftForm<T extends Record<string, unknown>>(form
   }
 }
 
-export function sanitizeEquipmentDraftForm<T extends Record<string, unknown>>(form: T): T {
+export interface EquipmentDraftFields {
+  listingType?: string | null
+  equipmentType?: string | null
+  condition?: string | null
+}
+
+export function sanitizeEquipmentDraftForm<T extends EquipmentDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
   return {
     ...form,
@@ -70,7 +96,12 @@ export function sanitizeEquipmentDraftForm<T extends Record<string, unknown>>(fo
   }
 }
 
-export function sanitizePartDraftForm<T extends Record<string, unknown>>(form: T): T {
+export interface PartDraftFields {
+  partCategory?: string | null
+  condition?: string | null
+}
+
+export function sanitizePartDraftForm<T extends PartDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
   return {
     ...form,
@@ -79,7 +110,15 @@ export function sanitizePartDraftForm<T extends Record<string, unknown>>(form: T
   }
 }
 
-export function sanitizeBusDraftForm<T extends Record<string, unknown>>(form: T): T {
+export interface BusDraftFields {
+  busListingType?: string | null
+  busType?: string | null
+  condition?: string | null
+  fuelType?: string | null
+  transmission?: string | null
+}
+
+export function sanitizeBusDraftForm<T extends BusDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
   return {
     ...form,
@@ -91,7 +130,12 @@ export function sanitizeBusDraftForm<T extends Record<string, unknown>>(form: T)
   }
 }
 
-export function sanitizeOperatorDraftForm<T extends Record<string, unknown>>(form: T): T {
+export interface OperatorDraftFields {
+  operatorType?: string | null
+  equipmentTypes?: string[]
+}
+
+export function sanitizeOperatorDraftForm<T extends OperatorDraftFields>(form: T): T {
   if (!form || typeof form !== 'object') return form
   const equipmentTypes = Array.isArray(form.equipmentTypes)
     ? form.equipmentTypes.filter((e): e is string => typeof e === 'string' && EQUIPMENT_TYPE_SET.has(e))

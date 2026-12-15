@@ -30,6 +30,7 @@ import { GlobalToast } from '../src/components/ui/GlobalToast'
 import { TermsAcceptanceModal } from '../src/components/moderation'
 import { ForceUpdateScreen } from '../src/components/ui/ForceUpdateScreen'
 import { useClientContractStore } from '../src/store/clientContractStore'
+import { checkClientContractConfig } from '../src/api/appConfig'
 import { useTermsGateStore } from '../src/store/termsGateStore'
 import { needsTermsAcceptance } from '../src/utils/termsAndContentErrors'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -99,14 +100,14 @@ export default function RootLayout() {
   useEffect(() => { 
     initialize()
     ChatSyncService.init(queryClient)
-    void useClientContractStore.getState().checkAppConfig()
+    void checkClientContractConfig()
   }, [])
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
         void useAuthStore.getState().revalidateSession()
-        void useClientContractStore.getState().checkAppConfig()
+        void checkClientContractConfig()
       }
     })
     return () => subscription.remove()

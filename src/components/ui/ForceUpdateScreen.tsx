@@ -22,8 +22,13 @@ export function ForceUpdateScreen({ message }: ForceUpdateScreenProps) {
   }, [])
 
   const handleUpdatePress = useCallback(() => {
-    const targetUrl = Platform.OS === 'ios' ? APP_UPDATE_URLS.ios : APP_UPDATE_URLS.android
-    void Linking.openURL(targetUrl).catch(() => {})
+    if (Platform.OS === 'ios') {
+      void Linking.openURL(APP_UPDATE_URLS.ios).catch(() => {})
+      return
+    }
+    void Linking.openURL(APP_UPDATE_URLS.android).catch(() => {
+      void Linking.openURL(APP_UPDATE_URLS.androidFallback).catch(() => {})
+    })
   }, [])
 
   return (

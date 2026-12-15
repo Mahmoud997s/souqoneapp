@@ -51,6 +51,9 @@ jobs:
       - name: Point Jest at the backend contract fixtures
         run: echo "BACKEND_FIXTURES_DIR=$GITHUB_WORKSPACE/.backend-fixtures/apps/api/contract-fixtures/search-hits" >> "$GITHUB_ENV"
 
+      - name: Run tests (Jest)
+        run: npx jest --ci
+
       - name: Verify options-contract.json SHA-256 matches server main
         run: |
           LOCAL_SHA=$(sha256sum src/constants/options/options-contract.json | awk '{print $1}')
@@ -61,6 +64,3 @@ jobs:
             echo "ERROR: src/constants/options/options-contract.json does not match souqone/souqOneOm main"
             exit 1
           fi
-
-      - name: Run tests (Jest)
-        run: npx jest --ci

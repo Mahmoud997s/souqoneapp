@@ -272,9 +272,7 @@ export const usePartWizardStore = create<PartWizardState>()(
         const merged = mergePartWizardState(persistedState, currentState);
         return {
           ...merged,
-          formData: sanitizePartDraftForm(
-            merged.formData as unknown as Record<string, unknown>,
-          ) as unknown as PartWizardState['formData'],
+          formData: sanitizePartDraftForm(merged.formData),
         };
       },
     }

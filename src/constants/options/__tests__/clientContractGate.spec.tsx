@@ -1,10 +1,12 @@
 import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
-import { Linking } from 'react-native'
+import { Linking, Platform } from 'react-native'
 import { apiClient } from '../../../api/client'
+import { checkClientContractConfig } from '../../../api/appConfig'
 import { useClientContractStore } from '../../../store/clientContractStore'
 import { ForceUpdateScreen } from '../../../components/ui/ForceUpdateScreen'
 import {
+  APP_UPDATE_URLS,
   CLIENT_CONTRACT_HEADER,
   CLIENT_CONTRACT_UPGRADE_MESSAGE,
   CLIENT_CONTRACT_VERSION,
@@ -21,12 +23,20 @@ describe('Client contract version gate (TASK 2)', () => {
     expect(apiClient.defaults.headers[CLIENT_CONTRACT_HEADER]).toBe('2')
   })
 
+  it('uses real TestFlight and Play Store URLs with no placeholders', () => {
+    expect(APP_UPDATE_URLS.ios).toBe('itms-beta://')
+    expect(APP_UPDATE_URLS.android).toBe('market://details?id=com.souqone.app')
+    expect(APP_UPDATE_URLS.androidFallback).toBe(
+      'https://play.google.com/store/apps/details?id=com.souqone.app',
+    )
+  })
+
   it('version equal (/app/config returns 2) keeps normal app unblocked', async () => {
     jest.spyOn(apiClient, 'get').mockResolvedValueOnce({
       data: { minClientContract: 2 },
     } as never)
 
-    const ok = await useClientContractStore.getState().checkAppConfig()
+    const ok = await checkClientContractConfig()
     expect(ok).toBe(true)
     expect(useClientContractStore.getState().upgradeRequired).toBe(false)
   })
@@ -36,7 +46,7 @@ describe('Client contract version gate (TASK 2)', () => {
       data: { minClientContract: 3 },
     } as never)
 
-    const ok = await useClientContractStore.getState().checkAppConfig()
+    const ok = await checkClientContractConfig()
     expect(ok).toBe(false)
     expect(useClientContractStore.getState().upgradeRequired).toBe(true)
 
@@ -49,16 +59,11 @@ describe('Client contract version gate (TASK 2)', () => {
       CLIENT_CONTRACT_UPGRADE_MESSAGE,
     )
     fireEvent.press(getByTestId('force-update-button'))
-    expect(openSpy).toHaveBeenCalledTimes(1)
+    const expectedUrl = Platform.OS === 'ios' ? APP_UPDATE_URLS.ios : APP_UPDATE_URLS.android
+    expect(openSpy).toHaveBeenCalledWith(expectedUrl)
   })
 
   it('426 response triggers blocking update screen without crashing', async () => {
-    const responseHandlers = (apiClient.interceptors.response as unknown as {
-      handlers: Array<{ rejected?: (err: unknown) => Promise<unknown> }>
-    }).handlers
-    const rejectedHandler = responseHandlers.find((h) => typeof h?.rejected === 'function')?.rejected
-    expect(rejectedHandler).toBeDefined()
-
     const error426 = {
       config: { url: '/listings' },
       response: {
@@ -72,7 +77,12 @@ describe('Client contract version gate (TASK 2)', () => {
       },
     }
 
-    await expect(rejectedHandler!(error426)).rejects.toBe(error426)
+    await expect(
+      apiClient.get('/listings', {
+        adapter: () => Promise.reject(error426),
+      }),
+    ).rejects.toBe(error426)
+
     expect(useClientContractStore.getState().upgradeRequired).toBe(true)
     expect(useClientContractStore.getState().minClientContract).toBe(3)
   })
@@ -83,11 +93,11 @@ describe('Client contract version gate (TASK 2)', () => {
       .mockRejectedValueOnce(new Error('Network Error'))
       .mockResolvedValueOnce({ data: { minClientContract: 2 } } as never)
 
-    const first = await useClientContractStore.getState().checkAppConfig()
+    const first = await checkClientContractConfig()
     expect(first).toBe(true)
     expect(useClientContractStore.getState().upgradeRequired).toBe(false)
 
-    const second = await useClientContractStore.getState().checkAppConfig()
+    const second = await checkClientContractConfig()
     expect(second).toBe(true)
     expect(useClientContractStore.getState().upgradeRequired).toBe(false)
     expect(getSpy).toHaveBeenCalledTimes(2)

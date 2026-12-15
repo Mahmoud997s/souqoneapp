@@ -144,7 +144,7 @@ export const useCarWizardStore = create<CarWizardState>()(
         const mergedFormData = sanitizeCarDraftForm({
           ...currentState.formData,
           ...(persisted.formData ?? {}),
-        } as unknown as Record<string, unknown>) as unknown as CarFormData
+        })
         return {
           ...currentState,
           ...persisted,

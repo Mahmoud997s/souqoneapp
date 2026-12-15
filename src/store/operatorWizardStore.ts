@@ -161,9 +161,7 @@ export const useOperatorWizardStore = create<OperatorWizardState>()(
           ...(persisted.formData ?? {}),
         }
         mergedFormData.equipmentTypes = normalizeOperatorEquipmentTypes(mergedFormData.equipmentTypes)
-        const sanitizedFormData = sanitizeOperatorDraftForm(
-          mergedFormData as unknown as Record<string, unknown>,
-        ) as unknown as OperatorWizardFormData
+        const sanitizedFormData = sanitizeOperatorDraftForm(mergedFormData)
         return {
           ...currentState,
           ...persisted,

@@ -176,7 +176,7 @@ export const useBusWizardStore = create<BusWizardState>()(
         const mergedData = sanitizeBusDraftForm({
           ...currentState.data,
           ...(persisted.data ?? {}),
-        } as unknown as Record<string, unknown>) as unknown as BusWizardData
+        })
         return {
           ...currentState,
           ...persisted,

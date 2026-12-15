@@ -136,7 +136,7 @@ export function mergeServiceWizardState(
     formData: sanitizeServiceDraftForm({
       ...defaultServiceFormData,
       ...(typedPersistedState?.formData || {}),
-    } as unknown as Record<string, unknown>) as unknown as ServiceWizardState['formData'],
+    }),
   };
 }
 
