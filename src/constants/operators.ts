@@ -146,26 +146,11 @@ export function normalizeOperatorEquipmentTypes(rawList: unknown): EquipmentType
   return result
 }
 
-export const CERTIFICATION_PRESETS: string[] = [
-  'رخصة قيادة معدات ثقيلة سارية (ROP)',
-  'شهادة سلامة وصحة مهنية (OPAL / PDO)',
-  'شهادة فحص فني معتمدة',
-  'رخصة نقل مواد خطرة',
-  'شهادة إسعافات أولية موقعية',
-]
-
 export const OPERATOR_EXPERIENCE_RANGES = [
   { id: 'less_2', label: 'أقل من سنتين', min: 0, max: 2 },
   { id: '2_5', label: '2 - 5 سنوات', min: 2, max: 5 },
   { id: '5_10', label: '5 - 10 سنوات', min: 5, max: 10 },
   { id: 'more_10', label: 'أكثر من 10 سنوات', min: 10, max: 50 },
-]
-
-export const OPERATOR_SORT_OPTIONS = [
-  { id: 'newest', label: 'الأحدث أولاً' },
-  { id: 'exp_desc', label: 'الأكثر خبرة' },
-  { id: 'price_asc', label: 'الأقل سعراً' },
-  { id: 'price_desc', label: 'الأعلى سعراً' },
 ]
 
 export const OPERATOR_FAQ_ITEMS = [

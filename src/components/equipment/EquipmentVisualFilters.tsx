@@ -4,6 +4,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 import { getBrandLogo } from '../../constants/brandLogos';
+import { type ResolvedTopCity } from '../../constants/topCities';
+import { useTopCities } from '../../hooks/useTopCities';
 import {
   VisualFiltersBase,
   VisualFilterTab,
@@ -46,18 +48,6 @@ export const EQUIPMENT_POPULAR_MAKES = [
   { id: 'hitachi', name: 'هيتاشي', en: 'Hitachi', logo: null, icon: 'crane' },
   { id: 'doosan', name: 'دوسان', en: 'Doosan', logo: null, icon: 'dump-truck' },
   { id: 'sany', name: 'ساني', en: 'SANY', logo: null, icon: 'crane' },
-];
-
-// ─── 3. TOP CITIES (8 items -> 1 row) ───
-const TOP_CITIES = [
-  { id: '1', extraId: 1, name: 'مسقط' },
-  { id: '33', extraId: 6, name: 'صحار' },
-  { id: '45', extraId: 8, name: 'صور' },
-  { id: '24', extraId: 5, name: 'نزوى' },
-  { id: '7', extraId: 2, name: 'صلالة' },
-  { id: '57', extraId: 10, name: 'عبري' },
-  { id: '21', extraId: 4, name: 'البريمي' },
-  { id: '39', extraId: 7, name: 'الرستاق' },
 ];
 
 // ─── 4. PRICE RANGES (7 items -> 1 row) ───
@@ -113,6 +103,7 @@ export function EquipmentVisualFilters({
   selectedConditionId,
   glassSupport,
 }: EquipmentVisualFiltersProps) {
+  const topCities = useTopCities();
   const tabs = useMemo(
     () => [
       {
@@ -203,42 +194,46 @@ export function EquipmentVisualFilters({
           };
         },
       },
-      {
-        id: 'cities' as const,
-        label: 'أهم المدن',
-        icon: 'location-outline' as const,
-        items: TOP_CITIES,
-        rows: 1 as const, // 8 items < 10 -> 1 row
-        getItemProps: (item: typeof TOP_CITIES[number]) => {
-          const isSelected = selectedCity === item.name || selectedCity === item.id;
-          return {
-            id: item.id,
-            label: item.name,
-            isSelected,
-            icon: (
-              <View
-                style={[
-                  visualFiltersStyles.iconBox,
-                  { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg },
-                ]}
-              >
-                <Ionicons
-                  name={isSelected ? 'location' : 'location-outline'}
-                  size={14}
-                  color={isSelected ? Colors.white : Colors.primary}
-                />
-              </View>
-            ),
-            onPress: () => {
-              if (isSelected) {
-                onSelectFilter('city', '', undefined);
-              } else {
-                onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
-              }
+      ...(topCities.length > 0
+        ? [
+            {
+              id: 'cities' as const,
+              label: 'أهم المدن',
+              icon: 'location-outline' as const,
+              items: topCities,
+              rows: 1 as const, // 8 items < 10 -> 1 row
+              getItemProps: (item: ResolvedTopCity) => {
+                const isSelected = selectedCity === item.name || selectedCity === item.id;
+                return {
+                  id: item.id,
+                  label: item.name,
+                  isSelected,
+                  icon: (
+                    <View
+                      style={[
+                        visualFiltersStyles.iconBox,
+                        { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg },
+                      ]}
+                    >
+                      <Ionicons
+                        name={isSelected ? 'location' : 'location-outline'}
+                        size={14}
+                        color={isSelected ? Colors.white : Colors.primary}
+                      />
+                    </View>
+                  ),
+                  onPress: () => {
+                    if (isSelected) {
+                      onSelectFilter('city', '', undefined);
+                    } else {
+                      onSelectFilter('city', item.id, item.name, undefined, undefined, item.extraId);
+                    }
+                  },
+                };
+              },
             },
-          };
-        },
-      },
+          ]
+        : []),
       {
         id: 'prices' as const,
         label: 'الأسعار',
@@ -312,7 +307,7 @@ export function EquipmentVisualFilters({
         },
       },
     ],
-    [selectedCategoryId, selectedMake, selectedCity, selectedPriceId, selectedConditionId, onSelectFilter]
+    [selectedCategoryId, selectedMake, selectedCity, selectedPriceId, selectedConditionId, topCities, onSelectFilter]
   );
 
   return (

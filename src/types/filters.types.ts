@@ -40,7 +40,6 @@ export interface PartsFilterState {
   partNumber?: string;
   sortBy?: string;
   sortOrder?: string;
-  isScrap?: boolean;
   hasWarranty?: boolean;
   compatibleVehicleType?: string;
 }
@@ -75,6 +74,5 @@ export interface OperatorFilterState {
   dailyRateMin?: number;
   dailyRateMax?: number;
   isPriceNegotiable?: boolean;
-  certification?: string;
   sortBy?: string;
 }

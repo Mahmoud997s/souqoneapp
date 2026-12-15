@@ -1,5 +1,5 @@
 import {
-  BODY_TYPES as CAR_BODY_TYPES,
+  BROWSE_BODY_TYPES as CAR_BROWSE_BODY_TYPES,
   TRANSMISSION_TYPES as CAR_TRANSMISSION_TYPES,
   CONDITION_TYPES as CAR_CONDITION_TYPES,
   FUEL_TYPES as CAR_FUEL_TYPES,
@@ -18,7 +18,7 @@ const toFilterOptions = (
   items: ReadonlyArray<{ value: string; label: string }>
 ): FilterOption[] => items.map(({ value, label }) => ({ value, labelAr: label }));
 
-export const BODY_TYPES: FilterOption[] = toFilterOptions(CAR_BODY_TYPES);
+export const BODY_TYPES: FilterOption[] = toFilterOptions(CAR_BROWSE_BODY_TYPES);
 
 export const TRANSMISSION_TYPES: FilterOption[] = toFilterOptions(CAR_TRANSMISSION_TYPES);
 

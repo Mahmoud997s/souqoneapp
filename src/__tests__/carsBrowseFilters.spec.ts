@@ -9,6 +9,8 @@ import {
   countCarsActiveFilters,
 } from '../utils/browse-filters/carsBrowseFilters';
 import { CARS_QUERY_ALLOWED_KEYS } from '../types/contracts/carsQuery';
+import { BODY_TYPES as ALL_CAR_BODY_TYPES, BROWSE_BODY_TYPES } from '../constants/cars';
+import { BODY_TYPES as FILTER_BODY_TYPES } from '../constants/filters';
 
 describe('Cars Browse Filter Logic & Contract', () => {
   it('defaults to empty filters when no query params are present', () => {
@@ -199,6 +201,16 @@ describe('Cars Browse Filter Logic & Contract', () => {
       expect('priceId' in query).toBe(false);
       expect('city' in query).toBe(false);
       expect('governorate' in query).toBe(false);
+    });
+  });
+
+  describe('D7 body type browse tiles and filter options', () => {
+    it('keeps CONVERTIBLE in full BODY_TYPES but excludes it from browse tiles and filter options', () => {
+      expect(ALL_CAR_BODY_TYPES.find((b) => b.value === 'CONVERTIBLE')?.label).toBe('كشف');
+      expect(BROWSE_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
+      expect(BROWSE_BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
+      expect(FILTER_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
+      expect(FILTER_BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
     });
   });
 });

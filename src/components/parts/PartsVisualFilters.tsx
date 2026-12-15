@@ -4,9 +4,9 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { getBrandLogo } from '../../constants/brandLogos';
 import { Colors } from '../../constants/colors';
 import { PART_CATEGORIES } from '../../constants/parts';
+import type { CarBrand } from '../../api/cars';
 import {
   VisualFiltersBase,
-  VisualFilterTab,
   visualFiltersStyles,
 } from '../ui/VisualFiltersBase';
 import { type GlassSupport } from '../navigation/glassSupport';
@@ -20,6 +20,13 @@ export interface PartCategoryItem {
   bg: string;
 }
 
+interface ResolvedPopularMake {
+  id: string;
+  name: string;
+  label: string;
+  slug: string;
+}
+
 const CATEGORIES_DATA: PartCategoryItem[] = PART_CATEGORIES.map((cat) => ({
   id: cat.id,
   label: cat.label,
@@ -28,20 +35,21 @@ const CATEGORIES_DATA: PartCategoryItem[] = PART_CATEGORIES.map((cat) => ({
   bg: Colors.paleMint,
 }));
 
-const POPULAR_MAKES_DATA = [
-  { id: 'toyota', name: 'تويوتا', slug: 'toyota' },
-  { id: 'nissan', name: 'نيسان', slug: 'nissan' },
-  { id: 'lexus', name: 'لكزس', slug: 'lexus' },
-  { id: 'hyundai', name: 'هيونداي', slug: 'hyundai' },
-  { id: 'kia', name: 'كيا', slug: 'kia' },
-  { id: 'honda', name: 'هوندا', slug: 'honda' },
-  { id: 'ford', name: 'فورد', slug: 'ford' },
-  { id: 'chevrolet', name: 'شفروليه', slug: 'chevrolet' },
-  { id: 'mercedes', name: 'مرسيدس', slug: 'mercedes' },
-  { id: 'bmw', name: 'بي إم دبليو', slug: 'bmw' },
-  { id: 'mitsubishi', name: 'ميتسوبيشي', slug: 'mitsubishi' },
-  { id: 'isuzu', name: 'إيسوزو', slug: 'isuzu' },
-];
+// Exact Brand.slug values from GET /api/v1/cars/brands; only chooses which brands to display.
+const POPULAR_MAKE_SLUGS = [
+  'toyota',
+  'nissan',
+  'lexus',
+  'hyundai',
+  'kia',
+  'honda',
+  'ford',
+  'chevrolet',
+  'mercedes-benz',
+  'bmw',
+  'mitsubishi',
+  'isuzu',
+] as const;
 
 export interface PartsVisualFiltersProps {
   onSelectFilter: (
@@ -52,6 +60,7 @@ export interface PartsVisualFiltersProps {
   onViewAll: (tabId: string) => void;
   selectedCategory?: string;
   selectedMake?: string;
+  brands?: CarBrand[];
   glassSupport?: GlassSupport;
 }
 
@@ -60,8 +69,31 @@ export function PartsVisualFilters({
   onViewAll,
   selectedCategory,
   selectedMake,
+  brands,
   glassSupport,
 }: PartsVisualFiltersProps) {
+
+  const popularMakes = useMemo<ResolvedPopularMake[]>(() => {
+    if (!brands || brands.length === 0) return [];
+    const bySlug = new Map(
+      brands
+        .filter((b) => Boolean(b.slug && b.name))
+        .map((b) => [b.slug.toLowerCase(), b])
+    );
+    const items: ResolvedPopularMake[] = [];
+    for (const slug of POPULAR_MAKE_SLUGS) {
+      const brand = bySlug.get(slug);
+      if (!brand) continue;
+      items.push({
+        id: brand.id,
+        name: brand.name,
+        label: brand.nameAr || brand.name,
+        slug: brand.slug,
+      });
+    }
+    return items;
+  }, [brands]);
+
   const tabs = useMemo(
     () => [
       {
@@ -103,15 +135,14 @@ export function PartsVisualFilters({
         id: 'makes',
         label: 'الماركات المتوافقة',
         icon: 'car-sport-outline' as const,
-        items: POPULAR_MAKES_DATA,
-        getItemProps: (item: typeof POPULAR_MAKES_DATA[number]) => {
+        items: popularMakes,
+        getItemProps: (item: ResolvedPopularMake) => {
           const isSelected =
-            selectedMake?.toLowerCase() === item.name.toLowerCase() ||
-            selectedMake?.toLowerCase() === item.id.toLowerCase();
+            selectedMake?.toLowerCase() === item.name.toLowerCase();
           const logoSource = getBrandLogo(item.slug || item.id);
           return {
             id: item.id,
-            label: item.name,
+            label: item.label,
             isSelected,
             icon: (
               <View style={visualFiltersStyles.logoBox}>
@@ -133,7 +164,7 @@ export function PartsVisualFilters({
         },
       },
     ],
-    [selectedCategory, selectedMake, onSelectFilter]
+    [selectedCategory, selectedMake, onSelectFilter, popularMakes]
   );
 
   return (

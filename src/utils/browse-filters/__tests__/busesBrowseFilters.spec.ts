@@ -57,6 +57,9 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
 
       const customSort = buildBusesQueryParams({ sort: 'price_asc' });
       expect(customSort.sort).toBe('price_asc');
+
+      const popularSort = buildBusesQueryParams({ sort: 'popular' });
+      expect(popularSort.sort).toBe('popular');
     });
 
     it('maps technical specs (condition, transmission, fuelType, year)', () => {

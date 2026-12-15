@@ -12,7 +12,6 @@ export interface PartsQueryContract {
   wilayaId?: string;
   partNumber?: string;
   isOriginal?: boolean | string;
-  isScrap?: boolean | string;
   minPrice?: string;
   maxPrice?: string;
   sortBy?: string;
@@ -33,7 +32,6 @@ export const PARTS_QUERY_ALLOW_LIST = [
   'wilayaId',
   'partNumber',
   'isOriginal',
-  'isScrap',
   'minPrice',
   'maxPrice',
   'sortBy',

@@ -5,7 +5,7 @@ import {
   translateCarInterior,
   FUEL_TYPE_LABELS,
   TRANSMISSION_LABELS,
-  BODY_TYPE_LABELS,
+  getCarBodyTypeLabel,
   DRIVE_TYPE_LABELS,
   getCarConditionLabel,
   CANCELLATION_POLICY_LABELS,
@@ -150,7 +150,7 @@ export const carFieldRegistry: FieldRegistry = [
     label: CAR_FIELD_LABELS.bodyType,
     format: (raw) => {
       if (!raw.bodyType) return null
-      return BODY_TYPE_LABELS[raw.bodyType.toUpperCase()] ?? raw.bodyType
+      return getCarBodyTypeLabel(raw.bodyType) ?? null
     },
   },
   {

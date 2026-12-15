@@ -1,9 +1,7 @@
 import { CarDetailApi, CarDetailApiImage, CarDetailApiSeller } from '../../types/carDetailApi.types'
 import { carFieldRegistry, FieldDef } from '../../config/listing-detail/carFieldRegistry'
 import {
-  BODY_TYPE_LABELS,
   CAR_FEATURE_KEYS,
-  DRIVE_TYPE_LABELS,
   FUEL_TYPE_LABELS,
   TRANSMISSION_LABELS,
   getCarConditionLabel,
@@ -236,8 +234,6 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
   const conditionLabel = getCarConditionLabel(raw.condition)
   const transmissionLabel = translateEnum(TRANSMISSION_LABELS, raw.transmission)
   const fuelTypeLabel = translateEnum(FUEL_TYPE_LABELS, raw.fuelType)
-  const driveTypeLabel = translateEnum(DRIVE_TYPE_LABELS, raw.driveType)
-  const bodyTypeLabel = translateEnum(BODY_TYPE_LABELS, raw.bodyType)
 
   const mileageLabel = formatMileage(raw.mileage) || undefined
 

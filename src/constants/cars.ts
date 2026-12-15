@@ -60,10 +60,19 @@ export const BODY_TYPES = [
   { value: 'SUV', label: 'دفع رباعي (SUV)' },
   { value: 'HATCHBACK', label: 'هاتشباك' },
   { value: 'COUPE', label: 'كوبيه' },
+  { value: 'CONVERTIBLE', label: 'كشف' },
   { value: 'TRUCK', label: 'بيك أب' },
   { value: 'VAN', label: 'فان' },
   { value: 'WAGON', label: 'واجون' },
 ]
+
+/** D7: Body types shown in browse tiles and the filter sheet (excludes CONVERTIBLE). */
+export const BROWSE_BODY_TYPES = BODY_TYPES.filter((o) => o.value !== 'CONVERTIBLE')
+
+/** Aliases from the backend contract for old stored values (e.g. PICKUP -> TRUCK). */
+export const BODY_TYPE_ALIASES: Record<string, string> = {
+  PICKUP: 'TRUCK',
+}
 
 export const FUEL_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   FUEL_TYPES.map(({ value, label }) => [value, label]),
@@ -72,6 +81,16 @@ export const FUEL_TYPE_LABELS: Record<string, string> = Object.fromEntries(
 export const BODY_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   BODY_TYPES.map(({ value, label }) => [value, label]),
 )
+
+/** Car body type code -> Arabic label (resolving contract aliases before lookup). */
+export function getCarBodyTypeLabel(code: unknown): string | undefined {
+  if (typeof code !== 'string') return undefined
+  const trimmed = code.trim()
+  if (!trimmed) return undefined
+  const upper = trimmed.toUpperCase()
+  const canonical = BODY_TYPE_ALIASES[upper] ?? upper
+  return BODY_TYPE_LABELS[canonical] ?? trimmed
+}
 
 export const USED_CONDITIONS_CSV = 'USED,LIKE_NEW,GOOD,FAIR,POOR' as const
 

@@ -359,4 +359,18 @@ describe('mapCarDetail', () => {
     const fuelSpec = vm.keySpecs.find((s) => s.key === 'fuelType')
     expect(fuelSpec?.value).toBe('HYDROGEN')
   })
+
+  it('shows Arabic label كشف for CONVERTIBLE and بيك أب for legacy PICKUP bodyType', () => {
+    const convVm = mapCarDetail({ ...baseMockCar, bodyType: 'CONVERTIBLE' })
+    const convBody = convVm.specsSections
+      .flatMap((s) => s.items)
+      .find((i) => i.key === 'bodyType')
+    expect(convBody?.value).toBe('كشف')
+
+    const pickupVm = mapCarDetail({ ...baseMockCar, bodyType: 'PICKUP' })
+    const pickupBody = pickupVm.specsSections
+      .flatMap((s) => s.items)
+      .find((i) => i.key === 'bodyType')
+    expect(pickupBody?.value).toBe('بيك أب')
+  })
 })

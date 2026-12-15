@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 import { SERVICE_TYPES, PROVIDER_TYPES, ServiceTypeOption } from '../../constants/services';
+import { type ResolvedTopCity } from '../../constants/topCities';
+import { useTopCities } from '../../hooks/useTopCities';
 import {
   VisualFiltersBase,
   VisualFilterTab,
@@ -12,17 +14,6 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport';
 
 // ─── STATIC DATA ───
-const TOP_CITIES = [
-  { id: '1', extraId: 1, name: 'مسقط' },
-  { id: '33', extraId: 6, name: 'صحار' },
-  { id: '45', extraId: 8, name: 'صور' },
-  { id: '24', extraId: 5, name: 'نزوى' },
-  { id: '7', extraId: 2, name: 'صلالة' },
-  { id: '57', extraId: 10, name: 'عبري' },
-  { id: '21', extraId: 4, name: 'البريمي' },
-  { id: '39', extraId: 7, name: 'الرستاق' },
-];
-
 const FEATURED_SPECIALIZATIONS: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: 'تغيير زيت وفلاتر', name: 'تغيير زيت وفلاتر', icon: 'color-fill-outline' },
   { id: 'إصلاح تكييف', name: 'إصلاح تكييف', icon: 'snow-outline' },
@@ -72,6 +63,7 @@ export function ServicesVisualFilters({
   selectedProviderType,
   glassSupport,
 }: ServicesVisualFiltersProps) {
+  const topCities = useTopCities();
   const tabs = useMemo(
     () => [
       {
@@ -126,32 +118,36 @@ export function ServicesVisualFilters({
           };
         },
       },
-      {
-        id: 'cities',
-        label: 'أهم المدن',
-        icon: 'location-outline' as const,
-        items: TOP_CITIES,
-        getItemProps: (item: typeof TOP_CITIES[number]) => {
-          const isSelected = selectedCity === item.name;
-          return {
-            id: item.id,
-            label: item.name,
-            isSelected,
-            icon: (
-              <View style={[visualFiltersStyles.iconBox, { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg }]}>
-                <Ionicons name={isSelected ? 'location' : 'location-outline'} size={14} color={isSelected ? Colors.white : Colors.primary} />
-              </View>
-            ),
-            onPress: () => {
-              if (isSelected) {
-                onSelectFilter('city', '', undefined);
-              } else {
-                onSelectFilter('city', item.id, item.name, item.extraId);
-              }
+      ...(topCities.length > 0
+        ? [
+            {
+              id: 'cities',
+              label: 'أهم المدن',
+              icon: 'location-outline' as const,
+              items: topCities,
+              getItemProps: (item: ResolvedTopCity) => {
+                const isSelected = selectedCity === item.name;
+                return {
+                  id: item.id,
+                  label: item.name,
+                  isSelected,
+                  icon: (
+                    <View style={[visualFiltersStyles.iconBox, { backgroundColor: isSelected ? Colors.primary : FilterGlassTokens.card.iconTileBg }]}>
+                      <Ionicons name={isSelected ? 'location' : 'location-outline'} size={14} color={isSelected ? Colors.white : Colors.primary} />
+                    </View>
+                  ),
+                  onPress: () => {
+                    if (isSelected) {
+                      onSelectFilter('city', '', undefined);
+                    } else {
+                      onSelectFilter('city', item.id, item.name, item.extraId);
+                    }
+                  },
+                };
+              },
             },
-          };
-        },
-      },
+          ]
+        : []),
       {
         id: 'providers',
         label: 'نوع المزود',
@@ -179,7 +175,7 @@ export function ServicesVisualFilters({
         },
       },
     ],
-    [selectedServiceType, selectedSpecialization, selectedCity, selectedProviderType, onSelectFilter]
+    [selectedServiceType, selectedSpecialization, selectedCity, selectedProviderType, topCities, onSelectFilter]
   );
 
   return (

@@ -1,11 +1,12 @@
 /**
  * Operator listings query parameters contract.
  * Source of truth: apps/api/src/equipment/dto/query-operator-listings.dto.ts
- * Note: equipmentType, certification, isPriceNegotiable are client-side only refinements.
  */
 export interface OperatorsQueryContract {
   [key: string]: unknown;
   operatorType?: string;
+  equipmentType?: string;
+  isPriceNegotiable?: boolean;
   governorateId?: number;
   wilayaId?: number;
   search?: string;
@@ -24,6 +25,8 @@ export interface OperatorsQueryContract {
 
 export const OPERATORS_QUERY_ALLOW_LIST = [
   'operatorType',
+  'equipmentType',
+  'isPriceNegotiable',
   'governorateId',
   'wilayaId',
   'search',
@@ -38,10 +41,4 @@ export const OPERATORS_QUERY_ALLOW_LIST = [
   'maxHourlyRate',
   'minExperienceYears',
   'maxExperienceYears',
-] as const;
-
-export const OPERATORS_CLIENT_ONLY_KEYS = [
-  'equipmentType',
-  'certification',
-  'isPriceNegotiable',
 ] as const;

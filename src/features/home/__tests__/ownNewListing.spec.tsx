@@ -140,11 +140,19 @@ describe('the own row in the feed (G3)', () => {
   it('useHomeFeed puts it on top for its owner, and not for another account on the same phone', async () => {
     useAuthStore.setState({ isLoggedIn: true, user: { id: OWNER } } as any)
     rememberOwnNewListing('CAR', { data: { id: '9', title: 'mine' } }, OWNER)
-    getFeed.mockResolvedValue(page([card('1', 'large'), card('9', 'large')]))
+    const feedPage = page([card('1', 'large'), card('9', 'large')])
+    let resolveFirstPage!: (value: ReturnType<typeof page>) => void
+    getFeed.mockResolvedValue(feedPage)
+    getFeed.mockImplementationOnce(
+      () => new Promise<ReturnType<typeof page>>((resolve) => { resolveFirstPage = resolve })
+    )
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
     // Nothing on top of the skeleton: the row waits for the feed.
     expect(result.current.isInitialLoading).toBe(true)
     expect(result.current.rows).toEqual([])
+    await act(async () => {
+      resolveFirstPage(feedPage)
+    })
     await waitFor(() => expect(result.current.isInitialLoading).toBe(false))
     expect(shape(result.current.rows)).toEqual(['own(9)', 'large(1)', 'end'])
 

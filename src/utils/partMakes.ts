@@ -40,6 +40,7 @@ export function resolveMakeLabel(
   const lower = key.toLowerCase()
   const fromApi =
     catalog.find((b) => String(b.id) === key) ??
+    catalog.find((b) => clean(b.name).toLowerCase() === lower) ??
     catalog.find((b) => clean(b.slug).toLowerCase() === lower)
   if (fromApi) {
     const label = clean(fromApi.nameAr) || clean(fromApi.name)

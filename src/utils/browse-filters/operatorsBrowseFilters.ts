@@ -6,20 +6,6 @@ import { normalizeOperatorEquipmentType } from '../../constants/operators';
 /**
  * Builds API query parameters strictly conforming to QueryOperatorListingsDto.
  * Source of truth: apps/api/src/equipment/dto/query-operator-listings.dto.ts
- *
- * NOTE on Client-Side Refinements:
- * The backend QueryOperatorListingsDto currently supports:
- * - operatorType, governorateId, wilayaId, search, sortBy, sortOrder
- * - minDailyRate, maxDailyRate, minHourlyRate, maxHourlyRate
- * - minExperienceYears, maxExperienceYears
- *
- * It does NOT have server-side parameters for:
- * - equipmentType (specialized machinery operated)
- * - certification (operator licenses/certificates)
- * - isPriceNegotiable
- *
- * Therefore, these three attributes are intentionally omitted from API query parameters
- * and filtered client-side via refineOperatorsClientSide() on the returned dataset.
  */
 export function buildOperatorQueryParams(
   searchQuery: string,
@@ -32,6 +18,17 @@ export function buildOperatorQueryParams(
 
   if (filters.operatorType && filters.operatorType !== 'all') {
     p.operatorType = filters.operatorType;
+  }
+
+  if (filters.equipmentType) {
+    const normalized = normalizeOperatorEquipmentType(filters.equipmentType);
+    if (normalized) {
+      p.equipmentType = normalized;
+    }
+  }
+
+  if (filters.isPriceNegotiable === true) {
+    p.isPriceNegotiable = true;
   }
 
   if (filters.governorateId !== undefined && filters.governorateId !== null) {
@@ -70,55 +67,6 @@ export function buildOperatorQueryParams(
 }
 
 /**
- * In-memory client-side refinement for attributes not yet accepted by the server DTO.
- */
-export function refineOperatorsClientSide<T extends { raw?: unknown } | Record<string, unknown>>(
-  items: T[],
-  filters: OperatorFilterState
-): T[] {
-  if (!items || items.length === 0) return [];
-  if (!filters.equipmentType && !filters.isPriceNegotiable && !filters.certification) {
-    return items;
-  }
-
-  return items.filter((cardItem) => {
-    const raw =
-      typeof cardItem === 'object' && cardItem !== null && 'raw' in cardItem
-        ? (cardItem as { raw: Record<string, unknown> }).raw
-        : (cardItem as Record<string, unknown>);
-    const op = raw || {};
-
-    // 1. Equipment Type Filter
-    if (filters.equipmentType) {
-      const targetCode = normalizeOperatorEquipmentType(filters.equipmentType) ?? filters.equipmentType.trim();
-      const types = Array.isArray(op.equipmentTypes) ? (op.equipmentTypes as string[]) : [];
-      const matches = types.some((t) => {
-        if (typeof t !== 'string') return false;
-        const normalizedItem = normalizeOperatorEquipmentType(t);
-        return normalizedItem ? normalizedItem === targetCode : t.trim() === targetCode;
-      });
-      if (!matches) return false;
-    }
-
-    // 2. Negotiable Price Filter
-    if (filters.isPriceNegotiable && !op.isPriceNegotiable && !op.isNegotiable) {
-      return false;
-    }
-
-    // 3. Certification Filter
-    if (filters.certification) {
-      const certs = Array.isArray(op.certifications) ? (op.certifications as string[]) : [];
-      const hasCert = certs.some(
-        (c) => typeof c === 'string' && c.toLowerCase().includes(filters.certification!.toLowerCase())
-      );
-      if (!hasCert) return false;
-    }
-
-    return true;
-  });
-}
-
-/**
  * Clears an operator filter property and its associated state.
  */
 export function clearOperatorFilter(
@@ -132,6 +80,8 @@ export function clearOperatorFilter(
   } else if (id === 'governorate' || id === 'city') {
     delete next.governorateId;
     delete next.wilayaId;
+    delete next.governorateName;
+    delete next.wilayaName;
     delete (next as Record<string, unknown>).governorate;
     delete (next as Record<string, unknown>).city;
   } else if (id === 'rate' || id === 'dailyRate') {
@@ -142,8 +92,6 @@ export function clearOperatorFilter(
     delete next.maxExperience;
   } else if (id === 'equipmentType' || id === 'category') {
     delete next.equipmentType;
-  } else if (id === 'certification') {
-    delete next.certification;
   } else if (id === 'negotiable') {
     delete next.isPriceNegotiable;
   } else if (id === 'sort') {
@@ -152,7 +100,6 @@ export function clearOperatorFilter(
 
   return next;
 }
-
 
 /**
  * Safely parses a positive integer ID from a route parameter.

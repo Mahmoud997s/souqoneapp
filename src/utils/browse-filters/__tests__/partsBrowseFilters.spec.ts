@@ -36,14 +36,13 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
       expect(params.condition).toBe('NEW');
     });
 
-    it('maps boolean filters isOriginal and isScrap', () => {
+    it('maps boolean filter isOriginal and does not emit isScrap', () => {
       const filters: PartsFilterState = {
         isOriginal: true,
-        isScrap: true,
       };
       const params = buildPartsQueryParams(filters);
       expect(params.isOriginal).toBe(true);
-      expect(params.isScrap).toBe(true);
+      expect('isScrap' in params).toBe(false);
     });
 
     it('converts valid price bounds to numeric strings', () => {
@@ -158,7 +157,6 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
         sortBy: 'newest',
         sortOrder: 'DESC',
         isOriginal: true,
-        isScrap: false,
         hasWarranty: true,
         compatibleVehicleType: 'CAR',
         partNumber: '12345-ABC',
@@ -184,7 +182,6 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
       const initial = parsePartsInitialFilters({
         category: 'TRANSMISSION',
         isOriginal: 'true',
-        isScrap: 'true',
         make: 'Toyota',
         priceMin: '100',
         priceMax: '500',
@@ -194,7 +191,6 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
 
       expect(initial.category).toBe('TRANSMISSION');
       expect(initial.isOriginal).toBe(true);
-      expect(initial.isScrap).toBe(true);
       expect(initial.make).toBe('Toyota');
       expect(initial.priceMin).toBe('100');
       expect(initial.priceMax).toBe('500');
@@ -339,47 +335,29 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
     });
   });
 
-  describe('normalizePartBrands (M-018 & CodeRabbit)', () => {
-    it('normalizes API brands prioritizing Arabic name then English name', () => {
+  describe('normalizePartBrands (F3 canonical Brand.name)', () => {
+    it('returns English Brand.name as value and Arabic nameAr || name as label', () => {
       const apiBrands = [
         { id: 1, name: 'Toyota', nameAr: 'تويوتا' },
         { id: 2, name: 'Nissan', nameAr: null },
       ];
       const normalized = normalizePartBrands(apiBrands);
       expect(normalized).toEqual([
-        { id: '1', label: 'تويوتا', value: 'تويوتا' },
+        { id: '1', label: 'تويوتا', value: 'Toyota' },
         { id: '2', label: 'Nissan', value: 'Nissan' },
       ]);
     });
 
-    it('normalizes POPULAR_PART_MAKES fallback displaying Arabic label instead of raw ID', () => {
+    it('omits fallback entries that lack a canonical English Brand.name', () => {
       const fallbackMakes = [
         { id: 'all', label: 'متوافق مع الجميع' },
         { id: 'toyota', label: 'تويوتا' },
-        { id: 'nissan', label: 'نيسان' },
+        { id: '10', name: 'Honda', nameAr: 'هوندا' },
       ];
       const normalized = normalizePartBrands(fallbackMakes);
       expect(normalized).toEqual([
-        { id: 'all', label: 'متوافق مع الجميع', value: 'متوافق مع الجميع' },
-        { id: 'toyota', label: 'تويوتا', value: 'تويوتا' },
-        { id: 'nissan', label: 'نيسان', value: 'نيسان' },
+        { id: '10', label: 'هوندا', value: 'Honda' },
       ]);
-      expect(normalized[1].label).not.toBe('toyota');
-      expect(normalized[1].label).toBe('تويوتا');
-    });
-
-    it('make query value matches master 8cb6f9a exact behavior (preferring nameAr, then name, then label)', () => {
-      const itemWithAll = { id: 10, name: 'Honda', nameAr: 'هوندا', label: 'هوندا ليبل' };
-      const res = normalizePartBrands([itemWithAll]);
-      expect(res[0].value).toBe('هوندا');
-
-      const itemWithoutAr = { id: 11, name: 'Subaru', nameAr: null, label: 'سوبارو' };
-      const res2 = normalizePartBrands([itemWithoutAr]);
-      expect(res2[0].value).toBe('Subaru');
-
-      const itemWithLabelOnly = { id: 'ford', label: 'فورد' };
-      const res3 = normalizePartBrands([itemWithLabelOnly]);
-      expect(res3[0].value).toBe('فورد');
     });
   });
 });

@@ -38,10 +38,6 @@ export function buildPartsQueryParams(
     params.isOriginal = filters.isOriginal;
   }
 
-  if (filters.isScrap) {
-    params.isScrap = true;
-  }
-
   // F-01: governorateId and wilayaId must be numeric strings (e.g. "1", "102").
   // Legacy string codes like 'OM_MUS' are rejected by @IsNumberString().
   if (filters.governorateId !== undefined && filters.governorateId !== null && String(filters.governorateId) !== '') {
@@ -151,9 +147,6 @@ export function parsePartsInitialFilters(
   if (isOrig === 'false') initial.isOriginal = false;
   else if (isOrig === 'true') initial.isOriginal = true;
 
-  const isScrap = toSingleString(params.isScrap);
-  if (isScrap === 'true') initial.isScrap = true;
-
   const make = toSingleString(params.make);
   if (make) initial.make = make;
 
@@ -226,9 +219,6 @@ export function mergePartsRouteParams(
     const isOrig = toSingleString(params.isOriginal);
     next.isOriginal = isOrig === 'true' ? true : isOrig === 'false' ? false : undefined;
   }
-  if (params.isScrap !== undefined) {
-    next.isScrap = toSingleString(params.isScrap) === 'true';
-  }
   return next;
 }
 
@@ -297,21 +287,25 @@ export interface NormalizedPartBrand {
 }
 
 /**
- * Normalizes raw brands (from API useBrands or POPULAR_PART_MAKES fallback)
- * into a single unified shape { id, label, value }.
- * Preserves master's exact previous behavior: prefers nameAr when present, then name, then label.
+ * Normalizes raw API brands (from useBrands) into { id, label, value }.
+ * `value` is always the canonical English `Brand.name` sent as the `make` filter;
+ * `label` is `nameAr || name` for Arabic UI display. Entries without `name` are omitted.
  */
 export function normalizePartBrands(
   rawBrands: Array<{ id?: string | number; name?: string; nameAr?: string | null; label?: string }>
 ): NormalizedPartBrand[] {
-  return rawBrands.map((b) => {
-    const id = String(b.id || b.name || b.label || '');
-    const text = (b.nameAr && b.nameAr.trim()) || (b.name && b.name.trim()) || (b.label && b.label.trim()) || id;
-    return {
+  const result: NormalizedPartBrand[] = [];
+  for (const b of rawBrands) {
+    const canonicalName = b.name?.trim();
+    if (!canonicalName) continue;
+    const id = String(b.id ?? canonicalName);
+    const label = (b.nameAr && b.nameAr.trim()) || canonicalName;
+    result.push({
       id,
-      label: text,
-      value: text,
-    };
-  });
+      label,
+      value: canonicalName,
+    });
+  }
+  return result;
 }
 
