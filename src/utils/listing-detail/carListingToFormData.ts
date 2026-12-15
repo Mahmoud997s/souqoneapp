@@ -1,5 +1,6 @@
 import { CarDetailApi } from '../../types/carDetailApi.types'
 import { CarFormData } from '../../types/carForm.types'
+import { normalizeCarBodyType } from '../../constants/cars'
 
 /**
  * Converts a CarDetailApi response into CarFormData suitable for pre-filling the car wizard
@@ -36,7 +37,7 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     mileage: raw.mileage != null ? String(raw.mileage) : '',
     fuelType: raw.fuelType ?? '',
     transmission: raw.transmission ?? '',
-    bodyType: raw.bodyType ?? '',
+    bodyType: normalizeCarBodyType(raw.bodyType) ?? '',
     exteriorColor: raw.exteriorColor ?? '',
     interior: raw.interior ?? '',
     engineSize: raw.engineSize ?? '',

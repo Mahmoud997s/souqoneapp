@@ -1,5 +1,6 @@
 import { GovernorateRef } from '../../types/location.types';
-import { PRICE_RANGES, SORT_OPTIONS, YEARS, CAR_TYPES } from '../../constants/browseFilters';
+import { PRICE_RANGES, SORT_OPTIONS, YEARS } from '../../constants/browseFilters';
+import { BROWSE_BODY_TYPES } from '../../constants/cars';
 import { BUS_TYPES } from '../../constants/buses';
 import { SERVICE_TYPES, PROVIDER_TYPES, COMMON_SPECIALIZATIONS } from '../../constants/services';
 import { applyCarsQuickFilter, CarsFilterState } from './carsBrowseFilters';
@@ -198,9 +199,9 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
     }
 
     case 'type': {
-      const options: QuickFilterOption[] = CAR_TYPES.map((t) => ({
-        id: t.id.toUpperCase(),
-        label: t.name,
+      const options: QuickFilterOption[] = BROWSE_BODY_TYPES.map((t) => ({
+        id: t.value,
+        label: t.label,
       }));
       const selectedId =
         typeof currentFilters.bodyType === 'string'

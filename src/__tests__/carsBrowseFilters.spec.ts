@@ -11,6 +11,7 @@ import {
 import { CARS_QUERY_ALLOWED_KEYS } from '../types/contracts/carsQuery';
 import { BODY_TYPES as ALL_CAR_BODY_TYPES, BROWSE_BODY_TYPES } from '../constants/cars';
 import { BODY_TYPES as FILTER_BODY_TYPES } from '../constants/filters';
+import { buildQuickFilterDropdownData } from '../utils/browse-filters/quickFilterDropdown';
 
 describe('Cars Browse Filter Logic & Contract', () => {
   it('defaults to empty filters when no query params are present', () => {
@@ -211,6 +212,19 @@ describe('Cars Browse Filter Logic & Contract', () => {
       expect(BROWSE_BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
       expect(FILTER_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
       expect(FILTER_BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
+    });
+
+    it('quick chip type options equal BROWSE_BODY_TYPES and resolve canonical Arabic label', () => {
+      const dropdown = buildQuickFilterDropdownData({
+        activeDropdown: 'type',
+        filters: { bodyType: 'SEDAN' },
+        vertical: 'cars',
+      });
+      expect(dropdown?.options).toEqual(
+        BROWSE_BODY_TYPES.map((b) => ({ id: b.value, label: b.label })),
+      );
+      expect(dropdown?.selectedId).toBe('SEDAN');
+      expect(BROWSE_BODY_TYPES.find((b) => b.value === 'SEDAN')?.label).toBe('سيدان');
     });
   });
 });

@@ -30,8 +30,8 @@ import {
   PRICE_RANGES,
   YEARS,
   LISTING_TYPES,
-  CAR_TYPES,
 } from '../../src/constants/browseFilters';
+import { BROWSE_BODY_TYPES } from '../../src/constants/cars';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { useFilterLocations } from '../../src/hooks/useFilterLocations';
 import {
@@ -186,10 +186,10 @@ export default function CarsBrowseScreen() {
     } else if (qf.id === 'type') {
       isActive = !!filters.bodyType;
       if (isActive) {
-        const foundType = CAR_TYPES.find(
-          (t) => t.id.toUpperCase() === (typeof filters.bodyType === 'string' ? filters.bodyType.toUpperCase() : filters.bodyType)
+        const foundType = BROWSE_BODY_TYPES.find(
+          (t) => t.value === (typeof filters.bodyType === 'string' ? filters.bodyType.toUpperCase() : filters.bodyType)
         );
-        displayLabel = foundType ? foundType.name : (filters.bodyType as string);
+        displayLabel = foundType ? foundType.label : (filters.bodyType as string);
       }
     } else if (qf.id === 'sort') {
       isActive = !!filters.sortBy;

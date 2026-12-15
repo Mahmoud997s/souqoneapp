@@ -1,4 +1,5 @@
 import contract from '../options-contract.json';
+import { USED_CONDITIONS, buildConditionParams } from '../conditions';
 import {
   BODY_TYPES,
   DRIVE_TYPES,
@@ -56,5 +57,15 @@ describe('options-contract.json parity', () => {
     expect(sorted(EQUIPMENT_CONDITIONS.map((o) => o.id))).toEqual(
       sorted(contract.itemCondition)
     );
+  });
+
+  it('USED_CONDITIONS equals contract.itemCondition minus NEW and buildConditionParams maps USED/other/empty', () => {
+    expect(USED_CONDITIONS).toEqual(contract.itemCondition.filter((c) => c !== 'NEW'));
+    expect(buildConditionParams('USED')).toEqual({
+      conditions: contract.itemCondition.filter((c) => c !== 'NEW').join(','),
+    });
+    expect(buildConditionParams('NEW')).toEqual({ condition: 'NEW' });
+    expect(buildConditionParams('')).toEqual({});
+    expect(buildConditionParams(undefined)).toEqual({});
   });
 });

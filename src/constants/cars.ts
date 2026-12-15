@@ -69,7 +69,10 @@ export const BODY_TYPES = [
 /** D7: Body types shown in browse tiles and the filter sheet (excludes CONVERTIBLE). */
 export const BROWSE_BODY_TYPES = BODY_TYPES.filter((o) => o.value !== 'CONVERTIBLE')
 
-/** Aliases from the backend contract for old stored values (e.g. PICKUP -> TRUCK). */
+/**
+ * Aliases for old stored bodyType values (e.g. PICKUP -> TRUCK).
+ * Mirrors apps/api/src/common/options/body-type.options.ts (BODY_TYPE_ALIASES).
+ */
 export const BODY_TYPE_ALIASES: Record<string, string> = {
   PICKUP: 'TRUCK',
 }
@@ -82,17 +85,23 @@ export const BODY_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   BODY_TYPES.map(({ value, label }) => [value, label]),
 )
 
+/** Normalizes a stored or input car bodyType code via BODY_TYPE_ALIASES (e.g. PICKUP -> TRUCK). */
+export function normalizeCarBodyType(code: unknown): string | undefined {
+  if (typeof code !== 'string') return undefined
+  const trimmed = code.trim()
+  if (!trimmed) return undefined
+  const upper = trimmed.toUpperCase()
+  return BODY_TYPE_ALIASES[upper] ?? upper
+}
+
 /** Car body type code -> Arabic label (resolving contract aliases before lookup). */
 export function getCarBodyTypeLabel(code: unknown): string | undefined {
   if (typeof code !== 'string') return undefined
   const trimmed = code.trim()
   if (!trimmed) return undefined
-  const upper = trimmed.toUpperCase()
-  const canonical = BODY_TYPE_ALIASES[upper] ?? upper
-  return BODY_TYPE_LABELS[canonical] ?? trimmed
+  const canonical = normalizeCarBodyType(trimmed)
+  return (canonical && BODY_TYPE_LABELS[canonical]) ?? trimmed
 }
-
-export const USED_CONDITIONS_CSV = 'USED,LIKE_NEW,GOOD,FAIR,POOR' as const
 
 export const DRIVE_TYPES = [
   { value: 'FWD', label: 'دفع أمامي (FWD)' },

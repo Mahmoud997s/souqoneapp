@@ -410,5 +410,16 @@ describe('carListingToFormData', () => {
       expect(step4Result.isValid).toBe(true)
       expect(step4Result.errors).toEqual({})
     })
+
+    it('normalizes legacy bodyType alias PICKUP to TRUCK so edit mode preselects TRUCK', () => {
+      const pickupForm = carListingToFormData({ ...mockSaleListing, bodyType: 'PICKUP' })
+      expect(pickupForm.bodyType).toBe('TRUCK')
+
+      const lowerPickup = carListingToFormData({ ...mockSaleListing, bodyType: ' pickup ' })
+      expect(lowerPickup.bodyType).toBe('TRUCK')
+
+      const convertibleForm = carListingToFormData({ ...mockSaleListing, bodyType: 'CONVERTIBLE' })
+      expect(convertibleForm.bodyType).toBe('CONVERTIBLE')
+    })
   })
 })
