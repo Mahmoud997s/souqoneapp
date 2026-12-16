@@ -282,11 +282,9 @@ export default function NewEquipmentListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: (res: unknown) => {
+        onSuccess: (res) => {
           submitLockRef.current = false
-          const resObj = res as { data?: { id?: string | number }; id?: string | number }
-          const equipId = resObj?.data?.id ?? resObj?.id
-          const targetId = equipId ? String(equipId) : ''
+          const targetId = res.data?.id ? String(res.data.id) : ''
           // G3: the new listing goes on top of the owner's home for this session.
           rememberOwnNewListing('EQUIPMENT', res, user?.id)
           void invalidateEquipmentListingQueries(queryClient, targetId || undefined)

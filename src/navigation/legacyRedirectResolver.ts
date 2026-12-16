@@ -75,7 +75,7 @@ export async function resolveLegacyEditRoute(
 ): Promise<{ ok: true; href: Href } | { ok: false; errorKind: LegacyRedirectErrorKind }> {
   if (rawType) {
     if (PARKED_EDIT_TYPES.has(rawType.trim().toLowerCase())) {
-      return { ok: true, href: '/(tabs)' as Href }
+      return { ok: true, href: '/(tabs)' }
     }
     const entityType = normalizeListingEntityType(rawType)
     if (

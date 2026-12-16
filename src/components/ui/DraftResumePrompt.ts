@@ -39,7 +39,7 @@ export function hasMeaningfulPostData(data: any): boolean {
     details.partCategory || 
     details.serviceType || 
     details.busType || 
-    details.listingType
+    details.dealType
   ) {
     return true
   }

@@ -18,6 +18,7 @@ import { dialogService } from '../../src/store/dialogStore'
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -84,10 +85,9 @@ export default function PostStep2Screen() {
           if (!filePayload) return null
 
           const formData = new FormData()
-          formData.append('file', filePayload as unknown as Blob)
+          appendFilePart(formData, 'file', filePayload)
           const res = await uploadsApi.single(formData)
-          const resData = res.data as { url?: string; path?: string } | undefined
-          return resData?.url ?? resData?.path ?? null
+          return res.data?.url ?? null
         }
       )
       const uploaded = results.filter((url): url is string => Boolean(url))

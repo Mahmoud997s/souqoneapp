@@ -34,7 +34,7 @@ export const EXCLUDED_FROM_DETAIL: Record<string, string> = {
   description: 'Rendered in the dedicated description card.',
 
   // Pricing & Commercial Badges
-  listingType:
+  dealType:
     'Rendered as a top-level badge in the header/price block (للبيع / للإيجار / مطلوب).',
   price: 'Rendered as the primary price highlight in the price block.',
   currency: 'Folded into the price display (e.g. "ر.ع").',
@@ -233,12 +233,12 @@ export const carFieldRegistry: FieldRegistry = [
     },
   },
 
-  // ── 4. Rental Conditions (visible only when listingType === 'RENTAL') ──
+  // ── 4. Rental Conditions (visible only when dealType === 'RENTAL') ──
   {
     id: 'depositAmount',
     group: 'rental',
     label: CAR_FIELD_LABELS.depositAmount,
-    visibleWhen: (raw) => raw.listingType === 'RENTAL',
+    visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) => {
       const amount = parseDecimal(raw.depositAmount)
       return amount !== undefined ? `${formatNumberWestern(amount)} ر.ع` : null
@@ -248,7 +248,7 @@ export const carFieldRegistry: FieldRegistry = [
     id: 'minRentalDays',
     group: 'rental',
     label: CAR_FIELD_LABELS.minRentalDays,
-    visibleWhen: (raw) => raw.listingType === 'RENTAL',
+    visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) => {
       if (raw.minRentalDays == null || isNaN(raw.minRentalDays)) return null
       const days = raw.minRentalDays
@@ -267,17 +267,17 @@ export const carFieldRegistry: FieldRegistry = [
     id: 'kmLimitPerDay',
     group: 'rental',
     label: CAR_FIELD_LABELS.kmLimitPerDay,
-    visibleWhen: (raw) => raw.listingType === 'RENTAL',
+    visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) =>
-      raw.kmLimitPerDay != null && !isNaN(raw.kmLimitPerDay)
-        ? `${raw.kmLimitPerDay.toLocaleString('en-US')} كم / يوم`
+      raw.kmLimitPerDay != null && !isNaN(Number(raw.kmLimitPerDay))
+        ? `${Number(raw.kmLimitPerDay).toLocaleString('en-US')} كم / يوم`
         : null,
   },
   {
     id: 'cancellationPolicy',
     group: 'rental',
     label: CAR_FIELD_LABELS.cancellationPolicy,
-    visibleWhen: (raw) => raw.listingType === 'RENTAL',
+    visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) => {
       if (!raw.cancellationPolicy) return null
       return (
@@ -290,7 +290,7 @@ export const carFieldRegistry: FieldRegistry = [
     id: 'withDriver',
     group: 'rental',
     label: CAR_FIELD_LABELS.withDriver,
-    visibleWhen: (raw) => raw.listingType === 'RENTAL',
+    visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) =>
       raw.withDriver != null
         ? raw.withDriver
@@ -302,7 +302,7 @@ export const carFieldRegistry: FieldRegistry = [
     id: 'deliveryAvailable',
     group: 'rental',
     label: CAR_FIELD_LABELS.deliveryAvailable,
-    visibleWhen: (raw) => raw.listingType === 'RENTAL',
+    visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) =>
       raw.deliveryAvailable != null
         ? raw.deliveryAvailable
@@ -314,7 +314,7 @@ export const carFieldRegistry: FieldRegistry = [
     id: 'insuranceIncluded',
     group: 'rental',
     label: CAR_FIELD_LABELS.insuranceIncluded,
-    visibleWhen: (raw) => raw.listingType === 'RENTAL',
+    visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) =>
       raw.insuranceIncluded != null
         ? raw.insuranceIncluded

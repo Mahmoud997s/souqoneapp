@@ -19,8 +19,8 @@ export function validateCarStep(
 
   if (step === 1) {
     // Step 1: Type, Title & Description
-    if (!formData.listingType) {
-      errors.listingType = 'يرجى اختيار نوع الإعلان (بيع / إيجار / مطلوب)'
+    if (!formData.dealType) {
+      errors.dealType = 'يرجى اختيار نوع الإعلان (بيع / إيجار / مطلوب)'
     }
     if (!formData.title || formData.title.trim().length < 5) {
       errors.title = 'يجب أن يكون العنوان 5 أحرف على الأقل'
@@ -36,7 +36,7 @@ export function validateCarStep(
   } else if (step === 2) {
     // Step 2: Images Validation
     const totalImages = (formData.images?.length || 0) + (formData.existingImages?.length || 0)
-    if (formData.listingType !== 'WANTED' && totalImages === 0) {
+    if (formData.dealType !== 'WANTED' && totalImages === 0) {
       errors.images = 'يجب إضافة صورة واحدة على الأقل للإعلان'
     } else if (totalImages > MAX_CAR_IMAGES) {
       errors.images = `لا يمكن تجاوز ${MAX_CAR_IMAGES} صورة`
@@ -60,11 +60,11 @@ export function validateCarStep(
       errors.year = 'يرجى اختيار سنة صنع صحيحة (1900-2030)'
     }
     
-    if (formData.listingType !== 'WANTED' && !formData.condition) {
+    if (formData.dealType !== 'WANTED' && !formData.condition) {
       errors.condition = 'يرجى تحديد حالة السيارة (جديدة / مستعملة)'
     }
 
-    if (formData.listingType !== 'WANTED') {
+    if (formData.dealType !== 'WANTED') {
       if (formData.condition !== 'NEW') {
         if (!formData.mileage || isNaN(Number(formData.mileage)) || Number(formData.mileage) < 0) {
           errors.mileage = 'يرجى إدخال الممشى كأرقام صحيحة'
@@ -96,18 +96,18 @@ export function validateCarStep(
       errors.wilayaId = 'يرجى اختيار الولاية'
     }
 
-    // Pricing validation by listing type
-    if (formData.listingType === 'SALE') {
+    // Pricing validation by deal type
+    if (formData.dealType === 'SALE') {
       if (!formData.price || isNaN(Number(formData.price)) || Number(formData.price) <= 0) {
         errors.price = 'سعر البيع مطلوب ويجب أن يكون أكبر من صفر'
       }
-    } else if (formData.listingType === 'WANTED') {
+    } else if (formData.dealType === 'WANTED') {
       const hasValidPrice = formData.price && !isNaN(Number(formData.price)) && Number(formData.price) > 0;
       
       if (!hasValidPrice && !formData.isPriceNegotiable) {
         errors.price = 'يجب إدخال الميزانية المقترحة أو تحديد خيار "قابل للتفاوض"';
       }
-    } else if (formData.listingType === 'RENTAL') {
+    } else if (formData.dealType === 'RENTAL') {
       const hasDaily = formData.dailyPrice && !isNaN(Number(formData.dailyPrice)) && Number(formData.dailyPrice) > 0;
       const hasMonthly = formData.monthlyPrice && !isNaN(Number(formData.monthlyPrice)) && Number(formData.monthlyPrice) > 0;
 
@@ -130,7 +130,7 @@ export interface MappedCarBackendErrors {
 
 const CAR_FIELD_STEP_MAP: Record<string, number> = {
   // Step 1: Type, Title, Description
-  listingType: 1,
+  dealType: 1,
   title: 1,
   description: 1,
 
@@ -179,7 +179,7 @@ const CAR_FIELD_STEP_MAP: Record<string, number> = {
 }
 
 const CAR_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
-  listingType: 'يرجى اختيار نوع الإعلان',
+  dealType: 'يرجى اختيار نوع الإعلان',
   title: 'عنوان الإعلان غير صالح',
   description: 'وصف الإعلان غير صالح',
   images: 'يجب إضافة صورة واحدة صالحة على الأقل',
@@ -226,7 +226,7 @@ const LOWERCASE_CAR_FIELD_LOOKUP: Record<string, string> = Object.keys(CAR_FIELD
 )
 
 const ARABIC_CAR_MESSAGE_FIELD_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/نوع الإعلان|نوع الإدراج/, 'listingType'],
+  [/نوع الإعلان|نوع الإدراج/, 'dealType'],
   [/العنوان/, 'title'],
   [/الوصف/, 'description'],
   [/صورة|الصور/, 'images'],

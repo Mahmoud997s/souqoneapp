@@ -261,7 +261,7 @@ describe('D-330 Commit 2: Atomic image reconciliation (upload -> update -> reord
       title: 'حفار كاتربيلر',
       slug: 'cat-excavator',
       equipmentType: 'EXCAVATOR',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       features: [],
       status: 'ACTIVE',
       userId: 'user-1',

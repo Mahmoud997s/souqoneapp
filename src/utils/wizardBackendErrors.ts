@@ -90,7 +90,8 @@ export function mapWizardBackendErrors(
 }
 
 const BUS_FIELD_STEP_MAP: Record<string, number> = {
-  busListingType: 1,
+  dealType: 1,
+  hasContract: 4,
   busType: 1,
   images: 2,
   title: 3,
@@ -114,7 +115,7 @@ const BUS_FIELD_STEP_MAP: Record<string, number> = {
 }
 
 const EQUIPMENT_FIELD_STEP_MAP: Record<string, number> = {
-  listingType: 1,
+  dealType: 1,
   equipmentType: 1,
   images: 2,
   title: 3,
@@ -139,7 +140,7 @@ const EQUIPMENT_FIELD_STEP_MAP: Record<string, number> = {
 }
 
 const PART_FIELD_STEP_MAP: Record<string, number> = {
-  listingType: 1,
+  dealType: 1,
   partCategoryId: 1,
   images: 2,
   title: 3,

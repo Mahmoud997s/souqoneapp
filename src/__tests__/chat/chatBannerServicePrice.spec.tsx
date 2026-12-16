@@ -80,11 +80,35 @@ describe('the chat banner shows a service price like the service card', () => {
 
 describe('other sections keep their banner price', () => {
   it.each([
-    ['LISTING', { price: 5000, listingType: 'SALE' }, '5,000 ر.ع'],
-    ['LISTING', { price: 25, listingType: 'RENTAL' }, '25 ر.ع / يوم'],
-    ['BUS_LISTING', { price: 0, busListingType: 'BUS_SALE' }, 'تواصل للسعر'],
+    ['LISTING', { price: 5000, dealType: 'SALE' }, '5,000 ر.ع'],
+    ['LISTING', { price: 25, dealType: 'RENTAL' }, '25 ر.ع / يوم'],
+    ['BUS_LISTING', { price: 0, dealType: 'SALE' }, 'تواصل للسعر'],
     ['SPARE_PART', { price: 40, priceTo: 90 }, '40 ر.ع'],
   ])('%s %j shows %s', async (entityType, row, expected) => {
     expect(await bannerText(entityType, row)).toContain(expected)
+  })
+
+  it('shows no deal pill for CAR_SERVICE and shows the right pill for SALE, RENTAL, and WANTED', async () => {
+    const serviceView = await render(
+      <ListingBanner
+        listing={mapEntityToBannerListing('CAR_SERVICE', 's1', { id: 's1', title: 'غسيل', priceFrom: 10, priceTo: 20 })!}
+        onPress={jest.fn()}
+      />
+    )
+    expect(serviceView.queryByTestId('chat-listing-type-pill')).toBeNull()
+
+    for (const [dealType, label] of [
+      ['SALE', 'للبيع'],
+      ['RENTAL', 'للإيجار'],
+      ['WANTED', 'مطلوب'],
+    ] as const) {
+      const view = await render(
+        <ListingBanner
+          listing={mapEntityToBannerListing('LISTING', 'c1', { id: 'c1', title: 'سيارة', price: 5000, dealType })!}
+          onPress={jest.fn()}
+        />
+      )
+      expect(view.getByTestId('chat-listing-type-pill')).toHaveTextContent(label)
+    }
   })
 })

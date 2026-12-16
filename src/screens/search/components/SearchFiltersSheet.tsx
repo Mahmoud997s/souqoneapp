@@ -17,13 +17,14 @@ import { searchQueryKeys } from '../../../hooks/searchQueryKeys'
 import { parseListEnvelope } from '../../../utils/parseListEnvelope'
 import { ALL_SEARCH_TAB_ID, entityTypeForTab, supportsSearchFilter, type SearchTabId } from '../searchTypes'
 import { searchConditionFor, searchConditionOptions } from '../searchConditions'
+import { DEAL_TYPE_LABELS } from '../../../constants/options/dealType'
 
 export const PRICE_RANGE_ERROR = 'الحد الأدنى لا يمكن أن يكون أكبر من الحد الأعلى'
 
-export const SEARCH_LISTING_TYPE_OPTIONS = [
+export const SEARCH_DEAL_TYPE_OPTIONS = [
   { value: 'ALL', label: 'الكل' },
-  { value: 'SALE', label: 'بيع' },
-  { value: 'RENTAL', label: 'إيجار' },
+  { value: 'SALE', label: DEAL_TYPE_LABELS.SALE },
+  { value: 'RENTAL', label: DEAL_TYPE_LABELS.RENTAL },
 ] as const
 
 const COUNT_PROBE_DEBOUNCE_MS = 400
@@ -33,7 +34,7 @@ export interface SearchFilterDraft {
   minPrice: string
   maxPrice: string
   condition: string
-  listingType?: string
+  dealType?: string
   governorateId: string
   wilayaId?: string
 }
@@ -42,7 +43,7 @@ export const EMPTY_SEARCH_FILTER_DRAFT: SearchFilterDraft = {
   minPrice: '',
   maxPrice: '',
   condition: 'ALL',
-  listingType: 'ALL',
+  dealType: 'ALL',
   governorateId: '',
   wilayaId: '',
 }
@@ -66,7 +67,7 @@ export function hasActiveFilterDraft(draft: SearchFilterDraft): boolean {
     draft.minPrice.trim() ||
     draft.maxPrice.trim() ||
     (draft.condition && draft.condition !== 'ALL') ||
-    (draft.listingType && draft.listingType !== 'ALL') ||
+    (draft.dealType && draft.dealType !== 'ALL') ||
     draft.governorateId ||
     draft.wilayaId
   )
@@ -74,7 +75,7 @@ export function hasActiveFilterDraft(draft: SearchFilterDraft): boolean {
 
 /**
  * The search tab route params produced by the sheet:
- * category, q, minPrice, maxPrice, condition, listingType, governorateId, wilayaId.
+ * category, q, minPrice, maxPrice, condition, dealType, governorateId, wilayaId.
  */
 export function buildSearchFilterRouteParams(
   draft: SearchFilterDraft,
@@ -88,7 +89,7 @@ export function buildSearchFilterRouteParams(
   if (min !== undefined) params.minPrice = String(min)
   if (max !== undefined) params.maxPrice = String(max)
   if (draft.condition && draft.condition !== 'ALL') params.condition = draft.condition
-  if (draft.listingType && draft.listingType !== 'ALL') params.listingType = draft.listingType
+  if (draft.dealType && draft.dealType !== 'ALL') params.dealType = draft.dealType
   if (draft.governorateId) {
     params.governorateId = draft.governorateId
     if (draft.wilayaId) params.wilayaId = draft.wilayaId
@@ -116,8 +117,8 @@ export function buildSearchCountProbeParams(
   if (max !== undefined) params.maxPrice = max
   const condition = searchConditionFor(context.category, draft.condition)
   if (condition) params.condition = condition
-  if (draft.listingType && draft.listingType !== 'ALL' && supportsSearchFilter(context.category, 'listingType')) {
-    params.listingType = draft.listingType
+  if (draft.dealType && draft.dealType !== 'ALL' && supportsSearchFilter(context.category, 'dealType')) {
+    params.dealType = draft.dealType
   }
   if (draft.governorateId) {
     params.governorateId = Number(draft.governorateId)
@@ -169,7 +170,7 @@ export function SearchFiltersSheet({
   )
   const conditionOptions = [{ value: 'ALL', label: 'الكل' }, ...searchConditionOptions(category)]
   const showCondition = conditionOptions.length > 1
-  const showListingType = supportsSearchFilter(category, 'listingType')
+  const showListingType = supportsSearchFilter(category, 'dealType')
 
   const selectGovernorate = (nextGovId: string) => {
     setDraft((prev) => ({
@@ -269,12 +270,12 @@ export function SearchFiltersSheet({
         {showListingType ? (
           <FilterSection title="نوع الإعلان">
             <View style={s.chipsRow}>
-              {SEARCH_LISTING_TYPE_OPTIONS.map((option) => (
+              {SEARCH_DEAL_TYPE_OPTIONS.map((option) => (
                 <FilterChip
                   key={option.value}
                   label={option.label}
-                  isActive={(draft.listingType || 'ALL') === option.value}
-                  onPress={() => updateDraft({ listingType: option.value })}
+                  isActive={(draft.dealType || 'ALL') === option.value}
+                  onPress={() => updateDraft({ dealType: option.value })}
                 />
               ))}
             </View>

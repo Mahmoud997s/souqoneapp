@@ -5,7 +5,7 @@
  */
 
 import type { Href } from 'expo-router'
-import { resolveRedirect } from '../../utils/listing-detail/safeRedirect'
+import { isSafeInternalPath, resolveRedirect } from '../../utils/listing-detail/safeRedirect'
 
 const AUTH_VERIFY_EMAIL_PATH = '/(auth)/verify-email'
 const AUTH_REGISTER_PATH = '/(auth)/register'
@@ -31,7 +31,7 @@ export function buildResetPasswordRoute(email: string): {
   }
 }
 
-export function resolvePostAuthTarget(redirect?: string): string {
+export function resolvePostAuthTarget(redirect?: string): Extract<Href, string> {
   return resolveRedirect(redirect)
 }
 
@@ -40,5 +40,5 @@ export function resolvePostAuthTarget(redirect?: string): string {
  * from validated redirect strings or encoded query parameters (replaces scattered untyped casts).
  */
 export function toExpoHref(route: string): Href {
-  return route as Href
+  return isSafeInternalPath(route, true) ? route : '/(tabs)'
 }

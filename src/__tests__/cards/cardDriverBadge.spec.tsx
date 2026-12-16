@@ -20,13 +20,13 @@ jest.mock('../../components/ui/ListingCardBase', () => ({
 type Row = Record<string, unknown>
 
 const car = (o: Row): Row => ({
-  id: 'c1', title: 'كيا', price: 0, dailyPrice: 15, currency: 'OMR', listingType: 'RENTAL', images: [], ...o,
+  id: 'c1', title: 'كيا', price: 0, dailyPrice: 15, currency: 'OMR', dealType: 'RENTAL', images: [], ...o,
 })
 const bus = (o: Row): Row => ({
-  id: 'b1', title: 'حافلة', price: 0, dailyPrice: 40, currency: 'OMR', busListingType: 'BUS_RENT', images: [], ...o,
+  id: 'b1', title: 'حافلة', price: 0, dailyPrice: 40, currency: 'OMR', dealType: 'RENTAL', images: [], ...o,
 })
 const equipment = (o: Row): Row => ({
-  id: 'e1', title: 'حفارة', price: 0, dailyPrice: 90, currency: 'OMR', listingType: 'EQUIPMENT_RENT', images: [], ...o,
+  id: 'e1', title: 'حفارة', price: 0, dailyPrice: 90, currency: 'OMR', dealType: 'RENTAL', images: [], ...o,
 })
 
 /** The driver mark is a pill on the photo again (his pick on Dec 11): never in the spec pill row. */
@@ -66,12 +66,35 @@ describe('driver badge on mapped cards', () => {
   })
 
   it('a bus sold with an operating contract shows that on the photo', async () => {
-    const item = mapBusToCard(bus({ busListingType: 'BUS_SALE_WITH_CONTRACT', price: 19000, condition: 'USED' }))
+    const item = mapBusToCard(bus({ dealType: 'SALE', hasContract: true, price: 19000, condition: 'USED' }))
     const { props } = await capture(<BusCard item={item} onPress={noop} />)
     const badges = (props as { badges?: ListingCardBadge[] }).badges ?? []
-    expect(badges.map((b) => b.key)).toEqual(['contract'])
-    expect(badges[0]).toEqual(cardImagePill('contract', 'بيع مع عقد تشغيل', 'soft'))
+    expect(badges.map((b) => b.key)).toContain('contract')
+    expect(badges.find((b) => b.key === 'contract')).toEqual(cardImagePill('contract', 'بيع مع عقد تشغيل', 'soft'))
     expect(await pillKeys(<BusCard item={item} onPress={noop} />)).not.toContain('contract')
+  })
+
+  it('a bus sold with a contract keeps its own condition badge (USED, NEW, or none)', async () => {
+    const usedBadges = await badgeKeys(
+      <BusCard item={mapBusToCard(bus({ dealType: 'SALE', hasContract: true, price: 19000, condition: 'USED' }))} onPress={noop} />,
+    )
+    expect(usedBadges).toContain('used')
+    expect(usedBadges).toContain('contract')
+    expect(usedBadges).not.toContain('new')
+
+    const newBadges = await badgeKeys(
+      <BusCard item={mapBusToCard(bus({ dealType: 'SALE', hasContract: true, price: 19000, condition: 'NEW' }))} onPress={noop} />,
+    )
+    expect(newBadges).toContain('new')
+    expect(newBadges).toContain('contract')
+    expect(newBadges).not.toContain('used')
+
+    const noCondBadges = await badgeKeys(
+      <BusCard item={mapBusToCard(bus({ dealType: 'SALE', hasContract: true, price: 19000 }))} onPress={noop} />,
+    )
+    expect(noCondBadges).toContain('contract')
+    expect(noCondBadges).not.toContain('new')
+    expect(noCondBadges).not.toContain('used')
   })
 
   it('mapped car rental with a driver shows the driver badge', async () => {
@@ -100,7 +123,7 @@ describe('driver badge on mapped cards', () => {
   })
 
   it('no badge on a sale, even when the flag is set', async () => {
-    const item = mapListingToCard(car({ listingType: 'SALE', price: 5000, withDriver: true }))
+    const item = mapListingToCard(car({ dealType: 'SALE', price: 5000, withDriver: true }))
     expect(await badgeKeys(<CarCard item={item} onPress={noop} />)).not.toContain('driver')
   })
 

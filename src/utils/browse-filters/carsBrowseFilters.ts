@@ -1,6 +1,7 @@
 import { CarsQuery } from '../../types/contracts/carsQuery';
 import { FilterState } from '../../types/filters.types';
 import { buildConditionParams } from '../../constants/options/conditions';
+import { isSectionDealType } from '../../constants/options/dealType';
 import { toSingleString } from './routeParams';
 
 export interface CarsFilterState extends FilterState {
@@ -8,6 +9,7 @@ export interface CarsFilterState extends FilterState {
 }
 
 export interface CarsRouteParams {
+  dealType?: string | string[];
   type?: string | string[];
   condition?: string | string[];
   featured?: string | string[];
@@ -36,12 +38,11 @@ export function parseCarsFiltersFromParams(params: CarsRouteParams): CarsFilterS
     initialFilters.condition = 'USED';
   } else if (t === 'new') {
     initialFilters.condition = 'NEW';
-  } else if (t === 'wanted') {
-    initialFilters.listingType = 'WANTED';
-  } else if (t === 'rental' || t === 'rent') {
-    initialFilters.listingType = 'RENTAL';
-  } else if (t === 'sale') {
-    initialFilters.listingType = 'SALE';
+  }
+
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('cars', dealType)) {
+    initialFilters.dealType = dealType;
   }
 
   const cond = toSingleString(params.condition);

@@ -18,36 +18,35 @@ describe('Cars Browse Filter Logic & Contract', () => {
     const filters = parseCarsFiltersFromParams({});
     expect(filters).toEqual({});
     expect(Object.keys(filters).length).toBe(0);
-    expect(filters.listingType).toBeUndefined();
+    expect(filters.dealType).toBeUndefined();
     expect(filters.condition).toBeUndefined();
   });
 
   it('maps "used" type strictly to condition=USED without forcing listingType=SALE', () => {
     const filters = parseCarsFiltersFromParams({ type: 'used' });
     expect(filters).toEqual({ condition: 'USED' });
-    expect(filters.listingType).toBeUndefined();
+    expect(filters.dealType).toBeUndefined();
   });
 
   it('maps "new" type strictly to condition=NEW without forcing listingType=SALE', () => {
     const filters = parseCarsFiltersFromParams({ type: 'new' });
     expect(filters).toEqual({ condition: 'NEW' });
-    expect(filters.listingType).toBeUndefined();
+    expect(filters.dealType).toBeUndefined();
   });
 
-  it('maps "sale" type strictly to listingType=SALE', () => {
-    const filters = parseCarsFiltersFromParams({ type: 'sale' });
-    expect(filters).toEqual({ listingType: 'SALE' });
+  it('maps dealType=SALE to dealType=SALE', () => {
+    const filters = parseCarsFiltersFromParams({ dealType: 'SALE' });
+    expect(filters).toEqual({ dealType: 'SALE' });
     expect(filters.condition).toBeUndefined();
   });
 
-  it('maps "rental" or "rent" type to listingType=RENTAL', () => {
-    expect(parseCarsFiltersFromParams({ type: 'rental' })).toEqual({ listingType: 'RENTAL' });
-    expect(parseCarsFiltersFromParams({ type: 'rent' })).toEqual({ listingType: 'RENTAL' });
+  it('maps dealType=RENTAL to dealType=RENTAL', () => {
+    expect(parseCarsFiltersFromParams({ dealType: 'RENTAL' })).toEqual({ dealType: 'RENTAL' });
   });
 
-  it('maps "wanted" type to listingType=WANTED', () => {
-    const filters = parseCarsFiltersFromParams({ type: 'wanted' });
-    expect(filters).toEqual({ listingType: 'WANTED' });
+  it('maps dealType=WANTED to dealType=WANTED', () => {
+    const filters = parseCarsFiltersFromParams({ dealType: 'WANTED' });
+    expect(filters).toEqual({ dealType: 'WANTED' });
   });
 
   it('guards against array route params from Expo Router (takes first non-empty string)', () => {

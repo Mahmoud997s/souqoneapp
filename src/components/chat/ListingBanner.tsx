@@ -9,6 +9,7 @@ import {
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
+import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import { Colors } from '../../constants/colors'
 import { getSectionConditionLabel } from '../../constants/conditions'
 import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
@@ -78,7 +79,7 @@ export interface ListingBannerProps {
     priceTo?: number
     currency?: string
     images?: { url: string }[]
-    listingType?: 'SALE' | 'RENTAL' | 'WANTED'
+    dealType?: 'SALE' | 'RENTAL' | 'WANTED'
     condition?: string
     governorate?: string
     isPriceNegotiable?: boolean
@@ -97,11 +98,11 @@ export interface ListingBannerProps {
 function fmtPrice(
   price?: number,
   currency?: string,
-  listingType?: 'SALE' | 'RENTAL' | 'WANTED'
+  dealType?: 'SALE' | 'RENTAL' | 'WANTED'
 ): string {
   if (!price || price <= 0) return PRICE_ON_REQUEST
   const base = formatPriceAmount(price, currency)
-  return listingType === 'RENTAL' ? `${base} / يوم` : base
+  return dealType === 'RENTAL' ? `${base} / يوم` : base
 }
 
 const SERVICE_ENTITY_TYPES = new Set(['CAR_SERVICE', 'CAR_SERVICES', 'SERVICE', 'SERVICES'])
@@ -111,9 +112,9 @@ function isServiceEntity(entityType?: string | null): boolean {
 }
 
 const PILL_STYLES: Record<string, { label: string; bg: string; text: string }> = {
-  SALE: { label: 'للبيع', bg: Colors.infoSoftBg, text: Colors.infoPrimary },
-  RENTAL: { label: 'للإيجار', bg: Colors.warningBg, text: Colors.amberText },
-  WANTED: { label: 'مطلوب', bg: Colors.slateSubtleBg, text: Colors.slateText },
+  SALE: { label: DEAL_TYPE_LABELS.SALE, bg: Colors.infoSoftBg, text: Colors.infoPrimary },
+  RENTAL: { label: DEAL_TYPE_LABELS.RENTAL, bg: Colors.warningBg, text: Colors.amberText },
+  WANTED: { label: DEAL_TYPE_LABELS.WANTED, bg: Colors.slateSubtleBg, text: Colors.slateText },
   SOLD: { label: 'تم البيع', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
   RENTED: { label: 'تم التأجير', bg: Colors.warningBg, text: Colors.amberText },
   UNAVAILABLE: { label: 'غير متاح', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
@@ -144,7 +145,7 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
       ? ''
       : isService
         ? getServicePriceLabel({ price: listing.price, priceTo: listing.priceTo, currency: listing.currency })
-        : fmtPrice(listing.price, listing.currency, listing.listingType)
+        : fmtPrice(listing.price, listing.currency, listing.dealType)
   const pillKey =
     normalizedStatus === 'SOLD'
       ? 'SOLD'
@@ -152,8 +153,8 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
         ? 'RENTED'
         : normalizedStatus === 'ARCHIVED' || normalizedStatus === 'SUSPENDED'
           ? 'UNAVAILABLE'
-          : (listing.listingType ?? 'SALE')
-  const pill = PILL_STYLES[pillKey] ?? PILL_STYLES.SALE
+          : listing.dealType
+  const pill = pillKey ? PILL_STYLES[pillKey] : undefined
 
   const metaParts: string[] = []
   if (listing.year) {
@@ -213,9 +214,11 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
             <Text style={[s.priceText, isMutedState && s.textMuted]} numberOfLines={1}>
               {price}
             </Text>
-            <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">
-              <Text style={[s.typePillText, { color: pill.text }]}>{pill.label}</Text>
-            </View>
+            {pill ? (
+              <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">
+                <Text style={[s.typePillText, { color: pill.text }]}>{pill.label}</Text>
+              </View>
+            ) : null}
           </View>
 
           {metaText ? (

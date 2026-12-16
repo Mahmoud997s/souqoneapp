@@ -90,7 +90,7 @@ describe('Phase 6 Equipment & Operators Types Sweep and Star Rating Accessibilit
         title: '   حفارة كاتربيلر 320   ',
         description: '   حفارة بحالة ممتازة وجاهزة للعمل فورا   ',
         equipmentType: 'EXCAVATOR',
-        listingType: 'EQUIPMENT_SALE',
+        dealType: 'SALE',
         make: ' Caterpillar ',
         model: ' 320D ',
         year: '2020',
@@ -129,7 +129,7 @@ describe('Phase 6 Equipment & Operators Types Sweep and Star Rating Accessibilit
         expect(payload.title).toBe('حفارة كاتربيلر 320')
         expect(payload.description).toBe('حفارة بحالة ممتازة وجاهزة للعمل فورا')
         expect(payload.equipmentType).toBe('EXCAVATOR')
-        expect(payload.listingType).toBe('EQUIPMENT_SALE')
+        expect(payload.dealType).toBe('SALE')
         expect(payload.make).toBe('Caterpillar')
         expect(payload.model).toBe('320D')
         expect(payload.year).toBe(2020)
@@ -147,14 +147,14 @@ describe('Phase 6 Equipment & Operators Types Sweep and Star Rating Accessibilit
       it('builds valid RENT payload with dailyPrice and monthlyPrice', () => {
         const rentForm: EquipmentFormData = {
           ...baseForm,
-          listingType: 'EQUIPMENT_RENT',
+          dealType: 'RENTAL',
           price: '',
           dailyPrice: '150',
           monthlyPrice: '3200',
         }
         const payload = buildEquipmentListingPayload(rentForm, [])
 
-        expect(payload.listingType).toBe('EQUIPMENT_RENT')
+        expect(payload.dealType).toBe('RENTAL')
         expect(payload.price).toBeUndefined()
         expect(payload.dailyPrice).toBe(150)
         expect(payload.monthlyPrice).toBe(3200)
@@ -164,7 +164,7 @@ describe('Phase 6 Equipment & Operators Types Sweep and Star Rating Accessibilit
       it('builds valid WANTED payload with budget and duration', () => {
         const wantedForm: EquipmentFormData = {
           ...baseForm,
-          listingType: 'EQUIPMENT_WANTED',
+          dealType: 'WANTED',
           price: '',
           budgetMin: '500',
           budgetMax: '1200',
@@ -174,7 +174,7 @@ describe('Phase 6 Equipment & Operators Types Sweep and Star Rating Accessibilit
         }
         const payload = buildEquipmentListingPayload(wantedForm, [])
 
-        expect(payload.listingType).toBe('EQUIPMENT_WANTED')
+        expect(payload.dealType).toBe('WANTED')
         expect(payload.budgetMin).toBe(500)
         expect(payload.budgetMax).toBe(1200)
         expect(payload.rentalDuration).toBe('شهر واحد')

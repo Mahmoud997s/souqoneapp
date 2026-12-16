@@ -1,8 +1,11 @@
+import type { EquipmentType } from './equipment.types'
+import type { DealType } from '../constants/options/dealType'
+
 export type EquipmentFormField =
   | 'title'
   | 'description'
   | 'equipmentType'
-  | 'listingType'
+  | 'dealType'
   | 'make'
   | 'model'
   | 'year'
@@ -37,8 +40,8 @@ export type EquipmentFormField =
 export interface EquipmentFormData {
   title: string
   description: string
-  equipmentType: string
-  listingType: string
+  equipmentType: EquipmentType | ''
+  dealType: DealType | ''
 
   make: string
   model: string

@@ -22,82 +22,72 @@ describe('Section Grids Order — New Before Used (D-144)', () => {
   })
 
   describe('1. Cars CategoriesGrid', () => {
-    it('renders "new" before "used" in exact sequence: جديدة, مستعملة, تأجير, مطلوب', async () => {
+    it('renders "new" before "used" in exact sequence: جديدة, مستعملة, للإيجار, مطلوب', async () => {
       const { getAllByText } = await render(<CategoriesGrid />)
 
       const arabicLabels = getAllByText(/[\u0600-\u06FF]/).map((node) => node.props.children)
-      expect(arabicLabels).toEqual(['جديدة', 'مستعملة', 'تأجير', 'مطلوب'])
+      expect(arabicLabels).toEqual(['جديدة', 'مستعملة', 'للإيجار', 'مطلوب'])
     })
 
     it('navigates to exact routes when each car category tile is pressed', async () => {
       const { getByText } = await render(<CategoriesGrid />)
 
-      // 1. جديدة -> /cars/browse?type=new
       await act(async () => {
         fireEvent.press(getByText('جديدة'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?type=new')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/cars/browse', params: { type: 'new' } })
 
-      // 2. مستعملة -> /cars/browse?type=used
       await act(async () => {
         fireEvent.press(getByText('مستعملة'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?type=used')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/cars/browse', params: { type: 'used' } })
 
-      // 3. تأجير -> /cars/browse?type=rental
       await act(async () => {
-        fireEvent.press(getByText('تأجير'))
+        fireEvent.press(getByText('للإيجار'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?type=rental')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/cars/browse', params: { dealType: 'RENTAL' } })
 
-      // 4. مطلوب -> /cars/browse?type=wanted
       await act(async () => {
         fireEvent.press(getByText('مطلوب'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?type=wanted')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/cars/browse', params: { dealType: 'WANTED' } })
     })
   })
 
   describe('2. Buses Landing BusCategoriesGrid', () => {
-    it('renders "new" before "used" in exact sequence: جديدة, مستعملة, بيع بعقد, تأجير, مطلوب', async () => {
-      const { getAllByText } = await render(<BusCategoriesGrid />)
+    it('renders "new" before "used" with contract & rental tiles and no WANTED tile', async () => {
+      const { getAllByText, queryByText } = await render(<BusCategoriesGrid />)
 
       const arabicLabels = getAllByText(/[\u0600-\u06FF]/).map((node) => node.props.children)
-      expect(arabicLabels).toEqual(['جديدة', 'مستعملة', 'بيع بعقد', 'تأجير', 'مطلوب'])
+      expect(arabicLabels).toEqual(['جديدة', 'مستعملة', 'بيع مع عقد تشغيل', 'للإيجار'])
+      expect(queryByText('مطلوب')).toBeNull()
     })
 
     it('navigates to exact routes when each bus category tile is pressed', async () => {
       const { getByText } = await render(<BusCategoriesGrid />)
 
-      // 1. جديدة -> /buses/browse?condition=NEW
       await act(async () => {
         fireEvent.press(getByText('جديدة'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?condition=NEW')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/buses/browse', params: { condition: 'NEW' } })
 
-      // 2. مستعملة -> /buses/browse?condition=USED
       await act(async () => {
         fireEvent.press(getByText('مستعملة'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?condition=USED')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/buses/browse', params: { condition: 'USED' } })
 
-      // 3. بيع بعقد -> /buses/browse?busListingType=BUS_SALE_WITH_CONTRACT
       await act(async () => {
-        fireEvent.press(getByText('بيع بعقد'))
+        fireEvent.press(getByText('بيع مع عقد تشغيل'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?busListingType=BUS_SALE_WITH_CONTRACT')
+      expect(mockPush).toHaveBeenLastCalledWith({
+        pathname: '/buses/browse',
+        params: { dealType: 'SALE', hasContract: 'true' },
+      })
 
-      // 4. تأجير -> /buses/browse?busListingType=BUS_RENT
       await act(async () => {
-        fireEvent.press(getByText('تأجير'))
+        fireEvent.press(getByText('للإيجار'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?busListingType=BUS_RENT')
-
-      // 5. مطلوب -> /buses/browse?type=wanted
-      await act(async () => {
-        fireEvent.press(getByText('مطلوب'))
-      })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?type=wanted')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/buses/browse', params: { dealType: 'RENTAL' } })
     })
   })
 
@@ -112,31 +102,26 @@ describe('Section Grids Order — New Before Used (D-144)', () => {
     it('navigates to exact routes when each equipment category tile is pressed', async () => {
       const { getByText } = await render(<EquipmentCategoriesGrid />)
 
-      // 1. جديدة -> /equipment/browse?type=new
       await act(async () => {
         fireEvent.press(getByText('جديدة'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?type=new')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/equipment/browse', params: { type: 'new' } })
 
-      // 2. مستعملة -> /equipment/browse?type=used
       await act(async () => {
         fireEvent.press(getByText('مستعملة'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?type=used')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/equipment/browse', params: { type: 'used' } })
 
-      // 3. للبيع -> /equipment/browse?type=sale
       await act(async () => {
         fireEvent.press(getByText('للبيع'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?type=sale')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/equipment/browse', params: { dealType: 'SALE' } })
 
-      // 4. للإيجار -> /equipment/browse?type=rental
       await act(async () => {
         fireEvent.press(getByText('للإيجار'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?type=rental')
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/equipment/browse', params: { dealType: 'RENTAL' } })
 
-      // 5. المشغلين -> /equipment/operators/browse
       await act(async () => {
         fireEvent.press(getByText('المشغلين'))
       })

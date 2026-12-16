@@ -1,3 +1,5 @@
+import type { DealType } from '../constants/options/dealType'
+
 export interface CarDetailApiImage {
   id: string
   url: string
@@ -28,11 +30,11 @@ export interface CarDetailApi {
   status: 'DRAFT' | 'ACTIVE' | 'SOLD' | 'RENTED' | 'ARCHIVED' | 'SUSPENDED'
   title: string
   description: string
-  listingType: 'SALE' | 'RENTAL' | 'WANTED' | string
+  dealType: DealType
   condition?: 'NEW' | 'USED' | string | null
 
   // Pricing
-  price: number | string
+  price: number | string | null
   currency: 'OMR' | 'USD' | string
   isPriceNegotiable?: boolean | null
 
@@ -40,8 +42,8 @@ export interface CarDetailApi {
   dailyPrice?: number | string | null
   monthlyPrice?: number | string | null
   minRentalDays?: number | null
-  depositAmount?: number | null
-  kmLimitPerDay?: number | null
+  depositAmount?: number | string | null
+  kmLimitPerDay?: number | string | null
   cancellationPolicy?: string | null
   withDriver?: boolean | null
   deliveryAvailable?: boolean | null

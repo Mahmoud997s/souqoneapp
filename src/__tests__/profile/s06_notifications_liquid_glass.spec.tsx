@@ -172,10 +172,10 @@ describe('S-06 Notifications Liquid Glass, Icons, Title Cleanup & Router (D-326)
     it('routes OPERATOR_LISTING to /equipment/operators/:id', () => {
       expect(
         routeForNotification({ entityType: 'OPERATOR_LISTING', entityId: 'op-42' })
-      ).toBe('/equipment/operators/op-42')
+      ).toEqual({ pathname: '/equipment/operators/[id]', params: { id: 'op-42' } })
       expect(
         routeForNotification({ entityType: 'EQUIPMENT_LISTING', entityId: 'eq-9' })
-      ).toBe('/equipment/eq-9')
+      ).toEqual({ pathname: '/equipment/[id]', params: { id: 'eq-9' } })
     })
   })
 

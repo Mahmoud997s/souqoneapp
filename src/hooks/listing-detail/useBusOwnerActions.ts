@@ -36,10 +36,10 @@ export function isOptimisticLockError(error: unknown): boolean {
  *
  * Implements the status-action matrix for bus listings via buildBusOwnerActions:
  *
- * | Status    | busListingType                     | Available actions                     |
+ * | Status    | dealType / hasContract             | Available actions                     |
  * |-----------|------------------------------------|---------------------------------------|
- * | ACTIVE    | BUS_SALE / BUS_SALE_WITH_CONTRACT  | edit · markSold · archive · delete    |
- * | ACTIVE    | BUS_RENT                           | edit · markRented · pause · delete    |
+ * | ACTIVE    | SALE (with/without contract)       | edit · markSold · archive · delete    |
+ * | ACTIVE    | RENTAL                             | edit · markRented · pause · delete    |
  * | ARCHIVED  | any                                | edit · restore · delete               |
  * | DRAFT     | any                                | edit · submit · delete                |
  * | RENTED    | any                                | edit · restore · delete               |
@@ -53,8 +53,8 @@ export function useBusOwnerActions(vm: BusDetailViewModel): UseBusOwnerActionsRe
   const busy = busyAction !== null
 
   const actions = useMemo<OwnerAction[]>(
-    () => buildBusOwnerActions(vm.status, vm.busListingType),
-    [vm.status, vm.busListingType]
+    () => buildBusOwnerActions(vm.status, vm.dealType),
+    [vm.status, vm.dealType]
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {

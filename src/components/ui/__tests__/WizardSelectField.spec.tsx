@@ -8,9 +8,9 @@ jest.mock('@expo/vector-icons', () => ({
 }))
 
 const FLAT_OPTIONS: WizardSelectOption[] = [
-  { value: 'EQUIPMENT_SALE', label: 'معدة للبيع', testID: 'listing-type-EQUIPMENT_SALE' },
-  { value: 'EQUIPMENT_RENT', label: 'معدة للإيجار', testID: 'listing-type-EQUIPMENT_RENT' },
-  { value: 'EQUIPMENT_WANTED', label: 'مطلوب معدة', testID: 'listing-type-EQUIPMENT_WANTED' },
+  { value: 'SALE', label: 'معدة للبيع', testID: 'listing-type-SALE' },
+  { value: 'RENTAL', label: 'معدة للإيجار', testID: 'listing-type-RENTAL' },
+  { value: 'WANTED', label: 'مطلوب معدة', testID: 'listing-type-WANTED' },
 ]
 
 const GROUPED_OPTIONS: WizardSelectGroup[] = [
@@ -38,7 +38,7 @@ describe('WizardSelectField', () => {
     const { getByTestId, getByText, queryByTestId } = await render(
       <WizardSelectField
         label="نوع الإعلان *"
-        value="EQUIPMENT_SALE"
+        value="SALE"
         options={FLAT_OPTIONS}
         onSelect={jest.fn()}
         testID="listing-type-select"
@@ -51,7 +51,7 @@ describe('WizardSelectField', () => {
       expect.objectContaining({ expanded: false })
     )
     expect(getByText('معدة للبيع')).toBeTruthy()
-    expect(queryByTestId('listing-type-EQUIPMENT_RENT')).toBeNull()
+    expect(queryByTestId('listing-type-RENTAL')).toBeNull()
   })
 
   it('expands inline on tap, selects an option, calls onSelect, and collapses', async () => {
@@ -59,7 +59,7 @@ describe('WizardSelectField', () => {
     const { getByTestId } = await render(
       <WizardSelectField
         label="نوع الإعلان *"
-        value="EQUIPMENT_SALE"
+        value="SALE"
         options={FLAT_OPTIONS}
         onSelect={onSelect}
         testID="listing-type-select"
@@ -72,19 +72,19 @@ describe('WizardSelectField', () => {
     expect(getByTestId('listing-type-select').props.accessibilityState).toEqual(
       expect.objectContaining({ expanded: true })
     )
-    const rentOption = getByTestId('listing-type-EQUIPMENT_RENT')
+    const rentOption = getByTestId('listing-type-RENTAL')
     expect(rentOption.props.accessibilityRole).toBe('radio')
     expect(rentOption.props.accessibilityState).toEqual(
       expect.objectContaining({ selected: false })
     )
-    expect(getByTestId('listing-type-EQUIPMENT_SALE').props.accessibilityState).toEqual(
+    expect(getByTestId('listing-type-SALE').props.accessibilityState).toEqual(
       expect.objectContaining({ selected: true })
     )
 
     await fireEvent.press(rentOption)
 
     expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(onSelect).toHaveBeenCalledWith('EQUIPMENT_RENT')
+    expect(onSelect).toHaveBeenCalledWith('RENTAL')
     expect(getByTestId('listing-type-select').props.accessibilityState).toEqual(
       expect.objectContaining({ expanded: false })
     )
@@ -136,7 +136,7 @@ describe('WizardSelectField', () => {
     const { getByTestId, queryByTestId } = await render(
       <WizardSelectField
         label="نوع الإعلان *"
-        value="EQUIPMENT_SALE"
+        value="SALE"
         options={FLAT_OPTIONS}
         onSelect={onSelect}
         testID="listing-type-select"
@@ -144,10 +144,10 @@ describe('WizardSelectField', () => {
     )
 
     await fireEvent.press(getByTestId('listing-type-select'))
-    expect(getByTestId('listing-type-EQUIPMENT_WANTED')).toBeTruthy()
+    expect(getByTestId('listing-type-WANTED')).toBeTruthy()
 
-    await fireEvent.press(getByTestId('listing-type-EQUIPMENT_WANTED'))
-    expect(onSelect).toHaveBeenCalledWith('EQUIPMENT_WANTED')
-    expect(queryByTestId('listing-type-EQUIPMENT_WANTED')).toBeNull()
+    await fireEvent.press(getByTestId('listing-type-WANTED'))
+    expect(onSelect).toHaveBeenCalledWith('WANTED')
+    expect(queryByTestId('listing-type-WANTED')).toBeNull()
   })
 })

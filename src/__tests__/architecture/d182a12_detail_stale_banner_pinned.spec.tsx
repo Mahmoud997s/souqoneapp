@@ -33,8 +33,8 @@ function makeSampleVm(overrides?: Partial<BusDetailViewModel>): BusDetailViewMod
     status: 'ACTIVE',
     title: 'تويوتا كوستر 2022 للبيع',
     description: 'حافلة بحالة ممتازة وجاهزة للاستخدام',
-    listingType: 'SALE',
-    busListingType: 'BUS_SALE_WITH_CONTRACT',
+    dealType: 'SALE',
+    hasContract: true,
     busTypeLabel: 'كوستر',
     price: {
       amount: 25000,
@@ -42,7 +42,7 @@ function makeSampleVm(overrides?: Partial<BusDetailViewModel>): BusDetailViewMod
       currency: 'ر.ع',
       fullPriceLabel: '25,000 ر.ع',
       isNegotiable: false,
-      listingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
     },
     images: [{ id: 'img-1', url: 'https://images.souqone.om/bus1.jpg', isPrimary: true, order: 0 }],
     location: {

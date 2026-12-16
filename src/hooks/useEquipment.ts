@@ -3,6 +3,7 @@ import { equipmentApi } from '../api/equipment'
 import { mapEquipmentToCard, mapOperatorToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { EquipmentListing, OperatorListing } from '../types/equipment.types'
+import { EquipmentCreatePayload, EquipmentUpdatePayload, EquipmentStatusUpdatePayload } from '../api/equipment'
 import { UnifiedCardItem } from '../types/unified-card.types'
 
 // Equipment Queries
@@ -85,7 +86,7 @@ export function useOperatorItem(id: string) {
 export function useCreateEquipment() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: Partial<EquipmentListing>) => equipmentApi.create(data),
+    mutationFn: (data: EquipmentCreatePayload) => equipmentApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['equipment-infinite'] })
     },
@@ -95,7 +96,7 @@ export function useCreateEquipment() {
 export function useUpdateEquipment() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<EquipmentListing> }) => equipmentApi.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: EquipmentUpdatePayload | EquipmentStatusUpdatePayload }) => equipmentApi.update(id, data),
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ['equipment-infinite'] })
       queryClient.invalidateQueries({ queryKey: ['equipment-item', id] })

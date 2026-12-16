@@ -1,6 +1,6 @@
 import { User } from './auth.types'
+import { DealType } from '../constants/options/dealType'
 
-export type BusListingType = 'BUS_SALE' | 'BUS_SALE_WITH_CONTRACT' | 'BUS_RENT'
 export type BusType = 'MINI_BUS' | 'MEDIUM_BUS' | 'LARGE_BUS' | 'COASTER' | 'SCHOOL_BUS'
 
 export interface BusManufacturer {
@@ -23,7 +23,8 @@ export interface BusListing {
   id: string
   title: string
   description?: string
-  busListingType: BusListingType
+  dealType: DealType
+  hasContract?: boolean
   busType: BusType
   make: string
   model: string

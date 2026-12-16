@@ -5,6 +5,9 @@ import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { VisualFiltersBase, VisualFilterTab } from '../../components/ui/VisualFiltersBase'
 import { PartsVisualFilters } from '../../components/parts/PartsVisualFilters'
 import { CarStep5Review } from '../../components/cars/wizard/CarStep5Review'
+import { useCarWizardStore } from '../../store/carWizardStore'
+import { useBusWizardStore } from '../../store/busWizardStore'
+import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
 import { ServicesFilterBottomSheet } from '../../components/services/ServicesFilterBottomSheet'
@@ -73,9 +76,10 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
     const carRes = await render(
       <CarStep5Review
         formData={{
-          listingType: 'SALE',
-          brandName: 'تويوتا',
-          modelName: 'كامري',
+          ...useCarWizardStore.getState().formData,
+          dealType: 'SALE',
+          make: 'تويوتا',
+          model: 'كامري',
           year: '2022',
           price: '6500',
           isPriceNegotiable: true,
@@ -84,7 +88,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
           images: [],
           existingImages: [],
           features: [],
-        } as any}
+        }}
         onEditStep={jest.fn()}
       />
     )
@@ -95,7 +99,9 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
     const busRes = await render(
       <BusStep6Review
         data={{
-          busListingType: 'BUS_SALE_WITH_CONTRACT',
+          ...useBusWizardStore.getState().data,
+          dealType: 'SALE',
+          hasContract: true,
           busType: 'COASTER',
           make: 'Toyota',
           model: 'Coaster',
@@ -114,15 +120,16 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
           wilayaNameAr: 'السيب',
           images: [],
           existingImages: [],
-        } as any}
+        }}
         onEditStep={jest.fn()}
       />
     )
-    expect(busRes.getByText('بيع مع عقد')).toBeTruthy()
+    expect(busRes.getByText('بيع مع عقد تشغيل')).toBeTruthy()
 
     const svcRes = await render(
       <ServiceStep6Review
         formData={{
+          ...useServiceWizardStore.getState().formData,
           title: 'ورشة',
           description: 'صيانة',
           serviceType: 'MAINTENANCE',
@@ -131,7 +138,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
           priceFrom: 15,
           images: [],
           existingImages: [],
-        } as any}
+        }}
         onEditStep={jest.fn()}
       />
     )

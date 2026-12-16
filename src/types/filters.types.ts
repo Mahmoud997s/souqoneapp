@@ -1,5 +1,5 @@
 export interface FilterState {
-  listingType?: string;
+  dealType?: string;
   sortBy?: string;
   sortOrder?: string;
   priceMin?: string;

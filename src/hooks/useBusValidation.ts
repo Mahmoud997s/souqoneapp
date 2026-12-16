@@ -9,8 +9,8 @@ export interface ValidationResult {
 export function validateStep1(data: BusWizardData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (!data.busListingType) {
-    errors.busListingType = 'الرجاء اختيار نوع الإعلان';
+  if (!data.dealType) {
+    errors.dealType = 'الرجاء اختيار نوع الإعلان';
   }
   if (!data.busType) {
     errors.busType = 'الرجاء اختيار فئة الحافلة';
@@ -61,7 +61,7 @@ export function validateStep3(data: BusWizardData): ValidationResult {
 export function validateStep4(data: BusWizardData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (data.busListingType === 'BUS_SALE' || data.busListingType === 'BUS_SALE_WITH_CONTRACT') {
+  if (data.dealType === 'SALE') {
     if (!data.price || !data.price.trim()) {
       errors.price = 'الرجاء إدخال السعر';
     }
@@ -70,13 +70,13 @@ export function validateStep4(data: BusWizardData): ValidationResult {
     }
   }
 
-  if (data.busListingType === 'BUS_RENT') {
+  if (data.dealType === 'RENTAL') {
     if (!data.dailyPrice?.trim() && !data.monthlyPrice?.trim()) {
       errors.dailyPrice = 'الرجاء إدخال الإيجار اليومي أو الشهري';
     }
   }
 
-  if (data.busListingType === 'BUS_SALE_WITH_CONTRACT') {
+  if (data.dealType === 'SALE' && data.hasContract) {
     if (!data.contractType) {
       errors.contractType = 'الرجاء اختيار نوع العقد';
     }

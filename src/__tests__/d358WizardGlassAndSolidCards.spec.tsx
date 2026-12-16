@@ -85,7 +85,8 @@ describe('D-358: Wizard solid cards, glass controls, and floating bottom bar', (
       <BusStep3Details
         data={{
           ...useBusWizardStore.getState().data,
-          busListingType: 'SALE',
+          dealType: 'SALE',
+          hasContract: false,
           busType: 'MINIBUS',
         }}
         errors={{}}

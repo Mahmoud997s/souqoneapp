@@ -16,7 +16,7 @@ export interface SearchParams {
   maxPrice?: number
   condition?: string
   make?: string
-  listingType?: string
+  dealType?: string
   sortBy?: SortBy
   page?: number
   limit?: number
@@ -24,5 +24,5 @@ export interface SearchParams {
 
 export const searchApi = {
   search:       (params: SearchParams)      => apiClient.get('/search', { params }),
-  autocomplete: (q: string, limit = 8)     => apiClient.get('/search/autocomplete', { params: { q, limit }, skipErrorDialog: true } as any),
+  autocomplete: (q: string, limit = 8)     => apiClient.get('/search/autocomplete', { params: { q, limit }, skipErrorDialog: true }),
 }

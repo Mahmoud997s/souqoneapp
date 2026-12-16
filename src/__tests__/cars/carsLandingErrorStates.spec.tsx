@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarHorizontalList } from '../../components/cars/CarHorizontalList'
 import CarsLandingScreen from '../../../app/cars/index'
 import { useCarListings } from '../../hooks/useCarListings'
@@ -120,7 +121,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
         <CarHorizontalList
           title="سيارات للبيع"
           subTitle="تصفح أحدث عروض البيع"
-          data={[{ id: 'car-1', title: 'كامري 2024', images: [] } as any]}
+          data={[makeUnifiedCardItem({ id: 'car-1', title: 'كامري 2024', images: [] })]}
           isLoading={false}
           isError={true}
           isRefetchError={true}
@@ -145,8 +146,9 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
       const refetchSale = jest.fn()
       const refetchRent = jest.fn()
 
-      mockedUseCarListings.mockImplementation((params: any) => {
-        if (params?.listingType === 'SALE') {
+      const mockedUseCarListingsFn: jest.Mock = mockedUseCarListings
+      mockedUseCarListingsFn.mockImplementation((params: { dealType?: string }) => {
+        if (params?.dealType === 'SALE') {
           return {
             data: [],
             isLoading: false,
@@ -155,18 +157,18 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
             refetch: refetchSale,
             isRefetchError: false,
             isRefetching: false,
-          } as any
+          }
         }
-        if (params?.listingType === 'RENTAL') {
+        if (params?.dealType === 'RENTAL') {
           return {
-            data: [{ id: 'rent-1', title: 'تاهو للإيجار', images: [] }],
+            data: [makeUnifiedCardItem({ id: 'rent-1', title: 'تاهو للإيجار', images: [] })],
             isLoading: false,
             isError: true,
             error: makeAxiosServerError(500),
             refetch: refetchRent,
             isRefetchError: true,
             isRefetching: false,
-          } as any
+          }
         }
         return {
           data: [],
@@ -176,7 +178,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
           refetch: jest.fn(),
           isRefetchError: false,
           isRefetching: false,
-        } as any
+        }
       })
 
       const { getByText, getAllByText, getByTestId, getAllByTestId } = await renderWithClient(<CarsLandingScreen />)

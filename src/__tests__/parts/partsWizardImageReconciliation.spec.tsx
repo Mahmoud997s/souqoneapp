@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { makeAuthUser } from '../helpers/typedFixtures'
 import NewPartListingScreen from '../../../app/parts/new'
 import { partsApi } from '../../api/parts'
 import { carsApi } from '../../api/cars'
@@ -84,7 +85,7 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
 
   const validPartFormData = {
     ...defaultPartFormData,
-    listingType: 'SPARE_PART_SALE' as const,
+    dealType: 'SALE' as const,
     partCategory: 'ENGINE' as const,
     condition: 'USED' as const,
     isOriginal: true,
@@ -114,7 +115,7 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u1', phone: '+96891234567' } as any,
+      user: makeAuthUser({ id: 'u1', phone: '+96891234567' }),
     })
   })
 
@@ -133,8 +134,10 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
   describe('1. Create Listing - Full Success Flow', () => {
     it('saves listing first, reconciles images, invalidates queries, and shows success view', async () => {
       ;(partsApi.create as jest.Mock).mockResolvedValueOnce({
-        id: 'new-part-100',
-        title: validPartFormData.title,
+        data: {
+          id: 'new-part-100',
+          title: validPartFormData.title,
+        },
       })
 
       ;(uploadsApi.single as jest.Mock)
@@ -173,8 +176,10 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
   describe('2. Create Listing - Partial Failure & Retry Flow (Decision d5)', () => {
     it('shows partial success without reset, and retry re-uploads only the failed image', async () => {
       ;(partsApi.create as jest.Mock).mockResolvedValueOnce({
-        id: 'new-part-200',
-        title: validPartFormData.title,
+        data: {
+          id: 'new-part-200',
+          title: validPartFormData.title,
+        },
       })
 
       // First image succeeds, second image fails
@@ -341,7 +346,7 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
 
     it('proves obsolete addPartImage has been removed from uploadsApi (A-055 P2-c)', () => {
       const realUploadsModule = jest.requireActual('../../api/uploads')
-      expect((realUploadsModule.uploadsApi as any).addPartImage).toBeUndefined()
+      expect((realUploadsModule.uploadsApi as Record<string, unknown>).addPartImage).toBeUndefined()
     })
 
     it('proves uploadsApi.single passes AbortSignal to apiClient.post (A-057 P1-b)', async () => {

@@ -1,10 +1,28 @@
 import { BusWizardData } from '../store/busWizardStore'
 
-export function buildBusPayload(data: BusWizardData) {
-  const payload: any = {
+export interface BusPayload extends Record<string, unknown> {
+  title: string
+  description: string
+  dealType: string
+  hasContract: boolean
+  busType: string
+  make: string
+  model: string
+  year: number
+  capacity: number
+  currency: string
+  governorateId: number
+  wilayaId: number
+  whatsappEnabled?: boolean
+}
+
+export function buildBusPayload(data: BusWizardData): BusPayload {
+  const hasContract = data.dealType === 'SALE' ? Boolean(data.hasContract) : false
+  const payload: BusPayload = {
     title: data.title.trim(),
     description: data.description.trim(),
-    busListingType: data.busListingType,
+    dealType: data.dealType,
+    hasContract,
     busType: data.busType,
     make: data.make.trim(),
     model: data.model.trim(),
@@ -40,14 +58,14 @@ export function buildBusPayload(data: BusWizardData) {
   }
 
   // Pricing branches
-  if (data.busListingType === 'BUS_SALE' || data.busListingType === 'BUS_SALE_WITH_CONTRACT') {
+  if (data.dealType === 'SALE') {
     if (data.price && data.price.trim()) {
       payload.price = Number(data.price)
     }
     payload.isPriceNegotiable = Boolean(data.isPriceNegotiable)
   }
 
-  if (data.busListingType === 'BUS_RENT') {
+  if (data.dealType === 'RENTAL') {
     if (data.dailyPrice && data.dailyPrice.trim()) {
       payload.dailyPrice = Number(data.dailyPrice)
     }
@@ -57,7 +75,7 @@ export function buildBusPayload(data: BusWizardData) {
     payload.withDriver = Boolean(data.withDriver)
   }
 
-  if (data.busListingType === 'BUS_SALE_WITH_CONTRACT') {
+  if (hasContract) {
     if (data.contractType) payload.contractType = data.contractType
     if (data.contractClient && data.contractClient.trim()) {
       payload.contractClient = data.contractClient.trim()

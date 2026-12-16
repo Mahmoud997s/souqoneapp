@@ -3,6 +3,7 @@ import { BackHandler } from 'react-native'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { AxiosError, AxiosHeaders } from 'axios'
+import { makeAuthUser } from '../helpers/typedFixtures'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import NewEquipmentListingScreen from '../../../app/equipment/new'
 import { equipmentApi } from '../../api/equipment'
@@ -63,8 +64,8 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
 
   function buildValidFormData(overrides: Record<string, any> = {}) {
     return {
-      listingType: 'EQUIPMENT_SALE' as const,
-      equipmentType: 'EXCAVATOR',
+      dealType: 'SALE' as const,
+      equipmentType: 'EXCAVATOR' as const,
       title: 'حفار كاتربيلر 320 بحالة ممتازة',
       description: 'حفار كاتربيلر نظيف جدا ساعات عمل قليلة جاهز للعمل مباشرة',
       make: 'Caterpillar',
@@ -118,7 +119,7 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u-equip-1', phone: '+96891234567' } as any,
+      user: makeAuthUser({ id: 'u-equip-1', phone: '+96891234567' }),
     })
 
     // Confirm decision toast invokes the confirmation callback in create mode
@@ -357,7 +358,7 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
         if (eventName === 'hardwareBackPress') {
           capturedListeners.push(handler as () => boolean)
         }
-        return { remove: removeMock } as any
+        return { remove: removeMock }
       })
 
     ;(equipmentApi.create as jest.Mock).mockResolvedValueOnce({

@@ -1,4 +1,4 @@
-import { EquipmentType, OperatorType, EquipmentListingType } from '../types/equipment.types'
+import { EquipmentType, OperatorType } from '../types/equipment.types'
 import { EQUIPMENT_CARD_CONDITION_LABELS } from '../constants/equipment'
 import { labelOrValue } from './cardSpecs'
 
@@ -27,12 +27,6 @@ export const OPERATOR_TYPES: Record<OperatorType, { label: string }> = {
   MAINTENANCE: { label: 'صيانة' },
 }
 
-export const EQUIPMENT_LISTING_TYPES: Record<EquipmentListingType, { label: string }> = {
-  EQUIPMENT_SALE: { label: 'للبيع' },
-  EQUIPMENT_RENT: { label: 'للإيجار' },
-  EQUIPMENT_WANTED: { label: 'مطلوب' },
-}
-
 export const getEquipmentTypeLabel = (type?: string | null): string => {
   if (!type) return 'غير محدد'
   return EQUIPMENT_TYPES[type as EquipmentType]?.label || type
@@ -41,11 +35,6 @@ export const getEquipmentTypeLabel = (type?: string | null): string => {
 export const getOperatorTypeLabel = (type?: string | null): string => {
   if (!type) return 'غير محدد'
   return OPERATOR_TYPES[type as OperatorType]?.label || type
-}
-
-export const getEquipmentListingTypeLabel = (type?: string | null): string => {
-  if (!type) return 'غير محدد'
-  return EQUIPMENT_LISTING_TYPES[type as EquipmentListingType]?.label || type
 }
 
 export const getEquipmentConditionLabel = (condition?: string | null): string => {

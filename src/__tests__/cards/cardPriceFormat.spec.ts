@@ -48,10 +48,10 @@ describe('one card price format (F2a)', () => {
   })
 
   it('wanted equipment budget text is unchanged and uses the shared format', () => {
-    expect(mapEquipmentToCard({ id: 'e', listingType: 'EQUIPMENT_WANTED', budgetMin: '1000', budgetMax: '5000' }).priceText).toBe(
+    expect(mapEquipmentToCard({ id: 'e', dealType: 'WANTED', budgetMin: '1000', budgetMax: '5000' }).priceText).toBe(
       '1,000 - 5,000 ر.ع',
     )
-    expect(mapEquipmentToCard({ id: 'e', listingType: 'EQUIPMENT_WANTED' }).priceText).toBe(PRICE_ON_REQUEST)
+    expect(mapEquipmentToCard({ id: 'e', dealType: 'WANTED' }).priceText).toBe(PRICE_ON_REQUEST)
   })
 
   it('the "no price" text is written once, in numberFormat.ts', () => {

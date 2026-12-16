@@ -6,7 +6,7 @@ import {
   EquipmentFilterBottomSheet,
   EquipmentFilterState,
   EQUIPMENT_SORT_OPTIONS,
-  LISTING_TYPE_OPTIONS,
+  EQUIPMENT_DEAL_FILTER_OPTIONS,
   CONDITION_OPTIONS,
   HOURS_OPTIONS,
 } from '../EquipmentFilterBottomSheet'
@@ -196,7 +196,7 @@ describe('EquipmentFilterBottomSheet Component (Cars Parity Design)', () => {
     expect(onApplyFilters).toHaveBeenCalledWith(
       expect.objectContaining({
         sortBy: 'price_asc',
-        listingType: 'EQUIPMENT_SALE',
+        dealType: 'SALE',
         equipmentType: 'EXCAVATOR',
         categoryId: 'EXCAVATOR',
         condition: 'NEW',

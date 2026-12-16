@@ -66,13 +66,15 @@ export function validateChatMediaSize(
   return { valid: true }
 }
 
+import { appendFilePart } from './upload/appendFilePart'
+
 export function buildChatMediaFormData(uri: string, filename: string): FormData {
   const mime = resolveChatUploadMime(filename || uri)
   const formData = new FormData()
-  formData.append('file', {
+  appendFilePart(formData, 'file', {
     uri,
     type: mime,
     name: filename,
-  } as unknown as Blob)
+  })
   return formData
 }

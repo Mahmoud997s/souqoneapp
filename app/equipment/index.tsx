@@ -37,8 +37,8 @@ export default function EquipmentLandingScreen() {
   const handlePressEquip = useCallback((item: { id: string }) => router.push(`/equipment/${item.id}`), [router])
   const handlePressOperator = useCallback((item: { id: string }) => router.push(`/equipment/operators/${item.id}`), [router])
   const handleBrowseAll = useCallback(() => router.push('/equipment/browse'), [router])
-  const handleSeeAllSale = useCallback(() => router.push('/equipment/browse?type=sale'), [router])
-  const handleSeeAllRental = useCallback(() => router.push('/equipment/browse?type=rental'), [router])
+  const handleSeeAllSale = useCallback(() => router.push('/equipment/browse?dealType=SALE'), [router])
+  const handleSeeAllRental = useCallback(() => router.push('/equipment/browse?dealType=RENTAL'), [router])
   const handleSeeAllOperators = useCallback(() => router.push('/equipment/operators/browse'), [router])
   const handleNotifications = useCallback(() => router.push('/profile/notifications'), [router])
   const handleBack = useCallback(() => {
@@ -77,7 +77,7 @@ export default function EquipmentLandingScreen() {
     isRefetchError: isRefetchErrorSale,
     isRefetching: isRefetchingSale,
   } = useEquipment(
-    { listingType: 'EQUIPMENT_SALE', limit: 8 },
+    { dealType: 'SALE', limit: 8 },
     { enabled: loadRest }
   )
   const {
@@ -89,7 +89,7 @@ export default function EquipmentLandingScreen() {
     isRefetchError: isRefetchErrorRent,
     isRefetching: isRefetchingRent,
   } = useEquipment(
-    { listingType: 'EQUIPMENT_RENT', limit: 8 },
+    { dealType: 'RENTAL', limit: 8 },
     { enabled: loadRest }
   )
 

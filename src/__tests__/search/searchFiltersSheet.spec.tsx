@@ -144,8 +144,8 @@ describe('SearchFiltersSheet (D-451 §4)', () => {
     await renderSheet('cars', EMPTY_SEARCH_FILTER_DRAFT)
     expect(screen.getByTestId('search-filter-wilaya-disabled')).toBeTruthy()
     expect(screen.getByText('شبه جديد')).toBeTruthy()
-    expect(screen.getByText('بيع')).toBeTruthy()
-    expect(screen.getByText('إيجار')).toBeTruthy()
+    expect(screen.getByText('للبيع')).toBeTruthy()
+    expect(screen.getByText('للإيجار')).toBeTruthy()
 
     await act(async () => {
       fireEvent.press(screen.getByText('مسقط'))

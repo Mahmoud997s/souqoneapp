@@ -18,6 +18,8 @@ import React from 'react'
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { capture, capturedCalls, noop, withMappedBasics } from '../helpers/cardContractCapture'
+import { axiosOk, makeUnifiedCardItem } from '../helpers/typedFixtures'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { CarCard } from '../../components/cars/CarCard'
 import { mapListingToCard } from '../../utils/mappers'
 import { getListingLocationText } from '../../utils/listingLocation'
@@ -58,7 +60,7 @@ const row = (overrides: Row): Row => ({
   id: 'l1', title: 'تويوتا كامري', slug: 'toyota-camry', description: 'وصف', make: 'Toyota', model: 'Camry',
   trim: null, year: 2020, mileage: 85000, fuelType: 'PETROL', transmission: 'AUTOMATIC', bodyType: null,
   exteriorColor: null, interior: null, engineSize: null, horsepower: null, doors: null, seats: null,
-  driveType: null, features: [], listingType: 'SALE', price: '4500', currency: 'OMR', isPriceNegotiable: false,
+  driveType: null, features: [], dealType: 'SALE', price: '4500', currency: 'OMR', isPriceNegotiable: false,
   dailyPrice: null, monthlyPrice: null, withDriver: false, depositAmount: null, minRentalDays: null,
   kmLimitPerDay: null, cancellationPolicy: null, deliveryAvailable: false, insuranceIncluded: false,
   whatsappEnabled: false, condition: 'USED', status: 'ACTIVE', hiddenByOwnerStatus: false, isPremium: false,
@@ -91,30 +93,30 @@ const ROWS: Record<string, Row> = {
   }),
   liveRentalDaily: row({
     id: 'cmonem4cu000hps01difi2vi9', title: 'تويوتا كامري نظيف بحالة الوكالة 2025', year: 2025, price: '0',
-    mileage: 70000, listingType: 'RENTAL', dailyPrice: '15', monthlyPrice: '300', governorateId: 6,
+    mileage: 70000, dealType: 'RENTAL', dailyPrice: '15', monthlyPrice: '300', governorateId: 6,
     wilayaId: 37, governorateRef: northBatinah, wilayaRef: wilaya(37, 'الخابورة', 'Al Khaburah', 6),
     images: images('cmonem4cu000hps01difi2vi9', ['v1791558862/carone/listings/qfjcjhchudecwyuiyonh.webp']),
     seller: seller(false),
   }),
   liveRentalWithDriver: row({
     id: 'cmohjrs3n001yqm01rebs4w09', title: 'Audi RS5 Sportback (2019)', make: 'Audi', model: 'A3', year: 2018,
-    price: '0', mileage: 0, fuelType: 'HYBRID', condition: 'NEW', listingType: 'RENTAL', dailyPrice: '30',
+    price: '0', mileage: 0, fuelType: 'HYBRID', condition: 'NEW', dealType: 'RENTAL', dailyPrice: '30',
     monthlyPrice: '900', withDriver: true, wilayaId: 6, wilayaRef: wilaya(6, 'قريات', 'Quriyat', 1),
     images: images('cmohjrs3n001yqm01rebs4w09', ['v1791558854/carone/listings/sykwerufxo60diz7robe.jpg']),
   }),
   liveRentalWithDriverManual: row({
     id: 'cmod6qpyg001ooi019chtrxwh', title: 'Seat Leon 2025- For Rent', make: 'Seat', model: 'Leon', year: 2026,
-    price: '0', mileage: 12000, transmission: 'MANUAL', listingType: 'RENTAL', dailyPrice: '50',
+    price: '0', mileage: 12000, transmission: 'MANUAL', dealType: 'RENTAL', dailyPrice: '50',
     monthlyPrice: '1200', withDriver: true, wilayaId: 1, wilayaRef: wilaya(1, 'مسقط', 'Muscat', 1),
     images: images('cmod6qpyg001ooi019chtrxwh', ['v1791558838/carone/listings/hagf8uwig8xgpagnqmjj.jpg']),
   }),
   liveWanted: row({
     id: 'cmod93kk40000kb01ymvvx1vh', title: 'مطوب اوبل استرا', make: 'Opel', model: 'Astra', year: 2023,
-    price: '20000', mileage: 120000, listingType: 'WANTED', wilayaId: 3, wilayaRef: wilaya(3, 'بوشر', 'Bawshar', 1),
+    price: '20000', mileage: 120000, dealType: 'WANTED', wilayaId: 3, wilayaRef: wilaya(3, 'بوشر', 'Bawshar', 1),
     images: images('cmod93kk40000kb01ymvvx1vh', ['v1791558840/carone/listings/nsz9zei3skylql19bre2.jpg']),
   }),
-  rentalMonthlyOnly: row({ listingType: 'RENTAL', price: '0', monthlyPrice: '320' }),
-  rentalPriceAndDaily: row({ listingType: 'RENTAL', price: '20', dailyPrice: '18' }),
+  rentalMonthlyOnly: row({ dealType: 'RENTAL', price: '0', monthlyPrice: '320' }),
+  rentalPriceAndDaily: row({ dealType: 'RENTAL', price: '20', dailyPrice: '18' }),
   saleDecimalPrice: row({ price: '4500.5' }),
   saleUsd: row({ currency: 'USD', price: '9000' }),
   salePremium: row({ isPremium: true }),
@@ -153,8 +155,8 @@ function baseDerivations() {
   }
 }
 
-async function cardFor(item: Row) {
-  const captured = await capture(<CarCard onPress={noop} fullWidth maxChips={3} item={item as never} />)
+async function cardFor(item: UnifiedCardItem | Row) {
+  const captured = await capture(<CarCard onPress={noop} fullWidth maxChips={3} item={makeUnifiedCardItem(item)} />)
   return { ...captured, base: baseDerivations() }
 }
 
@@ -167,7 +169,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 const apiRows = [ROWS.liveRentalWithDriver, ROWS.liveWanted]
-const expected = apiRows.map((r) => mapListingToCard(r as unknown as Listing))
+const expected = apiRows.map((r) => mapListingToCard(r))
 
 describe('F1a: car rows are mapped with mapListingToCard', () => {
   afterEach(() => client.clear())
@@ -175,7 +177,8 @@ describe('F1a: car rows are mapped with mapListingToCard', () => {
   beforeEach(() => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
     mockedGetAll.mockReset()
-    mockedGetAll.mockResolvedValue({ data: { items: apiRows, meta: { total: 2, page: 1, limit: 30, totalPages: 1 } } } as never)
+    const mockedFn: jest.Mock = mockedGetAll
+    mockedFn.mockResolvedValue(axiosOk({ items: apiRows, meta: { total: 2, page: 1, limit: 30, totalPages: 1 } }))
   })
 
   it('useCarListings returns mapped cards that keep the row as raw', async () => {
@@ -196,7 +199,7 @@ describe('F1a: car rows are mapped with mapListingToCard', () => {
 describe('F1a: CarCard shows the same card for a mapped row as for the raw row', () => {
   it.each(Object.keys(ROWS))('%s', async (name) => {
     const raw = ROWS[name]
-    const mapped = mapListingToCard(raw as unknown as Listing) as unknown as Row
+    const mapped = mapListingToCard(raw)
     expect(await cardFor(mapped)).toEqual(await cardFor(withMappedBasics(raw)))
   })
 })
@@ -205,7 +208,7 @@ describe('F1a: the one intended difference', () => {
   it('a sale with price 0 shows "تواصل للسعر" like home, not "0 ر.ع"', async () => {
     const raw = row({ price: '0' })
     const before = await cardFor(withMappedBasics(raw))
-    const after = await cardFor(mapListingToCard(raw as unknown as Listing) as unknown as Row)
+    const after = await cardFor(mapListingToCard(raw))
     const beforeProps = before.props as Row
     const afterProps = after.props as Row
     expect(beforeProps.priceLabel).toBe('0 ر.ع')

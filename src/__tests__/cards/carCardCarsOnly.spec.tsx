@@ -1,6 +1,8 @@
 import React from 'react'
 import { capture, noop } from '../helpers/cardContractCapture'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarCard } from '../../components/cars/CarCard'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
   ListingCardBase: require('../helpers/cardContractCapture').ListingCardBaseStub,
@@ -8,14 +10,14 @@ jest.mock('../../components/ui/ListingCardBase', () => ({
 
 type Props = { pills?: Array<{ key: string }>; badges?: Array<{ key: string }> }
 
-async function keys(item: Record<string, unknown>) {
-  const { props } = await capture(<CarCard item={item as never} onPress={noop} fullWidth />)
+async function keys(item: Partial<UnifiedCardItem>) {
+  const { props } = await capture(<CarCard item={makeUnifiedCardItem(item)} onPress={noop} fullWidth />)
   const { pills = [], badges = [] } = props as Props
   return { pills: pills.map((p) => p.key), badges: badges.map((b) => b.key) }
 }
 
 const car = {
-  id: 'c1', title: 'تويوتا كامري', listingType: 'SALE', condition: 'USED',
+  id: 'c1', title: 'تويوتا كامري', dealType: 'SALE', condition: 'USED',
   make: 'Toyota', model: 'Camry', year: 2020, transmission: 'AUTOMATIC', mileage: 50000,
 }
 
@@ -29,7 +31,7 @@ describe('CarCard renders a car as a car', () => {
   })
 
   it('a car rental shows the rental badge', async () => {
-    expect((await keys({ ...car, listingType: 'RENTAL' })).badges).toEqual(['rental'])
+    expect((await keys({ ...car, dealType: 'RENTAL' })).badges).toEqual(['rental'])
   })
 
   it('equipment-only fields do not switch CarCard to an equipment layout', async () => {
@@ -37,9 +39,9 @@ describe('CarCard renders a car as a car', () => {
     expect((await keys(withEquipmentFields)).pills).toEqual(['year', 'mileage', 'trans', 'model'])
   })
 
-  it('equipment listing types are not read as car rental or sale', async () => {
-    for (const listingType of ['EQUIPMENT_RENT', 'EQUIPMENT_SALE', 'EQUIPMENT_WANTED']) {
-      const { pills, badges } = await keys({ ...car, listingType })
+  it('unknown deal types are not read as car rental or sale', async () => {
+    for (const dealType of ['UNKNOWN_RENT', 'UNKNOWN_SALE', 'UNKNOWN_WANTED']) {
+      const { pills, badges } = await keys({ ...car, dealType })
       expect(badges).toEqual([])
       expect(pills).toEqual(['year', 'mileage', 'trans', 'model'])
     }

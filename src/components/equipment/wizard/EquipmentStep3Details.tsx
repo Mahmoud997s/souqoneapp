@@ -28,7 +28,7 @@ export function EquipmentStep3Details({
   onRemoveFeature,
   onUpdateField,
 }: EquipmentStep3Props) {
-  const isWanted = formData.listingType === 'EQUIPMENT_WANTED'
+  const isWanted = formData.dealType === 'WANTED'
   const [otherSelected, setOtherSelected] = useState(false)
   const trimmedMake = formData.make?.trim() ?? ''
   const isCustomMake = otherSelected || (trimmedMake.length > 0 && !KNOWN_EQUIPMENT_MAKE_KEYS.has(trimmedMake))

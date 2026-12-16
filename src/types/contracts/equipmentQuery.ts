@@ -6,7 +6,7 @@
 export interface EquipmentQueryContract {
   [key: string]: unknown;
   equipmentType?: string;
-  listingType?: string;
+  dealType?: string;
   governorateId?: number;
   wilayaId?: number;
   search?: string;
@@ -27,7 +27,7 @@ export interface EquipmentQueryContract {
 
 export const EQUIPMENT_QUERY_ALLOW_LIST = [
   'equipmentType',
-  'listingType',
+  'dealType',
   'governorateId',
   'wilayaId',
   'search',

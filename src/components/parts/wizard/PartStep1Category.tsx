@@ -7,20 +7,18 @@ import { Spacing } from '../../../constants/spacing'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { PART_CATEGORY_GROUPS, PART_CONDITIONS, PART_ORIGINALITY_OPTIONS } from '../../../constants/parts'
+import { getDealTypeOptions } from '../../../constants/options/dealType'
 import { PartStep1Props } from '../../../types/partForm.types'
 
-const LISTING_TYPES_DATA: { key: string; label: string }[] = [
-  { key: 'SPARE_PART_SALE', label: 'للبيع' },
-  { key: 'SPARE_PART_WANTED', label: 'مطلوب' },
-]
+const PART_DEAL_TYPES = getDealTypeOptions('parts')
 
 export function PartStep1Category({ formData, errors, onUpdateField }: PartStep1Props) {
-  const listingTypeOptions = useMemo(
+  const dealTypeOptions = useMemo(
     () =>
-      LISTING_TYPES_DATA.map((lt) => ({
-        value: lt.key,
+      PART_DEAL_TYPES.map((lt) => ({
+        value: lt.value,
         label: lt.label,
-        testID: `listing-type-${lt.key}`,
+        testID: `listing-type-${lt.value}`,
       })),
     []
   )
@@ -59,12 +57,12 @@ export function PartStep1Category({ formData, errors, onUpdateField }: PartStep1
         <WizardSelectField
           glass
           testID="part-listing-type-select"
-          value={formData.listingType}
+          value={formData.dealType}
           placeholder="اختر نوع الإعلان"
-          options={listingTypeOptions}
-          error={errors.listingType}
+          options={dealTypeOptions}
+          error={errors.dealType}
           errorTestID="error-part-listing-type"
-          onSelect={(val) => onUpdateField('listingType', val)}
+          onSelect={(val) => onUpdateField('dealType', val)}
         />
       </WizardCard>
 

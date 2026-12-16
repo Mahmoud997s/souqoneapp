@@ -4,6 +4,8 @@ import fs from 'fs'
 import path from 'path'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
 import { CarStep3Details } from '../components/cars/wizard/CarStep3Details'
+import { useCarWizardStore } from '../store/carWizardStore'
+import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
 import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility'
 import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details'
 import { BusStep3Details } from '../components/buses/wizard/BusStep3Details'
@@ -56,9 +58,10 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const view = await render(
       <CarStep3Details
         formData={{
-          listingType: 'SALE',
+          ...useCarWizardStore.getState().formData,
+          dealType: 'SALE',
           features: [],
-        } as any}
+        }}
         errors={{}}
         customFeatureInput="كاميرا"
         onChangeCustomFeatureInput={onChangeCustomFeatureInput}
@@ -108,7 +111,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const onAddEmpty = jest.fn()
     const emptyView = await render(
       <EquipmentStep3Details
-        formData={{ listingType: 'EQUIPMENT_SALE', features: [] } as any}
+        formData={{ ...useEquipmentWizardStore.getState().formData, dealType: 'SALE', features: [] }}
         errors={{}}
         customFeatureInput="   "
         onChangeCustomFeatureInput={jest.fn()}
@@ -134,7 +137,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const onAddFilled = jest.fn()
     const filledView = await render(
       <EquipmentStep3Details
-        formData={{ listingType: 'EQUIPMENT_SALE', features: [] } as any}
+        formData={{ ...useEquipmentWizardStore.getState().formData, dealType: 'SALE', features: [] }}
         errors={{}}
         customFeatureInput="بوم طويل"
         onChangeCustomFeatureInput={jest.fn()}
@@ -160,7 +163,8 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const view = await render(
       <BusStep3Details
         data={{
-          busListingType: 'BUS_SALE',
+          dealType: 'SALE',
+          hasContract: false,
           busType: 'COASTER',
           make: '',
           model: '',

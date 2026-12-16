@@ -520,43 +520,6 @@ https://souqoneom.com/s/car/c1",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract (frozen) CarCard imageObjects 1`] = `
-{
-  "customBadgeTexts": [],
-  "props": {
-    "actionMenu": "[undefined]",
-    "badges": [],
-    "compactBody": false,
-    "disableImageSwipe": false,
-    "displayImages": [
-      "https://img.test/a.jpg",
-      "https://img.test/b.jpg",
-    ],
-    "fullWidth": true,
-    "gridMode": false,
-    "hideSeller": false,
-    "imageHeight": "[undefined]",
-    "isPriceNegotiable": false,
-    "isSellerVerified": false,
-    "liquidGlass": true,
-    "maxChips": 3,
-    "onPress": "[fn]",
-    "ownerActions": "[undefined]",
-    "pills": [],
-    "placeholderIcon": "car-sport",
-    "priceLabel": "100 ر.ع",
-    "shareMessage": "شاهد هذه السيارة المعروضة على سوق ون: صور كائنات
-السعر: 100 ر.ع
-https://souqoneom.com/s/car/c12",
-    "showLocation": "[undefined]",
-    "status": "[undefined]",
-    "title": "صور كائنات",
-    "titleNumberOfLines": 1,
-    "variant": "[undefined]",
-  },
-}
-`;
-
 exports[`card wrapper → ListingCardBase contract (frozen) CarCard noPrice 1`] = `
 {
   "customBadgeTexts": [],

@@ -82,61 +82,56 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('CarCard', () => {
     const cars: Record<string, Record<string, unknown>> = {
       saleFlat: {
-        id: 'c1', title: 'تويوتا كامري', price: 5200, currency: 'OMR', listingType: 'SALE',
+        id: 'c1', title: 'تويوتا كامري', price: 5200, currency: 'OMR', dealType: 'SALE',
         condition: 'USED', isPremium: false, images: img(3), governorate: 'مسقط',
         raw: { make: 'Toyota', model: 'Camry', year: 2019, mileage: 85000, transmission: 'AUTOMATIC' },
         isVerified: true, isPriceNegotiable: true, createdAt: '2026-12-01T10:00:00Z',
       },
       rentalDaily: {
-        id: 'c4', title: 'للإيجار', price: 0, currency: 'OMR', listingType: 'RENTAL', withDriver: true,
+        id: 'c4', title: 'للإيجار', price: 0, currency: 'OMR', dealType: 'RENTAL', withDriver: true,
         images: img(2), raw: { dailyPrice: 18, make: 'Hyundai', model: 'Accent', year: 2022 },
       },
       rentalMonthly: {
-        id: 'c5', title: 'إيجار شهري', price: 0, currency: 'OMR', listingType: 'RENTAL',
+        id: 'c5', title: 'إيجار شهري', price: 0, currency: 'OMR', dealType: 'RENTAL',
         images: img(2), raw: { monthlyPrice: 320, make: 'Honda', model: 'City', year: 2021 },
       },
       rentalWithLabel: {
-        id: 'c6', title: 'إيجار', price: 25, priceLabel: 'يوم', currency: 'OMR', listingType: 'RENTAL',
+        id: 'c6', title: 'إيجار', price: 25, priceLabel: 'يوم', currency: 'OMR', dealType: 'RENTAL',
         images: img(2), raw: { make: 'Ford', model: 'Edge', year: 2021 },
       },
       verifiedFromRawSeller: {
-        id: 'c16', title: 'موثق', price: 100, currency: 'OMR', listingType: 'SALE', images: [],
+        id: 'c16', title: 'موثق', price: 100, currency: 'OMR', dealType: 'SALE', images: [],
         raw: { make: 'Kia', seller: { isVerified: true } },
       },
       noPrice: {
-        id: 'c7', title: 'بدون سعر', currency: 'OMR', listingType: 'SALE', images: [], raw: {},
+        id: 'c7', title: 'بدون سعر', currency: 'OMR', dealType: 'SALE', images: [], raw: {},
       },
       priceText: {
         id: 'c8', title: 'نص سعر', price: 1, priceText: 'السعر عند الاتصال', currency: 'OMR',
-        listingType: 'SALE', images: img(1), raw: {},
+        dealType: 'SALE', images: img(1), raw: {},
       },
       soldStatus: {
-        id: 'c11', title: 'مباعة', price: 6000, currency: 'OMR', listingType: 'SALE', status: 'SOLD',
+        id: 'c11', title: 'مباعة', price: 6000, currency: 'OMR', dealType: 'SALE', status: 'SOLD',
         images: img(1), raw: { make: 'BMW', model: 'X5', year: 2018 },
       },
-      imageObjects: {
-        id: 'c12', title: 'صور كائنات', price: 100, currency: 'OMR', listingType: 'SALE',
-        images: [{ url: 'https://img.test/a.jpg' }, { path: 'https://img.test/b.jpg' }, {}],
-        raw: {},
-      },
       singleImageUrl: {
-        id: 'c13', title: 'صورة واحدة', price: 100, currency: 'OMR', listingType: 'SALE',
+        id: 'c13', title: 'صورة واحدة', price: 100, currency: 'OMR', dealType: 'SALE',
         raw: { imageUrl: 'https://img.test/only.jpg' },
       },
       premiumVerified: {
-        id: 'c14', title: 'مميز', price: 9000, currency: 'OMR', listingType: 'SALE', condition: 'USED',
+        id: 'c14', title: 'مميز', price: 9000, currency: 'OMR', dealType: 'SALE', condition: 'USED',
         isPremium: true, isVerified: true, images: img(5), imageCount: 5, raw: { make: 'Lexus', model: 'LX', year: 2023 },
       },
     }
 
     it.each(Object.keys(cars))('%s', async (name) => {
-      expect(await capture(<CarCard {...base} item={withMappedBasics(asMapped(cars[name])) as never} />)).toMatchSnapshot()
+      expect(await capture(<CarCard {...base} item={withMappedBasics(asMapped(cars[name]))} />)).toMatchSnapshot()
     })
 
     it('compact slider mode (peek)', async () => {
       expect(
         await capture(
-          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={withMappedBasics(asMapped(cars.saleFlat)) as never} />,
+          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={withMappedBasics(asMapped(cars.saleFlat))} />,
         ),
       ).toMatchSnapshot()
     })
@@ -145,91 +140,91 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('BusCard', () => {
     const buses: Record<string, Record<string, unknown>> = {
       saleFlat: {
-        id: 'b1', title: 'تويوتا كوستر', price: 21000, currency: 'OMR', listingType: 'BUS_SALE',
+        id: 'b1', title: 'تويوتا كوستر', price: 21000, currency: 'OMR', dealType: 'SALE',
         images: img(3), governorate: 'صحار', isVerified: true, createdAt: '2026-12-02T08:00:00Z',
         raw: { make: 'Toyota', year: 2018, mileage: 120000, capacity: 30, busType: 'MINIBUS', condition: 'USED', transmission: 'MANUAL' },
       },
       rentalDaily: {
-        id: 'b4', title: 'إيجار حافلة', price: 0, currency: 'OMR', listingType: 'BUS_RENT', withDriver: true,
+        id: 'b4', title: 'إيجار حافلة', price: 0, currency: 'OMR', dealType: 'RENTAL', withDriver: true,
         images: img(2), raw: { dailyPrice: 60, make: 'Toyota', capacity: 14 },
       },
       rentalMonthly: {
-        id: 'b5', title: 'إيجار شهري', price: 0, currency: 'OMR', listingType: 'RENTAL',
+        id: 'b5', title: 'إيجار شهري', price: 0, currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { monthlyPrice: 1200, make: 'Isuzu', capacity: 25 },
       },
       rentalWithLabel: {
-        id: 'b6', title: 'إيجار', price: 70, priceLabel: 'يوم', currency: 'OMR', listingType: 'RENTAL',
+        id: 'b6', title: 'إيجار', price: 70, priceLabel: 'يوم', currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { make: 'Nissan' },
       },
       saleWithOperatingContract: {
-        id: 'b7', title: 'بيع مع عقد', price: 30000, currency: 'OMR', listingType: 'BUS_SALE_WITH_CONTRACT',
+        id: 'b7', title: 'بيع مع عقد', price: 30000, currency: 'OMR', dealType: 'SALE', hasContract: true,
         images: img(1), raw: { make: 'Yutong', capacity: 50 },
       },
       verifiedFromRawUser: {
-        id: 'b12', title: 'موثق', price: 100, currency: 'OMR', listingType: 'BUS_SALE', images: [],
+        id: 'b12', title: 'موثق', price: 100, currency: 'OMR', dealType: 'SALE', images: [],
         raw: { make: 'Toyota', user: { isVerified: true } },
       },
-      noPrice: { id: 'b8', title: 'بدون سعر', currency: 'OMR', listingType: 'SALE', images: [], raw: {} },
+      noPrice: { id: 'b8', title: 'بدون سعر', currency: 'OMR', dealType: 'SALE', images: [], raw: {} },
       priceText: {
-        id: 'b9', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', listingType: 'SALE', images: [], raw: {},
+        id: 'b9', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', dealType: 'SALE', images: [], raw: {},
       },
       premiumSold: {
-        id: 'b10', title: 'مباعة', price: 5000, currency: 'OMR', listingType: 'SALE', status: 'SOLD',
+        id: 'b10', title: 'مباعة', price: 5000, currency: 'OMR', dealType: 'SALE', status: 'SOLD',
         isPremium: true, images: img(4), imageCount: 4, raw: { make: 'MAN', year: 2012, capacity: 40 },
       },
-      noTitleNoMake: { id: 'b11', currency: 'OMR', listingType: 'SALE', price: 10, images: [], raw: {} },
+      noTitleNoMake: { id: 'b11', currency: 'OMR', dealType: 'SALE', price: 10, images: [], raw: {} },
     }
 
     it.each(Object.keys(buses))('%s', async (name) => {
-      expect(await capture(<BusCard {...base} item={withMappedBasics(asMapped(buses[name])) as never} />)).toMatchSnapshot()
+      expect(await capture(<BusCard {...base} item={withMappedBasics(asMapped(buses[name]))} />)).toMatchSnapshot()
     })
   })
 
   describe('EquipCard', () => {
     const equip: Record<string, Record<string, unknown>> = {
       saleFlat: {
-        id: 'e1', title: 'حفارة كاتربيلر', price: 18000, currency: 'OMR', listingType: 'EQUIPMENT_SALE',
+        id: 'e1', title: 'حفارة كاتربيلر', price: 18000, currency: 'OMR', dealType: 'SALE',
         images: img(3), governorate: 'نزوى', isVerified: true,
         raw: { make: 'Caterpillar', model: '320D', year: 2016, condition: 'USED', hoursUsed: 8000 },
       },
       rentDaily: {
-        id: 'e4', title: 'إيجار معدة', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_RENT', withDriver: true,
+        id: 'e4', title: 'إيجار معدة', price: 0, currency: 'OMR', dealType: 'RENTAL', withDriver: true,
         images: img(2), raw: { dailyPrice: 120, make: 'Volvo' },
       },
       rentMonthly: {
-        id: 'e5', title: 'إيجار شهري', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_RENT',
+        id: 'e5', title: 'إيجار شهري', price: 0, currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { monthlyPrice: 2500, make: 'Doosan' },
       },
       rentWithLabel: {
-        id: 'e6', title: 'إيجار', price: 150, priceLabel: 'يوم', currency: 'OMR', listingType: 'EQUIPMENT_RENT',
+        id: 'e6', title: 'إيجار', price: 150, priceLabel: 'يوم', currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { make: 'Hitachi' },
       },
       // Hand-made item: a real wanted row always gets its price line (the budget) from
       // mapEquipmentToCard as priceText, so the card never reads the budget itself.
       wantedWithPriceAndBudget: {
-        id: 'e11', title: 'مطلوب', price: 1, currency: 'USD', listingType: 'EQUIPMENT_WANTED', images: [],
+        id: 'e11', title: 'مطلوب', price: 1, currency: 'USD', dealType: 'WANTED', images: [],
         raw: { budgetMax: 7000 },
       },
       priceText: {
-        id: 'e12', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', listingType: 'EQUIPMENT_SALE', images: [], raw: {},
+        id: 'e12', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', dealType: 'SALE', images: [], raw: {},
       },
       wantedBudget: {
-        id: 'e7', title: 'مطلوب', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_WANTED', images: [],
+        id: 'e7', title: 'مطلوب', price: 0, currency: 'OMR', dealType: 'WANTED', images: [],
         raw: { budgetMax: 9000 },
       },
       refurbished: {
-        id: 'e8', title: 'مجددة', price: 11000, currency: 'OMR', listingType: 'EQUIPMENT_SALE', images: img(1),
+        id: 'e8', title: 'مجددة', price: 11000, currency: 'OMR', dealType: 'SALE', images: img(1),
         raw: { make: 'Bobcat', condition: 'REFURBISHED' },
       },
-      noPrice: { id: 'e9', title: 'بدون سعر', currency: 'OMR', listingType: 'EQUIPMENT_SALE', images: [], raw: {} },
+      noPrice: { id: 'e9', title: 'بدون سعر', currency: 'OMR', dealType: 'SALE', images: [], raw: {} },
       premiumArchived: {
-        id: 'e10', title: 'مؤرشفة', price: 4000, currency: 'OMR', listingType: 'EQUIPMENT_SALE', status: 'ARCHIVED',
+        id: 'e10', title: 'مؤرشفة', price: 4000, currency: 'OMR', dealType: 'SALE', status: 'ARCHIVED',
         isPremium: true, images: img(2), imageCount: 6, raw: { make: 'Liebherr', year: 2010 },
       },
     }
 
     it.each(Object.keys(equip))('%s', async (name) => {
-      expect(await capture(<EquipCard {...base} item={withMappedBasics(asMapped(equip[name])) as never} />)).toMatchSnapshot()
+      expect(await capture(<EquipCard {...base} item={withMappedBasics(asMapped(equip[name]))} />)).toMatchSnapshot()
     })
   })
 
@@ -282,7 +277,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(parts))('%s', async (name) => {
-      expect(await capture(<PartCard {...base} item={withMappedBasics(asMappedPart(parts[name])) as never} />)).toMatchSnapshot()
+      expect(await capture(<PartCard {...base} item={withMappedBasics(asMappedPart(parts[name]))} />)).toMatchSnapshot()
     })
   })
 
@@ -320,7 +315,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(services))('%s', async (name) => {
-      expect(await capture(<ServiceCard onPress={noop} fullWidth item={withMappedBasics(asMappedService(services[name])) as never} />)).toMatchSnapshot()
+      expect(await capture(<ServiceCard onPress={noop} fullWidth item={withMappedBasics(asMappedService(services[name]))} />)).toMatchSnapshot()
     })
   })
 })

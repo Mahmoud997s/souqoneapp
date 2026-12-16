@@ -4,7 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { sanitizeBusDraftForm } from '../constants/options/sanitizeDraft'
 
 export interface BusWizardData {
-  busListingType: string
+  dealType: string
+  hasContract: boolean
   busType: string
   make: string
   model: string
@@ -51,7 +52,8 @@ export interface BusWizardData {
 }
 
 const DEFAULT_DATA: BusWizardData = {
-  busListingType: '',
+  dealType: '',
+  hasContract: false,
   busType: '',
   make: '',
   model: '',
@@ -124,7 +126,17 @@ export const useBusWizardStore = create<BusWizardState>()(
       nextStep: () => set((s) => ({ currentStep: Math.min(s.currentStep + 1, 6) })),
       prevStep: () => set((s) => ({ currentStep: Math.max(s.currentStep - 1, 1) })),
       
-      setData: (updates) => set((s) => ({ data: { ...s.data, ...updates } })),
+      setData: (updates) =>
+        set((s) => {
+          const nextDealType = updates.dealType !== undefined ? updates.dealType : s.data.dealType
+          return {
+            data: {
+              ...s.data,
+              ...updates,
+              ...(nextDealType !== 'SALE' ? { hasContract: false } : {}),
+            },
+          }
+        }),
       
       setLocation: (govId, wilId, govName, wilName) => set((s) => ({
         data: {

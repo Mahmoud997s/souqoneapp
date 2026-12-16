@@ -42,6 +42,7 @@ import {
   validateStep,
 } from '../../src/hooks/useServiceValidation'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -83,12 +84,11 @@ export default function NewServiceListingScreen() {
   } | null>(null)
 
   const createMutation = useMutation({
-    mutationFn: (data: ServiceBackendPayload) =>
-      servicesApi.create(data as unknown as Partial<Service>),
+    mutationFn: (data: ServiceBackendPayload) => servicesApi.create(data),
   })
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: ServiceBackendPayload }) =>
-      servicesApi.update(id, data as unknown as Partial<Service>),
+      servicesApi.update(id, data),
   })
 
   const {
@@ -292,10 +292,9 @@ export default function NewServiceListingScreen() {
               }
 
               const data = new FormData()
-              data.append('file', filePayload as unknown as Blob)
+              appendFilePart(data, 'file', filePayload)
               const res = await uploadsApi.single(data)
-              const resData = res.data as { url?: string; path?: string } | undefined
-              const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+              const url = res.data?.url ?? null
               completedLocal += 1
               setUploadProgress({ done: completedLocal, total: localCount })
               return { finalUrl: url, isNew: Boolean(url) }
@@ -404,10 +403,9 @@ export default function NewServiceListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: (res: any) => {
+        onSuccess: (res) => {
           submitLockRef.current = false
-          const rawId = res?.data?.id ?? res?.id
-          const serviceId = rawId ? String(rawId) : ''
+          const serviceId = res.data?.id ? String(res.data.id) : ''
           // G3: the new listing goes on top of the owner's home for this session.
           rememberOwnNewListing('SERVICE', res, useAuthStore.getState().user?.id)
           if (serviceId) {

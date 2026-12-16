@@ -1,5 +1,5 @@
 import React from 'react'
-import { AxiosError } from 'axios'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import EditBusScreen from '../../../app/buses/edit/[id]'
 import { busesApi } from '../../api/buses'
@@ -49,7 +49,8 @@ const SAMPLE_BUS_LISTING = {
   version: 4,
   title: 'تويوتا كوستر 2022 نظيف',
   description: 'حافلة جاهزة للعمل بحالة ممتازة',
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'COASTER',
   make: 'Toyota',
   model: 'Coaster',
@@ -84,7 +85,7 @@ function makeAxiosHttpError(status: number, message = `HTTP ${status}`) {
     status,
     statusText: '',
     headers: {},
-    config: {} as any,
+    config: { headers: new AxiosHeaders() },
     data: {},
   })
 }
@@ -131,7 +132,7 @@ describe('EditBusScreen (app/buses/edit/[id])', () => {
     expect(state.data.year).toBe('2022')
     expect(state.data.capacity).toBe('30')
     expect(state.data.price).toBe('21500')
-    expect(state.data.busListingType).toBe('BUS_SALE')
+    expect(state.data.dealType).toBe('SALE')
     expect(state.data.governorateNameAr).toBe('مسقط')
     expect(state.data.wilayaNameAr).toBe('السيب')
     expect(state.data.existingImages).toHaveLength(1)

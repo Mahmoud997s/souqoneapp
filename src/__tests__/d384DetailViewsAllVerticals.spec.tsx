@@ -38,7 +38,7 @@ const mockPrice = {
   formattedAmount: '5,500',
   fullPriceLabel: '5,500 ر.ع',
   isNegotiable: false,
-  listingType: 'SALE' as const,
+  dealType: 'SALE' as const,
 }
 
 const mockOperatorVm: OperatorDetailViewModel = {

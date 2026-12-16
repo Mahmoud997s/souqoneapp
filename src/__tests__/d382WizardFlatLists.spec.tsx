@@ -8,6 +8,8 @@ import { CarStep3Details } from '../components/cars/wizard/CarStep3Details';
 import { CarStep4Location } from '../components/cars/wizard/CarStep4Location';
 import { BusStep3Details } from '../components/buses/wizard/BusStep3Details';
 import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details';
+import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
+import { useOperatorWizardStore } from '../store/operatorWizardStore';
 import { OperatorEquipCertsStep } from '../components/operators/OperatorEquipCertsStep';
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category';
 import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility';
@@ -137,7 +139,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
 
   describe('Cars Step 3 & Step 4', () => {
     const baseCarFormData: any = {
-      listingType: 'SALE',
+      dealType: 'SALE',
       title: 'تويوتا كامري',
       description: 'سيارة نظيفة',
       make: 'Toyota',
@@ -221,7 +223,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
         <CarStep4Location
           formData={{
             ...baseCarFormData,
-            listingType: 'RENTAL',
+            dealType: 'RENTAL',
             cancellationPolicy: '',
             withDriver: false,
             deliveryAvailable: false,
@@ -251,7 +253,8 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
     it('BusStep3Details: flat features multi-select preserves feature-<id>, edit resume, and 0 glass views', async () => {
       const onUpdateField = jest.fn();
       const busData: BusWizardData = {
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
+        hasContract: false,
         busType: 'COASTER',
         make: '',
         model: '',
@@ -321,7 +324,8 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
       await render(
         <EquipmentStep3Details
           formData={{
-            listingType: 'EQUIPMENT_SALE',
+            ...useEquipmentWizardStore.getState().formData,
+            dealType: 'SALE',
             year: '2021',
             hoursUsed: '500',
             condition: '',
@@ -329,7 +333,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
             power: '',
             weight: '',
             features: [POPULAR_EQUIPMENT_FEATURES[0], 'بوم طويل'],
-          } as any}
+          }}
           errors={{}}
           customFeatureInput="جاك همر"
           onChangeCustomFeatureInput={jest.fn()}
@@ -363,10 +367,11 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
       await render(
         <OperatorEquipCertsStep
           formData={{
+            ...useOperatorWizardStore.getState().formData,
             equipmentTypes: [AVAILABLE_EQUIPMENT[0].id, AVAILABLE_EQUIPMENT[1].id],
             certifications: [],
             specializations: [],
-          } as any}
+          }}
           errors={{}}
           isUploading={false}
           onToggleEquipment={onToggleEquipment}

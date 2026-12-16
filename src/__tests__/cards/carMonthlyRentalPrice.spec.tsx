@@ -5,8 +5,10 @@
  */
 import React from 'react'
 import { capture, noop } from '../helpers/cardContractCapture'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarCard } from '../../components/cars/CarCard'
 import { mapListingToCard } from '../../utils/mappers'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
   ListingCardBase: require('../helpers/cardContractCapture').ListingCardBaseStub,
@@ -15,11 +17,11 @@ jest.mock('../../components/ui/ListingCardBase', () => ({
 type Row = Record<string, unknown>
 
 const rental = (o: Row): Row => ({
-  id: 'm1', title: 'هوندا سيتي', price: 0, currency: 'OMR', listingType: 'RENTAL', images: [], ...o,
+  id: 'm1', title: 'هوندا سيتي', price: 0, currency: 'OMR', dealType: 'RENTAL', images: [], ...o,
 })
 
-async function priceLabel(item: unknown): Promise<string> {
-  const { props } = await capture(<CarCard item={item as never} onPress={noop} />)
+async function priceLabel(item: UnifiedCardItem | Row): Promise<string> {
+  const { props } = await capture(<CarCard item={makeUnifiedCardItem(item)} onPress={noop} />)
   return (props as { priceLabel: string }).priceLabel
 }
 
@@ -50,7 +52,7 @@ describe('car rental with a monthly price only', () => {
   })
 
   it('a sale never reads the monthly price', () => {
-    const card = mapListingToCard(rental({ listingType: 'SALE', monthlyPrice: 300 }))
+    const card = mapListingToCard(rental({ dealType: 'SALE', monthlyPrice: 300 }))
     expect(card.price).toBeUndefined()
     expect(card.priceText).toBe('تواصل للسعر')
   })

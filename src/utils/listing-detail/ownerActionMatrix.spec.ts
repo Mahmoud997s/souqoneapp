@@ -1,4 +1,3 @@
-import type { EquipmentListingType } from '../../types/equipment.types'
 import {
   buildCarOwnerActions,
   buildBusOwnerActions,
@@ -87,18 +86,13 @@ describe('ownerActionMatrix', () => {
   })
 
   describe('buildBusOwnerActions', () => {
-    it('ACTIVE + BUS_SALE -> edit, markSold, archive, delete', () => {
-      const actions = buildBusOwnerActions('ACTIVE', 'BUS_SALE')
+    it('ACTIVE + SALE -> edit, markSold, archive, delete', () => {
+      const actions = buildBusOwnerActions('ACTIVE', 'SALE')
       expect(ids(actions)).toEqual(['edit', 'markSold', 'archive', 'delete'])
     })
 
-    it('ACTIVE + BUS_SALE_WITH_CONTRACT -> edit, markSold, archive, delete', () => {
-      const actions = buildBusOwnerActions('ACTIVE', 'BUS_SALE_WITH_CONTRACT')
-      expect(ids(actions)).toEqual(['edit', 'markSold', 'archive', 'delete'])
-    })
-
-    it('ACTIVE + BUS_RENT -> edit, markRented, pause, delete with الحافلة wording', () => {
-      const actions = buildBusOwnerActions('ACTIVE', 'BUS_RENT')
+    it('ACTIVE + RENTAL -> edit, markRented, pause, delete with الحافلة wording', () => {
+      const actions = buildBusOwnerActions('ACTIVE', 'RENTAL')
       expect(ids(actions)).toEqual(['edit', 'markRented', 'pause', 'delete'])
       const markRented = actions.find((a) => a.id === 'markRented')!
       expect(markRented.label).toBe('تعليم كمؤجر')
@@ -109,13 +103,13 @@ describe('ownerActionMatrix', () => {
     })
 
     it('ARCHIVED -> edit, restore (استعادة), delete', () => {
-      const actions = buildBusOwnerActions('ARCHIVED', 'BUS_SALE')
+      const actions = buildBusOwnerActions('ARCHIVED', 'SALE')
       expect(ids(actions)).toEqual(['edit', 'restore', 'delete'])
       expect(actions.find((a) => a.id === 'restore')?.label).toBe('استعادة')
     })
 
     it('RENTED -> edit, restore (إعادة إتاحة للإيجار), delete', () => {
-      const actions = buildBusOwnerActions('RENTED', 'BUS_RENT')
+      const actions = buildBusOwnerActions('RENTED', 'RENTAL')
       expect(ids(actions)).toEqual(['edit', 'restore', 'delete'])
       const restore = actions.find((a) => a.id === 'restore')!
       expect(restore.label).toBe('إعادة إتاحة للإيجار')
@@ -125,24 +119,24 @@ describe('ownerActionMatrix', () => {
     })
 
     it('DRAFT -> edit, submit, delete', () => {
-      const actions = buildBusOwnerActions('DRAFT', 'BUS_SALE')
+      const actions = buildBusOwnerActions('DRAFT', 'SALE')
       expect(ids(actions)).toEqual(['edit', 'submit', 'delete'])
     })
 
     it('SOLD and SUSPENDED -> delete only', () => {
-      expect(ids(buildBusOwnerActions('SOLD', 'BUS_SALE'))).toEqual(['delete'])
-      expect(ids(buildBusOwnerActions('SUSPENDED', 'BUS_SALE'))).toEqual(['delete'])
+      expect(ids(buildBusOwnerActions('SOLD', 'SALE'))).toEqual(['delete'])
+      expect(ids(buildBusOwnerActions('SUSPENDED', 'SALE'))).toEqual(['delete'])
     })
   })
 
   describe('buildEquipmentOwnerActions', () => {
-    it('ACTIVE + EQUIPMENT_SALE -> edit, markSold, archive, delete', () => {
-      const actions = buildEquipmentOwnerActions('ACTIVE', 'EQUIPMENT_SALE')
+    it('ACTIVE + SALE -> edit, markSold, archive, delete', () => {
+      const actions = buildEquipmentOwnerActions('ACTIVE', 'SALE')
       expect(ids(actions)).toEqual(['edit', 'markSold', 'archive', 'delete'])
     })
 
-    it('ACTIVE + EQUIPMENT_RENT -> edit, markRented, pause, delete', () => {
-      const actions = buildEquipmentOwnerActions('ACTIVE', 'EQUIPMENT_RENT')
+    it('ACTIVE + RENTAL -> edit, markRented, pause, delete', () => {
+      const actions = buildEquipmentOwnerActions('ACTIVE', 'RENTAL')
       expect(ids(actions)).toEqual(['edit', 'markRented', 'pause', 'delete'])
       const markRented = actions.find((a) => a.id === 'markRented')!
       expect(markRented.label).toBe('تعليم كمؤجر')
@@ -152,12 +146,12 @@ describe('ownerActionMatrix', () => {
       )
     })
 
-    it('ACTIVE + EQUIPMENT_WANTED -> edit, archive, delete', () => {
-      const actions = buildEquipmentOwnerActions('ACTIVE', 'EQUIPMENT_WANTED')
+    it('ACTIVE + WANTED -> edit, archive, delete', () => {
+      const actions = buildEquipmentOwnerActions('ACTIVE', 'WANTED')
       expect(ids(actions)).toEqual(['edit', 'archive', 'delete'])
     })
 
-    it('ACTIVE + undefined or unknown equipmentListingType -> safe fallback edit, archive, delete (no markSold)', () => {
+    it('ACTIVE + undefined or unknown dealType -> safe fallback edit, archive, delete (no markSold)', () => {
       expect(ids(buildEquipmentOwnerActions('ACTIVE', undefined))).toEqual([
         'edit',
         'archive',
@@ -167,20 +161,20 @@ describe('ownerActionMatrix', () => {
         ids(
           buildEquipmentOwnerActions(
             'ACTIVE',
-            'SOMETHING_ELSE' as unknown as EquipmentListingType
+            'SOMETHING_ELSE'
           )
         )
       ).toEqual(['edit', 'archive', 'delete'])
     })
 
     it('ARCHIVED -> edit, restore (استعادة), delete', () => {
-      const actions = buildEquipmentOwnerActions('ARCHIVED', 'EQUIPMENT_SALE')
+      const actions = buildEquipmentOwnerActions('ARCHIVED', 'SALE')
       expect(ids(actions)).toEqual(['edit', 'restore', 'delete'])
       expect(actions.find((a) => a.id === 'restore')?.label).toBe('استعادة')
     })
 
     it('RENTED -> edit, restore (إعادة إتاحة للإيجار), delete', () => {
-      const actions = buildEquipmentOwnerActions('RENTED', 'EQUIPMENT_RENT')
+      const actions = buildEquipmentOwnerActions('RENTED', 'RENTAL')
       expect(ids(actions)).toEqual(['edit', 'restore', 'delete'])
       const restore = actions.find((a) => a.id === 'restore')!
       expect(restore.label).toBe('إعادة إتاحة للإيجار')
@@ -190,13 +184,13 @@ describe('ownerActionMatrix', () => {
     })
 
     it('DRAFT -> edit, submit, delete', () => {
-      const actions = buildEquipmentOwnerActions('DRAFT', 'EQUIPMENT_SALE')
+      const actions = buildEquipmentOwnerActions('DRAFT', 'SALE')
       expect(ids(actions)).toEqual(['edit', 'submit', 'delete'])
     })
 
     it('SOLD and SUSPENDED -> delete only', () => {
-      expect(ids(buildEquipmentOwnerActions('SOLD', 'EQUIPMENT_SALE'))).toEqual(['delete'])
-      expect(ids(buildEquipmentOwnerActions('SUSPENDED', 'EQUIPMENT_SALE'))).toEqual(['delete'])
+      expect(ids(buildEquipmentOwnerActions('SOLD', 'SALE'))).toEqual(['delete'])
+      expect(ids(buildEquipmentOwnerActions('SUSPENDED', 'SALE'))).toEqual(['delete'])
     })
   })
 })

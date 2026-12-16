@@ -56,7 +56,7 @@ describe('Edit Forms WhatsApp Preservation (Spec 4)', () => {
       id: 'eq-999',
       title: 'حفار كوماتسو 2022',
       equipmentType: 'EXCAVATOR',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       price: 25000,
       governorateId: 1,
       wilayaId: 10,

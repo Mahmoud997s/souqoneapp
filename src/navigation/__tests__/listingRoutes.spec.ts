@@ -3,6 +3,7 @@ import {
   buildListingShareUrl,
   detailRoute,
   editRoute,
+  hrefToPath,
   loginRoute,
   postEntryRoute,
   startEdit,
@@ -49,26 +50,33 @@ describe('listingRoutes', () => {
   })
 
   it.each([
-    ['LISTING', '101', '/cars/101', '/cars/new', 'https://souqoneom.com/s/car/101'],
-    ['car', '101', '/cars/101', '/cars/new', 'https://souqoneom.com/s/car/101'],
-    ['BUS_LISTING', '202', '/buses/202', '/buses/edit/202', 'https://souqoneom.com/s/bus/202'],
-    ['bus', '202', '/buses/202', '/buses/edit/202', 'https://souqoneom.com/s/bus/202'],
-    ['EQUIPMENT_LISTING', '303', '/equipment/303', '/equipment/edit/303', 'https://souqoneom.com/s/equipment/303'],
-    ['equipment', '303', '/equipment/303', '/equipment/edit/303', 'https://souqoneom.com/s/equipment/303'],
-    ['OPERATOR_LISTING', '404', '/equipment/operators/404', '/equipment/operators/edit/404', 'https://souqoneom.com/s/operator/404'],
-    ['operator', '404', '/equipment/operators/404', '/equipment/operators/edit/404', 'https://souqoneom.com/s/operator/404'],
-    ['SPARE_PART', '505', '/parts/505', '/parts/new', 'https://souqoneom.com/s/part/505'],
-    ['part', '505', '/parts/505', '/parts/new', 'https://souqoneom.com/s/part/505'],
-    ['CAR_SERVICE', '606', '/services/606', '/services/new', 'https://souqoneom.com/s/service/606'],
-    ['service', '606', '/services/606', '/services/new', 'https://souqoneom.com/s/service/606'],
+    ['LISTING', '101', { pathname: '/cars/[id]', params: { id: '101' } }, '/cars/new', 'https://souqoneom.com/s/car/101'],
+    ['car', '101', { pathname: '/cars/[id]', params: { id: '101' } }, '/cars/new', 'https://souqoneom.com/s/car/101'],
+    ['BUS_LISTING', '202', { pathname: '/buses/[id]', params: { id: '202' } }, { pathname: '/buses/edit/[id]', params: { id: '202' } }, 'https://souqoneom.com/s/bus/202'],
+    ['bus', '202', { pathname: '/buses/[id]', params: { id: '202' } }, { pathname: '/buses/edit/[id]', params: { id: '202' } }, 'https://souqoneom.com/s/bus/202'],
+    ['EQUIPMENT_LISTING', '303', { pathname: '/equipment/[id]', params: { id: '303' } }, { pathname: '/equipment/edit/[id]', params: { id: '303' } }, 'https://souqoneom.com/s/equipment/303'],
+    ['equipment', '303', { pathname: '/equipment/[id]', params: { id: '303' } }, { pathname: '/equipment/edit/[id]', params: { id: '303' } }, 'https://souqoneom.com/s/equipment/303'],
+    ['OPERATOR_LISTING', '404', { pathname: '/equipment/operators/[id]', params: { id: '404' } }, { pathname: '/equipment/operators/edit/[id]', params: { id: '404' } }, 'https://souqoneom.com/s/operator/404'],
+    ['operator', '404', { pathname: '/equipment/operators/[id]', params: { id: '404' } }, { pathname: '/equipment/operators/edit/[id]', params: { id: '404' } }, 'https://souqoneom.com/s/operator/404'],
+    ['SPARE_PART', '505', { pathname: '/parts/[id]', params: { id: '505' } }, '/parts/new', 'https://souqoneom.com/s/part/505'],
+    ['part', '505', { pathname: '/parts/[id]', params: { id: '505' } }, '/parts/new', 'https://souqoneom.com/s/part/505'],
+    ['CAR_SERVICE', '606', { pathname: '/services/[id]', params: { id: '606' } }, '/services/new', 'https://souqoneom.com/s/service/606'],
+    ['service', '606', { pathname: '/services/[id]', params: { id: '606' } }, '/services/new', 'https://souqoneom.com/s/service/606'],
   ])(
-    'maps %s (%s) to detailRoute=%s, editRoute=%s, shareUrl=%s',
+    'maps %s (%s) to detailRoute, editRoute, shareUrl=%s',
     (entityType, id, expectedDetail, expectedEdit, expectedShare) => {
-      expect(detailRoute(entityType, id)).toBe(expectedDetail)
-      expect(editRoute(entityType, id)).toBe(expectedEdit)
+      expect(detailRoute(entityType, id)).toEqual(expectedDetail)
+      expect(editRoute(entityType, id)).toEqual(expectedEdit)
       expect(buildListingShareUrl(entityType, id)).toBe(expectedShare)
     }
   )
+
+  it('hrefToPath derives the string path from typed Href objects without duplicating the route table', () => {
+    expect(hrefToPath(detailRoute('LISTING', '101'))).toBe('/cars/101')
+    expect(hrefToPath(detailRoute('BUS_LISTING', '202'))).toBe('/buses/202')
+    expect(hrefToPath(detailRoute('OPERATOR_LISTING', '404'))).toBe('/equipment/operators/404')
+    expect(hrefToPath(editRoute('EQUIPMENT_LISTING', '303'))).toBe('/equipment/edit/303')
+  })
 
   it('returns canonical postEntryRoute and loginRoute', () => {
     expect(postEntryRoute()).toBe('/(modals)/post-category')
@@ -81,7 +89,7 @@ describe('listingRoutes', () => {
     const carRoute = startEdit('LISTING', {
       id: 'car-1',
       title: 'Camry',
-      listingType: 'SALE',
+      dealType: 'SALE',
       price: 5000,
     })
     expect(carRoute).toBe('/cars/new')
@@ -112,14 +120,14 @@ describe('listingRoutes', () => {
     expect(useServiceWizardStore.getState().formData.editListingId).toBe('srv-1')
     expect(useServiceWizardStore.getState().formData.providerName).toBe('Al Noor Garage')
 
-    expect(startEdit('BUS_LISTING', { id: 'bus-1' })).toBe('/buses/edit/bus-1')
-    expect(startEdit('EQUIPMENT_LISTING', { id: 'eq-1' })).toBe('/equipment/edit/eq-1')
-    expect(startEdit('OPERATOR_LISTING', { id: 'op-1' })).toBe('/equipment/operators/edit/op-1')
+    expect(startEdit('BUS_LISTING', { id: 'bus-1' })).toEqual({ pathname: '/buses/edit/[id]', params: { id: 'bus-1' } })
+    expect(startEdit('EQUIPMENT_LISTING', { id: 'eq-1' })).toEqual({ pathname: '/equipment/edit/[id]', params: { id: 'eq-1' } })
+    expect(startEdit('OPERATOR_LISTING', { id: 'op-1' })).toEqual({ pathname: '/equipment/operators/edit/[id]', params: { id: 'op-1' } })
   })
 
   it('useListingNavigation fetches item when omitted in editListing and handles errors cleanly', async () => {
     ;(listingsApi.getById as jest.Mock).mockResolvedValueOnce({
-      data: { id: 'car-99', title: 'Fetched Car', listingType: 'SALE' },
+      data: { id: 'car-99', title: 'Fetched Car', dealType: 'SALE' },
     })
     ;(partsApi.getById as jest.Mock).mockRejectedValueOnce(new Error('network'))
     ;(servicesApi.getById as jest.Mock).mockResolvedValueOnce({
@@ -159,7 +167,7 @@ describe('listingRoutes', () => {
     act(() => {
       result.current.openListing('BUS_LISTING', 'b-1')
     })
-    expect(mockPush).toHaveBeenCalledWith('/buses/b-1')
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/buses/[id]', params: { id: 'b-1' } })
 
     await act(async () => {
       useAuthStore.setState({ isLoggedIn: false })

@@ -16,7 +16,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
   const baseFormData: CarFormData = {
     title: 'تويوتا كامري 2022',
     description: 'سيارة بحالة ممتازة وخالية من الحوادث',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'USED',
     year: '2022',
     price: '7500',
@@ -108,7 +108,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
     it('allows WANTED listing without images', () => {
       const wantedData: CarFormData = {
         ...baseFormData,
-        listingType: 'WANTED',
+        dealType: 'WANTED',
         images: [],
         existingImages: [],
       }
@@ -120,7 +120,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
     it('builds correct SALE payload with numeric conversions and trimmed fields', () => {
       const payload = buildCarListingPayload(baseFormData, ['https://cdn.souqone.com/car1.jpg'])
       expect(payload.title).toBe('تويوتا كامري 2022')
-      expect(payload.listingType).toBe('SALE')
+      expect(payload.dealType).toBe('SALE')
       expect(payload.price).toBe(7500)
       expect(payload.mileage).toBe(45000)
       expect(payload.year).toBe(2022)
@@ -133,7 +133,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
     it('builds correct RENTAL payload setting price to 0 and preserving rental terms', () => {
       const rentalData: CarFormData = {
         ...baseFormData,
-        listingType: 'RENTAL',
+        dealType: 'RENTAL',
         dailyPrice: '25',
         monthlyPrice: '600',
         withDriver: true,
@@ -145,7 +145,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
         insuranceIncluded: true,
       }
       const payload = buildCarListingPayload(rentalData, ['https://cdn.souqone.com/car1.jpg'])
-      expect(payload.listingType).toBe('RENTAL')
+      expect(payload.dealType).toBe('RENTAL')
       expect(payload.price).toBe(0)
       expect(payload.dailyPrice).toBe(25)
       expect(payload.monthlyPrice).toBe(600)

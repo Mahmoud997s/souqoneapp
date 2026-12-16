@@ -22,23 +22,23 @@ const seller = { id: 'u1', username: 'seller_one', isVerified: true }
 const apiImages = [{ id: 'i0', url: 'https://img.test/0.jpg', order: 0 }]
 
 const carRow = {
-  id: 'c1', title: '', price: 4100, currency: 'OMR', listingType: 'SALE', condition: 'USED',
+  id: 'c1', title: '', price: 4100, currency: 'OMR', dealType: 'SALE', condition: 'USED',
   make: 'Nissan', model: 'Patrol', year: 2021, mileage: 54000, transmission: 'AUTOMATIC',
   status: 'SOLD', governorateRef: muscat, images: apiImages, seller,
 }
 const busRow = {
-  id: 'b1', title: '', price: 15000, currency: 'OMR', busListingType: 'BUS_SALE', condition: 'NEW',
+  id: 'b1', title: '', price: 15000, currency: 'OMR', dealType: 'SALE', condition: 'NEW',
   make: 'Hino', model: 'Liesse', year: 2020, mileage: 5000, capacity: 45, busType: 'COASTER',
   transmission: 'MANUAL', status: 'ARCHIVED', governorateRef: muscat, images: apiImages, user: seller,
 }
 const equipmentRentRow = {
-  id: 'e1', title: '', price: 0, dailyPrice: 60, currency: 'OMR', listingType: 'EQUIPMENT_RENT',
+  id: 'e1', title: '', price: 0, dailyPrice: 60, currency: 'OMR', dealType: 'RENTAL',
   equipmentType: 'EXCAVATOR', condition: 'GOOD', make: 'Komatsu', model: 'PC200', year: 2019,
   hoursUsed: 5200, withOperator: true, status: 'SUSPENDED', governorateRef: muscat,
   images: apiImages, user: seller,
 }
 const equipmentSaleRow = {
-  ...equipmentRentRow, id: 'e2', price: 25000, dailyPrice: null, listingType: 'EQUIPMENT_SALE',
+  ...equipmentRentRow, id: 'e2', price: 25000, dailyPrice: null, dealType: 'SALE',
   condition: 'LIKE_NEW', status: 'ACTIVE',
 }
 

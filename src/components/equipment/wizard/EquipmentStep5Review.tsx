@@ -20,17 +20,17 @@ import { formatNumberWestern, parsePriceAmount } from '../../../utils/numberForm
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { CardSystem } from '../../../constants/cardSystem'
+import { getDealTypeLabel } from '../../../constants/options/dealType'
 import {
   getEquipmentTypeLabel,
-  getEquipmentListingTypeLabel,
   getEquipmentConditionLabel,
 } from '../../../utils/equipment-mappers'
 import { EquipmentStep5Props } from '../../../types/equipmentForm.types'
 
 export function EquipmentStep5Review({ formData, onEditStep }: EquipmentStep5Props) {
-  const isSale = formData.listingType === 'EQUIPMENT_SALE'
-  const isRent = formData.listingType === 'EQUIPMENT_RENT'
-  const isWanted = formData.listingType === 'EQUIPMENT_WANTED'
+  const isSale = formData.dealType === 'SALE'
+  const isRent = formData.dealType === 'RENTAL'
+  const isWanted = formData.dealType === 'WANTED'
 
   const locationText =
     formData.governorate && formData.city
@@ -95,7 +95,7 @@ export function EquipmentStep5Review({ formData, onEditStep }: EquipmentStep5Pro
                   isWanted && s.badgeTxtWanted,
                 ]}
               >
-                {getEquipmentListingTypeLabel(formData.listingType)}
+                {getDealTypeLabel(formData.dealType)}
               </Text>
             </View>
           </View>

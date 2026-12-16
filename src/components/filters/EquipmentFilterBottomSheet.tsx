@@ -7,12 +7,12 @@ import { FilterSection } from '../ui/FilterSection'
 import { DropdownSelector } from '../ui/DropdownSelector'
 import { RangeSlider } from '../ui/RangeSlider'
 import { NestedSearchableList, SelectOption } from '../ui/NestedSearchableList'
-import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from '../../constants/equipment'
+import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../constants/equipment'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
 export interface EquipmentFilterState {
-  listingType?: string
+  dealType?: string
   governorateId?: number
   governorate?: string
   wilayaId?: number
@@ -51,11 +51,13 @@ export const EQUIPMENT_SORT_OPTIONS = [
   { id: 'views_desc', label: 'الأكثر مشاهدة', value: 'views_desc' },
 ]
 
-export const LISTING_TYPE_OPTIONS = [
+export const EQUIPMENT_DEAL_FILTER_OPTIONS = [
   { id: 'all', label: 'الكل', value: undefined },
-  { id: 'EQUIPMENT_SALE', label: 'للبيع', value: 'EQUIPMENT_SALE' },
-  { id: 'EQUIPMENT_RENT', label: 'للإيجار', value: 'EQUIPMENT_RENT' },
-  { id: 'EQUIPMENT_WANTED', label: 'مطلوب', value: 'EQUIPMENT_WANTED' },
+  ...EQUIPMENT_DEAL_TYPES.map((t) => ({
+    id: t.key,
+    label: t.label,
+    value: t.key,
+  })),
 ]
 
 // Uses exact values accepted by backend Prisma ItemCondition enum:
@@ -87,7 +89,7 @@ export function EquipmentFilterBottomSheet({
 }: EquipmentFilterBottomSheetProps) {
   const [filters, setFilters] = useState<EquipmentFilterState>({ ...initialFilters })
   const [activeSelector, setActiveSelector] = useState<
-    'sort' | 'listingType' | 'category' | 'gov' | 'city' | 'condition' | 'hours' | null
+    'sort' | 'dealType' | 'category' | 'gov' | 'city' | 'condition' | 'hours' | null
   >(null)
   const [showMore, setShowMore] = useState(false)
   const [sliderResetKey, setSliderResetKey] = useState(0)
@@ -145,8 +147,8 @@ export function EquipmentFilterBottomSheet({
         (c) => c.key === filters.equipmentType || c.key === filters.categoryId
       )
     : undefined
-  const currentListingType = filters.listingType
-    ? LISTING_TYPE_OPTIONS.find((t) => t.value === filters.listingType)
+  const currentDealType = filters.dealType
+    ? EQUIPMENT_DEAL_FILTER_OPTIONS.find((t) => t.value === filters.dealType)
     : undefined
   const currentSort = filters.sortBy
     ? EQUIPMENT_SORT_OPTIONS.find((s) => s.value === filters.sortBy)
@@ -179,19 +181,19 @@ export function EquipmentFilterBottomSheet({
         hideSearch
       />
     )
-  } else if (activeSelector === 'listingType') {
+  } else if (activeSelector === 'dealType') {
     title = 'نوع الإعلان'
-    const listingTypeData: SelectOption[] = LISTING_TYPE_OPTIONS.map((t) => ({
+    const dealTypeData: SelectOption[] = EQUIPMENT_DEAL_FILTER_OPTIONS.map((t) => ({
       id: t.id,
       label: t.label,
     }))
     nestedContent = (
       <NestedSearchableList
-        data={listingTypeData}
-        selectedValue={currentListingType?.id || 'all'}
+        data={dealTypeData}
+        selectedValue={currentDealType?.id || 'all'}
         onSelect={(opt) => {
-          const matched = LISTING_TYPE_OPTIONS.find((t) => t.id === opt?.id)
-          updateFilters({ listingType: matched?.value })
+          const matched = EQUIPMENT_DEAL_FILTER_OPTIONS.find((t) => t.id === opt?.id)
+          updateFilters({ dealType: matched?.value })
           setActiveSelector(null)
         }}
         hideSearch
@@ -329,9 +331,9 @@ export function EquipmentFilterBottomSheet({
         <View style={s.row}>
           <View style={s.col}>
             <DropdownSelector
-              value={currentListingType?.label}
+              value={currentDealType?.label}
               placeholder="نوع الإعلان"
-              onPress={() => setActiveSelector('listingType')}
+              onPress={() => setActiveSelector('dealType')}
             />
           </View>
           <View style={s.col}>

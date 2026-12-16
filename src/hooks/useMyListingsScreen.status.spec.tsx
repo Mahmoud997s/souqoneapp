@@ -7,6 +7,7 @@ import { busesApi } from '../api/buses'
 import { equipmentApi } from '../api/equipment'
 import { toastService } from '../store/toastStore'
 import { useAuthStore } from '../store/authStore'
+import { makeAuthUser } from '../__tests__/helpers/typedFixtures'
 import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
 import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
@@ -102,11 +103,11 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       },
     })
     useAuthStore.setState({
-      user: {
+      user: makeAuthUser({
         id: 'u-1',
         username: 'owner',
         phone: '+96891234567',
-      } as unknown as User,
+      }),
       isLoggedIn: true,
     })
   })
@@ -131,77 +132,77 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         name: 'car ACTIVE/SALE',
         entityType: 'car',
         rawStatus: 'ACTIVE',
-        raw: { listingType: 'SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['تعليم كمباع', 'أرشفة'],
       },
       {
         name: 'car ACTIVE/RENTAL',
         entityType: 'car',
         rawStatus: 'ACTIVE',
-        raw: { listingType: 'RENTAL' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['إيقاف مؤقت'],
       },
       {
         name: 'car ACTIVE/WANTED',
         entityType: 'car',
         rawStatus: 'ACTIVE',
-        raw: { listingType: 'WANTED' },
+        raw: { dealType: 'WANTED' },
         expectedTexts: ['إيقاف البحث'],
       },
       {
         name: 'car ARCHIVED',
         entityType: 'car',
         rawStatus: 'ARCHIVED',
-        raw: { listingType: 'SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['استعادة'],
       },
       {
-        name: 'bus ACTIVE/BUS_RENT',
+        name: 'bus ACTIVE/RENTAL',
         entityType: 'bus',
         rawStatus: 'ACTIVE',
-        raw: { busListingType: 'BUS_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['تعليم كمؤجر', 'إيقاف مؤقت'],
       },
       {
         name: 'bus RENTED',
         entityType: 'bus',
         rawStatus: 'RENTED',
-        raw: { busListingType: 'BUS_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['إعادة إتاحة للإيجار'],
       },
       {
-        name: 'bus ACTIVE/BUS_SALE',
+        name: 'bus ACTIVE/SALE',
         entityType: 'bus',
         rawStatus: 'ACTIVE',
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['تعليم كمباع', 'أرشفة'],
       },
       {
-        name: 'equipment ACTIVE/EQUIPMENT_RENT',
+        name: 'equipment ACTIVE/RENTAL',
         entityType: 'equipment',
         rawStatus: 'ACTIVE',
-        raw: { equipmentListingType: 'EQUIPMENT_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['تعليم كمؤجر', 'إيقاف مؤقت'],
       },
       {
         name: 'equipment RENTED',
         entityType: 'equipment',
         rawStatus: 'RENTED',
-        raw: { equipmentListingType: 'EQUIPMENT_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['إعادة إتاحة للإيجار'],
       },
       {
         name: 'equipment ARCHIVED',
         entityType: 'equipment',
         rawStatus: 'ARCHIVED',
-        raw: { equipmentListingType: 'EQUIPMENT_SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['استعادة'],
       },
       {
         name: 'equipment DRAFT',
         entityType: 'equipment',
         rawStatus: 'DRAFT',
-        raw: { equipmentListingType: 'EQUIPMENT_SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['نشر'],
       },
     ]
@@ -248,7 +249,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'car',
         rawStatus: 'ACTIVE',
         version: 5,
-        raw: { listingType: 'SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)
@@ -288,7 +289,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'RENTED',
         version: 6,
-        raw: { busListingType: 'BUS_RENT' },
+        raw: { dealType: 'RENTAL' },
       })
 
       result.current.handleStatusChange(item)
@@ -326,7 +327,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'equipment',
         rawStatus: 'ACTIVE',
         version: 3,
-        raw: { equipmentListingType: 'EQUIPMENT_RENT' },
+        raw: { dealType: 'RENTAL' },
       })
 
       result.current.handleStatusChange(item)
@@ -358,11 +359,11 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
 
     it('missing phone on restore/submit -> calls promptProfilePhoneRequired and makes NO API call', async () => {
       useAuthStore.setState({
-        user: {
+        user: makeAuthUser({
           id: 'u-no-phone',
           username: 'owner',
           phone: '',
-        } as unknown as User,
+        }),
       })
 
       const { result } = await renderHook(() => useMyListingsScreen(), {
@@ -374,7 +375,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ARCHIVED',
         version: 2,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)
@@ -400,7 +401,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         version: 1,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)
@@ -433,7 +434,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         version: 1,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       rendered.result.current.handleStatusChange(item)
@@ -466,7 +467,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         version: 1,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)

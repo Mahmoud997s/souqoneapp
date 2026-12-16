@@ -18,6 +18,8 @@ export interface UnifiedCardItem {
   images: string[]
   imageCount?: number
   category?: string
+  dealType?: string
+  hasContract?: boolean
   listingType?: string
   /**
    * The condition code as the server sends it (NEW, USED, ...). Each card turns it into its

@@ -12,7 +12,7 @@ import { CarFormData } from '../../types/carForm.types'
  * data loss bug present in the legacy edit handler.
  */
 export function carListingToFormData(raw: CarDetailApi): CarFormData {
-  const isRental = raw.listingType === 'RENTAL'
+  const isRental = raw.dealType === 'RENTAL'
 
   const existingImages = Array.isArray(raw.images)
     ? raw.images.map((img) => ({
@@ -27,7 +27,7 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     // 1. Basic Content
     title: raw.title ?? '',
     description: raw.description ?? '',
-    listingType: raw.listingType ?? '',
+    dealType: raw.dealType ?? '',
     condition: raw.condition ?? '',
 
     // 2. Specifications (strings in form, numbers/null in API)
@@ -48,7 +48,7 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     currency: raw.currency || 'OMR',
     isPriceNegotiable: Boolean(raw.isPriceNegotiable),
 
-    // 3. Rental fields (populated only when listingType === 'RENTAL', otherwise wizard defaults)
+    // 3. Rental fields (populated only when dealType === 'RENTAL', otherwise wizard defaults)
     dailyPrice: isRental && raw.dailyPrice != null ? String(raw.dailyPrice) : '',
     monthlyPrice: isRental && raw.monthlyPrice != null ? String(raw.monthlyPrice) : '',
     withDriver: isRental ? Boolean(raw.withDriver) : false,

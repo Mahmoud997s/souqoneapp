@@ -11,14 +11,14 @@ const mockVm: BaseDetailViewModel = {
   status: 'ACTIVE',
   title: 'لكزس LX600 VIP 2023',
   description: 'سيارة ممتازة بحالة الوكالة',
-  listingType: 'SALE',
+  dealType: 'SALE',
   price: {
     amount: 48000,
     formattedAmount: '48,000',
     currency: 'OMR',
     fullPriceLabel: '48,000 ر.ع',
     isNegotiable: true,
-    listingType: 'SALE',
+    dealType: 'SALE',
   },
   images: [],
   location: {
@@ -67,7 +67,7 @@ describe('useShareListing & shareConfig', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as any)
+    shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction })
   })
 
   afterEach(() => {

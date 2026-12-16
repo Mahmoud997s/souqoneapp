@@ -20,7 +20,8 @@ jest.mock('expo-image', () => {
 })
 
 const baseMockData: BusWizardData = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'MINI_BUS',
   make: 'Toyota',
   model: 'Coaster',
@@ -152,10 +153,10 @@ describe('BusStep6Review', () => {
     expect(mockOnEditStep).toHaveBeenCalledWith(5)
   })
 
-  it('renders conditional pricing for BUS_RENT branch', async () => {
+  it('renders conditional pricing for RENTAL branch', async () => {
     const rentData: BusWizardData = {
       ...baseMockData,
-      busListingType: 'BUS_RENT',
+      dealType: 'RENTAL',
       dailyPrice: '60',
       monthlyPrice: '1200',
       withDriver: true,
@@ -172,10 +173,11 @@ describe('BusStep6Review', () => {
     expect(screen.queryByTestId('contract-pricing-box')).toBeNull()
   })
 
-  it('renders conditional pricing for BUS_SALE_WITH_CONTRACT branch', async () => {
+  it('renders conditional pricing for SALE with contract branch', async () => {
     const contractData: BusWizardData = {
       ...baseMockData,
-      busListingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
+      hasContract: true,
       price: '22000',
       contractType: 'SCHOOL',
       contractClient: 'مدرسة التفوق الخاصة',

@@ -8,7 +8,7 @@ import {
   TRANSMISSION_TYPES,
   CONDITIONS,
   FUEL_TYPES,
-  LISTING_TYPES,
+  CAR_DEAL_TYPE_OPTIONS,
   SORT_OPTIONS,
 } from '../../constants/filters';
 import { useBrands, useCarModels, useCarTrims } from '../../hooks/useCars';
@@ -40,7 +40,7 @@ export function FilterBottomSheet({
   resultsCount,
 }: FilterBottomSheetProps) {
   const [filters, setFilters] = useState<FilterState>({ ...initialFilters });
-  const [activeSelector, setActiveSelector] = useState<'make' | 'model' | 'trim' | 'gov' | 'city' | 'listingType' | 'condition' | 'transmission' | 'bodyType' | 'fuelType' | 'sort' | null>(null);
+  const [activeSelector, setActiveSelector] = useState<'make' | 'model' | 'trim' | 'gov' | 'city' | 'dealType' | 'condition' | 'transmission' | 'bodyType' | 'fuelType' | 'sort' | null>(null);
   const [showMore, setShowMore] = useState(false);
   const { governorates, wilayas } = useFilterLocations(filters.governorateId, visible);
 
@@ -121,7 +121,7 @@ export function FilterBottomSheet({
   const govData = governorates.map(g => ({ id: String(g.id), label: g.nameAr }));
   const cityData = wilayas.map(c => ({ id: String(c.id), label: c.nameAr }));
   
-  const listingTypeData = LISTING_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
+  const dealTypeData = CAR_DEAL_TYPE_OPTIONS.map(t => ({ id: t.value, label: t.labelAr }));
   const conditionData = CONDITIONS.map(c => ({ id: c.value, label: c.labelAr }));
   const transmissionData = TRANSMISSION_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
   const bodyTypeData = BODY_TYPES.map(b => ({ id: b.value, label: b.labelAr }));
@@ -211,13 +211,13 @@ export function FilterBottomSheet({
         placeholder="ابحث عن ولاية..."
       />
     );
-  } else if (activeSelector === 'listingType') {
+  } else if (activeSelector === 'dealType') {
     title = "نوع الإعلان";
     nestedContent = (
       <NestedSearchableList
-        data={listingTypeData}
-        selectedValue={filters.listingType}
-        onSelect={(opt) => { updateFilter('listingType', opt?.id); setActiveSelector(null); }}
+        data={dealTypeData}
+        selectedValue={filters.dealType}
+        onSelect={(opt) => { updateFilter('dealType', opt?.id); setActiveSelector(null); }}
         hideSearch
       />
     );
@@ -393,9 +393,9 @@ export function FilterBottomSheet({
 
           <FilterSection title="نوع الإعلان">
             <DropdownSelector
-              value={LISTING_TYPES.find(t => t.value === filters.listingType)?.labelAr}
+              value={CAR_DEAL_TYPE_OPTIONS.find(t => t.value === filters.dealType)?.labelAr}
               placeholder="الكل"
-              onPress={() => setActiveSelector('listingType')}
+              onPress={() => setActiveSelector('dealType')}
             />
           </FilterSection>
 

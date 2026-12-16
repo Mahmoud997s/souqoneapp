@@ -44,6 +44,7 @@ import { buildBusPayload } from '../../src/utils/busPayload'
 import { logWarn } from '../../src/utils/safeLog'
 import { reconcileEditSectionImages } from '../../src/utils/reconcileEditSectionImages'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -257,10 +258,9 @@ export default function NewBusListingScreen() {
             }
 
             const uploadData = new FormData()
-            uploadData.append('file', filePayload as unknown as Blob)
+            appendFilePart(uploadData, 'file', filePayload)
             const res = await uploadsApi.single(uploadData)
-            const resData = res.data as { url?: string; path?: string } | undefined
-            const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+            const url = res.data?.url ?? null
             completedLocal += 1
             setUploadProgress({ done: completedLocal, total: localCount })
             return { finalUrl: url, isNew: Boolean(url) }
@@ -362,10 +362,9 @@ export default function NewBusListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: async (res: any) => {
+        onSuccess: async (res) => {
           submitLockRef.current = false
-          const rawId = res?.data?.id ?? res?.id
-          const targetId = rawId ? String(rawId) : ''
+          const targetId = res.data?.id ? String(res.data.id) : ''
           let imagesSuccess = true
           if (targetId && newImageUrls.length > 0) {
             try {

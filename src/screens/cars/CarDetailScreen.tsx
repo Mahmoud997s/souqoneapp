@@ -36,6 +36,7 @@ import { toastService } from '../../store/toastStore'
 import { resolveOwnerActionSuccessToastTitle } from '../../utils/listing-detail/ownerActionToast'
 
 // Hooks & Utilities
+import { getDealTypeLabel } from '../../constants/options/dealType'
 import { useCarDetail } from '../../hooks/listing-detail/useCarDetail'
 import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
@@ -95,14 +96,14 @@ const DUMMY_VM: CarDetailViewModel = {
   status: 'ACTIVE',
   title: '',
   description: '',
-  listingType: 'SALE',
+  dealType: 'SALE',
   price: {
     amount: 0,
     formattedAmount: '0',
     currency: 'ر.ع',
     fullPriceLabel: '0 ر.ع',
     isNegotiable: false,
-    listingType: 'SALE',
+    dealType: 'SALE',
   },
   images: [],
   location: { fullLocationText: '', hasCoordinates: false },
@@ -211,7 +212,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
   }
 
   const handleProfilePress = (sellerId: string) => {
-    router.push(`/profile/${sellerId}` as any)
+    router.push({ pathname: '/profile/[userId]', params: { userId: sellerId } })
   }
 
   const handleSupportPress = () => {
@@ -371,13 +372,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
         <Animated.View entering={getEnteringAnimation(1)}>
           <ListingHeaderBlock
             title={vm.title}
-            kindLabel={
-              vm.listingType === 'SALE'
-                ? 'للبيع'
-                : vm.listingType === 'RENTAL'
-                ? 'للإيجار'
-                : 'مطلوب للشراء'
-            }
+            kindLabel={getDealTypeLabel(vm.dealType)}
             conditionLabel={vm.conditionLabel}
             price={vm.price}
             locationText={vm.location.fullLocationText}
@@ -460,7 +455,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
               <TouchableOpacity
                 key={car.id}
                 style={s.similarCard}
-                onPress={() => router.push(`/cars/${car.id}` as any)}
+                onPress={() => router.push({ pathname: '/cars/[id]', params: { id: car.id } })}
                 activeOpacity={0.8}
               >
                 <View style={s.similarCardImagePlaceholder}>

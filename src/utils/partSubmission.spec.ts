@@ -1,62 +1,11 @@
 import { PartFormData, defaultPartFormData } from '../store/partWizardStore'
-import { Part } from '../types/listing.types'
+import { buildPartListingPayload } from './parts/partWizardSubmitHelpers'
 
-/**
- * Pure function mirroring handleSubmit payload construction from app/parts/new.tsx
- */
-export function buildPartSubmitPayload(
-  formData: PartFormData,
-  finalImageUrls: string[] = []
-): Partial<Part> {
-  const payload: any = {
-    title: formData.title.trim(),
-    description: formData.description.trim(),
-    partCategory: formData.partCategory!,
-    condition: formData.condition!,
-    partNumber: formData.partNumber ? formData.partNumber.trim() : undefined,
-    compatibleMakes:
-      formData.compatibleMakes && formData.compatibleMakes.length > 0
-        ? formData.compatibleMakes
-        : undefined,
-    compatibleModels:
-      formData.compatibleModels && formData.compatibleModels.length > 0
-        ? formData.compatibleModels
-        : undefined,
-    yearFrom: formData.yearFrom != null ? Number(formData.yearFrom) : undefined,
-    yearTo: formData.yearTo != null ? Number(formData.yearTo) : undefined,
-    isOriginal: formData.isOriginal != null ? formData.isOriginal : undefined,
-    price: formData.price != null ? Number(formData.price) : 0,
-    currency: formData.currency || 'OMR',
-    isPriceNegotiable: Boolean(formData.isPriceNegotiable),
-    governorateId:
-      formData.governorateId != null ? Number(formData.governorateId) : undefined,
-    wilayaId: formData.wilayaId != null ? Number(formData.wilayaId) : undefined,
-    latitude: formData.latitude != null ? formData.latitude : undefined,
-    longitude: formData.longitude != null ? formData.longitude : undefined,
-    whatsappEnabled: formData.whatsappEnabled,
-    hasWarranty: formData.hasWarranty,
-    warrantyDuration:
-      formData.hasWarranty && formData.warrantyDuration
-        ? formData.warrantyDuration
-        : undefined,
-    quantity: formData.quantity || undefined,
-    compatibleVehicleTypes:
-      formData.compatibleVehicleTypes && formData.compatibleVehicleTypes.length > 0
-        ? formData.compatibleVehicleTypes
-        : undefined,
-
-    ...(formData.editMode
-      ? {}
-      : { images: finalImageUrls.length > 0 ? finalImageUrls : undefined }),
-  }
-
-  return payload
-}
-
-describe('buildPartSubmitPayload', () => {
+describe('buildPartListingPayload', () => {
   it('correctly constructs CreatePartDto payload with numbers and trims strings', () => {
     const formData: PartFormData = {
       ...defaultPartFormData,
+      dealType: 'WANTED',
       title: '  محرك لكزس 430  ',
       description: '  محرك نظيف وارد اليابان  ',
       partCategory: 'ENGINE',
@@ -82,7 +31,8 @@ describe('buildPartSubmitPayload', () => {
     }
 
     const images = ['https://cdn.example.com/p1.jpg', 'https://cdn.example.com/p2.jpg']
-    const payload = buildPartSubmitPayload(formData, images)
+    const payload = buildPartListingPayload(formData, images)
+    expect(payload.dealType).toBe('WANTED')
 
     expect(payload.title).toBe('محرك لكزس 430')
     expect(payload.description).toBe('محرك نظيف وارد اليابان')
@@ -110,7 +60,7 @@ describe('buildPartSubmitPayload', () => {
       editListingId: 'part-999',
     }
 
-    const payload = buildPartSubmitPayload(formData, ['https://cdn.example.com/p1.jpg'])
+    const payload = buildPartListingPayload(formData, ['https://cdn.example.com/p1.jpg'])
     expect(payload.images).toBeUndefined()
   })
 
@@ -125,7 +75,7 @@ describe('buildPartSubmitPayload', () => {
       warrantyDuration: 'ONE_MONTH', // should be ignored
     }
 
-    const payload = buildPartSubmitPayload(formData)
+    const payload = buildPartListingPayload(formData)
     expect(payload.warrantyDuration).toBeUndefined()
     expect(payload.hasWarranty).toBe(false)
   })
@@ -143,7 +93,7 @@ describe('buildPartSubmitPayload', () => {
       whatsappEnabled: false,
     }
 
-    const payload = buildPartSubmitPayload(formData)
+    const payload = buildPartListingPayload(formData)
     expect(payload.partNumber).toBeUndefined()
     expect(payload.compatibleMakes).toBeUndefined()
     expect(payload.compatibleModels).toBeUndefined()

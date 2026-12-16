@@ -5,7 +5,8 @@
 export interface BusesQueryContract {
   [key: string]: unknown;
   search?: string;
-  busListingType?: string;
+  dealType?: string;
+  hasContract?: string | boolean;
   busType?: string;
   make?: string;
   governorateId?: string;
@@ -32,7 +33,8 @@ export interface BusesQueryContract {
 
 export const BUSES_QUERY_ALLOW_LIST = [
   'search',
-  'busListingType',
+  'dealType',
+  'hasContract',
   'busType',
   'make',
   'governorateId',

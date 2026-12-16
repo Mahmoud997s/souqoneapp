@@ -94,7 +94,7 @@ const rows: Record<string, { card: 'car' | 'bus' | 'equipment' | 'part' | 'servi
     card: 'car',
     row: {
       id: 'c1', title: 'تويوتا لاندكروزر', description: '', price: 12500, currency: 'OMR',
-      listingType: 'SALE', condition: 'USED', governorateRef: muscat, wilayaRef: seeb, isPremium: true,
+      dealType: 'SALE', condition: 'USED', governorateRef: muscat, wilayaRef: seeb, isPremium: true,
       seller, images: apiImages(3), createdAt: '2026-12-01T10:00:00Z', make: 'Toyota',
       model: 'Land Cruiser', year: 2021, mileage: 64000, transmission: 'AUTOMATIC', isPriceNegotiable: true,
       status: 'ACTIVE',
@@ -103,7 +103,7 @@ const rows: Record<string, { card: 'car' | 'bus' | 'equipment' | 'part' | 'servi
   carRentalWithDriver: {
     card: 'car',
     row: {
-      id: 'c2', title: 'هيونداي إلنترا', price: 0, dailyPrice: 12, currency: 'OMR', listingType: 'RENTAL',
+      id: 'c2', title: 'هيونداي إلنترا', price: 0, dailyPrice: 12, currency: 'OMR', dealType: 'RENTAL',
       condition: 'used', governorate: 'OM_MUS', city: 'مطرح', isPremium: false, seller: sellerNoPhoto,
       images: apiImages(1), createdAt: '2026-12-07T10:00:00Z', make: 'Hyundai', model: 'Elantra',
       year: 2022, mileage: 30000, transmission: 'AUTOMATIC', withDriver: true,
@@ -112,7 +112,7 @@ const rows: Record<string, { card: 'car' | 'bus' | 'equipment' | 'part' | 'servi
   busSaleWithContractNoPhoto: {
     card: 'bus',
     row: {
-      id: 'b2', title: 'باص مع عقد', busListingType: 'BUS_SALE_WITH_CONTRACT', busType: 'LARGE_BUS',
+      id: 'b2', title: 'باص مع عقد', dealType: 'SALE', hasContract: true, busType: 'LARGE_BUS',
       price: 18000, currency: 'OMR', condition: 'USED', year: 2019, mileage: 210000, capacity: 50,
       model: 'Coaster', governorate: 'مسقط', user: seller, images: [], createdAt: '2026-12-05T10:00:00Z',
     },
@@ -120,7 +120,7 @@ const rows: Record<string, { card: 'car' | 'bus' | 'equipment' | 'part' | 'servi
   equipRentWithOperator: {
     card: 'equipment',
     row: {
-      id: 'e1', title: '', listingType: 'EQUIPMENT_RENT', equipmentType: 'EXCAVATOR', make: 'CAT',
+      id: 'e1', title: '', dealType: 'RENTAL', equipmentType: 'EXCAVATOR', make: 'CAT',
       model: '320', year: 2018, hoursUsed: 5400, price: 0, dailyPrice: 95, currency: 'OMR',
       condition: 'USED', withOperator: true, isPremium: false, governorateRef: muscat, wilayaRef: seeb,
       user: seller, images: apiImages(2), createdAt: '2026-12-05T10:00:00Z',
@@ -164,15 +164,15 @@ function element(card: string, row: Row, mode: Mode): React.ReactElement {
   }
   switch (card) {
     case 'car':
-      return <CarCard {...props} item={mapListingToCard(row as never)} />
+      return <CarCard {...props} item={mapListingToCard(row)} />
     case 'bus':
-      return <BusCard {...props} item={mapBusToCard(row as never)} />
+      return <BusCard {...props} item={mapBusToCard(row)} />
     case 'equipment':
-      return <EquipCard {...props} item={mapEquipmentToCard(row as never)} />
+      return <EquipCard {...props} item={mapEquipmentToCard(row)} />
     case 'part':
-      return <PartCard {...props} item={mapPartToCard(row as never)} />
+      return <PartCard {...props} item={mapPartToCard(row)} />
     default:
-      return <ServiceCard {...props} item={mapServiceToCard(row as never)} />
+      return <ServiceCard {...props} item={mapServiceToCard(row)} />
   }
 }
 

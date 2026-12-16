@@ -19,7 +19,7 @@ import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav';
 import { OMAN_LOCATIONS } from '../../src/constants/locations';
 import { useFilterLocations } from '../../src/hooks/useFilterLocations';
 import { EQUIPMENT_TYPES } from '../../src/utils/equipment-mappers';
-import { EQUIPMENT_CONDITIONS } from '../../src/constants/equipment';
+import { EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../src/constants/equipment';
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization';
 import {
   buildEquipmentQueryParams,
@@ -60,11 +60,7 @@ import { Radius } from '../../src/constants/radius';
 
 type FilterState = EquipmentFilterState;
 
-const LISTING_TYPES = [
-  { id: 'EQUIPMENT_SALE', label: 'للبيع' },
-  { id: 'EQUIPMENT_RENT', label: 'للإيجار' },
-  { id: 'EQUIPMENT_WANTED', label: 'مطلوب' },
-];
+const EQUIPMENT_BROWSE_TABS = EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label }));
 
 const DROPDOWN_FILTERS: Array<{
   id: EquipmentDropdownKind;
@@ -100,7 +96,7 @@ export default function EquipmentBrowseScreen() {
   const insets = useSafeAreaInsets();
   const glassSupport = useGlassSupport();
   const { scrollHandler } = useScrollAwareNav();
-  const searchParams = useLocalSearchParams<{ type?: string; equipmentType?: string }>();
+  const searchParams = useLocalSearchParams<{ type?: string; dealType?: string; equipmentType?: string }>();
 
   const listRef = useRef<FlatList<UnifiedCardItem>>(null);
   // Search & Filter State
@@ -114,15 +110,13 @@ export default function EquipmentBrowseScreen() {
     if (t === 'used') {
       initialFilters.condition = 'USED';
       initialFilters.conditionId = 'USED';
-      initialFilters.listingType = 'EQUIPMENT_SALE';
     } else if (t === 'new') {
       initialFilters.condition = 'NEW';
       initialFilters.conditionId = 'NEW';
-      initialFilters.listingType = 'EQUIPMENT_SALE';
-    } else if (t === 'rental' || t === 'rent') {
-      initialFilters.listingType = 'EQUIPMENT_RENT';
-    } else if (t === 'sale') {
-      initialFilters.listingType = 'EQUIPMENT_SALE';
+    }
+    const dt = searchParams.dealType?.toUpperCase();
+    if (dt === 'SALE' || dt === 'RENTAL' || dt === 'WANTED') {
+      initialFilters.dealType = dt;
     }
     
     return initialFilters;
@@ -131,7 +125,7 @@ export default function EquipmentBrowseScreen() {
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
     setFilters((prev) => mergeEquipmentRouteParams(prev, searchParams as Record<string, string | undefined>));
-  }, [searchParams.type, searchParams.equipmentType]);
+  }, [searchParams.type, searchParams.dealType, searchParams.equipmentType]);
   
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<EquipmentDropdownKind | null>(null);
@@ -478,15 +472,15 @@ export default function EquipmentBrowseScreen() {
 
       <CollapsibleSubHeader>
         <ListingTabs
-          tabs={LISTING_TYPES}
-          activeTabId={filters.listingType || ''}
+          tabs={EQUIPMENT_BROWSE_TABS}
+          activeTabId={filters.dealType || ''}
           onChangeTab={(id) => {
-            if (id === filters.listingType) {
+            if (id === filters.dealType) {
                const newFilters = { ...filters };
-               delete newFilters.listingType;
+               delete newFilters.dealType;
                setFilters(newFilters);
             } else {
-               setFilters({ ...filters, listingType: id as string });
+               setFilters({ ...filters, dealType: id });
             }
           }}
           glassSupport={glassSupport}

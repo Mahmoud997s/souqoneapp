@@ -1,7 +1,7 @@
-import { BusListingType } from '../../types/bus.types'
+import { DealType } from '../../constants/options/dealType'
 
 export interface BusContractEstimateInput {
-  busListingType: BusListingType
+  dealType: DealType | string
   price?: number            // سعر البيع
   monthlyIncome: number     // > 0
   durationMonths?: number   // مدة العقد الأصلية (احتياطي)
@@ -27,7 +27,7 @@ const AVERAGE_DAYS_PER_MONTH = 30.4375
  * Rules:
  * - Deterministic: `now` is a mandatory parameter (no internal `new Date()`).
  * - Price-dependent metrics (recoveryPercent, annualYieldPercent, paybackMonths)
- *   are ONLY computed for sale types (BUS_SALE, BUS_SALE_WITH_CONTRACT) with price > 0.
+ *   are ONLY computed for sale types (SALE) with price > 0.
  *   For rentals, price <= 0, or non-sale listings, they return null.
  * - Remaining months: computed from `expiryIso` relative to `now`.
  *   If <= 0 days remaining, returns 0. If > 0 days but < 1 month, returns 1.
@@ -93,8 +93,7 @@ export function computeBusContractEstimate(
   }
 
   // 3. Price-dependent metrics
-  const isSaleType =
-    input.busListingType === 'BUS_SALE' || input.busListingType === 'BUS_SALE_WITH_CONTRACT'
+  const isSaleType = input.dealType === 'SALE'
   const hasValidPrice =
     typeof input.price === 'number' && Number.isFinite(input.price) && input.price > 0
 

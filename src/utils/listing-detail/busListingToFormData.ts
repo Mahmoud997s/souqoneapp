@@ -5,7 +5,7 @@ import type { BusWizardData } from '../../store/busWizardStore'
  * Maps a raw BusDetailApi entity into BusWizardData format for editing in the bus wizard.
  * Preserves all specifications, rental, contract, location, and existing images.
  */
-export function busListingToFormData(raw: BusDetailApi | any): Partial<BusWizardData> {
+export function busListingToFormData(raw: BusDetailApi | null | undefined): Partial<BusWizardData> {
   if (!raw) return {}
 
   let contractExpiryFormatted: string | null = null
@@ -16,10 +16,11 @@ export function busListingToFormData(raw: BusDetailApi | any): Partial<BusWizard
         : new Date(raw.contractExpiry).toISOString().split('T')[0]
   }
 
-  const existingImages = (raw.images || []).map((img: any) => ({
-    id: img.id,
-    url: img.url || img,
-  }))
+  const existingImages = (raw.images || []).map((img: { id?: string; url?: string } | string) =>
+    typeof img === 'string'
+      ? { url: img }
+      : { id: img.id, url: img.url || '' }
+  )
 
   const governorateNameAr =
     raw.governorateRef?.nameAr ??
@@ -34,7 +35,8 @@ export function busListingToFormData(raw: BusDetailApi | any): Partial<BusWizard
     ''
 
   return {
-    busListingType: raw.busListingType || '',
+    dealType: raw.dealType || '',
+    hasContract: raw.dealType === 'SALE' && Boolean(raw.hasContract),
     busType: raw.busType || '',
     make: raw.make || '',
     model: raw.model || '',

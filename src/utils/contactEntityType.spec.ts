@@ -15,7 +15,7 @@ describe('resolveContactEntityType', () => {
 
   it('resolves equipment category to EQUIPMENT_LISTING or OPERATOR_LISTING', () => {
     expect(resolveContactEntityType('equipment')).toBe('EQUIPMENT_LISTING')
-    expect(resolveContactEntityType('equipment', { listingType: 'EQUIPMENT_SALE' })).toBe('EQUIPMENT_LISTING')
+    expect(resolveContactEntityType('equipment', { dealType: 'SALE' })).toBe('EQUIPMENT_LISTING')
     expect(resolveContactEntityType('equipment', { listingType: 'OPERATOR' })).toBe('OPERATOR_LISTING')
   })
 

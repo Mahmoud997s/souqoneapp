@@ -1,4 +1,5 @@
 import React from 'react'
+import { AxiosError } from 'axios'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
 import { PartDetailScreen } from '../PartDetailScreen'
 import { toastService } from '../../../store/toastStore'
@@ -155,7 +156,7 @@ function makeSamplePartVm(overrides?: Partial<PartDetailViewModel>): PartDetailV
     status: 'ACTIVE',
     title: 'سفايف تويوتا كامري أصلية',
     description: 'سفايف جديدة ممتازة بحالة الوكالة',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'NEW',
     conditionLabel: 'جديد',
     partCategory: 'BRAKES',
@@ -182,7 +183,7 @@ function makeSamplePartVm(overrides?: Partial<PartDetailViewModel>): PartDetailV
       currency: 'ر.ع',
       fullPriceLabel: '45 ر.ع',
       isNegotiable: true,
-      listingType: 'SALE',
+      dealType: 'SALE',
     },
     images: [
       { id: 'img-1', url: 'https://cdn.example.com/part1.jpg', order: 0, isPrimary: true },
@@ -240,7 +241,7 @@ describe('PartDetailScreen', () => {
         price: 45,
         images: [],
         createdAt: '2026-10-27T00:00:00Z',
-      } as unknown as Part,
+      },
       refetch: jest.fn(),
       error: null,
       errorKind: 'unknown',
@@ -290,7 +291,7 @@ describe('PartDetailScreen', () => {
       mockPartDetailResult.state = 'error'
       mockPartDetailResult.vm = undefined
       mockPartDetailResult.errorKind = 'offline'
-      mockPartDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as any
+      mockPartDetailResult.error = new AxiosError('Network Error', 'ERR_NETWORK')
 
       await render(<PartDetailScreen id="part-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()

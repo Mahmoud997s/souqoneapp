@@ -18,6 +18,7 @@ import { requestPermission, operatorAvatarPermissionAdapter } from '../../utils/
 import { getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 import { formatRtlPlaceholder } from '../../utils/wizardHelpers'
 import { buildUploadFilePayload } from '../../utils/fileUploadHelper'
+import { appendFilePart } from '../../utils/upload/appendFilePart'
 import { prepareImageForUpload } from '../../utils/imageUpload'
 
 export interface OperatorRoleStepProps {
@@ -49,7 +50,7 @@ export function OperatorRoleStep({ formData, errors, onUpdateField }: OperatorRo
         if (!filePayload) return
 
         const uploadData = new FormData()
-        uploadData.append('file', filePayload as unknown as Blob)
+        appendFilePart(uploadData, 'file', filePayload)
 
         const uploadRes = await uploadsApi.single(uploadData)
         if (uploadRes.data?.url) {

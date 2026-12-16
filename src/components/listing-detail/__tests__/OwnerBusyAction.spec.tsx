@@ -9,6 +9,9 @@ import { useOperatorOwnerActions } from '../../../hooks/listing-detail/useOperat
 import { busesApi } from '../../../api/buses'
 import { equipmentApi } from '../../../api/equipment'
 import { useAuthStore } from '../../../store/authStore'
+import { makeAuthUser, makeBusDetail } from '../../../__tests__/helpers/typedFixtures'
+import { mapBusDetail } from '../../../utils/listing-detail/mapBusDetail'
+import { mapOperatorDetail } from '../../../utils/listing-detail/mapOperatorDetail'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -149,13 +152,17 @@ describe('D-346 per-button busyAction pattern', () => {
           })
       )
 
-      const vm = {
-        id: 'bus-1',
-        status: 'ACTIVE',
-        busListingType: 'BUS_SALE',
-        version: 1,
-        viewCount: 5,
-      } as unknown as Parameters<typeof useBusOwnerActions>[0]
+      const vm = mapBusDetail(
+        makeBusDetail({
+          id: 'bus-1',
+          status: 'ACTIVE',
+          dealType: 'SALE',
+          hasContract: false,
+          version: 1,
+          viewCount: 5,
+        }),
+        { isAuthenticated: true }
+      )
 
       const { result } = await renderHook(() => useBusOwnerActions(vm), {
         wrapper: createWrapper(),
@@ -180,7 +187,7 @@ describe('D-346 per-button busyAction pattern', () => {
     })
 
     it('useOperatorOwnerActions sets busyAction="restore" during cancel and resets in finally', async () => {
-      useAuthStore.setState({ user: { id: 'owner-1', phone: '+96891234567' } as never })
+      useAuthStore.setState({ user: makeAuthUser({ id: 'owner-1', phone: '+96891234567' }) })
       let resolveCancel!: () => void
       ;(equipmentApi.cancelOperatorDeletionRequest as jest.Mock).mockImplementationOnce(
         () =>
@@ -189,12 +196,24 @@ describe('D-346 per-button busyAction pattern', () => {
           })
       )
 
-      const vm = {
+      const vm = mapOperatorDetail({
         id: 'op-1',
-        seller: { id: 'owner-1' },
-        pendingDeletion: { id: 'req-9' },
+        title: 'مشغل',
+        slug: 'op-1',
+        operatorType: 'OPERATOR',
+        equipmentTypes: ['EXCAVATOR'],
+        userId: 'owner-1',
+        user: { id: 'owner-1', username: 'owner', createdAt: '2026-01-01T00:00:00Z' },
+        pendingDeletionRequest: {
+          id: 'req-9',
+          status: 'PENDING',
+          createdAt: '2026-01-01T00:00:00Z',
+        },
         viewCount: 3,
-      } as unknown as Parameters<typeof useOperatorOwnerActions>[0]
+        status: 'ACTIVE',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      })
 
       const rendered = await renderHook(() => useOperatorOwnerActions(vm), {
         wrapper: createWrapper(),

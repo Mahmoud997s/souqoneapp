@@ -170,7 +170,7 @@ function makeSamplePartVm(overrides?: Partial<PartDetailViewModel>): PartDetailV
     status: 'ACTIVE',
     title: 'سفايف تويوتا كامري أصلية',
     description: 'سفايف جديدة ممتازة بحالة الوكالة',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'NEW',
     conditionLabel: 'جديد',
     partCategory: 'BRAKES',
@@ -197,7 +197,7 @@ function makeSamplePartVm(overrides?: Partial<PartDetailViewModel>): PartDetailV
       currency: 'ر.ع',
       fullPriceLabel: '45 ر.ع',
       isNegotiable: true,
-      listingType: 'SALE',
+      dealType: 'SALE',
     },
     images: [{ id: 'img-1', url: 'https://cdn.example.com/part1.jpg', order: 0, isPrimary: true }],
     location: {
@@ -331,7 +331,7 @@ describe('D-182a: Remove Duplicate Facts from Parts and Services Detail Pages', 
         <ListingHeaderBlock
           title="سفايف تويوتا"
           kindLabel="قطعة غيار"
-          price={{ amount: 45, formattedAmount: '45', currency: 'ر.ع', fullPriceLabel: '45 ر.ع', isNegotiable: false, listingType: 'SALE' }}
+          price={{ amount: 45, formattedAmount: '45', currency: 'ر.ع', fullPriceLabel: '45 ر.ع', isNegotiable: false, dealType: 'SALE' }}
           postedAtLabel="منذ يوم"
         />,
       )
@@ -346,7 +346,7 @@ describe('D-182a: Remove Duplicate Facts from Parts and Services Detail Pages', 
         <ListingHeaderBlock
           title="تويوتا كامري 2023"
           kindLabel="للبيع"
-          price={{ amount: 7500, formattedAmount: '7,500', currency: 'ر.ع', fullPriceLabel: '7,500 ر.ع', isNegotiable: true, listingType: 'SALE' }}
+          price={{ amount: 7500, formattedAmount: '7,500', currency: 'ر.ع', fullPriceLabel: '7,500 ر.ع', isNegotiable: true, dealType: 'SALE' }}
           locationText="مسقط، السيب"
           postedAtLabel="منذ ساعتين"
         />,

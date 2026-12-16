@@ -1,4 +1,5 @@
-import { EquipmentType, EquipmentListingType } from '../types/equipment.types'
+import { EquipmentType } from '../types/equipment.types'
+import { DealType, getDealTypeOptions } from './options/dealType'
 
 export interface EquipmentTypeOption {
   key: EquipmentType
@@ -6,33 +7,36 @@ export interface EquipmentTypeOption {
   icon: string
 }
 
-export interface ListingTypeOption {
-  key: EquipmentListingType
+export interface DealTypeOption {
+  key: DealType
   label: string
   desc: string
   icon: string
 }
 
-export const LISTING_TYPES: ListingTypeOption[] = [
-  {
-    key: 'EQUIPMENT_SALE',
-    label: 'معدة للبيع',
+const EQUIPMENT_DEAL_META: Record<DealType, { desc: string; icon: string }> = {
+  SALE: {
     desc: 'اعرض معدتك للبيع واستقبل عروض الشراء المباشرة',
     icon: 'tag-outline',
   },
-  {
-    key: 'EQUIPMENT_RENT',
-    label: 'معدة للإيجار',
+  RENTAL: {
     desc: 'اعرض معدتك للتأجير باليومية أو بالشهر',
     icon: 'calendar-clock',
   },
-  {
-    key: 'EQUIPMENT_WANTED',
-    label: 'مطلوب معدة',
+  WANTED: {
     desc: 'اطلب معدة للشراء أو الاستئجار لمشروعك',
     icon: 'bullhorn-outline',
   },
-]
+}
+
+export const EQUIPMENT_DEAL_TYPES: DealTypeOption[] = getDealTypeOptions('equipment').map(
+  ({ value, label }) => ({
+    key: value,
+    label,
+    desc: EQUIPMENT_DEAL_META[value].desc,
+    icon: EQUIPMENT_DEAL_META[value].icon,
+  }),
+)
 
 export const EQUIPMENT_CATEGORIES: EquipmentTypeOption[] = [
   { key: 'EXCAVATOR', label: 'حفار', icon: 'excavator' },

@@ -2,7 +2,8 @@ import { buildBusPayload } from '../../../utils/busPayload'
 import { BusWizardData } from '../../../store/busWizardStore'
 
 const baseData: BusWizardData = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'COASTER',
   make: 'Toyota',
   model: 'Coaster',
@@ -42,13 +43,14 @@ const baseData: BusWizardData = {
 }
 
 describe('buildBusPayload', () => {
-  it('builds valid payload for BUS_SALE branch', () => {
+  it('builds valid payload for SALE branch', () => {
     const payload = buildBusPayload(baseData)
 
     expect(payload).toEqual({
       title: 'حافلة تويوتا نظيفة',
       description: 'حافلة ممتازة جاهزة للعمل والاستخدام اليومي',
-      busListingType: 'BUS_SALE',
+      dealType: 'SALE',
+      hasContract: false,
       busType: 'COASTER',
       make: 'Toyota',
       model: 'Coaster',
@@ -73,10 +75,11 @@ describe('buildBusPayload', () => {
     })
   })
 
-  it('builds valid payload for BUS_RENT branch', () => {
+  it('builds valid payload for RENTAL branch', () => {
     const rentData: BusWizardData = {
       ...baseData,
-      busListingType: 'BUS_RENT',
+      dealType: 'RENTAL',
+      hasContract: false,
       price: '',
       dailyPrice: '50',
       monthlyPrice: '1000',
@@ -85,17 +88,20 @@ describe('buildBusPayload', () => {
 
     const payload = buildBusPayload(rentData)
 
-    expect(payload.busListingType).toBe('BUS_RENT')
+    expect(payload.dealType).toBe('RENTAL')
+    expect(payload.hasContract).toBe(false)
+    expect('busListingType' in payload).toBe(false)
     expect(payload.dailyPrice).toBe(50)
     expect(payload.monthlyPrice).toBe(1000)
     expect(payload.withDriver).toBe(true)
     expect(payload.price).toBeUndefined()
   })
 
-  it('builds valid payload for BUS_SALE_WITH_CONTRACT branch', () => {
+  it('builds valid payload for SALE with hasContract=true branch', () => {
     const contractData: BusWizardData = {
       ...baseData,
-      busListingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
+      hasContract: true,
       price: '25000',
       isPriceNegotiable: false,
       contractType: 'SCHOOL',
@@ -107,7 +113,9 @@ describe('buildBusPayload', () => {
 
     const payload = buildBusPayload(contractData)
 
-    expect(payload.busListingType).toBe('BUS_SALE_WITH_CONTRACT')
+    expect(payload.dealType).toBe('SALE')
+    expect(payload.hasContract).toBe(true)
+    expect('busListingType' in payload).toBe(false)
     expect(payload.price).toBe(25000)
     expect(payload.isPriceNegotiable).toBe(false)
     expect(payload.contractType).toBe('SCHOOL')

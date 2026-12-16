@@ -14,7 +14,7 @@ export interface DepartmentTabConfig {
   icon?: string;
   iconOutline?: string;
   family?: IconFamily;
-  route?: string;
+  route?: Href;
   isPost?: boolean;
   requireAuth?: boolean;
   badgeCount?: number;
@@ -57,7 +57,9 @@ export function useDepartmentBottomBar({
       const cleanPath = pathname.split('?')[0].replace(/\/+$/, '');
       const match = customTabs.find((t) => {
         if (!t.route) return false;
-        const tabPath = t.route.split('?')[0].replace(/\/+$/, '');
+        const tabPath = typeof t.route === 'string'
+          ? t.route.split('?')[0].replace(/\/+$/, '')
+          : String(t.route.pathname).replace(/\/+$/, '');
         return tabPath === cleanPath;
       });
       if (match) return match.id;
@@ -133,18 +135,26 @@ export function useDepartmentBottomBar({
     }
   }, [isLoggedIn, onPost, postRoute, set, category, router]);
 
+  const CATEGORY_HOME_ROUTES: Record<string, Href> = {
+    cars: '/cars',
+    buses: '/buses',
+    equipment: '/equipment',
+    parts: '/parts',
+    services: '/services',
+  };
+
   const handleHomeNavigation = useCallback(
-    (customRoute?: string) => {
+    (customRoute?: Href) => {
       setActiveTab('home');
       if (onHomePress) {
         onHomePress();
         return;
       }
-      const targetRoute = customRoute || (category ? `/${category}` : '');
+      const targetRoute = customRoute || CATEGORY_HOME_ROUTES[category];
       const cleanPathname = (pathname || '').split('?')[0].replace(/\/+$/, '');
-      const cleanTarget = targetRoute.split('?')[0].replace(/\/+$/, '');
+      const cleanTarget = typeof targetRoute === 'string' ? targetRoute.split('?')[0].replace(/\/+$/, '') : '';
       if (targetRoute && cleanPathname !== cleanTarget) {
-        router.replace(targetRoute as Href);
+        router.replace(targetRoute);
       }
     },
     [category, onHomePress, pathname, router]

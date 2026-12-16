@@ -63,7 +63,8 @@ describe('useBusDetail', () => {
     slug: 'bus-toyota-coaster-123',
     title: 'تويوتا كوستر 2022',
     description: 'حافلة ممتازة للبيع مع عقد تشغيل',
-    busListingType: 'BUS_SALE_WITH_CONTRACT',
+    dealType: 'SALE',
+    hasContract: true,
     busType: 'COASTER',
     make: 'Toyota',
     model: 'Coaster',
@@ -141,7 +142,7 @@ describe('useBusDetail', () => {
 
   it('returns ready state with contract visible when user is logged in', async () => {
     useAuthStore.setState({
-      user: { id: 'u1', username: 'testuser' } as any,
+      user: { id: 'u1', username: 'testuser', email: 'test@example.com', role: 'USER', isVerified: false, createdAt: '2026-01-01T00:00:00Z' },
       isLoggedIn: true,
       isGuest: false,
     })

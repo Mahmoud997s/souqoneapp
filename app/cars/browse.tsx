@@ -9,6 +9,7 @@ import {
   Modal,
   FlatList,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, {
@@ -29,8 +30,11 @@ import {
   SORT_OPTIONS,
   PRICE_RANGES,
   YEARS,
-  LISTING_TYPES,
+  CarsDropdownFilterId,
 } from '../../src/constants/browseFilters';
+import { CAR_DEAL_TYPE_OPTIONS } from '../../src/constants/filters';
+
+const CAR_DEAL_TABS = CAR_DEAL_TYPE_OPTIONS.map((t) => ({ id: t.value, label: t.labelAr }));
 import { BROWSE_BODY_TYPES } from '../../src/constants/cars';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { useFilterLocations } from '../../src/hooks/useFilterLocations';
@@ -83,6 +87,7 @@ export default function CarsBrowseScreen() {
   const { scrollHandler } = useScrollAwareNav();
 
   const searchParams = useLocalSearchParams<{
+    dealType?: string;
     type?: string;
     condition?: string;
     featured?: string;
@@ -112,6 +117,7 @@ export default function CarsBrowseScreen() {
       setSearchQuery(decodeSearchParam(searchParams.search));
     }
   }, [
+    searchParams.dealType,
     searchParams.type,
     searchParams.condition,
     searchParams.featured,
@@ -162,7 +168,7 @@ export default function CarsBrowseScreen() {
     return countCarsActiveFilters(filters, selectedBrandId);
   }, [selectedBrandId, filters]);
 
-  const quickFilterItems: QuickFilterItem[] = DROPDOWN_FILTERS.map(qf => {
+  const quickFilterItems: QuickFilterItem<CarsDropdownFilterId>[] = DROPDOWN_FILTERS.map(qf => {
     let isActive = false;
     let displayLabel = qf.label;
 
@@ -202,7 +208,7 @@ export default function CarsBrowseScreen() {
     return {
       id: qf.id,
       label: displayLabel,
-      icon: qf.icon as any,
+      icon: qf.icon,
       isActive
     };
   });
@@ -400,27 +406,27 @@ export default function CarsBrowseScreen() {
 
       <CollapsibleSubHeader>
         <ListingTabs 
-          tabs={LISTING_TYPES}
-          activeTabId={filters.listingType}
+          tabs={CAR_DEAL_TABS}
+          activeTabId={filters.dealType}
           onChangeTab={(id) => {
-            if (id === filters.listingType) {
+            if (id === filters.dealType) {
               const newFilters = { ...filters };
-              delete newFilters.listingType;
+              delete newFilters.dealType;
               setFilters(newFilters);
             } else {
-              setFilters({ ...filters, listingType: id });
+              setFilters({ ...filters, dealType: id });
             }
           }}
           onClearTab={() => {
             const newFilters = { ...filters };
-            delete newFilters.listingType;
+            delete newFilters.dealType;
             setFilters(newFilters);
           }}
           glassSupport={glassSupport}
         />
         <QuickFilters 
           filters={quickFilterItems}
-          onFilterPress={(id) => setActiveDropdown(id as any)}
+          onFilterPress={(id) => setActiveDropdown(id)}
           onClearFilter={handleClearQuickFilter}
         />
       </CollapsibleSubHeader>

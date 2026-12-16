@@ -6,26 +6,26 @@ import { Spacing } from '../../constants/spacing';
 import { FilterGlassTokens, SoftTactileTokens, QuickChipTokens } from '../../constants/filterGlassTokens';
 import { PhysicalHorizontalTrack } from './PhysicalHorizontalTrack';
 
-export interface QuickFilterItem {
-  id: string;
+export interface QuickFilterItem<TId extends string = string> {
+  id: TId;
   label: string;
   icon?: keyof typeof Ionicons.glyphMap;
   isActive?: boolean;
 }
 
-export interface QuickFiltersProps {
-  filters: QuickFilterItem[];
-  onFilterPress: (id: string) => void;
-  onClearFilter: (id: string) => void;
+export interface QuickFiltersProps<TId extends string = string> {
+  filters: QuickFilterItem<TId>[];
+  onFilterPress: (id: TId) => void;
+  onClearFilter: (id: TId) => void;
 }
 
-interface QuickFilterChipProps {
-  item: QuickFilterItem;
-  onFilterPress: (id: string) => void;
-  onClearFilter: (id: string) => void;
+interface QuickFilterChipProps<TId extends string = string> {
+  item: QuickFilterItem<TId>;
+  onFilterPress: (id: TId) => void;
+  onClearFilter: (id: TId) => void;
 }
 
-function QuickFilterChip({ item, onFilterPress, onClearFilter }: QuickFilterChipProps) {
+function QuickFilterChip<TId extends string = string>({ item, onFilterPress, onClearFilter }: QuickFilterChipProps<TId>) {
   const isActive = Boolean(item.isActive);
   const [isPressed, setIsPressed] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -99,7 +99,7 @@ function QuickFilterChip({ item, onFilterPress, onClearFilter }: QuickFilterChip
   );
 }
 
-export function QuickFilters({ filters, onFilterPress, onClearFilter }: QuickFiltersProps) {
+export function QuickFilters<TId extends string = string>({ filters, onFilterPress, onClearFilter }: QuickFiltersProps<TId>) {
   if (!filters || filters.length === 0) return null;
 
   return (

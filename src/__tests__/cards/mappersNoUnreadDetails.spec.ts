@@ -17,7 +17,7 @@ const rows = {
     id: 'p1', title: 'فرامل', price: 35, partCategory: 'BRAKES', partNumber: 'BR-1',
     compatibleMakes: ['Toyota'], compatibleModels: ['Camry'], yearFrom: 2015, yearTo: 2020,
   },
-  bus: { id: 'b1', title: 'حافلة', price: 9000, busListingType: 'BUS_SALE', busType: 'COASTER', capacity: 30, year: 2018, mileage: 120000, make: 'Toyota' },
+  bus: { id: 'b1', title: 'حافلة', price: 9000, dealType: 'SALE', busType: 'COASTER', capacity: 30, year: 2018, mileage: 120000, make: 'Toyota' },
   equipment: {
     id: 'e1', title: 'حفار', price: 20000, equipmentType: 'EXCAVATOR', make: 'CAT', model: '320', year: 2017,
     hoursUsed: 5000, capacity: '20 طن', power: '150 حصان', weight: '22 طن',

@@ -243,7 +243,7 @@ describe('Parts Edit Detail Retry & State Handling (D-236)', () => {
     await render(<EditListingLoader />)
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/buses/edit/bus-777')
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-777' } })
     })
   })
 

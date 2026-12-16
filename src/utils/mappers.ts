@@ -143,7 +143,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
   const rawPrice  = parsePriceAmount(item.price)
   const dailyPrice = parsePriceAmount(item.dailyPrice)
   const monthlyPrice = parsePriceAmount(item.monthlyPrice)
-  const isRental  = item.listingType === 'RENTAL'
+  const isRental  = item.dealType === 'RENTAL'
 
   let price: number | undefined
   let priceText: string | undefined
@@ -171,7 +171,7 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     images: extractCardImages(item),
     imageCount: extractImageCount(item),
     condition: item.condition?.toUpperCase(),
-    listingType: (item.listingType || item.type)?.toUpperCase(),
+    dealType: item.dealType,
     withDriver: item.withDriver === true,
     isPremium: item.isPremium ?? false,
     ...resolveSellerFields(item),
@@ -277,7 +277,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     compatibleVehicleTypes: item.compatibleVehicleTypes,
     status: item.status,
     category: 'parts',
-    listingType: (item.listingType || item.type)?.toUpperCase(),
+    dealType: item.dealType,
     whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
@@ -286,7 +286,7 @@ export function mapPartToCard(item: any): UnifiedCardItem {
 
 // ── Buses ────────────────────────────────────────────────────────────────────
 export function mapBusToCard(item: any): UnifiedCardItem {
-  const isRent = item.busListingType === 'BUS_RENT'
+  const isRent = item.dealType === 'RENTAL'
   
   let price = parsePriceAmount(item.price)
   let priceText: string | undefined
@@ -315,7 +315,8 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     governorate: formatLocation(item),
     images: extractCardImages(item),
     imageCount: extractImageCount(item),
-    listingType: (item.busListingType || item.listingType || item.type)?.toUpperCase(),
+    dealType: item.dealType,
+    hasContract: Boolean(item.hasContract),
     withDriver: item.withDriver === true,
     ...resolveSellerFields(item),
     // Specs and status the card shows; the card never reads them from `raw`.
@@ -341,8 +342,8 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
   const rawPrice = parsePriceAmount(item.price)
   const dailyPrice = parsePriceAmount(item.dailyPrice)
   const monthlyPrice = parsePriceAmount(item.monthlyPrice)
-  const isRental = item.listingType === 'EQUIPMENT_RENT' || item.listingType === 'RENTAL'
-  const isWanted = item.listingType === 'EQUIPMENT_WANTED' || item.listingType === 'WANTED'
+  const isRental = item.dealType === 'RENTAL'
+  const isWanted = item.dealType === 'WANTED'
 
   let price: number | undefined
   let priceText: string | undefined
@@ -396,7 +397,7 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     contactEntityType: 'EQUIPMENT_LISTING',
     condition: item.condition,
     category: 'equipment',
-    listingType: (item.listingType || item.type)?.toUpperCase(),
+    dealType: item.dealType,
     // Equipment names the flag `withOperator`; the cards read `withDriver`.
     withDriver: item.withOperator === true,
     whatsappEnabled: item.whatsappEnabled === true,

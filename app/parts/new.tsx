@@ -34,6 +34,7 @@ import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { partsApi } from '../../src/api/parts'
 import { carsApi, CarBrand } from '../../src/api/cars'
 import { usePartWizardStore, PartFormData } from '../../src/store/partWizardStore'
+import { buildPartListingPayload } from '../../src/utils/parts/partWizardSubmitHelpers'
 import { usePartFormLogic } from '../../src/hooks/usePartFormLogic'
 import { validateStep } from '../../src/hooks/usePartValidation'
 
@@ -51,6 +52,7 @@ import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
 import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'
 import { useWizardExitGuard, useEditDirtyBaseline } from '../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulPartData } from '../../src/components/ui/DraftResumePrompt'
+import type { PartMutationPayload } from '../../src/api/parts'
 
 const TOTAL_STEPS = 6
 
@@ -85,7 +87,7 @@ export default function NewPartListingScreen() {
   }, [])
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => partsApi.create(data),
+    mutationFn: (data: PartMutationPayload) => partsApi.create(data),
   })
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => partsApi.update(id, data),
@@ -241,33 +243,7 @@ export default function NewPartListingScreen() {
     submitLockRef.current = true
 
     // 2. Prepare payload matching backend CreatePartDto
-    const payload: any = {
-      title: formData.title.trim(),
-      description: formData.description.trim(),
-      partCategory: formData.partCategory!,
-      condition: formData.condition!,
-      partNumber: formData.partNumber ? formData.partNumber.trim() : undefined,
-      compatibleMakes: formData.compatibleMakes && formData.compatibleMakes.length > 0 ? formData.compatibleMakes : undefined,
-      compatibleModels: formData.compatibleModels && formData.compatibleModels.length > 0 ? formData.compatibleModels : undefined,
-      yearFrom: formData.yearFrom != null ? Number(formData.yearFrom) : undefined,
-      yearTo: formData.yearTo != null ? Number(formData.yearTo) : undefined,
-      isOriginal: formData.isOriginal != null ? formData.isOriginal : undefined,
-      price: formData.price != null ? Number(formData.price) : 0,
-      currency: formData.currency || 'OMR',
-      isPriceNegotiable: Boolean(formData.isPriceNegotiable),
-      governorateId: formData.governorateId != null ? Number(formData.governorateId) : undefined,
-      wilayaId: formData.wilayaId != null ? Number(formData.wilayaId) : undefined,
-      latitude: formData.latitude != null ? formData.latitude : undefined,
-      longitude: formData.longitude != null ? formData.longitude : undefined,
-      whatsappEnabled: formData.whatsappEnabled === true,
-      hasWarranty: formData.hasWarranty,
-      warrantyDuration: formData.hasWarranty && formData.warrantyDuration ? formData.warrantyDuration : undefined,
-      quantity: formData.quantity || undefined,
-      compatibleVehicleTypes:
-        formData.compatibleVehicleTypes && formData.compatibleVehicleTypes.length > 0
-          ? formData.compatibleVehicleTypes
-          : undefined,
-    }
+    const payload = buildPartListingPayload(formData)
 
     // 3. Submit Mutation First (Decision d5: Listing saved first, then images reconciled)
     if (formData.editMode && formData.editListingId) {
@@ -337,10 +313,9 @@ export default function NewPartListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: async (res: any) => {
+        onSuccess: async (res) => {
           submitLockRef.current = false
-          const partId = res?.data?.id ?? res?.id
-          const targetId = partId ? String(partId) : ''
+          const targetId = res.data?.id ? String(res.data.id) : ''
 
           if (targetId) {
             imageReconciliation.setListingSaved(true, targetId)
@@ -541,12 +516,12 @@ export default function NewPartListingScreen() {
           actions={[
             {
               icon: 'chatbubble-outline',
-              onPress: () => router.push('/(tabs)/chat' as any),
+              onPress: () => router.push('/(tabs)/chat'),
               accessibilityLabel: 'الرسائل',
             },
             {
               icon: 'notifications-outline',
-              onPress: () => router.push('/profile/notifications' as any),
+              onPress: () => router.push('/profile/notifications'),
               accessibilityLabel: 'الإشعارات',
             },
           ]}

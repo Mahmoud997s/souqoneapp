@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { View, Text, StyleSheet, Platform } from 'react-native'
+import { View, Text, StyleSheet, Platform, Switch } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
@@ -7,18 +7,13 @@ import { Spacing } from '../../../constants/spacing'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
+import { BUS_DEAL_TYPES } from '../../../constants/buses'
+import { BUS_CONTRACT_LABEL } from '../../../constants/options/dealType'
 
 export interface BusStep1Props {
   data: BusWizardData
   errors: Record<string, string>
-  onUpdateField: (field: keyof BusWizardData, value: any) => void
-}
-
-export interface BusListingTypeOption {
-  key: 'BUS_SALE' | 'BUS_SALE_WITH_CONTRACT' | 'BUS_RENT'
-  label: string
-  icon: keyof typeof MaterialCommunityIcons.glyphMap
-  desc: string
+  onUpdateField: <K extends keyof BusWizardData>(field: K, value: BusWizardData[K]) => void
 }
 
 export interface BusTypeOption {
@@ -27,27 +22,6 @@ export interface BusTypeOption {
   icon: keyof typeof MaterialCommunityIcons.glyphMap
   desc: string
 }
-
-export const BUS_LISTING_TYPE_OPTIONS: BusListingTypeOption[] = [
-  {
-    key: 'BUS_SALE',
-    label: 'للبيع',
-    icon: 'tag-outline',
-    desc: 'بيع حافلة نقدياً أو بالتقسيط',
-  },
-  {
-    key: 'BUS_SALE_WITH_CONTRACT',
-    label: 'بيع مع عقد',
-    icon: 'file-document-outline',
-    desc: 'بيع حافلة سارية بعقد تشغيل',
-  },
-  {
-    key: 'BUS_RENT',
-    label: 'تأجير',
-    icon: 'calendar-clock-outline',
-    desc: 'تأجير يومي، شهري، أو تعاقدي',
-  },
-]
 
 export const BUS_TYPE_OPTIONS: BusTypeOption[] = [
   {
@@ -83,12 +57,12 @@ export const BUS_TYPE_OPTIONS: BusTypeOption[] = [
 ]
 
 export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Props) {
-  const listingTypeOptions = useMemo(
+  const dealTypeOptions = useMemo(
     () =>
-      BUS_LISTING_TYPE_OPTIONS.map((lt) => ({
-        value: lt.key,
+      BUS_DEAL_TYPES.map((lt) => ({
+        value: lt.id,
         label: lt.label,
-        testID: `listing-type-${lt.key}`,
+        testID: `listing-type-${lt.id}`,
       })),
     []
   )
@@ -116,18 +90,37 @@ export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Pr
         </View>
       </View>
 
-      {/* 1. Listing Type */}
+      {/* 1. Deal Type */}
       <WizardCard title="نوع الإعلان *" subtitle="حدد الغرض من الإعلان">
         <WizardSelectField
           glass
           testID="bus-listing-type-select"
-          value={data.busListingType}
+          value={data.dealType}
           placeholder="اختر نوع الإعلان"
-          options={listingTypeOptions}
-          error={errors.busListingType}
+          options={dealTypeOptions}
+          error={errors.dealType}
           errorTestID="error-bus-listing-type"
-          onSelect={(val) => onUpdateField('busListingType', val)}
+          onSelect={(val) => {
+            onUpdateField('dealType', val)
+            if (val !== 'SALE' && data.hasContract) {
+              onUpdateField('hasContract', false)
+            }
+          }}
         />
+        {data.dealType === 'SALE' ? (
+          <View style={s.contractSwitchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.introTitle}>{BUS_CONTRACT_LABEL}</Text>
+              <Text style={s.introSub}>بيع حافلة سارية بعقد تشغيل</Text>
+            </View>
+            <Switch
+              value={Boolean(data.hasContract)}
+              onValueChange={(val) => onUpdateField('hasContract', val)}
+              trackColor={{ false: Colors.slateBorder, true: Colors.primary }}
+              testID="bus-has-contract-switch"
+            />
+          </View>
+        ) : null}
       </WizardCard>
 
       {/* 2. Bus Type (Category) */}
@@ -197,7 +190,17 @@ const s = StyleSheet.create({
     marginTop: -4,
     marginBottom: 8,
   },
-  listingTypesRow: {
+  contractSwitchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.space2,
+    marginTop: Spacing.space3,
+    paddingTop: Spacing.space3,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  dealTypesRow: {
     flexDirection: 'row',
     gap: 8,
   },

@@ -8,6 +8,7 @@ import NotificationsScreen from '../../app/profile/notifications'
 import { notificationsApi } from '../api/notifications'
 import { CarCard } from '../components/cars/CarCard'
 import { BusCard } from '../components/buses/BusCard'
+import { makeUnifiedCardItem } from './helpers/typedFixtures'
 import { EquipCard } from '../components/cards/EquipCard'
 import { PartCard } from '../components/parts/PartCard'
 import BusesLandingScreen from '../../app/buses/index'
@@ -50,7 +51,7 @@ jest.mock('../hooks/useBuses', () => ({
         price: 15000,
         currency: 'OMR',
         images: ['https://example.com/bus.jpg'],
-        listingType: 'BUS_SALE',
+        dealType: 'SALE',
         condition: 'NEW',
         isPremium: true,
       },
@@ -287,7 +288,7 @@ describe('M-033: Premium badge and buses premium section gating', () => {
     description: 'وصف اختباري',
     price: 12000,
     currency: 'OMR',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'NEW',
     governorate: 'مسقط',
     city: 'السيب',
@@ -304,28 +305,49 @@ describe('M-033: Premium badge and buses premium section gating', () => {
     price: 12000,
     currency: 'OMR',
     images: ['https://example.com/item.jpg'],
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'NEW',
     isPremium: true,
   }
 
   it('CarCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<CarCard item={premiumListing as unknown as UnifiedCardItem} onPress={jest.fn()} />)
+    const premiumCard = makeUnifiedCardItem({
+      id: premiumListing.id,
+      title: premiumListing.title,
+      price: premiumListing.price,
+      dealType: premiumListing.dealType,
+      isPremium: premiumListing.isPremium,
+    })
+    const screen = await render(<CarCard item={premiumCard} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })
 
   it('BusCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<BusCard item={premiumListing as unknown as UnifiedCardItem} onPress={jest.fn()} />)
+    const premiumCard = makeUnifiedCardItem({
+      id: premiumListing.id,
+      title: premiumListing.title,
+      price: premiumListing.price,
+      dealType: premiumListing.dealType,
+      isPremium: premiumListing.isPremium,
+    })
+    const screen = await render(<BusCard item={premiumCard} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })
 
   it('EquipCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<EquipCard item={premiumListing as unknown as UnifiedCardItem} onPress={jest.fn()} />)
+    const premiumCard = makeUnifiedCardItem({
+      id: premiumListing.id,
+      title: premiumListing.title,
+      price: premiumListing.price,
+      dealType: premiumListing.dealType,
+      isPremium: premiumListing.isPremium,
+    })
+    const screen = await render(<EquipCard item={premiumCard} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })

@@ -4,7 +4,8 @@ import { useBusWizardStore, BusWizardData } from '../store/busWizardStore'
 
 const base = (): BusWizardData => ({
   ...useBusWizardStore.getState().data,
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'MINI_BUS',
   make: 'Toyota',
   model: 'Coaster',

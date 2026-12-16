@@ -3,6 +3,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { CarStep4Location } from './CarStep4Location'
 import { useCarWizardStore } from '../../../store/carWizardStore'
 import { carListingToFormData } from '../../../utils/listing-detail/carListingToFormData'
+import { makeCarDetail } from '../../../__tests__/helpers/typedFixtures'
+import type { CarDetailApi } from '../../../types/carDetailApi.types'
 import type { CarFormData } from '../../../types/carForm.types'
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }))
@@ -39,25 +41,25 @@ describe('Car wizard - WhatsApp switch', () => {
     expect(freshForm().whatsappEnabled).toBe(false)
   })
 
-  it.each(['SALE', 'RENTAL', 'WANTED'])('shows the switch (with the account-phone hint) for listingType=%s', async (listingType) => {
-    await renderStep({ ...freshForm(), listingType })
+  it.each(['SALE', 'RENTAL', 'WANTED'])('shows the switch (with the account-phone hint) for dealType=%s', async (dealType) => {
+    await renderStep({ ...freshForm(), dealType })
     expect(screen.getByTestId('whatsapp-enabled-switch')).toBeTruthy()
     expect(screen.getByText('التواصل عبر واتساب')).toBeTruthy()
     expect(screen.getByText(/يظهر زر واتساب للمشتري على رقم بروفايلك/)).toBeTruthy()
   })
 
   it('new listing: switch opens OFF', async () => {
-    await renderStep({ ...freshForm(), listingType: 'SALE' })
+    await renderStep({ ...freshForm(), dealType: 'SALE' })
     expect(screen.getByTestId('whatsapp-enabled-switch').props.value).toBe(false)
   })
 
   it('edit of a car whose WhatsApp is already enabled: switch opens ON', async () => {
-    await renderStep({ ...freshForm(), listingType: 'SALE', whatsappEnabled: true })
+    await renderStep({ ...freshForm(), dealType: 'SALE', whatsappEnabled: true })
     expect(screen.getByTestId('whatsapp-enabled-switch').props.value).toBe(true)
   })
 
   it('toggling updates only whatsappEnabled', async () => {
-    await renderStep({ ...freshForm(), listingType: 'SALE' })
+    await renderStep({ ...freshForm(), dealType: 'SALE' })
     await act(async () => {
       fireEvent(screen.getByTestId('whatsapp-enabled-switch'), 'valueChange', true)
     })
@@ -66,14 +68,14 @@ describe('Car wizard - WhatsApp switch', () => {
   })
 
   it('has no phone text inputs', async () => {
-    await renderStep({ ...freshForm(), listingType: 'SALE' })
+    await renderStep({ ...freshForm(), dealType: 'SALE' })
     expect(screen.queryByTestId('contact-phone-input')).toBeNull()
     expect(screen.queryByTestId('whatsapp-input')).toBeNull()
   })
 })
 
 describe('carListingToFormData - whatsappEnabled (edit entry from the detail screen)', () => {
-  const raw = (over: Record<string, any>) => ({ id: 'c1', listingType: 'SALE', ...over }) as any
+  const raw = (over: Partial<CarDetailApi>) => makeCarDetail({ id: 'c1', dealType: 'SALE', ...over })
 
   it.each([
     [true, true],
@@ -85,8 +87,8 @@ describe('carListingToFormData - whatsappEnabled (edit entry from the detail scr
   })
 
   it('applies to every listing type (not only rentals)', () => {
-    for (const listingType of ['SALE', 'RENTAL', 'WANTED']) {
-      expect(carListingToFormData(raw({ listingType, whatsappEnabled: true })).whatsappEnabled).toBe(true)
+    for (const dealType of ['SALE', 'RENTAL', 'WANTED']) {
+      expect(carListingToFormData(raw({ dealType, whatsappEnabled: true })).whatsappEnabled).toBe(true)
     }
   })
 })

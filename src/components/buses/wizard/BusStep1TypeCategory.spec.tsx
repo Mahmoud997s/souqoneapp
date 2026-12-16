@@ -13,7 +13,8 @@ jest.mock('@expo/vector-icons', () => ({
 }));
 
 const mockData: BusWizardData = {
-  busListingType: '',
+  dealType: '',
+  hasContract: false,
   busType: '',
   make: '',
   model: '',
@@ -72,12 +73,12 @@ describe('BusStep1TypeCategory', () => {
     expect(screen.getByText('فئة الحافلة *')).toBeTruthy();
   });
 
-  it('renders all 3 listing type options', async () => {
+  it('renders both bus dealType options (SALE and RENTAL)', async () => {
     await render(<BusStep1TypeCategory {...defaultProps} />);
     await fireEvent.press(screen.getByTestId('bus-listing-type-select'));
-    expect(screen.getByTestId('listing-type-BUS_SALE')).toBeTruthy();
-    expect(screen.getByTestId('listing-type-BUS_SALE_WITH_CONTRACT')).toBeTruthy();
-    expect(screen.getByTestId('listing-type-BUS_RENT')).toBeTruthy();
+    expect(screen.getByTestId('listing-type-SALE')).toBeTruthy();
+    expect(screen.getByTestId('listing-type-RENTAL')).toBeTruthy();
+    expect(screen.queryByTestId('listing-type-WANTED')).toBeNull();
   });
 
   it('renders all 5 bus type category options', async () => {
@@ -90,13 +91,29 @@ describe('BusStep1TypeCategory', () => {
     expect(screen.getByTestId('bus-type-SCHOOL_BUS')).toBeTruthy();
   });
 
-  it('calls onUpdateField with correct key and value when a listing type is pressed', async () => {
+  it('calls onUpdateField with dealType when a deal type is pressed, and shows/hides contract switch', async () => {
     await render(<BusStep1TypeCategory {...defaultProps} />);
-    await fireEvent.press(screen.getByTestId('bus-listing-type-select'));
-    const saleWithContractOption = screen.getByTestId('listing-type-BUS_SALE_WITH_CONTRACT');
+    expect(screen.queryByTestId('bus-has-contract-switch')).toBeNull();
 
-    await fireEvent.press(saleWithContractOption);
-    expect(mockOnUpdateField).toHaveBeenCalledWith('busListingType', 'BUS_SALE_WITH_CONTRACT');
+    await fireEvent.press(screen.getByTestId('bus-listing-type-select'));
+    await fireEvent.press(screen.getByTestId('listing-type-SALE'));
+    expect(mockOnUpdateField).toHaveBeenCalledWith('dealType', 'SALE');
+  });
+
+  it('shows contract switch for SALE and clears hasContract when switching to RENTAL', async () => {
+    const saleWithContract = { ...mockData, dealType: 'SALE', hasContract: true };
+    await render(<BusStep1TypeCategory {...defaultProps} data={saleWithContract} />);
+
+    const contractSwitch = screen.getByTestId('bus-has-contract-switch');
+    expect(contractSwitch).toBeTruthy();
+    await fireEvent(contractSwitch, 'valueChange', false);
+    expect(mockOnUpdateField).toHaveBeenCalledWith('hasContract', false);
+
+    mockOnUpdateField.mockClear();
+    await fireEvent.press(screen.getByTestId('bus-listing-type-select'));
+    await fireEvent.press(screen.getByTestId('listing-type-RENTAL'));
+    expect(mockOnUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL');
+    expect(mockOnUpdateField).toHaveBeenCalledWith('hasContract', false);
   });
 
   it('calls onUpdateField with correct key and value when a bus category is pressed', async () => {
@@ -112,7 +129,7 @@ describe('BusStep1TypeCategory', () => {
     const propsWithErrors = {
       ...defaultProps,
       errors: {
-        busListingType: 'الرجاء اختيار نوع الإعلان',
+        dealType: 'الرجاء اختيار نوع الإعلان',
         busType: 'الرجاء اختيار فئة الحافلة',
       },
     };

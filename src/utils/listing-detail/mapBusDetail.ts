@@ -2,12 +2,13 @@ import { BusDetailApi, BusDetailApiImage, BusDetailApiSeller } from '../../types
 import {
   BUS_CONDITIONS,
   BUS_CONTRACT_TYPES,
+  BUS_DEAL_TYPES,
   BUS_FEATURES,
   BUS_FUEL_TYPES,
-  BUS_LISTING_TYPES,
   BUS_TRANSMISSIONS,
   BUS_TYPES,
 } from '../../constants/buses'
+import { BUS_SALE_WITH_CONTRACT_LABEL, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import {
   GalleryImage,
   PriceView,
@@ -123,8 +124,8 @@ function mapPrice(raw: BusDetailApi): PriceView {
 
   let fullPriceLabel = formatPriceAmount(amount, currency)
 
-  if (raw.busListingType === 'BUS_RENT') {
-    caption = 'للإيجار'
+  if (raw.dealType === 'RENTAL') {
+    caption = DEAL_TYPE_LABELS.RENTAL
     if (dailyRate) {
       amount = dailyRate.amount
       fullPriceLabel = dailyRate.label
@@ -132,8 +133,8 @@ function mapPrice(raw: BusDetailApi): PriceView {
       amount = monthlyRate.amount
       fullPriceLabel = monthlyRate.label
     }
-  } else if (raw.busListingType === 'BUS_SALE_WITH_CONTRACT') {
-    caption = 'بيع مع عقد تشغيل'
+  } else if (raw.dealType === 'SALE' && raw.hasContract) {
+    caption = BUS_SALE_WITH_CONTRACT_LABEL
   }
 
   if (amount <= 0) {
@@ -146,7 +147,7 @@ function mapPrice(raw: BusDetailApi): PriceView {
     currency,
     fullPriceLabel,
     isNegotiable,
-    listingType: raw.busListingType,
+    dealType: raw.dealType,
     caption,
     dailyRate,
     monthlyRate,
@@ -155,7 +156,7 @@ function mapPrice(raw: BusDetailApi): PriceView {
 
 /**
  * Maps commercial contract data according to authentication and validity rules.
- * - hidden: if not BUS_SALE_WITH_CONTRACT, monthlyIncome <= 0, or contractExpiry < now.
+ * - hidden: if not SALE with hasContract=true, monthlyIncome <= 0, or contractExpiry < now.
  * - locked: if contract is valid but user is not authenticated (strips numbers from VM).
  * - visible: authenticated user with active valid contract.
  */
@@ -163,7 +164,7 @@ function mapContract(
   api: BusDetailApi,
   opts: { isAuthenticated: boolean; now?: Date }
 ): BusContractView {
-  if (api.busListingType !== 'BUS_SALE_WITH_CONTRACT') {
+  if (api.dealType !== 'SALE' || !api.hasContract) {
     return { access: 'hidden' }
   }
 
@@ -226,7 +227,10 @@ export function mapBusDetail(
   const transmissionLabel = translateFromConstants(BUS_TRANSMISSIONS, api.transmission)
   const fuelTypeLabel = translateFromConstants(BUS_FUEL_TYPES, api.fuelType)
   const busTypeLabel = translateFromConstants(BUS_TYPES, api.busType) ?? api.busType
-  const busListingTypeLabel = translateFromConstants(BUS_LISTING_TYPES, api.busListingType)
+  const dealTypeLabel =
+    api.dealType === 'SALE' && api.hasContract
+      ? BUS_SALE_WITH_CONTRACT_LABEL
+      : translateFromConstants(BUS_DEAL_TYPES, api.dealType)
   const contractTypeLabel = translateFromConstants(BUS_CONTRACT_TYPES, api.contractType)
 
   const mileageLabel = formatMileage(api.mileage) || undefined
@@ -264,8 +268,8 @@ export function mapBusDetail(
 
   // Basic specs
   const basicItems: SpecItemView[] = []
-  if (busListingTypeLabel) {
-    basicItems.push({ key: 'busListingType', label: 'نوع الإعلان', value: busListingTypeLabel })
+  if (dealTypeLabel) {
+    basicItems.push({ key: 'dealType', label: 'نوع الإعلان', value: dealTypeLabel })
   }
   if (busTypeLabel) {
     basicItems.push({ key: 'busType', label: 'نوع الحافلة', value: busTypeLabel })
@@ -311,7 +315,7 @@ export function mapBusDetail(
     techItems.push({ key: 'plateNumber', label: 'رقم اللوحة', value: api.plateNumber.trim() })
   }
   if (
-    (api.busListingType === 'BUS_RENT' || api.busListingType === 'BUS_SALE_WITH_CONTRACT') &&
+    (api.dealType === 'RENTAL' || (api.dealType === 'SALE' && api.hasContract)) &&
     api.withDriver !== undefined &&
     api.withDriver !== null
   ) {
@@ -347,7 +351,8 @@ export function mapBusDetail(
     status: api.status,
     title: api.title || '',
     description: api.description || '',
-    listingType: api.busListingType,
+    dealType: api.dealType,
+    hasContract: Boolean(api.hasContract),
     condition: api.condition || undefined,
     conditionLabel,
     price,
@@ -358,7 +363,6 @@ export function mapBusDetail(
     postedAtLabel: formatRelativeTimeAr(api.createdAt, opts.now),
     viewCount: api.viewCount ?? 0,
 
-    busListingType: api.busListingType,
     busTypeLabel,
     make: api.make || '',
     model: api.model || '',

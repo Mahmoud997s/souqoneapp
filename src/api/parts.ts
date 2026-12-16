@@ -1,7 +1,11 @@
 import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
-import { Part } from '../types/listing.types'
+import { Part, ListingImage } from '../types/listing.types'
 import { PaginatedResponse } from '../types/api.types'
+
+export type PartMutationPayload = Partial<Omit<Part, 'images'>> & {
+  images?: string[] | ListingImage[]
+}
 
 export const partsApi = {
   getAll:  (params?: Record<string, unknown>) =>
@@ -11,8 +15,8 @@ export const partsApi = {
   getSimilar: (id: string, limit = 8) =>
              apiClient.get<Part[]>(`/parts/${id}/similar`, { params: { limit } }),
   getMy:   () => apiClient.get<Part[]>('/parts/my'),
-  create:  (data: Partial<Part>) => apiClient.post<Part>('/parts', data),
-  update:  (id: string, data: Partial<Part>) => apiClient.patch<Part>(`/parts/${id}`, data),
+  create:  (data: PartMutationPayload) => apiClient.post<Part>('/parts', data),
+  update:  (id: string, data: PartMutationPayload) => apiClient.patch<Part>(`/parts/${id}`, data),
   remove:  (id: string) => apiClient.delete(`/parts/${id}`),
 }
 

@@ -1,5 +1,6 @@
 import { UserSummary } from './auth.types'
 import { ListingImage } from './listing.types'
+import { DealType } from '../constants/options/dealType'
 
 // Matches EquipmentType enum in Prisma
 export type EquipmentType =
@@ -19,9 +20,6 @@ export type EquipmentType =
   | 'LIGHT_EQUIPMENT'
   | 'OTHER_EQUIPMENT'
 
-// Matches EquipmentListingType enum in Prisma
-export type EquipmentListingType = 'EQUIPMENT_SALE' | 'EQUIPMENT_RENT' | 'EQUIPMENT_WANTED'
-
 // Matches OperatorType enum in Prisma
 export type OperatorType = 'DRIVER' | 'OPERATOR' | 'TECHNICIAN' | 'MAINTENANCE'
 
@@ -35,7 +33,7 @@ export interface EquipmentListing {
   description: string
 
   equipmentType: EquipmentType
-  listingType: EquipmentListingType
+  dealType: DealType
 
   // Technical Specs
   make?: string

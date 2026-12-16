@@ -1,5 +1,5 @@
 import type { BaseDetailViewModel, SpecItemView, SpecSectionView } from './listingDetail.types'
-import type { BusListingType } from './bus.types'
+import type { DealType } from '../constants/options/dealType'
 
 export type BusContractView =
   | { access: 'hidden' }                 // مفيش عقد أو العقد منتهي
@@ -15,7 +15,8 @@ export type BusContractView =
     }
 
 export interface BusDetailViewModel extends BaseDetailViewModel {
-  busListingType: BusListingType
+  dealType: DealType
+  hasContract: boolean
   busTypeLabel: string
   make: string
   model: string
