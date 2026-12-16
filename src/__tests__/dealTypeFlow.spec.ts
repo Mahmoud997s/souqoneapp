@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
 import { validateAllCarStepsBeforeSubmit, buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
+import { getBusDealFilterOptions } from '../constants/options/dealType'
 import { buildBusPayload } from '../utils/busPayload'
 import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
@@ -65,6 +66,16 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expect(missingDealValidation.invalidStep).toBe(1)
     expect(missingDealValidation.errors.dealType).toBeTruthy()
     expect(() => buildCarListingPayload({ ...createForm, dealType: '' }, [])).toThrow()
+
+    const busDealOpts = getBusDealFilterOptions()
+    const busSaleOpt = busDealOpts.find((o) => o.id === 'SALE')
+    const busContractOpt = busDealOpts.find((o) => o.id === 'SALE_WITH_CONTRACT')
+    expect(busSaleOpt).toBeDefined()
+    expect(busSaleOpt?.dealType).toBe('SALE')
+    expect(busSaleOpt?.hasContract).toBeUndefined()
+    expect(busContractOpt).toBeDefined()
+    expect(busContractOpt?.dealType).toBe('SALE')
+    expect(busContractOpt?.hasContract).toBe(true)
 
     const rawCar: CarDetailApi = {
       id: 'car-edit-1',

@@ -230,5 +230,15 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
       expect(withWilaya.governorateId).toBe(2);
       expect(withWilaya.wilayaId).toBe(201);
     });
+
+    it('builds query params for SALE without hasContract and SALE_WITH_CONTRACT with hasContract true', () => {
+      const saleParams = buildBusesQueryParams({ dealType: 'SALE', hasContract: undefined });
+      expect(saleParams.dealType).toBe('SALE');
+      expect('hasContract' in saleParams).toBe(false);
+
+      const contractParams = buildBusesQueryParams({ dealType: 'SALE', hasContract: true });
+      expect(contractParams.dealType).toBe('SALE');
+      expect(contractParams.hasContract).toBe(true);
+    });
   });
 });

@@ -8,7 +8,9 @@ import React from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
+import { busesApi } from '../../api/buses'
 import { useAllMyListings } from '../../hooks/useAllMyListings'
+import { useMyListingsScreen } from '../../hooks/useMyListingsScreen'
 
 const emptyPage = { data: { items: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } } }
 
@@ -74,5 +76,36 @@ describe('my listings loads every equipment page', () => {
     await act(async () => result.current.fetchNextPage())
     await new Promise((r) => setTimeout(r, 20))
     expect(mockedGetMy).not.toHaveBeenCalledWith({ page: 2, limit: 20 })
+  })
+
+  it('buses tab: SALE sub-filter shows both plain sale and sale with contract; SALE_WITH_CONTRACT shows only contract', async () => {
+    jest.mocked(busesApi.getMy).mockResolvedValueOnce({
+      data: {
+        items: [
+          { id: 'b-plain', title: 'باص بيع', status: 'ACTIVE', dealType: 'SALE', hasContract: false, price: 10000 },
+          { id: 'b-contract', title: 'باص بعقد', status: 'ACTIVE', dealType: 'SALE', hasContract: true, price: 15000 },
+        ],
+        meta: { page: 1, limit: 20, total: 2, totalPages: 1 },
+      },
+    } as Awaited<ReturnType<typeof busesApi.getMy>>)
+
+    const { result } = await renderHook(() => useMyListingsScreen(), { wrapper })
+    await act(async () => {
+      result.current.handleSelectCategory('buses')
+    })
+
+    await waitFor(() => {
+      expect(result.current.filteredData.map((i) => i.id)).toEqual(['b-plain', 'b-contract'])
+    })
+
+    await act(async () => {
+      result.current.setActiveSubFilter('SALE')
+    })
+    expect(result.current.filteredData.map((i) => i.id)).toEqual(['b-plain', 'b-contract'])
+
+    await act(async () => {
+      result.current.setActiveSubFilter('SALE_WITH_CONTRACT')
+    })
+    expect(result.current.filteredData.map((i) => i.id)).toEqual(['b-contract'])
   })
 })
