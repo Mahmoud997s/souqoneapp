@@ -87,8 +87,7 @@ export default function PostStep2Screen() {
           const formData = new FormData()
           appendFilePart(formData, 'file', filePayload)
           const res = await uploadsApi.single(formData)
-          const resData = res.data as { url?: string; path?: string } | undefined
-          return resData?.url ?? resData?.path ?? null
+          return res.data?.url ?? null
         }
       )
       const uploaded = results.filter((url): url is string => Boolean(url))

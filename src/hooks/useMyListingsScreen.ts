@@ -124,7 +124,8 @@ export function useMyListingsScreen() {
       }
 
       // Entity-specific granular subfilters
-      const raw = (item.raw || {}) as Record<string, unknown>
+      const raw: Record<string, unknown> =
+        item.raw && typeof item.raw === 'object' ? Object.fromEntries(Object.entries(item.raw)) : {}
       const rawType = String(
         raw.dealType ||
         raw.busType ||

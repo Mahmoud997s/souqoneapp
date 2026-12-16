@@ -30,6 +30,7 @@ import {
   SORT_OPTIONS,
   PRICE_RANGES,
   YEARS,
+  CarsDropdownFilterId,
 } from '../../src/constants/browseFilters';
 import { CAR_DEAL_TYPE_OPTIONS } from '../../src/constants/filters';
 
@@ -167,7 +168,7 @@ export default function CarsBrowseScreen() {
     return countCarsActiveFilters(filters, selectedBrandId);
   }, [selectedBrandId, filters]);
 
-  const quickFilterItems: QuickFilterItem[] = DROPDOWN_FILTERS.map(qf => {
+  const quickFilterItems: QuickFilterItem<CarsDropdownFilterId>[] = DROPDOWN_FILTERS.map(qf => {
     let isActive = false;
     let displayLabel = qf.label;
 
@@ -207,7 +208,7 @@ export default function CarsBrowseScreen() {
     return {
       id: qf.id,
       label: displayLabel,
-      icon: qf.icon as React.ComponentProps<typeof Ionicons>['name'],
+      icon: qf.icon,
       isActive
     };
   });
@@ -425,7 +426,7 @@ export default function CarsBrowseScreen() {
         />
         <QuickFilters 
           filters={quickFilterItems}
-          onFilterPress={(id) => setActiveDropdown(id as 'make' | 'price' | 'year' | 'city' | 'type' | 'sort')}
+          onFilterPress={(id) => setActiveDropdown(id)}
           onClearFilter={handleClearQuickFilter}
         />
       </CollapsibleSubHeader>

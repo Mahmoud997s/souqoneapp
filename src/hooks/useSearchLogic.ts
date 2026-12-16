@@ -129,7 +129,7 @@ export function useSearchLogic() {
   const minPrice = params.minPrice ? Number(params.minPrice) : undefined
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined
   const condition = searchConditionFor(category, params.condition as string | undefined)
-  const dealType = params.dealType as string | undefined
+  const dealType = typeof params.dealType === 'string' ? params.dealType : undefined
   const governorateId = params.governorateId ? Number(params.governorateId) : undefined
   const wilayaId =
     governorateId !== undefined && params.wilayaId ? Number(params.wilayaId) : undefined
@@ -173,9 +173,7 @@ export function useSearchLogic() {
     if (filterSignature === lastFilterSignature.current) return
     lastFilterSignature.current = filterSignature
     if (filterEvent) trackFeedEvent(filterEvent)
-    // The signature carries every value of the event.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterSignature])
+  }, [filterSignature, filterEvent])
 
   // Whether user has entered any search or filter criteria
   const hasActiveCriteria = useMemo(() => {

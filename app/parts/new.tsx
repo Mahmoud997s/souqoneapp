@@ -52,6 +52,7 @@ import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
 import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'
 import { useWizardExitGuard, useEditDirtyBaseline } from '../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulPartData } from '../../src/components/ui/DraftResumePrompt'
+import type { PartMutationPayload } from '../../src/api/parts'
 
 const TOTAL_STEPS = 6
 
@@ -86,7 +87,7 @@ export default function NewPartListingScreen() {
   }, [])
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => partsApi.create(data),
+    mutationFn: (data: PartMutationPayload) => partsApi.create(data),
   })
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => partsApi.update(id, data),
@@ -312,11 +313,9 @@ export default function NewPartListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: async (res: unknown) => {
+        onSuccess: async (res) => {
           submitLockRef.current = false
-          const envelope = res as { data?: { id?: string }; id?: string } | null | undefined
-          const partId = envelope?.data?.id ?? envelope?.id
-          const targetId = partId ? String(partId) : ''
+          const targetId = res.data?.id ? String(res.data.id) : ''
 
           if (targetId) {
             imageReconciliation.setListingSaved(true, targetId)

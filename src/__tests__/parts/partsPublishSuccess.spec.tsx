@@ -118,7 +118,7 @@ describe('Parts Publish Success and Rate Limiting Flow (D-238)', () => {
 
   it('1. create success renders PublishSuccessView, invalidates queries, and navigates to part detail on primary action', async () => {
     ;(partsApi.create as jest.Mock).mockResolvedValueOnce({
-      id: 'part-created-123',
+      data: { id: 'part-created-123' },
     })
 
     const statePayload = {
@@ -164,7 +164,7 @@ describe('Parts Publish Success and Rate Limiting Flow (D-238)', () => {
 
   it('2. create success: pressing secondary action ("إضافة إعلان آخر") resets store and stays in wizard at step 1', async () => {
     ;(partsApi.create as jest.Mock).mockResolvedValueOnce({
-      id: 'part-created-456',
+      data: { id: 'part-created-456' },
     })
 
     const statePayload = {

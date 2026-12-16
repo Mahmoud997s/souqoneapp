@@ -83,8 +83,7 @@ export async function uploadAndReconcileEquipmentImages(
           const data = new FormData()
           appendFilePart(data, 'file', filePayload)
           const res = await uploadsApi.single(data)
-          const resData = res.data as { url?: string; path?: string } | undefined
-          const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+          const url = res.data?.url ?? null
           completedLocal += 1
           onProgress?.({ done: completedLocal, total: localCount })
           return { finalUrl: url, isNew: Boolean(url) }

@@ -84,7 +84,7 @@ function mapSeller(seller: CarDetailApiSeller): SellerView {
  */
 function mapPrice(raw: CarDetailApi): PriceView {
   const currency = currencySymbol(raw.currency)
-  const dealType = raw.dealType || 'SALE'
+  const dealType = raw.dealType
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
   let amount = parseDecimal(raw.price) ?? 0
@@ -272,7 +272,7 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
     status: raw.status,
     title: raw.title || '',
     description: raw.description || '',
-    dealType: raw.dealType || 'SALE',
+    dealType: raw.dealType,
     condition: raw.condition || undefined,
     conditionLabel,
     price,

@@ -480,7 +480,7 @@ export default function EquipmentBrowseScreen() {
                delete newFilters.dealType;
                setFilters(newFilters);
             } else {
-               setFilters({ ...filters, dealType: id as string });
+               setFilters({ ...filters, dealType: id });
             }
           }}
           glassSupport={glassSupport}

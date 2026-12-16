@@ -23,6 +23,9 @@ describe('sanitizeDraft (TASK 2)', () => {
     expect(result.driveType).toBe('4WD')
     expect(result.fuelType).toBe('PETROL')
     expect(result.dealType).toBe('RENTAL')
+
+    const invalidCar = sanitizeCarDraftForm({ dealType: 'INVALID' })
+    expect(invalidCar.dealType).toBe('')
   })
 
   it('drops legacy Arabic service specializations and keeps valid English contract keys', () => {

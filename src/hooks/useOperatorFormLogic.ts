@@ -67,8 +67,7 @@ export function useOperatorFormLogic({
         appendFilePart(data, 'file', filePayload)
 
         const res = await uploadsApi.single(data)
-        const resData = res.data as { url?: string; path?: string } | undefined
-        const url = resData?.url ?? resData?.path
+        const url = res.data?.url
         if (url) uploadedUrls.push(url)
       }
 

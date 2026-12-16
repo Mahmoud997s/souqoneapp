@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { BackHandler } from 'react-native'
 import { router, useNavigation } from 'expo-router'
@@ -306,8 +307,7 @@ export function useEditProfile() {
               const formData = new FormData()
               appendFilePart(formData, 'file', filePayload)
               const uploadRes = await uploadsApi.single(formData)
-              const resData = uploadRes.data as { url?: string; path?: string } | undefined
-              uploadedAvatarUrl = resData?.url ?? resData?.path ?? null
+              uploadedAvatarUrl = uploadRes.data?.url ?? null
             }
           } catch {
             uploadedAvatarUrl = null
@@ -359,7 +359,17 @@ export function useEditProfile() {
         router.back()
       }
     } catch (err: unknown) {
-      const status = (err as any)?.response?.status
+      const responseStatus =
+        typeof err === 'object' &&
+        err !== null &&
+        'response' in err &&
+        typeof err.response === 'object' &&
+        err.response !== null &&
+        'status' in err.response &&
+        typeof err.response.status === 'number'
+          ? err.response.status
+          : undefined
+      const status = axios.isAxiosError(err) ? err.response?.status : responseStatus
 
       // 429 Rate Limit
       if (status === 429) {

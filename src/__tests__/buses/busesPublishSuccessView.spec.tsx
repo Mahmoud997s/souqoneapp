@@ -176,7 +176,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     alertSpy = jest.spyOn(toastService, 'show').mockImplementation(() => '')
 
     mockedUploadsSingle.mockResolvedValue(
-      axiosOk({ url: 'https://cdn.example.com/uploaded-bus-1.jpg' })
+      axiosOk({ url: 'https://cdn.example.com/uploaded-bus-1.jpg', key: 'k1' })
     )
     mockedBusesAddImages.mockResolvedValue(axiosOk({ success: true }))
   })

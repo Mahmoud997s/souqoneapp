@@ -5,7 +5,7 @@ import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { PART_CATEGORIES } from '../../constants/parts'
 import { SERVICE_TYPES } from '../../constants/services'
-import { DEAL_TYPE_LABELS, getBusDealFilterOptions } from '../../constants/options/dealType'
+import { DEAL_TYPE_LABELS, DealType, getBusDealFilterOptions } from '../../constants/options/dealType'
 import { GlassSegmentedTabs } from '../ui/GlassSegmentedTabs'
 import {
   VisualFiltersBase,
@@ -28,6 +28,15 @@ export interface CategoryTabItem {
 /**
  * Shared status sub-filters reused across My Listings category tabs.
  */
+function getBusDealIcon(
+  hasContract: boolean | undefined,
+  dealType: DealType
+): 'document-text-outline' | 'key-outline' | 'pricetag-outline' {
+  if (hasContract) return 'document-text-outline'
+  if (dealType === 'RENTAL') return 'key-outline'
+  return 'pricetag-outline'
+}
+
 export const MY_LISTINGS_STATUS_FILTERS: readonly SubFilterItem[] = [
   { id: 'ACTIVE', label: 'نشط', icon: 'checkmark-circle-outline' },
   { id: 'DRAFT', label: 'مسودة', icon: 'document-outline' },
@@ -74,10 +83,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
       ...getBusDealFilterOptions().map((opt) => ({
         id: opt.id,
         label: opt.label,
-        icon: (opt.hasContract ? 'document-text-outline' : opt.dealType === 'RENTAL' ? 'key-outline' : 'pricetag-outline') as
-          | 'document-text-outline'
-          | 'key-outline'
-          | 'pricetag-outline',
+        icon: getBusDealIcon(opt.hasContract, opt.dealType),
       })),
     ],
   },

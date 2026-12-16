@@ -1,4 +1,14 @@
-export const DROPDOWN_FILTERS = [
+import type { Ionicons } from '@expo/vector-icons';
+
+export type CarsDropdownFilterId = 'make' | 'price' | 'year' | 'city' | 'type' | 'sort';
+
+export interface DropdownFilterConfig {
+  id: CarsDropdownFilterId;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}
+
+export const DROPDOWN_FILTERS: readonly DropdownFilterConfig[] = [
   { id: 'make', label: 'الماركة', icon: 'car-sport-outline' },
   { id: 'price', label: 'السعر', icon: 'wallet-outline' },
   { id: 'year', label: 'سنة الصنع', icon: 'calendar-outline' },

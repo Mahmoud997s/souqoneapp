@@ -81,11 +81,11 @@ export default function NewCarListingScreen() {
   } | null>(null)
 
   const createMutation = useMutation({
-    mutationFn: (data: CarBackendPayload) => listingsApi.create(data as unknown as Partial<Listing>),
+    mutationFn: (data: CarBackendPayload) => listingsApi.create(data),
   })
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: CarBackendPayload }) =>
-      listingsApi.update(id, data as unknown as Partial<Listing>),
+      listingsApi.update(id, data),
   })
 
   const {
@@ -239,8 +239,7 @@ export default function NewCarListingScreen() {
                 const data = new FormData()
                 appendFilePart(data, 'file', filePayload)
                 const res = await uploadsApi.single(data)
-                const body = res as { data?: { url?: string; path?: string }; url?: string }
-                const url = body?.data?.url ?? body?.data?.path ?? body?.url ?? null
+                const url = res.data?.url ?? null
                 doneCount += 1
                 setUploadProgress({ done: doneCount, total: localTasks.length })
                 return url
@@ -353,9 +352,9 @@ export default function NewCarListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: async (res: any) => {
+        onSuccess: async (res) => {
           submitLockRef.current = false
-          const createdId = res?.data?.id || res?.id || ''
+          const createdId = res.data?.id ?? ''
           // G3: the new listing goes on top of the owner's home for this session.
           rememberOwnNewListing('CAR', res, useAuthStore.getState().user?.id)
           await invalidateCarListingQueries(queryClient, createdId || undefined)

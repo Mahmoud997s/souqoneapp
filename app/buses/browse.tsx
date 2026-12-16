@@ -55,7 +55,7 @@ import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/Unifi
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
 
-const DROPDOWN_FILTERS = [
+const DROPDOWN_FILTERS: readonly QuickFilterItem[] = [
   { id: 'governorate', label: 'المدينة', icon: 'location-outline' },
   { id: 'make', label: 'الماركة', icon: 'bus-outline' },
   { id: 'capacity', label: 'السعة', icon: 'people-outline' },
@@ -196,7 +196,7 @@ export default function BusesBrowseScreen() {
     return {
       id: qf.id,
       label: displayLabel,
-      icon: qf.icon as React.ComponentProps<typeof Ionicons>['name'],
+      icon: qf.icon,
       isActive,
     };
   });

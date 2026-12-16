@@ -1,3 +1,5 @@
+import type { DealType } from '../constants/options/dealType'
+
 export type CarFormField =
   | 'title'
   | 'description'
@@ -51,7 +53,7 @@ export type CarFormField =
 export interface CarFormData {
   title: string
   description: string
-  dealType: string // 'SALE' | 'RENTAL' | 'WANTED'
+  dealType: DealType | ''
   condition: string // 'NEW' | 'USED'
 
   year: string

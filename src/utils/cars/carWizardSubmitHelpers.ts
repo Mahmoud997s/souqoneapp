@@ -1,10 +1,11 @@
 import { CarFormData, CarFormField } from '../../types/carForm.types'
 import { validateCarStep } from '../../hooks/useCarValidation'
+import { DealType, isSectionDealType } from '../../constants/options/dealType'
 
 export interface CarBackendPayload {
   title: string
   description: string
-  dealType: 'SALE' | 'RENTAL' | 'WANTED'
+  dealType: DealType
   condition?: 'USED' | 'NEW' | 'LIKE_NEW'
   year?: number
   mileage?: number
@@ -94,10 +95,13 @@ export function buildCarListingPayload(
   formData: CarFormData,
   finalImageUrls: string[]
 ): CarBackendPayload {
+  if (!isSectionDealType('cars', formData.dealType)) {
+    throw new Error('dealType is required')
+  }
   const payload: CarBackendPayload = {
     title: formData.title.trim(),
     description: formData.description.trim(),
-    dealType: (formData.dealType as 'SALE' | 'RENTAL' | 'WANTED') || 'SALE',
+    dealType: formData.dealType,
     condition: (formData.condition as 'USED' | 'NEW' | 'LIKE_NEW') || undefined,
 
     year: formData.year ? Number(formData.year) : undefined,

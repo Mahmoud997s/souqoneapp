@@ -8,7 +8,6 @@ import { WizardCard } from '../../ui/WizardCard'
 import { AppInput } from '../../ui/AppInput'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { EQUIPMENT_DEAL_TYPES, EQUIPMENT_CATEGORY_GROUPS } from '../../../constants/equipment'
-import type { DealType } from '../../../constants/options/dealType'
 import { EquipmentStep1Props } from '../../../types/equipmentForm.types'
 import { EquipmentType } from '../../../types/equipment.types'
 
@@ -61,7 +60,7 @@ export function EquipmentStep1Type({ formData, errors, onUpdateField }: Equipmen
           placeholder="اختر نوع الإعلان"
           options={dealTypeOptions}
           error={errors.dealType}
-          onSelect={(val) => onUpdateField('dealType', val as DealType)}
+          onSelect={(val) => onUpdateField('dealType', val)}
         />
       </WizardCard>
 

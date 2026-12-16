@@ -1,3 +1,5 @@
+import type { DealType } from '../constants/options/dealType'
+
 export interface CarDetailApiImage {
   id: string
   url: string
@@ -28,7 +30,7 @@ export interface CarDetailApi {
   status: 'DRAFT' | 'ACTIVE' | 'SOLD' | 'RENTED' | 'ARCHIVED' | 'SUSPENDED'
   title: string
   description: string
-  dealType: 'SALE' | 'RENTAL' | 'WANTED' | string
+  dealType: DealType
   condition?: 'NEW' | 'USED' | string | null
 
   // Pricing

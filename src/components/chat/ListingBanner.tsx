@@ -153,8 +153,8 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
         ? 'RENTED'
         : normalizedStatus === 'ARCHIVED' || normalizedStatus === 'SUSPENDED'
           ? 'UNAVAILABLE'
-          : (listing.dealType ?? 'SALE')
-  const pill = PILL_STYLES[pillKey] ?? PILL_STYLES.SALE
+          : listing.dealType
+  const pill = pillKey ? PILL_STYLES[pillKey] : undefined
 
   const metaParts: string[] = []
   if (listing.year) {
@@ -214,9 +214,11 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
             <Text style={[s.priceText, isMutedState && s.textMuted]} numberOfLines={1}>
               {price}
             </Text>
-            <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">
-              <Text style={[s.typePillText, { color: pill.text }]}>{pill.label}</Text>
-            </View>
+            {pill ? (
+              <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">
+                <Text style={[s.typePillText, { color: pill.text }]}>{pill.label}</Text>
+              </View>
+            ) : null}
           </View>
 
           {metaText ? (

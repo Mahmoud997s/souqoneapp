@@ -7,7 +7,7 @@ import { Spacing } from '../../../constants/spacing'
 import { AppInput } from '../../ui/AppInput'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
-import { CarFormData, CarStep1Props } from '../../../types/carForm.types'
+import { CarStep1Props } from '../../../types/carForm.types'
 import { CAR_DEAL_TYPES } from '../../../constants/cars'
 
 export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props) {
@@ -43,7 +43,7 @@ export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props)
           placeholder="اختر نوع الإعلان"
           options={dealTypeOptions}
           error={errors.dealType}
-          onSelect={(val) => onUpdateField('dealType', val as CarFormData['dealType'])}
+          onSelect={(val) => onUpdateField('dealType', val)}
         />
       </WizardCard>
 

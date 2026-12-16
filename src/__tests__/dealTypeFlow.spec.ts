@@ -1,6 +1,6 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
-import { buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
+import { validateAllCarStepsBeforeSubmit, buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { buildBusPayload } from '../utils/busPayload'
 import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
@@ -59,6 +59,12 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     const createPayload = buildCarListingPayload(createForm, ['https://cdn.example.com/c1.jpg'])
     expect(createPayload.dealType).toBe('SALE')
     assertNoLegacyDealKeys(createPayload)
+
+    const missingDealValidation = validateAllCarStepsBeforeSubmit({ ...createForm, dealType: '' })
+    expect(missingDealValidation.isValid).toBe(false)
+    expect(missingDealValidation.invalidStep).toBe(1)
+    expect(missingDealValidation.errors.dealType).toBeTruthy()
+    expect(() => buildCarListingPayload({ ...createForm, dealType: '' }, [])).toThrow()
 
     const rawCar: CarDetailApi = {
       id: 'car-edit-1',

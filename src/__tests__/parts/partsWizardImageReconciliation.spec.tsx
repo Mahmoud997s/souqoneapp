@@ -134,8 +134,10 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
   describe('1. Create Listing - Full Success Flow', () => {
     it('saves listing first, reconciles images, invalidates queries, and shows success view', async () => {
       ;(partsApi.create as jest.Mock).mockResolvedValueOnce({
-        id: 'new-part-100',
-        title: validPartFormData.title,
+        data: {
+          id: 'new-part-100',
+          title: validPartFormData.title,
+        },
       })
 
       ;(uploadsApi.single as jest.Mock)
@@ -174,8 +176,10 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
   describe('2. Create Listing - Partial Failure & Retry Flow (Decision d5)', () => {
     it('shows partial success without reset, and retry re-uploads only the failed image', async () => {
       ;(partsApi.create as jest.Mock).mockResolvedValueOnce({
-        id: 'new-part-200',
-        title: validPartFormData.title,
+        data: {
+          id: 'new-part-200',
+          title: validPartFormData.title,
+        },
       })
 
       // First image succeeds, second image fails
