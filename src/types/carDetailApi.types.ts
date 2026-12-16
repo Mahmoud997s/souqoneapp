@@ -32,7 +32,7 @@ export interface CarDetailApi {
   condition?: 'NEW' | 'USED' | string | null
 
   // Pricing
-  price: number | string
+  price: number | string | null
   currency: 'OMR' | 'USD' | string
   isPriceNegotiable?: boolean | null
 
@@ -40,8 +40,8 @@ export interface CarDetailApi {
   dailyPrice?: number | string | null
   monthlyPrice?: number | string | null
   minRentalDays?: number | null
-  depositAmount?: number | null
-  kmLimitPerDay?: number | null
+  depositAmount?: number | string | null
+  kmLimitPerDay?: number | string | null
   cancellationPolicy?: string | null
   withDriver?: boolean | null
   deliveryAvailable?: boolean | null

@@ -109,7 +109,7 @@ describe('useBusOwnerActions', () => {
   })
 
   describe('Action Matrix', () => {
-    it('ACTIVE + BUS_SALE: returns edit, markSold, archive, delete', async () => {
+    it('ACTIVE + SALE: returns edit, markSold, archive, delete', async () => {
       const hook = renderOwnerActions(
         makeBusVm({ status: 'ACTIVE', dealType: 'SALE' })
       )
@@ -117,7 +117,7 @@ describe('useBusOwnerActions', () => {
       expect(ids(hook.current)).toEqual(['edit', 'markSold', 'archive', 'delete'])
     })
 
-    it('ACTIVE + BUS_SALE_WITH_CONTRACT: returns edit, markSold, archive, delete', async () => {
+    it('ACTIVE + SALE with contract: returns edit, markSold, archive, delete', async () => {
       const hook = renderOwnerActions(
         makeBusVm({ status: 'ACTIVE', dealType: 'SALE', hasContract: true })
       )
@@ -125,7 +125,7 @@ describe('useBusOwnerActions', () => {
       expect(ids(hook.current)).toEqual(['edit', 'markSold', 'archive', 'delete'])
     })
 
-    it('ACTIVE + BUS_RENT: returns edit, markRented, pause, delete', async () => {
+    it('ACTIVE + RENTAL: returns edit, markRented, pause, delete', async () => {
       const hook = renderOwnerActions(
         makeBusVm({ status: 'ACTIVE', dealType: 'RENTAL' })
       )

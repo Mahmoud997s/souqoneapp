@@ -269,8 +269,8 @@ export const carFieldRegistry: FieldRegistry = [
     label: CAR_FIELD_LABELS.kmLimitPerDay,
     visibleWhen: (raw) => raw.dealType === 'RENTAL',
     format: (raw) =>
-      raw.kmLimitPerDay != null && !isNaN(raw.kmLimitPerDay)
-        ? `${raw.kmLimitPerDay.toLocaleString('en-US')} كم / يوم`
+      raw.kmLimitPerDay != null && !isNaN(Number(raw.kmLimitPerDay))
+        ? `${Number(raw.kmLimitPerDay).toLocaleString('en-US')} كم / يوم`
         : null,
   },
   {

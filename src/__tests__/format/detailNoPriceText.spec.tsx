@@ -8,6 +8,7 @@ import { mapOperatorDetail } from '../../utils/listing-detail/mapOperatorDetail'
 import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailViewModel'
 import { formatServicePrice } from '../../screens/services/utils/serviceFormatters'
 import { OperatorRatesCard } from '../../components/operators/detail/OperatorRatesCard'
+import { makeEquipmentDetail } from '../helpers/typedFixtures'
 
 /**
  * Cleanup plan F2b (no-price text): a listing with no usable price shows the same text on
@@ -30,12 +31,12 @@ function sourceFiles(dir: string): string[] {
 
 describe('one no-price text on detail pages (F2b)', () => {
   it('equipment for sale with no price shows the card text', () => {
-    const vm = mapEquipmentDetail({ id: 'e1', title: 'x', price: 0, listingType: 'EQUIPMENT_SALE' } as never)
+    const vm = mapEquipmentDetail(makeEquipmentDetail({ id: 'e1', title: 'x', price: 0, dealType: 'SALE' }))
     expect(vm.price.fullPriceLabel).toBe(PRICE_ON_REQUEST)
   })
 
   it('equipment for rent with no rates shows the card text', () => {
-    const vm = mapEquipmentDetail({ id: 'e2', title: 'x', listingType: 'EQUIPMENT_RENT' } as never)
+    const vm = mapEquipmentDetail(makeEquipmentDetail({ id: 'e2', title: 'x', dealType: 'RENTAL' }))
     expect(vm.price.fullPriceLabel).toBe(PRICE_ON_REQUEST)
   })
 

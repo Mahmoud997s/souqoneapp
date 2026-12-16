@@ -82,7 +82,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     const { getByTestId, getByText } = await render(
       <BusStep3Details
         data={{
-          busListingType: 'BUS_SALE',
+          dealType: 'SALE',
           busType: 'LARGE_BUS',
           make: '',
           model: '',
@@ -261,7 +261,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     const eqView = await render(
       <EquipmentStep5Review
         formData={{
-          listingType: 'EQUIPMENT_SALE',
+          dealType: 'SALE',
           equipmentType: 'EXCAVATOR',
           title: 'حفار',
           description: 'وصف',

@@ -163,7 +163,7 @@ describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across All
     render(
       <BusStep6Review
         data={{
-          busListingType: 'BUS_SALE',
+          dealType: 'SALE',
           busType: 'MINI_BUS',
           make: 'Toyota',
           model: 'Coaster',
@@ -192,7 +192,7 @@ describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across All
     render(
       <EquipmentStep5Review
         formData={{
-          listingType: 'EQUIPMENT_SALE',
+          dealType: 'SALE',
           equipmentType: 'EXCAVATOR',
           brand: 'كاتربيلر',
           year: '2021',

@@ -1,5 +1,3 @@
-import { DEAL_TYPE_LABELS } from './options/dealType'
-
 export type BadgeIntent =
   'primary' | 'success' | 'danger' |
   'orange' | 'neutral' | 'gold' | 'silver'
@@ -20,16 +18,6 @@ export const CONDITION_INTENT: Record<string, BadgeIntent> = {
   NEW: 'success', LIKE_NEW: 'success', USED: 'neutral',
   GOOD: 'primary', FAIR: 'orange',
   POOR: 'danger', REFURBISHED: 'orange',
-}
-
-export const LISTING_TYPE_INTENT: Record<string, BadgeIntent> = {
-  SALE: 'primary', RENTAL: 'success', WANTED: 'orange',
-  PART: 'neutral', SERVICE: 'success',
-}
-
-export const LISTING_TYPE_LABELS: Record<string, string> = {
-  ...DEAL_TYPE_LABELS,
-  PART: 'قطعة غيار', SERVICE: 'خدمة',
 }
 
 export const CONDITION_DOTS: Record<string, string> = {

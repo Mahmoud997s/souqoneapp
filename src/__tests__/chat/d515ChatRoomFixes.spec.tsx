@@ -193,31 +193,25 @@ describe('D-515 G1 Chat room fixes (N2, N12)', () => {
   it('D-518 Item 5: useChatRooms preserves listing.status and listing fields from chatApi.getRooms', async () => {
     const { useChatRooms } = jest.requireActual('../../hooks/useChat') as typeof import('../../hooks/useChat')
     const getRoomsSpy = jest.spyOn(chatApi, 'getRooms').mockResolvedValueOnce(
-      axiosOk(
-        JSON.parse(
-          JSON.stringify({
-            items: [
-              {
-                id: 'room-sold',
-                entityType: 'LISTING',
-                entityId: 'car-sold-1',
-                listing: {
-                  id: 'car-sold-1',
-                  title: 'تويوتا لاندكروزر',
-                  price: 22000,
-                  status: 'SOLD',
-                },
-                participants: [
-                  { id: 'me-1', displayName: 'أنا' },
-                  { id: 'seller-2', displayName: 'البائع' },
-                ],
-                unreadCount: 0,
-                updatedAt: '2026-12-09T00:00:00Z',
-              },
-            ],
-          })
-        )
-      )
+      axiosOk([
+        {
+          id: 'room-sold',
+          entityType: 'LISTING',
+          entityId: 'car-sold-1',
+          listing: {
+            id: 'car-sold-1',
+            title: 'تويوتا لاندكروزر',
+            price: 22000,
+            status: 'SOLD',
+          },
+          participants: [
+            { id: 'me-1', username: 'me', displayName: 'أنا', isVerified: false },
+            { id: 'seller-2', username: 'seller', displayName: 'البائع', isVerified: false },
+          ],
+          unreadCount: 0,
+          updatedAt: '2026-12-09T00:00:00Z',
+        },
+      ])
     )
 
     const qc = new QueryClient({

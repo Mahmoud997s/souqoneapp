@@ -130,13 +130,13 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(cars))('%s', async (name) => {
-      expect(await capture(<CarCard {...base} item={JSON.parse(JSON.stringify(withMappedBasics(asMapped(cars[name]))))} />)).toMatchSnapshot()
+      expect(await capture(<CarCard {...base} item={withMappedBasics(asMapped(cars[name]))} />)).toMatchSnapshot()
     })
 
     it('compact slider mode (peek)', async () => {
       expect(
         await capture(
-          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={JSON.parse(JSON.stringify(withMappedBasics(asMapped(cars.saleFlat))))} />,
+          <CarCard {...base} compactBody disableImageSwipe maxChips={4} item={withMappedBasics(asMapped(cars.saleFlat))} />,
         ),
       ).toMatchSnapshot()
     })
@@ -145,12 +145,12 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
   describe('BusCard', () => {
     const buses: Record<string, Record<string, unknown>> = {
       saleFlat: {
-        id: 'b1', title: 'تويوتا كوستر', price: 21000, currency: 'OMR', listingType: 'BUS_SALE',
+        id: 'b1', title: 'تويوتا كوستر', price: 21000, currency: 'OMR', dealType: 'SALE',
         images: img(3), governorate: 'صحار', isVerified: true, createdAt: '2026-12-02T08:00:00Z',
         raw: { make: 'Toyota', year: 2018, mileage: 120000, capacity: 30, busType: 'MINIBUS', condition: 'USED', transmission: 'MANUAL' },
       },
       rentalDaily: {
-        id: 'b4', title: 'إيجار حافلة', price: 0, currency: 'OMR', listingType: 'BUS_RENT', withDriver: true,
+        id: 'b4', title: 'إيجار حافلة', price: 0, currency: 'OMR', dealType: 'RENTAL', withDriver: true,
         images: img(2), raw: { dailyPrice: 60, make: 'Toyota', capacity: 14 },
       },
       rentalMonthly: {
@@ -162,11 +162,11 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         images: img(1), raw: { make: 'Nissan' },
       },
       saleWithOperatingContract: {
-        id: 'b7', title: 'بيع مع عقد', price: 30000, currency: 'OMR', listingType: 'BUS_SALE_WITH_CONTRACT',
+        id: 'b7', title: 'بيع مع عقد', price: 30000, currency: 'OMR', dealType: 'SALE', hasContract: true,
         images: img(1), raw: { make: 'Yutong', capacity: 50 },
       },
       verifiedFromRawUser: {
-        id: 'b12', title: 'موثق', price: 100, currency: 'OMR', listingType: 'BUS_SALE', images: [],
+        id: 'b12', title: 'موثق', price: 100, currency: 'OMR', dealType: 'SALE', images: [],
         raw: { make: 'Toyota', user: { isVerified: true } },
       },
       noPrice: { id: 'b8', title: 'بدون سعر', currency: 'OMR', dealType: 'SALE', images: [], raw: {} },
@@ -181,55 +181,55 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(buses))('%s', async (name) => {
-      expect(await capture(<BusCard {...base} item={JSON.parse(JSON.stringify(withMappedBasics(asMapped(buses[name]))))} />)).toMatchSnapshot()
+      expect(await capture(<BusCard {...base} item={withMappedBasics(asMapped(buses[name]))} />)).toMatchSnapshot()
     })
   })
 
   describe('EquipCard', () => {
     const equip: Record<string, Record<string, unknown>> = {
       saleFlat: {
-        id: 'e1', title: 'حفارة كاتربيلر', price: 18000, currency: 'OMR', listingType: 'EQUIPMENT_SALE',
+        id: 'e1', title: 'حفارة كاتربيلر', price: 18000, currency: 'OMR', dealType: 'SALE',
         images: img(3), governorate: 'نزوى', isVerified: true,
         raw: { make: 'Caterpillar', model: '320D', year: 2016, condition: 'USED', hoursUsed: 8000 },
       },
       rentDaily: {
-        id: 'e4', title: 'إيجار معدة', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_RENT', withDriver: true,
+        id: 'e4', title: 'إيجار معدة', price: 0, currency: 'OMR', dealType: 'RENTAL', withDriver: true,
         images: img(2), raw: { dailyPrice: 120, make: 'Volvo' },
       },
       rentMonthly: {
-        id: 'e5', title: 'إيجار شهري', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_RENT',
+        id: 'e5', title: 'إيجار شهري', price: 0, currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { monthlyPrice: 2500, make: 'Doosan' },
       },
       rentWithLabel: {
-        id: 'e6', title: 'إيجار', price: 150, priceLabel: 'يوم', currency: 'OMR', listingType: 'EQUIPMENT_RENT',
+        id: 'e6', title: 'إيجار', price: 150, priceLabel: 'يوم', currency: 'OMR', dealType: 'RENTAL',
         images: img(1), raw: { make: 'Hitachi' },
       },
       // Hand-made item: a real wanted row always gets its price line (the budget) from
       // mapEquipmentToCard as priceText, so the card never reads the budget itself.
       wantedWithPriceAndBudget: {
-        id: 'e11', title: 'مطلوب', price: 1, currency: 'USD', listingType: 'EQUIPMENT_WANTED', images: [],
+        id: 'e11', title: 'مطلوب', price: 1, currency: 'USD', dealType: 'WANTED', images: [],
         raw: { budgetMax: 7000 },
       },
       priceText: {
-        id: 'e12', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', listingType: 'EQUIPMENT_SALE', images: [], raw: {},
+        id: 'e12', title: 'نص', price: 1, priceText: 'اتصل', currency: 'OMR', dealType: 'SALE', images: [], raw: {},
       },
       wantedBudget: {
-        id: 'e7', title: 'مطلوب', price: 0, currency: 'OMR', listingType: 'EQUIPMENT_WANTED', images: [],
+        id: 'e7', title: 'مطلوب', price: 0, currency: 'OMR', dealType: 'WANTED', images: [],
         raw: { budgetMax: 9000 },
       },
       refurbished: {
-        id: 'e8', title: 'مجددة', price: 11000, currency: 'OMR', listingType: 'EQUIPMENT_SALE', images: img(1),
+        id: 'e8', title: 'مجددة', price: 11000, currency: 'OMR', dealType: 'SALE', images: img(1),
         raw: { make: 'Bobcat', condition: 'REFURBISHED' },
       },
-      noPrice: { id: 'e9', title: 'بدون سعر', currency: 'OMR', listingType: 'EQUIPMENT_SALE', images: [], raw: {} },
+      noPrice: { id: 'e9', title: 'بدون سعر', currency: 'OMR', dealType: 'SALE', images: [], raw: {} },
       premiumArchived: {
-        id: 'e10', title: 'مؤرشفة', price: 4000, currency: 'OMR', listingType: 'EQUIPMENT_SALE', status: 'ARCHIVED',
+        id: 'e10', title: 'مؤرشفة', price: 4000, currency: 'OMR', dealType: 'SALE', status: 'ARCHIVED',
         isPremium: true, images: img(2), imageCount: 6, raw: { make: 'Liebherr', year: 2010 },
       },
     }
 
     it.each(Object.keys(equip))('%s', async (name) => {
-      expect(await capture(<EquipCard {...base} item={JSON.parse(JSON.stringify(withMappedBasics(asMapped(equip[name]))))} />)).toMatchSnapshot()
+      expect(await capture(<EquipCard {...base} item={withMappedBasics(asMapped(equip[name]))} />)).toMatchSnapshot()
     })
   })
 
@@ -282,7 +282,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(parts))('%s', async (name) => {
-      expect(await capture(<PartCard {...base} item={JSON.parse(JSON.stringify(withMappedBasics(asMappedPart(parts[name]))))} />)).toMatchSnapshot()
+      expect(await capture(<PartCard {...base} item={withMappedBasics(asMappedPart(parts[name]))} />)).toMatchSnapshot()
     })
   })
 
@@ -320,7 +320,7 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
     }
 
     it.each(Object.keys(services))('%s', async (name) => {
-      expect(await capture(<ServiceCard onPress={noop} fullWidth item={JSON.parse(JSON.stringify(withMappedBasics(asMappedService(services[name]))))} />)).toMatchSnapshot()
+      expect(await capture(<ServiceCard onPress={noop} fullWidth item={withMappedBasics(asMappedService(services[name]))} />)).toMatchSnapshot()
     })
   })
 })

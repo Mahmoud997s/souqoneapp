@@ -20,7 +20,7 @@ jest.mock('../../api/equipment', () => ({ equipmentApi: { getMy: jest.fn() } }))
 
 const mockedGetMy = jest.mocked(equipmentApi.getMy)
 
-const row = (n: number) => ({ id: `eq-${n}`, title: `معدة ${n}`, status: 'ACTIVE', listingType: 'EQUIPMENT_SALE', price: 100 })
+const row = (n: number) => ({ id: `eq-${n}`, title: `معدة ${n}`, status: 'ACTIVE', dealType: 'SALE', price: 100 })
 
 function page(pageNo: number, totalPages: number, ids: number[]) {
   return { data: { items: ids.map(row), meta: { page: pageNo, limit: 20, total: 25, totalPages } } }

@@ -45,7 +45,7 @@ export interface PartExistingImage {
 }
 
 export interface PartFormData {
-  dealType: PartDealType | '' | null
+  dealType: PartDealType | ''
   partCategory: PartCategoryValue | null
   condition: PartConditionValue | null
   isOriginal: boolean | null
@@ -85,7 +85,7 @@ export interface PartFormData {
 }
 
 export const defaultPartFormData: PartFormData = {
-  dealType: null,
+  dealType: '',
   partCategory: 'ENGINE',
   condition: 'USED',
   isOriginal: true,

@@ -201,7 +201,7 @@ describe('mapBusDetail', () => {
       withDriver: true,
     }
 
-    it('returns hidden when listing type is not BUS_SALE_WITH_CONTRACT', () => {
+    it('returns hidden when listing is not SALE with contract', () => {
       const vmSale = mapBusDetail({ ...contractBusBase, dealType: 'SALE', hasContract: false }, { isAuthenticated: true, now: mockNow })
       expect(vmSale.contract).toEqual({ access: 'hidden' })
 
@@ -266,7 +266,7 @@ describe('mapBusDetail', () => {
       })
     })
 
-    it('maps withDriver to technical specs when busListingType is BUS_SALE_WITH_CONTRACT', () => {
+    it('maps withDriver to technical specs when dealType is SALE with contract', () => {
       const vm = mapBusDetail(contractBusBase, { isAuthenticated: true, now: mockNow })
       const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
       const driverItem = techSection?.items.find((i) => i.key === 'withDriver')

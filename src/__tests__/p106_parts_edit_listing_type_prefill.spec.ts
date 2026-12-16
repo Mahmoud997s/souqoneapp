@@ -188,7 +188,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     await cleanup()
   })
 
-  it('setEditMode defaults listingType to SPARE_PART_SALE when omitted and preserves SPARE_PART_WANTED when provided', () => {
+  it('setEditMode clears dealType when omitted and preserves WANTED when provided', () => {
     usePartWizardStore.getState().setEditMode('part-fallback', {
       title: 'بطارية سيارة',
       partCategory: 'BATTERIES',
@@ -218,7 +218,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     expect(step1Wanted.isValid).toBe(true)
   })
 
-  it('EditListingLoader preserves SPARE_PART_WANTED and falls back to SPARE_PART_SALE for parts', async () => {
+  it('EditListingLoader preserves WANTED and clears omitted dealType for parts', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({
       id: 'part-wanted-1',
       type: 'parts',

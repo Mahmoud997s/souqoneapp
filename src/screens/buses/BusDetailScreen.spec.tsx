@@ -420,7 +420,7 @@ describe('BusDetailScreen', () => {
 
   // 7. Bus Rent omits recoveryPercent
   describe('7. Rental Bus Contract Metric Guard', () => {
-    it('omits recoveryPercent, annualYield, and payback metrics on BUS_RENT listings', async () => {
+    it('omits recoveryPercent, annualYield, and payback metrics on RENTAL listings', async () => {
       mockCurrentUser = { id: 'auth-user-9' }
       mockBusDetailResult.vm = makeSampleVm({
         dealType: 'RENTAL',

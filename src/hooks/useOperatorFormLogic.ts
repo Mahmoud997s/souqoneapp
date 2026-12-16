@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { uploadsApi } from '../api/uploads'
 import { toastService } from '../store/toastStore'
 import { buildUploadFilePayload } from '../utils/fileUploadHelper'
+import { appendFilePart } from '../utils/upload/appendFilePart'
 import { prepareImageForUpload } from '../utils/imageUpload'
 import { requestPermission, operatorCertPermissionAdapter } from '../utils/requestPermission'
 import { showErrorDialog } from '../utils/showErrorDialog'
@@ -63,7 +64,7 @@ export function useOperatorFormLogic({
         if (!filePayload) continue
 
         const data = new FormData()
-        data.append('file', filePayload as unknown as Blob)
+        appendFilePart(data, 'file', filePayload)
 
         const res = await uploadsApi.single(data)
         const resData = res.data as { url?: string; path?: string } | undefined

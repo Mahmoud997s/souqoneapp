@@ -1,10 +1,10 @@
 import { EquipmentFormData } from '../../types/equipmentForm.types'
 import { EquipmentListing } from '../../types/equipment.types'
+import { isSectionDealType } from '../../constants/options/dealType'
+import { appendFilePart } from '../upload/appendFilePart'
 
-declare global {
-  interface FormData {
-    append(name: string, value: { uri: string; name: string; type: string }): void
-  }
+export type EquipmentSubmitPayload = Partial<Omit<EquipmentListing, 'images'>> & {
+  images?: string[]
 }
 import { uploadsApi } from '../../api/uploads'
 import { buildUploadFilePayload } from '../fileUploadHelper'
@@ -81,7 +81,7 @@ export async function uploadAndReconcileEquipmentImages(
           }
 
           const data = new FormData()
-          data.append('file', filePayload)
+          appendFilePart(data, 'file', filePayload)
           const res = await uploadsApi.single(data)
           const resData = res.data as { url?: string; path?: string } | undefined
           const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
@@ -112,12 +112,12 @@ export async function uploadAndReconcileEquipmentImages(
 export function buildEquipmentListingPayload(
   formData: EquipmentFormData,
   finalImageUrls: string[]
-): Partial<EquipmentListing> {
-  const payload: Partial<Omit<EquipmentListing, 'images'>> & { images?: string[] } = {
+): EquipmentSubmitPayload {
+  const payload: EquipmentSubmitPayload = {
     title: formData.title.trim(),
     description: formData.description.trim(),
-    equipmentType: formData.equipmentType as EquipmentListing['equipmentType'],
-    dealType: formData.dealType as EquipmentListing['dealType'],
+    equipmentType: formData.equipmentType || undefined,
+    dealType: isSectionDealType('equipment', formData.dealType) ? formData.dealType : undefined,
     make: formData.make.trim() || undefined,
     model: formData.model.trim() || undefined,
     year: formData.year ? Number(formData.year) : undefined,
@@ -154,5 +154,5 @@ export function buildEquipmentListingPayload(
     payload.siteDetails = formData.siteDetails || undefined
   }
 
-  return payload as Partial<EquipmentListing>
+  return payload
 }

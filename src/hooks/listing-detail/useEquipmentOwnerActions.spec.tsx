@@ -150,7 +150,7 @@ describe('useEquipmentOwnerActions', () => {
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment-detail', 'eq-1'] })
     })
 
-    it('executes markRented for EQUIPMENT_RENT', async () => {
+    it('executes markRented for RENTAL', async () => {
       ;(equipmentApi.update as jest.Mock).mockResolvedValueOnce({ data: {} })
 
       const vm = createMockEquipmentVm({ id: 'eq-2', version: 1, status: 'ACTIVE', dealType: 'RENTAL' })

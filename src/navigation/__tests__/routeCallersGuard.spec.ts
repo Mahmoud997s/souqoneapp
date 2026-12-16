@@ -111,7 +111,7 @@ describe('D-346 route caller guards & edit identity', () => {
   })
 
   it('editListing (My Listings) and startEdit (Detail Screen) produce identical store state & route for all 6 types', async () => {
-    const carRaw = { id: 'c-1', title: 'Land Cruiser', listingType: 'SALE', price: 15000 }
+    const carRaw = { id: 'c-1', title: 'Land Cruiser', dealType: 'SALE', price: 15000 }
     const partRaw = { id: 'p-1', title: 'Alternator', condition: 'NEW', price: 80 }
     const serviceRaw = { id: 's-1', title: 'AC Repair', providerName: 'Oman Auto', priceFrom: 15, priceTo: 30 }
 

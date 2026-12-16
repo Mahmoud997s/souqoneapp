@@ -44,6 +44,7 @@ import { buildBusPayload } from '../../src/utils/busPayload'
 import { logWarn } from '../../src/utils/safeLog'
 import { reconcileEditSectionImages } from '../../src/utils/reconcileEditSectionImages'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -257,7 +258,7 @@ export default function NewBusListingScreen() {
             }
 
             const uploadData = new FormData()
-            uploadData.append('file', filePayload as unknown as Blob)
+            appendFilePart(uploadData, 'file', filePayload)
             const res = await uploadsApi.single(uploadData)
             const resData = res.data as { url?: string; path?: string } | undefined
             const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null

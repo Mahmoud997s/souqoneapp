@@ -1,4 +1,5 @@
 import React from 'react'
+import type { Href } from 'expo-router'
 import type { Ionicons } from '@expo/vector-icons'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
@@ -43,7 +44,7 @@ export interface SearchTypeConfig {
   supportsCondition: boolean
   supportsDealType: boolean
   renderCard: (props: SearchCardRenderProps) => React.ReactElement
-  detailRoute: (id: string) => string
+  detailRoute: (id: string) => Href
 }
 
 /**

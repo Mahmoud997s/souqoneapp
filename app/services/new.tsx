@@ -42,6 +42,7 @@ import {
   validateStep,
 } from '../../src/hooks/useServiceValidation'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -292,7 +293,7 @@ export default function NewServiceListingScreen() {
               }
 
               const data = new FormData()
-              data.append('file', filePayload as unknown as Blob)
+              appendFilePart(data, 'file', filePayload)
               const res = await uploadsApi.single(data)
               const resData = res.data as { url?: string; path?: string } | undefined
               const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null

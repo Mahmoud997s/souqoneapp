@@ -1,3 +1,5 @@
+import type { Href } from 'expo-router'
+
 export type FavoritesTabId = 'all' | 'cars' | 'services' | 'parts' | 'buses' | 'equipment'
 
 export interface FavoritesCategoryFilter {
@@ -43,7 +45,7 @@ export function normalizeFavoritesTabParam(rawTab?: string | string[] | null): F
 /**
  * Builds a canonical `/profile/favorites` route using normalized tab IDs.
  */
-export function buildFavoritesRoute(tab?: string | null): string {
+export function buildFavoritesRoute(tab?: string | null): Href {
   const normalized = normalizeFavoritesTabParam(tab)
   if (normalized === 'all') return '/profile/favorites'
   return `/profile/favorites?tab=${encodeURIComponent(normalized)}`

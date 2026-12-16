@@ -120,7 +120,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       expect(errors.images).toBeDefined()
     })
 
-    it('should allow no images for wanted requests (EQUIPMENT_WANTED)', () => {
+    it('should allow no images for wanted requests (WANTED)', () => {
       const wantedForm: EquipmentFormData = {
         ...baseValidForm,
         dealType: 'WANTED',
@@ -497,7 +497,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       return payload
     }
 
-    it('should build correct payload for EQUIPMENT_SALE with price', () => {
+    it('should build correct payload for SALE with price', () => {
       const payload = buildPayload(baseValidForm, ['https://cdn.souqone.com/img1.jpg'])
       expect(payload.dealType).toBe('SALE')
       expect(payload.price).toBe(18500)
@@ -507,7 +507,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       expect(payload.images).toEqual(['https://cdn.souqone.com/img1.jpg'])
     })
 
-    it('should build correct payload for EQUIPMENT_RENT with daily and monthly prices', () => {
+    it('should build correct payload for RENTAL with daily and monthly prices', () => {
       const rentForm: EquipmentFormData = {
         ...baseValidForm,
         dealType: 'RENTAL',
@@ -524,7 +524,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       expect(payload.price).toBeUndefined()
     })
 
-    it('should build correct payload for EQUIPMENT_WANTED with budget, quantity and siteDetails', () => {
+    it('should build correct payload for WANTED with budget, quantity and siteDetails', () => {
       const wantedForm: EquipmentFormData = {
         ...baseValidForm,
         dealType: 'WANTED',

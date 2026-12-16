@@ -1,8 +1,6 @@
 import { router, type Href } from 'expo-router'
 
-export type NotificationRoute =
-  | string
-  | { pathname: '/admin/reports/[id]'; params: { id: string } }
+export type NotificationRoute = Href
 
 export interface NavigateFromNotificationOptions {
   /** When false, do not push `/profile/notifications` if no route matched (prevents self-stacking when already on the list). Defaults to true. */
@@ -43,8 +41,8 @@ export function routeForNotification(
   if (data.reportId) {
     return { pathname: '/admin/reports/[id]', params: { id: data.reportId } }
   }
-  if (data.roomId) return `/chat/${data.roomId}`
-  if (data.conversationId) return `/chat/${data.conversationId}`
+  if (data.roomId) return { pathname: '/chat/[id]', params: { id: data.roomId } }
+  if (data.conversationId) return { pathname: '/chat/[id]', params: { id: data.conversationId } }
   if (data.jobId) return null
   if (data.applicationId) return null
   if (data.requestId) return null
@@ -55,7 +53,7 @@ export function routeForNotification(
   if (data.entityType && data.entityId) {
     switch (data.entityType) {
       case 'ROOM':
-        return `/chat/${data.entityId}`
+        return { pathname: '/chat/[id]', params: { id: data.entityId } }
       case 'JOB':
       case 'JOB_APPLICATION':
       case 'TRANSPORT_REQUEST':
@@ -80,22 +78,22 @@ export function routeForNotification(
  *   app/cars/[id].tsx                → /cars/:id      (LISTING = Cars)
  *   app/listings/[id].tsx            → /listings/:id  (fallback for unknown types)
  */
-function routeForListingEntity(entityType: string | undefined, id: string): string {
+function routeForListingEntity(entityType: string | undefined, id: string): Href {
   switch (entityType) {
     case 'BUS_LISTING':
-      return `/buses/${id}`
+      return { pathname: '/buses/[id]', params: { id } }
     case 'EQUIPMENT_LISTING':
-      return `/equipment/${id}`
+      return { pathname: '/equipment/[id]', params: { id } }
     case 'OPERATOR_LISTING':
-      return `/equipment/operators/${id}`
+      return { pathname: '/equipment/operators/[id]', params: { id } }
     case 'SPARE_PART':
-      return `/parts/${id}`
+      return { pathname: '/parts/[id]', params: { id } }
     case 'CAR_SERVICE':
-      return `/services/${id}`
+      return { pathname: '/services/[id]', params: { id } }
     case 'LISTING':
-      return `/cars/${id}`
+      return { pathname: '/cars/[id]', params: { id } }
     default:
-      return `/listings/${id}`
+      return { pathname: '/listings/[id]', params: { id } }
   }
 }
 
@@ -112,8 +110,8 @@ export function navigateFromNotification(
   const path = routeForNotification(data)
   if (!path) {
     if (options?.fallbackToList === false) return
-    router.push('/profile/notifications' as Href)
+    router.push('/profile/notifications')
     return
   }
-  router.push(path as Href)
+  router.push(path)
 }

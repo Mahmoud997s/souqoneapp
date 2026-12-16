@@ -14,6 +14,7 @@
  */
 
 import { buildUploadFilePayload } from './fileUploadHelper'
+import { appendFilePart } from './upload/appendFilePart'
 import { prepareImageForUpload } from './imageUpload'
 import { uploadsApi } from '../api/uploads'
 import { partsApi } from '../api/parts'
@@ -513,7 +514,7 @@ export const partsImageReconciliationAdapter: ImageReconciliationAdapter = {
     }
 
     const data = new FormData()
-    data.append('file', filePayload as any)
+    appendFilePart(data, 'file', filePayload)
 
     const res = await uploadsApi.single(data, signal)
     const url =

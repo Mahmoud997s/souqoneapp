@@ -39,8 +39,8 @@ describe('CarCard renders a car as a car', () => {
     expect((await keys(withEquipmentFields)).pills).toEqual(['year', 'mileage', 'trans', 'model'])
   })
 
-  it('equipment listing types are not read as car rental or sale', async () => {
-    for (const dealType of ['EQUIPMENT_RENT', 'EQUIPMENT_SALE', 'EQUIPMENT_WANTED']) {
+  it('unknown deal types are not read as car rental or sale', async () => {
+    for (const dealType of ['UNKNOWN_RENT', 'UNKNOWN_SALE', 'UNKNOWN_WANTED']) {
       const { pills, badges } = await keys({ ...car, dealType })
       expect(badges).toEqual([])
       expect(pills).toEqual(['year', 'mileage', 'trans', 'model'])

@@ -119,8 +119,7 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
     // card used to read them from the row, so this frozen card stays the same.
     it.each(Object.keys(rows))('%s', async (name) => {
       const row = withMappedBasics(rows[name])
-      const item = JSON.parse(JSON.stringify(row))
-      expect(await contract(<CarCard {...base} item={item} />, item)).toMatchSnapshot()
+      expect(await contract(<CarCard {...base} item={row} />, row)).toMatchSnapshot()
     })
   })
 
@@ -170,22 +169,22 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
       expect(await contract(<CarCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('BusCard ← mapBusToCard (BUS_RENT with withDriver)', async () => {
+    it('BusCard ← mapBusToCard (RENTAL with withDriver)', async () => {
       const item = mapBusToCard(busRentWithDriver)
       expect(await contract(<BusCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('BusCard ← mapBusToCard (BUS_SALE_WITH_CONTRACT)', async () => {
+    it('BusCard ← mapBusToCard (SALE with contract)', async () => {
       const item = mapBusToCard(busSaleWithContract)
       expect(await contract(<BusCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('EquipCard ← mapEquipmentToCard (EQUIPMENT_RENT with withOperator)', async () => {
+    it('EquipCard ← mapEquipmentToCard (RENTAL with withOperator)', async () => {
       const item = mapEquipmentToCard(equipRentWithOperator)
       expect(await contract(<EquipCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('EquipCard ← mapEquipmentToCard (EQUIPMENT_WANTED with a budget range)', async () => {
+    it('EquipCard ← mapEquipmentToCard (WANTED with a budget range)', async () => {
       const item = mapEquipmentToCard(equipWanted)
       expect(await contract(<EquipCard {...base} item={item} />, item)).toMatchSnapshot()
     })

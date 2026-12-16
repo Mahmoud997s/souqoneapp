@@ -10,7 +10,7 @@ describe('usePartValidation', () => {
 
   // Step 1
   it('Step 1: Returns invalid if dealType is missing', () => {
-    baseData.dealType = null;
+    baseData.dealType = '';
     const result = validateStep(1, baseData);
     expect(result.isValid).toBe(false);
     expect(result.errors.dealType).toBe('اختر نوع الإعلان');

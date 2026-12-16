@@ -1,5 +1,6 @@
 import { CarFormData } from '../../types/carForm.types'
 import { CarDetailApi } from '../../types/carDetailApi.types'
+import { makeCarDetail } from '../../__tests__/helpers/typedFixtures'
 import {
   carFieldRegistry,
   EXCLUDED_FROM_DETAIL,
@@ -168,11 +169,11 @@ describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const depositField = carFieldRegistry.find((f) => f.id === 'depositAmount')!
     expect(depositField.format({ depositAmount: 100 } as CarDetailApi)).toBe('100 ر.ع')
-    expect(depositField.format(JSON.parse('{"depositAmount":"100"}'))).toBe('100 ر.ع')
-    expect(depositField.format(JSON.parse('{"depositAmount":"1500"}'))).toBe('1,500 ر.ع')
-    expect(depositField.format({ depositAmount: null } as CarDetailApi)).toBeNull()
-    expect(depositField.format(JSON.parse('{"depositAmount":""}'))).toBeNull()
-    expect(depositField.format(JSON.parse('{"depositAmount":"abc"}'))).toBeNull()
+    expect(depositField.format({ ...makeCarDetail(), depositAmount: '100' })).toBe('100 ر.ع')
+    expect(depositField.format({ ...makeCarDetail(), depositAmount: '1500' })).toBe('1,500 ر.ع')
+    expect(depositField.format({ ...makeCarDetail(), depositAmount: null })).toBeNull()
+    expect(depositField.format({ ...makeCarDetail(), depositAmount: '' })).toBeNull()
+    expect(depositField.format({ ...makeCarDetail(), depositAmount: 'abc' })).toBeNull()
     warn.mockRestore()
   })
 

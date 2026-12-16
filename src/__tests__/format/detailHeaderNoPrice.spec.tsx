@@ -18,8 +18,8 @@ import type { PriceView } from '../../types/listingDetail.types'
 
 jest.mock('expo-blur', () => ({ BlurView: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
 
-const carPrice = (o: Record<string, unknown>) =>
-  mapCarDetail(JSON.parse(JSON.stringify({ ...makeCarDetail(), ...o }))).price
+const carPrice = (o: Partial<CarDetailApi>) =>
+  mapCarDetail(makeCarDetail(o)).price
 const busPrice = (o: Partial<BusDetailApi>) =>
   mapBusDetail(makeBusDetail(o), { isAuthenticated: true }).price
 const partPrice = (o: Record<string, unknown>) => mapPartDetailViewModel({ id: 'p1', title: 'x', ...o }).price

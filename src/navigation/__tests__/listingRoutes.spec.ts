@@ -62,10 +62,10 @@ describe('listingRoutes', () => {
     ['CAR_SERVICE', '606', '/services/606', '/services/new', 'https://souqoneom.com/s/service/606'],
     ['service', '606', '/services/606', '/services/new', 'https://souqoneom.com/s/service/606'],
   ])(
-    'maps %s (%s) to detailRoute=%s, editRoute=%s, shareUrl=%s',
+    'maps %s (%s) to detailRoute, editRoute, shareUrl=%s',
     (entityType, id, expectedDetail, expectedEdit, expectedShare) => {
-      expect(detailRoute(entityType, id)).toBe(expectedDetail)
-      expect(editRoute(entityType, id)).toBe(expectedEdit)
+      expect(detailRoute(entityType, id)).toEqual(expectedDetail)
+      expect(editRoute(entityType, id)).toEqual(expectedEdit)
       expect(buildListingShareUrl(entityType, id)).toBe(expectedShare)
     }
   )
@@ -119,7 +119,7 @@ describe('listingRoutes', () => {
 
   it('useListingNavigation fetches item when omitted in editListing and handles errors cleanly', async () => {
     ;(listingsApi.getById as jest.Mock).mockResolvedValueOnce({
-      data: { id: 'car-99', title: 'Fetched Car', listingType: 'SALE' },
+      data: { id: 'car-99', title: 'Fetched Car', dealType: 'SALE' },
     })
     ;(partsApi.getById as jest.Mock).mockRejectedValueOnce(new Error('network'))
     ;(servicesApi.getById as jest.Mock).mockResolvedValueOnce({

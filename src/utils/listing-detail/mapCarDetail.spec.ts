@@ -307,19 +307,15 @@ describe('mapCarDetail', () => {
     })
 
     it('populates rental rates and terms from string dailyPrice/monthlyPrice/deposit/km', () => {
-      const vm = mapCarDetail(
-        JSON.parse(
-          JSON.stringify({
-            ...baseMockCar,
-            dealType: 'RENTAL',
-            price: '0',
-            dailyPrice: '45.5',
-            monthlyPrice: '1200',
-            depositAmount: '100',
-            kmLimitPerDay: '250',
-          })
-        )
-      )
+      const vm = mapCarDetail({
+        ...baseMockCar,
+        dealType: 'RENTAL',
+        price: '0',
+        dailyPrice: '45.5',
+        monthlyPrice: '1200',
+        depositAmount: '100',
+        kmLimitPerDay: '250',
+      })
       expect(vm.price.dailyRate?.amount).toBe(45.5)
       expect(vm.price.monthlyRate?.amount).toBe(1200)
       expect(vm.price.amount).toBe(45.5)
@@ -332,7 +328,7 @@ describe('mapCarDetail', () => {
 
     it('treats null and unparseable prices as 0 without throwing', () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-      const nullVm = mapCarDetail(JSON.parse(JSON.stringify({ ...baseMockCar, price: null })))
+      const nullVm = mapCarDetail({ ...baseMockCar, price: null })
       expect(nullVm.price.amount).toBe(0)
 
       const badVm = mapCarDetail({ ...baseMockCar, price: 'not-a-number' })

@@ -24,7 +24,7 @@ describe('Equipment Edit Loader Skeleton & Retry (D-266 / R2-2)', () => {
     title: 'حفار كاتربيلر 320D',
     description: 'حفار بحالة ممتازة وساعات عمل قليلة',
     equipmentType: 'EXCAVATOR',
-    listingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
     make: 'Caterpillar',
     model: '320D',
     year: 2020,

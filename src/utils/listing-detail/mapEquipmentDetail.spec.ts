@@ -57,7 +57,7 @@ describe('mapEquipmentDetail', () => {
     version: 3,
   }
 
-  it('maps EQUIPMENT_SALE listing correctly with gallery sorting and stripped markdown', () => {
+  it('maps SALE listing correctly with gallery sorting and stripped markdown', () => {
     const result = mapEquipmentDetail(baseListing, { now: fixedNow })
 
     expect(result.id).toBe('eq-1')
@@ -107,7 +107,7 @@ describe('mapEquipmentDetail', () => {
     expect(result.operatorBadge).toBeNull()
   })
 
-  it('maps EQUIPMENT_RENT with operator badge, daily & monthly rates, and delivery flag', () => {
+  it('maps RENTAL with operator badge, daily & monthly rates, and delivery flag', () => {
     const rentListing: EquipmentDetailApi = {
       ...baseListing,
       dealType: 'RENTAL',
@@ -160,7 +160,7 @@ describe('mapEquipmentDetail', () => {
     expect(techSection?.items.find((i) => i.key === 'deliveryAvailable')).toBeUndefined()
   })
 
-  it('includes deliveryAvailable in technical specs for EQUIPMENT_SALE when present', () => {
+  it('includes deliveryAvailable in technical specs for SALE when present', () => {
     const saleListing: EquipmentDetailApi = {
       ...baseListing,
       dealType: 'SALE',
@@ -176,7 +176,7 @@ describe('mapEquipmentDetail', () => {
     })
   })
 
-  it('maps EQUIPMENT_RENT without operator and fallback to monthly price when daily missing', () => {
+  it('maps RENTAL without operator and fallback to monthly price when daily missing', () => {
     const rentListing: EquipmentDetailApi = {
       ...baseListing,
       dealType: 'RENTAL',
@@ -206,7 +206,7 @@ describe('mapEquipmentDetail', () => {
     expect(saleNull.price.fullPriceLabel).toBe('تواصل للسعر')
   })
 
-  it('maps EQUIPMENT_WANTED with budget range, duration, quantity and site details', () => {
+  it('maps WANTED with budget range, duration, quantity and site details', () => {
     const wantedListing: EquipmentDetailApi = {
       ...baseListing,
       dealType: 'WANTED',
@@ -242,7 +242,7 @@ describe('mapEquipmentDetail', () => {
     expect(result.wanted?.siteDetails).toBe('مشروع إنشاء طريق في ولاية صحار')
   })
 
-  it('handles partial budget in EQUIPMENT_WANTED (budgetMin only or budgetMax only)', () => {
+  it('handles partial budget in WANTED (budgetMin only or budgetMax only)', () => {
     const minOnly = mapEquipmentDetail({
       ...baseListing,
       dealType: 'WANTED',

@@ -259,7 +259,7 @@ https://souqoneom.com/s/car/r4",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) BusCard ← mapBusToCard (BUS_RENT with withDriver) 1`] = `
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) BusCard ← mapBusToCard (RENTAL with withDriver) 1`] = `
 {
   "baseSide": {
     "createdAt": "2026-12-05T10:00:00Z",
@@ -327,7 +327,7 @@ https://souqoneom.com/s/bus/b1",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) BusCard ← mapBusToCard (BUS_SALE_WITH_CONTRACT) 1`] = `
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) BusCard ← mapBusToCard (SALE with contract) 1`] = `
 {
   "baseSide": {
     "createdAt": "2026-12-05T10:00:00Z",
@@ -479,7 +479,7 @@ https://souqoneom.com/s/car/m1",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) EquipCard ← mapEquipmentToCard (EQUIPMENT_RENT with withOperator) 1`] = `
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) EquipCard ← mapEquipmentToCard (RENTAL with withOperator) 1`] = `
 {
   "baseSide": {
     "createdAt": "2026-12-05T10:00:00Z",
@@ -561,7 +561,7 @@ https://souqoneom.com/s/equipment/e1",
 }
 `;
 
-exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) EquipCard ← mapEquipmentToCard (EQUIPMENT_WANTED with a budget range) 1`] = `
+exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) mapper output → card (home, buses, equipment, my listings, profile, search) EquipCard ← mapEquipmentToCard (WANTED with a budget range) 1`] = `
 {
   "baseSide": {
     "createdAt": "2026-12-05T10:00:00Z",

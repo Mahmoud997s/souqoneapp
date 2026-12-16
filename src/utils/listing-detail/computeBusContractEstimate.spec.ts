@@ -4,7 +4,7 @@ describe('computeBusContractEstimate', () => {
   const refNow = new Date('2026-10-20T12:00:00.000Z')
 
   describe('Standard Sale with Contract', () => {
-    it('computes all metrics correctly for BUS_SALE_WITH_CONTRACT with valid price and expiry', () => {
+    it('computes all metrics correctly for SALE with contract and valid price and expiry', () => {
       // 2026-10-20 to 2027-10-20 is exactly 365 days (~12 months).
       // 365 / 30.4375 = 11.9917 -> ceil = 12 months.
       const input: BusContractEstimateInput = {
@@ -25,7 +25,7 @@ describe('computeBusContractEstimate', () => {
       expect(res.paybackMonths).toBe(40) // ceil(24000 / 600) = 40 months
     })
 
-    it('works identically for BUS_SALE with contract data', () => {
+    it('works identically for SALE with contract data', () => {
       const input: BusContractEstimateInput = {
         dealType: 'SALE',
         price: 20000,
@@ -45,8 +45,8 @@ describe('computeBusContractEstimate', () => {
     })
   })
 
-  describe('Rental Listings (BUS_RENT)', () => {
-    it('returns null for recoveryPercent, annualYieldPercent, and paybackMonths on BUS_RENT', () => {
+  describe('Rental Listings (RENTAL)', () => {
+    it('returns null for recoveryPercent, annualYieldPercent, and paybackMonths on RENTAL', () => {
       const input: BusContractEstimateInput = {
         dealType: 'RENTAL',
         price: 15000,
@@ -201,11 +201,11 @@ describe('computeBusContractEstimate', () => {
   describe('Invalid Inputs Handling', () => {
     it('returns zero/null safely without NaN when monthlyIncome is <= 0 or invalid', () => {
       const inputs: any[] = [
-        { busListingType: 'BUS_SALE_WITH_CONTRACT', monthlyIncome: 0 },
-        { busListingType: 'BUS_SALE_WITH_CONTRACT', monthlyIncome: -100 },
-        { busListingType: 'BUS_SALE_WITH_CONTRACT', monthlyIncome: NaN },
-        { busListingType: 'BUS_SALE_WITH_CONTRACT', monthlyIncome: null },
-        { busListingType: 'BUS_SALE_WITH_CONTRACT', monthlyIncome: undefined },
+        { dealType: 'SALE', hasContract: true, monthlyIncome: 0 },
+        { dealType: 'SALE', hasContract: true, monthlyIncome: -100 },
+        { dealType: 'SALE', hasContract: true, monthlyIncome: NaN },
+        { dealType: 'SALE', hasContract: true, monthlyIncome: null },
+        { dealType: 'SALE', hasContract: true, monthlyIncome: undefined },
       ]
 
       for (const input of inputs) {

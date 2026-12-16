@@ -43,7 +43,7 @@ describe('mappers isPriceNegotiable parity test suite', () => {
       title: 'حافلة تويوتا كوستر 30 راكب',
       price: 12000,
       isPriceNegotiable: true,
-      busListingType: 'BUS_SALE',
+      dealType: 'SALE',
     }
     const card = mapBusToCard(busItem)
     expect(card.isPriceNegotiable).toBe(true)
@@ -55,7 +55,7 @@ describe('mappers isPriceNegotiable parity test suite', () => {
       title: 'حفار كوماتسو PC200',
       price: 25000,
       isPriceNegotiable: true,
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
     }
     const card = mapEquipmentToCard(equipItem)
     expect(card.isPriceNegotiable).toBe(true)

@@ -33,6 +33,7 @@ import { Listing } from '../../src/types/listing.types'
 import { useCarWizardStore } from '../../src/store/carWizardStore'
 import { useCarFormLogic } from '../../src/hooks/useCarFormLogic'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   CAR_IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -236,7 +237,7 @@ export default function NewCarListingScreen() {
                 }
 
                 const data = new FormData()
-                data.append('file', filePayload as unknown as Blob)
+                appendFilePart(data, 'file', filePayload)
                 const res = await uploadsApi.single(data)
                 const body = res as { data?: { url?: string; path?: string }; url?: string }
                 const url = body?.data?.url ?? body?.data?.path ?? body?.url ?? null

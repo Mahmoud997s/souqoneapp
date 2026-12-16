@@ -47,22 +47,41 @@ export function normalizeListingEntityType(
   return 'LISTING'
 }
 
+export function detailPathString(entityType: string | null | undefined, id: string): string {
+  const normalized = normalizeListingEntityType(entityType)
+  switch (normalized) {
+    case 'BUS_LISTING':
+      return `/buses/${id}`
+    case 'EQUIPMENT_LISTING':
+      return `/equipment/${id}`
+    case 'OPERATOR_LISTING':
+      return `/equipment/operators/${id}`
+    case 'SPARE_PART':
+      return `/parts/${id}`
+    case 'CAR_SERVICE':
+      return `/services/${id}`
+    case 'LISTING':
+    default:
+      return `/cars/${id}`
+  }
+}
+
 export function detailRoute(entityType: string | null | undefined, id: string): Href {
   const normalized = normalizeListingEntityType(entityType)
   switch (normalized) {
     case 'BUS_LISTING':
-      return `/buses/${id}` as Href
+      return `/buses/${id}`
     case 'EQUIPMENT_LISTING':
-      return `/equipment/${id}` as Href
+      return `/equipment/${id}`
     case 'OPERATOR_LISTING':
-      return `/equipment/operators/${id}` as Href
+      return `/equipment/operators/${id}`
     case 'SPARE_PART':
-      return `/parts/${id}` as Href
+      return `/parts/${id}`
     case 'CAR_SERVICE':
-      return `/services/${id}` as Href
+      return `/services/${id}`
     case 'LISTING':
     default:
-      return `/cars/${id}` as Href
+      return `/cars/${id}`
   }
 }
 
@@ -72,11 +91,11 @@ export function editRoute(entityType: string | null | undefined, id: string): Hr
     case 'LISTING':
       return '/cars/new'
     case 'BUS_LISTING':
-      return `/buses/edit/${id}` as Href
+      return `/buses/edit/${id}`
     case 'EQUIPMENT_LISTING':
-      return `/equipment/edit/${id}` as Href
+      return `/equipment/edit/${id}`
     case 'OPERATOR_LISTING':
-      return `/equipment/operators/edit/${id}` as Href
+      return `/equipment/operators/edit/${id}`
     case 'SPARE_PART':
       return '/parts/new'
     case 'CAR_SERVICE':
@@ -93,7 +112,7 @@ export function postEntryRoute(): Href {
 export function loginRoute(redirect?: string): Href {
   const trimmed = redirect?.trim()
   if (trimmed && trimmed.startsWith('/') && !trimmed.startsWith('//')) {
-    return `/(auth)/login?redirect=${encodeURIComponent(trimmed)}` as Href
+    return `/(auth)/login?redirect=${encodeURIComponent(trimmed)}`
   }
   return '/(auth)/login'
 }

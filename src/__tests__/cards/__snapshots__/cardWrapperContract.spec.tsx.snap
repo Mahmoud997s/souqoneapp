@@ -161,7 +161,20 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalDaily 
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#FFFFFF",
+      },
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "driver",
+        "label": "مع سائق",
+        "textColor": "#009CB5",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
@@ -187,9 +200,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard rentalDaily 
       },
     ],
     "placeholderIcon": "bus-outline",
-    "priceLabel": "60 ر.ع",
+    "priceLabel": "60 ر.ع / يوم",
     "shareMessage": "شاهد هذه الحافلة المعروضة على سوق ون: إيجار حافلة
-السعر: 60 ر.ع
+السعر: 60 ر.ع / يوم
 https://souqoneom.com/s/bus/b4",
     "showLocation": "[undefined]",
     "status": "[undefined]",
@@ -299,7 +312,14 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleFlat 1`]
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "used",
+        "label": "مستعملة",
+        "textColor": "#009CB5",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
@@ -354,7 +374,14 @@ exports[`card wrapper → ListingCardBase contract (frozen) BusCard saleWithOper
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "contract",
+        "label": "بيع مع عقد تشغيل",
+        "textColor": "#009CB5",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
@@ -1136,7 +1163,14 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard refurbishe
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "refurbished",
+        "label": "مجددة",
+        "textColor": "#009CB5",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
@@ -1179,7 +1213,20 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentDaily 
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#FFFFFF",
+      },
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "driver",
+        "label": "مع سائق/مشغل",
+        "textColor": "#009CB5",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
@@ -1205,9 +1252,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentDaily 
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "120 ر.ع",
+    "priceLabel": "120 ر.ع / يوم",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار معدة
-السعر: 120 ر.ع
+السعر: 120 ر.ع / يوم
 https://souqoneom.com/s/equipment/e4",
     "showLocation": "[undefined]",
     "status": "[undefined]",
@@ -1223,7 +1270,14 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentMonthl
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#FFFFFF",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
@@ -1248,9 +1302,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentMonthl
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "2,500 ر.ع",
+    "priceLabel": "2,500 ر.ع / شهر",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار شهري
-السعر: 2,500 ر.ع
+السعر: 2,500 ر.ع / شهر
 https://souqoneom.com/s/equipment/e5",
     "showLocation": "[undefined]",
     "status": "[undefined]",
@@ -1266,7 +1320,14 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentWithLa
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#009CB5",
+        "key": "rental",
+        "label": "إيجار",
+        "textColor": "#FFFFFF",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
@@ -1291,9 +1352,9 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard rentWithLa
       },
     ],
     "placeholderIcon": "hardware-chip-outline",
-    "priceLabel": "150 ر.ع",
+    "priceLabel": "150 ر.ع / يوم",
     "shareMessage": "شاهد هذه المعدة المعروضة على سوق ون: إيجار
-السعر: 150 ر.ع
+السعر: 150 ر.ع / يوم
 https://souqoneom.com/s/equipment/e6",
     "showLocation": "[undefined]",
     "status": "[undefined]",
@@ -1309,7 +1370,14 @@ exports[`card wrapper → ListingCardBase contract (frozen) EquipCard saleFlat 1
   "customBadgeTexts": [],
   "props": {
     "actionMenu": "[undefined]",
-    "badges": [],
+    "badges": [
+      {
+        "backgroundColor": "#ECF8FA",
+        "key": "used",
+        "label": "مستعملة",
+        "textColor": "#009CB5",
+      },
+    ],
     "compactBody": false,
     "disableImageSwipe": false,
     "displayImages": [
