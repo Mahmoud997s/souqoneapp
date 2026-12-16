@@ -102,12 +102,12 @@ describe('D-346 legacy redirect screens', () => {
 
   describe('app/listings/[id].tsx', () => {
     it.each([
-      ['car', '/cars/abc-1'],
-      ['bus', '/buses/abc-1'],
-      ['equipment', '/equipment/abc-1'],
-      ['operator', '/equipment/operators/abc-1'],
-      ['parts', '/parts/abc-1'],
-      ['services', '/services/abc-1'],
+      ['car', { pathname: '/cars/[id]', params: { id: 'abc-1' } }],
+      ['bus', { pathname: '/buses/[id]', params: { id: 'abc-1' } }],
+      ['equipment', { pathname: '/equipment/[id]', params: { id: 'abc-1' } }],
+      ['operator', { pathname: '/equipment/operators/[id]', params: { id: 'abc-1' } }],
+      ['parts', { pathname: '/parts/[id]', params: { id: 'abc-1' } }],
+      ['services', { pathname: '/services/[id]', params: { id: 'abc-1' } }],
     ])('redirects immediately when type=%s -> %s', async (type, expected) => {
       mockUseParams.mockReturnValue({ id: 'abc-1', type })
       await render(<LegacyListingDetailRedirect />)
@@ -129,7 +129,7 @@ describe('D-346 legacy redirect screens', () => {
 
       await render(<LegacyListingDetailRedirect />)
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith('/buses/bus-42')
+        expect(mockReplace).toHaveBeenCalledWith({ pathname: '/buses/[id]', params: { id: 'bus-42' } })
       })
     })
 
@@ -163,16 +163,16 @@ describe('D-346 legacy redirect screens', () => {
         fireEvent.press(screen.getByTestId('retry-btn'))
       })
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith('/cars/car-99')
+        expect(mockReplace).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: { id: 'car-99' } })
       })
     })
   })
 
   describe('app/post/edit/[id].tsx', () => {
     it.each([
-      ['bus', '/buses/edit/e-1'],
-      ['equipment', '/equipment/edit/e-1'],
-      ['operator', '/equipment/operators/edit/e-1'],
+      ['bus', { pathname: '/buses/edit/[id]', params: { id: 'e-1' } }],
+      ['equipment', { pathname: '/equipment/edit/[id]', params: { id: 'e-1' } }],
+      ['operator', { pathname: '/equipment/operators/edit/[id]', params: { id: 'e-1' } }],
     ])('redirects directly for type=%s -> %s with ZERO api calls', async (type, expected) => {
       mockUseParams.mockReturnValue({ id: 'e-1', type })
       await render(<LegacyPostEditRedirect />)

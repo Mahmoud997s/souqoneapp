@@ -95,7 +95,7 @@ describe('EditListingLoader Parts & Multi-Vertical Dispatcher', () => {
     await render(<EditListingLoader />)
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/buses/edit/bus-101')
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-101' } })
     })
   })
 

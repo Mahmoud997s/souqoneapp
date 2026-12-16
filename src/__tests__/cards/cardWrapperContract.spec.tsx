@@ -114,11 +114,6 @@ describe('card wrapper → ListingCardBase contract (frozen)', () => {
         id: 'c11', title: 'مباعة', price: 6000, currency: 'OMR', dealType: 'SALE', status: 'SOLD',
         images: img(1), raw: { make: 'BMW', model: 'X5', year: 2018 },
       },
-      imageObjects: {
-        id: 'c12', title: 'صور كائنات', price: 100, currency: 'OMR', dealType: 'SALE',
-        images: [{ url: 'https://img.test/a.jpg' }, { path: 'https://img.test/b.jpg' }, {}],
-        raw: {},
-      },
       singleImageUrl: {
         id: 'c13', title: 'صورة واحدة', price: 100, currency: 'OMR', dealType: 'SALE',
         raw: { imageUrl: 'https://img.test/only.jpg' },

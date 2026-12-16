@@ -358,7 +358,7 @@ describe('EquipmentDetailScreen', () => {
 
       const editBtn = screen.getByText('تعديل')
       fireEvent.press(editBtn)
-      expect(mockRouterPush).toHaveBeenCalledWith('/equipment/edit/eq-101')
+      expect(mockRouterPush).toHaveBeenCalledWith({ pathname: '/equipment/edit/[id]', params: { id: 'eq-101' } })
     })
 
     it('prompts confirmation dialog and executes delete action', async () => {
@@ -640,7 +640,7 @@ describe('EquipmentDetailScreen', () => {
       fireEvent.press(editBtn)
 
       expect(assertOwnerHasPhoneForEdit).toHaveBeenCalled()
-      expect(mockRouterPush).toHaveBeenCalledWith('/equipment/edit/eq-101')
+      expect(mockRouterPush).toHaveBeenCalledWith({ pathname: '/equipment/edit/[id]', params: { id: 'eq-101' } })
     })
 
     it('renders share button in top bar and triggers share on press (D-095 Item 30)', async () => {

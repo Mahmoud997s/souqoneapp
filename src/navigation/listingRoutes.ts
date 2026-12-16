@@ -47,41 +47,39 @@ export function normalizeListingEntityType(
   return 'LISTING'
 }
 
-export function detailPathString(entityType: string | null | undefined, id: string): string {
-  const normalized = normalizeListingEntityType(entityType)
-  switch (normalized) {
-    case 'BUS_LISTING':
-      return `/buses/${id}`
-    case 'EQUIPMENT_LISTING':
-      return `/equipment/${id}`
-    case 'OPERATOR_LISTING':
-      return `/equipment/operators/${id}`
-    case 'SPARE_PART':
-      return `/parts/${id}`
-    case 'CAR_SERVICE':
-      return `/services/${id}`
-    case 'LISTING':
-    default:
-      return `/cars/${id}`
+export function hrefToPath(href: Href): string {
+  if (typeof href === 'string') return href
+  const rawParams = href.params ?? {}
+  const queryEntries: string[] = []
+  let path = String(href.pathname)
+  for (const [key, val] of Object.entries(rawParams)) {
+    if (val === undefined || val === null) continue
+    const token = `[${key}]`
+    if (path.includes(token)) {
+      path = path.replace(token, String(val))
+    } else {
+      queryEntries.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(val))}`)
+    }
   }
+  return queryEntries.length > 0 ? `${path}?${queryEntries.join('&')}` : path
 }
 
 export function detailRoute(entityType: string | null | undefined, id: string): Href {
   const normalized = normalizeListingEntityType(entityType)
   switch (normalized) {
     case 'BUS_LISTING':
-      return `/buses/${id}`
+      return { pathname: '/buses/[id]', params: { id } }
     case 'EQUIPMENT_LISTING':
-      return `/equipment/${id}`
+      return { pathname: '/equipment/[id]', params: { id } }
     case 'OPERATOR_LISTING':
-      return `/equipment/operators/${id}`
+      return { pathname: '/equipment/operators/[id]', params: { id } }
     case 'SPARE_PART':
-      return `/parts/${id}`
+      return { pathname: '/parts/[id]', params: { id } }
     case 'CAR_SERVICE':
-      return `/services/${id}`
+      return { pathname: '/services/[id]', params: { id } }
     case 'LISTING':
     default:
-      return `/cars/${id}`
+      return { pathname: '/cars/[id]', params: { id } }
   }
 }
 
@@ -91,11 +89,11 @@ export function editRoute(entityType: string | null | undefined, id: string): Hr
     case 'LISTING':
       return '/cars/new'
     case 'BUS_LISTING':
-      return `/buses/edit/${id}`
+      return { pathname: '/buses/edit/[id]', params: { id } }
     case 'EQUIPMENT_LISTING':
-      return `/equipment/edit/${id}`
+      return { pathname: '/equipment/edit/[id]', params: { id } }
     case 'OPERATOR_LISTING':
-      return `/equipment/operators/edit/${id}`
+      return { pathname: '/equipment/operators/edit/[id]', params: { id } }
     case 'SPARE_PART':
       return '/parts/new'
     case 'CAR_SERVICE':

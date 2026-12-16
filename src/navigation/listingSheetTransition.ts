@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router'
+import { isSafeInternalPath } from '../utils/listing-detail/safeRedirect'
 
 /**
  * Smart home plan 6.6: a listing opened from the home feed rises from the bottom
@@ -17,7 +18,11 @@ type RouteParams = { via?: unknown; params?: unknown } | undefined | null
 
 /** Marks a listing route pushed from the home feed. */
 export function viaHomeFeed(href: Href, via: HomeFeedVia = LISTING_SHEET_VIA): Href {
-  if (typeof href === 'string' || !href.params) {
+  if (typeof href === 'string') {
+    const next = `${href}${href.includes('?') ? '&' : '?'}via=${via}`
+    return isSafeInternalPath(next, true) ? next : href
+  }
+  if (!href.params) {
     return href
   }
   const params = href.params

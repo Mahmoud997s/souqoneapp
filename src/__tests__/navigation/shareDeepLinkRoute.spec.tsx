@@ -32,13 +32,13 @@ describe('app/s/[type]/[id] share deep-link redirect', () => {
   })
 
   it.each([
-    ['car', 'car-101', '/cars/car-101'],
-    ['bus', 'bus-202', '/buses/bus-202'],
-    ['equipment', 'eq_303', '/equipment/eq_303'],
-    ['operator', 'op-404', '/equipment/operators/op-404'],
-    ['part', 'part-505', '/parts/part-505'],
-    ['service', 'srv-606', '/services/srv-606'],
-    [' CAR ', '12345', '/cars/12345'],
+    ['car', 'car-101', { pathname: '/cars/[id]', params: { id: 'car-101' } }],
+    ['bus', 'bus-202', { pathname: '/buses/[id]', params: { id: 'bus-202' } }],
+    ['equipment', 'eq_303', { pathname: '/equipment/[id]', params: { id: 'eq_303' } }],
+    ['operator', 'op-404', { pathname: '/equipment/operators/[id]', params: { id: 'op-404' } }],
+    ['part', 'part-505', { pathname: '/parts/[id]', params: { id: 'part-505' } }],
+    ['service', 'srv-606', { pathname: '/services/[id]', params: { id: 'srv-606' } }],
+    [' CAR ', '12345', { pathname: '/cars/[id]', params: { id: '12345' } }],
   ])('redirects valid type=%s and id=%s to %s via router.replace', async (type, id, expected) => {
     mockUseLocalSearchParams.mockReturnValue({ type, id })
     const tree = await render(React.createElement(ShareDeepLinkRedirectScreen))
@@ -52,7 +52,7 @@ describe('app/s/[type]/[id] share deep-link redirect', () => {
     mockUseLocalSearchParams.mockReturnValue({ type: ['bus', 'car'], id: ['909', '111'] })
     await render(React.createElement(ShareDeepLinkRedirectScreen))
 
-    expect(mockReplace).toHaveBeenCalledWith('/buses/909')
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/buses/[id]', params: { id: '909' } })
   })
 
   it.each([

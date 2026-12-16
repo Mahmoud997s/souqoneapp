@@ -467,7 +467,7 @@ describe('BusDetailScreen', () => {
         fireEvent.press(editButtons[0])
       })
 
-      expect(mockRouterPush).toHaveBeenCalledWith('/buses/edit/bus-101')
+      expect(mockRouterPush).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-101' } })
       expect(mockSetEditMode).not.toHaveBeenCalled()
     })
   })

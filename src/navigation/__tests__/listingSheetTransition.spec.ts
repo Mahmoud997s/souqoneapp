@@ -1,7 +1,9 @@
 import { isOpenedFromHomeFeed, listingSheetScreenOptions, viaHomeFeed } from '../listingSheetTransition'
 
 describe('listing sheet from the home feed (plan 6.6)', () => {
-  it('marks a home push', () => {
+  it('marks a home push for both object and string hrefs', () => {
+    expect(viaHomeFeed('/cars/1')).toBe('/cars/1?via=home')
+    expect(viaHomeFeed('/cars/1?x=2')).toBe('/cars/1?x=2&via=home')
     expect(viaHomeFeed({ pathname: '/cars/[id]', params: { id: '1' } })).toEqual({
       pathname: '/cars/[id]',
       params: { id: '1', via: 'home' },
