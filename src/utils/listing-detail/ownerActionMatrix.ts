@@ -164,7 +164,7 @@ export function buildCarOwnerActions(
 
 export function buildBusOwnerActions(
   status: ListingStatus,
-  dealType: DealType | string
+  dealType: DealType
 ): OwnerAction[] {
   const actions: OwnerAction[] = []
 
@@ -214,7 +214,7 @@ export function buildBusOwnerActions(
 
 export function buildEquipmentOwnerActions(
   status: ListingStatus,
-  dealType?: DealType | string
+  dealType?: DealType
 ): OwnerAction[] {
   const actions: OwnerAction[] = []
 

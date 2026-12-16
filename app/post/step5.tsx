@@ -402,7 +402,7 @@ export default function PostStep5Screen() {
 
   const whatsappEnabled = store.details?.whatsappEnabled === true
   const rawDealType = store.details?.dealType || null
-  const listingTypeLabel = rawDealType ? getDealTypeLabel(String(rawDealType)) : null
+  const dealTypeLabel = rawDealType ? getDealTypeLabel(String(rawDealType)) : null
 
   return (
     <View style={s.root}>
@@ -447,9 +447,9 @@ export default function PostStep5Screen() {
               <View style={s.categoryBadge}>
                 <Text style={s.categoryBadgeTxt}>{categoryLabel}</Text>
               </View>
-              {listingTypeLabel && (
+              {dealTypeLabel && (
                 <View style={[s.categoryBadge, { backgroundColor: Colors.slateSubtleBg }]}>
-                  <Text style={[s.categoryBadgeTxt, { color: Colors.text2 }]}>{listingTypeLabel}</Text>
+                  <Text style={[s.categoryBadgeTxt, { color: Colors.text2 }]}>{dealTypeLabel}</Text>
                 </View>
               )}
               {store.isPriceNegotiable && (

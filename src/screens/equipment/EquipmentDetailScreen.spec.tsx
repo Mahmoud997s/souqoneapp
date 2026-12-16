@@ -1,4 +1,5 @@
 import React from 'react'
+import { AxiosError } from 'axios'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
 import type { EquipmentDetailViewModel } from '../../types/equipmentDetailViewModel.types'
 import { EquipmentDetailScreen } from './EquipmentDetailScreen'
@@ -270,7 +271,7 @@ describe('EquipmentDetailScreen', () => {
     it('renders offline state when network error occurs', async () => {
       mockEquipmentDetailResult.state = 'error'
       mockEquipmentDetailResult.vm = null
-      mockEquipmentDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as never
+      mockEquipmentDetailResult.error = new AxiosError('Network Error', 'ERR_NETWORK')
 
       await render(<EquipmentDetailScreen id="eq-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()

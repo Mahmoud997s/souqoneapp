@@ -36,7 +36,7 @@ export function busListingToFormData(raw: BusDetailApi): Partial<BusWizardData> 
 
   return {
     dealType: raw.dealType || '',
-    hasContract: Boolean(raw.hasContract),
+    hasContract: raw.dealType === 'SALE' && Boolean(raw.hasContract),
     busType: raw.busType || '',
     make: raw.make || '',
     model: raw.model || '',

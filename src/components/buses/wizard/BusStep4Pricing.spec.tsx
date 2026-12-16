@@ -90,7 +90,7 @@ describe('BusStep4Pricing', () => {
     cleanup()
   })
 
-  describe('Branch: BUS_SALE', () => {
+  describe('Branch: SALE', () => {
     it('renders price input, negotiable switch, and condition chips', async () => {
       await render(
         <BusStep4Pricing
@@ -152,7 +152,7 @@ describe('BusStep4Pricing', () => {
     })
   })
 
-  describe('Branch: BUS_RENT', () => {
+  describe('Branch: RENTAL', () => {
     it('renders rental prices, withDriver switch, and rental hints', async () => {
       await render(
         <BusStep4Pricing
@@ -210,7 +210,7 @@ describe('BusStep4Pricing', () => {
     })
   })
 
-  describe('Branch: BUS_SALE_WITH_CONTRACT', () => {
+  describe('Branch: SALE with contract', () => {
     it('renders price, condition, contract types, client, monthly, duration, and date picker', async () => {
       await render(
         <BusStep4Pricing

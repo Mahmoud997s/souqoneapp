@@ -1,7 +1,8 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { AxiosError } from 'axios'
+import { AxiosError, AxiosHeaders } from 'axios'
+import { makeAuthUser } from '../helpers/typedFixtures'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import NewCarListingScreen from '../../../app/cars/new'
@@ -113,7 +114,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
     governorateId: 1,
     wilayaId: 10,
     price: '8500',
-    images: ['https://cdn.souqone.om/car1.jpg'] as never,
+    images: [{ uri: 'https://cdn.souqone.om/car1.jpg' }],
   }
 
   beforeEach(async () => {
@@ -132,7 +133,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u1', phone: '+96891234567' } as never,
+      user: makeAuthUser({ id: 'u1', phone: '+96891234567' }),
     })
 
     useCarWizardStore.getState().resetForm()
@@ -186,8 +187,11 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
     ;(listingsApi.create as jest.Mock).mockRejectedValueOnce(
       new AxiosError('Rate limit', 'ERR_BAD_REQUEST', undefined, undefined, {
         status: 429,
+        statusText: 'Too Many Requests',
+        headers: {},
+        config: { headers: new AxiosHeaders() },
         data: { code: 'PUBLISH_RATE_LIMIT_DAILY_REACHED' },
-      } as never)
+      })
     )
 
     useCarWizardStore.setState({

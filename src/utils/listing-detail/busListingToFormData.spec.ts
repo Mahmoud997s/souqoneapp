@@ -98,7 +98,7 @@ describe('busListingToFormData', () => {
   })
 
   it('handles null/undefined safely without crashing', () => {
-    const empty = busListingToFormData(null as never)
+    const empty = busListingToFormData(JSON.parse('null'))
     expect(empty).toEqual({})
   })
 })

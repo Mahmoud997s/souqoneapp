@@ -166,23 +166,23 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
 
     it('safely handles repeated parameters (string[]) from Expo Router', () => {
       const initial = parseEquipmentInitialFilters({
-        dealType: ['', '  ', 'RENTAL', 'SALE'] as never,
-        equipmentType: ['FORKLIFT', 'CRANE'] as never,
-        governorateId: ['4', '5'] as never,
+        dealType: ['', '  ', 'RENTAL', 'SALE'],
+        equipmentType: ['FORKLIFT', 'CRANE'],
+        governorateId: ['4', '5'],
       });
       expect(initial.dealType).toBe('RENTAL');
       expect(initial.equipmentType).toBe('FORKLIFT');
       expect(initial.governorateId).toBe(4);
 
       const emptyFirstGov = parseEquipmentInitialFilters({
-        governorateId: ['', '4'] as never,
+        governorateId: ['', '4'],
       });
       expect(emptyFirstGov.governorateId).toBeUndefined();
 
       const merged = mergeEquipmentRouteParams({}, {
-        type: ['', 'used', 'new'] as never,
-        equipmentType: ['LOADER', 'DOZER'] as never,
-        wilayaId: ['108', '109'] as never,
+        type: ['', 'used', 'new'],
+        equipmentType: ['LOADER', 'DOZER'],
+        wilayaId: ['108', '109'],
       });
       expect(merged.condition).toBe('USED');
       expect(merged.equipmentType).toBe('LOADER');

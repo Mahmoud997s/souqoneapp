@@ -1,5 +1,6 @@
 import { EquipmentQueryContract } from '../../types/contracts/equipmentQuery';
 import { buildConditionParams } from '../../constants/options/conditions';
+import { isSectionDealType } from '../../constants/options/dealType';
 import { toSingleString } from './routeParams';
 
 export interface EquipmentFilterState {
@@ -166,7 +167,7 @@ export function parseEquipmentInitialFilters(
   }
 
   const dealType = toSingleString(params.dealType)?.toUpperCase();
-  if (dealType === 'SALE' || dealType === 'RENTAL' || dealType === 'WANTED') {
+  if (isSectionDealType('equipment', dealType)) {
     initial.dealType = dealType;
   }
 
@@ -205,7 +206,7 @@ export function mergeEquipmentRouteParams(
   }
 
   const dealType = toSingleString(params.dealType)?.toUpperCase();
-  if (dealType === 'SALE' || dealType === 'RENTAL' || dealType === 'WANTED') {
+  if (isSectionDealType('equipment', dealType)) {
     next.dealType = dealType;
   }
 

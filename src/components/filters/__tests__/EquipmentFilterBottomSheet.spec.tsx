@@ -6,7 +6,7 @@ import {
   EquipmentFilterBottomSheet,
   EquipmentFilterState,
   EQUIPMENT_SORT_OPTIONS,
-  LISTING_TYPE_OPTIONS,
+  EQUIPMENT_DEAL_FILTER_OPTIONS,
   CONDITION_OPTIONS,
   HOURS_OPTIONS,
 } from '../EquipmentFilterBottomSheet'

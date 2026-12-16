@@ -9,6 +9,7 @@ import { ServiceCard } from '../../services/ServiceCard'
 import { ListingCardBase } from '../../ui/ListingCardBase'
 import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
+import { makeUnifiedCardItem } from '../../../__tests__/helpers/typedFixtures'
 
 // These checks read what the card draws on its photo. VoiceOver skips that part,
 // because the card's own label already reads it (plan G6), so look in hidden parts too.
@@ -171,11 +172,11 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     // 1. EquipCard adopts the Liquid Glass look by default (solid background, no glass surface)
     const { getByTestId: getEquip, queryByTestId: queryEquip, unmount: unmountEquip } = await render(
       <EquipCard
-        item={{
+        item={makeUnifiedCardItem({
           ...sampleCarListing,
           id: 'eq-1',
-          equipmentType: 'EXCAVATOR',
-        } as never}
+          raw: { equipmentType: 'EXCAVATOR' },
+        })}
         onPress={jest.fn()}
       />
     )
@@ -188,12 +189,12 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     // 2. BusCard adopts the Liquid Glass look by default (solid background, no glass surface)
     const { getByTestId: getBus, queryByTestId: queryBus, unmount: unmountBus } = await render(
       <BusCard
-        item={{
+        item={makeUnifiedCardItem({
           ...sampleCarListing,
           id: 'bus-1',
-          busType: 'COASTER',
           capacity: 30,
-        } as never}
+          raw: { busType: 'COASTER' },
+        })}
         onPress={jest.fn()}
       />
     )

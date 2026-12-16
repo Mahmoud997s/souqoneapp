@@ -18,7 +18,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useBrandBarHeight } from '../../components/navigation/BrandBar'
-import type { Href } from 'expo-router'
 import { useRouter } from 'expo-router'
 import { startEdit } from '../../navigation/listingRoutes'
 import { Image } from 'expo-image'
@@ -213,7 +212,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
   }
 
   const handleProfilePress = (sellerId: string) => {
-    router.push(`/profile/${sellerId}` as Href)
+    router.push({ pathname: '/profile/[userId]', params: { userId: sellerId } })
   }
 
   const handleSupportPress = () => {
@@ -456,7 +455,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
               <TouchableOpacity
                 key={car.id}
                 style={s.similarCard}
-                onPress={() => router.push(`/cars/${car.id}` as Href)}
+                onPress={() => router.push({ pathname: '/cars/[id]', params: { id: car.id } })}
                 activeOpacity={0.8}
               >
                 <View style={s.similarCardImagePlaceholder}>

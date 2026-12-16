@@ -1,5 +1,6 @@
 import { BusesQueryContract } from '../../types/contracts/busesQuery';
 import { BusFilters } from '../../components/filters/BusFilterBottomSheet';
+import { isSectionDealType } from '../../constants/options/dealType';
 import { toSingleString } from './routeParams';
 
 export type BusBrowseFilters = BusFilters & {
@@ -130,14 +131,16 @@ export function parseBusesInitialFilters(
 ): BusBrowseFilters {
   const initial: BusBrowseFilters = {};
 
-  const dealType = toSingleString(params.dealType);
-  if (dealType) {
-    initial.dealType = dealType.toUpperCase();
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('buses', dealType)) {
+    initial.dealType = dealType;
   }
 
-  const hasContract = toSingleString(params.hasContract);
-  if (hasContract === 'true') initial.hasContract = true;
-  else if (hasContract === 'false') initial.hasContract = false;
+  if (initial.dealType === 'SALE') {
+    const hasContract = toSingleString(params.hasContract);
+    if (hasContract === 'true') initial.hasContract = true;
+    else if (hasContract === 'false') initial.hasContract = false;
+  }
 
   const condition = toSingleString(params.condition);
   if (condition) {
@@ -168,14 +171,18 @@ export function mergeBusesRouteParams(
 ): BusBrowseFilters {
   const next = { ...prev };
 
-  const dealType = toSingleString(params.dealType);
-  if (dealType) {
-    next.dealType = dealType.toUpperCase();
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('buses', dealType)) {
+    next.dealType = dealType;
   }
 
-  const hasContract = toSingleString(params.hasContract);
-  if (hasContract === 'true') next.hasContract = true;
-  else if (hasContract === 'false') next.hasContract = false;
+  if (next.dealType === 'SALE') {
+    const hasContract = toSingleString(params.hasContract);
+    if (hasContract === 'true') next.hasContract = true;
+    else if (hasContract === 'false') next.hasContract = false;
+  } else {
+    delete next.hasContract;
+  }
 
   if (params.condition !== undefined) {
     next.condition = toSingleString(params.condition);

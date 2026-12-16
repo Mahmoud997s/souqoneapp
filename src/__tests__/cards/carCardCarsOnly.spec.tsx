@@ -1,6 +1,8 @@
 import React from 'react'
 import { capture, noop } from '../helpers/cardContractCapture'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarCard } from '../../components/cars/CarCard'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
   ListingCardBase: require('../helpers/cardContractCapture').ListingCardBaseStub,
@@ -8,8 +10,8 @@ jest.mock('../../components/ui/ListingCardBase', () => ({
 
 type Props = { pills?: Array<{ key: string }>; badges?: Array<{ key: string }> }
 
-async function keys(item: Record<string, unknown>) {
-  const { props } = await capture(<CarCard item={item as never} onPress={noop} fullWidth />)
+async function keys(item: Partial<UnifiedCardItem>) {
+  const { props } = await capture(<CarCard item={makeUnifiedCardItem(item)} onPress={noop} fullWidth />)
   const { pills = [], badges = [] } = props as Props
   return { pills: pills.map((p) => p.key), badges: badges.map((b) => b.key) }
 }

@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { View, StyleSheet } from 'react-native';
-import type { Href } from 'expo-router';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
@@ -35,14 +34,14 @@ export default function BusesLandingScreen() {
   const glassSupport = useGlassSupport();
 
   const handleAddBus = useCallback(() => navigateToBusForm(), []);
-  const handlePressBus = useCallback((item: { id: string }) => router.push(`/buses/${item.id}` as Href), [router]);
-  const handleBrowseAll = useCallback(() => router.push('/buses/browse' as Href), [router]);
-  const handleSeeAllNewest = useCallback(() => router.push('/buses/browse?sort=newest'), [router]);
-  const handleSeeAllPremium = useCallback(() => router.push('/buses/browse?isPremium=true'), [router]);
-  const handleSeeAllSale = useCallback(() => router.push('/buses/browse?dealType=SALE'), [router]);
-  const handleSeeAllContract = useCallback(() => router.push('/buses/browse?dealType=SALE&hasContract=true'), [router]);
-  const handleSeeAllRent = useCallback(() => router.push('/buses/browse?dealType=RENTAL'), [router]);
-  const handleNotifications = useCallback(() => router.push('/profile/notifications' as Href), [router]);
+  const handlePressBus = useCallback((item: { id: string }) => router.push({ pathname: '/buses/[id]', params: { id: item.id } }), [router]);
+  const handleBrowseAll = useCallback(() => router.push('/buses/browse'), [router]);
+  const handleSeeAllNewest = useCallback(() => router.push({ pathname: '/buses/browse', params: { sort: 'newest' } }), [router]);
+  const handleSeeAllPremium = useCallback(() => router.push({ pathname: '/buses/browse', params: { isPremium: 'true' } }), [router]);
+  const handleSeeAllSale = useCallback(() => router.push({ pathname: '/buses/browse', params: { dealType: 'SALE' } }), [router]);
+  const handleSeeAllContract = useCallback(() => router.push({ pathname: '/buses/browse', params: { dealType: 'SALE', hasContract: 'true' } }), [router]);
+  const handleSeeAllRent = useCallback(() => router.push({ pathname: '/buses/browse', params: { dealType: 'RENTAL' } }), [router]);
+  const handleNotifications = useCallback(() => router.push('/profile/notifications'), [router]);
   const handleBack = useCallback(() => {
     if (router.canGoBack()) router.back();
     else router.push('/');

@@ -2,6 +2,10 @@ import fs from 'fs'
 import path from 'path'
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
+import { useCarWizardStore } from '../../store/carWizardStore'
+import { useBusWizardStore } from '../../store/busWizardStore'
+import { useEquipmentWizardStore } from '../../store/equipmentWizardStore'
+import { defaultPartFormData } from '../../store/partWizardStore'
 import { CarStep5Review } from '../../components/cars/wizard/CarStep5Review'
 import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
 import { EquipmentStep5Review } from '../../components/equipment/wizard/EquipmentStep5Review'
@@ -33,13 +37,29 @@ describe('wizard review prices use the one price function (F2c)', () => {
 
   it('car review: sale price and rental prices', async () => {
     await render(
-      <CarStep5Review formData={{ dealType: 'SALE', price: '15000', features: [], images: [] } as never} onEditStep={jest.fn()} />
+      <CarStep5Review
+        formData={{
+          ...useCarWizardStore.getState().formData,
+          dealType: 'SALE',
+          price: '15000',
+          features: [],
+          images: [],
+        }}
+        onEditStep={jest.fn()}
+      />
     )
     expect(screen.getByText(/15,000/)).toBeTruthy()
 
     await render(
       <CarStep5Review
-        formData={{ dealType: 'RENTAL', dailyPrice: '120', monthlyPrice: '3000', features: [], images: [] } as never}
+        formData={{
+          ...useCarWizardStore.getState().formData,
+          dealType: 'RENTAL',
+          dailyPrice: '120',
+          monthlyPrice: '3000',
+          features: [],
+          images: [],
+        }}
         onEditStep={jest.fn()}
       />
     )
@@ -49,13 +69,31 @@ describe('wizard review prices use the one price function (F2c)', () => {
 
   it('bus review: sale, rent and contract prices', async () => {
     await render(
-      <BusStep6Review data={{ dealType: 'SALE', hasContract: false, price: '12000', features: [], images: [] } as never} onEditStep={jest.fn()} />
+      <BusStep6Review
+        data={{
+          ...useBusWizardStore.getState().data,
+          dealType: 'SALE',
+          hasContract: false,
+          price: '12000',
+          features: [],
+          images: [],
+        }}
+        onEditStep={jest.fn()}
+      />
     )
     expect(screen.getByText(/12,000/)).toBeTruthy()
 
     await render(
       <BusStep6Review
-        data={{ dealType: 'RENTAL', hasContract: false, dailyPrice: '50', monthlyPrice: '1200', features: [], images: [] } as never}
+        data={{
+          ...useBusWizardStore.getState().data,
+          dealType: 'RENTAL',
+          hasContract: false,
+          dailyPrice: '50',
+          monthlyPrice: '1200',
+          features: [],
+          images: [],
+        }}
         onEditStep={jest.fn()}
       />
     )
@@ -64,7 +102,15 @@ describe('wizard review prices use the one price function (F2c)', () => {
 
     await render(
       <BusStep6Review
-        data={{ dealType: 'SALE', hasContract: true, price: '30000', contractMonthly: '2500', features: [], images: [] } as never}
+        data={{
+          ...useBusWizardStore.getState().data,
+          dealType: 'SALE',
+          hasContract: true,
+          price: '30000',
+          contractMonthly: '2500',
+          features: [],
+          images: [],
+        }}
         onEditStep={jest.fn()}
       />
     )
@@ -74,13 +120,29 @@ describe('wizard review prices use the one price function (F2c)', () => {
 
   it('equipment review: sale price and rental prices', async () => {
     await render(
-      <EquipmentStep5Review formData={{ dealType: 'SALE', price: '15000', features: [], images: [] } as never} onEditStep={jest.fn()} />
+      <EquipmentStep5Review
+        formData={{
+          ...useEquipmentWizardStore.getState().formData,
+          dealType: 'SALE',
+          price: '15000',
+          features: [],
+          images: [],
+        }}
+        onEditStep={jest.fn()}
+      />
     )
     expect(screen.getByText(/15,000/)).toBeTruthy()
 
     await render(
       <EquipmentStep5Review
-        formData={{ dealType: 'RENTAL', dailyPrice: '90', monthlyPrice: '2000', features: [], images: [] } as never}
+        formData={{
+          ...useEquipmentWizardStore.getState().formData,
+          dealType: 'RENTAL',
+          dailyPrice: '90',
+          monthlyPrice: '2000',
+          features: [],
+          images: [],
+        }}
         onEditStep={jest.fn()}
       />
     )
@@ -91,7 +153,15 @@ describe('wizard review prices use the one price function (F2c)', () => {
   it('part review: price', async () => {
     await render(
       <PartStep6Review
-        formData={{ dealType: 'SALE', price: 4500, compatibleVehicleTypes: [], compatibleMakes: [], compatibleModels: [], images: [] } as never}
+        formData={{
+          ...defaultPartFormData,
+          dealType: 'SALE',
+          price: 4500,
+          compatibleVehicleTypes: [],
+          compatibleMakes: [],
+          compatibleModels: [],
+          images: [],
+        }}
         onEditStep={jest.fn()}
         brands={[]}
       />

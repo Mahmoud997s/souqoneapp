@@ -2,6 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent, renderHook, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosError, AxiosHeaders } from 'axios'
+import { makeAuthUser, makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { MyListingsAllView } from '../../components/profile/my-listings/MyListingsAllView'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
 import { useMyListingsScreen } from '../../hooks/useMyListingsScreen'
@@ -98,18 +99,17 @@ function makeItem(params: {
     title: 'تويوتا كامري 2024',
     updatedAt: '2026-10-26T00:00:00.000Z',
     raw: rawObj,
-    mapped: {
+    mapped: makeUnifiedCardItem({
       id: params.id,
       title: 'تويوتا كامري 2024',
       price: 5000,
       currency: 'OMR',
       images: [],
-      location: 'مسقط',
-      date: '2026-10-26',
-      badge: 'نشط',
+      governorate: 'مسقط',
+      createdAt: '2026-10-26',
       category: 'cars',
       raw: rawObj,
-    } as any,
+    }),
     version: params.version ?? 1,
   }
 }
@@ -142,11 +142,11 @@ describe('MyListings — Stale Data Banner and F8 Mutation Errors (D-280 / R7-2)
       },
     })
     useAuthStore.setState({
-      user: {
+      user: makeAuthUser({
         id: 'u-1',
         username: 'owner',
         phone: '+96891234567',
-      } as unknown as User,
+      }),
       isLoggedIn: true,
     })
   })
@@ -332,7 +332,7 @@ describe('MyListings — Stale Data Banner and F8 Mutation Errors (D-280 / R7-2)
         id: 'car-rate-1',
         entityType: 'car',
         rawStatus: 'ACTIVE',
-        raw: { listingType: 'SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       await act(async () => {

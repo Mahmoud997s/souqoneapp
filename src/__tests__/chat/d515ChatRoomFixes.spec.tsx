@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native'
 import { fireEvent, render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ListingBanner } from '../../components/chat/ListingBanner'
+import { axiosOk, makeAuthUser } from '../helpers/typedFixtures'
 import { useChatRoomLogic } from '../../hooks/useChatRoomLogic'
 import { useAuthStore } from '../../store/authStore'
 import { chatApi } from '../../api/chat'
@@ -67,7 +68,7 @@ jest.mock('../../services/socket', () => ({
 describe('D-515 G1 Chat room fixes (N2, N12)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useAuthStore.setState({ user: { id: 'me-1' } as never, isLoggedIn: true, isGuest: false })
+    useAuthStore.setState({ user: makeAuthUser({ id: 'me-1' }), isLoggedIn: true, isGuest: false })
   })
 
   it('N12a: renders slim 84pt sale listing card without old عرض button', async () => {
@@ -191,29 +192,33 @@ describe('D-515 G1 Chat room fixes (N2, N12)', () => {
 
   it('D-518 Item 5: useChatRooms preserves listing.status and listing fields from chatApi.getRooms', async () => {
     const { useChatRooms } = jest.requireActual('../../hooks/useChat') as typeof import('../../hooks/useChat')
-    const getRoomsSpy = jest.spyOn(chatApi, 'getRooms').mockResolvedValueOnce({
-      data: {
-        items: [
-          {
-            id: 'room-sold',
-            entityType: 'LISTING',
-            entityId: 'car-sold-1',
-            listing: {
-              id: 'car-sold-1',
-              title: 'تويوتا لاندكروزر',
-              price: 22000,
-              status: 'SOLD',
-            },
-            participants: [
-              { id: 'me-1', displayName: 'أنا' },
-              { id: 'seller-2', displayName: 'البائع' },
+    const getRoomsSpy = jest.spyOn(chatApi, 'getRooms').mockResolvedValueOnce(
+      axiosOk(
+        JSON.parse(
+          JSON.stringify({
+            items: [
+              {
+                id: 'room-sold',
+                entityType: 'LISTING',
+                entityId: 'car-sold-1',
+                listing: {
+                  id: 'car-sold-1',
+                  title: 'تويوتا لاندكروزر',
+                  price: 22000,
+                  status: 'SOLD',
+                },
+                participants: [
+                  { id: 'me-1', displayName: 'أنا' },
+                  { id: 'seller-2', displayName: 'البائع' },
+                ],
+                unreadCount: 0,
+                updatedAt: '2026-12-09T00:00:00Z',
+              },
             ],
-            unreadCount: 0,
-            updatedAt: '2026-12-09T00:00:00Z',
-          },
-        ],
-      },
-    } as never)
+          })
+        )
+      )
+    )
 
     const qc = new QueryClient({
       defaultOptions: { queries: { retry: false } },

@@ -8,6 +8,7 @@ import NotificationsScreen from '../../app/profile/notifications'
 import { notificationsApi } from '../api/notifications'
 import { CarCard } from '../components/cars/CarCard'
 import { BusCard } from '../components/buses/BusCard'
+import { makeUnifiedCardItem } from './helpers/typedFixtures'
 import { EquipCard } from '../components/cards/EquipCard'
 import { PartCard } from '../components/parts/PartCard'
 import BusesLandingScreen from '../../app/buses/index'
@@ -311,21 +312,42 @@ describe('M-033: Premium badge and buses premium section gating', () => {
 
   it('CarCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<CarCard item={premiumListing as never} onPress={jest.fn()} />)
+    const premiumCard = makeUnifiedCardItem({
+      id: premiumListing.id,
+      title: premiumListing.title,
+      price: premiumListing.price,
+      dealType: premiumListing.dealType,
+      isPremium: premiumListing.isPremium,
+    })
+    const screen = await render(<CarCard item={premiumCard} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })
 
   it('BusCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<BusCard item={premiumListing as never} onPress={jest.fn()} />)
+    const premiumCard = makeUnifiedCardItem({
+      id: premiumListing.id,
+      title: premiumListing.title,
+      price: premiumListing.price,
+      dealType: premiumListing.dealType,
+      isPremium: premiumListing.isPremium,
+    })
+    const screen = await render(<BusCard item={premiumCard} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })
 
   it('EquipCard hides the "مميز" badge when isPremium is true and PAYMENTS_ENABLED is false', async () => {
     expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-    const screen = await render(<EquipCard item={premiumListing as never} onPress={jest.fn()} />)
+    const premiumCard = makeUnifiedCardItem({
+      id: premiumListing.id,
+      title: premiumListing.title,
+      price: premiumListing.price,
+      dealType: premiumListing.dealType,
+      isPremium: premiumListing.isPremium,
+    })
+    const screen = await render(<EquipCard item={premiumCard} onPress={jest.fn()} />)
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.queryByText('مميز')).toBeNull()
   })

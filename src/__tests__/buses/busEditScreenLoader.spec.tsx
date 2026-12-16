@@ -1,5 +1,5 @@
 import React from 'react'
-import { AxiosError } from 'axios'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import EditBusScreen from '../../../app/buses/edit/[id]'
 import { busesApi } from '../../api/buses'
@@ -85,7 +85,7 @@ function makeAxiosHttpError(status: number, message = `HTTP ${status}`) {
     status,
     statusText: '',
     headers: {},
-    config: {} as never,
+    config: { headers: new AxiosHeaders() },
     data: {},
   })
 }

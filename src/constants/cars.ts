@@ -12,7 +12,7 @@ const contractLabels: {
 
 export const MAX_CAR_IMAGES = 20
 
-export const CAR_LISTING_TYPES = getDealTypeOptions('cars')
+export const CAR_DEAL_TYPES = getDealTypeOptions('cars')
 
 export const FUEL_TYPES = contract.fuelType.map((value) => ({
   value,

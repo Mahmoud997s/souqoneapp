@@ -1,16 +1,29 @@
+import React from 'react'
+import { render, fireEvent, act } from '@testing-library/react-native'
 import { buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { buildBusPayload } from '../utils/busPayload'
 import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
+import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 import { carListingToFormData } from '../utils/listing-detail/carListingToFormData'
 import { busListingToFormData } from '../utils/listing-detail/busListingToFormData'
 import { mapCarBackendErrors } from '../hooks/useCarValidation'
+import { startEdit } from '../navigation/listingRoutes'
+import { BusStep1TypeCategory } from '../components/buses/wizard/BusStep1TypeCategory'
+import { BusCategoriesGrid } from '../components/buses/landing/BusCategoriesGrid'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
-import { usePartWizardStore } from '../store/partWizardStore'
+import { usePartWizardStore, defaultPartFormData } from '../store/partWizardStore'
 import { buildBusesQueryParams, parseBusesInitialFilters } from '../utils/browse-filters/busesBrowseFilters'
+import { makeBusDetail, makeEquipmentDetail } from './helpers/typedFixtures'
 import type { CarDetailApi } from '../types/carDetailApi.types'
 import type { BusDetailApi } from '../types/busDetailApi.types'
+
+const mockRouterPush = jest.fn()
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockRouterPush }),
+  router: { push: mockRouterPush },
+}))
 
 function assertNoLegacyDealKeys(payload: object) {
   expect('listingType' in payload).toBe(false)
@@ -212,5 +225,103 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     })
     expect(byArabic.firstInvalidStep).toBe(1)
     expect(byArabic.fieldErrors.dealType).toBe('نوع الإعلان مطلوب ولا يمكن تركه فارغاً')
+  })
+
+  it('parts create and edit payloads via buildPartListingPayload + startEdit prefill preserve dealType', () => {
+    const createPayload = buildPartListingPayload(
+      {
+        ...defaultPartFormData,
+        dealType: 'WANTED',
+        title: 'مطلوب كمبروسر',
+        description: 'كمبروسر تويوتا كامري أصلي',
+        partCategory: 'ENGINE',
+        condition: 'USED',
+      },
+      ['https://cdn.example.com/part1.jpg']
+    )
+    expect(createPayload.dealType).toBe('WANTED')
+    assertNoLegacyDealKeys(createPayload)
+
+    const route = startEdit('SPARE_PART', {
+      id: 'part-edit-1',
+      dealType: 'WANTED',
+      title: 'مطلوب كمبروسر',
+      description: 'كمبروسر تويوتا كامري أصلي',
+      partCategory: 'ENGINE',
+      condition: 'USED',
+    })
+    expect(route).toBe('/parts/new')
+    const prefilled = usePartWizardStore.getState().formData
+    expect(prefilled.dealType).toBe('WANTED')
+
+    const editPayload = buildPartListingPayload(prefilled)
+    expect(editPayload.dealType).toBe('WANTED')
+    assertNoLegacyDealKeys(editPayload)
+  })
+
+  it('equipment edit prefill via initEditMode(EquipmentDetailApi) preserves dealType', () => {
+    const detail = makeEquipmentDetail({
+      id: 'eq-edit-real-1',
+      dealType: 'RENTAL',
+      equipmentType: 'EXCAVATOR',
+      title: 'حفار للإيجار',
+      description: 'حفار بحالة ممتازة للإيجار اليومي',
+      dailyPrice: 95,
+      governorateId: 1,
+      wilayaId: 10,
+    })
+    useEquipmentWizardStore.getState().initEditMode(detail)
+    const prefilled = useEquipmentWizardStore.getState().formData
+    expect(prefilled.dealType).toBe('RENTAL')
+
+    const editPayload = buildEquipmentListingPayload(prefilled, [])
+    expect(editPayload.dealType).toBe('RENTAL')
+    assertNoLegacyDealKeys(editPayload)
+  })
+
+  it('buses RENTAL with hasContract=true opens with hasContract=false and BusStep1TypeCategory renders switch state', async () => {
+    const rentalPrefill = busListingToFormData(
+      makeBusDetail({ dealType: 'RENTAL', hasContract: true })
+    )
+    expect(rentalPrefill.dealType).toBe('RENTAL')
+    expect(rentalPrefill.hasContract).toBe(false)
+
+    const saleScreen = await render(
+      React.createElement(BusStep1TypeCategory, {
+        data: {
+          ...useBusWizardStore.getState().data,
+          dealType: 'SALE',
+          hasContract: true,
+        },
+        errors: {},
+        onUpdateField: jest.fn(),
+      })
+    )
+    expect(saleScreen.getByTestId('bus-has-contract-switch').props.value).toBe(true)
+
+    const rentalScreen = await render(
+      React.createElement(BusStep1TypeCategory, {
+        data: {
+          ...useBusWizardStore.getState().data,
+          dealType: 'RENTAL',
+          hasContract: false,
+        },
+        errors: {},
+        onUpdateField: jest.fn(),
+      })
+    )
+    expect(rentalScreen.queryByTestId('bus-has-contract-switch')).toBeNull()
+  })
+
+  it('BusCategoriesGrid pressing sale-with-contract tile pushes dealType=SALE and hasContract=true', async () => {
+    mockRouterPush.mockClear()
+    const { getByText } = await render(React.createElement(BusCategoriesGrid))
+    await act(async () => {
+      fireEvent.press(getByText('بيع مع عقد تشغيل'))
+    })
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/buses/browse',
+      params: { dealType: 'SALE', hasContract: 'true' },
+    })
   })
 })

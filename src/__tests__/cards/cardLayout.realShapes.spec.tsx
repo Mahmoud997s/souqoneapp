@@ -164,15 +164,15 @@ function element(card: string, row: Row, mode: Mode): React.ReactElement {
   }
   switch (card) {
     case 'car':
-      return <CarCard {...props} item={mapListingToCard(row as never)} />
+      return <CarCard {...props} item={mapListingToCard(row)} />
     case 'bus':
-      return <BusCard {...props} item={mapBusToCard(row as never)} />
+      return <BusCard {...props} item={mapBusToCard(row)} />
     case 'equipment':
-      return <EquipCard {...props} item={mapEquipmentToCard(row as never)} />
+      return <EquipCard {...props} item={mapEquipmentToCard(row)} />
     case 'part':
-      return <PartCard {...props} item={mapPartToCard(row as never)} />
+      return <PartCard {...props} item={mapPartToCard(row)} />
     default:
-      return <ServiceCard {...props} item={mapServiceToCard(row as never)} />
+      return <ServiceCard {...props} item={mapServiceToCard(row)} />
   }
 }
 

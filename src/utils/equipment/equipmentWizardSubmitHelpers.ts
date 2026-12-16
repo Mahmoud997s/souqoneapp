@@ -1,5 +1,11 @@
 import { EquipmentFormData } from '../../types/equipmentForm.types'
 import { EquipmentListing } from '../../types/equipment.types'
+
+declare global {
+  interface FormData {
+    append(name: string, value: { uri: string; name: string; type: string }): void
+  }
+}
 import { uploadsApi } from '../../api/uploads'
 import { buildUploadFilePayload } from '../fileUploadHelper'
 import {
@@ -75,7 +81,7 @@ export async function uploadAndReconcileEquipmentImages(
           }
 
           const data = new FormData()
-          data.append('file', filePayload as never)
+          data.append('file', filePayload)
           const res = await uploadsApi.single(data)
           const resData = res.data as { url?: string; path?: string } | undefined
           const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null

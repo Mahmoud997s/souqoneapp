@@ -67,7 +67,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
   describe('hasMeaningfulBusData', () => {
     const emptyBusData = {
-      busListingType: '',
+      dealType: '',
       busType: '',
       make: '',
       model: '',
@@ -221,7 +221,7 @@ describe('DraftResumePrompt Helper Functions', () => {
       title: '',
       description: '',
       equipmentType: '',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       make: '',
       model: '',
       year: '',

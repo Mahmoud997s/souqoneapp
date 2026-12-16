@@ -11,7 +11,7 @@ type Loose = Record<string, unknown>
  * Copy of getVehiclePriceLabel before this change: it read the server row (`item.raw`)
  * for the rental periods and the wanted budget.
  */
-function legacyVehiclePriceLabel(item: Loose, isRental: boolean, isWanted: boolean): string {
+function legacyVehiclePriceLabel(item: UnifiedCardItem, isRental: boolean, isWanted: boolean): string {
   if (item.priceText) return String(item.priceText)
   const raw = (item.raw && typeof item.raw === 'object' ? item.raw : item) as Loose
   if (!item.price && !raw.price && !raw.dailyPrice && !raw.monthlyPrice) return PRICE_ON_REQUEST
@@ -81,9 +81,9 @@ function serverRows(section: keyof typeof LISTING_TYPES): Loose[] {
 const isZeroText = (value: unknown) => typeof value === 'string' && !(parseFloat(value) > 0)
 
 function withoutRaw(item: UnifiedCardItem): UnifiedCardItem {
-  const copy: Loose = { ...item }
+  const copy: UnifiedCardItem = { ...item }
   delete copy.raw
-  return copy as never
+  return copy
 }
 
 describe('getVehiclePriceLabel reads the mapped item only', () => {
@@ -145,7 +145,7 @@ describe('parity with the old price line', () => {
       for (const row of serverRows(section)) {
         const mapped = MAPPERS[section](row)
         const flags = CARD_FLAGS[section](mapped.dealType)
-        const before = legacyVehiclePriceLabel(mapped as never, flags.isRental, flags.isWanted)
+        const before = legacyVehiclePriceLabel(mapped, flags.isRental, flags.isWanted)
         const after = getVehiclePriceLabel(mapped, flags)
         if (before === after) continue
         const intended = flags.isRental && !mapped.priceLabel && (isZeroText(row.dailyPrice) || isZeroText(row.monthlyPrice))
@@ -157,7 +157,7 @@ describe('parity with the old price line', () => {
 
   it('a zero daily price written as text no longer shows "0 ر.ع / يوم"', () => {
     const mapped = mapListingToCard({ id: 'c1', title: 'x', dealType: 'RENTAL', price: 5000, dailyPrice: '0.00' })
-    expect(legacyVehiclePriceLabel(mapped as never, true, false)).toBe('0 ر.ع / يوم')
+    expect(legacyVehiclePriceLabel(mapped, true, false)).toBe('0 ر.ع / يوم')
     expect(getVehiclePriceLabel(mapped, { isRental: true })).toBe('5,000 ر.ع')
   })
 

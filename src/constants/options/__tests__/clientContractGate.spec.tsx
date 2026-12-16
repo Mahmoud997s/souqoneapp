@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { Linking, Platform } from 'react-native'
+import { axiosOk } from '../../../__tests__/helpers/typedFixtures'
 import { apiClient } from '../../../api/client'
 import { checkClientContractConfig } from '../../../api/appConfig'
 import { useClientContractStore } from '../../../store/clientContractStore'
@@ -32,9 +33,9 @@ describe('Client contract version gate (TASK 2)', () => {
   })
 
   it('version equal (/app/config returns 3) keeps normal app unblocked', async () => {
-    jest.spyOn(apiClient, 'get').mockResolvedValueOnce({
-      data: { minClientContract: 3 },
-    } as never)
+    jest.spyOn(apiClient, 'get').mockResolvedValueOnce(
+      axiosOk({ minClientContract: 3 }),
+    )
 
     const ok = await checkClientContractConfig()
     expect(ok).toBe(true)
@@ -42,15 +43,15 @@ describe('Client contract version gate (TASK 2)', () => {
   })
 
   it('version below (/app/config returns 4) triggers blocking update screen', async () => {
-    jest.spyOn(apiClient, 'get').mockResolvedValueOnce({
-      data: { minClientContract: 4 },
-    } as never)
+    jest.spyOn(apiClient, 'get').mockResolvedValueOnce(
+      axiosOk({ minClientContract: 4 }),
+    )
 
     const ok = await checkClientContractConfig()
     expect(ok).toBe(false)
     expect(useClientContractStore.getState().upgradeRequired).toBe(true)
 
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(true as never)
+    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(undefined)
     const { getByTestId } = await render(
       <ForceUpdateScreen message={useClientContractStore.getState().message} />,
     )
@@ -91,7 +92,7 @@ describe('Client contract version gate (TASK 2)', () => {
     const getSpy = jest
       .spyOn(apiClient, 'get')
       .mockRejectedValueOnce(new Error('Network Error'))
-      .mockResolvedValueOnce({ data: { minClientContract: 3 } } as never)
+      .mockResolvedValueOnce(axiosOk({ minClientContract: 3 }))
 
     const first = await checkClientContractConfig()
     expect(first).toBe(true)

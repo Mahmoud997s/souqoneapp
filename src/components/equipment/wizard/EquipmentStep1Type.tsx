@@ -13,7 +13,7 @@ import { EquipmentStep1Props } from '../../../types/equipmentForm.types'
 import { EquipmentType } from '../../../types/equipment.types'
 
 export function EquipmentStep1Type({ formData, errors, onUpdateField }: EquipmentStep1Props) {
-  const listingTypeOptions = useMemo(
+  const dealTypeOptions = useMemo(
     () =>
       EQUIPMENT_DEAL_TYPES.map((lt) => ({
         value: lt.key,
@@ -59,7 +59,7 @@ export function EquipmentStep1Type({ formData, errors, onUpdateField }: Equipmen
           testID="equipment-listing-type-select"
           value={formData.dealType}
           placeholder="اختر نوع الإعلان"
-          options={listingTypeOptions}
+          options={dealTypeOptions}
           error={errors.dealType}
           onSelect={(val) => onUpdateField('dealType', val as DealType)}
         />
@@ -162,7 +162,7 @@ const s = StyleSheet.create({
     marginTop: -4,
     marginBottom: 6,
   },
-  listingTypesRow: {
+  dealTypesRow: {
     flexDirection: 'row',
     gap: 8,
     marginBottom: Spacing.space3,

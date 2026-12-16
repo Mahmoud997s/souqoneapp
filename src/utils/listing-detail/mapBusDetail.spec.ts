@@ -96,7 +96,7 @@ describe('mapBusDetail', () => {
     it('falls back to raw value if enum is unknown', () => {
       const unknownBus: BusDetailApi = {
         ...baseMockBus,
-        busType: 'FUTURISTIC_BUS' as never,
+        busType: 'FUTURISTIC_BUS' as BusDetailApi['busType'],
         fuelType: 'HYDROGEN',
         transmission: 'QUANTUM',
         condition: 'LIKE_NEW',

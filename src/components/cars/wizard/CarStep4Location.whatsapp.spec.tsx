@@ -3,6 +3,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { CarStep4Location } from './CarStep4Location'
 import { useCarWizardStore } from '../../../store/carWizardStore'
 import { carListingToFormData } from '../../../utils/listing-detail/carListingToFormData'
+import { makeCarDetail } from '../../../__tests__/helpers/typedFixtures'
+import type { CarDetailApi } from '../../../types/carDetailApi.types'
 import type { CarFormData } from '../../../types/carForm.types'
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }))
@@ -73,7 +75,7 @@ describe('Car wizard - WhatsApp switch', () => {
 })
 
 describe('carListingToFormData - whatsappEnabled (edit entry from the detail screen)', () => {
-  const raw = (over: Record<string, unknown>) => ({ id: 'c1', dealType: 'SALE', ...over }) as never
+  const raw = (over: Partial<CarDetailApi>) => makeCarDetail({ id: 'c1', dealType: 'SALE', ...over })
 
   it.each([
     [true, true],

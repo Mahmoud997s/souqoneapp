@@ -60,7 +60,7 @@ import { Radius } from '../../src/constants/radius';
 
 type FilterState = EquipmentFilterState;
 
-const LISTING_TYPES = EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label }));
+const EQUIPMENT_BROWSE_TABS = EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label }));
 
 const DROPDOWN_FILTERS: Array<{
   id: EquipmentDropdownKind;
@@ -472,7 +472,7 @@ export default function EquipmentBrowseScreen() {
 
       <CollapsibleSubHeader>
         <ListingTabs
-          tabs={LISTING_TYPES}
+          tabs={EQUIPMENT_BROWSE_TABS}
           activeTabId={filters.dealType || ''}
           onChangeTab={(id) => {
             if (id === filters.dealType) {

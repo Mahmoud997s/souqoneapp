@@ -53,7 +53,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
     ),
   ].filter(Boolean)
 
-  const listingTypeLabel = data.dealType ? getDealTypeLabel(data.dealType, data.hasContract) : '—'
+  const dealTypeLabel = data.dealType ? getDealTypeLabel(data.dealType, data.hasContract) : '—'
   const busTypeLabel =
     BUS_TYPES.find((t) => t.id === data.busType)?.label || data.busType || '—'
   const conditionLabel =
@@ -154,7 +154,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
                   isSale ? s.badgeTxtSale : isRent ? s.badgeTxtRent : s.badgeTxtContract,
                 ]}
               >
-                {listingTypeLabel}
+                {dealTypeLabel}
               </Text>
             </View>
           </View>

@@ -42,7 +42,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
 
     await render(
       <EquipCard
-        item={mappedItem as never}
+        item={mappedItem}
         onPress={jest.fn()}
         fullWidth
         maxChips={4}
@@ -103,7 +103,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
 
     await render(
       <EquipCard
-        item={mappedItem as never}
+        item={mappedItem}
         onPress={jest.fn()}
         fullWidth
         maxChips={4}

@@ -21,7 +21,7 @@ import { DEAL_TYPE_LABELS } from '../../../constants/options/dealType'
 
 export const PRICE_RANGE_ERROR = 'الحد الأدنى لا يمكن أن يكون أكبر من الحد الأعلى'
 
-export const SEARCH_LISTING_TYPE_OPTIONS = [
+export const SEARCH_DEAL_TYPE_OPTIONS = [
   { value: 'ALL', label: 'الكل' },
   { value: 'SALE', label: DEAL_TYPE_LABELS.SALE },
   { value: 'RENTAL', label: DEAL_TYPE_LABELS.RENTAL },
@@ -270,7 +270,7 @@ export function SearchFiltersSheet({
         {showListingType ? (
           <FilterSection title="نوع الإعلان">
             <View style={s.chipsRow}>
-              {SEARCH_LISTING_TYPE_OPTIONS.map((option) => (
+              {SEARCH_DEAL_TYPE_OPTIONS.map((option) => (
                 <FilterChip
                   key={option.value}
                   label={option.label}

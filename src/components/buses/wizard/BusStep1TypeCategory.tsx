@@ -200,7 +200,7 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
-  listingTypesRow: {
+  dealTypesRow: {
     flexDirection: 'row',
     gap: 8,
   },

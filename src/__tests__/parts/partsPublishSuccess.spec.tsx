@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { makeAuthUser } from '../helpers/typedFixtures'
 import NewPartListingScreen from '../../../app/parts/new'
 import { partsApi } from '../../api/parts'
 import { carsApi } from '../../api/cars'
@@ -96,7 +97,7 @@ describe('Parts Publish Success and Rate Limiting Flow (D-238)', () => {
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u1', phone: '+96891234567' } as never,
+      user: makeAuthUser({ id: 'u1', phone: '+96891234567' }),
     })
   })
 

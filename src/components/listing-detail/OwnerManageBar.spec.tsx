@@ -153,7 +153,7 @@ describe('OwnerManageBar', () => {
         variant="sticky"
         viewCount={12}
         busy={false}
-        actions={buildBusOwnerActions('RENTED', 'BUS_RENT')}
+        actions={buildBusOwnerActions('RENTED', 'RENTAL')}
         onAction={onAction}
       />
     )

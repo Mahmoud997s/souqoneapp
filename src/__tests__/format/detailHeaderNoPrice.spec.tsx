@@ -8,6 +8,9 @@ import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { ListingHeaderBlock } from '../../components/listing-detail/ListingHeaderBlock'
 import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
+import { makeCarDetail, makeBusDetail } from '../helpers/typedFixtures'
+import type { CarDetailApi } from '../../types/carDetailApi.types'
+import type { BusDetailApi } from '../../types/busDetailApi.types'
 import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
 import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailViewModel'
 import { PRICE_ON_REQUEST } from '../../utils/numberFormat'
@@ -15,9 +18,10 @@ import type { PriceView } from '../../types/listingDetail.types'
 
 jest.mock('expo-blur', () => ({ BlurView: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
 
-const carPrice = (o: Record<string, unknown>) => mapCarDetail({ id: 'c1', title: 'x', seller: { id: 'u1' }, user: { id: 'u1' }, ...o } as never).price
-const busPrice = (o: Record<string, unknown>) =>
-  mapBusDetail({ id: 'b1', title: 'x', user: { id: 'u1' }, ...o } as never, { isAuthenticated: true }).price
+const carPrice = (o: Record<string, unknown>) =>
+  mapCarDetail(JSON.parse(JSON.stringify({ ...makeCarDetail(), ...o }))).price
+const busPrice = (o: Partial<BusDetailApi>) =>
+  mapBusDetail(makeBusDetail(o), { isAuthenticated: true }).price
 const partPrice = (o: Record<string, unknown>) => mapPartDetailViewModel({ id: 'p1', title: 'x', ...o }).price
 
 async function header(price: PriceView) {

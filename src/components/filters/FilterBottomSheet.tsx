@@ -121,7 +121,7 @@ export function FilterBottomSheet({
   const govData = governorates.map(g => ({ id: String(g.id), label: g.nameAr }));
   const cityData = wilayas.map(c => ({ id: String(c.id), label: c.nameAr }));
   
-  const listingTypeData = CAR_DEAL_TYPE_OPTIONS.map(t => ({ id: t.value, label: t.labelAr }));
+  const dealTypeData = CAR_DEAL_TYPE_OPTIONS.map(t => ({ id: t.value, label: t.labelAr }));
   const conditionData = CONDITIONS.map(c => ({ id: c.value, label: c.labelAr }));
   const transmissionData = TRANSMISSION_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
   const bodyTypeData = BODY_TYPES.map(b => ({ id: b.value, label: b.labelAr }));
@@ -215,7 +215,7 @@ export function FilterBottomSheet({
     title = "نوع الإعلان";
     nestedContent = (
       <NestedSearchableList
-        data={listingTypeData}
+        data={dealTypeData}
         selectedValue={filters.dealType}
         onSelect={(opt) => { updateFilter('dealType', opt?.id); setActiveSelector(null); }}
         hideSearch

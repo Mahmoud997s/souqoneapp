@@ -166,25 +166,37 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
 
     it('safely handles repeated parameters (string[]) from Expo Router', () => {
       const parsed = parseBusesInitialFilters({
-        dealType: ['', '  ', 'RENTAL', 'SALE'] as never,
-        condition: ['USED', 'NEW'] as never,
-        governorateId: ['2', '3'] as never,
+        dealType: ['', '  ', 'RENTAL', 'SALE'],
+        condition: ['USED', 'NEW'],
+        governorateId: ['2', '3'],
       });
       expect(parsed.dealType).toBe('RENTAL');
       expect(parsed.condition).toBe('USED');
       expect(parsed.governorateId).toBe(2);
 
       const emptyFirstGov = parseBusesInitialFilters({
-        governorateId: ['', '2'] as never,
+        governorateId: ['', '2'],
       });
       expect(emptyFirstGov.governorateId).toBeUndefined();
 
       const merged = mergeBusesRouteParams({}, {
-        dealType: ['', 'SALE', 'RENTAL'] as never,
-        wilayaId: ['105', '106'] as never,
+        dealType: ['', 'SALE', 'RENTAL'],
+        wilayaId: ['105', '106'],
       });
       expect(merged.dealType).toBe('SALE');
       expect(merged.wilayaId).toBe(105);
+    });
+
+    it('drops WANTED dealType and drops hasContract when dealType is not SALE', () => {
+      const wanted = parseBusesInitialFilters({ dealType: 'WANTED' });
+      expect(wanted.dealType).toBeUndefined();
+
+      const rentalWithContract = parseBusesInitialFilters({
+        dealType: 'RENTAL',
+        hasContract: 'true',
+      });
+      expect(rentalWithContract.dealType).toBe('RENTAL');
+      expect(rentalWithContract.hasContract).toBeUndefined();
     });
 
     it('merges route params into existing state without wiping selections (G-07)', () => {

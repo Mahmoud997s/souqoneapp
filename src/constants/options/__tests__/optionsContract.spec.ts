@@ -4,7 +4,7 @@ import {
   BODY_TYPES,
   BROWSE_BODY_TYPES,
   CANCELLATION_POLICIES,
-  CAR_LISTING_TYPES,
+  CAR_DEAL_TYPES,
   DRIVE_TYPES,
   FUEL_TYPES,
   TRANSMISSION_TYPES,
@@ -30,7 +30,7 @@ describe('options-contract.json (v2) parity with mobile option lists', () => {
     expect(CANCELLATION_POLICIES.map((c) => c.value)).toEqual(contract.cancellationPolicy)
     expect(FUEL_TYPES.map((f) => f.value)).toEqual(contract.fuelType)
     expect(TRANSMISSION_TYPES.map((t) => t.value)).toEqual(contract.transmission)
-    expect(CAR_LISTING_TYPES.map((l) => l.value)).toEqual(contract.dealType)
+    expect(CAR_DEAL_TYPES.map((l) => l.value)).toEqual(contract.dealType)
     expect(DEAL_TYPE_BY_SECTION).toEqual(contract.dealTypeBySection)
 
     const bodyLabels: Record<string, string> = contract.labels.bodyType

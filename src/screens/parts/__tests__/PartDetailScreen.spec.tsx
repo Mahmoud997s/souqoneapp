@@ -1,4 +1,5 @@
 import React from 'react'
+import { AxiosError } from 'axios'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
 import { PartDetailScreen } from '../PartDetailScreen'
 import { toastService } from '../../../store/toastStore'
@@ -240,7 +241,7 @@ describe('PartDetailScreen', () => {
         price: 45,
         images: [],
         createdAt: '2026-10-27T00:00:00Z',
-      } as never,
+      },
       refetch: jest.fn(),
       error: null,
       errorKind: 'unknown',
@@ -290,7 +291,7 @@ describe('PartDetailScreen', () => {
       mockPartDetailResult.state = 'error'
       mockPartDetailResult.vm = undefined
       mockPartDetailResult.errorKind = 'offline'
-      mockPartDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as never
+      mockPartDetailResult.error = new AxiosError('Network Error', 'ERR_NETWORK')
 
       await render(<PartDetailScreen id="part-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()

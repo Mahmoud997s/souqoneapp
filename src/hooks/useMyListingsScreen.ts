@@ -30,6 +30,7 @@ import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKey
 import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
 import { showErrorDialog } from '../utils/showErrorDialog'
 import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
+import { isSectionDealType } from '../constants/options/dealType'
 
 const STATUS_OPTION_CONFIRM_DELAY_MS = 400
 
@@ -228,13 +229,15 @@ export function useMyListingsScreen() {
     let allActions: OwnerAction[] = []
 
     if (item.entityType === 'car') {
-      const carType = String(raw.dealType || 'SALE') as DealType
-      allActions = buildCarOwnerActions(status, carType)
+      if (isSectionDealType('cars', raw.dealType)) {
+        allActions = buildCarOwnerActions(status, raw.dealType)
+      }
     } else if (item.entityType === 'bus') {
-      const busType = String(raw.dealType || 'SALE')
-      allActions = buildBusOwnerActions(status, busType)
+      if (isSectionDealType('buses', raw.dealType)) {
+        allActions = buildBusOwnerActions(status, raw.dealType)
+      }
     } else if (item.entityType === 'equipment') {
-      const eqType = String(raw.dealType || 'SALE')
+      const eqType = isSectionDealType('equipment', raw.dealType) ? raw.dealType : undefined
       allActions = buildEquipmentOwnerActions(status, eqType)
     }
 

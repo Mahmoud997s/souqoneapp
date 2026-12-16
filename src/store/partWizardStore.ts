@@ -12,10 +12,10 @@ export type PartDealType = 'SALE' | 'WANTED'
 
 /**
  * Resolves a safe spare part dealType for edit prefill.
- * Defaults to 'SALE' when missing or unrecognized.
+ * Keeps valid parts deal types ('SALE' | 'WANTED'); otherwise returns '' so step 1 prompts the user.
  */
-export function resolvePartDealType(value: unknown): PartDealType {
-  return value === 'WANTED' ? 'WANTED' : 'SALE'
+export function resolvePartDealType(value: unknown): PartDealType | '' {
+  return value === 'SALE' || value === 'WANTED' ? value : ''
 }
 
 export type PartCategoryValue =
@@ -45,7 +45,7 @@ export interface PartExistingImage {
 }
 
 export interface PartFormData {
-  dealType: PartDealType | null
+  dealType: PartDealType | '' | null
   partCategory: PartCategoryValue | null
   condition: PartConditionValue | null
   isOriginal: boolean | null
@@ -213,7 +213,7 @@ export const usePartWizardStore = create<PartWizardState>()(
         formData: {
           ...state.formData,
           ...data,
-          dealType: data.dealType ?? state.formData.dealType ?? 'SALE',
+          dealType: resolvePartDealType(data.dealType ?? state.formData.dealType),
           editMode: true,
           editListingId: id,
           version: data.version ?? state.formData.version

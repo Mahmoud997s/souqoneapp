@@ -2,7 +2,7 @@ import contract from '../options-contract.json'
 import {
   BODY_TYPES,
   CANCELLATION_POLICIES,
-  CAR_LISTING_TYPES,
+  CAR_DEAL_TYPES,
   DRIVE_TYPES,
   FUEL_TYPES,
   TRANSMISSION_TYPES,
@@ -18,7 +18,7 @@ import { COMMON_SPECIALIZATIONS, PROVIDER_TYPES, SERVICE_TYPES } from '../../ser
 describe('Wizard create & update payloads built from options-contract.json (all 6 sections)', () => {
   it('Cars create/update payload values are valid contract keys', () => {
     const createPayload = {
-      dealType: CAR_LISTING_TYPES[1].value,
+      dealType: CAR_DEAL_TYPES[1].value,
       bodyType: BODY_TYPES[0].value,
       driveType: DRIVE_TYPES[0].value,
       fuelType: FUEL_TYPES[0].value,

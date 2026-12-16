@@ -5,8 +5,10 @@
  */
 import React from 'react'
 import { capture, noop } from '../helpers/cardContractCapture'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarCard } from '../../components/cars/CarCard'
 import { mapListingToCard } from '../../utils/mappers'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
   ListingCardBase: require('../helpers/cardContractCapture').ListingCardBaseStub,
@@ -18,8 +20,8 @@ const rental = (o: Row): Row => ({
   id: 'm1', title: 'هوندا سيتي', price: 0, currency: 'OMR', dealType: 'RENTAL', images: [], ...o,
 })
 
-async function priceLabel(item: unknown): Promise<string> {
-  const { props } = await capture(<CarCard item={item as never} onPress={noop} />)
+async function priceLabel(item: UnifiedCardItem | Row): Promise<string> {
+  const { props } = await capture(<CarCard item={makeUnifiedCardItem(item)} onPress={noop} />)
   return (props as { priceLabel: string }).priceLabel
 }
 

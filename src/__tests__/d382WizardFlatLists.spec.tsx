@@ -8,6 +8,8 @@ import { CarStep3Details } from '../components/cars/wizard/CarStep3Details';
 import { CarStep4Location } from '../components/cars/wizard/CarStep4Location';
 import { BusStep3Details } from '../components/buses/wizard/BusStep3Details';
 import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details';
+import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
+import { useOperatorWizardStore } from '../store/operatorWizardStore';
 import { OperatorEquipCertsStep } from '../components/operators/OperatorEquipCertsStep';
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category';
 import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility';
@@ -322,6 +324,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
       await render(
         <EquipmentStep3Details
           formData={{
+            ...useEquipmentWizardStore.getState().formData,
             dealType: 'SALE',
             year: '2021',
             hoursUsed: '500',
@@ -330,7 +333,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
             power: '',
             weight: '',
             features: [POPULAR_EQUIPMENT_FEATURES[0], 'بوم طويل'],
-          } as never}
+          }}
           errors={{}}
           customFeatureInput="جاك همر"
           onChangeCustomFeatureInput={jest.fn()}
@@ -364,10 +367,11 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
       await render(
         <OperatorEquipCertsStep
           formData={{
+            ...useOperatorWizardStore.getState().formData,
             equipmentTypes: [AVAILABLE_EQUIPMENT[0].id, AVAILABLE_EQUIPMENT[1].id],
             certifications: [],
             specializations: [],
-          } as never}
+          }}
           errors={{}}
           isUploading={false}
           onToggleEquipment={onToggleEquipment}

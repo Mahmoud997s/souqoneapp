@@ -51,7 +51,7 @@ export const EQUIPMENT_SORT_OPTIONS = [
   { id: 'views_desc', label: 'الأكثر مشاهدة', value: 'views_desc' },
 ]
 
-export const LISTING_TYPE_OPTIONS = [
+export const EQUIPMENT_DEAL_FILTER_OPTIONS = [
   { id: 'all', label: 'الكل', value: undefined },
   ...EQUIPMENT_DEAL_TYPES.map((t) => ({
     id: t.key,
@@ -148,7 +148,7 @@ export function EquipmentFilterBottomSheet({
       )
     : undefined
   const currentDealType = filters.dealType
-    ? LISTING_TYPE_OPTIONS.find((t) => t.value === filters.dealType)
+    ? EQUIPMENT_DEAL_FILTER_OPTIONS.find((t) => t.value === filters.dealType)
     : undefined
   const currentSort = filters.sortBy
     ? EQUIPMENT_SORT_OPTIONS.find((s) => s.value === filters.sortBy)
@@ -183,16 +183,16 @@ export function EquipmentFilterBottomSheet({
     )
   } else if (activeSelector === 'dealType') {
     title = 'نوع الإعلان'
-    const listingTypeData: SelectOption[] = LISTING_TYPE_OPTIONS.map((t) => ({
+    const dealTypeData: SelectOption[] = EQUIPMENT_DEAL_FILTER_OPTIONS.map((t) => ({
       id: t.id,
       label: t.label,
     }))
     nestedContent = (
       <NestedSearchableList
-        data={listingTypeData}
+        data={dealTypeData}
         selectedValue={currentDealType?.id || 'all'}
         onSelect={(opt) => {
-          const matched = LISTING_TYPE_OPTIONS.find((t) => t.id === opt?.id)
+          const matched = EQUIPMENT_DEAL_FILTER_OPTIONS.find((t) => t.id === opt?.id)
           updateFilters({ dealType: matched?.value })
           setActiveSelector(null)
         }}

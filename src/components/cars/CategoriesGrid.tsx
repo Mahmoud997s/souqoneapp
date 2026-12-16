@@ -1,13 +1,19 @@
 import React, { memo, useMemo } from 'react'
-import type { Href } from 'expo-router'
 import { useRouter } from 'expo-router'
-import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
+import { getDealTypeOptions } from '../../constants/options/dealType'
 import { Colors } from '../../constants/colors'
 import { type GlassSupport } from '../navigation/glassSupport'
 import {
   GlassCategoriesGrid,
   GlassCategoryTabItem,
 } from '../ui/GlassCategoriesGrid'
+
+const CAR_DEAL_GRID_OPTIONS = getDealTypeOptions('cars').filter((opt) => opt.value !== 'SALE')
+
+const CAR_DEAL_ICONS: Record<string, GlassCategoryTabItem['icon']> = {
+  RENTAL: 'key',
+  WANTED: 'megaphone',
+}
 
 export const CategoriesGrid = memo(function CategoriesGrid({
   support,
@@ -24,7 +30,7 @@ export const CategoriesGrid = memo(function CategoriesGrid({
         icon: 'sparkles',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?type=new' as Href),
+        onPress: () => router.push({ pathname: '/cars/browse', params: { type: 'new' } }),
       },
       {
         id: 'used',
@@ -32,24 +38,16 @@ export const CategoriesGrid = memo(function CategoriesGrid({
         icon: 'car-sport',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?type=used' as Href),
+        onPress: () => router.push({ pathname: '/cars/browse', params: { type: 'used' } }),
       },
-      {
-        id: 'rental',
-        label: 'تأجير',
-        icon: 'key',
+      ...CAR_DEAL_GRID_OPTIONS.map((opt) => ({
+        id: opt.value.toLowerCase(),
+        label: opt.label,
+        icon: CAR_DEAL_ICONS[opt.value] ?? 'pricetag-outline',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?dealType=RENTAL' as Href),
-      },
-      {
-        id: 'wanted',
-        label: DEAL_TYPE_LABELS.WANTED,
-        icon: 'megaphone',
-        iconBg: Colors.paleMint,
-        iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?dealType=WANTED' as Href),
-      },
+        onPress: () => router.push({ pathname: '/cars/browse', params: { dealType: opt.value } }),
+      })),
     ],
     [router]
   )

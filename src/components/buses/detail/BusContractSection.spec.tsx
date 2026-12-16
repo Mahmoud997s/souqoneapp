@@ -220,7 +220,7 @@ describe('BusContractSection (Variant C)', () => {
       expect(tree).not.toMatch(/ربح|أرباح|مضمون|ممتاز|فرصة/)
     })
 
-    it('omits recoveryPercent, annualYield, and payback metrics on BUS_RENT listings', async () => {
+    it('omits recoveryPercent, annualYield, and payback metrics on RENTAL listings', async () => {
       await render(
         <BusContractSection
           contract={visibleContract}

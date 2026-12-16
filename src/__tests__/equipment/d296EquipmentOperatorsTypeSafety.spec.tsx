@@ -375,9 +375,9 @@ describe('D-296 Equipment & Operators Strict Type Safety & Behavioral Parity', (
 
   it('EditEquipmentLoaderScreen unwraps direct listing payload without data envelope cast', async () => {
     const initEditMode = jest.fn()
-    const storeMock = jest.mocked(useEquipmentWizardStore)
-    storeMock.mockImplementation(((selector: (s: { initEditMode: typeof initEditMode }) => unknown) =>
-      selector({ initEditMode })) as never)
+    const storeMock: jest.Mock = jest.mocked(useEquipmentWizardStore)
+    storeMock.mockImplementation((selector: (s: { initEditMode: typeof initEditMode }) => unknown) =>
+      selector({ initEditMode }))
     const directPayload = { id: 'eq-direct-1', title: 'Direct Listing' }
     ;(equipmentApi.getById as jest.Mock).mockResolvedValueOnce(directPayload)
 

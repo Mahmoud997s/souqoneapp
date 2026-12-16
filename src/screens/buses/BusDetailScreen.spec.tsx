@@ -1,5 +1,7 @@
 import React from 'react'
+import { AxiosError } from 'axios'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
+import { makeBusDetail } from '../../__tests__/helpers/typedFixtures'
 import type { BusDetailViewModel } from '../../types/busDetailViewModel.types'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 import { BusDetailScreen } from './BusDetailScreen'
@@ -242,7 +244,7 @@ describe('BusDetailScreen', () => {
     mockBusDetailResult = {
       state: 'ready',
       vm: makeSampleVm(),
-      raw: { id: 'bus-101', title: 'تويوتا كوستر 2022 للبيع' } as never,
+      raw: makeBusDetail({ id: 'bus-101', title: 'تويوتا كوستر 2022 للبيع' }),
       refetch: jest.fn(),
       error: null,
       isRefetchError: false,
@@ -278,7 +280,7 @@ describe('BusDetailScreen', () => {
     it('renders offline state when network error occurs', async () => {
       mockBusDetailResult.state = 'error'
       mockBusDetailResult.vm = null
-      mockBusDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as never
+      mockBusDetailResult.error = new AxiosError('Network Error', 'ERR_NETWORK')
       await render(<BusDetailScreen id="bus-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()
       expect(screen.getByText('لا يوجد اتصال بالإنترنت')).toBeTruthy()

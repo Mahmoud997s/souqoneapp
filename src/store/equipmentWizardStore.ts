@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { EquipmentFormData, EquipmentFormErrors, EquipmentFormField } from '../types/equipmentForm.types'
 import { sanitizeEquipmentDraftForm } from '../constants/options/sanitizeDraft'
+import { isSectionDealType } from '../constants/options/dealType'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 
 interface EquipmentWizardState {
@@ -160,7 +161,7 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
             title: listing.title || '',
             description: listing.description || '',
             equipmentType: listing.equipmentType || '',
-            dealType: listing.dealType || 'SALE',
+            dealType: isSectionDealType('equipment', listing.dealType) ? listing.dealType : '',
 
             make: listing.make || '',
             model: listing.model || '',

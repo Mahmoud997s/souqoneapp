@@ -197,10 +197,10 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
 
     const defaulted = usePartWizardStore.getState().formData
-    expect(defaulted.dealType).toBe('SALE')
+    expect(defaulted.dealType).toBe('')
     const step1Default = validateStep(1, defaulted)
-    expect(step1Default.errors.dealType).toBeUndefined()
-    expect(step1Default.isValid).toBe(true)
+    expect(step1Default.errors.dealType).toBe('اختر نوع الإعلان')
+    expect(step1Default.isValid).toBe(false)
 
     usePartWizardStore.getState().reset()
     usePartWizardStore.getState().setEditMode('part-wanted', {
@@ -259,10 +259,10 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     await waitFor(() => {
       const formData = usePartWizardStore.getState().formData
       expect(formData.editMode).toBe(true)
-      expect(formData.dealType).toBe('SALE')
+      expect(formData.dealType).toBe('')
       const step1 = validateStep(1, formData)
-      expect(step1.errors.dealType).toBeUndefined()
-      expect(step1.isValid).toBe(true)
+      expect(step1.errors.dealType).toBe('اختر نوع الإعلان')
+      expect(step1.isValid).toBe(false)
     })
   })
 
@@ -280,7 +280,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',
-      vm: mapPartDetailViewModel(wantedPart as never),
+      vm: mapPartDetailViewModel(wantedPart as Parameters<typeof mapPartDetailViewModel>[0]),
       raw: wantedPart,
       refetch: jest.fn(),
       error: null,
@@ -308,7 +308,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',
-      vm: mapPartDetailViewModel(defaultPart as never),
+      vm: mapPartDetailViewModel(defaultPart as Parameters<typeof mapPartDetailViewModel>[0]),
       raw: defaultPart,
       refetch: jest.fn(),
       error: null,
@@ -319,7 +319,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
 
     const defaultState = usePartWizardStore.getState().formData
     expect(defaultState.editMode).toBe(true)
-    expect(defaultState.dealType).toBe('SALE')
-    expect(validateStep(1, defaultState).errors.dealType).toBeUndefined()
+    expect(defaultState.dealType).toBe('')
+    expect(validateStep(1, defaultState).errors.dealType).toBe('اختر نوع الإعلان')
   })
 })

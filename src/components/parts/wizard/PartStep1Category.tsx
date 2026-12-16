@@ -13,7 +13,7 @@ import { PartStep1Props } from '../../../types/partForm.types'
 const PART_DEAL_TYPES = getDealTypeOptions('parts')
 
 export function PartStep1Category({ formData, errors, onUpdateField }: PartStep1Props) {
-  const listingTypeOptions = useMemo(
+  const dealTypeOptions = useMemo(
     () =>
       PART_DEAL_TYPES.map((lt) => ({
         value: lt.value,
@@ -59,7 +59,7 @@ export function PartStep1Category({ formData, errors, onUpdateField }: PartStep1
           testID="part-listing-type-select"
           value={formData.dealType}
           placeholder="اختر نوع الإعلان"
-          options={listingTypeOptions}
+          options={dealTypeOptions}
           error={errors.dealType}
           errorTestID="error-part-listing-type"
           onSelect={(val) => onUpdateField('dealType', val)}

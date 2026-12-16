@@ -2,6 +2,7 @@ import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { EquipmentStep1Type } from '../EquipmentStep1Type'
 import { EquipmentFormData } from '../../../../types/equipmentForm.types'
+import { useEquipmentWizardStore } from '../../../../store/equipmentWizardStore'
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: any) => <>{children}</>,
@@ -12,12 +13,13 @@ jest.mock('@expo/vector-icons', () => ({
   MaterialCommunityIcons: 'MaterialCommunityIcons',
 }))
 
-const BASE_FORM = {
+const BASE_FORM: EquipmentFormData = {
+  ...useEquipmentWizardStore.getState().formData,
   dealType: 'SALE',
   equipmentType: 'CRANE',
   title: '',
   description: '',
-} as never
+}
 
 describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
   it('renders listingType and equipmentType as collapsed inline select fields showing current values', async () => {

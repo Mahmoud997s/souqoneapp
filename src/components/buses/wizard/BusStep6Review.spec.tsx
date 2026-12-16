@@ -153,7 +153,7 @@ describe('BusStep6Review', () => {
     expect(mockOnEditStep).toHaveBeenCalledWith(5)
   })
 
-  it('renders conditional pricing for BUS_RENT branch', async () => {
+  it('renders conditional pricing for RENTAL branch', async () => {
     const rentData: BusWizardData = {
       ...baseMockData,
       dealType: 'RENTAL',
@@ -173,7 +173,7 @@ describe('BusStep6Review', () => {
     expect(screen.queryByTestId('contract-pricing-box')).toBeNull()
   })
 
-  it('renders conditional pricing for BUS_SALE_WITH_CONTRACT branch', async () => {
+  it('renders conditional pricing for SALE with contract branch', async () => {
     const contractData: BusWizardData = {
       ...baseMockData,
       dealType: 'SALE',

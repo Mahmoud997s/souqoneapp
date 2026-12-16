@@ -7,6 +7,7 @@ import { busesApi } from '../api/buses'
 import { equipmentApi } from '../api/equipment'
 import { toastService } from '../store/toastStore'
 import { useAuthStore } from '../store/authStore'
+import { makeAuthUser } from '../__tests__/helpers/typedFixtures'
 import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
 import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
@@ -102,11 +103,11 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       },
     })
     useAuthStore.setState({
-      user: {
+      user: makeAuthUser({
         id: 'u-1',
         username: 'owner',
         phone: '+96891234567',
-      } as never,
+      }),
       isLoggedIn: true,
     })
   })
@@ -156,7 +157,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         expectedTexts: ['استعادة'],
       },
       {
-        name: 'bus ACTIVE/BUS_RENT',
+        name: 'bus ACTIVE/RENTAL',
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         raw: { dealType: 'RENTAL' },
@@ -170,14 +171,14 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         expectedTexts: ['إعادة إتاحة للإيجار'],
       },
       {
-        name: 'bus ACTIVE/BUS_SALE',
+        name: 'bus ACTIVE/SALE',
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         raw: { dealType: 'SALE' },
         expectedTexts: ['تعليم كمباع', 'أرشفة'],
       },
       {
-        name: 'equipment ACTIVE/EQUIPMENT_RENT',
+        name: 'equipment ACTIVE/RENTAL',
         entityType: 'equipment',
         rawStatus: 'ACTIVE',
         raw: { dealType: 'RENTAL' },
@@ -358,11 +359,11 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
 
     it('missing phone on restore/submit -> calls promptProfilePhoneRequired and makes NO API call', async () => {
       useAuthStore.setState({
-        user: {
+        user: makeAuthUser({
           id: 'u-no-phone',
           username: 'owner',
           phone: '',
-        } as never,
+        }),
       })
 
       const { result } = await renderHook(() => useMyListingsScreen(), {

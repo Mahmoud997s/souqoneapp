@@ -50,7 +50,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
   const getLabel = (arr: Array<{ value: string; label: string }>, val: string) => arr.find((a) => a.value === val)?.label || val
   const getColorLabel = (val: string) => CAR_COLORS.find((c) => c.value === val)?.label || val
 
-  const listingTypeLabel = getDealTypeLabel(formData.dealType)
+  const dealTypeLabel = getDealTypeLabel(formData.dealType)
 
   return (
     <View style={s.stepWrap}>
@@ -143,7 +143,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
                   isWanted && s.badgeTxtWanted,
                 ]}
               >
-                {listingTypeLabel}
+                {dealTypeLabel}
               </Text>
             </View>
           </View>

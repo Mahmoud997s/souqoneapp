@@ -18,6 +18,8 @@ import React from 'react'
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { capture, capturedCalls, noop, withMappedBasics } from '../helpers/cardContractCapture'
+import { axiosOk, makeUnifiedCardItem } from '../helpers/typedFixtures'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { CarCard } from '../../components/cars/CarCard'
 import { mapListingToCard } from '../../utils/mappers'
 import { getListingLocationText } from '../../utils/listingLocation'
@@ -153,8 +155,8 @@ function baseDerivations() {
   }
 }
 
-async function cardFor(item: Row) {
-  const captured = await capture(<CarCard onPress={noop} fullWidth maxChips={3} item={item as never} />)
+async function cardFor(item: UnifiedCardItem | Row) {
+  const captured = await capture(<CarCard onPress={noop} fullWidth maxChips={3} item={makeUnifiedCardItem(item)} />)
   return { ...captured, base: baseDerivations() }
 }
 
@@ -167,7 +169,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 const apiRows = [ROWS.liveRentalWithDriver, ROWS.liveWanted]
-const expected = apiRows.map((r) => mapListingToCard(r as never))
+const expected = apiRows.map((r) => mapListingToCard(r))
 
 describe('F1a: car rows are mapped with mapListingToCard', () => {
   afterEach(() => client.clear())
@@ -175,7 +177,8 @@ describe('F1a: car rows are mapped with mapListingToCard', () => {
   beforeEach(() => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
     mockedGetAll.mockReset()
-    mockedGetAll.mockResolvedValue({ data: { items: apiRows, meta: { total: 2, page: 1, limit: 30, totalPages: 1 } } } as never)
+    const mockedFn: jest.Mock = mockedGetAll
+    mockedFn.mockResolvedValue(axiosOk({ items: apiRows, meta: { total: 2, page: 1, limit: 30, totalPages: 1 } }))
   })
 
   it('useCarListings returns mapped cards that keep the row as raw', async () => {
@@ -196,7 +199,7 @@ describe('F1a: car rows are mapped with mapListingToCard', () => {
 describe('F1a: CarCard shows the same card for a mapped row as for the raw row', () => {
   it.each(Object.keys(ROWS))('%s', async (name) => {
     const raw = ROWS[name]
-    const mapped = mapListingToCard(raw as never) as never
+    const mapped = mapListingToCard(raw)
     expect(await cardFor(mapped)).toEqual(await cardFor(withMappedBasics(raw)))
   })
 })
@@ -205,7 +208,7 @@ describe('F1a: the one intended difference', () => {
   it('a sale with price 0 shows "تواصل للسعر" like home, not "0 ر.ع"', async () => {
     const raw = row({ price: '0' })
     const before = await cardFor(withMappedBasics(raw))
-    const after = await cardFor(mapListingToCard(raw as never) as never)
+    const after = await cardFor(mapListingToCard(raw))
     const beforeProps = before.props as Row
     const afterProps = after.props as Row
     expect(beforeProps.priceLabel).toBe('0 ر.ع')

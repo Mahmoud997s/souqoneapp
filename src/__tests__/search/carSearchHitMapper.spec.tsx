@@ -7,7 +7,9 @@
  */
 import React from 'react'
 import { capture, capturedCalls, noop, withMappedBasics } from '../helpers/cardContractCapture'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarCard } from '../../components/cars/CarCard'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { mapListingToCard } from '../../utils/mappers'
 import { getListingLocationText } from '../../utils/listingLocation'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
@@ -46,8 +48,8 @@ function baseDerivations() {
   }
 }
 
-async function cardFor(item: Row) {
-  const captured = await capture(<CarCard onPress={noop} fullWidth maxChips={3} item={item as never} />)
+async function cardFor(item: UnifiedCardItem | Row) {
+  const captured = await capture(<CarCard onPress={noop} fullWidth maxChips={3} item={makeUnifiedCardItem(item)} />)
   return { ...captured, base: baseDerivations() }
 }
 
@@ -194,14 +196,14 @@ describe('Stage 1c: car search hits through mapListingToCard', () => {
   it.each(Object.keys(SHAPES))('%s: the card looks the same raw and mapped', async (name) => {
     const hit = SHAPES[name]
     const before = await cardFor(withMappedBasics(hit))
-    const after = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as never)
+    const after = await cardFor(SEARCH_TYPES.listings.mapHit(hit))
     expect(after).toEqual(before)
   })
 
   it('keeps the live rental and wanted cards as they are today (driver mark, daily price label)', async () => {
     // The driver mark is the one extra glass pill now, first in the pill row (stage 4), not an image badge.
     const keys = async (hit: Row) => {
-      const { props } = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as never)
+      const { props } = await cardFor(SEARCH_TYPES.listings.mapHit(hit))
       const p = props as { badges?: { key: string }[]; pills?: { key: string; glass?: boolean }[]; priceLabel?: string }
       const glassPills = (p.pills ?? []).filter((x) => x.glass).map((x) => x.key)
       return { badges: [...(p.badges ?? []).map((b) => b.key), ...glassPills], priceLabel: p.priceLabel }
@@ -215,7 +217,7 @@ describe('Stage 1c: car search hits through mapListingToCard', () => {
   it('shows no seller name on search cards', async () => {
     const mapped = SEARCH_TYPES.listings.mapHit(PROD_PORSCHE)
     expect(mapped.sellerName).toBeUndefined()
-    const { props } = await cardFor(mapped as never)
+    const { props } = await cardFor(mapped)
     expect(JSON.stringify(props)).not.toContain('sellerName')
   })
 })

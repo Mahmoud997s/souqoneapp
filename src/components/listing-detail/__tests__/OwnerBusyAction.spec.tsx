@@ -9,6 +9,7 @@ import { useOperatorOwnerActions } from '../../../hooks/listing-detail/useOperat
 import { busesApi } from '../../../api/buses'
 import { equipmentApi } from '../../../api/equipment'
 import { useAuthStore } from '../../../store/authStore'
+import { makeAuthUser } from '../../../__tests__/helpers/typedFixtures'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -149,13 +150,16 @@ describe('D-346 per-button busyAction pattern', () => {
           })
       )
 
-      const vm = {
-        id: 'bus-1',
-        status: 'ACTIVE',
-        busListingType: 'BUS_SALE',
-        version: 1,
-        viewCount: 5,
-      } as unknown as Parameters<typeof useBusOwnerActions>[0]
+      const vm: Parameters<typeof useBusOwnerActions>[0] = JSON.parse(
+        JSON.stringify({
+          id: 'bus-1',
+          status: 'ACTIVE',
+          dealType: 'SALE',
+          hasContract: false,
+          version: 1,
+          viewCount: 5,
+        })
+      )
 
       const { result } = await renderHook(() => useBusOwnerActions(vm), {
         wrapper: createWrapper(),
@@ -180,7 +184,7 @@ describe('D-346 per-button busyAction pattern', () => {
     })
 
     it('useOperatorOwnerActions sets busyAction="restore" during cancel and resets in finally', async () => {
-      useAuthStore.setState({ user: { id: 'owner-1', phone: '+96891234567' } as never })
+      useAuthStore.setState({ user: makeAuthUser({ id: 'owner-1', phone: '+96891234567' }) })
       let resolveCancel!: () => void
       ;(equipmentApi.cancelOperatorDeletionRequest as jest.Mock).mockImplementationOnce(
         () =>
@@ -189,12 +193,14 @@ describe('D-346 per-button busyAction pattern', () => {
           })
       )
 
-      const vm = {
-        id: 'op-1',
-        seller: { id: 'owner-1' },
-        pendingDeletion: { id: 'req-9' },
-        viewCount: 3,
-      } as unknown as Parameters<typeof useOperatorOwnerActions>[0]
+      const vm: Parameters<typeof useOperatorOwnerActions>[0] = JSON.parse(
+        JSON.stringify({
+          id: 'op-1',
+          seller: { id: 'owner-1' },
+          pendingDeletion: { id: 'req-9' },
+          viewCount: 3,
+        })
+      )
 
       const rendered = await renderHook(() => useOperatorOwnerActions(vm), {
         wrapper: createWrapper(),

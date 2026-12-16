@@ -29,8 +29,8 @@ const images = [
   { id: 'i2', url: 'https://img.test/2.jpg', order: 1 },
 ]
 
-function mapped(fn: (item: never) => UnifiedCardItem, input: Record<string, unknown>) {
-  const out = fn(input as never)
+function mapped<T extends Record<string, unknown>>(fn: (item: T) => UnifiedCardItem, input: T) {
+  const out = fn(input)
   expect(out.raw).toBe(input)
   return { ...out, raw: '[raw]' }
 }

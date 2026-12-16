@@ -8,12 +8,12 @@ import { AppInput } from '../../ui/AppInput'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { CarFormData, CarStep1Props } from '../../../types/carForm.types'
-import { CAR_LISTING_TYPES } from '../../../constants/cars'
+import { CAR_DEAL_TYPES } from '../../../constants/cars'
 
 export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props) {
-  const listingTypeOptions = useMemo(
+  const dealTypeOptions = useMemo(
     () =>
-      CAR_LISTING_TYPES.map((lt) => ({
+      CAR_DEAL_TYPES.map((lt) => ({
         value: lt.value,
         label: lt.label,
         testID: `listing-type-${lt.value}`,
@@ -41,7 +41,7 @@ export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props)
           testID="car-listing-type-select"
           value={formData.dealType}
           placeholder="اختر نوع الإعلان"
-          options={listingTypeOptions}
+          options={dealTypeOptions}
           error={errors.dealType}
           onSelect={(val) => onUpdateField('dealType', val as CarFormData['dealType'])}
         />
@@ -143,7 +143,7 @@ const s = StyleSheet.create({
     marginTop: -4,
     marginBottom: 6,
   },
-  listingTypesRow: {
+  dealTypesRow: {
     flexDirection: 'row',
     gap: 10,
     marginBottom: Spacing.space3,

@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useOwnerActions, isOptimisticLockError } from './useOwnerActions'
 import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
 import { useAuthStore } from '../../store/authStore'
+import { makeAuthUser } from '../../__tests__/helpers/typedFixtures'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mocks
@@ -135,7 +136,7 @@ const ids = (result: ReturnType<typeof useOwnerActions>) =>
 describe('useOwnerActions — D-19 action matrix', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as never })
+    useAuthStore.setState({ user: makeAuthUser({ id: 's1', phone: '+96891234567' }) })
   })
 
   it('ACTIVE + SALE → edit, markSold, archive, delete', async () => {
@@ -357,7 +358,7 @@ describe('useOwnerActions — run() dispatch', () => {
 describe('useOwnerActions — 409 conflict surfacing', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as never })
+    useAuthStore.setState({ user: makeAuthUser({ id: 's1', phone: '+96891234567' }) })
   })
 
   it('re-throws 409 error from status mutation without swallowing it', async () => {
