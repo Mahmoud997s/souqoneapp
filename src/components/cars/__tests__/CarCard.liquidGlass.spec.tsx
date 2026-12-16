@@ -70,7 +70,7 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
     title: 'تويوتا لاندكروزر 2024',
     price: 28500,
     currency: 'OMR',
-    listingType: 'SALE',
+    dealType: 'SALE',
     condition: 'NEW',
     isPriceNegotiable: true,
     make: 'تويوتا',
@@ -175,7 +175,7 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
           ...sampleCarListing,
           id: 'eq-1',
           equipmentType: 'EXCAVATOR',
-        } as any}
+        } as never}
         onPress={jest.fn()}
       />
     )
@@ -193,7 +193,7 @@ describe('CarCard & Capsules — Liquid Glass Stage 1', () => {
           id: 'bus-1',
           busType: 'COASTER',
           capacity: 30,
-        } as any}
+        } as never}
         onPress={jest.fn()}
       />
     )

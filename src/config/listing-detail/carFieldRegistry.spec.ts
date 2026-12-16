@@ -122,7 +122,7 @@ describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
     const rawWithColor = { exteriorColor: 'solid_white' } as CarDetailApi
     expect(colorField?.swatch!(rawWithColor)).toBe('#FFFFFF')
 
-    const rawWithoutColor = { exteriorColor: undefined } as unknown as CarDetailApi
+    const rawWithoutColor = { exteriorColor: undefined } as never
     expect(colorField?.swatch!(rawWithoutColor)).toBeUndefined()
   })
 
@@ -168,11 +168,11 @@ describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const depositField = carFieldRegistry.find((f) => f.id === 'depositAmount')!
     expect(depositField.format({ depositAmount: 100 } as CarDetailApi)).toBe('100 ر.ع')
-    expect(depositField.format({ depositAmount: '100' } as unknown as CarDetailApi)).toBe('100 ر.ع')
-    expect(depositField.format({ depositAmount: '1500' } as unknown as CarDetailApi)).toBe('1,500 ر.ع')
-    expect(depositField.format({ depositAmount: null } as unknown as CarDetailApi)).toBeNull()
-    expect(depositField.format({ depositAmount: '' } as unknown as CarDetailApi)).toBeNull()
-    expect(depositField.format({ depositAmount: 'abc' } as unknown as CarDetailApi)).toBeNull()
+    expect(depositField.format({ depositAmount: '100' } as never)).toBe('100 ر.ع')
+    expect(depositField.format({ depositAmount: '1500' } as never)).toBe('1,500 ر.ع')
+    expect(depositField.format({ depositAmount: null } as never)).toBeNull()
+    expect(depositField.format({ depositAmount: '' } as never)).toBeNull()
+    expect(depositField.format({ depositAmount: 'abc' } as never)).toBeNull()
     warn.mockRestore()
   })
 
@@ -181,22 +181,22 @@ describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
     expect(interiorField.format({ interior: 'ivory' } as CarDetailApi)).toBe('عاجي')
     expect(interiorField.format({ interior: 'custom_shade' } as CarDetailApi)).toBe('custom_shade')
     expect(interiorField.format({ interior: '   ' } as CarDetailApi)).toBeNull()
-    expect(interiorField.format({ interior: null } as unknown as CarDetailApi)).toBeNull()
+    expect(interiorField.format({ interior: null } as never)).toBeNull()
   })
 
   it('formats field values accurately and returns null (never em-dash) when value is absent', () => {
     const mileageField = carFieldRegistry.find((f) => f.id === 'mileage')!
     expect(mileageField.format({ mileage: 45000 } as CarDetailApi)).toBe('45,000 كم')
-    expect(mileageField.format({ mileage: null } as unknown as CarDetailApi)).toBeNull()
-    expect(mileageField.format({ mileage: undefined } as unknown as CarDetailApi)).toBeNull()
+    expect(mileageField.format({ mileage: null } as never)).toBeNull()
+    expect(mileageField.format({ mileage: undefined } as never)).toBeNull()
 
     const yearField = carFieldRegistry.find((f) => f.id === 'year')!
     expect(yearField.format({ year: 2022 } as CarDetailApi)).toBe('2022')
-    expect(yearField.format({ year: null } as unknown as CarDetailApi)).toBeNull()
+    expect(yearField.format({ year: null } as never)).toBeNull()
 
     const conditionField = carFieldRegistry.find((f) => f.id === 'condition')!
     expect(conditionField.format({ condition: 'USED' } as CarDetailApi)).toBe('مستعمل')
     expect(conditionField.format({ condition: 'NEW' } as CarDetailApi)).toBe('جديد')
-    expect(conditionField.format({ condition: null } as unknown as CarDetailApi)).toBeNull()
+    expect(conditionField.format({ condition: null } as never)).toBeNull()
   })
 })

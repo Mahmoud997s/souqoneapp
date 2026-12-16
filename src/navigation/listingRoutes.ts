@@ -168,7 +168,6 @@ export interface EditableListingPayload {
   title?: string
   description?: string | null
   dealType?: string | null
-  listingType?: string | null
   partCategory?: PartCategoryValue | null
   condition?: string | null
   partNumber?: string | null
@@ -233,7 +232,7 @@ export function startEdit(
 
   if (normalized === 'SPARE_PART') {
     usePartWizardStore.getState().setEditMode(raw.id, {
-      dealType: resolvePartDealType((raw.dealType ?? raw.listingType ?? undefined) as string | undefined),
+      dealType: resolvePartDealType(raw.dealType ?? undefined),
       title: raw.title ?? '',
       description: raw.description ?? '',
       partCategory: raw.partCategory ?? null,

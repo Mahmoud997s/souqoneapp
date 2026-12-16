@@ -114,7 +114,7 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u1', phone: '+96891234567' } as any,
+      user: { id: 'u1', phone: '+96891234567' } as never,
     })
   })
 
@@ -341,7 +341,7 @@ describe('Parts Wizard Image Reconciliation Flow (F6b / D-247 / Codex A-051)', (
 
     it('proves obsolete addPartImage has been removed from uploadsApi (A-055 P2-c)', () => {
       const realUploadsModule = jest.requireActual('../../api/uploads')
-      expect((realUploadsModule.uploadsApi as any).addPartImage).toBeUndefined()
+      expect((realUploadsModule.uploadsApi as Record<string, unknown>).addPartImage).toBeUndefined()
     })
 
     it('proves uploadsApi.single passes AbortSignal to apiClient.post (A-057 P1-b)', async () => {

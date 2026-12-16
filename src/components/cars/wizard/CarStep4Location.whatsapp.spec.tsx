@@ -73,7 +73,7 @@ describe('Car wizard - WhatsApp switch', () => {
 })
 
 describe('carListingToFormData - whatsappEnabled (edit entry from the detail screen)', () => {
-  const raw = (over: Record<string, any>) => ({ id: 'c1', dealType: 'SALE', ...over }) as any
+  const raw = (over: Record<string, unknown>) => ({ id: 'c1', dealType: 'SALE', ...over }) as never
 
   it.each([
     [true, true],

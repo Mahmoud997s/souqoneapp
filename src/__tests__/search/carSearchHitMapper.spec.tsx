@@ -194,14 +194,14 @@ describe('Stage 1c: car search hits through mapListingToCard', () => {
   it.each(Object.keys(SHAPES))('%s: the card looks the same raw and mapped', async (name) => {
     const hit = SHAPES[name]
     const before = await cardFor(withMappedBasics(hit))
-    const after = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as unknown as Row)
+    const after = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as never)
     expect(after).toEqual(before)
   })
 
   it('keeps the live rental and wanted cards as they are today (driver mark, daily price label)', async () => {
     // The driver mark is the one extra glass pill now, first in the pill row (stage 4), not an image badge.
     const keys = async (hit: Row) => {
-      const { props } = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as unknown as Row)
+      const { props } = await cardFor(SEARCH_TYPES.listings.mapHit(hit) as never)
       const p = props as { badges?: { key: string }[]; pills?: { key: string; glass?: boolean }[]; priceLabel?: string }
       const glassPills = (p.pills ?? []).filter((x) => x.glass).map((x) => x.key)
       return { badges: [...(p.badges ?? []).map((b) => b.key), ...glassPills], priceLabel: p.priceLabel }
@@ -215,7 +215,7 @@ describe('Stage 1c: car search hits through mapListingToCard', () => {
   it('shows no seller name on search cards', async () => {
     const mapped = SEARCH_TYPES.listings.mapHit(PROD_PORSCHE)
     expect(mapped.sellerName).toBeUndefined()
-    const { props } = await cardFor(mapped as unknown as Row)
+    const { props } = await cardFor(mapped as never)
     expect(JSON.stringify(props)).not.toContain('sellerName')
   })
 })

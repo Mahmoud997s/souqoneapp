@@ -12,11 +12,12 @@ import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { formatCardMileage, formatCardYear } from '../../utils/cardSpecs'
 import {
   getCardImages,
-  getCardListingType,
+  getCardDealType,
   getCardPriceNegotiable,
   getCardSellerVerified,
   getVehiclePriceLabel,
 } from '../../utils/cardItemHelpers'
+import { BUS_SALE_WITH_CONTRACT_LABEL } from '../../constants/options/dealType'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
 export interface BusCardProps {
@@ -59,9 +60,9 @@ const BusCardComponent = ({
 }: BusCardProps) => {
   const displayImages = getCardImages(item)
 
-  const listingTypeStr = getCardListingType(item)
-  const isRental = listingTypeStr === 'RENTAL'
-  const isSale = listingTypeStr === 'SALE'
+  const dealType = getCardDealType(item)
+  const isRental = dealType === 'RENTAL'
+  const isSale = dealType === 'SALE'
 
   const isSellerVerified = getCardSellerVerified(item)
 
@@ -91,7 +92,7 @@ const BusCardComponent = ({
     badges.push(cardImagePill('used', 'مستعملة', 'soft'))
   }
   if (isSale && item.hasContract) {
-    badges.push(cardImagePill('contract', 'بيع مع عقد تشغيل', 'soft'))
+    badges.push(cardImagePill('contract', BUS_SALE_WITH_CONTRACT_LABEL, 'soft'))
   } else if (isRental && item.withDriver) {
     badges.push(cardImagePill('driver', 'مع سائق', 'soft'))
   }

@@ -120,7 +120,7 @@ export default function PostStep5Screen() {
 
       // For WANTED listings, backend explicitly forbids images property
       const dealTypeStr = String(
-        payload.dealType || payload.listingType || payload.type || store.details?.dealType || store.details?.listingType || ''
+        payload.dealType || store.details?.dealType || ''
       ).toUpperCase()
       if (dealTypeStr === 'WANTED') {
         delete payload.images
@@ -142,8 +142,6 @@ export default function PostStep5Screen() {
       if (store.category === 'parts') {
         delete payload.exteriorColor
         delete payload.interior
-        delete payload.listingType
-        delete payload.type
       }
 
       const numericFields = [
@@ -403,7 +401,7 @@ export default function PostStep5Screen() {
   }
 
   const whatsappEnabled = store.details?.whatsappEnabled === true
-  const rawDealType = store.details?.dealType || store.details?.listingType || store.details?.type || null
+  const rawDealType = store.details?.dealType || null
   const listingTypeLabel = rawDealType ? getDealTypeLabel(String(rawDealType)) : null
 
   return (

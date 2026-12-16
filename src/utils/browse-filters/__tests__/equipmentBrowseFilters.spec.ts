@@ -157,7 +157,7 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
   describe('Route Param Parsing and Merging', () => {
     it('parses initial filters from URL params', () => {
       const initial = parseEquipmentInitialFilters({
-        type: 'rental',
+        dealType: 'RENTAL',
         equipmentType: 'FORKLIFT',
       });
       expect(initial.dealType).toBe('RENTAL');
@@ -166,23 +166,23 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
 
     it('safely handles repeated parameters (string[]) from Expo Router', () => {
       const initial = parseEquipmentInitialFilters({
-        type: ['', '  ', 'rental', 'sale'] as unknown as string,
-        equipmentType: ['FORKLIFT', 'CRANE'] as unknown as string,
-        governorateId: ['4', '5'] as unknown as string,
+        dealType: ['', '  ', 'RENTAL', 'SALE'] as never,
+        equipmentType: ['FORKLIFT', 'CRANE'] as never,
+        governorateId: ['4', '5'] as never,
       });
       expect(initial.dealType).toBe('RENTAL');
       expect(initial.equipmentType).toBe('FORKLIFT');
       expect(initial.governorateId).toBe(4);
 
       const emptyFirstGov = parseEquipmentInitialFilters({
-        governorateId: ['', '4'] as unknown as string,
+        governorateId: ['', '4'] as never,
       });
       expect(emptyFirstGov.governorateId).toBeUndefined();
 
       const merged = mergeEquipmentRouteParams({}, {
-        type: ['', 'used', 'new'] as unknown as string,
-        equipmentType: ['LOADER', 'DOZER'] as unknown as string,
-        wilayaId: ['108', '109'] as unknown as string,
+        type: ['', 'used', 'new'] as never,
+        equipmentType: ['LOADER', 'DOZER'] as never,
+        wilayaId: ['108', '109'] as never,
       });
       expect(merged.condition).toBe('USED');
       expect(merged.equipmentType).toBe('LOADER');
@@ -195,7 +195,7 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
         priceMin: '500',
         priceMax: '2000',
       };
-      const merged = mergeEquipmentRouteParams(existing, { type: 'sale' });
+      const merged = mergeEquipmentRouteParams(existing, { dealType: 'SALE' });
       expect(merged.equipmentType).toBe('GENERATOR');
       expect(merged.priceMin).toBe('500');
       expect(merged.priceMax).toBe('2000');

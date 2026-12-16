@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { View, StyleSheet } from 'react-native';
+import type { Href } from 'expo-router';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
@@ -35,12 +36,12 @@ export default function CarsLandingScreen() {
   const glassSupport = useGlassSupport();
 
   const handleAddCar = useCallback(() => navigateToCarForm(), []);
-  const handlePressCar = useCallback((item: UnifiedCardItem) => router.push(`/cars/${item.id}` as any), [router]);
-  const handleSeeAllSale = useCallback(() => router.push('/cars/browse?type=sale' as any), [router]);
-  const handleSeeAllRent = useCallback(() => router.push('/cars/browse?type=rent' as any), [router]);
-  const handleSeeAllWanted = useCallback(() => router.push('/cars/browse?type=wanted' as any), [router]);
-  const handleBrowseAll = useCallback(() => router.push('/cars/browse' as any), [router]);
-  const handleNotifications = useCallback(() => router.push('/profile/notifications' as any), [router]);
+  const handlePressCar = useCallback((item: UnifiedCardItem) => router.push(`/cars/${item.id}` as Href), [router]);
+  const handleSeeAllSale = useCallback(() => router.push('/cars/browse?dealType=SALE' as Href), [router]);
+  const handleSeeAllRent = useCallback(() => router.push('/cars/browse?dealType=RENTAL' as Href), [router]);
+  const handleSeeAllWanted = useCallback(() => router.push('/cars/browse?dealType=WANTED' as Href), [router]);
+  const handleBrowseAll = useCallback(() => router.push('/cars/browse' as Href), [router]);
+  const handleNotifications = useCallback(() => router.push('/profile/notifications' as Href), [router]);
   const handleBack = useCallback(() => {
     if (router.canGoBack()) router.back();
     else router.push('/');

@@ -16,6 +16,7 @@ import type {
   SpecItemView,
   SpecSectionView,
 } from '../../types/listingDetail.types'
+import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import {
   EQUIPMENT_CATEGORIES,
   EQUIPMENT_CONDITIONS,
@@ -142,7 +143,7 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
   }
 
   if (raw.dealType === 'RENTAL') {
-    caption = 'للإيجار'
+    caption = DEAL_TYPE_LABELS.RENTAL
     if (dailyRate) {
       amount = dailyRate.amount
       fullPriceLabel = dailyRate.label
@@ -158,7 +159,7 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
     fullPriceLabel = 'طلب استئجار / شراء'
   } else {
     // SALE or default
-    caption = 'للبيع'
+    caption = DEAL_TYPE_LABELS.SALE
     const parsedPrice = parseDecimal(raw.price)
     if (parsedPrice !== undefined && parsedPrice > 0) {
       amount = parsedPrice
@@ -183,7 +184,7 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
 }
 
 /**
- * Maps rental view details for EQUIPMENT_RENT.
+ * Maps rental view details for RENTAL.
  */
 function mapRental(raw: EquipmentDetailApi): EquipmentRentalView | null {
   if (raw.dealType !== 'RENTAL') {
@@ -205,7 +206,7 @@ function mapRental(raw: EquipmentDetailApi): EquipmentRentalView | null {
 }
 
 /**
- * Maps wanted view details for EQUIPMENT_WANTED.
+ * Maps wanted view details for WANTED.
  */
 function mapWanted(raw: EquipmentDetailApi): EquipmentWantedView | null {
   if (raw.dealType !== 'WANTED') {

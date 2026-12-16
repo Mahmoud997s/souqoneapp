@@ -37,8 +37,6 @@ const ENTITY_QUERY_KEYS = MY_LISTING_ENTITY_QUERY_KEYS
 
 interface RawListingTypeHolder {
   dealType?: string
-  listingType?: string
-  type?: string
 }
 
 function asRawListingTypeHolder(raw: unknown): RawListingTypeHolder {
@@ -128,7 +126,6 @@ export function useMyListingsScreen() {
       const raw = (item.raw || {}) as Record<string, unknown>
       const rawType = String(
         raw.dealType ||
-        raw.listingType ||
         raw.busType ||
         raw.equipmentType ||
         ''
@@ -231,13 +228,13 @@ export function useMyListingsScreen() {
     let allActions: OwnerAction[] = []
 
     if (item.entityType === 'car') {
-      const carType = String(raw.dealType || raw.listingType || raw.type || 'SALE') as DealType
+      const carType = String(raw.dealType || 'SALE') as DealType
       allActions = buildCarOwnerActions(status, carType)
     } else if (item.entityType === 'bus') {
-      const busType = String(raw.dealType || raw.listingType || 'SALE')
+      const busType = String(raw.dealType || 'SALE')
       allActions = buildBusOwnerActions(status, busType)
     } else if (item.entityType === 'equipment') {
-      const eqType = String(raw.dealType || raw.listingType || 'SALE')
+      const eqType = String(raw.dealType || 'SALE')
       allActions = buildEquipmentOwnerActions(status, eqType)
     }
 

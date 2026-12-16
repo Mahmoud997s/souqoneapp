@@ -221,7 +221,7 @@ export interface ChatRoom {
     priceTo?: number
     currency?: string
     images?: { url: string }[]
-    listingType?: 'SALE' | 'RENTAL' | 'WANTED'
+    dealType?: 'SALE' | 'RENTAL' | 'WANTED'
     condition?: string
     governorate?: string
     isPriceNegotiable?: boolean

@@ -62,7 +62,7 @@ describe('useEquipmentOwnerActions', () => {
       },
     })
     useAuthStore.setState({
-      user: { id: 'user-1', email: 'owner@example.com', username: 'owner' } as unknown as import('../../types/auth.types').User,
+      user: { id: 'user-1', email: 'owner@example.com', username: 'owner' } as never,
       isLoggedIn: true,
     })
   })
@@ -200,7 +200,7 @@ describe('useEquipmentOwnerActions', () => {
 
     it('guards restore and submit on user phone requirement', async () => {
       useAuthStore.setState({
-        user: { id: 'user-no-phone', phone: null } as any,
+        user: { id: 'user-no-phone', phone: null } as never,
       })
 
       const vm = createMockEquipmentVm({ status: 'ARCHIVED' })

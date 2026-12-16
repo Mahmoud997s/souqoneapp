@@ -39,7 +39,7 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
     const onUpdateField = jest.fn()
     const { getByTestId, getByText } = await render(
       <CarStep1Type
-        formData={{ dealType: 'SALE', title: '', description: '' } as any}
+        formData={{ dealType: 'SALE', title: '', description: '' } as never}
         errors={{}}
         onUpdateField={onUpdateField}
       />
@@ -58,7 +58,7 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
     const onUpdateField = jest.fn()
     const { getByTestId, getByText } = await render(
       <BusStep1TypeCategory
-        data={{ dealType: 'SALE', hasContract: false, busType: 'LARGE_BUS' } as any}
+        data={{ dealType: 'SALE', hasContract: false, busType: 'LARGE_BUS' } as never}
         errors={{}}
         onUpdateField={onUpdateField}
       />
@@ -91,7 +91,7 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
           fuelType: 'DIESEL',
           condition: 'USED',
           features: [],
-        } as any}
+        } as never}
         errors={{}}
         onUpdateField={onUpdateField}
       />
@@ -121,7 +121,7 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
           description: '',
           governorateId: null,
           wilayaId: null,
-        } as any}
+        } as never}
         errors={{}}
         onUpdateField={onUpdateField}
       />

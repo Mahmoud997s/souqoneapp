@@ -142,7 +142,7 @@ describe('useBusDetail', () => {
 
   it('returns ready state with contract visible when user is logged in', async () => {
     useAuthStore.setState({
-      user: { id: 'u1', username: 'testuser' } as any,
+      user: { id: 'u1', username: 'testuser' } as never,
       isLoggedIn: true,
       isGuest: false,
     })

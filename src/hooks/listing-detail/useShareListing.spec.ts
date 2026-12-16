@@ -67,7 +67,7 @@ describe('useShareListing & shareConfig', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as any)
+    shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never)
   })
 
   afterEach(() => {

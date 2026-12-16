@@ -8,14 +8,13 @@ import { DropdownSelector } from '../ui/DropdownSelector'
 import { RangeSlider } from '../ui/RangeSlider'
 import { NestedSearchableList, SelectOption } from '../ui/NestedSearchableList'
 import {
-  BUS_DEAL_TYPES,
   BUS_TYPES,
   BUS_MAKES,
   BUS_CONDITIONS,
   BUS_TRANSMISSIONS,
   BUS_FUEL_TYPES,
 } from '../../constants/buses'
-import { BUS_SALE_WITH_CONTRACT_LABEL } from '../../constants/options/dealType'
+import { getBusDealFilterOptions } from '../../constants/options/dealType'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
@@ -65,26 +64,14 @@ export const BUS_SORT_OPTIONS = [
   { id: 'price_desc', label: 'السعر: الأعلى للأقل', value: 'price_desc' },
 ]
 
-export const BUS_LISTING_TYPE_OPTIONS: Array<{
+export const BUS_DEAL_FILTER_OPTIONS: Array<{
   id: string
   label: string
   dealType: string | undefined
   hasContract: boolean | undefined
 }> = [
   { id: 'all', label: 'الكل', dealType: undefined, hasContract: undefined },
-  ...BUS_DEAL_TYPES.flatMap((t) =>
-    t.id === 'SALE'
-      ? [
-          { id: 'SALE', label: t.label, dealType: 'SALE', hasContract: undefined },
-          {
-            id: 'SALE_WITH_CONTRACT',
-            label: BUS_SALE_WITH_CONTRACT_LABEL,
-            dealType: 'SALE',
-            hasContract: true,
-          },
-        ]
-      : [{ id: t.id, label: t.label, dealType: t.id, hasContract: undefined }]
-  ),
+  ...getBusDealFilterOptions(),
 ]
 
 export const BUS_TYPE_OPTIONS = [
@@ -159,7 +146,7 @@ export function BusFilterBottomSheet({
   const [filters, setFilters] = useState<BusFilters>({ ...incoming })
   const [activeSelector, setActiveSelector] = useState<
     | 'sort'
-    | 'listingType'
+    | 'dealType'
     | 'busType'
     | 'make'
     | 'capacity'
@@ -233,11 +220,11 @@ export function BusFilterBottomSheet({
     ? BUS_SORT_OPTIONS.find((s) => s.value === filters.sort)
     : undefined
 
-  const currentListingType =
+  const currentDealType =
     filters.dealType === 'SALE' && filters.hasContract
-      ? BUS_LISTING_TYPE_OPTIONS.find((t) => t.id === 'SALE_WITH_CONTRACT')
+      ? BUS_DEAL_FILTER_OPTIONS.find((t) => t.id === 'SALE_WITH_CONTRACT')
       : filters.dealType
-      ? BUS_LISTING_TYPE_OPTIONS.find((t) => t.id === filters.dealType)
+      ? BUS_DEAL_FILTER_OPTIONS.find((t) => t.id === filters.dealType)
       : undefined
 
   const currentBusType = filters.busType
@@ -286,18 +273,18 @@ export function BusFilterBottomSheet({
         hideSearch
       />
     )
-  } else if (activeSelector === 'listingType') {
+  } else if (activeSelector === 'dealType') {
     title = 'نوع الإعلان'
-    const listingTypeData: SelectOption[] = BUS_LISTING_TYPE_OPTIONS.map((t) => ({
+    const dealTypeData: SelectOption[] = BUS_DEAL_FILTER_OPTIONS.map((t) => ({
       id: t.id,
       label: t.label,
     }))
     nestedContent = (
       <NestedSearchableList
-        data={listingTypeData}
-        selectedValue={currentListingType?.id || 'all'}
+        data={dealTypeData}
+        selectedValue={currentDealType?.id || 'all'}
         onSelect={(opt) => {
-          const matched = BUS_LISTING_TYPE_OPTIONS.find((t) => t.id === opt?.id)
+          const matched = BUS_DEAL_FILTER_OPTIONS.find((t) => t.id === opt?.id)
           updateFilters({
             dealType: matched?.dealType,
             hasContract: matched?.hasContract,
@@ -506,9 +493,9 @@ export function BusFilterBottomSheet({
         <View style={s.row}>
           <View style={s.col}>
             <DropdownSelector
-              value={currentListingType?.label}
+              value={currentDealType?.label}
               placeholder="نوع الإعلان"
-              onPress={() => setActiveSelector('listingType')}
+              onPress={() => setActiveSelector('dealType')}
             />
           </View>
           <View style={s.col}>

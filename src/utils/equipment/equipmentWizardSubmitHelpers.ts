@@ -75,7 +75,7 @@ export async function uploadAndReconcileEquipmentImages(
           }
 
           const data = new FormData()
-          data.append('file', filePayload as unknown as Blob)
+          data.append('file', filePayload as never)
           const res = await uploadsApi.single(data)
           const resData = res.data as { url?: string; path?: string } | undefined
           const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
@@ -107,7 +107,7 @@ export function buildEquipmentListingPayload(
   formData: EquipmentFormData,
   finalImageUrls: string[]
 ): Partial<EquipmentListing> {
-  const payload: Partial<EquipmentListing> = {
+  const payload: Partial<Omit<EquipmentListing, 'images'>> & { images?: string[] } = {
     title: formData.title.trim(),
     description: formData.description.trim(),
     equipmentType: formData.equipmentType as EquipmentListing['equipmentType'],
@@ -120,7 +120,7 @@ export function buildEquipmentListingPayload(
     power: formData.power.trim() || undefined,
     weight: formData.weight.trim() || undefined,
     hoursUsed: formData.hoursUsed ? Number(formData.hoursUsed) : undefined,
-    features: formData.features.length > 0 ? (formData.features as any) : undefined,
+    features: formData.features.length > 0 ? formData.features : undefined,
 
     isPriceNegotiable: formData.isPriceNegotiable,
     withOperator: formData.withOperator,
@@ -132,7 +132,7 @@ export function buildEquipmentListingPayload(
     longitude: formData.longitude || undefined,
 
     whatsappEnabled: formData.whatsappEnabled === true,
-    ...(formData.editMode ? {} : { images: finalImageUrls.length > 0 ? (finalImageUrls as any) : undefined }),
+    ...(formData.editMode ? {} : { images: finalImageUrls.length > 0 ? finalImageUrls : undefined }),
   }
 
   if (formData.dealType === 'SALE') {
@@ -148,5 +148,5 @@ export function buildEquipmentListingPayload(
     payload.siteDetails = formData.siteDetails || undefined
   }
 
-  return payload
+  return payload as Partial<EquipmentListing>
 }

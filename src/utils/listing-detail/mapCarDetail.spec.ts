@@ -313,8 +313,8 @@ describe('mapCarDetail', () => {
         price: '0',
         dailyPrice: '45.5',
         monthlyPrice: '1200',
-        depositAmount: '100' as unknown as number,
-        kmLimitPerDay: '250' as unknown as number,
+        depositAmount: '100' as never,
+        kmLimitPerDay: '250' as never,
       })
       expect(vm.price.dailyRate?.amount).toBe(45.5)
       expect(vm.price.monthlyRate?.amount).toBe(1200)
@@ -328,7 +328,7 @@ describe('mapCarDetail', () => {
 
     it('treats null and unparseable prices as 0 without throwing', () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-      const nullVm = mapCarDetail({ ...baseMockCar, price: null as unknown as number })
+      const nullVm = mapCarDetail({ ...baseMockCar, price: null as never })
       expect(nullVm.price.amount).toBe(0)
 
       const badVm = mapCarDetail({ ...baseMockCar, price: 'not-a-number' })

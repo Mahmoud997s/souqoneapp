@@ -39,11 +39,10 @@ function governorateName(raw: Raw): string | undefined {
   )
 }
 
-function listingTypeFor(
-  _entityType: string,
+function dealTypeFor(
   raw: Raw
-): ChatBannerListing['listingType'] | undefined {
-  const type = asString(raw.dealType) ?? asString(raw.listingType)
+): ChatBannerListing['dealType'] | undefined {
+  const type = asString(raw.dealType)
   if (!type) return undefined
   if (type === 'SALE' || type === 'RENTAL' || type === 'WANTED') return type
   return undefined
@@ -83,7 +82,7 @@ export function mapEntityToBannerListing(
     priceTo: isService ? asNumber(r.priceTo) : undefined,
     currency: asString(r.currency),
     images,
-    listingType: isOperator ? 'RENTAL' : listingTypeFor(entityType, r),
+    dealType: isOperator ? 'RENTAL' : dealTypeFor(r),
     condition: asString(r.condition),
     governorate: governorateName(r),
     isPriceNegotiable: typeof r.isPriceNegotiable === 'boolean' ? r.isPriceNegotiable : undefined,

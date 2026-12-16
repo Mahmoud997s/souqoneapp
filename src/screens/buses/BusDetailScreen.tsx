@@ -18,6 +18,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useBrandBarHeight } from '../../components/navigation/BrandBar'
+import type { Href } from 'expo-router'
 import { useRouter } from 'expo-router'
 import { editRoute } from '../../navigation/listingRoutes'
 import { Image } from 'expo-image'
@@ -211,13 +212,13 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
 
   const handleSearchSubmit = (text: string) => {
     router.push({
-      pathname: '/buses/browse' as any,
+      pathname: '/buses/browse',
       params: { search: text },
-    })
+    } as Href)
   }
 
   const handleProfilePress = (sellerId: string) => {
-    router.push(`/profile/${sellerId}` as any)
+    router.push(`/profile/${sellerId}` as Href)
   }
 
   const handleSupportPress = () => {
@@ -475,7 +476,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
                 <TouchableOpacity
                   key={bus.id}
                   style={s.similarCard}
-                  onPress={() => router.push(`/buses/${bus.id}` as any)}
+                  onPress={() => router.push(`/buses/${bus.id}` as Href)}
                   activeOpacity={0.8}
                 >
                   <View style={s.similarCardImagePlaceholder}>

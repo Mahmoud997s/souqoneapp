@@ -160,15 +160,14 @@ export function parseEquipmentInitialFilters(
   if (t === 'used') {
     initial.condition = 'USED';
     initial.conditionId = 'USED';
-    initial.dealType = 'SALE';
   } else if (t === 'new') {
     initial.condition = 'NEW';
     initial.conditionId = 'NEW';
-    initial.dealType = 'SALE';
-  } else if (t === 'rental' || t === 'rent') {
-    initial.dealType = 'RENTAL';
-  } else if (t === 'sale') {
-    initial.dealType = 'SALE';
+  }
+
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (dealType === 'SALE' || dealType === 'RENTAL' || dealType === 'WANTED') {
+    initial.dealType = dealType;
   }
 
   const eqType = toSingleString(params.equipmentType);
@@ -200,15 +199,14 @@ export function mergeEquipmentRouteParams(
   if (t === 'used') {
     next.condition = 'USED';
     next.conditionId = 'USED';
-    next.dealType = 'SALE';
   } else if (t === 'new') {
     next.condition = 'NEW';
     next.conditionId = 'NEW';
-    next.dealType = 'SALE';
-  } else if (t === 'rental' || t === 'rent') {
-    next.dealType = 'RENTAL';
-  } else if (t === 'sale') {
-    next.dealType = 'SALE';
+  }
+
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (dealType === 'SALE' || dealType === 'RENTAL' || dealType === 'WANTED') {
+    next.dealType = dealType;
   }
 
   if (params.equipmentType !== undefined) {

@@ -81,7 +81,7 @@ describe('listingRoutes', () => {
     const carRoute = startEdit('LISTING', {
       id: 'car-1',
       title: 'Camry',
-      listingType: 'SALE',
+      dealType: 'SALE',
       price: 5000,
     })
     expect(carRoute).toBe('/cars/new')

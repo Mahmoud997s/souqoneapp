@@ -12,7 +12,7 @@ import {
   Keyboard,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { router, useLocalSearchParams } from 'expo-router'
+import { type Href, router, useLocalSearchParams } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
@@ -128,7 +128,7 @@ export function SearchScreen() {
         governorateId: governorateId !== undefined ? String(governorateId) : '',
         wilayaId: wilayaId !== undefined ? String(wilayaId) : '',
       },
-    } as any)
+    } as Href)
   }
 
   const handleSelectAutocomplete = (term: string) => {

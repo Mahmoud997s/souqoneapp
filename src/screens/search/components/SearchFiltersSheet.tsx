@@ -75,7 +75,7 @@ export function hasActiveFilterDraft(draft: SearchFilterDraft): boolean {
 
 /**
  * The search tab route params produced by the sheet:
- * category, q, minPrice, maxPrice, condition, listingType, governorateId, wilayaId.
+ * category, q, minPrice, maxPrice, condition, dealType, governorateId, wilayaId.
  */
 export function buildSearchFilterRouteParams(
   draft: SearchFilterDraft,
@@ -117,7 +117,7 @@ export function buildSearchCountProbeParams(
   if (max !== undefined) params.maxPrice = max
   const condition = searchConditionFor(context.category, draft.condition)
   if (condition) params.condition = condition
-  if (draft.dealType && draft.dealType !== 'ALL' && supportsSearchFilter(context.category, 'listingType')) {
+  if (draft.dealType && draft.dealType !== 'ALL' && supportsSearchFilter(context.category, 'dealType')) {
     params.dealType = draft.dealType
   }
   if (draft.governorateId) {
@@ -170,7 +170,7 @@ export function SearchFiltersSheet({
   )
   const conditionOptions = [{ value: 'ALL', label: 'الكل' }, ...searchConditionOptions(category)]
   const showCondition = conditionOptions.length > 1
-  const showListingType = supportsSearchFilter(category, 'listingType')
+  const showListingType = supportsSearchFilter(category, 'dealType')
 
   const selectGovernorate = (nextGovId: string) => {
     setDraft((prev) => ({

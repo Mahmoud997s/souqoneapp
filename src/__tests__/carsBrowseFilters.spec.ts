@@ -34,19 +34,18 @@ describe('Cars Browse Filter Logic & Contract', () => {
     expect(filters.dealType).toBeUndefined();
   });
 
-  it('maps "sale" type strictly to listingType=SALE', () => {
-    const filters = parseCarsFiltersFromParams({ type: 'sale' });
+  it('maps dealType=SALE to dealType=SALE', () => {
+    const filters = parseCarsFiltersFromParams({ dealType: 'SALE' });
     expect(filters).toEqual({ dealType: 'SALE' });
     expect(filters.condition).toBeUndefined();
   });
 
-  it('maps "rental" or "rent" type to listingType=RENTAL', () => {
-    expect(parseCarsFiltersFromParams({ type: 'rental' })).toEqual({ dealType: 'RENTAL' });
-    expect(parseCarsFiltersFromParams({ type: 'rent' })).toEqual({ dealType: 'RENTAL' });
+  it('maps dealType=RENTAL to dealType=RENTAL', () => {
+    expect(parseCarsFiltersFromParams({ dealType: 'RENTAL' })).toEqual({ dealType: 'RENTAL' });
   });
 
-  it('maps "wanted" type to listingType=WANTED', () => {
-    const filters = parseCarsFiltersFromParams({ type: 'wanted' });
+  it('maps dealType=WANTED to dealType=WANTED', () => {
+    const filters = parseCarsFiltersFromParams({ dealType: 'WANTED' });
     expect(filters).toEqual({ dealType: 'WANTED' });
   });
 

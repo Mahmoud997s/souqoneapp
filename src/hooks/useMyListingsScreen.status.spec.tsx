@@ -106,7 +106,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         id: 'u-1',
         username: 'owner',
         phone: '+96891234567',
-      } as unknown as User,
+      } as never,
       isLoggedIn: true,
     })
   })
@@ -362,7 +362,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
           id: 'u-no-phone',
           username: 'owner',
           phone: '',
-        } as unknown as User,
+        } as never,
       })
 
       const { result } = await renderHook(() => useMyListingsScreen(), {

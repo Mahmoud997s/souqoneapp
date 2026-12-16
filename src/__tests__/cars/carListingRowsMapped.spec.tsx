@@ -167,7 +167,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 const apiRows = [ROWS.liveRentalWithDriver, ROWS.liveWanted]
-const expected = apiRows.map((r) => mapListingToCard(r as unknown as Listing))
+const expected = apiRows.map((r) => mapListingToCard(r as never))
 
 describe('F1a: car rows are mapped with mapListingToCard', () => {
   afterEach(() => client.clear())
@@ -196,7 +196,7 @@ describe('F1a: car rows are mapped with mapListingToCard', () => {
 describe('F1a: CarCard shows the same card for a mapped row as for the raw row', () => {
   it.each(Object.keys(ROWS))('%s', async (name) => {
     const raw = ROWS[name]
-    const mapped = mapListingToCard(raw as unknown as Listing) as unknown as Row
+    const mapped = mapListingToCard(raw as never) as never
     expect(await cardFor(mapped)).toEqual(await cardFor(withMappedBasics(raw)))
   })
 })
@@ -205,7 +205,7 @@ describe('F1a: the one intended difference', () => {
   it('a sale with price 0 shows "تواصل للسعر" like home, not "0 ر.ع"', async () => {
     const raw = row({ price: '0' })
     const before = await cardFor(withMappedBasics(raw))
-    const after = await cardFor(mapListingToCard(raw as unknown as Listing) as unknown as Row)
+    const after = await cardFor(mapListingToCard(raw as never) as never)
     const beforeProps = before.props as Row
     const afterProps = after.props as Row
     expect(beforeProps.priceLabel).toBe('0 ر.ع')

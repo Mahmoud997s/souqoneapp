@@ -78,7 +78,7 @@ export function buildSearchActiveChips({
   if (conditionLabel) {
     chips.push({ key: 'condition', label: `الحالة: ${conditionLabel}` })
   }
-  if (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'listingType')) {
+  if (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'dealType')) {
     chips.push({ key: 'dealType', label: DEAL_TYPE_LABELS[dealType] || dealType })
   }
 

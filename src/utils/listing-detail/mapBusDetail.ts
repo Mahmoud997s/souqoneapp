@@ -8,7 +8,7 @@ import {
   BUS_TRANSMISSIONS,
   BUS_TYPES,
 } from '../../constants/buses'
-import { BUS_SALE_WITH_CONTRACT_LABEL } from '../../constants/options/dealType'
+import { BUS_SALE_WITH_CONTRACT_LABEL, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import {
   GalleryImage,
   PriceView,
@@ -125,7 +125,7 @@ function mapPrice(raw: BusDetailApi): PriceView {
   let fullPriceLabel = formatPriceAmount(amount, currency)
 
   if (raw.dealType === 'RENTAL') {
-    caption = 'للإيجار'
+    caption = DEAL_TYPE_LABELS.RENTAL
     if (dailyRate) {
       amount = dailyRate.amount
       fullPriceLabel = dailyRate.label
@@ -156,7 +156,7 @@ function mapPrice(raw: BusDetailApi): PriceView {
 
 /**
  * Maps commercial contract data according to authentication and validity rules.
- * - hidden: if not BUS_SALE_WITH_CONTRACT, monthlyIncome <= 0, or contractExpiry < now.
+ * - hidden: if not SALE with hasContract=true, monthlyIncome <= 0, or contractExpiry < now.
  * - locked: if contract is valid but user is not authenticated (strips numbers from VM).
  * - visible: authenticated user with active valid contract.
  */

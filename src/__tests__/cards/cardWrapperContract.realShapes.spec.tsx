@@ -164,37 +164,37 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
     }
 
     it('CarCard ← mapListingToCard (rental with withDriver)', async () => {
-      const item = mapListingToCard(carRow) as unknown as Row
+      const item = mapListingToCard(carRow) as never
       expect(await contract(<CarCard {...base} item={item as never} />, item)).toMatchSnapshot()
     })
 
     it('BusCard ← mapBusToCard (BUS_RENT with withDriver)', async () => {
-      const item = mapBusToCard(busRentWithDriver) as unknown as Row
+      const item = mapBusToCard(busRentWithDriver) as never
       expect(await contract(<BusCard {...base} item={item as never} />, item)).toMatchSnapshot()
     })
 
     it('BusCard ← mapBusToCard (BUS_SALE_WITH_CONTRACT)', async () => {
-      const item = mapBusToCard(busSaleWithContract) as unknown as Row
+      const item = mapBusToCard(busSaleWithContract) as never
       expect(await contract(<BusCard {...base} item={item as never} />, item)).toMatchSnapshot()
     })
 
     it('EquipCard ← mapEquipmentToCard (EQUIPMENT_RENT with withOperator)', async () => {
-      const item = mapEquipmentToCard(equipRentWithOperator) as unknown as Row
+      const item = mapEquipmentToCard(equipRentWithOperator) as never
       expect(await contract(<EquipCard {...base} item={item as never} />, item)).toMatchSnapshot()
     })
 
     it('EquipCard ← mapEquipmentToCard (EQUIPMENT_WANTED with a budget range)', async () => {
-      const item = mapEquipmentToCard(equipWanted) as unknown as Row
+      const item = mapEquipmentToCard(equipWanted) as never
       expect(await contract(<EquipCard {...base} item={item as never} />, item)).toMatchSnapshot()
     })
 
     it('PartCard ← mapPartToCard', async () => {
-      const item = mapPartToCard(partRow) as unknown as Row
+      const item = mapPartToCard(partRow) as never
       expect(await contract(<PartCard {...base} item={item as never} />, item)).toMatchSnapshot()
     })
 
     it('ServiceCard ← mapServiceToCard', async () => {
-      const item = mapServiceToCard(serviceRow) as unknown as Row
+      const item = mapServiceToCard(serviceRow) as never
       expect(
         await contract(<ServiceCard onPress={noop} fullWidth item={item as never} />, item),
       ).toMatchSnapshot()

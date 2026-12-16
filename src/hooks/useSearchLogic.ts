@@ -129,7 +129,7 @@ export function useSearchLogic() {
   const minPrice = params.minPrice ? Number(params.minPrice) : undefined
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined
   const condition = searchConditionFor(category, params.condition as string | undefined)
-  const dealType = (params.dealType ?? params.listingType) as string | undefined
+  const dealType = params.dealType as string | undefined
   const governorateId = params.governorateId ? Number(params.governorateId) : undefined
   const wilayaId =
     governorateId !== undefined && params.wilayaId ? Number(params.wilayaId) : undefined
@@ -185,7 +185,7 @@ export function useSearchLogic() {
       minPrice !== undefined ||
       maxPrice !== undefined ||
       condition !== undefined ||
-      (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'listingType')) ||
+      (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'dealType')) ||
       governorateId !== undefined
     )
   }, [query, category, minPrice, maxPrice, condition, dealType, governorateId])
@@ -265,7 +265,7 @@ export function useSearchLogic() {
       if (condition) {
         searchParams.condition = condition
       }
-      if (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'listingType')) {
+      if (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'dealType')) {
         searchParams.dealType = dealType
       }
       if (governorateId !== undefined) {

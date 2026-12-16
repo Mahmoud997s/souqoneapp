@@ -118,7 +118,7 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u-equip-1', phone: '+96891234567' } as any,
+      user: { id: 'u-equip-1', phone: '+96891234567' } as never,
     })
 
     // Confirm decision toast invokes the confirmation callback in create mode
@@ -357,7 +357,7 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
         if (eventName === 'hardwareBackPress') {
           capturedListeners.push(handler as () => boolean)
         }
-        return { remove: removeMock } as any
+        return { remove: removeMock } as never
       })
 
     ;(equipmentApi.create as jest.Mock).mockResolvedValueOnce({

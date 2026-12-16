@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react'
 import { useRouter } from 'expo-router'
+import { DEAL_TYPE_LABELS } from '../../../constants/options/dealType'
 import { Colors } from '../../../constants/colors'
 import { type GlassSupport } from '../../navigation/glassSupport'
 import {
@@ -34,19 +35,19 @@ export const EquipmentCategoriesGrid = memo(function EquipmentCategoriesGrid({
       },
       {
         id: 'sale',
-        label: 'للبيع',
+        label: DEAL_TYPE_LABELS.SALE,
         icon: 'cube-outline',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/equipment/browse?type=sale'),
+        onPress: () => router.push('/equipment/browse?dealType=SALE'),
       },
       {
         id: 'rental',
-        label: 'للإيجار',
+        label: DEAL_TYPE_LABELS.RENTAL,
         icon: 'key',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/equipment/browse?type=rental'),
+        onPress: () => router.push('/equipment/browse?dealType=RENTAL'),
       },
       {
         id: 'operators',

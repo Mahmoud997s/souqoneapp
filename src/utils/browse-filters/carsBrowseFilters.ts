@@ -8,6 +8,7 @@ export interface CarsFilterState extends FilterState {
 }
 
 export interface CarsRouteParams {
+  dealType?: string | string[];
   type?: string | string[];
   condition?: string | string[];
   featured?: string | string[];
@@ -36,12 +37,11 @@ export function parseCarsFiltersFromParams(params: CarsRouteParams): CarsFilterS
     initialFilters.condition = 'USED';
   } else if (t === 'new') {
     initialFilters.condition = 'NEW';
-  } else if (t === 'wanted') {
-    initialFilters.dealType = 'WANTED';
-  } else if (t === 'rental' || t === 'rent') {
-    initialFilters.dealType = 'RENTAL';
-  } else if (t === 'sale') {
-    initialFilters.dealType = 'SALE';
+  }
+
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (dealType === 'SALE' || dealType === 'RENTAL' || dealType === 'WANTED') {
+    initialFilters.dealType = dealType;
   }
 
   const cond = toSingleString(params.condition);

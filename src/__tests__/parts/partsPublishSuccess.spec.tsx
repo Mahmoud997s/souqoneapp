@@ -96,7 +96,7 @@ describe('Parts Publish Success and Rate Limiting Flow (D-238)', () => {
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u1', phone: '+96891234567' } as any,
+      user: { id: 'u1', phone: '+96891234567' } as never,
     })
   })
 

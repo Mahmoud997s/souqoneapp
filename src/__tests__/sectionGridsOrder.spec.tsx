@@ -48,13 +48,13 @@ describe('Section Grids Order — New Before Used (D-144)', () => {
       await act(async () => {
         fireEvent.press(getByText('تأجير'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?type=rental')
+      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?dealType=RENTAL')
 
       // 4. مطلوب -> /cars/browse?type=wanted
       await act(async () => {
         fireEvent.press(getByText('مطلوب'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?type=wanted')
+      expect(mockPush).toHaveBeenLastCalledWith('/cars/browse?dealType=WANTED')
     })
   })
 
@@ -97,7 +97,7 @@ describe('Section Grids Order — New Before Used (D-144)', () => {
       await act(async () => {
         fireEvent.press(getByText('مطلوب'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?type=wanted')
+      expect(mockPush).toHaveBeenLastCalledWith('/buses/browse?dealType=WANTED')
     })
   })
 
@@ -128,13 +128,13 @@ describe('Section Grids Order — New Before Used (D-144)', () => {
       await act(async () => {
         fireEvent.press(getByText('للبيع'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?type=sale')
+      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?dealType=SALE')
 
       // 4. للإيجار -> /equipment/browse?type=rental
       await act(async () => {
         fireEvent.press(getByText('للإيجار'))
       })
-      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?type=rental')
+      expect(mockPush).toHaveBeenLastCalledWith('/equipment/browse?dealType=RENTAL')
 
       // 5. المشغلين -> /equipment/operators/browse
       await act(async () => {

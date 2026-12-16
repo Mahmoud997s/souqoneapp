@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   FlatList,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated from 'react-native-reanimated';
@@ -13,16 +14,10 @@ import Animated from 'react-native-reanimated';
 import { useInfiniteBuses, useBusManufacturers } from '../../src/hooks/useBuses';
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav';
 import { useDebounce } from '../../src/hooks/useDebounce';
-import { BUS_DEAL_TYPES, BUS_TYPES, BUS_MAKES } from '../../src/constants/buses';
-import { BUS_SALE_WITH_CONTRACT_LABEL } from '../../src/constants/options/dealType';
+import { BUS_TYPES, BUS_MAKES } from '../../src/constants/buses';
+import { getBusDealFilterOptions } from '../../src/constants/options/dealType';
 
-const BUS_BROWSE_TABS = [
-  ...BUS_DEAL_TYPES.flatMap((t) =>
-    t.id === 'SALE'
-      ? [t, { id: 'SALE_WITH_CONTRACT', label: BUS_SALE_WITH_CONTRACT_LABEL }]
-      : [t]
-  ),
-];
+const BUS_BROWSE_TABS = getBusDealFilterOptions().map(({ id, label }) => ({ id, label }));
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization';
 import {
   buildBusesQueryParams,
@@ -101,14 +96,6 @@ export default function BusesBrowseScreen() {
     const initialFilters: BusBrowseFilters = {};
     if (searchParams.dealType) {
       initialFilters.dealType = searchParams.dealType.toUpperCase();
-    } else if (searchParams.type) {
-      const t = searchParams.type.toUpperCase();
-      if (t === 'RENT' || t === 'RENTAL') initialFilters.dealType = 'RENTAL';
-      else if (t === 'SALE') initialFilters.dealType = 'SALE';
-      else if (t === 'CONTRACT') {
-        initialFilters.dealType = 'SALE';
-        initialFilters.hasContract = true;
-      } else initialFilters.dealType = t;
     }
     if (searchParams.hasContract === 'true') {
       initialFilters.hasContract = true;
@@ -125,7 +112,7 @@ export default function BusesBrowseScreen() {
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
     setFilters((prev) => mergeBusesRouteParams(prev, searchParams as Record<string, string | undefined>));
-  }, [searchParams.dealType, searchParams.hasContract, searchParams.type, searchParams.condition, searchParams.featured, searchParams.isPremium]);
+  }, [searchParams.dealType, searchParams.hasContract, searchParams.condition, searchParams.featured, searchParams.isPremium]);
 
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -151,7 +138,7 @@ export default function BusesBrowseScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteBuses(queryFilters as any);
+  } = useInfiniteBuses(queryFilters);
 
   const listings = useMemo(() => {
     return data?.pages.flatMap((page) => page.data) ?? [];
@@ -209,7 +196,7 @@ export default function BusesBrowseScreen() {
     return {
       id: qf.id,
       label: displayLabel,
-      icon: qf.icon as any,
+      icon: qf.icon as React.ComponentProps<typeof Ionicons>['name'],
       isActive,
     };
   });
@@ -245,7 +232,7 @@ export default function BusesBrowseScreen() {
         });
         return;
       }
-      setFilters((prev) => ({ ...prev, busType: valueId as any }));
+      setFilters((prev) => ({ ...prev, busType: valueId }));
     } else if (type === 'capacity') {
       const currentCap = filters.minCapacity ?? filters.capacityMin;
       if (!valueId || min === currentCap) {

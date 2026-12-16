@@ -164,7 +164,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
 
     backSpy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
       capturedBackHandler = () => (handler as () => boolean | null | undefined)()
-      return { remove: jest.fn() } as any
+      return { remove: jest.fn() } as never
     })
 
     confirmSpy = jest
@@ -176,8 +176,8 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
 
     mockedUploadsSingle.mockResolvedValue({
       data: { url: 'https://cdn.example.com/uploaded-bus-1.jpg' },
-    } as any)
-    mockedBusesAddImages.mockResolvedValue({ data: { success: true } } as any)
+    } as never)
+    mockedBusesAddImages.mockResolvedValue({ data: { success: true } } as never)
   })
 
   afterEach(async () => {
@@ -203,7 +203,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
 
   it('1a. Full publish success renders PublishSuccessView, invalidates caches, resets draft, and primaryAction opens /buses/:id', async () => {
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries')
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-999' } } as any)
+    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-999' } } as never)
 
     const screen = await submitPublishFromStep6()
 
@@ -233,7 +233,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
   })
 
   it('1b. Secondary action ("إضافة حافلة أخرى") clears success screen and returns to wizard cleanly', async () => {
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-1000' } } as any)
+    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-1000' } } as never)
 
     const screen = await submitPublishFromStep6()
 
@@ -251,7 +251,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
   })
 
   it('1c. Tertiary action ("العودة للرئيسية") redirects to /', async () => {
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-1001' } } as any)
+    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-1001' } } as never)
 
     const screen = await submitPublishFromStep6()
 
@@ -269,7 +269,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
 
   it('2. Image attachment failure after create does NOT swallow silently and shows warning subtitle in PublishSuccessView', async () => {
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries')
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-no-img-1' } } as any)
+    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-no-img-1' } } as never)
     mockedBusesAddImages.mockRejectedValueOnce(new Error('Network fail during image link'))
 
     const screen = await submitPublishFromStep6()
@@ -363,7 +363,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
   })
 
   it('5. Hardware back button on PublishSuccessView navigates to /buses and blocks going back to form', async () => {
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-hw-back' } } as any)
+    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-hw-back' } } as never)
 
     const screen = await submitPublishFromStep6()
 
@@ -391,7 +391,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
       editListingId: 'bus-edit-55',
       editVersion: 3,
     })
-    mockedBusesUpdate.mockResolvedValueOnce({ data: { id: 'bus-edit-55' } } as any)
+    mockedBusesUpdate.mockResolvedValueOnce({ data: { id: 'bus-edit-55' } } as never)
     mockedBusesAddImages.mockRejectedValueOnce(new Error('Image patch failed'))
 
     const screen = await render(<NewBusListingScreen />, { wrapper })

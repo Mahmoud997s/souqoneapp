@@ -120,7 +120,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
         <CarHorizontalList
           title="سيارات للبيع"
           subTitle="تصفح أحدث عروض البيع"
-          data={[{ id: 'car-1', title: 'كامري 2024', images: [] } as any]}
+          data={[{ id: 'car-1', title: 'كامري 2024', images: [] } as never]}
           isLoading={false}
           isError={true}
           isRefetchError={true}
@@ -155,7 +155,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
             refetch: refetchSale,
             isRefetchError: false,
             isRefetching: false,
-          } as any
+          } as never
         }
         if (params?.dealType === 'RENTAL') {
           return {
@@ -166,7 +166,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
             refetch: refetchRent,
             isRefetchError: true,
             isRefetching: false,
-          } as any
+          } as never
         }
         return {
           data: [],
@@ -176,7 +176,7 @@ describe('Cars Landing Screen & Strips S2 Error States (D-277)', () => {
           refetch: jest.fn(),
           isRefetchError: false,
           isRefetching: false,
-        } as any
+        } as never
       })
 
       const { getByText, getAllByText, getByTestId, getAllByTestId } = await renderWithClient(<CarsLandingScreen />)

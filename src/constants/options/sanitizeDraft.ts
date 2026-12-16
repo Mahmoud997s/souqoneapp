@@ -124,7 +124,7 @@ export function sanitizePartDraftForm<T extends PartDraftFields>(form: T): T {
   return {
     ...clean,
     partCategory: keepIfInSet(clean.partCategory, PART_CATEGORY_SET, ''),
-    dealType: keepSectionDealType('parts', clean.dealType, 'SALE'),
+    dealType: keepSectionDealType('parts', clean.dealType, ''),
     condition: keepIfInSet(clean.condition, PART_CONDITION_SET, ''),
   }
 }

@@ -1,5 +1,7 @@
 import React, { memo, useMemo } from 'react'
+import type { Href } from 'expo-router'
 import { useRouter } from 'expo-router'
+import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import { Colors } from '../../constants/colors'
 import { type GlassSupport } from '../navigation/glassSupport'
 import {
@@ -22,7 +24,7 @@ export const CategoriesGrid = memo(function CategoriesGrid({
         icon: 'sparkles',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?type=new' as any),
+        onPress: () => router.push('/cars/browse?type=new' as Href),
       },
       {
         id: 'used',
@@ -30,7 +32,7 @@ export const CategoriesGrid = memo(function CategoriesGrid({
         icon: 'car-sport',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?type=used' as any),
+        onPress: () => router.push('/cars/browse?type=used' as Href),
       },
       {
         id: 'rental',
@@ -38,15 +40,15 @@ export const CategoriesGrid = memo(function CategoriesGrid({
         icon: 'key',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?type=rental' as any),
+        onPress: () => router.push('/cars/browse?dealType=RENTAL' as Href),
       },
       {
         id: 'wanted',
-        label: 'مطلوب',
+        label: DEAL_TYPE_LABELS.WANTED,
         icon: 'megaphone',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/cars/browse?type=wanted' as any),
+        onPress: () => router.push('/cars/browse?dealType=WANTED' as Href),
       },
     ],
     [router]

@@ -35,7 +35,7 @@ jest.mock('./useChangeCarListingStatus', () => ({
 // isOptimisticLockError comes from useUpdateCarListing — keep real implementation
 jest.mock('./useUpdateCarListing', () => ({
   isOptimisticLockError: (error: unknown) =>
-    (error as any)?.response?.status === 409,
+    (error as { response?: { status?: number } })?.response?.status === 409,
   useUpdateCarListing: jest.fn(),
 }))
 
@@ -135,7 +135,7 @@ const ids = (result: ReturnType<typeof useOwnerActions>) =>
 describe('useOwnerActions — D-19 action matrix', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as any })
+    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as never })
   })
 
   it('ACTIVE + SALE → edit, markSold, archive, delete', async () => {
@@ -357,7 +357,7 @@ describe('useOwnerActions — run() dispatch', () => {
 describe('useOwnerActions — 409 conflict surfacing', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as any })
+    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as never })
   })
 
   it('re-throws 409 error from status mutation without swallowing it', async () => {

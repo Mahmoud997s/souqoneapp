@@ -96,7 +96,7 @@ export default function EquipmentBrowseScreen() {
   const insets = useSafeAreaInsets();
   const glassSupport = useGlassSupport();
   const { scrollHandler } = useScrollAwareNav();
-  const searchParams = useLocalSearchParams<{ type?: string; equipmentType?: string }>();
+  const searchParams = useLocalSearchParams<{ type?: string; dealType?: string; equipmentType?: string }>();
 
   const listRef = useRef<FlatList<UnifiedCardItem>>(null);
   // Search & Filter State
@@ -110,15 +110,13 @@ export default function EquipmentBrowseScreen() {
     if (t === 'used') {
       initialFilters.condition = 'USED';
       initialFilters.conditionId = 'USED';
-      initialFilters.dealType = 'SALE';
     } else if (t === 'new') {
       initialFilters.condition = 'NEW';
       initialFilters.conditionId = 'NEW';
-      initialFilters.dealType = 'SALE';
-    } else if (t === 'rental' || t === 'rent') {
-      initialFilters.dealType = 'RENTAL';
-    } else if (t === 'sale') {
-      initialFilters.dealType = 'SALE';
+    }
+    const dt = searchParams.dealType?.toUpperCase();
+    if (dt === 'SALE' || dt === 'RENTAL' || dt === 'WANTED') {
+      initialFilters.dealType = dt;
     }
     
     return initialFilters;
@@ -127,7 +125,7 @@ export default function EquipmentBrowseScreen() {
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
     setFilters((prev) => mergeEquipmentRouteParams(prev, searchParams as Record<string, string | undefined>));
-  }, [searchParams.type, searchParams.equipmentType]);
+  }, [searchParams.type, searchParams.dealType, searchParams.equipmentType]);
   
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<EquipmentDropdownKind | null>(null);

@@ -48,7 +48,7 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     currency: raw.currency || 'OMR',
     isPriceNegotiable: Boolean(raw.isPriceNegotiable),
 
-    // 3. Rental fields (populated only when listingType === 'RENTAL', otherwise wizard defaults)
+    // 3. Rental fields (populated only when dealType === 'RENTAL', otherwise wizard defaults)
     dailyPrice: isRental && raw.dailyPrice != null ? String(raw.dailyPrice) : '',
     monthlyPrice: isRental && raw.monthlyPrice != null ? String(raw.monthlyPrice) : '',
     withDriver: isRental ? Boolean(raw.withDriver) : false,

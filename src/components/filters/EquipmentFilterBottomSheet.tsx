@@ -89,7 +89,7 @@ export function EquipmentFilterBottomSheet({
 }: EquipmentFilterBottomSheetProps) {
   const [filters, setFilters] = useState<EquipmentFilterState>({ ...initialFilters })
   const [activeSelector, setActiveSelector] = useState<
-    'sort' | 'listingType' | 'category' | 'gov' | 'city' | 'condition' | 'hours' | null
+    'sort' | 'dealType' | 'category' | 'gov' | 'city' | 'condition' | 'hours' | null
   >(null)
   const [showMore, setShowMore] = useState(false)
   const [sliderResetKey, setSliderResetKey] = useState(0)
@@ -147,7 +147,7 @@ export function EquipmentFilterBottomSheet({
         (c) => c.key === filters.equipmentType || c.key === filters.categoryId
       )
     : undefined
-  const currentListingType = filters.dealType
+  const currentDealType = filters.dealType
     ? LISTING_TYPE_OPTIONS.find((t) => t.value === filters.dealType)
     : undefined
   const currentSort = filters.sortBy
@@ -181,7 +181,7 @@ export function EquipmentFilterBottomSheet({
         hideSearch
       />
     )
-  } else if (activeSelector === 'listingType') {
+  } else if (activeSelector === 'dealType') {
     title = 'نوع الإعلان'
     const listingTypeData: SelectOption[] = LISTING_TYPE_OPTIONS.map((t) => ({
       id: t.id,
@@ -190,7 +190,7 @@ export function EquipmentFilterBottomSheet({
     nestedContent = (
       <NestedSearchableList
         data={listingTypeData}
-        selectedValue={currentListingType?.id || 'all'}
+        selectedValue={currentDealType?.id || 'all'}
         onSelect={(opt) => {
           const matched = LISTING_TYPE_OPTIONS.find((t) => t.id === opt?.id)
           updateFilters({ dealType: matched?.value })
@@ -331,9 +331,9 @@ export function EquipmentFilterBottomSheet({
         <View style={s.row}>
           <View style={s.col}>
             <DropdownSelector
-              value={currentListingType?.label}
+              value={currentDealType?.label}
               placeholder="نوع الإعلان"
-              onPress={() => setActiveSelector('listingType')}
+              onPress={() => setActiveSelector('dealType')}
             />
           </View>
           <View style={s.col}>

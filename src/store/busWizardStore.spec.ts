@@ -102,7 +102,12 @@ describe('busWizardStore', () => {
     const partializeFn = useBusWizardStore.persist.getOptions().partialize;
     
     if (partializeFn) {
-      const persisted = partializeFn(currentState) as any;
+      const persisted = partializeFn(currentState) as {
+        data: typeof currentState.data
+        currentStep: number
+        editMode: boolean
+        editListingId: string | null
+      };
       expect(persisted.editMode).toBe(true);
       expect(persisted.editListingId).toBe('bus-999');
       expect(persisted.currentStep).toBe(3);

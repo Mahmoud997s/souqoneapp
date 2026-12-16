@@ -131,17 +131,8 @@ export function parseBusesInitialFilters(
   const initial: BusBrowseFilters = {};
 
   const dealType = toSingleString(params.dealType);
-  const type = toSingleString(params.type);
   if (dealType) {
     initial.dealType = dealType.toUpperCase();
-  } else if (type) {
-    const t = type.toUpperCase();
-    if (t === 'RENT' || t === 'RENTAL') initial.dealType = 'RENTAL';
-    else if (t === 'SALE') initial.dealType = 'SALE';
-    else if (t === 'CONTRACT') {
-      initial.dealType = 'SALE';
-      initial.hasContract = true;
-    } else initial.dealType = t;
   }
 
   const hasContract = toSingleString(params.hasContract);
@@ -178,17 +169,8 @@ export function mergeBusesRouteParams(
   const next = { ...prev };
 
   const dealType = toSingleString(params.dealType);
-  const type = toSingleString(params.type);
   if (dealType) {
     next.dealType = dealType.toUpperCase();
-  } else if (type) {
-    const t = type.toUpperCase();
-    if (t === 'RENT' || t === 'RENTAL') next.dealType = 'RENTAL';
-    else if (t === 'SALE') next.dealType = 'SALE';
-    else if (t === 'CONTRACT') {
-      next.dealType = 'SALE';
-      next.hasContract = true;
-    }
   }
 
   const hasContract = toSingleString(params.hasContract);

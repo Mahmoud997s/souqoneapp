@@ -80,7 +80,7 @@ describe('D-515 G1 Chat room fixes (N2, N12)', () => {
           id: 'c1',
           title: 'لكزس LX570',
           price: 18500,
-          listingType: 'SALE',
+          dealType: 'SALE',
           year: 2022,
           governorate: 'مسقط',
         }}
@@ -113,7 +113,7 @@ describe('D-515 G1 Chat room fixes (N2, N12)', () => {
           id: 'b1',
           title: 'حافلة سياحية',
           price: 45,
-          listingType: 'RENTAL',
+          dealType: 'RENTAL',
           condition: 'NEW',
           governorate: 'صلالة',
         }}

@@ -1,6 +1,5 @@
 import { EquipmentType, OperatorType } from '../types/equipment.types'
 import { EQUIPMENT_CARD_CONDITION_LABELS } from '../constants/equipment'
-import { getDealTypeLabel } from '../constants/options/dealType'
 import { labelOrValue } from './cardSpecs'
 
 export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: string }> = {
@@ -36,11 +35,6 @@ export const getEquipmentTypeLabel = (type?: string | null): string => {
 export const getOperatorTypeLabel = (type?: string | null): string => {
   if (!type) return 'غير محدد'
   return OPERATOR_TYPES[type as OperatorType]?.label || type
-}
-
-export const getEquipmentListingTypeLabel = (type?: string | null): string => {
-  if (!type) return 'غير محدد'
-  return getDealTypeLabel(type)
 }
 
 export const getEquipmentConditionLabel = (condition?: string | null): string => {

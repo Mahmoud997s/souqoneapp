@@ -1,5 +1,7 @@
 import React, { memo, useMemo } from 'react'
+import type { Href } from 'expo-router'
 import { useRouter } from 'expo-router'
+import { DEAL_TYPE_LABELS } from '../../../constants/options/dealType'
 import { Colors } from '../../../constants/colors'
 import { type GlassSupport } from '../../navigation/glassSupport'
 import {
@@ -22,7 +24,7 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         icon: 'sparkles',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/buses/browse?condition=NEW' as any),
+        onPress: () => router.push('/buses/browse?condition=NEW' as Href),
       },
       {
         id: 'used',
@@ -30,7 +32,7 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         icon: 'bus-outline',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/buses/browse?condition=USED' as any),
+        onPress: () => router.push('/buses/browse?condition=USED' as Href),
       },
       {
         id: 'contract',
@@ -39,7 +41,7 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
         onPress: () =>
-          router.push('/buses/browse?dealType=SALE&hasContract=true' as '/buses/browse'),
+          router.push('/buses/browse?dealType=SALE&hasContract=true' as Href),
       },
       {
         id: 'rental',
@@ -48,15 +50,15 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
         onPress: () =>
-          router.push('/buses/browse?dealType=RENTAL' as '/buses/browse'),
+          router.push('/buses/browse?dealType=RENTAL' as Href),
       },
       {
         id: 'wanted',
-        label: 'مطلوب',
+        label: DEAL_TYPE_LABELS.WANTED,
         icon: 'megaphone',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/buses/browse?type=wanted' as any),
+        onPress: () => router.push('/buses/browse?dealType=WANTED' as Href),
       },
     ],
     [router]

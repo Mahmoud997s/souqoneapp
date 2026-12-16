@@ -8,7 +8,7 @@ import {
   TRANSMISSION_TYPES,
   CONDITIONS,
   FUEL_TYPES,
-  LISTING_TYPES,
+  CAR_DEAL_TYPE_OPTIONS,
   SORT_OPTIONS,
 } from '../../constants/filters';
 import { useBrands, useCarModels, useCarTrims } from '../../hooks/useCars';
@@ -121,7 +121,7 @@ export function FilterBottomSheet({
   const govData = governorates.map(g => ({ id: String(g.id), label: g.nameAr }));
   const cityData = wilayas.map(c => ({ id: String(c.id), label: c.nameAr }));
   
-  const listingTypeData = LISTING_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
+  const listingTypeData = CAR_DEAL_TYPE_OPTIONS.map(t => ({ id: t.value, label: t.labelAr }));
   const conditionData = CONDITIONS.map(c => ({ id: c.value, label: c.labelAr }));
   const transmissionData = TRANSMISSION_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
   const bodyTypeData = BODY_TYPES.map(b => ({ id: b.value, label: b.labelAr }));
@@ -393,7 +393,7 @@ export function FilterBottomSheet({
 
           <FilterSection title="نوع الإعلان">
             <DropdownSelector
-              value={LISTING_TYPES.find(t => t.value === filters.dealType)?.labelAr}
+              value={CAR_DEAL_TYPE_OPTIONS.find(t => t.value === filters.dealType)?.labelAr}
               placeholder="الكل"
               onPress={() => setActiveSelector('dealType')}
             />

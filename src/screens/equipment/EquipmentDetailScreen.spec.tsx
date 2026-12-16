@@ -270,7 +270,7 @@ describe('EquipmentDetailScreen', () => {
     it('renders offline state when network error occurs', async () => {
       mockEquipmentDetailResult.state = 'error'
       mockEquipmentDetailResult.vm = null
-      mockEquipmentDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as any
+      mockEquipmentDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as never
 
       await render(<EquipmentDetailScreen id="eq-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()

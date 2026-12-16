@@ -86,13 +86,13 @@ jest.mock('../../hooks/listing-detail/useBusDetail', () => ({
 }))
 
 const mockToggleFavorite = jest.fn()
-const mockUseFavoriteToggle = jest.fn(() => ({
+const mockUseFavoriteToggle = jest.fn<unknown, unknown[]>(() => ({
   isFavorite: false,
   isBusy: false,
   toggle: mockToggleFavorite,
 }))
 jest.mock('../../hooks/listing-detail/useFavoriteToggle', () => ({
-  useFavoriteToggle: (...args: any[]) => (mockUseFavoriteToggle as any)(...args),
+  useFavoriteToggle: (...args: unknown[]) => mockUseFavoriteToggle(...args),
 }))
 
 const mockShareListing = jest.fn()
@@ -105,14 +105,14 @@ jest.mock('../../hooks/listing-detail/useShareListing', () => ({
 const mockContactCall = jest.fn()
 const mockContactWhatsApp = jest.fn()
 const mockContactChat = jest.fn()
-const mockUseListingContact = jest.fn(() => ({
+const mockUseListingContact = jest.fn<unknown, unknown[]>(() => ({
   busy: false,
   call: mockContactCall,
   whatsApp: mockContactWhatsApp,
   chat: mockContactChat,
 }))
 jest.mock('../../hooks/listing-detail/useListingContact', () => ({
-  useListingContact: (...args: any[]) => (mockUseListingContact as any)(...args),
+  useListingContact: (...args: unknown[]) => mockUseListingContact(...args),
 }))
 
 const mockRequireAuth = jest.fn()
@@ -242,7 +242,7 @@ describe('BusDetailScreen', () => {
     mockBusDetailResult = {
       state: 'ready',
       vm: makeSampleVm(),
-      raw: { id: 'bus-101', title: 'تويوتا كوستر 2022 للبيع' } as any,
+      raw: { id: 'bus-101', title: 'تويوتا كوستر 2022 للبيع' } as never,
       refetch: jest.fn(),
       error: null,
       isRefetchError: false,
@@ -278,7 +278,7 @@ describe('BusDetailScreen', () => {
     it('renders offline state when network error occurs', async () => {
       mockBusDetailResult.state = 'error'
       mockBusDetailResult.vm = null
-      mockBusDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as any
+      mockBusDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as never
       await render(<BusDetailScreen id="bus-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()
       expect(screen.getByText('لا يوجد اتصال بالإنترنت')).toBeTruthy()

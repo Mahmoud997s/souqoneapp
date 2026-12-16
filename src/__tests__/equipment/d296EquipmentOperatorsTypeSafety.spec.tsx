@@ -220,7 +220,7 @@ describe('D-296 Equipment & Operators Strict Type Safety & Behavioral Parity', (
   })
 
   it('EquipmentDraftsScreen maps string and object draft/existing images without any casts', async () => {
-    ;(useEquipmentWizardStore as unknown as jest.Mock).mockReturnValue({
+    ;jest.mocked(useEquipmentWizardStore).mockReturnValue({
       currentStep: 2,
       formData: {
         title: 'حفارة تجريبية',
@@ -375,10 +375,9 @@ describe('D-296 Equipment & Operators Strict Type Safety & Behavioral Parity', (
 
   it('EditEquipmentLoaderScreen unwraps direct listing payload without data envelope cast', async () => {
     const initEditMode = jest.fn()
-    ;(useEquipmentWizardStore as unknown as jest.Mock).mockImplementation(
-      (selector: (s: { initEditMode: typeof initEditMode }) => unknown) =>
-        selector({ initEditMode })
-    )
+    const storeMock = jest.mocked(useEquipmentWizardStore)
+    storeMock.mockImplementation(((selector: (s: { initEditMode: typeof initEditMode }) => unknown) =>
+      selector({ initEditMode })) as never)
     const directPayload = { id: 'eq-direct-1', title: 'Direct Listing' }
     ;(equipmentApi.getById as jest.Mock).mockResolvedValueOnce(directPayload)
 

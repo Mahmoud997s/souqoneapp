@@ -431,7 +431,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
   // ── 7. Additional Missing Field Checks (Step 1 & Step 4) ────────────
   describe('Additional Missing Field Checks (Step 1 & Step 4)', () => {
     it('should fail Step 1 if dealType is missing', () => {
-      const { isValid, errors } = validateEquipmentStep(1, { ...baseValidForm, dealType: '' as any })
+      const { isValid, errors } = validateEquipmentStep(1, { ...baseValidForm, dealType: '' as never })
       expect(isValid).toBe(false)
       expect(errors.dealType).toBeDefined()
     })

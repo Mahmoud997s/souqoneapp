@@ -9,7 +9,7 @@ function readParam(value: string | string[] | undefined): string {
 
 /**
  * Route: /(modals)/filters (transparent modal). Params contract:
- * category, q, minPrice, maxPrice, condition, listingType, governorateId, wilayaId (D-451 §4, D-453 §5).
+ * category, q, minPrice, maxPrice, condition, dealType, governorateId, wilayaId (D-451 §4, D-453 §5).
  * The UI is the shared browse filter sheet (SearchFiltersSheet).
  */
 export default function FiltersModal() {

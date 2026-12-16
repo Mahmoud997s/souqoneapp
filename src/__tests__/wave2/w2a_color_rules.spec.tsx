@@ -84,7 +84,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
           images: [],
           existingImages: [],
           features: [],
-        } as any}
+        } as never}
         onEditStep={jest.fn()}
       />
     )
@@ -115,7 +115,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
           wilayaNameAr: 'السيب',
           images: [],
           existingImages: [],
-        } as any}
+        } as never}
         onEditStep={jest.fn()}
       />
     )
@@ -132,7 +132,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
           priceFrom: 15,
           images: [],
           existingImages: [],
-        } as any}
+        } as never}
         onEditStep={jest.fn()}
       />
     )

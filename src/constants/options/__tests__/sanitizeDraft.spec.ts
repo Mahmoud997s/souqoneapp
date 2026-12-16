@@ -54,7 +54,7 @@ describe('sanitizeDraft (TASK 2)', () => {
         condition: 'NEW',
       }),
     ).toEqual({
-      dealType: 'SALE',
+      dealType: '',
       partCategory: '',
       condition: 'NEW',
     })

@@ -1,3 +1,4 @@
+import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import { CarDetailApi, CarDetailApiImage, CarDetailApiSeller } from '../../types/carDetailApi.types'
 import { carFieldRegistry, FieldDef } from '../../config/listing-detail/carFieldRegistry'
 import {
@@ -112,7 +113,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
   let fullPriceLabel = formatPriceAmount(amount, currency)
 
   if (dealType === 'RENTAL') {
-    caption = 'للإيجار'
+    caption = DEAL_TYPE_LABELS.RENTAL
     if (dailyRate) {
       amount = dailyRate.amount
       fullPriceLabel = dailyRate.label

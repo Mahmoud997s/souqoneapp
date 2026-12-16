@@ -17,7 +17,7 @@ const BASE_FORM = {
   equipmentType: 'CRANE',
   title: '',
   description: '',
-} as unknown as EquipmentFormData
+} as never
 
 describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
   it('renders listingType and equipmentType as collapsed inline select fields showing current values', async () => {

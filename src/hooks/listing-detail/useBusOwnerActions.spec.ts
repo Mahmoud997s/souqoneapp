@@ -102,7 +102,7 @@ describe('useBusOwnerActions', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     useAuthStore.setState({
-      user: { id: 'u1', username: 'owner', phone: '+96891234567' } as any,
+      user: { id: 'u1', username: 'owner', phone: '+96891234567' } as never,
       isLoggedIn: true,
       isGuest: false,
     })
@@ -297,7 +297,7 @@ describe('useBusOwnerActions', () => {
 
     it('prevents restore/submit if user has no phone and prompts profile phone', async () => {
       useAuthStore.setState({
-        user: { id: 'u1', username: 'nophone_user', phone: '' } as any,
+        user: { id: 'u1', username: 'nophone_user', phone: '' } as never,
       })
 
       const hook = renderOwnerActions(makeBusVm({ id: 'bus-1', status: 'ARCHIVED' }))

@@ -85,7 +85,7 @@ function makeAxiosHttpError(status: number, message = `HTTP ${status}`) {
     status,
     statusText: '',
     headers: {},
-    config: {} as any,
+    config: {} as never,
     data: {},
   })
 }

@@ -120,7 +120,7 @@ describe('D-520 Part B: ListingBanner status rendering', () => {
   it('renders SOLD, RENTED, ARCHIVED, SUSPENDED, and ACTIVE/undefined states accurately', async () => {
     const sold = await render(
       <ListingBanner
-        listing={{ id: '1', title: 'سيارة 1', listingType: 'SALE', status: 'SOLD' }}
+        listing={{ id: '1', title: 'سيارة 1', dealType: 'SALE', status: 'SOLD' }}
         onPress={jest.fn()}
       />
     )
@@ -129,7 +129,7 @@ describe('D-520 Part B: ListingBanner status rendering', () => {
 
     const rented = await render(
       <ListingBanner
-        listing={{ id: '2', title: 'سيارة 2', listingType: 'RENTAL', status: 'RENTED' }}
+        listing={{ id: '2', title: 'سيارة 2', dealType: 'RENTAL', status: 'RENTED' }}
         onPress={jest.fn()}
       />
     )
@@ -138,7 +138,7 @@ describe('D-520 Part B: ListingBanner status rendering', () => {
 
     const archived = await render(
       <ListingBanner
-        listing={{ id: '3', title: 'سيارة 3', listingType: 'SALE', status: 'ARCHIVED' }}
+        listing={{ id: '3', title: 'سيارة 3', dealType: 'SALE', status: 'ARCHIVED' }}
         onPress={jest.fn()}
       />
     )
@@ -147,7 +147,7 @@ describe('D-520 Part B: ListingBanner status rendering', () => {
 
     const suspended = await render(
       <ListingBanner
-        listing={{ id: '4', title: 'سيارة 4', listingType: 'SALE', status: 'SUSPENDED' }}
+        listing={{ id: '4', title: 'سيارة 4', dealType: 'SALE', status: 'SUSPENDED' }}
         onPress={jest.fn()}
       />
     )
@@ -156,7 +156,7 @@ describe('D-520 Part B: ListingBanner status rendering', () => {
 
     const active = await render(
       <ListingBanner
-        listing={{ id: '5', title: 'سيارة 5', listingType: 'SALE', status: 'ACTIVE' }}
+        listing={{ id: '5', title: 'سيارة 5', dealType: 'SALE', status: 'ACTIVE' }}
         onPress={jest.fn()}
       />
     )
@@ -165,7 +165,7 @@ describe('D-520 Part B: ListingBanner status rendering', () => {
 
     const absentStatus = await render(
       <ListingBanner
-        listing={{ id: '6', title: 'سيارة 6', listingType: 'RENTAL' }}
+        listing={{ id: '6', title: 'سيارة 6', dealType: 'RENTAL' }}
         onPress={jest.fn()}
       />
     )

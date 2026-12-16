@@ -15,12 +15,12 @@ const operator = { id: 'o1', title: 'مشغل', dailyRate: 40, currency: 'OMR', 
 
 describe('mapEntityToBannerListing', () => {
   it('maps every vertical with its real price', () => {
-    expect(mapEntityToBannerListing('LISTING', 'c1', car)).toMatchObject({ price: 4500, listingType: 'SALE', condition: 'USED', year: 2019, governorate: 'مسقط' })
-    expect(mapEntityToBannerListing('BUS_LISTING', 'b1', bus)).toMatchObject({ price: 120, listingType: 'RENTAL', governorate: 'ظفار', images: [{ url: 'https://x/b.jpg' }] })
-    expect(mapEntityToBannerListing('EQUIPMENT_LISTING', 'e1', equipment)).toMatchObject({ price: 9000, listingType: 'SALE', governorate: 'صحار', status: 'SOLD' })
-    expect(mapEntityToBannerListing('SPARE_PART', 'p1', part)).toMatchObject({ price: 35, listingType: 'SALE', condition: 'REFURBISHED' })
+    expect(mapEntityToBannerListing('LISTING', 'c1', car)).toMatchObject({ price: 4500, dealType: 'SALE', condition: 'USED', year: 2019, governorate: 'مسقط' })
+    expect(mapEntityToBannerListing('BUS_LISTING', 'b1', bus)).toMatchObject({ price: 120, dealType: 'RENTAL', governorate: 'ظفار', images: [{ url: 'https://x/b.jpg' }] })
+    expect(mapEntityToBannerListing('EQUIPMENT_LISTING', 'e1', equipment)).toMatchObject({ price: 9000, dealType: 'SALE', governorate: 'صحار', status: 'SOLD' })
+    expect(mapEntityToBannerListing('SPARE_PART', 'p1', part)).toMatchObject({ price: 35, dealType: 'SALE', condition: 'REFURBISHED' })
     expect(mapEntityToBannerListing('CAR_SERVICE', 's1', service)).toMatchObject({ price: 5 })
-    expect(mapEntityToBannerListing('OPERATOR_LISTING', 'o1', operator)).toMatchObject({ price: 40, listingType: 'RENTAL', images: [{ url: 'https://x/o.jpg' }] })
+    expect(mapEntityToBannerListing('OPERATOR_LISTING', 'o1', operator)).toMatchObject({ price: 40, dealType: 'RENTAL', images: [{ url: 'https://x/o.jpg' }] })
   })
 
   it('never invents a price', () => {

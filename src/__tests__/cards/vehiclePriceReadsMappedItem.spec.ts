@@ -83,7 +83,7 @@ const isZeroText = (value: unknown) => typeof value === 'string' && !(parseFloat
 function withoutRaw(item: UnifiedCardItem): UnifiedCardItem {
   const copy: Loose = { ...item }
   delete copy.raw
-  return copy as unknown as UnifiedCardItem
+  return copy as never
 }
 
 describe('getVehiclePriceLabel reads the mapped item only', () => {
@@ -145,7 +145,7 @@ describe('parity with the old price line', () => {
       for (const row of serverRows(section)) {
         const mapped = MAPPERS[section](row)
         const flags = CARD_FLAGS[section](mapped.dealType)
-        const before = legacyVehiclePriceLabel(mapped as unknown as Loose, flags.isRental, flags.isWanted)
+        const before = legacyVehiclePriceLabel(mapped as never, flags.isRental, flags.isWanted)
         const after = getVehiclePriceLabel(mapped, flags)
         if (before === after) continue
         const intended = flags.isRental && !mapped.priceLabel && (isZeroText(row.dailyPrice) || isZeroText(row.monthlyPrice))
@@ -157,7 +157,7 @@ describe('parity with the old price line', () => {
 
   it('a zero daily price written as text no longer shows "0 ر.ع / يوم"', () => {
     const mapped = mapListingToCard({ id: 'c1', title: 'x', dealType: 'RENTAL', price: 5000, dailyPrice: '0.00' })
-    expect(legacyVehiclePriceLabel(mapped as unknown as Loose, true, false)).toBe('0 ر.ع / يوم')
+    expect(legacyVehiclePriceLabel(mapped as never, true, false)).toBe('0 ر.ع / يوم')
     expect(getVehiclePriceLabel(mapped, { isRental: true })).toBe('5,000 ر.ع')
   })
 

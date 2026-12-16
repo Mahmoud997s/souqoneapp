@@ -24,9 +24,3 @@ export const PRICE_RANGES = [
 ];
 
 export const YEARS = Array.from({ length: 35 }, (_, i) => new Date().getFullYear() - i);
-
-export const LISTING_TYPES = [
-  { id: 'SALE', label: 'للبيع' },
-  { id: 'RENTAL', label: 'للإيجار' },
-  { id: 'WANTED', label: 'مطلوب' },
-];

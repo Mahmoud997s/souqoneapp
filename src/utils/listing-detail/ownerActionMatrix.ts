@@ -8,7 +8,6 @@ import type { CarListingStatusAction } from '../../hooks/listing-detail/useChang
 
 export type { OwnerAction, OwnerActionId }
 export type ListingStatus = BaseDetailViewModel['status']
-export type CarListingType = DealType
 
 const GENERIC_STATUS_CONFIRM = 'هل أنت متأكد من تغيير حالة الإعلان؟'
 const GENERIC_CONFIRM_TITLE = 'تأكيد الإجراء'
@@ -135,7 +134,7 @@ const DELETE_ACTION: OwnerAction = {
 
 export function buildCarOwnerActions(
   status: ListingStatus,
-  dealType: CarListingType
+  dealType: DealType
 ): OwnerAction[] {
   const actions: OwnerAction[] = []
 

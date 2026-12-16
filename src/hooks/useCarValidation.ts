@@ -130,7 +130,7 @@ export interface MappedCarBackendErrors {
 
 const CAR_FIELD_STEP_MAP: Record<string, number> = {
   // Step 1: Type, Title, Description
-  listingType: 1,
+  dealType: 1,
   title: 1,
   description: 1,
 
@@ -179,7 +179,7 @@ const CAR_FIELD_STEP_MAP: Record<string, number> = {
 }
 
 const CAR_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
-  listingType: 'يرجى اختيار نوع الإعلان',
+  dealType: 'يرجى اختيار نوع الإعلان',
   title: 'عنوان الإعلان غير صالح',
   description: 'وصف الإعلان غير صالح',
   images: 'يجب إضافة صورة واحدة صالحة على الأقل',
@@ -226,7 +226,7 @@ const LOWERCASE_CAR_FIELD_LOOKUP: Record<string, string> = Object.keys(CAR_FIELD
 )
 
 const ARABIC_CAR_MESSAGE_FIELD_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/نوع الإعلان|نوع الإدراج/, 'listingType'],
+  [/نوع الإعلان|نوع الإدراج/, 'dealType'],
   [/العنوان/, 'title'],
   [/الوصف/, 'description'],
   [/صورة|الصور/, 'images'],

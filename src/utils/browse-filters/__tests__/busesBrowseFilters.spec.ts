@@ -155,7 +155,7 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
   describe('Route Param Parsing and Merging', () => {
     it('parses type and condition from URL search params', () => {
       const parsed = parseBusesInitialFilters({
-        type: 'rent',
+        dealType: 'RENTAL',
         condition: 'USED',
         featured: 'true',
       });
@@ -166,22 +166,22 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
 
     it('safely handles repeated parameters (string[]) from Expo Router', () => {
       const parsed = parseBusesInitialFilters({
-        type: ['', '  ', 'rent', 'sale'] as unknown as string,
-        condition: ['USED', 'NEW'] as unknown as string,
-        governorateId: ['2', '3'] as unknown as string,
+        dealType: ['', '  ', 'RENTAL', 'SALE'] as never,
+        condition: ['USED', 'NEW'] as never,
+        governorateId: ['2', '3'] as never,
       });
       expect(parsed.dealType).toBe('RENTAL');
       expect(parsed.condition).toBe('USED');
       expect(parsed.governorateId).toBe(2);
 
       const emptyFirstGov = parseBusesInitialFilters({
-        governorateId: ['', '2'] as unknown as string,
+        governorateId: ['', '2'] as never,
       });
       expect(emptyFirstGov.governorateId).toBeUndefined();
 
       const merged = mergeBusesRouteParams({}, {
-        dealType: ['', 'SALE', 'RENTAL'] as unknown as string,
-        wilayaId: ['105', '106'] as unknown as string,
+        dealType: ['', 'SALE', 'RENTAL'] as never,
+        wilayaId: ['105', '106'] as never,
       });
       expect(merged.dealType).toBe('SALE');
       expect(merged.wilayaId).toBe(105);

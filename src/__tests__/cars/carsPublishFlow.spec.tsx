@@ -113,7 +113,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
     governorateId: 1,
     wilayaId: 10,
     price: '8500',
-    images: ['https://cdn.souqone.om/car1.jpg'] as any,
+    images: ['https://cdn.souqone.om/car1.jpg'] as never,
   }
 
   beforeEach(async () => {
@@ -132,7 +132,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
       .mockResolvedValue(undefined)
 
     useAuthStore.setState({
-      user: { id: 'u1', phone: '+96891234567' } as any,
+      user: { id: 'u1', phone: '+96891234567' } as never,
     })
 
     useCarWizardStore.getState().resetForm()
@@ -187,7 +187,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
       new AxiosError('Rate limit', 'ERR_BAD_REQUEST', undefined, undefined, {
         status: 429,
         data: { code: 'PUBLISH_RATE_LIMIT_DAILY_REACHED' },
-      } as any)
+      } as never)
     )
 
     useCarWizardStore.setState({
@@ -250,7 +250,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
         ...useCarWizardStore.getState().formData,
         ...validCarData,
         existingImages: [{ id: 'ex-1', url: 'https://cdn.souqone.om/existing-0.jpg', isPrimary: true }],
-        images: localImages as unknown as typeof validCarData.images,
+        images: localImages as typeof validCarData.images,
       },
     })
 

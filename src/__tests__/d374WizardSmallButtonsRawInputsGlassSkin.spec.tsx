@@ -58,7 +58,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
         formData={{
           dealType: 'SALE',
           features: [],
-        } as any}
+        } as never}
         errors={{}}
         customFeatureInput="كاميرا"
         onChangeCustomFeatureInput={onChangeCustomFeatureInput}
@@ -108,7 +108,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const onAddEmpty = jest.fn()
     const emptyView = await render(
       <EquipmentStep3Details
-        formData={{ dealType: 'SALE', features: [] } as any}
+        formData={{ dealType: 'SALE', features: [] } as never}
         errors={{}}
         customFeatureInput="   "
         onChangeCustomFeatureInput={jest.fn()}
@@ -134,7 +134,7 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const onAddFilled = jest.fn()
     const filledView = await render(
       <EquipmentStep3Details
-        formData={{ dealType: 'SALE', features: [] } as any}
+        formData={{ dealType: 'SALE', features: [] } as never}
         errors={{}}
         customFeatureInput="بوم طويل"
         onChangeCustomFeatureInput={jest.fn()}

@@ -93,7 +93,7 @@ describe('useSimilarListings', () => {
       city: 'السيب',
       isPremium: false,
       views: 120,
-      user: { id: 'u1', name: 'أحمد', phone: '96812345678' } as any,
+      user: { id: 'u1', name: 'أحمد', phone: '96812345678' } as never,
       images: [
         { id: 'img-1', url: 'https://example.com/lc1.jpg', order: 1, isPrimary: true },
       ],
@@ -111,7 +111,7 @@ describe('useSimilarListings', () => {
       city: 'بوشر',
       isPremium: true,
       views: 310,
-      user: { id: 'u2', name: 'سالم', phone: '96887654321' } as any,
+      user: { id: 'u2', name: 'سالم', phone: '96887654321' } as never,
       images: [
         { id: 'img-2', url: 'https://example.com/patrol1.jpg', order: 1, isPrimary: true },
       ],

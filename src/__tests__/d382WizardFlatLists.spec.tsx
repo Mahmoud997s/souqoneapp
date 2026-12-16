@@ -330,7 +330,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
             power: '',
             weight: '',
             features: [POPULAR_EQUIPMENT_FEATURES[0], 'بوم طويل'],
-          } as any}
+          } as never}
           errors={{}}
           customFeatureInput="جاك همر"
           onChangeCustomFeatureInput={jest.fn()}
@@ -367,7 +367,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
             equipmentTypes: [AVAILABLE_EQUIPMENT[0].id, AVAILABLE_EQUIPMENT[1].id],
             certifications: [],
             specializations: [],
-          } as any}
+          } as never}
           errors={{}}
           isUploading={false}
           onToggleEquipment={onToggleEquipment}

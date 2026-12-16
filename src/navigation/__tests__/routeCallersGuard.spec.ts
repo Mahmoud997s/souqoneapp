@@ -168,7 +168,7 @@ describe('D-346 route caller guards & edit identity', () => {
   it('frozen-payload assertion: startEdit produces exact literal store payload for parts and services', () => {
     const fixedPartRaw: Parameters<typeof startEdit>[1] = {
       id: 'part-frozen-1',
-      listingType: 'SALE',
+      dealType: 'SALE',
       title: 'فلتر هواء أصلي',
       description: 'مناسب لكامري 2020-2024',
       partCategory: 'ENGINE',

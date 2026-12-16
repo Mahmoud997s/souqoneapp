@@ -240,7 +240,7 @@ describe('PartDetailScreen', () => {
         price: 45,
         images: [],
         createdAt: '2026-10-27T00:00:00Z',
-      } as unknown as Part,
+      } as never,
       refetch: jest.fn(),
       error: null,
       errorKind: 'unknown',
@@ -290,7 +290,7 @@ describe('PartDetailScreen', () => {
       mockPartDetailResult.state = 'error'
       mockPartDetailResult.vm = undefined
       mockPartDetailResult.errorKind = 'offline'
-      mockPartDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as any
+      mockPartDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as never
 
       await render(<PartDetailScreen id="part-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()
