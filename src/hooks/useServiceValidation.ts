@@ -384,6 +384,9 @@ export function mapServiceBackendErrors(errorResponse: unknown): MappedServiceBa
 
         if (typeof rawField === 'string' && msg) {
           assignFieldError(rawField, msg);
+        } else if (typeof rawField === 'string' && typeof item.code === 'string') {
+          // The server's fieldErrors carry { field, code } only: show the field's own text.
+          assignFieldError(rawField, '');
         } else if (msg) {
           const inferredField = inferServiceFieldFromMessage(msg);
           if (inferredField) {

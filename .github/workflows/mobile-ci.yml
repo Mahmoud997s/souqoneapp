@@ -48,11 +48,18 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Point Jest at the backend contract fixtures
-        run: echo "BACKEND_FIXTURES_DIR=$GITHUB_WORKSPACE/.backend-fixtures/apps/api/contract-fixtures/search-hits" >> "$GITHUB_ENV"
+      - name: Verify the search-hit fixtures copy matches server main
+        run: |
+          if ! diff -r .backend-fixtures/apps/api/contract-fixtures/search-hits src/__tests__/contract/backend-search-hits; then
+            echo "ERROR: src/__tests__/contract/backend-search-hits differs from souqone/souqOneOm main apps/api/contract-fixtures/search-hits"
+            exit 1
+          fi
 
       - name: Run tests (Jest)
-        run: npx jest --ci
+        run: npx jest --ci --json --outputFile=jest-results.json
+
+      - name: Fail on skipped tests
+        run: node .github/scripts/assert-no-skipped-tests.js jest-results.json
 
       - name: Verify options-contract.json SHA-256 matches server main
         run: |

@@ -342,14 +342,17 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
       }))
     })
 
-    it('surfaces Arabic error toast when active listing limit is reached and keeps ARCHIVED status', async () => {
+    it('surfaces the server publish-limit message when restoring hits the daily limit and keeps ARCHIVED status', async () => {
       ;(equipmentApi.getById as jest.Mock).mockResolvedValue({ data: mockArchivedEquipment })
+      // Same body the server's ActiveListingsLimitService sends (429, PUBLISH_RATE_LIMIT_DAILY_REACHED).
       ;(equipmentApi.update as jest.Mock).mockRejectedValueOnce({
         response: {
-          status: 400,
+          status: 429,
           data: {
-            code: 'ACTIVE_LISTINGS_LIMIT_REACHED',
-            message: 'لقد بلغت الحد الأقصى للإعلانات النشطة. يرجى حذف أحد إعلاناتك أو إيقافه ثم المحاولة مرة أخرى.',
+            statusCode: 429,
+            code: 'PUBLISH_RATE_LIMIT_DAILY_REACHED',
+            message: 'لقد بلغت الحد الأقصى للنشر اليومي في هذا القسم (20 إعلان). يتجدد الحد غداً في تمام الساعة 12:00 منتصف الليل.',
+            window: 'DAILY',
           },
         },
       })
@@ -381,7 +384,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
 
       expect(alertSpy).toHaveBeenCalledWith(expect.objectContaining({
         kind: 'error',
-        title: expect.stringMatching(/الحد الأقصى للإعلانات النشطة/),
+        title: expect.stringMatching(/الحد الأقصى للنشر اليومي/),
       }))
     })
   })
