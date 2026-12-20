@@ -14,6 +14,7 @@ export interface ApiError {
 
 export interface UploadResponse {
   url: string
+  key: string
 }
 
 export interface NotificationItem {

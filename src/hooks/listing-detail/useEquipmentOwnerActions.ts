@@ -36,18 +36,19 @@ export function isOptimisticLockError(error: unknown): boolean {
  *
  * Implements the status-action matrix for equipment listings via buildEquipmentOwnerActions.
  */
-export function useEquipmentOwnerActions(vm: EquipmentDetailViewModel): UseEquipmentOwnerActionsResult {
+export function useEquipmentOwnerActions(vm: EquipmentDetailViewModel | null | undefined): UseEquipmentOwnerActionsResult {
   const queryClient = useQueryClient()
   const [busyAction, setBusyAction] = useState<OwnerBusyAction>(null)
   const pendingRef = useRef<OwnerBusyAction>(null)
   const busy = busyAction !== null
 
   const actions = useMemo<OwnerAction[]>(
-    () => buildEquipmentOwnerActions(vm.status, vm.equipmentListingType),
-    [vm.status, vm.equipmentListingType]
+    () => (vm ? buildEquipmentOwnerActions(vm.status, vm.dealType) : []),
+    [vm]
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {
+    if (!vm) return
     if (id === 'edit') return
     if (pendingRef.current !== null) return
 
@@ -99,6 +100,6 @@ export function useEquipmentOwnerActions(vm: EquipmentDetailViewModel): UseEquip
     run,
     busy,
     busyAction,
-    viewCount: vm.viewCount ?? 0,
+    viewCount: vm?.viewCount ?? 0,
   }
 }

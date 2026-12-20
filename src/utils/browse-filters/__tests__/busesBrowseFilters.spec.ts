@@ -21,14 +21,14 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
 
     it('maps vertical classifications and location IDs as strings', () => {
       const filters: BusBrowseFilters = {
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
         busType: 'COASTER',
         make: 'Toyota',
         governorateId: 1,
         wilayaId: 102,
       };
       const params = buildBusesQueryParams(filters);
-      expect(params.busListingType).toBe('BUS_RENT');
+      expect(params.dealType).toBe('RENTAL');
       expect(params.busType).toBe('COASTER');
       expect(params.make).toBe('Toyota');
       expect(params.governorateId).toBe('1');
@@ -120,7 +120,7 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
   describe('Contract Verification', () => {
     it('emits ONLY keys defined in BUSES_QUERY_ALLOW_LIST', () => {
       const filters: BusBrowseFilters = {
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
         busType: 'MICROBUS',
         make: 'Mercedes',
         governorateId: 3,
@@ -155,36 +155,48 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
   describe('Route Param Parsing and Merging', () => {
     it('parses type and condition from URL search params', () => {
       const parsed = parseBusesInitialFilters({
-        type: 'rent',
+        dealType: 'RENTAL',
         condition: 'USED',
         featured: 'true',
       });
-      expect(parsed.busListingType).toBe('BUS_RENT');
+      expect(parsed.dealType).toBe('RENTAL');
       expect(parsed.condition).toBe('USED');
       expect(parsed.isPremium).toBe(true);
     });
 
     it('safely handles repeated parameters (string[]) from Expo Router', () => {
       const parsed = parseBusesInitialFilters({
-        type: ['', '  ', 'rent', 'sale'] as unknown as string,
-        condition: ['USED', 'NEW'] as unknown as string,
-        governorateId: ['2', '3'] as unknown as string,
+        dealType: ['', '  ', 'RENTAL', 'SALE'],
+        condition: ['USED', 'NEW'],
+        governorateId: ['2', '3'],
       });
-      expect(parsed.busListingType).toBe('BUS_RENT');
+      expect(parsed.dealType).toBe('RENTAL');
       expect(parsed.condition).toBe('USED');
       expect(parsed.governorateId).toBe(2);
 
       const emptyFirstGov = parseBusesInitialFilters({
-        governorateId: ['', '2'] as unknown as string,
+        governorateId: ['', '2'],
       });
       expect(emptyFirstGov.governorateId).toBeUndefined();
 
       const merged = mergeBusesRouteParams({}, {
-        busListingType: ['', 'BUS_SALE', 'BUS_RENT'] as unknown as string,
-        wilayaId: ['105', '106'] as unknown as string,
+        dealType: ['', 'SALE', 'RENTAL'],
+        wilayaId: ['105', '106'],
       });
-      expect(merged.busListingType).toBe('BUS_SALE');
+      expect(merged.dealType).toBe('SALE');
       expect(merged.wilayaId).toBe(105);
+    });
+
+    it('drops WANTED dealType and drops hasContract when dealType is not SALE', () => {
+      const wanted = parseBusesInitialFilters({ dealType: 'WANTED' });
+      expect(wanted.dealType).toBeUndefined();
+
+      const rentalWithContract = parseBusesInitialFilters({
+        dealType: 'RENTAL',
+        hasContract: 'true',
+      });
+      expect(rentalWithContract.dealType).toBe('RENTAL');
+      expect(rentalWithContract.hasContract).toBeUndefined();
     });
 
     it('merges route params into existing state without wiping selections (G-07)', () => {
@@ -217,6 +229,16 @@ describe('Buses Browse Pure Filters & Contract (D-185)', () => {
       const withWilaya = mergeBusesRouteParams(existing, { governorateId: '2', wilayaId: '201' });
       expect(withWilaya.governorateId).toBe(2);
       expect(withWilaya.wilayaId).toBe(201);
+    });
+
+    it('builds query params for SALE without hasContract and SALE_WITH_CONTRACT with hasContract true', () => {
+      const saleParams = buildBusesQueryParams({ dealType: 'SALE', hasContract: undefined });
+      expect(saleParams.dealType).toBe('SALE');
+      expect('hasContract' in saleParams).toBe(false);
+
+      const contractParams = buildBusesQueryParams({ dealType: 'SALE', hasContract: true });
+      expect(contractParams.dealType).toBe('SALE');
+      expect(contractParams.hasContract).toBe(true);
     });
   });
 });

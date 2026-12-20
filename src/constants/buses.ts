@@ -1,3 +1,5 @@
+import { getDealTypeOptions } from './options/dealType'
+
 export const HOW_IT_WORKS_STEPS = [
   { id: '1', bgNum: '01', icon: 'bus-multiple', color: '#3b82f6', bg: '#eff6ff', title: 'اختر حافلتك', desc: 'تصفح الحافلات المتوفرة للبيع أو الإيجار أو عقود التشغيل.' },
   { id: '2', bgNum: '02', icon: 'file-document-edit-outline', color: '#8b5cf6', bg: '#f5f3ff', title: 'تفاصيل العقد', desc: 'راجع تفاصيل ومواصفات العقد أو الإعلان بدقة.' },
@@ -5,11 +7,10 @@ export const HOW_IT_WORKS_STEPS = [
   { id: '4', bgNum: '04', icon: 'check-decagram-outline', color: '#f59e0b', bg: '#fffbeb', title: 'صفقة ناجحة', desc: 'أتمم صفقتك بكل سهولة وموثوقية عبر المنصة.' },
 ];
 
-export const BUS_LISTING_TYPES = [
-  { id: 'BUS_SALE', label: 'للبيع' },
-  { id: 'BUS_RENT', label: 'تأجير' },
-  { id: 'BUS_SALE_WITH_CONTRACT', label: 'بيع مع عقد تشغيل' },
-]
+export const BUS_DEAL_TYPES = getDealTypeOptions('buses').map(({ value, label }) => ({
+  id: value,
+  label,
+}))
 
 export const BUS_TYPES = [
   { id: 'MINI_BUS', label: 'ميني باص' },
@@ -70,5 +71,3 @@ export const BUS_FUEL_TYPES = [
   { id: 'HYBRID', label: 'هايبرد' },
   { id: 'ELECTRIC', label: 'كهربائي' },
 ]
-
-export const MAX_BUS_IMAGES = 10;

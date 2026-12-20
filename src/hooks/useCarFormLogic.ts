@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import * as ImagePicker from 'expo-image-picker'
 import { toastService } from '../store/toastStore'
 import { CarFormData, CarFormField } from '../types/carForm.types'
-import { MAX_CAR_IMAGES } from '../constants/cars'
+import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
 import { router } from 'expo-router'
 import { requestPermission, mediaLibraryAdapter } from '../utils/requestPermission'
 import { showErrorDialog } from '../utils/showErrorDialog'
@@ -34,8 +34,8 @@ export function useCarFormLogic(
       setIsUploading(true)
       const currentImagesCount = (formData.images?.length || 0) + (formData.existingImages?.length || 0)
       
-      if (currentImagesCount >= MAX_CAR_IMAGES) {
-        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_CAR_IMAGES} صور` })
+      if (currentImagesCount >= MAX_IMAGES_BY_SECTION.cars) {
+        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_IMAGES_BY_SECTION.cars} صور` })
         setIsUploading(false)
         return
       }
@@ -44,7 +44,7 @@ export function useCarFormLogic(
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsMultipleSelection: true,
         quality: 0.8,
-        selectionLimit: MAX_CAR_IMAGES - currentImagesCount,
+        selectionLimit: MAX_IMAGES_BY_SECTION.cars - currentImagesCount,
       })
 
       if (!result.canceled && result.assets && result.assets.length > 0) {

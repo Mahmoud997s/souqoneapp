@@ -15,6 +15,7 @@
  * reviewed.
  */
 import React from 'react'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { capture, capturedCalls, noop, withMappedBasics } from '../helpers/cardContractCapture'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
@@ -55,7 +56,7 @@ const apiImages = (n: number) =>
  * Mirrors the fallbacks ListingCardBase applies to `item` when the wrapper leaves a prop out.
  * Kept in sync by hand with ListingCardBase.tsx; it reads the real helpers where they exist.
  */
-function baseSideInputs(input: Row) {
+function baseSideInputs(input: UnifiedCardItem | Row) {
   const props = capturedCalls[capturedCalls.length - 1] ?? {}
   const item = props.item as Row | undefined
   const raw = (item?.raw ?? undefined) as Row | undefined
@@ -79,7 +80,7 @@ function baseSideInputs(input: Row) {
   }
 }
 
-async function contract(element: React.ReactElement, input: Row) {
+async function contract(element: React.ReactElement, input: UnifiedCardItem | Row) {
   const wrapper = await capture(element)
   return { ...wrapper, baseSide: baseSideInputs(input) }
 }
@@ -89,7 +90,7 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
     const rows: Record<string, Row> = {
       saleWithRefsAndSeller: {
         id: 'r1', title: 'تويوتا لاندكروزر', description: '', price: 12500, currency: 'OMR',
-        listingType: 'SALE', condition: 'USED', governorate: 'OM_MUS', city: '', isPremium: true,
+        dealType: 'SALE', condition: 'USED', governorate: 'OM_MUS', city: '', isPremium: true,
         views: 10, governorateRef: muscat, wilayaRef: seeb, user: seller, seller,
         images: apiImages(3), _count: { images: 7 }, createdAt: '2026-12-01T10:00:00Z',
         make: 'Toyota', model: 'Land Cruiser', year: 2021, mileage: 64000, transmission: 'AUTOMATIC',
@@ -97,19 +98,19 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
       },
       rentalStringDailyWithDriver: {
         id: 'r2', title: 'كيا للإيجار', description: '', price: 0, currency: 'OMR',
-        listingType: 'RENTAL', condition: 'USED', governorate: 'مسقط', city: 'بوشر', isPremium: false,
+        dealType: 'RENTAL', condition: 'USED', governorate: 'مسقط', city: 'بوشر', isPremium: false,
         views: 0, user: seller, images: apiImages(1), createdAt: '2026-12-02T10:00:00Z',
         make: 'Kia', model: 'Pegas', year: 2023, dailyPrice: '15', monthlyPrice: '300', withDriver: true,
       },
       soldWithNullImage: {
         id: 'r3', title: 'نيسان صني', description: '', price: 2100, currency: 'USD',
-        listingType: 'SALE', condition: 'LIKE_NEW', governorate: '', city: '', isPremium: false,
+        dealType: 'SALE', condition: 'LIKE_NEW', governorate: '', city: '', isPremium: false,
         views: 0, user: seller, images: [null, { url: 'https://img.test/9.jpg' }, { path: 'p/1.jpg' }],
         createdAt: '2026-12-03T10:00:00Z', make: 'Nissan', model: 'Sunny', year: 2018, status: 'SOLD',
       },
       wantedNoPrice: {
         id: 'r4', title: 'مطلوب سيارة', description: '', price: 0, currency: 'OMR',
-        listingType: 'WANTED', condition: 'USED', governorate: 'ظفار', city: '', isPremium: false,
+        dealType: 'WANTED', condition: 'USED', governorate: 'ظفار', city: '', isPremium: false,
         views: 0, user: seller, images: [], createdAt: '2026-12-04T10:00:00Z',
       },
     }
@@ -118,35 +119,35 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
     // card used to read them from the row, so this frozen card stays the same.
     it.each(Object.keys(rows))('%s', async (name) => {
       const row = withMappedBasics(rows[name])
-      expect(await contract(<CarCard {...base} item={row as never} />, row)).toMatchSnapshot()
+      expect(await contract(<CarCard {...base} item={row} />, row)).toMatchSnapshot()
     })
   })
 
   describe('mapper output → card (home, buses, equipment, my listings, profile, search)', () => {
     const carRow: Row = {
-      id: 'm1', title: 'هيونداي إلنترا', price: 0, dailyPrice: 12, currency: 'OMR', listingType: 'RENTAL',
+      id: 'm1', title: 'هيونداي إلنترا', price: 0, dailyPrice: 12, currency: 'OMR', dealType: 'RENTAL',
       condition: 'used', governorate: 'OM_MUS', city: 'مطرح', isPremium: false, seller,
       images: apiImages(2), createdAt: '2026-12-05T10:00:00Z', make: 'Hyundai', model: 'Elantra',
       year: 2022, mileage: 30000, transmission: 'AUTOMATIC', withDriver: true,
     }
     const busRentWithDriver: Row = {
-      id: 'b1', title: 'باص 30 راكب', busListingType: 'BUS_RENT', busType: 'MINI_BUS', capacity: 30,
+      id: 'b1', title: 'باص 30 راكب', dealType: 'RENTAL', busType: 'MINI_BUS', capacity: 30,
       price: 0, dailyPrice: '60', currency: 'OMR', condition: 'USED', withDriver: true, isPremium: true,
       governorateRef: muscat, user: seller, images: apiImages(2), createdAt: '2026-12-05T10:00:00Z',
     }
     const busSaleWithContract: Row = {
-      id: 'b2', title: 'باص مع عقد', busListingType: 'BUS_SALE_WITH_CONTRACT', busType: 'LARGE_BUS',
+      id: 'b2', title: 'باص مع عقد', dealType: 'SALE', hasContract: true, busType: 'LARGE_BUS',
       price: 18000, currency: 'OMR', condition: 'USED', year: 2019, mileage: 210000,
       governorate: 'مسقط', user: seller, images: [], createdAt: '2026-12-05T10:00:00Z',
     }
     const equipRentWithOperator: Row = {
-      id: 'e1', title: '', listingType: 'EQUIPMENT_RENT', equipmentType: 'EXCAVATOR', make: 'CAT',
+      id: 'e1', title: '', dealType: 'RENTAL', equipmentType: 'EXCAVATOR', make: 'CAT',
       model: '320', year: 2018, hoursUsed: 5400, price: 0, dailyPrice: 95, currency: 'OMR',
       condition: 'USED', withOperator: true, isPremium: false, governorateRef: muscat, wilayaRef: seeb,
       user: seller, images: apiImages(1), createdAt: '2026-12-05T10:00:00Z',
     }
     const equipWanted: Row = {
-      id: 'e2', title: 'مطلوب رافعة', listingType: 'EQUIPMENT_WANTED', equipmentType: 'CRANE',
+      id: 'e2', title: 'مطلوب رافعة', dealType: 'WANTED', equipmentType: 'CRANE',
       budgetMin: 3000, budgetMax: 6000, currency: 'OMR', withOperator: false, governorate: 'OM_DHO',
       user: seller, images: [], createdAt: '2026-12-05T10:00:00Z',
     }
@@ -164,39 +165,39 @@ describe('card wrapper → ListingCardBase contract, real input shapes (frozen)'
     }
 
     it('CarCard ← mapListingToCard (rental with withDriver)', async () => {
-      const item = mapListingToCard(carRow) as unknown as Row
-      expect(await contract(<CarCard {...base} item={item as never} />, item)).toMatchSnapshot()
+      const item = mapListingToCard(carRow)
+      expect(await contract(<CarCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('BusCard ← mapBusToCard (BUS_RENT with withDriver)', async () => {
-      const item = mapBusToCard(busRentWithDriver) as unknown as Row
-      expect(await contract(<BusCard {...base} item={item as never} />, item)).toMatchSnapshot()
+    it('BusCard ← mapBusToCard (RENTAL with withDriver)', async () => {
+      const item = mapBusToCard(busRentWithDriver)
+      expect(await contract(<BusCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('BusCard ← mapBusToCard (BUS_SALE_WITH_CONTRACT)', async () => {
-      const item = mapBusToCard(busSaleWithContract) as unknown as Row
-      expect(await contract(<BusCard {...base} item={item as never} />, item)).toMatchSnapshot()
+    it('BusCard ← mapBusToCard (SALE with contract)', async () => {
+      const item = mapBusToCard(busSaleWithContract)
+      expect(await contract(<BusCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('EquipCard ← mapEquipmentToCard (EQUIPMENT_RENT with withOperator)', async () => {
-      const item = mapEquipmentToCard(equipRentWithOperator) as unknown as Row
-      expect(await contract(<EquipCard {...base} item={item as never} />, item)).toMatchSnapshot()
+    it('EquipCard ← mapEquipmentToCard (RENTAL with withOperator)', async () => {
+      const item = mapEquipmentToCard(equipRentWithOperator)
+      expect(await contract(<EquipCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
-    it('EquipCard ← mapEquipmentToCard (EQUIPMENT_WANTED with a budget range)', async () => {
-      const item = mapEquipmentToCard(equipWanted) as unknown as Row
-      expect(await contract(<EquipCard {...base} item={item as never} />, item)).toMatchSnapshot()
+    it('EquipCard ← mapEquipmentToCard (WANTED with a budget range)', async () => {
+      const item = mapEquipmentToCard(equipWanted)
+      expect(await contract(<EquipCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
     it('PartCard ← mapPartToCard', async () => {
-      const item = mapPartToCard(partRow) as unknown as Row
-      expect(await contract(<PartCard {...base} item={item as never} />, item)).toMatchSnapshot()
+      const item = mapPartToCard(partRow)
+      expect(await contract(<PartCard {...base} item={item} />, item)).toMatchSnapshot()
     })
 
     it('ServiceCard ← mapServiceToCard', async () => {
-      const item = mapServiceToCard(serviceRow) as unknown as Row
+      const item = mapServiceToCard(serviceRow)
       expect(
-        await contract(<ServiceCard onPress={noop} fullWidth item={item as never} />, item),
+        await contract(<ServiceCard onPress={noop} fullWidth item={item} />, item),
       ).toMatchSnapshot()
     })
   })

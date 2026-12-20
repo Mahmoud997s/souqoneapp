@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import * as ImagePicker from 'expo-image-picker'
 import { toastService } from '../store/toastStore'
 import { PartFormData, PartImageItem, PartExistingImage } from '../store/partWizardStore'
-import { MAX_PART_IMAGES } from '../constants/parts'
+import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
 import { router } from 'expo-router'
 import { requestPermission, mediaLibraryAdapter } from '../utils/requestPermission'
 
@@ -26,8 +26,8 @@ export function usePartFormLogic(
       setIsUploading(true)
       const currentImagesCount = (formData.images?.length || 0) + (formData.existingImages?.length || 0)
 
-      if (currentImagesCount >= MAX_PART_IMAGES) {
-        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_PART_IMAGES} صور` })
+      if (currentImagesCount >= MAX_IMAGES_BY_SECTION.parts) {
+        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_IMAGES_BY_SECTION.parts} صور` })
         setIsUploading(false)
         return
       }
@@ -36,7 +36,7 @@ export function usePartFormLogic(
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsMultipleSelection: true,
         quality: 0.8,
-        selectionLimit: MAX_PART_IMAGES - currentImagesCount,
+        selectionLimit: MAX_IMAGES_BY_SECTION.parts - currentImagesCount,
       })
 
       if (!result.canceled && result.assets && result.assets.length > 0) {

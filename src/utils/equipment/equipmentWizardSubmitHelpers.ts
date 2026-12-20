@@ -1,5 +1,11 @@
 import { EquipmentFormData } from '../../types/equipmentForm.types'
 import { EquipmentListing } from '../../types/equipment.types'
+import { isSectionDealType } from '../../constants/options/dealType'
+import { appendFilePart } from '../upload/appendFilePart'
+
+export type EquipmentSubmitPayload = Partial<Omit<EquipmentListing, 'images'>> & {
+  images?: string[]
+}
 import { uploadsApi } from '../../api/uploads'
 import { buildUploadFilePayload } from '../fileUploadHelper'
 import {
@@ -75,10 +81,9 @@ export async function uploadAndReconcileEquipmentImages(
           }
 
           const data = new FormData()
-          data.append('file', filePayload as unknown as Blob)
+          appendFilePart(data, 'file', filePayload)
           const res = await uploadsApi.single(data)
-          const resData = res.data as { url?: string; path?: string } | undefined
-          const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+          const url = res.data?.url ?? null
           completedLocal += 1
           onProgress?.({ done: completedLocal, total: localCount })
           return { finalUrl: url, isNew: Boolean(url) }
@@ -106,21 +111,21 @@ export async function uploadAndReconcileEquipmentImages(
 export function buildEquipmentListingPayload(
   formData: EquipmentFormData,
   finalImageUrls: string[]
-): Partial<EquipmentListing> {
-  const payload: Partial<EquipmentListing> = {
+): EquipmentSubmitPayload {
+  const payload: EquipmentSubmitPayload = {
     title: formData.title.trim(),
     description: formData.description.trim(),
-    equipmentType: formData.equipmentType as EquipmentListing['equipmentType'],
-    listingType: formData.listingType as EquipmentListing['listingType'],
+    equipmentType: formData.equipmentType || undefined,
+    dealType: isSectionDealType('equipment', formData.dealType) ? formData.dealType : undefined,
     make: formData.make.trim() || undefined,
     model: formData.model.trim() || undefined,
     year: formData.year ? Number(formData.year) : undefined,
-    condition: formData.condition || 'USED',
+    condition: formData.condition || undefined,
     capacity: formData.capacity.trim() || undefined,
     power: formData.power.trim() || undefined,
     weight: formData.weight.trim() || undefined,
     hoursUsed: formData.hoursUsed ? Number(formData.hoursUsed) : undefined,
-    features: formData.features.length > 0 ? (formData.features as any) : undefined,
+    features: formData.features.length > 0 ? formData.features : undefined,
 
     isPriceNegotiable: formData.isPriceNegotiable,
     withOperator: formData.withOperator,
@@ -132,15 +137,15 @@ export function buildEquipmentListingPayload(
     longitude: formData.longitude || undefined,
 
     whatsappEnabled: formData.whatsappEnabled === true,
-    ...(formData.editMode ? {} : { images: finalImageUrls.length > 0 ? (finalImageUrls as any) : undefined }),
+    ...(formData.editMode ? {} : { images: finalImageUrls.length > 0 ? finalImageUrls : undefined }),
   }
 
-  if (formData.listingType === 'EQUIPMENT_SALE') {
+  if (formData.dealType === 'SALE') {
     payload.price = formData.price ? Number(formData.price) : undefined
-  } else if (formData.listingType === 'EQUIPMENT_RENT') {
+  } else if (formData.dealType === 'RENTAL') {
     payload.dailyPrice = formData.dailyPrice ? Number(formData.dailyPrice) : undefined
     payload.monthlyPrice = formData.monthlyPrice ? Number(formData.monthlyPrice) : undefined
-  } else if (formData.listingType === 'EQUIPMENT_WANTED') {
+  } else if (formData.dealType === 'WANTED') {
     payload.budgetMin = formData.budgetMin ? Number(formData.budgetMin) : undefined
     payload.budgetMax = formData.budgetMax ? Number(formData.budgetMax) : undefined
     payload.rentalDuration = formData.rentalDuration || undefined

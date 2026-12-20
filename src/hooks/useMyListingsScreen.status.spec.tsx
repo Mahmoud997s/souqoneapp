@@ -1,4 +1,5 @@
 import React from 'react'
+import { router } from 'expo-router'
 import { renderHook, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useMyListingsScreen } from './useMyListingsScreen'
@@ -7,11 +8,16 @@ import { busesApi } from '../api/buses'
 import { equipmentApi } from '../api/equipment'
 import { toastService } from '../store/toastStore'
 import { useAuthStore } from '../store/authStore'
+import { makeAuthUser } from '../__tests__/helpers/typedFixtures'
 import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
 import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
+import { showErrorDialog } from '../utils/showErrorDialog'
+import { useCarWizardStore } from '../store/carWizardStore'
+import { axiosOk } from '../__tests__/helpers/typedFixtures'
 import type { MyListingItem, MyListingEntityType } from '../types/my-listings.types'
 import type { User } from '../types/auth.types'
+import type { Listing } from '../types/listing.types'
 
 const mockRefetch = jest.fn().mockResolvedValue(undefined)
 
@@ -34,6 +40,7 @@ jest.mock('../api/listings', () => ({
   listingsApi: {
     updateStatus: jest.fn(),
     remove: jest.fn(),
+    getById: jest.fn(),
   },
 }))
 
@@ -58,6 +65,10 @@ jest.mock('../store/toastStore', () => ({
     confirm: jest.fn(),
     show: jest.fn(),
   },
+}))
+
+jest.mock('../utils/showErrorDialog', () => ({
+  showErrorDialog: jest.fn(),
 }))
 
 jest.mock('../utils/profilePhoneGuard', () => ({
@@ -102,11 +113,11 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       },
     })
     useAuthStore.setState({
-      user: {
+      user: makeAuthUser({
         id: 'u-1',
         username: 'owner',
         phone: '+96891234567',
-      } as unknown as User,
+      }),
       isLoggedIn: true,
     })
   })
@@ -131,77 +142,77 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         name: 'car ACTIVE/SALE',
         entityType: 'car',
         rawStatus: 'ACTIVE',
-        raw: { listingType: 'SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['تعليم كمباع', 'أرشفة'],
       },
       {
         name: 'car ACTIVE/RENTAL',
         entityType: 'car',
         rawStatus: 'ACTIVE',
-        raw: { listingType: 'RENTAL' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['إيقاف مؤقت'],
       },
       {
         name: 'car ACTIVE/WANTED',
         entityType: 'car',
         rawStatus: 'ACTIVE',
-        raw: { listingType: 'WANTED' },
+        raw: { dealType: 'WANTED' },
         expectedTexts: ['إيقاف البحث'],
       },
       {
         name: 'car ARCHIVED',
         entityType: 'car',
         rawStatus: 'ARCHIVED',
-        raw: { listingType: 'SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['استعادة'],
       },
       {
-        name: 'bus ACTIVE/BUS_RENT',
+        name: 'bus ACTIVE/RENTAL',
         entityType: 'bus',
         rawStatus: 'ACTIVE',
-        raw: { busListingType: 'BUS_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['تعليم كمؤجر', 'إيقاف مؤقت'],
       },
       {
         name: 'bus RENTED',
         entityType: 'bus',
         rawStatus: 'RENTED',
-        raw: { busListingType: 'BUS_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['إعادة إتاحة للإيجار'],
       },
       {
-        name: 'bus ACTIVE/BUS_SALE',
+        name: 'bus ACTIVE/SALE',
         entityType: 'bus',
         rawStatus: 'ACTIVE',
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['تعليم كمباع', 'أرشفة'],
       },
       {
-        name: 'equipment ACTIVE/EQUIPMENT_RENT',
+        name: 'equipment ACTIVE/RENTAL',
         entityType: 'equipment',
         rawStatus: 'ACTIVE',
-        raw: { equipmentListingType: 'EQUIPMENT_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['تعليم كمؤجر', 'إيقاف مؤقت'],
       },
       {
         name: 'equipment RENTED',
         entityType: 'equipment',
         rawStatus: 'RENTED',
-        raw: { equipmentListingType: 'EQUIPMENT_RENT' },
+        raw: { dealType: 'RENTAL' },
         expectedTexts: ['إعادة إتاحة للإيجار'],
       },
       {
         name: 'equipment ARCHIVED',
         entityType: 'equipment',
         rawStatus: 'ARCHIVED',
-        raw: { equipmentListingType: 'EQUIPMENT_SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['استعادة'],
       },
       {
         name: 'equipment DRAFT',
         entityType: 'equipment',
         rawStatus: 'DRAFT',
-        raw: { equipmentListingType: 'EQUIPMENT_SALE' },
+        raw: { dealType: 'SALE' },
         expectedTexts: ['نشر'],
       },
     ]
@@ -248,7 +259,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'car',
         rawStatus: 'ACTIVE',
         version: 5,
-        raw: { listingType: 'SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)
@@ -288,7 +299,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'RENTED',
         version: 6,
-        raw: { busListingType: 'BUS_RENT' },
+        raw: { dealType: 'RENTAL' },
       })
 
       result.current.handleStatusChange(item)
@@ -326,7 +337,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'equipment',
         rawStatus: 'ACTIVE',
         version: 3,
-        raw: { equipmentListingType: 'EQUIPMENT_RENT' },
+        raw: { dealType: 'RENTAL' },
       })
 
       result.current.handleStatusChange(item)
@@ -358,11 +369,11 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
 
     it('missing phone on restore/submit -> calls promptProfilePhoneRequired and makes NO API call', async () => {
       useAuthStore.setState({
-        user: {
+        user: makeAuthUser({
           id: 'u-no-phone',
           username: 'owner',
           phone: '',
-        } as unknown as User,
+        }),
       })
 
       const { result } = await renderHook(() => useMyListingsScreen(), {
@@ -374,7 +385,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ARCHIVED',
         version: 2,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)
@@ -400,7 +411,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         version: 1,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)
@@ -423,6 +434,134 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       expect(mockRefetch).toHaveBeenCalled()
     })
 
+    async function runRestoreWithRejection(
+      entityType: 'car' | 'bus' | 'equipment',
+      id: string,
+      rejection: unknown
+    ) {
+      if (entityType === 'car') jest.mocked(listingsApi.updateStatus).mockRejectedValueOnce(rejection)
+      if (entityType === 'bus') jest.mocked(busesApi.update).mockRejectedValueOnce(rejection)
+      if (entityType === 'equipment') jest.mocked(equipmentApi.update).mockRejectedValueOnce(rejection)
+      const { result } = await renderHook(() => useMyListingsScreen(), {
+        wrapper,
+      })
+      const item = makeItem({
+        id,
+        entityType,
+        rawStatus: 'ARCHIVED',
+        version: 3,
+        raw: { dealType: 'SALE' },
+      })
+      result.current.handleStatusChange(item)
+      const { options } = jest.mocked(toastService.showActionSheet).mock.calls[0][0]
+      const restore = options[0].onPress
+      expect(restore).toBeDefined()
+      jest.useFakeTimers()
+      restore?.()
+      jest.advanceTimersByTime(400)
+      jest.useRealTimers()
+      const { onConfirm } = jest.mocked(toastService.confirm).mock.calls[0][0]
+      await act(async () => {
+        await onConfirm()
+      })
+    }
+
+    const runBusRestoreWithRejection = (rejection: unknown) => runRestoreWithRejection('bus', 'bus-400', rejection)
+
+    const imagesRequired = {
+      response: {
+        status: 400,
+        data: { statusCode: 400, message: 'any text', fieldErrors: [{ field: 'images', code: 'REQUIRED' }] },
+      },
+    }
+
+    async function pressEditInImagesPrompt() {
+      expect(toastService.confirm).toHaveBeenCalledTimes(2)
+      const imagesPrompt = jest.mocked(toastService.confirm).mock.calls[1][0]
+      expect(imagesPrompt.confirmLabel).toBe('تعديل الإعلان')
+      await act(async () => {
+        imagesPrompt.onConfirm()
+      })
+    }
+
+    it('G23 bus: the edit action opens the bus edit loader on the images step', async () => {
+      await runRestoreWithRejection('bus', 'bus-401', imagesRequired)
+      await pressEditInImagesPrompt()
+      expect(router.push).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-401', step: 'images' } })
+    })
+
+    it('G23 equipment: the edit action opens the equipment edit loader on the images step', async () => {
+      await runRestoreWithRejection('equipment', 'eq-401', imagesRequired)
+      await pressEditInImagesPrompt()
+      expect(router.push).toHaveBeenCalledWith({ pathname: '/equipment/edit/[id]', params: { id: 'eq-401', step: 'images' } })
+    })
+
+    it('G23 car: the edit action loads the car and opens its wizard on the images step', async () => {
+      useCarWizardStore.getState().resetForm()
+      const carListing: Listing = {
+        id: 'car-401',
+        title: 'سيارة للبيع بحالة جيدة',
+        description: 'وصف السيارة الكامل هنا',
+        price: 5000,
+        currency: 'OMR',
+        dealType: 'SALE',
+        condition: 'USED',
+        governorate: 'مسقط',
+        city: 'السيب',
+        isPremium: false,
+        views: 0,
+        user: { id: 'seller-1', username: 'seller' },
+        images: [],
+        createdAt: '2026-12-01T00:00:00.000Z',
+      }
+      jest.mocked(listingsApi.getById).mockResolvedValueOnce(axiosOk(carListing))
+      await runRestoreWithRejection('car', 'car-401', imagesRequired)
+      await pressEditInImagesPrompt()
+      expect(listingsApi.getById).toHaveBeenCalledWith('car-401')
+      expect(router.push).toHaveBeenCalledWith('/cars/new')
+      const car = useCarWizardStore.getState()
+      expect(car.formData.editMode).toBe(true)
+      expect(car.formData.editListingId).toBe('car-401')
+      expect(car.currentStep).toBe(2)
+    })
+
+    it('G23: 400 with fieldErrors images REQUIRED -> images message and an edit action', async () => {
+      await runBusRestoreWithRejection({
+        response: {
+          status: 400,
+          data: { statusCode: 400, message: 'any text', fieldErrors: [{ field: 'images', code: 'REQUIRED' }] },
+        },
+      })
+
+      expect(toastService.confirm).toHaveBeenCalledTimes(2)
+      const imagesPrompt = jest.mocked(toastService.confirm).mock.calls[1][0]
+      expect(imagesPrompt.message).toBe('أضف صورة واحدة على الأقل قبل نشر الإعلان')
+      expect(imagesPrompt.confirmLabel).toBe('تعديل الإعلان')
+      expect(showErrorDialog).not.toHaveBeenCalled()
+
+      await act(async () => {
+        imagesPrompt.onConfirm()
+      })
+      expect(router.push).toHaveBeenCalledTimes(1)
+    })
+
+    it('G23: a 400 without the images REQUIRED code shows the normal error dialog, even if its text mentions images', async () => {
+      const rejection = {
+        response: {
+          status: 400,
+          data: {
+            statusCode: 400,
+            message: 'أضف صورة واحدة على الأقل',
+            fieldErrors: [{ field: 'title', code: 'REQUIRED' }],
+          },
+        },
+      }
+      await runBusRestoreWithRejection(rejection)
+
+      expect(toastService.confirm).toHaveBeenCalledTimes(1)
+      expect(showErrorDialog).toHaveBeenCalledWith(rejection, 'حدث خطأ أثناء تغيير الحالة')
+    })
+
     it('clears pending confirm timer on unmount and ignores option selection after unmount', async () => {
       const rendered = await renderHook(() => useMyListingsScreen(), {
         wrapper,
@@ -433,7 +572,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         version: 1,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       rendered.result.current.handleStatusChange(item)
@@ -466,7 +605,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         entityType: 'bus',
         rawStatus: 'ACTIVE',
         version: 1,
-        raw: { busListingType: 'BUS_SALE' },
+        raw: { dealType: 'SALE' },
       })
 
       result.current.handleStatusChange(item)

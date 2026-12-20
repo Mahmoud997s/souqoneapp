@@ -1,4 +1,14 @@
-export const DROPDOWN_FILTERS = [
+import type { Ionicons } from '@expo/vector-icons';
+
+export type CarsDropdownFilterId = 'make' | 'price' | 'year' | 'city' | 'type' | 'sort';
+
+export interface DropdownFilterConfig {
+  id: CarsDropdownFilterId;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}
+
+export const DROPDOWN_FILTERS: readonly DropdownFilterConfig[] = [
   { id: 'make', label: 'الماركة', icon: 'car-sport-outline' },
   { id: 'price', label: 'السعر', icon: 'wallet-outline' },
   { id: 'year', label: 'سنة الصنع', icon: 'calendar-outline' },
@@ -23,10 +33,6 @@ export const PRICE_RANGES = [
   { id: 'p6', label: 'أكثر من 15,000 ر.ع', min: 15000, max: null },
 ];
 
-export const YEARS = Array.from({ length: 35 }, (_, i) => new Date().getFullYear() - i);
+import { getMaxListingYear } from '../utils/listingYear';
 
-export const LISTING_TYPES = [
-  { id: 'SALE', label: 'للبيع' },
-  { id: 'RENTAL', label: 'للإيجار' },
-  { id: 'WANTED', label: 'مطلوب' },
-];
+export const YEARS = Array.from({ length: 35 }, (_, i) => getMaxListingYear() - i);

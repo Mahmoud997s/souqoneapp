@@ -26,11 +26,11 @@ describe('notificationRouter (D-493 Part A)', () => {
   })
 
   it('preserves existing chat and listing routes', () => {
-    expect(routeForNotification({ roomId: 'room-1' })).toBe('/chat/room-1')
-    expect(routeForNotification({ conversationId: 'conv-2' })).toBe('/chat/conv-2')
-    expect(routeForNotification({ entityType: 'ROOM', entityId: 'room-3' })).toBe('/chat/room-3')
-    expect(routeForNotification({ entityType: 'LISTING', entityId: 'car-1' })).toBe('/cars/car-1')
-    expect(routeForNotification({ entityType: 'BUS_LISTING', entityId: 'bus-1' })).toBe('/buses/bus-1')
+    expect(routeForNotification({ roomId: 'room-1' })).toEqual({ pathname: '/chat/[id]', params: { id: 'room-1' } })
+    expect(routeForNotification({ conversationId: 'conv-2' })).toEqual({ pathname: '/chat/[id]', params: { id: 'conv-2' } })
+    expect(routeForNotification({ entityType: 'ROOM', entityId: 'room-3' })).toEqual({ pathname: '/chat/[id]', params: { id: 'room-3' } })
+    expect(routeForNotification({ entityType: 'LISTING', entityId: 'car-1' })).toEqual({ pathname: '/cars/[id]', params: { id: 'car-1' } })
+    expect(routeForNotification({ entityType: 'BUS_LISTING', entityId: 'bus-1' })).toEqual({ pathname: '/buses/[id]', params: { id: 'bus-1' } })
   })
 
   it('does not push /profile/notifications when fallbackToList is false and no route matches', () => {

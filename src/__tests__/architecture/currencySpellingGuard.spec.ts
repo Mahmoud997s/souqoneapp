@@ -36,7 +36,7 @@ describe('Omani rial is written "ر.ع" everywhere in the live app', () => {
   })
 
   it('equipment wanted budget text', () => {
-    const card = mapEquipmentToCard({ id: 'e1', title: 'مطلوب', listingType: 'EQUIPMENT_WANTED', budgetMin: 5000, budgetMax: 9000 })
+    const card = mapEquipmentToCard({ id: 'e1', title: 'مطلوب', dealType: 'WANTED', budgetMin: 5000, budgetMax: 9000 })
     expect(card.priceText).toBe(`5,000 - 9,000 ${OMR}`)
   })
 

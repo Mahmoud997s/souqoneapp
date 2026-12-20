@@ -69,7 +69,7 @@ const SAMPLE_BUS_RAW = {
   title: 'تويوتا كوستر 2023 نظيفة جداً',
   price: 18500,
   currency: 'OMR',
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
   busType: 'COASTER',
   capacity: 30,
   year: 2023,

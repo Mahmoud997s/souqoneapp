@@ -4,7 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { sanitizeBusDraftForm } from '../constants/options/sanitizeDraft'
 
 export interface BusWizardData {
-  busListingType: string
+  dealType: string
+  hasContract: boolean
   busType: string
   make: string
   model: string
@@ -51,7 +52,8 @@ export interface BusWizardData {
 }
 
 const DEFAULT_DATA: BusWizardData = {
-  busListingType: '',
+  dealType: '',
+  hasContract: false,
   busType: '',
   make: '',
   model: '',
@@ -59,7 +61,7 @@ const DEFAULT_DATA: BusWizardData = {
   modelId: null,
   year: '',
   capacity: '',
-  condition: 'USED',
+  condition: '',
   transmission: 'MANUAL',
   fuelType: 'DIESEL',
   mileage: '',
@@ -110,6 +112,9 @@ interface BusWizardState {
   setEditMode: (id: string, initialData: Partial<BusWizardData>, version?: number | null) => void
 }
 
+/** The bus wizard's images step (step 2); an edit can open straight on it. */
+export const BUS_WIZARD_IMAGES_STEP = 2
+
 export const useBusWizardStore = create<BusWizardState>()(
   persist(
     (set) => ({
@@ -124,7 +129,17 @@ export const useBusWizardStore = create<BusWizardState>()(
       nextStep: () => set((s) => ({ currentStep: Math.min(s.currentStep + 1, 6) })),
       prevStep: () => set((s) => ({ currentStep: Math.max(s.currentStep - 1, 1) })),
       
-      setData: (updates) => set((s) => ({ data: { ...s.data, ...updates } })),
+      setData: (updates) =>
+        set((s) => {
+          const nextDealType = updates.dealType !== undefined ? updates.dealType : s.data.dealType
+          return {
+            data: {
+              ...s.data,
+              ...updates,
+              ...(nextDealType !== 'SALE' ? { hasContract: false } : {}),
+            },
+          }
+        }),
       
       setLocation: (govId, wilId, govName, wilName) => set((s) => ({
         data: {

@@ -149,7 +149,7 @@ describe('OperatorCard', () => {
         </QueryClientProvider>
       )
 
-      expect(getByText('مشغل معدات')).toBeTruthy()
+      expect(getByText('مشغل معدات ثقيلة')).toBeTruthy()
       expect(getByText('6 سنوات خبرة')).toBeTruthy()
       expect(getByText('شهادة معتمدة')).toBeTruthy()
       expect(getByText('+4')).toBeTruthy()
@@ -392,7 +392,7 @@ describe('OperatorCard', () => {
       )
 
       const nameNode = getByText('أحمد الحارثي')
-      const typeNode = getByText('مشغل معدات')
+      const typeNode = getByText('مشغل معدات ثقيلة')
       const expNode = getByText('6 سنوات خبرة')
       const certNode = getByText('شهادة معتمدة')
       const priceNode = getByText('40 ر.ع / يوم')

@@ -8,6 +8,7 @@ import { uploadsApi } from '../../api/uploads'
 import { toastService } from '../../store/toastStore'
 import { useBusWizardStore } from '../../store/busWizardStore'
 import { formatCairoResetsTime } from '../../utils/publishRateLimitError'
+import { axiosOk, makeBusDetail } from '../helpers/typedFixtures'
 
 const mockReplace = jest.fn()
 const mockBack = jest.fn()
@@ -96,7 +97,8 @@ const mockedBusesUpdate = jest.mocked(busesApi.update)
 const mockedBusesAddImages = jest.mocked(busesApi.addImages)
 
 const VALID_BUS_WIZARD_DATA = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'COASTER',
   make: 'تويوتا',
   model: 'كوستر',
@@ -163,7 +165,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
 
     backSpy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
       capturedBackHandler = () => (handler as () => boolean | null | undefined)()
-      return { remove: jest.fn() } as any
+      return { remove: jest.fn() }
     })
 
     confirmSpy = jest
@@ -173,10 +175,10 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
       })
     alertSpy = jest.spyOn(toastService, 'show').mockImplementation(() => '')
 
-    mockedUploadsSingle.mockResolvedValue({
-      data: { url: 'https://cdn.example.com/uploaded-bus-1.jpg' },
-    } as any)
-    mockedBusesAddImages.mockResolvedValue({ data: { success: true } } as any)
+    mockedUploadsSingle.mockResolvedValue(
+      axiosOk({ url: 'https://cdn.example.com/uploaded-bus-1.jpg', key: 'k1' })
+    )
+    mockedBusesAddImages.mockResolvedValue(axiosOk({ success: true }))
   })
 
   afterEach(async () => {
@@ -202,7 +204,8 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
 
   it('1a. Full publish success renders PublishSuccessView, invalidates caches, resets draft, and primaryAction opens /buses/:id', async () => {
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries')
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-999' } } as any)
+    const createMock: jest.Mock = mockedBusesCreate
+    createMock.mockResolvedValueOnce(axiosOk({ id: 'bus-999' }))
 
     const screen = await submitPublishFromStep6()
 
@@ -211,9 +214,12 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     })
 
     expect(screen.getByText('تم نشر إعلان الحافلة بنجاح!')).toBeTruthy()
-    expect(mockedBusesAddImages).toHaveBeenCalledWith('bus-999', [
-      'https://cdn.example.com/uploaded-bus-1.jpg',
-    ])
+    expect(createMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        images: ['https://cdn.example.com/uploaded-bus-1.jpg'],
+      }),
+    )
+    expect(mockedBusesAddImages).not.toHaveBeenCalled()
     expect(alertSpy).toHaveBeenCalledWith(expect.objectContaining({
       kind: 'success',
       title: 'تم نشر إعلانك',
@@ -232,7 +238,8 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
   })
 
   it('1b. Secondary action ("إضافة حافلة أخرى") clears success screen and returns to wizard cleanly', async () => {
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-1000' } } as any)
+    const createMock: jest.Mock = mockedBusesCreate
+    createMock.mockResolvedValueOnce(axiosOk({ id: 'bus-1000' }))
 
     const screen = await submitPublishFromStep6()
 
@@ -250,7 +257,8 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
   })
 
   it('1c. Tertiary action ("العودة للرئيسية") redirects to /', async () => {
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-1001' } } as any)
+    const createMock: jest.Mock = mockedBusesCreate
+    createMock.mockResolvedValueOnce(axiosOk({ id: 'bus-1001' }))
 
     const screen = await submitPublishFromStep6()
 
@@ -266,22 +274,20 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     expect(mockReplace).toHaveBeenCalledWith('/')
   })
 
-  it('2. Image attachment failure after create does NOT swallow silently and shows warning subtitle in PublishSuccessView', async () => {
-    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries')
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-no-img-1' } } as any)
-    mockedBusesAddImages.mockRejectedValueOnce(new Error('Network fail during image link'))
+  it('2. Image upload failure before create aborts without calling busesApi.create', async () => {
+    const createMock: jest.Mock = mockedBusesCreate
+    mockedUploadsSingle.mockRejectedValueOnce(new Error('Upload network failure'))
+    confirmSpy.mockImplementation(({ title, onConfirm }) => {
+      if (title === 'تأكيد النشر') onConfirm?.()
+    })
 
     const screen = await submitPublishFromStep6()
 
     await waitFor(() => {
-      expect(screen.getByTestId('publish-success-view')).toBeTruthy()
+      expect(alertSpy).toHaveBeenCalled()
     })
-
-    expect(alertSpy).not.toHaveBeenCalledWith('تم بنجاح', expect.any(String))
-    expect(
-      screen.getByText('تم نشر الحافلة ولكن تعذر ربط بعض الصور، يمكنك تعديل الإعلان وإعادة رفعها.')
-    ).toBeTruthy()
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses'] })
+    expect(createMock).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('publish-success-view')).toBeNull()
   })
 
   it('3. HTTP 429 rate-limit response renders formatted Cairo reset message via getPublishRateLimitErrorMessage', async () => {
@@ -362,7 +368,8 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
   })
 
   it('5. Hardware back button on PublishSuccessView navigates to /buses and blocks going back to form', async () => {
-    mockedBusesCreate.mockResolvedValueOnce({ data: { id: 'bus-hw-back' } } as any)
+    const createMock: jest.Mock = mockedBusesCreate
+    createMock.mockResolvedValueOnce(axiosOk({ id: 'bus-hw-back' }))
 
     const screen = await submitPublishFromStep6()
 
@@ -390,7 +397,8 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
       editListingId: 'bus-edit-55',
       editVersion: 3,
     })
-    mockedBusesUpdate.mockResolvedValueOnce({ data: { id: 'bus-edit-55' } } as any)
+    const updateMock: jest.Mock = mockedBusesUpdate
+    updateMock.mockResolvedValueOnce(axiosOk({ id: 'bus-edit-55' }))
     mockedBusesAddImages.mockRejectedValueOnce(new Error('Image patch failed'))
 
     const screen = await render(<NewBusListingScreen />, { wrapper })

@@ -35,13 +35,13 @@ import { uploadsApi } from '../../src/api/uploads'
 import { servicesApi } from '../../src/api/services'
 import { useServiceWizardStore, ServiceFormData } from '../../src/store/serviceWizardStore'
 import { useServiceFormLogic } from '../../src/hooks/useServiceFormLogic'
-import { reconcileEditSectionImages } from '../../src/utils/reconcileEditSectionImages'
 import {
   getServiceStepFields,
   mapServiceBackendErrors,
   validateStep,
 } from '../../src/hooks/useServiceValidation'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -83,12 +83,11 @@ export default function NewServiceListingScreen() {
   } | null>(null)
 
   const createMutation = useMutation({
-    mutationFn: (data: ServiceBackendPayload) =>
-      servicesApi.create(data as unknown as Partial<Service>),
+    mutationFn: (data: ServiceBackendPayload) => servicesApi.create(data),
   })
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: ServiceBackendPayload }) =>
-      servicesApi.update(id, data as unknown as Partial<Service>),
+      servicesApi.update(id, data),
   })
 
   const {
@@ -292,10 +291,9 @@ export default function NewServiceListingScreen() {
               }
 
               const data = new FormData()
-              data.append('file', filePayload as unknown as Blob)
+              appendFilePart(data, 'file', filePayload)
               const res = await uploadsApi.single(data)
-              const resData = res.data as { url?: string; path?: string } | undefined
-              const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+              const url = res.data?.url ?? null
               completedLocal += 1
               setUploadProgress({ done: completedLocal, total: localCount })
               return { finalUrl: url, isNew: Boolean(url) }
@@ -358,29 +356,10 @@ export default function NewServiceListingScreen() {
       updateMutation.mutate(
         { id: formData.editListingId, data: payload },
         {
-          onSuccess: async () => {
+          onSuccess: () => {
             submitLockRef.current = false
             // G3: an edited listing leaves the top of the home (the feed shows it as saved).
             forgetOwnNewListing(formData.editListingId)
-            let imagesSuccess = true
-            try {
-              await reconcileEditSectionImages({
-                listingId: formData.editListingId!,
-                newImageUrls: [],
-                existingImages: formData.existingImages,
-                removedImageIds: formData.removedImageIds,
-                removeExisting: async (_id, imgId) => {
-                  try {
-                    await uploadsApi.removeServiceImage(imgId)
-                  } catch (e: any) {
-                    if (e?.response?.status !== 404) throw e
-                  }
-                },
-              })
-            } catch (err) {
-              imagesSuccess = false
-              logWarn('ServicesNew:RemoveImages', err)
-            }
 
             const targetId = formData.editListingId ? String(formData.editListingId) : ''
             if (targetId) {
@@ -392,9 +371,7 @@ export default function NewServiceListingScreen() {
             setPublishSuccess({
               serviceId: targetId,
               isEdit: true,
-              subtitle: imagesSuccess
-                ? 'تم تحديث بيانات الخدمة بنجاح في سوق ون.'
-                : 'تم حفظ التعديلات بنجاح، لكن واجهنا مشكلة في تحديث بعض الصور.',
+              subtitle: 'تم تحديث بيانات الخدمة بنجاح في سوق ون.',
             })
             toastService.show({ kind: 'success', title: 'تم حفظ التعديلات' })
           },
@@ -404,10 +381,9 @@ export default function NewServiceListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: (res: any) => {
+        onSuccess: (res) => {
           submitLockRef.current = false
-          const rawId = res?.data?.id ?? res?.id
-          const serviceId = rawId ? String(rawId) : ''
+          const serviceId = res.data?.id ? String(res.data.id) : ''
           // G3: the new listing goes on top of the owner's home for this session.
           rememberOwnNewListing('SERVICE', res, useAuthStore.getState().user?.id)
           if (serviceId) {

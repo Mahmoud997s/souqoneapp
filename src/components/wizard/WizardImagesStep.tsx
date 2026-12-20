@@ -25,7 +25,7 @@ export interface WizardImagesStepProps {
   onRemoveExistingImage?: (idOrUrl: string) => void
   onMakePrimaryNew?: (index: number) => void
   onMakePrimaryExisting?: (index: number) => void
-  maxImages?: number
+  maxImages: number
   uploadTitle: string
   requiredBadge?: string
   existingSubtitle?: string
@@ -44,7 +44,7 @@ export function WizardImagesStep({
   onRemoveExistingImage,
   onMakePrimaryNew,
   onMakePrimaryExisting,
-  maxImages = 10,
+  maxImages,
   uploadTitle,
   requiredBadge,
   existingSubtitle,

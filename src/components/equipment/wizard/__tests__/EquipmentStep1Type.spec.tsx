@@ -2,6 +2,7 @@ import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { EquipmentStep1Type } from '../EquipmentStep1Type'
 import { EquipmentFormData } from '../../../../types/equipmentForm.types'
+import { useEquipmentWizardStore } from '../../../../store/equipmentWizardStore'
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: any) => <>{children}</>,
@@ -12,12 +13,13 @@ jest.mock('@expo/vector-icons', () => ({
   MaterialCommunityIcons: 'MaterialCommunityIcons',
 }))
 
-const BASE_FORM = {
-  listingType: 'EQUIPMENT_SALE',
+const BASE_FORM: EquipmentFormData = {
+  ...useEquipmentWizardStore.getState().formData,
+  dealType: 'SALE',
   equipmentType: 'CRANE',
   title: '',
   description: '',
-} as unknown as EquipmentFormData
+}
 
 describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
   it('renders listingType and equipmentType as collapsed inline select fields showing current values', async () => {
@@ -39,7 +41,7 @@ describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
       expect.objectContaining({ expanded: false })
     )
 
-    expect(getByText('معدة للبيع')).toBeTruthy()
+    expect(getByText('للبيع')).toBeTruthy()
     expect(getByText('رافعة / كرين')).toBeTruthy()
   })
 
@@ -54,9 +56,9 @@ describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
     )
 
     await fireEvent.press(getByTestId('equipment-listing-type-select'))
-    await fireEvent.press(getByTestId('listing-type-EQUIPMENT_RENT'))
+    await fireEvent.press(getByTestId('listing-type-RENTAL'))
 
-    expect(onUpdateField).toHaveBeenCalledWith('listingType', 'EQUIPMENT_RENT')
+    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL')
   })
 
   it('expands equipmentType with the 5 Arabic group headers and updates equipmentType', async () => {

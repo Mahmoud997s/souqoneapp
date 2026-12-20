@@ -6,7 +6,9 @@
  * javascript/data schemes, control characters, or path traversal attacks).
  */
 
-export function isSafeInternalPath(p: unknown): p is string {
+import type { Href } from 'expo-router'
+
+export function isSafeInternalPath(p: unknown, allowAuth = false): p is Extract<Href, string> {
   if (typeof p !== 'string') return false
   if (p.length === 0 || p.length > 200) return false
 
@@ -23,11 +25,15 @@ export function isSafeInternalPath(p: unknown): p is string {
   if (/[\u0000-\u001F\u007F]/.test(p)) return false
 
   // Disallow redirects targeting auth routes to prevent auth redirect loops
-  if (/^\/\(auth\)(?:$|[/?#])/i.test(p)) return false
+  if (!allowAuth && /^\/\(auth\)(?:$|[/?#])/i.test(p)) return false
 
   return true
 }
 
-export function resolveRedirect(p: unknown, fallback = '/(tabs)'): string {
-  return isSafeInternalPath(p) ? p : fallback
+export function resolveRedirect(
+  p: unknown,
+  fallback = '/(tabs)'
+): Extract<Href, string> {
+  if (isSafeInternalPath(p)) return p
+  return isSafeInternalPath(fallback) ? fallback : '/(tabs)'
 }

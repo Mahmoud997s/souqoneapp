@@ -39,7 +39,8 @@ jest.mock('react-native-modal-datetime-picker', () => {
 })
 
 const baseMockData: BusWizardData = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'MINI_BUS',
   make: 'Toyota',
   model: 'Coaster',
@@ -89,11 +90,11 @@ describe('BusStep4Pricing', () => {
     cleanup()
   })
 
-  describe('Branch: BUS_SALE', () => {
+  describe('Branch: SALE', () => {
     it('renders price input, negotiable switch, and condition chips', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_SALE' }}
+          data={{ ...baseMockData, dealType: 'SALE' }}
           errors={{}}
           onUpdateField={mockOnUpdateField}
         />
@@ -112,7 +113,7 @@ describe('BusStep4Pricing', () => {
     it('handles price and condition changes and switch toggle', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_SALE', price: '', isPriceNegotiable: false }}
+          data={{ ...baseMockData, dealType: 'SALE', price: '', isPriceNegotiable: false }}
           errors={{}}
           onUpdateField={mockOnUpdateField}
         />
@@ -137,7 +138,7 @@ describe('BusStep4Pricing', () => {
     it('displays validation errors for price and condition', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_SALE', price: '', condition: '' }}
+          data={{ ...baseMockData, dealType: 'SALE', price: '', condition: '' }}
           errors={{
             price: 'الرجاء إدخال السعر',
             condition: 'الرجاء اختيار حالة الحافلة',
@@ -151,11 +152,11 @@ describe('BusStep4Pricing', () => {
     })
   })
 
-  describe('Branch: BUS_RENT', () => {
+  describe('Branch: RENTAL', () => {
     it('renders rental prices, withDriver switch, and rental hints', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_RENT', dailyPrice: '60', monthlyPrice: '1000' }}
+          data={{ ...baseMockData, dealType: 'RENTAL', dailyPrice: '60', monthlyPrice: '1000' }}
           errors={{}}
           onUpdateField={mockOnUpdateField}
         />
@@ -174,7 +175,7 @@ describe('BusStep4Pricing', () => {
     it('handles dailyPrice, monthlyPrice, and withDriver updates', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_RENT' }}
+          data={{ ...baseMockData, dealType: 'RENTAL' }}
           errors={{}}
           onUpdateField={mockOnUpdateField}
         />
@@ -199,7 +200,7 @@ describe('BusStep4Pricing', () => {
     it('displays rental validation errors', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_RENT', dailyPrice: '', monthlyPrice: '' }}
+          data={{ ...baseMockData, dealType: 'RENTAL', dailyPrice: '', monthlyPrice: '' }}
           errors={{ dailyPrice: 'الرجاء إدخال الإيجار اليومي أو الشهري' }}
           onUpdateField={mockOnUpdateField}
         />
@@ -209,13 +210,14 @@ describe('BusStep4Pricing', () => {
     })
   })
 
-  describe('Branch: BUS_SALE_WITH_CONTRACT', () => {
+  describe('Branch: SALE with contract', () => {
     it('renders price, condition, contract types, client, monthly, duration, and date picker', async () => {
       await render(
         <BusStep4Pricing
           data={{
             ...baseMockData,
-            busListingType: 'BUS_SALE_WITH_CONTRACT',
+            dealType: 'SALE',
+            hasContract: true,
             contractType: 'SCHOOL',
             contractClient: 'مدرسة التفوق',
             contractMonthly: '500',
@@ -246,7 +248,7 @@ describe('BusStep4Pricing', () => {
     it('updates contract fields on user input', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_SALE_WITH_CONTRACT' }}
+          data={{ ...baseMockData, dealType: 'SALE', hasContract: true }}
           errors={{}}
           onUpdateField={mockOnUpdateField}
         />
@@ -279,7 +281,7 @@ describe('BusStep4Pricing', () => {
     it('opens date picker and confirms date selection for contractExpiry', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_SALE_WITH_CONTRACT', contractExpiry: null }}
+          data={{ ...baseMockData, dealType: 'SALE', hasContract: true, contractExpiry: null }}
           errors={{}}
           onUpdateField={mockOnUpdateField}
         />
@@ -299,7 +301,7 @@ describe('BusStep4Pricing', () => {
     it('allows clearing contractExpiry date and confirms contractExpiry is optional without error', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_SALE_WITH_CONTRACT', contractExpiry: '2026-12-31' }}
+          data={{ ...baseMockData, dealType: 'SALE', hasContract: true, contractExpiry: '2026-12-31' }}
           errors={{}}
           onUpdateField={mockOnUpdateField}
         />
@@ -317,7 +319,7 @@ describe('BusStep4Pricing', () => {
     it('displays contract validation errors', async () => {
       await render(
         <BusStep4Pricing
-          data={{ ...baseMockData, busListingType: 'BUS_SALE_WITH_CONTRACT' }}
+          data={{ ...baseMockData, dealType: 'SALE', hasContract: true }}
           errors={{
             contractType: 'الرجاء اختيار نوع العقد',
             contractClient: 'الرجاء إدخال الجهة',

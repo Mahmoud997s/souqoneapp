@@ -43,7 +43,7 @@ const carHit = (isOwn: boolean) => ({
   id: isOwn ? 'car-mine' : 'car-theirs', title: 'تويوتا كامري', price: 5000, listingType: 'SALE', images: [], _entityType: 'listings', isOwn,
 })
 const equipHit = (isOwn: boolean) => ({
-  id: isOwn ? 'eq-mine' : 'eq-theirs', title: 'حفار', price: 9000, listingType: 'EQUIPMENT_SALE', images: [], _entityType: 'equipment', isOwn,
+  id: isOwn ? 'eq-mine' : 'eq-theirs', title: 'حفار', price: 9000, dealType: 'SALE', images: [], _entityType: 'equipment', isOwn,
 })
 
 beforeEach(() => {

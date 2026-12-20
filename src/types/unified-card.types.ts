@@ -18,7 +18,9 @@ export interface UnifiedCardItem {
   images: string[]
   imageCount?: number
   category?: string
-  listingType?: string
+  dealType?: string
+  hasContract?: boolean
+  entityKind?: 'OPERATOR'
   /**
    * The condition code as the server sends it (NEW, USED, ...). Each card turns it into its
    * own words, so the mapper never stores a translated label here.

@@ -31,7 +31,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
       condition: 'USED',
       price: 25000,
       currency: 'ر.ع.',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       city: 'السيب',
       governorate: 'مسقط',
       isPremium: true,
@@ -42,7 +42,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
 
     await render(
       <EquipCard
-        item={mappedItem as any}
+        item={mappedItem}
         onPress={jest.fn()}
         fullWidth
         maxChips={4}
@@ -89,7 +89,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
       condition: 'LIKE_NEW',
       dailyPrice: 35,
       currency: 'ر.ع.',
-      listingType: 'EQUIPMENT_RENT',
+      dealType: 'RENTAL',
       withDriver: true,
       city: 'صحار',
       governorate: 'شمال الباطنة',
@@ -103,7 +103,7 @@ describe('EquipCard - Field Parity with old CarCard and Enhancements', () => {
 
     await render(
       <EquipCard
-        item={mappedItem as any}
+        item={mappedItem}
         onPress={jest.fn()}
         fullWidth
         maxChips={4}

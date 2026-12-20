@@ -439,7 +439,7 @@ describe('OperatorDetailScreen', () => {
 
     const editBtn = screen.getByTestId('btn-owner-edit')
     fireEvent.press(editBtn)
-    expect(mockRouter.push).toHaveBeenCalledWith('/equipment/operators/edit/op-100')
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/equipment/operators/edit/[id]', params: { id: 'op-100' } })
   })
 
   it('stops navigation and prompts for phone when phone is missing on edit click', async () => {
@@ -454,7 +454,7 @@ describe('OperatorDetailScreen', () => {
     fireEvent.press(editBtn)
 
     expect(assertOwnerHasPhoneForEdit).toHaveBeenCalled()
-    expect(mockRouter.push).not.toHaveBeenCalledWith('/equipment/operators/edit/op-100')
+    expect(mockRouter.push).not.toHaveBeenCalledWith({ pathname: '/equipment/operators/edit/[id]', params: { id: 'op-100' } })
   })
 
   it('navigates to edit route when owner has a valid phone number', async () => {
@@ -469,7 +469,7 @@ describe('OperatorDetailScreen', () => {
     fireEvent.press(editBtn)
 
     expect(assertOwnerHasPhoneForEdit).toHaveBeenCalled()
-    expect(mockRouter.push).toHaveBeenCalledWith('/equipment/operators/edit/op-100')
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/equipment/operators/edit/[id]', params: { id: 'op-100' } })
   })
 
   it('does NOT render a search bar in the navbar (dead control removed)', async () => {

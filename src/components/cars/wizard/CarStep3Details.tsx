@@ -31,6 +31,7 @@ import {
 } from '../../../constants/cars'
 import { carsApi, CarBrand, CarModelItem, CarTrimItem } from '../../../api/cars'
 import { logError } from '../../../utils/safeLog'
+import { buildListingYears, MIN_LISTING_YEAR_BY_SECTION } from '../../../utils/listingYear'
 
 export function CarStep3Details({
   formData,
@@ -74,11 +75,11 @@ export function CarStep3Details({
     }
   }, [formData.carModelId])
 
-  const yearOptions = useMemo(() => {
-    const years = []
-    for (let y = 2026; y >= 1990; y--) years.push({ label: String(y), value: String(y) })
-    return years
-  }, [])
+  const yearOptions = useMemo(
+    () =>
+      buildListingYears(MIN_LISTING_YEAR_BY_SECTION.cars).map((y) => ({ label: String(y), value: String(y) })),
+    []
+  )
 
   const openBrandModal = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -215,7 +216,7 @@ export function CarStep3Details({
     <View style={s.stepWrap}>
       {/* 1. Main Specs */}
       <WizardCard title="المواصفات الأساسية *">
-        {formData.listingType !== 'WANTED' && (
+        {formData.dealType !== 'WANTED' && (
           <View style={s.inputWrapper}>
             <Text style={s.label}>الحالة *</Text>
             {errors.condition ? <Text style={s.inlineErrorTxt}>{errors.condition}</Text> : null}
@@ -309,7 +310,7 @@ export function CarStep3Details({
           </View>
         </View>
 
-        {formData.listingType !== 'WANTED' && formData.condition !== 'NEW' && (
+        {formData.dealType !== 'WANTED' && formData.condition !== 'NEW' && (
           <AppInput
             glass
             label="الممشى (كم) *"

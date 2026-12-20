@@ -49,7 +49,7 @@ const rentRow = (condition: string) => ({
   title: 'حفار',
   price: 50,
   currency: 'OMR',
-  listingType: 'EQUIPMENT_RENT',
+  dealType: 'RENTAL',
   condition,
 })
 

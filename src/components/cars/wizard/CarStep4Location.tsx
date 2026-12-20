@@ -22,9 +22,9 @@ export function CarStep4Location({
 }: CarStep4Props) {
   const [mapVisible, setMapVisible] = useState(false)
 
-  const isSale = formData.listingType === 'SALE'
-  const isRent = formData.listingType === 'RENTAL'
-  const isWanted = formData.listingType === 'WANTED'
+  const isSale = formData.dealType === 'SALE'
+  const isRent = formData.dealType === 'RENTAL'
+  const isWanted = formData.dealType === 'WANTED'
 
   const hasCoords = formData.latitude != null && formData.longitude != null
 

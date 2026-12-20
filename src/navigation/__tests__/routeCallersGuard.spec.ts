@@ -111,7 +111,7 @@ describe('D-346 route caller guards & edit identity', () => {
   })
 
   it('editListing (My Listings) and startEdit (Detail Screen) produce identical store state & route for all 6 types', async () => {
-    const carRaw = { id: 'c-1', title: 'Land Cruiser', listingType: 'SALE', price: 15000 }
+    const carRaw = { id: 'c-1', title: 'Land Cruiser', dealType: 'SALE', price: 15000 }
     const partRaw = { id: 'p-1', title: 'Alternator', condition: 'NEW', price: 80 }
     const serviceRaw = { id: 's-1', title: 'AC Repair', providerName: 'Oman Auto', priceFrom: 15, priceTo: 30 }
 
@@ -168,7 +168,7 @@ describe('D-346 route caller guards & edit identity', () => {
   it('frozen-payload assertion: startEdit produces exact literal store payload for parts and services', () => {
     const fixedPartRaw: Parameters<typeof startEdit>[1] = {
       id: 'part-frozen-1',
-      listingType: 'SALE',
+      dealType: 'SALE',
       title: 'فلتر هواء أصلي',
       description: 'مناسب لكامري 2020-2024',
       partCategory: 'ENGINE',
@@ -204,7 +204,7 @@ describe('D-346 route caller guards & edit identity', () => {
     expect(partState).toMatchObject({
       editMode: true,
       editListingId: 'part-frozen-1',
-      listingType: 'SPARE_PART_SALE',
+      dealType: 'SALE',
       title: 'فلتر هواء أصلي',
       description: 'مناسب لكامري 2020-2024',
       partCategory: 'ENGINE',

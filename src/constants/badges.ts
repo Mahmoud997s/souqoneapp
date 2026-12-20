@@ -20,20 +20,6 @@ export const CONDITION_INTENT: Record<string, BadgeIntent> = {
   POOR: 'danger', REFURBISHED: 'orange',
 }
 
-export const LISTING_TYPE_INTENT: Record<string, BadgeIntent> = {
-  SALE: 'primary', RENTAL: 'success', WANTED: 'orange',
-  BUS_SALE: 'primary', BUS_RENT: 'success',
-  EQUIPMENT_SALE: 'primary', EQUIPMENT_RENT: 'success',
-  PART: 'neutral', SERVICE: 'success',
-}
-
-export const LISTING_TYPE_LABELS: Record<string, string> = {
-  SALE: 'للبيع', RENTAL: 'إيجار', WANTED: 'مطلوب',
-  BUS_SALE: 'للبيع', BUS_RENT: 'إيجار',
-  EQUIPMENT_SALE: 'للبيع', EQUIPMENT_RENT: 'إيجار',
-  PART: 'قطعة غيار', SERVICE: 'خدمة',
-}
-
 export const CONDITION_DOTS: Record<string, string> = {
   NEW: '#10b981', LIKE_NEW: '#14b8a6', USED: '#94a3b8',
   GOOD: '#0ea5e9', FAIR: '#f59e0b',

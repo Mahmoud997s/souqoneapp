@@ -17,8 +17,7 @@ import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
 import { MY_LISTINGS_SECTIONS_CONFIG } from '../components/profile/my-listings/sections.config'
 import { GroupedSectionData } from '../components/profile/my-listings/MyListingsAllView'
 import type { OwnerAction } from '../components/listing-detail/OwnerManageBar'
-import type { BusListingType } from '../types/bus.types'
-import type { EquipmentListingType } from '../types/equipment.types'
+import type { DealType } from '../constants/options/dealType'
 import {
   buildCarOwnerActions,
   buildBusOwnerActions,
@@ -31,16 +30,15 @@ import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKey
 import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
 import { showErrorDialog } from '../utils/showErrorDialog'
 import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
+import { isSectionDealType } from '../constants/options/dealType'
+import { getApiErrorStatus, hasApiFieldError, hasApiResponse } from '../utils/apiError'
 
 const STATUS_OPTION_CONFIRM_DELAY_MS = 400
 
 const ENTITY_QUERY_KEYS = MY_LISTING_ENTITY_QUERY_KEYS
 
 interface RawListingTypeHolder {
-  listingType?: string
-  type?: string
-  busListingType?: string
-  equipmentListingType?: string
+  dealType?: string
 }
 
 function asRawListingTypeHolder(raw: unknown): RawListingTypeHolder {
@@ -48,19 +46,6 @@ function asRawListingTypeHolder(raw: unknown): RawListingTypeHolder {
     return raw as RawListingTypeHolder
   }
   return {}
-}
-
-function getErrorStatus(err: unknown): {
-  hasResponse: boolean
-  status?: number
-} {
-  if (err && typeof err === 'object' && 'response' in err) {
-    const resp = (err as { response?: { status?: number } }).response
-    if (resp && typeof resp === 'object') {
-      return { hasResponse: true, status: resp.status }
-    }
-  }
-  return { hasResponse: false }
 }
 
 export function useMyListingsScreen() {
@@ -126,23 +111,46 @@ export function useMyListingsScreen() {
         return item.rawStatus === 'ARCHIVED'
       }
 
-      // Entity-specific granular subfilters
-      const raw = (item.raw || {}) as Record<string, any>
-      const rawType = String(
-        raw.listingType ||
-        raw.busListingType ||
-        raw.busType ||
-        raw.equipmentType ||
-        ''
-      ).toUpperCase()
-      const rawPartCat = String(raw.partCategory || '').toUpperCase()
-      const rawServiceType = String(raw.serviceType || '').toUpperCase()
-      const rawCond = String(raw.condition || '').toUpperCase()
+      // Entity-specific granular subfilters (exact match per section; never shadow busType/equipmentType with dealType)
+      const raw: Record<string, unknown> =
+        item.raw && typeof item.raw === 'object' ? Object.fromEntries(Object.entries(item.raw)) : {}
+      const dealType = typeof raw.dealType === 'string' ? raw.dealType.toUpperCase() : ''
 
-      if (rawType === activeSubFilter) return true
-      if (rawPartCat === activeSubFilter) return true
-      if (rawServiceType === activeSubFilter) return true
-      if (rawCond === activeSubFilter) return true
+      if (activeSubFilter === 'SALE_WITH_CONTRACT') {
+        return item.entityType === 'bus' && dealType === 'SALE' && raw.hasContract === true
+      }
+      if (dealType === activeSubFilter) return true
+      if (
+        item.entityType === 'bus' &&
+        typeof raw.busType === 'string' &&
+        raw.busType.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (
+        item.entityType === 'equipment' &&
+        typeof raw.equipmentType === 'string' &&
+        raw.equipmentType.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (
+        item.entityType === 'part' &&
+        typeof raw.partCategory === 'string' &&
+        raw.partCategory.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (
+        item.entityType === 'service' &&
+        typeof raw.serviceType === 'string' &&
+        raw.serviceType.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (typeof raw.condition === 'string' && raw.condition.toUpperCase() === activeSubFilter) {
+        return true
+      }
 
       return false
     })
@@ -230,17 +238,15 @@ export function useMyListingsScreen() {
     let allActions: OwnerAction[] = []
 
     if (item.entityType === 'car') {
-      const carType = String(raw.listingType || raw.type || 'SALE')
-      allActions = buildCarOwnerActions(status, carType)
+      if (isSectionDealType('cars', raw.dealType)) {
+        allActions = buildCarOwnerActions(status, raw.dealType)
+      }
     } else if (item.entityType === 'bus') {
-      const busType = String(
-        raw.busListingType || raw.listingType || 'BUS_SALE'
-      ) as BusListingType
-      allActions = buildBusOwnerActions(status, busType)
+      if (isSectionDealType('buses', raw.dealType)) {
+        allActions = buildBusOwnerActions(status, raw.dealType)
+      }
     } else if (item.entityType === 'equipment') {
-      const eqType = String(
-        raw.equipmentListingType || raw.listingType || 'EQUIPMENT_SALE'
-      ) as EquipmentListingType
+      const eqType = isSectionDealType('equipment', raw.dealType) ? raw.dealType : undefined
       allActions = buildEquipmentOwnerActions(status, eqType)
     }
 
@@ -324,7 +330,8 @@ export function useMyListingsScreen() {
               title: resolveOwnerActionSuccessToastTitle(action.id),
             })
           } catch (err: unknown) {
-            const { hasResponse, status } = getErrorStatus(err)
+            const hasResponse = hasApiResponse(err)
+            const status = getApiErrorStatus(err)
             if (!hasResponse) {
               showErrorDialog(
                 err,
@@ -342,6 +349,17 @@ export function useMyListingsScreen() {
                 title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
               })
               handleRefresh()
+            } else if (hasApiFieldError(err, 'images', 'REQUIRED')) {
+              toastService.confirm({
+                title: 'لا يمكن نشر الإعلان',
+                message: 'أضف صورة واحدة على الأقل قبل نشر الإعلان',
+                intent: 'primary',
+                confirmLabel: 'تعديل الإعلان',
+                cancelLabel: 'إلغاء',
+                onConfirm: () => {
+                  void editListing(item.entityType, item.id, undefined, 'images')
+                },
+              })
             } else if (status === 429) {
               toastService.show({
                 kind: 'error',

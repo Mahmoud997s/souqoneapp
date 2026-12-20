@@ -39,17 +39,12 @@ function governorateName(raw: Raw): string | undefined {
   )
 }
 
-function listingTypeFor(
-  entityType: string,
+function dealTypeFor(
   raw: Raw
-): ChatBannerListing['listingType'] | undefined {
-  const type = asString(raw.listingType) ?? asString(raw.busListingType)
+): ChatBannerListing['dealType'] | undefined {
+  const type = asString(raw.dealType)
   if (!type) return undefined
   if (type === 'SALE' || type === 'RENTAL' || type === 'WANTED') return type
-  if (type.endsWith('_RENT')) return 'RENTAL'
-  if (type.endsWith('_WANTED')) return 'WANTED'
-  if (entityType === 'BUS_LISTING' && type === 'BUS_SALE_WITH_CONTRACT') return 'SALE'
-  if (type.endsWith('_SALE')) return 'SALE'
   return undefined
 }
 
@@ -74,6 +69,13 @@ export function mapEntityToBannerListing(
       ? (asNumber(r.price) ?? asNumber(r.priceFrom))
       : asNumber(r.price)
 
+  const dailyPrice = asNumber(r.dailyPrice)
+  const monthlyPrice = asNumber(r.monthlyPrice)
+  const budgetMin = asNumber(r.budgetMin)
+  const budgetMax = asNumber(r.budgetMax)
+  const dailyRate = isOperator ? asNumber(r.dailyRate) : undefined
+  const hourlyRate = isOperator ? asNumber(r.hourlyRate) : undefined
+
   const images = isOperator
     ? pickImages(asString(r.profileImageUrl) ? [r.profileImageUrl] : r.images)
     : pickImages(r.images)
@@ -85,9 +87,17 @@ export function mapEntityToBannerListing(
     title: asString(r.title) ?? asString(r.serviceName) ?? '',
     price,
     priceTo: isService ? asNumber(r.priceTo) : undefined,
+    dailyPrice,
+    monthlyPrice,
+    budgetMin,
+    budgetMax,
+    dailyRate,
+    hourlyRate,
+    hasContract: typeof r.hasContract === 'boolean' ? r.hasContract : undefined,
+    isOperator: isOperator || undefined,
     currency: asString(r.currency),
     images,
-    listingType: isOperator ? 'RENTAL' : listingTypeFor(entityType, r),
+    dealType: isOperator ? 'RENTAL' : dealTypeFor(r),
     condition: asString(r.condition),
     governorate: governorateName(r),
     isPriceNegotiable: typeof r.isPriceNegotiable === 'boolean' ? r.isPriceNegotiable : undefined,

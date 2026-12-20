@@ -3,7 +3,7 @@ import {
   TRANSMISSION_TYPES as CAR_TRANSMISSION_TYPES,
   CONDITION_TYPES as CAR_CONDITION_TYPES,
   FUEL_TYPES as CAR_FUEL_TYPES,
-  CAR_LISTING_TYPES,
+  CAR_DEAL_TYPES,
 } from './cars';
 
 export interface FilterOption {
@@ -26,7 +26,7 @@ export const CONDITIONS: FilterOption[] = toFilterOptions(CAR_CONDITION_TYPES);
 
 export const FUEL_TYPES: FilterOption[] = toFilterOptions(CAR_FUEL_TYPES);
 
-export const LISTING_TYPES: FilterOption[] = toFilterOptions(CAR_LISTING_TYPES);
+export const CAR_DEAL_TYPE_OPTIONS: FilterOption[] = toFilterOptions(CAR_DEAL_TYPES);
 
 export const SORT_OPTIONS: FilterOption[] = [
   { value: 'createdAt_desc', labelAr: 'الأحدث' },

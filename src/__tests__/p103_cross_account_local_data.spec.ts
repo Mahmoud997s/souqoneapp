@@ -10,7 +10,6 @@ import { useCarWizardStore } from '../store/carWizardStore';
 import { useBusWizardStore } from '../store/busWizardStore';
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
 import { useOperatorWizardStore } from '../store/operatorWizardStore';
-import { usePostStore } from '../store/postStore';
 import { usePinStore } from '../store/pinStore';
 import { useChatMessagesStore } from '../store/chatMessagesStore';
 import { clearAllUserData } from '../utils/clearUserData';
@@ -76,7 +75,6 @@ async function seedAllLocalDraftsAndHistory() {
   useBusWizardStore.getState().setData({ title: 'حافلة للمسودة' });
   useEquipmentWizardStore.getState().setFormField('title', 'معدة للمسودة');
   useOperatorWizardStore.getState().setFormField('title', 'مشغل للمسودة');
-  usePostStore.getState().set({ title: 'مسودة إعلان عام' });
   if (!usePinStore.getState().isPinned('room-1')) {
     usePinStore.getState().togglePin('room-1');
   }
@@ -109,7 +107,6 @@ function assertAllStoresAndStorageCleared() {
   expect(useBusWizardStore.getState().data.title).toBe('');
   expect(useEquipmentWizardStore.getState().formData.title).toBe('');
   expect(useOperatorWizardStore.getState().formData.title).toBe('');
-  expect(usePostStore.getState().title).toBe('');
   expect(usePinStore.getState().pinnedIds).toEqual([]);
   expect(useChatMessagesStore.getState().messagesByRoom).toEqual({});
   expect(queryClient.getQueryData(['parts', 'my'])).toBeUndefined();

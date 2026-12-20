@@ -31,14 +31,15 @@ describe('PartStep1Category', () => {
 
     await fireEvent.press(screen.getByTestId('part-listing-type-select'))
 
-    const saleOption = screen.getByTestId('listing-type-SPARE_PART_SALE')
-    const wantedOption = screen.getByTestId('listing-type-SPARE_PART_WANTED')
+    const saleOption = screen.getByTestId('listing-type-SALE')
+    const wantedOption = screen.getByTestId('listing-type-WANTED')
+    expect(screen.queryByTestId('listing-type-RENTAL')).toBeNull()
 
     expect(saleOption).toBeTruthy()
     expect(wantedOption).toBeTruthy()
 
     await fireEvent.press(saleOption)
-    expect(mockOnUpdateField).toHaveBeenCalledWith('listingType', 'SPARE_PART_SALE')
+    expect(mockOnUpdateField).toHaveBeenCalledWith('dealType', 'SALE')
   })
 
   it('renders categories dropdown and updates store on select', async () => {
@@ -79,7 +80,7 @@ describe('PartStep1Category', () => {
     const propsWithError = {
       ...defaultProps,
       errors: {
-        listingType: 'اختر نوع الإعلان',
+        dealType: 'اختر نوع الإعلان',
         partCategory: 'اختر فئة القطعة',
       },
     }

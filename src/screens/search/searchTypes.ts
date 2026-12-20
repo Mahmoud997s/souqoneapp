@@ -1,4 +1,5 @@
 import React from 'react'
+import type { Href } from 'expo-router'
 import type { Ionicons } from '@expo/vector-icons'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
@@ -41,9 +42,9 @@ export interface SearchTypeConfig {
   mapHit: (item: SearchHit) => SearchHit
   /** Mirrors backend FILTER_SUPPORT for this index. */
   supportsCondition: boolean
-  supportsListingType: boolean
+  supportsDealType: boolean
   renderCard: (props: SearchCardRenderProps) => React.ReactElement
-  detailRoute: (id: string) => string
+  detailRoute: (id: string) => Href
 }
 
 /**
@@ -58,7 +59,7 @@ export const SEARCH_TYPES = {
     aliases: ['car', 'cars', 'listing', 'listings'],
     mapHit: mapListingToCard,
     supportsCondition: true,
-    supportsListingType: true,
+    supportsDealType: true,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(CarCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/cars/${id}`,
@@ -70,7 +71,7 @@ export const SEARCH_TYPES = {
     aliases: ['part', 'parts', 'spare_part'],
     mapHit: mapPartToCard,
     supportsCondition: true,
-    supportsListingType: false,
+    supportsDealType: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(PartCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/parts/${id}`,
@@ -82,7 +83,7 @@ export const SEARCH_TYPES = {
     aliases: ['bus', 'buses', 'bus_listing'],
     mapHit: mapBusToCard,
     supportsCondition: false,
-    supportsListingType: false,
+    supportsDealType: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(BusCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/buses/${id}`,
@@ -94,7 +95,7 @@ export const SEARCH_TYPES = {
     aliases: ['equipment', 'equipment_listing'],
     mapHit: mapEquipmentToCard,
     supportsCondition: true,
-    supportsListingType: true,
+    supportsDealType: true,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(EquipCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/equipment/${id}`,
@@ -106,7 +107,7 @@ export const SEARCH_TYPES = {
     aliases: ['service', 'services', 'car_service'],
     mapHit: mapServiceToCard,
     supportsCondition: false,
-    supportsListingType: false,
+    supportsDealType: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(ServiceCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/services/${id}`,
@@ -118,7 +119,7 @@ export const SEARCH_TYPES = {
     aliases: ['operator', 'operators'],
     mapHit: mapOperatorToCard,
     supportsCondition: false,
-    supportsListingType: false,
+    supportsDealType: false,
     renderCard: ({ item, onPress }) =>
       React.createElement(OperatorCard, { item, onPress, fullWidth: true }),
     detailRoute: (id) => `/equipment/operators/${id}`,
@@ -143,12 +144,12 @@ export function entityTypeForTab(tabId: SearchTabId): SearchEntityType | undefin
 }
 
 /** True when the given tab supports the filter (mirrors backend FILTER_SUPPORT; «الكل» supports both). */
-export function supportsSearchFilter(tabId: SearchTabId, filter: 'condition' | 'listingType'): boolean {
+export function supportsSearchFilter(tabId: SearchTabId, filter: 'condition' | 'dealType'): boolean {
   const entityType = entityTypeForTab(tabId)
   if (!entityType) return true
   return filter === 'condition'
     ? SEARCH_TYPES[entityType].supportsCondition
-    : SEARCH_TYPES[entityType].supportsListingType
+    : SEARCH_TYPES[entityType].supportsDealType
 }
 
 /**

@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useOwnerActions, isOptimisticLockError } from './useOwnerActions'
 import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
 import { useAuthStore } from '../../store/authStore'
+import { makeAuthUser } from '../../__tests__/helpers/typedFixtures'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mocks
@@ -35,7 +36,7 @@ jest.mock('./useChangeCarListingStatus', () => ({
 // isOptimisticLockError comes from useUpdateCarListing — keep real implementation
 jest.mock('./useUpdateCarListing', () => ({
   isOptimisticLockError: (error: unknown) =>
-    (error as any)?.response?.status === 409,
+    jest.requireActual<typeof import('../../utils/apiError')>('../../utils/apiError').getApiErrorStatus(error) === 409,
   useUpdateCarListing: jest.fn(),
 }))
 
@@ -54,13 +55,13 @@ function createTestQueryClient() {
 
 /** Minimal CarDetailViewModel factory — only the fields useOwnerActions reads */
 function makeVm(
-  overrides: Partial<Pick<CarDetailViewModel, 'status' | 'listingType' | 'id' | 'version' | 'viewCount'>>
+  overrides: Partial<Pick<CarDetailViewModel, 'status' | 'dealType' | 'id' | 'version' | 'viewCount'>>
 ): CarDetailViewModel {
   return {
     id: 'car-test-001',
     version: 1,
     status: 'ACTIVE',
-    listingType: 'SALE',
+    dealType: 'SALE',
     viewCount: 42,
     // Required by CarDetailViewModel but unused by the hook
     title: 'Test Car',
@@ -73,7 +74,7 @@ function makeVm(
       currency: 'ر.ع',
       fullPriceLabel: '1,000 ر.ع',
       isNegotiable: false,
-      listingType: 'SALE',
+      dealType: 'SALE',
     },
     images: [],
     location: { fullLocationText: 'مسقط', hasCoordinates: false },
@@ -135,23 +136,23 @@ const ids = (result: ReturnType<typeof useOwnerActions>) =>
 describe('useOwnerActions — D-19 action matrix', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as any })
+    useAuthStore.setState({ user: makeAuthUser({ id: 's1', phone: '+96891234567' }) })
   })
 
   it('ACTIVE + SALE → edit, markSold, archive, delete', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'SALE' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'SALE' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     expect(ids(hook.current)).toEqual(['edit', 'markSold', 'archive', 'delete'])
   })
 
   it('ACTIVE + RENTAL → edit, pause, delete', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'RENTAL' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'RENTAL' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     expect(ids(hook.current)).toEqual(['edit', 'pause', 'delete'])
   })
 
   it('ACTIVE + WANTED → edit, stopSearch, delete', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'WANTED' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'WANTED' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     expect(ids(hook.current)).toEqual(['edit', 'stopSearch', 'delete'])
   })
@@ -193,21 +194,21 @@ describe('useOwnerActions — D-19 action matrix', () => {
 
 describe('useOwnerActions — action labels', () => {
   it('ACTIVE SALE markSold has correct Arabic label', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'SALE' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'SALE' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     const markSold = hook.current.actions.find((a) => a.id === 'markSold')!
     expect(markSold.label).toBe('تعليم كمباع')
   })
 
   it('ACTIVE RENTAL pause has label "إيقاف مؤقت"', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'RENTAL' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'RENTAL' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     const pause = hook.current.actions.find((a) => a.id === 'pause')!
     expect(pause.label).toBe('إيقاف مؤقت')
   })
 
   it('ACTIVE WANTED stopSearch has label "إيقاف البحث"', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'WANTED' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'WANTED' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     const stop = hook.current.actions.find((a) => a.id === 'stopSearch')!
     expect(stop.label).toBe('إيقاف البحث')
@@ -221,7 +222,7 @@ describe('useOwnerActions — action labels', () => {
   })
 
   it('delete action uses exact confirm wording from useMyListingsScreen', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'SALE' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'SALE' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     const del = hook.current.actions.find((a) => a.id === 'delete')!
     expect(del.confirmTitle).toBe('حذف الإعلان')
@@ -236,14 +237,14 @@ describe('useOwnerActions — action labels', () => {
 
 describe('useOwnerActions — requiresConfirm', () => {
   it('edit does NOT require confirm', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'SALE' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'SALE' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     const edit = hook.current.actions.find((a) => a.id === 'edit')!
     expect(edit.requiresConfirm).toBe(false)
   })
 
   it('markSold requires confirm and message mentions irreversibility', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'SALE' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'SALE' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     const markSold = hook.current.actions.find((a) => a.id === 'markSold')!
     expect(markSold.requiresConfirm).toBe(true)
@@ -251,7 +252,7 @@ describe('useOwnerActions — requiresConfirm', () => {
   })
 
   it('delete requires confirm', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'SALE' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'SALE' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     const del = hook.current.actions.find((a) => a.id === 'delete')!
     expect(del.requiresConfirm).toBe(true)
@@ -270,7 +271,7 @@ describe('useOwnerActions — run() dispatch', () => {
   })
 
   it('run("edit") is a no-op and does not call any mutation', async () => {
-    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', listingType: 'SALE' }))
+    const hook = renderOwnerActions(makeVm({ status: 'ACTIVE', dealType: 'SALE' }))
     await waitFor(() => expect(hook.current).toBeDefined())
     await act(async () => { await hook.current.run('edit') })
     expect(mockDeleteMutateAsync).not.toHaveBeenCalled()
@@ -288,7 +289,7 @@ describe('useOwnerActions — run() dispatch', () => {
   })
 
   it('run("markSold") calls useChangeCarListingStatus with action "mark-sold" and vm.version', async () => {
-    const vm = makeVm({ id: 'car-xyz', version: 5, status: 'ACTIVE', listingType: 'SALE' })
+    const vm = makeVm({ id: 'car-xyz', version: 5, status: 'ACTIVE', dealType: 'SALE' })
     const hook = renderOwnerActions(vm)
     await waitFor(() => expect(hook.current).toBeDefined())
     await act(async () => { await hook.current.run('markSold') })
@@ -302,7 +303,7 @@ describe('useOwnerActions — run() dispatch', () => {
   })
 
   it('run("pause") calls useChangeCarListingStatus with action "archive"', async () => {
-    const vm = makeVm({ id: 'car-r1', version: 2, status: 'ACTIVE', listingType: 'RENTAL' })
+    const vm = makeVm({ id: 'car-r1', version: 2, status: 'ACTIVE', dealType: 'RENTAL' })
     const hook = renderOwnerActions(vm)
     await waitFor(() => expect(hook.current).toBeDefined())
     await act(async () => { await hook.current.run('pause') })
@@ -314,7 +315,7 @@ describe('useOwnerActions — run() dispatch', () => {
   })
 
   it('run("stopSearch") calls useChangeCarListingStatus with action "archive"', async () => {
-    const vm = makeVm({ id: 'car-w1', version: 1, status: 'ACTIVE', listingType: 'WANTED' })
+    const vm = makeVm({ id: 'car-w1', version: 1, status: 'ACTIVE', dealType: 'WANTED' })
     const hook = renderOwnerActions(vm)
     await waitFor(() => expect(hook.current).toBeDefined())
     await act(async () => { await hook.current.run('stopSearch') })
@@ -357,7 +358,7 @@ describe('useOwnerActions — run() dispatch', () => {
 describe('useOwnerActions — 409 conflict surfacing', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useAuthStore.setState({ user: { id: 's1', phone: '+96891234567' } as any })
+    useAuthStore.setState({ user: makeAuthUser({ id: 's1', phone: '+96891234567' }) })
   })
 
   it('re-throws 409 error from status mutation without swallowing it', async () => {
@@ -385,7 +386,7 @@ describe('useOwnerActions — 409 conflict surfacing', () => {
     const conflict409 = { response: { status: 409 } }
     mockDeleteMutateAsync.mockRejectedValueOnce(conflict409)
 
-    const vm = makeVm({ status: 'ACTIVE', listingType: 'SALE' })
+    const vm = makeVm({ status: 'ACTIVE', dealType: 'SALE' })
     const hook = renderOwnerActions(vm)
     await waitFor(() => expect(hook.current).toBeDefined())
 
@@ -405,7 +406,7 @@ describe('useOwnerActions — 409 conflict surfacing', () => {
     const serverError = { response: { status: 500 } }
     mockStatusMutateAsync.mockRejectedValueOnce(serverError)
 
-    const vm = makeVm({ status: 'ACTIVE', listingType: 'SALE' })
+    const vm = makeVm({ status: 'ACTIVE', dealType: 'SALE' })
     const hook = renderOwnerActions(vm)
     await waitFor(() => expect(hook.current).toBeDefined())
 

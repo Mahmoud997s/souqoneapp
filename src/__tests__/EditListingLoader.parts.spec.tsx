@@ -9,7 +9,6 @@ import { usePartWizardStore } from '../store/partWizardStore'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { useServiceWizardStore } from '../store/serviceWizardStore'
-import { usePostStore } from '../store/postStore'
 import { router, useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../src/api/parts')
@@ -42,7 +41,6 @@ describe('EditListingLoader Parts & Multi-Vertical Dispatcher', () => {
     useCarWizardStore.getState().resetForm()
     useBusWizardStore.getState().reset()
     useServiceWizardStore.getState().reset()
-    usePostStore.getState().reset()
   })
 
   it('intercepts type="parts", populates partWizardStore, and redirects to /parts/new', async () => {
@@ -95,7 +93,7 @@ describe('EditListingLoader Parts & Multi-Vertical Dispatcher', () => {
     await render(<EditListingLoader />)
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/buses/edit/bus-101')
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-101' } })
     })
   })
 

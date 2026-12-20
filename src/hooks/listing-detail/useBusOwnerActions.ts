@@ -36,28 +36,29 @@ export function isOptimisticLockError(error: unknown): boolean {
  *
  * Implements the status-action matrix for bus listings via buildBusOwnerActions:
  *
- * | Status    | busListingType                     | Available actions                     |
+ * | Status    | dealType / hasContract             | Available actions                     |
  * |-----------|------------------------------------|---------------------------------------|
- * | ACTIVE    | BUS_SALE / BUS_SALE_WITH_CONTRACT  | edit · markSold · archive · delete    |
- * | ACTIVE    | BUS_RENT                           | edit · markRented · pause · delete    |
+ * | ACTIVE    | SALE (with/without contract)       | edit · markSold · archive · delete    |
+ * | ACTIVE    | RENTAL                             | edit · markRented · pause · delete    |
  * | ARCHIVED  | any                                | edit · restore · delete               |
  * | DRAFT     | any                                | edit · submit · delete                |
  * | RENTED    | any                                | edit · restore · delete               |
  * | SOLD      | any                                | delete only                           |
  * | SUSPENDED | any                                | delete only                           |
  */
-export function useBusOwnerActions(vm: BusDetailViewModel): UseBusOwnerActionsResult {
+export function useBusOwnerActions(vm: BusDetailViewModel | null | undefined): UseBusOwnerActionsResult {
   const queryClient = useQueryClient()
   const [busyAction, setBusyAction] = useState<OwnerBusyAction>(null)
   const pendingRef = useRef<OwnerBusyAction>(null)
   const busy = busyAction !== null
 
   const actions = useMemo<OwnerAction[]>(
-    () => buildBusOwnerActions(vm.status, vm.busListingType),
-    [vm.status, vm.busListingType]
+    () => (vm ? buildBusOwnerActions(vm.status, vm.dealType) : []),
+    [vm]
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {
+    if (!vm) return
     if (id === 'edit') return
     if (pendingRef.current !== null) return
 
@@ -109,6 +110,6 @@ export function useBusOwnerActions(vm: BusDetailViewModel): UseBusOwnerActionsRe
     run,
     busy,
     busyAction,
-    viewCount: vm.viewCount ?? 0,
+    viewCount: vm?.viewCount ?? 0,
   }
 }

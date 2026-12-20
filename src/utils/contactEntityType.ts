@@ -38,7 +38,7 @@ export function resolveContactEntityType(
   item?: Partial<UnifiedCardItem> | any
 ): ContactEntityType {
   const rawCat = (category || item?.category || '').trim().toLowerCase()
-  const rawListingType = (item?.listingType || item?.type || item?.raw?.listingType || '').trim().toUpperCase()
+  const rawListingType = (item?.entityKind || item?.listingType || item?.type || item?.raw?.listingType || '').trim().toUpperCase()
 
   // 1. Specific shape checks based on fields / categories
   // Operators

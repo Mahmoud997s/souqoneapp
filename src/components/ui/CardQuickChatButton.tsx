@@ -12,7 +12,7 @@ import { Colors } from '../../constants/colors'
 import { useStartChat } from '../../hooks/useStartChat'
 import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
 import type { ContactEntityType } from '../../hooks/listing-detail/useListingContact'
-import { detailRoute } from '../../navigation/listingRoutes'
+import { detailRoute, hrefToPath } from '../../navigation/listingRoutes'
 import { CardMintShine } from './CardMintShine'
 import { useCardPressFeedback } from './cardPressFeedback'
 import { CardSystem } from '../../constants/cardSystem'
@@ -43,7 +43,7 @@ export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButto
     (e?: GestureResponderEvent) => {
       e?.stopPropagation?.()
       if (busyRef.current) return
-      requireAuth(String(detailRoute(entityType, entityId)), () => {
+      requireAuth(hrefToPath(detailRoute(entityType, entityId)), () => {
         busyRef.current = true
         setBusy(true)
         void startChat().finally(() => {

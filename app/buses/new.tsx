@@ -44,6 +44,7 @@ import { buildBusPayload } from '../../src/utils/busPayload'
 import { logWarn } from '../../src/utils/safeLog'
 import { reconcileEditSectionImages } from '../../src/utils/reconcileEditSectionImages'
 import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
+import { appendFilePart } from '../../src/utils/upload/appendFilePart'
 import {
   IMAGE_UPLOAD_CONCURRENCY,
   prepareImageForUpload,
@@ -60,6 +61,7 @@ import { BusStep5Location } from '../../src/components/buses/wizard/BusStep5Loca
 import { BusStep6Review } from '../../src/components/buses/wizard/BusStep6Review'
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
+import { getApiErrorStatus } from '../../src/utils/apiError'
 
 const TOTAL_STEPS = 6
 
@@ -257,10 +259,9 @@ export default function NewBusListingScreen() {
             }
 
             const uploadData = new FormData()
-            uploadData.append('file', filePayload as unknown as Blob)
+            appendFilePart(uploadData, 'file', filePayload)
             const res = await uploadsApi.single(uploadData)
-            const resData = res.data as { url?: string; path?: string } | undefined
-            const url = resData?.url ?? resData?.path ?? (res as { url?: string }).url ?? null
+            const url = res.data?.url ?? null
             completedLocal += 1
             setUploadProgress({ done: completedLocal, total: localCount })
             return { finalUrl: url, isNew: Boolean(url) }
@@ -277,8 +278,7 @@ export default function NewBusListingScreen() {
     } catch (uploadErr: unknown) {
       logWarn('BusesNew:UploadImages', uploadErr)
       submitLockRef.current = false
-      const errStatus = (uploadErr as { response?: { status?: number } })?.response?.status
-      if (errStatus === 429) {
+      if (getApiErrorStatus(uploadErr) === 429) {
         toastService.show({ kind: 'error', title: getPublishRateLimitErrorMessage(uploadErr) })
       } else {
         showPublishErrorDialog({
@@ -296,7 +296,7 @@ export default function NewBusListingScreen() {
     }
 
     // 3. Prepare payload matching backend CreateBusListingDto
-    const payload = buildBusPayload(data)
+    const payload = editMode && editListingId ? buildBusPayload(data) : buildBusPayload(data, finalImageUrls)
 
     // 4. Submit Mutation (Update or Create)
     if (editMode && editListingId) {
@@ -362,32 +362,19 @@ export default function NewBusListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: async (res: any) => {
+        onSuccess: (res) => {
           submitLockRef.current = false
-          const rawId = res?.data?.id ?? res?.id
-          const targetId = rawId ? String(rawId) : ''
-          let imagesSuccess = true
-          if (targetId && newImageUrls.length > 0) {
-            try {
-              await busesApi.addImages(targetId, newImageUrls)
-            } catch (imgErr) {
-              imagesSuccess = false
-              logWarn('BusesNew:AddImages', imgErr)
-            }
-          }
+          const targetId = res.data?.id ? String(res.data.id) : ''
 
           // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
           rememberOwnNewListing('BUS', res, useAuthStore.getState().user?.id, {
-            images: imagesSuccess ? newImageUrls : [],
+            images: finalImageUrls,
           })
           void invalidateBusListingQueries(queryClient, targetId || undefined)
           reset()
           setPublishSuccess({
             busId: targetId,
             isEdit: false,
-            subtitle: imagesSuccess
-              ? undefined
-              : 'تم نشر الحافلة ولكن تعذر ربط بعض الصور، يمكنك تعديل الإعلان وإعادة رفعها.',
           })
           toastService.show({ kind: 'success', title: 'تم نشر إعلانك' })
         },

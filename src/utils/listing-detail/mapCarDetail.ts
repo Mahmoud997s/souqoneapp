@@ -1,3 +1,4 @@
+import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import { CarDetailApi, CarDetailApiImage, CarDetailApiSeller } from '../../types/carDetailApi.types'
 import { carFieldRegistry, FieldDef } from '../../config/listing-detail/carFieldRegistry'
 import {
@@ -83,7 +84,7 @@ function mapSeller(seller: CarDetailApiSeller): SellerView {
  */
 function mapPrice(raw: CarDetailApi): PriceView {
   const currency = currencySymbol(raw.currency)
-  const listingType = raw.listingType || 'SALE'
+  const dealType = raw.dealType
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
   let amount = parseDecimal(raw.price) ?? 0
@@ -111,8 +112,8 @@ function mapPrice(raw: CarDetailApi): PriceView {
 
   let fullPriceLabel = formatPriceAmount(amount, currency)
 
-  if (listingType === 'RENTAL') {
-    caption = 'للإيجار'
+  if (dealType === 'RENTAL') {
+    caption = DEAL_TYPE_LABELS.RENTAL
     if (dailyRate) {
       amount = dailyRate.amount
       fullPriceLabel = dailyRate.label
@@ -120,7 +121,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
       amount = monthlyRate.amount
       fullPriceLabel = monthlyRate.label
     }
-  } else if (listingType === 'WANTED') {
+  } else if (dealType === 'WANTED') {
     caption = 'الميزانية المتوقعة'
   }
 
@@ -134,7 +135,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
     currency,
     fullPriceLabel,
     isNegotiable,
-    listingType,
+    dealType,
     caption,
     dailyRate,
     monthlyRate,
@@ -146,7 +147,7 @@ function mapPrice(raw: CarDetailApi): PriceView {
  */
 function mapRentalTerms(raw: CarDetailApi, currency: string): RentalTermsView | undefined {
   const isRental =
-    raw.listingType === 'RENTAL' ||
+    raw.dealType === 'RENTAL' ||
     parseDecimal(raw.dailyPrice) !== undefined ||
     parseDecimal(raw.monthlyPrice) !== undefined
 
@@ -271,7 +272,7 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
     status: raw.status,
     title: raw.title || '',
     description: raw.description || '',
-    listingType: raw.listingType || 'SALE',
+    dealType: raw.dealType,
     condition: raw.condition || undefined,
     conditionLabel,
     price,

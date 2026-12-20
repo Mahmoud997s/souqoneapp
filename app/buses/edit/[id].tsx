@@ -4,14 +4,16 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { busesApi } from '../../../src/api/buses'
 import { DetailStates, type DetailStateKind } from '../../../src/components/listing-detail/DetailStates'
 import { Colors } from '../../../src/constants/colors'
-import { useBusWizardStore } from '../../../src/store/busWizardStore'
+import { BUS_WIZARD_IMAGES_STEP, useBusWizardStore } from '../../../src/store/busWizardStore'
 import { busListingToFormData } from '../../../src/utils/listing-detail/busListingToFormData'
+import { parseEditStartStep } from '../../../src/navigation/listingRoutes'
 import { getDetailErrorKind } from '../../../src/utils/listing-detail/getDetailErrorKind'
 
 const RETRYABLE_STATE_KINDS = new Set<DetailStateKind>(['offline', 'timeout', 'serverError'])
 
 export default function EditBusScreen() {
-  const { id } = useLocalSearchParams<{ id?: string | string[] }>()
+  const { id, step } = useLocalSearchParams<{ id?: string | string[]; step?: string | string[] }>()
+  const startAt = parseEditStartStep(step)
   const busId = useMemo(() => {
     const rawId = Array.isArray(id) ? id[0] : id
     return typeof rawId === 'string' ? rawId.trim() : ''
@@ -74,13 +76,16 @@ export default function EditBusScreen() {
       useBusWizardStore
         .getState()
         .setEditMode(String(listing.id), formData, (listing as any).version)
+      if (startAt === 'images') {
+        useBusWizardStore.getState().setStep(BUS_WIZARD_IMAGES_STEP)
+      }
       router.replace('/buses/new' as any)
     } catch (err) {
       if (!isMountedRef.current || requestIdRef.current !== reqId) return
       setError(err ?? new Error('FETCH_ERROR'))
       setLoading(false)
     }
-  }, [busId])
+  }, [busId, startAt])
 
   useEffect(() => {
     void load()

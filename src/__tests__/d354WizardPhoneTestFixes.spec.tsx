@@ -82,7 +82,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     const { getByTestId, getByText } = await render(
       <BusStep3Details
         data={{
-          busListingType: 'BUS_SALE',
+          dealType: 'SALE',
           busType: 'LARGE_BUS',
           make: '',
           model: '',
@@ -261,7 +261,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     const eqView = await render(
       <EquipmentStep5Review
         formData={{
-          listingType: 'EQUIPMENT_SALE',
+          dealType: 'SALE',
           equipmentType: 'EXCAVATOR',
           title: 'حفار',
           description: 'وصف',
@@ -300,8 +300,11 @@ describe('D-354: Wizard phone-test fixes', () => {
     expect(eqSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(eqSrc).not.toMatch(/getMutationErrorMessage/)
 
+    // Parts uploads images before POST /parts (G21), like buses: an upload failure shows the
+    // rate-limit toast on 429 or the publish error dialog, so both are used on purpose now.
     const partsSrc = fs.readFileSync(path.join(ROOT, 'app/parts/new.tsx'), 'utf8')
-    expect(partsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
-    expect(partsSrc).not.toMatch(/showPublishErrorDialog/)
+    expect(partsSrc).not.toMatch(/getMutationErrorMessage/)
+    expect(partsSrc).toMatch(/getApiErrorStatus\(uploadErr\) === 429/)
+    expect(busesSrc).toMatch(/getPublishRateLimitErrorMessage\(uploadErr\)/)
   })
 })

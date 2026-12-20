@@ -102,7 +102,7 @@ const defaultPrice: PriceView = {
   currency: 'ر.ع',
   fullPriceLabel: '20,000 ر.ع',
   isNegotiable: false,
-  listingType: 'BUS_SALE_WITH_CONTRACT',
+  dealType: 'SALE',
 }
 
 const visibleContract: BusContractView = {
@@ -123,7 +123,7 @@ describe('Phase 6 Chat Type Safety & Bus Accordion Accessibility (D-289)', () =>
         <BusContractSection
           contract={visibleContract}
           price={defaultPrice}
-          busListingType="BUS_SALE_WITH_CONTRACT"
+          dealType="SALE"
           onRequireLogin={onRequireLogin}
           now={new Date('2026-10-20T00:00:00.000Z')}
         />

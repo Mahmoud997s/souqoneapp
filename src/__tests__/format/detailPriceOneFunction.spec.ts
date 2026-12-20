@@ -5,6 +5,7 @@ import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailVi
 import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
 import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
 import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
+import { makeCarDetail, makeBusDetail, makeEquipmentDetail } from '../helpers/typedFixtures'
 
 /**
  * Cleanup plan F2b (detail pages): every detail page writes its price with the one card price
@@ -60,13 +61,13 @@ describe('detail pages use the one price function (F2b)', () => {
   })
 
   it('car, bus and equipment pages keep their price text for a USD listing', () => {
-    const car = mapCarDetail({ id: 'c1', title: 'x', price: 9000, currency: 'USD', listingType: 'SALE', seller: { id: 'u1' } } as never)
+    const car = mapCarDetail(makeCarDetail({ id: 'c1', title: 'x', price: 9000, currency: 'USD', dealType: 'SALE', seller: { id: 'u1', username: 's1', createdAt: '2026-01-01T00:00:00Z' } }))
     expect(car.price.fullPriceLabel).toBe('9,000 $')
 
-    const bus = mapBusDetail({ id: 'b1', title: 'x', price: 12000.5, currency: 'USD', busListingType: 'BUS_SALE' } as never, { isAuthenticated: false, now: new Date('2026-12-11T00:00:00Z') })
+    const bus = mapBusDetail(makeBusDetail({ id: 'b1', title: 'x', price: 12000.5, currency: 'USD', dealType: 'SALE' }), { isAuthenticated: false, now: new Date('2026-12-11T00:00:00Z') })
     expect(bus.price.fullPriceLabel).toBe('12,000.5 $')
 
-    const equipment = mapEquipmentDetail({ id: 'e1', title: 'x', price: 700, currency: 'OMR', listingType: 'EQUIPMENT_SALE' } as never)
+    const equipment = mapEquipmentDetail(makeEquipmentDetail({ id: 'e1', title: 'x', price: 700, currency: 'OMR', dealType: 'SALE' }))
     expect(equipment.price.fullPriceLabel).toBe('700 ر.ع')
   })
 })

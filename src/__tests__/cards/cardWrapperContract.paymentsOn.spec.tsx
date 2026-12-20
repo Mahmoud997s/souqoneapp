@@ -7,6 +7,7 @@
  */
 import React from 'react'
 import { capture, img, noop } from '../helpers/cardContractCapture'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
@@ -25,43 +26,43 @@ const base = { onPress: noop, fullWidth: true }
 
 describe('card wrapper → ListingCardBase contract with payments enabled (frozen)', () => {
   it('CarCard premium', async () => {
-    const item = {
-      id: 'c1', title: 'مميزة', price: 8000, currency: 'OMR', listingType: 'SALE', condition: 'NEW',
+    const item = makeUnifiedCardItem({
+      id: 'c1', title: 'مميزة', price: 8000, currency: 'OMR', dealType: 'SALE', condition: 'NEW',
       isPremium: true, images: img(1), make: 'Lexus', model: 'ES', year: 2024,
       raw: { make: 'Lexus', model: 'ES', year: 2024 },
-    }
-    expect(await capture(<CarCard {...base} item={item as never} />)).toMatchSnapshot()
+    })
+    expect(await capture(<CarCard {...base} item={item} />)).toMatchSnapshot()
   })
 
   it('BusCard premium', async () => {
-    const item = {
-      id: 'b1', title: 'مميزة', price: 22000, currency: 'OMR', listingType: 'BUS_SALE', isPremium: true,
+    const item = makeUnifiedCardItem({
+      id: 'b1', title: 'مميزة', price: 22000, currency: 'OMR', dealType: 'SALE', isPremium: true,
       images: img(1), make: 'Toyota', capacity: 30, raw: { make: 'Toyota', capacity: 30 },
-    }
-    expect(await capture(<BusCard {...base} item={item as never} />)).toMatchSnapshot()
+    })
+    expect(await capture(<BusCard {...base} item={item} />)).toMatchSnapshot()
   })
 
   it('EquipCard premium', async () => {
-    const item = {
-      id: 'e1', title: 'مميزة', price: 18000, currency: 'OMR', listingType: 'EQUIPMENT_SALE', isPremium: true,
+    const item = makeUnifiedCardItem({
+      id: 'e1', title: 'مميزة', price: 18000, currency: 'OMR', dealType: 'SALE', isPremium: true,
       images: img(1), make: 'Caterpillar', raw: { make: 'Caterpillar' },
-    }
-    expect(await capture(<EquipCard {...base} item={item as never} />)).toMatchSnapshot()
+    })
+    expect(await capture(<EquipCard {...base} item={item} />)).toMatchSnapshot()
   })
 
   it('PartCard premium', async () => {
-    const item = {
+    const item = makeUnifiedCardItem({
       id: 'p1', title: 'مميزة', price: 50, currency: 'OMR', isPremium: true, images: img(1),
       partCategory: 'BRAKES', condition: 'NEW', raw: { partCategory: 'BRAKES', condition: 'NEW' },
-    }
-    expect(await capture(<PartCard {...base} item={item as never} />)).toMatchSnapshot()
+    })
+    expect(await capture(<PartCard {...base} item={item} />)).toMatchSnapshot()
   })
 
   it('PartCard premium with originality badge (no condition)', async () => {
-    const item = {
+    const item = makeUnifiedCardItem({
       id: 'p2', title: 'مميزة', price: 50, currency: 'OMR', isPremium: true, images: img(1),
       partCategory: 'BODY', isOriginal: false, raw: { partCategory: 'BODY', isOriginal: false },
-    }
-    expect(await capture(<PartCard {...base} item={item as never} />)).toMatchSnapshot()
+    })
+    expect(await capture(<PartCard {...base} item={item} />)).toMatchSnapshot()
   })
 })

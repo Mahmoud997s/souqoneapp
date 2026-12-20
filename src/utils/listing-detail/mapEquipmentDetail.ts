@@ -16,10 +16,11 @@ import type {
   SpecItemView,
   SpecSectionView,
 } from '../../types/listingDetail.types'
+import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import {
   EQUIPMENT_CATEGORIES,
   EQUIPMENT_CONDITIONS,
-  LISTING_TYPES,
+  EQUIPMENT_DEAL_TYPES,
   POPULAR_EQUIPMENT_FEATURES,
   RENTAL_DURATIONS,
 } from '../../constants/equipment'
@@ -141,8 +142,8 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
     }
   }
 
-  if (raw.listingType === 'EQUIPMENT_RENT') {
-    caption = 'للإيجار'
+  if (raw.dealType === 'RENTAL') {
+    caption = DEAL_TYPE_LABELS.RENTAL
     if (dailyRate) {
       amount = dailyRate.amount
       fullPriceLabel = dailyRate.label
@@ -152,13 +153,13 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
     } else {
       fullPriceLabel = PRICE_ON_REQUEST
     }
-  } else if (raw.listingType === 'EQUIPMENT_WANTED') {
+  } else if (raw.dealType === 'WANTED') {
     caption = 'مطلوب معدة'
     amount = 0
     fullPriceLabel = 'طلب استئجار / شراء'
   } else {
-    // EQUIPMENT_SALE or default
-    caption = 'للبيع'
+    // SALE or default
+    caption = DEAL_TYPE_LABELS.SALE
     const parsedPrice = parseDecimal(raw.price)
     if (parsedPrice !== undefined && parsedPrice > 0) {
       amount = parsedPrice
@@ -175,7 +176,7 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
     currency,
     fullPriceLabel,
     isNegotiable,
-    listingType: raw.listingType,
+    dealType: raw.dealType,
     caption,
     dailyRate,
     monthlyRate,
@@ -183,10 +184,10 @@ function mapPrice(raw: EquipmentDetailApi): PriceView {
 }
 
 /**
- * Maps rental view details for EQUIPMENT_RENT.
+ * Maps rental view details for RENTAL.
  */
 function mapRental(raw: EquipmentDetailApi): EquipmentRentalView | null {
-  if (raw.listingType !== 'EQUIPMENT_RENT') {
+  if (raw.dealType !== 'RENTAL') {
     return null
   }
 
@@ -205,10 +206,10 @@ function mapRental(raw: EquipmentDetailApi): EquipmentRentalView | null {
 }
 
 /**
- * Maps wanted view details for EQUIPMENT_WANTED.
+ * Maps wanted view details for WANTED.
  */
 function mapWanted(raw: EquipmentDetailApi): EquipmentWantedView | null {
-  if (raw.listingType !== 'EQUIPMENT_WANTED') {
+  if (raw.dealType !== 'WANTED') {
     return null
   }
 
@@ -250,7 +251,7 @@ function mapWanted(raw: EquipmentDetailApi): EquipmentWantedView | null {
  * Maps operator badge (Rent only).
  */
 function mapOperatorBadge(raw: EquipmentDetailApi): EquipmentOperatorBadge | null {
-  if (raw.listingType !== 'EQUIPMENT_RENT') {
+  if (raw.dealType !== 'RENTAL') {
     return null
   }
 
@@ -276,8 +277,8 @@ export function mapEquipmentDetail(
 
   const equipmentTypeLabel =
     translateFromConstants(EQUIPMENT_CATEGORIES, api.equipmentType) ?? api.equipmentType
-  const listingTypeLabel =
-    translateFromConstants(LISTING_TYPES, api.listingType) ?? api.listingType
+  const dealTypeLabel =
+    translateFromConstants(EQUIPMENT_DEAL_TYPES, api.dealType) ?? api.dealType
   const conditionLabel = translateFromConstants(EQUIPMENT_CONDITIONS, api.condition)
 
   const hoursUsed =
@@ -338,8 +339,8 @@ export function mapEquipmentDetail(
 
   // Basic specs
   const basicItems: SpecItemView[] = []
-  if (listingTypeLabel) {
-    basicItems.push({ key: 'listingType', label: 'نوع الإعلان', value: listingTypeLabel })
+  if (dealTypeLabel) {
+    basicItems.push({ key: 'dealType', label: 'نوع الإعلان', value: dealTypeLabel })
   }
   if (equipmentTypeLabel) {
     basicItems.push({ key: 'equipmentType', label: 'نوع المعدة', value: equipmentTypeLabel })
@@ -376,7 +377,7 @@ export function mapEquipmentDetail(
     techItems.push({ key: 'weight', label: 'الوزن', value: api.weight.trim() })
   }
   if (
-    api.listingType === 'EQUIPMENT_RENT' &&
+    api.dealType === 'RENTAL' &&
     api.withOperator !== undefined &&
     api.withOperator !== null
   ) {
@@ -433,7 +434,7 @@ export function mapEquipmentDetail(
     status: api.status,
     title: api.title || '',
     description: stripMarkdown(api.description || ''),
-    listingType: api.listingType,
+    dealType: api.dealType,
     condition: api.condition || undefined,
     conditionLabel,
     price,
@@ -444,7 +445,6 @@ export function mapEquipmentDetail(
     postedAtLabel: formatRelativeTimeAr(api.createdAt, opts?.now),
     viewCount: api.viewCount ?? 0,
 
-    equipmentListingType: api.listingType,
     equipmentType: api.equipmentType,
     equipmentTypeLabel,
     make: api.make || undefined,

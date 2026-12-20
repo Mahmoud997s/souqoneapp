@@ -97,18 +97,7 @@ import {
   EquipmentWantedCard,
 } from '../../components/equipment/detail'
 
-import type { EquipmentDetailViewModel } from '../../types/equipmentDetailViewModel.types'
-
-const DUMMY_VM: EquipmentDetailViewModel = {
-  id: '', version: 1, status: 'ACTIVE', title: '', description: '', listingType: 'SALE',
-  equipmentListingType: 'EQUIPMENT_SALE', equipmentType: 'EXCAVATOR', equipmentTypeLabel: '',
-  price: { amount: 0, formattedAmount: '0', currency: 'ر.ع', fullPriceLabel: '0 ر.ع', isNegotiable: false, listingType: 'SALE' },
-  images: [], location: { fullLocationText: '', hasCoordinates: false },
-  seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
-  whatsappEnabled: true, postedAtLabel: '', viewCount: 0, keySpecs: [], specsSections: [],
-  features: [], operatorBadge: null, rental: null, wanted: null,
-}
-
+import { getDealTypeLabel } from '../../constants/options/dealType'
 export interface EquipmentDetailScreenProps {
   id: string
 }
@@ -133,13 +122,12 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
   const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks
-  const currentVm = vm ?? DUMMY_VM
   const favoriteToggle = useFavoriteToggle('EQUIPMENT_LISTING', id, false, {
     redirectPath: `/equipment/${id}`,
   })
-  const shareListing = useShareListing(currentVm, { shareTitle: vm?.title ?? 'إعلان معدة' })
+  const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان معدة' })
   const contact = useListingContact('EQUIPMENT_LISTING', id, `/equipment/${id}`, vm?.title)
-  const ownerActions = useEquipmentOwnerActions(currentVm)
+  const ownerActions = useEquipmentOwnerActions(vm)
   const similarListings = useVerticalSimilarListings('equipment', id)
 
   // 4. UI Local State
@@ -273,14 +261,10 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
     )
   }
 
-  const isWanted = vm.equipmentListingType === 'EQUIPMENT_WANTED'
-  const isRental = vm.equipmentListingType === 'EQUIPMENT_RENT'
+  const isWanted = vm.dealType === 'WANTED'
+  const isRental = vm.dealType === 'RENTAL'
 
-  const kindLabel = isWanted
-    ? 'مطلوب معدة'
-    : isRental
-    ? 'للإيجار'
-    : 'للبيع'
+  const kindLabel = getDealTypeLabel(vm.dealType)
 
   // Safety tips resolution (WANTED visitor is supplier/seller; owner is requester/buyer)
   const tipsTitle = isWanted

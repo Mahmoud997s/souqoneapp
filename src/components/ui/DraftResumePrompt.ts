@@ -20,34 +20,6 @@ export function showDraftResumePrompt(config: {
 }
 
 /**
- * Meaningful data definition for postStore (Cars, Parts, Services, Transport, Jobs, Buses)
- * A draft is meaningful if it has more than just the category selected.
- */
-export function hasMeaningfulPostData(data: any): boolean {
-  if (!data) return false
-  
-  // Check common generic fields
-  if (data.title || data.price || data.description) {
-    return true
-  }
-
-  // Check details object for vertical-specific fields
-  const details = data.details || {}
-  if (
-    details.make || 
-    details.model || 
-    details.partCategory || 
-    details.serviceType || 
-    details.busType || 
-    details.listingType
-  ) {
-    return true
-  }
-
-  return false
-}
-
-/**
  * Meaningful data definition for carWizardStore
  * A draft is meaningful if it has more than just empty strings in its core fields.
  */

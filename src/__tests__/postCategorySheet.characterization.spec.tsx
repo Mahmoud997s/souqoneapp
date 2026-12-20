@@ -25,19 +25,12 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: 16, left: 0, right: 0 }),
 }))
 
-jest.mock('../store/postStore', () => {
-  const store = jest.fn(() => ({ set: mockStoreSet }))
-  return { usePostStore: store }
-})
-
 jest.mock('../components/ui/DraftResumePrompt', () => ({
   navigateToBusForm: jest.fn(),
   navigateToCarForm: jest.fn(),
   navigateToEquipmentForm: jest.fn(),
   navigateToPartForm: jest.fn(),
   navigateToServiceForm: jest.fn(),
-  showDraftResumePrompt: jest.fn(),
-  hasMeaningfulPostData: jest.fn(),
 }))
 
 const categoryHandlers = [

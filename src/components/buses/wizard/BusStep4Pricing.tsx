@@ -28,9 +28,9 @@ export interface BusStep4Props {
 export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) {
   const [isDatePickerVisible, setDatePickerVisible] = useState(false)
 
-  const isSale = data.busListingType === 'BUS_SALE'
-  const isRent = data.busListingType === 'BUS_RENT'
-  const isSaleWithContract = data.busListingType === 'BUS_SALE_WITH_CONTRACT'
+  const isSale = data.dealType === 'SALE' && !data.hasContract
+  const isRent = data.dealType === 'RENTAL'
+  const isSaleWithContract = data.dealType === 'SALE' && Boolean(data.hasContract)
 
   const handleDateConfirm = (date: Date) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -50,7 +50,7 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
 
   return (
     <View style={s.stepWrap}>
-      {/* ── 1. فرع البيع المباشر (BUS_SALE) ── */}
+      {/* ── 1. فرع البيع المباشر (SALE بدون عقد) ── */}
       {isSale && (
         <>
           <WizardCard
@@ -119,7 +119,7 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
         </>
       )}
 
-      {/* ── 2. فرع الإيجار (BUS_RENT) ── */}
+      {/* ── 2. فرع الإيجار (RENTAL) ── */}
       {isRent && (
         <WizardCard
           title="أسعار وخيارات الإيجار *"
@@ -174,7 +174,7 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
         </WizardCard>
       )}
 
-      {/* ── 3. فرع بيع مع عقد تشغيل (BUS_SALE_WITH_CONTRACT) ── */}
+      {/* ── 3. فرع بيع مع عقد تشغيل (SALE + hasContract) ── */}
       {isSaleWithContract && (
         <>
           <WizardCard

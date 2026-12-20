@@ -1,10 +1,10 @@
 import type { Href } from 'expo-router'
 import { resolveContactEntityType } from '../utils/contactEntityType'
 import { carListingToFormData } from '../utils/listing-detail/carListingToFormData'
-import { useCarWizardStore } from '../store/carWizardStore'
+import { CAR_WIZARD_IMAGES_STEP, useCarWizardStore } from '../store/carWizardStore'
 import {
   usePartWizardStore,
-  resolvePartListingType,
+  resolvePartDealType,
   type PartCategoryValue,
   type PartConditionValue,
   type WarrantyDurationValue,
@@ -47,36 +47,67 @@ export function normalizeListingEntityType(
   return 'LISTING'
 }
 
+export function hrefToPath(href: Href): string {
+  if (typeof href === 'string') return href
+  const rawParams = href.params ?? {}
+  const queryEntries: string[] = []
+  let path = String(href.pathname)
+  for (const [key, val] of Object.entries(rawParams)) {
+    if (val === undefined || val === null) continue
+    const token = `[${key}]`
+    if (path.includes(token)) {
+      path = path.replace(token, String(val))
+    } else {
+      queryEntries.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(val))}`)
+    }
+  }
+  return queryEntries.length > 0 ? `${path}?${queryEntries.join('&')}` : path
+}
+
 export function detailRoute(entityType: string | null | undefined, id: string): Href {
   const normalized = normalizeListingEntityType(entityType)
   switch (normalized) {
     case 'BUS_LISTING':
-      return `/buses/${id}` as Href
+      return { pathname: '/buses/[id]', params: { id } }
     case 'EQUIPMENT_LISTING':
-      return `/equipment/${id}` as Href
+      return { pathname: '/equipment/[id]', params: { id } }
     case 'OPERATOR_LISTING':
-      return `/equipment/operators/${id}` as Href
+      return { pathname: '/equipment/operators/[id]', params: { id } }
     case 'SPARE_PART':
-      return `/parts/${id}` as Href
+      return { pathname: '/parts/[id]', params: { id } }
     case 'CAR_SERVICE':
-      return `/services/${id}` as Href
+      return { pathname: '/services/[id]', params: { id } }
     case 'LISTING':
     default:
-      return `/cars/${id}` as Href
+      return { pathname: '/cars/[id]', params: { id } }
   }
 }
 
-export function editRoute(entityType: string | null | undefined, id: string): Href {
+/** Where an edit can open other than the wizard's first step. */
+export type EditStartStep = 'images'
+
+/** Reads the `step` route param of an edit loader; anything other than 'images' opens step 1. */
+export function parseEditStartStep(raw: unknown): EditStartStep | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw
+  return value === 'images' ? 'images' : undefined
+}
+
+export function editRoute(
+  entityType: string | null | undefined,
+  id: string,
+  startAt?: EditStartStep
+): Href {
   const normalized = normalizeListingEntityType(entityType)
+  const stepParam = startAt ? { step: startAt } : {}
   switch (normalized) {
     case 'LISTING':
       return '/cars/new'
     case 'BUS_LISTING':
-      return `/buses/edit/${id}` as Href
+      return { pathname: '/buses/edit/[id]', params: { id, ...stepParam } }
     case 'EQUIPMENT_LISTING':
-      return `/equipment/edit/${id}` as Href
+      return { pathname: '/equipment/edit/[id]', params: { id, ...stepParam } }
     case 'OPERATOR_LISTING':
-      return `/equipment/operators/edit/${id}` as Href
+      return { pathname: '/equipment/operators/edit/[id]', params: { id } }
     case 'SPARE_PART':
       return '/parts/new'
     case 'CAR_SERVICE':
@@ -93,7 +124,7 @@ export function postEntryRoute(): Href {
 export function loginRoute(redirect?: string): Href {
   const trimmed = redirect?.trim()
   if (trimmed && trimmed.startsWith('/') && !trimmed.startsWith('//')) {
-    return `/(auth)/login?redirect=${encodeURIComponent(trimmed)}` as Href
+    return `/(auth)/login?redirect=${encodeURIComponent(trimmed)}`
   }
   return '/(auth)/login'
 }
@@ -167,7 +198,7 @@ export interface EditableListingPayload {
   id: string
   title?: string
   description?: string | null
-  listingType?: string | null
+  dealType?: string | null
   partCategory?: PartCategoryValue | null
   condition?: string | null
   partNumber?: string | null
@@ -217,14 +248,19 @@ function mapPartCondition(condition?: string | null): PartConditionValue | null 
 
 export function startEdit(
   entityType: string | null | undefined,
-  item: EditableListingPayload | CarDetailApiInput
+  item: EditableListingPayload | CarDetailApiInput,
+  startAt?: EditStartStep
 ): Href {
   const normalized = normalizeListingEntityType(entityType, item)
 
   if (normalized === 'LISTING') {
     const carRaw = item as CarDetailApiInput
     const formData = carListingToFormData(carRaw)
-    useCarWizardStore.getState().setEditMode(carRaw.id, formData)
+    const carStore = useCarWizardStore.getState()
+    carStore.setEditMode(carRaw.id, formData)
+    if (startAt === 'images') {
+      carStore.setStep(CAR_WIZARD_IMAGES_STEP)
+    }
     return editRoute('LISTING', carRaw.id)
   }
 
@@ -232,7 +268,7 @@ export function startEdit(
 
   if (normalized === 'SPARE_PART') {
     usePartWizardStore.getState().setEditMode(raw.id, {
-      listingType: resolvePartListingType(raw.listingType ?? undefined),
+      dealType: resolvePartDealType(raw.dealType ?? undefined),
       title: raw.title ?? '',
       description: raw.description ?? '',
       partCategory: raw.partCategory ?? null,

@@ -32,7 +32,8 @@ describe('busWizardStore', () => {
       modelId: 'mod-coaster-2',
       price: '15000',
       currency: 'OMR',
-      busListingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
+      hasContract: true,
       busType: 'COASTER',
       contractType: 'SCHOOL',
       contractClient: 'مدرسة مسقط الدولية',
@@ -53,7 +54,8 @@ describe('busWizardStore', () => {
     expect(state.data.modelId).toBe('mod-coaster-2');
     expect(state.data.price).toBe('15000');
     expect(state.data.currency).toBe('OMR');
-    expect(state.data.busListingType).toBe('BUS_SALE_WITH_CONTRACT');
+    expect(state.data.dealType).toBe('SALE');
+    expect(state.data.hasContract).toBe(true);
     expect(state.data.busType).toBe('COASTER');
     expect(state.data.contractType).toBe('SCHOOL');
     expect(state.data.contractClient).toBe('مدرسة مسقط الدولية');
@@ -99,13 +101,12 @@ describe('busWizardStore', () => {
     const currentState = useBusWizardStore.getState();
     const partializeFn = useBusWizardStore.persist.getOptions().partialize;
     
-    if (partializeFn) {
-      const persisted = partializeFn(currentState) as any;
-      expect(persisted.editMode).toBe(true);
-      expect(persisted.editListingId).toBe('bus-999');
-      expect(persisted.currentStep).toBe(3);
-      expect(persisted.data.title).toBe('حافلة قيد التعديل');
-      expect(persisted.data.price).toBe('22000');
-    }
+    expect(partializeFn).toBeDefined();
+    expect(partializeFn?.(currentState)).toMatchObject({
+      editMode: true,
+      editListingId: 'bus-999',
+      currentStep: 3,
+      data: { title: 'حافلة قيد التعديل', price: '22000' },
+    });
   });
 });

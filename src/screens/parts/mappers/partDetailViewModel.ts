@@ -15,13 +15,13 @@ import {
 } from '../../../constants/parts'
 import {
   formatMemberSince,
-  formatNumberWestern,
   formatRelativeTimeAr,
   parseDecimal,
 } from '../../../utils/listing-detail/formatters'
 import { stripMarkdown } from '../../../utils/listing-detail/stripMarkdown'
 import { mapDetailLocation } from '../../../utils/listing-detail/mapDetailLocation'
-import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../../../utils/numberFormat'
+import { formatListingPrice } from '../../../utils/listingPrice'
+import { currencySymbol, formatNumberWestern } from '../../../utils/numberFormat'
 import { resolveMakes, type MakeCatalog } from '../../../utils/partMakes'
 
 export interface MapPartDetailOptions {
@@ -137,9 +137,9 @@ export function mapPartDetailViewModel(
   const partCategoryLabel = foundCat?.label ?? partCategory
 
   // Condition
-  const condition = typeof raw.condition === 'string' ? raw.condition : 'USED'
-  const foundCond = PART_CONDITIONS.find((c) => c.id.toUpperCase() === condition.toUpperCase())
-  const conditionLabel = foundCond?.label ?? condition
+  const condition = typeof raw.condition === 'string' && raw.condition.trim() ? raw.condition.trim() : undefined
+  const foundCond = condition ? PART_CONDITIONS.find((c) => c.id.toUpperCase() === condition.toUpperCase()) : undefined
+  const conditionLabel = condition ? (foundCond?.label ?? condition) : undefined
 
   // Part Number
   const partNumber = typeof raw.partNumber === 'string' && raw.partNumber.trim() ? raw.partNumber.trim() : undefined
@@ -193,13 +193,24 @@ export function mapPartDetailViewModel(
   const parsedPrice = parseDecimal(raw.price)
   const amount = parsedPrice !== undefined ? parsedPrice : 0
   const isPriceNegotiable = Boolean(raw.isPriceNegotiable)
+  const dealType =
+    raw.dealType === 'SALE' || raw.dealType === 'WANTED' || raw.dealType === 'RENTAL'
+      ? raw.dealType
+      : undefined
+  const formattedPrice = formatListingPrice({
+    dealType,
+    price: amount > 0 ? amount : undefined,
+    budgetMin: typeof raw.budgetMin === 'number' || typeof raw.budgetMin === 'string' ? raw.budgetMin : undefined,
+    budgetMax: typeof raw.budgetMax === 'number' || typeof raw.budgetMax === 'string' ? raw.budgetMax : undefined,
+    currency: typeof raw.currency === 'string' ? raw.currency : undefined,
+  })
   const price: PriceView = {
-    amount,
-    formattedAmount: formatNumberWestern(amount),
+    amount: formattedPrice.amount,
+    formattedAmount: formatNumberWestern(formattedPrice.amount),
     currency: currencySymbol(raw.currency),
-    fullPriceLabel: amount > 0 ? formatPriceAmount(amount, raw.currency) : PRICE_ON_REQUEST,
+    fullPriceLabel: formattedPrice.priceText,
     isNegotiable: isPriceNegotiable,
-    listingType: 'SALE',
+    dealType,
   }
 
   // Images, location, seller
@@ -215,7 +226,9 @@ export function mapPartDetailViewModel(
   // Key Specs
   const keySpecs: SpecItemView[] = [
     { key: 'category', label: 'الفئة', value: partCategoryLabel, icon: 'grid-outline' },
-    { key: 'condition', label: 'الحالة', value: conditionLabel, icon: 'construct-outline' },
+    ...(conditionLabel
+      ? [{ key: 'condition', label: 'الحالة', value: conditionLabel, icon: 'construct-outline' as const }]
+      : []),
     { key: 'originality', label: 'النوع', value: originalityLabel, icon: 'shield-checkmark-outline' },
   ]
 
@@ -235,7 +248,7 @@ export function mapPartDetailViewModel(
   // Specs Sections
   const basicSectionItems: SpecItemView[] = [
     { key: 'category', label: 'فئة القطعة', value: partCategoryLabel },
-    { key: 'condition', label: 'حالة القطعة', value: conditionLabel },
+    ...(conditionLabel ? [{ key: 'condition', label: 'حالة القطعة', value: conditionLabel }] : []),
     { key: 'originality', label: 'نوع القطعة', value: originalityLabel },
   ]
   if (partNumber) {
@@ -291,7 +304,7 @@ export function mapPartDetailViewModel(
     status,
     title,
     description,
-    listingType: 'SALE',
+    dealType,
     condition,
     conditionLabel,
     price,

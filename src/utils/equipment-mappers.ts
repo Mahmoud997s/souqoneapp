@@ -1,5 +1,6 @@
-import { EquipmentType, OperatorType, EquipmentListingType } from '../types/equipment.types'
+import { EquipmentType, OperatorType } from '../types/equipment.types'
 import { EQUIPMENT_CARD_CONDITION_LABELS } from '../constants/equipment'
+import contract from '../constants/options/options-contract.json'
 import { labelOrValue } from './cardSpecs'
 
 export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: string }> = {
@@ -20,17 +21,13 @@ export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: strin
   OTHER_EQUIPMENT: { label: 'معدات أخرى', icon: 'other' },
 }
 
-export const OPERATOR_TYPES: Record<OperatorType, { label: string }> = {
-  DRIVER: { label: 'سائق' },
-  OPERATOR: { label: 'مشغل معدات' },
-  TECHNICIAN: { label: 'فني' },
-  MAINTENANCE: { label: 'صيانة' },
-}
+const contractOperatorLabels: Record<string, string> = contract.labels.operatorType
 
-export const EQUIPMENT_LISTING_TYPES: Record<EquipmentListingType, { label: string }> = {
-  EQUIPMENT_SALE: { label: 'للبيع' },
-  EQUIPMENT_RENT: { label: 'للإيجار' },
-  EQUIPMENT_WANTED: { label: 'مطلوب' },
+export const OPERATOR_TYPES: Record<OperatorType, { label: string }> = {
+  DRIVER: { label: contractOperatorLabels.DRIVER },
+  OPERATOR: { label: contractOperatorLabels.OPERATOR },
+  TECHNICIAN: { label: contractOperatorLabels.TECHNICIAN },
+  MAINTENANCE: { label: contractOperatorLabels.MAINTENANCE },
 }
 
 export const getEquipmentTypeLabel = (type?: string | null): string => {
@@ -41,11 +38,6 @@ export const getEquipmentTypeLabel = (type?: string | null): string => {
 export const getOperatorTypeLabel = (type?: string | null): string => {
   if (!type) return 'غير محدد'
   return OPERATOR_TYPES[type as OperatorType]?.label || type
-}
-
-export const getEquipmentListingTypeLabel = (type?: string | null): string => {
-  if (!type) return 'غير محدد'
-  return EQUIPMENT_LISTING_TYPES[type as EquipmentListingType]?.label || type
 }
 
 export const getEquipmentConditionLabel = (condition?: string | null): string => {

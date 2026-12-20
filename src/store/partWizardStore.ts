@@ -8,14 +8,14 @@ import {
   serializeLedger,
 } from '../utils/imageReconciliation';
 
-export type PartListingType = 'SPARE_PART_SALE' | 'SPARE_PART_WANTED'
+export type PartDealType = 'SALE' | 'WANTED'
 
 /**
- * Resolves a safe spare part listingType for edit prefill.
- * Defaults to 'SPARE_PART_SALE' when missing or unrecognized.
+ * Resolves a safe spare part dealType for edit prefill.
+ * Keeps valid parts deal types ('SALE' | 'WANTED'); otherwise returns '' so step 1 prompts the user.
  */
-export function resolvePartListingType(value: unknown): PartListingType {
-  return value === 'SPARE_PART_WANTED' ? 'SPARE_PART_WANTED' : 'SPARE_PART_SALE'
+export function resolvePartDealType(value: unknown): PartDealType | '' {
+  return value === 'SALE' || value === 'WANTED' ? value : ''
 }
 
 export type PartCategoryValue =
@@ -45,7 +45,7 @@ export interface PartExistingImage {
 }
 
 export interface PartFormData {
-  listingType: PartListingType | null
+  dealType: PartDealType | ''
   partCategory: PartCategoryValue | null
   condition: PartConditionValue | null
   isOriginal: boolean | null
@@ -85,9 +85,9 @@ export interface PartFormData {
 }
 
 export const defaultPartFormData: PartFormData = {
-  listingType: null,
+  dealType: '',
   partCategory: 'ENGINE',
-  condition: 'USED',
+  condition: null,
   isOriginal: true,
 
   images: [],
@@ -213,7 +213,7 @@ export const usePartWizardStore = create<PartWizardState>()(
         formData: {
           ...state.formData,
           ...data,
-          listingType: data.listingType ?? state.formData.listingType ?? 'SPARE_PART_SALE',
+          dealType: resolvePartDealType(data.dealType ?? state.formData.dealType),
           editMode: true,
           editListingId: id,
           version: data.version ?? state.formData.version

@@ -7,9 +7,11 @@ import {
   validateStep,
 } from './useBusValidation';
 import { BusWizardData } from '../store/busWizardStore';
+import { MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
 const mockDefaultData: BusWizardData = {
-  busListingType: '',
+  dealType: '',
+  hasContract: false,
   busType: '',
   make: '',
   model: '',
@@ -50,17 +52,17 @@ const mockDefaultData: BusWizardData = {
 
 describe('useBusValidation', () => {
   describe('Step 1: Type & Category Validation', () => {
-    it('fails when busListingType or busType are missing', () => {
+    it('fails when dealType or busType are missing', () => {
       const result = validateStep1(mockDefaultData);
       expect(result.isValid).toBe(false);
-      expect(result.errors.busListingType).toBe('الرجاء اختيار نوع الإعلان');
+      expect(result.errors.dealType).toBe('الرجاء اختيار نوع الإعلان');
       expect(result.errors.busType).toBe('الرجاء اختيار فئة الحافلة');
     });
 
-    it('passes when both busListingType and busType are selected', () => {
+    it('passes when both dealType and busType are selected', () => {
       const result = validateStep1({
         ...mockDefaultData,
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
         busType: 'COASTER',
       });
       expect(result.isValid).toBe(true);
@@ -98,11 +100,11 @@ describe('useBusValidation', () => {
     it('fails when specs fields are empty', () => {
       const result = validateStep3(mockDefaultData);
       expect(result.isValid).toBe(false);
-      expect(result.errors.title).toBe('الرجاء كتابة العنوان');
-      expect(result.errors.description).toBe('الرجاء كتابة الوصف');
+      expect(result.errors.title).toBe('يجب أن يكون العنوان 3 أحرف على الأقل');
+      expect(result.errors.description).toBe('يجب أن يكون الوصف 10 أحرف على الأقل');
       expect(result.errors.make).toBe('الرجاء اختيار الماركة');
       expect(result.errors.model).toBe('الرجاء إدخال الموديل');
-      expect(result.errors.year).toBe('الرجاء إدخال سنة الصنع');
+      expect(result.errors.year).toBe(`يرجى إدخال سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION.buses}-${new Date().getFullYear() + 1})`);
       expect(result.errors.capacity).toBe('الرجاء إدخال عدد المقاعد');
       expect(result.errors.mileage).toBe('الرجاء إدخال الممشى');
     });
@@ -121,13 +123,28 @@ describe('useBusValidation', () => {
       expect(result.isValid).toBe(true);
       expect(result.errors).toEqual({});
     });
+
+    it('accepts the server minimum year (1970) and blocks the year before it', () => {
+      const specs = {
+        ...mockDefaultData,
+        title: 'حافلة تويوتا للبيع',
+        description: 'حافلة بحالة ممتازة وجاهزة للاستخدام',
+        make: 'Toyota',
+        model: 'Coaster',
+        capacity: '30',
+        mileage: '50000',
+      };
+      expect(validateStep3({ ...specs, year: '1970' }).errors.year).toBeUndefined();
+      expect(validateStep3({ ...specs, year: '1969' }).errors.year).toBeDefined();
+      expect(validateStep3({ ...specs, year: String(new Date().getFullYear() + 2) }).errors.year).toBeDefined();
+    });
   });
 
   describe('Step 4: Pricing & Contract Validation', () => {
-    it('validates BUS_SALE requires price and condition', () => {
+    it('validates SALE requires price and condition', () => {
       const invalid = validateStep4({
         ...mockDefaultData,
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
         condition: '',
         price: '',
       });
@@ -137,17 +154,17 @@ describe('useBusValidation', () => {
 
       const valid = validateStep4({
         ...mockDefaultData,
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
         condition: 'USED',
         price: '18000',
       });
       expect(valid.isValid).toBe(true);
     });
 
-    it('validates BUS_RENT requires either dailyPrice or monthlyPrice', () => {
+    it('validates RENTAL requires either dailyPrice or monthlyPrice', () => {
       const invalid = validateStep4({
         ...mockDefaultData,
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
         dailyPrice: '',
         monthlyPrice: '',
       });
@@ -156,23 +173,24 @@ describe('useBusValidation', () => {
 
       const validDaily = validateStep4({
         ...mockDefaultData,
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
         dailyPrice: '50',
       });
       expect(validDaily.isValid).toBe(true);
 
       const validMonthly = validateStep4({
         ...mockDefaultData,
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
         monthlyPrice: '800',
       });
       expect(validMonthly.isValid).toBe(true);
     });
 
-    it('validates BUS_SALE_WITH_CONTRACT requires contract details and price', () => {
+    it('validates SALE with hasContract=true requires contract details and price', () => {
       const invalid = validateStep4({
         ...mockDefaultData,
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
+        hasContract: true,
         price: '',
         condition: '',
         contractType: '',
@@ -190,7 +208,8 @@ describe('useBusValidation', () => {
 
       const valid = validateStep4({
         ...mockDefaultData,
-        busListingType: 'BUS_SALE_WITH_CONTRACT',
+        dealType: 'SALE',
+        hasContract: true,
         price: '25000',
         condition: 'USED',
         contractType: 'SCHOOL',

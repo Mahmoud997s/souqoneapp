@@ -50,7 +50,7 @@ const samplePrice: PriceView = {
   currency: 'ر.ع.',
   fullPriceLabel: '4,500 ر.ع.',
   isNegotiable: false,
-  listingType: 'SALE',
+  dealType: 'SALE',
 }
 
 const sampleOwnerActions: Array<{
@@ -70,7 +70,7 @@ describe('D-385: DetailLocationMap unification & detail-page fixes', () => {
 
   describe('1. Shared DetailLocationMap (Cars design)', () => {
     it('renders map title, container, MapView + Marker, and opens Google Maps directions URL when valid coordinates exist', async () => {
-      const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as any)
+      const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
       const view = await render(
         <DetailLocationMap latitude={23.588} longitude={58.3829} isMapMounted />,
       )

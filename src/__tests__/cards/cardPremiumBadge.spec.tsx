@@ -5,13 +5,14 @@
  */
 import React from 'react'
 import { capture, capturedCalls, noop } from '../helpers/cardContractCapture'
+import { makeUnifiedCardItem } from '../helpers/typedFixtures'
 import { CarCard } from '../../components/cars/CarCard'
 import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
 import { PartCard } from '../../components/parts/PartCard'
 import { premiumBadges } from '../../components/ui/listingCardBadges'
 import { Colors } from '../../constants/colors'
-import { CardItemLike, getCardListingType } from '../../utils/cardItemHelpers'
+import { CardItemLike, getCardDealType } from '../../utils/cardItemHelpers'
 import { mapPartToCard } from '../../utils/mappers'
 
 const mockFeatures = { JOBS_ENABLED: false, TRANSPORT_ENABLED: false, PAYMENTS_ENABLED: true }
@@ -64,13 +65,20 @@ describe('premiumBadges', () => {
 })
 
 describe('cards add the premium badge last', () => {
-  const premiumSale = { id: 'p1', title: 'x', price: 10, listingType: 'SALE', condition: 'NEW', isPremium: true }
+  const premiumSale = makeUnifiedCardItem({
+    id: 'p1',
+    title: 'x',
+    price: 10,
+    dealType: 'SALE',
+    condition: 'NEW',
+    isPremium: true,
+  })
 
   it.each([
-    ['CarCard', () => capture(<CarCard item={premiumSale as never} onPress={noop} />)],
-    ['BusCard', () => capture(<BusCard item={{ ...premiumSale, listingType: 'BUS_SALE' } as never} onPress={noop} />)],
-    ['EquipCard', () => capture(<EquipCard item={{ ...premiumSale, listingType: 'EQUIPMENT_SALE' } as never} onPress={noop} />)],
-    ['PartCard (item flag)', () => capture(<PartCard item={premiumSale as never} onPress={noop} />)],
+    ['CarCard', () => capture(<CarCard item={premiumSale} onPress={noop} />)],
+    ['BusCard', () => capture(<BusCard item={{ ...premiumSale, dealType: 'SALE' }} onPress={noop} />)],
+    ['EquipCard', () => capture(<EquipCard item={{ ...premiumSale, dealType: 'SALE' }} onPress={noop} />)],
+    ['PartCard (item flag)', () => capture(<PartCard item={premiumSale} onPress={noop} />)],
     ['PartCard (flag from the server row)', () => capture(<PartCard item={mapPartToCard({ ...premiumSale })} onPress={noop} />)],
   ])('%s', async (_name, render) => {
     await render()
@@ -80,19 +88,20 @@ describe('cards add the premium badge last', () => {
   })
 
   it('a card without the flag has no premium badge', async () => {
-    await capture(<CarCard item={{ ...premiumSale, isPremium: false } as never} onPress={noop} />)
+    await capture(<CarCard item={{ ...premiumSale, isPremium: false }} onPress={noop} />)
     expect(lastBadges().some((b) => b.key === 'premium')).toBe(false)
   })
 })
 
-describe('getCardListingType', () => {
-  it.each([
-    [{ listingType: 'RENTAL' }, 'RENTAL'],
-    [{ type: 'BUS_RENT' }, 'BUS_RENT'],
-    [{ listingType: '', type: 'SALE' }, 'SALE'],
-    [{ listingType: 'EQUIPMENT_WANTED', type: 'SALE' }, 'EQUIPMENT_WANTED'],
+describe('getCardDealType', () => {
+  const cases: Array<[CardItemLike, string]> = [
+    [{ dealType: 'RENTAL' }, 'RENTAL'],
+    [{ dealType: 'SALE' }, 'SALE'],
+    [{ dealType: 'WANTED', listingType: 'SALE' }, 'WANTED'],
+    [{ listingType: 'SALE' }, ''],
     [{}, ''],
-  ])('%j -> %s', (input, expected) => {
-    expect(getCardListingType(input as CardItemLike)).toBe(expected)
+  ]
+  it.each(cases)('%j -> %s', (input, expected) => {
+    expect(getCardDealType(input)).toBe(expected)
   })
 })

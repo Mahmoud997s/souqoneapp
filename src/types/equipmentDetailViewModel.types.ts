@@ -3,7 +3,8 @@ import type {
   SpecItemView,
   SpecSectionView,
 } from './listingDetail.types'
-import type { EquipmentListingType, EquipmentType } from './equipment.types'
+import type { EquipmentType } from './equipment.types'
+import type { DealType } from '../constants/options/dealType'
 
 export interface EquipmentRentalView {
   dailyPrice?: number
@@ -35,7 +36,7 @@ export interface EquipmentOperatorBadge {
 }
 
 export interface EquipmentDetailViewModel extends BaseDetailViewModel {
-  equipmentListingType: EquipmentListingType
+  dealType: DealType
   equipmentType: EquipmentType
   equipmentTypeLabel: string
   make?: string

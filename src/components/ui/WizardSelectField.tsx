@@ -23,28 +23,28 @@ import { TopBarTokens } from '../../constants/topBarTokens'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 
-export interface WizardSelectOption {
-  value: string
+export interface WizardSelectOption<T extends string = string> {
+  value: T
   label: string
   testID?: string
 }
 
-export interface WizardSelectGroup {
+export interface WizardSelectGroup<T extends string = string> {
   title: string
-  options: WizardSelectOption[]
+  options: WizardSelectOption<T>[]
 }
 
-export interface WizardSelectFieldProps {
+export interface WizardSelectFieldProps<T extends string = string> {
   label?: string
-  value?: string | null
-  values?: string[]
+  value?: T | '' | null
+  values?: T[]
   multiple?: boolean
   placeholder?: string
   formatMultiSummary?: (count: number) => string
-  options?: WizardSelectOption[]
-  groups?: WizardSelectGroup[]
-  onSelect?: (value: string) => void
-  onToggle?: (value: string) => void
+  options?: WizardSelectOption<T>[]
+  groups?: WizardSelectGroup<T>[]
+  onSelect?: (value: T) => void
+  onToggle?: (value: T) => void
   error?: string
   errorTestID?: string
   disabled?: boolean
@@ -69,7 +69,7 @@ const GROUP_HEADER_HEIGHT = 36
 const ANIMATION_DURATION_MS = 260
 const ANIMATION_EASING = Easing.bezier(0.2, 0.8, 0.2, 1)
 
-export function WizardSelectField({
+export function WizardSelectField<T extends string = string>({
   label,
   value,
   values,
@@ -85,7 +85,7 @@ export function WizardSelectField({
   disabled = false,
   glass = false,
   testID,
-}: WizardSelectFieldProps) {
+}: WizardSelectFieldProps<T>) {
   const reducedMotion = useAppReducedMotion()
   const [isOpen, setIsOpen] = useState(false)
   const [shouldRenderList, setShouldRenderList] = useState(false)
@@ -106,7 +106,7 @@ export function WizardSelectField({
   )
 
   const selectedValuesSet = useMemo(
-    () => new Set(multiple ? (values ?? []) : []),
+    () => new Set<string>(multiple ? (values ?? []) : []),
     [multiple, values]
   )
 
@@ -189,7 +189,7 @@ export function WizardSelectField({
   }, [disabled, isOpen, setExpandedState])
 
   const handleSelectOption = useCallback(
-    (selectedValue: string) => {
+    (selectedValue: T) => {
       if (multiple) {
         onToggle?.(selectedValue)
         return
@@ -224,7 +224,7 @@ export function WizardSelectField({
     ],
   }))
 
-  const renderOptionRow = (opt: WizardSelectOption) => {
+  const renderOptionRow = (opt: WizardSelectOption<T>) => {
     const isSelected = multiple ? selectedValuesSet.has(opt.value) : opt.value === value
     return (
       <TouchableOpacity

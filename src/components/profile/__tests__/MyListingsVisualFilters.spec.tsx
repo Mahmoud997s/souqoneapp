@@ -83,7 +83,7 @@ describe('MyListingsVisualFilters - Characterization Tests (Existing Behaviour)'
     expect(selectedChip.props.accessibilityRole).toBe('button');
     expect(selectedChip.props.accessibilityState).toEqual({ selected: true });
 
-    const unselectedChip = getByLabelText('تأجير سيارات');
+    const unselectedChip = getByLabelText('للإيجار');
     expect(unselectedChip.props.accessibilityRole).toBe('button');
     expect(unselectedChip.props.accessibilityState).toEqual({ selected: false });
   });

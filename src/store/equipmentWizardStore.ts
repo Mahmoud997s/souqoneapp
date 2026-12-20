@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { EquipmentFormData, EquipmentFormErrors, EquipmentFormField } from '../types/equipmentForm.types'
 import { sanitizeEquipmentDraftForm } from '../constants/options/sanitizeDraft'
+import { isSectionDealType } from '../constants/options/dealType'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 
 interface EquipmentWizardState {
@@ -26,13 +27,13 @@ const initialFormData: EquipmentFormData = {
   title: '',
   description: '',
   equipmentType: '',
-  listingType: 'EQUIPMENT_SALE',
+  dealType: 'SALE',
 
   // Technical Specs
   make: '',
   model: '',
   year: '',
-  condition: 'USED',
+  condition: '',
   capacity: '',
   power: '',
   weight: '',
@@ -74,6 +75,9 @@ const initialFormData: EquipmentFormData = {
   editMode: false,
   editListingId: undefined,
 }
+
+/** The equipment wizard's images step (step 2); an edit can open straight on it. */
+export const EQUIPMENT_WIZARD_IMAGES_STEP = 2
 
 export const useEquipmentWizardStore = create<EquipmentWizardState>()(
   persist(
@@ -160,12 +164,12 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
             title: listing.title || '',
             description: listing.description || '',
             equipmentType: listing.equipmentType || '',
-            listingType: listing.listingType || 'EQUIPMENT_SALE',
+            dealType: isSectionDealType('equipment', listing.dealType) ? listing.dealType : '',
 
             make: listing.make || '',
             model: listing.model || '',
             year: listing.year ? String(listing.year) : '',
-            condition: listing.condition || 'USED',
+            condition: listing.condition || '',
             capacity: listing.capacity || '',
             power: listing.power || '',
             weight: listing.weight || '',

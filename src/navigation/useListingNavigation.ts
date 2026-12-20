@@ -9,6 +9,7 @@ import {
   detailRoute,
   editRoute,
   loginRoute,
+  type EditStartStep,
   normalizeListingEntityType,
   postEntryRoute,
   startEdit,
@@ -62,12 +63,13 @@ export function useListingNavigation() {
     async (
       entityType: string | null | undefined,
       id: string,
-      item?: EditableListingPayload | CarDetailApiInput
+      item?: EditableListingPayload | CarDetailApiInput,
+      startAt?: EditStartStep
     ): Promise<boolean> => {
       const normalized = normalizeListingEntityType(entityType)
 
       if (item) {
-        const route = startEdit(normalized, item)
+        const route = startEdit(normalized, item, startAt)
         router.push(route)
         return true
       }
@@ -77,7 +79,7 @@ export function useListingNavigation() {
         normalized === 'EQUIPMENT_LISTING' ||
         normalized === 'OPERATOR_LISTING'
       ) {
-        router.push(editRoute(normalized, id))
+        router.push(editRoute(normalized, id, startAt))
         return true
       }
 
@@ -99,7 +101,7 @@ export function useListingNavigation() {
             viewCount: (rawCar as { viewCount?: number }).viewCount ?? 0,
           } as unknown as CarDetailApiInput
         }
-        const route = startEdit(normalized, fetched)
+        const route = startEdit(normalized, fetched, startAt)
         router.push(route)
         return true
       } catch {

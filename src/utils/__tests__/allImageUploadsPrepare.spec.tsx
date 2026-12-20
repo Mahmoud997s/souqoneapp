@@ -8,16 +8,16 @@ import { uploadsApi } from '../../api/uploads'
 import { busesApi } from '../../api/buses'
 import { servicesApi } from '../../api/services'
 import { uploadAndReconcileEquipmentImages } from '../equipment/equipmentWizardSubmitHelpers'
+import { uploadPartImagesForCreate } from '../parts/partWizardSubmitHelpers'
 import { useOperatorFormLogic } from '../../hooks/useOperatorFormLogic'
 import { OperatorRoleStep } from '../../components/operators/OperatorRoleStep'
 import { DEFAULT_OPERATOR_WIZARD_DATA } from '../../store/operatorWizardStore'
-import PostStep2Screen from '../../../app/post/step2'
 import NewBusListingScreen from '../../../app/buses/new'
 import NewServiceListingScreen from '../../../app/services/new'
-import { usePostStore } from '../../store/postStore'
 import { useBusWizardStore } from '../../store/busWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { requestPermission } from '../requestPermission'
+import { axiosOk } from '../../__tests__/helpers/typedFixtures'
 
 jest.setTimeout(30000)
 
@@ -223,6 +223,61 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     prepareSpy.mockRestore()
   })
 
+  it('uploadPartImagesForCreate (parts create) resizes local images, caps concurrency at 3, and preserves order', async () => {
+    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
+    let inFlight = 0
+    let maxInFlight = 0
+    const deferreds: Array<{ resolve: (url: string) => void }> = []
+
+    ;jest.mocked(uploadsApi.single).mockImplementation(() => {
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      return new Promise((resolve) => {
+        deferreds.push({
+          resolve: (url: string) => {
+            inFlight -= 1
+            resolve(axiosOk({ url, key: url }))
+          },
+        })
+      })
+    })
+
+    const promise = uploadPartImagesForCreate([
+      { uri: 'https://cdn.souqone.om/keep-part.jpg' },
+      { uri: 'file:///p1.png' },
+      { uri: 'file:///p2.png' },
+      { uri: 'file:///p3.png' },
+      { uri: 'file:///p4.png' },
+    ])
+
+    await waitFor(() => {
+      expect(deferreds.length).toBe(3)
+    })
+    expect(maxInFlight).toBe(3)
+
+    // Resolve out of order to prove result ordering is preserved
+    deferreds[2].resolve('https://cdn.souqone.om/p3.jpg')
+    deferreds[0].resolve('https://cdn.souqone.om/p1.jpg')
+
+    await waitFor(() => {
+      expect(deferreds.length).toBe(4)
+    })
+    expect(maxInFlight).toBeLessThanOrEqual(3)
+
+    deferreds[1].resolve('https://cdn.souqone.om/p2.jpg')
+    deferreds[3].resolve('https://cdn.souqone.om/p4.jpg')
+
+    await expect(promise).resolves.toEqual([
+      'https://cdn.souqone.om/keep-part.jpg',
+      'https://cdn.souqone.om/p1.jpg',
+      'https://cdn.souqone.om/p2.jpg',
+      'https://cdn.souqone.om/p3.jpg',
+      'https://cdn.souqone.om/p4.jpg',
+    ])
+    expect(prepareSpy).toHaveBeenCalledTimes(4)
+    prepareSpy.mockRestore()
+  })
+
   it('useOperatorFormLogic.pickCertificateImages calls prepareImageForUpload for each picked cert', async () => {
     const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
     const onUpdateCertifications = jest.fn()
@@ -289,72 +344,6 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
         'https://cdn.souqone.om/op-avatar.jpg'
       )
     })
-    prepareSpy.mockRestore()
-  })
-
-  it('PostStep2Screen prepares picked images and uploads with concurrency <= 3 preserving order', async () => {
-    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
-    let inFlight = 0
-    let maxInFlight = 0
-    const deferreds: Array<{ resolve: (val: unknown) => void }> = []
-
-    usePostStore.getState().reset('draft')
-    usePostStore.getState().set({
-      images: [],
-      existingImages: [],
-      removedImageIds: [],
-      category: 'other',
-    })
-    ;(ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
-      canceled: false,
-      assets: [
-        { uri: 'file:///p1.png', width: 2000, height: 1500 },
-        { uri: 'file:///p2.png', width: 2000, height: 1500 },
-        { uri: 'file:///p3.png', width: 2000, height: 1500 },
-        { uri: 'file:///p4.png', width: 2000, height: 1500 },
-      ],
-    })
-    ;(uploadsApi.single as jest.Mock).mockImplementation(() => {
-      inFlight += 1
-      maxInFlight = Math.max(maxInFlight, inFlight)
-      return new Promise((resolve) => {
-        deferreds.push({
-          resolve: (val: unknown) => {
-            inFlight -= 1
-            resolve(val)
-          },
-        })
-      })
-    })
-
-    await render(<PostStep2Screen />)
-
-    await act(async () => {
-      fireEvent.press(screen.getByText('انقر هنا لإضافة الصور'))
-    })
-
-    await waitFor(() => {
-      expect(deferreds.length).toBe(3)
-    })
-    expect(maxInFlight).toBe(3)
-
-    deferreds[2].resolve({ data: { url: 'https://cdn.souqone.om/p3.jpg' } })
-    deferreds[0].resolve({ data: { url: 'https://cdn.souqone.om/p1.jpg' } })
-    await waitFor(() => {
-      expect(deferreds.length).toBe(4)
-    })
-    deferreds[1].resolve({ data: { url: 'https://cdn.souqone.om/p2.jpg' } })
-    deferreds[3].resolve({ data: { url: 'https://cdn.souqone.om/p4.jpg' } })
-
-    await waitFor(() => {
-      expect(usePostStore.getState().images).toEqual([
-        'https://cdn.souqone.om/p1.jpg',
-        'https://cdn.souqone.om/p2.jpg',
-        'https://cdn.souqone.om/p3.jpg',
-        'https://cdn.souqone.om/p4.jpg',
-      ])
-    })
-    expect(prepareSpy).toHaveBeenCalledTimes(4)
     prepareSpy.mockRestore()
   })
 
@@ -426,12 +415,16 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     })
 
     await waitFor(() => {
-      expect(busesApi.addImages).toHaveBeenCalledWith('bus-1', [
-        'https://cdn.souqone.om/bus1.jpg',
-        'https://cdn.souqone.om/bus2.jpg',
-        'https://cdn.souqone.om/bus3.jpg',
-        'https://cdn.souqone.om/bus4.jpg',
-      ])
+      expect(busesApi.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          images: [
+            'https://cdn.souqone.om/bus1.jpg',
+            'https://cdn.souqone.om/bus2.jpg',
+            'https://cdn.souqone.om/bus3.jpg',
+            'https://cdn.souqone.om/bus4.jpg',
+          ],
+        }),
+      )
     })
     qc.clear()
     expect(prepareSpy).toHaveBeenCalledTimes(4)

@@ -1,5 +1,6 @@
 import { BusesQueryContract } from '../../types/contracts/busesQuery';
 import { BusFilters } from '../../components/filters/BusFilterBottomSheet';
+import { isSectionDealType } from '../../constants/options/dealType';
 import { toSingleString } from './routeParams';
 
 export type BusBrowseFilters = BusFilters & {
@@ -24,7 +25,8 @@ export function buildBusesQueryParams(
     params.search = search;
   }
 
-  if (filters.busListingType) params.busListingType = filters.busListingType;
+  if (filters.dealType) params.dealType = filters.dealType;
+  if (filters.hasContract !== undefined) params.hasContract = filters.hasContract;
   if (filters.busType) params.busType = filters.busType;
   if (filters.make) params.make = filters.make;
 
@@ -129,16 +131,15 @@ export function parseBusesInitialFilters(
 ): BusBrowseFilters {
   const initial: BusBrowseFilters = {};
 
-  const busListingType = toSingleString(params.busListingType);
-  const type = toSingleString(params.type);
-  if (busListingType) {
-    initial.busListingType = busListingType;
-  } else if (type) {
-    const t = type.toUpperCase();
-    if (t === 'RENT' || t === 'RENTAL') initial.busListingType = 'BUS_RENT';
-    else if (t === 'SALE') initial.busListingType = 'BUS_SALE';
-    else if (t === 'CONTRACT') initial.busListingType = 'BUS_SALE_WITH_CONTRACT';
-    else initial.busListingType = t;
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('buses', dealType)) {
+    initial.dealType = dealType;
+  }
+
+  if (initial.dealType === 'SALE') {
+    const hasContract = toSingleString(params.hasContract);
+    if (hasContract === 'true') initial.hasContract = true;
+    else if (hasContract === 'false') initial.hasContract = false;
   }
 
   const condition = toSingleString(params.condition);
@@ -170,15 +171,17 @@ export function mergeBusesRouteParams(
 ): BusBrowseFilters {
   const next = { ...prev };
 
-  const busListingType = toSingleString(params.busListingType);
-  const type = toSingleString(params.type);
-  if (busListingType) {
-    next.busListingType = busListingType;
-  } else if (type) {
-    const t = type.toUpperCase();
-    if (t === 'RENT' || t === 'RENTAL') next.busListingType = 'BUS_RENT';
-    else if (t === 'SALE') next.busListingType = 'BUS_SALE';
-    else if (t === 'CONTRACT') next.busListingType = 'BUS_SALE_WITH_CONTRACT';
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('buses', dealType)) {
+    next.dealType = dealType;
+  }
+
+  if (next.dealType === 'SALE') {
+    const hasContract = toSingleString(params.hasContract);
+    if (hasContract === 'true') next.hasContract = true;
+    else if (hasContract === 'false') next.hasContract = false;
+  } else {
+    delete next.hasContract;
   }
 
   if (params.condition !== undefined) {

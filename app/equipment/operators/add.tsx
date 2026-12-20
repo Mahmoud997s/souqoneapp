@@ -137,10 +137,7 @@ export default function AddOperatorScreen() {
     createMutation.mutate(payload, {
       onSuccess: (response) => {
         submitLockRef.current = false
-        const createdId =
-          (response as { data?: { id?: string }; id?: string } | undefined)?.data?.id ??
-          (response as { id?: string } | undefined)?.id ??
-          null
+        const createdId = response?.data?.id ?? null
         setCreatedOperatorId(createdId)
         // G3: the new listing goes on top of the owner's home for this session.
         rememberOwnNewListing('OPERATOR', response, user?.id)

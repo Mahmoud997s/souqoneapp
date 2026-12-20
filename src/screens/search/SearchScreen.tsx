@@ -59,7 +59,7 @@ export function SearchScreen() {
     minPrice,
     maxPrice,
     condition,
-    listingType,
+    dealType,
     governorateId,
     wilayaId,
     activeChips,
@@ -124,11 +124,11 @@ export function SearchScreen() {
         minPrice: minPrice !== undefined ? String(minPrice) : '',
         maxPrice: maxPrice !== undefined ? String(maxPrice) : '',
         condition: condition || 'ALL',
-        listingType: listingType || 'ALL',
+        dealType: dealType || 'ALL',
         governorateId: governorateId !== undefined ? String(governorateId) : '',
         wilayaId: wilayaId !== undefined ? String(wilayaId) : '',
       },
-    } as any)
+    })
   }
 
   const handleSelectAutocomplete = (term: string) => {

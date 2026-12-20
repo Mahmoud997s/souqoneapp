@@ -1,6 +1,6 @@
 import React from 'react'
 import { useWindowDimensions } from 'react-native'
-import { router, type Href } from 'expo-router'
+import { router } from 'expo-router'
 import { logWarn } from '../../../utils/safeLog'
 import {
   SEARCH_TYPES,
@@ -50,7 +50,7 @@ export const SearchCardDispatcher = React.memo(function SearchCardDispatcher({
   const config = SEARCH_TYPES[entityType]
   const handlePress = () => {
     const id = String(item.id || item._id || '')
-    router.push(config.detailRoute(id) as Href)
+    router.push(config.detailRoute(id))
   }
 
   return config.renderCard({

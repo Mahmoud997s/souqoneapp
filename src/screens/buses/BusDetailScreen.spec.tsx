@@ -1,5 +1,7 @@
 import React from 'react'
+import { AxiosError } from 'axios'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
+import { makeBusDetail } from '../../__tests__/helpers/typedFixtures'
 import type { BusDetailViewModel } from '../../types/busDetailViewModel.types'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 import { BusDetailScreen } from './BusDetailScreen'
@@ -86,13 +88,13 @@ jest.mock('../../hooks/listing-detail/useBusDetail', () => ({
 }))
 
 const mockToggleFavorite = jest.fn()
-const mockUseFavoriteToggle = jest.fn(() => ({
+const mockUseFavoriteToggle = jest.fn<unknown, unknown[]>(() => ({
   isFavorite: false,
   isBusy: false,
   toggle: mockToggleFavorite,
 }))
 jest.mock('../../hooks/listing-detail/useFavoriteToggle', () => ({
-  useFavoriteToggle: (...args: any[]) => (mockUseFavoriteToggle as any)(...args),
+  useFavoriteToggle: (...args: unknown[]) => mockUseFavoriteToggle(...args),
 }))
 
 const mockShareListing = jest.fn()
@@ -105,14 +107,14 @@ jest.mock('../../hooks/listing-detail/useShareListing', () => ({
 const mockContactCall = jest.fn()
 const mockContactWhatsApp = jest.fn()
 const mockContactChat = jest.fn()
-const mockUseListingContact = jest.fn(() => ({
+const mockUseListingContact = jest.fn<unknown, unknown[]>(() => ({
   busy: false,
   call: mockContactCall,
   whatsApp: mockContactWhatsApp,
   chat: mockContactChat,
 }))
 jest.mock('../../hooks/listing-detail/useListingContact', () => ({
-  useListingContact: (...args: any[]) => (mockUseListingContact as any)(...args),
+  useListingContact: (...args: unknown[]) => mockUseListingContact(...args),
 }))
 
 const mockRequireAuth = jest.fn()
@@ -168,8 +170,8 @@ function makeSampleVm(overrides?: Partial<BusDetailViewModel>): BusDetailViewMod
     status: 'ACTIVE',
     title: 'تويوتا كوستر 2022 للبيع',
     description: 'حافلة بحالة ممتازة وجاهزة للاستخدام',
-    listingType: 'SALE',
-    busListingType: 'BUS_SALE_WITH_CONTRACT',
+    dealType: 'SALE',
+    hasContract: true,
     busTypeLabel: 'كوستر',
     price: {
       amount: 25000,
@@ -177,7 +179,7 @@ function makeSampleVm(overrides?: Partial<BusDetailViewModel>): BusDetailViewMod
       currency: 'ر.ع',
       fullPriceLabel: '25,000 ر.ع',
       isNegotiable: false,
-      listingType: 'BUS_SALE_WITH_CONTRACT',
+      dealType: 'SALE',
     },
     images: [{ id: 'img-1', url: 'https://images.souqone.om/bus1.jpg', isPrimary: true, order: 0 }],
     location: {
@@ -242,7 +244,7 @@ describe('BusDetailScreen', () => {
     mockBusDetailResult = {
       state: 'ready',
       vm: makeSampleVm(),
-      raw: { id: 'bus-101', title: 'تويوتا كوستر 2022 للبيع' } as any,
+      raw: makeBusDetail({ id: 'bus-101', title: 'تويوتا كوستر 2022 للبيع' }),
       refetch: jest.fn(),
       error: null,
       isRefetchError: false,
@@ -278,7 +280,7 @@ describe('BusDetailScreen', () => {
     it('renders offline state when network error occurs', async () => {
       mockBusDetailResult.state = 'error'
       mockBusDetailResult.vm = null
-      mockBusDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as any
+      mockBusDetailResult.error = new AxiosError('Network Error', 'ERR_NETWORK')
       await render(<BusDetailScreen id="bus-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()
       expect(screen.getByText('لا يوجد اتصال بالإنترنت')).toBeTruthy()
@@ -418,10 +420,11 @@ describe('BusDetailScreen', () => {
 
   // 7. Bus Rent omits recoveryPercent
   describe('7. Rental Bus Contract Metric Guard', () => {
-    it('omits recoveryPercent, annualYield, and payback metrics on BUS_RENT listings', async () => {
+    it('omits recoveryPercent, annualYield, and payback metrics on RENTAL listings', async () => {
       mockCurrentUser = { id: 'auth-user-9' }
       mockBusDetailResult.vm = makeSampleVm({
-        busListingType: 'BUS_RENT',
+        dealType: 'RENTAL',
+        hasContract: false,
         contract: {
           access: 'visible',
           typeLabel: 'تأجير حافلات',
@@ -464,7 +467,7 @@ describe('BusDetailScreen', () => {
         fireEvent.press(editButtons[0])
       })
 
-      expect(mockRouterPush).toHaveBeenCalledWith('/buses/edit/bus-101')
+      expect(mockRouterPush).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-101' } })
       expect(mockSetEditMode).not.toHaveBeenCalled()
     })
   })

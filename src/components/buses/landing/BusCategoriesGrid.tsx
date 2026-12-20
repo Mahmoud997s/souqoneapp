@@ -1,11 +1,19 @@
 import React, { memo, useMemo } from 'react'
 import { useRouter } from 'expo-router'
+import { getBusDealFilterOptions } from '../../../constants/options/dealType'
 import { Colors } from '../../../constants/colors'
 import { type GlassSupport } from '../../navigation/glassSupport'
 import {
   GlassCategoriesGrid,
   GlassCategoryTabItem,
 } from '../../ui/GlassCategoriesGrid'
+
+const BUS_DEAL_GRID_OPTIONS = getBusDealFilterOptions().filter((opt) => opt.id !== 'SALE')
+
+const BUS_DEAL_ICONS: Record<string, GlassCategoryTabItem['icon']> = {
+  SALE_WITH_CONTRACT: 'document-text-outline',
+  RENTAL: 'key',
+}
 
 export const BusCategoriesGrid = memo(function BusCategoriesGrid({
   support,
@@ -22,7 +30,7 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         icon: 'sparkles',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/buses/browse?condition=NEW' as any),
+        onPress: () => router.push({ pathname: '/buses/browse', params: { condition: 'NEW' } }),
       },
       {
         id: 'used',
@@ -30,36 +38,22 @@ export const BusCategoriesGrid = memo(function BusCategoriesGrid({
         icon: 'bus-outline',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
-        onPress: () => router.push('/buses/browse?condition=USED' as any),
+        onPress: () => router.push({ pathname: '/buses/browse', params: { condition: 'USED' } }),
       },
-      {
-        id: 'contract',
-        label: 'بيع بعقد',
-        icon: 'document-text-outline',
+      ...BUS_DEAL_GRID_OPTIONS.map((opt) => ({
+        id: opt.id === 'SALE_WITH_CONTRACT' ? 'contract' : opt.id.toLowerCase(),
+        label: opt.label,
+        icon: BUS_DEAL_ICONS[opt.id] ?? 'bus-outline',
         iconBg: Colors.paleMint,
         iconColor: Colors.primary,
         onPress: () =>
-          router.push(
-            '/buses/browse?busListingType=BUS_SALE_WITH_CONTRACT' as any
-          ),
-      },
-      {
-        id: 'rental',
-        label: 'تأجير',
-        icon: 'key',
-        iconBg: Colors.paleMint,
-        iconColor: Colors.primary,
-        onPress: () =>
-          router.push('/buses/browse?busListingType=BUS_RENT' as any),
-      },
-      {
-        id: 'wanted',
-        label: 'مطلوب',
-        icon: 'megaphone',
-        iconBg: Colors.paleMint,
-        iconColor: Colors.primary,
-        onPress: () => router.push('/buses/browse?type=wanted' as any),
-      },
+          router.push({
+            pathname: '/buses/browse',
+            params: opt.hasContract
+              ? { dealType: opt.dealType, hasContract: 'true' }
+              : { dealType: opt.dealType },
+          }),
+      })),
     ],
     [router]
   )

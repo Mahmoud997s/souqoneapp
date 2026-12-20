@@ -18,6 +18,7 @@ import { GlassPickerButton } from '../../ui/GlassPickerButton'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField, formatWizardMultiSummary } from '../../ui/WizardSelectField'
 import { SearchableSelectModal, SelectOption } from '../../ui/SearchableSelectModal'
+import { buildListingYears, MIN_LISTING_YEAR_BY_SECTION } from '../../../utils/listingYear'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { busesApi, BusManufacturer, BusModel } from '../../../api/buses'
 import { logError } from '../../../utils/safeLog'
@@ -97,14 +98,10 @@ export function BusStep3Details({ data, errors, onUpdateField }: BusStep3Props) 
     }
   }, [data.manufacturerId, isCustomMake])
 
-  const yearOptions = useMemo(() => {
-    const currentYear = new Date().getFullYear() + 1
-    const years: SelectOption[] = []
-    for (let y = currentYear; y >= 1990; y--) {
-      years.push({ id: String(y), label: String(y) })
-    }
-    return years
-  }, [])
+  const yearOptions = useMemo(
+    () => buildListingYears(MIN_LISTING_YEAR_BY_SECTION.buses).map((y) => ({ id: String(y), label: String(y) })),
+    [],
+  )
 
   const openManufacturerModal = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)

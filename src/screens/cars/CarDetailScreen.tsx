@@ -36,6 +36,7 @@ import { toastService } from '../../store/toastStore'
 import { resolveOwnerActionSuccessToastTitle } from '../../utils/listing-detail/ownerActionToast'
 
 // Hooks & Utilities
+import { getDealTypeLabel } from '../../constants/options/dealType'
 import { useCarDetail } from '../../hooks/listing-detail/useCarDetail'
 import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
@@ -87,36 +88,6 @@ import { DetailStaleBanner } from '../../components/listing-detail/DetailStaleBa
 import { filterSpecsSections } from '../../utils/listing-detail/filterSpecsSections'
 import { getDetailErrorKind, getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 
-import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
-
-const DUMMY_VM: CarDetailViewModel = {
-  id: '',
-  version: 1,
-  status: 'ACTIVE',
-  title: '',
-  description: '',
-  listingType: 'SALE',
-  price: {
-    amount: 0,
-    formattedAmount: '0',
-    currency: 'ر.ع',
-    fullPriceLabel: '0 ر.ع',
-    isNegotiable: false,
-    listingType: 'SALE',
-  },
-  images: [],
-  location: { fullLocationText: '', hasCoordinates: false },
-  seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
-  whatsappEnabled: true,
-  postedAtLabel: '',
-  viewCount: 0,
-  make: '',
-  model: '',
-  keySpecs: [],
-  specsSections: [],
-  features: [],
-}
-
 export interface CarDetailScreenProps {
   id: string
 }
@@ -141,11 +112,10 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
   const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks (called unconditionally at top level)
-  const currentVm = vm ?? DUMMY_VM
   const favoriteToggle = useFavoriteToggle('LISTING', id, false, { redirectPath: `/cars/${id}` })
-  const shareListing = useShareListing(currentVm, { shareTitle: vm?.title ?? 'إعلان سيارة' })
+  const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان سيارة' })
   const contact = useListingContact('LISTING', id, `/cars/${id}`, vm?.title)
-  const ownerActions = useOwnerActions(currentVm)
+  const ownerActions = useOwnerActions(vm)
   const similarListings = useSimilarListings(id)
 
   // 4. UI Local State
@@ -211,7 +181,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
   }
 
   const handleProfilePress = (sellerId: string) => {
-    router.push(`/profile/${sellerId}` as any)
+    router.push({ pathname: '/profile/[userId]', params: { userId: sellerId } })
   }
 
   const handleSupportPress = () => {
@@ -371,13 +341,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
         <Animated.View entering={getEnteringAnimation(1)}>
           <ListingHeaderBlock
             title={vm.title}
-            kindLabel={
-              vm.listingType === 'SALE'
-                ? 'للبيع'
-                : vm.listingType === 'RENTAL'
-                ? 'للإيجار'
-                : 'مطلوب للشراء'
-            }
+            kindLabel={getDealTypeLabel(vm.dealType)}
             conditionLabel={vm.conditionLabel}
             price={vm.price}
             locationText={vm.location.fullLocationText}
@@ -460,7 +424,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
               <TouchableOpacity
                 key={car.id}
                 style={s.similarCard}
-                onPress={() => router.push(`/cars/${car.id}` as any)}
+                onPress={() => router.push({ pathname: '/cars/[id]', params: { id: car.id } })}
                 activeOpacity={0.8}
               >
                 <View style={s.similarCardImagePlaceholder}>

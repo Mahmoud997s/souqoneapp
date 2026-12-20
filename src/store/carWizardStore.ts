@@ -21,7 +21,7 @@ interface CarWizardState {
 const initialFormData: CarFormData = {
   title: '',
   description: '',
-  listingType: '',
+  dealType: '',
   condition: '',
 
   year: '',
@@ -70,6 +70,9 @@ const initialFormData: CarFormData = {
   existingImages: [],
   removedImageIds: [],
 }
+
+/** The car wizard's images step (step 2); an edit can open straight on it. */
+export const CAR_WIZARD_IMAGES_STEP = 2
 
 export const useCarWizardStore = create<CarWizardState>()(
   persist(

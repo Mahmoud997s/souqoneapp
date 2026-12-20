@@ -9,9 +9,10 @@ import {
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
+import { BUS_CONTRACT_LABEL, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import { Colors } from '../../constants/colors'
 import { getSectionConditionLabel } from '../../constants/conditions'
-import { PRICE_ON_REQUEST, formatPriceAmount } from '../../utils/numberFormat'
+import { formatListingPrice } from '../../utils/listingPrice'
 import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
 import { conditionSectionForEntityType } from '../../utils/contactEntityType'
@@ -76,9 +77,17 @@ export interface ListingBannerProps {
     price?: number
     /** Services: the highest price; the banner then follows the service card's price line. */
     priceTo?: number
+    dailyPrice?: number
+    monthlyPrice?: number
+    budgetMin?: number
+    budgetMax?: number
+    dailyRate?: number
+    hourlyRate?: number
+    hasContract?: boolean
+    isOperator?: boolean
     currency?: string
     images?: { url: string }[]
-    listingType?: 'SALE' | 'RENTAL' | 'WANTED'
+    dealType?: 'SALE' | 'RENTAL' | 'WANTED'
     condition?: string
     governorate?: string
     isPriceNegotiable?: boolean
@@ -94,16 +103,6 @@ export interface ListingBannerProps {
   onClose?: () => void
 }
 
-function fmtPrice(
-  price?: number,
-  currency?: string,
-  listingType?: 'SALE' | 'RENTAL' | 'WANTED'
-): string {
-  if (!price || price <= 0) return PRICE_ON_REQUEST
-  const base = formatPriceAmount(price, currency)
-  return listingType === 'RENTAL' ? `${base} / يوم` : base
-}
-
 const SERVICE_ENTITY_TYPES = new Set(['CAR_SERVICE', 'CAR_SERVICES', 'SERVICE', 'SERVICES'])
 
 function isServiceEntity(entityType?: string | null): boolean {
@@ -111,9 +110,9 @@ function isServiceEntity(entityType?: string | null): boolean {
 }
 
 const PILL_STYLES: Record<string, { label: string; bg: string; text: string }> = {
-  SALE: { label: 'للبيع', bg: Colors.infoSoftBg, text: Colors.infoPrimary },
-  RENTAL: { label: 'للإيجار', bg: Colors.warningBg, text: Colors.amberText },
-  WANTED: { label: 'مطلوب', bg: Colors.slateSubtleBg, text: Colors.slateText },
+  SALE: { label: DEAL_TYPE_LABELS.SALE, bg: Colors.infoSoftBg, text: Colors.infoPrimary },
+  RENTAL: { label: DEAL_TYPE_LABELS.RENTAL, bg: Colors.warningBg, text: Colors.amberText },
+  WANTED: { label: DEAL_TYPE_LABELS.WANTED, bg: Colors.slateSubtleBg, text: Colors.slateText },
   SOLD: { label: 'تم البيع', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
   RENTED: { label: 'تم التأجير', bg: Colors.warningBg, text: Colors.amberText },
   UNAVAILABLE: { label: 'غير متاح', bg: Colors.slateSubtleBg, text: Colors.slateMuted },
@@ -136,15 +135,34 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
     normalizedStatus === 'ARCHIVED' ||
     normalizedStatus === 'SUSPENDED'
   const isService = isServiceEntity(resolvedEntity)
+  const isOperator =
+    Boolean(listing.isOperator) || (resolvedEntity ?? '').trim().toUpperCase() === 'OPERATOR_LISTING'
   const hasPrice =
     (typeof listing.price === 'number' && listing.price > 0) ||
+    (typeof listing.dailyPrice === 'number' && listing.dailyPrice > 0) ||
+    (typeof listing.monthlyPrice === 'number' && listing.monthlyPrice > 0) ||
+    (typeof listing.budgetMin === 'number' && listing.budgetMin > 0) ||
+    (typeof listing.budgetMax === 'number' && listing.budgetMax > 0) ||
+    (typeof listing.dailyRate === 'number' && listing.dailyRate > 0) ||
+    (typeof listing.hourlyRate === 'number' && listing.hourlyRate > 0) ||
     (isService && typeof listing.priceTo === 'number' && listing.priceTo > 0)
   const price =
     priceLoading && !hasPrice
       ? ''
       : isService
         ? getServicePriceLabel({ price: listing.price, priceTo: listing.priceTo, currency: listing.currency })
-        : fmtPrice(listing.price, listing.currency, listing.listingType)
+        : formatListingPrice({
+            dealType: listing.dealType,
+            price: listing.price,
+            dailyPrice: listing.dailyPrice,
+            monthlyPrice: listing.monthlyPrice,
+            budgetMin: listing.budgetMin,
+            budgetMax: listing.budgetMax,
+            dailyRate: listing.dailyRate,
+            hourlyRate: listing.hourlyRate,
+            currency: listing.currency,
+            isOperator,
+          }).priceText
   const pillKey =
     normalizedStatus === 'SOLD'
       ? 'SOLD'
@@ -152,8 +170,12 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
         ? 'RENTED'
         : normalizedStatus === 'ARCHIVED' || normalizedStatus === 'SUSPENDED'
           ? 'UNAVAILABLE'
-          : (listing.listingType ?? 'SALE')
-  const pill = PILL_STYLES[pillKey] ?? PILL_STYLES.SALE
+          : listing.dealType
+  const basePill = pillKey ? PILL_STYLES[pillKey] : undefined
+  const pill =
+    basePill && pillKey === 'SALE' && listing.hasContract
+      ? { ...basePill, label: BUS_CONTRACT_LABEL }
+      : basePill
 
   const metaParts: string[] = []
   if (listing.year) {
@@ -213,9 +235,11 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
             <Text style={[s.priceText, isMutedState && s.textMuted]} numberOfLines={1}>
               {price}
             </Text>
-            <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">
-              <Text style={[s.typePillText, { color: pill.text }]}>{pill.label}</Text>
-            </View>
+            {pill ? (
+              <View style={[s.typePill, { backgroundColor: pill.bg }]} testID="chat-listing-type-pill">
+                <Text style={[s.typePillText, { color: pill.text }]}>{pill.label}</Text>
+              </View>
+            ) : null}
           </View>
 
           {metaText ? (

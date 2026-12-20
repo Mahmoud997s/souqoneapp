@@ -9,18 +9,24 @@ import { act, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import { useAllMyListings } from '../../hooks/useAllMyListings'
+import { useMyListingsScreen } from '../../hooks/useMyListingsScreen'
 
 const emptyPage = { data: { items: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } } }
 
 jest.mock('../../api/listings', () => ({ listingsApi: { getMy: jest.fn(async () => emptyPage) } }))
-jest.mock('../../api/buses', () => ({ busesApi: { getMy: jest.fn(async () => emptyPage) } }))
+type BusRow = { id: string; title: string; status: string; dealType: string; hasContract: boolean; price: number }
+const busPage = (items: BusRow[]) => ({
+  data: { items, meta: { page: 1, limit: 20, total: items.length, totalPages: items.length > 0 ? 1 : 0 } },
+})
+const mockBusesGetMy = jest.fn(async () => busPage([]))
+jest.mock('../../api/buses', () => ({ busesApi: { getMy: () => mockBusesGetMy() } }))
 jest.mock('../../api/services', () => ({ servicesApi: { getMy: jest.fn(async () => emptyPage) } }))
 jest.mock('../../api/parts', () => ({ partsApi: { getMy: jest.fn(async () => ({ data: [] })) } }))
 jest.mock('../../api/equipment', () => ({ equipmentApi: { getMy: jest.fn() } }))
 
 const mockedGetMy = jest.mocked(equipmentApi.getMy)
 
-const row = (n: number) => ({ id: `eq-${n}`, title: `معدة ${n}`, status: 'ACTIVE', listingType: 'EQUIPMENT_SALE', price: 100 })
+const row = (n: number) => ({ id: `eq-${n}`, title: `معدة ${n}`, status: 'ACTIVE', dealType: 'SALE', price: 100 })
 
 function page(pageNo: number, totalPages: number, ids: number[]) {
   return { data: { items: ids.map(row), meta: { page: pageNo, limit: 20, total: 25, totalPages } } }
@@ -74,5 +80,33 @@ describe('my listings loads every equipment page', () => {
     await act(async () => result.current.fetchNextPage())
     await new Promise((r) => setTimeout(r, 20))
     expect(mockedGetMy).not.toHaveBeenCalledWith({ page: 2, limit: 20 })
+  })
+
+  it('buses tab: SALE sub-filter shows both plain sale and sale with contract; SALE_WITH_CONTRACT shows only contract', async () => {
+    mockBusesGetMy.mockResolvedValueOnce(
+      busPage([
+        { id: 'b-plain', title: 'باص بيع', status: 'ACTIVE', dealType: 'SALE', hasContract: false, price: 10000 },
+        { id: 'b-contract', title: 'باص بعقد', status: 'ACTIVE', dealType: 'SALE', hasContract: true, price: 15000 },
+      ]),
+    )
+
+    const { result } = await renderHook(() => useMyListingsScreen(), { wrapper })
+    await act(async () => {
+      result.current.handleSelectCategory('buses')
+    })
+
+    await waitFor(() => {
+      expect(result.current.filteredData.map((i) => i.id)).toEqual(['b-plain', 'b-contract'])
+    })
+
+    await act(async () => {
+      result.current.setActiveSubFilter('SALE')
+    })
+    expect(result.current.filteredData.map((i) => i.id)).toEqual(['b-plain', 'b-contract'])
+
+    await act(async () => {
+      result.current.setActiveSubFilter('SALE_WITH_CONTRACT')
+    })
+    expect(result.current.filteredData.map((i) => i.id)).toEqual(['b-contract'])
   })
 })

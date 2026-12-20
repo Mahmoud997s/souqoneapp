@@ -13,7 +13,9 @@
  * or losing the saved listing.
  */
 
+import axios from 'axios'
 import { buildUploadFilePayload } from './fileUploadHelper'
+import { appendFilePart } from './upload/appendFilePart'
 import { prepareImageForUpload } from './imageUpload'
 import { uploadsApi } from '../api/uploads'
 import { partsApi } from '../api/parts'
@@ -513,13 +515,10 @@ export const partsImageReconciliationAdapter: ImageReconciliationAdapter = {
     }
 
     const data = new FormData()
-    data.append('file', filePayload as any)
+    appendFilePart(data, 'file', filePayload)
 
     const res = await uploadsApi.single(data, signal)
-    const url =
-      (res?.data as any)?.url ??
-      (res?.data as any)?.path ??
-      (res as any)?.url
+    const url = res.data?.url
 
     if (!url || typeof url !== 'string') {
       throw new Error('فشل استلام رابط الصورة من الخادم')
@@ -543,14 +542,12 @@ export const partsImageReconciliationAdapter: ImageReconciliationAdapter = {
   fetchAttachedUrls: async (partId, signal) => {
     try {
       const res = await partsApi.getById(partId, signal ? { signal } : undefined)
-      const part = (res?.data as any) ?? res
-      const images: any[] = Array.isArray(part?.images) ? part.images : []
+      const images = Array.isArray(res?.data?.images) ? res.data.images : []
       return images
         .map((img) => (typeof img === 'string' ? img : img?.url))
         .filter((u): u is string => typeof u === 'string' && u.length > 0)
-    } catch (err: any) {
-      const status = err?.response?.status ?? err?.status
-      if (status === 404) {
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err) && err.response?.status === 404) {
         return []
       }
       throw err

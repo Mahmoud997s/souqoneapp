@@ -7,7 +7,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
     title: 'حفار كوماتسو بحالة ممتازة للبيع',
     description: 'حفار كوماتسو بحالة ممتازة مع صيانة دورية كاملة وساعات عمل قليلة',
     equipmentType: 'EXCAVATOR',
-    listingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
 
     make: 'Komatsu',
     model: 'PC200-8',
@@ -120,10 +120,10 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       expect(errors.images).toBeDefined()
     })
 
-    it('should allow no images for wanted requests (EQUIPMENT_WANTED)', () => {
+    it('should allow no images for wanted requests (WANTED)', () => {
       const wantedForm: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_WANTED',
+        dealType: 'WANTED',
         images: [],
         existingImages: [],
       }
@@ -207,7 +207,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
     it('should pass for Rent listing with daily price or monthly price', () => {
       const rentForm: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_RENT',
+        dealType: 'RENTAL',
         price: '',
         dailyPrice: '45',
         monthlyPrice: '950',
@@ -220,7 +220,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
     it('should fail if rentalDuration exceeds 50 characters', () => {
       const rentForm: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_RENT',
+        dealType: 'RENTAL',
         price: '',
         dailyPrice: '45',
         monthlyPrice: '950',
@@ -234,7 +234,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
     it('should fail for Rent listing if neither daily nor monthly price is provided', () => {
       const rentFormNoPrice: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_RENT',
+        dealType: 'RENTAL',
         price: '',
         dailyPrice: '',
         monthlyPrice: '',
@@ -247,7 +247,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
     it('should pass for Wanted listing with budgetMax and quantity', () => {
       const wantedForm: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_WANTED',
+        dealType: 'WANTED',
         price: '',
         budgetMax: '500',
         quantity: '2',
@@ -299,7 +299,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
         title: formData.title.trim(),
         description: formData.description.trim(),
         equipmentType: formData.equipmentType,
-        listingType: formData.listingType,
+        dealType: formData.dealType,
         make: formData.make,
         model: formData.model,
         year: Number(formData.year),
@@ -346,7 +346,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
         title: 'Komatsu WA900-8R',
         description: 'لودر كوماتسو WA900-8R للإيجار',
         equipmentType: 'EXCAVATOR',
-        listingType: 'EQUIPMENT_RENT',
+        dealType: 'RENTAL',
         make: 'Komatsu',
         model: 'WA900-8R',
         year: 2021,
@@ -379,7 +379,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
         title: 'شيول كاتربيلر 950GC',
         description: 'للبيع شيول كاتربيلر بحالة الوكالة',
         equipmentType: 'LOADER',
-        listingType: 'EQUIPMENT_SALE',
+        dealType: 'SALE',
         governorate: 'Al Dakhiliyah', // English raw text from legacy web
         city: null,
         governorateId: null, // missing numeric ID
@@ -423,23 +423,23 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       expect(freshState.formData.title).toBe('')
       expect(freshState.formData.price).toBe('')
       expect(freshState.formData.editMode).toBe(false)
-      expect(freshState.formData.listingType).toBe('EQUIPMENT_SALE')
+      expect(freshState.formData.dealType).toBe('SALE')
       expect(Object.keys(freshState.errors).length).toBe(0)
     })
   })
 
   // ── 7. Additional Missing Field Checks (Step 1 & Step 4) ────────────
   describe('Additional Missing Field Checks (Step 1 & Step 4)', () => {
-    it('should fail Step 1 if listingType is missing', () => {
-      const { isValid, errors } = validateEquipmentStep(1, { ...baseValidForm, listingType: '' as any })
+    it('should fail Step 1 if dealType is missing', () => {
+      const { isValid, errors } = validateEquipmentStep(1, { ...baseValidForm, dealType: '' })
       expect(isValid).toBe(false)
-      expect(errors.listingType).toBeDefined()
+      expect(errors.dealType).toBeDefined()
     })
 
     it('should fail Step 4 for Wanted listing if budgetMax is missing or 0', () => {
       const wantedNoBudget: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_WANTED',
+        dealType: 'WANTED',
         price: '',
         budgetMax: '',
       }
@@ -456,7 +456,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
         title: form.title.trim(),
         description: form.description.trim(),
         equipmentType: form.equipmentType,
-        listingType: form.listingType,
+        dealType: form.dealType,
 
         make: form.make.trim() || undefined,
         model: form.model.trim() || undefined,
@@ -481,12 +481,12 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
         ...(form.editMode ? {} : { images: finalImages.length > 0 ? finalImages : undefined }),
       }
 
-      if (form.listingType === 'EQUIPMENT_SALE') {
+      if (form.dealType === 'SALE') {
         payload.price = form.price ? Number(form.price) : undefined
-      } else if (form.listingType === 'EQUIPMENT_RENT') {
+      } else if (form.dealType === 'RENTAL') {
         payload.dailyPrice = form.dailyPrice ? Number(form.dailyPrice) : undefined
         payload.monthlyPrice = form.monthlyPrice ? Number(form.monthlyPrice) : undefined
-      } else if (form.listingType === 'EQUIPMENT_WANTED') {
+      } else if (form.dealType === 'WANTED') {
         payload.budgetMin = form.budgetMin ? Number(form.budgetMin) : undefined
         payload.budgetMax = form.budgetMax ? Number(form.budgetMax) : undefined
         payload.rentalDuration = form.rentalDuration || undefined
@@ -497,9 +497,9 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       return payload
     }
 
-    it('should build correct payload for EQUIPMENT_SALE with price', () => {
+    it('should build correct payload for SALE with price', () => {
       const payload = buildPayload(baseValidForm, ['https://cdn.souqone.com/img1.jpg'])
-      expect(payload.listingType).toBe('EQUIPMENT_SALE')
+      expect(payload.dealType).toBe('SALE')
       expect(payload.price).toBe(18500)
       expect(payload.dailyPrice).toBeUndefined()
       expect(payload.monthlyPrice).toBeUndefined()
@@ -507,27 +507,27 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       expect(payload.images).toEqual(['https://cdn.souqone.com/img1.jpg'])
     })
 
-    it('should build correct payload for EQUIPMENT_RENT with daily and monthly prices', () => {
+    it('should build correct payload for RENTAL with daily and monthly prices', () => {
       const rentForm: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_RENT',
+        dealType: 'RENTAL',
         price: '',
         dailyPrice: '50',
         monthlyPrice: '1100',
         withOperator: true,
       }
       const payload = buildPayload(rentForm, ['https://cdn.souqone.com/img1.jpg'])
-      expect(payload.listingType).toBe('EQUIPMENT_RENT')
+      expect(payload.dealType).toBe('RENTAL')
       expect(payload.dailyPrice).toBe(50)
       expect(payload.monthlyPrice).toBe(1100)
       expect(payload.withOperator).toBe(true)
       expect(payload.price).toBeUndefined()
     })
 
-    it('should build correct payload for EQUIPMENT_WANTED with budget, quantity and siteDetails', () => {
+    it('should build correct payload for WANTED with budget, quantity and siteDetails', () => {
       const wantedForm: EquipmentFormData = {
         ...baseValidForm,
-        listingType: 'EQUIPMENT_WANTED',
+        dealType: 'WANTED',
         price: '',
         budgetMin: '3000',
         budgetMax: '6000',
@@ -535,7 +535,7 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
         siteDetails: 'موقع العمل في الدقم',
       }
       const payload = buildPayload(wantedForm, [])
-      expect(payload.listingType).toBe('EQUIPMENT_WANTED')
+      expect(payload.dealType).toBe('WANTED')
       expect(payload.budgetMin).toBe(3000)
       expect(payload.budgetMax).toBe(6000)
       expect(payload.quantity).toBe(3)

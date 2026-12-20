@@ -4,7 +4,7 @@ export interface PriceView {
   currency: string
   fullPriceLabel: string
   isNegotiable: boolean
-  listingType: 'SALE' | 'RENTAL' | 'WANTED' | string
+  dealType?: 'SALE' | 'RENTAL' | 'WANTED' | string
   caption?: string
   dailyRate?: {
     amount: number
@@ -62,7 +62,7 @@ export interface BaseDetailViewModel {
   status: 'DRAFT' | 'ACTIVE' | 'SOLD' | 'RENTED' | 'ARCHIVED' | 'SUSPENDED'
   title: string
   description: string
-  listingType: 'SALE' | 'RENTAL' | 'WANTED' | string
+  dealType?: 'SALE' | 'RENTAL' | 'WANTED' | string
   condition?: string
   conditionLabel?: string
   price: PriceView

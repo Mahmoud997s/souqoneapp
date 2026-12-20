@@ -22,7 +22,7 @@ export function ListingTabs({ tabs, activeTabId, onChangeTab, onClearTab, glassS
   if (!tabs || tabs.length === 0) return null;
   
   return (
-    <View style={s.listingTypeTabs}>
+    <View style={s.dealTypeTabs}>
       <FilterGlassSurface
         testID="listing-tabs-track-glass"
         borderRadius={FilterGlassTokens.tab.trackRadius}
@@ -54,7 +54,7 @@ export function ListingTabs({ tabs, activeTabId, onChangeTab, onClearTab, glassS
 }
 
 const s = StyleSheet.create({
-  listingTypeTabs: {
+  dealTypeTabs: {
     flexDirection: 'row',
     marginHorizontal: Spacing.space4,
     marginTop: Spacing.space2,

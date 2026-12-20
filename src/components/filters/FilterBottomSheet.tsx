@@ -8,7 +8,7 @@ import {
   TRANSMISSION_TYPES,
   CONDITIONS,
   FUEL_TYPES,
-  LISTING_TYPES,
+  CAR_DEAL_TYPE_OPTIONS,
   SORT_OPTIONS,
 } from '../../constants/filters';
 import { useBrands, useCarModels, useCarTrims } from '../../hooks/useCars';
@@ -18,6 +18,7 @@ import { DropdownSelector } from '../ui/DropdownSelector';
 import { RangeSlider } from '../ui/RangeSlider';
 import { NestedSearchableList } from '../ui/NestedSearchableList';
 import { FilterBottomSheetLayout, FILTER_SHEET_DEFAULT_TITLE } from '../ui/FilterBottomSheetLayout';
+import { getMaxListingYear } from '../../utils/listingYear';
 import { getBrandLogo } from '../../constants/brandLogos';
 import { FilterState } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
@@ -40,7 +41,7 @@ export function FilterBottomSheet({
   resultsCount,
 }: FilterBottomSheetProps) {
   const [filters, setFilters] = useState<FilterState>({ ...initialFilters });
-  const [activeSelector, setActiveSelector] = useState<'make' | 'model' | 'trim' | 'gov' | 'city' | 'listingType' | 'condition' | 'transmission' | 'bodyType' | 'fuelType' | 'sort' | null>(null);
+  const [activeSelector, setActiveSelector] = useState<'make' | 'model' | 'trim' | 'gov' | 'city' | 'dealType' | 'condition' | 'transmission' | 'bodyType' | 'fuelType' | 'sort' | null>(null);
   const [showMore, setShowMore] = useState(false);
   const { governorates, wilayas } = useFilterLocations(filters.governorateId, visible);
 
@@ -93,7 +94,7 @@ export function FilterBottomSheet({
     if (cleaned.priceMin === '0') delete cleaned.priceMin;
     if (cleaned.priceMax === '30000') delete cleaned.priceMax;
     if (cleaned.yearMin === '1990') delete cleaned.yearMin;
-    if (cleaned.yearMax === String(new Date().getFullYear())) delete cleaned.yearMax;
+    if (cleaned.yearMax === String(getMaxListingYear())) delete cleaned.yearMax;
     if (cleaned.mileageMin === '0') delete cleaned.mileageMin;
     if (cleaned.mileageMax === '500000') delete cleaned.mileageMax;
 
@@ -121,7 +122,7 @@ export function FilterBottomSheet({
   const govData = governorates.map(g => ({ id: String(g.id), label: g.nameAr }));
   const cityData = wilayas.map(c => ({ id: String(c.id), label: c.nameAr }));
   
-  const listingTypeData = LISTING_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
+  const dealTypeData = CAR_DEAL_TYPE_OPTIONS.map(t => ({ id: t.value, label: t.labelAr }));
   const conditionData = CONDITIONS.map(c => ({ id: c.value, label: c.labelAr }));
   const transmissionData = TRANSMISSION_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
   const bodyTypeData = BODY_TYPES.map(b => ({ id: b.value, label: b.labelAr }));
@@ -211,13 +212,13 @@ export function FilterBottomSheet({
         placeholder="ابحث عن ولاية..."
       />
     );
-  } else if (activeSelector === 'listingType') {
+  } else if (activeSelector === 'dealType') {
     title = "نوع الإعلان";
     nestedContent = (
       <NestedSearchableList
-        data={listingTypeData}
-        selectedValue={filters.listingType}
-        onSelect={(opt) => { updateFilter('listingType', opt?.id); setActiveSelector(null); }}
+        data={dealTypeData}
+        selectedValue={filters.dealType}
+        onSelect={(opt) => { updateFilter('dealType', opt?.id); setActiveSelector(null); }}
         hideSearch
       />
     );
@@ -357,10 +358,10 @@ export function FilterBottomSheet({
       <FilterSection title="سنة الصنع">
         <RangeSlider
           min={1990}
-          max={new Date().getFullYear()}
+          max={getMaxListingYear()}
           step={1}
           initialLow={filters.yearMin ? parseInt(filters.yearMin) : 1990}
-          initialHigh={filters.yearMax ? parseInt(filters.yearMax) : new Date().getFullYear()}
+          initialHigh={filters.yearMax ? parseInt(filters.yearMax) : getMaxListingYear()}
           onValuesChangeFinish={(vals) => {
             updateFilter('yearMin', vals[0].toString());
             updateFilter('yearMax', vals[1].toString());
@@ -393,9 +394,9 @@ export function FilterBottomSheet({
 
           <FilterSection title="نوع الإعلان">
             <DropdownSelector
-              value={LISTING_TYPES.find(t => t.value === filters.listingType)?.labelAr}
+              value={CAR_DEAL_TYPE_OPTIONS.find(t => t.value === filters.dealType)?.labelAr}
               placeholder="الكل"
-              onPress={() => setActiveSelector('listingType')}
+              onPress={() => setActiveSelector('dealType')}
             />
           </FilterSection>
 

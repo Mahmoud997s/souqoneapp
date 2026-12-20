@@ -54,7 +54,7 @@ describe('mapOperatorDetail', () => {
       expect(vm.title).toBe('سائق رافعة محترف معتمد')
       expect(vm.description).toBe('سائق رافعة ذو خبرة طويلة في المشاريع الإنشائية.')
       expect(vm.operatorType).toBe('OPERATOR')
-      expect(vm.operatorTypeLabel).toBe('مشغل معدات')
+      expect(vm.operatorTypeLabel).toBe('مشغل معدات ثقيلة')
       expect(vm.experienceYears).toBe(7)
       expect(vm.experienceYearsLabel).toBe('7 سنوات خبرة')
 
@@ -225,7 +225,7 @@ describe('mapOperatorDetail', () => {
 
       expect(vm.id).toBe('op-minimal')
       expect(vm.title).toBe('مشغل معدات')
-      expect(vm.operatorTypeLabel).toBe('سائق')
+      expect(vm.operatorTypeLabel).toBe('سائق مهني / شاحنات')
       expect(vm.equipmentTypes).toEqual([])
       expect(vm.certifications).toEqual([])
       expect(vm.rates.primaryLabel).toBe('تواصل للسعر')

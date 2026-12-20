@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router'
+import { isSafeInternalPath } from '../utils/listing-detail/safeRedirect'
 
 /**
  * Smart home plan 6.6: a listing opened from the home feed rises from the bottom
@@ -17,9 +18,34 @@ type RouteParams = { via?: unknown; params?: unknown } | undefined | null
 
 /** Marks a listing route pushed from the home feed. */
 export function viaHomeFeed(href: Href, via: HomeFeedVia = LISTING_SHEET_VIA): Href {
-  if (typeof href !== 'string') return href
-  const sep = href.includes('?') ? '&' : '?'
-  return `${href}${sep}via=${via}` as Href
+  if (typeof href === 'string') {
+    const next = `${href}${href.includes('?') ? '&' : '?'}via=${via}`
+    return isSafeInternalPath(next, true) ? next : href
+  }
+  if (!href.params) {
+    return href
+  }
+  const params = href.params
+  const id = 'id' in params && (typeof params.id === 'string' || typeof params.id === 'number') ? params.id : undefined
+  if (id === undefined) {
+    return href
+  }
+  switch (href.pathname) {
+    case '/cars/[id]':
+      return { pathname: '/cars/[id]', params: { ...params, id, via } }
+    case '/buses/[id]':
+      return { pathname: '/buses/[id]', params: { ...params, id, via } }
+    case '/equipment/[id]':
+      return { pathname: '/equipment/[id]', params: { ...params, id, via } }
+    case '/equipment/operators/[id]':
+      return { pathname: '/equipment/operators/[id]', params: { ...params, id, via } }
+    case '/parts/[id]':
+      return { pathname: '/parts/[id]', params: { ...params, id, via } }
+    case '/services/[id]':
+      return { pathname: '/services/[id]', params: { ...params, id, via } }
+    default:
+      return href
+  }
 }
 
 /** The home source a listing route was opened from, or null when it was opened elsewhere. */

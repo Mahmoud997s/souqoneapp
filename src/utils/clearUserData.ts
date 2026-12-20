@@ -6,7 +6,6 @@ import { queryClient } from '../api/queryClient'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
 import { useOperatorWizardStore } from '../store/operatorWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
-import { usePostStore } from '../store/postStore'
 import { usePinStore } from '../store/pinStore'
 import { useChatMessagesStore } from '../store/chatMessagesStore'
 import { useCarWizardStore } from '../store/carWizardStore'
@@ -35,12 +34,11 @@ export const USER_LOCAL_DRAFT_AND_HISTORY_KEYS = [
  * Safe to call both during full logout and on cross-account login switch.
  */
 export const clearLocalUserDraftsAndHistory = async (): Promise<void> => {
-  // 1. Reset all 10 persisted Zustand stores safely
+  // 1. Reset all persisted Zustand stores safely
   const storeResetTasks: Array<() => unknown> = [
     () => useEquipmentWizardStore.getState().resetDraft?.(),
     () => useOperatorWizardStore.getState().resetDraft?.(),
     () => useBusWizardStore.getState().reset?.(),
-    () => usePostStore.getState().reset?.(),
     () => usePinStore.getState().reset?.(),
     () => useChatMessagesStore.getState().reset?.(),
     () => useCarWizardStore.getState().resetForm?.(),

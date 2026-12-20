@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { PartFormData, usePartWizardStore } from '../store/partWizardStore';
+import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
+import { getMaxListingYear, isListingYearInRange, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -9,7 +11,7 @@ export interface ValidationResult {
 function validateStep1(data: PartFormData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (!data.listingType) errors.listingType = 'اختر نوع الإعلان';
+  if (!data.dealType) errors.dealType = 'اختر نوع الإعلان';
   if (!data.partCategory) errors.partCategory = 'اختر فئة القطعة';
   if (!data.condition) errors.condition = 'اختر حالة القطعة';
   if (data.isOriginal === null) errors.isOriginal = 'حدد هل القطعة أصلية';
@@ -17,8 +19,17 @@ function validateStep1(data: PartFormData): ValidationResult {
   return { isValid: Object.keys(errors).length === 0, errors };
 }
 
-function validateStep2(_data: PartFormData): ValidationResult {
-  return { isValid: true, errors: {} };
+function validateStep2(data: PartFormData): ValidationResult {
+  const errors: Record<string, string> = {};
+  const totalImages = (data.images?.length || 0) + (data.existingImages?.length || 0);
+
+  if (data.dealType !== 'WANTED' && totalImages < 1) {
+    errors.images = 'يجب إضافة صورة واحدة على الأقل';
+  } else if (totalImages > MAX_IMAGES_BY_SECTION.parts) {
+    errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.parts} صور`;
+  }
+
+  return { isValid: Object.keys(errors).length === 0, errors };
 }
 
 function validateStep3(data: PartFormData): ValidationResult {
@@ -33,7 +44,13 @@ function validateStep3(data: PartFormData): ValidationResult {
 function validateStep4(data: PartFormData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (data.yearFrom !== null && data.yearTo !== null && data.yearTo < data.yearFrom) {
+  const yearRangeMessage = `اختر سنة بين ${MIN_LISTING_YEAR_BY_SECTION.parts} و ${getMaxListingYear()}`;
+  if (data.yearFrom !== null && !isListingYearInRange(data.yearFrom, MIN_LISTING_YEAR_BY_SECTION.parts)) {
+    errors.yearFrom = yearRangeMessage;
+  }
+  if (data.yearTo !== null && !isListingYearInRange(data.yearTo, MIN_LISTING_YEAR_BY_SECTION.parts)) {
+    errors.yearTo = yearRangeMessage;
+  } else if (data.yearFrom !== null && data.yearTo !== null && data.yearTo < data.yearFrom) {
     errors.yearTo = 'سنة النهاية أكبر من سنة البداية';
   }
 

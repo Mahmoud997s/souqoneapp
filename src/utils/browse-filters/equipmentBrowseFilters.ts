@@ -1,11 +1,12 @@
 import { EquipmentQueryContract } from '../../types/contracts/equipmentQuery';
 import { buildConditionParams } from '../../constants/options/conditions';
+import { isSectionDealType } from '../../constants/options/dealType';
 import { toSingleString } from './routeParams';
 
 export interface EquipmentFilterState {
   equipmentType?: string;
   categoryId?: string;
-  listingType?: string;
+  dealType?: string;
   governorateId?: number;
   wilayaId?: number;
   governorate?: string;
@@ -45,7 +46,7 @@ export function buildEquipmentQueryParams(
   }
 
   if (filters.equipmentType) params.equipmentType = filters.equipmentType;
-  if (filters.listingType) params.listingType = filters.listingType;
+  if (filters.dealType) params.dealType = filters.dealType;
 
   if (filters.governorateId !== undefined && filters.governorateId !== null) {
     const govNum = Number(filters.governorateId);
@@ -160,15 +161,14 @@ export function parseEquipmentInitialFilters(
   if (t === 'used') {
     initial.condition = 'USED';
     initial.conditionId = 'USED';
-    initial.listingType = 'EQUIPMENT_SALE';
   } else if (t === 'new') {
     initial.condition = 'NEW';
     initial.conditionId = 'NEW';
-    initial.listingType = 'EQUIPMENT_SALE';
-  } else if (t === 'rental' || t === 'rent') {
-    initial.listingType = 'EQUIPMENT_RENT';
-  } else if (t === 'sale') {
-    initial.listingType = 'EQUIPMENT_SALE';
+  }
+
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('equipment', dealType)) {
+    initial.dealType = dealType;
   }
 
   const eqType = toSingleString(params.equipmentType);
@@ -200,15 +200,14 @@ export function mergeEquipmentRouteParams(
   if (t === 'used') {
     next.condition = 'USED';
     next.conditionId = 'USED';
-    next.listingType = 'EQUIPMENT_SALE';
   } else if (t === 'new') {
     next.condition = 'NEW';
     next.conditionId = 'NEW';
-    next.listingType = 'EQUIPMENT_SALE';
-  } else if (t === 'rental' || t === 'rent') {
-    next.listingType = 'EQUIPMENT_RENT';
-  } else if (t === 'sale') {
-    next.listingType = 'EQUIPMENT_SALE';
+  }
+
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('equipment', dealType)) {
+    next.dealType = dealType;
   }
 
   if (params.equipmentType !== undefined) {

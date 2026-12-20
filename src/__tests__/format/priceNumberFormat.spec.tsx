@@ -46,7 +46,7 @@ describe('price numbers use the one price function (F2b)', () => {
   it('chat banner price text stays the same', async () => {
     await render(
       <ListingBanner
-        listing={{ id: 'l1', title: 'تويوتا', price: 12000, currency: 'OMR', listingType: 'RENTAL' }}
+        listing={{ id: 'l1', title: 'تويوتا', price: 12000, currency: 'OMR', dealType: 'RENTAL' }}
         entityType="LISTING"
         onPress={jest.fn()}
       />

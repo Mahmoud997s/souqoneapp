@@ -12,7 +12,7 @@ import { cardImagePill, premiumBadges } from '../ui/listingCardBadges'
 import { formatCardYear } from '../../utils/cardSpecs'
 import {
   getCardImages,
-  getCardListingType,
+  getCardDealType,
   getCardPriceNegotiable,
   getCardSellerVerified,
   getVehiclePriceLabel,
@@ -60,9 +60,9 @@ const EquipCardComponent = ({
 }: EquipCardProps) => {
   const displayImages = getCardImages(item)
 
-  const listingTypeStr = getCardListingType(item)
-  const isRental = listingTypeStr === 'RENTAL' || listingTypeStr === 'EQUIPMENT_RENT'
-  const isSale = listingTypeStr === 'SALE' || listingTypeStr === 'EQUIPMENT_SALE'
+  const dealType = getCardDealType(item)
+  const isRental = dealType === 'RENTAL'
+  const isSale = dealType === 'SALE'
   const isSellerVerified = getCardSellerVerified(item)
 
   const priceLabel = getVehiclePriceLabel(item, { isRental })

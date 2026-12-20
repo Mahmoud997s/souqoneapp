@@ -3,10 +3,9 @@ import { useRouter, usePathname, useFocusEffect, type Href } from 'expo-router';
 import { loginRoute } from '../navigation/listingRoutes';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../store/authStore';
-import { usePostStore } from '../store/postStore';
 import { buildFavoritesRoute } from '../utils/favoritesCategoryTabs';
 import { BottomBarTabItem, IconFamily } from '../components/navigation/UnifiedBottomBar';
-import { showDraftResumePrompt, hasMeaningfulPostData, navigateToCarForm, navigateToBusForm, navigateToPartForm, navigateToServiceForm, navigateToEquipmentForm } from '../components/ui/DraftResumePrompt';
+import { navigateToCarForm, navigateToBusForm, navigateToPartForm, navigateToServiceForm, navigateToEquipmentForm } from '../components/ui/DraftResumePrompt';
 
 export interface DepartmentTabConfig {
   id: string;
@@ -14,7 +13,7 @@ export interface DepartmentTabConfig {
   icon?: string;
   iconOutline?: string;
   family?: IconFamily;
-  route?: string;
+  route?: Href;
   isPost?: boolean;
   requireAuth?: boolean;
   badgeCount?: number;
@@ -49,7 +48,6 @@ export function useDepartmentBottomBar({
   const router = useRouter();
   const pathname = usePathname();
   const { isLoggedIn } = useAuthStore();
-  const { set } = usePostStore();
 
   // Derive default active tab from current route if matched in customTabs, else fallback to 'home'
   const getInitialTab = useCallback(() => {
@@ -57,7 +55,9 @@ export function useDepartmentBottomBar({
       const cleanPath = pathname.split('?')[0].replace(/\/+$/, '');
       const match = customTabs.find((t) => {
         if (!t.route) return false;
-        const tabPath = t.route.split('?')[0].replace(/\/+$/, '');
+        const tabPath = typeof t.route === 'string'
+          ? t.route.split('?')[0].replace(/\/+$/, '')
+          : String(t.route.pathname).replace(/\/+$/, '');
         return tabPath === cleanPath;
       });
       if (match) return match.id;
@@ -112,39 +112,28 @@ export function useDepartmentBottomBar({
       router.push(postRoute as any);
       return;
     }
+  }, [isLoggedIn, onPost, postRoute, router]);
 
-    // Default post flow: check draft or start fresh
-    const state = usePostStore.getState();
-    const navigateToForm = () => router.push('/post/step2' as any);
-
-    if (state.category === category && hasMeaningfulPostData(state)) {
-      showDraftResumePrompt({
-        onResume: navigateToForm,
-        onDiscard: () => {
-          usePostStore.getState().reset('draft');
-          set({ category });
-          navigateToForm();
-        }
-      });
-    } else {
-      usePostStore.getState().reset('draft');
-      set({ category });
-      navigateToForm();
-    }
-  }, [isLoggedIn, onPost, postRoute, set, category, router]);
+  const CATEGORY_HOME_ROUTES: Record<string, Href> = {
+    cars: '/cars',
+    buses: '/buses',
+    equipment: '/equipment',
+    parts: '/parts',
+    services: '/services',
+  };
 
   const handleHomeNavigation = useCallback(
-    (customRoute?: string) => {
+    (customRoute?: Href) => {
       setActiveTab('home');
       if (onHomePress) {
         onHomePress();
         return;
       }
-      const targetRoute = customRoute || (category ? `/${category}` : '');
+      const targetRoute = customRoute || CATEGORY_HOME_ROUTES[category];
       const cleanPathname = (pathname || '').split('?')[0].replace(/\/+$/, '');
-      const cleanTarget = targetRoute.split('?')[0].replace(/\/+$/, '');
+      const cleanTarget = typeof targetRoute === 'string' ? targetRoute.split('?')[0].replace(/\/+$/, '') : '';
       if (targetRoute && cleanPathname !== cleanTarget) {
-        router.replace(targetRoute as Href);
+        router.replace(targetRoute);
       }
     },
     [category, onHomePress, pathname, router]

@@ -77,6 +77,7 @@ import {
 } from '../../components/listing-detail/OwnerManageBar'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SpecsSections } from '../../components/listing-detail/SpecsSections'
+import { getDealTypeLabel } from '../../constants/options/dealType'
 import { BusContractSection } from '../../components/buses/detail/BusContractSection'
 import { DetailLocationMap } from '../../components/listing-detail/DetailLocationMap'
 import { SimilarListingsGrid } from '../../components/listing-detail/SimilarListingsGrid'
@@ -87,39 +88,6 @@ import { extractModerationHiddenInfo } from '../../utils/moderationErrors'
 import { DetailStates, DetailStateKind } from '../../components/listing-detail/DetailStates'
 import { DetailStaleBanner } from '../../components/listing-detail/DetailStaleBanner'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
-
-import type { BusDetailViewModel } from '../../types/busDetailViewModel.types'
-
-const DUMMY_VM: BusDetailViewModel = {
-  id: '',
-  version: 1,
-  status: 'ACTIVE',
-  title: '',
-  description: '',
-  listingType: 'SALE',
-  busListingType: 'BUS_SALE',
-  busTypeLabel: '',
-  price: {
-    amount: 0,
-    formattedAmount: '0',
-    currency: 'ر.ع',
-    fullPriceLabel: '0 ر.ع',
-    isNegotiable: false,
-    listingType: 'BUS_SALE',
-  },
-  images: [],
-  location: { fullLocationText: '', hasCoordinates: false },
-  seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
-  whatsappEnabled: true,
-  postedAtLabel: '',
-  viewCount: 0,
-  make: '',
-  model: '',
-  keySpecs: [],
-  specsSections: [],
-  features: [],
-  contract: { access: 'hidden' },
-}
 
 export interface BusDetailScreenProps {
   id: string
@@ -146,11 +114,10 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
   const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks (called unconditionally at top level)
-  const currentVm = vm ?? DUMMY_VM
   const favoriteToggle = useFavoriteToggle('BUS_LISTING', id, false, { redirectPath: `/buses/${id}` })
-  const shareListing = useShareListing(currentVm, { shareTitle: vm?.title ?? 'إعلان حافلة' })
+  const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان حافلة' })
   const contact = useListingContact('BUS_LISTING', id, `/buses/${id}`, vm?.title)
-  const ownerActions = useBusOwnerActions(currentVm)
+  const ownerActions = useBusOwnerActions(vm)
   const similarListings = useVerticalSimilarListings('bus', id)
 
   // 4. UI Local State
@@ -210,13 +177,13 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
 
   const handleSearchSubmit = (text: string) => {
     router.push({
-      pathname: '/buses/browse' as any,
+      pathname: '/buses/browse',
       params: { search: text },
     })
   }
 
   const handleProfilePress = (sellerId: string) => {
-    router.push(`/profile/${sellerId}` as any)
+    router.push({ pathname: '/profile/[userId]', params: { userId: sellerId } })
   }
 
   const handleSupportPress = () => {
@@ -327,12 +294,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
     )
   }
 
-  const kindLabel =
-    vm.busListingType === 'BUS_SALE'
-      ? 'للبيع'
-      : vm.busListingType === 'BUS_RENT'
-      ? 'للإيجار'
-      : 'بيع مع عقد'
+  const kindLabel = getDealTypeLabel(vm.dealType, vm.hasContract)
 
   return (
     <View style={s.rootContainer}>
@@ -444,7 +406,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
           <BusContractSection
             contract={vm.contract}
             price={vm.price}
-            busListingType={vm.busListingType}
+            dealType={vm.dealType}
             onRequireLogin={handleRequireLogin}
           />
         </Animated.View>
@@ -479,7 +441,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
                 <TouchableOpacity
                   key={bus.id}
                   style={s.similarCard}
-                  onPress={() => router.push(`/buses/${bus.id}` as any)}
+                  onPress={() => router.push({ pathname: '/buses/[id]', params: { id: bus.id } })}
                   activeOpacity={0.8}
                 >
                   <View style={s.similarCardImagePlaceholder}>

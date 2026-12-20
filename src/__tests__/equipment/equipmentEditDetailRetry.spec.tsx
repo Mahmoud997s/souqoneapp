@@ -3,7 +3,9 @@ import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-libra
 import { AxiosError } from 'axios'
 import EditEquipmentLoaderScreen from '../../../app/equipment/edit/[id]'
 import { equipmentApi } from '../../api/equipment'
-import { useEquipmentWizardStore } from '../../store/equipmentWizardStore'
+import { EQUIPMENT_WIZARD_IMAGES_STEP, useEquipmentWizardStore } from '../../store/equipmentWizardStore'
+import { validateEquipmentStep } from '../../hooks/useEquipmentValidation'
+import { axiosOk, makeEquipmentDetail } from '../helpers/typedFixtures'
 import { router, useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../api/equipment')
@@ -24,7 +26,7 @@ describe('Equipment Edit Loader Skeleton & Retry (D-266 / R2-2)', () => {
     title: 'حفار كاتربيلر 320D',
     description: 'حفار بحالة ممتازة وساعات عمل قليلة',
     equipmentType: 'EXCAVATOR',
-    listingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
     make: 'Caterpillar',
     model: '320D',
     year: 2020,
@@ -46,6 +48,35 @@ describe('Equipment Edit Loader Skeleton & Retry (D-266 / R2-2)', () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('opens the wizard on the images step when the route asks for it (restore without images)', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: 'eq-123', step: 'images' })
+    jest.mocked(equipmentApi.getById).mockResolvedValueOnce(axiosOk(makeEquipmentDetail({ id: 'eq-123' })))
+
+    await render(<EditEquipmentLoaderScreen />)
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/equipment/new')
+    })
+    const state = useEquipmentWizardStore.getState()
+    expect(state.formData.editMode).toBe(true)
+    expect(state.currentStep).toBe(EQUIPMENT_WIZARD_IMAGES_STEP)
+    expect(
+      validateEquipmentStep(EQUIPMENT_WIZARD_IMAGES_STEP, { ...state.formData, dealType: 'SALE', images: [], existingImages: [] }).errors.images
+    ).toBeDefined()
+  })
+
+  it('opens step 1 when the route has no step', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: 'eq-123' })
+    jest.mocked(equipmentApi.getById).mockResolvedValueOnce(axiosOk(makeEquipmentDetail({ id: 'eq-123' })))
+
+    await render(<EditEquipmentLoaderScreen />)
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/equipment/new')
+    })
+    expect(useEquipmentWizardStore.getState().currentStep).toBe(1)
   })
 
   it('renders DetailSkeleton while fetching equipment listing for edit', async () => {

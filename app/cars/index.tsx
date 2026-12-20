@@ -19,8 +19,7 @@ import { HowItWorks } from '../../src/components/cars/HowItWorks';
 import { CarsBottomBar } from '../../src/components/cars/CarsBottomBar';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
-import { usePostStore } from '../../src/store/postStore';
-import { navigateToCarForm, showDraftResumePrompt, hasMeaningfulPostData } from '../../src/components/ui/DraftResumePrompt';
+import { navigateToCarForm } from '../../src/components/ui/DraftResumePrompt';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
 import { scheduleIdleTask } from '../../src/utils/scheduleIdleTask';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
@@ -31,16 +30,15 @@ export default function CarsLandingScreen() {
   const scrollRef = useRef<Animated.ScrollView>(null);
   const scrollTo = useCallback((y: number) => scrollRef.current?.scrollTo({ y, animated: true }), []);
   const { scrollHandler, scrollY } = useScrollAwareNav({ settleHeaderTo: scrollTo });
-  const { set, reset } = usePostStore();
   const glassSupport = useGlassSupport();
 
   const handleAddCar = useCallback(() => navigateToCarForm(), []);
-  const handlePressCar = useCallback((item: UnifiedCardItem) => router.push(`/cars/${item.id}` as any), [router]);
-  const handleSeeAllSale = useCallback(() => router.push('/cars/browse?type=sale' as any), [router]);
-  const handleSeeAllRent = useCallback(() => router.push('/cars/browse?type=rent' as any), [router]);
-  const handleSeeAllWanted = useCallback(() => router.push('/cars/browse?type=wanted' as any), [router]);
-  const handleBrowseAll = useCallback(() => router.push('/cars/browse' as any), [router]);
-  const handleNotifications = useCallback(() => router.push('/profile/notifications' as any), [router]);
+  const handlePressCar = useCallback((item: UnifiedCardItem) => router.push({ pathname: '/cars/[id]', params: { id: item.id } }), [router]);
+  const handleSeeAllSale = useCallback(() => router.push({ pathname: '/cars/browse', params: { dealType: 'SALE' } }), [router]);
+  const handleSeeAllRent = useCallback(() => router.push({ pathname: '/cars/browse', params: { dealType: 'RENTAL' } }), [router]);
+  const handleSeeAllWanted = useCallback(() => router.push({ pathname: '/cars/browse', params: { dealType: 'WANTED' } }), [router]);
+  const handleBrowseAll = useCallback(() => router.push('/cars/browse'), [router]);
+  const handleNotifications = useCallback(() => router.push('/profile/notifications'), [router]);
   const handleBack = useCallback(() => {
     if (router.canGoBack()) router.back();
     else router.push('/');
@@ -68,7 +66,7 @@ export default function CarsLandingScreen() {
     refetch: refetchSale,
     isRefetchError: isSaleRefetchError,
     isRefetching: isSaleRefetching,
-  } = useCarListings({ listingType: 'SALE', limit: 10 }, { enabled: loadRest });
+  } = useCarListings({ dealType: 'SALE', limit: 10 }, { enabled: loadRest });
   const {
     data: rentCars = [],
     isLoading: loadingRent,
@@ -77,7 +75,7 @@ export default function CarsLandingScreen() {
     refetch: refetchRent,
     isRefetchError: isRentRefetchError,
     isRefetching: isRentRefetching,
-  } = useCarListings({ listingType: 'RENTAL', limit: 10 }, { enabled: loadRest });
+  } = useCarListings({ dealType: 'RENTAL', limit: 10 }, { enabled: loadRest });
   const {
     data: wantedCars = [],
     isLoading: loadingWanted,
@@ -86,7 +84,7 @@ export default function CarsLandingScreen() {
     refetch: refetchWanted,
     isRefetchError: isWantedRefetchError,
     isRefetching: isWantedRefetching,
-  } = useCarListings({ listingType: 'WANTED', limit: 10 }, { enabled: loadRest });
+  } = useCarListings({ dealType: 'WANTED', limit: 10 }, { enabled: loadRest });
 
   return (
     <View style={s.root}>

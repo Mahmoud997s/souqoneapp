@@ -16,12 +16,16 @@ describe('sanitizeDraft (TASK 2)', () => {
       fuelType: 'PETROL',
       transmission: 'AUTOMATIC',
       condition: 'USED',
-      listingType: 'RENTAL',
+      dealType: 'RENTAL',
     })
     expect(result.bodyType).toBe('')
     expect(result.cancellationPolicy).toBe('')
     expect(result.driveType).toBe('4WD')
     expect(result.fuelType).toBe('PETROL')
+    expect(result.dealType).toBe('RENTAL')
+
+    const invalidCar = sanitizeCarDraftForm({ dealType: 'INVALID' })
+    expect(invalidCar.dealType).toBe('')
   })
 
   it('drops legacy Arabic service specializations and keeps valid English contract keys', () => {
@@ -36,37 +40,63 @@ describe('sanitizeDraft (TASK 2)', () => {
   it('drops invalid values in equipment, parts, buses, and operators drafts', () => {
     expect(
       sanitizeEquipmentDraftForm({
-        listingType: 'INVALID',
+        dealType: 'INVALID',
         equipmentType: 'EXCAVATOR',
         condition: 'BROKEN',
       }),
     ).toEqual({
-      listingType: '',
+      dealType: '',
       equipmentType: 'EXCAVATOR',
       condition: '',
     })
 
     expect(
       sanitizePartDraftForm({
+        dealType: 'RENTAL',
         partCategory: 'INVALID',
         condition: 'NEW',
       }),
     ).toEqual({
+      dealType: '',
       partCategory: '',
       condition: 'NEW',
     })
 
     expect(
       sanitizeBusDraftForm({
-        busListingType: 'BUS_SALE',
+        dealType: 'SALE',
+        hasContract: true,
         busType: 'INVALID_BUS',
         condition: 'USED',
         fuelType: 'DIESEL',
         transmission: 'MANUAL',
       }),
     ).toMatchObject({
-      busListingType: 'BUS_SALE',
+      dealType: 'SALE',
+      hasContract: true,
       busType: '',
+    })
+
+    expect(
+      sanitizeBusDraftForm({
+        dealType: 'RENTAL',
+        hasContract: true,
+        busType: 'MINI_BUS',
+      }),
+    ).toMatchObject({
+      dealType: 'RENTAL',
+      hasContract: false,
+      busType: 'MINI_BUS',
+    })
+
+    expect(
+      sanitizeBusDraftForm({
+        dealType: 'WANTED',
+        hasContract: true,
+      }),
+    ).toMatchObject({
+      dealType: '',
+      hasContract: false,
     })
 
     expect(
@@ -78,5 +108,20 @@ describe('sanitizeDraft (TASK 2)', () => {
       operatorType: '',
       equipmentTypes: ['EXCAVATOR'],
     })
+  })
+
+  it('strips legacy listingType and busListingType keys from drafts', () => {
+    const carWithLegacy = sanitizeCarDraftForm({
+      listingType: 'SALE',
+    })
+    expect('listingType' in carWithLegacy).toBe(false)
+    expect(carWithLegacy.dealType).toBeUndefined()
+
+    const busWithLegacy = sanitizeBusDraftForm({
+      busListingType: 'BUS_SALE',
+    })
+    expect('busListingType' in busWithLegacy).toBe(false)
+    expect(busWithLegacy.dealType).toBeUndefined()
+    expect(busWithLegacy.hasContract).toBe(false)
   })
 })

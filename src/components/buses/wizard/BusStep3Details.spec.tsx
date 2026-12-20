@@ -38,7 +38,8 @@ jest.mock('expo-haptics', () => ({
 }));
 
 const mockData: BusWizardData = {
-  busListingType: 'BUS_SALE',
+  dealType: 'SALE',
+  hasContract: false,
   busType: 'COASTER',
   make: '',
   model: '',

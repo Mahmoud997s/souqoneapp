@@ -1,4 +1,5 @@
 import React from 'react'
+import { AxiosError } from 'axios'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
 import type { EquipmentDetailViewModel } from '../../types/equipmentDetailViewModel.types'
 import { EquipmentDetailScreen } from './EquipmentDetailScreen'
@@ -161,8 +162,7 @@ function makeSampleVm(overrides?: Partial<EquipmentDetailViewModel>): EquipmentD
     status: 'ACTIVE',
     title: 'حفار كوماتسو PC200 للبيع',
     description: 'حفار كوماتسو بحالة ممتازة وجاهز للعمل',
-    listingType: 'SALE',
-    equipmentListingType: 'EQUIPMENT_SALE',
+    dealType: 'SALE',
     equipmentType: 'EXCAVATOR',
     equipmentTypeLabel: 'حفار',
     conditionLabel: 'مستعمل بحالة جيدة',
@@ -172,7 +172,7 @@ function makeSampleVm(overrides?: Partial<EquipmentDetailViewModel>): EquipmentD
       currency: 'ر.ع',
       fullPriceLabel: '32,000 ر.ع',
       isNegotiable: true,
-      listingType: 'SALE',
+      dealType: 'SALE',
       caption: 'للبيع',
     },
     images: [{ id: 'img-1', url: 'https://example.com/eq.jpg', isPrimary: true, order: 0 }],
@@ -271,7 +271,7 @@ describe('EquipmentDetailScreen', () => {
     it('renders offline state when network error occurs', async () => {
       mockEquipmentDetailResult.state = 'error'
       mockEquipmentDetailResult.vm = null
-      mockEquipmentDetailResult.error = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' } as any
+      mockEquipmentDetailResult.error = new AxiosError('Network Error', 'ERR_NETWORK')
 
       await render(<EquipmentDetailScreen id="eq-101" />)
       expect(screen.getByTestId('detail-state-offline')).toBeTruthy()
@@ -358,7 +358,7 @@ describe('EquipmentDetailScreen', () => {
 
       const editBtn = screen.getByText('تعديل')
       fireEvent.press(editBtn)
-      expect(mockRouterPush).toHaveBeenCalledWith('/equipment/edit/eq-101')
+      expect(mockRouterPush).toHaveBeenCalledWith({ pathname: '/equipment/edit/[id]', params: { id: 'eq-101' } })
     })
 
     it('prompts confirmation dialog and executes delete action', async () => {
@@ -392,7 +392,7 @@ describe('EquipmentDetailScreen', () => {
 
     it('renders RENT listing with rental card and operator badge under price', async () => {
       mockEquipmentDetailResult.vm = makeSampleVm({
-        equipmentListingType: 'EQUIPMENT_RENT',
+        dealType: 'RENTAL',
         price: {
           amount: 150,
           formattedAmount: '150',
@@ -401,7 +401,7 @@ describe('EquipmentDetailScreen', () => {
           dailyRate: { amount: 150, formatted: '150', label: '150 ر.ع / يوم' },
           monthlyRate: { amount: 3000, formatted: '3,000', label: '3,000 ر.ع / شهر' },
           isNegotiable: false,
-          listingType: 'RENTAL',
+          dealType: 'RENTAL',
           caption: 'للإيجار',
         },
         operatorBadge: { kind: 'with', label: 'مع مشغّل' },
@@ -451,42 +451,42 @@ describe('EquipmentDetailScreen', () => {
     describe('Safety Tips resolution for all 6 role combinations', () => {
       it('renders buyer tips for SALE visitor', async () => {
         mockCurrentUser = null
-        mockEquipmentDetailResult.vm = makeSampleVm({ equipmentListingType: 'EQUIPMENT_SALE', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
+        mockEquipmentDetailResult.vm = makeSampleVm({ dealType: 'SALE', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
         await render(<EquipmentDetailScreen id="eq-101" />)
         expect(screen.getByText('نصائح لسلامتك عند شراء معدة')).toBeTruthy()
       })
 
       it('renders seller tips for SALE owner', async () => {
         mockCurrentUser = { id: 'seller-1' }
-        mockEquipmentDetailResult.vm = makeSampleVm({ equipmentListingType: 'EQUIPMENT_SALE', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
+        mockEquipmentDetailResult.vm = makeSampleVm({ dealType: 'SALE', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
         await render(<EquipmentDetailScreen id="eq-101" />)
         expect(screen.getByText('نصائح لسلامتك عند بيع معدة')).toBeTruthy()
       })
 
       it('renders renter tips for RENT visitor', async () => {
         mockCurrentUser = null
-        mockEquipmentDetailResult.vm = makeSampleVm({ equipmentListingType: 'EQUIPMENT_RENT', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
+        mockEquipmentDetailResult.vm = makeSampleVm({ dealType: 'RENTAL', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
         await render(<EquipmentDetailScreen id="eq-101" />)
         expect(screen.getByText('نصائح لسلامتك عند استئجار معدة')).toBeTruthy()
       })
 
       it('renders seller tips for RENT owner', async () => {
         mockCurrentUser = { id: 'seller-1' }
-        mockEquipmentDetailResult.vm = makeSampleVm({ equipmentListingType: 'EQUIPMENT_RENT', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
+        mockEquipmentDetailResult.vm = makeSampleVm({ dealType: 'RENTAL', seller: { id: 'seller-1', name: 'Seller', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
         await render(<EquipmentDetailScreen id="eq-101" />)
         expect(screen.getByText('نصائح لسلامتك عند بيع معدة')).toBeTruthy()
       })
 
       it('renders seller/supplier tips for WANTED visitor', async () => {
         mockCurrentUser = null
-        mockEquipmentDetailResult.vm = makeSampleVm({ equipmentListingType: 'EQUIPMENT_WANTED', seller: { id: 'buyer-1', name: 'Buyer', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
+        mockEquipmentDetailResult.vm = makeSampleVm({ dealType: 'WANTED', seller: { id: 'buyer-1', name: 'Buyer', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
         await render(<EquipmentDetailScreen id="eq-101" />)
         expect(screen.getByText('نصائح لسلامتك عند بيع معدة')).toBeTruthy()
       })
 
       it('renders buyer tips for WANTED owner', async () => {
         mockCurrentUser = { id: 'buyer-1' }
-        mockEquipmentDetailResult.vm = makeSampleVm({ equipmentListingType: 'EQUIPMENT_WANTED', seller: { id: 'buyer-1', name: 'Buyer', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
+        mockEquipmentDetailResult.vm = makeSampleVm({ dealType: 'WANTED', seller: { id: 'buyer-1', name: 'Buyer', username: 'seller', isVerified: true, memberSinceLabel: 'عضو منذ 2024' } })
         await render(<EquipmentDetailScreen id="eq-101" />)
         expect(screen.getByText('نصائح لسلامتك عند شراء معدة')).toBeTruthy()
       })
@@ -525,14 +525,14 @@ describe('EquipmentDetailScreen', () => {
 
     it('renders WANTED listing with wanted card, caption "مطلوب معدة", and strictly hides price block', async () => {
       mockEquipmentDetailResult.vm = makeSampleVm({
-        equipmentListingType: 'EQUIPMENT_WANTED',
+        dealType: 'WANTED',
         price: {
           amount: 0,
           formattedAmount: '0',
           currency: 'ر.ع',
           fullPriceLabel: '0 ر.ع',
           isNegotiable: false,
-          listingType: 'WANTED',
+          dealType: 'WANTED',
         },
         wanted: {
           budgetRangeFormatted: '1,000 - 2,500 ر.ع',
@@ -545,7 +545,7 @@ describe('EquipmentDetailScreen', () => {
 
       await render(<EquipmentDetailScreen id="eq-101" />)
 
-      expect(screen.getByText('مطلوب معدة')).toBeTruthy()
+      expect(screen.getByText('مطلوب')).toBeTruthy()
       expect(screen.getByTestId('equipment-wanted-card')).toBeTruthy()
       expect(screen.getByText('تفاصيل الطلب')).toBeTruthy()
       expect(screen.getByText('1,000 - 2,500 ر.ع')).toBeTruthy()
@@ -581,7 +581,7 @@ describe('EquipmentDetailScreen', () => {
           slug: 'cat-loader',
           title: 'شيول كتربلر 966',
           equipmentType: 'LOADER',
-          listingType: 'EQUIPMENT_SALE',
+          dealType: 'SALE',
           price: 25000,
           currency: 'ر.ع',
           city: 'صحار',
@@ -640,7 +640,7 @@ describe('EquipmentDetailScreen', () => {
       fireEvent.press(editBtn)
 
       expect(assertOwnerHasPhoneForEdit).toHaveBeenCalled()
-      expect(mockRouterPush).toHaveBeenCalledWith('/equipment/edit/eq-101')
+      expect(mockRouterPush).toHaveBeenCalledWith({ pathname: '/equipment/edit/[id]', params: { id: 'eq-101' } })
     })
 
     it('renders share button in top bar and triggers share on press (D-095 Item 30)', async () => {

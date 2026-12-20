@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { BusWizardData, useBusWizardStore } from '../store/busWizardStore';
+import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
+import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -9,8 +11,8 @@ export interface ValidationResult {
 export function validateStep1(data: BusWizardData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (!data.busListingType) {
-    errors.busListingType = 'الرجاء اختيار نوع الإعلان';
+  if (!data.dealType) {
+    errors.dealType = 'الرجاء اختيار نوع الإعلان';
   }
   if (!data.busType) {
     errors.busType = 'الرجاء اختيار فئة الحافلة';
@@ -25,6 +27,8 @@ export function validateStep2(data: BusWizardData): ValidationResult {
 
   if (totalImages < 1) {
     errors.images = 'يرجى إضافة صورة واحدة على الأقل للاستمرار';
+  } else if (totalImages > MAX_IMAGES_BY_SECTION.buses) {
+    errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.buses} صور`;
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };
@@ -33,25 +37,45 @@ export function validateStep2(data: BusWizardData): ValidationResult {
 export function validateStep3(data: BusWizardData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (!data.title || !data.title.trim()) {
-    errors.title = 'الرجاء كتابة العنوان';
+  const trimmedTitle = data.title?.trim() ?? '';
+  if (trimmedTitle.length < 3) {
+    errors.title = 'يجب أن يكون العنوان 3 أحرف على الأقل';
+  } else if (data.title.length > 200) {
+    errors.title = 'يجب ألا يتجاوز العنوان 200 حرف';
   }
-  if (!data.description || !data.description.trim()) {
-    errors.description = 'الرجاء كتابة الوصف';
+
+  const trimmedDesc = data.description?.trim() ?? '';
+  if (trimmedDesc.length < 10) {
+    errors.description = 'يجب أن يكون الوصف 10 أحرف على الأقل';
+  } else if (data.description.length > 2000) {
+    errors.description = 'يجب ألا يتجاوز الوصف 2000 حرف';
   }
+
   if (!data.make || !data.make.trim()) {
     errors.make = 'الرجاء اختيار الماركة';
   }
   if (!data.model || !data.model.trim()) {
     errors.model = 'الرجاء إدخال الموديل';
   }
-  if (!data.year || !data.year.trim()) {
-    errors.year = 'الرجاء إدخال سنة الصنع';
+  const maxYear = getMaxListingYear();
+  if (
+    !data.year ||
+    !data.year.trim() ||
+    isNaN(Number(data.year)) ||
+    Number(data.year) < MIN_LISTING_YEAR_BY_SECTION.buses ||
+    Number(data.year) > maxYear
+  ) {
+    errors.year = `يرجى إدخال سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION.buses}-${maxYear})`;
   }
-  if (!data.capacity || !data.capacity.trim()) {
+  if (!data.capacity || !data.capacity.trim() || isNaN(Number(data.capacity)) || Number(data.capacity) < 1) {
     errors.capacity = 'الرجاء إدخال عدد المقاعد';
   }
-  if (!data.mileage || !data.mileage.trim()) {
+  const mileageTrimmed = data.mileage?.trim() ?? '';
+  if (data.condition !== 'NEW') {
+    if (!mileageTrimmed || isNaN(Number(mileageTrimmed)) || Number(mileageTrimmed) < 0) {
+      errors.mileage = 'الرجاء إدخال الممشى';
+    }
+  } else if (mileageTrimmed && (isNaN(Number(mileageTrimmed)) || Number(mileageTrimmed) < 0)) {
     errors.mileage = 'الرجاء إدخال الممشى';
   }
 
@@ -61,7 +85,7 @@ export function validateStep3(data: BusWizardData): ValidationResult {
 export function validateStep4(data: BusWizardData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (data.busListingType === 'BUS_SALE' || data.busListingType === 'BUS_SALE_WITH_CONTRACT') {
+  if (data.dealType === 'SALE') {
     if (!data.price || !data.price.trim()) {
       errors.price = 'الرجاء إدخال السعر';
     }
@@ -70,13 +94,13 @@ export function validateStep4(data: BusWizardData): ValidationResult {
     }
   }
 
-  if (data.busListingType === 'BUS_RENT') {
+  if (data.dealType === 'RENTAL') {
     if (!data.dailyPrice?.trim() && !data.monthlyPrice?.trim()) {
       errors.dailyPrice = 'الرجاء إدخال الإيجار اليومي أو الشهري';
     }
   }
 
-  if (data.busListingType === 'BUS_SALE_WITH_CONTRACT') {
+  if (data.dealType === 'SALE' && data.hasContract) {
     if (!data.contractType) {
       errors.contractType = 'الرجاء اختيار نوع العقد';
     }

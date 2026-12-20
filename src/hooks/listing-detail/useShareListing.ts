@@ -34,17 +34,19 @@ export function buildShareMessage(
  * Follows the existing convention in ListingCardBase, equipment, and buses.
  */
 export function useShareListing(
-  vm: BaseDetailViewModel,
+  vm: BaseDetailViewModel | null | undefined,
   cfg: ShareListingConfig
 ): UseShareListingReturn {
+  const vmId = vm?.id
   const share = useCallback(async () => {
+    if (!vmId) return
     try {
-      const message = buildShareMessage(cfg.shareTitle, vm.id, SHARE_LINK_ENABLED)
+      const message = buildShareMessage(cfg.shareTitle, vmId, SHARE_LINK_ENABLED)
       await Share.share({ message })
     } catch {
       // User dismissed share sheet or platform error
     }
-  }, [vm.id, cfg.shareTitle])
+  }, [vmId, cfg.shareTitle])
 
   return { share }
 }

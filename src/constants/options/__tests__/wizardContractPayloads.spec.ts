@@ -2,13 +2,14 @@ import contract from '../options-contract.json'
 import {
   BODY_TYPES,
   CANCELLATION_POLICIES,
-  CAR_LISTING_TYPES,
+  CAR_DEAL_TYPES,
   DRIVE_TYPES,
   FUEL_TYPES,
   TRANSMISSION_TYPES,
 } from '../../cars'
-import { BUS_LISTING_TYPES, BUS_TYPES } from '../../buses'
-import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, LISTING_TYPES as EQUIP_LISTING_TYPES } from '../../equipment'
+import { BUS_DEAL_TYPES, BUS_TYPES } from '../../buses'
+import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../equipment'
+import { getDealTypeOptions } from '../dealType'
 import { EQUIPMENT_MAKES } from '../../equipmentMakes'
 import { PART_CATEGORIES, PART_CONDITIONS } from '../../parts'
 import { OPERATOR_ROLES } from '../../operators'
@@ -17,7 +18,7 @@ import { COMMON_SPECIALIZATIONS, PROVIDER_TYPES, SERVICE_TYPES } from '../../ser
 describe('Wizard create & update payloads built from options-contract.json (all 6 sections)', () => {
   it('Cars create/update payload values are valid contract keys', () => {
     const createPayload = {
-      listingType: CAR_LISTING_TYPES[1].value,
+      dealType: CAR_DEAL_TYPES[1].value,
       bodyType: BODY_TYPES[0].value,
       driveType: DRIVE_TYPES[0].value,
       fuelType: FUEL_TYPES[0].value,
@@ -28,7 +29,7 @@ describe('Wizard create & update payloads built from options-contract.json (all 
       bodyType: BODY_TYPES[1].value,
       cancellationPolicy: CANCELLATION_POLICIES[2].value,
     }
-    expect(contract.listingType).toContain(createPayload.listingType)
+    expect(contract.dealTypeBySection.cars).toContain(createPayload.dealType)
     expect(contract.bodyType).toContain(createPayload.bodyType)
     expect(contract.bodyType).toContain(updatePayload.bodyType)
     expect(contract.driveType).toContain(createPayload.driveType)
@@ -40,24 +41,24 @@ describe('Wizard create & update payloads built from options-contract.json (all 
 
   it('Buses create/update payload values are valid contract keys', () => {
     const createPayload = {
-      listingType: BUS_LISTING_TYPES[0].id,
+      dealType: BUS_DEAL_TYPES[0].id,
       busType: BUS_TYPES[0].id,
     }
     const updatePayload = { busType: BUS_TYPES[3].id }
-    expect(contract.busListingType).toContain(createPayload.listingType)
+    expect(contract.dealTypeBySection.buses).toContain(createPayload.dealType)
     expect(contract.busType).toContain(createPayload.busType)
     expect(contract.busType).toContain(updatePayload.busType)
   })
 
   it('Equipment create/update payload values are valid contract keys', () => {
     const createPayload = {
-      listingType: EQUIP_LISTING_TYPES[0].key,
+      dealType: EQUIPMENT_DEAL_TYPES[0].key,
       equipmentType: EQUIPMENT_CATEGORIES[0].key,
       make: EQUIPMENT_MAKES[0].key,
       condition: EQUIPMENT_CONDITIONS[0].id,
     }
     const updatePayload = { make: EQUIPMENT_MAKES[1].key }
-    expect(contract.equipmentListingType).toContain(createPayload.listingType)
+    expect(contract.dealTypeBySection.equipment).toContain(createPayload.dealType)
     expect(contract.equipmentType).toContain(createPayload.equipmentType)
     expect(contract.equipmentMake).toContain(createPayload.make)
     expect(contract.equipmentMake).toContain(updatePayload.make)
@@ -65,11 +66,14 @@ describe('Wizard create & update payloads built from options-contract.json (all 
   })
 
   it('Parts create/update payload values are valid contract keys', () => {
+    const partDealTypes = getDealTypeOptions('parts')
     const createPayload = {
+      dealType: partDealTypes[0].value,
       partCategory: PART_CATEGORIES[0].id,
       condition: PART_CONDITIONS[0].id,
     }
     const updatePayload = { condition: PART_CONDITIONS[1].id }
+    expect(contract.dealTypeBySection.parts).toContain(createPayload.dealType)
     expect(contract.partCategory).toContain(createPayload.partCategory)
     expect(contract.partCondition).toContain(createPayload.condition)
     expect(contract.partCondition).toContain(updatePayload.condition)

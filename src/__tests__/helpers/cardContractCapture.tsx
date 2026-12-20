@@ -7,6 +7,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { parsePriceAmount } from '../../utils/numberFormat'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 export const capturedCalls: Record<string, unknown>[] = []
 
@@ -68,11 +69,21 @@ function nonEmpty(value: unknown): unknown[] | undefined {
  * and monthly rental prices from the item, then the row, kept only when above zero, as the
  * vehicle mappers do.
  */
-export function withMappedBasics(item: Row): Row {
+export function withMappedBasics(item: Row): Row & UnifiedCardItem {
   const row = (item.raw && typeof item.raw === 'object' ? item.raw : item) as Row
   const owner = (key: string) => (row[key] as { isVerified?: boolean } | undefined)?.isVerified
   const single = item.imageUrl || row.imageUrl || item.image || row.image
-  const images = nonEmpty(item.images) ?? nonEmpty(row.images) ?? (single ? [single] : [])
+  const rawImages = nonEmpty(item.images) ?? nonEmpty(row.images) ?? (single ? [single] : [])
+  const images = rawImages
+    .map((x) => {
+      if (typeof x === 'string') return x
+      if (typeof x === 'object' && x !== null) {
+        if ('url' in x && typeof x.url === 'string') return x.url
+        if ('path' in x && typeof x.path === 'string') return x.path
+      }
+      return null
+    })
+    .filter((x): x is string => x !== null)
   const lifted: Row = {
     images,
     isVerified: Boolean(item.isVerified ?? row.isVerified ?? owner('user') ?? owner('seller') ?? false),
@@ -86,5 +97,11 @@ export function withMappedBasics(item: Row): Row {
     const amount = parsePriceAmount(item[key] ?? row[key])
     if (amount > 0) lifted[key] = amount
   }
-  return { ...item, ...lifted }
+  return {
+    id: typeof item.id === 'string' ? item.id : '',
+    title: typeof item.title === 'string' ? item.title : '',
+    ...item,
+    ...lifted,
+    images,
+  }
 }

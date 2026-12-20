@@ -1,4 +1,5 @@
 import { EquipmentFormData, EquipmentFormErrors } from '../types/equipmentForm.types'
+import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear'
 
 /**
  * Pure validation logic for Equipment Form steps
@@ -16,8 +17,8 @@ export function validateEquipmentStep(
   const errors: EquipmentFormErrors = {}
 
   if (step === 1) {
-    if (!formData.listingType) {
-      errors.listingType = 'يرجى اختيار نوع الإعلان (بيع / إيجار / مطلوب)'
+    if (!formData.dealType) {
+      errors.dealType = 'يرجى اختيار نوع الإعلان (بيع / إيجار / مطلوب)'
     }
     if (!formData.equipmentType) {
       errors.equipmentType = 'يرجى اختيار فئة المعدة'
@@ -38,31 +39,38 @@ export function validateEquipmentStep(
     const hasNewImages = Array.isArray(formData.images) && formData.images.length > 0
     const hasExistingImages = Array.isArray(formData.existingImages) && formData.existingImages.length > 0
 
-    if (formData.listingType !== 'EQUIPMENT_WANTED' && !hasNewImages && !hasExistingImages) {
+    if (formData.dealType !== 'WANTED' && !hasNewImages && !hasExistingImages) {
       errors.images = 'يجب إضافة صورة واحدة على الأقل للمعدة'
     }
   } else if (step === 3) {
     // Step 3: Technical Specifications Validation
-    if (!formData.make || formData.make.trim().length < 2) {
+    const isWanted = formData.dealType === 'WANTED'
+    const trimmedMake = formData.make?.trim() ?? ''
+    if (!isWanted && trimmedMake.length < 2) {
       errors.make = 'يرجى إدخال ماركة المعدة'
-    } else if (formData.make.length > 50) {
+    } else if (formData.make && formData.make.length > 50) {
       errors.make = 'الماركة يجب ألا تتجاوز 50 حرف'
     }
 
-    if (!formData.model || formData.model.trim().length < 2) {
+    const trimmedModel = formData.model?.trim() ?? ''
+    if (!isWanted && trimmedModel.length < 2) {
       errors.model = 'يرجى إدخال موديل المعدة'
-    } else if (formData.model.length > 50) {
+    } else if (formData.model && formData.model.length > 50) {
       errors.model = 'الموديل يجب ألا يتجاوز 50 حرف'
     }
-    if (
-      !formData.year ||
-      isNaN(Number(formData.year)) ||
-      Number(formData.year) < 1970 ||
-      Number(formData.year) > new Date().getFullYear() + 1
+
+    const hasYear = formData.year !== undefined && formData.year !== null && String(formData.year).trim() !== ''
+    if (!isWanted && !hasYear) {
+      errors.year = 'يرجى اختيار سنة صنع صحيحة'
+    } else if (
+      hasYear &&
+      (isNaN(Number(formData.year)) ||
+        Number(formData.year) < MIN_LISTING_YEAR_BY_SECTION.equipment ||
+        Number(formData.year) > getMaxListingYear())
     ) {
       errors.year = 'يرجى اختيار سنة صنع صحيحة'
     }
-    if (formData.listingType !== 'EQUIPMENT_WANTED' && !formData.condition) {
+    if (!isWanted && !formData.condition) {
       errors.condition = 'يرجى تحديد حالة المعدة'
     }
 
@@ -85,12 +93,12 @@ export function validateEquipmentStep(
       errors.city = 'يرجى اختيار الولاية'
     }
 
-    // Pricing validation by listing type
-    if (formData.listingType === 'EQUIPMENT_SALE') {
+    // Pricing validation by deal type
+    if (formData.dealType === 'SALE') {
       if (!formData.price || isNaN(Number(formData.price)) || Number(formData.price) <= 0) {
         errors.price = 'سعر البيع الإجمالي مطلوب'
       }
-    } else if (formData.listingType === 'EQUIPMENT_RENT') {
+    } else if (formData.dealType === 'RENTAL') {
       const hasDaily = formData.dailyPrice && !isNaN(Number(formData.dailyPrice)) && Number(formData.dailyPrice) > 0
       const hasMonthly = formData.monthlyPrice && !isNaN(Number(formData.monthlyPrice)) && Number(formData.monthlyPrice) > 0
 
@@ -102,7 +110,7 @@ export function validateEquipmentStep(
       if (formData.rentalDuration && formData.rentalDuration.length > 50) {
         errors.rentalDuration = 'مدة العمل يجب ألا تتجاوز 50 حرف'
       }
-    } else if (formData.listingType === 'EQUIPMENT_WANTED') {
+    } else if (formData.dealType === 'WANTED') {
       if (!formData.budgetMax || isNaN(Number(formData.budgetMax)) || Number(formData.budgetMax) <= 0) {
         errors.budgetMax = 'الميزانية التقديرية مطلوبة'
       }

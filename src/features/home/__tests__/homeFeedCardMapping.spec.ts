@@ -1,9 +1,17 @@
-import { HOME_ROUTE_ENTITY } from '../components/HomeFeedCard'
+import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, fireEvent } from '@testing-library/react-native'
+import { router } from 'expo-router'
+import { HOME_ROUTE_ENTITY, HomeFeedCard } from '../components/HomeFeedCard'
 import { homeCardPhoto, mapHomeCard } from '../utils/homeCardMapping'
 import { detailRoute } from '../../../navigation/listingRoutes'
+import { homeFeedVia, isOpenedFromHomeFeed } from '../../../navigation/listingSheetTransition'
 import { HOME_FEED_ENTITY_TYPES } from '../api/homeFeedTypes'
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
+}))
 
 describe('mapHomeCard', () => {
   it('draws every entity type with its own section mapper', () => {
@@ -19,12 +27,52 @@ describe('mapHomeCard', () => {
   })
 
   it('opens each type on its own detail page', () => {
-    expect(detailRoute(HOME_ROUTE_ENTITY.CAR, '1')).toBe('/cars/1')
-    expect(detailRoute(HOME_ROUTE_ENTITY.BUS, '1')).toBe('/buses/1')
-    expect(detailRoute(HOME_ROUTE_ENTITY.EQUIPMENT, '1')).toBe('/equipment/1')
-    expect(detailRoute(HOME_ROUTE_ENTITY.OPERATOR, '1')).toBe('/equipment/operators/1')
-    expect(detailRoute(HOME_ROUTE_ENTITY.PART, '1')).toBe('/parts/1')
-    expect(detailRoute(HOME_ROUTE_ENTITY.SERVICE, '1')).toBe('/services/1')
+    expect(detailRoute(HOME_ROUTE_ENTITY.CAR, '1')).toEqual({ pathname: '/cars/[id]', params: { id: '1' } })
+    expect(detailRoute(HOME_ROUTE_ENTITY.BUS, '1')).toEqual({ pathname: '/buses/[id]', params: { id: '1' } })
+    expect(detailRoute(HOME_ROUTE_ENTITY.EQUIPMENT, '1')).toEqual({ pathname: '/equipment/[id]', params: { id: '1' } })
+    expect(detailRoute(HOME_ROUTE_ENTITY.OPERATOR, '1')).toEqual({ pathname: '/equipment/operators/[id]', params: { id: '1' } })
+    expect(detailRoute(HOME_ROUTE_ENTITY.PART, '1')).toEqual({ pathname: '/parts/[id]', params: { id: '1' } })
+    expect(detailRoute(HOME_ROUTE_ENTITY.SERVICE, '1')).toEqual({ pathname: '/services/[id]', params: { id: '1' } })
+  })
+
+  it('HomeFeedCard pushes with params.via home or home_strip and sheet helpers read it', async () => {
+    const pushMock = jest.mocked(router.push)
+    pushMock.mockClear()
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const cardData = { id: 'car-77', title: 'كامري', price: 5000, images: [] }
+    const homeView = await render(
+      React.createElement(
+        QueryClientProvider,
+        { client: qc },
+        React.createElement(HomeFeedCard, { entityType: 'CAR', id: 'car-77', card: cardData, size: 'large' })
+      )
+    )
+    fireEvent.press(homeView.getByText('كامري'))
+    const homeParams = { id: 'car-77', via: 'home' }
+    expect(pushMock).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: homeParams })
+    expect(isOpenedFromHomeFeed(homeParams)).toBe(true)
+    expect(homeFeedVia(homeParams)).toBe('home')
+
+    pushMock.mockClear()
+    const stripView = await render(
+      React.createElement(
+        QueryClientProvider,
+        { client: qc },
+        React.createElement(HomeFeedCard, {
+          entityType: 'CAR',
+          id: 'car-77',
+          card: cardData,
+          size: 'large',
+          feedSource: 'home_strip',
+        })
+      )
+    )
+    fireEvent.press(stripView.getByText('كامري'))
+    const stripParams = { id: 'car-77', via: 'home_strip' }
+    expect(pushMock).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: stripParams })
+    expect(isOpenedFromHomeFeed(stripParams)).toBe(true)
+    expect(homeFeedVia(stripParams)).toBe('home_strip')
   })
 
   it('maps each card the server sent once and reuses the result', () => {

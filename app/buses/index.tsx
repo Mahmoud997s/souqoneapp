@@ -34,14 +34,14 @@ export default function BusesLandingScreen() {
   const glassSupport = useGlassSupport();
 
   const handleAddBus = useCallback(() => navigateToBusForm(), []);
-  const handlePressBus = useCallback((item: any) => router.push(`/buses/${item.id}` as any), [router]);
-  const handleBrowseAll = useCallback(() => router.push('/buses/browse' as any), [router]);
-  const handleSeeAllNewest = useCallback(() => router.push('/buses/browse?sort=newest'), [router]);
-  const handleSeeAllPremium = useCallback(() => router.push('/buses/browse?isPremium=true'), [router]);
-  const handleSeeAllSale = useCallback(() => router.push('/buses/browse?busListingType=BUS_SALE'), [router]);
-  const handleSeeAllContract = useCallback(() => router.push('/buses/browse?busListingType=BUS_SALE_WITH_CONTRACT'), [router]);
-  const handleSeeAllRent = useCallback(() => router.push('/buses/browse?busListingType=BUS_RENT'), [router]);
-  const handleNotifications = useCallback(() => router.push('/profile/notifications' as any), [router]);
+  const handlePressBus = useCallback((item: { id: string }) => router.push({ pathname: '/buses/[id]', params: { id: item.id } }), [router]);
+  const handleBrowseAll = useCallback(() => router.push('/buses/browse'), [router]);
+  const handleSeeAllNewest = useCallback(() => router.push({ pathname: '/buses/browse', params: { sort: 'newest' } }), [router]);
+  const handleSeeAllPremium = useCallback(() => router.push({ pathname: '/buses/browse', params: { isPremium: 'true' } }), [router]);
+  const handleSeeAllSale = useCallback(() => router.push({ pathname: '/buses/browse', params: { dealType: 'SALE' } }), [router]);
+  const handleSeeAllContract = useCallback(() => router.push({ pathname: '/buses/browse', params: { dealType: 'SALE', hasContract: 'true' } }), [router]);
+  const handleSeeAllRent = useCallback(() => router.push({ pathname: '/buses/browse', params: { dealType: 'RENTAL' } }), [router]);
+  const handleNotifications = useCallback(() => router.push('/profile/notifications'), [router]);
   const handleBack = useCallback(() => {
     if (router.canGoBack()) router.back();
     else router.push('/');
@@ -81,7 +81,7 @@ export default function BusesLandingScreen() {
     isRefetchError: isSaleRefetchError,
     isRefetching: isSaleRefetching,
   } = useBuses(
-    { busListingType: 'BUS_SALE', limit: 8 },
+    { dealType: 'SALE', limit: 8 },
     { enabled: loadRest }
   );
   const {
@@ -93,7 +93,7 @@ export default function BusesLandingScreen() {
     isRefetchError: isContractRefetchError,
     isRefetching: isContractRefetching,
   } = useBuses(
-    { busListingType: 'BUS_SALE_WITH_CONTRACT', limit: 8 },
+    { dealType: 'SALE', hasContract: true, limit: 8 },
     { enabled: loadRest }
   );
   const {
@@ -105,7 +105,7 @@ export default function BusesLandingScreen() {
     isRefetchError: isRentRefetchError,
     isRefetching: isRentRefetching,
   } = useBuses(
-    { busListingType: 'BUS_RENT', limit: 8 },
+    { dealType: 'RENTAL', limit: 8 },
     { enabled: loadRest }
   );
 

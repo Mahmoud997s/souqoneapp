@@ -15,7 +15,7 @@ describe('D-375: Parts & Services step 1 use glass WizardSelectField dropdowns',
       <PartStep1Category
         formData={defaultPartFormData}
         errors={{
-          listingType: 'اختر نوع الإعلان',
+          dealType: 'اختر نوع الإعلان',
           partCategory: 'اختر فئة القطعة',
         }}
         onUpdateField={onUpdateField}
@@ -27,7 +27,7 @@ describe('D-375: Parts & Services step 1 use glass WizardSelectField dropdowns',
     expect(view.getByTestId('part-category-select')).toBeTruthy()
     expect(view.getByTestId('part-category-select-glass-layers')).toBeTruthy()
 
-    expect(view.queryByTestId('listing-type-SPARE_PART_WANTED')).toBeNull()
+    expect(view.queryByTestId('listing-type-WANTED')).toBeNull()
     expect(view.queryByTestId('category-BRAKES')).toBeNull()
 
     expect(view.getByTestId('error-part-listing-type').props.children).toBe('اختر نوع الإعلان')
@@ -36,13 +36,13 @@ describe('D-375: Parts & Services step 1 use glass WizardSelectField dropdowns',
     await act(async () => {
       fireEvent.press(view.getByTestId('part-listing-type-select'))
     })
-    expect(view.getByTestId('listing-type-SPARE_PART_SALE')).toBeTruthy()
-    expect(view.getByTestId('listing-type-SPARE_PART_WANTED')).toBeTruthy()
+    expect(view.getByTestId('listing-type-SALE')).toBeTruthy()
+    expect(view.getByTestId('listing-type-WANTED')).toBeTruthy()
 
     await act(async () => {
-      fireEvent.press(view.getByTestId('listing-type-SPARE_PART_WANTED'))
+      fireEvent.press(view.getByTestId('listing-type-WANTED'))
     })
-    expect(onUpdateField).toHaveBeenCalledWith('listingType', 'SPARE_PART_WANTED')
+    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'WANTED')
 
     await act(async () => {
       fireEvent.press(view.getByTestId('part-category-select'))

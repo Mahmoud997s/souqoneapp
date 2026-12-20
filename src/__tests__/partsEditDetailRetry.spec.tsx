@@ -4,7 +4,6 @@ import EditListingLoader from '../../app/post/edit/[id]'
 import { partsApi } from '../api/parts'
 import { busesApi } from '../api/buses'
 import { usePartWizardStore } from '../store/partWizardStore'
-import { usePostStore } from '../store/postStore'
 import { router, useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../src/api/parts')
@@ -54,7 +53,6 @@ describe('Parts Edit Detail Retry & State Handling (D-236)', () => {
     ;(partsApi.getById as jest.Mock).mockReset()
     ;(busesApi.getById as jest.Mock).mockReset()
     usePartWizardStore.getState().reset()
-    usePostStore.getState().reset()
   })
 
   afterEach(() => {
@@ -243,7 +241,7 @@ describe('Parts Edit Detail Retry & State Handling (D-236)', () => {
     await render(<EditListingLoader />)
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/buses/edit/bus-777')
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-777' } })
     })
   })
 

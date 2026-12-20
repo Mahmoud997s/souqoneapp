@@ -107,7 +107,7 @@ describe('useFavorites (Filtering & Mapping)', () => {
     expect(items).toHaveLength(3)
     expect(items[0].id).toBe('op-101')
     expect(items[0].category).toBe('operators')
-    expect(items[0].listingType).toBe('OPERATOR')
+    expect(items[0].entityKind).toBe('OPERATOR')
     expect(items[1].id).toBe('bus-200')
     expect(items[1].category).toBe('buses')
     expect(items[2].id).toBe('eq-300')

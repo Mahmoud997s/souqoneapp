@@ -1,4 +1,4 @@
-import { hasMeaningfulPartData, hasMeaningfulBusData, hasMeaningfulCarData, hasMeaningfulPostData, hasMeaningfulEquipmentData } from './DraftResumePrompt'
+import { hasMeaningfulPartData, hasMeaningfulBusData, hasMeaningfulCarData, hasMeaningfulEquipmentData } from './DraftResumePrompt'
 import { defaultPartFormData } from '../../store/partWizardStore'
 
 describe('DraftResumePrompt Helper Functions', () => {
@@ -67,7 +67,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
   describe('hasMeaningfulBusData', () => {
     const emptyBusData = {
-      busListingType: '',
+      dealType: '',
       busType: '',
       make: '',
       model: '',
@@ -221,7 +221,7 @@ describe('DraftResumePrompt Helper Functions', () => {
       title: '',
       description: '',
       equipmentType: '',
-      listingType: 'EQUIPMENT_SALE',
+      dealType: 'SALE',
       make: '',
       model: '',
       year: '',

@@ -14,7 +14,7 @@ import { RTLText } from '../../../constants/rtl'
 import { lineHeightFor } from '../../../constants/typography'
 import { BusContractView } from '../../../types/busDetailViewModel.types'
 import { PriceView } from '../../../types/listingDetail.types'
-import { BusListingType } from '../../../types/bus.types'
+import { DealType } from '../../../constants/options/dealType'
 import { formatNumberWestern } from '../../../utils/listing-detail/formatters'
 import { computeBusContractEstimate } from '../../../utils/listing-detail/computeBusContractEstimate'
 import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
@@ -24,7 +24,7 @@ import { ContractPercentRing } from './ContractPercentRing'
 export interface BusContractSectionProps {
   contract: BusContractView
   price?: PriceView
-  busListingType: BusListingType
+  dealType: DealType
   onRequireLogin: () => void
   now?: Date
 }
@@ -61,7 +61,7 @@ function formatExpiryDate(isoDate?: string): string | undefined {
 export function BusContractSection({
   contract,
   price,
-  busListingType,
+  dealType,
   onRequireLogin,
   now,
 }: BusContractSectionProps) {
@@ -73,7 +73,7 @@ export function BusContractSection({
   const referenceNow = now ?? new Date()
   const estimate = computeBusContractEstimate(
     {
-      busListingType,
+      dealType,
       price: price?.amount,
       monthlyIncome: visibleContract?.monthlyIncome ?? 0,
       durationMonths: visibleContract?.durationMonths,
@@ -112,8 +112,7 @@ export function BusContractSection({
   const formattedExpiry = formatExpiryDate(contract.expiryIso)
   const hasExtraCalculations =
     estimate.annualYieldPercent !== null || estimate.paybackMonths !== null
-  const isSaleType =
-    busListingType === 'BUS_SALE' || busListingType === 'BUS_SALE_WITH_CONTRACT'
+  const isSaleType = dealType === 'SALE'
   const showRecoveryRing = isSaleType && estimate.recoveryPercent !== null
 
   return (

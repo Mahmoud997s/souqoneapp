@@ -34,6 +34,9 @@ import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { partsApi } from '../../src/api/parts'
 import { carsApi, CarBrand } from '../../src/api/cars'
 import { usePartWizardStore, PartFormData } from '../../src/store/partWizardStore'
+import { buildPartListingPayload, uploadPartImagesForCreate } from '../../src/utils/parts/partWizardSubmitHelpers'
+import { getPublishRateLimitErrorMessage } from '../../src/utils/publishRateLimitError'
+import { handlePublishMutationError, showPublishErrorDialog } from '../../src/utils/publishErrorDialog'
 import { usePartFormLogic } from '../../src/hooks/usePartFormLogic'
 import { validateStep } from '../../src/hooks/usePartValidation'
 
@@ -45,12 +48,13 @@ import { PartStep5Pricing } from '../../src/components/parts/wizard/PartStep5Pri
 import { PartStep6Review } from '../../src/components/parts/wizard/PartStep6Review'
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
-import { handlePublishMutationError } from '../../src/utils/publishErrorDialog'
 import { mapPartBackendErrors } from '../../src/utils/wizardBackendErrors'
 import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
 import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'
 import { useWizardExitGuard, useEditDirtyBaseline } from '../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulPartData } from '../../src/components/ui/DraftResumePrompt'
+import type { PartMutationPayload } from '../../src/api/parts'
+import { getApiErrorStatus } from '../../src/utils/apiError'
 
 const TOTAL_STEPS = 6
 
@@ -85,7 +89,7 @@ export default function NewPartListingScreen() {
   }, [])
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => partsApi.create(data),
+    mutationFn: (data: PartMutationPayload) => partsApi.create(data),
   })
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => partsApi.update(id, data),
@@ -240,37 +244,9 @@ export default function NewPartListingScreen() {
 
     submitLockRef.current = true
 
-    // 2. Prepare payload matching backend CreatePartDto
-    const payload: any = {
-      title: formData.title.trim(),
-      description: formData.description.trim(),
-      partCategory: formData.partCategory!,
-      condition: formData.condition!,
-      partNumber: formData.partNumber ? formData.partNumber.trim() : undefined,
-      compatibleMakes: formData.compatibleMakes && formData.compatibleMakes.length > 0 ? formData.compatibleMakes : undefined,
-      compatibleModels: formData.compatibleModels && formData.compatibleModels.length > 0 ? formData.compatibleModels : undefined,
-      yearFrom: formData.yearFrom != null ? Number(formData.yearFrom) : undefined,
-      yearTo: formData.yearTo != null ? Number(formData.yearTo) : undefined,
-      isOriginal: formData.isOriginal != null ? formData.isOriginal : undefined,
-      price: formData.price != null ? Number(formData.price) : 0,
-      currency: formData.currency || 'OMR',
-      isPriceNegotiable: Boolean(formData.isPriceNegotiable),
-      governorateId: formData.governorateId != null ? Number(formData.governorateId) : undefined,
-      wilayaId: formData.wilayaId != null ? Number(formData.wilayaId) : undefined,
-      latitude: formData.latitude != null ? formData.latitude : undefined,
-      longitude: formData.longitude != null ? formData.longitude : undefined,
-      whatsappEnabled: formData.whatsappEnabled === true,
-      hasWarranty: formData.hasWarranty,
-      warrantyDuration: formData.hasWarranty && formData.warrantyDuration ? formData.warrantyDuration : undefined,
-      quantity: formData.quantity || undefined,
-      compatibleVehicleTypes:
-        formData.compatibleVehicleTypes && formData.compatibleVehicleTypes.length > 0
-          ? formData.compatibleVehicleTypes
-          : undefined,
-    }
-
-    // 3. Submit Mutation First (Decision d5: Listing saved first, then images reconciled)
+    // 2. For create: upload images first so POST /parts is atomic; for edit: PATCH then reconcile
     if (formData.editMode && formData.editListingId) {
+      const payload = buildPartListingPayload(formData)
       const editId = formData.editListingId
       updateMutation.mutate(
         { id: editId, data: payload },
@@ -336,50 +312,45 @@ export default function NewPartListingScreen() {
         }
       )
     } else {
-      createMutation.mutate(payload, {
-        onSuccess: async (res: any) => {
+      let uploadedImageUrls: string[] = []
+      if (formData.images && formData.images.length > 0) {
+        try {
+          uploadedImageUrls = await uploadPartImagesForCreate(formData.images)
+        } catch (uploadErr: unknown) {
+          logWarn('PartsNew:UploadImages', uploadErr)
           submitLockRef.current = false
-          const partId = res?.data?.id ?? res?.id
-          const targetId = partId ? String(partId) : ''
-
-          if (targetId) {
-            imageReconciliation.setListingSaved(true, targetId)
-
-            // Reconcile images for the newly created part listing
-            const reconRes = await imageReconciliation.reconcile({
-              listingId: targetId,
-              isEditMode: true,
-              localImages: formData.images,
-              existingImages: formData.existingImages,
-              listingSaved: true,
-            })
-
-            // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
-            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id, { images: reconRes.uploadedUrls })
-            void invalidatePartListingQueries(queryClient, targetId)
-
-            if (reconRes.imagesComplete) {
-              setPublishSuccess({
-                partId: targetId,
-                isEdit: false,
-                isPartial: false,
-              })
-            } else {
-              setPublishSuccess({
-                partId: targetId,
-                isEdit: false,
-                isPartial: true,
-                failedCount: reconRes.failedOperations.length,
-              })
-            }
+          if (getApiErrorStatus(uploadErr) === 429) {
+            toastService.show({ kind: 'error', title: getPublishRateLimitErrorMessage(uploadErr) })
           } else {
-            void invalidatePartListingQueries(queryClient)
-            setPublishSuccess({
-              partId: '',
-              isEdit: false,
-              isPartial: false,
+            showPublishErrorDialog({
+              error: uploadErr,
+              fallbackMessage: 'فشل رفع إحدى الصور، يرجى التحقق من الاتصال والمحاولة مجدداً',
+              onRetry: handleSubmit,
             })
           }
+          return
+        }
+      }
+
+      const payload = buildPartListingPayload(formData, uploadedImageUrls)
+      createMutation.mutate(payload, {
+        onSuccess: (res) => {
+          submitLockRef.current = false
+          const targetId = res.data?.id ? String(res.data.id) : ''
+
+          if (targetId) {
+            // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
+            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id, { images: uploadedImageUrls })
+            void invalidatePartListingQueries(queryClient, targetId)
+          } else {
+            void invalidatePartListingQueries(queryClient)
+          }
+          reset()
+          setPublishSuccess({
+            partId: targetId,
+            isEdit: false,
+            isPartial: false,
+          })
           toastService.show({ kind: 'success', title: 'تم نشر إعلانك' })
         },
         onError: (err: unknown) => {
@@ -541,12 +512,12 @@ export default function NewPartListingScreen() {
           actions={[
             {
               icon: 'chatbubble-outline',
-              onPress: () => router.push('/(tabs)/chat' as any),
+              onPress: () => router.push('/(tabs)/chat'),
               accessibilityLabel: 'الرسائل',
             },
             {
               icon: 'notifications-outline',
-              onPress: () => router.push('/profile/notifications' as any),
+              onPress: () => router.push('/profile/notifications'),
               accessibilityLabel: 'الإشعارات',
             },
           ]}

@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { PART_CATEGORIES } from '../../constants/parts'
 import { SERVICE_TYPES } from '../../constants/services'
+import { DEAL_TYPE_LABELS, DealType, getBusDealFilterOptions } from '../../constants/options/dealType'
 import { GlassSegmentedTabs } from '../ui/GlassSegmentedTabs'
 import {
   VisualFiltersBase,
@@ -27,6 +28,15 @@ export interface CategoryTabItem {
 /**
  * Shared status sub-filters reused across My Listings category tabs.
  */
+function getBusDealIcon(
+  hasContract: boolean | undefined,
+  dealType: DealType
+): 'document-text-outline' | 'key-outline' | 'pricetag-outline' {
+  if (hasContract) return 'document-text-outline'
+  if (dealType === 'RENTAL') return 'key-outline'
+  return 'pricetag-outline'
+}
+
 export const MY_LISTINGS_STATUS_FILTERS: readonly SubFilterItem[] = [
   { id: 'ACTIVE', label: 'نشط', icon: 'checkmark-circle-outline' },
   { id: 'DRAFT', label: 'مسودة', icon: 'document-outline' },
@@ -58,9 +68,9 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
     items: [
       { id: 'all_cars', label: 'كل السيارات', icon: 'car-sport-outline' },
       ...MY_LISTINGS_STATUS_FILTERS,
-      { id: 'SALE', label: 'للبيع', icon: 'pricetag-outline' },
-      { id: 'RENTAL', label: 'تأجير سيارات', icon: 'key-outline' },
-      { id: 'WANTED', label: 'مطلوب للشراء', icon: 'search-outline' },
+      { id: 'SALE', label: DEAL_TYPE_LABELS.SALE, icon: 'pricetag-outline' },
+      { id: 'RENTAL', label: DEAL_TYPE_LABELS.RENTAL, icon: 'key-outline' },
+      { id: 'WANTED', label: DEAL_TYPE_LABELS.WANTED, icon: 'search-outline' },
     ],
   },
   {
@@ -70,9 +80,11 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
     items: [
       { id: 'all_buses', label: 'كل الحافلات', icon: 'bus-outline' },
       ...MY_LISTINGS_STATUS_FILTERS,
-      { id: 'BUS_SALE', label: 'بيع حافلات', icon: 'pricetag-outline' },
-      { id: 'BUS_RENT', label: 'تأجير حافلات', icon: 'key-outline' },
-      { id: 'BUS_SALE_WITH_CONTRACT', label: 'عقد تشغيل', icon: 'document-text-outline' },
+      ...getBusDealFilterOptions().map((opt) => ({
+        id: opt.id,
+        label: opt.label,
+        icon: getBusDealIcon(opt.hasContract, opt.dealType),
+      })),
     ],
   },
   {
@@ -82,9 +94,9 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
     items: [
       { id: 'all_equipment', label: 'كل المعدات', icon: 'construct-outline' },
       ...MY_LISTINGS_STATUS_FILTERS,
-      { id: 'EQUIPMENT_SALE', label: 'بيع معدات', icon: 'pricetag-outline' },
-      { id: 'EQUIPMENT_RENT', label: 'تأجير معدات', icon: 'key-outline' },
-      { id: 'EQUIPMENT_WANTED', label: 'مطلوب معدات', icon: 'search-outline' },
+      { id: 'SALE', label: DEAL_TYPE_LABELS.SALE, icon: 'pricetag-outline' },
+      { id: 'RENTAL', label: DEAL_TYPE_LABELS.RENTAL, icon: 'key-outline' },
+      { id: 'WANTED', label: DEAL_TYPE_LABELS.WANTED, icon: 'search-outline' },
     ],
   },
   {

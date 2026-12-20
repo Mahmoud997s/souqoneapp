@@ -1,4 +1,4 @@
-export const CLIENT_CONTRACT_VERSION = 2 as const
+export const CLIENT_CONTRACT_VERSION = 3 as const
 
 export const CLIENT_CONTRACT_HEADER = 'X-Client-Contract' as const
 
