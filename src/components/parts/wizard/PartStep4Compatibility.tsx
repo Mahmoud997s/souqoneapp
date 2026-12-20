@@ -18,6 +18,7 @@ import { GlassPickerButton } from '../../ui/GlassPickerButton'
 import { WizardOptionChip } from '../../wizard/WizardOptionChip'
 import { SearchableSelectModal, SelectOption } from '../../ui/SearchableSelectModal'
 import { MultiSelectSearchModal, MultiSelectOption } from '../../ui/MultiSelectSearchModal'
+import { buildListingYears } from '../../../utils/listingYear'
 import { PartStep4Props } from '../../../types/partForm.types'
 import { CompatibleVehicleType } from '../../../store/partWizardStore'
 import { carsApi, CarBrand, CarModelItem } from '../../../api/cars'
@@ -89,11 +90,7 @@ export function PartStep4Compatibility({
     })
   }, [formData.compatibleMakes, brands])
 
-  const yearOptions = useMemo(() => {
-    const start = new Date().getFullYear() + 1
-    const end = 1980
-    return Array.from({ length: start - end + 1 }, (_, i) => String(start - i))
-  }, [])
+  const yearOptions = useMemo(() => buildListingYears(1980).map(String), [])
 
   const toggleVehicleType = (id: CompatibleVehicleType) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)

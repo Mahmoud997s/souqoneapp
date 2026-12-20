@@ -33,4 +33,6 @@ export const PRICE_RANGES = [
   { id: 'p6', label: 'أكثر من 15,000 ر.ع', min: 15000, max: null },
 ];
 
-export const YEARS = Array.from({ length: 35 }, (_, i) => new Date().getFullYear() - i);
+import { getMaxListingYear } from '../utils/listingYear';
+
+export const YEARS = Array.from({ length: 35 }, (_, i) => getMaxListingYear() - i);

@@ -17,7 +17,8 @@ describe('usePartValidation', () => {
   });
 
   it('Step 1: Returns valid if all required fields are present', () => {
-    baseData.dealType = 'SALE'; 
+    baseData.dealType = 'SALE';
+    baseData.condition = 'USED';
     const result = validateStep(1, baseData);
     expect(result.isValid).toBe(true);
     expect(result.errors).toEqual({});

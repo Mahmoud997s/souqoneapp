@@ -71,5 +71,3 @@ export const BUS_FUEL_TYPES = [
   { id: 'HYBRID', label: 'هايبرد' },
   { id: 'ELECTRIC', label: 'كهربائي' },
 ]
-
-export const MAX_BUS_IMAGES = 10;

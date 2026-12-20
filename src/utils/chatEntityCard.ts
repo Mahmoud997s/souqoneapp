@@ -69,6 +69,13 @@ export function mapEntityToBannerListing(
       ? (asNumber(r.price) ?? asNumber(r.priceFrom))
       : asNumber(r.price)
 
+  const dailyPrice = asNumber(r.dailyPrice)
+  const monthlyPrice = asNumber(r.monthlyPrice)
+  const budgetMin = asNumber(r.budgetMin)
+  const budgetMax = asNumber(r.budgetMax)
+  const dailyRate = isOperator ? asNumber(r.dailyRate) : undefined
+  const hourlyRate = isOperator ? asNumber(r.hourlyRate) : undefined
+
   const images = isOperator
     ? pickImages(asString(r.profileImageUrl) ? [r.profileImageUrl] : r.images)
     : pickImages(r.images)
@@ -80,6 +87,14 @@ export function mapEntityToBannerListing(
     title: asString(r.title) ?? asString(r.serviceName) ?? '',
     price,
     priceTo: isService ? asNumber(r.priceTo) : undefined,
+    dailyPrice,
+    monthlyPrice,
+    budgetMin,
+    budgetMax,
+    dailyRate,
+    hourlyRate,
+    hasContract: typeof r.hasContract === 'boolean' ? r.hasContract : undefined,
+    isOperator: isOperator || undefined,
     currency: asString(r.currency),
     images,
     dealType: isOperator ? 'RENTAL' : dealTypeFor(r),

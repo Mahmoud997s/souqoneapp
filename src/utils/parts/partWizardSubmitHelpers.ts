@@ -1,8 +1,52 @@
-import { PartFormData } from '../../store/partWizardStore'
+import { PartFormData, PartImageItem } from '../../store/partWizardStore'
 import { Part } from '../../types/listing.types'
+import { uploadsApi } from '../../api/uploads'
+import { buildUploadFilePayload } from '../fileUploadHelper'
+import { appendFilePart } from '../upload/appendFilePart'
+import {
+  IMAGE_UPLOAD_CONCURRENCY,
+  prepareImageForUpload,
+  runWithConcurrency,
+} from '../imageUpload'
+import { logWarn } from '../safeLog'
 
 export type PartSubmitPayload = Partial<Omit<Part, 'images'>> & {
   images?: string[]
+}
+
+/**
+ * Uploads local part images before POST /parts so create is atomic.
+ */
+export async function uploadPartImagesForCreate(
+  images: PartImageItem[] | undefined,
+): Promise<string[]> {
+  if (!images || images.length === 0) return []
+
+  const results = await runWithConcurrency(
+    images,
+    IMAGE_UPLOAD_CONCURRENCY,
+    async (img) => {
+      const uri = img?.uri
+      if (!uri) return null
+      if (uri.startsWith('http://') || uri.startsWith('https://')) {
+        return uri
+      }
+      try {
+        const prepared = await prepareImageForUpload(img)
+        const filePayload = buildUploadFilePayload(prepared, 'part')
+        if (!filePayload) return null
+        const data = new FormData()
+        appendFilePart(data, 'file', filePayload)
+        const res = await uploadsApi.single(data)
+        return res.data?.url ?? null
+      } catch (err: unknown) {
+        logWarn('PartsNew:UploadImage', err)
+        throw err
+      }
+    },
+  )
+
+  return results.filter((url): url is string => typeof url === 'string' && url.length > 0)
 }
 
 /**

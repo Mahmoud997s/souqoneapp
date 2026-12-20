@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import * as ImagePicker from 'expo-image-picker'
 import { toastService } from '../store/toastStore'
 import { BusWizardData, useBusWizardStore } from '../store/busWizardStore'
-import { MAX_BUS_IMAGES } from '../constants/buses'
+import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
 import { requestPermission, type PermissionAdapter } from '../utils/requestPermission'
 import { showErrorDialog } from '../utils/showErrorDialog'
 
@@ -32,8 +32,8 @@ export function useBusFormLogic(
       setIsUploading(true)
       const currentCount = (data.images?.length || 0) + (data.existingImages?.length || 0)
 
-      if (currentCount >= MAX_BUS_IMAGES) {
-        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_BUS_IMAGES} صور` })
+      if (currentCount >= MAX_IMAGES_BY_SECTION.buses) {
+        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_IMAGES_BY_SECTION.buses} صور` })
         setIsUploading(false)
         return
       }
@@ -42,7 +42,7 @@ export function useBusFormLogic(
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsMultipleSelection: true,
         quality: 0.8,
-        selectionLimit: MAX_BUS_IMAGES - currentCount,
+        selectionLimit: MAX_IMAGES_BY_SECTION.buses - currentCount,
       })
 
       if (!result.canceled && result.assets && result.assets.length > 0) {

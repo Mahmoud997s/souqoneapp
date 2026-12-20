@@ -296,7 +296,7 @@ export default function NewBusListingScreen() {
     }
 
     // 3. Prepare payload matching backend CreateBusListingDto
-    const payload = buildBusPayload(data)
+    const payload = editMode && editListingId ? buildBusPayload(data) : buildBusPayload(data, finalImageUrls)
 
     // 4. Submit Mutation (Update or Create)
     if (editMode && editListingId) {
@@ -362,31 +362,19 @@ export default function NewBusListingScreen() {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: async (res) => {
+        onSuccess: (res) => {
           submitLockRef.current = false
           const targetId = res.data?.id ? String(res.data.id) : ''
-          let imagesSuccess = true
-          if (targetId && newImageUrls.length > 0) {
-            try {
-              await busesApi.addImages(targetId, newImageUrls)
-            } catch (imgErr) {
-              imagesSuccess = false
-              logWarn('BusesNew:AddImages', imgErr)
-            }
-          }
 
           // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
           rememberOwnNewListing('BUS', res, useAuthStore.getState().user?.id, {
-            images: imagesSuccess ? newImageUrls : [],
+            images: finalImageUrls,
           })
           void invalidateBusListingQueries(queryClient, targetId || undefined)
           reset()
           setPublishSuccess({
             busId: targetId,
             isEdit: false,
-            subtitle: imagesSuccess
-              ? undefined
-              : 'تم نشر الحافلة ولكن تعذر ربط بعض الصور، يمكنك تعديل الإعلان وإعادة رفعها.',
           })
           toastService.show({ kind: 'success', title: 'تم نشر إعلانك' })
         },

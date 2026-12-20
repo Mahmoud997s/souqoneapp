@@ -1,3 +1,5 @@
+import contract from './options/options-contract.json'
+
 export interface PartCategoryOption {
   id: string
   label: string
@@ -129,47 +131,33 @@ export const PARTS_LISTING_TABS = [
 ];
 
 
-export const MAX_PART_IMAGES = 10;
+const partQuantityLabels: Record<string, string> = contract.labels.partQuantity
+const warrantyDurationLabels: Record<string, string> = contract.labels.warrantyDuration
+const compatibleVehicleTypeLabels: Record<string, string> = contract.labels.compatibleVehicleTypes
 
-export const QUANTITY_OPTIONS = [
-  { id: 'ONE', label: '1' },
-  { id: 'TWO_TO_FIVE', label: '2 - 5' },
-  { id: 'SIX_TO_TEN', label: '6 - 10' },
-  { id: 'ELEVEN_TO_TWENTY', label: '11 - 20' },
-  { id: 'TWENTY_TO_FIFTY', label: '21 - 50' },
-  { id: 'FIFTY_TO_HUNDRED', label: '51 - 100' },
-  { id: 'OVER_HUNDRED', label: 'أكثر من 100' },
-];
+export const QUANTITY_OPTIONS = contract.partQuantity.map((id) => ({
+  id,
+  label: partQuantityLabels[id] ?? id,
+}))
 
-export const WARRANTY_DURATION_OPTIONS = [
-  { id: 'ONE_MONTH', label: 'شهر واحد' },
-  { id: 'THREE_MONTHS', label: '3 أشهر' },
-  { id: 'SIX_MONTHS', label: '6 أشهر' },
-  { id: 'ONE_YEAR', label: 'سنة' },
-  { id: 'TWO_YEARS', label: 'سنتين' },
-];
+export const WARRANTY_DURATION_OPTIONS = contract.warrantyDuration.map((id) => ({
+  id,
+  label: warrantyDurationLabels[id] ?? id,
+}))
 
-export const WARRANTY_DURATION_LABELS: Record<string, string> = Object.fromEntries(
-  WARRANTY_DURATION_OPTIONS.map((o) => [o.id, o.label])
-);
+export const WARRANTY_DURATION_LABELS: Record<string, string> = warrantyDurationLabels
 
-export const QUANTITY_LABELS: Record<string, string> = Object.fromEntries(
-  QUANTITY_OPTIONS.map((o) => [o.id, o.label])
-);
+export const QUANTITY_LABELS: Record<string, string> = partQuantityLabels
 
-export const VEHICLE_TYPE_LABELS: Record<string, string> = {
-  CAR: 'سيارات',
-  BUS: 'باصات',
-  EQUIPMENT: 'معدات',
-};
+export const VEHICLE_TYPE_LABELS: Record<string, string> = compatibleVehicleTypeLabels
 
 export const PART_WARRANTY_OPTIONS = [
   { value: true, label: 'يوجد ضمان' },
   { value: false, label: 'بدون ضمان' },
-];
+]
 
-export const VEHICLE_TYPE_FILTER_OPTIONS = Object.entries(VEHICLE_TYPE_LABELS).map(([id, label]) => ({
+export const VEHICLE_TYPE_FILTER_OPTIONS = contract.compatibleVehicleTypes.map((id) => ({
   id,
-  label,
-}));
+  label: compatibleVehicleTypeLabels[id] ?? id,
+}))
 

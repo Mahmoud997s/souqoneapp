@@ -70,15 +70,7 @@ export const WORKING_DAYS_OPTIONS = [
   'أيام العطلات ونهاية الأسبوع فقط',
 ]
 
-export const WORKING_DAYS_AR = [
-  'السبت',
-  'الأحد',
-  'الاثنين',
-  'الثلاثاء',
-  'الأربعاء',
-  'الخميس',
-  'الجمعة',
-]
+export const WORKING_DAYS_AR: readonly string[] = contract.workingDays
 
 export const COMMON_SPECIALIZATIONS: Record<string, string[]> = Object.fromEntries(
   Object.entries(contract.serviceSpecializations).map(([k, list]) => [k, [...list]]),
@@ -91,5 +83,3 @@ export const SERVICE_SPECIALIZATION_LABELS: Record<string, string> = {
 export function getServiceSpecializationLabel(key: string): string {
   return SERVICE_SPECIALIZATION_LABELS[key] ?? key
 }
-
-export const MAX_SERVICE_IMAGES = 10

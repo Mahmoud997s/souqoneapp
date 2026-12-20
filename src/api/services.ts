@@ -15,9 +15,9 @@ export const servicesApi = {
              apiClient.get<Service[]>(`/services/${id}/similar`, { params: { limit } }),
   getMy:   (params?: { page?: number; limit?: number }) =>
              apiClient.get<{ items: Service[]; meta: PaginationMeta }>('/services/my', { params }),
-  create:  (data: ServiceBackendPayload | Record<string, unknown>) =>
+  create:  (data: ServiceBackendPayload) =>
              apiClient.post<Service>('/services', data),
-  update:  (id: string, data: Partial<ServiceBackendPayload> | Record<string, unknown>) =>
+  update:  (id: string, data: Partial<ServiceBackendPayload>) =>
              apiClient.patch<Service>(`/services/${id}`, data),
   remove:  (id: string) => apiClient.delete(`/services/${id}`),
 }

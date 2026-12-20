@@ -61,7 +61,7 @@ const DEFAULT_DATA: BusWizardData = {
   modelId: null,
   year: '',
   capacity: '',
-  condition: 'USED',
+  condition: '',
   transmission: 'MANUAL',
   fuelType: 'DIESEL',
   mileage: '',

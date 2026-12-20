@@ -113,13 +113,13 @@ describe('sanitizeDraft (TASK 2)', () => {
   it('strips legacy listingType and busListingType keys from drafts', () => {
     const carWithLegacy = sanitizeCarDraftForm({
       listingType: 'SALE',
-    } as Record<string, unknown>)
+    })
     expect('listingType' in carWithLegacy).toBe(false)
     expect(carWithLegacy.dealType).toBeUndefined()
 
     const busWithLegacy = sanitizeBusDraftForm({
       busListingType: 'BUS_SALE',
-    } as Record<string, unknown>)
+    })
     expect('busListingType' in busWithLegacy).toBe(false)
     expect(busWithLegacy.dealType).toBeUndefined()
     expect(busWithLegacy.hasContract).toBe(false)

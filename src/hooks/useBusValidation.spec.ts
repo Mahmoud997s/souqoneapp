@@ -99,11 +99,11 @@ describe('useBusValidation', () => {
     it('fails when specs fields are empty', () => {
       const result = validateStep3(mockDefaultData);
       expect(result.isValid).toBe(false);
-      expect(result.errors.title).toBe('الرجاء كتابة العنوان');
-      expect(result.errors.description).toBe('الرجاء كتابة الوصف');
+      expect(result.errors.title).toBe('يجب أن يكون العنوان 3 أحرف على الأقل');
+      expect(result.errors.description).toBe('يجب أن يكون الوصف 10 أحرف على الأقل');
       expect(result.errors.make).toBe('الرجاء اختيار الماركة');
       expect(result.errors.model).toBe('الرجاء إدخال الموديل');
-      expect(result.errors.year).toBe('الرجاء إدخال سنة الصنع');
+      expect(result.errors.year).toBe(`يرجى إدخال سنة صنع صحيحة (1990-${new Date().getFullYear() + 1})`);
       expect(result.errors.capacity).toBe('الرجاء إدخال عدد المقاعد');
       expect(result.errors.mileage).toBe('الرجاء إدخال الممشى');
     });

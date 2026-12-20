@@ -87,7 +87,7 @@ export interface PartFormData {
 export const defaultPartFormData: PartFormData = {
   dealType: '',
   partCategory: 'ENGINE',
-  condition: 'USED',
+  condition: null,
   isOriginal: true,
 
   images: [],

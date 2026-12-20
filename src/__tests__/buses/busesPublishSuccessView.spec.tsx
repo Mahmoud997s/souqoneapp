@@ -214,9 +214,12 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     })
 
     expect(screen.getByText('تم نشر إعلان الحافلة بنجاح!')).toBeTruthy()
-    expect(mockedBusesAddImages).toHaveBeenCalledWith('bus-999', [
-      'https://cdn.example.com/uploaded-bus-1.jpg',
-    ])
+    expect(createMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        images: ['https://cdn.example.com/uploaded-bus-1.jpg'],
+      }),
+    )
+    expect(mockedBusesAddImages).not.toHaveBeenCalled()
     expect(alertSpy).toHaveBeenCalledWith(expect.objectContaining({
       kind: 'success',
       title: 'تم نشر إعلانك',
@@ -271,23 +274,20 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     expect(mockReplace).toHaveBeenCalledWith('/')
   })
 
-  it('2. Image attachment failure after create does NOT swallow silently and shows warning subtitle in PublishSuccessView', async () => {
-    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries')
+  it('2. Image upload failure before create aborts without calling busesApi.create', async () => {
     const createMock: jest.Mock = mockedBusesCreate
-    createMock.mockResolvedValueOnce(axiosOk({ id: 'bus-no-img-1' }))
-    mockedBusesAddImages.mockRejectedValueOnce(new Error('Network fail during image link'))
+    mockedUploadsSingle.mockRejectedValueOnce(new Error('Upload network failure'))
+    confirmSpy.mockImplementation(({ title, onConfirm }) => {
+      if (title === 'تأكيد النشر') onConfirm?.()
+    })
 
     const screen = await submitPublishFromStep6()
 
     await waitFor(() => {
-      expect(screen.getByTestId('publish-success-view')).toBeTruthy()
+      expect(alertSpy).toHaveBeenCalled()
     })
-
-    expect(alertSpy).not.toHaveBeenCalledWith('تم بنجاح', expect.any(String))
-    expect(
-      screen.getByText('تم نشر الحافلة ولكن تعذر ربط بعض الصور، يمكنك تعديل الإعلان وإعادة رفعها.')
-    ).toBeTruthy()
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses'] })
+    expect(createMock).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('publish-success-view')).toBeNull()
   })
 
   it('3. HTTP 429 rate-limit response renders formatted Cairo reset message via getPublishRateLimitErrorMessage', async () => {

@@ -18,6 +18,7 @@ import { DropdownSelector } from '../ui/DropdownSelector';
 import { RangeSlider } from '../ui/RangeSlider';
 import { NestedSearchableList } from '../ui/NestedSearchableList';
 import { FilterBottomSheetLayout, FILTER_SHEET_DEFAULT_TITLE } from '../ui/FilterBottomSheetLayout';
+import { getMaxListingYear } from '../../utils/listingYear';
 import { getBrandLogo } from '../../constants/brandLogos';
 import { FilterState } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
@@ -93,7 +94,7 @@ export function FilterBottomSheet({
     if (cleaned.priceMin === '0') delete cleaned.priceMin;
     if (cleaned.priceMax === '30000') delete cleaned.priceMax;
     if (cleaned.yearMin === '1990') delete cleaned.yearMin;
-    if (cleaned.yearMax === String(new Date().getFullYear())) delete cleaned.yearMax;
+    if (cleaned.yearMax === String(getMaxListingYear())) delete cleaned.yearMax;
     if (cleaned.mileageMin === '0') delete cleaned.mileageMin;
     if (cleaned.mileageMax === '500000') delete cleaned.mileageMax;
 
@@ -357,10 +358,10 @@ export function FilterBottomSheet({
       <FilterSection title="سنة الصنع">
         <RangeSlider
           min={1990}
-          max={new Date().getFullYear()}
+          max={getMaxListingYear()}
           step={1}
           initialLow={filters.yearMin ? parseInt(filters.yearMin) : 1990}
-          initialHigh={filters.yearMax ? parseInt(filters.yearMax) : new Date().getFullYear()}
+          initialHigh={filters.yearMax ? parseInt(filters.yearMax) : getMaxListingYear()}
           onValuesChangeFinish={(vals) => {
             updateFilter('yearMin', vals[0].toString());
             updateFilter('yearMax', vals[1].toString());

@@ -14,9 +14,10 @@ export interface BusPayload extends Record<string, unknown> {
   governorateId: number
   wilayaId: number
   whatsappEnabled?: boolean
+  images?: string[]
 }
 
-export function buildBusPayload(data: BusWizardData): BusPayload {
+export function buildBusPayload(data: BusWizardData, images?: string[]): BusPayload {
   const hasContract = data.dealType === 'SALE' ? Boolean(data.hasContract) : false
   const payload: BusPayload = {
     title: data.title.trim(),
@@ -97,6 +98,10 @@ export function buildBusPayload(data: BusWizardData): BusPayload {
 
   // Contact: numbers always come from the owner's account; only the WhatsApp switch is sent
   payload.whatsappEnabled = data.whatsappEnabled === true
+
+  if (images && images.length > 0) {
+    payload.images = images
+  }
 
   return payload
 }

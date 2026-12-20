@@ -56,7 +56,5 @@ export const uploadsApi = {
               ),
   removePartImage: (imageId: string, signal?: AbortSignal) =>
               apiClient.delete(`/uploads/parts/images/${imageId}`, signal ? { signal } : undefined),
-  removeServiceImage: (imageId: string) =>
-              apiClient.delete(`/uploads/services/images/${imageId}`),
 }
 

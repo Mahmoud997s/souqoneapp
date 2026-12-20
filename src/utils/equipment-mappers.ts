@@ -1,5 +1,6 @@
 import { EquipmentType, OperatorType } from '../types/equipment.types'
 import { EQUIPMENT_CARD_CONDITION_LABELS } from '../constants/equipment'
+import contract from '../constants/options/options-contract.json'
 import { labelOrValue } from './cardSpecs'
 
 export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: string }> = {
@@ -20,11 +21,13 @@ export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: strin
   OTHER_EQUIPMENT: { label: 'معدات أخرى', icon: 'other' },
 }
 
+const contractOperatorLabels: Record<string, string> = contract.labels.operatorType
+
 export const OPERATOR_TYPES: Record<OperatorType, { label: string }> = {
-  DRIVER: { label: 'سائق' },
-  OPERATOR: { label: 'مشغل معدات' },
-  TECHNICIAN: { label: 'فني' },
-  MAINTENANCE: { label: 'صيانة' },
+  DRIVER: { label: contractOperatorLabels.DRIVER },
+  OPERATOR: { label: contractOperatorLabels.OPERATOR },
+  TECHNICIAN: { label: contractOperatorLabels.TECHNICIAN },
+  MAINTENANCE: { label: contractOperatorLabels.MAINTENANCE },
 }
 
 export const getEquipmentTypeLabel = (type?: string | null): string => {

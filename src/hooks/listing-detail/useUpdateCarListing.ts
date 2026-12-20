@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { listingsApi } from '../../api/listings'
-import { Listing } from '../../types/listing.types'
+import type { CarBackendPayload } from '../../utils/cars/carWizardSubmitHelpers'
 import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKeys'
 
 export interface UpdateCarListingParams {
   id: string
-  data: Partial<Listing> & { version: number }
+  data: Partial<CarBackendPayload> & { version: number }
 }
 
 /**

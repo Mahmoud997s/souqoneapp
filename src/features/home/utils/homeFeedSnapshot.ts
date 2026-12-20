@@ -12,9 +12,23 @@ import type { HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
  * - Only while the new home's flag is on (the hook that reads and writes it
  *   is off otherwise), and dropped when personalization changes.
  */
-const PREFIX = 'home-feed:snapshot:v1:'
+const V1_PREFIX = 'home-feed:snapshot:v1:'
+const PREFIX = 'home-feed:snapshot:v2:'
 /** Older than this, the copy is too far from the live feed to be worth drawing. */
 export const HOME_FEED_SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
+let v1Cleaned = false
+
+async function cleanupLegacySnapshots(): Promise<void> {
+  if (v1Cleaned) return
+  v1Cleaned = true
+  try {
+    const keys = await AsyncStorage.getAllKeys()
+    const legacy = keys.filter((k) => k.startsWith(V1_PREFIX))
+    if (legacy.length > 0) await AsyncStorage.multiRemove(legacy)
+  } catch {
+    // ignore cleanup failure
+  }
+}
 
 export interface HomeFeedSnapshot {
   savedAt: number
@@ -53,6 +67,7 @@ export function parseHomeFeedSnapshot(raw: string | null, section: HomeFeedSecti
 }
 
 export async function readHomeFeedSnapshot(viewer: string, section: HomeFeedSection): Promise<HomeFeedSnapshot | null> {
+  await cleanupLegacySnapshots()
   try {
     return parseHomeFeedSnapshot(await AsyncStorage.getItem(homeFeedSnapshotKey(viewer, section)), section)
   } catch {

@@ -1,4 +1,5 @@
 import { EquipmentFormData, EquipmentFormErrors } from '../types/equipmentForm.types'
+import { getMaxListingYear } from '../utils/listingYear'
 
 /**
  * Pure validation logic for Equipment Form steps
@@ -43,26 +44,33 @@ export function validateEquipmentStep(
     }
   } else if (step === 3) {
     // Step 3: Technical Specifications Validation
-    if (!formData.make || formData.make.trim().length < 2) {
+    const isWanted = formData.dealType === 'WANTED'
+    const trimmedMake = formData.make?.trim() ?? ''
+    if (!isWanted && trimmedMake.length < 2) {
       errors.make = 'يرجى إدخال ماركة المعدة'
-    } else if (formData.make.length > 50) {
+    } else if (formData.make && formData.make.length > 50) {
       errors.make = 'الماركة يجب ألا تتجاوز 50 حرف'
     }
 
-    if (!formData.model || formData.model.trim().length < 2) {
+    const trimmedModel = formData.model?.trim() ?? ''
+    if (!isWanted && trimmedModel.length < 2) {
       errors.model = 'يرجى إدخال موديل المعدة'
-    } else if (formData.model.length > 50) {
+    } else if (formData.model && formData.model.length > 50) {
       errors.model = 'الموديل يجب ألا يتجاوز 50 حرف'
     }
-    if (
-      !formData.year ||
-      isNaN(Number(formData.year)) ||
-      Number(formData.year) < 1970 ||
-      Number(formData.year) > new Date().getFullYear() + 1
+
+    const hasYear = formData.year !== undefined && formData.year !== null && String(formData.year).trim() !== ''
+    if (!isWanted && !hasYear) {
+      errors.year = 'يرجى اختيار سنة صنع صحيحة'
+    } else if (
+      hasYear &&
+      (isNaN(Number(formData.year)) ||
+        Number(formData.year) < 1970 ||
+        Number(formData.year) > getMaxListingYear())
     ) {
       errors.year = 'يرجى اختيار سنة صنع صحيحة'
     }
-    if (formData.dealType !== 'WANTED' && !formData.condition) {
+    if (!isWanted && !formData.condition) {
       errors.condition = 'يرجى تحديد حالة المعدة'
     }
 

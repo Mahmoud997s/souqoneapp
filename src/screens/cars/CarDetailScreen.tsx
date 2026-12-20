@@ -88,36 +88,6 @@ import { DetailStaleBanner } from '../../components/listing-detail/DetailStaleBa
 import { filterSpecsSections } from '../../utils/listing-detail/filterSpecsSections'
 import { getDetailErrorKind, getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 
-import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
-
-const DUMMY_VM: CarDetailViewModel = {
-  id: '',
-  version: 1,
-  status: 'ACTIVE',
-  title: '',
-  description: '',
-  dealType: 'SALE',
-  price: {
-    amount: 0,
-    formattedAmount: '0',
-    currency: 'ر.ع',
-    fullPriceLabel: '0 ر.ع',
-    isNegotiable: false,
-    dealType: 'SALE',
-  },
-  images: [],
-  location: { fullLocationText: '', hasCoordinates: false },
-  seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
-  whatsappEnabled: true,
-  postedAtLabel: '',
-  viewCount: 0,
-  make: '',
-  model: '',
-  keySpecs: [],
-  specsSections: [],
-  features: [],
-}
-
 export interface CarDetailScreenProps {
   id: string
 }
@@ -142,11 +112,10 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
   const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks (called unconditionally at top level)
-  const currentVm = vm ?? DUMMY_VM
   const favoriteToggle = useFavoriteToggle('LISTING', id, false, { redirectPath: `/cars/${id}` })
-  const shareListing = useShareListing(currentVm, { shareTitle: vm?.title ?? 'إعلان سيارة' })
+  const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان سيارة' })
   const contact = useListingContact('LISTING', id, `/cars/${id}`, vm?.title)
-  const ownerActions = useOwnerActions(currentVm)
+  const ownerActions = useOwnerActions(vm)
   const similarListings = useSimilarListings(id)
 
   // 4. UI Local State

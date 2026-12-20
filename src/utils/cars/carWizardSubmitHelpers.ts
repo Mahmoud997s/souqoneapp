@@ -102,7 +102,10 @@ export function buildCarListingPayload(
     title: formData.title.trim(),
     description: formData.description.trim(),
     dealType: formData.dealType,
-    condition: (formData.condition as 'USED' | 'NEW' | 'LIKE_NEW') || undefined,
+    condition:
+      formData.condition === 'USED' || formData.condition === 'NEW' || formData.condition === 'LIKE_NEW'
+        ? formData.condition
+        : undefined,
 
     year: formData.year ? Number(formData.year) : undefined,
     mileage:

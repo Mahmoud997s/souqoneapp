@@ -11,10 +11,8 @@ import { uploadAndReconcileEquipmentImages } from '../equipment/equipmentWizardS
 import { useOperatorFormLogic } from '../../hooks/useOperatorFormLogic'
 import { OperatorRoleStep } from '../../components/operators/OperatorRoleStep'
 import { DEFAULT_OPERATOR_WIZARD_DATA } from '../../store/operatorWizardStore'
-import PostStep2Screen from '../../../app/post/step2'
 import NewBusListingScreen from '../../../app/buses/new'
 import NewServiceListingScreen from '../../../app/services/new'
-import { usePostStore } from '../../store/postStore'
 import { useBusWizardStore } from '../../store/busWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { requestPermission } from '../requestPermission'
@@ -292,72 +290,6 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     prepareSpy.mockRestore()
   })
 
-  it('PostStep2Screen prepares picked images and uploads with concurrency <= 3 preserving order', async () => {
-    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
-    let inFlight = 0
-    let maxInFlight = 0
-    const deferreds: Array<{ resolve: (val: unknown) => void }> = []
-
-    usePostStore.getState().reset('draft')
-    usePostStore.getState().set({
-      images: [],
-      existingImages: [],
-      removedImageIds: [],
-      category: 'other',
-    })
-    ;(ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
-      canceled: false,
-      assets: [
-        { uri: 'file:///p1.png', width: 2000, height: 1500 },
-        { uri: 'file:///p2.png', width: 2000, height: 1500 },
-        { uri: 'file:///p3.png', width: 2000, height: 1500 },
-        { uri: 'file:///p4.png', width: 2000, height: 1500 },
-      ],
-    })
-    ;(uploadsApi.single as jest.Mock).mockImplementation(() => {
-      inFlight += 1
-      maxInFlight = Math.max(maxInFlight, inFlight)
-      return new Promise((resolve) => {
-        deferreds.push({
-          resolve: (val: unknown) => {
-            inFlight -= 1
-            resolve(val)
-          },
-        })
-      })
-    })
-
-    await render(<PostStep2Screen />)
-
-    await act(async () => {
-      fireEvent.press(screen.getByText('انقر هنا لإضافة الصور'))
-    })
-
-    await waitFor(() => {
-      expect(deferreds.length).toBe(3)
-    })
-    expect(maxInFlight).toBe(3)
-
-    deferreds[2].resolve({ data: { url: 'https://cdn.souqone.om/p3.jpg' } })
-    deferreds[0].resolve({ data: { url: 'https://cdn.souqone.om/p1.jpg' } })
-    await waitFor(() => {
-      expect(deferreds.length).toBe(4)
-    })
-    deferreds[1].resolve({ data: { url: 'https://cdn.souqone.om/p2.jpg' } })
-    deferreds[3].resolve({ data: { url: 'https://cdn.souqone.om/p4.jpg' } })
-
-    await waitFor(() => {
-      expect(usePostStore.getState().images).toEqual([
-        'https://cdn.souqone.om/p1.jpg',
-        'https://cdn.souqone.om/p2.jpg',
-        'https://cdn.souqone.om/p3.jpg',
-        'https://cdn.souqone.om/p4.jpg',
-      ])
-    })
-    expect(prepareSpy).toHaveBeenCalledTimes(4)
-    prepareSpy.mockRestore()
-  })
-
   it('NewBusListingScreen uploads images in parallel (max 3), shows progress, and preserves URL order', async () => {
     const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
     let inFlight = 0
@@ -426,12 +358,16 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     })
 
     await waitFor(() => {
-      expect(busesApi.addImages).toHaveBeenCalledWith('bus-1', [
-        'https://cdn.souqone.om/bus1.jpg',
-        'https://cdn.souqone.om/bus2.jpg',
-        'https://cdn.souqone.om/bus3.jpg',
-        'https://cdn.souqone.om/bus4.jpg',
-      ])
+      expect(busesApi.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          images: [
+            'https://cdn.souqone.om/bus1.jpg',
+            'https://cdn.souqone.om/bus2.jpg',
+            'https://cdn.souqone.om/bus3.jpg',
+            'https://cdn.souqone.om/bus4.jpg',
+          ],
+        }),
+      )
     })
     qc.clear()
     expect(prepareSpy).toHaveBeenCalledTimes(4)

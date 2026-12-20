@@ -11,6 +11,7 @@ const base = (): BusWizardData => ({
   model: 'Coaster',
   year: '2020',
   capacity: '30',
+  condition: 'USED',
   mileage: '50000',
   price: '10000',
   title: 'Bus title',

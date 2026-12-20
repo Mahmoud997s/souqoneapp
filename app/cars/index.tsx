@@ -19,8 +19,7 @@ import { HowItWorks } from '../../src/components/cars/HowItWorks';
 import { CarsBottomBar } from '../../src/components/cars/CarsBottomBar';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
-import { usePostStore } from '../../src/store/postStore';
-import { navigateToCarForm, showDraftResumePrompt, hasMeaningfulPostData } from '../../src/components/ui/DraftResumePrompt';
+import { navigateToCarForm } from '../../src/components/ui/DraftResumePrompt';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
 import { scheduleIdleTask } from '../../src/utils/scheduleIdleTask';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
@@ -31,7 +30,6 @@ export default function CarsLandingScreen() {
   const scrollRef = useRef<Animated.ScrollView>(null);
   const scrollTo = useCallback((y: number) => scrollRef.current?.scrollTo({ y, animated: true }), []);
   const { scrollHandler, scrollY } = useScrollAwareNav({ settleHeaderTo: scrollTo });
-  const { set, reset } = usePostStore();
   const glassSupport = useGlassSupport();
 
   const handleAddCar = useCallback(() => navigateToCarForm(), []);

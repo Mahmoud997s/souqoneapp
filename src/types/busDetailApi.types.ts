@@ -37,7 +37,7 @@ export interface BusDetailApi {
   wilaya?: { nameAr?: string } | null
   governorateNameAr?: string | null
   wilayaNameAr?: string | null
-  busType: BusType
+  busType: BusType | (string & {})
 
   make: string
   model: string

@@ -101,7 +101,7 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
       'utf8'
     )
     expect(stepSrc).not.toMatch(/maxImages=\{10\}/)
-    expect(stepSrc).toMatch(/MAX_EQUIPMENT_IMAGES/)
+    expect(stepSrc).toMatch(/MAX_IMAGES_BY_SECTION\.equipment/)
   })
 
   it('cars and services backend 400 error mappers extract fieldErrors and firstInvalidStep', () => {

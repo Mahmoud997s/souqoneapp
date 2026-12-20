@@ -7,8 +7,8 @@ import type {
 export interface PartDetailViewModel extends BaseDetailViewModel {
   partCategory: string
   partCategoryLabel: string
-  condition: string
-  conditionLabel: string
+  condition?: string
+  conditionLabel?: string
   partNumber?: string
   isOriginal: boolean
   originalityLabel: string

@@ -35,7 +35,6 @@ import { uploadsApi } from '../../src/api/uploads'
 import { servicesApi } from '../../src/api/services'
 import { useServiceWizardStore, ServiceFormData } from '../../src/store/serviceWizardStore'
 import { useServiceFormLogic } from '../../src/hooks/useServiceFormLogic'
-import { reconcileEditSectionImages } from '../../src/utils/reconcileEditSectionImages'
 import {
   getServiceStepFields,
   mapServiceBackendErrors,
@@ -357,29 +356,10 @@ export default function NewServiceListingScreen() {
       updateMutation.mutate(
         { id: formData.editListingId, data: payload },
         {
-          onSuccess: async () => {
+          onSuccess: () => {
             submitLockRef.current = false
             // G3: an edited listing leaves the top of the home (the feed shows it as saved).
             forgetOwnNewListing(formData.editListingId)
-            let imagesSuccess = true
-            try {
-              await reconcileEditSectionImages({
-                listingId: formData.editListingId!,
-                newImageUrls: [],
-                existingImages: formData.existingImages,
-                removedImageIds: formData.removedImageIds,
-                removeExisting: async (_id, imgId) => {
-                  try {
-                    await uploadsApi.removeServiceImage(imgId)
-                  } catch (e: any) {
-                    if (e?.response?.status !== 404) throw e
-                  }
-                },
-              })
-            } catch (err) {
-              imagesSuccess = false
-              logWarn('ServicesNew:RemoveImages', err)
-            }
 
             const targetId = formData.editListingId ? String(formData.editListingId) : ''
             if (targetId) {
@@ -391,9 +371,7 @@ export default function NewServiceListingScreen() {
             setPublishSuccess({
               serviceId: targetId,
               isEdit: true,
-              subtitle: imagesSuccess
-                ? 'تم تحديث بيانات الخدمة بنجاح في سوق ون.'
-                : 'تم حفظ التعديلات بنجاح، لكن واجهنا مشكلة في تحديث بعض الصور.',
+              subtitle: 'تم تحديث بيانات الخدمة بنجاح في سوق ون.',
             })
             toastService.show({ kind: 'success', title: 'تم حفظ التعديلات' })
           },

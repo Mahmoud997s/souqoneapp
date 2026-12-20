@@ -47,7 +47,7 @@ export interface UseOwnerActionsResult {
  *
  * Implements the D-19 status-action matrix for car listings via buildCarOwnerActions.
  */
-export function useOwnerActions(vm: CarDetailViewModel): UseOwnerActionsResult {
+export function useOwnerActions(vm: CarDetailViewModel | null | undefined): UseOwnerActionsResult {
   const deleteMutation = useDeleteCarListing()
   const statusMutation = useChangeCarListingStatus()
   const [busyAction, setBusyAction] = useState<OwnerBusyAction>(null)
@@ -56,11 +56,12 @@ export function useOwnerActions(vm: CarDetailViewModel): UseOwnerActionsResult {
   const busy = busyAction !== null || deleteMutation.isPending || statusMutation.isPending
 
   const actions = useMemo<OwnerAction[]>(
-    () => buildCarOwnerActions(vm.status, vm.dealType),
-    [vm.status, vm.dealType]
+    () => (vm ? buildCarOwnerActions(vm.status, vm.dealType ?? '') : []),
+    [vm]
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {
+    if (!vm) return
     if (id === 'edit') return
     if (pendingRef.current !== null) return
 
@@ -106,7 +107,7 @@ export function useOwnerActions(vm: CarDetailViewModel): UseOwnerActionsResult {
     run,
     busy,
     busyAction,
-    viewCount: vm.viewCount ?? 0,
+    viewCount: vm?.viewCount ?? 0,
   }
 }
 

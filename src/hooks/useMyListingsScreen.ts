@@ -60,6 +60,16 @@ function getErrorStatus(err: unknown): {
   return { hasResponse: false }
 }
 
+function isImagesRequiredError(err: unknown): boolean {
+  if (!err || typeof err !== 'object' || !('response' in err)) return false
+  const resp = (err as { response?: { status?: number; data?: unknown } }).response
+  if (resp?.status !== 400 || !resp.data || typeof resp.data !== 'object') return false
+  const data = resp.data as { fieldErrors?: Record<string, unknown>; message?: unknown }
+  if (data.fieldErrors && data.fieldErrors.images === 'REQUIRED') return true
+  if (typeof data.message === 'string' && data.message.includes('أضف صورة واحدة على الأقل')) return true
+  return false
+}
+
 export function useMyListingsScreen() {
   const { openListing, editListing } = useListingNavigation()
   const queryClient = useQueryClient()
@@ -123,26 +133,46 @@ export function useMyListingsScreen() {
         return item.rawStatus === 'ARCHIVED'
       }
 
-      // Entity-specific granular subfilters
+      // Entity-specific granular subfilters (exact match per section; never shadow busType/equipmentType with dealType)
       const raw: Record<string, unknown> =
         item.raw && typeof item.raw === 'object' ? Object.fromEntries(Object.entries(item.raw)) : {}
-      const rawType = String(
-        raw.dealType ||
-        raw.busType ||
-        raw.equipmentType ||
-        ''
-      ).toUpperCase()
-      const rawPartCat = String(raw.partCategory || '').toUpperCase()
-      const rawServiceType = String(raw.serviceType || '').toUpperCase()
-      const rawCond = String(raw.condition || '').toUpperCase()
+      const dealType = typeof raw.dealType === 'string' ? raw.dealType.toUpperCase() : ''
 
       if (activeSubFilter === 'SALE_WITH_CONTRACT') {
-        return String(raw.dealType || '').toUpperCase() === 'SALE' && raw.hasContract === true
+        return item.entityType === 'bus' && dealType === 'SALE' && raw.hasContract === true
       }
-      if (rawType === activeSubFilter) return true
-      if (rawPartCat === activeSubFilter) return true
-      if (rawServiceType === activeSubFilter) return true
-      if (rawCond === activeSubFilter) return true
+      if (dealType === activeSubFilter) return true
+      if (
+        item.entityType === 'bus' &&
+        typeof raw.busType === 'string' &&
+        raw.busType.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (
+        item.entityType === 'equipment' &&
+        typeof raw.equipmentType === 'string' &&
+        raw.equipmentType.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (
+        item.entityType === 'part' &&
+        typeof raw.partCategory === 'string' &&
+        raw.partCategory.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (
+        item.entityType === 'service' &&
+        typeof raw.serviceType === 'string' &&
+        raw.serviceType.toUpperCase() === activeSubFilter
+      ) {
+        return true
+      }
+      if (typeof raw.condition === 'string' && raw.condition.toUpperCase() === activeSubFilter) {
+        return true
+      }
 
       return false
     })
@@ -340,6 +370,17 @@ export function useMyListingsScreen() {
                 title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
               })
               handleRefresh()
+            } else if (isImagesRequiredError(err)) {
+              toastService.confirm({
+                title: 'لا يمكن نشر الإعلان',
+                message: 'أضف صورة واحدة على الأقل قبل نشر الإعلان',
+                intent: 'primary',
+                confirmLabel: 'تعديل الإعلان',
+                cancelLabel: 'إلغاء',
+                onConfirm: () => {
+                  void editListing(item.entityType, item.id)
+                },
+              })
             } else if (status === 429) {
               toastService.show({
                 kind: 'error',

@@ -1,24 +1,29 @@
 import { UnifiedCardItem } from '../types/unified-card.types'
 import { GOVERNORATE_OPTIONS, FilterOption } from '../constants/filters'
 import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '../constants/locations'
-import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount, parsePriceAmount } from './numberFormat'
+import { PRICE_ON_REQUEST, parsePriceAmount } from './numberFormat'
 import { extractListingOwnerId } from './isOwnListing'
+import { formatListingPrice, type FormattedListingPrice } from './listingPrice'
+
+function toCardPriceFields(
+  formatted: FormattedListingPrice,
+  isBudgetRange: boolean,
+  hasExplicitRentalPeriod = true,
+): { price?: number; priceText?: string; priceLabel?: string } {
+  if (formatted.amount <= 0) {
+    return { priceText: formatted.priceText }
+  }
+  return {
+    price: formatted.amount,
+    priceLabel: hasExplicitRentalPeriod ? formatted.priceLabel : undefined,
+    priceText: isBudgetRange ? formatted.priceText : undefined,
+  }
+}
 
 export function translateEnum(value: string | undefined | null, options: FilterOption[]): string {
   if (!value) return '';
   const opt = options.find(o => o.value.toUpperCase() === value.toUpperCase());
   return opt ? opt.labelAr : value;
-}
-
-
-
-function formatBudget(min: unknown, max: unknown): string {
-  const minN = parsePriceAmount(min)
-  const maxN = parsePriceAmount(max)
-  if (minN > 0 && maxN > 0) return `${formatNumberWestern(minN)} - ${formatPriceAmount(maxN)}`
-  if (minN > 0) return `من ${formatPriceAmount(minN)}`
-  if (maxN > 0) return `حتى ${formatPriceAmount(maxN)}`
-  return PRICE_ON_REQUEST
 }
 
 import { getStrictGovernorate } from './omanLocationMapper';
@@ -140,24 +145,23 @@ function positiveAmount(value: unknown): number | undefined {
 
 // ── Listings (cars + general) ────────────────────────────────────────────────
 export function mapListingToCard(item: any): UnifiedCardItem {
-  const rawPrice  = parsePriceAmount(item.price)
-  const dailyPrice = parsePriceAmount(item.dailyPrice)
-  const monthlyPrice = parsePriceAmount(item.monthlyPrice)
-  const isRental  = item.dealType === 'RENTAL'
-
-  let price: number | undefined
-  let priceText: string | undefined
-  let priceLabel: string | undefined
-
-  if (isRental && rawPrice === 0 && dailyPrice > 0) {
-    price = dailyPrice; priceLabel = 'يوم'
-  } else if (isRental && rawPrice === 0 && monthlyPrice > 0) {
-    price = monthlyPrice; priceLabel = 'شهر'
-  } else if (rawPrice > 0) {
-    price = rawPrice
-  } else {
-    priceText = PRICE_ON_REQUEST
-  }
+  const hasExplicitRentalPeriod =
+    item.dealType !== 'RENTAL' ||
+    parsePriceAmount(item.dailyPrice) > 0 ||
+    parsePriceAmount(item.monthlyPrice) > 0
+  const { price, priceText, priceLabel } = toCardPriceFields(
+    formatListingPrice({
+      dealType: item.dealType,
+      price: item.price,
+      dailyPrice: item.dailyPrice,
+      monthlyPrice: item.monthlyPrice,
+      budgetMin: item.budgetMin,
+      budgetMax: item.budgetMax,
+      currency: item.currency,
+    }),
+    item.dealType === 'WANTED',
+    hasExplicitRentalPeriod,
+  )
 
   return {
     id: item.id,
@@ -286,27 +290,22 @@ export function mapPartToCard(item: any): UnifiedCardItem {
 
 // ── Buses ────────────────────────────────────────────────────────────────────
 export function mapBusToCard(item: any): UnifiedCardItem {
-  const isRent = item.dealType === 'RENTAL'
-  
-  let price = parsePriceAmount(item.price)
-  let priceText: string | undefined
-  let priceLabel: string | undefined
-
-  if (isRent) {
-    if (parsePriceAmount(item.dailyPrice) > 0) {
-      price = parsePriceAmount(item.dailyPrice)
-      priceLabel = 'يوم'
-    } else if (parsePriceAmount(item.monthlyPrice) > 0) {
-      price = parsePriceAmount(item.monthlyPrice)
-      priceLabel = 'شهر'
-    }
-  }
+  const { price, priceText, priceLabel } = toCardPriceFields(
+    formatListingPrice({
+      dealType: item.dealType,
+      price: item.price,
+      dailyPrice: item.dailyPrice,
+      monthlyPrice: item.monthlyPrice,
+      currency: item.currency,
+    }),
+    false,
+  )
 
   return {
     id: item.id,
     title: item.title ?? item.model ?? item.make ?? 'حافلة',
-    price: price > 0 ? price : undefined,
-    priceText: price <= 0 ? PRICE_ON_REQUEST : priceText,
+    price,
+    priceText,
     priceLabel,
     dailyPrice: positiveAmount(item.dailyPrice),
     monthlyPrice: positiveAmount(item.monthlyPrice),
@@ -342,29 +341,23 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
   const rawPrice = parsePriceAmount(item.price)
   const dailyPrice = parsePriceAmount(item.dailyPrice)
   const monthlyPrice = parsePriceAmount(item.monthlyPrice)
-  const isRental = item.dealType === 'RENTAL'
-  const isWanted = item.dealType === 'WANTED'
-
-  let price: number | undefined
-  let priceText: string | undefined
-  let priceLabel: string | undefined
-
-  if (isWanted) {
-    priceText = formatBudget(item.budgetMin, item.budgetMax)
-    if (priceText !== PRICE_ON_REQUEST) {
-      price = parsePriceAmount(item.budgetMax ?? item.budgetMin)
-    }
-  } else if (isRental && rawPrice === 0 && dailyPrice > 0) {
-    price = dailyPrice
-    priceLabel = 'يوم'
-  } else if (isRental && rawPrice === 0 && monthlyPrice > 0) {
-    price = monthlyPrice
-    priceLabel = 'شهر'
-  } else if (rawPrice > 0) {
-    price = rawPrice
-  } else {
-    priceText = PRICE_ON_REQUEST
-  }
+  const hasExplicitRentalPeriod =
+    item.dealType !== 'RENTAL' ||
+    parsePriceAmount(item.dailyPrice) > 0 ||
+    parsePriceAmount(item.monthlyPrice) > 0
+  const { price, priceText, priceLabel } = toCardPriceFields(
+    formatListingPrice({
+      dealType: item.dealType,
+      price: item.price,
+      dailyPrice: item.dailyPrice,
+      monthlyPrice: item.monthlyPrice,
+      budgetMin: item.budgetMin,
+      budgetMax: item.budgetMax,
+      currency: item.currency,
+    }),
+    item.dealType === 'WANTED',
+    hasExplicitRentalPeriod,
+  )
 
   return {
     id: item.id,
@@ -408,22 +401,15 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
 
 // ── Operators ────────────────────────────────────────────────────────────────
 export function mapOperatorToCard(item: any): UnifiedCardItem {
-  const dailyRate = parsePriceAmount(item.dailyRate)
-  const hourlyRate = parsePriceAmount(item.hourlyRate)
-
-  let price: number | undefined
-  let priceText: string | undefined
-  let priceLabel: string | undefined
-
-  if (dailyRate > 0) {
-    price = dailyRate
-    priceLabel = 'يوم'
-  } else if (hourlyRate > 0) {
-    price = hourlyRate
-    priceLabel = 'ساعة'
-  } else {
-    priceText = PRICE_ON_REQUEST
-  }
+  const { price, priceText, priceLabel } = toCardPriceFields(
+    formatListingPrice({
+      dailyRate: item.dailyRate,
+      hourlyRate: item.hourlyRate,
+      currency: item.currency,
+      isOperator: true,
+    }),
+    false,
+  )
 
   return {
     id: item.id,
@@ -439,7 +425,7 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
     ...resolveSellerFields(item),
     contactEntityType: 'OPERATOR_LISTING',
     category: 'operators',
-    listingType: 'OPERATOR',
+    entityKind: 'OPERATOR',
     // Same rule the operator card used before it read only this item: the flag, or a legacy
     // `whatsapp` number on the row. The API's sanitize interceptor strips that number today.
     whatsappEnabled: Boolean(item.whatsappEnabled) || Boolean(item.whatsapp),

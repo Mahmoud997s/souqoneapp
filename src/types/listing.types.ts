@@ -219,6 +219,14 @@ export interface ChatRoom {
     price?: number
     /** Services: the highest price, so the banner shows a range or "حتى Y" like the service card. */
     priceTo?: number
+    dailyPrice?: number
+    monthlyPrice?: number
+    budgetMin?: number
+    budgetMax?: number
+    dailyRate?: number
+    hourlyRate?: number
+    hasContract?: boolean
+    isOperator?: boolean
     currency?: string
     images?: { url: string }[]
     dealType?: 'SALE' | 'RENTAL' | 'WANTED'

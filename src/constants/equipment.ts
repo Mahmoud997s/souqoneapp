@@ -1,5 +1,6 @@
 import { EquipmentType } from '../types/equipment.types'
 import { DealType, getDealTypeOptions } from './options/dealType'
+import contract from './options/options-contract.json'
 
 export interface EquipmentTypeOption {
   key: EquipmentType
@@ -56,14 +57,21 @@ export const EQUIPMENT_CATEGORIES: EquipmentTypeOption[] = [
   { key: 'OTHER_EQUIPMENT', label: 'معدات أخرى', icon: 'cog' },
 ]
 
-export const EQUIPMENT_CONDITIONS = [
-  { id: 'NEW', label: 'جديدة تماماً (أصفار)' },
-  { id: 'LIKE_NEW', label: 'بحالة ممتازة (شبه جديدة)' },
-  { id: 'USED', label: 'مستعملة بحالة جيدة' },
-  { id: 'GOOD', label: 'مستعملة وتحتاج صيانة بسيطة' },
-  { id: 'FAIR', label: 'مستعملة بحالة متوسطة' },
-  { id: 'POOR', label: 'للصيانة أو قطع غيار' },
-]
+const EQUIPMENT_FORM_CONDITION_LABELS: Record<string, string> = {
+  NEW: 'جديدة تماماً (أصفار)',
+  LIKE_NEW: 'بحالة ممتازة (شبه جديدة)',
+  USED: 'مستعملة بحالة جيدة',
+  GOOD: 'مستعملة وتحتاج صيانة بسيطة',
+  FAIR: 'مستعملة بحالة متوسطة',
+  POOR: 'للصيانة أو قطع غيار',
+}
+
+const contractItemConditionLabels: Record<string, string> = contract.labels.itemCondition
+
+export const EQUIPMENT_CONDITIONS = contract.itemCondition.map((id) => ({
+  id,
+  label: EQUIPMENT_FORM_CONDITION_LABELS[id] ?? contractItemConditionLabels[id] ?? id,
+}))
 
 /**
  * Short (feminine) condition labels for equipment cards and the wizard review step.
@@ -98,8 +106,6 @@ export const POPULAR_EQUIPMENT_FEATURES = [
   'نظام إطفاء ذاتي',
   'توصيل متوفر',
 ]
-
-export const MAX_EQUIPMENT_IMAGES = 10
 
 export interface EquipmentCategoryGroup {
   title: string

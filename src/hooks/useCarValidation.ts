@@ -1,5 +1,6 @@
 import { CarFormData, CarFormErrors } from '../types/carForm.types'
-import { MAX_CAR_IMAGES } from '../constants/cars'
+import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
+import { getMaxListingYear } from '../utils/listingYear'
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors'
 
 /**
@@ -38,8 +39,8 @@ export function validateCarStep(
     const totalImages = (formData.images?.length || 0) + (formData.existingImages?.length || 0)
     if (formData.dealType !== 'WANTED' && totalImages === 0) {
       errors.images = 'يجب إضافة صورة واحدة على الأقل للإعلان'
-    } else if (totalImages > MAX_CAR_IMAGES) {
-      errors.images = `لا يمكن تجاوز ${MAX_CAR_IMAGES} صورة`
+    } else if (totalImages > MAX_IMAGES_BY_SECTION.cars) {
+      errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.cars} صورة`
     }
   } else if (step === 3) {
     // Step 3: Technical Specifications Validation (Mandatory fields from backend)
@@ -51,13 +52,14 @@ export function validateCarStep(
       errors.carModelId = 'يرجى اختيار موديل السيارة'
     }
 
+    const maxYear = getMaxListingYear()
     if (
       !formData.year ||
       isNaN(Number(formData.year)) ||
       Number(formData.year) < 1900 ||
-      Number(formData.year) > 2030
+      Number(formData.year) > maxYear
     ) {
-      errors.year = 'يرجى اختيار سنة صنع صحيحة (1900-2030)'
+      errors.year = `يرجى اختيار سنة صنع صحيحة (1900-${maxYear})`
     }
     
     if (formData.dealType !== 'WANTED' && !formData.condition) {

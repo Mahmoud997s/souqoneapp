@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { PartFormData, usePartWizardStore } from '../store/partWizardStore';
+import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -17,8 +18,17 @@ function validateStep1(data: PartFormData): ValidationResult {
   return { isValid: Object.keys(errors).length === 0, errors };
 }
 
-function validateStep2(_data: PartFormData): ValidationResult {
-  return { isValid: true, errors: {} };
+function validateStep2(data: PartFormData): ValidationResult {
+  const errors: Record<string, string> = {};
+  const totalImages = (data.images?.length || 0) + (data.existingImages?.length || 0);
+
+  if (data.dealType !== 'WANTED' && totalImages < 1) {
+    errors.images = 'يجب إضافة صورة واحدة على الأقل';
+  } else if (totalImages > MAX_IMAGES_BY_SECTION.parts) {
+    errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.parts} صور`;
+  }
+
+  return { isValid: Object.keys(errors).length === 0, errors };
 }
 
 function validateStep3(data: PartFormData): ValidationResult {

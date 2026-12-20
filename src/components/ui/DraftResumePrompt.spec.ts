@@ -1,4 +1,4 @@
-import { hasMeaningfulPartData, hasMeaningfulBusData, hasMeaningfulCarData, hasMeaningfulPostData, hasMeaningfulEquipmentData } from './DraftResumePrompt'
+import { hasMeaningfulPartData, hasMeaningfulBusData, hasMeaningfulCarData, hasMeaningfulEquipmentData } from './DraftResumePrompt'
 import { defaultPartFormData } from '../../store/partWizardStore'
 
 describe('DraftResumePrompt Helper Functions', () => {

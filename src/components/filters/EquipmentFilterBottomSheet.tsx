@@ -10,6 +10,7 @@ import { NestedSearchableList, SelectOption } from '../ui/NestedSearchableList'
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../constants/equipment'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
+import { getMaxListingYear } from '../../utils/listingYear'
 
 export interface EquipmentFilterState {
   dealType?: string
@@ -121,7 +122,7 @@ export function EquipmentFilterBottomSheet({
     if (cleaned.priceMin === '0') delete cleaned.priceMin
     if (cleaned.priceMax === '100000') delete cleaned.priceMax
     if (cleaned.yearMin === '1990') delete cleaned.yearMin
-    if (cleaned.yearMax === String(new Date().getFullYear())) delete cleaned.yearMax
+    if (cleaned.yearMax === String(getMaxListingYear())) delete cleaned.yearMax
 
     // Remove any undefined or empty string values
     ;(Object.keys(cleaned) as (keyof EquipmentFilterState)[]).forEach((k) => {
@@ -393,15 +394,15 @@ export function EquipmentFilterBottomSheet({
         <RangeSlider
           key={`year-${sliderResetKey}`}
           min={1990}
-          max={new Date().getFullYear()}
+          max={getMaxListingYear()}
           step={1}
           initialLow={filters.yearMin ? parseInt(filters.yearMin, 10) : 1990}
-          initialHigh={filters.yearMax ? parseInt(filters.yearMax, 10) : new Date().getFullYear()}
+          initialHigh={filters.yearMax ? parseInt(filters.yearMax, 10) : getMaxListingYear()}
           onValuesChangeFinish={(vals) => {
-            const currentYear = new Date().getFullYear()
+            const maxYear = getMaxListingYear()
             updateFilters({
               yearMin: vals[0] > 1990 ? vals[0].toString() : undefined,
-              yearMax: vals[1] < currentYear ? vals[1].toString() : undefined,
+              yearMax: vals[1] < maxYear ? vals[1].toString() : undefined,
               yearId: undefined,
             })
           }}

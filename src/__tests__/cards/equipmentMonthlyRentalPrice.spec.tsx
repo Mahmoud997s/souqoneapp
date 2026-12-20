@@ -51,10 +51,10 @@ describe('equipment rental with a monthly price only', () => {
     expect(await priceLabel(mapEquipmentToCard(row))).toBe('25 ر.ع / يوم')
   })
 
-  it('a set main price still wins over daily and monthly', () => {
+  it('daily and monthly prices take precedence over main price for RENTAL', () => {
     const card = mapEquipmentToCard(rental({ price: 30, dailyPrice: 25, monthlyPrice: 450 }))
-    expect(card.price).toBe(30)
-    expect(card.priceLabel).toBeUndefined()
+    expect(card.price).toBe(25)
+    expect(card.priceLabel).toBe('يوم')
   })
 
   it('a sale never reads the monthly price', () => {

@@ -94,13 +94,14 @@ describe('cards add the premium badge last', () => {
 })
 
 describe('getCardDealType', () => {
-  it.each([
+  const cases: Array<[CardItemLike, string]> = [
     [{ dealType: 'RENTAL' }, 'RENTAL'],
     [{ dealType: 'SALE' }, 'SALE'],
     [{ dealType: 'WANTED', listingType: 'SALE' }, 'WANTED'],
     [{ listingType: 'SALE' }, ''],
     [{}, ''],
-  ])('%j -> %s', (input, expected) => {
-    expect(getCardDealType(input as CardItemLike)).toBe(expected)
+  ]
+  it.each(cases)('%j -> %s', (input, expected) => {
+    expect(getCardDealType(input)).toBe(expected)
   })
 })

@@ -46,18 +46,19 @@ export function isOptimisticLockError(error: unknown): boolean {
  * | SOLD      | any                                | delete only                           |
  * | SUSPENDED | any                                | delete only                           |
  */
-export function useBusOwnerActions(vm: BusDetailViewModel): UseBusOwnerActionsResult {
+export function useBusOwnerActions(vm: BusDetailViewModel | null | undefined): UseBusOwnerActionsResult {
   const queryClient = useQueryClient()
   const [busyAction, setBusyAction] = useState<OwnerBusyAction>(null)
   const pendingRef = useRef<OwnerBusyAction>(null)
   const busy = busyAction !== null
 
   const actions = useMemo<OwnerAction[]>(
-    () => buildBusOwnerActions(vm.status, vm.dealType),
-    [vm.status, vm.dealType]
+    () => (vm ? buildBusOwnerActions(vm.status, vm.dealType) : []),
+    [vm]
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {
+    if (!vm) return
     if (id === 'edit') return
     if (pendingRef.current !== null) return
 
@@ -109,6 +110,6 @@ export function useBusOwnerActions(vm: BusDetailViewModel): UseBusOwnerActionsRe
     run,
     busy,
     busyAction,
-    viewCount: vm.viewCount ?? 0,
+    viewCount: vm?.viewCount ?? 0,
   }
 }

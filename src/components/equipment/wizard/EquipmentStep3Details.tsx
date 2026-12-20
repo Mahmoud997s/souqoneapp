@@ -53,7 +53,7 @@ export function EquipmentStep3Details({
     <View style={s.stepWrap}>
       {/* ── 1. Primary Specifications Card ── */}
       <WizardCard
-        title="المواصفات الأساسية والصنع *"
+        title={isWanted ? 'المواصفات الأساسية والصنع' : 'المواصفات الأساسية والصنع *'}
         subtitle="أدخل الماركة وسنة الصنع لتصنيف المعدة بدقة"
       >
         <View style={s.row}>
@@ -61,7 +61,7 @@ export function EquipmentStep3Details({
             <WizardSelectField
               glass
               testID="equipment-make-select"
-              label="الماركة / الشركة *"
+              label={isWanted ? 'الماركة / الشركة' : 'الماركة / الشركة *'}
               value={selectedMakeValue}
               placeholder="اختر الماركة"
               options={EQUIPMENT_MAKE_SELECT_OPTIONS}
@@ -72,7 +72,7 @@ export function EquipmentStep3Details({
           <View style={{ flex: 1 }}>
             <AppInput
               glass
-              label="الموديل / الطراز *"
+              label={isWanted ? 'الموديل / الطراز' : 'الموديل / الطراز *'}
               placeholder="مثال: PC200-8 / WA900"
               value={formData.model}
               onChangeText={(val) => onUpdateField('model', val)}
@@ -86,7 +86,7 @@ export function EquipmentStep3Details({
           <AppInput
             glass
             testID="equipment-make-custom-input"
-            label="اسم الماركة (أخرى) *"
+            label={isWanted ? 'اسم الماركة (أخرى)' : 'اسم الماركة (أخرى) *'}
             placeholder="اكتب اسم الماركة"
             value={formData.make}
             onChangeText={(val) => onUpdateField('make', val)}
@@ -98,7 +98,7 @@ export function EquipmentStep3Details({
         <View style={s.row}>
           <View style={{ flex: 1 }}>
             <YearSelect
-              label="سنة الصنع *"
+              label={isWanted ? 'سنة الصنع' : 'سنة الصنع *'}
               value={formData.year}
               onChange={(val) => onUpdateField('year', val)}
               error={errors.year}

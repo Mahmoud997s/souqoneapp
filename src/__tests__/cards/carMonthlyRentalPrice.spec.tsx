@@ -45,10 +45,10 @@ describe('car rental with a monthly price only', () => {
     expect(mapListingToCard(row).priceLabel).toBe('يوم')
   })
 
-  it('a set main price still wins over daily and monthly', () => {
+  it('daily and monthly prices take precedence over main price for RENTAL', () => {
     const card = mapListingToCard(rental({ price: 20, dailyPrice: 18, monthlyPrice: 300 }))
-    expect(card.price).toBe(20)
-    expect(card.priceLabel).toBeUndefined()
+    expect(card.price).toBe(18)
+    expect(card.priceLabel).toBe('يوم')
   })
 
   it('a sale never reads the monthly price', () => {

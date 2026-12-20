@@ -120,7 +120,7 @@ export function buildEquipmentListingPayload(
     make: formData.make.trim() || undefined,
     model: formData.model.trim() || undefined,
     year: formData.year ? Number(formData.year) : undefined,
-    condition: formData.condition || 'USED',
+    condition: formData.condition || undefined,
     capacity: formData.capacity.trim() || undefined,
     power: formData.power.trim() || undefined,
     weight: formData.weight.trim() || undefined,

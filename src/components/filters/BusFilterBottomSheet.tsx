@@ -17,6 +17,7 @@ import {
 import { getBusDealFilterOptions } from '../../constants/options/dealType'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
+import { getMaxListingYear } from '../../utils/listingYear'
 
 export interface BusFilters {
   dealType?: string
@@ -131,7 +132,7 @@ export const BUS_FUEL_OPTIONS = [
 const MIN_PRICE = 0
 const MAX_PRICE = 100000
 const MIN_YEAR = 1990
-const MAX_YEAR = new Date().getFullYear() + 1
+const MAX_YEAR = getMaxListingYear()
 
 export function BusFilterBottomSheet({
   visible,

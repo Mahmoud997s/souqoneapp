@@ -414,7 +414,11 @@ export default function CarsBrowseScreen() {
               delete newFilters.dealType;
               setFilters(newFilters);
             } else {
-              setFilters({ ...filters, dealType: id });
+              const newFilters = { ...filters, dealType: id };
+              if (id === 'WANTED') {
+                delete newFilters.condition;
+              }
+              setFilters(newFilters);
             }
           }}
           onClearTab={() => {

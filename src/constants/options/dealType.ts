@@ -43,7 +43,7 @@ export function getBusDealFilterOptions(): BusDealFilterOption[] {
             id: 'SALE',
             dealType: 'SALE' satisfies DealType,
             hasContract: undefined,
-            label: DEAL_TYPE_LABELS.SALE ?? 'SALE',
+            label: contract.labels.dealType.SALE,
           },
           {
             id: 'SALE_WITH_CONTRACT',

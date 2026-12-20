@@ -89,39 +89,6 @@ import { DetailStates, DetailStateKind } from '../../components/listing-detail/D
 import { DetailStaleBanner } from '../../components/listing-detail/DetailStaleBanner'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
 
-import type { BusDetailViewModel } from '../../types/busDetailViewModel.types'
-
-const DUMMY_VM: BusDetailViewModel = {
-  id: '',
-  version: 1,
-  status: 'ACTIVE',
-  title: '',
-  description: '',
-  dealType: 'SALE',
-  hasContract: false,
-  busTypeLabel: '',
-  price: {
-    amount: 0,
-    formattedAmount: '0',
-    currency: 'ر.ع',
-    fullPriceLabel: '0 ر.ع',
-    isNegotiable: false,
-    dealType: 'SALE',
-  },
-  images: [],
-  location: { fullLocationText: '', hasCoordinates: false },
-  seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
-  whatsappEnabled: true,
-  postedAtLabel: '',
-  viewCount: 0,
-  make: '',
-  model: '',
-  keySpecs: [],
-  specsSections: [],
-  features: [],
-  contract: { access: 'hidden' },
-}
-
 export interface BusDetailScreenProps {
   id: string
 }
@@ -147,11 +114,10 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
   const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks (called unconditionally at top level)
-  const currentVm = vm ?? DUMMY_VM
   const favoriteToggle = useFavoriteToggle('BUS_LISTING', id, false, { redirectPath: `/buses/${id}` })
-  const shareListing = useShareListing(currentVm, { shareTitle: vm?.title ?? 'إعلان حافلة' })
+  const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان حافلة' })
   const contact = useListingContact('BUS_LISTING', id, `/buses/${id}`, vm?.title)
-  const ownerActions = useBusOwnerActions(currentVm)
+  const ownerActions = useBusOwnerActions(vm)
   const similarListings = useVerticalSimilarListings('bus', id)
 
   // 4. UI Local State

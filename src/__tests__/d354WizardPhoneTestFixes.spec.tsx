@@ -299,9 +299,5 @@ describe('D-354: Wizard phone-test fixes', () => {
     const eqSrc = fs.readFileSync(path.join(ROOT, 'app/equipment/new.tsx'), 'utf8')
     expect(eqSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(eqSrc).not.toMatch(/getMutationErrorMessage/)
-
-    const partsSrc = fs.readFileSync(path.join(ROOT, 'app/parts/new.tsx'), 'utf8')
-    expect(partsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
-    expect(partsSrc).not.toMatch(/showPublishErrorDialog/)
   })
 })

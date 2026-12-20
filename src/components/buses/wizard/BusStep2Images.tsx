@@ -1,6 +1,6 @@
 import React from 'react'
 import { WizardImagesStep } from '../../wizard/WizardImagesStep'
-import { MAX_BUS_IMAGES } from '../../../constants/buses'
+import { MAX_IMAGES_BY_SECTION } from '../../../constants/options/imageLimits'
 
 export interface BusStep2Props {
   images: (string | { uri: string })[]
@@ -18,7 +18,7 @@ export function BusStep2Images(props: BusStep2Props) {
   return (
     <WizardImagesStep
       {...props}
-      maxImages={MAX_BUS_IMAGES}
+      maxImages={MAX_IMAGES_BY_SECTION.buses}
       uploadTitle="إرفاق صور واضحة للحافلة *"
       uploadBoxTestID="upload-action-box"
       errorTestID="error-images"

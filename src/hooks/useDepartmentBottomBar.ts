@@ -3,10 +3,9 @@ import { useRouter, usePathname, useFocusEffect, type Href } from 'expo-router';
 import { loginRoute } from '../navigation/listingRoutes';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../store/authStore';
-import { usePostStore } from '../store/postStore';
 import { buildFavoritesRoute } from '../utils/favoritesCategoryTabs';
 import { BottomBarTabItem, IconFamily } from '../components/navigation/UnifiedBottomBar';
-import { showDraftResumePrompt, hasMeaningfulPostData, navigateToCarForm, navigateToBusForm, navigateToPartForm, navigateToServiceForm, navigateToEquipmentForm } from '../components/ui/DraftResumePrompt';
+import { navigateToCarForm, navigateToBusForm, navigateToPartForm, navigateToServiceForm, navigateToEquipmentForm } from '../components/ui/DraftResumePrompt';
 
 export interface DepartmentTabConfig {
   id: string;
@@ -49,7 +48,6 @@ export function useDepartmentBottomBar({
   const router = useRouter();
   const pathname = usePathname();
   const { isLoggedIn } = useAuthStore();
-  const { set } = usePostStore();
 
   // Derive default active tab from current route if matched in customTabs, else fallback to 'home'
   const getInitialTab = useCallback(() => {
@@ -114,26 +112,7 @@ export function useDepartmentBottomBar({
       router.push(postRoute as any);
       return;
     }
-
-    // Default post flow: check draft or start fresh
-    const state = usePostStore.getState();
-    const navigateToForm = () => router.push('/post/step2' as any);
-
-    if (state.category === category && hasMeaningfulPostData(state)) {
-      showDraftResumePrompt({
-        onResume: navigateToForm,
-        onDiscard: () => {
-          usePostStore.getState().reset('draft');
-          set({ category });
-          navigateToForm();
-        }
-      });
-    } else {
-      usePostStore.getState().reset('draft');
-      set({ category });
-      navigateToForm();
-    }
-  }, [isLoggedIn, onPost, postRoute, set, category, router]);
+  }, [isLoggedIn, onPost, postRoute, router]);
 
   const CATEGORY_HOME_ROUTES: Record<string, Href> = {
     cars: '/cars',

@@ -96,7 +96,7 @@ describe('mapBusDetail', () => {
     it('falls back to raw value if enum is unknown', () => {
       const unknownBus: BusDetailApi = {
         ...baseMockBus,
-        busType: 'FUTURISTIC_BUS' as BusDetailApi['busType'],
+        busType: 'FUTURISTIC_BUS',
         fuelType: 'HYDROGEN',
         transmission: 'QUANTUM',
         condition: 'LIKE_NEW',
@@ -235,9 +235,9 @@ describe('mapBusDetail', () => {
       expect(vm.contract.access).toBe('locked')
       if (vm.contract.access === 'locked') {
         expect(vm.contract.typeLabel).toBe('نقل مدرسي / جامعي')
-        expect((vm.contract as Record<string, unknown>).monthlyIncome).toBeUndefined()
-        expect((vm.contract as Record<string, unknown>).durationMonths).toBeUndefined()
-        expect((vm.contract as Record<string, unknown>).clientName).toBeUndefined()
+        expect('monthlyIncome' in vm.contract).toBe(false)
+        expect('durationMonths' in vm.contract).toBe(false)
+        expect('clientName' in vm.contract).toBe(false)
       }
     })
 

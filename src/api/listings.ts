@@ -13,10 +13,10 @@ export const listingsApi = {
   getSimilar: (id: string, limit = 8)          => apiClient.get<Listing[]>(`/listings/${id}/similar`, { params: { limit } }),
   getMy:     (params?: { page?: number; limit?: number; status?: string }) =>
                apiClient.get<{ items: Listing[]; meta: PaginationMeta }>('/listings/my', { params }),
-  create:    (data: CarBackendPayload | Record<string, unknown>) =>
+  create:    (data: CarBackendPayload) =>
                apiClient.post<Listing>('/listings', data),
 
-  update:    (id: string, data: Partial<CarBackendPayload> | Partial<Listing> | Record<string, unknown>) =>
+  update:    (id: string, data: Partial<CarBackendPayload>) =>
                apiClient.patch<Listing>(`/listings/${id}`, data),
   updateStatus: (id: string, action: 'submit' | 'mark-sold' | 'archive' | 'restore', version: number) => 
     apiClient.post(`/listings/${id}/${action}`, { version }),

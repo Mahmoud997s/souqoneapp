@@ -34,7 +34,9 @@ import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { partsApi } from '../../src/api/parts'
 import { carsApi, CarBrand } from '../../src/api/cars'
 import { usePartWizardStore, PartFormData } from '../../src/store/partWizardStore'
-import { buildPartListingPayload } from '../../src/utils/parts/partWizardSubmitHelpers'
+import { buildPartListingPayload, uploadPartImagesForCreate } from '../../src/utils/parts/partWizardSubmitHelpers'
+import { getPublishRateLimitErrorMessage } from '../../src/utils/publishRateLimitError'
+import { handlePublishMutationError, showPublishErrorDialog } from '../../src/utils/publishErrorDialog'
 import { usePartFormLogic } from '../../src/hooks/usePartFormLogic'
 import { validateStep } from '../../src/hooks/usePartValidation'
 
@@ -46,7 +48,6 @@ import { PartStep5Pricing } from '../../src/components/parts/wizard/PartStep5Pri
 import { PartStep6Review } from '../../src/components/parts/wizard/PartStep6Review'
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
-import { handlePublishMutationError } from '../../src/utils/publishErrorDialog'
 import { mapPartBackendErrors } from '../../src/utils/wizardBackendErrors'
 import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
 import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'
@@ -242,11 +243,9 @@ export default function NewPartListingScreen() {
 
     submitLockRef.current = true
 
-    // 2. Prepare payload matching backend CreatePartDto
-    const payload = buildPartListingPayload(formData)
-
-    // 3. Submit Mutation First (Decision d5: Listing saved first, then images reconciled)
+    // 2. For create: upload images first so POST /parts is atomic; for edit: PATCH then reconcile
     if (formData.editMode && formData.editListingId) {
+      const payload = buildPartListingPayload(formData)
       const editId = formData.editListingId
       updateMutation.mutate(
         { id: editId, data: payload },
@@ -312,49 +311,46 @@ export default function NewPartListingScreen() {
         }
       )
     } else {
+      let uploadedImageUrls: string[] = []
+      if (formData.images && formData.images.length > 0) {
+        try {
+          uploadedImageUrls = await uploadPartImagesForCreate(formData.images)
+        } catch (uploadErr: unknown) {
+          logWarn('PartsNew:UploadImages', uploadErr)
+          submitLockRef.current = false
+          const errStatus = (uploadErr as { response?: { status?: number } })?.response?.status
+          if (errStatus === 429) {
+            toastService.show({ kind: 'error', title: getPublishRateLimitErrorMessage(uploadErr) })
+          } else {
+            showPublishErrorDialog({
+              error: uploadErr,
+              fallbackMessage: 'فشل رفع إحدى الصور، يرجى التحقق من الاتصال والمحاولة مجدداً',
+              onRetry: handleSubmit,
+            })
+          }
+          return
+        }
+      }
+
+      const payload = buildPartListingPayload(formData, uploadedImageUrls)
       createMutation.mutate(payload, {
-        onSuccess: async (res) => {
+        onSuccess: (res) => {
           submitLockRef.current = false
           const targetId = res.data?.id ? String(res.data.id) : ''
 
           if (targetId) {
-            imageReconciliation.setListingSaved(true, targetId)
-
-            // Reconcile images for the newly created part listing
-            const reconRes = await imageReconciliation.reconcile({
-              listingId: targetId,
-              isEditMode: true,
-              localImages: formData.images,
-              existingImages: formData.existingImages,
-              listingSaved: true,
-            })
-
             // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
-            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id, { images: reconRes.uploadedUrls })
+            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id, { images: uploadedImageUrls })
             void invalidatePartListingQueries(queryClient, targetId)
-
-            if (reconRes.imagesComplete) {
-              setPublishSuccess({
-                partId: targetId,
-                isEdit: false,
-                isPartial: false,
-              })
-            } else {
-              setPublishSuccess({
-                partId: targetId,
-                isEdit: false,
-                isPartial: true,
-                failedCount: reconRes.failedOperations.length,
-              })
-            }
           } else {
             void invalidatePartListingQueries(queryClient)
-            setPublishSuccess({
-              partId: '',
-              isEdit: false,
-              isPartial: false,
-            })
           }
+          reset()
+          setPublishSuccess({
+            partId: targetId,
+            isEdit: false,
+            isPartial: false,
+          })
           toastService.show({ kind: 'success', title: 'تم نشر إعلانك' })
         },
         onError: (err: unknown) => {

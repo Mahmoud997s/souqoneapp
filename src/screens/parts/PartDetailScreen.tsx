@@ -88,43 +88,6 @@ import {
 import { PartSpecsSection, hasMatchingPartSpecs } from './components/PartSpecsSection'
 import type { PartDetailViewModel } from '../../types/partDetailViewModel.types'
 
-const DUMMY_VM: PartDetailViewModel = {
-  id: '',
-  version: 1,
-  status: 'ACTIVE',
-  title: '',
-  description: '',
-  dealType: 'SALE',
-  condition: 'USED',
-  conditionLabel: 'مستعمل',
-  price: {
-    amount: 0,
-    formattedAmount: '0',
-    currency: 'ر.ع',
-    fullPriceLabel: '0 ر.ع',
-    isNegotiable: false,
-    dealType: 'SALE',
-  },
-  images: [],
-  location: { fullLocationText: '', hasCoordinates: false },
-  seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
-  whatsappEnabled: true,
-  postedAtLabel: '',
-  viewCount: 0,
-  partCategory: 'OTHER',
-  partCategoryLabel: 'أخرى',
-  isOriginal: false,
-  originalityLabel: 'تجاري / بديل',
-  compatibleMakes: [],
-  compatibleMakesLabels: [],
-  compatibleModels: [],
-  hasWarranty: false,
-  compatibleVehicleTypes: [],
-  compatibleVehicleTypesLabels: [],
-  keySpecs: [],
-  specsSections: [],
-}
-
 const PART_OWNER_ACTIONS = [
   { id: 'edit' as const, label: 'تعديل', tone: 'primary' as const, icon: 'create-outline' },
   { id: 'delete' as const, label: 'حذف', tone: 'danger' as const, icon: 'trash-outline' },
@@ -156,11 +119,10 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
   const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks
-  const currentVm = vm ?? DUMMY_VM
   const favoriteToggle = useFavoriteToggle('SPARE_PART', id, false, {
     redirectPath: `/parts/${id}`,
   })
-  const shareListing = useShareListing(currentVm, { shareTitle: vm?.title ?? 'إعلان قطعة غيار' })
+  const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان قطعة غيار' })
   const contact = useListingContact('SPARE_PART', id, `/parts/${id}`, vm?.title)
   const similarListings = useVerticalSimilarListings('part', id)
 

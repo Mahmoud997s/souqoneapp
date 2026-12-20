@@ -72,6 +72,7 @@ describe('Parts Publish Success and Rate Limiting Flow (D-238)', () => {
     partCategory: 'ENGINE' as const,
     condition: 'USED' as const,
     isOriginal: true,
+    images: [{ uri: 'https://cdn.example.com/part-valid.jpg', isPrimary: true }],
     title: 'محرك لاندكروزر V8 أصلي',
     description: 'محرك أصلي بحالة ممتازة ومفحوص بالكامل مع ضمان 6 أشهر',
     partNumber: '1GR-FE',

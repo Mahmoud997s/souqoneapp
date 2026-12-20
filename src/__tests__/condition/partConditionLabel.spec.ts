@@ -21,8 +21,8 @@ describe('part detail condition label comes from the part form options', () => {
     expect(labelOf(String(id).toLowerCase())).toBe(label)
   })
 
-  it('a missing condition still reads as used', () => {
-    expect(labelOf(undefined)).toBe('مستعمل')
+  it('a missing condition stays undefined', () => {
+    expect(labelOf(undefined)).toBeUndefined()
   })
 
   it('an unknown code is shown as it came', () => {

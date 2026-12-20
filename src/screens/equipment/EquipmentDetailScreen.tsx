@@ -98,18 +98,6 @@ import {
 } from '../../components/equipment/detail'
 
 import { getDealTypeLabel } from '../../constants/options/dealType'
-import type { EquipmentDetailViewModel } from '../../types/equipmentDetailViewModel.types'
-
-const DUMMY_VM: EquipmentDetailViewModel = {
-  id: '', version: 1, status: 'ACTIVE', title: '', description: '', dealType: 'SALE',
-  equipmentType: 'EXCAVATOR', equipmentTypeLabel: '',
-  price: { amount: 0, formattedAmount: '0', currency: 'ر.ع', fullPriceLabel: '0 ر.ع', isNegotiable: false, dealType: 'SALE' },
-  images: [], location: { fullLocationText: '', hasCoordinates: false },
-  seller: { id: '', name: '', username: '', isVerified: false, memberSinceLabel: '' },
-  whatsappEnabled: true, postedAtLabel: '', viewCount: 0, keySpecs: [], specsSections: [],
-  features: [], operatorBadge: null, rental: null, wanted: null,
-}
-
 export interface EquipmentDetailScreenProps {
   id: string
 }
@@ -134,13 +122,12 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
   const moderationInfo = extractModerationHiddenInfo(raw)
 
   // 3. Foundation Hooks
-  const currentVm = vm ?? DUMMY_VM
   const favoriteToggle = useFavoriteToggle('EQUIPMENT_LISTING', id, false, {
     redirectPath: `/equipment/${id}`,
   })
-  const shareListing = useShareListing(currentVm, { shareTitle: vm?.title ?? 'إعلان معدة' })
+  const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان معدة' })
   const contact = useListingContact('EQUIPMENT_LISTING', id, `/equipment/${id}`, vm?.title)
-  const ownerActions = useEquipmentOwnerActions(currentVm)
+  const ownerActions = useEquipmentOwnerActions(vm)
   const similarListings = useVerticalSimilarListings('equipment', id)
 
   // 4. UI Local State
