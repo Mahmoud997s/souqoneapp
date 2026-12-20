@@ -18,7 +18,7 @@ import { GlassPickerButton } from '../../ui/GlassPickerButton'
 import { WizardOptionChip } from '../../wizard/WizardOptionChip'
 import { SearchableSelectModal, SelectOption } from '../../ui/SearchableSelectModal'
 import { MultiSelectSearchModal, MultiSelectOption } from '../../ui/MultiSelectSearchModal'
-import { buildListingYears } from '../../../utils/listingYear'
+import { buildListingYears, MIN_LISTING_YEAR_BY_SECTION } from '../../../utils/listingYear'
 import { PartStep4Props } from '../../../types/partForm.types'
 import { CompatibleVehicleType } from '../../../store/partWizardStore'
 import { carsApi, CarBrand, CarModelItem } from '../../../api/cars'
@@ -90,7 +90,7 @@ export function PartStep4Compatibility({
     })
   }, [formData.compatibleMakes, brands])
 
-  const yearOptions = useMemo(() => buildListingYears(1980).map(String), [])
+  const yearOptions = useMemo(() => buildListingYears(MIN_LISTING_YEAR_BY_SECTION.parts).map(String), [])
 
   const toggleVehicleType = (id: CompatibleVehicleType) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -372,6 +372,7 @@ export function PartStep4Compatibility({
           <View style={s.flex1}>
             <Text style={s.label}>من سنة</Text>
             <GlassPickerButton
+              error={Boolean(errors.yearFrom)}
               onPress={openYearFromModal}
               testID="year-from-btn"
             >
@@ -404,6 +405,7 @@ export function PartStep4Compatibility({
             </GlassPickerButton>
           </View>
         </View>
+        {errors.yearFrom ? <Text style={s.inlineErrorTxt} testID="year-from-error">{errors.yearFrom}</Text> : null}
         {errors.yearTo ? <Text style={s.inlineErrorTxt} testID="year-to-error">{errors.yearTo}</Text> : null}
       </WizardCard>
 

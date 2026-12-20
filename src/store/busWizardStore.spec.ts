@@ -101,18 +101,12 @@ describe('busWizardStore', () => {
     const currentState = useBusWizardStore.getState();
     const partializeFn = useBusWizardStore.persist.getOptions().partialize;
     
-    if (partializeFn) {
-      const persisted = partializeFn(currentState) as {
-        data: typeof currentState.data
-        currentStep: number
-        editMode: boolean
-        editListingId: string | null
-      };
-      expect(persisted.editMode).toBe(true);
-      expect(persisted.editListingId).toBe('bus-999');
-      expect(persisted.currentStep).toBe(3);
-      expect(persisted.data.title).toBe('حافلة قيد التعديل');
-      expect(persisted.data.price).toBe('22000');
-    }
+    expect(partializeFn).toBeDefined();
+    expect(partializeFn?.(currentState)).toMatchObject({
+      editMode: true,
+      editListingId: 'bus-999',
+      currentStep: 3,
+      data: { title: 'حافلة قيد التعديل', price: '22000' },
+    });
   });
 });

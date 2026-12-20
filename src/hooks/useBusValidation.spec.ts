@@ -7,6 +7,7 @@ import {
   validateStep,
 } from './useBusValidation';
 import { BusWizardData } from '../store/busWizardStore';
+import { MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
 const mockDefaultData: BusWizardData = {
   dealType: '',
@@ -103,7 +104,7 @@ describe('useBusValidation', () => {
       expect(result.errors.description).toBe('يجب أن يكون الوصف 10 أحرف على الأقل');
       expect(result.errors.make).toBe('الرجاء اختيار الماركة');
       expect(result.errors.model).toBe('الرجاء إدخال الموديل');
-      expect(result.errors.year).toBe(`يرجى إدخال سنة صنع صحيحة (1990-${new Date().getFullYear() + 1})`);
+      expect(result.errors.year).toBe(`يرجى إدخال سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION.buses}-${new Date().getFullYear() + 1})`);
       expect(result.errors.capacity).toBe('الرجاء إدخال عدد المقاعد');
       expect(result.errors.mileage).toBe('الرجاء إدخال الممشى');
     });
@@ -121,6 +122,21 @@ describe('useBusValidation', () => {
       });
       expect(result.isValid).toBe(true);
       expect(result.errors).toEqual({});
+    });
+
+    it('accepts the server minimum year (1970) and blocks the year before it', () => {
+      const specs = {
+        ...mockDefaultData,
+        title: 'حافلة تويوتا للبيع',
+        description: 'حافلة بحالة ممتازة وجاهزة للاستخدام',
+        make: 'Toyota',
+        model: 'Coaster',
+        capacity: '30',
+        mileage: '50000',
+      };
+      expect(validateStep3({ ...specs, year: '1970' }).errors.year).toBeUndefined();
+      expect(validateStep3({ ...specs, year: '1969' }).errors.year).toBeDefined();
+      expect(validateStep3({ ...specs, year: String(new Date().getFullYear() + 2) }).errors.year).toBeDefined();
     });
   });
 

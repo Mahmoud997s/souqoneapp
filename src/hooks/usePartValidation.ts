@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { PartFormData, usePartWizardStore } from '../store/partWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
+import { getMaxListingYear, isListingYearInRange, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -43,7 +44,13 @@ function validateStep3(data: PartFormData): ValidationResult {
 function validateStep4(data: PartFormData): ValidationResult {
   const errors: Record<string, string> = {};
 
-  if (data.yearFrom !== null && data.yearTo !== null && data.yearTo < data.yearFrom) {
+  const yearRangeMessage = `اختر سنة بين ${MIN_LISTING_YEAR_BY_SECTION.parts} و ${getMaxListingYear()}`;
+  if (data.yearFrom !== null && !isListingYearInRange(data.yearFrom, MIN_LISTING_YEAR_BY_SECTION.parts)) {
+    errors.yearFrom = yearRangeMessage;
+  }
+  if (data.yearTo !== null && !isListingYearInRange(data.yearTo, MIN_LISTING_YEAR_BY_SECTION.parts)) {
+    errors.yearTo = yearRangeMessage;
+  } else if (data.yearFrom !== null && data.yearTo !== null && data.yearTo < data.yearFrom) {
     errors.yearTo = 'سنة النهاية أكبر من سنة البداية';
   }
 

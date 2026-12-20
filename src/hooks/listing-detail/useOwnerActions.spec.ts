@@ -36,7 +36,7 @@ jest.mock('./useChangeCarListingStatus', () => ({
 // isOptimisticLockError comes from useUpdateCarListing — keep real implementation
 jest.mock('./useUpdateCarListing', () => ({
   isOptimisticLockError: (error: unknown) =>
-    (error as { response?: { status?: number } })?.response?.status === 409,
+    jest.requireActual<typeof import('../../utils/apiError')>('../../utils/apiError').getApiErrorStatus(error) === 409,
   useUpdateCarListing: jest.fn(),
 }))
 

@@ -254,7 +254,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
         ...useCarWizardStore.getState().formData,
         ...validCarData,
         existingImages: [{ id: 'ex-1', url: 'https://cdn.souqone.om/existing-0.jpg', isPrimary: true }],
-        images: localImages as typeof validCarData.images,
+        images: localImages,
       },
     })
 

@@ -280,7 +280,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',
-      vm: mapPartDetailViewModel(wantedPart as Parameters<typeof mapPartDetailViewModel>[0]),
+      vm: mapPartDetailViewModel(wantedPart),
       raw: wantedPart,
       refetch: jest.fn(),
       error: null,
@@ -308,7 +308,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',
-      vm: mapPartDetailViewModel(defaultPart as Parameters<typeof mapPartDetailViewModel>[0]),
+      vm: mapPartDetailViewModel(defaultPart),
       raw: defaultPart,
       refetch: jest.fn(),
       error: null,

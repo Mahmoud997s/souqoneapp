@@ -1,6 +1,6 @@
 import { CarFormData, CarFormErrors } from '../types/carForm.types'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
-import { getMaxListingYear } from '../utils/listingYear'
+import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear'
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors'
 
 /**
@@ -56,10 +56,10 @@ export function validateCarStep(
     if (
       !formData.year ||
       isNaN(Number(formData.year)) ||
-      Number(formData.year) < 1900 ||
+      Number(formData.year) < MIN_LISTING_YEAR_BY_SECTION.cars ||
       Number(formData.year) > maxYear
     ) {
-      errors.year = `يرجى اختيار سنة صنع صحيحة (1900-${maxYear})`
+      errors.year = `يرجى اختيار سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION.cars}-${maxYear})`
     }
     
     if (formData.dealType !== 'WANTED' && !formData.condition) {

@@ -18,7 +18,7 @@ import { GlassPickerButton } from '../../ui/GlassPickerButton'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField, formatWizardMultiSummary } from '../../ui/WizardSelectField'
 import { SearchableSelectModal, SelectOption } from '../../ui/SearchableSelectModal'
-import { buildListingYears } from '../../../utils/listingYear'
+import { buildListingYears, MIN_LISTING_YEAR_BY_SECTION } from '../../../utils/listingYear'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { busesApi, BusManufacturer, BusModel } from '../../../api/buses'
 import { logError } from '../../../utils/safeLog'
@@ -99,7 +99,7 @@ export function BusStep3Details({ data, errors, onUpdateField }: BusStep3Props) 
   }, [data.manufacturerId, isCustomMake])
 
   const yearOptions = useMemo(
-    () => buildListingYears(1990).map((y) => ({ id: String(y), label: String(y) })),
+    () => buildListingYears(MIN_LISTING_YEAR_BY_SECTION.buses).map((y) => ({ id: String(y), label: String(y) })),
     [],
   )
 

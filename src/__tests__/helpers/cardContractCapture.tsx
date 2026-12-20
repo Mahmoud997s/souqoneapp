@@ -78,9 +78,8 @@ export function withMappedBasics(item: Row): Row & UnifiedCardItem {
     .map((x) => {
       if (typeof x === 'string') return x
       if (typeof x === 'object' && x !== null) {
-        const img = x as { url?: unknown; path?: unknown }
-        if (typeof img.url === 'string') return img.url
-        if (typeof img.path === 'string') return img.path
+        if ('url' in x && typeof x.url === 'string') return x.url
+        if ('path' in x && typeof x.path === 'string') return x.path
       }
       return null
     })

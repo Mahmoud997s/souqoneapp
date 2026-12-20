@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { buildListingYears } from '../../utils/listingYear'
+import { buildListingYears, MIN_LISTING_YEAR_BY_SECTION } from '../../utils/listingYear'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
@@ -33,8 +33,7 @@ export function YearSelect({
   const insets = useSafeAreaInsets()
   const [modalVisible, setModalVisible] = useState(false)
 
-  // Generate years from (Current Year + 1) down to 1970
-  const years = React.useMemo(() => buildListingYears(1970).map(String), [])
+  const years = React.useMemo(() => buildListingYears(MIN_LISTING_YEAR_BY_SECTION.equipment).map(String), [])
 
   const handleOpen = () => {
     setModalVisible(true)

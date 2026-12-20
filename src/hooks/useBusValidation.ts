@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { BusWizardData, useBusWizardStore } from '../store/busWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
-import { getMaxListingYear } from '../utils/listingYear';
+import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -62,10 +62,10 @@ export function validateStep3(data: BusWizardData): ValidationResult {
     !data.year ||
     !data.year.trim() ||
     isNaN(Number(data.year)) ||
-    Number(data.year) < 1990 ||
+    Number(data.year) < MIN_LISTING_YEAR_BY_SECTION.buses ||
     Number(data.year) > maxYear
   ) {
-    errors.year = `يرجى إدخال سنة صنع صحيحة (1990-${maxYear})`;
+    errors.year = `يرجى إدخال سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION.buses}-${maxYear})`;
   }
   if (!data.capacity || !data.capacity.trim() || isNaN(Number(data.capacity)) || Number(data.capacity) < 1) {
     errors.capacity = 'الرجاء إدخال عدد المقاعد';

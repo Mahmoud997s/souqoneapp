@@ -1,5 +1,5 @@
 import { EquipmentFormData, EquipmentFormErrors } from '../types/equipmentForm.types'
-import { getMaxListingYear } from '../utils/listingYear'
+import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear'
 
 /**
  * Pure validation logic for Equipment Form steps
@@ -65,7 +65,7 @@ export function validateEquipmentStep(
     } else if (
       hasYear &&
       (isNaN(Number(formData.year)) ||
-        Number(formData.year) < 1970 ||
+        Number(formData.year) < MIN_LISTING_YEAR_BY_SECTION.equipment ||
         Number(formData.year) > getMaxListingYear())
     ) {
       errors.year = 'يرجى اختيار سنة صنع صحيحة'

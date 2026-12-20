@@ -1,4 +1,5 @@
 import React from 'react'
+import { router } from 'expo-router'
 import { renderHook, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useMyListingsScreen } from './useMyListingsScreen'
@@ -11,6 +12,7 @@ import { makeAuthUser } from '../__tests__/helpers/typedFixtures'
 import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
 import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
+import { showErrorDialog } from '../utils/showErrorDialog'
 import type { MyListingItem, MyListingEntityType } from '../types/my-listings.types'
 import type { User } from '../types/auth.types'
 
@@ -59,6 +61,10 @@ jest.mock('../store/toastStore', () => ({
     confirm: jest.fn(),
     show: jest.fn(),
   },
+}))
+
+jest.mock('../utils/showErrorDialog', () => ({
+  showErrorDialog: jest.fn(),
 }))
 
 jest.mock('../utils/profilePhoneGuard', () => ({
@@ -422,6 +428,69 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
       })
       expect(mockRefetch).toHaveBeenCalled()
+    })
+
+    async function runBusRestoreWithRejection(rejection: unknown) {
+      ;jest.mocked(busesApi.update).mockRejectedValueOnce(rejection)
+      const { result } = await renderHook(() => useMyListingsScreen(), {
+        wrapper,
+      })
+      const item = makeItem({
+        id: 'bus-400',
+        entityType: 'bus',
+        rawStatus: 'ARCHIVED',
+        version: 3,
+        raw: { dealType: 'SALE' },
+      })
+      result.current.handleStatusChange(item)
+      const { options } = jest.mocked(toastService.showActionSheet).mock.calls[0][0]
+      const restore = options[0].onPress
+      expect(restore).toBeDefined()
+      jest.useFakeTimers()
+      restore?.()
+      jest.advanceTimersByTime(400)
+      jest.useRealTimers()
+      const { onConfirm } = jest.mocked(toastService.confirm).mock.calls[0][0]
+      await act(async () => {
+        await onConfirm()
+      })
+    }
+
+    it('G23: 400 with fieldErrors images REQUIRED -> images message and an edit action', async () => {
+      await runBusRestoreWithRejection({
+        response: {
+          status: 400,
+          data: { statusCode: 400, message: 'any text', fieldErrors: [{ field: 'images', code: 'REQUIRED' }] },
+        },
+      })
+
+      expect(toastService.confirm).toHaveBeenCalledTimes(2)
+      const imagesPrompt = jest.mocked(toastService.confirm).mock.calls[1][0]
+      expect(imagesPrompt.message).toBe('أضف صورة واحدة على الأقل قبل نشر الإعلان')
+      expect(imagesPrompt.confirmLabel).toBe('تعديل الإعلان')
+      expect(showErrorDialog).not.toHaveBeenCalled()
+
+      await act(async () => {
+        imagesPrompt.onConfirm()
+      })
+      expect(router.push).toHaveBeenCalledTimes(1)
+    })
+
+    it('G23: a 400 without the images REQUIRED code shows the normal error dialog, even if its text mentions images', async () => {
+      const rejection = {
+        response: {
+          status: 400,
+          data: {
+            statusCode: 400,
+            message: 'أضف صورة واحدة على الأقل',
+            fieldErrors: [{ field: 'title', code: 'REQUIRED' }],
+          },
+        },
+      }
+      await runBusRestoreWithRejection(rejection)
+
+      expect(toastService.confirm).toHaveBeenCalledTimes(1)
+      expect(showErrorDialog).toHaveBeenCalledWith(rejection, 'حدث خطأ أثناء تغيير الحالة')
     })
 
     it('clears pending confirm timer on unmount and ignores option selection after unmount', async () => {

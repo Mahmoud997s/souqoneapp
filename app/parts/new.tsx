@@ -54,6 +54,7 @@ import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'
 import { useWizardExitGuard, useEditDirtyBaseline } from '../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulPartData } from '../../src/components/ui/DraftResumePrompt'
 import type { PartMutationPayload } from '../../src/api/parts'
+import { getApiErrorStatus } from '../../src/utils/apiError'
 
 const TOTAL_STEPS = 6
 
@@ -318,8 +319,7 @@ export default function NewPartListingScreen() {
         } catch (uploadErr: unknown) {
           logWarn('PartsNew:UploadImages', uploadErr)
           submitLockRef.current = false
-          const errStatus = (uploadErr as { response?: { status?: number } })?.response?.status
-          if (errStatus === 429) {
+          if (getApiErrorStatus(uploadErr) === 429) {
             toastService.show({ kind: 'error', title: getPublishRateLimitErrorMessage(uploadErr) })
           } else {
             showPublishErrorDialog({

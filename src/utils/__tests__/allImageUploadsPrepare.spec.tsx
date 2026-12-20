@@ -8,6 +8,7 @@ import { uploadsApi } from '../../api/uploads'
 import { busesApi } from '../../api/buses'
 import { servicesApi } from '../../api/services'
 import { uploadAndReconcileEquipmentImages } from '../equipment/equipmentWizardSubmitHelpers'
+import { uploadPartImagesForCreate } from '../parts/partWizardSubmitHelpers'
 import { useOperatorFormLogic } from '../../hooks/useOperatorFormLogic'
 import { OperatorRoleStep } from '../../components/operators/OperatorRoleStep'
 import { DEFAULT_OPERATOR_WIZARD_DATA } from '../../store/operatorWizardStore'
@@ -16,6 +17,7 @@ import NewServiceListingScreen from '../../../app/services/new'
 import { useBusWizardStore } from '../../store/busWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { requestPermission } from '../requestPermission'
+import { axiosOk } from '../../__tests__/helpers/typedFixtures'
 
 jest.setTimeout(30000)
 
@@ -218,6 +220,61 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     ])
     expect(progressEvents[0]).toEqual({ done: 0, total: 4 })
     expect(progressEvents[progressEvents.length - 1]).toEqual({ done: 4, total: 4 })
+    prepareSpy.mockRestore()
+  })
+
+  it('uploadPartImagesForCreate (parts create) resizes local images, caps concurrency at 3, and preserves order', async () => {
+    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
+    let inFlight = 0
+    let maxInFlight = 0
+    const deferreds: Array<{ resolve: (url: string) => void }> = []
+
+    ;jest.mocked(uploadsApi.single).mockImplementation(() => {
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      return new Promise((resolve) => {
+        deferreds.push({
+          resolve: (url: string) => {
+            inFlight -= 1
+            resolve(axiosOk({ url, key: url }))
+          },
+        })
+      })
+    })
+
+    const promise = uploadPartImagesForCreate([
+      { uri: 'https://cdn.souqone.om/keep-part.jpg' },
+      { uri: 'file:///p1.png' },
+      { uri: 'file:///p2.png' },
+      { uri: 'file:///p3.png' },
+      { uri: 'file:///p4.png' },
+    ])
+
+    await waitFor(() => {
+      expect(deferreds.length).toBe(3)
+    })
+    expect(maxInFlight).toBe(3)
+
+    // Resolve out of order to prove result ordering is preserved
+    deferreds[2].resolve('https://cdn.souqone.om/p3.jpg')
+    deferreds[0].resolve('https://cdn.souqone.om/p1.jpg')
+
+    await waitFor(() => {
+      expect(deferreds.length).toBe(4)
+    })
+    expect(maxInFlight).toBeLessThanOrEqual(3)
+
+    deferreds[1].resolve('https://cdn.souqone.om/p2.jpg')
+    deferreds[3].resolve('https://cdn.souqone.om/p4.jpg')
+
+    await expect(promise).resolves.toEqual([
+      'https://cdn.souqone.om/keep-part.jpg',
+      'https://cdn.souqone.om/p1.jpg',
+      'https://cdn.souqone.om/p2.jpg',
+      'https://cdn.souqone.om/p3.jpg',
+      'https://cdn.souqone.om/p4.jpg',
+    ])
+    expect(prepareSpy).toHaveBeenCalledTimes(4)
     prepareSpy.mockRestore()
   })
 

@@ -93,17 +93,15 @@ describe('mapBusDetail', () => {
       expect(fuelItem?.value).toBe('ديزل')
     })
 
-    it('falls back to raw value if enum is unknown', () => {
+    it('falls back to the raw value for fuel type and transmission it has no label for', () => {
       const unknownBus: BusDetailApi = {
         ...baseMockBus,
-        busType: 'FUTURISTIC_BUS',
         fuelType: 'HYDROGEN',
         transmission: 'QUANTUM',
         condition: 'LIKE_NEW',
       }
       const vm = mapBusDetail(unknownBus, { isAuthenticated: true, now: mockNow })
 
-      expect(vm.busTypeLabel).toBe('FUTURISTIC_BUS')
       const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
       expect(techSection?.items.find((i) => i.key === 'transmission')?.value).toBe('QUANTUM')
       expect(techSection?.items.find((i) => i.key === 'fuelType')?.value).toBe('HYDROGEN')

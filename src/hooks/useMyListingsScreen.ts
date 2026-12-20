@@ -31,6 +31,7 @@ import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equip
 import { showErrorDialog } from '../utils/showErrorDialog'
 import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
 import { isSectionDealType } from '../constants/options/dealType'
+import { getApiErrorStatus, hasApiFieldError, hasApiResponse } from '../utils/apiError'
 
 const STATUS_OPTION_CONFIRM_DELAY_MS = 400
 
@@ -45,29 +46,6 @@ function asRawListingTypeHolder(raw: unknown): RawListingTypeHolder {
     return raw as RawListingTypeHolder
   }
   return {}
-}
-
-function getErrorStatus(err: unknown): {
-  hasResponse: boolean
-  status?: number
-} {
-  if (err && typeof err === 'object' && 'response' in err) {
-    const resp = (err as { response?: { status?: number } }).response
-    if (resp && typeof resp === 'object') {
-      return { hasResponse: true, status: resp.status }
-    }
-  }
-  return { hasResponse: false }
-}
-
-function isImagesRequiredError(err: unknown): boolean {
-  if (!err || typeof err !== 'object' || !('response' in err)) return false
-  const resp = (err as { response?: { status?: number; data?: unknown } }).response
-  if (resp?.status !== 400 || !resp.data || typeof resp.data !== 'object') return false
-  const data = resp.data as { fieldErrors?: Record<string, unknown>; message?: unknown }
-  if (data.fieldErrors && data.fieldErrors.images === 'REQUIRED') return true
-  if (typeof data.message === 'string' && data.message.includes('أضف صورة واحدة على الأقل')) return true
-  return false
 }
 
 export function useMyListingsScreen() {
@@ -352,7 +330,8 @@ export function useMyListingsScreen() {
               title: resolveOwnerActionSuccessToastTitle(action.id),
             })
           } catch (err: unknown) {
-            const { hasResponse, status } = getErrorStatus(err)
+            const hasResponse = hasApiResponse(err)
+            const status = getApiErrorStatus(err)
             if (!hasResponse) {
               showErrorDialog(
                 err,
@@ -370,7 +349,7 @@ export function useMyListingsScreen() {
                 title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
               })
               handleRefresh()
-            } else if (isImagesRequiredError(err)) {
+            } else if (hasApiFieldError(err, 'images', 'REQUIRED')) {
               toastService.confirm({
                 title: 'لا يمكن نشر الإعلان',
                 message: 'أضف صورة واحدة على الأقل قبل نشر الإعلان',

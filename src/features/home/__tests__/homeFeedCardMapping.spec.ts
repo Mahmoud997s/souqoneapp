@@ -49,13 +49,10 @@ describe('mapHomeCard', () => {
       )
     )
     fireEvent.press(homeView.getByText('كامري'))
-    expect(pushMock).toHaveBeenCalledWith({
-      pathname: '/cars/[id]',
-      params: { id: 'car-77', via: 'home' },
-    })
-    const homePushed = pushMock.mock.calls[0][0] as { params?: Record<string, unknown> }
-    expect(isOpenedFromHomeFeed(homePushed.params)).toBe(true)
-    expect(homeFeedVia(homePushed.params)).toBe('home')
+    const homeParams = { id: 'car-77', via: 'home' }
+    expect(pushMock).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: homeParams })
+    expect(isOpenedFromHomeFeed(homeParams)).toBe(true)
+    expect(homeFeedVia(homeParams)).toBe('home')
 
     pushMock.mockClear()
     const stripView = await render(
@@ -72,13 +69,10 @@ describe('mapHomeCard', () => {
       )
     )
     fireEvent.press(stripView.getByText('كامري'))
-    expect(pushMock).toHaveBeenCalledWith({
-      pathname: '/cars/[id]',
-      params: { id: 'car-77', via: 'home_strip' },
-    })
-    const stripPushed = pushMock.mock.calls[0][0] as { params?: Record<string, unknown> }
-    expect(isOpenedFromHomeFeed(stripPushed.params)).toBe(true)
-    expect(homeFeedVia(stripPushed.params)).toBe('home_strip')
+    const stripParams = { id: 'car-77', via: 'home_strip' }
+    expect(pushMock).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: stripParams })
+    expect(isOpenedFromHomeFeed(stripParams)).toBe(true)
+    expect(homeFeedVia(stripParams)).toBe('home_strip')
   })
 
   it('maps each card the server sent once and reuses the result', () => {

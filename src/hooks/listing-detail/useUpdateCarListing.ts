@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { listingsApi } from '../../api/listings'
 import type { CarBackendPayload } from '../../utils/cars/carWizardSubmitHelpers'
 import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKeys'
+import { getApiErrorStatus } from '../../utils/apiError'
 
 export interface UpdateCarListingParams {
   id: string
@@ -13,7 +14,7 @@ export interface UpdateCarListingParams {
  * Occurs when the listing was modified by another session/device and the version counter is stale.
  */
 export function isOptimisticLockError(error: unknown): boolean {
-  return (error as any)?.response?.status === 409
+  return getApiErrorStatus(error) === 409
 }
 
 /**

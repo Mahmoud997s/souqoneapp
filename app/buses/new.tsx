@@ -61,6 +61,7 @@ import { BusStep5Location } from '../../src/components/buses/wizard/BusStep5Loca
 import { BusStep6Review } from '../../src/components/buses/wizard/BusStep6Review'
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
+import { getApiErrorStatus } from '../../src/utils/apiError'
 
 const TOTAL_STEPS = 6
 
@@ -277,8 +278,7 @@ export default function NewBusListingScreen() {
     } catch (uploadErr: unknown) {
       logWarn('BusesNew:UploadImages', uploadErr)
       submitLockRef.current = false
-      const errStatus = (uploadErr as { response?: { status?: number } })?.response?.status
-      if (errStatus === 429) {
+      if (getApiErrorStatus(uploadErr) === 429) {
         toastService.show({ kind: 'error', title: getPublishRateLimitErrorMessage(uploadErr) })
       } else {
         showPublishErrorDialog({
