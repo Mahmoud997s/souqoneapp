@@ -112,6 +112,9 @@ interface BusWizardState {
   setEditMode: (id: string, initialData: Partial<BusWizardData>, version?: number | null) => void
 }
 
+/** The bus wizard's images step (step 2); an edit can open straight on it. */
+export const BUS_WIZARD_IMAGES_STEP = 2
+
 export const useBusWizardStore = create<BusWizardState>()(
   persist(
     (set) => ({

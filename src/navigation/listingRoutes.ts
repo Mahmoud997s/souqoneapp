@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router'
 import { resolveContactEntityType } from '../utils/contactEntityType'
 import { carListingToFormData } from '../utils/listing-detail/carListingToFormData'
-import { useCarWizardStore } from '../store/carWizardStore'
+import { CAR_WIZARD_IMAGES_STEP, useCarWizardStore } from '../store/carWizardStore'
 import {
   usePartWizardStore,
   resolvePartDealType,
@@ -83,15 +83,29 @@ export function detailRoute(entityType: string | null | undefined, id: string): 
   }
 }
 
-export function editRoute(entityType: string | null | undefined, id: string): Href {
+/** Where an edit can open other than the wizard's first step. */
+export type EditStartStep = 'images'
+
+/** Reads the `step` route param of an edit loader; anything other than 'images' opens step 1. */
+export function parseEditStartStep(raw: unknown): EditStartStep | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw
+  return value === 'images' ? 'images' : undefined
+}
+
+export function editRoute(
+  entityType: string | null | undefined,
+  id: string,
+  startAt?: EditStartStep
+): Href {
   const normalized = normalizeListingEntityType(entityType)
+  const stepParam = startAt ? { step: startAt } : {}
   switch (normalized) {
     case 'LISTING':
       return '/cars/new'
     case 'BUS_LISTING':
-      return { pathname: '/buses/edit/[id]', params: { id } }
+      return { pathname: '/buses/edit/[id]', params: { id, ...stepParam } }
     case 'EQUIPMENT_LISTING':
-      return { pathname: '/equipment/edit/[id]', params: { id } }
+      return { pathname: '/equipment/edit/[id]', params: { id, ...stepParam } }
     case 'OPERATOR_LISTING':
       return { pathname: '/equipment/operators/edit/[id]', params: { id } }
     case 'SPARE_PART':
@@ -234,14 +248,19 @@ function mapPartCondition(condition?: string | null): PartConditionValue | null 
 
 export function startEdit(
   entityType: string | null | undefined,
-  item: EditableListingPayload | CarDetailApiInput
+  item: EditableListingPayload | CarDetailApiInput,
+  startAt?: EditStartStep
 ): Href {
   const normalized = normalizeListingEntityType(entityType, item)
 
   if (normalized === 'LISTING') {
     const carRaw = item as CarDetailApiInput
     const formData = carListingToFormData(carRaw)
-    useCarWizardStore.getState().setEditMode(carRaw.id, formData)
+    const carStore = useCarWizardStore.getState()
+    carStore.setEditMode(carRaw.id, formData)
+    if (startAt === 'images') {
+      carStore.setStep(CAR_WIZARD_IMAGES_STEP)
+    }
     return editRoute('LISTING', carRaw.id)
   }
 

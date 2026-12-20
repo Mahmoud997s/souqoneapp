@@ -357,7 +357,7 @@ export function useMyListingsScreen() {
                 confirmLabel: 'تعديل الإعلان',
                 cancelLabel: 'إلغاء',
                 onConfirm: () => {
-                  void editListing(item.entityType, item.id)
+                  void editListing(item.entityType, item.id, undefined, 'images')
                 },
               })
             } else if (status === 429) {

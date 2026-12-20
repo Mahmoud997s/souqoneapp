@@ -4,12 +4,13 @@ import {
   detailRoute,
   editRoute,
   hrefToPath,
+  parseEditStartStep,
   loginRoute,
   postEntryRoute,
   startEdit,
 } from '../listingRoutes'
 import { useListingNavigation } from '../useListingNavigation'
-import { useCarWizardStore } from '../../store/carWizardStore'
+import { CAR_WIZARD_IMAGES_STEP, useCarWizardStore } from '../../store/carWizardStore'
 import { usePartWizardStore } from '../../store/partWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { useAuthStore } from '../../store/authStore'
@@ -17,6 +18,7 @@ import { toastService } from '../../store/toastStore'
 import { listingsApi } from '../../api/listings'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
+import { validateCarStep } from '../../hooks/useCarValidation'
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()
@@ -83,6 +85,27 @@ describe('listingRoutes', () => {
     expect(loginRoute()).toBe('/(auth)/login')
     expect(loginRoute('/cars/12')).toBe('/(auth)/login?redirect=%2Fcars%2F12')
     expect(loginRoute('//evil.com')).toBe('/(auth)/login')
+  })
+
+  it('an edit asked to start at the images step opens each wizard on its images step', () => {
+    expect(editRoute('BUS_LISTING', 'bus-1', 'images')).toEqual({ pathname: '/buses/edit/[id]', params: { id: 'bus-1', step: 'images' } })
+    expect(editRoute('EQUIPMENT_LISTING', 'eq-1', 'images')).toEqual({ pathname: '/equipment/edit/[id]', params: { id: 'eq-1', step: 'images' } })
+    expect(hrefToPath(editRoute('BUS_LISTING', 'bus-1', 'images'))).toBe('/buses/edit/bus-1?step=images')
+
+    useCarWizardStore.getState().resetForm()
+    expect(startEdit('LISTING', { id: 'car-2', title: 'Camry', dealType: 'SALE', price: 5000 }, 'images')).toBe('/cars/new')
+    expect(useCarWizardStore.getState().currentStep).toBe(CAR_WIZARD_IMAGES_STEP)
+    expect(validateCarStep(CAR_WIZARD_IMAGES_STEP, { dealType: 'SALE', images: [], existingImages: [] }).errors.images).toBeDefined()
+
+    startEdit('LISTING', { id: 'car-3', title: 'Camry', dealType: 'SALE', price: 5000 })
+    expect(useCarWizardStore.getState().currentStep).toBe(1)
+  })
+
+  it('parseEditStartStep only accepts images', () => {
+    expect(parseEditStartStep('images')).toBe('images')
+    expect(parseEditStartStep(['images'])).toBe('images')
+    expect(parseEditStartStep('pricing')).toBeUndefined()
+    expect(parseEditStartStep(undefined)).toBeUndefined()
   })
 
   it('startEdit populates the wizard store for LISTING, SPARE_PART, CAR_SERVICE and returns target route', () => {

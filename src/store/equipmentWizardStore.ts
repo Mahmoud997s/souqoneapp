@@ -76,6 +76,9 @@ const initialFormData: EquipmentFormData = {
   editListingId: undefined,
 }
 
+/** The equipment wizard's images step (step 2); an edit can open straight on it. */
+export const EQUIPMENT_WIZARD_IMAGES_STEP = 2
+
 export const useEquipmentWizardStore = create<EquipmentWizardState>()(
   persist(
     (set, get) => ({

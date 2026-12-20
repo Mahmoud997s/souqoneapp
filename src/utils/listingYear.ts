@@ -1,14 +1,12 @@
+import contract from '../constants/options/options-contract.json'
+
 /**
- * Oldest manufacturing year each section accepts, the same as the server create DTOs
- * (souqOneOm #244: cars and parts @Min(1900), buses and equipment @Min(1970)).
- * The newest year is always the current year + 1 (server IsListingYear).
+ * Oldest manufacturing year each section accepts, read from the server's options contract
+ * (minListingYear). The newest year is always the current year + 1 (server IsListingYear).
  */
-export const MIN_LISTING_YEAR_BY_SECTION = {
-  cars: 1900,
-  buses: 1970,
-  equipment: 1970,
-  parts: 1900,
-} as const
+export type ListingYearSection = keyof typeof contract.minListingYear
+
+export const MIN_LISTING_YEAR_BY_SECTION: Readonly<Record<ListingYearSection, number>> = contract.minListingYear
 
 export function getMaxListingYear(): number {
   return new Date().getFullYear() + 1

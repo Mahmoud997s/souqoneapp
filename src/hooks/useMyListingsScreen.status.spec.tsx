@@ -13,8 +13,11 @@ import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
 import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
 import { showErrorDialog } from '../utils/showErrorDialog'
+import { useCarWizardStore } from '../store/carWizardStore'
+import { axiosOk } from '../__tests__/helpers/typedFixtures'
 import type { MyListingItem, MyListingEntityType } from '../types/my-listings.types'
 import type { User } from '../types/auth.types'
+import type { Listing } from '../types/listing.types'
 
 const mockRefetch = jest.fn().mockResolvedValue(undefined)
 
@@ -37,6 +40,7 @@ jest.mock('../api/listings', () => ({
   listingsApi: {
     updateStatus: jest.fn(),
     remove: jest.fn(),
+    getById: jest.fn(),
   },
 }))
 
@@ -430,14 +434,20 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       expect(mockRefetch).toHaveBeenCalled()
     })
 
-    async function runBusRestoreWithRejection(rejection: unknown) {
-      ;jest.mocked(busesApi.update).mockRejectedValueOnce(rejection)
+    async function runRestoreWithRejection(
+      entityType: 'car' | 'bus' | 'equipment',
+      id: string,
+      rejection: unknown
+    ) {
+      if (entityType === 'car') jest.mocked(listingsApi.updateStatus).mockRejectedValueOnce(rejection)
+      if (entityType === 'bus') jest.mocked(busesApi.update).mockRejectedValueOnce(rejection)
+      if (entityType === 'equipment') jest.mocked(equipmentApi.update).mockRejectedValueOnce(rejection)
       const { result } = await renderHook(() => useMyListingsScreen(), {
         wrapper,
       })
       const item = makeItem({
-        id: 'bus-400',
-        entityType: 'bus',
+        id,
+        entityType,
         rawStatus: 'ARCHIVED',
         version: 3,
         raw: { dealType: 'SALE' },
@@ -455,6 +465,65 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
         await onConfirm()
       })
     }
+
+    const runBusRestoreWithRejection = (rejection: unknown) => runRestoreWithRejection('bus', 'bus-400', rejection)
+
+    const imagesRequired = {
+      response: {
+        status: 400,
+        data: { statusCode: 400, message: 'any text', fieldErrors: [{ field: 'images', code: 'REQUIRED' }] },
+      },
+    }
+
+    async function pressEditInImagesPrompt() {
+      expect(toastService.confirm).toHaveBeenCalledTimes(2)
+      const imagesPrompt = jest.mocked(toastService.confirm).mock.calls[1][0]
+      expect(imagesPrompt.confirmLabel).toBe('تعديل الإعلان')
+      await act(async () => {
+        imagesPrompt.onConfirm()
+      })
+    }
+
+    it('G23 bus: the edit action opens the bus edit loader on the images step', async () => {
+      await runRestoreWithRejection('bus', 'bus-401', imagesRequired)
+      await pressEditInImagesPrompt()
+      expect(router.push).toHaveBeenCalledWith({ pathname: '/buses/edit/[id]', params: { id: 'bus-401', step: 'images' } })
+    })
+
+    it('G23 equipment: the edit action opens the equipment edit loader on the images step', async () => {
+      await runRestoreWithRejection('equipment', 'eq-401', imagesRequired)
+      await pressEditInImagesPrompt()
+      expect(router.push).toHaveBeenCalledWith({ pathname: '/equipment/edit/[id]', params: { id: 'eq-401', step: 'images' } })
+    })
+
+    it('G23 car: the edit action loads the car and opens its wizard on the images step', async () => {
+      useCarWizardStore.getState().resetForm()
+      const carListing: Listing = {
+        id: 'car-401',
+        title: 'سيارة للبيع بحالة جيدة',
+        description: 'وصف السيارة الكامل هنا',
+        price: 5000,
+        currency: 'OMR',
+        dealType: 'SALE',
+        condition: 'USED',
+        governorate: 'مسقط',
+        city: 'السيب',
+        isPremium: false,
+        views: 0,
+        user: { id: 'seller-1', username: 'seller' },
+        images: [],
+        createdAt: '2026-12-01T00:00:00.000Z',
+      }
+      jest.mocked(listingsApi.getById).mockResolvedValueOnce(axiosOk(carListing))
+      await runRestoreWithRejection('car', 'car-401', imagesRequired)
+      await pressEditInImagesPrompt()
+      expect(listingsApi.getById).toHaveBeenCalledWith('car-401')
+      expect(router.push).toHaveBeenCalledWith('/cars/new')
+      const car = useCarWizardStore.getState()
+      expect(car.formData.editMode).toBe(true)
+      expect(car.formData.editListingId).toBe('car-401')
+      expect(car.currentStep).toBe(2)
+    })
 
     it('G23: 400 with fieldErrors images REQUIRED -> images message and an edit action', async () => {
       await runBusRestoreWithRejection({

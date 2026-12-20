@@ -3,12 +3,15 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import EditBusScreen from '../../../app/buses/edit/[id]'
 import { busesApi } from '../../api/buses'
-import { useBusWizardStore } from '../../store/busWizardStore'
+import { BUS_WIZARD_IMAGES_STEP, useBusWizardStore } from '../../store/busWizardStore'
+import { validateStep as validateBusStep } from '../../hooks/useBusValidation'
+import { axiosOk } from '../helpers/typedFixtures'
+import type { BusListing } from '../../types/bus.types'
 
 const mockReplace = jest.fn()
 const mockBack = jest.fn()
 let mockCanGoBack = true
-let mockSearchParams: { id?: string | string[] } = { id: 'bus-101' }
+let mockSearchParams: { id?: string | string[]; step?: string } = { id: 'bus-101' }
 
 jest.mock('expo-router', () => ({
   useIsFocused: () => true,
@@ -90,6 +93,18 @@ function makeAxiosHttpError(status: number, message = `HTTP ${status}`) {
   })
 }
 
+const BUS_FOR_EDIT: BusListing = {
+  id: 'bus-101',
+  title: 'تويوتا كوستر 2022 نظيف',
+  dealType: 'SALE',
+  busType: 'COASTER',
+  make: 'Toyota',
+  model: 'Coaster',
+  year: 2022,
+  capacity: 30,
+  images: [],
+}
+
 describe('EditBusScreen (app/buses/edit/[id])', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -110,6 +125,33 @@ describe('EditBusScreen (app/buses/edit/[id])', () => {
     expect(screen.getByTestId('detail-state-loading')).toBeTruthy()
     expect(screen.getByTestId('detail-skeleton')).toBeTruthy()
     expect(mockGetById).toHaveBeenCalledWith('bus-101')
+  })
+
+  it('opens the wizard on the images step when the route asks for it (restore without images)', async () => {
+    mockSearchParams = { id: 'bus-101', step: 'images' }
+    jest.mocked(busesApi.getById).mockResolvedValueOnce(axiosOk(BUS_FOR_EDIT))
+
+    await render(<EditBusScreen />)
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith('/buses/new')
+    })
+    const state = useBusWizardStore.getState()
+    expect(state.editMode).toBe(true)
+    expect(state.currentStep).toBe(BUS_WIZARD_IMAGES_STEP)
+    expect(validateBusStep(BUS_WIZARD_IMAGES_STEP, { ...state.data, images: [], existingImages: [] }).errors.images).toBeDefined()
+  })
+
+  it('ignores an unknown step value and opens step 1', async () => {
+    mockSearchParams = { id: 'bus-101', step: 'pricing' }
+    jest.mocked(busesApi.getById).mockResolvedValueOnce(axiosOk(BUS_FOR_EDIT))
+
+    await render(<EditBusScreen />)
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith('/buses/new')
+    })
+    expect(useBusWizardStore.getState().currentStep).toBe(1)
   })
 
   it('populates busWizardStore editMode from busesApi.getById and replaces route to /buses/new', async () => {

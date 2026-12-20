@@ -12,10 +12,12 @@ import { validateCarStep } from '../hooks/useCarValidation'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { usePartWizardStore } from '../store/partWizardStore'
+import contract from '../constants/options/options-contract.json'
 
 describe('listing year range per section (same as the server)', () => {
   it('has the server minimums and max = current year + 1', () => {
     expect(MIN_LISTING_YEAR_BY_SECTION).toEqual({ cars: 1900, buses: 1970, equipment: 1970, parts: 1900 })
+    expect(MIN_LISTING_YEAR_BY_SECTION).toBe(contract.minListingYear)
     expect(getMaxListingYear()).toBe(new Date().getFullYear() + 1)
   })
 

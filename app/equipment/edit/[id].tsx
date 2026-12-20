@@ -3,8 +3,9 @@ import type { AxiosResponse } from 'axios'
 import { useLocalSearchParams, router } from 'expo-router'
 import { equipmentApi } from '../../../src/api/equipment'
 import { EquipmentDetailApi } from '../../../src/types/equipmentDetailApi.types'
-import { useEquipmentWizardStore } from '../../../src/store/equipmentWizardStore'
+import { EQUIPMENT_WIZARD_IMAGES_STEP, useEquipmentWizardStore } from '../../../src/store/equipmentWizardStore'
 import { DetailStates, type DetailStateKind } from '../../../src/components/listing-detail/DetailStates'
+import { parseEditStartStep } from '../../../src/navigation/listingRoutes'
 import { getDetailErrorKind } from '../../../src/utils/listing-detail/getDetailErrorKind'
 
 function mapErrorToDetailStateKind(error: unknown): Exclude<DetailStateKind, 'loading'> {
@@ -16,8 +17,10 @@ function mapErrorToDetailStateKind(error: unknown): Exclude<DetailStateKind, 'lo
 }
 
 export default function EditEquipmentLoaderScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, step } = useLocalSearchParams<{ id: string; step?: string | string[] }>()
+  const startAt = parseEditStartStep(step)
   const initEditMode = useEquipmentWizardStore((s) => s.initEditMode)
+  const goToStep = useEquipmentWizardStore((s) => s.goToStep)
   const [errorState, setErrorState] = useState<{ raw: unknown } | null>(null)
   const activeRequestKeyRef = useRef<string | null>(null)
   const requestIdRef = useRef(0)
@@ -34,6 +37,9 @@ export default function EditEquipmentLoaderScreen() {
       const listing = res && typeof res === 'object' && 'data' in res ? res.data : res
 
       initEditMode(listing)
+      if (startAt === 'images') {
+        goToStep(EQUIPMENT_WIZARD_IMAGES_STEP)
+      }
       router.replace('/equipment/new')
     } catch (err: unknown) {
       if (!isMountedRef.current || requestIdRef.current !== thisRequestId) return
@@ -43,7 +49,7 @@ export default function EditEquipmentLoaderScreen() {
         activeRequestKeyRef.current = null
       }
     }
-  }, [id, initEditMode])
+  }, [id, initEditMode, goToStep, startAt])
 
   useEffect(() => {
     isMountedRef.current = true
