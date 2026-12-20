@@ -39,6 +39,8 @@ replace_colors.js
 temp_listing.tsx
 testsprite_tests/
 scripts/
+# CI tooling is tracked.
+!.github/scripts/
 
 # ── JSON test data ────────────────────────────
 test.json
@@ -49,6 +51,8 @@ profile_test.json
 out.json
 output.json
 listings.json
+# The backend search-hit fixtures copy is tracked (Mobile CI diffs it against souqOneOm main).
+!src/__tests__/contract/backend-search-hits/*.json
 
 # ── Docs & reports (not needed in repo) ───────
 Designsystem.html
@@ -92,3 +96,6 @@ Thumbs.db
 *.orig
 *.rej
 stash-backup-*.txt
+
+# Jest result file written by CI (--json --outputFile)
+jest-results.json

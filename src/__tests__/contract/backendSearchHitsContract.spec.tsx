@@ -3,10 +3,9 @@
  *
  * The backend (souqOneOm) builds one search hit per vertical from its real search code and commits
  * them as JSON in apps/api/contract-fixtures/search-hits/<index>.json, each with a `guest` and an
- * `owner` view. Mobile CI downloads that folder from backend main and points BACKEND_FIXTURES_DIR at
- * it, so a renamed or removed backend field fails here instead of silently breaking the cards.
- *
- * Locally the folder is not present and the suite is skipped; it runs in the "Mobile Checks" job.
+ * `owner` view. This repo keeps a copy in ./backend-search-hits, so the suite always runs (never
+ * skipped), and Mobile CI fails when that copy differs from backend main. A renamed or removed
+ * backend field therefore fails here instead of silently breaking the cards.
  */
 import React from 'react'
 import { readFileSync, readdirSync } from 'fs'
@@ -32,7 +31,7 @@ jest.mock('../../api/favorites', () => ({
 }))
 jest.mock('../../store/authStore', () => ({ useAuthStore: jest.fn() }))
 
-const FIXTURES_DIR = process.env.BACKEND_FIXTURES_DIR
+const FIXTURES_DIR = join(__dirname, 'backend-search-hits')
 const VIEWER = 'viewer-1'
 
 interface Ref { nameAr: string }
@@ -65,7 +64,7 @@ const PRICE_FIELD: Record<SearchEntityType, keyof BackendHit> = {
 }
 
 function load(type: SearchEntityType): Fixture {
-  return JSON.parse(readFileSync(join(FIXTURES_DIR as string, `${type}.json`), 'utf8')) as Fixture
+  return JSON.parse(readFileSync(join(FIXTURES_DIR, `${type}.json`), 'utf8')) as Fixture
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -73,16 +72,14 @@ function wrapper({ children }: { children: React.ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }
 
-const describeWithFixtures = FIXTURES_DIR ? describe : describe.skip
-
-describeWithFixtures('backend search hits contract (F6)', () => {
+describe('backend search hits contract (F6)', () => {
   beforeEach(() => {
     jest.mocked(useAuthStore).mockReturnValue({ isLoggedIn: true, user: { id: VIEWER } } as never)
   })
   afterEach(cleanup)
 
   it('the backend sends exactly the verticals the search registry knows', () => {
-    const files = readdirSync(FIXTURES_DIR as string).filter((f) => f.endsWith('.json')).sort()
+    const files = readdirSync(FIXTURES_DIR).filter((f) => f.endsWith('.json')).sort()
     expect(files).toEqual(SEARCH_ENTITY_TYPES.map((type) => `${type}.json`).sort())
   })
 

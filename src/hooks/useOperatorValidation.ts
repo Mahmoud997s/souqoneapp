@@ -1,6 +1,8 @@
 import { OperatorWizardFormData } from '../store/operatorWizardStore'
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors'
 
+const OPERATOR_FIELD_INVALID_MESSAGE = 'القيمة المدخلة غير صالحة'
+
 export type OperatorFormErrors = Partial<Record<keyof OperatorWizardFormData | 'governorate' | 'city', string>>
 
 export interface MappedOperatorBackendErrors {
@@ -199,7 +201,10 @@ export function mapOperatorBackendErrors(errorResponse: unknown): MappedOperator
             ? CONTENT_BLOCKED_FIELD_MESSAGE_AR
             : typeof entry.message === 'string' && entry.message.trim().length > 0
               ? entry.message.trim()
-              : ''
+              : typeof entry.code === 'string'
+                ? // The server's fieldErrors carry { field, code } only.
+                  OPERATOR_FIELD_INVALID_MESSAGE
+                : ''
         if (text) {
           fieldErrors[normalizedKey] = text
           if (normalizedKey === 'governorateId') {
