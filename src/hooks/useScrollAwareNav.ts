@@ -115,7 +115,6 @@ export function useScrollAwareNav({ settleHeaderTo }: ScrollAwareNavOptions = {}
         if (settle) runOnJS(settleSoon)()
       },
     },
-    [settle, settleSoon, cancelSettle],
   )
 
   return { scrollHandler, HIDE_OFFSET, scrollY }

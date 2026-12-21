@@ -141,7 +141,7 @@ export function MyListingsCategoryView({
           <View style={s.footerLoader}>
             <ActivityIndicator size="small" color={Colors.primary} />
           </View>
-        ) : null
+        ) : undefined
       }
       ListEmptyComponent={
         isError && errorProps ? (

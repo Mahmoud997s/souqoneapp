@@ -1,5 +1,5 @@
 /**
- * RTL text helpers for use with I18nManager.forceRTL(true)
+ * RTL text helpers for the app's forced RTL layout (expo-localization forcesRTL)
  *
  * IMPORTANT: With forceRTL enabled, React Native flips `textAlign: 'right'`
  * on Text components to LEFT visually. Therefore:

@@ -1,24 +1,15 @@
 import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { MenuItem } from '../../types/profile.types'
 import { Colors } from '../../constants/colors'
+import { Shadows } from '../../constants/shadows'
 
 interface ProfileSectionCardProps {
   title: string
   items: MenuItem[]
 }
-
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
 
 export function ProfileSectionCard({ title, items }: ProfileSectionCardProps) {
   return (
@@ -114,7 +105,7 @@ const s = StyleSheet.create({
     paddingVertical: 2,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
-    ...softShadow,
+    ...Shadows.softCard,
   },
   optionRow: {
     flexDirection: 'row',

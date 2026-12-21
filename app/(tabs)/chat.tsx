@@ -9,7 +9,7 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
-import { type Swipeable } from 'react-native-gesture-handler'
+import { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { TopBarTokens } from '../../src/constants/topBarTokens'
@@ -36,7 +36,7 @@ export default function ChatListScreen() {
   const [headerHeight, setHeaderHeight] = useState(
     () => barHeight + CHAT_FILTER_TABS_HEIGHT + TopBarTokens.borderBottomWidth,
   )
-  const openSwipeRef = useRef<Swipeable | null>(null)
+  const openSwipeRef = useRef<SwipeableMethods | null>(null)
 
   const { user } = useAuthStore()
   const isSocketConnected = useSocketStore((s) => s.isConnected)
@@ -238,7 +238,7 @@ export default function ChatListScreen() {
     [pinnedIds, user?.id, handleMarkRead, togglePin, handleArchive]
   )
 
-  const handleSwipeWillOpen = useCallback((ref: Swipeable | null) => {
+  const handleSwipeWillOpen = useCallback((ref: SwipeableMethods | null) => {
     if (openSwipeRef.current && openSwipeRef.current !== ref) {
       openSwipeRef.current.close()
     }
@@ -403,7 +403,7 @@ export default function ChatListScreen() {
             <View testID="chat-list-stale-banner">
               <ChatConnectionBanner isConnected={false} />
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={renderEmptyComponent}
         contentContainerStyle={[
@@ -414,7 +414,9 @@ export default function ChatListScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching && !isLoading}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch()
+            }}
             colors={[Colors.primary]}
             tintColor={Colors.primary}
             progressViewOffset={headerHeight}

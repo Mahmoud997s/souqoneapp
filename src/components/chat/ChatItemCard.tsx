@@ -10,7 +10,7 @@ import {
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
-import { Swipeable } from 'react-native-gesture-handler'
+import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { Colors } from '../../constants/colors'
 import { Config } from '../../constants/config'
 import { ChatRoom } from '../../types/listing.types'
@@ -30,7 +30,7 @@ export interface ChatItemCardProps {
   onArchive?: (room: ChatRoom) => void
   onPin?: (room: ChatRoom) => void
   onMarkRead?: (room: ChatRoom) => void
-  onSwipeWillOpen?: (ref: Swipeable | null) => void
+  onSwipeWillOpen?: (ref: SwipeableMethods | null) => void
 }
 
 function formatChatTime(iso?: string): string {
@@ -71,8 +71,8 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
   onMarkRead,
   onSwipeWillOpen,
 }) => {
-  const swipeableRef = useRef<Swipeable>(null)
-  const rowRef = useRef<View>(null)
+  const swipeableRef = useRef<SwipeableMethods>(null)
+  const rowRef = useRef<React.ComponentRef<typeof View>>(null)
 
   const otherParticipant =
     room.participants?.find((p: UserSummary) => p.id !== currentUserId) ??
@@ -134,10 +134,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
   }
 
   // Start-side swipe in RTL (physical right, revealed when dragging toward end/left)
-  const renderRightActions = (
-    _progress: Animated.AnimatedInterpolation<number>,
-    _dragX: Animated.AnimatedInterpolation<number>
-  ) => {
+  const renderRightActions = () => {
     if ((!hasUnread || !onMarkRead) && !onPin) return null
 
     return (
@@ -194,10 +191,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
   }
 
   // End-side swipe in RTL (physical left, revealed when dragging toward start/right)
-  const renderLeftActions = (
-    _progress: Animated.AnimatedInterpolation<number>,
-    _dragX: Animated.AnimatedInterpolation<number>
-  ) => {
+  const renderLeftActions = () => {
     if (!onArchive) return null
 
     return (
@@ -250,7 +244,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
   }
 
   return (
-    <Swipeable
+    <ReanimatedSwipeable
       ref={swipeableRef}
       friction={1.8}
       overshootRight={false}
@@ -349,7 +343,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
           <View style={styles.divider} />
         </TouchableOpacity>
       </View>
-    </Swipeable>
+    </ReanimatedSwipeable>
   )
 })
 

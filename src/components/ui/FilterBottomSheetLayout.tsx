@@ -21,6 +21,7 @@ import { FilterGlassSurface } from './FilterGlassSurface';
 import { ModalToastHost } from './ModalToastHost';
 import { ResetFilterButton } from './ResetFilterButton';
 import { formatNumberWestern } from '../../utils/numberFormat';
+import { NoShadow, createShadow } from '../../constants/shadows';
 
 export const FILTER_SHEET_DEFAULT_TITLE = 'تصفية النتائج';
 
@@ -205,11 +206,7 @@ const s = StyleSheet.create({
     borderTopRightRadius: 24,
     borderWidth: 0,
     paddingTop: Spacing.space3,
-    shadowColor: Colors.shadowBlack,
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 20,
+    ...createShadow({ color: Colors.shadowBlack, offsetY: -4, opacity: 0.1, radius: 12, elevation: 20, tintAndroid: true }),
   },
   sheetGlassLayer: {
     borderTopLeftRadius: 24,
@@ -286,16 +283,11 @@ const s = StyleSheet.create({
     borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 1,
+    ...createShadow({ color: Colors.primary, offsetY: 1, opacity: 0.15, radius: 3, elevation: 1, tintAndroid: true }),
   },
   applyBtnDisabled: {
     backgroundColor: Colors.slateBorder,
-    shadowOpacity: 0,
-    elevation: 0,
+    ...NoShadow,
   },
   applyBtnText: {
     fontFamily: 'Almarai_700Bold',

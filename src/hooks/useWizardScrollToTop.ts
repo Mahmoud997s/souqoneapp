@@ -6,7 +6,7 @@ import { ScrollView } from 'react-native'
  * whenever the active step changes.
  */
 export function useWizardScrollToTop(step: number) {
-  const scrollViewRef = useRef<ScrollView>(null)
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const prevStepRef = useRef<number>(step)
 
   useEffect(() => {

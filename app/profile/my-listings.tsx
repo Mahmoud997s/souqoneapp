@@ -14,6 +14,7 @@ import { MY_LISTINGS_FAB_SIZE, MY_LISTINGS_FAB_BOTTOM_OFFSET } from '../../src/c
 import { useMyListingsScreen } from '../../src/hooks/useMyListingsScreen'
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav'
 import { useNavVisibility } from '../../src/context/NavVisibilityContext'
+import { createShadow } from '../../src/constants/shadows'
 
 const FILTER_BAR_HEIGHT_ESTIMATE = 108
 
@@ -188,10 +189,6 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 6,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    ...createShadow({ color: Colors.primary, offsetY: 4, opacity: 0.3, radius: 8, elevation: 6, tintAndroid: true }),
   },
 })

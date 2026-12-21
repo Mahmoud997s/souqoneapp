@@ -118,10 +118,10 @@ function makeProps(overrides?: {
     history: [],
   } as any
 
-  const navigation = {
+  const emitter = {
     emit: jest.fn(() => ({ defaultPrevented: overrides?.defaultPrevented ?? false })),
-    navigate: jest.fn(),
   } as any
+  const navigateToTab = jest.fn()
 
   const descriptors = {
     'index-key': { options: { title: 'الرئيسية' } },
@@ -138,7 +138,7 @@ function makeProps(overrides?: {
 
   const insets = { top: 0, bottom: 20, left: 0, right: 0 }
 
-  return { state, navigation, descriptors, insets }
+  return { state, emitter, navigateToTab, descriptors, insets }
 }
 
 describe('CustomTabBar, the marble bar of the whole app (prototype Dec 14)', () => {
@@ -219,7 +219,7 @@ describe('CustomTabBar, the marble bar of the whole app (prototype Dec 14)', () 
     const props = makeProps({ index: 0 })
     const r = await render(<CustomTabBar {...props} />)
     await fireEvent.press(r.getByText('البحث'))
-    expect(props.navigation.navigate).toHaveBeenCalledWith('search')
+    expect(props.navigateToTab).toHaveBeenCalledWith('search-key')
     expect(within(r.getByTestId('tab-chat-badge')).getByText('4')).toBeTruthy()
   })
 })

@@ -90,12 +90,9 @@ describe('GlassNavBar unified home appearance', () => {
       backgroundColor: TopBarTokens.iceGlass,
       borderWidth: TopBarTokens.buttonBorderWidth,
       borderColor: TopBarTokens.buttonBorderColor,
-      shadowColor: backStyle?.shadowColor,
-      shadowOffset: backStyle?.shadowOffset,
-      shadowOpacity: backStyle?.shadowOpacity,
-      shadowRadius: backStyle?.shadowRadius,
-      elevation: backStyle?.elevation,
+      ...TopBarTokens.buttonShadow,
     })
+    expect(backStyle).toMatchObject(TopBarTokens.buttonShadow)
     expect(row).toBeDefined()
     expect(rootStyle).toMatchObject({ paddingTop: 24, paddingBottom: 8, borderBottomWidth: 1 })
     expect(renderer.root.findByType(TouchableOpacity).props.accessibilityLabel).toBe('رجوع')

@@ -15,6 +15,7 @@ import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { SUPPORT_MAILTO } from '../../constants/support';
 import { toastService } from '../../store/toastStore';
+import { NoShadow, Shadows, createShadow } from '../../constants/shadows';
 
 export interface SupportHelpButtonProps {
   title?: string;
@@ -89,28 +90,19 @@ const styles = StyleSheet.create({
     marginTop: Spacing.space2,
     marginBottom: Spacing.space3,
     gap: 8,
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    ...Shadows.raisedSmall,
   },
   buttonOutline: {
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
+    ...createShadow({ color: Colors.slateHeading, offsetY: 1, opacity: 0.05, radius: 3, elevation: 1, tintAndroid: true }),
   },
   buttonSubtle: {
     backgroundColor: Colors.slateSubtleBg,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
-    elevation: 0,
-    shadowOpacity: 0,
+    ...NoShadow,
   },
   text: {
     fontFamily: 'Almarai_700Bold',

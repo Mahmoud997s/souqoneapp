@@ -4,6 +4,7 @@ import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
+import { createShadow } from '../../constants/shadows';
 
 export const RANGE_SLIDER_MARKER_SIZE = 26;
 export const RANGE_SLIDER_EDGE_INSET = 4;
@@ -258,11 +259,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
-    shadowColor: Colors.shadowBlack,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    elevation: 4,
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 2, opacity: 0.15, radius: 5, elevation: 4, tintAndroid: true }),
     marginTop: 1, // center alignment on track
   },
 });

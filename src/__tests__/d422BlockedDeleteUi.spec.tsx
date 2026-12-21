@@ -122,6 +122,7 @@ function expectNoCardStyle(style: ViewStyle): void {
   expect(style.borderWidth).toBeUndefined()
   expect(style.borderRadius).toBeUndefined()
   expect(style.shadowOpacity).toBeUndefined()
+  expect(style.boxShadow).toBeUndefined()
   expect(style.elevation).toBeUndefined()
 }
 

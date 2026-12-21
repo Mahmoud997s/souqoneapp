@@ -480,7 +480,7 @@ describe('OperatorDetailScreen', () => {
   })
 
   it('renders the brand bar share button and triggers share on press (D-333a)', async () => {
-    const shareSpy = jest.spyOn(Share, 'share').mockImplementation(async () => ({ action: 'sharedAction' as const }))
+    const shareSpy = jest.spyOn(Share, 'share').mockImplementation(async () => ({ action: 'sharedAction' as const, activityType: undefined }))
 
     await render(<OperatorDetailScreen id="op-100" />)
 

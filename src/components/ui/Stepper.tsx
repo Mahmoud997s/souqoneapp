@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { View, Text, StyleSheet, Platform } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -16,6 +16,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Gradients } from '../../constants/gradients'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { Shadows, createShadow } from '../../constants/shadows'
 
 interface StepperProps {
   currentStep: number
@@ -228,15 +229,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space2,
     borderWidth: 1,
     borderColor: Colors.whiteAlpha10,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.shadowBlack,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 10,
-      },
-      android: { elevation: 2 },
-    }),
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 4, opacity: 0.05, radius: 10, elevation: 2 }),
   },
   headerWrap: {
     alignItems: 'center',
@@ -357,15 +350,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.transparent,
     overflow: 'hidden',
     borderColor: Colors.whiteAlpha60,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.slateHeading,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 8,
-      },
-      android: { elevation: 1.5 },
-    }),
+    ...Shadows.softCard,
   },
   tint: {
     ...StyleSheet.absoluteFill,

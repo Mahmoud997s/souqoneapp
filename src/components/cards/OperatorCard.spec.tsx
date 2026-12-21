@@ -319,9 +319,9 @@ describe('OperatorCard', () => {
         scale: 2,
         fontScale: 1,
       })
-      jest.spyOn(Dimensions, 'addEventListener').mockImplementation((type: string, handler: ChangeHandler) => {
-        if (type === 'change') changeListener = handler
-        return { remove: jest.fn() } as unknown as EmitterSubscription
+      jest.spyOn(Dimensions, 'addEventListener').mockImplementation((type, handler) => {
+        if (type === 'change') changeListener = (dims) => handler(dims)
+        return { remove: jest.fn() }
       })
 
       const searchItem = {

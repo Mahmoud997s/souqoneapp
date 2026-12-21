@@ -339,7 +339,7 @@ export function SearchScreen() {
               <View style={s.footerLoading}>
                 <ActivityIndicator size="small" color={Colors.primary} />
               </View>
-            ) : null
+            ) : undefined
           }
         />
       </>

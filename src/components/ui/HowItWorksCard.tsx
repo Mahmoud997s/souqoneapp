@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
+import { Shadows } from '../../constants/shadows'
 
 export interface HowItWorksStep {
   stepNumber: number | string
@@ -82,11 +83,7 @@ const s = StyleSheet.create({
     padding: Spacing.space4,
     borderWidth: 1,
     borderColor: Colors.border,
-    shadowColor: Colors.primaryDark,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
+    ...Shadows.card,
   },
   stepItem: {
     flexDirection: 'row',

@@ -21,7 +21,7 @@ import { AUTH_FIELD_LIMITS, validateForgotPassword } from '../../src/utils/authV
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('')
-  const submitBarRef = useRef<View>(null)
+  const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)

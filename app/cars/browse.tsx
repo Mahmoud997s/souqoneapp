@@ -461,7 +461,9 @@ export default function CarsBrowseScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch()
+            }}
             colors={[Colors.primary]}
           />
         }

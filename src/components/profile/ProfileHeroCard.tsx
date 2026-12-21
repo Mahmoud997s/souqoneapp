@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -7,6 +7,7 @@ import { router } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Gradients } from '../../constants/gradients'
 import { VerifiedBadge } from '../ui/VerifiedBadge'
+import { Shadows } from '../../constants/shadows'
 
 interface ProfileHeroCardProps {
   displayName: string
@@ -18,16 +19,6 @@ interface ProfileHeroCardProps {
   favoritesCount: number | string
   locationName: string
 }
-
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
 
 export function ProfileHeroCard({
   displayName,
@@ -109,7 +100,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.slateBorder,
     marginBottom: 14,
-    ...softShadow,
+    ...Shadows.softCard,
   },
   userInfoRow: {
     flexDirection: 'row',

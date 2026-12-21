@@ -119,7 +119,6 @@ export function useHeaderMotion(scrollY: SharedValue<number>, gridHeight?: Share
     (y) => {
       motionY.value = reduceMotion ? y : withSpring(y, HEADER_FOLLOW_SPRING)
     },
-    [reduceMotion],
   )
   return motionY
 }
@@ -136,7 +135,7 @@ export function useWorkletFlag(read: () => boolean, initial: boolean): boolean {
 /** White status bar text over the brand header while its page is on screen. */
 export function BrandStatusBar() {
   const focused = useIsFocused()
-  return focused ? <StatusBar barStyle="light-content" backgroundColor="transparent" translucent /> : null
+  return focused ? <StatusBar barStyle="light-content" /> : null
 }
 
 /** A round glass button on the brand header (chat, bell, back, share, favourite). */

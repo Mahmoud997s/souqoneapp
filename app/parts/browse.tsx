@@ -593,7 +593,9 @@ export default function PartsBrowseScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !showSkeleton}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch()
+            }}
             colors={[Colors.primary]}
           />
         }

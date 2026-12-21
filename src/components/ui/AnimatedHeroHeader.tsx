@@ -260,7 +260,7 @@ export function AnimatedHeroHeader({
 
   return (
     <>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
       <Animated.View style={[s.stickyHeader, { paddingTop: topPad + 6 }, headerAnimStyle]}>
         
         {/* ── SHARED GLASS SURFACE (Liquid on iOS 26, Blur fallback on other) ── */}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { AppState, AppStateStatus, I18nManager, Platform, StatusBar, Text, TextInput } from 'react-native'
+import { AppState, AppStateStatus, Platform, StatusBar, Text, TextInput } from 'react-native'
 import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams } from 'expo-router'
 import { resolveRedirect } from '../src/utils/listing-detail/safeRedirect'
 import {
@@ -10,7 +10,6 @@ import {
 } from '@expo-google-fonts/almarai'
 import * as SplashScreen from 'expo-splash-screen'
 import * as Notifications from 'expo-notifications'
-import * as Updates from 'expo-updates'
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated'
 import { enableFreeze } from 'react-native-screens'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -50,17 +49,6 @@ installNavigationGuard()
 SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
-  const [rtlReady, setRtlReady] = useState(I18nManager.isRTL)
-
-  useEffect(() => {
-    if (!I18nManager.isRTL) {
-      I18nManager.allowRTL(true)
-      I18nManager.forceRTL(true)
-      Updates.reloadAsync().catch(() => {})
-    }
-    setRtlReady(true)
-  }, [])
-
   const [fontsLoaded] = useFonts({
     Almarai_400Regular,
     Almarai_700Bold,
@@ -206,7 +194,7 @@ export default function RootLayout() {
     }
   }, [isLoggedIn, isLoading, isBlocked, segments, user?.termsVersion, user?.currentTermsVersion])
 
-  if (!rtlReady || !fontsLoaded || isLoading) return null
+  if (!fontsLoaded || isLoading) return null
 
   if (upgradeRequired) {
     return (

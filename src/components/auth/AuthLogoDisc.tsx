@@ -1,10 +1,11 @@
 import React, { type ComponentProps } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { GlassSurface } from '../navigation/GlassSurface'
+import { createShadow } from '../../constants/shadows'
 
 type IoniconName = ComponentProps<typeof Ionicons>['name']
 
@@ -108,15 +109,7 @@ export function AuthLogoDisc({
 const s = StyleSheet.create({
   shadowWrap: {
     alignSelf: 'center',
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.06,
-        shadowRadius: 10,
-      },
-      android: { elevation: 2 },
-    }),
+    ...createShadow({ color: Colors.primaryDark, offsetY: 3, opacity: 0.06, radius: 10, elevation: 2 }),
   },
   disc: {
     overflow: 'hidden',

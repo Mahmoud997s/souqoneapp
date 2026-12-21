@@ -45,7 +45,7 @@ jest.mock('@expo/vector-icons', () => {
 })
 
 interface TestElementNode {
-  props?: { style?: unknown; testID?: string; children?: unknown }
+  props?: { style?: import('react-native').StyleProp<import('react-native').ViewStyle>; testID?: string; children?: unknown }
   parent: unknown
 }
 

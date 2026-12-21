@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, type ComponentRef } from 'react'
 import { useWindowDimensions, type View } from 'react-native'
 import type { HomeImpressionTracker, ImpressionEntry } from './homeImpressions'
 
@@ -28,7 +28,7 @@ const HALF = 0.5
 export function useSliderImpressions(rowKey: string, entries: readonly ImpressionEntry[]) {
   const tracker = useContext(HomeImpressionsContext)?.tracker ?? null
   const { width: screenWidth } = useWindowDimensions()
-  const cards = useRef<(View | null)[]>([])
+  const cards = useRef<(ComponentRef<typeof View> | null)[]>([])
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const entriesRef = useRef(entries)
   entriesRef.current = entries
@@ -72,7 +72,7 @@ export function useSliderImpressions(rowKey: string, entries: readonly Impressio
   }, [settle, cancel])
 
   const cardRef = useCallback(
-    (index: number) => (node: View | null) => {
+    (index: number) => (node: ComponentRef<typeof View> | null) => {
       cards.current[index] = node
     },
     [],

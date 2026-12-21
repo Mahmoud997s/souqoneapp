@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
-import { Shadows } from '../../../constants/shadows'
 import { RTLText } from '../../../constants/rtl'
 import { lineHeightFor } from '../../../constants/typography'
 import type { OperatorPendingDeletionView } from '../../../types/operatorDetailViewModel.types'
@@ -90,7 +89,6 @@ const s = StyleSheet.create({
     padding: Spacing.space4,
     borderWidth: 1,
     borderColor: Colors.warning,
-    ...Shadows.sm,
   },
   infoRow: {
     flexDirection: 'row',

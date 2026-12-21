@@ -1,5 +1,6 @@
 import { Platform, I18nManager } from 'react-native'
 import { Colors } from './colors'
+import { Shadows } from './shadows'
 
 const BLUR_INTENSITY_IOS = 65
 const BLUR_INTENSITY_ANDROID = 45
@@ -51,17 +52,7 @@ export const BottomBarTokens = {
   rippleColor: 'rgba(255, 255, 255, 0.20)',
 
   // ── Outer Elevation Shadow ──
-  shadow: Platform.select({
-    ios: {
-      shadowColor: Colors.primaryDark,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.08,
-      shadowRadius: 14,
-    },
-    android: {
-      elevation: 6,
-    },
-  }),
+  shadow: Shadows.glassBar,
 
   // ── Bar content and its pieces (prototype Dec 14, `.sq-bar` / `.sq-marble`) ──
   /** Space between the bar's edge and the pieces, and between two pieces. */

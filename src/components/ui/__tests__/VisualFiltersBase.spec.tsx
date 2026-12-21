@@ -170,6 +170,7 @@ describe('VisualFiltersBase - Characterization Tests (Existing Behaviour)', () =
     expect(unselectedStyle.borderRadius).toBe(FilterGlassTokens.card.borderRadius);
     expect(unselectedStyle.minWidth).toBe(95);
     expect(unselectedStyle.shadowOpacity).toBeUndefined();
+    expect(unselectedStyle.boxShadow).toBeUndefined();
     expect(unselectedStyle.elevation).toBeUndefined();
     expect(queryByTestId('visual-filter-item-inset-item1')).toBeNull();
 
@@ -178,6 +179,7 @@ describe('VisualFiltersBase - Characterization Tests (Existing Behaviour)', () =
     expect(selectedStyle.backgroundColor).toBe(Colors.primaryStrong);
     expect(selectedStyle.borderColor).toBe(Colors.primaryStrong);
     expect(selectedStyle.shadowOpacity).toBeUndefined();
+    expect(selectedStyle.boxShadow).toBeUndefined();
     expect(selectedStyle.elevation).toBeUndefined();
     expect(queryByTestId('visual-filter-item-inset-item2')).toBeNull();
 

@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Platform,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
@@ -16,6 +15,7 @@ import { formatListingPrice } from '../../utils/listingPrice'
 import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
 import { conditionSectionForEntityType } from '../../utils/contactEntityType'
+import { createShadow } from '../../constants/shadows'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -288,17 +288,7 @@ const s = StyleSheet.create({
     paddingVertical: 9,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.slateHeading,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+    ...createShadow({ color: Colors.slateHeading, offsetY: 2, opacity: 0.05, radius: 6, elevation: 2 }),
   },
   cardMuted: {
     opacity: 0.65,

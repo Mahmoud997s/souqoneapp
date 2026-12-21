@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, StyleProp, ViewStyle, ImageSourcePropType } from 'react-native';
+import { View, StyleSheet, StyleProp, ViewStyle, type ImageRequireSource } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ActionBanner } from './ActionBanner';
 import { SupportHelpButton } from './SupportHelpButton';
@@ -10,7 +10,7 @@ export interface SectionFooterActionProps {
   subtitle: string;
   buttonText: string;
   iconName?: keyof typeof Ionicons.glyphMap;
-  iconImage?: ImageSourcePropType;
+  iconImage?: ImageRequireSource;
   onPress: () => void;
   gradientColors?: [string, string, string];
   isLanding?: boolean;

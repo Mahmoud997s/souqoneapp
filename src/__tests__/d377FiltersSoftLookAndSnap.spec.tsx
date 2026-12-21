@@ -77,6 +77,7 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
       expect(selectedStyle.borderRightColor).toBeUndefined()
       expect(selectedStyle.borderBottomColor).toBeUndefined()
       expect(selectedStyle.shadowOpacity).toBeUndefined()
+      expect(selectedStyle.boxShadow).toBeUndefined()
       expect(selectedStyle.elevation).toBeUndefined()
 
       const selectedTextStyle = StyleSheet.flatten(getByText('مسقط').props.style)
@@ -115,6 +116,7 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
       expect(normalStyle.borderTopColor).toBeUndefined()
       expect(normalStyle.borderBottomColor).toBeUndefined()
       expect(normalStyle.shadowOpacity).toBeUndefined()
+      expect(normalStyle.boxShadow).toBeUndefined()
       expect(normalStyle.elevation).toBeUndefined()
       expect(normalStyle.borderRadius).toBe(FilterGlassTokens.card.borderRadius)
 

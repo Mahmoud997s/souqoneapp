@@ -1,5 +1,5 @@
 import React from 'react'
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { Colors } from '../../constants/colors'
@@ -9,20 +9,11 @@ import { Spacing } from '../../constants/spacing'
 import { lineHeightFor } from '../../constants/typography'
 import { useAdminOpenReportCount } from '../../hooks/useAdminModeration'
 import { isAdmin, isStaff } from '../../utils/adminRole'
+import { Shadows } from '../../constants/shadows'
 
 interface AdminEntrySectionProps {
   userRole?: string | null
 }
-
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
 
 export function AdminEntrySection({ userRole }: AdminEntrySectionProps) {
   if (!isStaff(userRole)) {
@@ -125,7 +116,7 @@ const s = StyleSheet.create({
     paddingVertical: 2,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
-    ...softShadow,
+    ...Shadows.softCard,
   },
   optionRow: {
     flexDirection: 'row',

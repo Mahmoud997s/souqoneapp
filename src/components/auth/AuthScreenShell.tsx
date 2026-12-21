@@ -36,7 +36,7 @@ export interface AuthScreenShellProps {
   /** ScrollView keyboardDismissMode (pass `'none'` on verify-email so dragging does not fight OTP boxes). */
   keyboardDismissMode?: ScrollViewProps['keyboardDismissMode']
   /** D-440: submit bar kept above the keyboard together with the focused input. */
-  keepVisibleRef?: React.RefObject<View | null>
+  keepVisibleRef?: React.RefObject<React.ComponentRef<typeof View> | null>
   testID?: string
   children: React.ReactNode | ((metrics: AuthClassMetrics) => React.ReactNode)
 }
@@ -79,7 +79,7 @@ export function AuthScreenShell({
 
   return (
     <View style={s.root} testID={testID}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
 
       {topBarTitle ? (
         <FloatingGlassTopBar

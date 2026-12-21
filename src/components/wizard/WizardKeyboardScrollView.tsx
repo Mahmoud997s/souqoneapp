@@ -130,7 +130,7 @@ export interface WizardKeyboardScrollViewProps extends ScrollViewProps {
   keepVisibleRef?: React.RefObject<MeasurableNode | null>
 }
 
-export const WizardKeyboardScrollView = forwardRef<ScrollView, WizardKeyboardScrollViewProps>(
+export const WizardKeyboardScrollView = forwardRef<React.ComponentRef<typeof ScrollView>, WizardKeyboardScrollViewProps>(
   (
     {
       children,
@@ -146,7 +146,7 @@ export const WizardKeyboardScrollView = forwardRef<ScrollView, WizardKeyboardScr
     },
     forwardedRef
   ) => {
-    const internalRef = useRef<ScrollView | null>(null)
+    const internalRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null)
     const scrollOffsetYRef = useRef(0)
     const keyboardHeightRef = useRef(0)
     const lastFocusedInputRef = useRef<MeasurableNode | null>(null)
@@ -154,7 +154,7 @@ export const WizardKeyboardScrollView = forwardRef<ScrollView, WizardKeyboardScr
     const [keyboardHeight, setKeyboardHeight] = useState(0)
 
     const setMergedRef = useCallback(
-      (node: ScrollView | null) => {
+      (node: React.ComponentRef<typeof ScrollView> | null) => {
         internalRef.current = node
         if (typeof forwardedRef === 'function') {
           forwardedRef(node)
@@ -167,9 +167,7 @@ export const WizardKeyboardScrollView = forwardRef<ScrollView, WizardKeyboardScr
 
     const scrollToInputIntoView = useCallback(
       (targetInput: MeasurableNode | null, activeKeyboardHeight: number) => {
-        const scrollNode = internalRef.current as unknown as
-          | (ScrollView & MeasurableNode)
-          | null
+        const scrollNode = internalRef.current
         if (!scrollNode?.measureInWindow || !targetInput?.measureInWindow) {
           return
         }

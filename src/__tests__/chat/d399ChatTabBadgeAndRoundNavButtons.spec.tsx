@@ -112,7 +112,8 @@ function makeTabBarProps(index = 0) {
       stale: false,
       history: [],
     } as any,
-    navigation: { emit: jest.fn(() => ({ defaultPrevented: false })), navigate: jest.fn() } as any,
+    emitter: { emit: jest.fn(() => ({ defaultPrevented: false })) } as any,
+    navigateToTab: jest.fn(),
     descriptors: {
       'index-key': { options: { title: 'الرئيسية' } },
       'search-key': { options: { title: 'البحث' } },

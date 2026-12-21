@@ -66,6 +66,7 @@ import { CarFormField } from '../../src/types/carForm.types'
 
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
+import { Shadows } from '../../src/constants/shadows'
 
 const TOTAL_STEPS = 5
 
@@ -402,7 +403,7 @@ export default function NewCarListingScreen() {
     return (
       <View style={s.successRoot}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
         <PublishSuccessView
           title={publishSuccess.isEdit ? 'تم حفظ التعديلات بنجاح!' : 'تم نشر إعلانك بنجاح!'}
           subtitle={
@@ -464,7 +465,7 @@ export default function NewCarListingScreen() {
     >
       <View style={[s.root, { paddingBottom: insets.bottom }]}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
 
         <GlassNavBar
           title={formData.editMode ? 'تعديل إعلان السيارة' : 'إضافة إعلان سيارة'}
@@ -630,15 +631,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     marginBottom: Spacing.space3,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-      },
-      android: { elevation: 1 },
-    }),
+    ...Shadows.draftBadge,
   },
   draftBadge: {
     flexDirection: 'row',

@@ -15,7 +15,49 @@ globalThis.__workletsModuleProxy = new Proxy({}, {
   get: () => () => ({}),
 });
 
+require('react-native-gesture-handler/jestSetup');
+
+// RNGH 3's GestureDetector requires a native GestureHandlerRootView above it, which Jest does not have.
+// Gestures cannot be driven in Jest anyway, so the detector renders its children only.
+jest.mock('react-native-gesture-handler', () => {
+  const actual = jest.requireActual('react-native-gesture-handler');
+  return {
+    ...actual,
+    GestureDetector: ({ children }) => children,
+  };
+});
+
+// ReanimatedSwipeable drives native gestures on the UI thread. Render both action slots and the row
+// so tests can still find the swipe actions without a native gesture system.
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const MockReanimatedSwipeable = React.forwardRef(
+    ({ children, renderRightActions, renderLeftActions }, _ref) =>
+      React.createElement(
+        View,
+        null,
+        typeof renderLeftActions === 'function' ? renderLeftActions() : null,
+        children,
+        typeof renderRightActions === 'function' ? renderRightActions() : null
+      )
+  );
+  return {
+    __esModule: true,
+    default: MockReanimatedSwipeable,
+  };
+});
+
 require('react-native-worklets/src/mock');
+
+// Jest has no UI runtime; Reanimated 4.7 asks Worklets for it while installing its bindings.
+jest.mock('react-native-worklets', () => {
+  const worklets = jest.requireActual('react-native-worklets');
+  return {
+    ...worklets,
+    getUIRuntimeHolder: jest.fn(() => undefined),
+  };
+});
 
 jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock');

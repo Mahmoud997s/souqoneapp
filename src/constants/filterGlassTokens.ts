@@ -1,7 +1,8 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Colors } from './colors';
 import { Spacing } from './spacing';
 import { TopBarTokens } from './topBarTokens';
+import { Shadows } from './shadows';
 
 /**
  * Master modal backdrop overlay color ('rgba(0,0,0,0.5)').
@@ -56,23 +57,7 @@ export const FilterGlassTokens = {
     activeBg: Colors.primaryStrong,
     activeTextColor: Colors.white,
     activeFontFamily: 'Almarai_800ExtraBold',
-    activeShadow: Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 1.5 },
-        shadowOpacity: 0.12,
-        shadowRadius: 3,
-      },
-      android: {
-        elevation: 2,
-      },
-      default: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 1.5 },
-        shadowOpacity: 0.12,
-        shadowRadius: 3,
-      },
-    }),
+    activeShadow: Shadows.activeTab,
     fontSize: 11.5,
     lineHeight: 15.5,
   },
@@ -126,24 +111,7 @@ export const FilterGlassTokens = {
     cardBorderWidth: 0,
     cardRadius: 16,
     // master 7353e69 QuickFilterModal.tsx:75 modalContent shadow (offset 0/10, opacity 0.2, radius 20, elevation 10) per M-036
-    cardShadow: Platform.select({
-      ios: {
-        // #000 moved verbatim from master 7353e69 QuickFilterModal.tsx:75
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.2,
-        shadowRadius: 20,
-      },
-      android: {
-        elevation: 10,
-      },
-      default: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.2,
-        shadowRadius: 20,
-      },
-    }),
+    cardShadow: Shadows.sheetCard,
     dividerColor: Colors.border,
     dividerWidth: 1, // master 7353e69 QuickFilterModal.tsx:88 borderBottomWidth: 1 per M-036
     titleColor: Colors.text,

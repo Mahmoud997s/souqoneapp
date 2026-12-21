@@ -45,7 +45,7 @@ export const CHAT_POLL_FALLBACK_MS = 60000
 
 export function getChatRoomsRefetchInterval(
   isSocketConnected: boolean,
-  appState: AppStateStatus = AppState.currentState
+  appState: string | null | undefined = AppState.currentState
 ): number | false {
   if (isSocketConnected && appState === 'active') {
     return false

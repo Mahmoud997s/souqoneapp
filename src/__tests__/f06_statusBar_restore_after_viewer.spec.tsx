@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactTestRenderer from 'react-test-renderer'
-import { StatusBar, I18nManager } from 'react-native'
+import { StatusBar } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ImageViewerModal } from '../components/listing-detail/ImageViewerModal'
 import RouteImageViewerModal from '../../app/(modals)/image-viewer'
@@ -23,10 +23,6 @@ jest.mock('@expo-google-fonts/almarai', () => ({
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(),
   hideAsync: jest.fn().mockResolvedValue(true),
-}))
-
-jest.mock('expo-updates', () => ({
-  reloadAsync: jest.fn().mockResolvedValue(true),
 }))
 
 jest.mock('expo-notifications', () => ({
@@ -132,7 +128,6 @@ describe('F-06: StatusBar Always Dark Restore & Route Sync', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    I18nManager.isRTL = true
     mockSegments = ['(tabs)']
     mockPathname = '/'
     mockSearchParams = { url: 'https://example.com/photo.jpg' }

@@ -30,7 +30,7 @@ export default function ResetPasswordScreen() {
   const [email, setEmail] = useState(decodedParamEmail)
   const [otpDigits, setOtpDigits] = useState<string[]>(Array(AUTH_FIELD_LIMITS.otpLength).fill(''))
   const code = buildVerifyEmailCode(otpDigits)
-  const submitBarRef = useRef<View>(null)
+  const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [showPw, setShowPw] = useState(false)
@@ -39,8 +39,8 @@ export default function ResetPasswordScreen() {
   const { errors, setErrors, generalError, setGeneralError, clearFieldError } = useAuthFieldErrors()
   const [success, setSuccess] = useState(false)
 
-  const passwordRef = useRef<TextInput>(null)
-  const confirmRef = useRef<TextInput>(null)
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const confirmRef = useRef<React.ComponentRef<typeof TextInput>>(null)
 
   const handleReset = async () => {
     if (loading) return

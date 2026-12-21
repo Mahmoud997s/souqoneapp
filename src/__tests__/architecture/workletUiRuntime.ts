@@ -34,10 +34,11 @@ export function compileWorklets(file: string): CompiledWorklet[] {
   const result: CompiledWorklet[] = []
   for (const m of code.matchAll(CODE_RE)) {
     const body = JSON.parse(`"${m[1]}"`) as string
-    const head = body.match(/^function\s*(\w*)\(([^)]*)\)/)
+    const head = body.match(/^\(?function\s*(\w*)\(([^)]*)\)/)
     if (!head) continue
-    const closure = body.match(/const\{([^}]*)\}=this\.__closure/)
-    const captured = closure ? closure[1].split(',').map((s) => s.split(':')[0].trim()).filter(Boolean) : []
+    const closure = body.match(/(?:const\{([^}]*)\}|let\[([^\]]*)\])=this\.__closure/)
+    const rawClosure = closure ? (closure[1] ?? closure[2] ?? '') : ''
+    const captured = rawClosure.split(',').map((s) => s.split(':')[0].trim()).filter(Boolean)
     result.push({ name: head[1], code: body, params: head[2], captured })
   }
   return result

@@ -132,7 +132,6 @@ jest.mock('react-native-gesture-handler', () => {
     return chain
   }
   return {
-    Swipeable: ({ children }: { children?: React.ReactNode }) => <View>{children}</View>,
     GestureDetector: ({ children }: { children?: React.ReactNode }) => <View>{children}</View>,
     Gesture: {
       Pan: () => makePanChain(),

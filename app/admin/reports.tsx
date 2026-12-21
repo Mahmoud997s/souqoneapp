@@ -303,7 +303,7 @@ export default function AdminReportsScreen() {
                   <Text style={s.pageBtnText}>التالي</Text>
                 </TouchableOpacity>
               </View>
-            ) : null
+            ) : undefined
           }
         />
       )}

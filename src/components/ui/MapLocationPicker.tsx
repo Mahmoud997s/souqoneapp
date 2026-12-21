@@ -6,7 +6,6 @@ import {
   Modal,
   TouchableOpacity,
   ActivityIndicator,
-  Platform,
   StatusBar,
 } from 'react-native'
 import MapView, { Region } from './Map'
@@ -21,6 +20,7 @@ import { AppButton } from './AppButton'
 import { ModalToastHost } from './ModalToastHost'
 import { logWarn } from '../../utils/safeLog'
 import { getLocationCenterCoords } from '../../constants/locations'
+import { createShadow } from '../../constants/shadows'
 
 interface MapLocationPickerProps {
   isVisible: boolean
@@ -133,7 +133,7 @@ export function MapLocationPicker({
       statusBarTranslucent
     >
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} translucent />
+        <StatusBar barStyle="dark-content" />
         {/* Compact Header */}
         <View style={styles.header}>
           <TouchableOpacity
@@ -299,10 +299,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.pill,
-    ...Platform.select({
-      ios: { shadowColor: Colors.shadowBlack, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 3 },
-      android: { elevation: 2 },
-    }),
+    // The pill's white fill is 95% opaque (whiteAlpha95).
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 2, opacity: 0.08, radius: 3, elevation: 2, fillOpacity: 0.95 }),
   },
   floatingHintTxt: {
     fontFamily: 'Almarai_700Bold',
@@ -322,10 +320,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.slateBorder,
     alignItems: 'center',
     justifyContent: 'center',
-    ...Platform.select({
-      ios: { shadowColor: Colors.shadowBlack, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4 },
-      android: { elevation: 3 },
-    }),
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 2, opacity: 0.12, radius: 4, elevation: 3 }),
   },
   centerPinContainer: {
     position: 'absolute',
@@ -356,10 +351,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.slateBorder,
     gap: 8,
-    ...Platform.select({
-      ios: { shadowColor: Colors.shadowBlack, shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 5 },
-    }),
+    ...createShadow({ color: Colors.shadowBlack, offsetY: -2, opacity: 0.04, radius: 4, elevation: 5 }),
   },
   coordDisplayRow: {
     flexDirection: 'row',

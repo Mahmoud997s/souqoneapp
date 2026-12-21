@@ -282,7 +282,7 @@ export default function DeleteAccountScreen() {
     )
   }
 
-  const actionBarRef = useRef<View | null>(null)
+  const actionBarRef = useRef<React.ComponentRef<typeof View> | null>(null)
   const barBottom = computeDeleteAccountBarBottom(insets.bottom)
   const scrollPaddingTop = getFloatingTopBarContentPaddingTop(insets.top)
   const scrollPaddingBottom = computeDeleteAccountScrollPaddingBottom(insets.bottom)

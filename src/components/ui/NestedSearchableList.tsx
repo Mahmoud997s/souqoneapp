@@ -14,6 +14,7 @@ import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { matchesArabicQuery } from '../../utils/arabicNormalize';
+import { createShadow } from '../../constants/shadows';
 
 export interface SelectOption {
   id: string;
@@ -126,10 +127,7 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space3,
     height: 48,
     borderRadius: 12,
-    ...Platform.select({
-      ios: { shadowColor: Colors.shadowBlack, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 1 },
-    }),
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 2, opacity: 0.04, radius: 4, elevation: 1 }),
   },
   searchIcon: {
     marginRight: Spacing.space2,

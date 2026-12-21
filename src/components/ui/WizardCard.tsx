@@ -1,8 +1,9 @@
 import React from 'react'
-import { View, Text, StyleSheet, Platform, StyleProp, ViewStyle } from 'react-native'
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
+import { Shadows } from '../../constants/shadows'
 
 interface WizardCardProps {
   title: string
@@ -31,10 +32,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
     backgroundColor: Colors.surface,
     gap: Spacing.space3,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 1.5 },
-    }),
+    ...Shadows.wizardCard,
   },
   title: {
     fontFamily: 'Almarai_800ExtraBold',

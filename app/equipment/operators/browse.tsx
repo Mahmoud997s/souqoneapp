@@ -315,7 +315,7 @@ export default function BrowseOperatorsScreen() {
   )
 
   const listEmptyComponent = useMemo(() => {
-    if (isLoading) return null
+    if (isLoading) return undefined
 
     if (isError && operators.length === 0) {
       const errorProps = getListErrorProps(error, 'تعذر تحميل المشغلين')
@@ -441,7 +441,9 @@ export default function BrowseOperatorsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch()
+            }}
             colors={[Colors.primary]}
             tintColor={Colors.primary}
           />

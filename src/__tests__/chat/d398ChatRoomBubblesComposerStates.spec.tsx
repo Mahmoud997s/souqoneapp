@@ -39,10 +39,10 @@ jest.mock('expo-image', () => {
   }
 })
 
-jest.mock('react-native-gesture-handler', () => {
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   const React = require('react')
-  const Swipeable = React.forwardRef(({ children }: any, _ref: any) => <>{children}</>)
-  return { Swipeable }
+  const ReanimatedSwipeable = React.forwardRef(({ children }: any, _ref: any) => <>{children}</>)
+  return { __esModule: true, default: ReanimatedSwipeable }
 })
 
 jest.mock('expo-haptics', () => ({

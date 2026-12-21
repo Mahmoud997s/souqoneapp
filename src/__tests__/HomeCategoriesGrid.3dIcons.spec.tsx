@@ -273,17 +273,17 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
         const itemWrap = tile.parent
         expect(itemWrap).toBeTruthy()
         const itemWrapStyle = StyleSheet.flatten((itemWrap?.props as { style?: ViewStyle })?.style)
-        expect(itemWrapStyle.width).toBe(CATEGORY_ITEM_WIDTH)
-        expect(itemWrapStyle.height).toBe(CATEGORY_ITEM_HEIGHT)
+        expect(itemWrapStyle?.width).toBe(CATEGORY_ITEM_WIDTH)
+        expect(itemWrapStyle?.height).toBe(CATEGORY_ITEM_HEIGHT)
 
         const cardView = tile.children[0]
         expect(cardView).toBeTruthy()
         const cardStyle = StyleSheet.flatten((cardView as { props?: { style?: ViewStyle } })?.props?.style)
-        expect(cardStyle.height).toBe(CATEGORY_ITEM_HEIGHT)
-        expect(cardStyle.minHeight).toBe(CATEGORY_ITEM_HEIGHT)
-        expect(cardStyle.width).toBe(CATEGORY_ITEM_WIDTH)
-        expect(cardStyle.borderRadius).toBe(14)
-        expect(cardStyle.overflow).toBe('hidden')
+        expect(cardStyle?.height).toBe(CATEGORY_ITEM_HEIGHT)
+        expect(cardStyle?.minHeight).toBe(CATEGORY_ITEM_HEIGHT)
+        expect(cardStyle?.width).toBe(CATEGORY_ITEM_WIDTH)
+        expect(cardStyle?.borderRadius).toBe(14)
+        expect(cardStyle?.overflow).toBe('hidden')
 
         const glassSurface =
           queryByTestId(`category-tile-${cat.id}-glass-liquid`) ||

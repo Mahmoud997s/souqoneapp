@@ -11,6 +11,7 @@ import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
+import { Shadows } from '../../constants/shadows';
 
 export interface EmptyStateProps {
   icon?: string;
@@ -211,11 +212,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: Radius.pill,
     gap: 6,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
+    ...Shadows.primaryButton,
   },
   primaryBtnText: {
     fontFamily: 'Almarai_700Bold',

@@ -26,10 +26,11 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
 }))
 
-jest.mock('react-native-gesture-handler', () => {
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   const { View } = require('react-native')
   return {
-    Swipeable: (props: any) => {
+    __esModule: true,
+    default: (props: any) => {
       capturedSwipeableProps.push(props)
       return <View testID="mock-swipeable">{props.children}</View>
     },

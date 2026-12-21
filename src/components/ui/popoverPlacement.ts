@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react'
 import { I18nManager, type GestureResponderEvent, type View } from 'react-native'
 import type { ActionSheetAnchor } from '../../store/toastStore'
 
@@ -122,7 +123,7 @@ export function computePopoverPlacement({
  * coordinates when measurement is unavailable or mocked without a callback.
  */
 export function measureViewAnchor(
-  node: View | null,
+  node: ComponentRef<typeof View> | null,
   event: GestureResponderEvent | undefined,
   align: ActionSheetAnchor['align'],
   onResolved: (anchor: ActionSheetAnchor) => void

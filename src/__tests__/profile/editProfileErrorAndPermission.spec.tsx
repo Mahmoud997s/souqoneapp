@@ -15,10 +15,7 @@ jest.mock('expo-router', () => ({
     back: jest.fn(),
     push: jest.fn(),
   },
-  useNavigation: () => ({
-    addListener: jest.fn(() => jest.fn()),
-    dispatch: jest.fn(),
-  }),
+  usePreventRemove: jest.fn(() => jest.fn()),
 }))
 
 jest.mock('../../api/users', () => ({

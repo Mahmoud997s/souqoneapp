@@ -93,6 +93,7 @@ describe('D-359/D-377/D-379: Plain flat QuickFilters & soft tactile VisualFilter
     expect(toyotaStyle.borderRadius).toBe(FilterGlassTokens.card.borderRadius);
     expect(toyotaStyle.borderColor).toBe(QuickChipTokens.normal.borderColor);
     expect(toyotaStyle.shadowOpacity).toBeUndefined();
+    expect(toyotaStyle.boxShadow).toBeUndefined();
     expect(toyotaStyle.elevation).toBeUndefined();
 
     // Selected card is solid primary without inset overlay (D-380 Part 3)

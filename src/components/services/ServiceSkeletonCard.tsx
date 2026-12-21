@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { View, ViewStyle, StyleSheet, Animated, Dimensions, Platform } from 'react-native';
+import { View, ViewStyle, StyleSheet, Animated, Dimensions } from 'react-native';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { CardSystem } from '../../constants/cardSystem';
+import { Shadows } from '../../constants/shadows';
 
 interface ServiceSkeletonCardProps {
   style?: ViewStyle;
@@ -81,15 +82,7 @@ export function ServiceSkeletonCard({ style, fullWidth = false }: ServiceSkeleto
   );
 }
 
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-  },
-  android: { elevation: 2 },
-});
+const softShadow = Shadows.skeletonCard;
 
 const s = StyleSheet.create({
   card: {

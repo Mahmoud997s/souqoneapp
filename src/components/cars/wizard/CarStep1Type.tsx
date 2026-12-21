@@ -9,6 +9,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { CarStep1Props } from '../../../types/carForm.types'
 import { CAR_DEAL_TYPES } from '../../../constants/cars'
+import { createShadow } from '../../../constants/shadows'
 
 export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props) {
   const dealTypeOptions = useMemo(
@@ -156,12 +157,8 @@ const s = StyleSheet.create({
     alignItems: 'center', 
     justifyContent: 'center',
     borderWidth: 1.5, 
-    borderColor: Colors.white, // 3D edge light reflection
-    shadowColor: Colors.slateMuted, 
-    shadowOffset: { width: 0, height: 6 }, 
-    shadowOpacity: 0.15, 
-    shadowRadius: 12, 
-    elevation: 3, // 3D floating shadow
+    borderColor: Colors.white,
+    ...createShadow({ color: Colors.slateMuted, offsetY: 6, opacity: 0.15, radius: 12, elevation: 3, tintAndroid: true, fillOpacity: 0.45 }), // 3D floating shadow
   },
   typeCardActive: {
     borderColor: Colors.primary,

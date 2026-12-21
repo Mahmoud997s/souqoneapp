@@ -81,7 +81,7 @@ export default function LoginScreen() {
   const { setAuth, setGuest } = useAuthStore()
 
   const [email, setEmail] = useState('')
-  const submitBarRef = useRef<View>(null)
+  const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -97,7 +97,7 @@ export default function LoginScreen() {
   const [oauthAgeError, setOauthAgeError] = useState('')
   const [oauthTermsSubmitting, setOauthTermsSubmitting] = useState(false)
 
-  const pwRef = useRef<TextInput>(null)
+  const pwRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const schedulePostAuthRedirect = useDeferredPostAuthRedirect(redirect)
   const anyLoading = loading || googleLoading || appleLoading
 

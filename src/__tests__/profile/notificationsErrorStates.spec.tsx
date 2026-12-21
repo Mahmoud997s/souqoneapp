@@ -14,10 +14,11 @@ jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
 }))
 
-jest.mock('react-native-gesture-handler', () => {
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   const { View } = require('react-native')
   return {
-    Swipeable: ({ children }: any) => <View>{children}</View>,
+    __esModule: true,
+    default: ({ children }: any) => <View>{children}</View>,
   }
 })
 

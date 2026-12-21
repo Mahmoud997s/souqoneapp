@@ -120,7 +120,7 @@ export default function BlockedUsersScreen() {
 
   return (
     <View style={s.root} testID="blocked-users-screen">
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
 
       <GlassNavBar
         title="المستخدمون المحظورون"
@@ -186,7 +186,7 @@ export default function BlockedUsersScreen() {
                   isRefetching={isRefetching}
                 />
               </View>
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <View style={s.centerWrap} testID="blocked-users-empty">
@@ -203,7 +203,7 @@ export default function BlockedUsersScreen() {
               <View style={s.footerLoader} testID="blocked-users-footer-loader">
                 <ActivityIndicator size="small" color={Colors.primary} />
               </View>
-            ) : null
+            ) : undefined
           }
         />
       )}

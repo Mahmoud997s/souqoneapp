@@ -1,7 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react'
 import {
   GestureResponderEvent,
-  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,6 +15,7 @@ import { detailRoute, hrefToPath } from '../../navigation/listingRoutes'
 import { CardMintShine } from './CardMintShine'
 import { useCardPressFeedback } from './cardPressFeedback'
 import { CardSystem } from '../../constants/cardSystem'
+import { createShadow } from '../../constants/shadows'
 
 export const CARD_QUICK_CHAT_LABEL = 'محادثة سريعة'
 
@@ -85,17 +85,7 @@ const s = StyleSheet.create({
     flexShrink: 0,
     borderRadius: 12,
     backgroundColor: Colors.white,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primary,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
-        shadowRadius: 3,
-      },
-      android: {
-        elevation: 1,
-      },
-    }),
+    ...createShadow({ color: Colors.primary, offsetY: 1, opacity: 0.12, radius: 3, elevation: 1 }),
   },
   button: {
     flexDirection: 'row',

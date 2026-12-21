@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import { Spacing } from '../../constants/spacing'
-import { Shadows } from '../../constants/shadows'
+import { Shadows, createShadow } from '../../constants/shadows'
 import {
   Text,
   View,
@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
   StyleProp,
   ViewStyle,
-  Platform,
 } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
@@ -170,10 +169,7 @@ export function AppButton({
 const s = StyleSheet.create({
   wrap: {
     borderRadius: Radius.md,
-    ...Platform.select({
-      ios: { shadowColor: Colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6 },
-      android: { elevation: 1.5 },
-    }),
+    ...createShadow({ color: Colors.primary, offsetY: 2, opacity: 0.08, radius: 6, elevation: 1.5 }),
   },
   gradient: {
     flexDirection: 'row',

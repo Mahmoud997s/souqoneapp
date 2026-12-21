@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactTestRenderer from 'react-test-renderer'
-import { StatusBar, I18nManager } from 'react-native'
+import { StatusBar } from 'react-native'
 import RootLayout from '../../app/_layout'
 import { AppHeader } from '../../src/components/ui/AppHeader'
 import { useAuthStore } from '../../src/store/authStore'
@@ -15,10 +15,6 @@ jest.mock('@expo-google-fonts/almarai', () => ({
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(),
   hideAsync: jest.fn().mockResolvedValue(true),
-}))
-
-jest.mock('expo-updates', () => ({
-  reloadAsync: jest.fn().mockResolvedValue(true),
 }))
 
 jest.mock('expo-notifications', () => ({
@@ -79,7 +75,6 @@ jest.mock('react-native-svg', () => {
 describe('Status Bar Always Dark Policy (D-132 / D-132b)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    I18nManager.isRTL = true
     ReactTestRenderer.act(() => {
       useAuthStore.setState({ isLoading: false, isLoggedIn: false, isGuest: true })
     })

@@ -138,6 +138,7 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
     expect(inactiveChipStyle.borderWidth).toBe(QuickChipTokens.borderWidth);
     expect(inactiveChipStyle.borderRadius).toBe(FilterGlassTokens.chip.borderRadius);
     expect(inactiveChipStyle.shadowOpacity).toBeUndefined();
+    expect(inactiveChipStyle.boxShadow).toBeUndefined();
     expect(inactiveChipStyle.elevation).toBeUndefined();
     expect(inactiveChipStyle.overflow).not.toBe('hidden');
     expect(queryByTestId('quick-filter-inset-f1')).toBeNull();
@@ -148,6 +149,7 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
     expect(activeChipStyle.backgroundColor).toBe(Colors.primaryStrong);
     expect(activeChipStyle.borderColor).toBe(Colors.primaryStrong);
     expect(activeChipStyle.shadowOpacity).toBeUndefined();
+    expect(activeChipStyle.boxShadow).toBeUndefined();
     expect(activeChipStyle.elevation).toBeUndefined();
     expect(queryByTestId('quick-filter-inset-f2')).toBeNull();
 

@@ -1,9 +1,10 @@
 import React, { forwardRef } from 'react'
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { GlassSurface } from '../navigation/GlassSurface'
+import { createShadow } from '../../constants/shadows'
 
 export interface GlassButtonBarProps {
   children: React.ReactNode
@@ -24,7 +25,7 @@ export const GLASS_BUTTON_BAR_BORDER_COLOR = Colors.slateSoftBorder
  * 4pt capsule padding (`Spacing.space1`), `Radius.lg` (16 = inner `Radius.md` 12 + 4pt padding),
  * hairline border (`Colors.slateSoftBorder`), and very light elevation shadow.
  */
-export const GlassButtonBar = forwardRef<View, GlassButtonBarProps>(function GlassButtonBar(
+export const GlassButtonBar = forwardRef<React.ComponentRef<typeof View>, GlassButtonBarProps>(function GlassButtonBar(
   { children, style, testID = 'glass-button-bar' },
   ref
 ) {
@@ -51,15 +52,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.transparent,
     overflow: 'hidden',
     padding: BAR_PADDING,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-      },
-      android: { elevation: 2 },
-    }),
+    ...createShadow({ color: Colors.primaryDark, offsetY: 2, opacity: 0.05, radius: 8, elevation: 2 }),
   },
   inner: {
     width: '100%',

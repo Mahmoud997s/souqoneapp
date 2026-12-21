@@ -72,11 +72,11 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false)
   const { errors, setErrors, generalError, setGeneralError, clearFieldError } = useAuthFieldErrors()
 
-  const usernameRef = useRef<TextInput>(null)
-  const emailRef = useRef<TextInput>(null)
-  const phoneRef = useRef<TextInput>(null)
-  const passwordRef = useRef<TextInput>(null)
-  const confirmPasswordRef = useRef<TextInput>(null)
+  const usernameRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const phoneRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const confirmPasswordRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const schedulePostAuthRedirect = useDeferredPostAuthRedirect(redirect)
 
   const handleRegister = async () => {

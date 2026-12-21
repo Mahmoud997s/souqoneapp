@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`card wrapper → ListingCardBase contract, real input shapes (frozen) CarCard with raw Listing rows (cars browse, cars landing, cars search) rentalStringDailyWithDriver 1`] = `
 {

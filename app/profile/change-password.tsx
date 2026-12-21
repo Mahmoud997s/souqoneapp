@@ -24,6 +24,7 @@ import {
   ChangePasswordFieldErrors,
 } from '../../src/utils/changePasswordErrors'
 import { Colors } from '../../src/constants/colors'
+import { Shadows, createShadow } from '../../src/constants/shadows'
 
 export default function ChangePasswordScreen() {
   const insets = useSafeAreaInsets()
@@ -194,16 +195,6 @@ export default function ChangePasswordScreen() {
   )
 }
 
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
-
 const s = StyleSheet.create({
   root: {
     flex: 1,
@@ -233,7 +224,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.slateBorder,
     gap: 14,
-    ...softShadow,
+    ...Shadows.softCard,
   },
   footer: {
     paddingHorizontal: 16,
@@ -241,14 +232,6 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderTopWidth: 1,
     borderTopColor: Colors.slateBorder,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.slateHeading,
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-      },
-      android: { elevation: 4 },
-    }),
+    ...createShadow({ color: Colors.slateHeading, offsetY: -2, opacity: 0.04, radius: 6, elevation: 4 }),
   },
 })

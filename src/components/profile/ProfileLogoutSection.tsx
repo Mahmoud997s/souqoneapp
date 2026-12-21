@@ -1,8 +1,9 @@
 import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
 import { Colors } from '../../constants/colors'
+import { Shadows } from '../../constants/shadows'
 
 interface ProfileLogoutSectionProps {
   onLogout: () => void
@@ -40,15 +41,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.dangerBright,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
-      },
-      android: { elevation: 2 },
-    }),
+    ...Shadows.danger,
   },
   logoutTxt: {
     fontFamily: 'Almarai_800ExtraBold',

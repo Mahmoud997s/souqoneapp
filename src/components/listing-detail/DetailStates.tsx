@@ -33,7 +33,7 @@ function StateRoot({ testID, children }: { testID: string; children: React.React
   const focused = useIsFocused()
   return (
     <View style={s.centerContainer} testID={testID}>
-      {focused ? <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent /> : null}
+      {focused ? <StatusBar barStyle="dark-content" /> : null}
       {children}
     </View>
   )
