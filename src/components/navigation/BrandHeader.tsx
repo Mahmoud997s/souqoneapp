@@ -119,7 +119,6 @@ export function useHeaderMotion(scrollY: SharedValue<number>, gridHeight?: Share
     (y) => {
       motionY.value = reduceMotion ? y : withSpring(y, HEADER_FOLLOW_SPRING)
     },
-    [reduceMotion],
   )
   return motionY
 }

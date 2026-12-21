@@ -293,7 +293,6 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
         runOnJS(impressionsRest)()
       },
     },
-    [settleHeader, navHidden, requestMore, requestPrevious, measureGap, settleSoon, cancelSettle, impressionsMoveStart, impressionsRest],
   )
 
   // 6: when the connection comes back, retry what failed.
