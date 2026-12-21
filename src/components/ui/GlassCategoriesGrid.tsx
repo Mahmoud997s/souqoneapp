@@ -29,6 +29,7 @@ import {
   useGlassSupport,
   type GlassSupport,
 } from '../navigation/glassSupport'
+import { Shadows } from '../../constants/shadows'
 
 export const CATEGORY_IMAGE_ICON_SIZE = 39.5 * 1.2
 export const CATEGORY_IMAGE_ICON_OFFSET_Y = -2
@@ -314,11 +315,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
-    shadowColor: Colors.primaryDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    ...Shadows.categoryTile,
   },
   catItemCompact: {
     paddingVertical: 8,
@@ -390,11 +387,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
-    shadowColor: Colors.primaryDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    ...Shadows.categoryTile,
   },
   catLabelScrollable: {
     fontFamily: 'Almarai_700Bold',

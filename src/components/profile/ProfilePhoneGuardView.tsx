@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, StatusBar } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { AppHeader } from '../ui/AppHeader';
 import { GlassNavBar } from '../ui/GlassNavBar';
 import { AppButton } from '../ui/AppButton';
 import { PROFILE_PHONE_REQUIRED_MESSAGE } from '../../utils/profilePhoneGuard';
+import { Shadows } from '../../constants/shadows';
 
 /**
  * Header style of the form that renders the guard:
@@ -165,10 +166,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     backgroundColor: Colors.surface,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 1.5 },
-    }),
+    ...Shadows.wizardCard,
   },
   iconWrap: {
     width: 60,

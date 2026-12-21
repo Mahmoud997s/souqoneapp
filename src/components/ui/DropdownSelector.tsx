@@ -1,7 +1,8 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
+import { createShadow } from '../../constants/shadows';
 
 interface DropdownSelectorProps {
   value?: string;
@@ -40,10 +41,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 12,
     height: 40,
-    ...Platform.select({
-      ios: { shadowColor: Colors.shadowBlack, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2 },
-      android: { elevation: 1 },
-    }),
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 1, opacity: 0.05, radius: 2, elevation: 1 }),
   },
   dropdownSelectorActive: {
     borderColor: Colors.primary,

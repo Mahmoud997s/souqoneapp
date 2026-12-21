@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
@@ -20,6 +20,7 @@ import { formatRtlPlaceholder } from '../../utils/wizardHelpers'
 import { buildUploadFilePayload } from '../../utils/fileUploadHelper'
 import { appendFilePart } from '../../utils/upload/appendFilePart'
 import { prepareImageForUpload } from '../../utils/imageUpload'
+import { Shadows } from '../../constants/shadows'
 
 export interface OperatorRoleStepProps {
   formData: OperatorWizardFormData
@@ -257,10 +258,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 4 },
-      android: { elevation: 1 },
-    }),
+    ...Shadows.hairline,
   },
   roleCardActive: {
     borderColor: Colors.primary,
@@ -307,9 +305,6 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.slateBorder,
     gap: Spacing.space3,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 1.5 },
-    }),
+    ...Shadows.wizardCard,
   },
 })

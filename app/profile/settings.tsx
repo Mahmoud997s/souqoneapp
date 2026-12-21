@@ -41,6 +41,7 @@ import type {
   ProfileContactVisibilityFields,
   UserWithContactVisibility,
 } from '../../src/types/profile.types'
+import { Shadows } from '../../src/constants/shadows'
 
 export function resolveHasPassword(user: User | null | undefined): boolean {
   if (!user) return false
@@ -636,16 +637,6 @@ export default function SettingsScreen() {
   )
 }
 
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
-
 const s = StyleSheet.create({
   root: {
     flex: 1,
@@ -675,7 +666,7 @@ const s = StyleSheet.create({
     paddingVertical: 2,
     borderWidth: 1,
     borderColor: Colors.slateBorder,
-    ...softShadow,
+    ...Shadows.softCard,
   },
   optionRow: {
     flexDirection: 'row',
@@ -860,15 +851,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.dangerBright,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
-      },
-      android: { elevation: 2 },
-    }),
+    ...Shadows.danger,
   },
   logoutTxt: {
     fontFamily: 'Almarai_800ExtraBold',

@@ -9,6 +9,7 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { GlassNavBar } from '../ui/GlassNavBar'
+import { Shadows, createShadow } from '../../constants/shadows'
 
 interface DraftResumeScreenProps {
   categoryName: string
@@ -20,15 +21,7 @@ interface DraftResumeScreenProps {
   onDiscard: () => void
 }
 
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-  },
-  android: { elevation: 3 },
-})
+const softShadow = createShadow({ color: Colors.slateHeading, offsetY: 4, opacity: 0.06, radius: 14, elevation: 3 })
 
 const RING_RADIUS = 22
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
@@ -231,7 +224,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: Radius.xl,
     marginBottom: Spacing.space5,
-    ...(softShadow as any),
+    ...softShadow,
   },
   cardContainer: {
     width: '100%',
@@ -258,11 +251,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.slateSubtleBg,
     borderWidth: 2,
     borderColor: Colors.whiteAlpha90,
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    ...Shadows.raisedSmall,
   },
   galleryImage: {
     width: '100%',
@@ -369,11 +358,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderRadius: Radius.lg,
     backgroundColor: Colors.primary,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-    elevation: 4,
+    ...createShadow({ color: Colors.primary, offsetY: 6, opacity: 0.25, radius: 12, elevation: 4, tintAndroid: true }),
   },
   primaryBtnText: {
     fontFamily: 'Almarai_800ExtraBold',

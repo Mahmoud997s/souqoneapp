@@ -65,6 +65,7 @@ describe('D-397 — ChatItemCard & Text Hygiene', () => {
     expect(flatStyle.height).toBe(76)
     expect(flatStyle.borderWidth).toBeUndefined()
     expect(flatStyle.shadowOpacity).toBeUndefined()
+    expect(flatStyle.boxShadow).toBeUndefined()
     expect(screen.getByText('99+')).toBeTruthy()
     expect(screen.getByText('صورة')).toBeTruthy()
     expect(screen.getByText('تويوتا كامري 2022 · 9,500 ر.ع')).toBeTruthy()

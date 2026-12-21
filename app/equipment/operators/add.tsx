@@ -41,6 +41,7 @@ import { mapOperatorBackendErrors } from '../../../src/hooks/useOperatorValidati
 import { showPublishErrorDialog } from '../../../src/utils/publishErrorDialog'
 import { useWizardExitGuard } from '../../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulOperatorData } from '../../../src/components/ui/DraftResumePrompt'
+import { Shadows } from '../../../src/constants/shadows'
 
 const TOTAL_STEPS = 3
 
@@ -376,15 +377,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     marginBottom: Spacing.space3,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-      },
-      android: { elevation: 1 },
-    }),
+    ...Shadows.draftBadge,
   },
   draftBadge: {
     flexDirection: 'row',

@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Platform, StatusBar } from 'react-native'
 import { Radius } from '../../constants/radius'
-import { Shadows } from '../../constants/shadows'
+import { Shadows, createShadow } from '../../constants/shadows'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
@@ -58,12 +58,7 @@ export function AppHeader({
       style={[
         s.header, 
         { paddingTop: insets.top },
-        isLight && !glassBackground && {
-          backgroundColor: Colors.white,
-          borderBottomWidth: 1,
-          borderBottomColor: Colors.slateSubtleBg,
-          ...Platform.select({ ios: { shadowOpacity: 0.03, shadowRadius: 3 }, android: { elevation: 1 } }) 
-        }
+        isLight && !glassBackground && s.headerLightSolid,
       ]}
     >
       {glassBackground && <TopBarGlassSurface testID="browse-header" kind="background" support={glassSupport} />}
@@ -188,10 +183,14 @@ const s = StyleSheet.create({
     paddingBottom: 8,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
-    ...Platform.select({
-      ios: { shadowColor: Colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 4 },
-      android: { elevation: 3 },
-    }),
+    ...createShadow({ color: Colors.primary, offsetY: 2, opacity: 0.08, radius: 4, elevation: 3 }),
+  },
+  /** Light theme without glass: a white bar with a fainter shadow. */
+  headerLightSolid: {
+    backgroundColor: Colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.slateSubtleBg,
+    ...createShadow({ color: Colors.primary, offsetY: 2, opacity: 0.03, radius: 3, elevation: 1 }),
   },
   row: {
     height: 44,

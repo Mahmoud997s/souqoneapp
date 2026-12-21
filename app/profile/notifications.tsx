@@ -22,7 +22,7 @@ import { TopBarTokens } from '../../src/constants/topBarTokens'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
-import { Shadows } from '../../src/constants/shadows'
+import { NoShadow, Shadows, createShadow } from '../../src/constants/shadows'
 import { Typography } from '../../src/constants/typography'
 import { useNotifications, useMarkAllRead, useMarkNotificationRead, useDeleteNotification } from '../../src/hooks/useProfile'
 import { navigateFromNotification } from '../../src/utils/notificationRouter'
@@ -153,7 +153,7 @@ function NotificationSkeleton({ reducedMotion }: { reducedMotion: boolean }) {
   const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }))
 
   return (
-    <Animated.View style={[s.card, s.skeletonCard, animatedStyle, { borderColor: 'transparent', shadowOpacity: 0 }]}>
+    <Animated.View style={[s.card, s.skeletonCard, animatedStyle]}>
       <View style={s.cardRow}>
         <View style={[s.iconBox, { backgroundColor: Colors.inputBg }]} />
         <View style={s.contentCol}>
@@ -577,18 +577,12 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: Colors.border,
-    ...Platform.select({
-      ios: { shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3 },
-      android: { elevation: 1 },
-    }),
+    ...createShadow({ color: Colors.primaryDark, offsetY: 1, opacity: 0.05, radius: 3, elevation: 1 }),
   },
   tabActive: {
     backgroundColor: Colors.primary,
     borderColor: Colors.primary,
-    ...Platform.select({
-      ios: { shadowColor: Colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4 },
-      android: { elevation: 2 },
-    }),
+    ...createShadow({ color: Colors.primary, offsetY: 2, opacity: 0.15, radius: 4, elevation: 2 }),
   },
   tabTxt: {
     fontFamily: 'Almarai_700Bold',
@@ -698,6 +692,9 @@ const s = StyleSheet.create({
   skeletonCard: {
     backgroundColor: Colors.white,
     padding: Spacing.space3,
+    borderColor: 'transparent',
+    // iOS draws the placeholder flat; Android keeps the card's elevation, as before.
+    ...Platform.select({ ios: NoShadow }),
   },
   cardTouchable: {
     padding: Spacing.space3,

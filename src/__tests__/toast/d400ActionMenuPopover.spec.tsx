@@ -88,9 +88,10 @@ describe('D-400 Action Menu Popover & Solid-White Sheet', () => {
       expect(cardStyle.borderColor).toBe(Colors.primarySoft30)
       expect(cardStyle.borderWidth).toBe(1)
       expect(cardStyle.overflow).not.toBe('hidden')
-      expect(cardStyle.shadowOpacity).toBe(0.22)
-      expect(cardStyle.shadowRadius).toBe(24)
-      expect(cardStyle.elevation).toBe(10)
+      // Shadows.popover: offset 0/10, opacity 0.22, layer radius 24 (box blur 48).
+      expect(cardStyle.boxShadow).toEqual([
+        { offsetX: 0, offsetY: 10, blurRadius: 48, spreadDistance: 0, color: 'rgba(25, 36, 53, 0.22)' },
+      ])
 
       const innerStyle = flattenStyle(
         view.getByTestId('glass-action-sheet-popover-inner').props.style

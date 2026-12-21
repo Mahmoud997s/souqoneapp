@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   View,
-  Platform,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
@@ -18,6 +17,7 @@ import {
   SEARCH_ENTITY_TYPES,
   SEARCH_TYPES,
 } from '../searchTypes'
+import { Shadows } from '../../../constants/shadows'
 
 interface CategoryTabItem {
   id: CategoryFilterType
@@ -132,17 +132,7 @@ const s = StyleSheet.create({
   },
   tabActive: {
     backgroundColor: TopBarTokens.categoryTabBg,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 1.5 },
-        shadowOpacity: 0.12,
-        shadowRadius: 3,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+    ...Shadows.activeTab,
   },
   tabIcon: {
     marginEnd: 2,

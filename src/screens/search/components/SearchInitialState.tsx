@@ -11,6 +11,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { CategoryFilterType } from '../../../hooks/useSearchLogic'
+import { createShadow } from '../../../constants/shadows'
 
 export const TRENDING_KEYWORDS = [
   'تويوتا لاندكروزر',
@@ -169,11 +170,7 @@ const s = StyleSheet.create({
     padding: Spacing.space4,
     borderWidth: 1,
     borderColor: Colors.slateSubtleBg,
-    shadowColor: Colors.shadowBlack,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 3,
-    elevation: 1,
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 1, opacity: 0.03, radius: 3, elevation: 1, tintAndroid: true }),
   },
   sectionHeader: {
     flexDirection: 'row',

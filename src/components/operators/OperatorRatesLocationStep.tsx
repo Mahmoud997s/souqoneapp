@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, StyleSheet, Switch, Platform } from 'react-native'
+import { View, Text, StyleSheet, Switch } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
@@ -9,6 +9,7 @@ import { OperatorWizardFormData } from '../../store/operatorWizardStore'
 import { WizardCard } from '../ui/WizardCard'
 import { formatRtlPlaceholder } from '../../utils/wizardHelpers'
 import { WhatsappToggle } from '../ui/WhatsappToggle'
+import { Shadows } from '../../constants/shadows'
 
 export interface OperatorRatesLocationStepProps {
   formData: OperatorWizardFormData
@@ -101,10 +102,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.slateBorder,
     gap: Spacing.space3,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 1.5 },
-    }),
+    ...Shadows.wizardCard,
   },
   cardTitle: {
     fontFamily: 'Almarai_800ExtraBold',

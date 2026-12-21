@@ -1,5 +1,5 @@
-import { Platform } from 'react-native'
 import { Colors } from './colors'
+import { Shadows, createShadow } from './shadows'
 
 /** The spec pills a card row shows at most (3 on his ask, so the row is not crowded). */
 export const CARD_SPEC_PILL_LIMIT = 3
@@ -9,6 +9,8 @@ export const CARD_IMAGE_SHADE_RATIO = 0.4
 
 /** Fill and edge of the round white-glass buttons on a card (favourite, share). */
 const CARD_ACTION_BTN_BG = 'rgba(255, 255, 255, 0.88)'
+/** The fill's alpha, so the button's shadow keeps the strength it had. */
+const CARD_ACTION_BTN_FILL = 0.88
 const CARD_ACTION_BTN_BORDER = 'rgba(255, 255, 255, 0.95)'
 
 export const CardSystem = {
@@ -68,17 +70,7 @@ export const CardSystem = {
       borderWidth: 1,
       borderColor: Colors.border,
     },
-    softShadow: Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 10,
-      },
-      android: {
-        elevation: 3,
-      },
-    }),
+    softShadow: Shadows.listingCard,
     /** The round glass button on a card (favourite, share): 26pt, white glass, soft shadow. */
     glassActionButton: {
       width: 26,
@@ -89,24 +81,10 @@ export const CardSystem = {
       backgroundColor: CARD_ACTION_BTN_BG,
       borderWidth: 1,
       borderColor: CARD_ACTION_BTN_BORDER,
-      ...Platform.select({
-        ios: {
-          shadowColor: Colors.primaryDark,
-          shadowOffset: { width: 0, height: 1 },
-          shadowOpacity: 0.12,
-          shadowRadius: 2,
-        },
-        android: {
-          elevation: 2,
-        },
-      }),
+      ...createShadow({ color: Colors.primaryDark, offsetY: 1, opacity: 0.12, radius: 2, elevation: 2, fillOpacity: CARD_ACTION_BTN_FILL }),
     },
     badgeShadow: {
-      shadowColor: Colors.primaryDark,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
-      shadowRadius: 2,
-      elevation: 2,
+    ...Shadows.cardBadge,
     },
     // Semantic Backgrounds for Pills (Neutral Specs, Pale Mint for Negotiable Price)
     pillNeutral: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },

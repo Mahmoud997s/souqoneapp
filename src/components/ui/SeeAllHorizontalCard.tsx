@@ -12,6 +12,7 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { CardSystem } from '../../constants/cardSystem'
+import { createShadow } from '../../constants/shadows'
 
 export interface SeeAllHorizontalCardProps {
   /** Callback fired when tapping the card */
@@ -104,11 +105,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.space4,
     paddingVertical: Spacing.space5,
-    shadowColor: Colors.primaryDark,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 2,
+    ...createShadow({ color: Colors.primaryDark, offsetY: 4, opacity: 0.06, radius: 10, elevation: 2, tintAndroid: true }),
   },
   content: {
     alignItems: 'center',

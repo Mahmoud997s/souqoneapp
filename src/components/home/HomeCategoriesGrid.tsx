@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Pressable,
   Dimensions,
-  Platform,
 } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { router } from 'expo-router'
@@ -20,6 +19,7 @@ import { Spacing } from '../../constants/spacing'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/glassSupport'
 import { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
+import { createShadow } from '../../constants/shadows'
 
 export { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
 
@@ -263,17 +263,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+    ...createShadow({ color: Colors.primaryDark, offsetY: 2, opacity: 0.05, radius: 4, elevation: 2 }),
   },
   actionCard: {
     backgroundColor: 'transparent',

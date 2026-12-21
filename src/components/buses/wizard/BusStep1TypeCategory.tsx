@@ -9,6 +9,7 @@ import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { BUS_DEAL_TYPES } from '../../../constants/buses'
 import { BUS_CONTRACT_LABEL } from '../../../constants/options/dealType'
+import { createShadow } from '../../../constants/shadows'
 
 export interface BusStep1Props {
   data: BusWizardData
@@ -215,11 +216,7 @@ const s = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Colors.white,
     position: 'relative',
-    shadowColor: Colors.slateMuted,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 2,
+    ...createShadow({ color: Colors.slateMuted, offsetY: 4, opacity: 0.12, radius: 8, elevation: 2, tintAndroid: true, fillOpacity: 0.45 }),
     minHeight: 110,
   },
   typeCardActive: {

@@ -7,6 +7,7 @@ import { Colors } from '../../constants/colors';
 import { Gradients } from '../../constants/gradients';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
+import { createShadow } from '../../constants/shadows';
 
 export interface ActionBannerProps {
   title: string;
@@ -105,11 +106,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    ...createShadow({ color: Colors.slateHeading, offsetY: 4, opacity: 0.1, radius: 8, elevation: 4, tintAndroid: true }),
   },
   iconBox: {
     width: 44,

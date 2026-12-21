@@ -1,10 +1,11 @@
 import React from 'react'
-import { StyleSheet, View, Platform, type StyleProp, type ViewStyle } from 'react-native'
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
+import { createShadow } from '../../constants/shadows'
 
 const WIZARD_FOOTER_PADDING_VERTICAL = Spacing.space2 + 2
 /** Matches `AppButton` `size="sm"` height (`src/components/ui/AppButton.tsx:47`). */
@@ -59,9 +60,6 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space3,
     paddingVertical: WIZARD_FOOTER_PADDING_VERTICAL,
     backgroundColor: Colors.transparent,
-    ...Platform.select({
-      ios: { shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10 },
-      android: { elevation: 8 },
-    }),
+    ...createShadow({ color: Colors.primaryDark, offsetY: 4, opacity: 0.08, radius: 10, elevation: 8 }),
   },
 })

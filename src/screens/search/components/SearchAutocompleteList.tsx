@@ -13,6 +13,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
+import { createShadow } from '../../../constants/shadows'
 
 export const AUTOCOMPLETE_LOADING_LABEL = 'جاري البحث عن اقتراحات...'
 /** Minimum height of a suggestion row and of the loading row (D-451 §3). */
@@ -131,11 +132,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.slateBorder,
     maxHeight: 260,
-    shadowColor: Colors.shadowBlack,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    elevation: 3,
+    ...createShadow({ color: Colors.shadowBlack, offsetY: 3, opacity: 0.08, radius: 5, elevation: 3, tintAndroid: true }),
     zIndex: 99,
   },
   row: {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import {
+  Platform,
   View,
   StyleSheet,
   Pressable,
@@ -290,11 +291,15 @@ const s = StyleSheet.create({
   container: {
     position: 'absolute',
     zIndex: 100,
-    ...BottomBarTokens.shadow,
+    // Android keeps its elevation on the bar's outer view, as before.
+    ...Platform.select({ android: BottomBarTokens.shadow }),
   },
   backing: {
     ...StyleSheet.absoluteFill,
     backgroundColor: SearchBarSurface.backingColor,
+    // iOS: the shadow sits on the solid backing, which has the bar's rounded shape, so it is drawn
+    // from that shape while the bar resizes on scroll instead of from the pixels of a see-through view.
+    ...Platform.select({ ios: BottomBarTokens.shadow }),
   },
   contentLayer: {
     ...StyleSheet.absoluteFill,

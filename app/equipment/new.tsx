@@ -55,6 +55,7 @@ import { EquipmentStep4Location } from '../../src/components/equipment/wizard/Eq
 import { EquipmentStep5Review } from '../../src/components/equipment/wizard/EquipmentStep5Review'
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
+import { Shadows } from '../../src/constants/shadows'
 
 const TOTAL_STEPS = 5
 
@@ -575,15 +576,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     marginBottom: Spacing.space3,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-      },
-      android: { elevation: 1 },
-    }),
+    ...Shadows.draftBadge,
   },
   draftBadge: {
     flexDirection: 'row',

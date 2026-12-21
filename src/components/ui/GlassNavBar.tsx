@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Platform, ActivityIndicator } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
@@ -7,6 +7,7 @@ import { GlassSurface, type GlassSupport } from '../navigation/glassSupport'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { PressHaptics } from '../../utils/pressHaptics'
+import { NoShadow, ShadowSpecs, createShadow } from '../../constants/shadows'
 
 const NAV_BUTTON_SIZE = 38
 const NAV_BUTTON_RADIUS = 12
@@ -33,16 +34,6 @@ export interface GlassNavBarProps {
   support?: GlassSupport
   testID?: string
 }
-
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
 
 export function GlassNavBar({
   title,
@@ -189,6 +180,9 @@ export function GlassNavBar({
   )
 }
 
+/** The nav buttons and title badge are white at 70% (whiteAlpha70), so their shadow keeps that share. */
+const NAV_GLASS_SHADOW = createShadow({ ...ShadowSpecs.softCard, fillOpacity: 0.7 })
+
 const s = StyleSheet.create({
   /* Fixed Top Navigation Bar */
   navBarFixed: {
@@ -202,22 +196,11 @@ const s = StyleSheet.create({
     paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: Colors.whiteAlpha50,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.slateHeading,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-      },
-      android: { elevation: 3 },
-    }),
+    ...createShadow({ color: Colors.slateHeading, offsetY: 2, opacity: 0.04, radius: 6, elevation: 3 }),
   },
   noBorder: {
     borderBottomWidth: 0,
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    shadowColor: 'transparent',
-    elevation: 0,
+    ...NoShadow,
   },
   tintOverlay: {
     ...StyleSheet.absoluteFill,
@@ -243,7 +226,7 @@ const s = StyleSheet.create({
     borderColor: Colors.whiteAlpha80,
     alignItems: 'center',
     justifyContent: 'center',
-    ...softShadow,
+    ...NAV_GLASS_SHADOW,
   },
   navBtnHome: {
     width: NAV_BUTTON_SIZE,
@@ -268,7 +251,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    ...softShadow,
+    ...NAV_GLASS_SHADOW,
   },
   navTitleBadgeHome: {
     backgroundColor: TopBarTokens.iceGlass,

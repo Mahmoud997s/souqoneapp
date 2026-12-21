@@ -49,6 +49,7 @@ import { ListingCardCompact } from './ListingCardCompact'
 import { useCardPressFeedback } from './cardPressFeedback'
 import { useHeartPulse } from './motion/useHeartPulse'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
+import { createShadow } from '../../constants/shadows'
 
 /**
  * A spec pill under the title: words only, no icon (his pick on Dec 11). "مع سائق" and
@@ -729,10 +730,7 @@ const s = StyleSheet.create({
     borderRadius: 4,
     borderWidth: 1.5,
     borderColor: Colors.whiteAlpha40,
-    shadowColor: Colors.primaryDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
+    ...createShadow({ color: Colors.primaryDark, offsetY: 2, opacity: 0.3, radius: 3, tintAndroid: true }),
   },
   soldRibbonText: {
     color: Colors.white,

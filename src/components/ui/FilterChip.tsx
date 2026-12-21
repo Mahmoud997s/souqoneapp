@@ -1,7 +1,8 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, StyleProp, ViewStyle, TextStyle, Platform } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
+import { createShadow } from '../../constants/shadows';
 
 interface FilterChipProps {
   label: string;
@@ -40,18 +41,12 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     gap: 5,
-    ...Platform.select({
-      ios: { shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2 },
-      android: { elevation: 1 },
-    }),
+    ...createShadow({ color: Colors.primaryDark, offsetY: 1, opacity: 0.05, radius: 2, elevation: 1 }),
   },
   chipActive: {
     backgroundColor: Colors.primaryStrong,
     borderColor: Colors.primaryStrong,
-    ...Platform.select({
-      ios: { shadowColor: Colors.primary, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.15, shadowRadius: 3 },
-      android: { elevation: 1 },
-    }),
+    ...createShadow({ color: Colors.primary, offsetY: 1, opacity: 0.15, radius: 3, elevation: 1 }),
   },
   chipTxt: {
     fontFamily: 'Almarai_700Bold',

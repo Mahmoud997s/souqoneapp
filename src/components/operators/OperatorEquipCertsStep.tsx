@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
-  Platform,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
@@ -18,6 +17,7 @@ import { EQUIPMENT_CATEGORY_GROUPS } from '../../constants/equipment'
 import { OperatorWizardFormData } from '../../store/operatorWizardStore'
 import { WizardCard } from '../ui/WizardCard'
 import { WizardSelectField, formatWizardMultiSummary } from '../ui/WizardSelectField'
+import { Shadows } from '../../constants/shadows'
 
 export interface OperatorEquipCertsStepProps {
   formData: OperatorWizardFormData
@@ -246,10 +246,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.slateBorder,
     gap: Spacing.space3,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 1.5 },
-    }),
+    ...Shadows.wizardCard,
   },
   cardTitle: {
     fontFamily: 'Almarai_800ExtraBold',

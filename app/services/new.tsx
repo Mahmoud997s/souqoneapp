@@ -69,6 +69,7 @@ import {
   extractImageUrlsFromServiceFormData,
 } from '../../src/utils/services/serviceWizardSubmitHelpers'
 import { Service } from '../../src/types/listing.types'
+import { Shadows } from '../../src/constants/shadows'
 
 const TOTAL_STEPS = 6
 
@@ -671,15 +672,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     marginBottom: Spacing.space3,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-      },
-      android: { elevation: 1 },
-    }),
+    ...Shadows.draftBadge,
   },
   draftBadge: {
     flexDirection: 'row',

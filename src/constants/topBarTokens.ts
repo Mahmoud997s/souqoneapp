@@ -1,8 +1,8 @@
-import { StyleSheet, Platform } from 'react-native'
 import { Colors } from './colors'
 import { Spacing } from './spacing'
 import { Radius } from './radius'
 import { BottomBarTokens } from './bottomBarTokens'
+import { Shadows } from './shadows'
 
 /**
  * TopBarTokens
@@ -36,17 +36,7 @@ export const TopBarTokens = {
   categoryTabBg: '#ffffff',
 
   // Outer Elevation Shadow
-  shadow: Platform.select({
-    ios: {
-      shadowColor: '#0F172A',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.05,
-      shadowRadius: 8,
-    },
-    android: {
-      elevation: 3,
-    },
-  }),
+  shadow: Shadows.topBar,
 
   // Ice Glass Unified Control Fill (D-182a2: derived from expanded Home header composite rgb(249,252,254) = #F9FCFE)
   iceGlass: '#F9FCFE',
@@ -62,11 +52,7 @@ export const TopBarTokens = {
   legacyNavIconColor: '#1E293B',
   buttonHitSlop: { top: 3, bottom: 3, left: 3, right: 3 }, // 38 + 6 = 44 minimum touch target
   buttonShadow: {
-    shadowColor: Colors.primaryDark,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
+    ...Shadows.topBarButton,
   },
 
   // Compact Search Bar (38h)

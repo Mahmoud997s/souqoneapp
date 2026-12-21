@@ -169,7 +169,8 @@ describe('D-347 PR-7j: Colour Tokens & withAlpha CI Guard', () => {
     const violations: string[] = []
     for (const file of files) {
       const rel = path.relative(ROOT, file).replace(/\\/g, '/')
-      if (rel === 'src/constants/colors.ts') continue
+      // shadows.ts calls it only at module load, to build each shadow style once.
+      if (rel === 'src/constants/colors.ts' || rel === 'src/constants/shadows.ts') continue
       const content = stripCommentsPreservingStrings(fs.readFileSync(file, 'utf8'))
       if (/\bwithAlpha\s*\(/.test(content)) {
         violations.push(rel)

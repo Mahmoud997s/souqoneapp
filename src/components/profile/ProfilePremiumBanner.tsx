@@ -1,11 +1,12 @@
 import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Gradients } from '../../constants/gradients'
 import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg'
+import { createShadow } from '../../constants/shadows'
 
 export function ProfilePremiumBanner() {
   return (
@@ -62,15 +63,7 @@ const s = StyleSheet.create({
     borderRadius: 18,
     overflow: 'hidden',
     marginBottom: 14,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.16,
-        shadowRadius: 10,
-      },
-      android: { elevation: 3 },
-    }),
+    ...createShadow({ color: Colors.primaryDark, offsetY: 4, opacity: 0.16, radius: 10, elevation: 3 }),
   },
   premiumBanner: {
     flexDirection: 'row',

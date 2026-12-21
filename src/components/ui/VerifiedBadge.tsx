@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import Svg, { Polygon, Path } from 'react-native-svg';
 import { Colors } from '../../constants/colors';
 import { CardSystem } from '../../constants/cardSystem';
+import { createShadow } from '../../constants/shadows';
 
 export const VERIFIED_BADGE_3D = require('../../../assets/images/verified-badge-3d.png');
 
@@ -128,11 +129,7 @@ const s = StyleSheet.create({
   containerDark: {
     backgroundColor: Colors.primaryDark,
     borderColor: CardSystem.glass.verifiedBadgeDarkBorderColor,
-    shadowColor: Colors.text,
-    shadowOffset: { width: 0, height: 1.5 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 2,
+    ...createShadow({ color: Colors.text, offsetY: 1.5, opacity: 0.15, radius: 3, elevation: 2, tintAndroid: true }),
   },
   containerMint: {
     backgroundColor: Colors.paleMint,

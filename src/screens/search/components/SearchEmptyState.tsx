@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { Shadows } from '../../../constants/shadows'
 
 interface SearchEmptyStateProps {
   onClearFilters: () => void
@@ -75,11 +76,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: Radius.lg,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
+    ...Shadows.primaryButton,
   },
   btnText: {
     fontFamily: 'Almarai_700Bold',

@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { ProfilePhoneInput } from './ProfilePhoneInput'
+import { Shadows } from '../../constants/shadows'
 
 interface EditProfileFormProps {
   displayName: string
@@ -305,16 +306,6 @@ export function EditProfileForm({
   )
 }
 
-const softShadow = Platform.select({
-  ios: {
-    shadowColor: Colors.slateHeading,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-  },
-  android: { elevation: 1.5 },
-})
-
 const s = StyleSheet.create({
   /* Sections & Cards */
   sectionWrap: {
@@ -337,7 +328,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.slateBorder,
     gap: 12,
-    ...softShadow,
+    ...Shadows.softCard,
   },
 
   /* Form Fields */

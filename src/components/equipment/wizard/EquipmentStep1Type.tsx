@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { View, Text, StyleSheet, Platform } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
@@ -10,6 +10,7 @@ import { WizardSelectField } from '../../ui/WizardSelectField'
 import { EQUIPMENT_DEAL_TYPES, EQUIPMENT_CATEGORY_GROUPS } from '../../../constants/equipment'
 import { EquipmentStep1Props } from '../../../types/equipmentForm.types'
 import { EquipmentType } from '../../../types/equipment.types'
+import { Shadows, createShadow } from '../../../constants/shadows'
 
 export function EquipmentStep1Type({ formData, errors, onUpdateField }: EquipmentStep1Props) {
   const dealTypeOptions = useMemo(
@@ -175,10 +176,7 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
     alignItems: 'center',
     gap: 5,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 4 },
-      android: { elevation: 1 },
-    }),
+    ...Shadows.hairline,
   },
   typeCardActive: {
     borderColor: Colors.primary,
@@ -230,10 +228,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    ...Platform.select({
-      ios: { shadowColor: Colors.slateHeading, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 3 },
-      android: { elevation: 1 },
-    }),
+    ...createShadow({ color: Colors.slateHeading, offsetY: 1, opacity: 0.03, radius: 3, elevation: 1 }),
   },
   catCardActive: {
     borderColor: Colors.primary,
