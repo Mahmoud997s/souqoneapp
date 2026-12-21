@@ -99,3 +99,6 @@ stash-backup-*.txt
 
 # Jest result file written by CI (--json --outputFile)
 jest-results.json
+
+# AGY reports folder (local only)
+agy/
