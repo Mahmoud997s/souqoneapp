@@ -112,6 +112,15 @@ Detox is configured in `.detoxrc.js` with specs in `e2e/`. There is no npm scrip
 - **Runtime version:** Android uses a fixed runtime (`2.4.0`); iOS uses the `appVersion` policy (`1.1.0`). Raise both together whenever a native library is added. Over-the-air updates only apply to builds with a matching runtime version, and changes to native modules require a new build.
 - **CI:** `.github/workflows/expo-update.yml` runs on every push to `master` (or manually) and publishes an EAS update to the `preview` branch. It needs the `EXPO_TOKEN` repository secret.
 
+## Native runtime fingerprint
+
+`app.json` uses `"runtimeVersion": { "policy": "fingerprint" }` with `fingerprint.config.js` adding `SourceSkips.GitIgnore` on top of `DEFAULT_SOURCE_SKIPS`:
+
+- **Moves the fingerprint:** native dependencies, `app.json` (except version fields), assets referenced by `app.json`, `package.json` scripts, and a `patches/` folder.
+- **Does not move the fingerprint:** JS/TS source code, CI files, `audit-ci.jsonc`, `README.md`, `eas.json`, `.easignore`, and `.gitignore`.
+- **CI check:** `.github/scripts/runtime-fingerprint.js` prints `RUNTIME_FINGERPRINT_IOS` and `RUNTIME_FINGERPRINT_ANDROID` in every `Mobile CI` run and fails if `.gitignore` re-enters the fingerprint.
+- **OTA impact:** whenever the hash changes, installed builds stop receiving over-the-air updates until a new binary with that hash is installed.
+
 ## Contributing
 
 - Run `npx tsc --noEmit` and `npm test` before opening a pull request.
