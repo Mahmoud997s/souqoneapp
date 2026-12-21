@@ -172,7 +172,7 @@ export function useWizardExitGuard({
 
   // Intercept navigation removal (iOS edge-swipe, programmatic pop, tab switch)
   const disablePrevention = usePreventRemove(
-    shouldGuard && !bypassRef.current,
+    shouldGuard,
     ({ repeat }) => {
       const latest = stateRef.current
       if (bypassRef.current || !latest.shouldGuard) {

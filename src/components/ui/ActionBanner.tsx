@@ -1,6 +1,6 @@
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, Platform, StyleProp, type ImageSourcePropType } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, Platform, StyleProp, type ImageRequireSource } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Image, type ImageSource } from 'expo-image';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg';
 import { Colors } from '../../constants/colors';
@@ -13,7 +13,7 @@ export interface ActionBannerProps {
   subtitle: string;
   buttonText: string;
   iconName?: keyof typeof Ionicons.glyphMap;
-  iconImage?: ImageSourcePropType;
+  iconImage?: ImageRequireSource;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   gradientColors?: readonly [string, string, ...string[]];
@@ -59,7 +59,7 @@ export function ActionBanner({
         {iconImage ? (
           <View style={styles.imageContainer} testID="action-banner-image-container">
             <Image
-              source={iconImage as ImageSource}
+              source={iconImage}
               style={styles.category3dImage}
               contentFit="contain"
               testID="action-banner-icon-image"

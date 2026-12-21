@@ -399,7 +399,7 @@ export function useEditProfile() {
 
   // Intercept navigation removal (covers iOS swipe back, Android hardware back, and header back button)
   const disablePrevention = usePreventRemove(
-    hasUnsavedChanges && !isSaveSuccessfulRef.current,
+    hasUnsavedChanges,
     ({ repeat }) => {
       if (!hasUnsavedChanges || isSaveSuccessfulRef.current) {
         repeat()

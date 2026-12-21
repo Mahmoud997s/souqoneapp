@@ -56,7 +56,7 @@ const ENTER_EASING = Easing.out(Easing.cubic)
  * - Zero delay on initial mount
  * - Renders exiting previous step in a non-blocking overlay (~110ms ease-in, 24px + fade out)
  *   while entering new step slides in immediately (~200ms ease-out, 24px -> 0 + fade in)
- * - RTL-aware via I18nManager.isRTL (app forces RTL via I18nManager.forceRTL(true))
+ * - RTL-aware via I18nManager.isRTL (app forces RTL natively via the expo-localization forcesRTL config)
  * - Never blocks touches; cancels in-flight timers/animations on rapid double-tap
  * - Respects reduced motion (instant swap when enabled)
  */

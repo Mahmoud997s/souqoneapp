@@ -2,8 +2,7 @@ import { Tabs, useRouter } from 'expo-router'
 import React, { useCallback } from 'react'
 import { StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
-type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0]
+import type { BottomTabBarProps } from 'expo-router/tabs'
 import { useAuthStore } from '../../src/store/authStore'
 import { useChatTabUnreadCount } from '../../src/hooks/useChat'
 import { BottomBarTokens } from '../../src/constants/bottomBarTokens'

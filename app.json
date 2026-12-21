@@ -2,7 +2,10 @@
   "expo": {
     "name": "SouqOne",
     "slug": "souqone",
-    "version": "1.1.0",
+    "version": "1.2.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -33,9 +36,6 @@
         ]
       },
       "usesAppleSignIn": true,
-      "runtimeVersion": {
-        "policy": "appVersion"
-      },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -51,7 +51,6 @@
           "apiKey": "AIzaSyDT7aik5y9KetS55fp-HsQbj2t0shJVHU8"
         }
       },
-      "supportsRtl": true,
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.ACCESS_COARSE_LOCATION",
@@ -59,8 +58,7 @@
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
-      ],
-      "runtimeVersion": "2.4.0"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -68,6 +66,13 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true
+        }
+      ],
       "expo-secure-store",
       "expo-apple-authentication",
       [

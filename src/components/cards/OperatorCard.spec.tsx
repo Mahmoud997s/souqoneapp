@@ -320,7 +320,7 @@ describe('OperatorCard', () => {
         fontScale: 1,
       })
       jest.spyOn(Dimensions, 'addEventListener').mockImplementation((type, handler) => {
-        if (type === 'change') changeListener = handler as ChangeHandler
+        if (type === 'change') changeListener = (dims) => handler(dims)
         return { remove: jest.fn() }
       })
 

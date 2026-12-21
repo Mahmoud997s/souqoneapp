@@ -34,7 +34,7 @@ describe('D-364: WizardStepTransition shared step transition across 5 wizards', 
     expect(getStepTransitionDirection(3, 2)).toBe('backward')
     expect(getStepTransitionDirection(2, 2)).toBe('none')
 
-    // RTL (app forces I18nManager.forceRTL(true)):
+    // RTL (app forces RTL natively via expo-localization forcesRTL):
     // forward: old exits left (-24), new enters from +24 -> 0
     expect(getStepTransitionOffsets('forward', true)).toEqual({ exitX: -24, enterX: 24 })
     expect(getStepTransitionOffsets('backward', true)).toEqual({ exitX: 24, enterX: -24 })
