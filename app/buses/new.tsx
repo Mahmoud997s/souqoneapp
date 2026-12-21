@@ -402,7 +402,7 @@ export default function NewBusListingScreen() {
     return (
       <View style={s.successRoot}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
         <PublishSuccessView
           title={publishSuccess.isEdit ? 'تم حفظ تعديلات الحافلة بنجاح!' : 'تم نشر إعلان الحافلة بنجاح!'}
           subtitle={
@@ -475,7 +475,7 @@ export default function NewBusListingScreen() {
     >
       <View style={[s.root, { paddingBottom: insets.bottom }]}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
 
         <GlassNavBar
           title={editMode ? 'تعديل إعلان الحافلة' : 'إضافة حافلة'}

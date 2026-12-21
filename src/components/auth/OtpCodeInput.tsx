@@ -41,7 +41,7 @@ export function OtpCodeInput({
   onCompleteLastDigit,
 }: OtpCodeInputProps) {
   const length = AUTH_FIELD_LIMITS.otpLength
-  const inputRefs = useRef<(TextInput | null)[]>(Array(length).fill(null))
+  const inputRefs = useRef<(React.ComponentRef<typeof TextInput> | null)[]>(Array(length).fill(null))
 
   const handleChange = (val: string, idx: number) => {
     const cleaned = normalizeDigits(val).replace(/[^0-9]/g, '')

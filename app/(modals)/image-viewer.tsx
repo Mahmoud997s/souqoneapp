@@ -27,7 +27,7 @@ export default function ImageViewerModal() {
   if (!images.length) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor={Colors.shadowBlack} />
+        <StatusBar barStyle="light-content" />
         <TouchableOpacity style={styles.closeBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="إغلاق">
           <Ionicons name="close" size={32} color={Colors.white} />
         </TouchableOpacity>
@@ -37,7 +37,7 @@ export default function ImageViewerModal() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.shadowBlack} />
+      <StatusBar barStyle="light-content" />
       <TouchableOpacity style={styles.closeBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="إغلاق">
         <Ionicons name="close" size={32} color={Colors.white} />
       </TouchableOpacity>

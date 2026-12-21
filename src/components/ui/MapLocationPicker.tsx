@@ -133,7 +133,7 @@ export function MapLocationPicker({
       statusBarTranslucent
     >
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} translucent />
+        <StatusBar barStyle="dark-content" />
         {/* Compact Header */}
         <View style={styles.header}>
           <TouchableOpacity

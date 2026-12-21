@@ -11,14 +11,10 @@ import { hasMeaningfulOperatorData } from '../../components/ui/DraftResumePrompt
 import { DecisionToastCard } from '../../components/ui/DecisionToastCard'
 import { toastService, useToastStore } from '../../store/toastStore'
 
-type BeforeRemoveListener = (e: {
-  preventDefault: () => void
-  data?: { action?: unknown }
-}) => void
-
-let mockBeforeRemoveListener: BeforeRemoveListener | null = null
-const mockDispatch = jest.fn()
-const mockRemoveBeforeRemove = jest.fn()
+let mockPreventRemoveActive = false
+let mockPreventRemoveCallback: ((options: { data: { action: unknown }; repeat: () => void }) => void) | null = null
+const mockDisablePrevention = jest.fn()
+const mockRepeat = jest.fn()
 let mockFocusCleanup: (() => void) | void
 let mockLatestFocusCallback: (() => (() => void) | void) | null = null
 
@@ -29,15 +25,14 @@ jest.mock('expo-router', () => ({
     replace: jest.fn(),
   },
   usePathname: () => '/cars/new',
-  useNavigation: () => ({
-    addListener: jest.fn((event: string, cb: BeforeRemoveListener) => {
-      if (event === 'beforeRemove') {
-        mockBeforeRemoveListener = cb
-      }
-      return mockRemoveBeforeRemove
-    }),
-    dispatch: mockDispatch,
-  }),
+  usePreventRemove: (
+    preventRemove: boolean,
+    cb?: (options: { data: { action: unknown }; repeat: () => void }) => void
+  ) => {
+    mockPreventRemoveActive = preventRemove
+    mockPreventRemoveCallback = cb ?? null
+    return mockDisablePrevention
+  },
   useFocusEffect: (cb: () => (() => void) | void) => {
     const ReactMock = require('react')
     mockLatestFocusCallback = cb
@@ -82,7 +77,8 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     backHandlers = []
-    mockBeforeRemoveListener = null
+    mockPreventRemoveActive = false
+    mockPreventRemoveCallback = null
     mockLatestFocusCallback = null
     mockFocusCleanup = undefined
     useToastStore.setState({
@@ -168,11 +164,7 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
     expect(confirmSpy).not.toHaveBeenCalled()
     expect(router.back).toHaveBeenCalledTimes(1)
 
-    const preventDefault = jest.fn()
-    await act(async () => {
-      mockBeforeRemoveListener?.({ preventDefault, data: { action: { type: 'GO_BACK' } } })
-    })
-    expect(preventDefault).not.toHaveBeenCalled()
+    expect(mockPreventRemoveActive).toBe(false)
     expect(confirmSpy).not.toHaveBeenCalled()
   })
 
@@ -225,11 +217,11 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
     })
     expect(router.back).toHaveBeenCalledTimes(1)
 
-    const preventDefault = jest.fn()
+    expect(mockDisablePrevention).toHaveBeenCalled()
     await act(async () => {
-      mockBeforeRemoveListener?.({ preventDefault, data: { action: { type: 'GO_BACK' } } })
+      mockPreventRemoveCallback?.({ data: { action: { type: 'GO_BACK' } }, repeat: mockRepeat })
     })
-    expect(preventDefault).not.toHaveBeenCalled()
+    expect(mockRepeat).toHaveBeenCalledTimes(1)
     expect(confirmSpy).toHaveBeenCalledTimes(2)
   })
 
@@ -254,11 +246,7 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
     )
 
     // Clean edit -> beforeRemove does not prevent
-    const preventClean = jest.fn()
-    await act(async () => {
-      mockBeforeRemoveListener?.({ preventDefault: preventClean, data: { action: { type: 'GO_BACK' } } })
-    })
-    expect(preventClean).not.toHaveBeenCalled()
+    expect(mockPreventRemoveActive).toBe(false)
     expect(confirmSpy).not.toHaveBeenCalled()
 
     // Mutate form -> becomes dirty -> asks with edit copy
@@ -323,21 +311,13 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
       { initialProps: { isSubmitting: true, isPublished: false } }
     )
 
-    const preventWhileSubmitting = jest.fn()
-    await act(async () => {
-      mockBeforeRemoveListener?.({ preventDefault: preventWhileSubmitting })
-    })
-    expect(preventWhileSubmitting).not.toHaveBeenCalled()
+    expect(mockPreventRemoveActive).toBe(false)
     expect(confirmSpy).not.toHaveBeenCalled()
 
     await rerender({ isSubmitting: false, isPublished: true })
     expect(backHandlers).toHaveLength(0)
 
-    const preventAfterPublish = jest.fn()
-    await act(async () => {
-      mockBeforeRemoveListener?.({ preventDefault: preventAfterPublish })
-    })
-    expect(preventAfterPublish).not.toHaveBeenCalled()
+    expect(mockPreventRemoveActive).toBe(false)
     expect(result.current.shouldGuard).toBe(false)
   })
 

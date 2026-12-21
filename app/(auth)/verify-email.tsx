@@ -49,7 +49,7 @@ export default function VerifyEmailScreen() {
   const [canResend, setCanResend] = useState(false)
 
   const doneRef = useRef(false)
-  const submitBarRef = useRef<View>(null)
+  const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)
 
   useEffect(() => {
     if (!pending && !doneRef.current) {

@@ -54,7 +54,7 @@ export function SimilarListingsSwiper<TItem>({
           {[0, 1, 2].map((i) => (
             <SkeletonCard
               key={i}
-              style={StyleSheet.flatten([s.card, { width: cardWidth }])}
+              style={StyleSheet.flatten([s.card, { width: cardWidth }]) ?? undefined}
             />
           ))}
         </ScrollView>

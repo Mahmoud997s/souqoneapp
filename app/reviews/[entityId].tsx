@@ -108,7 +108,7 @@ export default function ReviewsScreen() {
           ListHeaderComponent={
             reviews && reviews.length > 0 ? (
               <ReviewsSummaryCard averageRating={avgRating} reviewCount={reviews.length} />
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <ReviewsListState isError={isError} error={error} onRetry={() => refetch()} />

@@ -5,7 +5,7 @@ import { Colors } from '../../src/constants/colors'
 export default function AuthLayout() {
   return (
     <>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
       <Stack
         screenOptions={{
           headerShown: false,

@@ -177,7 +177,7 @@ export function ImageViewerModal({
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <StatusBar barStyle="light-content" backgroundColor={Colors.shadowBlack} />
+      <StatusBar barStyle="light-content" />
       <View style={s.container}>
         {/* Top Bar with Close & Counter */}
         <View

@@ -119,11 +119,12 @@ jest.mock('react-native-reanimated', () => {
   }
 })
 
-jest.mock('react-native-gesture-handler', () => {
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   const React = require('react')
   const { View } = require('react-native')
   return {
-    Swipeable: ({ children }: any) => <View>{children}</View>,
+    __esModule: true,
+    default: ({ children }: any) => <View>{children}</View>,
   }
 })
 

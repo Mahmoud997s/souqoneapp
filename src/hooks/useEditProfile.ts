@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { BackHandler } from 'react-native'
-import { router, useNavigation } from 'expo-router'
+import { router, usePreventRemove } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import * as Haptics from 'expo-haptics'
 import { useAuthStore } from '../store/authStore'
@@ -51,7 +51,6 @@ const profileCameraAdapter: PermissionAdapter = {
 
 export function useEditProfile() {
   const { user } = useAuthStore()
-  const navigation = useNavigation()
 
   const [displayName, setDisplayName] = useState(user?.displayName || '')
   const [email, setEmail] = useState(user?.email || '')
@@ -398,19 +397,14 @@ export function useEditProfile() {
     }
   }
 
-  // Intercept navigation beforeRemove (covers iOS swipe back, Android hardware back, and header back button)
-  useEffect(() => {
-    if (!navigation || typeof navigation.addListener !== 'function') {
-      return
-    }
-
-    const unsubscribe = navigation.addListener('beforeRemove', (e: any) => {
+  // Intercept navigation removal (covers iOS swipe back, Android hardware back, and header back button)
+  const disablePrevention = usePreventRemove(
+    hasUnsavedChanges && !isSaveSuccessfulRef.current,
+    ({ repeat }) => {
       if (!hasUnsavedChanges || isSaveSuccessfulRef.current) {
+        repeat()
         return
       }
-
-      // Prevent navigation action
-      e.preventDefault()
 
       if (isShowingConfirmRef.current) return
       isShowingConfirmRef.current = true
@@ -426,13 +420,12 @@ export function useEditProfile() {
         },
         onConfirm: () => {
           isShowingConfirmRef.current = false
-          navigation.dispatch(e.data.action)
+          disablePrevention()
+          repeat()
         },
       })
-    })
-
-    return unsubscribe
-  }, [navigation, hasUnsavedChanges])
+    }
+  )
 
   // Android hardware back button fallback
   useEffect(() => {

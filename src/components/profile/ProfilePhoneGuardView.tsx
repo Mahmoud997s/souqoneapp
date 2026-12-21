@@ -82,7 +82,7 @@ export function ProfilePhoneGuardView({ title = 'إضافة إعلان', onBack,
   if (isGlass) {
     return (
       <View style={s.root} testID="profile-phone-guard-view">
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
 
         <GlassNavBar
           title={title}

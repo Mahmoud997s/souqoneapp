@@ -421,7 +421,7 @@ export default function NewServiceListingScreen() {
     return (
       <View style={s.successRoot}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
         <PublishSuccessView
           title={publishSuccess.isEdit ? 'تم حفظ التعديلات بنجاح!' : 'تم نشر إعلانك بنجاح!'}
           subtitle={
@@ -483,7 +483,7 @@ export default function NewServiceListingScreen() {
     >
       <View style={[s.root, { paddingBottom: insets.bottom }]}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
 
         <GlassNavBar
           title={formData.editMode ? 'تعديل إعلان الخدمة' : 'إضافة خدمة سيارات'}

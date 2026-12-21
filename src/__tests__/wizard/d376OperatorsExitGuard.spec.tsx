@@ -11,22 +11,24 @@ import * as equipmentHooks from '../../hooks/useEquipment'
 import { toastService, useToastStore } from '../../store/toastStore'
 import { WIZARD_EXIT_COPY } from '../../hooks/useWizardExitGuard'
 
-type BeforeRemoveListener = (e: { preventDefault: () => void; data?: { action?: unknown } }) => void
-let mockBeforeRemoveListener: BeforeRemoveListener | null = null
-const mockDispatch = jest.fn()
+let mockPreventRemoveActive = false
+let mockPreventRemoveCallback: ((options: { data: { action: unknown }; repeat: () => void }) => void) | null = null
+const mockDisablePrevention = jest.fn()
+const mockRepeat = jest.fn()
 const mockRouterBack = jest.fn()
 
 jest.mock('expo-router', () => ({
   router: { replace: jest.fn(), push: jest.fn(), back: jest.fn() },
   useRouter: () => ({ replace: jest.fn(), push: jest.fn(), back: mockRouterBack }),
   useLocalSearchParams: () => ({ id: 'op-123' }),
-  useNavigation: () => ({
-    addListener: jest.fn((event: string, cb: BeforeRemoveListener) => {
-      if (event === 'beforeRemove') mockBeforeRemoveListener = cb
-      return jest.fn()
-    }),
-    dispatch: mockDispatch,
-  }),
+  usePreventRemove: (
+    preventRemove: boolean,
+    cb?: (options: { data: { action: unknown }; repeat: () => void }) => void
+  ) => {
+    mockPreventRemoveActive = preventRemove
+    mockPreventRemoveCallback = cb ?? null
+    return mockDisablePrevention
+  },
   useFocusEffect: (cb: () => (() => void) | void) => {
     const ReactMock = require('react')
     ReactMock.useEffect(() => {
@@ -70,7 +72,8 @@ describe('D-376 Operators Add & Edit Wizard Exit Guard Integration', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    mockBeforeRemoveListener = null
+    mockPreventRemoveActive = false
+    mockPreventRemoveCallback = null
     hwBackHandler = null
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     useAuthStore.setState({ user: { id: 'u1', phone: '+96891234567' } as never })
@@ -156,15 +159,15 @@ describe('D-376 Operators Add & Edit Wizard Exit Guard Integration', () => {
     await act(async () => { useToastStore.getState().resolveDecision('cancel') })
 
     // beforeRemove with data -> prevents and asks same confirm
-    const preventDefault = jest.fn()
     const navAction = { type: 'GO_BACK' }
+    expect(mockPreventRemoveActive).toBe(true)
     await act(async () => {
-      mockBeforeRemoveListener?.({ preventDefault, data: { action: navAction } })
+      mockPreventRemoveCallback?.({ data: { action: navAction }, repeat: mockRepeat })
     })
-    expect(preventDefault).toHaveBeenCalledTimes(1)
     expect(confirmSpy).toHaveBeenCalledTimes(3)
     await act(async () => { useToastStore.getState().resolveDecision('confirm') })
-    expect(mockDispatch).toHaveBeenCalledWith(navAction)
+    expect(mockDisablePrevention).toHaveBeenCalled()
+    expect(mockRepeat).toHaveBeenCalledTimes(1)
   })
 
   it('AddOperatorScreen exits silently when create form is empty', async () => {
@@ -215,11 +218,7 @@ describe('D-376 Operators Add & Edit Wizard Exit Guard Integration', () => {
     })
 
     // Clean edit -> beforeRemove does not prevent
-    const preventClean = jest.fn()
-    await act(async () => {
-      mockBeforeRemoveListener?.({ preventDefault: preventClean, data: { action: { type: 'GO_BACK' } } })
-    })
-    expect(preventClean).not.toHaveBeenCalled()
+    expect(mockPreventRemoveActive).toBe(false)
     expect(confirmSpy).not.toHaveBeenCalled()
 
     // Edit title -> becomes dirty -> header back asks edit confirm

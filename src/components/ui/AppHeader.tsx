@@ -67,11 +67,7 @@ export function AppHeader({
       ]}
     >
       {glassBackground && <TopBarGlassSurface testID="browse-header" kind="background" support={glassSupport} />}
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="transparent"
-        translucent
-      />
+      <StatusBar barStyle="dark-content" />
       {!isLight && !glassBackground && (
         <>
           <LinearGradient

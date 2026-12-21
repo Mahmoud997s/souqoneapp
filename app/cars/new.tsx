@@ -402,7 +402,7 @@ export default function NewCarListingScreen() {
     return (
       <View style={s.successRoot}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
         <PublishSuccessView
           title={publishSuccess.isEdit ? 'تم حفظ التعديلات بنجاح!' : 'تم نشر إعلانك بنجاح!'}
           subtitle={
@@ -464,7 +464,7 @@ export default function NewCarListingScreen() {
     >
       <View style={[s.root, { paddingBottom: insets.bottom }]}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
 
         <GlassNavBar
           title={formData.editMode ? 'تعديل إعلان السيارة' : 'إضافة إعلان سيارة'}

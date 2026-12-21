@@ -15,7 +15,44 @@ globalThis.__workletsModuleProxy = new Proxy({}, {
   get: () => () => ({}),
 });
 
+require('react-native-gesture-handler/jestSetup');
+
+jest.mock('react-native-gesture-handler', () => {
+  const actual = jest.requireActual('react-native-gesture-handler');
+  return {
+    ...actual,
+    GestureDetector: ({ children }) => children,
+  };
+});
+
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const MockReanimatedSwipeable = React.forwardRef(
+    ({ children, renderRightActions, renderLeftActions }, _ref) =>
+      React.createElement(
+        View,
+        null,
+        typeof renderLeftActions === 'function' ? renderLeftActions() : null,
+        children,
+        typeof renderRightActions === 'function' ? renderRightActions() : null
+      )
+  );
+  return {
+    __esModule: true,
+    default: MockReanimatedSwipeable,
+  };
+});
+
 require('react-native-worklets/src/mock');
+
+jest.mock('react-native-worklets', () => {
+  const worklets = jest.requireActual('react-native-worklets');
+  return {
+    ...worklets,
+    getUIRuntimeHolder: jest.fn(() => undefined),
+  };
+});
 
 jest.mock('react-native-reanimated', () => {
   const reanimated = require('react-native-reanimated/mock');

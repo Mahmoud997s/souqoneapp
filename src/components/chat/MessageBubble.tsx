@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import * as Haptics from 'expo-haptics'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Swipeable } from 'react-native-gesture-handler'
+import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { Colors } from '../../constants/colors'
 import { LocalMessage } from '../../hooks/useChatRoomLogic'
 import { fromWireType } from '../../utils/chatMessageType'
@@ -101,8 +101,8 @@ export function MessageBubble({
   onSwipeReply,
 }: Props) {
   const [fullScreenImage, setFullScreenImage] = useState(false)
-  const swipeableRef = useRef<Swipeable>(null)
-  const bubbleRef = useRef<View>(null)
+  const swipeableRef = useRef<SwipeableMethods>(null)
+  const bubbleRef = useRef<React.ComponentRef<typeof View>>(null)
   const insets = useSafeAreaInsets()
 
   const handleLongPress = (e: GestureResponderEvent) => {
@@ -131,7 +131,7 @@ export function MessageBubble({
   )
 
   return (
-    <Swipeable
+    <ReanimatedSwipeable
       ref={swipeableRef}
       renderLeftActions={renderLeftActions}
       friction={2}
@@ -372,7 +372,7 @@ export function MessageBubble({
           {fullScreenImage ? <ModalToastHost /> : null}
         </Modal>
       </View>
-    </Swipeable>
+    </ReanimatedSwipeable>
   )
 }
 

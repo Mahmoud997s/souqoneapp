@@ -2,7 +2,8 @@ import { Tabs, useRouter } from 'expo-router'
 import React, { useCallback } from 'react'
 import { StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
+
+type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0]
 import { useAuthStore } from '../../src/store/authStore'
 import { useChatTabUnreadCount } from '../../src/hooks/useChat'
 import { BottomBarTokens } from '../../src/constants/bottomBarTokens'
@@ -26,7 +27,7 @@ const TABS = [
 const ADD_LABEL = 'أضف إعلان'
 
 // ─── Custom Tab Bar ───────────────────────────────────────────────────────────
-export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarProps) {
+export function CustomTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const { isLoggedIn } = useAuthStore()
@@ -80,13 +81,13 @@ export function CustomTabBar({ state, navigation, descriptors }: BottomTabBarPro
               const { loginRoute } = require('../../src/navigation/listingRoutes')
               router.push(loginRoute()); return
             }
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             })
             if (!focused && !event.defaultPrevented) {
-              navigation.navigate(route.name)
+              navigateToTab(route.key)
             }
           }
 

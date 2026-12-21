@@ -575,7 +575,9 @@ export default function ServicesBrowseScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !showSkeleton && !isFetchingNextPage}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch()
+            }}
             tintColor={Colors.primary}
             colors={[Colors.primary]}
             progressViewOffset={Spacing.space4}

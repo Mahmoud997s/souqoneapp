@@ -109,10 +109,10 @@ function makeProps(overrides?: {
     history: [],
   } as any
 
-  const navigation = {
+  const emitter = {
     emit: jest.fn(() => ({ defaultPrevented: overrides?.defaultPrevented ?? false })),
-    navigate: jest.fn(),
   } as any
+  const navigateToTab = jest.fn()
 
   const descriptors = {
     'index-key': { options: { title: 'الرئيسية' } },
@@ -129,7 +129,7 @@ function makeProps(overrides?: {
 
   const insets = { top: 0, bottom: 20, left: 0, right: 0 }
 
-  return { state, navigation, descriptors, insets }
+  return { state, emitter, navigateToTab, descriptors, insets }
 }
 
 describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
@@ -152,12 +152,12 @@ describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
     const searchTab = getByText('البحث')
     fireEvent.press(searchTab)
 
-    expect(props.navigation.emit).toHaveBeenCalledWith({
+    expect(props.emitter.emit).toHaveBeenCalledWith({
       type: 'tabPress',
       target: 'search-key',
       canPreventDefault: true,
     })
-    expect(props.navigation.navigate).toHaveBeenCalledWith('search')
+    expect(props.navigateToTab).toHaveBeenCalledWith('search-key')
   })
 
   it('(b) logged-out press on chat/profile redirects to login and does not navigate', async () => {
@@ -170,7 +170,7 @@ describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
     fireEvent.press(chatTab)
 
     expect(mockPush).toHaveBeenCalledWith('/(auth)/login')
-    expect(props.navigation.navigate).not.toHaveBeenCalled()
+    expect(props.navigateToTab).not.toHaveBeenCalled()
   })
 
   it('(c1) "+" in the expanded bar calls the post flow when logged in', async () => {
@@ -225,7 +225,7 @@ describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
     // Tapping collapsed button expands (resets navHidden to 0) and NEVER navigates or calls router.push
     fireEvent.press(collapsedBtn)
     expect(mockNavHidden.value).toBe(0)
-    expect(props.navigation.navigate).not.toHaveBeenCalled()
+    expect(props.navigateToTab).not.toHaveBeenCalled()
     expect(mockPush).not.toHaveBeenCalled()
   })
 
@@ -289,6 +289,6 @@ describe('CustomTabBar (Task D-168 Stage 3 Adoption)', () => {
       fireEvent.press(postFab)
     })
     expect(mockPush).toHaveBeenCalledWith('/(modals)/post-category')
-    expect(props.navigation.navigate).not.toHaveBeenCalled()
+    expect(props.navigateToTab).not.toHaveBeenCalled()
   })
 })

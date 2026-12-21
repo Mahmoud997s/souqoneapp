@@ -410,7 +410,7 @@ export default function EquipmentBrowseScreen() {
           iconImage={CATEGORY_ICONS.equipment}
           onPress={handleAddEquipment}
         />
-      ) : null,
+      ) : undefined,
     [isLoading, items.length, handleAddEquipment]
   );
 
@@ -518,7 +518,9 @@ export default function EquipmentBrowseScreen() {
         refreshControl={
           <RefreshControl
             refreshing={Boolean(isFetching) && !showSkeleton}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch()
+            }}
             tintColor={Colors.equipmentPrimary}
           />
         }

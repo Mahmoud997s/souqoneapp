@@ -24,7 +24,7 @@ export const GLASS_BUTTON_BAR_BORDER_COLOR = Colors.slateSoftBorder
  * 4pt capsule padding (`Spacing.space1`), `Radius.lg` (16 = inner `Radius.md` 12 + 4pt padding),
  * hairline border (`Colors.slateSoftBorder`), and very light elevation shadow.
  */
-export const GlassButtonBar = forwardRef<View, GlassButtonBarProps>(function GlassButtonBar(
+export const GlassButtonBar = forwardRef<React.ComponentRef<typeof View>, GlassButtonBarProps>(function GlassButtonBar(
   { children, style, testID = 'glass-button-bar' },
   ref
 ) {

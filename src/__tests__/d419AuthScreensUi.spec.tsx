@@ -369,7 +369,7 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     ] as const
     for (const [file, barTestID] of cases) {
       const src = fs.readFileSync(path.join(__dirname, '../../app/(auth)', file), 'utf8')
-      expect(src).toContain('const submitBarRef = useRef<View>(null)')
+      expect(src).toContain('const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)')
       expect(src).toContain(`<GlassButtonBar ref={submitBarRef} testID="${barTestID}">`)
       expect(src.match(/keepVisibleRef=\{submitBarRef\}/g)).toHaveLength(1)
     }

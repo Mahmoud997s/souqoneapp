@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { BackHandler } from 'react-native'
-import { router, useFocusEffect, useNavigation } from 'expo-router'
+import { router, useFocusEffect, usePreventRemove } from 'expo-router'
 import { toastService } from '../store/toastStore'
 
 export const WIZARD_EXIT_COPY = {
@@ -18,21 +18,6 @@ export const WIZARD_EXIT_COPY = {
     confirmLabel: 'خروج',
     cancelLabel: 'متابعة التعديل',
   },
-}
-
-interface BeforeRemoveEvent {
-  preventDefault: () => void
-  data?: {
-    action?: unknown
-  }
-}
-
-interface GuardNavigation {
-  addListener?: (
-    event: 'beforeRemove',
-    listener: (e: BeforeRemoveEvent) => void
-  ) => (() => void) | void
-  dispatch?: (action: unknown) => void
 }
 
 export interface UseWizardExitGuardOptions {
@@ -102,15 +87,15 @@ export function useWizardExitGuard({
   onPrevStep,
   onExit,
 }: UseWizardExitGuardOptions): UseWizardExitGuardResult {
-  const navigation = useNavigation() as unknown as GuardNavigation | null
-
   const shouldGuard =
     !disabled && !isSubmitting && !isPublished && (isEditMode ? isDirty : hasData)
 
   const bypassRef = useRef(false)
   const isPromptOpenRef = useRef(false)
+  const disablePreventionRef = useRef<() => void>(() => {})
 
   const performDefaultExit = useCallback(() => {
+    disablePreventionRef.current()
     if (onExit) {
       onExit()
     } else {
@@ -133,6 +118,7 @@ export function useWizardExitGuard({
         onConfirm: () => {
           isPromptOpenRef.current = false
           bypassRef.current = true
+          disablePreventionRef.current()
           confirmExitAction()
         },
         onCancel: () => {
@@ -185,38 +171,25 @@ export function useWizardExitGuard({
   }
 
   // Intercept navigation removal (iOS edge-swipe, programmatic pop, tab switch)
-  useEffect(() => {
-    if (!navigation || typeof navigation.addListener !== 'function') {
-      return undefined
-    }
-
-    const unsubscribe = navigation.addListener('beforeRemove', (e: BeforeRemoveEvent) => {
+  const disablePrevention = usePreventRemove(
+    shouldGuard && !bypassRef.current,
+    ({ repeat }) => {
       const latest = stateRef.current
       if (bypassRef.current || !latest.shouldGuard) {
+        repeat()
         return
       }
-
-      e.preventDefault()
 
       if (isPromptOpenRef.current) {
         return
       }
 
       latest.openExitPrompt(() => {
-        if (e.data?.action && typeof navigation?.dispatch === 'function') {
-          navigation.dispatch(e.data.action)
-        } else {
-          latest.performDefaultExit()
-        }
+        repeat()
       })
-    })
-
-    return () => {
-      if (typeof unsubscribe === 'function') {
-        unsubscribe()
-      }
     }
-  }, [navigation])
+  )
+  disablePreventionRef.current = disablePrevention
 
   // Register Android hardware back handler only while wizard screen is focused
   const focusEffect = typeof useFocusEffect === 'function' ? useFocusEffect : useEffect

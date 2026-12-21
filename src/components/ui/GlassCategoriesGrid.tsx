@@ -9,7 +9,7 @@ import {
   ViewStyle,
   type ImageSourcePropType,
 } from 'react-native'
-import { Image } from 'expo-image'
+import { Image, type ImageSource } from 'expo-image'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { GestureDetector, Gesture } from 'react-native-gesture-handler'
 import Animated, {
@@ -148,7 +148,7 @@ export function GlassCategoriesGrid({
       return (
         <Image
           testID={`category-tile-image-${item.id}`}
-          source={item.icon as ImageSourcePropType}
+          source={item.icon as ImageSource}
           style={s.catIconImage}
           contentFit="contain"
           cachePolicy="memory-disk"

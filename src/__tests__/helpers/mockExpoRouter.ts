@@ -43,6 +43,7 @@ export function createExpoRouterMock(overrides: Record<string, unknown> = {}): E
     useLocalSearchParams: jest.fn(() => ({})),
     useSegments: jest.fn(() => []),
     useNavigation: jest.fn(() => navigation),
+    usePreventRemove: jest.fn(() => jest.fn()),
     useFocusEffect: jest.fn(),
     useIsFocused: jest.fn(() => true),
     Link: jest.fn(() => null),

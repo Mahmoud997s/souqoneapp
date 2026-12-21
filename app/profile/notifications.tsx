@@ -11,7 +11,7 @@ import Animated, {
   useReducedMotion,
   Easing
 } from 'react-native-reanimated'
-import { Swipeable } from 'react-native-gesture-handler'
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable'
 import * as Haptics from 'expo-haptics'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { AppHeader } from '../../src/components/ui/AppHeader'
@@ -204,7 +204,7 @@ const NotificationCard = React.memo(({
 
   return (
     <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(180)}>
-      <Swipeable
+      <ReanimatedSwipeable
         renderRightActions={renderRightActions}
         overshootRight={false}
         friction={2}
@@ -258,7 +258,7 @@ const NotificationCard = React.memo(({
             </View>
           </TouchableOpacity>
         </View>
-      </Swipeable>
+      </ReanimatedSwipeable>
     </Animated.View>
   )
 }, (prev, next) =>

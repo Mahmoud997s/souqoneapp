@@ -321,7 +321,7 @@ export default function NewEquipmentListingScreen() {
     return (
       <View style={s.successRoot}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
         <PublishSuccessView
           title={publishSuccess.isEdit ? 'تم حفظ تعديلات المعدة بنجاح!' : 'تم نشر معدتك بنجاح!'}
           subtitle={
@@ -392,7 +392,7 @@ export default function NewEquipmentListingScreen() {
     >
       <View style={[s.root, { paddingBottom: insets.bottom }]}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <StatusBar barStyle="dark-content" />
 
         <GlassNavBar
           title={formData.editMode ? 'تعديل إعلان معدة' : 'إضافة معدة'}

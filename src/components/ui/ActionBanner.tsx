@@ -1,6 +1,6 @@
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, Platform, StyleProp, ImageSourcePropType } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, Platform, StyleProp, type ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg';
 import { Colors } from '../../constants/colors';
@@ -59,7 +59,7 @@ export function ActionBanner({
         {iconImage ? (
           <View style={styles.imageContainer} testID="action-banner-image-container">
             <Image
-              source={iconImage}
+              source={iconImage as ImageSource}
               style={styles.category3dImage}
               contentFit="contain"
               testID="action-banner-icon-image"

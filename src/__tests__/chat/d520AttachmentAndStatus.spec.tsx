@@ -54,7 +54,7 @@ describe('D-522 AttachmentCard: download then system share sheet, Arabic error, 
 
   it('downloads the file to cache and opens the share sheet with the local file once', async () => {
     mockDownload.mockResolvedValue({ uri: 'file:///cache/chat-attachments/1-contract.pdf' })
-    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction' })
+    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction', activityType: undefined })
     const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
 
     const { getByTestId } = await render(
@@ -75,7 +75,7 @@ describe('D-522 AttachmentCard: download then system share sheet, Arabic error, 
 
   it('shows an Arabic error toast and never opens Safari when the download fails', async () => {
     mockDownload.mockRejectedValue(new Error('UnableToDownload: 401'))
-    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction' })
+    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction', activityType: undefined })
     const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
 
     const { getByTestId } = await render(
@@ -94,7 +94,7 @@ describe('D-522 AttachmentCard: download then system share sheet, Arabic error, 
   it('ignores a second tap while the file is downloading (busy state)', async () => {
     let resolveDownload!: (v: { uri: string }) => void
     mockDownload.mockReturnValue(new Promise((resolve) => { resolveDownload = resolve }))
-    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction' })
+    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'dismissedAction', activityType: undefined })
 
     const { getByTestId, queryByTestId } = await render(
       <AttachmentCard fileName="guide.pdf" fileType="application/pdf" url={URL_OK} isOwn={false} />

@@ -174,7 +174,7 @@ describe('D-440: GlassButtonBar ref and WizardKeyboardScrollView keepVisibleRef 
   })
 
   it('GlassButtonBar forwards its ref to the outer view without changing its testID or style', async () => {
-    const ref = React.createRef<View>()
+    const ref = React.createRef<React.ComponentRef<typeof View>>()
     const screen = await render(
       <GlassButtonBar ref={ref} testID="bar">
         <View />

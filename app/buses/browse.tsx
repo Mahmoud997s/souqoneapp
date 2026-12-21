@@ -514,7 +514,9 @@ export default function BusesBrowseScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isLoading && listings.length > 0}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch()
+            }}
             colors={[Colors.primary]}
           />
         }

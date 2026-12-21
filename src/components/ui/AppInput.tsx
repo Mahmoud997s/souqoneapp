@@ -58,7 +58,7 @@ export function normalizeDigits(value: string): string {
 
 const NUMERIC_KEYBOARD_TYPES = ['numeric', 'phone-pad', 'number-pad', 'decimal-pad']
 
-export const AppInput = forwardRef<TextInput, AppInputProps>(
+export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInputProps>(
   (
     {
       label,
@@ -81,10 +81,10 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
   ) => {
     const [focused, setFocused] = useState(false)
     const focusedRef = useRef(false)
-    const innerInputRef = useRef<TextInput | null>(null)
+    const innerInputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null)
     const wizardScroll = useWizardKeyboardScroll()
     const setMergedRef = useCallback(
-      (node: TextInput | null) => {
+      (node: React.ComponentRef<typeof TextInput> | null) => {
         innerInputRef.current = node
         if (typeof ref === 'function') {
           ref(node)

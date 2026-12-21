@@ -354,7 +354,7 @@ export default function AdminBannedTermsScreen() {
                   <Text style={s.pageBtnText}>التالي</Text>
                 </TouchableOpacity>
               </View>
-            ) : null
+            ) : undefined
           }
         />
       )}
