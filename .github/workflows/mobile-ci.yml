@@ -37,6 +37,9 @@ jobs:
       - name: Dependency audit (high + critical)
         run: npx audit-ci@8.1.0 --config audit-ci.jsonc
 
+      - name: Runtime fingerprint
+        run: node .github/scripts/runtime-fingerprint.js
+
       - name: Type check (TypeScript)
         run: npx tsc --noEmit
 
