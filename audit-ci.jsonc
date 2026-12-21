@@ -2,5 +2,84 @@
   "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
   "high": true,
   "skip-dev": true,
-  "report-type": "important"
+  "report-type": "important",
+  "allowlist": [
+    {
+      "GHSA-rwwr-mcmf-whxp|expo-splash-screen>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/cli>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/cli>@expo/config>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/cli>@expo/inline-modules>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/cli>@expo/metro-config>@expo/config>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/cli>@expo/prebuild-config>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/cli>@expo/prebuild-config>@expo/config>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/config>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/local-build-cache-provider>@expo/config>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    },
+    {
+      "GHSA-rwwr-mcmf-whxp|expo>@expo/metro-config>@expo/config>@expo/config-plugins>xcode>simple-plist>plist": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "Bug is in plist's binary parser, added in plist 5.0.0; our tree has plist 3.1.1 (XML parser only). Reached only through xcode during prebuild, not in the app bundle. No Expo release drops it yet (@expo/config-plugins 58.0.14 and 59.0.3 still need xcode 4). Review by expiry or on the next Expo SDK."
+      }
+    }
+  ]
 }
