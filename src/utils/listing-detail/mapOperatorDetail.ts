@@ -240,6 +240,7 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
     seller,
     location,
     whatsappEnabled: Boolean(raw.whatsappEnabled),
+    isAvailableForWork: raw.isAvailableForWork,
     viewCount: typeof raw.viewCount === 'number' && !isNaN(raw.viewCount) ? raw.viewCount : 0,
     postedAtLabel,
     status: raw.status || 'ACTIVE',

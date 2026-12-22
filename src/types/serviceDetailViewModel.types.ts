@@ -1,3 +1,4 @@
+import type { ListingStatus } from '../utils/listing-detail/listingStatus'
 import type { LocationView } from './listingDetail.types'
 
 export interface ServicePriceViewModel {
@@ -39,7 +40,7 @@ export interface ServiceSellerViewModel {
 export interface ServiceDetailViewModel {
   id: string
   version: number
-  status: string
+  status: ListingStatus
   title: string
   serviceType: string
   serviceTypeLabel: string

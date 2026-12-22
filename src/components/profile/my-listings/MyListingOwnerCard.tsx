@@ -10,7 +10,7 @@ import { PartCard } from '../../parts/PartCard'
 import { ServiceCard } from '../../services/ServiceCard'
 import { OperatorCard } from '../../cards/OperatorCard'
 
-const STATUS_CHANGE_ENTITIES: readonly MyListingEntityType[] = ['car', 'bus', 'equipment']
+const STATUS_CHANGE_ENTITIES: readonly MyListingEntityType[] = ['car', 'bus', 'equipment', 'part', 'service', 'operator']
 
 export interface MyListingOwnerCardProps {
   item: MyListingItem
@@ -63,11 +63,15 @@ export function MyListingOwnerCard({
     />
   )
 
+  // normalizeAndMerge maps every card section; a row without a mapped card draws nothing.
+  const mapped = item.mapped
+  if (!mapped) return null
+
   switch (item.entityType) {
     case 'car':
       return (
         <CarCard
-          item={item.mapped as any}
+          item={mapped}
           onPress={() => onView(item)}
           fullWidth={fullWidth}
           imageHeight={imageHeight}
@@ -79,7 +83,7 @@ export function MyListingOwnerCard({
     case 'bus':
       return (
         <BusCard
-          item={item.mapped as any}
+          item={mapped}
           onPress={() => onView(item)}
           fullWidth={fullWidth}
           imageHeight={imageHeight}
@@ -91,7 +95,7 @@ export function MyListingOwnerCard({
     case 'equipment':
       return (
         <EquipCard
-          item={item.mapped as any}
+          item={mapped}
           onPress={() => onView(item)}
           fullWidth={fullWidth}
           imageHeight={imageHeight}
@@ -103,7 +107,7 @@ export function MyListingOwnerCard({
     case 'part':
       return (
         <PartCard
-          item={item.mapped as any}
+          item={mapped}
           onPress={() => onView(item)}
           fullWidth={fullWidth}
           imageHeight={imageHeight}
@@ -115,7 +119,7 @@ export function MyListingOwnerCard({
     case 'service':
       return (
         <ServiceCard
-          item={item.mapped as any}
+          item={mapped}
           onPress={() => onView(item)}
           fullWidth={fullWidth}
           imageHeight={imageHeight}
@@ -127,7 +131,7 @@ export function MyListingOwnerCard({
     case 'operator':
       return (
         <OperatorCard
-          item={item.mapped as any}
+          item={mapped}
           onPress={() => onView(item)}
           fullWidth={fullWidth}
           compactBody={compactBody}

@@ -194,6 +194,7 @@ describe('P1-01 Operator Equipment Types Standardization (D-318)', () => {
       status: 'ACTIVE',
       isPriceNegotiable: true,
       whatsappEnabled: false,
+      isAvailableForWork: true,
       viewCount: 10,
       userId: 'user-1',
       user: { id: 'user-1', username: 'op1', createdAt: '2025-01-01T00:00:00Z' },

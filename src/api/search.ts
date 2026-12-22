@@ -17,6 +17,8 @@ export interface SearchParams {
   condition?: string
   make?: string
   dealType?: string
+  /** Operators index only. */
+  availableNow?: boolean
   sortBy?: SortBy
   page?: number
   limit?: number

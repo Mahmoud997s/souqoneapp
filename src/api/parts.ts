@@ -18,5 +18,8 @@ export const partsApi = {
   create:  (data: PartMutationPayload) => apiClient.post<Part>('/parts', data),
   update:  (id: string, data: PartMutationPayload) => apiClient.patch<Part>(`/parts/${id}`, data),
   remove:  (id: string) => apiClient.delete(`/parts/${id}`),
+  archive: (id: string, version: number) => apiClient.post<Part>(`/parts/${id}/archive`, { version }),
+  restore: (id: string, version: number) => apiClient.post<Part>(`/parts/${id}/restore`, { version }),
+  markSold: (id: string, version: number) => apiClient.post<Part>(`/parts/${id}/mark-sold`, { version }),
 }
 

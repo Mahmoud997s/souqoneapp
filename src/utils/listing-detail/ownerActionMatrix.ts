@@ -2,12 +2,11 @@ import type {
   OwnerAction,
   OwnerActionId,
 } from '../../components/listing-detail/OwnerManageBar'
-import type { BaseDetailViewModel } from '../../types/listingDetail.types'
+import type { ListingStatus } from './listingStatus'
 import type { DealType } from '../../constants/options/dealType'
 import type { CarListingStatusAction } from '../../hooks/listing-detail/useChangeCarListingStatus'
 
-export type { OwnerAction, OwnerActionId }
-export type ListingStatus = BaseDetailViewModel['status']
+export type { OwnerAction, OwnerActionId, ListingStatus }
 
 const GENERIC_STATUS_CONFIRM = 'هل أنت متأكد من تغيير حالة الإعلان؟'
 const GENERIC_CONFIRM_TITLE = 'تأكيد الإجراء'
@@ -192,7 +191,7 @@ export function buildBusOwnerActions(
     }
   } else if (status === 'ARCHIVED') {
     actions.push({ ...RESTORE_ARCHIVED_ACTION })
-  } else if (status === 'RENTED') {
+  } else if (status === 'RENTED' && dealType === 'RENTAL') {
     actions.push({
       id: 'restore',
       label: 'إعادة إتاحة للإيجار',
@@ -237,7 +236,7 @@ export function buildEquipmentOwnerActions(
       })
       actions.push({ ...PAUSE_ACTION })
     } else if (dealType === 'WANTED') {
-      actions.push({ ...ARCHIVE_ACTION })
+      actions.push({ ...STOP_SEARCH_ACTION })
     } else if (dealType === 'SALE') {
       actions.push({ ...MARK_SOLD_ACTION })
       actions.push({ ...ARCHIVE_ACTION })
@@ -249,7 +248,7 @@ export function buildEquipmentOwnerActions(
     }
   } else if (status === 'ARCHIVED') {
     actions.push({ ...RESTORE_ARCHIVED_ACTION })
-  } else if (status === 'RENTED') {
+  } else if (status === 'RENTED' && dealType === 'RENTAL') {
     actions.push({
       id: 'restore',
       label: 'إعادة إتاحة للإيجار',
@@ -262,6 +261,54 @@ export function buildEquipmentOwnerActions(
     })
   } else if (status === 'DRAFT') {
     actions.push({ ...SUBMIT_DRAFT_ACTION })
+  }
+
+  actions.push({ ...DELETE_ACTION })
+
+  return actions
+}
+
+/** Parts deal types are SALE and WANTED; SOLD is final and the server refuses edits to SOLD or SUSPENDED parts. */
+export function buildPartOwnerActions(
+  status: ListingStatus,
+  dealType?: DealType
+): OwnerAction[] {
+  const actions: OwnerAction[] = []
+
+  if (status !== 'SOLD' && status !== 'SUSPENDED') {
+    actions.push({ ...EDIT_ACTION })
+  }
+
+  if (status === 'ACTIVE') {
+    if (dealType === 'WANTED') {
+      actions.push({ ...STOP_SEARCH_ACTION })
+    } else if (dealType === 'SALE') {
+      actions.push({ ...MARK_SOLD_ACTION })
+      actions.push({ ...ARCHIVE_ACTION })
+    } else {
+      actions.push({ ...ARCHIVE_ACTION })
+    }
+  } else if (status === 'ARCHIVED') {
+    actions.push({ ...RESTORE_ARCHIVED_ACTION })
+  }
+
+  actions.push({ ...DELETE_ACTION })
+
+  return actions
+}
+
+/** Services have no deal type: the owner archives an active service and republishes an archived one. */
+export function buildServiceOwnerActions(status: ListingStatus): OwnerAction[] {
+  const actions: OwnerAction[] = [{ ...EDIT_ACTION }]
+
+  if (status === 'ACTIVE') {
+    actions.push({ ...ARCHIVE_ACTION })
+  } else if (status === 'ARCHIVED') {
+    actions.push({
+      ...RESTORE_ARCHIVED_ACTION,
+      label: 'إعادة نشر',
+      confirmMessage: 'هل أنت متأكد من إعادة نشر هذه الخدمة؟',
+    })
   }
 
   actions.push({ ...DELETE_ACTION })

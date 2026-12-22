@@ -73,5 +73,7 @@ export interface OperatorFilterState {
   dailyRateMin?: number;
   dailyRateMax?: number;
   isPriceNegotiable?: boolean;
+  /** Only operators whose owner switched "available for work" on. */
+  availableNow?: boolean;
   sortBy?: string;
 }

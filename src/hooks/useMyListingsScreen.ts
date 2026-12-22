@@ -2,51 +2,32 @@ import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useListingNavigation } from '../navigation/useListingNavigation'
 import { useAllMyListings } from './useAllMyListings'
-import {
-  useMyListingOwnerActions,
-  MY_LISTING_ENTITY_QUERY_KEYS,
-} from './useMyListingOwnerActions'
+import { useMyListingOwnerActions } from './useMyListingOwnerActions'
 import { resolveOwnerActionSuccessToastTitle } from '../utils/listing-detail/ownerActionToast'
 import { toastService, type ActionSheetOption } from '../store/toastStore'
 import { useAuthStore } from '../store/authStore'
 import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
-import { listingsApi } from '../api/listings'
-import { busesApi } from '../api/buses'
-import { equipmentApi } from '../api/equipment'
 import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
 import { MY_LISTINGS_SECTIONS_CONFIG } from '../components/profile/my-listings/sections.config'
 import { GroupedSectionData } from '../components/profile/my-listings/MyListingsAllView'
 import type { OwnerAction } from '../components/listing-detail/OwnerManageBar'
-import type { DealType } from '../constants/options/dealType'
+import { parseListingStatus } from '../utils/listing-detail/listingStatus'
 import {
-  buildCarOwnerActions,
-  buildBusOwnerActions,
-  buildEquipmentOwnerActions,
-  CAR_STATUS_ACTION,
-  OWNER_STATUS_TARGET,
-  type ListingStatus,
-} from '../utils/listing-detail/ownerActionMatrix'
-import { invalidateBusListingQueries } from '../utils/listing-detail/busQueryKeys'
-import { invalidateEquipmentListingQueries } from '../utils/listing-detail/equipmentQueryKeys'
-import { showErrorDialog } from '../utils/showErrorDialog'
-import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
-import { isSectionDealType } from '../constants/options/dealType'
-import { getApiErrorStatus, hasApiFieldError, hasApiResponse } from '../utils/apiError'
+  buildSectionOwnerActions,
+  isOwnerStatusSection,
+  sendOwnerStatusCommand,
+  type OwnerStatusSection,
+} from '../utils/listing-status/ownerStatusCommands'
+import { getOwnerStatusErrorMessage, showOwnerStatusError } from '../utils/listing-status/ownerStatusErrors'
+import { setOperatorAvailability } from '../utils/listing-detail/operatorAvailability'
+import { readObjectField } from '../utils/readObjectField'
+import {
+  OPERATOR_AVAILABLE_SUB_FILTER,
+  OPERATOR_UNAVAILABLE_SUB_FILTER,
+  operatorAvailabilityLabel,
+} from '../constants/operators'
 
 const STATUS_OPTION_CONFIRM_DELAY_MS = 400
-
-const ENTITY_QUERY_KEYS = MY_LISTING_ENTITY_QUERY_KEYS
-
-interface RawListingTypeHolder {
-  dealType?: string
-}
-
-function asRawListingTypeHolder(raw: unknown): RawListingTypeHolder {
-  if (raw && typeof raw === 'object') {
-    return raw as RawListingTypeHolder
-  }
-  return {}
-}
 
 export function useMyListingsScreen() {
   const { openListing, editListing } = useListingNavigation()
@@ -81,14 +62,11 @@ export function useMyListingsScreen() {
   } = useAllMyListings(activeCategory)
 
   const filteredData = useMemo(() => {
+    const categoryEntityType = MY_LISTINGS_SECTIONS_CONFIG.find((config) => config.categoryId === activeCategory)?.entityType
     return items.filter((item) => {
       // 1. Check Category Match
-      if (activeCategory !== 'all') {
-        if (activeCategory === 'cars' && item.entityType !== 'car') return false
-        if (activeCategory === 'buses' && item.entityType !== 'bus') return false
-        if (activeCategory === 'equipment' && item.entityType !== 'equipment') return false
-        if (activeCategory === 'parts' && item.entityType !== 'part') return false
-        if (activeCategory === 'services' && item.entityType !== 'service') return false
+      if (activeCategory !== 'all' && categoryEntityType !== item.entityType) {
+        return false
       }
 
       // 2. Check SubFilter Match
@@ -109,6 +87,15 @@ export function useMyListingsScreen() {
       
       if (activeSubFilter === 'ARCHIVED') {
         return item.rawStatus === 'ARCHIVED'
+      }
+
+      if (activeSubFilter === OPERATOR_AVAILABLE_SUB_FILTER || activeSubFilter === OPERATOR_UNAVAILABLE_SUB_FILTER) {
+        const isAvailableForWork = readObjectField(item.raw, 'isAvailableForWork')
+        return (
+          item.entityType === 'operator' &&
+          typeof isAvailableForWork === 'boolean' &&
+          isAvailableForWork === (activeSubFilter === OPERATOR_AVAILABLE_SUB_FILTER)
+        )
       }
 
       // Entity-specific granular subfilters (exact match per section; never shadow busType/equipmentType with dealType)
@@ -188,7 +175,7 @@ export function useMyListingsScreen() {
 
   const handleEdit = (item: MyListingItem) => {
     if (
-      (item.entityType === 'car' || item.entityType === 'bus') &&
+      (item.entityType === 'car' || item.entityType === 'bus' || item.entityType === 'part') &&
       (item.rawStatus === 'SOLD' || item.rawStatus === 'SUSPENDED')
     ) {
       toastService.show({
@@ -213,13 +200,11 @@ export function useMyListingsScreen() {
       equipment: 0,
       parts: 0,
       services: 0,
+      operators: 0,
     }
     for (const item of items) {
-      if (item.entityType === 'car') counts.cars += 1
-      else if (item.entityType === 'bus') counts.buses += 1
-      else if (item.entityType === 'equipment') counts.equipment += 1
-      else if (item.entityType === 'part') counts.parts += 1
-      else if (item.entityType === 'service') counts.services += 1
+      const category = MY_LISTINGS_SECTIONS_CONFIG.find((config) => config.entityType === item.entityType)?.categoryId
+      if (category) counts[category] += 1
     }
     return counts
   }, [items])
@@ -232,43 +217,59 @@ export function useMyListingsScreen() {
     })).filter((section) => section.items.length > 0)
   }, [activeCategory, filteredData])
 
-  const handleStatusChange = (item: MyListingItem) => {
-    const raw = asRawListingTypeHolder(item.raw)
-    const status = (item.rawStatus || 'ACTIVE') as ListingStatus
-    let allActions: OwnerAction[] = []
-
-    if (item.entityType === 'car') {
-      if (isSectionDealType('cars', raw.dealType)) {
-        allActions = buildCarOwnerActions(status, raw.dealType)
-      }
-    } else if (item.entityType === 'bus') {
-      if (isSectionDealType('buses', raw.dealType)) {
-        allActions = buildBusOwnerActions(status, raw.dealType)
-      }
-    } else if (item.entityType === 'equipment') {
-      const eqType = isSectionDealType('equipment', raw.dealType) ? raw.dealType : undefined
-      allActions = buildEquipmentOwnerActions(status, eqType)
-    }
-
-    const statusActions = allActions.filter(
-      (action) => action.id !== 'edit' && action.id !== 'delete'
-    )
-
-    if (statusActions.length === 0) {
+  const showStatusSheet = (options: ActionSheetOption[]) => {
+    if (options.length === 0) {
       toastService.show({ kind: 'warning', title: 'لا يوجد إجراءات متاحة لهذه الحالة' })
       return
     }
-
-    const options: ActionSheetOption[] = statusActions.map((action) => ({
-      text: action.label,
-      icon: action.icon,
-      onPress: () => confirmStatusChange(item, action),
-    }))
-
     toastService.showActionSheet({ title: 'تغيير الحالة', options })
   }
 
-  const confirmStatusChange = (item: MyListingItem, action: OwnerAction) => {
+  const handleStatusChange = (item: MyListingItem) => {
+    if (item.entityType === 'operator') {
+      const isAvailableForWork = readObjectField(item.raw, 'isAvailableForWork')
+      if (typeof isAvailableForWork !== 'boolean') {
+        showStatusSheet([])
+        return
+      }
+      showStatusSheet([
+        {
+          text: operatorAvailabilityLabel(!isAvailableForWork),
+          icon: isAvailableForWork ? 'pause-circle-outline' : 'checkmark-circle-outline',
+          onPress: () => {
+            void switchOperatorAvailability(item.id, !isAvailableForWork)
+          },
+        },
+      ])
+      return
+    }
+
+    if (!isOwnerStatusSection(item.entityType)) return
+    const section = item.entityType
+    const statusActions = buildSectionOwnerActions(
+      section,
+      parseListingStatus(item.rawStatus),
+      readObjectField(item.raw, 'dealType'),
+    ).filter((action) => action.id !== 'edit' && action.id !== 'delete')
+
+    showStatusSheet(
+      statusActions.map((action) => ({
+        text: action.label,
+        icon: action.icon,
+        onPress: () => confirmStatusChange(item, section, action),
+      }))
+    )
+  }
+
+  const switchOperatorAvailability = async (id: string, isAvailableForWork: boolean) => {
+    try {
+      await setOperatorAvailability(queryClient, id, isAvailableForWork)
+    } catch (err: unknown) {
+      toastService.show({ kind: 'error', title: getOwnerStatusErrorMessage(err) })
+    }
+  }
+
+  const confirmStatusChange = (item: MyListingItem, section: OwnerStatusSection, action: OwnerAction) => {
     if (!isMountedRef.current || isChangingStatus.current) return
 
     if (action.id === 'restore' || action.id === 'submit') {
@@ -278,11 +279,6 @@ export function useMyListingsScreen() {
         return
       }
     }
-
-    const confirmTitle = action.confirmTitle || 'تأكيد الإجراء'
-    const confirmMessage =
-      action.confirmMessage || 'هل أنت متأكد من تغيير حالة الإعلان؟'
-    const confirmLabel = action.confirmLabel || 'تأكيد'
 
     if (statusTimeoutRef.current) {
       clearTimeout(statusTimeoutRef.current)
@@ -294,80 +290,35 @@ export function useMyListingsScreen() {
       statusTimeoutRef.current = null
       if (!isMountedRef.current) return
       toastService.confirm({
-        title: confirmTitle,
-        message: confirmMessage,
+        title: action.confirmTitle || 'تأكيد الإجراء',
+        message: action.confirmMessage || 'هل أنت متأكد من تغيير حالة الإعلان؟',
         intent: action.tone === 'danger' ? 'danger' : 'primary',
-        confirmLabel,
+        confirmLabel: action.confirmLabel || 'تأكيد',
         cancelLabel: 'إلغاء',
         onConfirm: async () => {
           if (isChangingStatus.current) return
           isChangingStatus.current = true
           try {
-            const version = item.version || 1
-            if (item.entityType === 'car') {
-              const carAction = CAR_STATUS_ACTION[action.id]
-              if (!carAction) return
-              await listingsApi.updateStatus(item.id, carAction, version)
-            } else if (item.entityType === 'bus') {
-              const targetStatus = OWNER_STATUS_TARGET[action.id]
-              if (!targetStatus) return
-              await busesApi.update(item.id, { version, status: targetStatus })
-              await invalidateBusListingQueries(queryClient, item.id)
-            } else if (item.entityType === 'equipment') {
-              const targetStatus = OWNER_STATUS_TARGET[action.id]
-              if (!targetStatus) return
-              await equipmentApi.update(item.id, { version, status: targetStatus })
-              await invalidateEquipmentListingQueries(queryClient, item.id)
-            } else {
-              return
-            }
-
-            // Immediately refetch all queries to update the UI
+            await sendOwnerStatusCommand(queryClient, {
+              section,
+              id: item.id,
+              version: item.version || 1,
+              actionId: action.id,
+            })
             await refetch()
-
             toastService.show({
               kind: 'success',
               title: resolveOwnerActionSuccessToastTitle(action.id),
             })
           } catch (err: unknown) {
-            const hasResponse = hasApiResponse(err)
-            const status = getApiErrorStatus(err)
-            if (!hasResponse) {
-              showErrorDialog(
-                err,
-                'تعذر الاتصال بالخادم، يرجى التحقق من اتصال الإنترنت.',
-                'خطأ في الاتصال'
-              )
-            } else if (status === 403) {
-              toastService.show({
-                kind: 'error',
-                title: 'لا يمكن استعادة إعلان تم بيعه بالفعل',
-              })
-            } else if (status === 409) {
-              toastService.show({
-                kind: 'error',
-                title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
-              })
-              handleRefresh()
-            } else if (hasApiFieldError(err, 'images', 'REQUIRED')) {
-              toastService.confirm({
-                title: 'لا يمكن نشر الإعلان',
-                message: 'أضف صورة واحدة على الأقل قبل نشر الإعلان',
-                intent: 'primary',
-                confirmLabel: 'تعديل الإعلان',
-                cancelLabel: 'إلغاء',
-                onConfirm: () => {
-                  void editListing(item.entityType, item.id, undefined, 'images')
-                },
-              })
-            } else if (status === 429) {
-              toastService.show({
-                kind: 'error',
-                title: getPublishRateLimitErrorMessage(err),
-              })
-            } else {
-              showErrorDialog(err, 'حدث خطأ أثناء تغيير الحالة')
-            }
+            showOwnerStatusError(err, {
+              onAddImages: () => {
+                void editListing(item.entityType, item.id, undefined, 'images')
+              },
+              onStaleVersion: () => {
+                void handleRefresh()
+              },
+            })
           } finally {
             isChangingStatus.current = false
           }

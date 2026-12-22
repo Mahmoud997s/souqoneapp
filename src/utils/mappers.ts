@@ -4,6 +4,8 @@ import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '.
 import { PRICE_ON_REQUEST, parsePriceAmount } from './numberFormat'
 import { extractListingOwnerId } from './isOwnListing'
 import { formatListingPrice, type FormattedListingPrice } from './listingPrice'
+import type { OperatorCardSource } from '../types/equipment.types'
+import { readObjectField } from './readObjectField'
 
 function toCardPriceFields(
   formatted: FormattedListingPrice,
@@ -400,12 +402,23 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
 }
 
 // ── Operators ────────────────────────────────────────────────────────────────
-export function mapOperatorToCard(item: any): UnifiedCardItem {
+/** A rate as the price formatter takes it: a number, a numeric string, or nothing. */
+function rateInput(value: unknown): number | string | undefined {
+  return typeof value === 'number' || typeof value === 'string' ? value : undefined
+}
+
+/** The row's time as an ISO string; search hits send epoch milliseconds. */
+function isoTime(value: unknown): string | undefined {
+  if (typeof value === 'string') return value
+  return typeof value === 'number' && Number.isFinite(value) ? new Date(value).toISOString() : undefined
+}
+
+export function mapOperatorToCard(item: OperatorCardSource): UnifiedCardItem {
   const { price, priceText, priceLabel } = toCardPriceFields(
     formatListingPrice({
-      dailyRate: item.dailyRate,
-      hourlyRate: item.hourlyRate,
-      currency: item.currency,
+      dailyRate: rateInput(item.dailyRate),
+      hourlyRate: rateInput(item.hourlyRate),
+      currency: typeof item.currency === 'string' ? item.currency : undefined,
       isOperator: true,
     }),
     false,
@@ -413,15 +426,15 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
 
   return {
     id: item.id,
-    title: item.title ?? '',
+    title: typeof item.title === 'string' ? item.title : '',
     price,
     priceText,
     priceLabel,
-    isPriceNegotiable: Boolean(item.isPriceNegotiable ?? item.raw?.isPriceNegotiable),
-    currency: item.currency ?? 'ر.ع',
+    isPriceNegotiable: Boolean(item.isPriceNegotiable ?? readObjectField(item.raw, 'isPriceNegotiable')),
+    currency: typeof item.currency === 'string' ? item.currency : 'ر.ع',
     governorate: formatLocation(item),
     images: extractImages(item.images),
-    isPremium: item.isPremium ?? false,
+    isPremium: item.isPremium === true,
     ...resolveSellerFields(item),
     contactEntityType: 'OPERATOR_LISTING',
     category: 'operators',
@@ -437,10 +450,11 @@ export function mapOperatorToCard(item: any): UnifiedCardItem {
       : undefined,
     certificationCount: Array.isArray(item.certifications) ? item.certifications.length : undefined,
     profileImageUrl: typeof item.profileImageUrl === 'string' && item.profileImageUrl ? item.profileImageUrl : undefined,
-    isOnline: (item.isOnline ?? item.user?.isOnline) === true,
+    isOnline: (item.isOnline ?? readObjectField(item.user, 'isOnline')) === true,
+    isAvailableForWork: typeof item.isAvailableForWork === 'boolean' ? item.isAvailableForWork : undefined,
     averageRating: finiteNumber(item.averageRating),
     reviewCount: finiteNumber(item.reviewCount),
-    createdAt: item.createdAt,
+    createdAt: isoTime(item.createdAt),
     raw: item,
   }
 }

@@ -53,3 +53,17 @@ export function hasApiFieldError(err: unknown, field: string, code: string): boo
   if (getApiErrorStatus(err) !== 400) return false
   return getApiFieldErrors(err).some((e) => e.field === field && e.code === code)
 }
+
+/** The machine code of an error response (`data.code`, or `data.message.code` for nested bodies). */
+export function getApiErrorCode(err: unknown): string | undefined {
+  const response = readResponse(err)
+  if (!response || !('data' in response)) return undefined
+  const data = response.data
+  if (!data || typeof data !== 'object') return undefined
+  if ('code' in data && typeof data.code === 'string') return data.code
+  if ('message' in data && data.message && typeof data.message === 'object') {
+    const nested = data.message
+    if ('code' in nested && typeof nested.code === 'string') return nested.code
+  }
+  return undefined
+}

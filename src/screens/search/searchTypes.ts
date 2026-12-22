@@ -43,6 +43,8 @@ export interface SearchTypeConfig {
   /** Mirrors backend FILTER_SUPPORT for this index. */
   supportsCondition: boolean
   supportsDealType: boolean
+  /** Operators only: the owner's "available for work" switch. */
+  supportsAvailableNow: boolean
   renderCard: (props: SearchCardRenderProps) => React.ReactElement
   detailRoute: (id: string) => Href
 }
@@ -60,6 +62,7 @@ export const SEARCH_TYPES = {
     mapHit: mapListingToCard,
     supportsCondition: true,
     supportsDealType: true,
+    supportsAvailableNow: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(CarCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/cars/${id}`,
@@ -72,6 +75,7 @@ export const SEARCH_TYPES = {
     mapHit: mapPartToCard,
     supportsCondition: true,
     supportsDealType: false,
+    supportsAvailableNow: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(PartCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/parts/${id}`,
@@ -84,6 +88,7 @@ export const SEARCH_TYPES = {
     mapHit: mapBusToCard,
     supportsCondition: false,
     supportsDealType: false,
+    supportsAvailableNow: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(BusCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/buses/${id}`,
@@ -96,6 +101,7 @@ export const SEARCH_TYPES = {
     mapHit: mapEquipmentToCard,
     supportsCondition: true,
     supportsDealType: true,
+    supportsAvailableNow: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(EquipCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/equipment/${id}`,
@@ -108,6 +114,7 @@ export const SEARCH_TYPES = {
     mapHit: mapServiceToCard,
     supportsCondition: false,
     supportsDealType: false,
+    supportsAvailableNow: false,
     renderCard: ({ item, onPress, hideSeller }) =>
       React.createElement(ServiceCard, { item, onPress, fullWidth: true, hideSeller }),
     detailRoute: (id) => `/services/${id}`,
@@ -120,6 +127,7 @@ export const SEARCH_TYPES = {
     mapHit: mapOperatorToCard,
     supportsCondition: false,
     supportsDealType: false,
+    supportsAvailableNow: true,
     renderCard: ({ item, onPress }) =>
       React.createElement(OperatorCard, { item, onPress, fullWidth: true }),
     detailRoute: (id) => `/equipment/operators/${id}`,
@@ -143,13 +151,22 @@ export function entityTypeForTab(tabId: SearchTabId): SearchEntityType | undefin
   return SEARCH_ENTITY_TYPES.find((type) => SEARCH_TYPES[type].tabId === tabId)
 }
 
-/** True when the given tab supports the filter (mirrors backend FILTER_SUPPORT; «الكل» supports both). */
-export function supportsSearchFilter(tabId: SearchTabId, filter: 'condition' | 'dealType'): boolean {
+export type SearchFilterKey = 'condition' | 'dealType' | 'availableNow'
+
+const SEARCH_FILTER_SUPPORT_FIELD = {
+  condition: 'supportsCondition',
+  dealType: 'supportsDealType',
+  availableNow: 'supportsAvailableNow',
+} as const satisfies Record<SearchFilterKey, keyof SearchTypeConfig>
+
+/**
+ * True when the given tab supports the filter (mirrors backend FILTER_SUPPORT). «الكل» offers
+ * condition and deal type; «متاح الآن» belongs to the operators tab alone, so «الكل» never sends it.
+ */
+export function supportsSearchFilter(tabId: SearchTabId, filter: SearchFilterKey): boolean {
   const entityType = entityTypeForTab(tabId)
-  if (!entityType) return true
-  return filter === 'condition'
-    ? SEARCH_TYPES[entityType].supportsCondition
-    : SEARCH_TYPES[entityType].supportsDealType
+  if (!entityType) return filter !== 'availableNow'
+  return SEARCH_TYPES[entityType][SEARCH_FILTER_SUPPORT_FIELD[filter]]
 }
 
 /**

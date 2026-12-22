@@ -73,6 +73,7 @@ const mockOperatorVm: OperatorDetailViewModel = {
     hasCoordinates: false,
   },
   whatsappEnabled: true,
+  isAvailableForWork: true,
   viewCount: 250,
   postedAtLabel: 'منذ يومين',
   status: 'ACTIVE',

@@ -54,6 +54,7 @@ export interface OperatorDetailViewModel {
   location: LocationView
 
   whatsappEnabled: boolean
+  isAvailableForWork: boolean
   viewCount: number
   postedAtLabel: string
 

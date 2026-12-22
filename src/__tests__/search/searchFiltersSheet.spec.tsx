@@ -10,8 +10,11 @@ import {
   PRICE_RANGE_ERROR,
   EMPTY_SEARCH_FILTER_DRAFT,
   buildSearchFilterRouteParams,
+  buildSearchCountProbeParams,
   type SearchFilterDraft,
 } from '../../screens/search/components/SearchFiltersSheet'
+import { supportsSearchFilter, SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../screens/search/searchTypes'
+import { buildSearchActiveChips } from '../../screens/search/searchActiveChips'
 import type { SearchTabId } from '../../screens/search/searchTypes'
 
 jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
@@ -201,5 +204,41 @@ describe('SearchFiltersSheet (D-451 §4)', () => {
     await renderSheet('buses', EMPTY_SEARCH_FILTER_DRAFT)
     expect(screen.queryByText('نوع الإعلان')).toBeNull()
     expect(screen.queryByText('شبه جديد')).toBeNull()
+  })
+})
+
+describe('«متاح الآن» belongs to the operators search tab alone (TASK 4b)', () => {
+  afterEach(() => cleanup())
+
+  it('only the operators tab supports it; «الكل» never sends it', () => {
+    const tabs = SEARCH_ENTITY_TYPES.map((type) => SEARCH_TYPES[type].tabId).filter((tab) => supportsSearchFilter(tab, 'availableNow'))
+    expect(tabs).toEqual(['operators'])
+    expect(supportsSearchFilter('all', 'availableNow')).toBe(false)
+    expect(supportsSearchFilter('all', 'condition')).toBe(true)
+  })
+
+  it('the sheet shows the «التوفر» section on the operators tab and nowhere else', async () => {
+    await renderSheet('operators')
+    expect(screen.getByText('التوفر')).toBeTruthy()
+    cleanup()
+    await renderSheet('cars')
+    expect(screen.queryByText('التوفر')).toBeNull()
+  })
+
+  it('apply writes availableNow=true to the route, and the count probe sends it for operators only', () => {
+    const draft: SearchFilterDraft = { ...EMPTY_SEARCH_FILTER_DRAFT, availableNow: true }
+    expect(buildSearchFilterRouteParams(draft, { category: 'operators' })).toEqual({ category: 'operators', availableNow: 'true' })
+    expect(buildSearchCountProbeParams(draft, { category: 'operators' })).toEqual(
+      expect.objectContaining({ entityType: 'operators', availableNow: true })
+    )
+    expect(buildSearchCountProbeParams(draft, { category: 'cars' })).not.toHaveProperty('availableNow')
+  })
+
+  it('the active chip shows on the operators tab only', () => {
+    expect(buildSearchActiveChips({ category: 'operators', availableNow: true }).map((chip) => chip.label)).toEqual([
+      'مشغّلين',
+      'متاح الآن',
+    ])
+    expect(buildSearchActiveChips({ category: 'all', availableNow: true })).toEqual([])
   })
 })

@@ -39,4 +39,10 @@ export const MY_LISTINGS_SECTIONS_CONFIG: readonly ListingSectionConfig[] = [
     icon: 'construct' as keyof typeof MaterialCommunityIcons.glyphMap,
     categoryId: 'services',
   },
+  {
+    entityType: 'operator',
+    title: 'المشغلين',
+    icon: 'account-hard-hat',
+    categoryId: 'operators',
+  },
 ] as const

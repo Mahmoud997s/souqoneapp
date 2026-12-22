@@ -28,6 +28,7 @@ describe('mapOperatorDetail', () => {
     longitude: 58.3829,
     profileImageUrl: 'https://example.com/avatars/op-100.jpg',
     whatsappEnabled: true,
+    isAvailableForWork: true,
     status: 'ACTIVE',
     hiddenByOwnerStatus: false,
     viewCount: 240,

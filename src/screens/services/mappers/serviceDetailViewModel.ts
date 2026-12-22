@@ -9,6 +9,7 @@ import {
 } from '../utils/serviceFormatters'
 import { formatDate } from '../../../utils/format'
 import { mapDetailLocation } from '../../../utils/listing-detail/mapDetailLocation'
+import { parseListingStatus } from '../../../utils/listing-detail/listingStatus'
 
 export interface MapServiceDetailOptions {
   now?: Date
@@ -25,7 +26,7 @@ export function mapServiceDetailViewModel(
   // 1. Basic Identifiers & Status
   const id = raw.id || ''
   const version = raw.version ?? 1
-  const status = raw.status ?? 'ACTIVE'
+  const status = parseListingStatus(raw.status)
   const title = (raw.title || 'خدمة سيارات').trim()
 
   // 2. Service & Provider Types

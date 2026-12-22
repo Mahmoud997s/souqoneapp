@@ -54,6 +54,7 @@ export interface OperatorDetailApi {
 
   whatsappEnabled?: boolean | null
   isOnline?: boolean | null
+  isAvailableForWork: boolean
 
   status: string
   hiddenByOwnerStatus?: boolean | null

@@ -5,6 +5,11 @@ import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { PART_CATEGORIES } from '../../constants/parts'
 import { SERVICE_TYPES } from '../../constants/services'
+import {
+  OPERATOR_AVAILABILITY_LABELS,
+  OPERATOR_AVAILABLE_SUB_FILTER,
+  OPERATOR_UNAVAILABLE_SUB_FILTER,
+} from '../../constants/operators'
 import { DEAL_TYPE_LABELS, DealType, getBusDealFilterOptions } from '../../constants/options/dealType'
 import { GlassSegmentedTabs } from '../ui/GlassSegmentedTabs'
 import {
@@ -125,6 +130,16 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
         label: t.label,
         icon: (t.icon ?? 'build-outline') as keyof typeof Ionicons.glyphMap,
       })),
+    ],
+  },
+  {
+    id: 'operators',
+    label: 'مشغلين',
+    icon: 'person-outline',
+    items: [
+      { id: 'all_operators', label: 'كل المشغلين', icon: 'person-outline' },
+      { id: OPERATOR_AVAILABLE_SUB_FILTER, label: OPERATOR_AVAILABILITY_LABELS.AVAILABLE, icon: 'checkmark-circle-outline' },
+      { id: OPERATOR_UNAVAILABLE_SUB_FILTER, label: OPERATOR_AVAILABILITY_LABELS.UNAVAILABLE, icon: 'pause-circle-outline' },
     ],
   },
 ]

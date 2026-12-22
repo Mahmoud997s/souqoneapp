@@ -90,6 +90,7 @@ const sampleOperatorVm: OperatorDetailViewModel = {
     avatarUrl: 'https://example.com/salim.jpg',
   },
   whatsappEnabled: true,
+  isAvailableForWork: true,
   postedAtLabel: 'منذ يوم',
   viewCount: 250,
   status: 'ACTIVE',

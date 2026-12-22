@@ -130,6 +130,8 @@ export interface OperatorListing {
 
   whatsappEnabled?: boolean
   isOnline?: boolean
+  /** The owner's own switch: false keeps the listing visible, marked and listed last. */
+  isAvailableForWork: boolean
 
   status?: ListingStatus
   isPremium?: boolean
@@ -143,6 +145,51 @@ export interface OperatorListing {
 
   createdAt?: string
   updatedAt?: string
+}
+
+/**
+ * An operator row as it reaches the card mapper: from /operators, my operators, favorites,
+ * search hits and home feed cards. The shapes differ (search hits send `createdAt` as epoch
+ * milliseconds, null location refs, string rates), so every field but `id` is read as unknown
+ * and checked by the mapper, which is the trust boundary between the server JSON and the card.
+ */
+export interface OperatorCardSource {
+  id: string
+  title?: unknown
+  operatorType?: unknown
+  dailyRate?: unknown
+  hourlyRate?: unknown
+  currency?: unknown
+  isPriceNegotiable?: unknown
+  images?: unknown
+  isPremium?: unknown
+  whatsappEnabled?: unknown
+  /** Legacy rows only: the API's sanitize interceptor strips this number today. */
+  whatsapp?: unknown
+  isFavorite?: unknown
+  experienceYears?: unknown
+  equipmentTypes?: unknown
+  certifications?: unknown
+  profileImageUrl?: unknown
+  isOnline?: unknown
+  isAvailableForWork?: unknown
+  averageRating?: unknown
+  reviewCount?: unknown
+  createdAt?: unknown
+  governorate?: unknown
+  city?: unknown
+  governorateRef?: unknown
+  wilayaRef?: unknown
+  /** Owner fields, read by the shared seller resolver. */
+  userId?: unknown
+  sellerId?: unknown
+  ownerId?: unknown
+  authorId?: unknown
+  isOwn?: unknown
+  isVerified?: unknown
+  user?: unknown
+  seller?: unknown
+  raw?: unknown
 }
 
 export interface EquipmentBid {

@@ -62,6 +62,23 @@ describe('OperatorRowCard', () => {
     expect(r.getByTestId('operator-row-verified')).toBeTruthy()
   })
 
+  it.each([
+    [true, 'operator-row-available', 'متاح للعمل الآن'],
+    [false, 'operator-row-unavailable', 'غير متاح حالياً'],
+  ])('shows the availability pill next to the online pill (available: %s)', async (isAvailableForWork, testID, label) => {
+    const r = await render(<OperatorRowCard item={item({ isAvailableForWork })} />)
+    const pills = r.getByTestId('operator-row-pills')
+    expect(within(pills).getByTestId(testID)).toBeTruthy()
+    expect(within(pills).getByText(label)).toBeTruthy()
+    expect(within(pills).getByTestId('operator-row-online')).toBeTruthy()
+  })
+
+  it('shows no availability pill when the row did not carry the switch', async () => {
+    const r = await render(<OperatorRowCard item={item()} />)
+    expect(r.queryByTestId('operator-row-available')).toBeNull()
+    expect(r.queryByTestId('operator-row-unavailable')).toBeNull()
+  })
+
   it('shows the wilaya alone with no rating, grey "on request" with no rate, and no online pill when offline', async () => {
     const r = await render(
       <OperatorRowCard item={item({ averageRating: 0, reviewCount: 0, dailyRate: null, hourlyRate: null, isOnline: false })} />,

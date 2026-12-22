@@ -4,6 +4,7 @@
 
 import type { EquipmentType } from '../types/equipment.types'
 import { EQUIPMENT_CATEGORIES } from './equipment'
+import contract from './options/options-contract.json'
 
 export interface OperatorRoleOption {
   id: 'OPERATOR' | 'DRIVER' | 'TECHNICIAN' | 'MAINTENANCE'
@@ -167,3 +168,25 @@ export const OPERATOR_FAQ_ITEMS = [
     a: 'يُتاح للمشغل إرفاق صور رخص القيادة وشهادات السلامة (مثل PDO/OPAL) وتظهر بشارة معتمدة في بطاقته.',
   },
 ]
+
+/** The owner's availability labels, from the server's options contract. */
+export const OPERATOR_AVAILABILITY_LABELS = contract.labels.operatorAvailability
+
+export function operatorAvailabilityLabel(isAvailableForWork: boolean): string {
+  return isAvailableForWork ? OPERATOR_AVAILABILITY_LABELS.AVAILABLE : OPERATOR_AVAILABILITY_LABELS.UNAVAILABLE
+}
+
+/** The browse and search filter that keeps only operators available for work now. */
+export const AVAILABLE_NOW_FILTER_LABEL = 'متاح الآن'
+
+/** My listings operator sub-filters: the owner's availability switch. */
+export const OPERATOR_AVAILABLE_SUB_FILTER = 'AVAILABLE_FOR_WORK'
+export const OPERATOR_UNAVAILABLE_SUB_FILTER = 'UNAVAILABLE_FOR_WORK'
+
+/** The owner asks the admins to delete an operator listing; they can take it back within 24 hours. */
+export const OPERATOR_DELETION_REQUEST_CONFIRM = {
+  title: 'طلب حذف إعلان المشغل',
+  message:
+    'سيتم تقديم طلب حذف الإعلان إلى إدارة التطبيق لمراجعته. يمكنك إلغاء الطلب خلال 24 ساعة إذا غيّرت رأيك.',
+  confirmLabel: 'تقديم طلب الحذف',
+}

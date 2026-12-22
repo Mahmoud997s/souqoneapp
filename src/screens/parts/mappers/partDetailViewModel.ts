@@ -1,3 +1,4 @@
+import { parseListingStatus } from '../../../utils/listing-detail/listingStatus'
 import type {
   GalleryImage,
   PriceView,
@@ -117,15 +118,7 @@ export function mapPartDetailViewModel(
 
   const id = String(raw.id ?? '')
   const version = typeof raw.version === 'number' ? raw.version : 1
-  const rawStatus = typeof raw.status === 'string' ? raw.status.toUpperCase() : 'ACTIVE'
-  const status: PartDetailViewModel['status'] =
-    rawStatus === 'SOLD' ||
-    rawStatus === 'RENTED' ||
-    rawStatus === 'ARCHIVED' ||
-    rawStatus === 'SUSPENDED' ||
-    rawStatus === 'DRAFT'
-      ? rawStatus
-      : 'ACTIVE'
+  const status = parseListingStatus(raw.status)
 
   const titleRaw = typeof raw.title === 'string' ? raw.title : typeof raw.partName === 'string' ? raw.partName : 'قطعة غيار'
   const title = stripMarkdown(titleRaw)

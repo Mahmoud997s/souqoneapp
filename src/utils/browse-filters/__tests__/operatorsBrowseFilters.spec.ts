@@ -107,6 +107,7 @@ describe('Operators Browse Pure Filters & Contract (D-185)', () => {
         sortBy: 'experienceYears',
         equipmentType: 'CRANE',
         isPriceNegotiable: true,
+        availableNow: true,
       };
 
       const params = buildOperatorQueryParams('operator', filters);
@@ -167,6 +168,29 @@ describe('Operators Browse Pure Filters & Contract (D-185)', () => {
       const withWilaya = mergeOperatorRouteParams(existing, { governorateId: '2', wilayaId: '201' });
       expect(withWilaya.governorateId).toBe(2);
       expect(withWilaya.wilayaId).toBe(201);
+    });
+  });
+
+  describe('«متاح الآن» (TASK 4b)', () => {
+    it.each([
+      [{ availableNow: true }, { availableNow: true }],
+      [{ availableNow: false }, {}],
+      [{}, {}],
+    ])('filters %j send %j', (filters: OperatorFilterState, expected) => {
+      expect(buildOperatorQueryParams('', filters)).toEqual(expected);
+    });
+
+    it('its chip clears only itself', () => {
+      expect(clearOperatorFilter({ availableNow: true, governorateId: 2 }, 'availableNow')).toEqual({ governorateId: 2 });
+    });
+
+    it.each([
+      ['true', true],
+      [['true', 'false'], true],
+      ['false', undefined],
+      [undefined, undefined],
+    ])('the route param %j turns it on: %s', (param, expected) => {
+      expect(mergeOperatorRouteParams({}, { availableNow: param }).availableNow).toBe(expected);
     });
   });
 });

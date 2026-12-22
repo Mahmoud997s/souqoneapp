@@ -27,6 +27,7 @@ const sampleOperatorApi: OperatorDetailApi = {
   hourlyRate: 12,
   currency: 'OMR',
   isPriceNegotiable: true,
+  isAvailableForWork: true,
   status: 'ACTIVE',
   userId: 'user-1',
   user: {

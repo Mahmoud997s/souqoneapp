@@ -1,3 +1,6 @@
+import { createHash } from 'crypto'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import contract from '../options-contract.json'
 import { DEAL_TYPE_BY_SECTION, getBusDealFilterOptions, getDealTypeLabel } from '../dealType'
 import {
@@ -16,10 +19,11 @@ import {
   SERVICE_SPECIALIZATION_LABELS,
   getServiceSpecializationLabel,
 } from '../../services'
+import { OPERATOR_AVAILABILITY_LABELS, operatorAvailabilityLabel } from '../../operators'
 
-describe('options-contract.json (v2) parity with mobile option lists', () => {
-  it('contract version is 2 and excludes CONVERTIBLE', () => {
-    expect(contract.version).toBe(2)
+describe('options-contract.json (v3) parity with mobile option lists', () => {
+  it('contract version is 3 and excludes CONVERTIBLE', () => {
+    expect(contract.version).toBe(3)
     expect(contract.bodyType).not.toContain('CONVERTIBLE')
     expect(BODY_TYPES.map((b) => b.value)).toEqual(contract.bodyType)
     expect(BROWSE_BODY_TYPES.map((b) => b.value)).toEqual(contract.bodyType)
@@ -63,5 +67,18 @@ describe('options-contract.json (v2) parity with mobile option lists', () => {
     const fromContract = contract.labels.busContract.SALE_WITH_CONTRACT
     expect(getDealTypeLabel('SALE', true)).toBe(fromContract)
     expect(getBusDealFilterOptions().find((o) => o.id === 'SALE_WITH_CONTRACT')?.label).toBe(fromContract)
+  })
+
+  it('is the server main copy (souqOneOm 2c95e8a; Mobile CI also checks it against live main)', () => {
+    const bytes = readFileSync(join(__dirname, '..', 'options-contract.json'))
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+      'b3cb4e0e9ff33159ec77d4453300221dbba93caf8fe0faa9f6a0f2135cc5dd27'
+    )
+  })
+
+  it('operator availability labels come from the contract (v3)', () => {
+    expect(OPERATOR_AVAILABILITY_LABELS).toEqual({ AVAILABLE: 'متاح للعمل الآن', UNAVAILABLE: 'غير متاح حالياً' })
+    expect(operatorAvailabilityLabel(true)).toBe(contract.labels.operatorAvailability.AVAILABLE)
+    expect(operatorAvailabilityLabel(false)).toBe(contract.labels.operatorAvailability.UNAVAILABLE)
   })
 })

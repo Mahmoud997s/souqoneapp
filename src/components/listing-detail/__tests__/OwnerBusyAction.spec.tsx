@@ -202,6 +202,7 @@ describe('D-346 per-button busyAction pattern', () => {
         slug: 'op-1',
         operatorType: 'OPERATOR',
         equipmentTypes: ['EXCAVATOR'],
+        isAvailableForWork: true,
         userId: 'owner-1',
         user: { id: 'owner-1', username: 'owner', createdAt: '2026-01-01T00:00:00Z' },
         pendingDeletionRequest: {

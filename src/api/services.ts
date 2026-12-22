@@ -21,5 +21,7 @@ export const servicesApi = {
   update:  (id: string, data: Partial<ServiceBackendPayload>) =>
              apiClient.patch<Service>(`/services/${id}`, data),
   remove:  (id: string) => apiClient.delete(`/services/${id}`),
+  archive: (id: string, version: number) => apiClient.post<Service>(`/services/${id}/archive`, { version }),
+  restore: (id: string, version: number) => apiClient.post<Service>(`/services/${id}/restore`, { version }),
 }
 

@@ -111,6 +111,8 @@ export interface UnifiedCardItem {
   profileImageUrl?: string
   /** Operators: the backend's presence flag. */
   isOnline?: boolean
+  /** Operators: the owner's own "available for work" switch. */
+  isAvailableForWork?: boolean
   averageRating?: number
   reviewCount?: number
 }

@@ -231,7 +231,7 @@ describe('Services Edit Flow (Phase 5)', () => {
 
       expect(toastService.confirm).toHaveBeenCalledWith(expect.objectContaining({
         title: 'حذف الإعلان',
-        message: expect.stringContaining('هل أنت متأكد من حذف هذا الإعلان؟'),
+        message: 'هل أنت متأكد من رغبتك في حذف هذا الإعلان نهائياً؟',
         onConfirm: expect.any(Function),
         confirmLabel: 'حذف',
         cancelLabel: 'إلغاء',
@@ -259,7 +259,7 @@ describe('Services Edit Flow (Phase 5)', () => {
       expect(servicesApi.remove).toHaveBeenCalledWith('srv-999')
       expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({
         kind: 'error',
-        title: 'فشل حذف الإعلان',
+        title: 'تعذّر تنفيذ الإجراء. حاول مرة أخرى.',
       }))
     })
   })

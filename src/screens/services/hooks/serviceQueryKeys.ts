@@ -11,7 +11,8 @@ export const serviceQueryKeys = {
   my: () => [...serviceQueryKeys.all, 'my'] as const,
   details: () => [...serviceQueryKeys.all, 'detail'] as const,
   detail: (id: string, auth: boolean) =>
-    ['services-detail', id, auth ? 'auth' : 'guest'] as const,
+    [...serviceQueryKeys.detailPrefix(id), auth ? 'auth' : 'guest'] as const,
+  detailPrefix: (id: string) => ['services-detail', id] as const,
 }
 
 export interface InvalidateServiceListingQueriesOptions {
@@ -40,7 +41,7 @@ export async function invalidateServiceListingQueries(
   ]
 
   if (id) {
-    const detailKeys = [['service', id], ['services-detail', id]] as const
+    const detailKeys = [['service', id], serviceQueryKeys.detailPrefix(id)] as const
     if (options?.removeDetail) {
       for (const queryKey of detailKeys) {
         queryClient.removeQueries({ queryKey })

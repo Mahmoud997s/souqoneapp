@@ -59,20 +59,20 @@ describe('D-515 G5 My Listings fixes (N16, N17)', () => {
     expect(multi.getByText('جميع إعلانات السيارات')).toBeTruthy()
   })
 
-  it('N17: MyListingsVisualFilters renders 6 segmented tabs (الكل 0.8 + 5 verticals 1.0, 12pt/13pt) sharing PublicProfileTabs style', async () => {
+  it('N17: MyListingsVisualFilters renders 7 segmented tabs (الكل 0.8 + 6 verticals 1.0, 12pt/13pt) sharing PublicProfileTabs style', async () => {
     const screen = await render(
       <MyListingsVisualFilters
         activeCategory="all"
         activeSubFilter="all"
         onSelectCategory={jest.fn()}
         onSelectSubFilter={jest.fn()}
-        counts={{ all: 7, cars: 3, buses: 1, equipment: 1, parts: 1, services: 1 }}
+        counts={{ all: 8, cars: 3, buses: 1, equipment: 1, parts: 1, services: 1, operators: 1 }}
       />
     )
 
     expect(screen.getByTestId('my-listings-category-tabs')).toBeTruthy()
     const tabs = screen.getAllByRole('tab')
-    expect(tabs).toHaveLength(6)
+    expect(tabs).toHaveLength(7)
     expect(StyleSheet.flatten(tabs[0].props.style).flex).toBe(0.8)
     expect(StyleSheet.flatten(tabs[1].props.style).flex).toBe(1)
 
@@ -80,7 +80,7 @@ describe('D-515 G5 My Listings fixes (N16, N17)', () => {
     expect(StyleSheet.flatten(label.props.style).fontSize).toBe(12)
     expect(label.props.adjustsFontSizeToFit).toBe(true)
 
-    const countLabel = screen.getByText('7')
+    const countLabel = screen.getByText('8')
     expect(StyleSheet.flatten(countLabel.props.style).fontSize).toBe(13)
 
     // Status chips row stays intact below

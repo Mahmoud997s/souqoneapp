@@ -18,6 +18,7 @@ import { parseListEnvelope } from '../../../utils/parseListEnvelope'
 import { ALL_SEARCH_TAB_ID, entityTypeForTab, supportsSearchFilter, type SearchTabId } from '../searchTypes'
 import { searchConditionFor, searchConditionOptions } from '../searchConditions'
 import { DEAL_TYPE_LABELS } from '../../../constants/options/dealType'
+import { AVAILABLE_NOW_FILTER_LABEL } from '../../../constants/operators'
 
 export const PRICE_RANGE_ERROR = 'الحد الأدنى لا يمكن أن يكون أكبر من الحد الأعلى'
 
@@ -35,6 +36,8 @@ export interface SearchFilterDraft {
   maxPrice: string
   condition: string
   dealType?: string
+  /** Operators tab only: keep operators available for work now. */
+  availableNow?: boolean
   governorateId: string
   wilayaId?: string
 }
@@ -44,6 +47,7 @@ export const EMPTY_SEARCH_FILTER_DRAFT: SearchFilterDraft = {
   maxPrice: '',
   condition: 'ALL',
   dealType: 'ALL',
+  availableNow: false,
   governorateId: '',
   wilayaId: '',
 }
@@ -68,6 +72,7 @@ export function hasActiveFilterDraft(draft: SearchFilterDraft): boolean {
     draft.maxPrice.trim() ||
     (draft.condition && draft.condition !== 'ALL') ||
     (draft.dealType && draft.dealType !== 'ALL') ||
+    draft.availableNow ||
     draft.governorateId ||
     draft.wilayaId
   )
@@ -75,7 +80,7 @@ export function hasActiveFilterDraft(draft: SearchFilterDraft): boolean {
 
 /**
  * The search tab route params produced by the sheet:
- * category, q, minPrice, maxPrice, condition, dealType, governorateId, wilayaId.
+ * category, q, minPrice, maxPrice, condition, dealType, availableNow, governorateId, wilayaId.
  */
 export function buildSearchFilterRouteParams(
   draft: SearchFilterDraft,
@@ -90,6 +95,7 @@ export function buildSearchFilterRouteParams(
   if (max !== undefined) params.maxPrice = String(max)
   if (draft.condition && draft.condition !== 'ALL') params.condition = draft.condition
   if (draft.dealType && draft.dealType !== 'ALL') params.dealType = draft.dealType
+  if (draft.availableNow) params.availableNow = 'true'
   if (draft.governorateId) {
     params.governorateId = draft.governorateId
     if (draft.wilayaId) params.wilayaId = draft.wilayaId
@@ -119,6 +125,9 @@ export function buildSearchCountProbeParams(
   if (condition) params.condition = condition
   if (draft.dealType && draft.dealType !== 'ALL' && supportsSearchFilter(context.category, 'dealType')) {
     params.dealType = draft.dealType
+  }
+  if (draft.availableNow && supportsSearchFilter(context.category, 'availableNow')) {
+    params.availableNow = true
   }
   if (draft.governorateId) {
     params.governorateId = Number(draft.governorateId)
@@ -171,6 +180,7 @@ export function SearchFiltersSheet({
   const conditionOptions = [{ value: 'ALL', label: 'الكل' }, ...searchConditionOptions(category)]
   const showCondition = conditionOptions.length > 1
   const showListingType = supportsSearchFilter(category, 'dealType')
+  const showAvailableNow = supportsSearchFilter(category, 'availableNow')
 
   const selectGovernorate = (nextGovId: string) => {
     setDraft((prev) => ({
@@ -278,6 +288,23 @@ export function SearchFiltersSheet({
                   onPress={() => updateDraft({ dealType: option.value })}
                 />
               ))}
+            </View>
+          </FilterSection>
+        ) : null}
+
+        {showAvailableNow ? (
+          <FilterSection title="التوفر">
+            <View style={s.chipsRow}>
+              <FilterChip
+                label="الكل"
+                isActive={!draft.availableNow}
+                onPress={() => updateDraft({ availableNow: false })}
+              />
+              <FilterChip
+                label={AVAILABLE_NOW_FILTER_LABEL}
+                isActive={draft.availableNow === true}
+                onPress={() => updateDraft({ availableNow: true })}
+              />
             </View>
           </FilterSection>
         ) : null}

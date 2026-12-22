@@ -68,6 +68,8 @@ jest.mock('../../../api/services', () => ({
     getById: jest.fn(),
     getSimilar: jest.fn().mockResolvedValue({ data: [] }),
     remove: jest.fn().mockResolvedValue({ success: true }),
+    archive: jest.fn().mockResolvedValue({ data: {} }),
+    restore: jest.fn().mockResolvedValue({ data: {} }),
   },
 }))
 
@@ -443,6 +445,32 @@ describe('ServiceDetailScreen', () => {
       expect(screen.getByText('حذف')).toBeTruthy()
     })
 
+    it.each([
+      ['ACTIVE', 'أرشفة', 'archive'],
+      ['ARCHIVED', 'إعادة نشر', 'restore'],
+    ] as const)('a %s service offers «%s», which sends the version to %s', async (status, label, endpoint) => {
+      mockCurrentUser = { id: 'seller-user-99', phone: '96891234567' }
+      mockServiceDetailResult = { ...mockServiceDetailResult, vm: makeSampleVm({ status, version: 5 }) }
+
+      await render(<ServiceDetailScreen id="srv-101" />)
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('btn-owner-manage-status'))
+      })
+      const sheet = jest.mocked(toastService.showActionSheet).mock.calls[0][0]
+      expect(sheet.options.map((option) => option.text)).toEqual([label])
+
+      jest.useFakeTimers()
+      sheet.options[0].onPress?.()
+      jest.advanceTimersByTime(400)
+      jest.useRealTimers()
+      const confirm = jest.mocked(toastService.confirm).mock.calls[0][0]
+      await act(async () => {
+        await confirm.onConfirm?.()
+      })
+
+      expect(servicesApi[endpoint]).toHaveBeenCalledWith('srv-101', 5)
+    })
+
     it('navigates to edit screen after setting wizard edit mode', async () => {
       mockCurrentUser = { id: 'seller-user-99', phone: '96891234567' }
       const setEditModeSpy = jest.spyOn(
@@ -505,7 +533,7 @@ describe('ServiceDetailScreen', () => {
       })
     })
 
-    it('shows unified network error message from getMutationErrorMessage when delete fails offline (D-265)', async () => {
+    it('shows the shared offline message when delete fails offline (D-265)', async () => {
       mockCurrentUser = { id: 'seller-user-99', phone: '96891234567' }
       const confirmSpy = jest
         .spyOn(toastService, 'confirm')
@@ -533,7 +561,7 @@ describe('ServiceDetailScreen', () => {
       confirmSpy.mockRestore()
     })
 
-    it('shows unified 409 conflict message from getMutationErrorMessage when delete fails with conflict (D-265)', async () => {
+    it('shows the shared stale-version message when delete fails with conflict (D-265)', async () => {
       mockCurrentUser = { id: 'seller-user-99', phone: '96891234567' }
       const confirmSpy = jest
         .spyOn(toastService, 'confirm')
@@ -554,7 +582,7 @@ describe('ServiceDetailScreen', () => {
 
       expect(toastService.show).toHaveBeenCalledWith({
         kind: 'error',
-        title: 'تم تعديل البيانات من جهاز آخر. يرجى التحديث والمحاولة مجدداً.',
+        title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
       })
       confirmSpy.mockRestore()
     })

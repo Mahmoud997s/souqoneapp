@@ -8,6 +8,8 @@ import { servicesApi } from '../api/services'
 import { toastService } from '../store/toastStore'
 import { showErrorDialog } from '../utils/showErrorDialog'
 import { invalidateSearchCaches } from './searchQueryKeys'
+import { invalidateOperatorListingQueries } from '../utils/listing-detail/operatorQueryKeys'
+import { OPERATOR_DELETION_REQUEST_CONFIRM } from '../constants/operators'
 import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
 import type { OwnerCardBusyAction } from '../components/profile/my-listings/OwnerCardActions'
 
@@ -91,10 +93,39 @@ export function useMyListingOwnerActions() {
     [busyByKey]
   )
 
+  // Operators are not deleted by the owner: the owner asks the admins, and the card stays with
+  // its pending request until they decide or the owner takes it back.
+  const requestOperatorDeletion = useCallback(
+    (item: MyListingItem) => {
+      toastService.confirm({
+        ...OPERATOR_DELETION_REQUEST_CONFIRM,
+        intent: 'danger',
+        cancelLabel: 'إلغاء',
+        onConfirm: async () => {
+          setBusy(item, 'delete')
+          try {
+            await equipmentApi.deleteOperator(item.id)
+            await invalidateOperatorListingQueries(queryClient, item.id)
+            toastService.show({ kind: 'success', title: 'تم إرسال طلب الحذف' })
+          } catch (err: unknown) {
+            showErrorDialog(err, 'حدث خطأ أثناء إرسال طلب الحذف')
+          } finally {
+            setBusy(item, null)
+          }
+        },
+      })
+    },
+    [queryClient, setBusy]
+  )
+
   const handleDelete = useCallback(
     (item: MyListingItem) => {
       if (item.pendingDeletionRequest?.status === 'PENDING') {
         toastService.show({ kind: 'warning', title: 'يوجد طلب حذف قيد المراجعة بالفعل' })
+        return
+      }
+      if (item.entityType === 'operator') {
+        requestOperatorDeletion(item)
         return
       }
 
@@ -129,7 +160,7 @@ export function useMyListingOwnerActions() {
         },
       })
     },
-    [queryClient, setBusy]
+    [queryClient, setBusy, requestOperatorDeletion]
   )
 
   const handleCancelDeletionRequest = useCallback(
