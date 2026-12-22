@@ -163,7 +163,7 @@ describe('SearchFiltersSheet (D-451 §4)', () => {
     expect(screen.queryByText('السيب')).toBeNull()
     expect(screen.getByText('صلالة')).toBeTruthy()
     await act(async () => {
-      fireEvent.press(screen.getByText('تطبيق الفلتر'))
+      fireEvent.press(screen.getByTestId('filter-sheet-apply-btn'))
     })
     expect(router.navigate).toHaveBeenCalledWith({
       pathname: '/(tabs)/search',
