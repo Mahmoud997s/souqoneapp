@@ -39,6 +39,7 @@ import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtua
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
 import { Radius } from '../../src/constants/radius';
 import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
+import { itemsOfPages } from '../../src/utils/pagedItems';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
 
 // Parts Components
@@ -224,10 +225,7 @@ export default function PartsBrowseScreen() {
     isFetchNextPageError,
   } = useInfiniteParts(queryParams);
 
-  const listings = useMemo(
-    () => infiniteData?.pages.flatMap((page) => page.items) ?? [],
-    [infiniteData]
-  );
+  const listings = useMemo(() => itemsOfPages(infiniteData?.pages, (page) => page.items), [infiniteData]);
 
   // Active filters count calculation
   const activeFiltersCount = useMemo(() => {

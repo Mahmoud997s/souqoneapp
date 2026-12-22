@@ -18,7 +18,6 @@ export interface EquipmentFilterState {
   priceId?: string;
   yearMin?: string;
   yearMax?: string;
-  yearId?: string;
   hoursMin?: string;
   hoursMax?: string;
   hoursId?: string;
@@ -129,7 +128,6 @@ export function clearEquipmentFilter(
   } else if (id === 'year') {
     delete next.yearMin;
     delete next.yearMax;
-    delete next.yearId;
   } else if (id === 'hours') {
     delete next.hoursMin;
     delete next.hoursMax;
@@ -342,11 +340,9 @@ export function applyEquipmentFilter(
     if (optionId === 'all') {
       delete next.yearMin;
       delete next.yearMax;
-      delete next.yearId;
     } else {
       const range = EQUIPMENT_YEAR_RANGES.find((r) => r.id === optionId);
       if (range) {
-        next.yearId = optionId;
         next.yearMin = range.min;
         next.yearMax = range.max;
       }

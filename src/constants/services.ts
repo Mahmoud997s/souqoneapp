@@ -77,6 +77,8 @@ export const COMMON_SPECIALIZATIONS: Record<string, string[]> = Object.fromEntri
   Object.entries(contract.serviceSpecializations).map(([k, list]) => [k, [...list]]),
 )
 
+export type ServiceSpecialization = keyof typeof contract.labels.serviceSpecializations
+
 export const SERVICE_SPECIALIZATION_LABELS: Record<string, string> = {
   ...contract.labels.serviceSpecializations,
 }

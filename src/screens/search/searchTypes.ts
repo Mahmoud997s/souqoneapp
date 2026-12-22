@@ -15,6 +15,7 @@ import {
   mapPartToCard,
   mapServiceToCard,
 } from '../../utils/mappers'
+import { uniqueBy } from '../../utils/pagedItems'
 
 /**
  * A raw search hit (flat Meilisearch document or DB fallback row).
@@ -207,14 +208,5 @@ export function searchHitKey(item: SearchHit): string {
 
 /** Merges result pages, keeping the first occurrence of each `${entityType}:${id}` key. */
 export function dedupeSearchHits(items: readonly SearchHit[]): SearchHit[] {
-  const seen = new Set<string>()
-  const out: SearchHit[] = []
-  for (const item of items) {
-    if (!item) continue
-    const key = searchHitKey(item)
-    if (seen.has(key)) continue
-    seen.add(key)
-    out.push(item)
-  }
-  return out
+  return uniqueBy(items.filter(Boolean), searchHitKey)
 }

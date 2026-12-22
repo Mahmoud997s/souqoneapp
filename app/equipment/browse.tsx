@@ -51,6 +51,7 @@ import { EquipmentFilterBottomSheet } from '../../src/components/filters/Equipme
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
 import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
+import { itemsOfPages } from '../../src/utils/pagedItems';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
 import { EquipmentBottomBar } from '../../src/components/equipment/EquipmentBottomBar';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
@@ -211,16 +212,13 @@ export default function EquipmentBrowseScreen() {
     isFetchNextPageError,
   } = useEquipmentInfinite(queryParams);
 
-  const items = useMemo(
-    () => infiniteData?.pages.flatMap((page) => page.items) ?? [],
-    [infiniteData]
-  );
+  const items = useMemo(() => itemsOfPages(infiniteData?.pages, (page) => page.items), [infiniteData]);
   const showSkeleton = isLoading || (isFetching && items.length === 0);
 
   // Active filters count
   const activeFiltersCount = useMemo(() => {
     let count = 0;
-    const skipKeys = new Set(['priceId', 'categoryId', 'conditionId', 'yearId', 'hoursId']);
+    const skipKeys = new Set(['priceId', 'categoryId', 'conditionId', 'hoursId']);
     Object.entries(filters).forEach(([key, val]) => {
       if (skipKeys.has(key)) return;
       if (val !== undefined && val !== '') count++;

@@ -102,6 +102,17 @@ describe('blocking and unblocking an account refreshes what the app already hold
     })
   })
 
+  it("drops the home even when the phone's storage fails", async () => {
+    jest.mocked(AsyncStorage.getAllKeys).mockRejectedValueOnce(new Error('storage is broken'))
+    queryClient.setQueryData(HOME_FEED_KEY, { items: [{ id: 'blocked-ad' }] })
+    const { result } = await renderHook(() => useBlockUserMutation(), { wrapper: Wrapper })
+
+    await act(async () => result.current.mutate('seller-1'))
+
+    await waitFor(() => expect(queryClient.getQueryData(HOME_FEED_KEY)).toBeUndefined())
+    expect(AsyncStorage.getAllKeys).toHaveBeenCalled()
+  })
+
   it('changes nothing when the server refuses the block', async () => {
     jest.mocked(moderationApi.blockUser).mockRejectedValue(new Error('refused'))
     queryClient.setQueryData(['parts', {}], [])

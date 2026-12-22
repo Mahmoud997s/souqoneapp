@@ -136,7 +136,6 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
         priceId: 'p-1',
         yearMin: '2016',
         yearMax: '2021',
-        yearId: 'y-1',
         hoursMin: '500',
         hoursMax: '4000',
         hoursId: 'h-1',
@@ -265,11 +264,9 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
 
     it('applies year range and clears on all', () => {
       const res = applyEquipmentFilter({}, 'year', 'y2');
-      expect(res.yearId).toBe('y2');
       expect(getEquipmentYearRange(res)?.id).toBe('y2');
 
       const cleared = applyEquipmentFilter(res, 'year', 'all');
-      expect(cleared.yearId).toBeUndefined();
       expect(cleared.yearMin).toBeUndefined();
       expect(cleared.yearMax).toBeUndefined();
     });

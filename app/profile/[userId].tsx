@@ -33,6 +33,7 @@ import { useAuthStore } from '../../src/store/authStore'
 import { toastService, type ActionSheetOption } from '../../src/store/toastStore'
 import { UnifiedCardItem } from '../../src/types/unified-card.types'
 import { findNewestPublicProfileChatTarget } from '../../src/utils/publicProfileChatTarget'
+import { itemsOfPages } from '../../src/utils/pagedItems'
 import {
   BLOCK_CONFIRM_MESSAGE_AR,
   BLOCK_CONFIRM_TITLE_AR,
@@ -260,7 +261,7 @@ export default function PublicProfileScreen() {
   const profileCount = profile._count.listings + profile._count.busListings + profile._count.equipmentListings + profile._count.spareParts + profile._count.carServices
   const isOwner = user?.id === userId
   const action = authLoading ? undefined : isOwner ? 'owner' : profileCount > 0 ? 'visitor' : undefined
-  const inventoryItems = activeInventoryQuery?.data?.pages.flatMap((page) => page.data) ?? []
+  const inventoryItems = itemsOfPages(activeInventoryQuery?.data?.pages, (page) => page.data)
 
   const handleChat = async () => {
     if (!user) {

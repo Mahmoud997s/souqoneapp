@@ -30,6 +30,7 @@ import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBa
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import { FEATURES } from '../../src/constants/features'
 import { groupNotificationsByDate } from '../../src/utils/notificationDates'
+import { itemsOfPages } from '../../src/utils/pagedItems'
 
 export const NOTIFICATIONS_EMPTY_CTA_ROUTE = '/(tabs)/search' as const
 
@@ -293,7 +294,7 @@ export default function NotificationsScreen() {
     hasNextPage
   } = useNotifications()
 
-  const notifs = useMemo(() => infiniteData?.pages?.flatMap((p: any) => p.items) ?? [], [infiniteData])
+  const notifs = useMemo(() => itemsOfPages(infiniteData?.pages, (page) => page.items), [infiniteData])
 
   const { mutate: markAllRead, isPending: marking } = useMarkAllRead()
   const { mutate: markRead } = useMarkNotificationRead()

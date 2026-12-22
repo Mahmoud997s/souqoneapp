@@ -28,6 +28,7 @@ import {
 } from '../../src/utils/browse-filters/busesBrowseFilters';
 import { decodeSearchParam } from '../../src/utils/browse-filters/routeParams';
 import { logWarn } from '../../src/utils/safeLog';
+import { itemsOfPages } from '../../src/utils/pagedItems';
 
 // Components
 import { BrowseHeader } from '../../src/components/ui/BrowseHeader';
@@ -135,9 +136,7 @@ export default function BusesBrowseScreen() {
     isFetchingNextPage,
   } = useInfiniteBuses(queryFilters);
 
-  const listings = useMemo(() => {
-    return data?.pages.flatMap((page) => page.data) ?? [];
-  }, [data]);
+  const listings = useMemo(() => itemsOfPages(data?.pages, (page) => page.data), [data]);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
