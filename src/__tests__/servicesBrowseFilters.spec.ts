@@ -109,6 +109,44 @@ describe('Services Browse Filter Logic & Contract', () => {
       expect('sortOrder' in query).toBe(false);
     });
 
+    it('sends every API filter and nothing else when every FilterState key is set', () => {
+      const everyKey: Required<ServicesFilterState> = {
+        serviceType: 'CLEANING',
+        providerType: 'WORKSHOP',
+        governorate: 'مسقط',
+        city: 'الخوير',
+        governorateId: 1,
+        wilayaId: 5,
+        isHomeService: true,
+        specializations: ['STEAM_WASH'],
+        isOpenNow: true,
+        latitude: 23.588,
+        longitude: 58.3829,
+        radiusKm: 15,
+        sortBy: 'views',
+        sortOrder: 'desc',
+      };
+
+      const query = buildServicesQueryParams(everyKey, 'غسيل');
+
+      const allowed = new Set<string>(SERVICES_QUERY_ALLOWED_KEYS);
+      expect(Object.keys(query).filter((key) => !allowed.has(key))).toEqual([]);
+      expect(query).toStrictEqual({
+        limit: 30,
+        search: 'غسيل',
+        serviceType: 'CLEANING',
+        providerType: 'WORKSHOP',
+        governorateId: 1,
+        wilayaId: 5,
+        isHomeService: true,
+        isOpenNow: true,
+        specializations: ['STEAM_WASH'],
+        latitude: 23.588,
+        longitude: 58.3829,
+        radiusKm: 15,
+      });
+    });
+
     it('emits ONLY keys present in the ServicesQuery allow-list', () => {
       const complexState = {
         serviceType: 'CLEANING',

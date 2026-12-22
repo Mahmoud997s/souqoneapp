@@ -90,8 +90,6 @@ export default function CarsBrowseScreen() {
     dealType?: string;
     type?: string;
     condition?: string;
-    featured?: string;
-    isPremium?: string;
     make?: string;
     brandId?: string;
     search?: string;
@@ -120,8 +118,6 @@ export default function CarsBrowseScreen() {
     searchParams.dealType,
     searchParams.type,
     searchParams.condition,
-    searchParams.featured,
-    searchParams.isPremium,
     searchParams.make,
     searchParams.brandId,
     searchParams.search,

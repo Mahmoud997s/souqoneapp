@@ -18,10 +18,9 @@ export interface ServicesQuery {
   longitude?: number;
   radiusKm?: number;
   userId?: string;
-  [key: string]: unknown;
 }
 
-export const SERVICES_QUERY_ALLOWED_KEYS: readonly string[] = [
+export const SERVICES_QUERY_ALLOWED_KEYS = [
   'limit',
   'page',
   'search',
@@ -36,4 +35,4 @@ export const SERVICES_QUERY_ALLOWED_KEYS: readonly string[] = [
   'longitude',
   'radiusKm',
   'userId',
-] as const;
+] as const satisfies readonly (keyof ServicesQuery)[];

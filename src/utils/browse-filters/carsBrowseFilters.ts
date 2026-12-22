@@ -12,8 +12,6 @@ export interface CarsRouteParams {
   dealType?: string | string[];
   type?: string | string[];
   condition?: string | string[];
-  featured?: string | string[];
-  isPremium?: string | string[];
   make?: string | string[];
   brandId?: string | string[];
   search?: string | string[];
@@ -48,12 +46,6 @@ export function parseCarsFiltersFromParams(params: CarsRouteParams): CarsFilterS
   const cond = toSingleString(params.condition);
   if (cond) {
     initialFilters.condition = cond.toUpperCase();
-  }
-
-  const featured = toSingleString(params.featured);
-  const isPremium = toSingleString(params.isPremium);
-  if (featured === 'true' || isPremium === 'true') {
-    initialFilters.isPremium = true;
   }
 
   const make = toSingleString(params.make);
@@ -201,51 +193,63 @@ export function applyCarsQuickFilter(
   return currentFilters;
 }
 
+function parseNumberFilter(value?: string): number | undefined {
+  const parsed = parseFloat(value ?? '');
+  return Number.isNaN(parsed) ? undefined : parsed;
+}
+
+function parseLocationFilter(value?: number): number | undefined {
+  const parsed = parseInt(String(value), 10);
+  return parsed > 0 ? parsed : undefined;
+}
+
 export function buildCarsQueryParams(
   filters: CarsFilterState,
   debouncedSearchQuery = '',
   selectedBrandName?: string,
   limit = 30
 ): CarsQuery {
-  const params: Record<string, unknown> = {
-    limit,
-  };
+  const params: CarsQuery = { limit };
 
-  if (debouncedSearchQuery.trim()) {
-    params.search = debouncedSearchQuery.trim();
-  }
+  const search = debouncedSearchQuery.trim();
+  if (search) params.search = search;
 
   // Selected brand name / carousel takes priority
-  const effectiveMake = selectedBrandName || (typeof filters.make === 'string' ? filters.make : undefined);
-  if (effectiveMake) {
-    params.make = effectiveMake;
-  }
+  const make = selectedBrandName || filters.make;
+  if (make) params.make = make;
+  if (filters.model) params.model = filters.model;
+  if (filters.trim) params.trim = filters.trim;
 
-  // Internal/UI-only keys not sent to API
-  const skipKeys = new Set(['makeId', 'modelId', 'priceId', 'governorate', 'city', 'make']);
+  const yearMin = parseNumberFilter(filters.yearMin);
+  if (yearMin !== undefined) params.yearMin = yearMin;
+  const yearMax = parseNumberFilter(filters.yearMax);
+  if (yearMax !== undefined) params.yearMax = yearMax;
+  const priceMin = parseNumberFilter(filters.priceMin);
+  if (priceMin !== undefined) params.priceMin = priceMin;
+  const priceMax = parseNumberFilter(filters.priceMax);
+  if (priceMax !== undefined) params.priceMax = priceMax;
+  const mileageMin = parseNumberFilter(filters.mileageMin);
+  if (mileageMin !== undefined) params.mileageMin = mileageMin;
+  const mileageMax = parseNumberFilter(filters.mileageMax);
+  if (mileageMax !== undefined) params.mileageMax = mileageMax;
 
-  Object.entries(filters).forEach(([key, val]) => {
-    if (skipKeys.has(key)) return;
-    if (val !== undefined && val !== '') {
-      if (key === 'priceMin' || key === 'priceMax' || key === 'yearMin' || key === 'yearMax') {
-        const parsed = parseFloat(String(val));
-        if (!isNaN(parsed)) {
-          params[key] = parsed;
-        }
-      } else if (key === 'governorateId' || key === 'wilayaId') {
-        const parsed = parseInt(String(val), 10);
-        if (!isNaN(parsed) && parsed > 0) {
-          params[key] = parsed;
-        }
-      } else if (key === 'condition') {
-        Object.assign(params, buildConditionParams(String(val)));
-      } else {
-        params[key] = val;
-      }
-    }
-  });
+  if (filters.fuelType) params.fuelType = filters.fuelType;
+  if (filters.transmission) params.transmission = filters.transmission;
+  const { condition, conditions } = buildConditionParams(filters.condition);
+  if (condition) params.condition = condition;
+  if (conditions) params.conditions = conditions;
+  if (filters.bodyType) params.bodyType = filters.bodyType;
 
-  return params as CarsQuery;
+  const governorateId = parseLocationFilter(filters.governorateId);
+  if (governorateId !== undefined) params.governorateId = governorateId;
+  const wilayaId = parseLocationFilter(filters.wilayaId);
+  if (wilayaId !== undefined) params.wilayaId = wilayaId;
+
+  if (filters.dealType) params.dealType = filters.dealType;
+  if (filters.sortBy) params.sortBy = filters.sortBy;
+  if (filters.sortOrder) params.sortOrder = filters.sortOrder;
+
+  return params;
 }
 
 export function countCarsActiveFilters(

@@ -7,6 +7,7 @@ import {
   applyCarsQuickFilter,
   buildCarsQueryParams,
   countCarsActiveFilters,
+  type CarsFilterState,
 } from '../utils/browse-filters/carsBrowseFilters';
 import { CARS_QUERY_ALLOWED_KEYS } from '../types/contracts/carsQuery';
 import { BODY_TYPES as ALL_CAR_BODY_TYPES, BROWSE_BODY_TYPES } from '../constants/cars';
@@ -55,12 +56,10 @@ describe('Cars Browse Filter Logic & Contract', () => {
       condition: ['  ', 'USED', 'NEW'],
       make: ['', 'Toyota', 'Honda'],
       brandId: ['', 'b-1', 'b-2'],
-      featured: ['true', 'false'],
     });
     expect(filters.condition).toBe('USED');
     expect(filters.make).toBe('Toyota');
     expect(filters.makeId).toBe('b-1');
-    expect(filters.isPremium).toBe(true);
   });
 
   it('merges incoming route params without blowing away existing filter state (G-07)', () => {
@@ -165,7 +164,67 @@ describe('Cars Browse Filter Logic & Contract', () => {
     });
   });
 
+  it('ignores the featured and isPremium route params, which the cars API rejects', () => {
+    expect(parseCarsFiltersFromParams({ featured: 'true', isPremium: 'true' })).toStrictEqual({});
+  });
+
   describe('CarsQuery Contract Allow-list', () => {
+    it('sends every API filter and nothing else when every FilterState key is set', () => {
+      const everyKey: Required<CarsFilterState> = {
+        dealType: 'SALE',
+        sortBy: 'price',
+        sortOrder: 'asc',
+        priceMin: '5000',
+        priceMax: '15000',
+        yearMin: '2020',
+        yearMax: '2024',
+        mileageMin: '1000',
+        mileageMax: '50000',
+        makeId: 'make-id',
+        make: 'Toyota',
+        modelId: 'model-id',
+        model: 'Camry',
+        trim: 'GLX',
+        governorate: 'مسقط',
+        city: 'السيب',
+        governorateId: 1,
+        wilayaId: 10,
+        transmission: 'MANUAL',
+        condition: 'NEW',
+        bodyType: 'SEDAN',
+        fuelType: 'PETROL',
+        isPremium: true,
+        priceId: 'price-preset',
+      };
+
+      const query = buildCarsQueryParams(everyKey, 'كامري');
+
+      const allowed = new Set<string>(CARS_QUERY_ALLOWED_KEYS);
+      expect(Object.keys(query).filter((key) => !allowed.has(key))).toEqual([]);
+      expect(query).toStrictEqual({
+        limit: 30,
+        search: 'كامري',
+        make: 'Toyota',
+        model: 'Camry',
+        trim: 'GLX',
+        yearMin: 2020,
+        yearMax: 2024,
+        priceMin: 5000,
+        priceMax: 15000,
+        mileageMin: 1000,
+        mileageMax: 50000,
+        fuelType: 'PETROL',
+        transmission: 'MANUAL',
+        condition: 'NEW',
+        bodyType: 'SEDAN',
+        governorateId: 1,
+        wilayaId: 10,
+        dealType: 'SALE',
+        sortBy: 'price',
+        sortOrder: 'asc',
+      });
+    });
+
     it('emits ONLY keys present in the CarsQuery allow-list', () => {
       const complexFilters = {
         make: 'Toyota',

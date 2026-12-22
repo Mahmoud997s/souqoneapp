@@ -1,10 +1,11 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { servicesApi } from '../api/services';
+import type { ServicesQuery } from '../types/contracts/servicesQuery';
 import { mapServiceToCard } from '../utils/mappers';
 import { parseListEnvelope } from '../utils/parseListEnvelope';
 
-export function useInfiniteServices(params?: Record<string, unknown>, options?: any) {
-  const limit = (params?.limit as number) || 30;
+export function useInfiniteServices(params?: ServicesQuery, options?: any) {
+  const limit = Number(params?.limit) || 30;
 
   return useInfiniteQuery({
     queryKey: ['services-infinite', params],
