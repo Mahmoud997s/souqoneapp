@@ -87,6 +87,13 @@
         "expiry": "2027-03-31",
         "notes": "Slow removeSubsets() on very large documents. Reached only through react-native-svg/css, which the app never imports, so it is not in the app bundle. No react-native-svg release drops it yet (15.16.2 still needs css-select 5, and the fix is only in domutils 4). Review by expiry or on the next Expo SDK."
       }
+    },
+    {
+      "GHSA-67qx-9g9r-35qr|react-native-svg>css-select>domutils": {
+        "active": true,
+        "expiry": "2027-03-31",
+        "notes": "getFeed() repeats media objects on nested feed items. Same package and path as GHSA-42h4-gpjh-8xhf above: not in the app bundle, and fixed only in domutils 4. Review by expiry or on the next Expo SDK."
+      }
     }
   ]
 }
