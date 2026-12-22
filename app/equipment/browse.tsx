@@ -3,6 +3,7 @@ import {
   View,
   StyleSheet,
   RefreshControl,
+  ActivityIndicator,
   FlatList,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,7 +15,7 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated';
 
-import { useEquipment } from '../../src/hooks/useEquipment';
+import { useEquipmentInfinite } from '../../src/hooks/useEquipment';
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav';
 import { OMAN_LOCATIONS } from '../../src/constants/locations';
 import { useFilterLocations } from '../../src/hooks/useFilterLocations';
@@ -25,6 +26,7 @@ import {
   buildEquipmentQueryParams,
   clearEquipmentFilter,
   getEquipmentHoursLabel,
+  getEquipmentYearRange,
   mergeEquipmentRouteParams,
   parseEquipmentInitialFilters,
   applyEquipmentFilter,
@@ -48,6 +50,8 @@ import { EquipCard } from '../../src/components/cards/EquipCard';
 import { EquipmentFilterBottomSheet } from '../../src/components/filters/EquipmentFilterBottomSheet';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
+import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
+import { itemsOfPages } from '../../src/utils/pagedItems';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
 import { EquipmentBottomBar } from '../../src/components/equipment/EquipmentBottomBar';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
@@ -165,7 +169,7 @@ export default function EquipmentBrowseScreen() {
         return {
           title: 'سنة الصنع',
           options: YEAR_RANGES.map((y) => ({ id: y.id, label: y.label })),
-          selectedId: filters.yearId || (!filters.yearMax ? 'all' : undefined),
+          selectedId: getEquipmentYearRange(filters)?.id,
         };
       case 'hours':
         return {
@@ -194,14 +198,27 @@ export default function EquipmentBrowseScreen() {
   }, [queryParams]);
 
   // Fetch Listings
-  const { data: listings, isLoading, isFetching, isError, error, refetch, isRefetchError } = useEquipment(queryParams);
-  const items = listings ?? [];
-  const showSkeleton = isLoading || (Boolean(isFetching) && items.length === 0);
+  const {
+    data: infiniteData,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+    isRefetchError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useEquipmentInfinite(queryParams);
+
+  const items = useMemo(() => itemsOfPages(infiniteData?.pages, (page) => page.items), [infiniteData]);
+  const showSkeleton = isLoading || (isFetching && items.length === 0);
 
   // Active filters count
   const activeFiltersCount = useMemo(() => {
     let count = 0;
-    const skipKeys = new Set(['priceId', 'categoryId', 'conditionId', 'yearId', 'hoursId']);
+    const skipKeys = new Set(['priceId', 'categoryId', 'conditionId', 'hoursId']);
     Object.entries(filters).forEach(([key, val]) => {
       if (skipKeys.has(key)) return;
       if (val !== undefined && val !== '') count++;
@@ -245,10 +262,7 @@ export default function EquipmentBrowseScreen() {
       }
     } else if (qf.id === 'year') {
       isActive = !!filters.yearMax || !!filters.yearMin;
-      if (isActive) {
-         const found = YEAR_RANGES.find(b => b.max === filters.yearMax?.toString() || b.id === filters.yearId);
-         if (found) displayLabel = found.label;
-      }
+      if (isActive) displayLabel = getEquipmentYearRange(filters)?.label ?? qf.label;
     } else if (qf.id === 'hours') {
       isActive = !!filters.hoursMax || !!filters.hoursMin;
       displayLabel = getEquipmentHoursLabel(filters) ?? qf.label;
@@ -341,6 +355,12 @@ export default function EquipmentBrowseScreen() {
 
   const keyExtractor = useCallback((item: UnifiedCardItem) => item.id, []);
 
+  const handleEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   const renderItem = useCallback(
     ({ item }: { item: UnifiedCardItem }) => (
       <View style={s.cardWrapper}>
@@ -396,18 +416,31 @@ export default function EquipmentBrowseScreen() {
   );
 
   const listFooterComponent = useMemo(
-    () =>
-      !isLoading && items.length > 0 ? (
-        <SectionFooterAction
-          title="لديك معدة ثقيلة للبيع أو للإيجار؟"
-          subtitle="انشر إعلانك الآن ووصل لآلاف المقاولين والشركات"
-          buttonText="أضف معدتك"
-          iconName="construct-outline"
-          iconImage={CATEGORY_ICONS.equipment}
-          onPress={handleAddEquipment}
-        />
-      ) : undefined,
-    [isLoading, items.length, handleAddEquipment]
+    () => (
+      <>
+        {isFetchingNextPage && (
+          <ActivityIndicator size="small" color={Colors.equipmentPrimary} style={s.nextPageLoader} />
+        )}
+        {isFetchNextPageError && (
+          <PaginationErrorRow
+            message="تعذر تحميل المزيد من المعدات"
+            onRetry={fetchNextPage}
+            testIDPrefix="equipment"
+          />
+        )}
+        {items.length > 0 && (
+          <SectionFooterAction
+            title="لديك معدة ثقيلة للبيع أو للإيجار؟"
+            subtitle="انشر إعلانك الآن ووصل لآلاف المقاولين والشركات"
+            buttonText="أضف معدتك"
+            iconName="construct-outline"
+            iconImage={CATEGORY_ICONS.equipment}
+            onPress={handleAddEquipment}
+          />
+        )}
+      </>
+    ),
+    [isFetchingNextPage, isFetchNextPageError, fetchNextPage, items.length, handleAddEquipment]
   );
 
   const handleResetFilters = useCallback(() => {
@@ -488,10 +521,10 @@ export default function EquipmentBrowseScreen() {
         />
       </CollapsibleSubHeader>
 
-      {(isError || isRefetchError) && items.length > 0 && (
+      {isRefetchError && items.length > 0 && (
         <StaleDataBanner
           onRetry={() => refetch()}
-          isRefetching={Boolean(isFetching)}
+          isRefetching={isFetching && !isFetchingNextPage}
         />
       )}
 
@@ -513,13 +546,15 @@ export default function EquipmentBrowseScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={Boolean(isFetching) && !showSkeleton}
+            refreshing={isFetching && !showSkeleton && !isFetchingNextPage}
             onRefresh={() => {
               void refetch()
             }}
             tintColor={Colors.equipmentPrimary}
           />
         }
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.5}
         ListHeaderComponent={listHeaderComponent}
         ListFooterComponent={listFooterComponent}
         ListEmptyComponent={listEmptyComponent}
@@ -562,6 +597,9 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space2,
   },
   listContent: {},
+  nextPageLoader: {
+    margin: Spacing.space5,
+  },
   cardWrapper: {
     paddingHorizontal: 16,
     marginBottom: 16,

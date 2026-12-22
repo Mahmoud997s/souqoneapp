@@ -27,6 +27,7 @@ import { toastService } from '../../src/store/toastStore'
 import type { BlockedUserItem } from '../../src/types/moderation.types'
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import { getBlockErrorMessage } from '../../src/utils/moderationErrors'
+import { itemsOfPages } from '../../src/utils/pagedItems'
 
 export default function BlockedUsersScreen() {
   const insets = useSafeAreaInsets()
@@ -47,10 +48,7 @@ export default function BlockedUsersScreen() {
 
   const unblockMutation = useUnblockUserMutation()
 
-  const items = useMemo<BlockedUserItem[]>(() => {
-    if (!data?.pages) return []
-    return data.pages.flatMap((page) => page.items)
-  }, [data?.pages])
+  const items = useMemo(() => itemsOfPages(data?.pages, (page) => page.items), [data?.pages])
 
   const topOffset = insets.top + 56
 

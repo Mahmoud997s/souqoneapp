@@ -32,6 +32,8 @@ import {
   applyQuickFilterDropdownSelection,
 } from '../../src/utils/browse-filters/quickFilterDropdown';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
+import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
+import { itemsOfPages } from '../../src/utils/pagedItems';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
@@ -61,7 +63,7 @@ import {
 import { Colors } from '../../src/constants/colors';
 import { Spacing } from '../../src/constants/spacing';
 import { Radius } from '../../src/constants/radius';
-import { SERVICE_TYPES, PROVIDER_TYPES } from '../../src/constants/services';
+import { SERVICE_TYPES, PROVIDER_TYPES, getServiceSpecializationLabel } from '../../src/constants/services';
 
 const PROVIDER_TABS: TabItem[] = [
   { id: 'WORKSHOP', label: 'مراكز وورش' },
@@ -144,10 +146,7 @@ export default function ServicesBrowseScreen() {
     isFetchNextPageError,
   } = useInfiniteServices(queryParams);
 
-  const listings = useMemo(
-    () => infiniteData?.pages.flatMap((page) => page.items) ?? [],
-    [infiniteData]
-  );
+  const listings = useMemo(() => itemsOfPages(infiniteData?.pages, (page) => page.items), [infiniteData]);
 
   const showSkeleton = isLoading && listings.length === 0;
 
@@ -203,7 +202,7 @@ export default function ServicesBrowseScreen() {
       id: 'specialization',
       label: hasSpec
         ? filters.specializations!.length === 1
-          ? filters.specializations![0]
+          ? getServiceSpecializationLabel(filters.specializations![0])
           : `تخصصات (${filters.specializations!.length})`
         : 'التخصص',
       icon: 'sparkles-outline',
@@ -431,19 +430,11 @@ export default function ServicesBrowseScreen() {
           </View>
         )}
         {isFetchNextPageError && (
-          <View style={styles.paginationErrorRow} testID="services-pagination-error">
-            <Text style={styles.paginationErrorText}>تعذر تحميل المزيد من الخدمات</Text>
-            <TouchableOpacity
-              style={styles.paginationRetryButton}
-              onPress={() => fetchNextPage()}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="إعادة المحاولة"
-              testID="services-pagination-retry-button"
-            >
-              <Text style={styles.paginationRetryText}>إعادة المحاولة</Text>
-            </TouchableOpacity>
-          </View>
+          <PaginationErrorRow
+            message="تعذر تحميل المزيد من الخدمات"
+            onRetry={fetchNextPage}
+            testIDPrefix="services"
+          />
         )}
         {!showSkeleton && listings && listings.length > 0 && (
           <SectionFooterAction
@@ -641,39 +632,5 @@ const styles = StyleSheet.create({
   footerLoader: {
     paddingVertical: Spacing.space4,
     alignItems: 'center',
-  },
-  paginationErrorRow: {
-    paddingVertical: Spacing.space4,
-    paddingHorizontal: Spacing.space4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.space2,
-  },
-  paginationErrorText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 19,
-    color: Colors.error,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  paginationRetryButton: {
-    paddingHorizontal: Spacing.space4,
-    paddingVertical: Spacing.space2,
-    backgroundColor: Colors.surfaceAlt,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    minHeight: 44,
-    minWidth: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  paginationRetryText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
-    color: Colors.primary,
-    writingDirection: 'rtl',
   },
 });

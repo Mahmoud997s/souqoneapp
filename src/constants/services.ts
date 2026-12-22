@@ -1,9 +1,10 @@
+import type { Ionicons } from '@expo/vector-icons'
 import contract from './options/options-contract.json'
 
 export interface ServiceTypeOption {
   id: string
   label: string
-  icon?: string
+  icon: keyof typeof Ionicons.glyphMap
   materialIcon?: string
 }
 
@@ -75,6 +76,8 @@ export const WORKING_DAYS_AR: readonly string[] = contract.workingDays
 export const COMMON_SPECIALIZATIONS: Record<string, string[]> = Object.fromEntries(
   Object.entries(contract.serviceSpecializations).map(([k, list]) => [k, [...list]]),
 )
+
+export type ServiceSpecialization = keyof typeof contract.labels.serviceSpecializations
 
 export const SERVICE_SPECIALIZATION_LABELS: Record<string, string> = {
   ...contract.labels.serviceSpecializations,

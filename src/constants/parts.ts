@@ -1,11 +1,13 @@
 import contract from './options/options-contract.json'
+import { DEAL_TYPE_LABELS } from './options/dealType'
+import type { Ionicons } from '@expo/vector-icons'
 import type { PartsSortField, PartsSortOrder } from '../types/contracts/partsQuery'
 
 export interface PartCategoryOption {
   id: string
   label: string
   icon?: string
-  ionicon?: string
+  ionicon: keyof typeof Ionicons.glyphMap
 }
 
 export const PART_CATEGORIES: PartCategoryOption[] = [
@@ -134,7 +136,10 @@ export const PARTS_LISTING_TABS = [
   { id: 'ALL', label: 'الكل' },
   { id: 'ORIGINAL', label: 'أصلي وكالة' },
   { id: 'AFTERMARKET', label: 'تجاري معتمد' },
-];
+  { id: 'WANTED', label: DEAL_TYPE_LABELS.WANTED },
+] as const;
+
+export type PartsListingTab = (typeof PARTS_LISTING_TABS)[number]['id'];
 
 
 const partQuantityLabels: Record<string, string> = contract.labels.partQuantity

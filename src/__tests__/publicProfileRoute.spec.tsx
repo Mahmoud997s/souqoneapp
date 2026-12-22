@@ -1,4 +1,5 @@
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import PublicProfileScreen from '../../app/profile/[userId]'
 import { router } from 'expo-router'
@@ -47,10 +48,22 @@ const mockedUsePublicProfile = jest.mocked(usePublicProfile)
 const mockedUsePublicProfileCars = jest.mocked(usePublicProfileCars)
 const defaultCarsQuery = { data: { pages: [] }, isLoading: false, isError: false, isFetching: false, isFetchingNextPage: false, hasNextPage: false, fetchNextPage: jest.fn(), refetch: jest.fn() }
 
+function signIn(state: { user: { id: string } | null; isLoading: boolean }) {
+  mockedUseAuthStore.mockImplementation(((selector = (value: unknown) => value) => selector(state)) as never)
+}
+
+function openProfile() {
+  return render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } } })}>
+      <PublicProfileScreen />
+    </QueryClientProvider>
+  )
+}
+
 describe('public profile route states', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockedUseAuthStore.mockReturnValue({ user: null, isLoading: false } as never)
+    signIn({ user: null, isLoading: false })
     mockedUsePublicProfileCars.mockReturnValue(defaultCarsQuery as never)
   })
 
@@ -65,14 +78,14 @@ describe('public profile route states', () => {
 
   it('keeps a loading state visible while profile data is pending', async () => {
     mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: true, isError: false, refetch: jest.fn() } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     expect(screen.getByLabelText('جارٍ تحميل الملف الشخصي')).toBeTruthy()
   })
 
   it('shows a retry action after a profile request error', async () => {
     const refetch = jest.fn()
     mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: { response: { status: 500 } }, refetch } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     fireEvent.press(screen.getByRole('button', { name: 'إعادة المحاولة' }))
     expect(refetch).toHaveBeenCalledTimes(1)
   })
@@ -85,7 +98,7 @@ describe('public profile route states', () => {
       isError: true,
       refetch,
     } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     expect(screen.getByText('بائع السوق')).toBeTruthy()
     expect(screen.getByText('تعذر تحديث بيانات الملف الشخصي')).toBeTruthy()
     fireEvent.press(screen.getByRole('button', { name: 'إعادة محاولة تحديث الملف الشخصي' }))
@@ -102,7 +115,7 @@ describe('public profile route states', () => {
       refetch: jest.fn(),
     } as never)
     mockedUsePublicProfileCars.mockReturnValue({ ...defaultCarsQuery, isError: true, isFetchNextPageError: true, fetchNextPage, refetch } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     fireEvent.press(screen.getByRole('button', { name: 'إعادة تحميل الإعلانات' }))
     expect(fetchNextPage).toHaveBeenCalledTimes(1)
     expect(refetch).not.toHaveBeenCalled()
@@ -110,13 +123,13 @@ describe('public profile route states', () => {
 
   it('renders a not-found state when the response has no profile', async () => {
     mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: false, isError: false, refetch: jest.fn() } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     expect(screen.getByText('الملف الشخصي غير موجود')).toBeTruthy()
   })
 
   it('renders not-found for a 404 without offering an automatic retry action', async () => {
     mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: { response: { status: 404 } }, refetch: jest.fn() } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     expect(screen.getByText('الملف الشخصي غير موجود')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'إعادة المحاولة' })).toBeNull()
   })
@@ -129,16 +142,16 @@ describe('public profile route states', () => {
       error: { response: { status: 404 } },
       refetch: jest.fn(),
     } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     expect(screen.getByText('الملف الشخصي غير موجود')).toBeTruthy()
     expect(screen.queryByText('بائع قديم')).toBeNull()
   })
 
   it('waits for auth hydration before rendering owner or visitor actions', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'seller-1' }, isLoading: true } as never)
+    signIn({ user: { id: 'seller-1' }, isLoading: true })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
 
     expect(screen.queryByRole('button', { name: 'تعديل ملفي الشخصي' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'محادثة' })).toBeNull()
@@ -146,9 +159,9 @@ describe('public profile route states', () => {
 
   it('shows the edit action and no chat action for the profile owner', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'seller-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'seller-1' }, isLoading: false })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
 
     fireEvent.press(screen.getByRole('button', { name: 'تعديل ملفي الشخصي' }))
     expect(mockedRouter.push).toHaveBeenCalledWith('/profile/edit-profile')
@@ -157,9 +170,9 @@ describe('public profile route states', () => {
 
   it('uses the glass seller title bar back action and places visitor contact inside the hero', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'visitor-1' }, isLoading: false })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
 
     expect(screen.getByTestId('public-profile-top-glow')).toBeTruthy()
     expect(screen.getByText('ملف البائع')).toBeTruthy()
@@ -174,20 +187,20 @@ describe('public profile route states', () => {
     ['guest', null],
   ] as const)('keeps the contact action for a %s and hides owner edit', async (_viewerKind, user) => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user, isLoading: false } as never)
+    signIn({ user, isLoading: false })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
 
     expect(screen.getByRole('button', { name: 'محادثة' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'تعديل ملفي الشخصي' })).toBeNull()
   })
   it('opens chat for the newest supported listing target', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'visitor-1' }, isLoading: false })
     jest.mocked(findNewestPublicProfileChatTarget).mockResolvedValue({ entityId: 'service-1', entityType: 'CAR_SERVICE' })
     jest.mocked(chatApi.createRoom).mockResolvedValue({ data: { id: 'room-1' } } as never)
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
     await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
 
     expect(findNewestPublicProfileChatTarget).toHaveBeenCalledWith('seller-1')
@@ -200,19 +213,19 @@ describe('public profile route states', () => {
 
   it('hides visitor chat for a profile with no active listings', async () => {
     loadSellerProfile(0)
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'visitor-1' }, isLoading: false })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
 
     expect(screen.queryByRole('button', { name: 'محادثة' })).toBeNull()
   })
 
   it('shows the transient retry message when every listing lookup fails', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'visitor-1' }, isLoading: false })
     jest.mocked(findNewestPublicProfileChatTarget).mockRejectedValue(new Error('All public profile listing queries failed'))
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
     await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
 
     expect(chatApi.createRoom).not.toHaveBeenCalled()
@@ -223,10 +236,10 @@ describe('public profile route states', () => {
   })
   it('shows a retryable message when no chat target is available', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'visitor-1' }, isLoading: false })
     jest.mocked(findNewestPublicProfileChatTarget).mockResolvedValue(null)
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
     await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
 
     expect(chatApi.createRoom).not.toHaveBeenCalled()
@@ -238,11 +251,11 @@ describe('public profile route states', () => {
 
   it('shows a retryable message when room creation fails', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'visitor-1' }, isLoading: false })
     jest.mocked(findNewestPublicProfileChatTarget).mockResolvedValue({ entityId: 'car-1', entityType: 'LISTING' })
     jest.mocked(chatApi.createRoom).mockRejectedValue(new Error('temporary failure'))
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
     await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
 
     expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({
@@ -253,9 +266,9 @@ describe('public profile route states', () => {
 
   it('routes a signed-out visitor to login without looking up chat targets', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: null, isLoading: false } as never)
+    signIn({ user: null, isLoading: false })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
     await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
 
     expect(router.push).toHaveBeenCalledWith(loginRoute('/profile/seller-1?autoChat=1'))
@@ -268,7 +281,7 @@ describe('public profile route states', () => {
       isError: false,
       refetch: jest.fn(),
     } as never)
-    await render(<PublicProfileScreen />)
+    await openProfile()
     expect(screen.getByText('بائع السوق')).toBeTruthy()
     expect(screen.getByText('14')).toBeTruthy()
     expect(screen.getByText('لا توجد سيارات حالياً')).toBeTruthy()
@@ -276,9 +289,9 @@ describe('public profile route states', () => {
 
   it('routes logged-in visitor to exact review path when pressing rate seller', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: { id: 'visitor-1' }, isLoading: false } as never)
+    signIn({ user: { id: 'visitor-1' }, isLoading: false })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
     fireEvent.press(screen.getByTestId('public-profile-rate-btn'))
 
     expect(mockedRouter.push).toHaveBeenCalledWith('/reviews/seller-1?type=USER&write=true')
@@ -286,9 +299,9 @@ describe('public profile route states', () => {
 
   it('routes signed-out visitor to loginRoute with review target when pressing rate seller', async () => {
     loadSellerProfile()
-    mockedUseAuthStore.mockReturnValue({ user: null, isLoading: false } as never)
+    signIn({ user: null, isLoading: false })
 
-    await render(<PublicProfileScreen />)
+    await openProfile()
     fireEvent.press(screen.getByTestId('public-profile-rate-btn'))
 
     expect(mockedRouter.push).toHaveBeenCalledWith(

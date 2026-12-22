@@ -33,6 +33,7 @@ import { BrowseResultsBar } from '../../../src/components/ui/BrowseResultsBar'
 import { StaleDataBanner } from '../../../src/components/listing-detail/StaleDataBanner'
 import { getListErrorProps } from '../../../src/utils/getListErrorProps'
 import { formatPriceRangeChipLabel } from '../../../src/utils/numberFormat'
+import { itemsOfPages } from '../../../src/utils/pagedItems'
 import { FilterGlassTokens } from '../../../src/constants/filterGlassTokens'
 import { ListingTabs } from '../../../src/components/ui/ListingTabs'
 import { QuickFilters, QuickFilterItem } from '../../../src/components/ui/QuickFilters'
@@ -118,9 +119,7 @@ export default function BrowseOperatorsScreen() {
   }, [myOperators])
 
   // Raw items from API
-  const rawOperators = useMemo(() => {
-    return data?.pages.flatMap((page) => page.items) || []
-  }, [data])
+  const rawOperators = useMemo(() => itemsOfPages(data?.pages, (page) => page.items), [data])
 
   // Filtered and paginated directly from the server
   const operators = rawOperators

@@ -18,7 +18,6 @@ export interface EquipmentFilterState {
   priceId?: string;
   yearMin?: string;
   yearMax?: string;
-  yearId?: string;
   hoursMin?: string;
   hoursMax?: string;
   hoursId?: string;
@@ -129,7 +128,6 @@ export function clearEquipmentFilter(
   } else if (id === 'year') {
     delete next.yearMin;
     delete next.yearMax;
-    delete next.yearId;
   } else if (id === 'hours') {
     delete next.hoursMin;
     delete next.hoursMax;
@@ -249,13 +247,34 @@ export const EQUIPMENT_PRICE_RANGES = [
   { id: 'p7', label: 'أكثر من 10,000 ر.ع', min: '10000', max: '9999999' },
 ];
 
-export const EQUIPMENT_YEAR_RANGES = [
-  { id: 'all', label: 'الكل', min: '', max: '' },
-  { id: 'y1', label: '2022 - 2024', min: '2022', max: '2024' },
-  { id: 'y2', label: '2019 - 2021', min: '2019', max: '2021' },
-  { id: 'y3', label: '2015 - 2018', min: '2015', max: '2018' },
-  { id: 'y4', label: 'أقدم من 2015', min: '1900', max: '2014' },
-];
+/**
+ * Manufacturing-year ranges of the quick filter, counted back from the current year. The newest one
+ * is open-ended because next year's models are already on sale.
+ */
+export function buildEquipmentYearRanges(currentYear: number) {
+  const range = (id: string, newestAge: number, oldestAge: number) => {
+    const min = String(currentYear - oldestAge);
+    const max = String(currentYear - newestAge);
+    return { id, label: `${min} - ${max}`, min, max };
+  };
+  const newestMin = String(currentYear - 2);
+  const oldestMax = currentYear - 10;
+  return [
+    { id: 'all', label: 'الكل', min: '', max: '' },
+    { id: 'y1', label: `${newestMin} وأحدث`, min: newestMin, max: '' },
+    range('y2', 3, 5),
+    range('y3', 6, 9),
+    { id: 'y4', label: `أقدم من ${oldestMax + 1}`, min: '1900', max: String(oldestMax) },
+  ];
+}
+
+export const EQUIPMENT_YEAR_RANGES = buildEquipmentYearRanges(new Date().getFullYear());
+
+/** The quick-filter range the year filter stands for; the sheet's own bounds match none of them. */
+export function getEquipmentYearRange(filters: Pick<EquipmentFilterState, 'yearMin' | 'yearMax'>) {
+  const { yearMin = '', yearMax = '' } = filters;
+  return EQUIPMENT_YEAR_RANGES.find((range) => range.min === yearMin && range.max === yearMax);
+}
 
 export const EQUIPMENT_HOURS_RANGES = [
   { id: 'all', label: 'الكل', min: '', max: '' },
@@ -321,11 +340,9 @@ export function applyEquipmentFilter(
     if (optionId === 'all') {
       delete next.yearMin;
       delete next.yearMax;
-      delete next.yearId;
     } else {
       const range = EQUIPMENT_YEAR_RANGES.find((r) => r.id === optionId);
       if (range) {
-        next.yearId = optionId;
         next.yearMin = range.min;
         next.yearMax = range.max;
       }

@@ -166,6 +166,18 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       )
     })
 
+    it('a specialization tile sends the code the server filters by, not its Arabic name', async () => {
+      const onSelectFilter = jest.fn()
+      const { getByText } = await render(
+        <ServicesVisualFilters onSelectFilter={onSelectFilter} onViewAll={jest.fn()} />
+      )
+
+      await fireEvent.press(getByText('أشهر التخصصات'))
+      await fireEvent.press(getByText('تغيير زيت وفلاتر'))
+
+      expect(onSelectFilter).toHaveBeenCalledWith('specialization', 'OIL_AND_FILTERS', 'تغيير زيت وفلاتر')
+    })
+
     it('MyListingsVisualFilters services tab derives exact ids, order, and labels from SERVICE_TYPES', () => {
       const servicesTab = MAIN_CATEGORY_TABS.find((t) => t.id === 'services')
       expect(servicesTab).toBeDefined()

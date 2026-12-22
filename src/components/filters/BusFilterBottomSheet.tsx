@@ -38,7 +38,6 @@ export interface BusFilters {
   priceId?: string
   yearMin?: string
   yearMax?: string
-  yearId?: string
   condition?: string
   conditionId?: string
   transmission?: string
@@ -587,7 +586,6 @@ export function BusFilterBottomSheet({
             updateFilters({
               yearMin: vals[0] > MIN_YEAR ? vals[0].toString() : undefined,
               yearMax: vals[1] < MAX_YEAR ? vals[1].toString() : undefined,
-              yearId: undefined,
             })
           }}
         />

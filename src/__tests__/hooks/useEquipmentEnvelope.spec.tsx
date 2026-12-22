@@ -1,5 +1,5 @@
 import React from 'react'
-import { renderHook, waitFor } from '@testing-library/react-native'
+import { act, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import {
@@ -192,6 +192,24 @@ describe('Equipment Hooks with S1 parseListEnvelope Contract (D-264)', () => {
       expect(lastPage?.meta).toEqual({ total: 25, page: 3, limit: 10, totalPages: 3 })
       expect(lastPage?.nextPage).toBeUndefined()
       expect(result.current.hasNextPage).toBe(false)
+    })
+
+    it('asks for each page with the page size of the screen', async () => {
+      const page = (id: string, number: number) =>
+        ({ data: { items: [{ id }], meta: { total: 31, page: number, limit: 30, totalPages: 2 } } }) as never
+      mockedGetAll.mockResolvedValueOnce(page('eq-1', 1)).mockResolvedValueOnce(page('eq-31', 2))
+      const { result } = await renderHook(() => useEquipmentInfinite({ limit: 30, make: 'Komatsu' }), {
+        wrapper: createWrapper(),
+      })
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+
+      const loaded = await act(() => result.current.fetchNextPage())
+
+      expect(mockedGetAll.mock.calls.map(([params]) => params)).toEqual([
+        { limit: 30, make: 'Komatsu', page: 1 },
+        { limit: 30, make: 'Komatsu', page: 2 },
+      ])
+      expect(loaded.data?.pages.flatMap(({ items }) => items.map(({ id }) => id))).toEqual(['eq-1', 'eq-31'])
     })
 
     it('supports direct array response without meta (hasNextPage: false)', async () => {

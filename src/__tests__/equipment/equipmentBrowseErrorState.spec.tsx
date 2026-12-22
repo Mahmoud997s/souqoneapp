@@ -3,7 +3,7 @@ import axios from 'axios'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import EquipmentBrowseScreen from '../../../app/equipment/browse'
-import { useEquipment } from '../../hooks/useEquipment'
+import { useEquipmentInfinite } from '../../hooks/useEquipment'
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
@@ -63,7 +63,9 @@ jest.mock('../../components/cards/EquipCard', () => ({
 
 jest.mock('../../hooks/useEquipment')
 
-const mockedUseEquipment = jest.mocked(useEquipment)
+const mockedUseEquipmentInfinite = jest.mocked(useEquipmentInfinite)
+
+const PAGING = { fetchNextPage: jest.fn(), hasNextPage: false, isFetchingNextPage: false, isFetchNextPageError: false }
 
 async function renderWithClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({
@@ -79,7 +81,8 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
 
   it('renders equipment-browse-error-state on initial error (no cached data), shows retry, and hides empty state', async () => {
     const refetchMock = jest.fn()
-    mockedUseEquipment.mockReturnValue({
+    mockedUseEquipmentInfinite.mockReturnValue({
+      ...PAGING,
       data: undefined,
       isLoading: false,
       isFetching: false,
@@ -105,8 +108,9 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
   })
 
   it('maps offline error to user-friendly offline copy in browse error state', async () => {
-    mockedUseEquipment.mockReturnValue({
-      data: [],
+    mockedUseEquipmentInfinite.mockReturnValue({
+      ...PAGING,
+      data: { pages: [{ items: [] }] },
       isLoading: false,
       isFetching: false,
       isError: true,
@@ -125,8 +129,9 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
   })
 
   it('renders equipment-browse-empty-state when request succeeds with empty list', async () => {
-    mockedUseEquipment.mockReturnValue({
-      data: [],
+    mockedUseEquipmentInfinite.mockReturnValue({
+      ...PAGING,
+      data: { pages: [{ items: [] }] },
       isLoading: false,
       isFetching: false,
       isError: false,
@@ -147,15 +152,18 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
 
   it('preserves cached items and renders StaleDataBanner when isError=true with cached data', async () => {
     const refetchMock = jest.fn()
-    mockedUseEquipment.mockReturnValue({
-      data: [
-        {
-          id: 'eq-cached-1',
-          title: 'حفارة كاتربيلر مخزنة',
-          images: [],
-          price: 18000,
-        },
-      ],
+    mockedUseEquipmentInfinite.mockReturnValue({
+      ...PAGING,
+      data: {
+        pages: [{
+          items: [{
+            id: 'eq-cached-1',
+            title: 'حفارة كاتربيلر مخزنة',
+            images: [],
+            price: 18000,
+          }],
+        }],
+      },
       isLoading: false,
       isFetching: false,
       isError: true,
@@ -180,15 +188,18 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
   })
 
   it('does not show error or empty state during background refetch with cached items', async () => {
-    mockedUseEquipment.mockReturnValue({
-      data: [
-        {
-          id: 'eq-cached-2',
-          title: 'رافعة شوكية',
-          images: [],
-          price: 9500,
-        },
-      ],
+    mockedUseEquipmentInfinite.mockReturnValue({
+      ...PAGING,
+      data: {
+        pages: [{
+          items: [{
+            id: 'eq-cached-2',
+            title: 'رافعة شوكية',
+            images: [],
+            price: 9500,
+          }],
+        }],
+      },
       isLoading: false,
       isFetching: true,
       isError: false,
@@ -203,5 +214,35 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
     expect(queryByTestId('equipment-browse-error-state')).toBeNull()
     expect(queryByTestId('equipment-browse-empty-state')).toBeNull()
     expect(queryByTestId('stale-data-banner')).toBeNull()
+  })
+
+  describe('next pages', () => {
+    const loadedPage = { pages: [{ items: [{ id: 'eq-1', title: 'حفارة', images: [], price: 100 }] }] }
+    const idle = { isLoading: false, isFetching: false, isError: false, error: null, refetch: jest.fn(), isRefetchError: false }
+
+    it.each([
+      ['asks for the next page at the end of the list', true, 1],
+      ['asks for nothing at the end of the last page', false, 0],
+    ])('%s', async (_case, hasNextPage, requests) => {
+      const fetchNextPage = jest.fn()
+      mockedUseEquipmentInfinite.mockReturnValue({ ...idle, ...PAGING, data: loadedPage, hasNextPage, fetchNextPage } as any)
+      const { getByTestId } = await renderWithClient(<EquipmentBrowseScreen />)
+
+      await fireEvent(getByTestId('equip-card-eq-1'), 'endReached')
+      expect(fetchNextPage).toHaveBeenCalledTimes(requests)
+    })
+
+    it('keeps the loaded ads and offers a retry when the next page fails', async () => {
+      const fetchNextPage = jest.fn()
+      mockedUseEquipmentInfinite.mockReturnValue({
+        ...idle, ...PAGING, data: loadedPage, isError: true, hasNextPage: true, isFetchNextPageError: true, fetchNextPage,
+      } as any)
+      const { getByTestId, queryByTestId } = await renderWithClient(<EquipmentBrowseScreen />)
+
+      expect(getByTestId('equip-card-eq-1')).toBeTruthy()
+      expect(queryByTestId('stale-data-banner')).toBeNull()
+      await fireEvent.press(getByTestId('equipment-pagination-retry-button'))
+      expect(fetchNextPage).toHaveBeenCalledTimes(1)
+    })
   })
 })

@@ -43,6 +43,7 @@ import {
   applyQuickFilterDropdownSelection,
 } from '../../src/utils/browse-filters/quickFilterDropdown';
 import { formatPriceRangeChipLabel } from '../../src/utils/numberFormat';
+import { itemsOfPages } from '../../src/utils/pagedItems';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
 import { BrowseHeader } from '../../src/components/ui/BrowseHeader';
@@ -157,7 +158,7 @@ export default function CarsBrowseScreen() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteCarListings(queryParams);
-  const listings = useMemo(() => infiniteData?.pages.flatMap(page => page.items) ?? [], [infiniteData]);
+  const listings = useMemo(() => itemsOfPages(infiniteData?.pages, (page) => page.items), [infiniteData]);
 
   // Active filters count via pure module
   const activeFiltersCount = useMemo(() => {

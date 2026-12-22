@@ -21,8 +21,7 @@ import { ChatInput } from '../../src/components/chat/ChatInput'
 import { ChatBlockedBanner } from '../../src/components/chat/ChatBlockedBanner'
 import { ReactionPicker } from '../../src/components/chat/ReactionPicker'
 import { ReportSheet } from '../../src/components/moderation'
-import { moderationApi } from '../../src/api/moderation'
-import { BLOCKED_USERS_QUERY_KEY } from '../../src/hooks/useModeration'
+import { useBlockUserMutation, useUnblockUserMutation } from '../../src/hooks/useModeration'
 import {
   BLOCK_CONFIRM_MESSAGE_AR,
   BLOCK_CONFIRM_TITLE_AR,
@@ -97,6 +96,8 @@ export default function ChatRoomScreen() {
   } | null>(null)
   const [localBlockState, setLocalBlockState] = React.useState<'blocked' | 'unblocked' | null>(null)
   const [isBlockBusy, setIsBlockBusy] = React.useState(false)
+  const { mutateAsync: blockUser } = useBlockUserMutation()
+  const { mutateAsync: unblockUser } = useUnblockUserMutation()
 
   const effectiveBlockedByMe =
     localBlockState === 'blocked'
@@ -256,11 +257,8 @@ export default function ChatRoomScreen() {
       onConfirm: async () => {
         setIsBlockBusy(true)
         try {
-          await moderationApi.blockUser(otherUserId)
+          await blockUser(otherUserId)
           setLocalBlockState('blocked')
-          void queryClient.invalidateQueries({ queryKey: BLOCKED_USERS_QUERY_KEY })
-          void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
-          void queryClient.invalidateQueries({ queryKey: ['chat-messages', id] })
           toastService.show({ kind: 'success', title: 'تم حظر هذا المستخدم بنجاح' })
         } catch (err: unknown) {
           toastService.show({ kind: 'error', title: getBlockErrorMessage(err, 'block') })
@@ -269,17 +267,16 @@ export default function ChatRoomScreen() {
         }
       },
     })
-  }, [otherUserId, isBlockBusy, queryClient, id])
+  }, [otherUserId, isBlockBusy, blockUser])
 
   const handleUnblockOtherUser = React.useCallback(async () => {
     if (!otherUserId || isBlockBusy) return
     setIsBlockBusy(true)
     try {
-      await moderationApi.unblockUser(otherUserId)
+      await unblockUser(otherUserId)
       setLocalBlockState('unblocked')
-      void queryClient.invalidateQueries({ queryKey: BLOCKED_USERS_QUERY_KEY })
-      void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
-      await refetch()
+      // The unblock already asked for the messages again; wait for that request, don't start another.
+      await refetch({ cancelRefetch: false })
       setLocalBlockState(null)
       toastService.show({ kind: 'success', title: 'تم إلغاء الحظر بنجاح' })
     } catch (err: unknown) {
@@ -287,7 +284,7 @@ export default function ChatRoomScreen() {
     } finally {
       setIsBlockBusy(false)
     }
-  }, [otherUserId, isBlockBusy, queryClient, refetch])
+  }, [otherUserId, isBlockBusy, unblockUser, refetch])
 
   const handleOpenModerationMenu = React.useCallback(() => {
     if (!otherUserId) return

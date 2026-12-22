@@ -36,7 +36,7 @@ export const MY_LISTINGS_SECTIONS_CONFIG: readonly ListingSectionConfig[] = [
   {
     entityType: 'service',
     title: 'خدمات المركبات',
-    icon: 'construct' as keyof typeof MaterialCommunityIcons.glyphMap,
+    icon: 'car-wrench',
     categoryId: 'services',
   },
   {

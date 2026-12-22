@@ -4,6 +4,8 @@ import {
   parsePartsInitialFilters,
   mergePartsRouteParams,
   applyPartsFilter,
+  applyPartsListingTab,
+  getPartsListingTab,
   normalizePartBrands,
   PartsFilterState,
 } from '../partsBrowseFilters';
@@ -332,6 +334,38 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
       const res = applyPartsFilter({}, 'sort', 'price_asc');
       expect(res.sortBy).toBe('price');
       expect(res.sortOrder).toBe('ASC');
+    });
+  });
+
+  describe('ad type and the tabs', () => {
+    it('sends the ad type, and sends none when no tab picked one', () => {
+      expect(buildPartsQueryParams({ dealType: 'WANTED' })).toEqual({ limit: 30, dealType: 'WANTED' });
+      expect('dealType' in buildPartsQueryParams({})).toBe(false);
+    });
+
+    it('reads the ad type from the route and ignores one that parts do not have', () => {
+      expect(parsePartsInitialFilters({ dealType: 'wanted' }).dealType).toBe('WANTED');
+      expect('dealType' in parsePartsInitialFilters({ dealType: 'RENTAL' })).toBe(false);
+    });
+
+    it('moves to the ad type of a new route and drops one that parts do not have', () => {
+      expect(mergePartsRouteParams({ make: 'Toyota' }, { dealType: 'WANTED' })).toEqual({ make: 'Toyota', dealType: 'WANTED' });
+      expect(mergePartsRouteParams({ dealType: 'WANTED' }, { dealType: 'RENTAL' }).dealType).toBeUndefined();
+      expect(mergePartsRouteParams({ dealType: 'WANTED' }, { make: 'Toyota' }).dealType).toBe('WANTED');
+    });
+
+    it.each([
+      ['WANTED', { dealType: 'WANTED' }],
+      ['ORIGINAL', { isOriginal: true }],
+      ['AFTERMARKET', { isOriginal: false }],
+      ['ALL', {}],
+    ] as const)('the %s tab sets only its own filter and stays the selected tab', (tab, own) => {
+      const fromAnotherTab: PartsFilterState = { make: 'Toyota', dealType: 'WANTED', isOriginal: true };
+
+      const next = applyPartsListingTab(fromAnotherTab, tab);
+
+      expect(next).toEqual({ make: 'Toyota', ...own });
+      expect(getPartsListingTab(next)).toBe(tab);
     });
   });
 

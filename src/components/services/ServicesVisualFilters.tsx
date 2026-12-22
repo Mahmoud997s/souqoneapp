@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
-import { SERVICE_TYPES, PROVIDER_TYPES, ServiceTypeOption } from '../../constants/services';
+import { SERVICE_TYPES, PROVIDER_TYPES, type ServiceSpecialization, type ServiceTypeOption } from '../../constants/services';
 import { type ResolvedTopCity } from '../../constants/topCities';
 import { useTopCities } from '../../hooks/useTopCities';
 import {
@@ -14,21 +14,21 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport';
 
 // ─── STATIC DATA ───
-const FEATURED_SPECIALIZATIONS: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { id: 'تغيير زيت وفلاتر', name: 'تغيير زيت وفلاتر', icon: 'color-fill-outline' },
-  { id: 'إصلاح تكييف', name: 'إصلاح تكييف', icon: 'snow-outline' },
-  { id: 'كهرباء سيارات', name: 'كهرباء سيارات', icon: 'flash-outline' },
-  { id: 'ميكانيكا عامة', name: 'ميكانيكا عامة', icon: 'build-outline' },
-  { id: 'فحص كمبيوتر شامل', name: 'فحص كمبيوتر شامل', icon: 'scan-outline' },
-  { id: 'نانو سيراميك', name: 'نانو سيراميك', icon: 'sparkles-outline' },
-  { id: 'تظليل وعازل حراري', name: 'تظليل وعازل حراري', icon: 'shield-outline' },
-  { id: 'سمكرة وتعديل صدمات', name: 'سمكرة وتعديل صدمات', icon: 'hammer-outline' },
-  { id: 'رش فرن ودهان وكالة', name: 'رش فرن ودهان', icon: 'color-palette-outline' },
-  { id: 'برمجة وتيربو', name: 'برمجة وتيربو', icon: 'speedometer-outline' },
-  { id: 'شاشات أندرويد وCarPlay', name: 'شاشات وكاميرات', icon: 'hardware-chip-outline' },
-  { id: 'سطحة هيدروليك', name: 'سطحة هيدروليك', icon: 'car-sport-outline' },
-  { id: 'برمجة مفاتيح ذكية', name: 'برمجة مفاتيح', icon: 'key-outline' },
-  { id: 'حماية PPF', name: 'حماية PPF', icon: 'shield-checkmark-outline' },
+const FEATURED_SPECIALIZATIONS: { id: ServiceSpecialization; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { id: 'OIL_AND_FILTERS', name: 'تغيير زيت وفلاتر', icon: 'color-fill-outline' },
+  { id: 'AC_REPAIR', name: 'إصلاح تكييف', icon: 'snow-outline' },
+  { id: 'AUTO_ELECTRICAL', name: 'كهرباء سيارات', icon: 'flash-outline' },
+  { id: 'GENERAL_MECHANICS', name: 'ميكانيكا عامة', icon: 'build-outline' },
+  { id: 'FULL_COMPUTER_DIAGNOSTICS', name: 'فحص كمبيوتر شامل', icon: 'scan-outline' },
+  { id: 'NANO_CERAMIC', name: 'نانو سيراميك', icon: 'sparkles-outline' },
+  { id: 'WINDOW_TINTING', name: 'تظليل وعازل حراري', icon: 'shield-outline' },
+  { id: 'DENT_AND_COLLISION_REPAIR', name: 'سمكرة وتعديل صدمات', icon: 'hammer-outline' },
+  { id: 'OVEN_FACTORY_PAINT', name: 'رش فرن ودهان', icon: 'color-palette-outline' },
+  { id: 'TUNING_AND_TURBO', name: 'برمجة وتيربو', icon: 'speedometer-outline' },
+  { id: 'ANDROID_CARPLAY_SCREENS', name: 'شاشات وكاميرات', icon: 'hardware-chip-outline' },
+  { id: 'HYDRAULIC_FLATBED', name: 'سطحة هيدروليك', icon: 'car-sport-outline' },
+  { id: 'SMART_KEY_PROGRAMMING', name: 'برمجة مفاتيح', icon: 'key-outline' },
+  { id: 'PPF_PROTECTION', name: 'حماية PPF', icon: 'shield-checkmark-outline' },
 ];
 
 const ENHANCED_PROVIDER_TYPES: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap; label: string }[] = PROVIDER_TYPES.map((p) => {
@@ -98,7 +98,7 @@ export function ServicesVisualFilters({
         icon: 'sparkles-outline' as const,
         items: FEATURED_SPECIALIZATIONS,
         getItemProps: (item: typeof FEATURED_SPECIALIZATIONS[number]) => {
-          const isSelected = selectedSpecialization === item.id || selectedSpecialization === item.name;
+          const isSelected = selectedSpecialization === item.id;
           return {
             id: item.id,
             label: item.name,

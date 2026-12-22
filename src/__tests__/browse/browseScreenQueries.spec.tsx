@@ -77,7 +77,7 @@ describe('Browse screens: what each one asks the server for', () => {
 
   it.each([
     ['buses', <BusesBrowseScreen key="buses" />, '/buses', { page: 1, limit: 10 }],
-    ['equipment', <EquipmentBrowseScreen key="equipment" />, '/equipment', { limit: 30 }],
+    ['equipment', <EquipmentBrowseScreen key="equipment" />, '/equipment', { page: 1, limit: 30 }],
   ])('%s: searches for the text sent by the detail screen header', async (_section, browseScreen, path, paging) => {
     await openScreen(browseScreen, { search: 'كوماتسو' })
 

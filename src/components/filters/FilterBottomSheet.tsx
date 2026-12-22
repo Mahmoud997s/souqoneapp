@@ -5,6 +5,7 @@ import {
   GOVERNORATE_OPTIONS,
   WILAYAT_BY_GOVERNORATE,
   BODY_TYPES,
+  DRIVE_TYPES,
   TRANSMISSION_TYPES,
   CONDITIONS,
   FUEL_TYPES,
@@ -41,7 +42,7 @@ export function FilterBottomSheet({
   resultsCount,
 }: FilterBottomSheetProps) {
   const [filters, setFilters] = useState<FilterState>({ ...initialFilters });
-  const [activeSelector, setActiveSelector] = useState<'make' | 'model' | 'trim' | 'gov' | 'city' | 'dealType' | 'condition' | 'transmission' | 'bodyType' | 'fuelType' | 'sort' | null>(null);
+  const [activeSelector, setActiveSelector] = useState<'make' | 'model' | 'trim' | 'gov' | 'city' | 'dealType' | 'condition' | 'transmission' | 'bodyType' | 'driveType' | 'fuelType' | 'sort' | null>(null);
   const [showMore, setShowMore] = useState(false);
   const { governorates, wilayas } = useFilterLocations(filters.governorateId, visible);
 
@@ -126,6 +127,7 @@ export function FilterBottomSheet({
   const conditionData = CONDITIONS.map(c => ({ id: c.value, label: c.labelAr }));
   const transmissionData = TRANSMISSION_TYPES.map(t => ({ id: t.value, label: t.labelAr }));
   const bodyTypeData = BODY_TYPES.map(b => ({ id: b.value, label: b.labelAr }));
+  const driveTypeData = DRIVE_TYPES.map(d => ({ id: d.value, label: d.labelAr }));
   const fuelTypeData = FUEL_TYPES.map(f => ({ id: f.value, label: f.labelAr }));
   const sortData = SORT_OPTIONS.map(s => ({ id: s.value, label: s.labelAr }));
 
@@ -249,6 +251,16 @@ export function FilterBottomSheet({
         data={bodyTypeData}
         selectedValue={filters.bodyType}
         onSelect={(opt) => { updateFilter('bodyType', opt?.id); setActiveSelector(null); }}
+        hideSearch
+      />
+    );
+  } else if (activeSelector === 'driveType') {
+    title = "نظام الدفع";
+    nestedContent = (
+      <NestedSearchableList
+        data={driveTypeData}
+        selectedValue={filters.driveType}
+        onSelect={(opt) => { updateFilter('driveType', opt?.id); setActiveSelector(null); }}
         hideSearch
       />
     );
@@ -417,6 +429,14 @@ export function FilterBottomSheet({
               value={BODY_TYPES.find(b => b.value === filters.bodyType)?.labelAr}
               placeholder="الكل"
               onPress={() => setActiveSelector('bodyType')}
+            />
+          </FilterSection>
+
+          <FilterSection title="نظام الدفع">
+            <DropdownSelector
+              value={DRIVE_TYPES.find(d => d.value === filters.driveType)?.labelAr}
+              placeholder="الكل"
+              onPress={() => setActiveSelector('driveType')}
             />
           </FilterSection>
 

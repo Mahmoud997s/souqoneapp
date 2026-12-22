@@ -1,12 +1,11 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
-import { QueryClientContext } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import type { ChatRoom } from '../../src/types/listing.types'
 import { Defs, RadialGradient, Rect, Stop, Svg } from 'react-native-svg'
 import { I18nManager, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { chatApi } from '../../src/api/chat'
-import { moderationApi } from '../../src/api/moderation'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { PublicProfileTokens } from '../../src/constants/publicProfileTokens'
@@ -27,13 +26,14 @@ import { usePublicProfileServices } from '../../src/hooks/public-profile/usePubl
 import { PublicProfileListingVertical } from '../../src/hooks/public-profile/publicProfileKeys'
 import { usePublicProfile } from '../../src/hooks/useProfile'
 import { useSellerReviewSummary } from '../../src/hooks/listing-detail/useSellerReviewSummary'
-import { BLOCKED_USERS_QUERY_KEY } from '../../src/hooks/useModeration'
+import { useBlockUserMutation, useUnblockUserMutation } from '../../src/hooks/useModeration'
 import { loginRoute } from '../../src/navigation/listingRoutes'
 import { toExpoHref } from '../../src/components/auth/authRedirect'
 import { useAuthStore } from '../../src/store/authStore'
 import { toastService, type ActionSheetOption } from '../../src/store/toastStore'
 import { UnifiedCardItem } from '../../src/types/unified-card.types'
 import { findNewestPublicProfileChatTarget } from '../../src/utils/publicProfileChatTarget'
+import { itemsOfPages } from '../../src/utils/pagedItems'
 import {
   BLOCK_CONFIRM_MESSAGE_AR,
   BLOCK_CONFIRM_TITLE_AR,
@@ -45,12 +45,14 @@ import {
 export default function PublicProfileScreen() {
   const { userId, autoChat } = useLocalSearchParams<{ userId: string; autoChat?: string }>()
   const insets = useSafeAreaInsets()
-  const queryClient = useContext(QueryClientContext)
+  const queryClient = useQueryClient()
   const hasAutoChattedRef = useRef(false)
   const [activeTab, setActiveTab] = useState<PublicProfileListingVertical>('car')
   const [reportSheetVisible, setReportSheetVisible] = useState(false)
   const [isBlockedByMe, setIsBlockedByMe] = useState(false)
-  const [isBlockBusy, setIsBlockBusy] = useState(false)
+  const blockUser = useBlockUserMutation()
+  const unblockUser = useUnblockUserMutation()
+  const isBlockBusy = blockUser.isPending || unblockUser.isPending
   const profileQuery = usePublicProfile(userId)
   const { data: profile, isLoading: profileLoading, isError: profileError, error: profileErrorDetails, refetch: refetchProfile } = profileQuery
   const needsRatingFallback = Boolean(profile && profile.reviewCount === undefined)
@@ -76,7 +78,7 @@ export default function PublicProfileScreen() {
       const createdRoom = response.data
       const conversationId = createdRoom?.id
       if (conversationId) {
-        if (queryClient && createdRoom) {
+        if (createdRoom) {
           queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
             if (!Array.isArray(old)) return [createdRoom]
             const exists = old.some((r) => r.id === createdRoom.id)
@@ -117,17 +119,6 @@ export default function PublicProfileScreen() {
     void startChatWithSeller(true)
   }, [autoChat, isOwnProfile, profile, startChatWithSeller, user])
 
-  const invalidateAfterBlockChange = () => {
-    if (!queryClient) return
-    void queryClient.invalidateQueries({ queryKey: BLOCKED_USERS_QUERY_KEY })
-    void queryClient.invalidateQueries({ queryKey: ['chat-rooms'] })
-    void queryClient.invalidateQueries({ queryKey: ['chat-messages'] })
-    if (userId) {
-      void queryClient.invalidateQueries({ queryKey: ['user', userId] })
-    }
-    void queryClient.invalidateQueries({ queryKey: ['public-profile'] })
-  }
-
   const handleConfirmBlock = () => {
     if (!userId || isBlockBusy) return
     toastService.confirm({
@@ -137,17 +128,13 @@ export default function PublicProfileScreen() {
       confirmLabel: 'حظر',
       cancelLabel: 'إلغاء',
       onConfirm: async () => {
-        setIsBlockBusy(true)
         try {
-          await moderationApi.blockUser(userId)
+          await blockUser.mutateAsync(userId)
           setIsBlockedByMe(true)
-          invalidateAfterBlockChange()
           toastService.show({ kind: 'success', title: 'تم حظر المستخدم بنجاح' })
           router.back()
         } catch (err: unknown) {
           toastService.show({ kind: 'error', title: getBlockErrorMessage(err, 'block') })
-        } finally {
-          setIsBlockBusy(false)
         }
       },
     })
@@ -155,16 +142,12 @@ export default function PublicProfileScreen() {
 
   const handleUnblock = async () => {
     if (!userId || isBlockBusy) return
-    setIsBlockBusy(true)
     try {
-      await moderationApi.unblockUser(userId)
+      await unblockUser.mutateAsync(userId)
       setIsBlockedByMe(false)
-      invalidateAfterBlockChange()
       toastService.show({ kind: 'success', title: 'تم إلغاء حظر المستخدم' })
     } catch (err: unknown) {
       toastService.show({ kind: 'error', title: getBlockErrorMessage(err, 'unblock') })
-    } finally {
-      setIsBlockBusy(false)
     }
   }
 
@@ -278,7 +261,7 @@ export default function PublicProfileScreen() {
   const profileCount = profile._count.listings + profile._count.busListings + profile._count.equipmentListings + profile._count.spareParts + profile._count.carServices
   const isOwner = user?.id === userId
   const action = authLoading ? undefined : isOwner ? 'owner' : profileCount > 0 ? 'visitor' : undefined
-  const inventoryItems = activeInventoryQuery?.data?.pages.flatMap((page) => page.data) ?? []
+  const inventoryItems = itemsOfPages(activeInventoryQuery?.data?.pages, (page) => page.data)
 
   const handleChat = async () => {
     if (!user) {

@@ -5,20 +5,20 @@ import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 import { FilterGlassSurface } from './FilterGlassSurface';
 import { type GlassSupport } from '../navigation/glassSupport';
 
-export interface TabItem {
-  id: string;
+export interface TabItem<Id extends string = string> {
+  id: Id;
   label: string;
 }
 
-export interface ListingTabsProps {
-  tabs: TabItem[];
+export interface ListingTabsProps<Id extends string = string> {
+  tabs: readonly TabItem<Id>[];
   activeTabId?: string;
-  onChangeTab: (id: string) => void;
+  onChangeTab: (id: Id) => void;
   onClearTab?: () => void;
   glassSupport?: GlassSupport;
 }
 
-export function ListingTabs({ tabs, activeTabId, onChangeTab, onClearTab, glassSupport }: ListingTabsProps) {
+export function ListingTabs<Id extends string>({ tabs, activeTabId, onChangeTab, onClearTab, glassSupport }: ListingTabsProps<Id>) {
   if (!tabs || tabs.length === 0) return null;
   
   return (

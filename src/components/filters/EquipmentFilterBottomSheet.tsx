@@ -381,7 +381,6 @@ export function EquipmentFilterBottomSheet({
             updateFilters({
               yearMin: vals[0] > 1990 ? vals[0].toString() : undefined,
               yearMax: vals[1] < maxYear ? vals[1].toString() : undefined,
-              yearId: undefined,
             })
           }}
         />

@@ -6,6 +6,7 @@ import { useMyEquipmentInfinite } from './queries/useMyEquipmentInfinite'
 import { useMyParts } from './queries/useMyParts'
 import { useMyOperators } from './useEquipment'
 import { normalizeAndMerge, extractArray } from '../utils/normalizeAndMerge'
+import { itemsOfPages } from '../utils/pagedItems'
 import { MyListingItem } from '../types/my-listings.types'
 
 export interface UseAllMyListingsResult {
@@ -19,11 +20,6 @@ export interface UseAllMyListingsResult {
   refetch: () => Promise<void>
 }
 
-function extractPagesItems(pages?: any[]): any[] {
-  if (!pages || !Array.isArray(pages)) return []
-  return pages.flatMap((page) => extractArray(page))
-}
-
 export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListingsResult {
   const cars = useMyCarsInfinite()
   const buses = useMyBusesInfinite()
@@ -34,11 +30,11 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
 
   const items = useMemo(() => {
     return normalizeAndMerge({
-      cars: extractPagesItems(cars.data?.pages),
-      buses: extractPagesItems(buses.data?.pages),
-      services: extractPagesItems(services.data?.pages),
+      cars: itemsOfPages(cars.data?.pages, extractArray),
+      buses: itemsOfPages(buses.data?.pages, extractArray),
+      services: itemsOfPages(services.data?.pages, extractArray),
       jobs: [],
-      equipment: extractPagesItems(equipment.data?.pages),
+      equipment: itemsOfPages(equipment.data?.pages, extractArray),
       operators: operators.data,
       parts: parts.data,
     })
