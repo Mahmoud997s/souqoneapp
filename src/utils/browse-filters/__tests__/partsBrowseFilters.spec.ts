@@ -57,13 +57,13 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
       expect(params.maxPrice).toBe('120');
     });
 
-    it('maps sortBy and defaults sortOrder to DESC', () => {
+    it('maps sortBy and defaults sortOrder to desc', () => {
       const filters: PartsFilterState = {
         sortBy: 'price',
       };
       const params = buildPartsQueryParams(filters);
       expect(params.sortBy).toBe('price');
-      expect(params.sortOrder).toBe('DESC');
+      expect(params.sortOrder).toBe('desc');
     });
 
     // ─── TEETH TEST FOR F-01 ──────────────────────────────────────────────
@@ -134,7 +134,7 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
     it('clears sort parameters on sort clear', () => {
       const state: PartsFilterState = {
         sortBy: 'price',
-        sortOrder: 'ASC',
+        sortOrder: 'asc',
       };
       const cleared = clearPartsFilter(state, 'sort');
       expect(cleared.sortBy).toBeUndefined();
@@ -157,7 +157,7 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
         city: 'صلالة',
         governorate: 'ظفار',
         sortBy: 'price',
-        sortOrder: 'DESC',
+        sortOrder: 'desc',
         isOriginal: true,
         hasWarranty: true,
         compatibleVehicleType: 'CAR',
@@ -333,7 +333,7 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
     it('applies sort selection', () => {
       const res = applyPartsFilter({}, 'sort', 'price_asc');
       expect(res.sortBy).toBe('price');
-      expect(res.sortOrder).toBe('ASC');
+      expect(res.sortOrder).toBe('asc');
     });
   });
 

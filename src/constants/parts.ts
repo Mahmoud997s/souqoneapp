@@ -127,9 +127,9 @@ export const PARTS_SORT_OPTIONS: Array<{
   sortBy: PartsSortField;
   sortOrder: PartsSortOrder;
 }> = [
-  { id: 'createdAt_desc', label: 'الأحدث أولاً', sortBy: 'createdAt', sortOrder: 'DESC' },
-  { id: 'price_asc', label: 'الأقل سعراً', sortBy: 'price', sortOrder: 'ASC' },
-  { id: 'price_desc', label: 'الأعلى سعراً', sortBy: 'price', sortOrder: 'DESC' },
+  { id: 'createdAt_desc', label: 'الأحدث أولاً', sortBy: 'createdAt', sortOrder: 'desc' },
+  { id: 'price_asc', label: 'الأقل سعراً', sortBy: 'price', sortOrder: 'asc' },
+  { id: 'price_desc', label: 'الأعلى سعراً', sortBy: 'price', sortOrder: 'desc' },
 ];
 
 export const PARTS_LISTING_TABS = [

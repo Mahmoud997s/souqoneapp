@@ -64,6 +64,13 @@ jobs:
             exit 1
           fi
 
+      - name: Verify the query contracts copy matches server main
+        run: |
+          if ! diff .backend-fixtures/apps/api/contract-fixtures/query-contracts.json src/__tests__/contract/backend-query-contracts.json; then
+            echo "ERROR: src/__tests__/contract/backend-query-contracts.json differs from souqone/souqOneOm main apps/api/contract-fixtures/query-contracts.json"
+            exit 1
+          fi
+
       - name: Run tests (Jest)
         run: npx jest --ci --json --outputFile=jest-results.json
 
