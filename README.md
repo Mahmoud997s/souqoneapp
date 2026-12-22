@@ -108,8 +108,8 @@ Detox is configured in `.detoxrc.js` with specs in `e2e/`. There is no npm scrip
 
 ## Build and release
 
-- **EAS build profiles** (`eas.json`): `development` (development client, internal distribution), `preview` (internal distribution) and `production` (auto-incrementing build number).
-- **Runtime version:** Android uses a fixed runtime (`2.4.0`); iOS uses the `appVersion` policy (`1.1.0`). Raise both together whenever a native library is added. Over-the-air updates only apply to builds with a matching runtime version, and changes to native modules require a new build.
+- **EAS build profiles** (`eas.json`): `development` (development client, internal distribution), `preview` (internal distribution, receives the updates published to the `preview` branch) and `production` (auto-incrementing build number, `production` channel).
+- **Runtime version:** one `fingerprint` policy for both platforms, described below. Over-the-air updates only apply to builds with a matching runtime version, and changes to native modules require a new build.
 - **CI:** `.github/workflows/expo-update.yml` runs on every push to `master` (or manually) and publishes an EAS update to the `preview` branch. It needs the `EXPO_TOKEN` repository secret.
 
 ## Native runtime fingerprint
