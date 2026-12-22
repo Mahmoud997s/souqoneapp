@@ -12,7 +12,7 @@ describe('mappers isPriceNegotiable parity test suite', () => {
       title: 'تويوتا كامري 2022',
       price: 6500,
       isPriceNegotiable: true,
-      listingType: 'SALE',
+      dealType: 'SALE',
     }
     const card1 = mapListingToCard(itemWithDirect)
     expect(card1.isPriceNegotiable).toBe(true)
@@ -22,7 +22,7 @@ describe('mappers isPriceNegotiable parity test suite', () => {
       title: 'هيونداي سوناتا',
       price: 5000,
       raw: { isPriceNegotiable: true },
-      listingType: 'SALE',
+      dealType: 'SALE',
     }
     const card2 = mapListingToCard(itemWithRaw)
     expect(card2.isPriceNegotiable).toBe(true)

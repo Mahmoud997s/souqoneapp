@@ -7,8 +7,7 @@ export const DEAL_TYPES: readonly DealType[] = contract.dealType
 export const DEAL_TYPE_BY_SECTION: Record<DealTypeSection, readonly DealType[]> = contract.dealTypeBySection
 export const DEAL_TYPE_LABELS: Record<string, string> = contract.labels.dealType
 
-export const BUS_CONTRACT_LABEL = 'مع عقد تشغيل' as const
-export const BUS_SALE_WITH_CONTRACT_LABEL = 'بيع مع عقد تشغيل' as const
+export const BUS_CONTRACT_LABELS = contract.labels.busContract
 
 export function isSectionDealType(section: DealTypeSection, value: unknown): value is DealType {
   if (typeof value !== 'string') return false
@@ -24,7 +23,7 @@ export function getDealTypeOptions(section: DealTypeSection): Array<{ value: Dea
 
 export function getDealTypeLabel(dealType?: string | null, hasContract?: boolean): string {
   if (!dealType) return ''
-  if (dealType === 'SALE' && hasContract) return BUS_SALE_WITH_CONTRACT_LABEL
+  if (dealType === 'SALE' && hasContract) return BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT
   return DEAL_TYPE_LABELS[dealType] ?? dealType
 }
 
@@ -49,7 +48,7 @@ export function getBusDealFilterOptions(): BusDealFilterOption[] {
             id: 'SALE_WITH_CONTRACT',
             dealType: 'SALE' satisfies DealType,
             hasContract: true,
-            label: BUS_SALE_WITH_CONTRACT_LABEL,
+            label: BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT,
           },
         ]
       : [

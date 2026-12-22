@@ -185,6 +185,16 @@ describe('mapBusDetail', () => {
     })
   })
 
+  describe('Sale with operating contract label', () => {
+    it('uses the same Arabic label for the price caption and the listing type spec', () => {
+      const vm = mapBusDetail({ ...baseMockBus, hasContract: true }, { isAuthenticated: true, now: mockNow })
+      const basicSection = vm.specsSections.find((s) => s.title === 'المواصفات الأساسية')
+
+      expect(vm.price.caption).toBe('بيع مع عقد تشغيل')
+      expect(basicSection?.items.find((i) => i.key === 'dealType')?.value).toBe('بيع مع عقد تشغيل')
+    })
+  })
+
   describe('Contract Access Rules (BusContractView)', () => {
     const contractBusBase: BusDetailApi = {
       ...baseMockBus,

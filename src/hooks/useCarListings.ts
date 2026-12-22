@@ -1,11 +1,12 @@
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
 import { listingsApi } from '../api/listings'
+import type { CarsQuery } from '../types/contracts/carsQuery'
 import { Listing } from '../types/listing.types'
 import { UnifiedCardItem } from '../types/unified-card.types'
 import { mapListingToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 
-export function useCarListings(params?: Record<string, unknown>, options?: any) {
+export function useCarListings(params?: CarsQuery, options?: any) {
   return useQuery<UnifiedCardItem[], Error>({
     queryKey: ['car-listings', params],
     queryFn: async () => {
@@ -17,8 +18,8 @@ export function useCarListings(params?: Record<string, unknown>, options?: any) 
   })
 }
 
-export function useInfiniteCarListings(params?: Record<string, unknown>, options?: any) {
-  const limit = (params?.limit as number) || 30
+export function useInfiniteCarListings(params?: CarsQuery, options?: any) {
+  const limit = params?.limit || 30
 
   return useInfiniteQuery({
     queryKey: ['car-listings-infinite', params],

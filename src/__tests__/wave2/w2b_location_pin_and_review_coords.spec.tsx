@@ -95,7 +95,7 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     const { queryByText: qCar } = await render(
       <CarStep5Review
         formData={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           brand: 'تويوتا',
           model: 'كامري',
           year: '2022',
@@ -121,7 +121,7 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     const { queryByText: qBus } = await render(
       <BusStep6Review
         data={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           manufacturer: 'تويوتا',
           model: 'كوستر',
           year: 2022,
@@ -142,7 +142,7 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     const { queryByText: qEquip } = await render(
       <EquipmentStep5Review
         formData={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           equipmentType: 'حفار',
           brand: 'كاتربيلر',
           year: '2021',
@@ -162,7 +162,7 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     const { queryByText: qPart } = await render(
       <PartStep6Review
         formData={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           title: 'بطارية',
           price: 45,
           isPriceNegotiable: false,

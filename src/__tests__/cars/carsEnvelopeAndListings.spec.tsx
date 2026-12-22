@@ -71,7 +71,7 @@ describe('Cars & Listings Hooks with S1 parseListEnvelope Contract (D-277)', () 
       } as never)
 
       const { result } = await renderHook(
-        () => useCarListings({ listingType: 'SALE', limit: 10 }),
+        () => useCarListings({ dealType: 'SALE', limit: 10 }),
         { wrapper: createWrapper() }
       )
 

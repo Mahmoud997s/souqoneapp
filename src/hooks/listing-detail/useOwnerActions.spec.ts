@@ -1,7 +1,7 @@
 /**
  * useOwnerActions.spec.ts
  *
- * Tests the D-19 status × listingType action matrix, mutation dispatch,
+ * Tests the D-19 status × dealType action matrix, mutation dispatch,
  * 409 conflict surfacing, and busy-flag toggling.
  */
 import React from 'react'

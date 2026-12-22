@@ -73,6 +73,12 @@ describe('vehicle cards read the mapped item, not item.raw', () => {
     expect(p.status).toBe('ARCHIVED')
   })
 
+  it('BusCard shows the sale-with-contract photo pill in Arabic', async () => {
+    const { props } = await capture(<BusCard item={mapBusToCard({ ...busRow, hasContract: true })} onPress={noop} />)
+    const p = props as { badges: { key: string; label: string }[] }
+    expect(p.badges.find((b) => b.key === 'contract')?.label).toBe('بيع مع عقد تشغيل')
+  })
+
   it('EquipCard shows the with-operator photo badge, type, make, model, year and status from the mapped item', async () => {
     const rent = (await capture(<EquipCard item={withoutRaw(mapEquipmentToCard(equipmentRentRow))} onPress={noop} />))
       .props as { pills: { label: string }[]; badges: { key: string; label: string }[]; status: string }

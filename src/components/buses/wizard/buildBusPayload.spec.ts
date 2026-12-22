@@ -90,7 +90,9 @@ describe('buildBusPayload', () => {
 
     expect(payload.dealType).toBe('RENTAL')
     expect(payload.hasContract).toBe(false)
-    expect('busListingType' in payload).toBe(false)
+    expect(Object.keys(payload).sort()).toEqual(
+      'busType capacity condition currency dailyPrice dealType description features fuelType governorateId hasContract latitude longitude make manufacturerId mileage model modelId monthlyPrice plateNumber title transmission whatsappEnabled wilayaId withDriver year'.split(' '),
+    )
     expect(payload.dailyPrice).toBe(50)
     expect(payload.monthlyPrice).toBe(1000)
     expect(payload.withDriver).toBe(true)
@@ -115,7 +117,9 @@ describe('buildBusPayload', () => {
 
     expect(payload.dealType).toBe('SALE')
     expect(payload.hasContract).toBe(true)
-    expect('busListingType' in payload).toBe(false)
+    expect(Object.keys(payload).sort()).toEqual(
+      'busType capacity condition contractClient contractDuration contractExpiry contractMonthly contractType currency dealType description features fuelType governorateId hasContract isPriceNegotiable latitude longitude make manufacturerId mileage model modelId plateNumber price title transmission whatsappEnabled wilayaId year'.split(' '),
+    )
     expect(payload.price).toBe(25000)
     expect(payload.isPriceNegotiable).toBe(false)
     expect(payload.contractType).toBe('SCHOOL')

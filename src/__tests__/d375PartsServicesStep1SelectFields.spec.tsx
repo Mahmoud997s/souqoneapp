@@ -9,7 +9,7 @@ import { defaultServiceFormData } from '../store/serviceWizardStore'
 import { SERVICE_TYPES } from '../constants/services'
 
 describe('D-375: Parts & Services step 1 use glass WizardSelectField dropdowns', () => {
-  it('PartStep1Category renders glass WizardSelectField for listingType & partCategory with options hidden until opened', async () => {
+  it('PartStep1Category renders glass WizardSelectField for dealType & partCategory with options hidden until opened', async () => {
     const onUpdateField = jest.fn()
     const view = await render(
       <PartStep1Category

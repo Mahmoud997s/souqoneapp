@@ -39,6 +39,14 @@ describe('mergeBannerListing', () => {
   })
 })
 
+describe('ListingBanner deal pill', () => {
+  it('shows the operating-contract pill for a bus sold with a contract', async () => {
+    const listing = { id: 'b2', title: 'حافلة', dealType: 'SALE' as const, hasContract: true }
+    const { getByText } = await render(<ListingBanner listing={listing} onPress={jest.fn()} />)
+    expect(getByText('مع عقد تشغيل')).toBeTruthy()
+  })
+})
+
 describe('ListingBanner price', () => {
   const base = { id: 'c1', title: 'سيارة' }
   it('shows the fetched price', async () => {

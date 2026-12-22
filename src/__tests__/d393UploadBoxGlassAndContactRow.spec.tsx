@@ -142,7 +142,7 @@ describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across All
     render(
       <CarStep5Review
         formData={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           brandName: 'تويوتا',
           modelName: 'كامري',
           year: '2023',

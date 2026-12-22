@@ -22,13 +22,13 @@ describe('Cars Browse Filter Logic & Contract', () => {
     expect(filters.condition).toBeUndefined();
   });
 
-  it('maps "used" type strictly to condition=USED without forcing listingType=SALE', () => {
+  it('maps "used" type strictly to condition=USED without forcing dealType=SALE', () => {
     const filters = parseCarsFiltersFromParams({ type: 'used' });
     expect(filters).toEqual({ condition: 'USED' });
     expect(filters.dealType).toBeUndefined();
   });
 
-  it('maps "new" type strictly to condition=NEW without forcing listingType=SALE', () => {
+  it('maps "new" type strictly to condition=NEW without forcing dealType=SALE', () => {
     const filters = parseCarsFiltersFromParams({ type: 'new' });
     expect(filters).toEqual({ condition: 'NEW' });
     expect(filters.dealType).toBeUndefined();

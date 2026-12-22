@@ -37,7 +37,7 @@ jest.mock('../components/ui/GovernorateWilayaSelect', () => ({
 }))
 
 describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
-  it('CarStep1Type uses inline WizardSelectField for listingType without group headers', async () => {
+  it('CarStep1Type uses inline WizardSelectField for dealType without group headers', async () => {
     const onUpdateField = jest.fn()
     const { getByTestId, getByText } = await render(
       <CarStep1Type
@@ -56,7 +56,7 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
     expect(onUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL')
   })
 
-  it('BusStep1TypeCategory uses inline WizardSelectField for busListingType and busType', async () => {
+  it('BusStep1TypeCategory uses inline WizardSelectField for dealType and busType', async () => {
     const onUpdateField = jest.fn()
     const { getByTestId, getByText } = await render(
       <BusStep1TypeCategory

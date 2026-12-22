@@ -38,11 +38,11 @@ export function resolveContactEntityType(
   item?: Partial<UnifiedCardItem> | any
 ): ContactEntityType {
   const rawCat = (category || item?.category || '').trim().toLowerCase()
-  const rawListingType = (item?.entityKind || item?.listingType || item?.type || item?.raw?.listingType || '').trim().toUpperCase()
+  const rawItemKind = (item?.entityKind || item?.type || '').trim().toUpperCase()
 
   // 1. Specific shape checks based on fields / categories
   // Operators
-  if (rawCat === 'operators' || rawCat === 'operator' || rawListingType === 'OPERATOR' || rawListingType === 'OPERATOR_LISTING') {
+  if (rawCat === 'operators' || rawCat === 'operator' || rawItemKind === 'OPERATOR' || rawItemKind === 'OPERATOR_LISTING') {
     return 'OPERATOR_LISTING'
   }
 
@@ -50,8 +50,8 @@ export function resolveContactEntityType(
   if (
     rawCat === 'drivers' ||
     rawCat === 'driver' ||
-    rawListingType === 'DRIVER_PROFILE' ||
-    rawListingType === 'DRIVER' ||
+    rawItemKind === 'DRIVER_PROFILE' ||
+    rawItemKind === 'DRIVER' ||
     Boolean(item?.licenseTypes || item?.raw?.licenseTypes)
   ) {
     return 'DRIVER_PROFILE'
@@ -61,14 +61,14 @@ export function resolveContactEntityType(
   if (
     rawCat === 'employers' ||
     rawCat === 'employer' ||
-    rawListingType === 'EMPLOYER_PROFILE' ||
-    rawListingType === 'EMPLOYER'
+    rawItemKind === 'EMPLOYER_PROFILE' ||
+    rawItemKind === 'EMPLOYER'
   ) {
     return 'EMPLOYER_PROFILE'
   }
 
   // Jobs
-  if (rawCat === 'jobs' || rawCat === 'job' || rawListingType === 'JOB' || rawListingType === 'DRIVER_JOB') {
+  if (rawCat === 'jobs' || rawCat === 'job' || rawItemKind === 'JOB' || rawItemKind === 'DRIVER_JOB') {
     return 'DRIVER_JOB'
   }
 
@@ -77,8 +77,8 @@ export function resolveContactEntityType(
     if (
       rawCat === 'carriers' ||
       rawCat === 'carrier' ||
-      rawListingType === 'CARRIER_PROFILE' ||
-      rawListingType === 'CARRIER' ||
+      rawItemKind === 'CARRIER_PROFILE' ||
+      rawItemKind === 'CARRIER' ||
       Boolean(item?.companyName || item?.raw?.companyName || item?.vehicleTypes || item?.raw?.vehicleTypes)
     ) {
       return 'CARRIER_PROFILE'
@@ -128,8 +128,8 @@ export function resolveContactEntityType(
   if (VALID_EXACT_ENTITY_TYPES.has(upperCat)) {
     return upperCat as ContactEntityType
   }
-  if (VALID_EXACT_ENTITY_TYPES.has(rawListingType)) {
-    return rawListingType as ContactEntityType
+  if (VALID_EXACT_ENTITY_TYPES.has(rawItemKind)) {
+    return rawItemKind as ContactEntityType
   }
 
   // Fallback to LISTING

@@ -1,5 +1,5 @@
 import contract from '../options-contract.json'
-import { DEAL_TYPE_BY_SECTION } from '../dealType'
+import { DEAL_TYPE_BY_SECTION, getBusDealFilterOptions, getDealTypeLabel } from '../dealType'
 import {
   BODY_TYPES,
   BROWSE_BODY_TYPES,
@@ -57,5 +57,11 @@ describe('options-contract.json (v2) parity with mobile option lists', () => {
         )
       }
     }
+  })
+
+  it('bus sale-with-contract labels come from contract.labels.busContract', () => {
+    const fromContract = contract.labels.busContract.SALE_WITH_CONTRACT
+    expect(getDealTypeLabel('SALE', true)).toBe(fromContract)
+    expect(getBusDealFilterOptions().find((o) => o.id === 'SALE_WITH_CONTRACT')?.label).toBe(fromContract)
   })
 })

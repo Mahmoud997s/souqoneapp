@@ -48,7 +48,7 @@ describe('public profile query contracts', () => {
 
     await waitFor(() => expect(result.current.every((query) => query.isSuccess)).toBe(true))
 
-    const requests: { vertical: PublicProfileQueryVertical; params: Record<string, unknown> }[] = [
+    const requests: { vertical: PublicProfileQueryVertical; params: object }[] = [
       { vertical: 'car', params: jest.mocked(listingsApi.getAll).mock.calls[0][0] ?? {} },
       { vertical: 'bus', params: jest.mocked(busesApi.getAll).mock.calls[0][0] ?? {} },
       { vertical: 'equipment', params: jest.mocked(equipmentApi.getAll).mock.calls[0][0] ?? {} },

@@ -28,7 +28,6 @@ export interface CarsQuery {
   sortOrder?: string;
   sellerId?: string;
   isPremium?: boolean;
-  [key: string]: unknown;
 }
 
 export const CARS_QUERY_ALLOWED_KEYS: readonly string[] = [
