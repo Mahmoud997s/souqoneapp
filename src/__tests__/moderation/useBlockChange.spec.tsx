@@ -2,9 +2,15 @@ import React from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react-native'
+import { busesApi } from '../../api/buses'
+import { equipmentApi } from '../../api/equipment'
+import { listingsApi } from '../../api/listings'
 import { moderationApi } from '../../api/moderation'
+import { partsApi } from '../../api/parts'
+import { servicesApi } from '../../api/services'
 import { homeFeedKeys } from '../../features/home/hooks/homeFeedKeys'
 import { homeFeedSnapshotKey } from '../../features/home/utils/homeFeedSnapshot'
+import { useVerticalSimilarListings, type SimilarVertical } from '../../hooks/listing-detail/useSimilarListings'
 import { useBlockUserMutation, useUnblockUserMutation } from '../../hooks/useModeration'
 import { searchQueryKeys } from '../../hooks/searchQueryKeys'
 import { useAuthStore } from '../../store/authStore'
@@ -40,6 +46,14 @@ const LISTS_WITHOUT_BLOCKED_ACCOUNTS = [
   searchQueryKeys.autocomplete(),
 ]
 
+const SIMILAR_ADS: [SimilarVertical, { getSimilar: (id: string, limit?: number) => Promise<unknown> }][] = [
+  ['car', listingsApi],
+  ['bus', busesApi],
+  ['equipment', equipmentApi],
+  ['part', partsApi],
+  ['service', servicesApi],
+]
+
 describe('blocking and unblocking an account refreshes what the app already holds', () => {
   let queryClient: QueryClient
 
@@ -50,7 +64,7 @@ describe('blocking and unblocking an account refreshes what the app already hold
   beforeEach(async () => {
     jest.clearAllMocks()
     await AsyncStorage.clear()
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { gcTime: 0 } } })
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: 0 } } })
     useAuthStore.setState({
       user: { id: 'viewer-1', email: 'viewer@example.com', username: 'viewer1', role: 'user', isVerified: true, createdAt: '2026-01-01T00:00:00.000Z' },
     })
@@ -78,6 +92,19 @@ describe('blocking and unblocking an account refreshes what the app already hold
       await changeSeller()
 
       expect(LISTS_WITHOUT_BLOCKED_ACCOUNTS.filter((key) => !isStale(key))).toEqual([])
+    })
+
+    it.each(SIMILAR_ADS)('shows the new row of similar ads under an open %s', async (vertical, api) => {
+      jest
+        .spyOn(api, 'getSimilar')
+        .mockResolvedValueOnce({ data: [{ id: 'before' }] })
+        .mockResolvedValueOnce({ data: [{ id: 'after' }] })
+      const { result } = await renderHook(() => useVerticalSimilarListings(vertical, 'ad-1'), { wrapper: Wrapper })
+      await waitFor(() => expect(result.current.items).toEqual([{ id: 'before' }]))
+
+      await changeSeller()
+
+      await waitFor(() => expect(result.current.items).toEqual([{ id: 'after' }]))
     })
 
     it('asks again for that account only, and for nothing that blocking does not change', async () => {

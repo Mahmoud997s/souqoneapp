@@ -52,6 +52,11 @@ const BLOCK_DEPENDENT_ROOTS: ReadonlySet<unknown> = new Set([
   'parts-infinite',
   'services',
   'services-infinite',
+  'listing-similar',
+  'bus-similar',
+  'equipment-similar',
+  'part-similar',
+  'service-similar',
   searchQueryKeys.results()[0],
   searchQueryKeys.autocomplete()[0],
 ])
