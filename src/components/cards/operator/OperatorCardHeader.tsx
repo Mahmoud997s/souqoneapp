@@ -14,6 +14,7 @@ import { Radius } from '../../../constants/radius'
 import { lineHeightFor } from '../../../constants/typography'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
 import { CardSystem } from '../../../constants/cardSystem'
+import { operatorAvailabilityLabel } from '../../../constants/operators'
 
 export interface OperatorCardHeaderProps {
   operatorId?: string
@@ -22,6 +23,8 @@ export interface OperatorCardHeaderProps {
   images?: string[]
   isVerified: boolean
   isOnline?: boolean
+  /** The owner's availability switch; no pill when the row did not carry it. */
+  isAvailableForWork?: boolean
   operatorTypeLabel?: string | null
   operatorTypeIcon?: React.ComponentProps<typeof Ionicons>['name']
   locationDisplay: string
@@ -56,6 +59,7 @@ export function OperatorCardHeader({
   images = [],
   isVerified,
   isOnline = false,
+  isAvailableForWork,
   operatorTypeIcon = 'construct-outline',
   locationDisplay,
   isOwnerMode,
@@ -97,6 +101,22 @@ export function OperatorCardHeader({
               <View style={s.onlineDot} />
               <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.onlineText} numberOfLines={1}>
                 متصل الآن
+              </Text>
+            </View>
+          )}
+
+          {isAvailableForWork !== undefined && (
+            <View
+              style={isAvailableForWork ? s.onlinePill : s.locationPill}
+              testID={isAvailableForWork ? 'operator-available-pill' : 'operator-unavailable-pill'}
+            >
+              {isAvailableForWork && <View style={s.onlineDot} />}
+              <Text
+                maxFontSizeMultiplier={CardSystem.maxFontScale}
+                style={isAvailableForWork ? s.onlineText : s.locationPillText}
+                numberOfLines={1}
+              >
+                {operatorAvailabilityLabel(isAvailableForWork)}
               </Text>
             </View>
           )}

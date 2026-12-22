@@ -130,6 +130,7 @@ export function useSearchLogic() {
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined
   const condition = searchConditionFor(category, params.condition as string | undefined)
   const dealType = typeof params.dealType === 'string' ? params.dealType : undefined
+  const availableNow = params.availableNow === 'true' && supportsSearchFilter(category, 'availableNow')
   const governorateId = params.governorateId ? Number(params.governorateId) : undefined
   const wilayaId =
     governorateId !== undefined && params.wilayaId ? Number(params.wilayaId) : undefined
@@ -152,11 +153,12 @@ export function useSearchLogic() {
         maxPrice,
         condition,
         dealType,
+        availableNow,
         governorateId,
         wilayaId,
         wilayaName,
       }),
-    [category, minPrice, maxPrice, condition, dealType, governorateId, wilayaId, wilayaName]
+    [category, minPrice, maxPrice, condition, dealType, availableNow, governorateId, wilayaId, wilayaName]
   )
   const activeFiltersCount = activeChips.length
 
@@ -184,9 +186,10 @@ export function useSearchLogic() {
       maxPrice !== undefined ||
       condition !== undefined ||
       (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'dealType')) ||
+      availableNow ||
       governorateId !== undefined
     )
-  }, [query, category, minPrice, maxPrice, condition, dealType, governorateId])
+  }, [query, category, minPrice, maxPrice, condition, dealType, availableNow, governorateId])
 
   // Autocomplete Query
   const shouldFetchAutocomplete = Boolean(query.trim().length >= 2 && query !== debouncedQuery)
@@ -237,7 +240,7 @@ export function useSearchLogic() {
   } = useInfiniteQuery({
     queryKey: isSectionsView
       ? [...searchQueryKeys.sections(), debouncedQuery, minPrice, maxPrice, condition, dealType, governorateId, wilayaId, sortBy]
-      : [...searchQueryKeys.results(), debouncedQuery, resolvedEntityType, minPrice, maxPrice, condition, dealType, governorateId, wilayaId, sortBy],
+      : [...searchQueryKeys.results(), debouncedQuery, resolvedEntityType, minPrice, maxPrice, condition, dealType, availableNow, governorateId, wilayaId, sortBy],
     queryFn: async ({ pageParam = 1 }) => {
       const searchParams: SearchParams = { sortBy }
 
@@ -265,6 +268,9 @@ export function useSearchLogic() {
       }
       if (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'dealType')) {
         searchParams.dealType = dealType
+      }
+      if (availableNow) {
+        searchParams.availableNow = true
       }
       if (governorateId !== undefined) {
         searchParams.governorateId = governorateId
@@ -404,6 +410,7 @@ export function useSearchLogic() {
     maxPrice,
     condition,
     dealType,
+    availableNow,
     governorateId,
     wilayaId,
     activeChips,

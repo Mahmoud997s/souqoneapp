@@ -43,6 +43,7 @@ import {
   OPERATOR_ROLE_TABS,
   AVAILABLE_EQUIPMENT,
   OPERATOR_EXPERIENCE_RANGES,
+  AVAILABLE_NOW_FILTER_LABEL,
   normalizeOperatorEquipmentType,
 } from '../../../src/constants/operators'
 import { getEquipmentTypeLabel } from '../../../src/utils/equipment-mappers'
@@ -71,6 +72,7 @@ export default function BrowseOperatorsScreen() {
     operatorType?: string;
     governorateId?: string;
     wilayaId?: string;
+    availableNow?: string;
   }>()
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -81,7 +83,7 @@ export default function BrowseOperatorsScreen() {
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
     setFilters((prev) => mergeOperatorRouteParams(prev, searchParams as Record<string, string | undefined>))
-  }, [searchParams.operatorType, searchParams.governorateId, searchParams.wilayaId])
+  }, [searchParams.operatorType, searchParams.governorateId, searchParams.wilayaId, searchParams.availableNow])
 
   // API Query (Passes all server-supported filters directly via pure module)
   const queryParams = useMemo(() => {
@@ -130,6 +132,7 @@ export default function BrowseOperatorsScreen() {
     if (filters.experienceLevel || filters.minExperience !== undefined || filters.maxExperience !== undefined) count++
     if (filters.dailyRateMin !== undefined || filters.dailyRateMax !== undefined) count++
     if (filters.isPriceNegotiable) count++
+    if (filters.availableNow) count++
     if (filters.sortBy && filters.sortBy !== 'newest' && filters.sortBy !== 'createdAt_desc') count++
     return count
   }, [filters])
@@ -193,6 +196,12 @@ export default function BrowseOperatorsScreen() {
         label: equipmentLabel,
         icon: 'construct-outline',
         isActive: !!filters.equipmentType,
+      },
+      {
+        id: 'availableNow',
+        label: AVAILABLE_NOW_FILTER_LABEL,
+        icon: 'flash-outline',
+        isActive: filters.availableNow === true,
       },
       {
         id: 'city',

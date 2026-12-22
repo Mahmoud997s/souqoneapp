@@ -39,6 +39,7 @@ const baseMockVm: OperatorDetailViewModel = {
   postedAtLabel: 'منذ ساعتين',
   viewCount: 120,
   whatsappEnabled: true,
+  isAvailableForWork: true,
   status: 'ACTIVE',
   hiddenByOwnerStatus: false,
   pendingDeletion: null,
@@ -109,6 +110,33 @@ describe('OperatorHeroHeader', () => {
     expect(rateChip.backgroundColor).toBe(Colors.paleMint)
     expect(rateChip.borderRadius).toBe(Radius.md)
     expect(rateChip.borderWidth).toBe(1)
+  })
+
+  it('shows the mint availability pill with the contract label when the operator is available', async () => {
+    const { StyleSheet } = require('react-native')
+    const { Colors } = require('../../../constants/colors')
+    await render(<OperatorHeroHeader vm={baseMockVm} />)
+
+    const pill = screen.getByTestId('operator-available-pill')
+    expect(StyleSheet.flatten(pill.props.style).backgroundColor).toBe(Colors.paleMint)
+    expect(screen.getByText('متاح للعمل الآن')).toBeTruthy()
+    expect(screen.queryByTestId('operator-unavailable-pill')).toBeNull()
+  })
+
+  it('shows the neutral pill with the unavailable label and keeps the row when no stat chip exists', async () => {
+    const vmUnavailable: OperatorDetailViewModel = {
+      ...baseMockVm,
+      isAvailableForWork: false,
+      experienceYearsLabel: '',
+      rates: { ...baseMockVm.rates, hasAnyRate: false, isNegotiable: false },
+    }
+    await render(<OperatorHeroHeader vm={vmUnavailable} />)
+
+    expect(screen.getByTestId('operator-stat-chips-row')).toBeTruthy()
+    expect(screen.getByTestId('operator-unavailable-pill')).toBeTruthy()
+    expect(screen.getByText('غير متاح حالياً')).toBeTruthy()
+    expect(screen.queryByTestId('operator-available-pill')).toBeNull()
+    expect(screen.queryByTestId('operator-stat-rate')).toBeNull()
   })
 
   it('renders GlassSurface hero container with PublicProfileTokens and zero hex/rgba/alpha-suffix tricks (D-334)', async () => {

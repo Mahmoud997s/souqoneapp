@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react'
+import React, { useState, useMemo } from 'react'
 import {
   View,
   Text,
@@ -17,7 +17,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { startEdit } from '../../navigation/listingRoutes'
-import { useQueryClient } from '@tanstack/react-query'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
@@ -27,7 +26,6 @@ import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import { servicesApi } from '../../api/services'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
@@ -35,7 +33,6 @@ import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMot
 // Hooks
 import { useServiceDetail } from './hooks/useServiceDetail'
 import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
-import { invalidateServiceListingQueries } from './hooks/serviceQueryKeys'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { buildShareMessage } from '../../hooks/listing-detail/useShareListing'
@@ -52,10 +49,7 @@ import {
   DetailLocationMap,
   DetailStaleBanner,
 } from '../../components/listing-detail'
-import {
-  getDetailErrorKind,
-  getMutationErrorMessage,
-} from '../../utils/listing-detail/getDetailErrorKind'
+import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
 import { ImageGallery } from '../../components/listing-detail/ImageGallery'
 import { ImageViewerModal } from '../../components/listing-detail/ImageViewerModal'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
@@ -76,10 +70,10 @@ import {
 } from '../../components/listing-detail/ContactActions'
 import {
   OwnerManageBar,
-  type OwnerAction,
   type OwnerActionId,
-  type OwnerBusyAction,
 } from '../../components/listing-detail/OwnerManageBar'
+import { useListingOwnerStatusActions } from '../../hooks/listing-detail/useListingOwnerStatusActions'
+import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
 
 // Service-Specific Presentational Components & Constants
 import {
@@ -100,26 +94,6 @@ export interface ServiceDetailScreenProps {
   id: string
 }
 
-const OWNER_ACTIONS: OwnerAction[] = [
-  {
-    id: 'edit',
-    label: 'تعديل',
-    tone: 'primary',
-    icon: 'create-outline',
-    requiresConfirm: false,
-  },
-  {
-    id: 'delete',
-    label: 'حذف',
-    tone: 'danger',
-    icon: 'trash-outline',
-    requiresConfirm: true,
-    confirmTitle: 'حذف الإعلان',
-    confirmMessage: 'هل أنت متأكد من حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.',
-    confirmLabel: 'نعم، احذف',
-  },
-]
-
 /**
  * ServiceDetailScreen
  * Modern car service detail screen adhering to the shared listing-detail architecture.
@@ -129,7 +103,6 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
   const insets = useSafeAreaInsets()
   const barHeight = useBrandBarHeight()
   const router = useRouter()
-  const queryClient = useQueryClient()
   const { user } = useAuthStore()
 
   // 1. Data Query
@@ -139,12 +112,11 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
   // 2. Ownership
   const isOwner = Boolean(user && vm && user.id === vm.seller.id)
   const moderationInfo = extractModerationHiddenInfo(raw)
+  const ownerActions = useListingOwnerStatusActions('service', isOwner ? vm : undefined)
 
   // 3. UI Local State
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
   const [isViewerOpen, setIsViewerOpen] = useState<boolean>(false)
-  const [ownerBusyAction, setOwnerBusyAction] = useState<OwnerBusyAction>(null)
-  const ownerBusyRef = useRef<OwnerBusyAction>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [similarPage, setSimilarPage] = useState<number>(1)
 
@@ -247,7 +219,7 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
   }
 
   // 7. Owner Actions Handler
-  const handleOwnerAction = async (actionId: OwnerActionId) => {
+  const handleOwnerAction = (actionId: OwnerActionId) => {
     if (actionId === 'edit') {
       const hasPhone = Boolean(
         user?.phone?.trim() ||
@@ -267,37 +239,18 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
       return
     }
 
-    if (actionId === 'delete') {
-      if (ownerBusyRef.current !== null) return
-      toastService.confirm({
-        title: 'حذف الإعلان',
-        message: 'هل أنت متأكد من حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.',
-        intent: 'danger',
-        confirmLabel: 'حذف',
-        cancelLabel: 'إلغاء',
-        onConfirm: async () => {
-          if (ownerBusyRef.current !== null) return
-          ownerBusyRef.current = 'delete'
-          setOwnerBusyAction('delete')
-          try {
-            await servicesApi.remove(id)
-            if (queryClient) {
-              await invalidateServiceListingQueries(queryClient, id, {
-                removeDetail: true,
-              })
-            }
-            toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
-            goBackSafely()
-          } catch (err: unknown) {
-            const errorMsg = getMutationErrorMessage(err, 'فشل حذف الإعلان')
-            toastService.show({ kind: 'error', title: errorMsg })
-          } finally {
-            ownerBusyRef.current = null
-            setOwnerBusyAction(null)
-          }
-        },
-      })
-    }
+    const action = ownerActions.actions.find((a) => a.id === actionId)
+    if (!action) return
+
+    confirmAndRunOwnerAction({
+      action,
+      run: () => ownerActions.run(actionId),
+      onDeleted: goBackSafely,
+      onStatusChanged: refetch,
+      onAddImages: () => {
+        if (raw) router.push(startEdit('CAR_SERVICE', raw, 'images'))
+      },
+    })
   }
 
   // 8. Contact Availability
@@ -559,8 +512,8 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
         <OwnerManageBar
           variant="sticky"
           viewCount={vm.viewCount}
-          busyAction={ownerBusyAction}
-          actions={OWNER_ACTIONS}
+          busyAction={ownerActions.busyAction}
+          actions={ownerActions.actions}
           onAction={handleOwnerAction}
         />
       ) : contactAvailability.mode !== 'hidden' ? (

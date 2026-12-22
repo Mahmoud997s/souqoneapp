@@ -31,6 +31,10 @@ export function buildOperatorQueryParams(
     p.isPriceNegotiable = true;
   }
 
+  if (filters.availableNow === true) {
+    p.availableNow = true;
+  }
+
   if (filters.governorateId !== undefined && filters.governorateId !== null) {
     p.governorateId = Number(filters.governorateId);
   }
@@ -94,6 +98,8 @@ export function clearOperatorFilter(
     delete next.equipmentType;
   } else if (id === 'negotiable') {
     delete next.isPriceNegotiable;
+  } else if (id === 'availableNow') {
+    delete next.availableNow;
   } else if (id === 'sort') {
     delete next.sortBy;
   }
@@ -139,6 +145,9 @@ export function mergeOperatorRouteParams(
   }
   if (params.wilayaId !== undefined) {
     next.wilayaId = toPositiveInteger(params.wilayaId);
+  }
+  if (toSingleString(params.availableNow) === 'true') {
+    next.availableNow = true;
   }
   return next;
 }

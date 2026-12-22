@@ -21,6 +21,7 @@ export interface OperatorsQueryContract {
   maxHourlyRate?: number;
   minExperienceYears?: number;
   maxExperienceYears?: number;
+  availableNow?: boolean;
 }
 
 export const OPERATORS_QUERY_ALLOW_LIST = [
@@ -41,4 +42,5 @@ export const OPERATORS_QUERY_ALLOW_LIST = [
   'maxHourlyRate',
   'minExperienceYears',
   'maxExperienceYears',
+  'availableNow',
 ] as const;

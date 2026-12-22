@@ -6,6 +6,8 @@ import { equipmentApi } from '../../api/equipment'
 import type { OperatorDetailViewModel } from '../../types/operatorDetailViewModel.types'
 import * as phoneGuard from '../../utils/profilePhoneGuard'
 import { useAuthStore } from '../../store/authStore'
+import type { OperatorDetailApi } from '../../types/operatorDetailApi.types'
+import type { OperatorListing } from '../../types/equipment.types'
 
 let mockAuthUser: { id: string; phone?: string | null } | null = { id: 'owner-1', phone: '96891234567' }
 
@@ -13,6 +15,7 @@ jest.mock('../../api/equipment', () => ({
   equipmentApi: {
     deleteOperator: jest.fn(),
     cancelOperatorDeletionRequest: jest.fn(),
+    setOperatorAvailability: jest.fn(),
   },
 }))
 
@@ -52,6 +55,7 @@ const sampleOperatorVm: OperatorDetailViewModel = {
     hasCoordinates: false,
   },
   whatsappEnabled: true,
+  isAvailableForWork: true,
   viewCount: 150,
   postedAtLabel: 'منذ يومين',
   status: 'ACTIVE',
@@ -72,16 +76,14 @@ describe('useOperatorOwnerActions', () => {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
 
-  it('provides edit and delete actions when no deletion is pending', async () => {
+  it('provides edit, the availability switch and delete when no deletion is pending', async () => {
     const { result } = await renderHook(() => useOperatorOwnerActions(sampleOperatorVm), {
       wrapper,
     })
 
-    expect(result.current.actions).toHaveLength(2)
-    expect(result.current.actions[0].id).toBe('edit')
-    expect(result.current.actions[1].id).toBe('delete')
-    expect(result.current.actions[1].label).toBe('طلب حذف')
-    expect(result.current.actions[1].requiresConfirm).toBe(true)
+    expect(result.current.actions.map((a) => a.id)).toEqual(['edit', 'toggleAvailability', 'delete'])
+    expect(result.current.actions[2].label).toBe('طلب حذف')
+    expect(result.current.actions[2].requiresConfirm).toBe(true)
     expect(result.current.viewCount).toBe(150)
   })
 
@@ -100,11 +102,9 @@ describe('useOperatorOwnerActions', () => {
       wrapper,
     })
 
-    expect(result.current.actions).toHaveLength(2)
-    expect(result.current.actions[0].id).toBe('edit')
-    expect(result.current.actions[1].id).toBe('restore')
-    expect(result.current.actions[1].label).toBe('إلغاء طلب الحذف')
-    expect(result.current.actions[1].tone).toBe('primary')
+    expect(result.current.actions.map((a) => a.id)).toEqual(['edit', 'toggleAvailability', 'restore'])
+    expect(result.current.actions[2].label).toBe('إلغاء طلب الحذف')
+    expect(result.current.actions[2].tone).toBe('primary')
     expect(result.current.actions.find((a) => a.id === 'delete')).toBeUndefined()
   })
 
@@ -175,5 +175,80 @@ describe('useOperatorOwnerActions', () => {
     })
 
     expect(phoneSpy).toHaveBeenCalled()
+  })
+
+  describe('availability switch', () => {
+    const detailRow = { id: 'op-10', isAvailableForWork: true }
+    const myOperators = [
+      { id: 'op-10', isAvailableForWork: true },
+      { id: 'op-11', isAvailableForWork: true },
+    ]
+
+    function seedCaches() {
+      queryClient.setQueryData(['operator-detail', 'op-10', 'auth'], { ...detailRow })
+      queryClient.setQueryData(['my-operators'], myOperators.map((row) => ({ ...row })))
+    }
+
+    function cachedAvailability() {
+      return {
+        detail: queryClient.getQueryData<Pick<OperatorDetailApi, 'isAvailableForWork'>>(['operator-detail', 'op-10', 'auth'])
+          ?.isAvailableForWork,
+        mine: queryClient
+          .getQueryData<Pick<OperatorListing, 'id' | 'isAvailableForWork'>[]>(['my-operators'])
+          ?.map((row) => row.isAvailableForWork),
+      }
+    }
+
+    it.each([
+      [true, 'غير متاح حالياً'],
+      [false, 'متاح للعمل الآن'],
+    ])('labels the switch with the status it moves to (available: %s)', async (isAvailableForWork, label) => {
+      const { result } = await renderHook(
+        () => useOperatorOwnerActions({ ...sampleOperatorVm, isAvailableForWork }),
+        { wrapper }
+      )
+      expect(result.current.actions.find((a) => a.id === 'toggleAvailability')?.label).toBe(label)
+    })
+
+    it('shows the new value before the server answers, then sends it', async () => {
+      seedCaches()
+      let answer!: () => void
+      ;(equipmentApi.setOperatorAvailability as jest.Mock).mockImplementationOnce(
+        () => new Promise<void>((resolve) => { answer = resolve })
+      )
+      const { result } = await renderHook(() => useOperatorOwnerActions(sampleOperatorVm), { wrapper })
+
+      let running!: Promise<void>
+      await act(async () => {
+        running = result.current.run('toggleAvailability')
+      })
+      expect(cachedAvailability()).toEqual({ detail: false, mine: [false, true] })
+      expect(equipmentApi.setOperatorAvailability).toHaveBeenCalledWith('op-10', false)
+
+      await act(async () => {
+        answer()
+        await running
+      })
+      expect(cachedAvailability()).toEqual({ detail: false, mine: [false, true] })
+    })
+
+    it('puts the previous value back when the server refuses', async () => {
+      seedCaches()
+      const refused = { response: { status: 403 } }
+      ;(equipmentApi.setOperatorAvailability as jest.Mock).mockRejectedValueOnce(refused)
+      const { result } = await renderHook(() => useOperatorOwnerActions(sampleOperatorVm), { wrapper })
+
+      let caught: unknown
+      await act(async () => {
+        try {
+          await result.current.run('toggleAvailability')
+        } catch (e) {
+          caught = e
+        }
+      })
+
+      expect(caught).toBe(refused)
+      expect(cachedAvailability()).toEqual({ detail: true, mine: [true, true] })
+    })
   })
 })

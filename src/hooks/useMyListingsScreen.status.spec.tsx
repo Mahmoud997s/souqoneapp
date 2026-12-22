@@ -72,6 +72,7 @@ jest.mock('../utils/showErrorDialog', () => ({
 }))
 
 jest.mock('../utils/profilePhoneGuard', () => ({
+  ...jest.requireActual('../utils/profilePhoneGuard'),
   promptProfilePhoneRequired: jest.fn(),
 }))
 
@@ -321,7 +322,8 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       })
       expect(invalidateBusListingQueries).toHaveBeenCalledWith(
         queryClient,
-        'bus-99'
+        'bus-99',
+        undefined
       )
       expect(mockRefetch).toHaveBeenCalled()
     })
@@ -362,7 +364,8 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       })
       expect(invalidateEquipmentListingQueries).toHaveBeenCalledWith(
         queryClient,
-        'eq-77'
+        'eq-77',
+        undefined
       )
       expect(mockRefetch).toHaveBeenCalled()
     })
@@ -545,7 +548,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       expect(router.push).toHaveBeenCalledTimes(1)
     })
 
-    it('G23: a 400 without the images REQUIRED code shows the normal error dialog, even if its text mentions images', async () => {
+    it('G23: a 400 without the images REQUIRED code shows the normal error toast, even if its text mentions images', async () => {
       const rejection = {
         response: {
           status: 400,
@@ -559,7 +562,7 @@ describe('useMyListingsScreen — status actions from shared matrix', () => {
       await runBusRestoreWithRejection(rejection)
 
       expect(toastService.confirm).toHaveBeenCalledTimes(1)
-      expect(showErrorDialog).toHaveBeenCalledWith(rejection, 'حدث خطأ أثناء تغيير الحالة')
+      expect(toastService.show).toHaveBeenCalledWith({ kind: 'error', title: 'تعذّر تنفيذ الإجراء. حاول مرة أخرى.' })
     })
 
     it('clears pending confirm timer on unmount and ignores option selection after unmount', async () => {

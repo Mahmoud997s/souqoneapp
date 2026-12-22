@@ -88,12 +88,12 @@ describe('useEquipmentOwnerActions', () => {
       expect(actionIds).toEqual(['edit', 'markRented', 'pause', 'delete'])
     })
 
-    it('derives correct actions for ACTIVE + WANTED: edit, archive, delete', async () => {
+    it('derives correct actions for ACTIVE + WANTED: edit, stopSearch, delete', async () => {
       const vm = createMockEquipmentVm({ status: 'ACTIVE', dealType: 'WANTED' })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
-      expect(actionIds).toEqual(['edit', 'archive', 'delete'])
+      expect(actionIds).toEqual(['edit', 'stopSearch', 'delete'])
     })
 
     it('derives correct actions for ARCHIVED: edit, restore, delete', async () => {
@@ -189,12 +189,16 @@ describe('useEquipmentOwnerActions', () => {
       const vm = createMockEquipmentVm({ id: 'eq-lock-1', version: 2 })
       const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
 
-      await expect(
-        act(async () => {
+      let caught: unknown
+      await act(async () => {
+        try {
           await result.current.run('archive')
-        })
-      ).rejects.toEqual(error409)
+        } catch (e) {
+          caught = e
+        }
+      })
 
+      expect(caught).toBe(error409)
       expect(refetchSpy).toHaveBeenCalledWith({ queryKey: ['equipment-detail', 'eq-lock-1'] })
     })
 

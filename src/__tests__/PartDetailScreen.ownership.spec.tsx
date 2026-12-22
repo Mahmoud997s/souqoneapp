@@ -9,6 +9,7 @@ import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewM
 import { partsApi } from '../api/parts'
 import { toastService } from '../store/toastStore'
 import { router } from 'expo-router'
+import { makeAuthUser } from './helpers/typedFixtures'
 
 jest.mock('../../src/hooks/useParts')
 jest.mock('../../src/screens/parts/hooks/usePartDetail')
@@ -69,6 +70,9 @@ jest.mock('../../src/hooks/useCars', () => ({
 jest.mock('../../src/api/parts', () => ({
   partsApi: {
     remove: jest.fn(),
+    markSold: jest.fn(),
+    archive: jest.fn(),
+    restore: jest.fn(),
   },
 }))
 jest.mock('../../src/api/chat', () => ({
@@ -97,6 +101,7 @@ jest.mock('../../src/store/toastStore', () => ({
   toastService: {
     confirm: jest.fn(),
     show: jest.fn(),
+    showActionSheet: jest.fn(),
   },
 }))
 
@@ -233,7 +238,7 @@ describe('PartDetailScreen Ownership & Actions', () => {
 
     expect(toastService.confirm).toHaveBeenCalledWith(expect.objectContaining({
       title: 'حذف الإعلان',
-      message: expect.stringContaining('هل أنت متأكد من حذف هذا الإعلان؟'),
+      message: 'هل أنت متأكد من رغبتك في حذف هذا الإعلان نهائياً؟',
       onConfirm: expect.any(Function),
       confirmLabel: 'حذف',
       cancelLabel: 'إلغاء',
@@ -252,5 +257,59 @@ describe('PartDetailScreen Ownership & Actions', () => {
       title: 'تم حذف الإعلان',
     }))
     expect(mockRouter.back).toHaveBeenCalled()
+  })
+
+  describe('owner status actions (TASK 4b)', () => {
+    function renderOwnerWith(overrides: Record<string, unknown>) {
+      useAuthStore.setState({ user: makeAuthUser({ id: 'user-seller-99', phone: '91234567' }) })
+      const raw = { ...mockPartData, version: 3, ...overrides }
+      ;(usePartDetail as jest.Mock).mockReturnValue({
+        state: 'ready',
+        vm: mapPartDetailViewModel(raw),
+        raw,
+        refetch: jest.fn().mockResolvedValue(undefined),
+        error: null,
+      })
+      return render(<PartDetailScreen />)
+    }
+
+    function statusSheetLabels(): string[] {
+      const sheet = (toastService.showActionSheet as jest.Mock).mock.calls[0][0]
+      return sheet.options.map((option: { text: string }) => option.text)
+    }
+
+    it('a part for sale offers mark sold and archive, and mark sold sends the version', async () => {
+      ;(partsApi.markSold as jest.Mock).mockResolvedValue({ data: {} })
+      await renderOwnerWith({ status: 'ACTIVE', dealType: 'SALE' })
+
+      await fireEvent.press(screen.getByTestId('btn-owner-manage-status'))
+      expect(statusSheetLabels()).toEqual(['تعليم كمباع', 'أرشفة'])
+
+      jest.useFakeTimers()
+      const sheet = (toastService.showActionSheet as jest.Mock).mock.calls[0][0]
+      sheet.options[0].onPress()
+      jest.advanceTimersByTime(400)
+      jest.useRealTimers()
+
+      const confirm = (toastService.confirm as jest.Mock).mock.calls[0][0]
+      await act(async () => {
+        await confirm.onConfirm()
+      })
+      expect(partsApi.markSold).toHaveBeenCalledWith('part-123', 3)
+      expect(toastService.show).toHaveBeenCalledWith({ kind: 'success', title: 'تم تحديد الإعلان كمباع' })
+    })
+
+    it('a wanted part offers only «إيقاف البحث»', async () => {
+      await renderOwnerWith({ status: 'ACTIVE', dealType: 'WANTED' })
+      await fireEvent.press(screen.getByTestId('btn-owner-manage-status'))
+      expect(statusSheetLabels()).toEqual(['إيقاف البحث'])
+    })
+
+    it('a sold part shows no edit and no status change, only delete', async () => {
+      await renderOwnerWith({ status: 'SOLD', dealType: 'SALE' })
+      expect(screen.queryByTestId('btn-owner-edit')).toBeNull()
+      expect(screen.queryByTestId('btn-owner-manage-status')).toBeNull()
+      expect(screen.getByTestId('btn-owner-delete')).toBeTruthy()
+    })
   })
 })

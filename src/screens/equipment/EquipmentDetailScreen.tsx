@@ -32,7 +32,6 @@ import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import { resolveOwnerActionSuccessToastTitle } from '../../utils/listing-detail/ownerActionToast'
 
 // Hooks & Utilities
 import { useEquipmentDetail } from '../../hooks/listing-detail/useEquipmentDetail'
@@ -40,15 +39,12 @@ import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useShareListing } from '../../hooks/listing-detail/useShareListing'
-import {
-  useEquipmentOwnerActions,
-  isOptimisticLockError,
-} from '../../hooks/listing-detail/useEquipmentOwnerActions'
+import { useEquipmentOwnerActions } from '../../hooks/listing-detail/useEquipmentOwnerActions'
 import {
   useVerticalSimilarListings,
   type SimilarEquipmentItem,
 } from '../../hooks/listing-detail/useSimilarListings'
-import { translateEquipmentOwnerError } from '../../utils/listing-detail/equipmentOwnerErrors'
+import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 import { formatSimilarListingPrice } from '../../utils/listing-detail/formatSimilarListingPrice'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
@@ -165,7 +161,7 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
       toastService.show({ kind: 'error', title: 'تعذر فتح تطبيق البريد' })
     })
 
-  const handleOwnerAction = async (actionId: OwnerActionId) => {
+  const handleOwnerAction = (actionId: OwnerActionId) => {
     if (actionId === 'edit') {
       if (!assertOwnerHasPhoneForEdit()) return
       router.push(editRoute('EQUIPMENT_LISTING', id))
@@ -175,40 +171,13 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
     const action = ownerActions.actions.find((a) => a.id === actionId)
     if (!action) return
 
-    const execute = async () => {
-      try {
-        await ownerActions.run(actionId)
-        if (actionId === 'delete') {
-          toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
-          goBackSafely()
-          return
-        }
-        await refetch()
-        toastService.show({
-          kind: 'success',
-          title: resolveOwnerActionSuccessToastTitle(actionId),
-        })
-      } catch (err: unknown) {
-        if (isOptimisticLockError(err)) {
-          toastService.show({ kind: 'error', title: translateEquipmentOwnerError(err) })
-        } else {
-          toastService.show({ kind: 'error', title: translateEquipmentOwnerError(err) })
-        }
-      }
-    }
-
-    if (action.requiresConfirm) {
-      toastService.confirm({
-        title: action.confirmTitle ?? 'تأكيد الإجراء',
-        message: action.confirmMessage ?? 'هل أنت متأكد من تنفيذ هذا الإجراء؟',
-        intent: action.tone === 'danger' ? 'danger' : 'primary',
-        confirmLabel: action.confirmLabel ?? 'تأكيد',
-        cancelLabel: 'إلغاء',
-        onConfirm: execute,
-      })
-    } else {
-      await execute()
-    }
+    confirmAndRunOwnerAction({
+      action,
+      run: () => ownerActions.run(actionId),
+      onDeleted: goBackSafely,
+      onStatusChanged: refetch,
+      onAddImages: () => router.push(editRoute('EQUIPMENT_LISTING', id, 'images')),
+    })
   }
 
   // Contact availability mode

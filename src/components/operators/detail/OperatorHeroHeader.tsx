@@ -8,6 +8,7 @@ import { lineHeightFor } from '../../../constants/typography'
 import { PublicProfileTokens } from '../../../constants/publicProfileTokens'
 import { BottomBarTokens } from '../../../constants/bottomBarTokens'
 import { CardSystem } from '../../../constants/cardSystem'
+import { operatorAvailabilityLabel } from '../../../constants/operators'
 import type { OperatorDetailViewModel } from '../../../types/operatorDetailViewModel.types'
 import { GlassSurface } from '../../navigation/GlassSurface'
 import type { GlassSupport } from '../../navigation/glassCapability'
@@ -26,7 +27,7 @@ export interface OperatorHeroHeaderProps {
  * - Strong operator name (Almarai)
  * - Role / specialty line
  * - Location (city/region)
- * - 2-3 real stat chips in ONE row (experience, rate, equipment)
+ * - Availability pill, then 2-3 real stat chips in ONE row (experience, rate, equipment)
  * - Strict absence of listing-style price box and ad badges
  */
 export function OperatorHeroHeader({ vm, support }: OperatorHeroHeaderProps) {
@@ -35,6 +36,7 @@ export function OperatorHeroHeader({ vm, support }: OperatorHeroHeaderProps) {
   const hasRate = Boolean(vm.rates?.hasAnyRate)
   const hasEquipment = Boolean(vm.equipmentTypes && vm.equipmentTypes.length > 0)
   const isNegotiable = Boolean(vm.rates?.isNegotiable)
+  const isAvailable = vm.isAvailableForWork
 
   return (
     <View style={s.container} testID="operator-hero-header">
@@ -82,49 +84,63 @@ export function OperatorHeroHeader({ vm, support }: OperatorHeroHeaderProps) {
         <DetailViewCountItem viewCount={vm.viewCount} maxFontSizeMultiplier={1.3} />
       </View>
 
-      {/* Real Stat Chips in ONE row */}
-      {(hasExperience || hasRate || hasEquipment) && (
-        <View style={s.statChipsRow} testID="operator-stat-chips-row">
-          {/* Experience Stat Chip */}
-          {hasExperience && (
-            <View style={s.statChip} testID="operator-experience-pill">
-              <Ionicons name="briefcase-outline" size={14} color={Colors.primary} />
-              <Text style={s.statChipText} maxFontSizeMultiplier={1.3}>
-                {vm.experienceYearsLabel}
-              </Text>
-            </View>
-          )}
-
-          {/* Rate Stat Chip (Cars-style unified badge) */}
-          {hasRate && (
-            <View style={s.rateStatChip} testID="operator-stat-rate">
-              <Ionicons name="cash-outline" size={14} color={Colors.primary} />
-              <Text style={s.rateStatChipText} maxFontSizeMultiplier={1.3}>
-                {vm.rates.primaryLabel}
-              </Text>
-            </View>
-          )}
-
-          {/* Negotiable Indicator Badge if flagged */}
-          {isNegotiable && (
-            <View style={s.negotiableBadge} testID="operator-negotiable-badge">
-              <Text style={s.negotiableText} maxFontSizeMultiplier={1.3}>
-                قابل للتفاوض
-              </Text>
-            </View>
-          )}
-
-          {/* Primary Equipment Stat Chip */}
-          {hasEquipment && (
-            <View style={s.statChip} testID="operator-stat-equipment">
-              <Ionicons name="construct-outline" size={14} color={Colors.primary} />
-              <Text style={s.statChipText} maxFontSizeMultiplier={1.3}>
-                {vm.equipmentTypes[0].label}
-              </Text>
-            </View>
-          )}
+      {/* Availability pill, then the real stat chips, in ONE row */}
+      <View style={s.statChipsRow} testID="operator-stat-chips-row">
+        <View
+          style={[s.statChip, isAvailable && CardSystem.styles.pillMint]}
+          testID={isAvailable ? 'operator-available-pill' : 'operator-unavailable-pill'}
+        >
+          <Ionicons
+            name={isAvailable ? 'checkmark-circle-outline' : 'pause-circle-outline'}
+            size={14}
+            color={isAvailable ? Colors.primary : Colors.textMuted}
+          />
+          <Text
+            style={[s.statChipText, isAvailable ? s.availableText : s.unavailableText]}
+            maxFontSizeMultiplier={1.3}
+          >
+            {operatorAvailabilityLabel(isAvailable)}
+          </Text>
         </View>
-      )}
+        {/* Experience Stat Chip */}
+        {hasExperience && (
+          <View style={s.statChip} testID="operator-experience-pill">
+            <Ionicons name="briefcase-outline" size={14} color={Colors.primary} />
+            <Text style={s.statChipText} maxFontSizeMultiplier={1.3}>
+              {vm.experienceYearsLabel}
+            </Text>
+          </View>
+        )}
+
+        {/* Rate Stat Chip (Cars-style unified badge) */}
+        {hasRate && (
+          <View style={s.rateStatChip} testID="operator-stat-rate">
+            <Ionicons name="cash-outline" size={14} color={Colors.primary} />
+            <Text style={s.rateStatChipText} maxFontSizeMultiplier={1.3}>
+              {vm.rates.primaryLabel}
+            </Text>
+          </View>
+        )}
+
+        {/* Negotiable Indicator Badge if flagged */}
+        {isNegotiable && (
+          <View style={s.negotiableBadge} testID="operator-negotiable-badge">
+            <Text style={s.negotiableText} maxFontSizeMultiplier={1.3}>
+              قابل للتفاوض
+            </Text>
+          </View>
+        )}
+
+        {/* Primary Equipment Stat Chip */}
+        {hasEquipment && (
+          <View style={s.statChip} testID="operator-stat-equipment">
+            <Ionicons name="construct-outline" size={14} color={Colors.primary} />
+            <Text style={s.statChipText} maxFontSizeMultiplier={1.3}>
+              {vm.equipmentTypes[0].label}
+            </Text>
+          </View>
+        )}
+      </View>
     </View>
   )
 }
@@ -205,6 +221,12 @@ const s = StyleSheet.create({
     fontSize: 13,
     lineHeight: lineHeightFor(13),
     color: Colors.text,
+  },
+  availableText: {
+    color: Colors.primary,
+  },
+  unavailableText: {
+    color: Colors.textMuted,
   },
   rateStatChip: {
     flexDirection: 'row',

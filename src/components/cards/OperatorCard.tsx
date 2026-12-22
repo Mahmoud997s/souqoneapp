@@ -69,6 +69,7 @@ function OperatorCardContent({
   const images = item.images ?? []
   const isVerified = Boolean(item.isVerified)
   const isOnline = Boolean(item.isOnline)
+  const isAvailableForWork = item.isAvailableForWork
 
   const locationDisplay = item.governorate || 'سلطنة عمان'
 
@@ -181,6 +182,7 @@ function OperatorCardContent({
         images={images}
         isVerified={isVerified}
         isOnline={isOnline}
+        isAvailableForWork={isAvailableForWork}
         operatorTypeLabel={operatorTypeLabel}
         operatorTypeIcon={operatorTypeIcon}
         locationDisplay={locationDisplay}

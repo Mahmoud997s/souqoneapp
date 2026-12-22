@@ -146,9 +146,10 @@ describe('ownerActionMatrix', () => {
       )
     })
 
-    it('ACTIVE + WANTED -> edit, archive, delete', () => {
+    it('ACTIVE + WANTED -> edit, stopSearch (إيقاف البحث), delete', () => {
       const actions = buildEquipmentOwnerActions('ACTIVE', 'WANTED')
-      expect(ids(actions)).toEqual(['edit', 'archive', 'delete'])
+      expect(ids(actions)).toEqual(['edit', 'stopSearch', 'delete'])
+      expect(actions.find((a) => a.id === 'stopSearch')?.label).toBe('إيقاف البحث')
     })
 
     it('ACTIVE + undefined or unknown dealType -> safe fallback edit, archive, delete (no markSold)', () => {

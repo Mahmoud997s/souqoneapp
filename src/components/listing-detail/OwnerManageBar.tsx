@@ -33,6 +33,7 @@ export type OwnerActionId =
   | 'stopSearch'  // WANTED "إيقاف البحث"
   | 'restore'
   | 'submit'
+  | 'toggleAvailability' // operators: the owner's "available for work" switch
 
 export interface OwnerAction {
   id: OwnerActionId

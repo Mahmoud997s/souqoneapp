@@ -33,7 +33,6 @@ import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { useCarWizardStore } from '../../store/carWizardStore'
 import { toastService } from '../../store/toastStore'
-import { resolveOwnerActionSuccessToastTitle } from '../../utils/listing-detail/ownerActionToast'
 
 // Hooks & Utilities
 import { getDealTypeLabel } from '../../constants/options/dealType'
@@ -42,10 +41,8 @@ import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useShareListing } from '../../hooks/listing-detail/useShareListing'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
-import {
-  useOwnerActions,
-  isOptimisticLockError,
-} from '../../hooks/listing-detail/useOwnerActions'
+import { useOwnerActions } from '../../hooks/listing-detail/useOwnerActions'
+import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
 import {
   useSimilarListings,
   type SimilarCarItem,
@@ -86,7 +83,7 @@ import { extractModerationHiddenInfo } from '../../utils/moderationErrors'
 import { DetailStates, DetailStateKind } from '../../components/listing-detail/DetailStates'
 import { DetailStaleBanner } from '../../components/listing-detail/DetailStaleBanner'
 import { filterSpecsSections } from '../../utils/listing-detail/filterSpecsSections'
-import { getDetailErrorKind, getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
+import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
 
 export interface CarDetailScreenProps {
   id: string
@@ -190,7 +187,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
     })
   }
 
-  const handleOwnerAction = async (actionId: OwnerActionId) => {
+  const handleOwnerAction = (actionId: OwnerActionId) => {
     if (actionId === 'edit') {
       if (raw) {
         router.push(startEdit('LISTING', raw))
@@ -201,47 +198,15 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
     const action = ownerActions.actions.find((a) => a.id === actionId)
     if (!action) return
 
-    const execute = async () => {
-      try {
-        await ownerActions.run(actionId)
-        if (actionId === 'delete') {
-          toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
-          goBackSafely()
-          return
-        }
-        await refetch()
-        toastService.show({
-          kind: 'success',
-          title: resolveOwnerActionSuccessToastTitle(actionId),
-        })
-      } catch (err: unknown) {
-        if (isOptimisticLockError(err)) {
-          toastService.show({
-            kind: 'error',
-            title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
-          })
-        } else {
-          const errorMsg = getMutationErrorMessage(
-            err,
-            'تعذر إتمام الإجراء المطلوب. يرجى المحاولة لاحقاً.'
-          )
-          toastService.show({ kind: 'error', title: errorMsg })
-        }
-      }
-    }
-
-    if (action.requiresConfirm) {
-      toastService.confirm({
-        title: action.confirmTitle ?? 'تأكيد الإجراء',
-        message: action.confirmMessage ?? 'هل أنت متأكد من تنفيذ هذا الإجراء؟',
-        intent: action.tone === 'danger' ? 'danger' : 'primary',
-        confirmLabel: action.confirmLabel ?? 'تأكيد',
-        cancelLabel: 'إلغاء',
-        onConfirm: execute,
-      })
-    } else {
-      await execute()
-    }
+    confirmAndRunOwnerAction({
+      action,
+      run: () => ownerActions.run(actionId),
+      onDeleted: goBackSafely,
+      onStatusChanged: refetch,
+      onAddImages: () => {
+        if (raw) router.push(startEdit('LISTING', raw, 'images'))
+      },
+    })
   }
 
   // Contact availability mode (optimistic display respecting whatsappEnabled & status)

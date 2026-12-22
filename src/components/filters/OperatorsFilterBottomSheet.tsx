@@ -11,7 +11,7 @@ import { OperatorFilterState } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
 import { Radius } from '../../constants/radius';
 import { useFilterLocations } from '../../hooks/useFilterLocations';
-import { AVAILABLE_EQUIPMENT, normalizeOperatorEquipmentType } from '../../constants/operators';
+import { AVAILABLE_EQUIPMENT, AVAILABLE_NOW_FILTER_LABEL, normalizeOperatorEquipmentType } from '../../constants/operators';
 import { formatNumberWestern } from '../../utils/numberFormat';
 
 interface OperatorsFilterBottomSheetProps {
@@ -298,7 +298,23 @@ export function OperatorsFilterBottomSheet({
         />
       </FilterSection>
 
-      {/* 7. Show More Expandable Section */}
+      {/* 7. Available-now toggle (same card as the negotiable toggle) */}
+      <TouchableOpacity
+        style={[s.toggleCard, filters.availableNow && s.toggleCardActive]}
+        onPress={() => updateFilter('availableNow', !filters.availableNow)}
+        activeOpacity={0.8}
+        testID="operators-filter-available-now"
+      >
+        <View style={s.toggleInfo}>
+          <Text style={s.toggleTitle}>{AVAILABLE_NOW_FILTER_LABEL}</Text>
+          <Text style={s.toggleSub}>عرض المشغلين المتاحين للعمل حالياً فقط</Text>
+        </View>
+        <View style={[s.checkboxCircle, filters.availableNow && s.checkboxCircleActive]}>
+          {filters.availableNow && <Ionicons name="checkmark" size={14} color={Colors.white} />}
+        </View>
+      </TouchableOpacity>
+
+      {/* 8. Show More Expandable Section */}
       {!showMore ? (
         <TouchableOpacity
           style={s.showMoreBtn}

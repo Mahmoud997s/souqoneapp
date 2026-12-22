@@ -26,6 +26,7 @@ import { VerifiedBadge } from '../../ui/VerifiedBadge'
 import { useHeartPulse } from '../../ui/motion/useHeartPulse'
 import { useCardPressFeedback } from '../../ui/cardPressFeedback'
 import { buildOperatorChips } from './buildOperatorChips'
+import { operatorAvailabilityLabel } from '../../../constants/operators'
 import type { OperatorCardProps } from '../OperatorCard'
 
 /** Pill text line height plus its padding and border: one pill row tall. */
@@ -67,6 +68,7 @@ export function OperatorRowCard({
   const avatarUrl = item.profileImageUrl || item.sellerAvatarUrl
   const isVerified = Boolean(item.isVerified)
   const isOnline = item.isOnline === true
+  const isAvailableForWork = item.isAvailableForWork
   const wilaya = item.governorate || 'سلطنة عمان'
 
   const averageRating = item.averageRating ?? 0
@@ -221,7 +223,7 @@ export function OperatorRowCard({
         {!isStrip && priceNode}
       </View>
 
-      {(isOnline || chips.length > 0) && (
+      {(isOnline || isAvailableForWork !== undefined || chips.length > 0) && (
         <View style={[s.pillRow, isStrip && s.pillRowStrip]} testID="operator-row-pills">
           {isOnline && (
             <View style={[s.pill, isStrip && s.pillStrip, s.pillOnline]} testID="operator-row-online">
@@ -234,6 +236,20 @@ export function OperatorRowCard({
               />
               <View style={s.onlineDot} />
               <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={[s.pillText, isStrip && s.pillTextStrip]}>متصل الآن</Text>
+            </View>
+          )}
+          {isAvailableForWork !== undefined && (
+            <View
+              style={[s.pill, isStrip && s.pillStrip, isAvailableForWork ? CardSystem.styles.pillMint : CardSystem.styles.pillNeutral]}
+              testID={isAvailableForWork ? 'operator-row-available' : 'operator-row-unavailable'}
+            >
+              <Text
+                maxFontSizeMultiplier={CardSystem.maxFontScale}
+                style={[s.pillText, isStrip && s.pillTextStrip, !isAvailableForWork && s.pillTextNeutral]}
+                numberOfLines={1}
+              >
+                {operatorAvailabilityLabel(isAvailableForWork)}
+              </Text>
             </View>
           )}
           {chips.map((chip) => (
@@ -457,6 +473,9 @@ const s = StyleSheet.create({
     lineHeight: PILL_LINE_HEIGHT,
     color: Colors.primary,
     writingDirection: 'rtl',
+  },
+  pillTextNeutral: {
+    color: Colors.textMuted,
   },
   actions: {
     flexDirection: 'row',

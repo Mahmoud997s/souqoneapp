@@ -489,6 +489,20 @@ describe('OperatorCard', () => {
   })
 
   describe('D-339 Redesign (online pill, stats, favorite, chat fallback, watermark, tokens)', () => {
+    it.each([
+      [true, 'operator-available-pill', 'متاح للعمل الآن'],
+      [false, 'operator-unavailable-pill', 'غير متاح حالياً'],
+    ])('shows the availability pill from the contract labels (available: %s)', async (isAvailableForWork, testID, label) => {
+      const { getByTestId, getByText } = await render(
+        <QueryClientProvider client={queryClient}>
+          <OperatorCard item={mapOperatorToCard({ ...baseItem, isOnline: true, isAvailableForWork })} />
+        </QueryClientProvider>
+      )
+      expect(getByTestId(testID)).toBeTruthy()
+      expect(getByText(label)).toBeTruthy()
+      expect(getByTestId('operator-online-pill')).toBeTruthy()
+    })
+
     it('renders "متصل الآن" pill ONLY when isOnline === true and hides when false or omitted', async () => {
       const { queryByTestId, rerender } = await render(
         <QueryClientProvider client={queryClient}>

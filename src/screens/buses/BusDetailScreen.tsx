@@ -33,7 +33,6 @@ import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import { resolveOwnerActionSuccessToastTitle } from '../../utils/listing-detail/ownerActionToast'
 
 // Hooks & Utilities
 import { useBusDetail } from '../../hooks/listing-detail/useBusDetail'
@@ -42,15 +41,12 @@ import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useShareListing } from '../../hooks/listing-detail/useShareListing'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
-import {
-  useBusOwnerActions,
-  isOptimisticLockError,
-} from '../../hooks/listing-detail/useBusOwnerActions'
+import { useBusOwnerActions } from '../../hooks/listing-detail/useBusOwnerActions'
 import {
   useVerticalSimilarListings,
   type SimilarBusItem,
 } from '../../hooks/listing-detail/useSimilarListings'
-import { translateBusOwnerError } from '../../utils/listing-detail/busOwnerErrors'
+import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
 import { formatSimilarListingPrice } from '../../utils/listing-detail/formatSimilarListingPrice'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import {
@@ -196,7 +192,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
     requireAuth(`/buses/${id}`, () => {})
   }
 
-  const handleOwnerAction = async (actionId: OwnerActionId) => {
+  const handleOwnerAction = (actionId: OwnerActionId) => {
     if (actionId === 'edit') {
       const targetId = raw?.id ?? id
       if (targetId) {
@@ -208,40 +204,13 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
     const action = ownerActions.actions.find((a) => a.id === actionId)
     if (!action) return
 
-    const execute = async () => {
-      try {
-        await ownerActions.run(actionId)
-        if (actionId === 'delete') {
-          toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
-          goBackSafely()
-          return
-        }
-        await refetch()
-        toastService.show({
-          kind: 'success',
-          title: resolveOwnerActionSuccessToastTitle(actionId),
-        })
-      } catch (err: unknown) {
-        if (isOptimisticLockError(err)) {
-          toastService.show({ kind: 'error', title: translateBusOwnerError(err) })
-        } else {
-          toastService.show({ kind: 'error', title: translateBusOwnerError(err) })
-        }
-      }
-    }
-
-    if (action.requiresConfirm) {
-      toastService.confirm({
-        title: action.confirmTitle ?? 'تأكيد الإجراء',
-        message: action.confirmMessage ?? 'هل أنت متأكد من تنفيذ هذا الإجراء؟',
-        intent: action.tone === 'danger' ? 'danger' : 'primary',
-        confirmLabel: action.confirmLabel ?? 'تأكيد',
-        cancelLabel: 'إلغاء',
-        onConfirm: execute,
-      })
-    } else {
-      await execute()
-    }
+    confirmAndRunOwnerAction({
+      action,
+      run: () => ownerActions.run(actionId),
+      onDeleted: goBackSafely,
+      onStatusChanged: refetch,
+      onAddImages: () => router.push(editRoute('BUS_LISTING', raw?.id ?? id, 'images')),
+    })
   }
 
   // Contact availability mode (optimistic display respecting whatsappEnabled & status)

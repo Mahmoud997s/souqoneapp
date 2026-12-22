@@ -2,6 +2,7 @@ import type { Ionicons } from '@expo/vector-icons'
 import { OMAN_GOVERNORATES_INDEXED } from '../../constants/locations'
 import { searchConditionLabel } from './searchConditions'
 import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
+import { AVAILABLE_NOW_FILTER_LABEL } from '../../constants/operators'
 import {
   ALL_SEARCH_TAB_ID,
   SEARCH_TYPES,
@@ -18,6 +19,7 @@ export type SearchChipKey =
   | 'maxPrice'
   | 'condition'
   | 'dealType'
+  | 'availableNow'
 
 export interface SearchActiveChip {
   key: SearchChipKey
@@ -31,6 +33,7 @@ export interface SearchActiveCriteria {
   maxPrice?: number
   condition?: string
   dealType?: string
+  availableNow?: boolean
   governorateId?: number
   wilayaId?: number
   wilayaName?: string
@@ -42,6 +45,7 @@ export function buildSearchActiveChips({
   maxPrice,
   condition,
   dealType,
+  availableNow,
   governorateId,
   wilayaId,
   wilayaName,
@@ -80,6 +84,9 @@ export function buildSearchActiveChips({
   }
   if (dealType && dealType !== 'ALL' && supportsSearchFilter(category, 'dealType')) {
     chips.push({ key: 'dealType', label: DEAL_TYPE_LABELS[dealType] || dealType })
+  }
+  if (availableNow && supportsSearchFilter(category, 'availableNow')) {
+    chips.push({ key: 'availableNow', label: AVAILABLE_NOW_FILTER_LABEL, icon: 'flash-outline' })
   }
 
   return chips

@@ -338,11 +338,11 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
 
       expect(alertSpy).toHaveBeenCalledWith(expect.objectContaining({
         kind: 'error',
-        title: 'تم تعديل الإعلان من جهاز آخر. يرجى التحديث والمحاولة مجدداً.',
+        title: 'تم تعديل الإعلان من جهاز آخر، يرجى التحديث والمحاولة مجدداً',
       }))
     })
 
-    it('surfaces the server publish-limit message when restoring hits the daily limit and keeps ARCHIVED status', async () => {
+    it('surfaces the shared publish-limit message when restoring hits the daily limit and keeps ARCHIVED status', async () => {
       ;(equipmentApi.getById as jest.Mock).mockResolvedValue({ data: mockArchivedEquipment })
       // Same body the server's ActiveListingsLimitService sends (429, PUBLISH_RATE_LIMIT_DAILY_REACHED).
       ;(equipmentApi.update as jest.Mock).mockRejectedValueOnce({
@@ -384,7 +384,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
 
       expect(alertSpy).toHaveBeenCalledWith(expect.objectContaining({
         kind: 'error',
-        title: expect.stringMatching(/الحد الأقصى للنشر اليومي/),
+        title: 'وصلت للحد اليومي للنشر، جرّب غداً.',
       }))
     })
   })

@@ -10,6 +10,8 @@ import { equipmentApi } from '../../api/equipment'
 import { invalidateOperatorListingQueries } from '../../utils/listing-detail/operatorQueryKeys'
 import { useAuthStore } from '../../store/authStore'
 import { promptProfilePhoneRequired } from '../../utils/profilePhoneGuard'
+import { setOperatorAvailability } from '../../utils/listing-detail/operatorAvailability'
+import { OPERATOR_DELETION_REQUEST_CONFIRM, operatorAvailabilityLabel } from '../../constants/operators'
 
 export type { OwnerAction }
 
@@ -20,11 +22,6 @@ export interface UseOperatorOwnerActionsResult {
   busyAction: OwnerBusyAction
   viewCount: number
 }
-
-const DELETE_CONFIRM_TITLE = 'طلب حذف إعلان المشغل'
-const DELETE_CONFIRM_MSG =
-  'سيتم تقديم طلب حذف الإعلان إلى إدارة التطبيق لمراجعته. يمكنك إلغاء الطلب خلال 24 ساعة إذا غيّرت رأيك.'
-const DELETE_CONFIRM_LABEL = 'تقديم طلب الحذف'
 
 const CANCEL_DELETE_CONFIRM_TITLE = 'إلغاء طلب الحذف'
 const CANCEL_DELETE_CONFIRM_MSG = 'هل تريد إلغاء طلب الحذف وإبقاء إعلان المشغل نشطاً في التطبيق؟'
@@ -56,6 +53,15 @@ export function useOperatorOwnerActions(
       },
     ]
 
+    // The owner's availability switch: the label names the status the switch moves to.
+    list.push({
+      id: 'toggleAvailability',
+      label: operatorAvailabilityLabel(!vm.isAvailableForWork),
+      tone: 'neutral',
+      icon: vm.isAvailableForWork ? 'pause-circle-outline' : 'checkmark-circle-outline',
+      requiresConfirm: false,
+    })
+
     if (hasPendingDeletion) {
       // While a deletion request is pending review, owner can cancel it (mapped via 'restore')
       list.push({
@@ -76,9 +82,9 @@ export function useOperatorOwnerActions(
         tone: 'danger',
         icon: 'trash-outline',
         requiresConfirm: true,
-        confirmTitle: DELETE_CONFIRM_TITLE,
-        confirmMessage: DELETE_CONFIRM_MSG,
-        confirmLabel: DELETE_CONFIRM_LABEL,
+        confirmTitle: OPERATOR_DELETION_REQUEST_CONFIRM.title,
+        confirmMessage: OPERATOR_DELETION_REQUEST_CONFIRM.message,
+        confirmLabel: OPERATOR_DELETION_REQUEST_CONFIRM.confirmLabel,
       })
     }
 
@@ -101,6 +107,11 @@ export function useOperatorOwnerActions(
           promptProfilePhoneRequired()
           return
         }
+        return
+      }
+
+      if (id === 'toggleAvailability') {
+        await setOperatorAvailability(queryClient, vm.id, !vm.isAvailableForWork)
         return
       }
 

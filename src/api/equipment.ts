@@ -48,4 +48,6 @@ export const equipmentApi = {
     apiClient.patch<OperatorListing>(`/operators/${id}`, data),
   deleteOperator: (id: string, reason?: string) => apiClient.delete(`/operators/${id}`, { data: { reason } }),
   cancelOperatorDeletionRequest: (requestId: string) => apiClient.delete(`/operators/deletion-requests/${requestId}`),
+  setOperatorAvailability: (id: string, isAvailableForWork: boolean) =>
+    apiClient.patch<OperatorListing>(`/operators/${id}/availability`, { isAvailableForWork }),
 }

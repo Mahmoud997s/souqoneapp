@@ -4,6 +4,7 @@ import { useMyBusesInfinite } from './queries/useMyBusesInfinite'
 import { useMyServicesInfinite } from './queries/useMyServicesInfinite'
 import { useMyEquipmentInfinite } from './queries/useMyEquipmentInfinite'
 import { useMyParts } from './queries/useMyParts'
+import { useMyOperators } from './useEquipment'
 import { normalizeAndMerge, extractArray } from '../utils/normalizeAndMerge'
 import { MyListingItem } from '../types/my-listings.types'
 
@@ -29,6 +30,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
   const services = useMyServicesInfinite()
   const equipment = useMyEquipmentInfinite()
   const parts = useMyParts()
+  const operators = useMyOperators()
 
   const items = useMemo(() => {
     return normalizeAndMerge({
@@ -37,7 +39,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
       services: extractPagesItems(services.data?.pages),
       jobs: [],
       equipment: extractPagesItems(equipment.data?.pages),
-      operators: [],
+      operators: operators.data,
       parts: parts.data,
     })
   }, [
@@ -46,6 +48,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
     services.data,
     equipment.data,
     parts.data,
+    operators.data,
   ])
 
   // Active category queries used for error and status discrimination
@@ -61,10 +64,12 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
         return [equipment]
       case 'parts':
         return [parts]
+      case 'operators':
+        return [operators]
       default:
-        return [cars, buses, services, equipment, parts]
+        return [cars, buses, services, equipment, parts, operators]
     }
-  }, [activeCategory, cars, buses, services, equipment, parts])
+  }, [activeCategory, cars, buses, services, equipment, parts, operators])
 
   const isError = useMemo(() => {
     return activeQueries.some((q) => q.isError)
@@ -82,6 +87,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
     services.status,
     equipment.status,
     parts.status,
+    operators.status,
   ].some((status) => status === 'pending')
 
   // Isolate fetching next page to only the active category tab
@@ -136,6 +142,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
       services.refetch(),
       equipment.refetch(),
       parts.refetch(),
+      operators.refetch(),
     ])
   }, [
     cars.refetch,
@@ -143,6 +150,7 @@ export function useAllMyListings(activeCategory: string = 'all'): UseAllMyListin
     services.refetch,
     equipment.refetch,
     parts.refetch,
+    operators.refetch,
   ])
 
   return {

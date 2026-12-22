@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import {
   View,
   Text,
@@ -25,17 +25,14 @@ import { Shadows } from '../../constants/shadows'
 import { DetailLayoutTokens } from '../../constants/topBarTokens'
 import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
-import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
 import { usePartWizardStore } from '../../store/partWizardStore'
-import { partsApi } from '../../api/parts'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 
 // Hooks
 import { usePartDetail } from './hooks/usePartDetail'
 import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
-import { invalidatePartListingQueries } from './hooks/partQueryKeys'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useShareListing } from '../../hooks/listing-detail/useShareListing'
@@ -74,8 +71,9 @@ import {
 import {
   OwnerManageBar,
   type OwnerActionId,
-  type OwnerBusyAction,
 } from '../../components/listing-detail/OwnerManageBar'
+import { useListingOwnerStatusActions } from '../../hooks/listing-detail/useListingOwnerStatusActions'
+import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
 
 import {
   BUYER_SAFETY_TIPS_TITLE,
@@ -87,11 +85,6 @@ import {
 // Parts-specific components
 import { PartSpecsSection, hasMatchingPartSpecs } from './components/PartSpecsSection'
 import type { PartDetailViewModel } from '../../types/partDetailViewModel.types'
-
-const PART_OWNER_ACTIONS = [
-  { id: 'edit' as const, label: 'تعديل', tone: 'primary' as const, icon: 'create-outline' },
-  { id: 'delete' as const, label: 'حذف', tone: 'danger' as const, icon: 'trash-outline' },
-]
 
 export interface PartDetailScreenProps {
   id: string
@@ -107,7 +100,6 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
   const insets = useSafeAreaInsets()
   const barHeight = useBrandBarHeight()
   const router = useRouter()
-  const queryClient = useQueryClient()
   const { user } = useAuthStore()
 
   // 1. Data Query
@@ -125,14 +117,13 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
   const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان قطعة غيار' })
   const contact = useListingContact('SPARE_PART', id, `/parts/${id}`, vm?.title)
   const similarListings = useVerticalSimilarListings('part', id)
+  const ownerActions = useListingOwnerStatusActions('part', isOwner ? vm : undefined)
 
   // 4. UI Local State
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
   const [isViewerOpen, setIsViewerOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [similarPage, setSimilarPage] = useState<number>(1)
-  const [ownerBusyAction, setOwnerBusyAction] = useState<OwnerBusyAction>(null)
-  const ownerBusyRef = useRef<OwnerBusyAction>(null)
 
   // 5. Scroll Tracker for glassmorphic navbar and sticky bars
   const scrollY = useSharedValue(0)
@@ -168,7 +159,7 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
       toastService.show({ kind: 'error', title: 'تعذر فتح تطبيق البريد' })
     })
 
-  const handleOwnerAction = async (actionId: OwnerActionId) => {
+  const handleOwnerAction = (actionId: OwnerActionId) => {
     if (actionId === 'edit') {
       if (!assertOwnerHasPhoneForEdit()) return
       if (raw) {
@@ -177,41 +168,18 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
       return
     }
 
-    if (actionId === 'delete') {
-      if (ownerBusyRef.current !== null) return
-      toastService.confirm({
-        title: 'حذف الإعلان',
-        message: 'هل أنت متأكد من حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.',
-        intent: 'danger',
-        confirmLabel: 'حذف',
-        cancelLabel: 'إلغاء',
-        onConfirm: async () => {
-          if (ownerBusyRef.current !== null) return
-          ownerBusyRef.current = 'delete'
-          setOwnerBusyAction('delete')
-          try {
-            await partsApi.remove(id)
-            await invalidatePartListingQueries(queryClient, id, { removeDetail: true })
-            toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
-            goBackSafely()
-          } catch (e: unknown) {
-            const kind = getDetailErrorKind(e)
-            let msg = 'فشل حذف الإعلان'
-            if (kind === 'offline') {
-              msg = 'تعذر الاتصال بالإنترنت. يرجى التحقق من اتصالك والمحاولة مجدداً.'
-            } else if (kind === 'timeout') {
-              msg = 'انتهت مهلة الاتصال بالخادم. يرجى إعادة المحاولة.'
-            } else if (e instanceof Error && e.message) {
-              msg = e.message
-            }
-            toastService.show({ kind: 'error', title: msg })
-          } finally {
-            ownerBusyRef.current = null
-            setOwnerBusyAction(null)
-          }
-        },
-      })
-    }
+    const action = ownerActions.actions.find((a) => a.id === actionId)
+    if (!action) return
+
+    confirmAndRunOwnerAction({
+      action,
+      run: () => ownerActions.run(actionId),
+      onDeleted: goBackSafely,
+      onStatusChanged: refetch,
+      onAddImages: () => {
+        if (raw) router.push(startEdit('SPARE_PART', raw, 'images'))
+      },
+    })
   }
 
   // Contact availability mode
@@ -440,8 +408,8 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
         <OwnerManageBar
           variant="sticky"
           viewCount={vm.viewCount}
-          busyAction={ownerBusyAction}
-          actions={PART_OWNER_ACTIONS}
+          busyAction={ownerActions.busyAction}
+          actions={ownerActions.actions}
           onAction={handleOwnerAction}
         />
       ) : contactAvailability.mode !== 'hidden' ? (

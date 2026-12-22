@@ -50,6 +50,9 @@ interface BackendHit {
   dailyPrice?: number | null
   priceFrom?: number | null
   dailyRate?: number | null
+  isOnline?: boolean
+  isAvailableForWork?: boolean
+  createdAt?: number
 }
 interface Fixture { guest: BackendHit; owner: BackendHit }
 
@@ -100,6 +103,13 @@ describe('backend search hits contract (F6)', () => {
     if (type === 'operators') {
       expect(card.sellerName).toBe(guest.user?.displayName)
       expect(card.sellerAvatarUrl).toBe(guest.user?.avatarUrl)
+      // TASK 4b: the hit carries the owner's presence and availability switch for the card pills.
+      expect(typeof guest.isOnline).toBe('boolean')
+      expect(typeof guest.isAvailableForWork).toBe('boolean')
+      expect(card.isOnline).toBe(guest.isOnline)
+      expect(card.isAvailableForWork).toBe(guest.isAvailableForWork)
+      // Search hits send epoch milliseconds; the card keeps an ISO time like every other row.
+      expect(card.createdAt).toBe(new Date(guest.createdAt ?? Number.NaN).toISOString())
     } else {
       expect(guest.images?.[0]?.url).toBeTruthy()
       expect(card.images).toEqual([guest.images?.[0]?.url])
