@@ -1,16 +1,19 @@
+/** The sort values EquipmentListingsService.findAll acts on; it ignores any other value. */
+export type EquipmentSort = 'price_asc' | 'price_desc' | 'year_desc' | 'views_desc';
+
 /**
  * Equipment query parameters contract.
  * Source of truth: apps/api/src/equipment/dto/query-equipment-listings.dto.ts
- * Note: DTO supports hoursUsedMax; hoursMin is intentionally not in the contract.
+ * The server rejects any other key with 400.
+ * dealType, condition and the other enum values stay plain strings: options-contract.json is their source.
  */
 export interface EquipmentQueryContract {
-  [key: string]: unknown;
   equipmentType?: string;
   dealType?: string;
   governorateId?: number;
   wilayaId?: number;
   search?: string;
-  sortBy?: string;
+  sortBy?: EquipmentSort;
   page?: number;
   limit?: number;
   userId?: string;
@@ -22,6 +25,7 @@ export interface EquipmentQueryContract {
   model?: string;
   yearMin?: number;
   yearMax?: number;
+  hoursUsedMin?: number;
   hoursUsedMax?: number;
 }
 
@@ -43,5 +47,6 @@ export const EQUIPMENT_QUERY_ALLOW_LIST = [
   'model',
   'yearMin',
   'yearMax',
+  'hoursUsedMin',
   'hoursUsedMax',
-] as const;
+] as const satisfies readonly (keyof EquipmentQueryContract)[];

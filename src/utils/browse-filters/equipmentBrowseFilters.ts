@@ -1,7 +1,7 @@
-import { EquipmentQueryContract } from '../../types/contracts/equipmentQuery';
+import { EquipmentQueryContract, EquipmentSort } from '../../types/contracts/equipmentQuery';
 import { buildConditionParams } from '../../constants/options/conditions';
 import { isSectionDealType } from '../../constants/options/dealType';
-import { toSingleString } from './routeParams';
+import { RouteParam, toPositiveInteger, toSingleString } from './routeParams';
 
 export interface EquipmentFilterState {
   equipmentType?: string;
@@ -24,13 +24,20 @@ export interface EquipmentFilterState {
   hoursId?: string;
   make?: string;
   model?: string;
-  sortBy?: string;
+  sortBy?: EquipmentSort;
+}
+
+export interface EquipmentRouteParams {
+  type?: RouteParam;
+  dealType?: RouteParam;
+  equipmentType?: RouteParam;
+  governorateId?: RouteParam;
+  wilayaId?: RouteParam;
 }
 
 /**
  * Builds API query parameters strictly conforming to QueryEquipmentListingsDto.
  * Source of truth: apps/api/src/equipment/dto/query-equipment-listings.dto.ts
- * Note: DTO accepts hoursUsedMax; hoursMin is intentionally not sent to server.
  */
 export function buildEquipmentQueryParams(
   filters: EquipmentFilterState,
@@ -58,9 +65,9 @@ export function buildEquipmentQueryParams(
     if (!isNaN(wilNum) && wilNum > 0) params.wilayaId = wilNum;
   }
 
-  if (filters.condition) {
-    Object.assign(params, buildConditionParams(filters.condition));
-  }
+  const { condition, conditions } = buildConditionParams(filters.condition);
+  if (condition) params.condition = condition;
+  if (conditions) params.conditions = conditions;
   if (filters.make) params.make = filters.make;
   if (filters.model) params.model = filters.model;
   if (filters.sortBy) params.sortBy = filters.sortBy;
@@ -83,7 +90,10 @@ export function buildEquipmentQueryParams(
     if (!isNaN(y)) params.yearMax = y;
   }
 
-  // Backend QueryEquipmentListingsDto only accepts hoursUsedMax (inclusive max)
+  if (filters.hoursMin) {
+    const h = parseInt(filters.hoursMin, 10);
+    if (!isNaN(h)) params.hoursUsedMin = h;
+  }
   if (filters.hoursMax) {
     const h = parseInt(filters.hoursMax, 10);
     if (!isNaN(h)) params.hoursUsedMax = h;
@@ -136,23 +146,10 @@ export function clearEquipmentFilter(
 
 
 /**
- * Safely parses a positive integer ID from a route parameter.
- * Rule: Accepts single positive whole numbers; for repeated parameters (arrays),
- * evaluates the first element; invalid formats return undefined.
- */
-function toPositiveInteger(val: unknown): number | undefined {
-  const first = Array.isArray(val) ? val[0] : val;
-  const str = toSingleString(first);
-  if (!str || !/^\d+$/.test(str)) return undefined;
-  const num = Number(str);
-  return num > 0 ? num : undefined;
-}
-
-/**
  * Parses initial filter state from route params.
  */
 export function parseEquipmentInitialFilters(
-  params: Record<string, unknown>
+  params: EquipmentRouteParams
 ): EquipmentFilterState {
   const initial: EquipmentFilterState = {};
   const rawType = toSingleString(params.type);
@@ -191,7 +188,7 @@ export function parseEquipmentInitialFilters(
  */
 export function mergeEquipmentRouteParams(
   prev: EquipmentFilterState,
-  params: Record<string, unknown>
+  params: EquipmentRouteParams
 ): EquipmentFilterState {
   const next = { ...prev };
   const rawType = toSingleString(params.type);
@@ -267,6 +264,29 @@ export const EQUIPMENT_HOURS_RANGES = [
   { id: 'h3', label: '3,000 - 5,000 ساعة', min: '3000', max: '5000' },
   { id: 'h4', label: 'أكثر من 5,000 ساعة', min: '5000', max: '999999' },
 ];
+
+/** Upper-bound presets offered by the filter sheet. */
+export const EQUIPMENT_HOURS_LIMITS = [
+  { id: 'all', label: 'الكل', max: '' },
+  { id: 'max_1000', label: 'أقل من 1,000 ساعة', max: '1000' },
+  { id: 'max_3000', label: 'أقل من 3,000 ساعة', max: '3000' },
+  { id: 'max_5000', label: 'أقل من 5,000 ساعة', max: '5000' },
+  { id: 'max_10000', label: 'أقل من 10,000 ساعة', max: '10000' },
+];
+
+/**
+ * Names the selected hours filter. The quick chip picks a range and the sheet an upper bound,
+ * so the two can share the same maximum and still mean different filters.
+ */
+export function getEquipmentHoursLabel(
+  filters: Pick<EquipmentFilterState, 'hoursMin' | 'hoursMax'>
+): string | undefined {
+  if (!filters.hoursMin && !filters.hoursMax) return undefined;
+  const options = filters.hoursMin
+    ? EQUIPMENT_HOURS_RANGES.filter((range) => range.min === filters.hoursMin)
+    : EQUIPMENT_HOURS_LIMITS;
+  return options.find((option) => option.max === filters.hoursMax)?.label;
+}
 
 /**
  * Pure state reducer applying an equipment quick filter selection.

@@ -1,7 +1,10 @@
+import type { CarSortField, CarSortOrder } from './contracts/carsQuery';
+import type { PartsSortField, PartsSortOrder } from './contracts/partsQuery';
+
 export interface FilterState {
   dealType?: string;
-  sortBy?: string;
-  sortOrder?: string;
+  sortBy?: CarSortField;
+  sortOrder?: CarSortOrder;
   priceMin?: string;
   priceMax?: string;
   yearMin?: string;
@@ -37,8 +40,8 @@ export interface PartsFilterState {
   governorateId?: number;
   wilayaId?: number;
   partNumber?: string;
-  sortBy?: string;
-  sortOrder?: string;
+  sortBy?: PartsSortField;
+  sortOrder?: PartsSortOrder;
   hasWarranty?: boolean;
   compatibleVehicleType?: string;
 }
@@ -56,9 +59,14 @@ export interface ServicesFilterState {
   latitude?: number;
   longitude?: number;
   radiusKm?: number;
-  sortBy?: string;
-  sortOrder?: string;
 }
+
+/** The sort choices of the operators filter sheet; the query builder maps each one to a field and a direction. */
+export type OperatorSortOption =
+  | 'createdAt_desc'
+  | 'experienceYears_desc'
+  | 'dailyRate_asc'
+  | 'dailyRate_desc';
 
 export interface OperatorFilterState {
   operatorType?: string;
@@ -75,5 +83,5 @@ export interface OperatorFilterState {
   isPriceNegotiable?: boolean;
   /** Only operators whose owner switched "available for work" on. */
   availableNow?: boolean;
-  sortBy?: string;
+  sortBy?: OperatorSortOption;
 }

@@ -5,6 +5,7 @@ import {
   FUEL_TYPES as CAR_FUEL_TYPES,
   CAR_DEAL_TYPES,
 } from './cars';
+import type { CarSortField, CarSortOrder } from '../types/contracts/carsQuery';
 
 export interface FilterOption {
   value: string;
@@ -28,11 +29,16 @@ export const FUEL_TYPES: FilterOption[] = toFilterOptions(CAR_FUEL_TYPES);
 
 export const CAR_DEAL_TYPE_OPTIONS: FilterOption[] = toFilterOptions(CAR_DEAL_TYPES);
 
-export const SORT_OPTIONS: FilterOption[] = [
-  { value: 'createdAt_desc', labelAr: 'الأحدث' },
-  { value: 'price_asc',      labelAr: 'السعر: الأقل' },
-  { value: 'price_desc',     labelAr: 'السعر: الأعلى' },
-  { value: 'year_desc',      labelAr: 'الأحدث سنة' },
-  { value: 'mileage_asc',    labelAr: 'أقل كيلومترات' },
-  { value: 'viewCount_desc', labelAr: 'الأكثر مشاهدة' },
+interface CarSortOption extends FilterOption {
+  sortBy: CarSortField;
+  sortOrder: CarSortOrder;
+}
+
+export const SORT_OPTIONS: CarSortOption[] = [
+  { value: 'createdAt_desc', labelAr: 'الأحدث', sortBy: 'createdAt', sortOrder: 'desc' },
+  { value: 'price_asc', labelAr: 'السعر: الأقل', sortBy: 'price', sortOrder: 'asc' },
+  { value: 'price_desc', labelAr: 'السعر: الأعلى', sortBy: 'price', sortOrder: 'desc' },
+  { value: 'year_desc', labelAr: 'الأحدث سنة', sortBy: 'year', sortOrder: 'desc' },
+  { value: 'mileage_asc', labelAr: 'أقل كيلومترات', sortBy: 'mileage', sortOrder: 'asc' },
+  { value: 'viewCount_desc', labelAr: 'الأكثر مشاهدة', sortBy: 'viewCount', sortOrder: 'desc' },
 ];

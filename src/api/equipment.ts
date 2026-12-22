@@ -1,5 +1,7 @@
 import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
+import type { EquipmentQueryContract } from '../types/contracts/equipmentQuery'
+import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
 import { EquipmentListing, OperatorListing } from '../types/equipment.types'
 import type { ListingImage } from '../types/listing.types'
 import { PaginatedResponse } from '../types/api.types'
@@ -21,7 +23,7 @@ export type EquipmentUpdatePayload = EquipmentCreatePayload & {
 
 export const equipmentApi = {
   // Equipment Listings
-  getAll: (params?: Record<string, unknown>) =>
+  getAll: (params?: EquipmentQueryContract) =>
     apiClient.get<PaginatedResponse<EquipmentListing>>('/equipment', { params }),
   getById: (id: string, config?: AxiosRequestConfig) =>
     apiClient.get<EquipmentDetailApi>(`/equipment/${id}`, config),
@@ -38,7 +40,7 @@ export const equipmentApi = {
   removeImage: (imageId: string) => apiClient.delete(`/equipment/images/${imageId}`),
 
   // Operators
-  getOperators: (params?: Record<string, unknown>) =>
+  getOperators: (params?: OperatorsQueryContract) =>
     apiClient.get<PaginatedResponse<OperatorListing>>('/operators', { params }),
   getOperatorById: (id: string, config?: AxiosRequestConfig) =>
     apiClient.get<OperatorListing>(`/operators/${id}`, config),

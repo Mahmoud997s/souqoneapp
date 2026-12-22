@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { partsApi } from '../api/parts'
+import type { PartsQueryContract } from '../types/contracts/partsQuery'
 import { mapPartToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 
-export function useParts(params?: Record<string, unknown>) {
+export function useParts(params?: PartsQueryContract) {
   return useQuery({
     queryKey: ['parts', params],
     queryFn: async () => {

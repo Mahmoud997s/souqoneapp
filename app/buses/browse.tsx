@@ -23,8 +23,10 @@ import {
   buildBusesQueryParams,
   clearBusesFilter,
   mergeBusesRouteParams,
+  parseBusesInitialFilters,
   BusBrowseFilters,
 } from '../../src/utils/browse-filters/busesBrowseFilters';
+import { decodeSearchParam } from '../../src/utils/browse-filters/routeParams';
 import { logWarn } from '../../src/utils/safeLog';
 
 // Components
@@ -82,6 +84,7 @@ export default function BusesBrowseScreen() {
     hasContract?: string;
     condition?: string;
     isPremium?: string;
+    search?: string;
   }>();
 
   const { governorates } = useFilterLocations();
@@ -89,30 +92,22 @@ export default function BusesBrowseScreen() {
   const { data: manufacturers } = useBusManufacturers();
 
   // Search & Filter State
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => decodeSearchParam(searchParams.search));
   const debouncedSearch = useDebounce(searchQuery, 500);
 
-  const [filters, setFilters] = useState<BusBrowseFilters>(() => {
-    const initialFilters: BusBrowseFilters = {};
-    if (searchParams.dealType) {
-      initialFilters.dealType = searchParams.dealType.toUpperCase();
-    }
-    if (searchParams.hasContract === 'true') {
-      initialFilters.hasContract = true;
-    }
-    if (searchParams.condition) {
-      initialFilters.condition = searchParams.condition;
-    }
-    if (searchParams.featured === 'true' || searchParams.isPremium === 'true') {
-      initialFilters.isPremium = true;
-    }
-    return initialFilters;
-  });
+  const [filters, setFilters] = useState<BusBrowseFilters>(() => parseBusesInitialFilters(searchParams));
 
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
-    setFilters((prev) => mergeBusesRouteParams(prev, searchParams as Record<string, string | undefined>));
+    setFilters((prev) => mergeBusesRouteParams(prev, searchParams));
   }, [searchParams.dealType, searchParams.hasContract, searchParams.condition, searchParams.featured, searchParams.isPremium]);
+
+  // Synced on its own so a filter change in the route never resets what the user typed
+  useEffect(() => {
+    if (searchParams.search !== undefined) {
+      setSearchQuery(decodeSearchParam(searchParams.search));
+    }
+  }, [searchParams.search]);
 
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);

@@ -1,14 +1,21 @@
 import { BusesQueryContract } from '../../types/contracts/busesQuery';
 import { BusFilters } from '../../components/filters/BusFilterBottomSheet';
 import { isSectionDealType } from '../../constants/options/dealType';
-import { toSingleString } from './routeParams';
+import { RouteParam, toPositiveInteger, toSingleString } from './routeParams';
 
-export type BusBrowseFilters = BusFilters & {
-  governorateId?: number | string;
-  wilayaId?: number | string;
-  city?: string;
-  isPremium?: boolean | string;
-};
+export interface BusBrowseFilters extends BusFilters {
+  isPremium?: boolean;
+}
+
+export interface BusesRouteParams {
+  dealType?: RouteParam;
+  hasContract?: RouteParam;
+  condition?: RouteParam;
+  featured?: RouteParam;
+  isPremium?: RouteParam;
+  governorateId?: RouteParam;
+  wilayaId?: RouteParam;
+}
 
 /**
  * Builds API query parameters strictly conforming to QueryBusListingsDto.
@@ -30,10 +37,10 @@ export function buildBusesQueryParams(
   if (filters.busType) params.busType = filters.busType;
   if (filters.make) params.make = filters.make;
 
-  if (filters.governorateId !== undefined && filters.governorateId !== null && String(filters.governorateId) !== '') {
+  if (filters.governorateId !== undefined) {
     params.governorateId = String(filters.governorateId);
   }
-  if (filters.wilayaId !== undefined && filters.wilayaId !== null && String(filters.wilayaId) !== '') {
+  if (filters.wilayaId !== undefined) {
     params.wilayaId = String(filters.wilayaId);
   }
 
@@ -111,23 +118,10 @@ export function clearBusesFilter(filters: BusBrowseFilters, id: string): BusBrow
 
 
 /**
- * Safely parses a positive integer ID from a route parameter.
- * Rule: Accepts single positive whole numbers; for repeated parameters (arrays),
- * evaluates the first element; invalid formats return undefined.
- */
-function toPositiveInteger(val: unknown): number | undefined {
-  const first = Array.isArray(val) ? val[0] : val;
-  const str = toSingleString(first);
-  if (!str || !/^\d+$/.test(str)) return undefined;
-  const num = Number(str);
-  return num > 0 ? num : undefined;
-}
-
-/**
  * Parses initial filter state from route params.
  */
 export function parseBusesInitialFilters(
-  params: Record<string, unknown>
+  params: BusesRouteParams
 ): BusBrowseFilters {
   const initial: BusBrowseFilters = {};
 
@@ -167,7 +161,7 @@ export function parseBusesInitialFilters(
  */
 export function mergeBusesRouteParams(
   prev: BusBrowseFilters,
-  params: Record<string, unknown>
+  params: BusesRouteParams
 ): BusBrowseFilters {
   const next = { ...prev };
 

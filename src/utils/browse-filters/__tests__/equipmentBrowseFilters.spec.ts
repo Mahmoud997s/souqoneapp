@@ -4,6 +4,7 @@ import {
   parseEquipmentInitialFilters,
   mergeEquipmentRouteParams,
   applyEquipmentFilter,
+  getEquipmentHoursLabel,
   EquipmentFilterState,
 } from '../equipmentBrowseFilters';
 import { EQUIPMENT_QUERY_ALLOW_LIST } from '../../../types/contracts/equipmentQuery';
@@ -45,14 +46,14 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
       expect(params.yearMax).toBe(2022);
     });
 
-    // ─── CONTRACT RULE: hoursUsedMax only ────────────────────────────────
-    it('maps hoursMax to hoursUsedMax and NEVER emits hoursMin (DTO compliance)', () => {
+    it('maps the hours range to hoursUsedMin and hoursUsedMax and never emits the UI keys', () => {
       const filters: EquipmentFilterState = {
         hoursMin: '500',
         hoursMax: '3000',
         hoursId: 'h-1',
       };
       const params = buildEquipmentQueryParams(filters);
+      expect(params.hoursUsedMin).toBe(500);
       expect(params.hoursUsedMax).toBe(3000);
       expect('hoursMin' in params).toBe(false);
       expect('hoursMax' in params).toBe(false);
@@ -219,6 +220,18 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
       const withWilaya = mergeEquipmentRouteParams(existing, { governorateId: '2', wilayaId: '201' });
       expect(withWilaya.governorateId).toBe(2);
       expect(withWilaya.wilayaId).toBe(201);
+    });
+  });
+
+  describe('getEquipmentHoursLabel', () => {
+    it.each([
+      ['no hours filter', {}, undefined],
+      ['quick chip range', { hoursMin: '1000', hoursMax: '3000' }, '1,000 - 3,000 ساعة'],
+      ['sheet limit with the same maximum', { hoursMax: '3000' }, 'أقل من 3,000 ساعة'],
+      ['open-ended quick chip range', { hoursMin: '5000', hoursMax: '999999' }, 'أكثر من 5,000 ساعة'],
+      ['sheet limit no chip range has', { hoursMax: '10000' }, 'أقل من 10,000 ساعة'],
+    ])('names the %s', (_scenario, hours, label) => {
+      expect(getEquipmentHoursLabel(hours)).toBe(label);
     });
   });
 

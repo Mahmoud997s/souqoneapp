@@ -154,7 +154,7 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
         wilayaId: 104,
         city: 'صلالة',
         governorate: 'ظفار',
-        sortBy: 'newest',
+        sortBy: 'price',
         sortOrder: 'DESC',
         isOriginal: true,
         hasWarranty: true,
@@ -208,21 +208,21 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
 
       // Repeated query params from Expo Router come as string[] (rule: takes first valid element)
       const repeatedParamInitial = parsePartsInitialFilters({
-        governorateId: ['1', '2'] as unknown as string,
-        wilayaId: ['101', '102'] as unknown as string,
+        governorateId: ['1', '2'],
+        wilayaId: ['101', '102'],
       });
       expect(repeatedParamInitial.governorateId).toBe(1);
       expect(repeatedParamInitial.wilayaId).toBe(101);
 
       // toPositiveInteger evaluates the first element only
       const emptyFirstParam = parsePartsInitialFilters({
-        governorateId: ['', '2'] as unknown as string,
+        governorateId: ['', '2'],
       });
       expect(emptyFirstParam.governorateId).toBeUndefined();
 
       const invalidArray = parsePartsInitialFilters({
-        governorateId: ['OM_MUS', '2'] as unknown as string,
-        wilayaId: ['invalid', '102'] as unknown as string,
+        governorateId: ['OM_MUS', '2'],
+        wilayaId: ['invalid', '102'],
       });
       expect(invalidArray.governorateId).toBeUndefined();
       expect(invalidArray.wilayaId).toBeUndefined();
@@ -237,8 +237,8 @@ describe('Parts Browse Pure Filters & Contract (D-185)', () => {
 
     it('selects first non-empty string for repeated string parameters', () => {
       const initial = parsePartsInitialFilters({
-        category: ['', '  ', 'TRANSMISSION', 'BRAKES'] as unknown as string,
-        make: ['Toyota', 'Honda'] as unknown as string,
+        category: ['', '  ', 'TRANSMISSION', 'BRAKES'],
+        make: ['Toyota', 'Honda'],
       });
       expect(initial.category).toBe('TRANSMISSION');
       expect(initial.make).toBe('Toyota');

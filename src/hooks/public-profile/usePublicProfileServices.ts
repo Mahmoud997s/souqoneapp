@@ -1,14 +1,15 @@
 import { servicesApi } from '../../api/services'
+import type { ServicesQuery } from '../../types/contracts/servicesQuery'
 import { Service } from '../../types/listing.types'
 import { mapServiceToCard } from '../../utils/mappers'
 import { PublicProfileApiPage, usePublicProfilePagedVertical } from './usePublicProfilePagedVertical'
 
-function fetchServicePage(params: Record<string, unknown>): Promise<PublicProfileApiPage<Service>> {
+function fetchServicePage(params: ServicesQuery): Promise<PublicProfileApiPage<Service>> {
   return servicesApi.getAll(params).then((response) => response.data)
 }
 
 export function usePublicProfileServices(userId: string, enabled = true) {
-  return usePublicProfilePagedVertical<Service>({
+  return usePublicProfilePagedVertical<Service, ServicesQuery>({
     userId,
     enabled,
     vertical: 'service',

@@ -1,6 +1,6 @@
 import { ServicesQuery } from '../../types/contracts/servicesQuery';
 import { ServicesFilterState } from '../../types/filters.types';
-import { toSingleString } from './routeParams';
+import { RouteParam, toSingleString } from './routeParams';
 
 export type { ServicesFilterState };
 
@@ -12,14 +12,13 @@ export function parseLocationId(val: unknown): number | undefined {
 }
 
 export interface ServicesRouteParams {
-  q?: string | string[];
-  serviceType?: string | string[];
-  providerType?: string | string[];
-  governorate?: string | string[];
-  governorateId?: string | string[];
-  wilayaId?: string | string[];
-  isHomeService?: string | string[];
-  [key: string]: unknown;
+  q?: RouteParam;
+  serviceType?: RouteParam;
+  providerType?: RouteParam;
+  governorate?: RouteParam;
+  governorateId?: RouteParam;
+  wilayaId?: RouteParam;
+  isHomeService?: RouteParam;
 }
 
 export function parseServicesFiltersFromParams(params: ServicesRouteParams): ServicesFilterState {

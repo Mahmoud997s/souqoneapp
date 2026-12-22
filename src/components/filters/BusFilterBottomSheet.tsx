@@ -17,6 +17,7 @@ import {
 import { getBusDealFilterOptions } from '../../constants/options/dealType'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
+import type { BusSort } from '../../types/contracts/busesQuery'
 import { getMaxListingYear } from '../../utils/listingYear'
 
 export interface BusFilters {
@@ -29,7 +30,7 @@ export interface BusFilters {
   capacityMax?: number
   maxCapacity?: number
   capacityId?: string
-  sort?: string
+  sort?: BusSort
   priceMin?: string
   priceMax?: string
   minPrice?: string
@@ -58,7 +59,7 @@ export interface BusFilterBottomSheetProps {
   resultsCount?: number
 }
 
-export const BUS_SORT_OPTIONS = [
+export const BUS_SORT_OPTIONS: Array<{ id: string; label: string; value: BusSort | undefined }> = [
   { id: 'default', label: 'الترتيب الافتراضي', value: undefined },
   { id: 'newest', label: 'الأحدث أولاً', value: 'newest' },
   { id: 'price_asc', label: 'السعر: الأقل للأعلى', value: 'price_asc' },

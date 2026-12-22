@@ -1,5 +1,4 @@
 import {
-  decodeSearchParam,
   parseCarsFiltersFromParams,
   mergeCarsRouteParams,
   clearCarsMake,
@@ -9,7 +8,7 @@ import {
   countCarsActiveFilters,
   type CarsFilterState,
 } from '../utils/browse-filters/carsBrowseFilters';
-import { CARS_QUERY_ALLOWED_KEYS } from '../types/contracts/carsQuery';
+import { CARS_QUERY_ALLOWED_KEYS, type CarsQuery } from '../types/contracts/carsQuery';
 import { BODY_TYPES as ALL_CAR_BODY_TYPES, BROWSE_BODY_TYPES } from '../constants/cars';
 import { BODY_TYPES as FILTER_BODY_TYPES } from '../constants/filters';
 import { buildQuickFilterDropdownData } from '../utils/browse-filters/quickFilterDropdown';
@@ -146,30 +145,13 @@ describe('Cars Browse Filter Logic & Contract', () => {
     });
   });
 
-  describe('decodeSearchParam', () => {
-    it('returns empty string when search param is absent or undefined', () => {
-      expect(decodeSearchParam(undefined)).toBe('');
-      expect(decodeSearchParam('')).toBe('');
-      expect(decodeSearchParam('   ')).toBe('');
-    });
-
-    it('returns trimmed search query when plain text is provided', () => {
-      expect(decodeSearchParam('كامري')).toBe('كامري');
-      expect(decodeSearchParam('  تويوتا لاندكروزر  ')).toBe('تويوتا لاندكروزر');
-    });
-
-    it('decodes URL-encoded Arabic characters correctly', () => {
-      expect(decodeSearchParam('%D8%AA%D9%88%D9%8A%D9%88%D8%AA%D8%A7')).toBe('تويوتا');
-      expect(decodeSearchParam('%D9%86%D9%8A%D8%B3%D8%A7%D9%86%20%D8%A8%D8%A7%D8%AA%D8%B1%D9%88%D9%84')).toBe('نيسان باترول');
-    });
-  });
-
   it('ignores the featured and isPremium route params, which the cars API rejects', () => {
-    expect(parseCarsFiltersFromParams({ featured: 'true', isPremium: 'true' })).toStrictEqual({});
+    const oldPremiumLink = { dealType: 'SALE', featured: 'true', isPremium: 'true' };
+    expect(parseCarsFiltersFromParams(oldPremiumLink)).toStrictEqual({ dealType: 'SALE' });
   });
 
   describe('CarsQuery Contract Allow-list', () => {
-    it.each([
+    it.each<[string, CarsFilterState, CarsQuery]>([
       ['no filters', {}, { limit: 30 }],
       ['empty strings', { make: '', model: '', yearMin: '', condition: '', bodyType: '' }, { limit: 30 }],
       ['one unparseable bound', { priceMin: '5000', priceMax: 'abc' }, { limit: 30, priceMin: 5000 }],
@@ -236,7 +218,7 @@ describe('Cars Browse Filter Logic & Contract', () => {
     });
 
     it('emits ONLY keys present in the CarsQuery allow-list', () => {
-      const complexFilters = {
+      const complexFilters: CarsFilterState = {
         make: 'Toyota',
         makeId: 'toyota-id', // Internal: should NOT be emitted
         model: 'Camry',

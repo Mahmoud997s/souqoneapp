@@ -1,9 +1,22 @@
 import { PartsQueryContract } from '../../types/contracts/partsQuery';
 import { PartsFilterState } from '../../types/filters.types';
 import { PARTS_PRICE_RANGES, PARTS_SORT_OPTIONS } from '../../constants/parts';
-import { toSingleString } from './routeParams';
+import { RouteParam, toPositiveInteger, toSingleString } from './routeParams';
 
 export { PartsFilterState };
+
+export interface PartsRouteParams {
+  category?: RouteParam;
+  condition?: RouteParam;
+  isOriginal?: RouteParam;
+  make?: RouteParam;
+  city?: RouteParam;
+  governorateId?: RouteParam;
+  wilayaId?: RouteParam;
+  priceMin?: RouteParam;
+  priceMax?: RouteParam;
+  partNumber?: RouteParam;
+}
 
 /**
  * Builds API query parameters strictly conforming to QueryPartsDto.
@@ -117,23 +130,10 @@ export function clearPartsFilter(filters: PartsFilterState, id: string): PartsFi
 
 
 /**
- * Safely parses a positive integer ID from a route parameter.
- * Rule: Accepts single positive whole numbers; for repeated parameters (arrays),
- * evaluates the first element; invalid formats return undefined.
- */
-function toPositiveInteger(val: unknown): number | undefined {
-  const first = Array.isArray(val) ? val[0] : val;
-  const str = toSingleString(first);
-  if (!str || !/^\d+$/.test(str)) return undefined;
-  const num = Number(str);
-  return num > 0 ? num : undefined;
-}
-
-/**
  * Parses initial filter state from route params.
  */
 export function parsePartsInitialFilters(
-  params: Record<string, unknown>
+  params: PartsRouteParams
 ): PartsFilterState {
   const initial: PartsFilterState = {};
 
@@ -176,7 +176,7 @@ export function parsePartsInitialFilters(
  */
 export function mergePartsRouteParams(
   prev: PartsFilterState,
-  params: Record<string, unknown>
+  params: PartsRouteParams
 ): PartsFilterState {
   const next = { ...prev };
 

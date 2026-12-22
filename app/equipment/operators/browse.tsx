@@ -21,6 +21,7 @@ import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../../src/constants/listVir
 import { OperatorCard } from '../../../src/components/cards/OperatorCard'
 import { useOperatorsInfinite, useMyOperators } from '../../../src/hooks/useEquipment'
 import { useAuthStore } from '../../../src/store/authStore'
+import { useDebounce } from '../../../src/hooks/useDebounce'
 import { useScrollAwareNav } from '../../../src/hooks/useScrollAwareNav'
 import { useOperatorNavigation } from '../../../src/hooks/useOperatorNavigation'
 import { SkeletonCard } from '../../../src/components/ui/SkeletonCard'
@@ -76,19 +77,20 @@ export default function BrowseOperatorsScreen() {
   }>()
 
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearch = useDebounce(searchQuery, 400)
   const [filters, setFilters] = useState<OperatorFilterState>({})
   const [isFilterVisible, setIsFilterVisible] = useState(false)
   const { governorates } = useFilterLocations()
 
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
-    setFilters((prev) => mergeOperatorRouteParams(prev, searchParams as Record<string, string | undefined>))
+    setFilters((prev) => mergeOperatorRouteParams(prev, searchParams))
   }, [searchParams.operatorType, searchParams.governorateId, searchParams.wilayaId, searchParams.availableNow])
 
   // API Query (Passes all server-supported filters directly via pure module)
   const queryParams = useMemo(() => {
-    return buildOperatorQueryParams(searchQuery, filters)
-  }, [searchQuery, filters])
+    return buildOperatorQueryParams(debouncedSearch, filters)
+  }, [debouncedSearch, filters])
 
   // G-06: Scroll to top on filter / query change
   useEffect(() => {
@@ -133,7 +135,7 @@ export default function BrowseOperatorsScreen() {
     if (filters.dailyRateMin !== undefined || filters.dailyRateMax !== undefined) count++
     if (filters.isPriceNegotiable) count++
     if (filters.availableNow) count++
-    if (filters.sortBy && filters.sortBy !== 'newest' && filters.sortBy !== 'createdAt_desc') count++
+    if (filters.sortBy && filters.sortBy !== 'createdAt_desc') count++
     return count
   }, [filters])
 
@@ -184,10 +186,10 @@ export default function BrowseOperatorsScreen() {
     // 7. Sort
     let sortLabel = 'الترتيب'
     if (filters.sortBy) {
-      if (filters.sortBy === 'experienceYears_desc' || filters.sortBy === 'experienceYears') sortLabel = 'الأعلى خبرة'
+      if (filters.sortBy === 'experienceYears_desc') sortLabel = 'الأعلى خبرة'
       else if (filters.sortBy === 'dailyRate_asc') sortLabel = 'الأقل سعراً'
       else if (filters.sortBy === 'dailyRate_desc') sortLabel = 'الأعلى سعراً'
-      else if (filters.sortBy === 'createdAt_desc' || filters.sortBy === 'newest') sortLabel = 'الأحدث'
+      else if (filters.sortBy === 'createdAt_desc') sortLabel = 'الأحدث'
     }
 
     return [
@@ -231,7 +233,7 @@ export default function BrowseOperatorsScreen() {
         id: 'sort',
         label: sortLabel,
         icon: 'swap-vertical-outline',
-        isActive: !!filters.sortBy && filters.sortBy !== 'createdAt_desc' && filters.sortBy !== 'newest',
+        isActive: !!filters.sortBy && filters.sortBy !== 'createdAt_desc',
       },
     ]
   }, [filters, governorates])

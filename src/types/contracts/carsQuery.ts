@@ -1,3 +1,8 @@
+/** The only sort fields QueryListingsDto accepts. */
+export type CarSortField = 'createdAt' | 'price' | 'year' | 'mileage' | 'viewCount';
+
+export type CarSortOrder = 'asc' | 'desc';
+
 /**
  * Contract allow-list for Cars Browse Query Parameters.
  * Corresponds to QueryListingsDto and backend query parameters.
@@ -20,12 +25,13 @@ export interface CarsQuery {
   condition?: string;
   conditions?: string;
   bodyType?: string;
+  driveType?: string;
   governorateId?: number;
   wilayaId?: number;
   status?: string;
   dealType?: string;
-  sortBy?: string;
-  sortOrder?: string;
+  sortBy?: CarSortField;
+  sortOrder?: CarSortOrder;
   sellerId?: string;
 }
 
@@ -47,6 +53,7 @@ export const CARS_QUERY_ALLOWED_KEYS = [
   'condition',
   'conditions',
   'bodyType',
+  'driveType',
   'governorateId',
   'wilayaId',
   'status',

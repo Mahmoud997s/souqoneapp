@@ -4,10 +4,12 @@ import { mapEquipmentToCard, mapOperatorToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { EquipmentListing, OperatorListing } from '../types/equipment.types'
 import { EquipmentCreatePayload, EquipmentUpdatePayload, EquipmentStatusUpdatePayload } from '../api/equipment'
+import type { EquipmentQueryContract } from '../types/contracts/equipmentQuery'
+import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
 import { UnifiedCardItem } from '../types/unified-card.types'
 
 // Equipment Queries
-export function useEquipmentInfinite(params?: Record<string, unknown>) {
+export function useEquipmentInfinite(params?: EquipmentQueryContract) {
   return useInfiniteQuery({
     queryKey: ['equipment-infinite', params],
     queryFn: async ({ pageParam = 1 }) => {
@@ -27,7 +29,7 @@ export function useEquipmentInfinite(params?: Record<string, unknown>) {
 
 // Simple query for homepage cards
 export function useEquipment(
-  params?: Record<string, unknown>,
+  params?: EquipmentQueryContract,
   options?: Partial<UseQueryOptions<UnifiedCardItem[], Error, UnifiedCardItem[], readonly unknown[]>>
 ) {
   return useQuery<UnifiedCardItem[]>({
@@ -53,7 +55,7 @@ export function useEquipmentItem(id: string) {
 }
 
 // Operators Queries
-export function useOperatorsInfinite(params?: Record<string, unknown>) {
+export function useOperatorsInfinite(params?: OperatorsQueryContract) {
   return useInfiniteQuery({
     queryKey: ['operators-infinite', params],
     queryFn: async ({ pageParam = 1 }) => {

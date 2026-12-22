@@ -1,5 +1,6 @@
 import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
+import type { PartsQueryContract } from '../types/contracts/partsQuery'
 import { Part, ListingImage } from '../types/listing.types'
 import { PaginatedResponse } from '../types/api.types'
 
@@ -8,7 +9,7 @@ export type PartMutationPayload = Partial<Omit<Part, 'images'>> & {
 }
 
 export const partsApi = {
-  getAll:  (params?: Record<string, unknown>) =>
+  getAll:  (params?: PartsQueryContract) =>
              apiClient.get<PaginatedResponse<Part>>('/parts', { params }),
   getById: (id: string, config?: AxiosRequestConfig) =>
              apiClient.get<Part>(`/parts/${id}`, config),

@@ -1,4 +1,5 @@
 import type { Ionicons } from '@expo/vector-icons';
+import type { CarSortField, CarSortOrder } from '../types/contracts/carsQuery';
 
 export type CarsDropdownFilterId = 'make' | 'price' | 'year' | 'city' | 'type' | 'sort';
 
@@ -17,7 +18,12 @@ export const DROPDOWN_FILTERS: readonly DropdownFilterConfig[] = [
   { id: 'sort', label: 'الترتيب', icon: 'swap-vertical-outline' },
 ];
 
-export const SORT_OPTIONS = [
+export const SORT_OPTIONS: Array<{
+  id: string;
+  label: string;
+  sortBy: CarSortField;
+  sortOrder: CarSortOrder;
+}> = [
   { id: 'createdAt_desc', label: 'الأحدث أولاً', sortBy: 'createdAt', sortOrder: 'desc' },
   { id: 'price_asc', label: 'الأقل سعراً', sortBy: 'price', sortOrder: 'asc' },
   { id: 'price_desc', label: 'الأعلى سعراً', sortBy: 'price', sortOrder: 'desc' },

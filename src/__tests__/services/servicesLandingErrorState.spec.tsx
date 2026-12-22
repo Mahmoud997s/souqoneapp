@@ -98,7 +98,7 @@ describe('Services Landing Screen Error and Stale States (D-262)', () => {
     const refetchBaseMock = jest.fn()
     const refetchSecondaryMock = jest.fn()
 
-    mockedUseServices.mockImplementation((params?: Record<string, unknown>) => {
+    mockedUseServices.mockImplementation((params) => {
       if (!params?.serviceType) {
         return {
           data: [

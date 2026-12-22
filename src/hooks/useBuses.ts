@@ -1,8 +1,9 @@
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
+import { useQuery, useInfiniteQuery, UseQueryOptions } from '@tanstack/react-query'
 import { busesApi } from '../api/buses'
 import { mapBusToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { BusManufacturer, BusModel, BusListing } from '../types/bus.types'
+import type { BusesQueryContract } from '../types/contracts/busesQuery'
 import { UnifiedCardItem } from '../types/unified-card.types'
 
 function normalizeBusListPayload(raw: unknown): unknown {
@@ -64,7 +65,10 @@ function normalizeBusListPayload(raw: unknown): unknown {
   return raw
 }
 
-export function useBuses(params?: Record<string, unknown>, options?: any) {
+export function useBuses(
+  params?: BusesQueryContract,
+  options?: Partial<UseQueryOptions<UnifiedCardItem[], Error>>,
+) {
   return useQuery<UnifiedCardItem[], Error>({
     queryKey: ['buses', params],
     queryFn: async () => {
@@ -79,7 +83,7 @@ export function useBuses(params?: Record<string, unknown>, options?: any) {
   })
 }
 
-export function useInfiniteBuses(params?: Record<string, unknown>) {
+export function useInfiniteBuses(params?: BusesQueryContract) {
   return useInfiniteQuery({
     queryKey: ['buses_infinite', params],
     queryFn: async ({ pageParam = 1 }) => {
