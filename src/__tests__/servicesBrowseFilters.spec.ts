@@ -123,8 +123,6 @@ describe('Services Browse Filter Logic & Contract', () => {
         latitude: 23.588,
         longitude: 58.3829,
         radiusKm: 15,
-        sortBy: 'views',
-        sortOrder: 'desc',
       };
 
       const query = buildServicesQueryParams(everyKey, 'غسيل');

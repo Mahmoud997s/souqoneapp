@@ -244,7 +244,7 @@ describe('Equipment Hooks with S1 parseListEnvelope Contract (D-264)', () => {
         data: null,
       } as never)
 
-      const { result: errResult } = await renderHook(() => useOperatorsInfinite({ q: 'bad' }), {
+      const { result: errResult } = await renderHook(() => useOperatorsInfinite({ search: 'bad' }), {
         wrapper: createWrapper(),
       })
 

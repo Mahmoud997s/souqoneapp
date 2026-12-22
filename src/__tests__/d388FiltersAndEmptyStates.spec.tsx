@@ -123,7 +123,7 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
         filters: {},
         vertical: 'buses',
       });
-      expect(busNext).toEqual({ capacity: 30, minCapacity: 30, capacityMin: 30 });
+      expect(busNext).toEqual({ minCapacity: 30, capacityMin: 30 });
 
       // Services: city sets numeric governorateId and clears wilayaId
       const serviceNext = applyQuickFilterDropdownSelection({

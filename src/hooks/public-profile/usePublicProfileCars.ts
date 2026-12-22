@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { listingsApi } from '../../api/listings'
+import type { CarsQuery } from '../../types/contracts/carsQuery'
 import { Listing } from '../../types/listing.types'
 import { mapListingToCard } from '../../utils/mappers'
 import { publicProfileKeys } from './publicProfileKeys'
@@ -7,7 +8,7 @@ import { publicProfileKeys } from './publicProfileKeys'
 const PAGE_SIZE = 10
 
 export function usePublicProfileCars(userId: string, enabled = true) {
-  const filters = { sellerId: userId, status: 'ACTIVE', limit: PAGE_SIZE }
+  const filters: CarsQuery = { sellerId: userId, status: 'ACTIVE', limit: PAGE_SIZE }
 
   return useInfiniteQuery({
     queryKey: publicProfileKeys.list(userId, 'car', filters),

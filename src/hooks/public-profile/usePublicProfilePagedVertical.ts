@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { UnifiedCardItem } from '../../types/unified-card.types'
-import { PublicProfileListingVertical, publicProfileKeys } from './publicProfileKeys'
+import { PublicProfileListingVertical, PublicProfileQuery, publicProfileKeys } from './publicProfileKeys'
 
 export interface PublicProfileApiPage<T> {
   items?: T[]
@@ -10,18 +10,25 @@ export interface PublicProfileApiPage<T> {
   meta?: { page?: number; totalPages?: number }
 }
 
-interface PublicProfilePagedOptions<T> {
+interface PublicProfilePagedOptions<T, TQuery extends PublicProfileQuery> {
   userId: string
   enabled?: boolean
   vertical: PublicProfileListingVertical
-  filters: Record<string, unknown>
-  fetchPage: (params: Record<string, unknown>) => Promise<PublicProfileApiPage<T>>
+  filters: TQuery
+  fetchPage: (params: TQuery) => Promise<PublicProfileApiPage<T>>
   mapItem: (item: T) => UnifiedCardItem
 }
 
 const PAGE_SIZE = 10
 
-export function usePublicProfilePagedVertical<T>({ userId, enabled = true, vertical, filters, fetchPage, mapItem }: PublicProfilePagedOptions<T>) {
+export function usePublicProfilePagedVertical<T, TQuery extends PublicProfileQuery>({
+  userId,
+  enabled = true,
+  vertical,
+  filters,
+  fetchPage,
+  mapItem,
+}: PublicProfilePagedOptions<T, TQuery>) {
   const keyFilters = { ...filters, limit: PAGE_SIZE }
 
   return useInfiniteQuery({

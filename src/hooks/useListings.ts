@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { listingsApi } from '../api/listings'
 import { favoritesApi } from '../api/favorites'
+import type { CarsQuery } from '../types/contracts/carsQuery'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { 
   mapListingToCard, 
@@ -11,7 +12,7 @@ import {
   mapOperatorToCard,
 } from '../utils/mappers'
 
-export function useListings(params?: Record<string, unknown>) {
+export function useListings(params?: CarsQuery) {
   return useQuery({
     queryKey: ['listings', params],
     queryFn: async () => {

@@ -1,5 +1,6 @@
 import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
+import type { BusesQueryContract } from '../types/contracts/busesQuery'
 import { PaginatedResponse } from '../types/api.types'
 import { BusListing, BusManufacturer, BusModel } from '../types/bus.types'
 import { PaginationMeta } from '../types/my-listings.types'
@@ -16,7 +17,7 @@ export type BusUpdatePayload = Partial<BusListing> & {
 }
 
 export const busesApi = {
-  getAll: (params?: Record<string, unknown>) =>
+  getAll: (params?: BusesQueryContract) =>
     apiClient.get<PaginatedResponse<BusListing>>('/buses', { params }),
   getById: (id: string, config?: AxiosRequestConfig) =>
     apiClient.get<BusListing>(`/buses/${id}`, config),

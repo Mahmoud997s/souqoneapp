@@ -8,7 +8,10 @@ import {
   COMMON_SPECIALIZATIONS,
   getServiceSpecializationLabel,
 } from '../../constants/services';
-import { applyCarsQuickFilter, CarsFilterState } from './carsBrowseFilters';
+import type { BusSort } from '../../types/contracts/busesQuery';
+import type { ServicesFilterState } from '../../types/filters.types';
+import type { BusBrowseFilters } from './busesBrowseFilters';
+import type { CarsFilterState } from './carsBrowseFilters';
 import { QuickFilterOption } from '../../components/filters/QuickFilterModal';
 
 export type QuickFilterVertical = 'cars' | 'buses' | 'services';
@@ -34,19 +37,10 @@ export interface QuickFilterBrandItem {
   label?: string;
 }
 
-export type QuickFilterFieldValue = string | number | boolean | undefined | null | string[];
-
-export interface QuickFilterRecord extends CarsFilterState {
-  specializations?: string[];
-  [key: string]: QuickFilterFieldValue;
-}
-
-interface SortOptionItem {
-  id: string;
-  label: string;
-  sortBy?: string;
-  sortOrder?: string;
-}
+/** Every filter key this shared dropdown reads or writes, taken from the sections that use it. */
+export type QuickFilterState = CarsFilterState &
+  Pick<BusBrowseFilters, 'busType' | 'minCapacity' | 'capacityMin' | 'sort'> &
+  Pick<ServicesFilterState, 'serviceType' | 'providerType' | 'specializations'>;
 
 export const BUS_CAPACITIES = [
   { id: '10', value: 10, label: '+ 10 مقاعد' },
@@ -57,17 +51,11 @@ export const BUS_CAPACITIES = [
   { id: '50', value: 50, label: '+ 50 مقعد' },
 ] as const;
 
-export const BUS_SORT_OPTIONS: readonly SortOptionItem[] = [
+export const BUS_SORT_OPTIONS: ReadonlyArray<{ id: BusSort; label: string }> = [
   { id: 'newest', label: 'الأحدث أولاً' },
   { id: 'popular', label: 'الأكثر شيوعاً' },
   { id: 'price_asc', label: 'السعر: الأقل للأعلى' },
   { id: 'price_desc', label: 'السعر: الأعلى للأقل' },
-];
-
-export const SERVICE_SORT_OPTIONS: readonly SortOptionItem[] = [
-  { id: 'newest', label: 'الأحدث أولاً', sortBy: 'createdAt', sortOrder: 'desc' },
-  { id: 'popular', label: 'الأكثر طلباً', sortBy: 'views', sortOrder: 'desc' },
-  { id: 'rating', label: 'الأعلى تقييماً', sortBy: 'rating', sortOrder: 'desc' },
 ];
 
 const SERVICE_SPECIALIZATIONS_LIST: QuickFilterOption[] = Array.from(
@@ -80,9 +68,9 @@ export interface QuickFilterDropdownData {
   selectedId?: string;
 }
 
-export interface BuildQuickFilterDropdownParams<TFilters extends object> {
+export interface BuildQuickFilterDropdownParams {
   activeDropdown: QuickFilterDropdownKind | string | null;
-  filters: TFilters;
+  filters: QuickFilterState;
   vertical: QuickFilterVertical;
   brands?: QuickFilterBrandItem[];
   governorates?: GovernorateRef[];
@@ -124,16 +112,15 @@ function getBrandOptionId(item: QuickFilterBrandItem): string {
   return String(item.id ?? item.name ?? item.label ?? '');
 }
 
-export function buildQuickFilterDropdownData<TFilters extends object>({
+export function buildQuickFilterDropdownData({
   activeDropdown,
   filters,
   vertical,
   brands = [],
   governorates = [],
-}: BuildQuickFilterDropdownParams<TFilters>): QuickFilterDropdownData | null {
+}: BuildQuickFilterDropdownParams): QuickFilterDropdownData | null {
   if (!activeDropdown) return null;
 
-  const currentFilters = (filters || {}) as TFilters & QuickFilterRecord;
   const title = getQuickFilterDropdownTitle(activeDropdown);
 
   switch (activeDropdown) {
@@ -144,13 +131,13 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
       }));
       const matched = brands.find(
         (item) =>
-          (currentFilters.makeId != null &&
+          (filters.makeId != null &&
             item.id != null &&
-            String(currentFilters.makeId) === String(item.id)) ||
-          (currentFilters.make != null && item.name != null && currentFilters.make === item.name) ||
-          (currentFilters.make != null &&
+            String(filters.makeId) === String(item.id)) ||
+          (filters.make != null && item.name != null && filters.make === item.name) ||
+          (filters.make != null &&
             item.id != null &&
-            currentFilters.make === String(item.id)),
+            filters.make === String(item.id)),
       );
       return {
         title,
@@ -166,7 +153,7 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
         label: g.nameAr,
       }));
       const matched = governorates.find(
-        (g) => currentFilters.governorateId === g.id || currentFilters.city === g.nameAr,
+        (g) => filters.governorateId === g.id || filters.city === g.nameAr,
       );
       return {
         title,
@@ -184,7 +171,7 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
         title,
         options,
         selectedId:
-          currentFilters.yearMin != null ? String(currentFilters.yearMin) : undefined,
+          filters.yearMin != null ? String(filters.yearMin) : undefined,
       };
     }
 
@@ -194,7 +181,7 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
         label: p.label,
       }));
       const matched = PRICE_RANGES.find(
-        (p) => currentFilters.priceMax === (p.max ? String(p.max) : '9999999'),
+        (p) => filters.priceMax === (p.max ? String(p.max) : '9999999'),
       );
       return {
         title,
@@ -208,11 +195,7 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
         id: t.value,
         label: t.label,
       }));
-      const selectedId =
-        typeof currentFilters.bodyType === 'string'
-          ? currentFilters.bodyType.toUpperCase()
-          : undefined;
-      return { title, options, selectedId };
+      return { title, options, selectedId: filters.bodyType?.toUpperCase() };
     }
 
     case 'busType': {
@@ -223,7 +206,7 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
       return {
         title,
         options,
-        selectedId: typeof currentFilters.busType === 'string' ? currentFilters.busType : undefined,
+        selectedId: filters.busType,
       };
     }
 
@@ -234,9 +217,8 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
       }));
       const matched = BUS_CAPACITIES.find(
         (c) =>
-          currentFilters.capacity === c.value ||
-          currentFilters.minCapacity === c.value ||
-          currentFilters.capacityMin === c.value,
+          filters.minCapacity === c.value ||
+          filters.capacityMin === c.value,
       );
       return {
         title,
@@ -253,19 +235,13 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
       return {
         title,
         options,
-        selectedId:
-          typeof currentFilters.serviceType === 'string'
-            ? currentFilters.serviceType
-            : undefined,
+        selectedId: filters.serviceType,
       };
     }
 
     case 'specialization': {
-      const currentSpecs = Array.isArray(currentFilters.specializations)
-        ? currentFilters.specializations
-        : [];
-      const matched = SERVICE_SPECIALIZATIONS_LIST.find(
-        (s) => currentFilters.specialization === s.id || currentSpecs.includes(s.id),
+      const matched = SERVICE_SPECIALIZATIONS_LIST.find((s) =>
+        filters.specializations?.includes(s.id),
       );
       return {
         title,
@@ -282,32 +258,20 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
       return {
         title,
         options,
-        selectedId:
-          typeof currentFilters.providerType === 'string'
-            ? currentFilters.providerType
-            : undefined,
+        selectedId: filters.providerType,
       };
     }
 
     case 'sort': {
-      const source: readonly SortOptionItem[] =
-        vertical === 'buses'
-          ? BUS_SORT_OPTIONS
-          : vertical === 'services'
-            ? SERVICE_SORT_OPTIONS
-            : SORT_OPTIONS;
-      const options: QuickFilterOption[] = source.map((item) => ({
-        id: item.id,
-        label: item.label,
-      }));
-      const matched = source.find((item) =>
-        vertical === 'buses'
-          ? currentFilters.sort === item.id || (!currentFilters.sort && item.id === 'newest')
-          : currentFilters.sortBy === item.sortBy && currentFilters.sortOrder === item.sortOrder,
+      if (vertical === 'buses') {
+        return { title, options: [...BUS_SORT_OPTIONS], selectedId: filters.sort ?? 'newest' };
+      }
+      const matched = SORT_OPTIONS.find(
+        (item) => filters.sortBy === item.sortBy && filters.sortOrder === item.sortOrder,
       );
       return {
         title,
-        options,
+        options: SORT_OPTIONS.map((item) => ({ id: item.id, label: item.label })),
         selectedId: matched?.id,
       };
     }
@@ -317,7 +281,7 @@ export function buildQuickFilterDropdownData<TFilters extends object>({
   }
 }
 
-export interface ApplyQuickFilterDropdownParams<TFilters extends object> {
+export interface ApplyQuickFilterDropdownParams<TFilters extends QuickFilterState> {
   activeDropdown: QuickFilterDropdownKind | string;
   optionId: string;
   filters: TFilters;
@@ -326,7 +290,7 @@ export interface ApplyQuickFilterDropdownParams<TFilters extends object> {
   governorates?: GovernorateRef[];
 }
 
-export function applyQuickFilterDropdownSelection<TFilters extends object>({
+export function applyQuickFilterDropdownSelection<TFilters extends QuickFilterState>({
   activeDropdown,
   optionId,
   filters,
@@ -334,36 +298,21 @@ export function applyQuickFilterDropdownSelection<TFilters extends object>({
   brands = [],
   governorates = [],
 }: ApplyQuickFilterDropdownParams<TFilters>): TFilters {
-  const currentFilters = (filters || {}) as TFilters & QuickFilterRecord;
-  const mergePatch = (patch: Partial<QuickFilterRecord>): TFilters =>
-    Object.assign({}, currentFilters, patch) as TFilters;
+  const mergePatch = (patch: QuickFilterState): TFilters => ({ ...filters, ...patch });
 
   switch (activeDropdown) {
     case 'make': {
       const item = brands.find((b) => getBrandOptionId(b) === optionId);
       if (!item) return filters;
 
-      if (vertical === 'cars') {
-        const isSameMake = String(item.id) === String(currentFilters.makeId);
-        if (isSameMake) {
-          return mergePatch({
-            makeId: item.id ? String(item.id) : undefined,
-            make: item.name || (item.id ? String(item.id) : undefined),
-          });
-        }
-        const brandName = item.name || (item.id ? String(item.id) : undefined);
-        return applyCarsQuickFilter(
-          currentFilters,
-          'make',
-          String(item.id),
-          brandName,
-        ) as TFilters;
-      }
-
-      return mergePatch({
-        makeId: item.id ? String(item.id) : undefined,
-        make: item.name || (item.id ? String(item.id) : undefined),
-      });
+      const makeId = item.id ? String(item.id) : undefined;
+      const makePatch: QuickFilterState = { makeId, make: item.name || makeId };
+      const isNewCarMake = vertical === 'cars' && makeId !== filters.makeId;
+      return mergePatch(
+        isNewCarMake
+          ? { ...makePatch, modelId: undefined, model: undefined, trim: undefined }
+          : makePatch,
+      );
     }
 
     case 'city':
@@ -400,7 +349,6 @@ export function applyQuickFilterDropdownSelection<TFilters extends object>({
       const cap = BUS_CAPACITIES.find((c) => c.id === optionId);
       if (!cap) return filters;
       return mergePatch({
-        capacity: cap.value,
         minCapacity: cap.value,
         capacityMin: cap.value,
       });
@@ -410,21 +358,17 @@ export function applyQuickFilterDropdownSelection<TFilters extends object>({
       return mergePatch({ serviceType: optionId });
 
     case 'specialization':
-      return mergePatch({
-        specialization: optionId,
-        specializations: [optionId],
-      });
+      return mergePatch({ specializations: [optionId] });
 
     case 'providerType':
       return mergePatch({ providerType: optionId });
 
     case 'sort': {
       if (vertical === 'buses') {
-        return mergePatch({ sort: optionId });
+        const busSort = BUS_SORT_OPTIONS.find((s) => s.id === optionId);
+        return busSort ? mergePatch({ sort: busSort.id }) : filters;
       }
-      const source: readonly SortOptionItem[] =
-        vertical === 'services' ? SERVICE_SORT_OPTIONS : SORT_OPTIONS;
-      const item = source.find((s) => s.id === optionId);
+      const item = SORT_OPTIONS.find((s) => s.id === optionId);
       if (!item) return filters;
       return mergePatch({ sortBy: item.sortBy, sortOrder: item.sortOrder });
     }

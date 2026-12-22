@@ -1,4 +1,5 @@
 import contract from './options/options-contract.json'
+import type { PartsSortField, PartsSortOrder } from '../types/contracts/partsQuery'
 
 export interface PartCategoryOption {
   id: string
@@ -118,7 +119,12 @@ export const PARTS_PRICE_RANGES = [
   { id: 'p6', label: 'أكثر من 500 ر.ع', min: 500, max: null },
 ];
 
-export const PARTS_SORT_OPTIONS = [
+export const PARTS_SORT_OPTIONS: Array<{
+  id: string;
+  label: string;
+  sortBy: PartsSortField;
+  sortOrder: PartsSortOrder;
+}> = [
   { id: 'createdAt_desc', label: 'الأحدث أولاً', sortBy: 'createdAt', sortOrder: 'DESC' },
   { id: 'price_asc', label: 'الأقل سعراً', sortBy: 'price', sortOrder: 'ASC' },
   { id: 'price_desc', label: 'الأعلى سعراً', sortBy: 'price', sortOrder: 'DESC' },

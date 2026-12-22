@@ -24,13 +24,17 @@ import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtua
 import {
   buildEquipmentQueryParams,
   clearEquipmentFilter,
+  getEquipmentHoursLabel,
   mergeEquipmentRouteParams,
+  parseEquipmentInitialFilters,
   applyEquipmentFilter,
   EquipmentDropdownKind,
   EQUIPMENT_PRICE_RANGES,
   EQUIPMENT_YEAR_RANGES,
   EQUIPMENT_HOURS_RANGES,
+  EquipmentFilterState,
 } from '../../src/utils/browse-filters/equipmentBrowseFilters';
+import { decodeSearchParam } from '../../src/utils/browse-filters/routeParams';
 import { formatPriceRangeChipLabel } from '../../src/utils/numberFormat';
 
 // Components
@@ -41,7 +45,7 @@ import { CollapsibleSubHeader } from '../../src/components/ui/CollapsibleSubHead
 import { QuickFilters } from '../../src/components/ui/QuickFilters';
 import { EquipmentVisualFilters } from '../../src/components/equipment/EquipmentVisualFilters';
 import { EquipCard } from '../../src/components/cards/EquipCard';
-import { EquipmentFilterBottomSheet, EquipmentFilterState } from '../../src/components/filters/EquipmentFilterBottomSheet';
+import { EquipmentFilterBottomSheet } from '../../src/components/filters/EquipmentFilterBottomSheet';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
@@ -96,36 +100,31 @@ export default function EquipmentBrowseScreen() {
   const insets = useSafeAreaInsets();
   const glassSupport = useGlassSupport();
   const { scrollHandler } = useScrollAwareNav();
-  const searchParams = useLocalSearchParams<{ type?: string; dealType?: string; equipmentType?: string }>();
+  const searchParams = useLocalSearchParams<{
+    type?: string;
+    dealType?: string;
+    equipmentType?: string;
+    search?: string;
+  }>();
 
   const listRef = useRef<FlatList<UnifiedCardItem>>(null);
   // Search & Filter State
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => decodeSearchParam(searchParams.search));
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
   
-  const [filters, setFilters] = useState<FilterState>(() => {
-    const initialFilters: FilterState = {};
-    const t = searchParams.type?.toLowerCase();
-    
-    if (t === 'used') {
-      initialFilters.condition = 'USED';
-      initialFilters.conditionId = 'USED';
-    } else if (t === 'new') {
-      initialFilters.condition = 'NEW';
-      initialFilters.conditionId = 'NEW';
-    }
-    const dt = searchParams.dealType?.toUpperCase();
-    if (dt === 'SALE' || dt === 'RENTAL' || dt === 'WANTED') {
-      initialFilters.dealType = dt;
-    }
-    
-    return initialFilters;
-  });
+  const [filters, setFilters] = useState<FilterState>(() => parseEquipmentInitialFilters(searchParams));
 
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
-    setFilters((prev) => mergeEquipmentRouteParams(prev, searchParams as Record<string, string | undefined>));
+    setFilters((prev) => mergeEquipmentRouteParams(prev, searchParams));
   }, [searchParams.type, searchParams.dealType, searchParams.equipmentType]);
+
+  // Synced on its own so a filter change in the route never resets what the user typed
+  useEffect(() => {
+    if (searchParams.search !== undefined) {
+      setSearchQuery(decodeSearchParam(searchParams.search));
+    }
+  }, [searchParams.search]);
   
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<EquipmentDropdownKind | null>(null);
@@ -252,10 +251,7 @@ export default function EquipmentBrowseScreen() {
       }
     } else if (qf.id === 'hours') {
       isActive = !!filters.hoursMax || !!filters.hoursMin;
-      if (isActive) {
-         const found = HOURS_RANGES.find(b => b.max === filters.hoursMax?.toString() || b.id === filters.hoursId);
-         if (found) displayLabel = found.label;
-      }
+      displayLabel = getEquipmentHoursLabel(filters) ?? qf.label;
     }
 
     return {

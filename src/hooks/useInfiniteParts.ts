@@ -1,10 +1,11 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { partsApi } from '../api/parts';
+import type { PartsQueryContract } from '../types/contracts/partsQuery';
 import { mapPartToCard } from '../utils/mappers';
 import { parseListEnvelope } from '../utils/parseListEnvelope';
 
-export function useInfiniteParts(params?: Record<string, unknown>, options?: any) {
-  const limit = (params?.limit as number) || 30;
+export function useInfiniteParts(params?: PartsQueryContract) {
+  const limit = params?.limit ?? 30;
 
   return useInfiniteQuery({
     queryKey: ['parts-infinite', params],
@@ -20,6 +21,5 @@ export function useInfiniteParts(params?: Record<string, unknown>, options?: any
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
     initialPageParam: 1,
-    ...options,
   });
 }

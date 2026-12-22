@@ -65,10 +65,10 @@ describe('Operators Browse Server-Side Filters (D-136 PR-2)', () => {
       const descRate = buildOperatorQueryParams('', { sortBy: 'dailyRate_desc' });
       expect(descRate).toEqual({ sortBy: 'dailyRate', sortOrder: 'desc' });
 
-      const expYears = buildOperatorQueryParams('', { sortBy: 'experienceYears' });
+      const expYears = buildOperatorQueryParams('', { sortBy: 'experienceYears_desc' });
       expect(expYears).toEqual({ sortBy: 'experienceYears', sortOrder: 'desc' });
 
-      const newest = buildOperatorQueryParams('', { sortBy: 'newest' });
+      const newest = buildOperatorQueryParams('', { sortBy: 'createdAt_desc' });
       expect(newest).toEqual({ sortBy: 'createdAt', sortOrder: 'desc' });
     });
 

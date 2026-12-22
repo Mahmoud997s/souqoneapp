@@ -1,7 +1,24 @@
 import { OperatorsQueryContract } from '../../types/contracts/operatorsQuery';
-import { OperatorFilterState } from '../../types/filters.types';
-import { toSingleString } from './routeParams';
+import { OperatorFilterState, OperatorSortOption } from '../../types/filters.types';
+import { RouteParam, toPositiveInteger, toSingleString } from './routeParams';
 import { normalizeOperatorEquipmentType } from '../../constants/operators';
+
+export interface OperatorsRouteParams {
+  operatorType?: RouteParam;
+  governorateId?: RouteParam;
+  wilayaId?: RouteParam;
+  availableNow?: RouteParam;
+}
+
+const OPERATOR_SORT_QUERY: Record<
+  OperatorSortOption,
+  Required<Pick<OperatorsQueryContract, 'sortBy' | 'sortOrder'>>
+> = {
+  createdAt_desc: { sortBy: 'createdAt', sortOrder: 'desc' },
+  experienceYears_desc: { sortBy: 'experienceYears', sortOrder: 'desc' },
+  dailyRate_asc: { sortBy: 'dailyRate', sortOrder: 'asc' },
+  dailyRate_desc: { sortBy: 'dailyRate', sortOrder: 'desc' },
+};
 
 /**
  * Builds API query parameters strictly conforming to QueryOperatorListingsDto.
@@ -50,21 +67,9 @@ export function buildOperatorQueryParams(
   if (filters.maxExperience !== undefined) p.maxExperienceYears = filters.maxExperience;
 
   if (filters.sortBy) {
-    if (filters.sortBy === 'dailyRate_asc') {
-      p.sortBy = 'dailyRate';
-      p.sortOrder = 'asc';
-    } else if (filters.sortBy === 'dailyRate_desc') {
-      p.sortBy = 'dailyRate';
-      p.sortOrder = 'desc';
-    } else if (filters.sortBy === 'experienceYears' || filters.sortBy === 'experienceYears_desc') {
-      p.sortBy = 'experienceYears';
-      p.sortOrder = 'desc';
-    } else if (filters.sortBy === 'newest' || filters.sortBy === 'createdAt_desc') {
-      p.sortBy = 'createdAt';
-      p.sortOrder = 'desc';
-    } else {
-      p.sortBy = filters.sortBy;
-    }
+    const { sortBy, sortOrder } = OPERATOR_SORT_QUERY[filters.sortBy];
+    p.sortBy = sortBy;
+    p.sortOrder = sortOrder;
   }
 
   return p;
@@ -86,8 +91,6 @@ export function clearOperatorFilter(
     delete next.wilayaId;
     delete next.governorateName;
     delete next.wilayaName;
-    delete (next as Record<string, unknown>).governorate;
-    delete (next as Record<string, unknown>).city;
   } else if (id === 'rate' || id === 'dailyRate') {
     delete next.dailyRateMin;
     delete next.dailyRateMax;
@@ -108,24 +111,11 @@ export function clearOperatorFilter(
 }
 
 /**
- * Safely parses a positive integer ID from a route parameter.
- * Rule: Accepts single positive whole numbers; for repeated parameters (arrays),
- * evaluates the first element; invalid formats return undefined.
- */
-function toPositiveInteger(val: unknown): number | undefined {
-  const first = Array.isArray(val) ? val[0] : val;
-  const str = toSingleString(first);
-  if (!str || !/^\d+$/.test(str)) return undefined;
-  const num = Number(str);
-  return num > 0 ? num : undefined;
-}
-
-/**
  * Merges updated route params into existing operator filters (G-07).
  */
 export function mergeOperatorRouteParams(
   prev: OperatorFilterState,
-  params: Record<string, unknown>
+  params: OperatorsRouteParams
 ): OperatorFilterState {
   const next = { ...prev };
   const opType = toSingleString(params.operatorType);

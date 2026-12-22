@@ -71,7 +71,6 @@ import { Spacing } from '../../src/constants/spacing';
 // Pure Filter Helpers & Contract
 import {
   type CarsFilterState,
-  decodeSearchParam,
   parseCarsFiltersFromParams,
   mergeCarsRouteParams,
   clearCarsMake,
@@ -80,6 +79,7 @@ import {
   buildCarsQueryParams,
   countCarsActiveFilters,
 } from '../../src/utils/browse-filters/carsBrowseFilters';
+import { decodeSearchParam } from '../../src/utils/browse-filters/routeParams';
 
 export default function CarsBrowseScreen() {
   const insets = useSafeAreaInsets();

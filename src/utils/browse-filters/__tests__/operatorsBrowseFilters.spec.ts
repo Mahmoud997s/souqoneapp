@@ -44,7 +44,7 @@ describe('Operators Browse Pure Filters & Contract (D-185)', () => {
       const desc = buildOperatorQueryParams('', { sortBy: 'dailyRate_desc' });
       expect(desc).toEqual({ sortBy: 'dailyRate', sortOrder: 'desc' });
 
-      const newest = buildOperatorQueryParams('', { sortBy: 'newest' });
+      const newest = buildOperatorQueryParams('', { sortBy: 'createdAt_desc' });
       expect(newest).toEqual({ sortBy: 'createdAt', sortOrder: 'desc' });
     });
 
@@ -104,7 +104,7 @@ describe('Operators Browse Pure Filters & Contract (D-185)', () => {
         dailyRateMax: 90,
         minExperience: 2,
         maxExperience: 10,
-        sortBy: 'experienceYears',
+        sortBy: 'experienceYears_desc',
         equipmentType: 'CRANE',
         isPriceNegotiable: true,
         availableNow: true,

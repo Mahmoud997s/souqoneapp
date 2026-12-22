@@ -106,15 +106,14 @@ export default function PartsBrowseScreen() {
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState(searchParams.q || '');
-  const [selectedListingTab, setSelectedListingTab] = useState<string>('ALL');
 
   const [filters, setFilters] = useState<PartsFilterState>(() => {
-    return parsePartsInitialFilters(searchParams as Record<string, string | undefined>);
+    return parsePartsInitialFilters(searchParams);
   });
 
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
-    setFilters((prev) => mergePartsRouteParams(prev, searchParams as Record<string, string | undefined>));
+    setFilters((prev) => mergePartsRouteParams(prev, searchParams));
   }, [searchParams.category, searchParams.condition, searchParams.isOriginal, searchParams.make, searchParams.city, searchParams.governorateId, searchParams.wilayaId, searchParams.priceMin, searchParams.priceMax, searchParams.partNumber]);
 
   // Sync search query parameter independently to prevent resetting user typing on filter changes
@@ -188,9 +187,10 @@ export default function PartsBrowseScreen() {
     }
   }, [activeDropdown, availableBrands, governorates, filters]);
 
-  // Synchronize listing tabs with filter state
+  // The tab is read from the filter itself, so the sheet, the route and a reset all move it too
+  const selectedListingTab =
+    filters.isOriginal === undefined ? 'ALL' : filters.isOriginal ? 'ORIGINAL' : 'AFTERMARKET';
   const handleTabChange = (tabId: string) => {
-    setSelectedListingTab(tabId);
     setFilters((prev: PartsFilterState) => {
       const next = { ...prev };
       if (tabId === 'ALL') {
@@ -355,7 +355,6 @@ export default function PartsBrowseScreen() {
   const handleClearAll = useCallback(() => {
     setFilters({});
     setSearchQuery('');
-    setSelectedListingTab('ALL');
   }, []);
 
   const showSkeleton = isLoading || (isFetching && listings.length === 0);

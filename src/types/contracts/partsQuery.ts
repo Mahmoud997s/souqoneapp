@@ -1,23 +1,31 @@
+/** The sort fields PartsService.findAll acts on; it sorts by newest for any other value. */
+export type PartsSortField = 'createdAt' | 'price' | 'viewCount';
+
+/** PartsService.findAll reads the direction case-insensitively. */
+export type PartsSortOrder = 'asc' | 'desc' | 'ASC' | 'DESC';
+
 /**
  * Parts query parameters contract.
  * Source of truth: apps/api/src/parts/dto/query-parts.dto.ts
+ * The server rejects any other key with 400.
+ * dealType, condition and the other enum values stay plain strings: options-contract.json is their source.
  */
 export interface PartsQueryContract {
-  [key: string]: unknown;
   search?: string;
   partCategory?: string;
+  dealType?: string;
   condition?: string;
   make?: string;
   governorateId?: string;
   wilayaId?: string;
   partNumber?: string;
-  isOriginal?: boolean | string;
+  isOriginal?: boolean;
   minPrice?: string;
   maxPrice?: string;
-  sortBy?: string;
-  sortOrder?: string;
-  page?: string | number;
-  limit?: string | number;
+  sortBy?: PartsSortField;
+  sortOrder?: PartsSortOrder;
+  page?: number;
+  limit?: number;
   sellerId?: string;
   hasWarranty?: boolean;
   compatibleVehicleType?: string;
@@ -26,6 +34,7 @@ export interface PartsQueryContract {
 export const PARTS_QUERY_ALLOW_LIST = [
   'search',
   'partCategory',
+  'dealType',
   'condition',
   'make',
   'governorateId',
@@ -41,4 +50,4 @@ export const PARTS_QUERY_ALLOW_LIST = [
   'sellerId',
   'hasWarranty',
   'compatibleVehicleType',
-] as const;
+] as const satisfies readonly (keyof PartsQueryContract)[];

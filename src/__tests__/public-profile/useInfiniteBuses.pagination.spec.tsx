@@ -60,10 +60,10 @@ describe('useInfiniteBuses pagination metadata', () => {
   it('preserves browse pagination params and page data shape', async () => {
     mockedGetAll.mockResolvedValueOnce({ data: { data: [{ id: 'bus-filtered' }], meta: { page: 1, totalPages: 2 } } } as never)
     const { Wrapper } = createWrapper()
-    const { result } = await renderHook(() => useInfiniteBuses({ cityId: 7 }), { wrapper: Wrapper })
+    const { result } = await renderHook(() => useInfiniteBuses({ wilayaId: '7' }), { wrapper: Wrapper })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(mockedGetAll).toHaveBeenCalledWith({ cityId: 7, page: 1, limit: 10 })
+    expect(mockedGetAll).toHaveBeenCalledWith({ wilayaId: '7', page: 1, limit: 10 })
     expect(result.current.data?.pages[0].data).toEqual([{ id: 'bus-filtered' }])
     expect(result.current.hasNextPage).toBe(true)
   })

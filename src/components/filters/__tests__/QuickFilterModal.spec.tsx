@@ -333,7 +333,6 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
 
     fireEvent.press(getByText('+ 15 مقعد'));
     expect(setFilters).toHaveBeenCalledWith({
-      capacity: 15,
       minCapacity: 15,
       capacityMin: 15,
     });
@@ -477,7 +476,7 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
   });
 
   describe('Services filter rules (M-018 & CodeRabbit)', () => {
-    it('writes specialization and specializations array on specialization selection', async () => {
+    it('writes the specializations array on specialization selection', async () => {
       const setFilters = jest.fn();
       const onClose = jest.fn();
 
@@ -500,12 +499,7 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
       expect(firstSpec).toBeTruthy();
       fireEvent.press(firstSpec);
 
-      expect(setFilters).toHaveBeenCalledWith(
-        expect.objectContaining({
-          specialization: 'ANDROID_CARPLAY_SCREENS',
-          specializations: ['ANDROID_CARPLAY_SCREENS'],
-        })
-      );
+      expect(setFilters).toHaveBeenCalledWith({ specializations: ['ANDROID_CARPLAY_SCREENS'] });
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
@@ -602,9 +596,7 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
       );
 
       fireEvent.press(getCarText('الأحدث أولاً'));
-      expect(carSetFilters).toHaveBeenCalledWith(
-        expect.objectContaining({ sortBy: expect.any(String), sortOrder: expect.any(String) })
-      );
+      expect(carSetFilters).toHaveBeenCalledWith({ sortBy: 'createdAt', sortOrder: 'desc' });
     });
   });
 });

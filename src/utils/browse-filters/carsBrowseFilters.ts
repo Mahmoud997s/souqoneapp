@@ -2,30 +2,19 @@ import { CarsQuery } from '../../types/contracts/carsQuery';
 import { FilterState } from '../../types/filters.types';
 import { buildConditionParams } from '../../constants/options/conditions';
 import { isSectionDealType } from '../../constants/options/dealType';
-import { toSingleString } from './routeParams';
+import { RouteParam, toSingleString } from './routeParams';
 
 export interface CarsFilterState extends FilterState {
   priceId?: string;
 }
 
 export interface CarsRouteParams {
-  dealType?: string | string[];
-  type?: string | string[];
-  condition?: string | string[];
-  make?: string | string[];
-  brandId?: string | string[];
-  search?: string | string[];
-  [key: string]: unknown;
-}
-
-export function decodeSearchParam(search?: unknown): string {
-  const str = toSingleString(search);
-  if (!str) return '';
-  try {
-    return decodeURIComponent(str).trim();
-  } catch {
-    return str.trim();
-  }
+  dealType?: RouteParam;
+  type?: RouteParam;
+  condition?: RouteParam;
+  make?: RouteParam;
+  brandId?: RouteParam;
+  search?: RouteParam;
 }
 
 export function parseCarsFiltersFromParams(params: CarsRouteParams): CarsFilterState {

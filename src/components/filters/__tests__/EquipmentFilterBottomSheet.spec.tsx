@@ -4,12 +4,11 @@ import path from 'path'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react-native'
 import {
   EquipmentFilterBottomSheet,
-  EquipmentFilterState,
   EQUIPMENT_SORT_OPTIONS,
   EQUIPMENT_DEAL_FILTER_OPTIONS,
   CONDITION_OPTIONS,
-  HOURS_OPTIONS,
 } from '../EquipmentFilterBottomSheet'
+import { EquipmentFilterState } from '../../../utils/browse-filters/equipmentBrowseFilters'
 import { locationsApi } from '../../../api/locations'
 
 jest.mock('@expo/vector-icons', () => ({
@@ -202,10 +201,43 @@ describe('EquipmentFilterBottomSheet Component (Cars Parity Design)', () => {
         condition: 'NEW',
         conditionId: 'NEW',
         hoursMax: '3000',
-        hoursId: 'h2',
       })
     )
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('replaces a quick chip hours range with the picked limit, dropping the old minimum', async () => {
+    const onApplyFilters = jest.fn()
+    const chipRange: EquipmentFilterState = {
+      hoursId: 'h2',
+      hoursMin: '1000',
+      hoursMax: '3000',
+      condition: 'NEW',
+    }
+
+    await render(
+      <EquipmentFilterBottomSheet
+        visible={true}
+        onClose={jest.fn()}
+        initialFilters={chipRange}
+        onApplyFilters={onApplyFilters}
+      />
+    )
+
+    await act(async () => {
+      fireEvent.press(await screen.findByText('المزيد من الفلاتر'))
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByText('1,000 - 3,000 ساعة'))
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByText('أقل من 5,000 ساعة'))
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByText('تطبيق الفلتر'))
+    })
+
+    expect(onApplyFilters).toHaveBeenCalledWith({ condition: 'NEW', hoursMax: '5000' })
   })
 
   it('clears filters and resets slider state when "مسح الفلاتر" is pressed', async () => {

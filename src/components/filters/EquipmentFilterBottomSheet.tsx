@@ -10,31 +10,13 @@ import { NestedSearchableList, SelectOption } from '../ui/NestedSearchableList'
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../constants/equipment'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
+import type { EquipmentSort } from '../../types/contracts/equipmentQuery'
 import { getMaxListingYear } from '../../utils/listingYear'
-
-export interface EquipmentFilterState {
-  dealType?: string
-  governorateId?: number
-  governorate?: string
-  wilayaId?: number
-  city?: string
-  priceMin?: string
-  priceMax?: string
-  priceId?: string
-  condition?: string
-  conditionId?: string
-  equipmentType?: string
-  categoryId?: string
-  make?: string
-  sortBy?: string
-  sortOrder?: string
-  yearMin?: string
-  yearMax?: string
-  yearId?: string
-  hoursMin?: string
-  hoursMax?: string
-  hoursId?: string
-}
+import {
+  EQUIPMENT_HOURS_LIMITS,
+  EquipmentFilterState,
+  getEquipmentHoursLabel,
+} from '../../utils/browse-filters/equipmentBrowseFilters'
 
 interface EquipmentFilterBottomSheetProps {
   visible: boolean
@@ -44,7 +26,11 @@ interface EquipmentFilterBottomSheetProps {
   resultsCount?: number
 }
 
-export const EQUIPMENT_SORT_OPTIONS = [
+export const EQUIPMENT_SORT_OPTIONS: Array<{
+  id: string
+  label: string
+  value: EquipmentSort | undefined
+}> = [
   { id: 'default', label: 'الترتيب الافتراضي', value: undefined },
   { id: 'price_asc', label: 'السعر: الأقل أولاً', value: 'price_asc' },
   { id: 'price_desc', label: 'السعر: الأعلى أولاً', value: 'price_desc' },
@@ -70,15 +56,6 @@ export const CONDITION_OPTIONS = [
     label: c.label,
     value: c.id,
   })),
-]
-
-// Backend supports hoursUsedMax (<= max); options provide upper-bound presets
-export const HOURS_OPTIONS = [
-  { id: 'all', label: 'الكل', max: '' },
-  { id: 'h1', label: 'أقل من 1,000 ساعة', max: '1000' },
-  { id: 'h2', label: 'أقل من 3,000 ساعة', max: '3000' },
-  { id: 'h3', label: 'أقل من 5,000 ساعة', max: '5000' },
-  { id: 'h4', label: 'أقل من 10,000 ساعة', max: '10000' },
 ]
 
 export function EquipmentFilterBottomSheet({
@@ -157,9 +134,9 @@ export function EquipmentFilterBottomSheet({
   const currentCondition = filters.condition
     ? CONDITION_OPTIONS.find((c) => c.value === filters.condition)
     : undefined
-  const currentHours = filters.hoursMax
-    ? HOURS_OPTIONS.find((h) => h.max === filters.hoursMax)
-    : undefined
+  const selectedHoursLimit = filters.hoursMin
+    ? undefined
+    : EQUIPMENT_HOURS_LIMITS.find((limit) => limit.max === (filters.hoursMax ?? ''))
 
   let nestedContent: React.ReactNode = null
   let title = FILTER_SHEET_DEFAULT_TITLE
@@ -295,19 +272,20 @@ export function EquipmentFilterBottomSheet({
     )
   } else if (activeSelector === 'hours') {
     title = 'ساعات العمل'
-    const hoursData: SelectOption[] = HOURS_OPTIONS.map((h) => ({
+    const hoursData: SelectOption[] = EQUIPMENT_HOURS_LIMITS.map((h) => ({
       id: h.id,
       label: h.label,
     }))
     nestedContent = (
       <NestedSearchableList
         data={hoursData}
-        selectedValue={currentHours?.id || 'all'}
+        selectedValue={selectedHoursLimit?.id}
         onSelect={(opt) => {
-          const matched = HOURS_OPTIONS.find((h) => h.id === opt?.id)
+          const limit = EQUIPMENT_HOURS_LIMITS.find((h) => h.id === opt?.id)
           updateFilters({
-            hoursMax: matched?.max || undefined,
-            hoursId: matched && matched.id !== 'all' ? matched.id : undefined,
+            hoursMin: undefined,
+            hoursMax: limit?.max || undefined,
+            hoursId: undefined,
           })
           setActiveSelector(null)
         }}
@@ -431,7 +409,7 @@ export function EquipmentFilterBottomSheet({
 
           <FilterSection title="ساعات العمل">
             <DropdownSelector
-              value={currentHours?.label}
+              value={getEquipmentHoursLabel(filters)}
               placeholder="الكل"
               onPress={() => setActiveSelector('hours')}
             />

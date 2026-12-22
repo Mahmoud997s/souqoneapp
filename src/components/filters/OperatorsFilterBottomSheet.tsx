@@ -7,7 +7,7 @@ import { DropdownSelector } from '../ui/DropdownSelector';
 import { RangeSlider } from '../ui/RangeSlider';
 import { NestedSearchableList } from '../ui/NestedSearchableList';
 import { FilterBottomSheetLayout, FILTER_SHEET_DEFAULT_TITLE } from '../ui/FilterBottomSheetLayout';
-import { OperatorFilterState } from '../../types/filters.types';
+import { OperatorFilterState, OperatorSortOption } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
 import { Radius } from '../../constants/radius';
 import { useFilterLocations } from '../../hooks/useFilterLocations';
@@ -40,7 +40,7 @@ const EXPERIENCE_OPTIONS = [
   { id: '10-50', label: '+10 سنوات' },
 ];
 
-const SORT_OPTIONS = [
+const SORT_OPTIONS: Array<{ id: OperatorSortOption; label: string }> = [
   { id: 'createdAt_desc', label: 'الأحدث أولاً' },
   { id: 'experienceYears_desc', label: 'الأعلى خبرة' },
   { id: 'dailyRate_asc', label: 'الأقل سعراً' },
@@ -185,7 +185,7 @@ export function OperatorsFilterBottomSheet({
         data={sortData}
         selectedValue={filters.sortBy}
         onSelect={(opt) => {
-          updateFilter('sortBy', opt?.id);
+          updateFilter('sortBy', SORT_OPTIONS.find((s) => s.id === opt?.id)?.id);
           setActiveSelector(null);
         }}
         hideSearch

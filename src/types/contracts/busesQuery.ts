@@ -1,12 +1,16 @@
+/** The only sort values QueryBusListingsDto accepts. */
+export type BusSort = 'newest' | 'price_asc' | 'price_desc' | 'popular';
+
 /**
  * Buses query parameters contract.
  * Source of truth: apps/api/src/buses/dto/query-bus-listings.dto.ts
+ * The server rejects any other key with 400.
+ * dealType, condition and the other enum values stay plain strings: options-contract.json is their source.
  */
 export interface BusesQueryContract {
-  [key: string]: unknown;
   search?: string;
   dealType?: string;
-  hasContract?: string | boolean;
+  hasContract?: boolean;
   busType?: string;
   make?: string;
   governorateId?: string;
@@ -19,11 +23,11 @@ export interface BusesQueryContract {
   maxCapacity?: string;
   capacityMin?: string;
   capacityMax?: string;
-  sort?: string;
-  page?: string | number;
-  limit?: string | number;
+  sort?: BusSort;
+  page?: number;
+  limit?: number;
   userId?: string;
-  isPremium?: string;
+  isPremium?: 'true' | 'false';
   condition?: string;
   transmission?: string;
   fuelType?: string;
@@ -57,4 +61,4 @@ export const BUSES_QUERY_ALLOW_LIST = [
   'fuelType',
   'yearMin',
   'yearMax',
-] as const;
+] as const satisfies readonly (keyof BusesQueryContract)[];

@@ -269,12 +269,8 @@ export function FilterBottomSheet({
         data={sortData}
         selectedValue={filters.sortBy ? `${filters.sortBy}_${filters.sortOrder}` : undefined}
         onSelect={(opt) => {
-          if (opt) {
-            const [sBy, sOrder] = opt.id.split('_');
-            updateFilters({ sortBy: sBy, sortOrder: sOrder });
-          } else {
-            updateFilters({ sortBy: undefined, sortOrder: undefined });
-          }
+          const sort = SORT_OPTIONS.find((s) => s.value === opt?.id);
+          updateFilters({ sortBy: sort?.sortBy, sortOrder: sort?.sortOrder });
           setActiveSelector(null);
         }}
         hideSearch

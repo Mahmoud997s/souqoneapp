@@ -1,16 +1,20 @@
+/** The only sort fields QueryOperatorListingsDto accepts. */
+export type OperatorSortField = 'createdAt' | 'dailyRate' | 'hourlyRate' | 'experienceYears' | 'viewCount';
+
 /**
  * Operator listings query parameters contract.
  * Source of truth: apps/api/src/equipment/dto/query-operator-listings.dto.ts
+ * The server rejects any other key with 400.
+ * operatorType, equipmentType and the other enum values stay plain strings: options-contract.json is their source.
  */
 export interface OperatorsQueryContract {
-  [key: string]: unknown;
   operatorType?: string;
   equipmentType?: string;
   isPriceNegotiable?: boolean;
   governorateId?: number;
   wilayaId?: number;
   search?: string;
-  sortBy?: string;
+  sortBy?: OperatorSortField;
   sortOrder?: 'asc' | 'desc';
   page?: number;
   limit?: number;
@@ -43,4 +47,4 @@ export const OPERATORS_QUERY_ALLOW_LIST = [
   'minExperienceYears',
   'maxExperienceYears',
   'availableNow',
-] as const;
+] as const satisfies readonly (keyof OperatorsQueryContract)[];
