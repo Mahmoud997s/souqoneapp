@@ -40,7 +40,7 @@ const EXPERIENCE_OPTIONS = [
   { id: '10-50', label: '+10 سنوات' },
 ];
 
-const SORT_OPTIONS: Array<{ id: OperatorSortOption; label: string }> = [
+export const OPERATOR_SORT_OPTIONS: Array<{ id: OperatorSortOption; label: string }> = [
   { id: 'createdAt_desc', label: 'الأحدث أولاً' },
   { id: 'experienceYears_desc', label: 'الأعلى خبرة' },
   { id: 'dailyRate_asc', label: 'الأقل سعراً' },
@@ -117,12 +117,12 @@ export function OperatorsFilterBottomSheet({
   const selectedCity = wilayas.find((w) => w.id === filters.wilayaId);
   const selectedEquipmentCode = normalizeOperatorEquipmentType(filters.equipmentType) ?? filters.equipmentType;
   const selectedEquip = EQUIPMENT_TYPE_OPTIONS.find((e) => e.id === selectedEquipmentCode);
-  const selectedSort = SORT_OPTIONS.find((s) => s.id === filters.sortBy);
+  const selectedSort = OPERATOR_SORT_OPTIONS.find((s) => s.id === filters.sortBy);
 
   const govData = governorates.map((g) => ({ id: String(g.id), label: g.nameAr }));
   const cityData = wilayas.map((c) => ({ id: String(c.id), label: c.nameAr }));
   const equipData = EQUIPMENT_TYPE_OPTIONS.map((e) => ({ id: e.id, label: e.label }));
-  const sortData = SORT_OPTIONS.map((s) => ({ id: s.id, label: s.label }));
+  const sortData = OPERATOR_SORT_OPTIONS.map((s) => ({ id: s.id, label: s.label }));
 
   let nestedContent = null;
   let title = FILTER_SHEET_DEFAULT_TITLE;
@@ -185,7 +185,7 @@ export function OperatorsFilterBottomSheet({
         data={sortData}
         selectedValue={filters.sortBy}
         onSelect={(opt) => {
-          updateFilter('sortBy', SORT_OPTIONS.find((s) => s.id === opt?.id)?.id);
+          updateFilter('sortBy', OPERATOR_SORT_OPTIONS.find((s) => s.id === opt?.id)?.id);
           setActiveSelector(null);
         }}
         hideSearch

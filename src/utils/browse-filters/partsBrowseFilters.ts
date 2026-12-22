@@ -97,7 +97,7 @@ export function buildPartsQueryParams(
 
   if (filters.sortBy) {
     params.sortBy = filters.sortBy;
-    params.sortOrder = filters.sortOrder || 'DESC';
+    params.sortOrder = filters.sortOrder || 'desc';
   }
 
   return params;

@@ -1,8 +1,7 @@
-/** The sort fields PartsService.findAll acts on; it sorts by newest for any other value. */
+/** The only sort fields QueryPartsDto accepts. */
 export type PartsSortField = 'createdAt' | 'price' | 'viewCount';
 
-/** PartsService.findAll reads the direction case-insensitively. */
-export type PartsSortOrder = 'asc' | 'desc' | 'ASC' | 'DESC';
+export type PartsSortOrder = 'asc' | 'desc';
 
 /**
  * Parts query parameters contract.

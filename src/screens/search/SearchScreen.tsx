@@ -42,7 +42,7 @@ export const RESET_SEARCH_CONFIRM = {
   cancelLabel: 'إلغاء',
 } as const
 
-const SORT_OPTIONS: { id: SortBy; label: string }[] = [
+export const SEARCH_SORT_OPTIONS: { id: SortBy; label: string }[] = [
   { id: 'newest', label: 'الأحدث أولاً' },
   { id: 'price:asc', label: 'الأقل سعراً' },
   { id: 'price:desc', label: 'الأعلى سعراً' },
@@ -94,7 +94,7 @@ export function SearchScreen() {
   } = useSearchLogic()
 
   const [sortModalVisible, setSortModalVisible] = useState(false)
-  const currentSortLabel = SORT_OPTIONS.find(o => o.id === sortBy)?.label || 'الأحدث أولاً'
+  const currentSortLabel = SEARCH_SORT_OPTIONS.find(o => o.id === sortBy)?.label || 'الأحدث أولاً'
 
   // Suggestions are shown ONLY while the user is typing (D-451 §3, replaces D-448):
   // closed on pick / submit / history or trending pick / clear / reset, reopened only by an edit.
@@ -403,7 +403,7 @@ export function SearchScreen() {
         <Pressable style={s.modalBackdrop} onPress={() => setSortModalVisible(false)}>
           <View style={s.sortModalContent}>
             <Text style={s.sortModalTitle}>ترتيب نتائج البحث</Text>
-            {SORT_OPTIONS.map((opt) => {
+            {SEARCH_SORT_OPTIONS.map((opt) => {
               const isSelected = sortBy === opt.id
               return (
                 <TouchableOpacity

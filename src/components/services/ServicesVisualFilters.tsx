@@ -14,7 +14,7 @@ import {
 import { type GlassSupport } from '../navigation/glassSupport';
 
 // ─── STATIC DATA ───
-const FEATURED_SPECIALIZATIONS: { id: ServiceSpecialization; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+export const FEATURED_SPECIALIZATIONS: { id: ServiceSpecialization; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: 'OIL_AND_FILTERS', name: 'تغيير زيت وفلاتر', icon: 'color-fill-outline' },
   { id: 'AC_REPAIR', name: 'إصلاح تكييف', icon: 'snow-outline' },
   { id: 'AUTO_ELECTRICAL', name: 'كهرباء سيارات', icon: 'flash-outline' },

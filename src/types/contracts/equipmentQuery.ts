@@ -1,4 +1,4 @@
-/** The sort values EquipmentListingsService.findAll acts on; it ignores any other value. */
+/** The only sort values QueryEquipmentListingsDto accepts. */
 export type EquipmentSort = 'price_asc' | 'price_desc' | 'year_desc' | 'views_desc';
 
 /**
