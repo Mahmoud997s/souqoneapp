@@ -185,6 +185,7 @@ describe('Cars Browse Filter Logic & Contract', () => {
         transmission: 'MANUAL',
         condition: 'NEW',
         bodyType: 'SEDAN',
+        driveType: 'AWD',
         fuelType: 'PETROL',
         priceId: 'price-preset',
       };
@@ -209,6 +210,7 @@ describe('Cars Browse Filter Logic & Contract', () => {
         transmission: 'MANUAL',
         condition: 'NEW',
         bodyType: 'SEDAN',
+        driveType: 'AWD',
         governorateId: 1,
         wilayaId: 10,
         dealType: 'SALE',

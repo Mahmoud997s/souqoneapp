@@ -227,7 +227,7 @@ function buildCarsLocationParams(filters: CarsFilterState): CarsLocationParams {
 
 type CarsAttributeParams = Pick<
   CarsQuery,
-  'model' | 'trim' | 'fuelType' | 'transmission' | 'condition' | 'conditions' | 'bodyType'
+  'model' | 'trim' | 'fuelType' | 'transmission' | 'condition' | 'conditions' | 'bodyType' | 'driveType'
 >;
 
 function buildCarsAttributeParams(filters: CarsFilterState): CarsAttributeParams {
@@ -240,6 +240,7 @@ function buildCarsAttributeParams(filters: CarsFilterState): CarsAttributeParams
   if (condition) params.condition = condition;
   if (conditions) params.conditions = conditions;
   if (filters.bodyType) params.bodyType = filters.bodyType;
+  if (filters.driveType) params.driveType = filters.driveType;
   return params;
 }
 

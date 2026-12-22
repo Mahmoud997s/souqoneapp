@@ -1,17 +1,10 @@
 import React from 'react'
-import TestRenderer, { act } from 'react-test-renderer'
+import { render, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
 import { useMyOperators, useCreateOperator } from '../hooks/useEquipment'
 import { useAuthStore } from '../store/authStore'
 import { useOperatorWizardStore } from '../store/operatorWizardStore'
 import AddOperatorScreen from '../../app/equipment/operators/add'
-
-const extractText = (node: any): string => {
-  if (typeof node === 'string') return node;
-  if (Array.isArray(node)) return node.map(extractText).join('');
-  if (node && node.children) return extractText(node.children);
-  return '';
-};
 
 // Mock dependencies
 jest.mock('expo-router', () => require('./helpers/mockExpoRouter').createExpoRouterMock({
@@ -90,44 +83,36 @@ describe('AddOperatorScreen Safety Net', () => {
     })
   })
 
-  it('redirects to edit screen if user already has an operator profile', () => {
+  it('redirects to edit screen if user already has an operator profile', async () => {
     // Mock existing operator
     ;(useMyOperators as jest.Mock).mockReturnValue({
       data: [{ id: 'op_existing_123' }],
       isLoading: false,
     })
 
-    let root: any
-    act(() => {
-      root = TestRenderer.create(<AddOperatorScreen />)
-    })
+    await render(<AddOperatorScreen />)
 
     // Should call router.replace with edit route
     expect(router.replace).toHaveBeenCalledWith('/equipment/operators/edit/op_existing_123')
 
     // Should NOT render the step title "البيانات المهنية والتخصص" since it guards with a blank view
-    const textOutput = extractText(root.toJSON())
-    expect(textOutput).not.toContain('البيانات المهنية والتخصص')
-    expect(textOutput).not.toContain('إضافة بطاقة مهنية')
+    expect(screen.queryByText(/البيانات المهنية والتخصص/)).toBeNull()
+    expect(screen.queryByText(/إضافة بطاقة مهنية/)).toBeNull()
   })
 
-  it('renders the add screen normally if user has no operator profiles', () => {
+  it('renders the add screen normally if user has no operator profiles', async () => {
     // Mock no existing operator
     ;(useMyOperators as jest.Mock).mockReturnValue({
       data: [],
       isLoading: false,
     })
 
-    let root: any
-    act(() => {
-      root = TestRenderer.create(<AddOperatorScreen />)
-    })
+    await render(<AddOperatorScreen />)
 
     // Should NOT call router.replace
     expect(router.replace).not.toHaveBeenCalled()
 
     // Should render step 1 (Draft banner is part of the main screen)
-    const textOutput = extractText(root.toJSON())
-    expect(textOutput).toContain('مسح والبدء من جديد')
+    expect(screen.getByText(/مسح والبدء من جديد/)).toBeTruthy()
   })
 })

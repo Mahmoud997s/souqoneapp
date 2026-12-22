@@ -1,9 +1,10 @@
+import type { Ionicons } from '@expo/vector-icons'
 import contract from './options/options-contract.json'
 
 export interface ServiceTypeOption {
   id: string
   label: string
-  icon?: string
+  icon: keyof typeof Ionicons.glyphMap
   materialIcon?: string
 }
 

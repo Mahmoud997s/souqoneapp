@@ -38,6 +38,7 @@ import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
 import { Radius } from '../../src/constants/radius';
+import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
 
 // Parts Components
@@ -53,6 +54,8 @@ import {
   mergePartsRouteParams,
   parsePartsInitialFilters,
   applyPartsFilter,
+  applyPartsListingTab,
+  getPartsListingTab,
   normalizePartBrands,
   NormalizedPartBrand,
   PartsDropdownKind,
@@ -71,6 +74,7 @@ import {
   PARTS_PRICE_RANGES,
   PARTS_SORT_OPTIONS,
   PARTS_LISTING_TABS,
+  type PartsListingTab,
 } from '../../src/constants/parts';
 
 const DROPDOWN_FILTERS = [
@@ -91,6 +95,7 @@ export default function PartsBrowseScreen() {
     q?: string;
     category?: string;
     condition?: string;
+    dealType?: string;
     isOriginal?: string;
     make?: string;
     city?: string;
@@ -114,7 +119,7 @@ export default function PartsBrowseScreen() {
   // G-07: Merge incoming route params into existing filter state without wiping selections
   useEffect(() => {
     setFilters((prev) => mergePartsRouteParams(prev, searchParams));
-  }, [searchParams.category, searchParams.condition, searchParams.isOriginal, searchParams.make, searchParams.city, searchParams.governorateId, searchParams.wilayaId, searchParams.priceMin, searchParams.priceMax, searchParams.partNumber]);
+  }, [searchParams.category, searchParams.condition, searchParams.dealType, searchParams.isOriginal, searchParams.make, searchParams.city, searchParams.governorateId, searchParams.wilayaId, searchParams.priceMin, searchParams.priceMax, searchParams.partNumber]);
 
   // Sync search query parameter independently to prevent resetting user typing on filter changes
   useEffect(() => {
@@ -187,21 +192,8 @@ export default function PartsBrowseScreen() {
     }
   }, [activeDropdown, availableBrands, governorates, filters]);
 
-  // The tab is read from the filter itself, so the sheet, the route and a reset all move it too
-  const selectedListingTab =
-    filters.isOriginal === undefined ? 'ALL' : filters.isOriginal ? 'ORIGINAL' : 'AFTERMARKET';
-  const handleTabChange = (tabId: string) => {
-    setFilters((prev: PartsFilterState) => {
-      const next = { ...prev };
-      if (tabId === 'ALL') {
-        delete next.isOriginal;
-      } else if (tabId === 'ORIGINAL') {
-        next.isOriginal = true;
-      } else if (tabId === 'AFTERMARKET') {
-        next.isOriginal = false;
-      }
-      return next;
-    });
+  const handleTabChange = (tab: PartsListingTab) => {
+    setFilters((prev) => applyPartsListingTab(prev, tab));
   };
 
   // Debounce search query to prevent lag and excessive API requests
@@ -453,19 +445,11 @@ export default function PartsBrowseScreen() {
           <ActivityIndicator size="small" color={Colors.primary} style={{ margin: 20 }} />
         )}
         {isFetchNextPageError && (
-          <View style={s.paginationErrorRow} testID="parts-pagination-error">
-            <Text style={s.paginationErrorText}>تعذر تحميل المزيد من قطع الغيار</Text>
-            <TouchableOpacity
-              style={s.paginationRetryButton}
-              onPress={() => fetchNextPage()}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="إعادة المحاولة"
-              testID="parts-pagination-retry-button"
-            >
-              <Text style={s.paginationRetryText}>إعادة المحاولة</Text>
-            </TouchableOpacity>
-          </View>
+          <PaginationErrorRow
+            message="تعذر تحميل المزيد من قطع الغيار"
+            onRetry={fetchNextPage}
+            testIDPrefix="parts"
+          />
         )}
         {listings && listings.length > 0 && (
           <SectionFooterAction
@@ -553,7 +537,7 @@ export default function PartsBrowseScreen() {
       <CollapsibleSubHeader>
         <ListingTabs
           tabs={PARTS_LISTING_TABS}
-          activeTabId={selectedListingTab}
+          activeTabId={getPartsListingTab(filters)}
           onChangeTab={handleTabChange}
           onClearTab={() => handleTabChange('ALL')}
           glassSupport={glassSupport}
@@ -591,7 +575,7 @@ export default function PartsBrowseScreen() {
         scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
-            refreshing={isFetching && !showSkeleton}
+            refreshing={isFetching && !showSkeleton && !isFetchingNextPage}
             onRefresh={() => {
               void refetch()
             }}
@@ -668,37 +652,5 @@ const s = StyleSheet.create({
   },
   fullCard: {
     width: '100%',
-  },
-  paginationErrorRow: {
-    paddingVertical: Spacing.space4,
-    paddingHorizontal: Spacing.space4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.space2,
-  },
-  paginationErrorText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    color: Colors.error,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  paginationRetryButton: {
-    paddingHorizontal: Spacing.space4,
-    paddingVertical: Spacing.space2,
-    backgroundColor: Colors.surfaceAlt,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    minHeight: 44,
-    minWidth: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  paginationRetryText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    color: Colors.primary,
-    writingDirection: 'rtl',
   },
 });

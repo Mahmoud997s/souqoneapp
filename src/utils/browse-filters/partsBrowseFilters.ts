@@ -1,6 +1,7 @@
 import { PartsQueryContract } from '../../types/contracts/partsQuery';
 import { PartsFilterState } from '../../types/filters.types';
-import { PARTS_PRICE_RANGES, PARTS_SORT_OPTIONS } from '../../constants/parts';
+import { isSectionDealType } from '../../constants/options/dealType';
+import { PARTS_PRICE_RANGES, PARTS_SORT_OPTIONS, type PartsListingTab } from '../../constants/parts';
 import { RouteParam, toPositiveInteger, toSingleString } from './routeParams';
 
 export { PartsFilterState };
@@ -8,6 +9,7 @@ export { PartsFilterState };
 export interface PartsRouteParams {
   category?: RouteParam;
   condition?: RouteParam;
+  dealType?: RouteParam;
   isOriginal?: RouteParam;
   make?: RouteParam;
   city?: RouteParam;
@@ -37,6 +39,10 @@ export function buildPartsQueryParams(
 
   if (filters.category) {
     params.partCategory = filters.category;
+  }
+
+  if (filters.dealType) {
+    params.dealType = filters.dealType;
   }
 
   if (filters.make) {
@@ -143,6 +149,9 @@ export function parsePartsInitialFilters(
   const condition = toSingleString(params.condition);
   if (condition) initial.condition = condition;
 
+  const dealType = toSingleString(params.dealType)?.toUpperCase();
+  if (isSectionDealType('parts', dealType)) initial.dealType = dealType;
+
   const isOrig = toSingleString(params.isOriginal);
   if (isOrig === 'false') initial.isOriginal = false;
   else if (isOrig === 'true') initial.isOriginal = true;
@@ -215,10 +224,32 @@ export function mergePartsRouteParams(
   if (params.partNumber !== undefined) {
     next.partNumber = toSingleString(params.partNumber);
   }
+  if (params.dealType !== undefined) {
+    const dealType = toSingleString(params.dealType)?.toUpperCase();
+    next.dealType = isSectionDealType('parts', dealType) ? dealType : undefined;
+  }
   if (params.isOriginal !== undefined) {
     const isOrig = toSingleString(params.isOriginal);
     next.isOriginal = isOrig === 'true' ? true : isOrig === 'false' ? false : undefined;
   }
+  return next;
+}
+
+/** The tab the filters stand for, so the sheet, the route and a reset all move it too. */
+export function getPartsListingTab(filters: Pick<PartsFilterState, 'dealType' | 'isOriginal'>): PartsListingTab {
+  if (filters.dealType === 'WANTED') return 'WANTED';
+  if (filters.isOriginal === undefined) return 'ALL';
+  return filters.isOriginal ? 'ORIGINAL' : 'AFTERMARKET';
+}
+
+/** Each tab is one view of the section: picking it drops what the other tabs had set. */
+export function applyPartsListingTab(filters: PartsFilterState, tab: PartsListingTab): PartsFilterState {
+  const next: PartsFilterState = { ...filters };
+  delete next.dealType;
+  delete next.isOriginal;
+  if (tab === 'WANTED') next.dealType = 'WANTED';
+  if (tab === 'ORIGINAL') next.isOriginal = true;
+  if (tab === 'AFTERMARKET') next.isOriginal = false;
   return next;
 }
 

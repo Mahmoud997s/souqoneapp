@@ -5,6 +5,9 @@ import {
   mergeEquipmentRouteParams,
   applyEquipmentFilter,
   getEquipmentHoursLabel,
+  getEquipmentYearRange,
+  buildEquipmentYearRanges,
+  EQUIPMENT_YEAR_RANGES,
   EquipmentFilterState,
 } from '../equipmentBrowseFilters';
 import { EQUIPMENT_QUERY_ALLOW_LIST } from '../../../types/contracts/equipmentQuery';
@@ -261,15 +264,38 @@ describe('Equipment Browse Pure Filters & Contract (D-185)', () => {
     });
 
     it('applies year range and clears on all', () => {
-      const res = applyEquipmentFilter({}, 'year', 'y1');
-      expect(res.yearId).toBe('y1');
-      expect(res.yearMin).toBe('2022');
-      expect(res.yearMax).toBe('2024');
+      const res = applyEquipmentFilter({}, 'year', 'y2');
+      expect(res.yearId).toBe('y2');
+      expect(getEquipmentYearRange(res)?.id).toBe('y2');
 
       const cleared = applyEquipmentFilter(res, 'year', 'all');
       expect(cleared.yearId).toBeUndefined();
       expect(cleared.yearMin).toBeUndefined();
       expect(cleared.yearMax).toBeUndefined();
+    });
+
+    it('counts the year ranges back from the current year, with no year left out', () => {
+      expect(buildEquipmentYearRanges(2026)).toEqual([
+        { id: 'all', label: 'الكل', min: '', max: '' },
+        { id: 'y1', label: '2024 وأحدث', min: '2024', max: '' },
+        { id: 'y2', label: '2021 - 2023', min: '2021', max: '2023' },
+        { id: 'y3', label: '2017 - 2020', min: '2017', max: '2020' },
+        { id: 'y4', label: 'أقدم من 2017', min: '1900', max: '2016' },
+      ]);
+    });
+
+    it('sends no upper bound for the newest year range', () => {
+      const newest = EQUIPMENT_YEAR_RANGES.find(({ id }) => id === 'y1')!;
+      const filters = applyEquipmentFilter({}, 'year', 'y1');
+      expect(buildEquipmentQueryParams(filters)).toEqual({ limit: 30, yearMin: Number(newest.min) });
+    });
+
+    it.each(EQUIPMENT_YEAR_RANGES.map((range) => [range.id]))('names the year filter that the %s range applied', (id) => {
+      expect(getEquipmentYearRange(applyEquipmentFilter({}, 'year', id))?.id).toBe(id);
+    });
+
+    it('names no range for the bounds of the sheet slider', () => {
+      expect(getEquipmentYearRange({ yearMin: '2001', yearMax: '2002' })).toBeUndefined();
     });
 
     it('applies hours range and clears on all', () => {

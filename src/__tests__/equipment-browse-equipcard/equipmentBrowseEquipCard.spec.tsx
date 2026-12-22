@@ -58,10 +58,10 @@ const mockEquipmentData = [
   },
 ]
 
-const mockUseEquipment = jest.fn()
+const mockUseEquipmentInfinite = jest.fn()
 
 jest.mock('../../../src/hooks/useEquipment', () => ({
-  useEquipment: (...args: any[]) => mockUseEquipment(...args),
+  useEquipmentInfinite: (...args: any[]) => mockUseEquipmentInfinite(...args),
 }))
 
 jest.mock('../../../src/hooks/useScrollAwareNav', () => ({
@@ -155,8 +155,8 @@ const createWrapper = () => {
 describe('EquipmentBrowseScreen - EquipCard Parity', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUseEquipment.mockReturnValue({
-      data: mockEquipmentData,
+    mockUseEquipmentInfinite.mockReturnValue({
+      data: { pages: [{ items: mockEquipmentData }] },
       isLoading: false,
       isError: false,
       refetch: jest.fn(),
@@ -208,8 +208,8 @@ describe('EquipmentBrowseScreen - EquipCard Parity', () => {
   })
 
   it('renders empty count and no cards when listings is empty array', async () => {
-    mockUseEquipment.mockReturnValue({
-      data: [],
+    mockUseEquipmentInfinite.mockReturnValue({
+      data: { pages: [{ items: [] }] },
       isLoading: false,
       isError: false,
       refetch: jest.fn(),

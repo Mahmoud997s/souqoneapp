@@ -114,7 +114,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
       ...PART_CATEGORIES.map((c) => ({
         id: c.id,
         label: c.label,
-        icon: (c.ionicon ?? 'grid-outline') as keyof typeof Ionicons.glyphMap,
+        icon: c.ionicon,
       })),
     ],
   },
@@ -128,7 +128,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
       ...SERVICE_TYPES.map((t) => ({
         id: t.id,
         label: t.label,
-        icon: (t.icon ?? 'build-outline') as keyof typeof Ionicons.glyphMap,
+        icon: t.icon,
       })),
     ],
   },

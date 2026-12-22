@@ -158,11 +158,8 @@ jest.mock('../../store/toastStore', () => ({
 }))
 
 jest.mock('../../store/authStore', () => ({
-  useAuthStore: () => ({
-    user: mockAuthUser,
-    isLoggedIn: Boolean(mockAuthUser),
-    isLoading: false,
-  }),
+  useAuthStore: (select = (state: unknown) => state) =>
+    select({ user: mockAuthUser, isLoggedIn: Boolean(mockAuthUser), isLoading: false }),
 }))
 
 jest.mock('../../hooks/useProfile', () => ({
@@ -221,6 +218,13 @@ function ContactHarness() {
   )
 }
 
+const createClient = () =>
+  new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })
+
+function renderInApp(ui: React.ReactElement, client = createClient()) {
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
+}
+
 describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -239,13 +243,13 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
 
   it('1. PublicProfileScreen hides overflow menu on own profile, and blocks with confirmation + router.back on seller profile', async () => {
     mockAuthUser = { id: 'seller-1' }
-    const ownView = await render(<PublicProfileScreen />)
+    const ownView = await renderInApp(<PublicProfileScreen />)
     expect(ownView.queryByTestId('public-profile-more-btn')).toBeNull()
     await cleanup()
 
     mockAuthUser = { id: 'user-me' }
     mockBlockUser.mockResolvedValueOnce({ data: { blocked: true, alreadyBlocked: false } })
-    const sellerView = await render(<PublicProfileScreen />)
+    const sellerView = await renderInApp(<PublicProfileScreen />)
     await fireEvent.press(sellerView.getByTestId('public-profile-more-btn'))
 
     expect(mockShowActionSheet).toHaveBeenCalledTimes(1)
@@ -272,7 +276,7 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
   })
 
   it('2. ChatRoomScreen replaces ChatInput with ChatBlockedBanner when contactUnavailable is true (blockedByMe true vs false)', async () => {
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const qc = createClient()
     const room: ChatRoom = {
       id: 'room-1',
       entityType: 'LISTING',
@@ -289,11 +293,7 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
     qc.setQueryData(['chat-rooms'], [room])
     mockChatLogicState = { ...mockChatLogicState, blockedByMe: true, contactUnavailable: true }
 
-    const view1 = await render(
-      <QueryClientProvider client={qc}>
-        <ChatRoomScreen />
-      </QueryClientProvider>
-    )
+    const view1 = await renderInApp(<ChatRoomScreen />, qc)
     expect(view1.getByTestId('chat-blocked-banner')).toBeTruthy()
     expect(view1.getByText('قمت بحظر هذا المستخدم')).toBeTruthy()
     expect(view1.getByTestId('chat-unblock-btn')).toBeTruthy()
@@ -302,11 +302,7 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
 
     qc.setQueryData(['chat-rooms'], [{ ...room, blockedByMe: false, contactUnavailable: true }])
     mockChatLogicState = { ...mockChatLogicState, blockedByMe: false, contactUnavailable: true }
-    const view2 = await render(
-      <QueryClientProvider client={qc}>
-        <ChatRoomScreen />
-      </QueryClientProvider>
-    )
+    const view2 = await renderInApp(<ChatRoomScreen />, qc)
     expect(view2.getByTestId('chat-blocked-banner')).toBeTruthy()
     expect(view2.getByText('لا يمكنك مراسلة هذا المستخدم')).toBeTruthy()
     expect(view2.queryByTestId('chat-unblock-btn')).toBeNull()
@@ -314,12 +310,7 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
   })
 
   it('3. ChatRoomScreen long-press adds report option ONLY on other user messages and exposes header moderation menu', async () => {
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    const view = await render(
-      <QueryClientProvider client={qc}>
-        <ChatRoomScreen />
-      </QueryClientProvider>
-    )
+    const view = await renderInApp(<ChatRoomScreen />)
 
     const bubbles = view.getAllByTestId('chat_message_bubble')
     expect(bubbles.length).toBe(2)
@@ -348,6 +339,19 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
     const headerOptions = mockShowActionSheet.mock.calls[2][0].options as Array<{ text: string }>
     expect(headerOptions.some((o) => o.text === 'الإبلاغ عن المستخدم')).toBe(true)
     expect(headerOptions.some((o) => o.text === 'حظر هذا المستخدم')).toBe(true)
+  })
+
+  it('3b. unblocking from the chat waits for the messages the unblock already asked for', async () => {
+    mockUnblockUser.mockResolvedValueOnce({ data: { unblocked: true } })
+    const refetch = jest.fn(() => Promise.resolve())
+    mockChatLogicState = { ...mockChatLogicState, blockedByMe: true, contactUnavailable: true, refetch }
+    const view = await renderInApp(<ChatRoomScreen />)
+
+    await fireEvent.press(view.getByTestId('chat-unblock-btn'))
+
+    await waitFor(() => expect(mockToastShow).toHaveBeenCalledWith({ kind: 'success', title: 'تم إلغاء الحظر بنجاح' }))
+    expect(mockUnblockUser).toHaveBeenCalledTimes(1)
+    expect(refetch).toHaveBeenCalledWith({ cancelRefetch: false })
   })
 
   it('4. useListingContact surfaces clean Arabic message on 403 USER_BLOCKED for contact reveal and chat creation', async () => {

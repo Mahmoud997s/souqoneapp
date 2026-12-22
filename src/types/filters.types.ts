@@ -23,11 +23,13 @@ export interface FilterState {
   transmission?: string;
   condition?: string;
   bodyType?: string;
+  driveType?: string;
   fuelType?: string;
 }
 
 export interface PartsFilterState {
   category?: string;
+  dealType?: string;
   condition?: string;
   isOriginal?: boolean;
   makeId?: string;

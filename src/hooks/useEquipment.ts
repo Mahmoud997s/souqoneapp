@@ -11,11 +11,13 @@ import { invalidateOperatorListingQueries } from '../utils/listing-detail/operat
 
 // Equipment Queries
 export function useEquipmentInfinite(params?: EquipmentQueryContract) {
+  const limit = params?.limit ?? 30
+
   return useInfiniteQuery({
     queryKey: ['equipment-infinite', params],
     queryFn: async ({ pageParam = 1 }) => {
       const pageNum = pageParam as number
-      const res = await equipmentApi.getAll({ ...params, page: pageNum, limit: 10 })
+      const res = await equipmentApi.getAll({ ...params, page: pageNum, limit })
       const { items, meta, hasNextPage } = parseListEnvelope<EquipmentListing>(res.data)
       return {
         items: items.map(mapEquipmentToCard),

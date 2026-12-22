@@ -3,6 +3,7 @@ import {
   TRANSMISSION_TYPES as CAR_TRANSMISSION_TYPES,
   CONDITION_TYPES as CAR_CONDITION_TYPES,
   FUEL_TYPES as CAR_FUEL_TYPES,
+  DRIVE_TYPES as CAR_DRIVE_TYPES,
   CAR_DEAL_TYPES,
 } from './cars';
 import type { CarSortField, CarSortOrder } from '../types/contracts/carsQuery';
@@ -26,6 +27,8 @@ export const TRANSMISSION_TYPES: FilterOption[] = toFilterOptions(CAR_TRANSMISSI
 export const CONDITIONS: FilterOption[] = toFilterOptions(CAR_CONDITION_TYPES);
 
 export const FUEL_TYPES: FilterOption[] = toFilterOptions(CAR_FUEL_TYPES);
+
+export const DRIVE_TYPES: FilterOption[] = toFilterOptions(CAR_DRIVE_TYPES);
 
 export const CAR_DEAL_TYPE_OPTIONS: FilterOption[] = toFilterOptions(CAR_DEAL_TYPES);
 

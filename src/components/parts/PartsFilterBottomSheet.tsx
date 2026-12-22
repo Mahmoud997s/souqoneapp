@@ -10,6 +10,7 @@ import {
   VEHICLE_TYPE_FILTER_OPTIONS,
   PARTS_SORT_OPTIONS 
 } from '../../constants/parts';
+import { getDealTypeOptions } from '../../constants/options/dealType';
 import { useBrands } from '../../hooks/useCars';
 import { FilterSection } from '../ui/FilterSection';
 import { DropdownSelector } from '../ui/DropdownSelector';
@@ -21,6 +22,8 @@ import { PartsFilterState } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
 import { formatRtlPlaceholder } from '../../utils/wizardHelpers';
 import { formatNumberWestern } from '../../utils/numberFormat';
+
+const DEAL_TYPE_OPTIONS = getDealTypeOptions('parts').map(({ value, label }) => ({ id: value, label }));
 
 interface PartsFilterBottomSheetProps {
   visible: boolean;
@@ -38,7 +41,7 @@ export function PartsFilterBottomSheet({
   resultsCount,
 }: PartsFilterBottomSheetProps) {
   const [filters, setFilters] = useState<PartsFilterState>({ ...initialFilters });
-  const [activeSelector, setActiveSelector] = useState<'make' | 'gov' | 'city' | 'category' | 'condition' | 'originality' | 'warranty' | 'vehicleType' | 'sort' | null>(null);
+  const [activeSelector, setActiveSelector] = useState<'make' | 'gov' | 'city' | 'category' | 'dealType' | 'condition' | 'originality' | 'warranty' | 'vehicleType' | 'sort' | null>(null);
   const [showMore, setShowMore] = useState(false);
   const { governorates, wilayas } = useFilterLocations(filters.governorateId, visible);
 
@@ -193,6 +196,16 @@ export function PartsFilterBottomSheet({
         hideSearch
       />
     );
+  } else if (activeSelector === 'dealType') {
+    title = "نوع الإعلان";
+    nestedContent = (
+      <NestedSearchableList
+        data={DEAL_TYPE_OPTIONS}
+        selectedValue={filters.dealType}
+        onSelect={(opt) => { updateFilter('dealType', opt?.id); setActiveSelector(null); }}
+        hideSearch
+      />
+    );
   } else if (activeSelector === 'condition') {
     title = "حالة القطعة";
     nestedContent = (
@@ -335,6 +348,14 @@ export function PartsFilterBottomSheet({
         </TouchableOpacity>
       ) : (
         <>
+          <FilterSection title="نوع الإعلان">
+            <DropdownSelector
+              value={DEAL_TYPE_OPTIONS.find(o => o.id === filters.dealType)?.label}
+              placeholder="الكل"
+              onPress={() => setActiveSelector('dealType')}
+            />
+          </FilterSection>
+
           <FilterSection title="الأصالة والنوع">
             <DropdownSelector
               value={filters.isOriginal !== undefined ? PART_ORIGINALITY_OPTIONS.find(o => o.value === filters.isOriginal)?.label : undefined}
