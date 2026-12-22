@@ -1,14 +1,10 @@
 import { useCallback, useState } from 'react'
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { listingsApi } from '../api/listings'
-import { busesApi } from '../api/buses'
 import { equipmentApi } from '../api/equipment'
-import { partsApi } from '../api/parts'
-import { servicesApi } from '../api/services'
 import { toastService } from '../store/toastStore'
 import { showErrorDialog } from '../utils/showErrorDialog'
-import { invalidateSearchCaches } from './searchQueryKeys'
 import { invalidateOperatorListingQueries } from '../utils/listing-detail/operatorQueryKeys'
+import { deleteOwnedListing, isOwnerStatusSection } from '../utils/listing-status/ownerStatusCommands'
 import { OPERATOR_DELETION_REQUEST_CONFIRM } from '../constants/operators'
 import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
 import type { OwnerCardBusyAction } from '../components/profile/my-listings/OwnerCardActions'
@@ -49,26 +45,6 @@ function removeIdFromCacheData(oldData: unknown, id: string): unknown {
     }
   }
   return oldData
-}
-
-async function performDeleteApiCall(entityType: MyListingEntityType, id: string): Promise<void> {
-  switch (entityType) {
-    case 'car':
-      await listingsApi.remove(id)
-      return
-    case 'bus':
-      await busesApi.remove(id)
-      return
-    case 'equipment':
-      await equipmentApi.delete(id)
-      return
-    case 'part':
-      await partsApi.remove(id)
-      return
-    case 'service':
-      await servicesApi.remove(id)
-      return
-  }
 }
 
 export function useMyListingOwnerActions() {
@@ -128,6 +104,8 @@ export function useMyListingOwnerActions() {
         requestOperatorDeletion(item)
         return
       }
+      const section = item.entityType
+      if (!isOwnerStatusSection(section)) return
 
       toastService.confirm({
         title: 'حذف الإعلان',
@@ -136,7 +114,7 @@ export function useMyListingOwnerActions() {
         confirmLabel: 'حذف',
         cancelLabel: 'إلغاء',
         onConfirm: async () => {
-          const queryKey = MY_LISTING_ENTITY_QUERY_KEYS[item.entityType]
+          const queryKey = MY_LISTING_ENTITY_QUERY_KEYS[section]
           setBusy(item, 'delete')
           const previousSnapshots = queryClient.getQueriesData({ queryKey })
 
@@ -145,9 +123,7 @@ export function useMyListingOwnerActions() {
           )
 
           try {
-            await performDeleteApiCall(item.entityType, item.id)
-            await queryClient.invalidateQueries({ queryKey })
-            void invalidateSearchCaches(queryClient)
+            await deleteOwnedListing(queryClient, section, item.id)
             toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
           } catch (err: unknown) {
             for (const [key, data] of previousSnapshots) {

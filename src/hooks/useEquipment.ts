@@ -7,6 +7,7 @@ import { EquipmentCreatePayload, EquipmentUpdatePayload, EquipmentStatusUpdatePa
 import type { EquipmentQueryContract } from '../types/contracts/equipmentQuery'
 import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
 import { UnifiedCardItem } from '../types/unified-card.types'
+import { invalidateOperatorListingQueries } from '../utils/listing-detail/operatorQueryKeys'
 
 // Equipment Queries
 export function useEquipmentInfinite(params?: EquipmentQueryContract) {
@@ -124,8 +125,7 @@ export function useCreateOperator() {
   return useMutation({
     mutationFn: (data: Partial<OperatorListing>) => equipmentApi.createOperator(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['operators-infinite'] })
-      queryClient.invalidateQueries({ queryKey: ['my-operators'] })
+      void invalidateOperatorListingQueries(queryClient)
     },
   })
 }
@@ -135,31 +135,7 @@ export function useUpdateOperator() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<OperatorListing> }) => equipmentApi.updateOperator(id, data),
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: ['operators-infinite'] })
-      queryClient.invalidateQueries({ queryKey: ['operator-item', id] })
-      queryClient.invalidateQueries({ queryKey: ['my-operators'] })
-    },
-  })
-}
-
-export function useDeleteOperator() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason?: string }) => equipmentApi.deleteOperator(id, reason),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['operators-infinite'] })
-      queryClient.invalidateQueries({ queryKey: ['my-operators'] })
-    },
-  })
-}
-
-export function useCancelOperatorDeletionRequest() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (requestId: string) => equipmentApi.cancelOperatorDeletionRequest(requestId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-operators'] })
-      queryClient.invalidateQueries({ queryKey: ['operator-item'] })
+      void invalidateOperatorListingQueries(queryClient, id)
     },
   })
 }
