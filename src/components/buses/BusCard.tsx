@@ -17,7 +17,7 @@ import {
   getCardSellerVerified,
   getVehiclePriceLabel,
 } from '../../utils/cardItemHelpers'
-import { BUS_SALE_WITH_CONTRACT_LABEL } from '../../constants/options/dealType'
+import { BUS_CONTRACT_LABELS } from '../../constants/options/dealType'
 import { areCardPropsEqual } from '../../utils/cardMemoComparison'
 
 export interface BusCardProps {
@@ -92,7 +92,7 @@ const BusCardComponent = ({
     badges.push(cardImagePill('used', 'مستعملة', 'soft'))
   }
   if (isSale && item.hasContract) {
-    badges.push(cardImagePill('contract', BUS_SALE_WITH_CONTRACT_LABEL, 'soft'))
+    badges.push(cardImagePill('contract', BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT, 'soft'))
   } else if (isRental && item.withDriver) {
     badges.push(cardImagePill('driver', 'مع سائق', 'soft'))
   }

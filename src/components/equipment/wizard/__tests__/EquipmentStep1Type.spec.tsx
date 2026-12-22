@@ -22,7 +22,7 @@ const BASE_FORM: EquipmentFormData = {
 }
 
 describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
-  it('renders listingType and equipmentType as collapsed inline select fields showing current values', async () => {
+  it('renders dealType and equipmentType as collapsed inline select fields showing current values', async () => {
     const { getByTestId, getByText } = await render(
       <EquipmentStep1Type
         formData={BASE_FORM}
@@ -45,7 +45,7 @@ describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
     expect(getByText('رافعة / كرين')).toBeTruthy()
   })
 
-  it('expands listingType inline and updates listingType without modal', async () => {
+  it('expands dealType inline and updates dealType without modal', async () => {
     const onUpdateField = jest.fn()
     const { getByTestId } = await render(
       <EquipmentStep1Type

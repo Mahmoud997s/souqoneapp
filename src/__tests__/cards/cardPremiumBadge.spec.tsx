@@ -97,8 +97,7 @@ describe('getCardDealType', () => {
   const cases: Array<[CardItemLike, string]> = [
     [{ dealType: 'RENTAL' }, 'RENTAL'],
     [{ dealType: 'SALE' }, 'SALE'],
-    [{ dealType: 'WANTED', listingType: 'SALE' }, 'WANTED'],
-    [{ listingType: 'SALE' }, ''],
+    [{ dealType: 'WANTED' }, 'WANTED'],
     [{}, ''],
   ]
   it.each(cases)('%j -> %s', (input, expected) => {

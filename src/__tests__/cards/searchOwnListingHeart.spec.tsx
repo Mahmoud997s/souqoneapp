@@ -40,7 +40,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
  * Mine and theirs get different ids so no card-level cache keyed by id is shared.
  */
 const carHit = (isOwn: boolean) => ({
-  id: isOwn ? 'car-mine' : 'car-theirs', title: 'تويوتا كامري', price: 5000, listingType: 'SALE', images: [], _entityType: 'listings', isOwn,
+  id: isOwn ? 'car-mine' : 'car-theirs', title: 'تويوتا كامري', price: 5000, dealType: 'SALE', images: [], _entityType: 'listings', isOwn,
 })
 const equipHit = (isOwn: boolean) => ({
   id: isOwn ? 'eq-mine' : 'eq-theirs', title: 'حفار', price: 9000, dealType: 'SALE', images: [], _entityType: 'equipment', isOwn,

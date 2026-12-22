@@ -26,10 +26,31 @@ jest.mock('expo-router', () => ({
   router: { push: mockRouterPush },
 }))
 
-function assertNoLegacyDealKeys(payload: object) {
-  expect('listingType' in payload).toBe(false)
-  expect('busListingType' in payload).toBe(false)
-  expect('type' in payload).toBe(false)
+const PAYLOAD_KEYS = {
+  carCreate:
+    'bodyType brandId carModelId carTrimId condition dealType description doors driveType engineSize exteriorColor features fuelType governorateId horsepower images interior isPriceNegotiable latitude longitude mileage price seats title transmission whatsappEnabled wilayaId year',
+  carEdit:
+    'bodyType cancellationPolicy condition dailyPrice dealType deliveryAvailable depositAmount description doors driveType engineSize exteriorColor features fuelType governorateId horsepower insuranceIncluded interior isPriceNegotiable kmLimitPerDay latitude longitude mileage minRentalDays monthlyPrice price seats title transmission version whatsappEnabled wilayaId withDriver year',
+  busSaleContract:
+    'busType capacity contractClient contractDuration contractMonthly contractType currency dealType description governorateId hasContract isPriceNegotiable make manufacturerId model modelId price title whatsappEnabled wilayaId year',
+  busRental:
+    'busType capacity currency dailyPrice dealType description governorateId hasContract make manufacturerId model modelId title whatsappEnabled wilayaId withDriver year',
+  equipmentCreate:
+    'capacity condition dailyPrice dealType deliveryAvailable description equipmentType features governorateId hoursUsed images isPriceNegotiable latitude longitude make model monthlyPrice power title weight whatsappEnabled wilayaId withOperator year',
+  equipmentWanted:
+    'budgetMax budgetMin capacity condition dealType deliveryAvailable description equipmentType features governorateId hoursUsed isPriceNegotiable latitude longitude make model power quantity rentalDuration siteDetails title weight whatsappEnabled wilayaId withOperator year',
+  partForm:
+    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description editListingId editMode existingImages governorateId governorateNameAr hasWarranty imageLedger images isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity removedImageIds title version warrantyDuration whatsappEnabled wilayaId wilayaNameAr yearFrom yearTo',
+  partCreate:
+    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description governorateId hasWarranty images isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity title warrantyDuration whatsappEnabled wilayaId yearFrom yearTo',
+  partEdit:
+    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description governorateId hasWarranty isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity title warrantyDuration whatsappEnabled wilayaId yearFrom yearTo',
+  equipmentEdit:
+    'capacity condition dailyPrice dealType deliveryAvailable description equipmentType features governorateId hoursUsed isPriceNegotiable latitude longitude make model monthlyPrice power title weight whatsappEnabled wilayaId withOperator year',
+} as const
+
+function expectExactKeys(payload: object, shape: keyof typeof PAYLOAD_KEYS) {
+  expect(Object.keys(payload).sort()).toEqual(PAYLOAD_KEYS[shape].split(' '))
 }
 
 describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car validation', () => {
@@ -40,7 +61,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     usePartWizardStore.getState().reset()
   })
 
-  it('cars create and edit payloads send dealType with zero legacy keys', () => {
+  it('cars create and edit payloads send dealType with an exact key list', () => {
     const createForm = {
       ...useCarWizardStore.getState().formData,
       dealType: 'SALE' as const,
@@ -59,7 +80,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     }
     const createPayload = buildCarListingPayload(createForm, ['https://cdn.example.com/c1.jpg'])
     expect(createPayload.dealType).toBe('SALE')
-    assertNoLegacyDealKeys(createPayload)
+    expectExactKeys(createPayload, 'carCreate')
 
     const missingDealValidation = validateAllCarStepsBeforeSubmit({ ...createForm, dealType: '' })
     expect(missingDealValidation.isValid).toBe(false)
@@ -107,7 +128,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
       []
     )
     expect(editPayload.dealType).toBe('RENTAL')
-    assertNoLegacyDealKeys(editPayload)
+    expectExactKeys(editPayload, 'carEdit')
   })
 
   it('buses create and edit prefill preserve dealType and hasContract (and RENTAL clears hasContract)', () => {
@@ -153,7 +174,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     const contractPayload = buildBusPayload({ ...useBusWizardStore.getState().data, ...contractPrefill })
     expect(contractPayload.dealType).toBe('SALE')
     expect(contractPayload.hasContract).toBe(true)
-    assertNoLegacyDealKeys(contractPayload)
+    expectExactKeys(contractPayload, 'busSaleContract')
 
     const rentalPrefill = busListingToFormData({
       ...saleContractBus,
@@ -168,10 +189,10 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     const rentalPayload = buildBusPayload({ ...useBusWizardStore.getState().data, ...rentalPrefill })
     expect(rentalPayload.dealType).toBe('RENTAL')
     expect(rentalPayload.hasContract).toBe(false)
-    assertNoLegacyDealKeys(rentalPayload)
+    expectExactKeys(rentalPayload, 'busRental')
   })
 
-  it('equipment create and edit payloads send dealType with zero legacy keys', () => {
+  it('equipment create and edit payloads send dealType with an exact key list', () => {
     const createPayload = buildEquipmentListingPayload(
       {
         ...useEquipmentWizardStore.getState().formData,
@@ -188,7 +209,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
       ['https://cdn.example.com/e1.jpg']
     )
     expect(createPayload.dealType).toBe('RENTAL')
-    assertNoLegacyDealKeys(createPayload)
+    expectExactKeys(createPayload, 'equipmentCreate')
 
     const editPayload = buildEquipmentListingPayload(
       {
@@ -206,10 +227,10 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
       []
     )
     expect(editPayload.dealType).toBe('WANTED')
-    assertNoLegacyDealKeys(editPayload)
+    expectExactKeys(editPayload, 'equipmentWanted')
   })
 
-  it('parts edit prefill sets dealType without legacy keys', () => {
+  it('parts edit prefill sets dealType with an exact key list', () => {
     usePartWizardStore.getState().setEditMode('part-1', {
       dealType: 'WANTED',
       title: 'مطلوب كمبروسر',
@@ -218,16 +239,14 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     })
     const formData = usePartWizardStore.getState().formData
     expect(formData.dealType).toBe('WANTED')
-    assertNoLegacyDealKeys(formData)
+    expectExactKeys(formData, 'partForm')
   })
 
   it('buses browse SALE_WITH_CONTRACT filter sends dealType=SALE and hasContract=true', () => {
     const parsed = parseBusesInitialFilters({ dealType: 'SALE', hasContract: 'true' })
     expect(parsed).toEqual({ dealType: 'SALE', hasContract: true })
     const query = buildBusesQueryParams(parsed)
-    expect(query.dealType).toBe('SALE')
-    expect(query.hasContract).toBe(true)
-    expect('busListingType' in query).toBe(false)
+    expect(query).toStrictEqual({ dealType: 'SALE', hasContract: true })
   })
 
   it('useCarValidation FIX 1: backend fieldErrors and Arabic message for dealType map to step 1', () => {
@@ -257,7 +276,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
       ['https://cdn.example.com/part1.jpg']
     )
     expect(createPayload.dealType).toBe('WANTED')
-    assertNoLegacyDealKeys(createPayload)
+    expectExactKeys(createPayload, 'partCreate')
 
     const route = startEdit('SPARE_PART', {
       id: 'part-edit-1',
@@ -273,7 +292,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
 
     const editPayload = buildPartListingPayload(prefilled)
     expect(editPayload.dealType).toBe('WANTED')
-    assertNoLegacyDealKeys(editPayload)
+    expectExactKeys(editPayload, 'partEdit')
   })
 
   it('equipment edit prefill via initEditMode(EquipmentDetailApi) preserves dealType', () => {
@@ -293,7 +312,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
 
     const editPayload = buildEquipmentListingPayload(prefilled, [])
     expect(editPayload.dealType).toBe('RENTAL')
-    assertNoLegacyDealKeys(editPayload)
+    expectExactKeys(editPayload, 'equipmentEdit')
   })
 
   it('buses RENTAL with hasContract=true opens with hasContract=false and BusStep1TypeCategory renders switch state', async () => {

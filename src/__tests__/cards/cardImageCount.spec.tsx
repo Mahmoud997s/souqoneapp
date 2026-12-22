@@ -44,7 +44,7 @@ const apiImages = (n: number) =>
 
 /** A cars list row; every list hook maps it with `mapListingToCard` before CarCard shows it. */
 const rawRow = (extra: Record<string, unknown>) => ({
-  id: 'r1', title: 'تويوتا لاندكروزر', price: 12500, currency: 'OMR', listingType: 'SALE', ...extra,
+  id: 'r1', title: 'تويوتا لاندكروزر', price: 12500, currency: 'OMR', dealType: 'SALE', ...extra,
 })
 
 const mapped = (row: Record<string, unknown>) => mapListingToCard(row) as unknown as Record<string, unknown>

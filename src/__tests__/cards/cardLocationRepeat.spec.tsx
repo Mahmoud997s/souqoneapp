@@ -43,7 +43,7 @@ jest.mock('../../store/authStore', () => ({ useAuthStore: () => ({ user: null })
 
 /** A server row with a governorate (code or Arabic name) and a city, and no governorateRef/wilayaRef. */
 const row = (governorate: string, city: string) => ({
-  id: 'r1', title: 'إعلان', price: 12500, currency: 'OMR', listingType: 'SALE', governorate, city,
+  id: 'r1', title: 'إعلان', price: 12500, currency: 'OMR', dealType: 'SALE', governorate, city,
 })
 
 const LOCATION = /^(مسقط|مطرح)/

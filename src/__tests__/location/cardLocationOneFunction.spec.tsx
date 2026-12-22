@@ -53,7 +53,7 @@ jest.mock('../../features/favorites/useFavoriteToggle', () => ({
 jest.mock('../../store/authStore', () => ({ useAuthStore: () => ({ user: null }) }))
 
 const row = (extra: Record<string, unknown>) => ({
-  id: 'r1', title: 'إعلان', price: 100, currency: 'OMR', listingType: 'SALE', ...extra,
+  id: 'r1', title: 'إعلان', price: 100, currency: 'OMR', dealType: 'SALE', ...extra,
 })
 
 describe('getListingLocationText: the one card location function', () => {

@@ -197,7 +197,7 @@ describe('SearchFiltersSheet (D-451 §4)', () => {
     expect((searchApi.search as jest.Mock).mock.calls[0][0]).not.toHaveProperty('condition')
   })
 
-  it('hides listingType and condition on unsupported verticals (buses/services)', async () => {
+  it('hides dealType and condition on unsupported verticals (buses/services)', async () => {
     await renderSheet('buses', EMPTY_SEARCH_FILTER_DRAFT)
     expect(screen.queryByText('نوع الإعلان')).toBeNull()
     expect(screen.queryByText('شبه جديد')).toBeNull()

@@ -182,14 +182,14 @@ describe('F1a: car rows are mapped with mapListingToCard', () => {
   })
 
   it('useCarListings returns mapped cards that keep the row as raw', async () => {
-    const { result } = await renderHook(() => useCarListings({ listingType: 'RENTAL', limit: 10 }), { wrapper })
+    const { result } = await renderHook(() => useCarListings({ dealType: 'RENTAL', limit: 10 }), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data).toEqual(expected)
     expect(result.current.data?.[0]?.raw).toBe(apiRows[0])
   })
 
   it('useInfiniteCarListings returns mapped cards that keep the row as raw', async () => {
-    const { result } = await renderHook(() => useInfiniteCarListings({ listingType: 'SALE' }), { wrapper })
+    const { result } = await renderHook(() => useInfiniteCarListings({ dealType: 'SALE' }), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data?.pages[0]?.items).toEqual(expected)
     expect(result.current.data?.pages[0]?.items[1]?.raw).toBe(apiRows[1])

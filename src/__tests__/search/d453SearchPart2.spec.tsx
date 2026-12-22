@@ -341,7 +341,7 @@ function renderDispatcher(item: unknown) {
     expect(k1).not.toBe(k2)
   })
 
-  it('new filters: route params and active chips include listingType, wilayaId, and LIKE_NEW', () => {
+  it('new filters: route params and active chips include dealType, wilayaId, and LIKE_NEW', () => {
     const routeParams = buildSearchFilterRouteParams(
       { minPrice: '100', maxPrice: '500', condition: 'LIKE_NEW', dealType: 'RENTAL', governorateId: '1', wilayaId: '101' },
       { category: 'cars', q: 'كامري' }

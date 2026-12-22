@@ -1,5 +1,6 @@
 import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
+import type { ServicesQuery } from '../types/contracts/servicesQuery'
 import { Service } from '../types/listing.types'
 import type { ServiceBackendPayload } from '../utils/services/serviceWizardSubmitHelpers'
 import type { ServiceDetailResponse } from '../types/serviceDetailResponse.types'
@@ -7,7 +8,7 @@ import { PaginatedResponse } from '../types/api.types'
 import { PaginationMeta } from '../types/my-listings.types'
 
 export const servicesApi = {
-  getAll:  (params?: Record<string, unknown>) =>
+  getAll:  (params?: ServicesQuery) =>
              apiClient.get<PaginatedResponse<Service>>('/services', { params }),
   getById: (id: string, config?: AxiosRequestConfig) =>
              apiClient.get<ServiceDetailResponse>(`/services/${id}`, config),

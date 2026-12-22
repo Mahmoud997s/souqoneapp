@@ -38,7 +38,7 @@ describe('findNewestPublicProfileChatTarget', () => {
     const pending = findNewestPublicProfileChatTarget('seller-1')
     expect(apis.every((api) => jest.mocked(api.getAll).mock.calls.length === 1)).toBe(true)
 
-    const requests: { vertical: PublicProfileQueryVertical; params: Record<string, unknown> }[] = [
+    const requests: { vertical: PublicProfileQueryVertical; params: object }[] = [
       { vertical: 'car', params: jest.mocked(listingsApi.getAll).mock.calls[0][0] ?? {} },
       { vertical: 'bus', params: jest.mocked(busesApi.getAll).mock.calls[0][0] ?? {} },
       { vertical: 'equipment', params: jest.mocked(equipmentApi.getAll).mock.calls[0][0] ?? {} },

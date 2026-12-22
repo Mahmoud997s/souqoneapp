@@ -229,7 +229,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     const carView = await render(
       <CarStep5Review
         formData={{
-          listingType: 'SALE',
+          dealType: 'SALE',
           title: 'كامري',
           description: 'وصف',
           brandName: 'Toyota',

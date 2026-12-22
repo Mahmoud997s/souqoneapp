@@ -95,9 +95,7 @@ export function buildServicesQueryParams(
   debouncedSearch = '',
   limit = 30
 ): ServicesQuery {
-  const params: Record<string, unknown> = {
-    limit,
-  };
+  const params: ServicesQuery = { limit };
 
   if (debouncedSearch.trim()) {
     params.search = debouncedSearch.trim();
@@ -118,5 +116,5 @@ export function buildServicesQueryParams(
     if (filters.radiusKm) params.radiusKm = filters.radiusKm;
   }
 
-  return params as ServicesQuery;
+  return params;
 }

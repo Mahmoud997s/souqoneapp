@@ -27,11 +27,9 @@ export interface CarsQuery {
   sortBy?: string;
   sortOrder?: string;
   sellerId?: string;
-  isPremium?: boolean;
-  [key: string]: unknown;
 }
 
-export const CARS_QUERY_ALLOWED_KEYS: readonly string[] = [
+export const CARS_QUERY_ALLOWED_KEYS = [
   'limit',
   'page',
   'search',
@@ -56,5 +54,4 @@ export const CARS_QUERY_ALLOWED_KEYS: readonly string[] = [
   'sortBy',
   'sortOrder',
   'sellerId',
-  'isPremium',
-] as const;
+] as const satisfies readonly (keyof CarsQuery)[];

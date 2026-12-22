@@ -171,7 +171,7 @@ function makePartPayload(overrides: Record<string, unknown> = {}) {
   }
 }
 
-describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
+describe('P1-06 Spare Parts Edit Mode dealType Prefill', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     usePartWizardStore.getState().reset()
@@ -266,7 +266,7 @@ describe('P1-06 Spare Parts Edit Mode listingType Prefill', () => {
     })
   })
 
-  it('PartDetailScreen passes listingType into setEditMode when owner taps edit for WANTED and omitted values', async () => {
+  it('PartDetailScreen passes dealType into setEditMode when owner taps edit for WANTED and omitted values', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({ id: 'part-detail-1' })
 
     const wantedPart = makePartPayload({

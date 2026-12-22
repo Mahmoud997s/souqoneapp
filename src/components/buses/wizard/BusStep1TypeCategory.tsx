@@ -8,7 +8,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { BUS_DEAL_TYPES } from '../../../constants/buses'
-import { BUS_CONTRACT_LABEL } from '../../../constants/options/dealType'
+import { BUS_CONTRACT_LABELS } from '../../../constants/options/dealType'
 import { createShadow } from '../../../constants/shadows'
 
 export interface BusStep1Props {
@@ -111,7 +111,7 @@ export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Pr
         {data.dealType === 'SALE' ? (
           <View style={s.contractSwitchRow}>
             <View style={{ flex: 1 }}>
-              <Text style={s.introTitle}>{BUS_CONTRACT_LABEL}</Text>
+              <Text style={s.introTitle}>{BUS_CONTRACT_LABELS.WITH_CONTRACT}</Text>
               <Text style={s.introSub}>بيع حافلة سارية بعقد تشغيل</Text>
             </View>
             <Switch

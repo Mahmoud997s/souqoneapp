@@ -85,7 +85,7 @@ function makeItem(params: {
   const rawObj = params.raw ?? {
     id: params.id,
     title: 'تويوتا كامري 2024',
-    listingType: 'SALE',
+    dealType: 'SALE',
     status: params.rawStatus,
     price: 5000,
     images: [],

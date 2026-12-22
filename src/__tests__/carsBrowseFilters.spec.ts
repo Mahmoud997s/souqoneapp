@@ -7,6 +7,7 @@ import {
   applyCarsQuickFilter,
   buildCarsQueryParams,
   countCarsActiveFilters,
+  type CarsFilterState,
 } from '../utils/browse-filters/carsBrowseFilters';
 import { CARS_QUERY_ALLOWED_KEYS } from '../types/contracts/carsQuery';
 import { BODY_TYPES as ALL_CAR_BODY_TYPES, BROWSE_BODY_TYPES } from '../constants/cars';
@@ -22,13 +23,13 @@ describe('Cars Browse Filter Logic & Contract', () => {
     expect(filters.condition).toBeUndefined();
   });
 
-  it('maps "used" type strictly to condition=USED without forcing listingType=SALE', () => {
+  it('maps "used" type strictly to condition=USED without forcing dealType=SALE', () => {
     const filters = parseCarsFiltersFromParams({ type: 'used' });
     expect(filters).toEqual({ condition: 'USED' });
     expect(filters.dealType).toBeUndefined();
   });
 
-  it('maps "new" type strictly to condition=NEW without forcing listingType=SALE', () => {
+  it('maps "new" type strictly to condition=NEW without forcing dealType=SALE', () => {
     const filters = parseCarsFiltersFromParams({ type: 'new' });
     expect(filters).toEqual({ condition: 'NEW' });
     expect(filters.dealType).toBeUndefined();
@@ -55,12 +56,10 @@ describe('Cars Browse Filter Logic & Contract', () => {
       condition: ['  ', 'USED', 'NEW'],
       make: ['', 'Toyota', 'Honda'],
       brandId: ['', 'b-1', 'b-2'],
-      featured: ['true', 'false'],
     });
     expect(filters.condition).toBe('USED');
     expect(filters.make).toBe('Toyota');
     expect(filters.makeId).toBe('b-1');
-    expect(filters.isPremium).toBe(true);
   });
 
   it('merges incoming route params without blowing away existing filter state (G-07)', () => {
@@ -165,7 +164,77 @@ describe('Cars Browse Filter Logic & Contract', () => {
     });
   });
 
+  it('ignores the featured and isPremium route params, which the cars API rejects', () => {
+    expect(parseCarsFiltersFromParams({ featured: 'true', isPremium: 'true' })).toStrictEqual({});
+  });
+
   describe('CarsQuery Contract Allow-list', () => {
+    it.each([
+      ['no filters', {}, { limit: 30 }],
+      ['empty strings', { make: '', model: '', yearMin: '', condition: '', bodyType: '' }, { limit: 30 }],
+      ['one unparseable bound', { priceMin: '5000', priceMax: 'abc' }, { limit: 30, priceMin: 5000 }],
+      ['a zero wilaya', { governorateId: 1, wilayaId: 0 }, { limit: 30, governorateId: 1 }],
+      ['the used condition', { condition: 'USED' }, { limit: 30, conditions: 'USED,LIKE_NEW,GOOD,FAIR,POOR' }],
+      ['a sort only', { sortBy: 'price' }, { limit: 30, sortBy: 'price' }],
+    ])('adds no key for unset filters: %s', (_case, filters, expected) => {
+      expect(buildCarsQueryParams(filters)).toStrictEqual(expected);
+    });
+
+    it('sends every API filter and nothing else when every FilterState key is set', () => {
+      const everyKey: Required<CarsFilterState> = {
+        dealType: 'SALE',
+        sortBy: 'price',
+        sortOrder: 'asc',
+        priceMin: '5000',
+        priceMax: '15000',
+        yearMin: '2020',
+        yearMax: '2024',
+        mileageMin: '1000',
+        mileageMax: '50000',
+        makeId: 'make-id',
+        make: 'Toyota',
+        modelId: 'model-id',
+        model: 'Camry',
+        trim: 'GLX',
+        governorate: 'مسقط',
+        city: 'السيب',
+        governorateId: 1,
+        wilayaId: 10,
+        transmission: 'MANUAL',
+        condition: 'NEW',
+        bodyType: 'SEDAN',
+        fuelType: 'PETROL',
+        priceId: 'price-preset',
+      };
+
+      const query = buildCarsQueryParams(everyKey, 'كامري');
+
+      const allowed = new Set<string>(CARS_QUERY_ALLOWED_KEYS);
+      expect(Object.keys(query).filter((key) => !allowed.has(key))).toEqual([]);
+      expect(query).toStrictEqual({
+        limit: 30,
+        search: 'كامري',
+        make: 'Toyota',
+        model: 'Camry',
+        trim: 'GLX',
+        yearMin: 2020,
+        yearMax: 2024,
+        priceMin: 5000,
+        priceMax: 15000,
+        mileageMin: 1000,
+        mileageMax: 50000,
+        fuelType: 'PETROL',
+        transmission: 'MANUAL',
+        condition: 'NEW',
+        bodyType: 'SEDAN',
+        governorateId: 1,
+        wilayaId: 10,
+        dealType: 'SALE',
+        sortBy: 'price',
+        sortOrder: 'asc',
+      });
+    });
+
     it('emits ONLY keys present in the CarsQuery allow-list', () => {
       const complexFilters = {
         make: 'Toyota',

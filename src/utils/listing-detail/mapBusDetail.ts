@@ -8,7 +8,7 @@ import {
   BUS_TRANSMISSIONS,
   BUS_TYPES,
 } from '../../constants/buses'
-import { BUS_SALE_WITH_CONTRACT_LABEL, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
+import { BUS_CONTRACT_LABELS, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import {
   GalleryImage,
   PriceView,
@@ -134,7 +134,7 @@ function mapPrice(raw: BusDetailApi): PriceView {
       fullPriceLabel = monthlyRate.label
     }
   } else if (raw.dealType === 'SALE' && raw.hasContract) {
-    caption = BUS_SALE_WITH_CONTRACT_LABEL
+    caption = BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT
   }
 
   if (amount <= 0) {
@@ -229,7 +229,7 @@ export function mapBusDetail(
   const busTypeLabel = translateFromConstants(BUS_TYPES, api.busType) ?? api.busType
   const dealTypeLabel =
     api.dealType === 'SALE' && api.hasContract
-      ? BUS_SALE_WITH_CONTRACT_LABEL
+      ? BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT
       : translateFromConstants(BUS_DEAL_TYPES, api.dealType)
   const contractTypeLabel = translateFromConstants(BUS_CONTRACT_TYPES, api.contractType)
 

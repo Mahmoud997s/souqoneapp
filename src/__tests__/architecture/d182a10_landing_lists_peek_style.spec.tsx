@@ -42,7 +42,7 @@ const sampleCar: Listing = {
   description: 'بحالة الوكالة',
   price: 24500,
   currency: 'OMR',
-  listingType: 'SALE',
+  dealType: 'SALE',
   condition: 'NEW',
   status: 'ACTIVE',
   images: ['https://example.com/car1.jpg'],

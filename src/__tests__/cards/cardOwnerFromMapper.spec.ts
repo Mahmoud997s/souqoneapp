@@ -41,7 +41,7 @@ const OWNER_SHAPES: Row[] = [
   { isOwn: true, user: { id: 'u2' } },
 ]
 
-const LISTING_TYPES: Row[] = [{}, { listingType: 'SALE' }, { listingType: 'RENTAL' }, { type: 'sale' }]
+const LISTING_TYPES: Row[] = [{}, { dealType: 'SALE' }, { dealType: 'RENTAL' }, { type: 'sale' }]
 
 function rows(): Row[] {
   return OWNER_SHAPES.flatMap((owner) => LISTING_TYPES.map((type) => ({ id: 'x', title: 't', ...type, ...owner })))

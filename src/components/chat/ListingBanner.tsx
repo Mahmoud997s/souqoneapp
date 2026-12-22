@@ -8,7 +8,7 @@ import {
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
-import { BUS_CONTRACT_LABEL, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
+import { BUS_CONTRACT_LABELS, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import { Colors } from '../../constants/colors'
 import { getSectionConditionLabel } from '../../constants/conditions'
 import { formatListingPrice } from '../../utils/listingPrice'
@@ -174,7 +174,7 @@ export const ListingBanner: React.FC<ListingBannerProps> = ({
   const basePill = pillKey ? PILL_STYLES[pillKey] : undefined
   const pill =
     basePill && pillKey === 'SALE' && listing.hasContract
-      ? { ...basePill, label: BUS_CONTRACT_LABEL }
+      ? { ...basePill, label: BUS_CONTRACT_LABELS.WITH_CONTRACT }
       : basePill
 
   const metaParts: string[] = []

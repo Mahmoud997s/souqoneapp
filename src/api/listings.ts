@@ -1,12 +1,13 @@
 import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
+import type { CarsQuery } from '../types/contracts/carsQuery'
 import { Listing } from '../types/listing.types'
 import type { CarBackendPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { PaginatedResponse } from '../types/api.types'
 import { PaginationMeta } from '../types/my-listings.types'
 
 export const listingsApi = {
-  getAll:    (params?: Record<string, unknown>) =>
+  getAll:    (params?: CarsQuery) =>
                apiClient.get<PaginatedResponse<Listing>>('/listings', { params }),
   getById:   (id: string, config?: AxiosRequestConfig) =>
                apiClient.get<Listing>(`/listings/${id}`, config),
