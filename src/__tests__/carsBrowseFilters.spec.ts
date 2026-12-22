@@ -169,6 +169,17 @@ describe('Cars Browse Filter Logic & Contract', () => {
   });
 
   describe('CarsQuery Contract Allow-list', () => {
+    it.each([
+      ['no filters', {}, { limit: 30 }],
+      ['empty strings', { make: '', model: '', yearMin: '', condition: '', bodyType: '' }, { limit: 30 }],
+      ['one unparseable bound', { priceMin: '5000', priceMax: 'abc' }, { limit: 30, priceMin: 5000 }],
+      ['a zero wilaya', { governorateId: 1, wilayaId: 0 }, { limit: 30, governorateId: 1 }],
+      ['the used condition', { condition: 'USED' }, { limit: 30, conditions: 'USED,LIKE_NEW,GOOD,FAIR,POOR' }],
+      ['a sort only', { sortBy: 'price' }, { limit: 30, sortBy: 'price' }],
+    ])('adds no key for unset filters: %s', (_case, filters, expected) => {
+      expect(buildCarsQueryParams(filters)).toStrictEqual(expected);
+    });
+
     it('sends every API filter and nothing else when every FilterState key is set', () => {
       const everyKey: Required<CarsFilterState> = {
         dealType: 'SALE',
@@ -193,7 +204,6 @@ describe('Cars Browse Filter Logic & Contract', () => {
         condition: 'NEW',
         bodyType: 'SEDAN',
         fuelType: 'PETROL',
-        isPremium: true,
         priceId: 'price-preset',
       };
 

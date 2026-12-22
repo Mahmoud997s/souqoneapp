@@ -21,7 +21,6 @@ export interface FilterState {
   condition?: string;
   bodyType?: string;
   fuelType?: string;
-  isPremium?: boolean;
 }
 
 export interface PartsFilterState {

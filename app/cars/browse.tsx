@@ -70,7 +70,7 @@ import { Spacing } from '../../src/constants/spacing';
 
 // Pure Filter Helpers & Contract
 import {
-  CarsFilterState as FilterState,
+  type CarsFilterState,
   decodeSearchParam,
   parseCarsFiltersFromParams,
   mergeCarsRouteParams,
@@ -99,7 +99,7 @@ export default function CarsBrowseScreen() {
   const [searchQuery, setSearchQuery] = useState(() => decodeSearchParam(searchParams.search));
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
 
-  const [filters, setFilters] = useState<FilterState>(() => parseCarsFiltersFromParams(searchParams));
+  const [filters, setFilters] = useState<CarsFilterState>(() => parseCarsFiltersFromParams(searchParams));
 
   // G-05: Single state owner - derive selectedBrandId and selectedBrandName from filters
   const selectedBrandId = filters.makeId;
@@ -170,10 +170,10 @@ export default function CarsBrowseScreen() {
 
     if (qf.id === 'make') {
       isActive = !!filters.make;
-      if (isActive) displayLabel = filters.make as string;
+      if (filters.make) displayLabel = filters.make;
     } else if (qf.id === 'city') {
       isActive = !!filters.city;
-      if (isActive) displayLabel = filters.city as string;
+      if (filters.city) displayLabel = filters.city;
     } else if (qf.id === 'year') {
       isActive = !!filters.yearMin || !!filters.yearMax;
       if (isActive) displayLabel = filters.yearMin ? String(filters.yearMin) : 'سنة الصنع';
@@ -186,12 +186,11 @@ export default function CarsBrowseScreen() {
         displayLabel = preset?.label || formatPriceRangeChipLabel(filters.priceMin, filters.priceMax, 'السعر', 'ر.ع');
       }
     } else if (qf.id === 'type') {
-      isActive = !!filters.bodyType;
-      if (isActive) {
-        const foundType = BROWSE_BODY_TYPES.find(
-          (t) => t.value === (typeof filters.bodyType === 'string' ? filters.bodyType.toUpperCase() : filters.bodyType)
-        );
-        displayLabel = foundType ? foundType.label : (filters.bodyType as string);
+      const { bodyType } = filters;
+      isActive = !!bodyType;
+      if (bodyType) {
+        const foundType = BROWSE_BODY_TYPES.find((t) => t.value === bodyType.toUpperCase());
+        displayLabel = foundType ? foundType.label : bodyType;
       }
     } else if (qf.id === 'sort') {
       isActive = !!filters.sortBy;
@@ -224,7 +223,7 @@ export default function CarsBrowseScreen() {
     setFilters(prev => applyCarsQuickFilter(prev, type, valueId, valueName, min, max, extraId));
   }, []);
 
-  const handleApplyFilters = useCallback((appliedFilters: FilterState) => {
+  const handleApplyFilters = useCallback((appliedFilters: CarsFilterState) => {
     setFilters(appliedFilters);
   }, []);
 
@@ -268,7 +267,7 @@ export default function CarsBrowseScreen() {
     [getItemPressHandler]
   );
 
-  const selectedPriceId = (filters as FilterState & { priceId?: string }).priceId;
+  const selectedPriceId = filters.priceId;
 
   const listHeaderComponent = useMemo(
     () => (
