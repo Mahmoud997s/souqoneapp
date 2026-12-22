@@ -14,6 +14,30 @@ import {
 
 import { extractModerationHiddenInfo } from './moderationErrors'
 
+/**
+ * The item built for each server row. A row object the query cache keeps between merges (an
+ * unchanged page, or the other rows of a list where one row changed) gets the same item back,
+ * so a memoized card only draws again when its own row changed.
+ */
+const ITEM_BY_ROW = new WeakMap<object, MyListingItem>()
+
+function itemForRow(row: object, build: () => MyListingItem): MyListingItem {
+  const cached = ITEM_BY_ROW.get(row)
+  if (cached) return cached
+  const item = build()
+  ITEM_BY_ROW.set(row, item)
+  return item
+}
+
+/**
+ * The listing's optimistic-lock version as the server sent it: a whole number from 1 up, or
+ * undefined when the row has none, so no status change is sent with a made-up version.
+ */
+export function readListingVersion(row: { version?: unknown }): number | undefined {
+  const { version } = row
+  return typeof version === 'number' && Number.isInteger(version) && version >= 1 ? version : undefined
+}
+
 export interface RawEntitiesBundle {
   cars?: any
   buses?: any
@@ -90,7 +114,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     if (!car || !car.id) continue
     const rawStatus = car.status || 'ACTIVE'
     const mod = extractModerationHiddenInfo(car)
-    results.push({
+    results.push(itemForRow(car, () => ({
       id: car.id,
       entityType: 'car',
       normalizedStatus: normalizeEntityStatus('car', rawStatus),
@@ -100,10 +124,10 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       updatedAt: car.updatedAt || car.createdAt || '',
       raw: car,
       mapped: mapListingToCard(car),
-      version: car.version || 1,
+      version: readListingVersion(car),
       hiddenByModeration: mod.hiddenByModeration,
       moderationReason: mod.moderationReason,
-    })
+    })))
   }
 
   // 2. Buses
@@ -112,7 +136,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     if (!bus || !bus.id) continue
     const rawStatus = bus.status || 'ACTIVE'
     const mod = extractModerationHiddenInfo(bus)
-    results.push({
+    results.push(itemForRow(bus, () => ({
       id: bus.id,
       entityType: 'bus',
       normalizedStatus: normalizeEntityStatus('bus', rawStatus),
@@ -122,10 +146,10 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       updatedAt: bus.updatedAt || bus.createdAt || '',
       raw: bus,
       mapped: mapBusToCard(bus),
-      version: bus.version || 1,
+      version: readListingVersion(bus),
       hiddenByModeration: mod.hiddenByModeration,
       moderationReason: mod.moderationReason,
-    })
+    })))
   }
 
   // 3. Services
@@ -134,7 +158,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     if (!s || !s.id) continue
     const rawStatus = s.status || 'ACTIVE'
     const mod = extractModerationHiddenInfo(s)
-    results.push({
+    results.push(itemForRow(s, () => ({
       id: s.id,
       entityType: 'service',
       normalizedStatus: normalizeEntityStatus('service', rawStatus),
@@ -144,9 +168,10 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       updatedAt: s.updatedAt || s.createdAt || '',
       raw: s,
       mapped: mapServiceToCard(s),
+      version: readListingVersion(s),
       hiddenByModeration: mod.hiddenByModeration,
       moderationReason: mod.moderationReason,
-    })
+    })))
   }
 
   // 5. Equipment
@@ -155,7 +180,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     if (!eq || !eq.id) continue
     const rawStatus = eq.status || 'ACTIVE'
     const mod = extractModerationHiddenInfo(eq)
-    results.push({
+    results.push(itemForRow(eq, () => ({
       id: eq.id,
       entityType: 'equipment',
       normalizedStatus: normalizeEntityStatus('equipment', rawStatus),
@@ -165,10 +190,10 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       updatedAt: eq.updatedAt || eq.createdAt || '',
       raw: eq,
       mapped: mapEquipmentToCard(eq),
-      version: eq.version || 1,
+      version: readListingVersion(eq),
       hiddenByModeration: mod.hiddenByModeration,
       moderationReason: mod.moderationReason,
-    })
+    })))
   }
 
   // 6. Operators
@@ -186,7 +211,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       pendingDeletionRequest = op.deletionRequests.find((req: any) => req.status === 'PENDING')
     }
 
-    results.push({
+    results.push(itemForRow(op, () => ({
       id: op.id,
       entityType: 'operator',
       normalizedStatus: normalizeEntityStatus('operator', rawStatus),
@@ -199,7 +224,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       pendingDeletionRequest,
       hiddenByModeration: mod.hiddenByModeration,
       moderationReason: mod.moderationReason,
-    })
+    })))
   }
 
   // 7. Parts
@@ -208,7 +233,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     if (!part || !part.id) continue
     const rawStatus = part.status || 'ACTIVE'
     const mod = extractModerationHiddenInfo(part)
-    results.push({
+    results.push(itemForRow(part, () => ({
       id: part.id,
       entityType: 'part',
       normalizedStatus: normalizeEntityStatus('part', rawStatus),
@@ -218,9 +243,10 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       updatedAt: part.updatedAt || part.createdAt || '',
       raw: part,
       mapped: mapPartToCard(part),
+      version: readListingVersion(part),
       hiddenByModeration: mod.hiddenByModeration,
       moderationReason: mod.moderationReason,
-    })
+    })))
   }
 
   // Sort globally by updatedAt descending (latest first)

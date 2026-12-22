@@ -120,6 +120,30 @@ describe('useMyListingsScreen — parts, services and operators (TASK 4b)', () =
     expect(mockRefetch).toHaveBeenCalled()
   })
 
+  it('a part row without a server version is reloaded instead of sending a guessed version', async () => {
+    const result = await renderScreen()
+    result.current.handleStatusChange({ ...makeItem('part', 'ACTIVE', { dealType: 'SALE' }), version: undefined })
+
+    expect(toastService.showActionSheet).not.toHaveBeenCalled()
+    expect(toastService.show).toHaveBeenCalledWith({ kind: 'error', title: 'تعذّر تنفيذ الإجراء. حاول مرة أخرى.' })
+    expect(mockRefetch).toHaveBeenCalled()
+    expect(partsApi.markSold).not.toHaveBeenCalled()
+    expect(partsApi.archive).not.toHaveBeenCalled()
+  })
+
+  it('gives the owner cards the same handlers on every render, so an unchanged card is not drawn again', async () => {
+    const { result, rerender } = await renderHook(() => useMyListingsScreen(), { wrapper })
+    const first = result.current
+    await rerender({})
+
+    expect(result.current.handleStatusChange).toBe(first.handleStatusChange)
+    expect(result.current.handleEdit).toBe(first.handleEdit)
+    expect(result.current.handleView).toBe(first.handleView)
+    expect(result.current.handleDelete).toBe(first.handleDelete)
+    expect(result.current.isEditSupported).toBe(first.isEditSupported)
+    expect(result.current.getBusyAction).toBe(first.getBusyAction)
+  })
+
   it('switches an operator off right away, without a confirmation step', async () => {
     const result = await renderScreen()
     result.current.handleStatusChange(makeItem('operator', 'ACTIVE', { isAvailableForWork: true }))

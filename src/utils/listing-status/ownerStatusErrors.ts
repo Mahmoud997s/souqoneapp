@@ -49,7 +49,7 @@ const OWNER_STATUS_ERROR_MESSAGES: Record<Exclude<OwnerStatusErrorKind, 'rateLim
   accountSuspended: 'حسابك موقوف مؤقتاً ولا يمكنك تنفيذ هذا الإجراء.',
 }
 
-const OWNER_STATUS_FALLBACK_MESSAGE = 'تعذّر تنفيذ الإجراء. حاول مرة أخرى.'
+export const OWNER_STATUS_FALLBACK_MESSAGE = 'تعذّر تنفيذ الإجراء. حاول مرة أخرى.'
 
 /** The Arabic toast text for a failed owner status change. */
 export function getOwnerStatusErrorMessage(err: unknown): string {

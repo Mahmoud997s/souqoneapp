@@ -18,7 +18,11 @@ import {
   sendOwnerStatusCommand,
   type OwnerStatusSection,
 } from '../utils/listing-status/ownerStatusCommands'
-import { getOwnerStatusErrorMessage, showOwnerStatusError } from '../utils/listing-status/ownerStatusErrors'
+import {
+  getOwnerStatusErrorMessage,
+  OWNER_STATUS_FALLBACK_MESSAGE,
+  showOwnerStatusError,
+} from '../utils/listing-status/ownerStatusErrors'
 import { setOperatorAvailability } from '../utils/listing-detail/operatorAvailability'
 import { readObjectField } from '../utils/readObjectField'
 import {
@@ -28,6 +32,24 @@ import {
 } from '../constants/operators'
 
 const STATUS_OPTION_CONFIRM_DELAY_MS = 400
+
+function isMyListingEditSupported(entityType: MyListingEntityType): boolean {
+  return (
+    entityType === 'car' ||
+    entityType === 'bus' ||
+    entityType === 'equipment' ||
+    entityType === 'part' ||
+    entityType === 'service'
+  )
+}
+
+function showStatusSheet(options: ActionSheetOption[]): void {
+  if (options.length === 0) {
+    toastService.show({ kind: 'warning', title: 'لا يوجد إجراءات متاحة لهذه الحالة' })
+    return
+  }
+  toastService.showActionSheet({ title: 'تغيير الحالة', options })
+}
 
 export function useMyListingsScreen() {
   const { openListing, editListing } = useListingNavigation()
@@ -143,10 +165,10 @@ export function useMyListingsScreen() {
     })
   }, [items, activeCategory, activeSubFilter])
 
-  const handleSelectCategory = (categoryId: string) => {
+  const handleSelectCategory = useCallback((categoryId: string) => {
     setActiveCategory(categoryId)
     setActiveSubFilter('all') // reset sub-filter on category tab switch
-  }
+  }, [])
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true)
@@ -163,34 +185,30 @@ export function useMyListingsScreen() {
     handleCancelDeletionRequest,
   } = useMyListingOwnerActions()
 
-  const isEditSupported = (entityType: MyListingEntityType): boolean => {
-    return (
-      entityType === 'car' ||
-      entityType === 'bus' ||
-      entityType === 'equipment' ||
-      entityType === 'part' ||
-      entityType === 'service'
-    )
-  }
+  const handleEdit = useCallback(
+    (item: MyListingItem) => {
+      if (
+        (item.entityType === 'car' || item.entityType === 'bus' || item.entityType === 'part') &&
+        (item.rawStatus === 'SOLD' || item.rawStatus === 'SUSPENDED')
+      ) {
+        toastService.show({
+          kind: 'warning',
+          title: 'لا يمكن تعديل الإعلان إذا كان مباعاً أو موقوفاً',
+        })
+        return
+      }
 
-  const handleEdit = (item: MyListingItem) => {
-    if (
-      (item.entityType === 'car' || item.entityType === 'bus' || item.entityType === 'part') &&
-      (item.rawStatus === 'SOLD' || item.rawStatus === 'SUSPENDED')
-    ) {
-      toastService.show({
-        kind: 'warning',
-        title: 'لا يمكن تعديل الإعلان إذا كان مباعاً أو موقوفاً',
-      })
-      return
-    }
+      void editListing(item.entityType, item.id)
+    },
+    [editListing]
+  )
 
-    void editListing(item.entityType, item.id)
-  }
-
-  const handleView = (item: MyListingItem) => {
-    openListing(item.entityType, item.id)
-  }
+  const handleView = useCallback(
+    (item: MyListingItem) => {
+      openListing(item.entityType, item.id)
+    },
+    [openListing]
+  )
 
   const categoryCounts = useMemo<Record<string, number>>(() => {
     const counts: Record<string, number> = {
@@ -217,115 +235,124 @@ export function useMyListingsScreen() {
     })).filter((section) => section.items.length > 0)
   }, [activeCategory, filteredData])
 
-  const showStatusSheet = (options: ActionSheetOption[]) => {
-    if (options.length === 0) {
-      toastService.show({ kind: 'warning', title: 'لا يوجد إجراءات متاحة لهذه الحالة' })
-      return
-    }
-    toastService.showActionSheet({ title: 'تغيير الحالة', options })
-  }
-
-  const handleStatusChange = (item: MyListingItem) => {
-    if (item.entityType === 'operator') {
-      const isAvailableForWork = readObjectField(item.raw, 'isAvailableForWork')
-      if (typeof isAvailableForWork !== 'boolean') {
-        showStatusSheet([])
-        return
+  const switchOperatorAvailability = useCallback(
+    async (id: string, isAvailableForWork: boolean) => {
+      try {
+        await setOperatorAvailability(queryClient, id, isAvailableForWork)
+      } catch (err: unknown) {
+        toastService.show({ kind: 'error', title: getOwnerStatusErrorMessage(err) })
       }
-      showStatusSheet([
-        {
-          text: operatorAvailabilityLabel(!isAvailableForWork),
-          icon: isAvailableForWork ? 'pause-circle-outline' : 'checkmark-circle-outline',
-          onPress: () => {
-            void switchOperatorAvailability(item.id, !isAvailableForWork)
+    },
+    [queryClient]
+  )
+
+  const confirmStatusChange = useCallback(
+    (item: MyListingItem, section: OwnerStatusSection, version: number, action: OwnerAction) => {
+      if (!isMountedRef.current || isChangingStatus.current) return
+
+      if (action.id === 'restore' || action.id === 'submit') {
+        const user = useAuthStore.getState().user
+        if (!user?.phone) {
+          promptProfilePhoneRequired()
+          return
+        }
+      }
+
+      if (statusTimeoutRef.current) {
+        clearTimeout(statusTimeoutRef.current)
+      }
+
+      // Add a slight delay to allow the bottom sheet Modal to unmount
+      // before the confirm Modal attempts to mount (fixes iOS Modal collision)
+      statusTimeoutRef.current = setTimeout(() => {
+        statusTimeoutRef.current = null
+        if (!isMountedRef.current) return
+        toastService.confirm({
+          title: action.confirmTitle || 'تأكيد الإجراء',
+          message: action.confirmMessage || 'هل أنت متأكد من تغيير حالة الإعلان؟',
+          intent: action.tone === 'danger' ? 'danger' : 'primary',
+          confirmLabel: action.confirmLabel || 'تأكيد',
+          cancelLabel: 'إلغاء',
+          onConfirm: async () => {
+            if (isChangingStatus.current) return
+            isChangingStatus.current = true
+            try {
+              await sendOwnerStatusCommand(queryClient, {
+                section,
+                id: item.id,
+                version,
+                actionId: action.id,
+              })
+              await refetch()
+              toastService.show({
+                kind: 'success',
+                title: resolveOwnerActionSuccessToastTitle(action.id),
+              })
+            } catch (err: unknown) {
+              showOwnerStatusError(err, {
+                onAddImages: () => {
+                  void editListing(item.entityType, item.id, undefined, 'images')
+                },
+                onStaleVersion: () => {
+                  void handleRefresh()
+                },
+              })
+            } finally {
+              isChangingStatus.current = false
+            }
           },
-        },
-      ])
-      return
-    }
+        })
+      }, STATUS_OPTION_CONFIRM_DELAY_MS)
+    },
+    [queryClient, refetch, editListing, handleRefresh]
+  )
 
-    if (!isOwnerStatusSection(item.entityType)) return
-    const section = item.entityType
-    const statusActions = buildSectionOwnerActions(
-      section,
-      parseListingStatus(item.rawStatus),
-      readObjectField(item.raw, 'dealType'),
-    ).filter((action) => action.id !== 'edit' && action.id !== 'delete')
-
-    showStatusSheet(
-      statusActions.map((action) => ({
-        text: action.label,
-        icon: action.icon,
-        onPress: () => confirmStatusChange(item, section, action),
-      }))
-    )
-  }
-
-  const switchOperatorAvailability = async (id: string, isAvailableForWork: boolean) => {
-    try {
-      await setOperatorAvailability(queryClient, id, isAvailableForWork)
-    } catch (err: unknown) {
-      toastService.show({ kind: 'error', title: getOwnerStatusErrorMessage(err) })
-    }
-  }
-
-  const confirmStatusChange = (item: MyListingItem, section: OwnerStatusSection, action: OwnerAction) => {
-    if (!isMountedRef.current || isChangingStatus.current) return
-
-    if (action.id === 'restore' || action.id === 'submit') {
-      const user = useAuthStore.getState().user
-      if (!user?.phone) {
-        promptProfilePhoneRequired()
+  const handleStatusChange = useCallback(
+    (item: MyListingItem) => {
+      if (item.entityType === 'operator') {
+        const isAvailableForWork = readObjectField(item.raw, 'isAvailableForWork')
+        if (typeof isAvailableForWork !== 'boolean') {
+          showStatusSheet([])
+          return
+        }
+        showStatusSheet([
+          {
+            text: operatorAvailabilityLabel(!isAvailableForWork),
+            icon: isAvailableForWork ? 'pause-circle-outline' : 'checkmark-circle-outline',
+            onPress: () => {
+              void switchOperatorAvailability(item.id, !isAvailableForWork)
+            },
+          },
+        ])
         return
       }
-    }
 
-    if (statusTimeoutRef.current) {
-      clearTimeout(statusTimeoutRef.current)
-    }
+      if (!isOwnerStatusSection(item.entityType)) return
+      const section = item.entityType
+      // Every status change sends the row's version; a row without one is reloaded, never sent
+      // with a guessed version the server would refuse.
+      const { version } = item
+      if (version === undefined) {
+        toastService.show({ kind: 'error', title: OWNER_STATUS_FALLBACK_MESSAGE })
+        void handleRefresh()
+        return
+      }
+      const statusActions = buildSectionOwnerActions(
+        section,
+        parseListingStatus(item.rawStatus),
+        readObjectField(item.raw, 'dealType'),
+      ).filter((action) => action.id !== 'edit' && action.id !== 'delete')
 
-    // Add a slight delay to allow the bottom sheet Modal to unmount
-    // before the confirm Modal attempts to mount (fixes iOS Modal collision)
-    statusTimeoutRef.current = setTimeout(() => {
-      statusTimeoutRef.current = null
-      if (!isMountedRef.current) return
-      toastService.confirm({
-        title: action.confirmTitle || 'تأكيد الإجراء',
-        message: action.confirmMessage || 'هل أنت متأكد من تغيير حالة الإعلان؟',
-        intent: action.tone === 'danger' ? 'danger' : 'primary',
-        confirmLabel: action.confirmLabel || 'تأكيد',
-        cancelLabel: 'إلغاء',
-        onConfirm: async () => {
-          if (isChangingStatus.current) return
-          isChangingStatus.current = true
-          try {
-            await sendOwnerStatusCommand(queryClient, {
-              section,
-              id: item.id,
-              version: item.version || 1,
-              actionId: action.id,
-            })
-            await refetch()
-            toastService.show({
-              kind: 'success',
-              title: resolveOwnerActionSuccessToastTitle(action.id),
-            })
-          } catch (err: unknown) {
-            showOwnerStatusError(err, {
-              onAddImages: () => {
-                void editListing(item.entityType, item.id, undefined, 'images')
-              },
-              onStaleVersion: () => {
-                void handleRefresh()
-              },
-            })
-          } finally {
-            isChangingStatus.current = false
-          }
-        },
-      })
-    }, STATUS_OPTION_CONFIRM_DELAY_MS)
-  }
+      showStatusSheet(
+        statusActions.map((action) => ({
+          text: action.label,
+          icon: action.icon,
+          onPress: () => confirmStatusChange(item, section, version, action),
+        }))
+      )
+    },
+    [switchOperatorAvailability, confirmStatusChange, handleRefresh]
+  )
 
   return {
     activeCategory,
@@ -349,6 +376,6 @@ export function useMyListingsScreen() {
     handleStatusChange,
     handleCancelDeletionRequest,
     getBusyAction,
-    isEditSupported,
+    isEditSupported: isMyListingEditSupported,
   }
 }

@@ -26,7 +26,7 @@ export interface MyListingOwnerCardProps {
   compactBody?: boolean
 }
 
-export function MyListingOwnerCard({
+function MyListingOwnerCardComponent({
   item,
   onView,
   onEdit,
@@ -143,3 +143,9 @@ export function MyListingOwnerCard({
       return null
   }
 }
+
+/**
+ * One owner card in my listings. The merge hands back the same item while its server row is
+ * unchanged, and the screen's handlers are stable, so a card draws again only for its own row.
+ */
+export const MyListingOwnerCard = React.memo(MyListingOwnerCardComponent)
