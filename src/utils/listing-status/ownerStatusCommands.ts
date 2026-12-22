@@ -151,8 +151,10 @@ export function ownerListingDetailQueryPrefix(section: DetailOwnerSection, id: s
   }
 }
 
-function deleteRequest(section: DetailOwnerSection, id: string): Promise<unknown> {
+function deleteRequest(section: OwnerStatusSection, id: string): Promise<unknown> {
   switch (section) {
+    case 'car':
+      return listingsApi.remove(id)
     case 'bus':
       return busesApi.remove(id)
     case 'equipment':
@@ -167,7 +169,7 @@ function deleteRequest(section: DetailOwnerSection, id: string): Promise<unknown
 /** Deletes an owned listing, then drops its detail cache and refreshes the section's lists. */
 export async function deleteOwnedListing(
   queryClient: QueryClient,
-  section: DetailOwnerSection,
+  section: OwnerStatusSection,
   id: string,
 ): Promise<void> {
   await deleteRequest(section, id)

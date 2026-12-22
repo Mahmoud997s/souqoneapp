@@ -54,7 +54,6 @@ jest.mock('../../api/buses', () => ({
 jest.mock('../../api/equipment', () => ({
   equipmentApi: {
     update: jest.fn(),
-    delete: jest.fn(),
     remove: jest.fn(),
   },
 }))

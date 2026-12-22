@@ -7,7 +7,7 @@ import { toastService } from '../store/toastStore'
 import type { MyListingItem } from '../types/my-listings.types'
 
 jest.mock('../api/equipment', () => ({
-  equipmentApi: { deleteOperator: jest.fn(), cancelOperatorDeletionRequest: jest.fn(), delete: jest.fn() },
+  equipmentApi: { deleteOperator: jest.fn(), cancelOperatorDeletionRequest: jest.fn(), remove: jest.fn() },
 }))
 jest.mock('../store/toastStore', () => ({
   toastService: { confirm: jest.fn(), show: jest.fn() },
@@ -31,6 +31,7 @@ describe('my listings: deleting an operator asks the admins (TASK 4b)', () => {
     queryClient = new QueryClient()
     queryClient.setQueryData(['my-operators'], [{ id: 'op-5' }])
   })
+  afterEach(() => queryClient.clear())
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -47,7 +48,7 @@ describe('my listings: deleting an operator asks the admins (TASK 4b)', () => {
     })
 
     expect(equipmentApi.deleteOperator).toHaveBeenCalledWith('op-5')
-    expect(equipmentApi.delete).not.toHaveBeenCalled()
+    expect(equipmentApi.remove).not.toHaveBeenCalled()
     expect(queryClient.getQueryData(['my-operators'])).toEqual([{ id: 'op-5' }])
     expect(toastService.show).toHaveBeenCalledWith({ kind: 'success', title: 'تم إرسال طلب الحذف' })
   })
