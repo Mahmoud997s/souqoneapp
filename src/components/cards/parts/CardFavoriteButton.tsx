@@ -4,10 +4,10 @@ import { Ionicons } from '@expo/vector-icons'
 import Animated from 'react-native-reanimated'
 import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
-import { createShadow } from '../../../constants/shadows'
 import { useFavoriteToggle } from '../../../features/favorites/useFavoriteToggle'
 import { cardFavoriteLabel } from '../../../utils/cardAccessibility'
 import { useHeartPulse } from '../../ui/motion/useHeartPulse'
+import { PHOTO_BUTTON_HIT_SLOP, photoButton } from './photoButton'
 
 interface CardFavoriteButtonProps {
   entityType: string
@@ -50,18 +50,6 @@ export function CardFavoriteButton({ entityType, id, title, isFavorite: listed, 
 }
 
 const s = StyleSheet.create({
-  onPhoto: {
-    position: 'absolute',
-    top: 12,
-    end: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.white,
-    ...createShadow({ color: Colors.shadowBlack, offsetY: 1, opacity: 0.05, radius: 1, elevation: 1 }),
-  },
   onSmallPhoto: {
     top: 8,
     end: 8,
@@ -90,9 +78,9 @@ const s = StyleSheet.create({
 
 /** Each is pressed 44 wide or more, however small it is drawn. */
 const LOOKS = {
-  photo: { button: s.onPhoto, iconSize: 20, emptyColor: Colors.cardBody, hitSlop: 4 },
-  rowPhoto: { button: [s.onPhoto, s.onRowPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
-  featuredPhoto: { button: [s.onPhoto, s.onFeaturedPhoto], iconSize: 20, emptyColor: Colors.cardBody, hitSlop: 4 },
-  smallPhoto: { button: [s.onPhoto, s.onSmallPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
+  photo: { button: photoButton.circle, iconSize: 20, emptyColor: Colors.cardBody, hitSlop: PHOTO_BUTTON_HIT_SLOP },
+  rowPhoto: { button: [photoButton.circle, s.onRowPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
+  featuredPhoto: { button: [photoButton.circle, s.onFeaturedPhoto], iconSize: 20, emptyColor: Colors.cardBody, hitSlop: 4 },
+  smallPhoto: { button: [photoButton.circle, s.onSmallPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
   row: { button: s.inRow, iconSize: 16, emptyColor: Colors.primaryStrong, hitSlop: 9 },
 } as const

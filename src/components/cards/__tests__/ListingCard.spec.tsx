@@ -103,8 +103,8 @@ describe('ListingCard', () => {
 
     expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual([
       'تويوتا كامري، 8,500 ر.ع، قابل للتفاوض، مسقط، السيب',
-      'مشاركة الإعلان',
       'محادثة',
+      'مشاركة الإعلان',
       'إضافة إلى المفضلة',
     ])
   })
@@ -134,6 +134,17 @@ describe('ListingCard', () => {
       'تويوتا كامري، 8,500 ر.ع، قابل للتفاوض، مسقط، السيب',
       'إضافة إلى المفضلة',
     ])
+  })
+
+  it('large: share stands beside the heart, and neither takes the other’s touches', async () => {
+    await show(item())
+    const reach = (id: string) => {
+      const { style, hitSlop } = screen.getByTestId(id).props
+      const { top, end, width } = StyleSheet.flatten(style)
+      return { top, from: end - hitSlop, to: end + width + hitSlop }
+    }
+    expect(reach('card-favorite')).toEqual({ top: 12, from: 8, to: 52 })
+    expect(reach('card-share')).toEqual({ top: 12, from: 52, to: 96 })
   })
 
   it.each([
@@ -228,7 +239,12 @@ describe('ListingCard', () => {
     await show(item())
     expect(screen.queryByTestId('card-favorite')).toBeNull()
     expect(screen.queryByTestId('listing-card-quick-chat')).toBeNull()
-    expect(screen.getByTestId('card-share')).toBeTruthy()
+  })
+
+  it('has share in the heart’s corner on the viewer’s own listing', async () => {
+    signInAs('seller-1')
+    await show(item())
+    expect(StyleSheet.flatten(screen.getByTestId('card-share').props.style).end).toBe(12)
   })
 })
 

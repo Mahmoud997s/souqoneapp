@@ -5,12 +5,12 @@ import { Colors } from '../../../constants/colors'
 import type { CardSpec } from '../model/cardModel'
 import { CardText } from './CardText'
 
-/** The listing's facts in equal columns, one column for each it has. */
-export function CardSpecsGrid({ specs }: { specs: readonly CardSpec[] }) {
+/** The listing's facts beside each other in one line. When they do not all fit, the longest is cut the most. */
+export function CardSpecsLine({ specs }: { specs: readonly CardSpec[] }) {
   return (
-    <View testID="card-specs" style={s.grid}>
-      {specs.map(({ icon, label }, index) => (
-        <View key={label} style={[s.column, index > 0 && s.divided]}>
+    <View testID="card-specs" style={s.line}>
+      {specs.map(({ icon, label }) => (
+        <View key={label} style={s.spec}>
           <Ionicons name={icon} size={15} color={Colors.textMuted} />
           <CardText style={s.label}>{label}</CardText>
         </View>
@@ -20,23 +20,15 @@ export function CardSpecsGrid({ specs }: { specs: readonly CardSpec[] }) {
 }
 
 const s = StyleSheet.create({
-  grid: {
+  line: {
     flexDirection: 'row',
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: Colors.cardSoftSurface,
+    gap: 18,
   },
-  column: {
-    flex: 1,
+  spec: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 6,
-  },
-  divided: {
-    borderStartWidth: 1,
-    borderStartColor: Colors.cardSoftDivider,
+    gap: 5,
   },
   label: {
     flexShrink: 1,

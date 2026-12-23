@@ -250,11 +250,10 @@ export const Colors = {
   // The listing card (his drawing, Dec 22)
   cardTitle:         '#111827',
   cardSecondary:     '#55686F', // place, time, "negotiable"
-  cardBody:          '#374151', // the specs and an empty heart
-  cardIconStrong:    '#4B5563', // the share button's icon
-  cardSoftSurface:   '#F3F8FA', // behind the specs and the share button
-  cardSoftDivider:   '#D7E6EB', // between two specs
-  cardDivider:       '#EAF2F5', // over the last row of the smaller cards
+  cardBody:          '#374151', // the specs, an empty heart and share
+  cardIconStrong:    '#4B5563', // the owner's menu and an operator's chips
+  cardSoftSurface:   '#F3F8FA', // behind the owner's menu, and a photo while it loads
+  cardDivider:       '#EAF2F5', // over a card's last row
   cardStatusDot:     '#8A9698', // the owner's status, when it is neither live nor a warning
   cardNoteSurface:   '#FFF7E8', // why the admins hid the listing
   cardNoteText:      '#7A4A06',

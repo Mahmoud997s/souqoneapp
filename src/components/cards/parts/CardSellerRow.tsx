@@ -1,12 +1,11 @@
 import React from 'react'
-import { Share, StyleSheet, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
-import { CARD_SHARE_LABEL } from '../../../utils/cardAccessibility'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { CardAvatar } from '../../ui/CardAvatar'
 import { CardQuickChatButton } from '../../ui/CardQuickChatButton'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
+import { LAST_ROW_HEIGHT, SELLER_PHOTO_SIZE } from '../largeCardLayout'
 import type { ListingCardModel } from '../model/cardModel'
 import { CardPlaceRow } from './CardPlaceRow'
 import { CardText } from './CardText'
@@ -16,24 +15,19 @@ interface CardSellerRowProps {
   item: UnifiedCardItem
   model: ListingCardModel
   place: string
-  /** Off, the row keeps the place and the buttons. */
+  /** Off, the row keeps the place and the chat button. */
   showsSeller: boolean
   /** The viewer's own listing: nobody to chat with. */
   isOwn: boolean
 }
 
-function share(message: string): void {
-  // Closing the share sheet rejects on some phones; there is nothing to tell the user.
-  Share.share({ message }).catch(() => undefined)
-}
-
-/** Who sells it and where, then share and chat. */
+/** Who sells it and where, then chat. */
 export function CardSellerRow({ item, model, place, showsSeller, isOwn }: CardSellerRowProps) {
   const name = showsSeller ? item.sellerName?.trim() : undefined
   return (
     <View style={s.row} pointerEvents="box-none">
       <View style={s.seller} {...DRAWN_ONLY}>
-        {name ? <CardAvatar name={name} uri={item.sellerAvatarUrl} size={36} testIDPrefix="card-seller" /> : null}
+        {name ? <CardAvatar name={name} uri={item.sellerAvatarUrl} size={SELLER_PHOTO_SIZE} testIDPrefix="card-seller" /> : null}
         <View style={s.words}>
           {name ? (
             <View style={s.nameLine}>
@@ -44,17 +38,6 @@ export function CardSellerRow({ item, model, place, showsSeller, isOwn }: CardSe
           {place ? <CardPlaceRow place={place} /> : null}
         </View>
       </View>
-      <TouchableOpacity
-        testID="card-share"
-        accessibilityRole="button"
-        accessibilityLabel={CARD_SHARE_LABEL}
-        onPress={() => share(model.shareMessage)}
-        activeOpacity={0.8}
-        hitSlop={4}
-        style={s.share}
-      >
-        <Ionicons name="share-social-outline" size={17} color={Colors.cardIconStrong} />
-      </TouchableOpacity>
       {!isOwn && <CardQuickChatButton entityType={model.entityType} entityId={item.id} />}
     </View>
   )
@@ -62,6 +45,8 @@ export function CardSellerRow({ item, model, place, showsSeller, isOwn }: CardSe
 
 const s = StyleSheet.create({
   row: {
+    // Its own, and not only the row's round it: it is what keeps a place with no name over it in the middle.
+    minHeight: LAST_ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -70,7 +55,7 @@ const s = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   words: {
     flex: 1,
@@ -86,13 +71,5 @@ const s = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
     color: Colors.cardTitle,
-  },
-  share: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.cardSoftSurface,
   },
 })

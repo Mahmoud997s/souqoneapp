@@ -22,7 +22,6 @@ export interface CardAvatarProps {
 
 /** The letter style that fits an avatar of this size. */
 function initialStyleFor(size: number) {
-  if (size < 20) return s.initialXs
   if (size < 32) return s.initialSm
   return s.initialLg
 }
@@ -67,16 +66,10 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initialXs: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 9,
-    lineHeight: 12,
-    color: Colors.primary,
-  },
   initialSm: {
     fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: 13,
+    lineHeight: 18,
     color: Colors.primary,
   },
   initialLg: {
