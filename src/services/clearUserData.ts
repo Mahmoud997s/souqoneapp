@@ -11,6 +11,7 @@ import { useChatMessagesStore } from '../store/chatMessagesStore'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { usePartWizardStore } from '../store/partWizardStore'
 import { useServiceWizardStore } from '../store/serviceWizardStore'
+import { useSearchHistoryStore } from '../store/searchHistoryStore'
 import { logWarn, logError } from '../utils/safeLog'
 import { clearAllNotificationPrefs } from '../utils/notificationPrefsStorage'
 import { clearAllProfileCounts } from '../utils/profileCountsStorage'
@@ -21,7 +22,6 @@ import { forgetAllHomeFeedSnapshots } from '../features/home/utils/homeFeedSnaps
 export const USER_LOCAL_DRAFT_AND_HISTORY_KEYS = [
   'part-wizard-draft',
   'service-wizard-draft',
-  '@souqone_recent_searches',
   'car-wizard-storage',
   'bus-wizard-storage',
   'souqone_equipment_wizard_draft',
@@ -47,6 +47,7 @@ export const clearLocalUserDraftsAndHistory = async (): Promise<void> => {
     () => useCarWizardStore.getState().resetForm?.(),
     () => usePartWizardStore.getState().reset?.(),
     () => useServiceWizardStore.getState().reset?.(),
+    () => useSearchHistoryStore.getState().clear(),
   ]
   const resetResults = await Promise.allSettled(
     storeResetTasks.map((runReset) => Promise.resolve().then(runReset))

@@ -29,6 +29,8 @@ let owner: string | null = null
 let queue: FeedEvent[] = []
 let loaded: Promise<void> | null = null
 let sending: Promise<void> | null = null
+/** How many privacy changes are running. Nothing is sent meanwhile. */
+let holds = 0
 
 function fresh(events: FeedEvent[], now: number): FeedEvent[] {
   return events.filter((e) => now - Date.parse(e.at) < MAX_EVENT_AGE_MS).slice(-MAX_QUEUED_EVENTS)
@@ -61,6 +63,23 @@ export async function clearFeedEvents(): Promise<void> {
   // Nothing is left to read back into the queue.
   loaded = Promise.resolve()
   await removeStoredKeys(STORAGE_PREFIX)
+}
+
+/**
+ * Runs a privacy change on the server and drops every event from before it. An event sent after the
+ * server deleted the viewer's data would put it back, so the batch on its way arrives first and no
+ * other leaves. When the change fails, the events stay and go with the next send.
+ */
+export async function dropFeedEventsWith<T>(change: () => Promise<T>): Promise<T> {
+  holds += 1
+  try {
+    await sending
+    const result = await change()
+    await clearFeedEvents()
+    return result
+  } finally {
+    holds -= 1
+  }
 }
 
 /**
@@ -123,7 +142,7 @@ async function sendBatches(viewer: string, maxBatches: number): Promise<void> {
   await loadSaved(viewer)
   queue = fresh(queue, Date.now())
   for (let i = 0; i < maxBatches; i++) {
-    if (!(await sendOneBatch())) return
+    if (holds > 0 || !(await sendOneBatch())) return
   }
 }
 
@@ -152,6 +171,7 @@ export function __feedEventsForTests(): { readonly queue: FeedEvent[]; reset: ()
       queue = []
       loaded = null
       sending = null
+      holds = 0
     },
   }
 }
