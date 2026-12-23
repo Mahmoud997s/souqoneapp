@@ -6,7 +6,10 @@ import { Spacing } from '../../constants/spacing'
 interface HorizontalCardRowProps<T> {
   data: readonly T[]
   keyOf: (item: T) => string
-  /** Draws one card. Keep it the same function between draws, so the cards on the screen are not drawn again. */
+  /**
+   * Draws one card. Keep it the same function between draws, so the cards on the screen are not
+   * drawn again. Give the card no `key`: a key builds a new card where the row would reuse one.
+   */
   renderCard: (item: T) => React.ReactElement
 }
 

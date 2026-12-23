@@ -37,6 +37,16 @@ describe('MyListingSectionSlider', () => {
     expect(cardWidths()).toEqual([ROW_CARD, ROW_CARD])
   })
 
+  it('shows other cars in the cards it already built', async () => {
+    const cars = (ids: string[]) => section('car', ids.map((id) => myListing('cars', { id, title: id })))
+    const view = await render(cars(['one', 'two']))
+    const built = screen.getAllByTestId('listing-card')
+
+    await view.rerender(cars(['three', 'four']))
+    expect(screen.getByText('three', { includeHiddenElements: true })).toBeTruthy()
+    screen.getAllByTestId('listing-card').forEach((card, index) => expect(card === built[index]).toBe(true))
+  })
+
   it('puts operators under each other, as wide as the screen', async () => {
     const operators = ['one', 'two'].map((id) => myListing('operators', { id, isAvailableForWork: true }))
     await render(section('operator', operators))

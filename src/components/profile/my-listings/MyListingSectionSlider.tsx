@@ -24,7 +24,6 @@ export function MyListingSectionSlider({ config, items, onSelectCategory, cards 
   const renderCard = useCallback(
     (item: MyListingItem) => (
       <MyListingOwnerCard
-        key={myListingKey(item)}
         item={item}
         size="row"
         isBusy={isBusy(item)}
@@ -65,7 +64,11 @@ export function MyListingSectionSlider({ config, items, onSelectCategory, cards 
       </View>
 
       {config.entityType === 'operator' ? (
-        <View style={s.operators}>{items.map(renderCard)}</View>
+        <View style={s.operators}>
+          {items.map((item) => (
+            <React.Fragment key={myListingKey(item)}>{renderCard(item)}</React.Fragment>
+          ))}
+        </View>
       ) : (
         <HorizontalCardRow data={items} keyOf={myListingKey} renderCard={renderCard} />
       )}
