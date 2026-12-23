@@ -48,6 +48,34 @@ describe('an answer that is not the contract', () => {
   })
 })
 
+// «اعلان صاحب الحساب ميظهرلوش» (Dec 23).
+describe("the viewer's own ads", () => {
+  const owned = <T extends { card: object }>(listing: T) => ({ ...listing, card: { ...listing.card, isOwn: true } })
+
+  it('are in no part of the home, and nothing is said about them', () => {
+    const { quickPicks, nearbyServices, operators, operatorsOnline } = all.modules
+    const read = parseHomeFeedPage(
+      {
+        ...all,
+        items: all.items.map((item, i) => (i === 1 ? owned(item) : item)),
+        modules: {
+          operatorsOnline,
+          quickPicks: [owned(quickPicks[0]), ...quickPicks.slice(1)],
+          nearbyServices: [owned(nearbyServices[0]), ...nearbyServices.slice(1)],
+          operators: [owned(operators[0]), ...operators.slice(1)],
+        },
+      },
+      'all',
+    )
+    const keysOf = (listings: readonly { key: string }[] | undefined) => listings?.map(({ key }) => key)
+    expect(keysOf(read.items)).toEqual(keysOf(all.items.filter((_item, i) => i !== 1)))
+    expect(keysOf(read.modules?.quickPicks)).toEqual(keysOf(quickPicks.slice(1)))
+    expect(keysOf(read.modules?.nearbyServices)).toEqual(keysOf(nearbyServices.slice(1)))
+    expect(keysOf(read.modules?.operators)).toEqual(keysOf(operators.slice(1)))
+    expect(warn).not.toHaveBeenCalled()
+  })
+})
+
 describe('a phone outside the service area', () => {
   const readWith = (extra: object) =>
     parseHomeFeedPage({ ...all, location: { ...all.location, ...extra } }, 'all').location.outsideServiceArea

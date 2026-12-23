@@ -89,7 +89,6 @@ export function rememberOwnNewListing(
 /**
  * Called when the user edits a listing: if it is the one on top of their home,
  * it leaves the top, so the home never shows the copy from before the edit.
- * The feed shows the listing as the server has it now.
  */
 export function forgetOwnNewListing(id: string | null | undefined): void {
   if (!id) return

@@ -368,7 +368,7 @@ describe('the modules above the feed', () => {
     expect(drawn(ui)).toEqual(['card-CAR:q1', 'card-OPERATOR:o1', 'card-CAR:1'])
   })
 
-  it('stand under the line about the listing the user just published, which stays in the feed too', async () => {
+  it('stand under the line about the listing the user just published', async () => {
     useAuthStore.setState({ isLoggedIn: true, user: { id: 'me' } as ReturnType<typeof useAuthStore.getState>['user'] })
     rememberOwnNewListing('CAR', { data: { id: '1', title: 'mine' } }, 'me')
     getFeed.mockResolvedValue(withModules)
