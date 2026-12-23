@@ -299,6 +299,7 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
 
       {/* Main Content ScrollView */}
       <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         refreshControl={

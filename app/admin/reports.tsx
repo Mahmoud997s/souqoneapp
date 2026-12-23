@@ -254,6 +254,7 @@ export default function AdminReportsScreen() {
         />
       ) : (
         <FlatList
+          showsVerticalScrollIndicator={false}
           data={items}
           keyExtractor={(item) => item.representativeReportId}
           renderItem={renderItem}

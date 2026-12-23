@@ -92,7 +92,7 @@ export default function SubscriptionScreen() {
     <View style={s.root}>
       <AppHeader title="SouqOne" showBack />
       
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
         <View style={s.headerBox}>
           <Text style={s.title}>الاشتراك المميز</Text>
           <Text style={s.subtitle}>اختر الباقة المناسبة لاحتياجاتك لزيادة ظهور إعلاناتك</Text>

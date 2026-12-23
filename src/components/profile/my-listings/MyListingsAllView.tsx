@@ -63,6 +63,7 @@ export function MyListingsAllView({
 
     return (
       <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
         testID="my-listings-empty-scroll"
         onScroll={onScroll}
         scrollEventThrottle={16}

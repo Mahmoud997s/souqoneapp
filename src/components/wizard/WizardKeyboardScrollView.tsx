@@ -306,6 +306,7 @@ export const WizardKeyboardScrollView = forwardRef<React.ComponentRef<typeof Scr
           onScroll={handleScroll}
           contentContainerStyle={mergedContentStyle}
           {...rest}
+          showsVerticalScrollIndicator={false}
         >
           {children}
         </ScrollView>

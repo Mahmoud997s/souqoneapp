@@ -246,7 +246,6 @@ export default function AddOperatorScreen() {
         <WizardKeyboardScrollView
           style={s.scrollView}
           contentContainerStyle={[s.content, { paddingTop: insets.top + 52 + Spacing.space3 }]}
-          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           <Stepper currentStep={currentStep} totalSteps={TOTAL_STEPS} title={getStepTitle()} variant="light" />

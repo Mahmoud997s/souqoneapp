@@ -108,6 +108,11 @@ describe('D-368: Wizard keyboard scroll to focused field above keyboard + sticky
     );
   });
 
+  it('shows no scroll bar, even to a form that asks for one', async () => {
+    const { getByTestId } = await render(<WizardKeyboardScrollView testID="wizard-ksv" showsVerticalScrollIndicator />);
+    expect(getByTestId('wizard-ksv').props.showsVerticalScrollIndicator).toBe(false);
+  });
+
   it('AppInput wires onFocus and multiline onContentSizeChange into WizardKeyboardScrollContext without breaking callbacks', async () => {
     const onFocusMock = jest.fn();
     const onContentSizeChangeMock = jest.fn();

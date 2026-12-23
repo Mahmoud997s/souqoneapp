@@ -254,6 +254,7 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
 
       {/* Main Content ScrollView */}
       <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
         testID="bus-detail-scroll-view"
         onScroll={scrollHandler}
         scrollEventThrottle={16}
