@@ -103,7 +103,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     const wilayaNotchedLabel = view.getByTestId('wilaya-picker-btn-notched-label')
     expect(govNotchedLabel.props.children).toBe(AUTH_COPY.register.governorateLabel)
     expect(wilayaNotchedLabel.props.children).toBe(AUTH_COPY.register.wilayaLabel)
-    expect(StyleSheet.flatten(govNotchedLabel.props.style).backgroundColor).toBe(Colors.surfaceAlt)
+    expect(StyleSheet.flatten(govNotchedLabel.props.style).backgroundColor).toBe(Colors.page)
     expect(StyleSheet.flatten(govNotchedLabel.props.style).top).toBe(-9)
 
     // Notched box metrics match AppInput notched mode
@@ -113,7 +113,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     expect(govStyle.borderRadius).toBe(Radius.md)
     expect(govStyle.borderWidth).toBe(1)
     expect(govStyle.borderColor).toBe(Colors.slateBorderStrong)
-    expect(govStyle.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(govStyle.backgroundColor).toBe(Colors.page)
     expect(govStyle.paddingHorizontal).toBe(14)
 
     // Placeholder text truncates single-line with ellipsis
@@ -141,7 +141,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     })
     expect(onLocationChange).toHaveBeenCalledWith(1, 0, 'مسقط', '')
 
-    // Re-render with governorateId=1 -> wilaya enabled (no disabled tint, label background restored to surfaceAlt), opens wilaya modal and selects
+    // Re-render with governorateId=1 -> wilaya enabled (no disabled tint, label background restored to the page's colour), opens wilaya modal and selects
     await view.rerender(
       <GovernorateWilayaSelect
         governorateId={1}
@@ -157,11 +157,11 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     const enabledWilayaBtn = view.getByTestId('wilaya-picker-btn')
     const enabledWilayaStyle = StyleSheet.flatten(enabledWilayaBtn.props.style)
     expect(enabledWilayaStyle.opacity).toBe(1)
-    expect(enabledWilayaStyle.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(enabledWilayaStyle.backgroundColor).toBe(Colors.page)
     expect(
       StyleSheet.flatten(view.getByTestId('wilaya-picker-btn-notched-label').props.style)
         .backgroundColor
-    ).toBe(Colors.surfaceAlt)
+    ).toBe(Colors.page)
 
     await act(async () => {
       fireEvent.press(enabledWilayaBtn)

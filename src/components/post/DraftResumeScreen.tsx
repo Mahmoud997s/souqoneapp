@@ -186,7 +186,6 @@ export function DraftResumeScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
   },
 
   /* Scroll Content */

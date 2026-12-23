@@ -204,6 +204,6 @@ export function HomeList({
 
 const s = StyleSheet.create({
   // The bar waits above the page's top edge, out of sight.
-  fill: { flex: 1, overflow: 'hidden', backgroundColor: Colors.homePage },
-  top: { backgroundColor: Colors.homePage },
+  fill: { flex: 1, overflow: 'hidden' },
+  top: { backgroundColor: Colors.page },
 })

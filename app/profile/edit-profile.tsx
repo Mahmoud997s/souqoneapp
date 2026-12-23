@@ -183,7 +183,6 @@ export default function EditProfileScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
   },
   content: {
     paddingHorizontal: 16,

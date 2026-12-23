@@ -69,7 +69,7 @@ const s = StyleSheet.create({
     height: 48,
     minHeight: 48,
     maxHeight: 48,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: Colors.page,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
     flexDirection: 'row',

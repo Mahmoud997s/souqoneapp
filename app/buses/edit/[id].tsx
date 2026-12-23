@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { busesApi } from '../../../src/api/buses'
 import { DetailStates, type DetailStateKind } from '../../../src/components/listing-detail/DetailStates'
-import { Colors } from '../../../src/constants/colors'
 import { BUS_WIZARD_IMAGES_STEP, useBusWizardStore } from '../../../src/store/busWizardStore'
 import { busListingToFormData } from '../../../src/utils/listing-detail/busListingToFormData'
 import { parseEditStartStep } from '../../../src/navigation/listingRoutes'
@@ -147,6 +146,5 @@ export default function EditBusScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
 })

@@ -202,7 +202,7 @@ export default function PublicProfileScreen() {
         <Defs>
           <RadialGradient id="seller-profile-top-glow-gradient" cx={I18nManager.isRTL ? '94%' : '6%'} cy="0%" r="85%">
             <Stop offset="0%" stopColor={Colors.primary} stopOpacity={0.12} />
-            <Stop offset="100%" stopColor={Colors.surfaceAlt} stopOpacity={0} />
+            <Stop offset="100%" stopColor={Colors.page} stopOpacity={0} />
           </RadialGradient>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#seller-profile-top-glow-gradient)" />
@@ -385,7 +385,7 @@ function isHttpNotFound(error: unknown): boolean {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.surfaceAlt },
+  root: { flex: 1 },
   topGlow: { position: 'absolute', top: 0, start: 0, end: 0, height: PublicProfileTokens.pageTopGlowHeight },
   loadingContent: { flex: 1, paddingHorizontal: Spacing.space4 },
   loadingCard: { minHeight: 140, backgroundColor: Colors.white, borderRadius: PublicProfileTokens.heroRadius, borderWidth: 1, borderColor: Colors.border, justifyContent: 'center', gap: Spacing.space3, padding: Spacing.space3 },

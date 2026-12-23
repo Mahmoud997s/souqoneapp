@@ -13,7 +13,6 @@ import { ProfileLogoutSection } from '../../src/components/profile/ProfileLogout
 import { AdminEntrySection } from '../../src/components/admin'
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner'
 import { FEATURES } from '../../src/constants/features'
-import { Colors } from '../../src/constants/colors'
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets()
@@ -111,7 +110,6 @@ export default function ProfileScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
   },
   content: {
     flexGrow: 1,

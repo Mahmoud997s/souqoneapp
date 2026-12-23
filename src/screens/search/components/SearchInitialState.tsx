@@ -160,7 +160,6 @@ export const SearchInitialState = React.memo(function SearchInitialState({
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
   },
   content: {
     padding: Spacing.space4,

@@ -186,7 +186,7 @@ export default function AddOperatorScreen() {
 
   // Prevent UI flash while checking/redirecting on initial load
   if (!publishSuccess && !submitLockRef.current && (loadingMyOp || (myOperators && myOperators.length > 0))) {
-    return <View style={{ flex: 1, backgroundColor: Colors.homeBg }} />
+    return <View style={s.root} />
   }
 
   if (publishSuccess) {
@@ -352,11 +352,9 @@ export default function AddOperatorScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
   },
   successRoot: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   scrollView: {
     flex: 1,

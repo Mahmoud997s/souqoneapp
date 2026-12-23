@@ -186,7 +186,7 @@ export default function FavoritesScreen() {
   )
 }
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.slateTintBg },
+  root: { flex: 1 },
   centerScroll: {
     flexGrow: 1,
     justifyContent: 'center',

@@ -61,7 +61,6 @@ const s = StyleSheet.create({
   container: {
     paddingHorizontal: Spacing.space4,
     paddingTop: Spacing.space2,
-    backgroundColor: Colors.slateTintBg,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },

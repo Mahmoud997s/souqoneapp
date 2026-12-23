@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { AppState, AppStateStatus, Platform, StatusBar, Text, TextInput } from 'react-native'
-import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams } from 'expo-router'
+import { Stack, ThemeProvider, useRouter, useSegments, usePathname, useGlobalSearchParams } from 'expo-router'
 import { resolveRedirect } from '../src/utils/listing-detail/safeRedirect'
 import {
   useFonts,
@@ -22,6 +22,7 @@ import { isChatPushNotification, registerForPushNotifications } from '../src/ser
 import { navigateFromNotification } from '../src/utils/notificationRouter'
 import { installNavigationGuard } from '../src/navigation/navigationGuard'
 import { listingSheetScreenOptions } from '../src/navigation/listingSheetTransition'
+import { PageTheme } from '../src/navigation/pageTheme'
 import { usersApi } from '../src/api/users'
 import { NavVisibilityProvider } from '../src/context/NavVisibilityContext'
 import { GlobalSocketHandler } from '../src/components/GlobalSocketHandler'
@@ -213,21 +214,23 @@ export default function RootLayout() {
         <NavVisibilityProvider>
           <BottomSheetModalProvider>
             <GlobalSocketHandler />
-            <Stack
-              screenOptions={({ route }) => ({
-                headerShown: false,
-                ...listingSheetScreenOptions(route.params),
-              })}
-            >
-              <Stack.Screen
-                name="(modals)"
-                options={{
-                  presentation: 'transparentModal',
-                  animation: 'slide_from_bottom',
-                  gestureEnabled: true,
-                }}
-              />
-            </Stack>
+            <ThemeProvider value={PageTheme}>
+              <Stack
+                screenOptions={({ route }) => ({
+                  headerShown: false,
+                  ...listingSheetScreenOptions(route.params),
+                })}
+              >
+                <Stack.Screen
+                  name="(modals)"
+                  options={{
+                    presentation: 'transparentModal',
+                    animation: 'slide_from_bottom',
+                    gestureEnabled: true,
+                  }}
+                />
+              </Stack>
+            </ThemeProvider>
             <GlobalToast />
             <TermsAcceptanceModal />
           </BottomSheetModalProvider>

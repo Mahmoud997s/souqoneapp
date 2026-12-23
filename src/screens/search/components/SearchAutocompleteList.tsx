@@ -129,7 +129,7 @@ export const SearchAutocompleteList = React.memo(function SearchAutocompleteList
 
 const s = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     borderBottomWidth: 1,
     borderBottomColor: Colors.slateBorder,
     maxHeight: 260,

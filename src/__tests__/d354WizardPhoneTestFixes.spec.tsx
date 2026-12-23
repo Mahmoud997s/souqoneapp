@@ -134,7 +134,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     expect(flatStyle.borderWidth).toBeGreaterThanOrEqual(1)
   }, 15000)
 
-  it('5. PublishSuccessView applies safe-area insets on Colors.surface and parts uses unified 3 button labels', async () => {
+  it('5. PublishSuccessView applies safe-area insets on the colour of the page and parts uses unified 3 button labels', async () => {
     const { PublishSuccessView } = require('../components/publish/PublishSuccessView')
     const { Colors } = require('../constants/colors')
 
@@ -150,7 +150,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     const flatStyle = Array.isArray(container.props.style)
       ? Object.assign({}, ...container.props.style.filter(Boolean))
       : container.props.style || {}
-    expect(flatStyle.backgroundColor).toBe(Colors.surface)
+    expect(flatStyle.backgroundColor).toBeUndefined()
     expect(flatStyle.paddingTop).toBe(44)
     expect(flatStyle.paddingBottom).toBe(34)
 

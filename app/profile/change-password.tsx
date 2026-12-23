@@ -79,7 +79,7 @@ export default function ChangePasswordScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: Colors.slateSurface }}
+      style={s.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
@@ -198,7 +198,6 @@ export default function ChangePasswordScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
   },
   content: {
     paddingHorizontal: 16,
@@ -229,7 +228,7 @@ const s = StyleSheet.create({
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     borderTopWidth: 1,
     borderTopColor: Colors.slateBorder,
     ...createShadow({ color: Colors.slateHeading, offsetY: -2, opacity: 0.04, radius: 6, elevation: 4 }),

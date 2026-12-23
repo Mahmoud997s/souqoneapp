@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, FlatList, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
-import { FilterGlassSurface } from '../ui/FilterGlassSurface';
 import { quickFilterModalStyles } from './quickFilterModalStyles';
 import { ModalToastHost } from '../ui/ModalToastHost';
 
@@ -50,10 +49,6 @@ export function QuickFilterModal({
           style={styles.modalContent}
           onStartShouldSetResponder={() => true}
         >
-          <FilterGlassSurface
-            testID="quick-filter-modal-glass"
-            borderRadius={FilterGlassTokens.sheet.cardRadius}
-          />
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{title}</Text>
             <TouchableOpacity

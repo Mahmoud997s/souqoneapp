@@ -132,7 +132,6 @@ export function PublishSuccessView({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: Spacing.space4,

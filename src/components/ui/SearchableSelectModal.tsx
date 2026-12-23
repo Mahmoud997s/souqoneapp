@@ -186,7 +186,7 @@ const s = StyleSheet.create({
   },
   sheet: {
     height: '67%',
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.page,
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
     paddingTop: Spacing.space2,
@@ -300,7 +300,6 @@ const s = StyleSheet.create({
     paddingTop: 11,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-    backgroundColor: Colors.white,
     paddingBottom: Platform.OS === 'ios' ? 19 : 11,
   },
 });

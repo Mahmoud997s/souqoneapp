@@ -503,7 +503,6 @@ export default function BrowseOperatorsScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.neutralSurface,
   },
   listContent: {
     paddingHorizontal: Spacing.space4,

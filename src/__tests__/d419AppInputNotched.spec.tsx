@@ -45,7 +45,6 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
         testID="notched-field"
         label="البريد الإلكتروني"
         labelStyle="notched"
-        labelBackground={Colors.surfaceAlt}
         placeholder="أدخل بريدك الإلكتروني"
         value=""
         onChangeText={jest.fn()}
@@ -60,7 +59,7 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
     expect(flatLabel.start).toBeDefined()
     expect(flatLabel.left).toBeUndefined()
     expect(flatLabel.right).toBeUndefined()
-    expect(flatLabel.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(flatLabel.backgroundColor).toBe(Colors.page)
     expect(flatLabel.color).toBe(Colors.primaryStrong)
 
     const input = screen.getByTestId('notched-field')
@@ -166,7 +165,7 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
     expect(screen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.error)
   })
 
-  it('(D-420 Item 1) keeps notched wrap backgroundColor equal to labelBackground in rest, focus, error, and custom bg', async () => {
+  it('(D-420 Item 1) keeps the notched wrap and its label in the colour of the page in rest, focus and error', async () => {
     const screen = await render(
       <AppInput
         testID="notch-cut"
@@ -179,13 +178,13 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
 
     const wrapRest = StyleSheet.flatten(screen.getByTestId('notch-cut-wrap').props.style)
     const labelRest = StyleSheet.flatten(screen.getByTestId('notch-cut-notched-label').props.style)
-    expect(wrapRest.backgroundColor).toBe(Colors.surfaceAlt)
-    expect(labelRest.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(wrapRest.backgroundColor).toBe(Colors.page)
+    expect(labelRest.backgroundColor).toBe(Colors.page)
     expect(wrapRest.backgroundColor).toBe(labelRest.backgroundColor)
 
     await fireEvent(screen.getByTestId('notch-cut'), 'focus')
     const wrapFocused = StyleSheet.flatten(screen.getByTestId('notch-cut-wrap').props.style)
-    expect(wrapFocused.backgroundColor).toBe(Colors.surfaceAlt)
+    expect(wrapFocused.backgroundColor).toBe(Colors.page)
     expect(wrapFocused.borderColor).toBe(Colors.primary)
 
     await screen.rerender(
@@ -193,7 +192,6 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
         testID="notch-cut"
         label="البريد الإلكتروني"
         labelStyle="notched"
-        labelBackground={Colors.homeBg}
         error="خطأ"
         value=""
         onChangeText={jest.fn()}
@@ -201,8 +199,8 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
     )
     const wrapErr = StyleSheet.flatten(screen.getByTestId('notch-cut-wrap').props.style)
     const labelErr = StyleSheet.flatten(screen.getByTestId('notch-cut-notched-label').props.style)
-    expect(wrapErr.backgroundColor).toBe(Colors.homeBg)
-    expect(labelErr.backgroundColor).toBe(Colors.homeBg)
+    expect(wrapErr.backgroundColor).toBe(Colors.page)
+    expect(labelErr.backgroundColor).toBe(Colors.page)
     expect(wrapErr.borderColor).toBe(Colors.error)
   })
 })

@@ -483,7 +483,6 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
 const s = StyleSheet.create({
   rootContainer: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   scrollContent: {
     gap: Spacing.space2,

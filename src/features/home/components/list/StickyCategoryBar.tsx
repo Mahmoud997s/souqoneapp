@@ -65,7 +65,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
-    backgroundColor: Colors.homePage,
+    backgroundColor: Colors.page,
     ...createShadow({ color: Colors.slateHeading, offsetY: 4, opacity: 0.06, radius: 6, elevation: 3 }),
   },
   item: { minWidth: 44, height: 52, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', gap: 2 },

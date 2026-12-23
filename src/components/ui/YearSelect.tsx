@@ -228,7 +228,7 @@ const s = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     borderTopStartRadius: 20,
     borderTopEndRadius: 20,
     maxHeight: '70%',

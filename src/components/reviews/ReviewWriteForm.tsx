@@ -56,7 +56,6 @@ export function ReviewWriteForm({
         testID="review-comment-input"
         label="تعليقك (اختياري)"
         labelStyle="notched"
-        labelBackground={Colors.white}
         placeholder="اكتب تعليقك هنا..."
         value={comment}
         onChangeText={onCommentChange}
@@ -84,7 +83,6 @@ export function ReviewWriteForm({
 
 const s = StyleSheet.create({
   container: {
-    backgroundColor: ReviewsTokens.cardBackground,
     borderTopWidth: ReviewsTokens.cardBorderWidth,
     borderTopColor: ReviewsTokens.cardBorderColor,
     paddingHorizontal: ReviewsTokens.cardPadding,

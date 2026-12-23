@@ -44,6 +44,7 @@ export function ReactionPicker({ isVisible, selectedMsgId, onReact, onDismiss }:
       index={0}
       enablePanDownToClose
       backdropComponent={renderBackdrop}
+      backgroundStyle={s.sheet}
     >
       <BottomSheetView style={s.container}>
         <Text style={s.title}>أضف تفاعل</Text>
@@ -70,10 +71,12 @@ export function ReactionPicker({ isVisible, selectedMsgId, onReact, onDismiss }:
 }
 
 const s = StyleSheet.create({
+  sheet: {
+    backgroundColor: Colors.page,
+  },
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: Colors.white,
   },
   title: {
     fontSize: 16,

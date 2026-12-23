@@ -7,10 +7,9 @@ import { Colors } from '../../constants/colors'
 export interface CollapsibleSubHeaderProps {
   children: React.ReactNode;
   height?: number;
-  isTransparent?: boolean;
 }
 
-export function CollapsibleSubHeader({ children, height = 85, isTransparent = false }: CollapsibleSubHeaderProps) {
+export function CollapsibleSubHeader({ children, height = 85 }: CollapsibleSubHeaderProps) {
   const { navHidden } = useNavVisibility();
 
   const collapsibleStyle = useAnimatedStyle(() => {
@@ -25,7 +24,7 @@ export function CollapsibleSubHeader({ children, height = 85, isTransparent = fa
   });
 
   return (
-    <Animated.View style={[collapsibleStyle, s.container, isTransparent && s.transparentContainer]}>
+    <Animated.View style={[collapsibleStyle, s.container]}>
       {children}
     </Animated.View>
   );
@@ -33,12 +32,7 @@ export function CollapsibleSubHeader({ children, height = 85, isTransparent = fa
 
 const s = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface, 
     borderBottomWidth: 1, 
     borderBottomColor: Colors.slateSubtleBg
   },
-  transparentContainer: {
-    backgroundColor: 'transparent',
-    borderBottomWidth: 0,
-  }
 });

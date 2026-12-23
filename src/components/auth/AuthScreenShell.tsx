@@ -9,7 +9,6 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
-import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../../constants/bottomBarTokens'
 import {
@@ -149,7 +148,6 @@ export function AuthScreenShell({
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   flex: {
     flex: 1,
@@ -164,6 +162,5 @@ const s = StyleSheet.create({
   pinnedFooter: {
     width: '100%',
     paddingTop: Spacing.space2,
-    backgroundColor: Colors.surfaceAlt,
   },
 })

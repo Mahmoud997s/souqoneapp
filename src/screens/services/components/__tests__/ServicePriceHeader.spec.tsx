@@ -80,7 +80,7 @@ describe('ServicePriceHeader', () => {
   })
 
   describe('Visual Alignment with ListingHeaderBlock (D-170b)', () => {
-    it('uses Colors.white container background and paleMint price box (Req c)', async () => {
+    it('stands on the page itself and uses a paleMint price box (Req c)', async () => {
       await render(
         <ServicePriceHeader
           title="كراج النخبة"
@@ -94,7 +94,7 @@ describe('ServicePriceHeader', () => {
 
       const header = screen.getByTestId('service-price-header')
       const headerStyle = StyleSheet.flatten(header.props.style)
-      expect(headerStyle.backgroundColor).toBe(Colors.white)
+      expect(headerStyle.backgroundColor).toBeUndefined()
 
       const priceBox = screen.getByTestId('service-price-box')
       const priceBoxStyle = StyleSheet.flatten(priceBox.props.style)

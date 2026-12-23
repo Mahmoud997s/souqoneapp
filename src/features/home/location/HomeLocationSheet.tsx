@@ -111,7 +111,7 @@ const s = StyleSheet.create({
     padding: SHEET.padding,
     borderTopLeftRadius: SHEET.radius,
     borderTopRightRadius: SHEET.radius,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
   },
   handle: {
     alignSelf: 'center',

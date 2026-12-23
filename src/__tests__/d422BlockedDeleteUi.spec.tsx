@@ -347,11 +347,11 @@ describe('D-422 Flat Redesign Teeth — AccountBlockedScreen & DeleteAccountScre
 
       const passwordLabel = screen.getByTestId('delete-account-password-input-notched-label')
       expect(passwordLabel.props.children).toBe('كلمة المرور')
-      expect(flattenText(passwordLabel.props.style).backgroundColor).toBe(Colors.surfaceAlt)
+      expect(flattenText(passwordLabel.props.style).backgroundColor).toBe(Colors.page)
 
       const confirmLabel = screen.getByTestId('delete-account-confirm-input-notched-label')
       expect(confirmLabel.props.children).toBe('اكتب «حذف حسابي» للتأكيد')
-      expect(flattenText(confirmLabel.props.style).backgroundColor).toBe(Colors.surfaceAlt)
+      expect(flattenText(confirmLabel.props.style).backgroundColor).toBe(Colors.page)
 
       const passInput = screen.getByTestId('delete-account-password-input')
       expect(passInput.props.secureTextEntry).toBe(true)

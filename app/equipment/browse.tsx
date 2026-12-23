@@ -594,7 +594,6 @@ export default function EquipmentBrowseScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
   },
   listHeader: {
     marginBottom: Spacing.space2,

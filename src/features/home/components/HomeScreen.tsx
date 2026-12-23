@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
 import { DeletionScheduledBanner } from '../../../components/profile/DeletionScheduledBanner'
-import { Colors } from '../../../constants/colors'
 import type { HomeCategory } from '../../../constants/homeCategories'
 import { useUnreadNotificationsCount } from '../../../hooks/useProfile'
 import { loginRoute } from '../../../navigation/listingRoutes'
@@ -113,6 +112,6 @@ export function HomeScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.homePage },
+  screen: { flex: 1 },
   deletion: { marginHorizontal: HOME.side },
 })

@@ -79,7 +79,7 @@ const s = StyleSheet.create({
   sheet: {
     borderTopLeftRadius: T.sheetTopRadius,
     borderTopRightRadius: T.sheetTopRadius,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
   },
   handle: {
     alignSelf: 'center',

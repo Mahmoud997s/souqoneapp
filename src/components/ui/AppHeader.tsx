@@ -185,9 +185,9 @@ const s = StyleSheet.create({
     borderBottomRightRadius: 0,
     ...createShadow({ color: Colors.primary, offsetY: 2, opacity: 0.08, radius: 4, elevation: 3 }),
   },
-  /** Light theme without glass: a white bar with a fainter shadow. */
+  /** Light theme without glass: the page's colour with a fainter shadow. */
   headerLightSolid: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.page,
     borderBottomWidth: 1,
     borderBottomColor: Colors.slateSubtleBg,
     ...createShadow({ color: Colors.primary, offsetY: 2, opacity: 0.03, radius: 3, elevation: 1 }),

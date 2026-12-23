@@ -455,7 +455,7 @@ describe('the bar that sticks to the top', () => {
   // From his phone (Dec 23): the page showed through the bar.
   it('lets nothing of the page show through', async () => {
     const ui = await readyHome()
-    expect((await barAt(ui, 400)).backgroundColor).toBe(Colors.homePage)
+    expect((await barAt(ui, 400)).backgroundColor).toBe(Colors.page)
   })
 
   // He wants them in the page alone (Dec 23).

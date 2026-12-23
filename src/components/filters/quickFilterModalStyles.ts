@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 import { Spacing } from '../../constants/spacing';
+import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 
 /**
  * quickFilterModalStyles
- * Shared glassmorphic stylesheet for QuickFilterModal
+ * Shared stylesheet for QuickFilterModal
  * extracted per task D-189 to eliminate style duplication and guarantee visual equality.
  * Preserves master 7353e69 QuickFilterModal.tsx modalContent geometry (no border) and shadow per M-036.
  */
@@ -18,7 +19,7 @@ export const quickFilterModalStyles = StyleSheet.create({
   modalContent: {
     width: '85%',
     maxHeight: '65%',
-    backgroundColor: FilterGlassTokens.sheet.cardBg,
+    backgroundColor: Colors.page,
     borderRadius: FilterGlassTokens.sheet.cardRadius,
     padding: Spacing.space4,
     ...FilterGlassTokens.sheet.cardShadow,

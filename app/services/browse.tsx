@@ -595,7 +595,6 @@ export default function ServicesBrowseScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.neutralSurface,
   },
   listContent: {
     paddingBottom: Spacing.space6,

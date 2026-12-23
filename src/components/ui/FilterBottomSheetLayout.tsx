@@ -17,7 +17,6 @@ import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 import { TopBarTokens } from '../../constants/topBarTokens';
-import { FilterGlassSurface } from './FilterGlassSurface';
 import { ModalToastHost } from './ModalToastHost';
 import { ResetFilterButton } from './ResetFilterButton';
 import { formatNumberWestern } from '../../utils/numberFormat';
@@ -109,10 +108,6 @@ export function FilterBottomSheetLayout({
 
   const content = (
     <View style={[s.sheet, Platform.OS === 'android' && isKeyboardVisible ? { paddingBottom: keyboardHeight } : {}]}>
-      <FilterGlassSurface
-        testID="filter-sheet-glass"
-        style={s.sheetGlassLayer}
-      />
       <View style={s.dragHandle} />
 
       {/* Header */}
@@ -201,18 +196,12 @@ const s = StyleSheet.create({
   },
   sheet: {
     height: '75%',
-    backgroundColor: FilterGlassTokens.sheet.cardBg,
+    backgroundColor: Colors.page,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 0,
     paddingTop: Spacing.space3,
     ...createShadow({ color: Colors.shadowBlack, offsetY: -4, opacity: 0.1, radius: 12, elevation: 20, tintAndroid: true }),
-  },
-  sheetGlassLayer: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
   },
   dragHandle: {
     width: 40,
@@ -273,7 +262,6 @@ const s = StyleSheet.create({
   footer: {
     paddingHorizontal: 16,
     paddingTop: 9,
-    backgroundColor: Colors.white,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },

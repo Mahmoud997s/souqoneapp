@@ -243,7 +243,7 @@ export function MapLocationPicker({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
   },
   header: {
     height: 48,
@@ -253,7 +253,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderBottomWidth: 1,
     borderBottomColor: Colors.slateSubtleBg,
-    backgroundColor: Colors.surface,
   },
   closeBtn: {
     padding: 2,
@@ -347,7 +346,7 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 14,
     paddingTop: 10,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     borderTopWidth: 1,
     borderTopColor: Colors.slateBorder,
     gap: 8,

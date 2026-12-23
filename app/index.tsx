@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { AuthLogoDisc } from '../src/components/auth/AuthLogoDisc'
 import { AUTH_COPY } from '../src/constants/authMessages'
@@ -143,7 +142,7 @@ export default function SplashScreen() {
   })
 
   return (
-    <LinearGradient colors={[Colors.white, Colors.surfaceAlt]} locations={[0, 1]} style={s.container}>
+    <View style={s.container}>
       {/* Unified Center Brand Section (emblem + wordmark + tagline share one animation driver) */}
       <View style={s.centerSection}>
         <Animated.View
@@ -196,7 +195,7 @@ export default function SplashScreen() {
           style={[s.loaderDot, { transform: [{ scale: dotScale }] }]}
         />
       </View>
-    </LinearGradient>
+    </View>
   )
 }
 
@@ -205,7 +204,6 @@ const s = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
   },
   centerSection: {
     flex: 1,

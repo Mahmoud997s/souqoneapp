@@ -213,7 +213,6 @@ export default function BlockedUsersScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
   },
   loadingWrap: {
     flex: 1,

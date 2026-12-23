@@ -325,7 +325,7 @@ const s = StyleSheet.create({
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     overflow: 'hidden',
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.page,
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderRightWidth: 1,

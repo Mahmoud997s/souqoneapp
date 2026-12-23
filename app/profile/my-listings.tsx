@@ -92,7 +92,6 @@ export default function MyListingsScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
   },
   banner: {
     marginTop: Spacing.space3,

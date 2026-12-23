@@ -37,7 +37,7 @@ describe('D-515 N15 — OAuthTermsModal full-page consent screen', () => {
     const modalScreen = view.getByTestId('oauth-terms-modal')
     expect(StyleSheet.flatten(modalScreen.props.style)).toMatchObject({
       flex: 1,
-      backgroundColor: Colors.chatHeaderBg,
+      backgroundColor: Colors.page,
     })
 
     expect(view.getByTestId('oauth-terms-top-bar')).toBeTruthy()

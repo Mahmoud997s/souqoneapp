@@ -145,7 +145,7 @@ export default function SubscriptionScreen() {
   )
 }
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.slateTintBg },
+  root: { flex: 1 },
   content: { padding: Spacing.space4, paddingBottom: 60, alignItems: 'center' },
   headerBox: { alignItems: 'center', marginBottom: Spacing.space6 },
   title: { fontFamily: 'Almarai_700Bold',  fontSize: 24, color: Colors.primary, marginBottom: 8, writingDirection: 'rtl' },

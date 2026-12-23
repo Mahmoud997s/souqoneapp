@@ -159,7 +159,6 @@ export default function OnboardingScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   topBar: {
     flexDirection: 'row',

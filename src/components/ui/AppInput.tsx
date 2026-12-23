@@ -32,8 +32,6 @@ export interface AppInputProps extends TextInputProps {
   label?: string
   /** Opt-in notched label mode: places the label on the top border line (default keeps existing layout byte-for-byte). */
   labelStyle?: 'default' | 'notched'
-  /** Background color behind the notched label so it cleanly cuts the top border (defaults to `Colors.surfaceAlt`). */
-  labelBackground?: string
   iconRight?: IoniconName
   iconLeft?: IoniconName
   onIconLeftPress?: () => void
@@ -63,7 +61,6 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
     {
       label,
       labelStyle = 'default',
-      labelBackground = Colors.surfaceAlt,
       iconRight,
       iconLeft,
       onIconLeftPress,
@@ -109,7 +106,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
         testID={isNotched && rest.testID ? `${rest.testID}-wrap` : undefined}
         style={[
           s.inputWrap,
-          isNotched && [s.inputWrapNotched, { backgroundColor: labelBackground }],
+          isNotched && s.inputWrapNotched,
           glass && s.inputWrapGlass,
           { minHeight: inputHeight, height: rest.multiline ? 'auto' : inputHeight },
           rest.multiline && { minHeight: 92, paddingVertical: Platform.OS === 'ios' ? 10 : 6 },
@@ -267,7 +264,6 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
                 maxFontSizeMultiplier={rest.maxFontSizeMultiplier ?? 1.3}
                 style={[
                   s.notchedLabel,
-                  { backgroundColor: labelBackground },
                   error ? s.notchedLabelError : null,
                 ]}
               >
@@ -320,6 +316,7 @@ const s = StyleSheet.create({
     start: Spacing.space3,
     zIndex: 2,
     paddingHorizontal: Spacing.space1,
+    backgroundColor: Colors.page,
     fontFamily: Typography.labelMd.fontFamily,
     fontSize: Typography.labelMd.fontSize,
     lineHeight: lineHeightFor(Typography.labelMd.fontSize),
@@ -337,7 +334,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  // The field and its label wear the page's colour, so the label cuts the top edge cleanly.
   inputWrapNotched: {
+    backgroundColor: Colors.page,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.slateBorderStrong,

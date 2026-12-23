@@ -1,6 +1,5 @@
 import fs from 'fs'
 import path from 'path'
-import { Colors } from '../../constants/colors'
 
 const WIZARD_SCREEN_FILES = [
   { vertical: 'cars', file: 'app/cars/new.tsx' },
@@ -45,34 +44,13 @@ describe('D-198: Wizard Background Parity with Home Screen', () => {
 
       expect(violations).toEqual([])
     })
-
-    it('ensures every wizard screen sets root background to Colors.homeBg', () => {
-      const violations: string[] = []
-
-      WIZARD_SCREEN_FILES.forEach(({ vertical, file }) => {
-        const fullPath = path.resolve(process.cwd(), file)
-        const content = fs.readFileSync(fullPath, 'utf8')
-        const hasHomeBgInRoot =
-          content.includes('backgroundColor: Colors.homeBg') ||
-          content.includes("backgroundColor: '#F8F9FB'")
-
-        if (!hasHomeBgInRoot) {
-          violations.push(`${file} (${vertical}) root does not reference Colors.homeBg`)
-        }
-      })
-
-      expect(violations).toEqual([])
-    })
   })
 
   describe('Per-vertical background verification', () => {
     WIZARD_SCREEN_FILES.forEach(({ vertical, file }) => {
-      it(`verifies ${vertical} (${file}) has flat Colors.homeBg root and no LinearGradient backdrop`, () => {
+      it(`verifies ${vertical} (${file}) has no LinearGradient backdrop`, () => {
         const fullPath = path.resolve(process.cwd(), file)
         const content = fs.readFileSync(fullPath, 'utf8')
-
-        // Must reference Colors.homeBg
-        expect(content.includes('backgroundColor: Colors.homeBg')).toBe(true)
 
         // Must not render ambient LinearGradient backdrop
         expect(content.includes("['#EAF2FF'")).toBe(false)

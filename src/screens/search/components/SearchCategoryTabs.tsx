@@ -99,7 +99,6 @@ export const SearchCategoryTabs = React.memo(function SearchCategoryTabs({
 
 const s = StyleSheet.create({
   wrapper: {
-    backgroundColor: Colors.white,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     paddingVertical: Spacing.space2,

@@ -606,11 +606,9 @@ export default function NewCarListingScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
   },
   successRoot: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   scrollView: {
     flex: 1,
