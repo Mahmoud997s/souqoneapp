@@ -5,7 +5,7 @@ import { cardHandlers, myListing } from '../../../../__tests__/helpers/myListing
 import { makeAuthUser } from '../../../../__tests__/helpers/typedFixtures'
 import { useAuthStore } from '../../../../store/authStore'
 import type { MyListingItem } from '../../../../types/my-listings.types'
-import type { CardSize } from '../../../cards/cardSize'
+import type { OwnerCardSize } from '../../../cards/cardSize'
 import { getCardModel } from '../../../cards/model/cardModel'
 import { MyListingOwnerCard } from '../MyListingOwnerCard'
 
@@ -35,7 +35,7 @@ const car = (changes: Record<string, unknown> = {}) =>
   })
 
 const { onOpen, onEdit, onMenu } = cardHandlers()
-const card = (item: MyListingItem, size: CardSize = 'large', isBusy = false) => (
+const card = (item: MyListingItem, size: OwnerCardSize = 'large', isBusy = false) => (
   <MyListingOwnerCard item={item} size={size} isBusy={isBusy} onOpen={onOpen} onEdit={onEdit} onMenu={onMenu} />
 )
 
@@ -48,7 +48,7 @@ beforeEach(() => {
 })
 
 describe('MyListingOwnerCard', () => {
-  it.each<CardSize>(['large', 'row'])('%s: opens the listing, edits it, and opens its menu', async (size) => {
+  it.each<OwnerCardSize>(['large', 'row'])('%s: opens the listing, edits it, and opens its menu', async (size) => {
     const item = car()
     await render(card(item, size))
 
@@ -86,13 +86,13 @@ describe('MyListingOwnerCard', () => {
     expect(screen.getByTestId('owner-menu')).toBeTruthy()
   })
 
-  it.each<CardSize>(['large', 'row'])('%s: says why the admins hid the listing', async (size) => {
+  it.each<OwnerCardSize>(['large', 'row'])('%s: says why the admins hid the listing', async (size) => {
     await render(card(car({ hiddenByModeration: true, moderationReason: 'صور مخالفة' }), size))
     expect(screen.getByText('مخفي من الإدارة', HIDDEN)).toBeTruthy()
     expect(screen.getByText('السبب: صور مخالفة', HIDDEN)).toBeTruthy()
   })
 
-  it.each<CardSize>(['large', 'row'])('%s: its buttons are pressed 44 high and wide', async (size) => {
+  it.each<OwnerCardSize>(['large', 'row'])('%s: its buttons are pressed 44 high and wide', async (size) => {
     await render(card(car(), size))
     const { hitSlop, style } = screen.getByTestId('owner-menu').props
     const drawn = StyleSheet.flatten(style)

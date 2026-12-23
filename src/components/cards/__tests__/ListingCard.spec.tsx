@@ -1,5 +1,5 @@
 import React from 'react'
-import { Share } from 'react-native'
+import { Share, StyleSheet } from 'react-native'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { favoritesApi } from '../../../api/favorites'
@@ -56,6 +56,15 @@ async function show(shown: UnifiedCardItem, onPress?: () => void) {
   return view
 }
 
+async function showSmall() {
+  await render(
+    <QueryClientProvider client={client}>
+      <ListingCard item={item()} onPress={() => undefined} size="small" />
+    </QueryClientProvider>,
+  )
+  await act(async () => undefined)
+}
+
 const signInAs = (id: string) =>
   useAuthStore.setState({ user: { id } as ReturnType<typeof useAuthStore.getState>['user'], isLoggedIn: true })
 
@@ -100,6 +109,27 @@ describe('ListingCard', () => {
 
     await fireEvent.press(screen.getByTestId('listing-card-open'))
     expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('small: a lighter photo, the price, the name, two facts and the place alone', async () => {
+    await showSmall()
+
+    expect(screen.getByTestId('card-photo', HIDDEN).props.source.uri).toContain('/w_600,f_auto,q_auto/')
+    for (const text of ['مستعمل', '8,500 ر.ع', 'تويوتا كامري', '2021 · 64 ألف كم', 'مسقط، السيب']) {
+      expect(screen.getByText(text, HIDDEN)).toBeTruthy()
+    }
+    expect(screen.queryByTestId('card-photo-count', HIDDEN)).toBeNull()
+    expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual([
+      'تويوتا كامري، 8,500 ر.ع، قابل للتفاوض، مسقط، السيب',
+      'إضافة إلى المفضلة',
+    ])
+  })
+
+  it('small: a smaller heart, still pressed 44 wide', async () => {
+    await showSmall()
+    const { style, hitSlop } = screen.getByTestId('card-favorite').props
+    const { width } = StyleSheet.flatten(style)
+    expect([width, width + 2 * hitSlop]).toEqual([32, 44])
   })
 
   it('shows the section icon and no count when there is no photo', async () => {

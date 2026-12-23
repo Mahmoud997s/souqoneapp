@@ -10,7 +10,7 @@ export const equipmentQueryKeys = {
       ? (['equipment-detail', id, isAuthenticated ? 'auth' : 'guest'] as const)
       : (['equipment-detail', id] as const),
   detailPrefix: (id: string) => ['equipment-detail', id] as const,
-  similar: (id: string, limit = 8) => ['equipment-similar', id, limit] as const,
+  similar: (id: string) => ['equipment-similar', id] as const,
   equipment: (params?: unknown) => ['equipment', params] as const,
   equipmentInfinite: (params?: unknown) => ['equipment-infinite', params] as const,
   equipmentItem: (id: string) => ['equipment-item', id] as const,

@@ -34,14 +34,7 @@ jest.mock('../../src/features/favorites/useFavoriteToggle', () => ({
     toggle: jest.fn(),
   }),
 }))
-jest.mock('../../src/hooks/listing-detail/useSimilarListings', () => ({
-  useVerticalSimilarListings: () => ({
-    items: [],
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
-}))
+jest.mock('../../src/hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
 jest.mock('../../src/hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,

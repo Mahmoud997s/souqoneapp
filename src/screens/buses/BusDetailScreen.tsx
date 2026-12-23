@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
-  TouchableOpacity,
   Linking,
   RefreshControl,
 } from 'react-native'
@@ -21,15 +19,10 @@ import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { editRoute } from '../../navigation/listingRoutes'
 import { Image } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { matchesArabicQuery } from '../../utils/arabicNormalize'
 import { Spacing } from '../../constants/spacing'
-import { Radius } from '../../constants/radius'
-import { Shadows } from '../../constants/shadows'
 import { DetailLayoutTokens } from '../../constants/topBarTokens'
-import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
@@ -42,12 +35,7 @@ import { useShareListing } from '../../hooks/listing-detail/useShareListing'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
 import { useBusOwnerActions } from '../../hooks/listing-detail/useBusOwnerActions'
-import {
-  useVerticalSimilarListings,
-  type SimilarBusItem,
-} from '../../hooks/listing-detail/useSimilarListings'
 import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
-import { formatSimilarListingPrice } from '../../utils/listing-detail/formatSimilarListingPrice'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import {
   BUYER_SAFETY_TIPS_TITLE,
@@ -74,7 +62,7 @@ import { SpecsSections } from '../../components/listing-detail/SpecsSections'
 import { getDealTypeLabel } from '../../constants/options/dealType'
 import { BusContractSection } from '../../components/buses/detail/BusContractSection'
 import { DetailLocationMap } from '../../components/listing-detail/DetailLocationMap'
-import { SimilarListingsGrid } from '../../components/listing-detail/SimilarListingsGrid'
+import { SimilarListings } from '../../components/listing-detail/SimilarListings'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
 import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
@@ -112,13 +100,11 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
   const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان حافلة' })
   const contact = useListingContact('BUS_LISTING', id, `/buses/${id}`, vm?.title)
   const ownerActions = useBusOwnerActions(vm)
-  const similarListings = useVerticalSimilarListings('bus', id)
 
   // 4. UI Local State
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
   const [isViewerOpen, setIsViewerOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
-  const [similarPage, setSimilarPage] = useState<number>(1)
   const [isMapMounted, setIsMapMounted] = useState<boolean>(false)
 
   useEffect(() => {
@@ -390,55 +376,8 @@ export function BusDetailScreen({ id }: BusDetailScreenProps) {
           </Animated.View>
         ) : null}
 
-        {/* 10. Similar Listings Grid */}
-        <Animated.View entering={getEnteringAnimation(8)}>
-          <SimilarListingsGrid<SimilarBusItem>
-            items={similarListings.items}
-            isLoading={similarListings.isLoading}
-            isError={similarListings.isError}
-            onRetry={similarListings.refetch}
-            page={similarPage}
-            pageCount={1}
-            onPageChange={setSimilarPage}
-            renderItem={(bus) => {
-              const rawImg = bus.images?.[0]
-              const imgUri = typeof rawImg === 'string' ? rawImg : rawImg?.url
-              return (
-                <TouchableOpacity
-                  key={bus.id}
-                  style={s.similarCard}
-                  onPress={() => router.push({ pathname: '/buses/[id]', params: { id: bus.id } })}
-                  activeOpacity={0.8}
-                >
-                  <View style={s.similarCardImagePlaceholder}>
-                    {imgUri ? (
-                      <Image
-                        source={{ uri: imgUri }}
-                        style={StyleSheet.absoluteFill}
-                        contentFit="cover"
-                      />
-                    ) : (
-                      <Ionicons
-                        name="bus-outline"
-                        size={28}
-                        color={Colors.primaryLight}
-                      />
-                    )}
-                  </View>
-                  <Text style={s.similarCardTitle} numberOfLines={2}>
-                    {bus.title}
-                  </Text>
-                  <Text style={s.similarCardPrice}>
-                    {formatSimilarListingPrice(bus)}
-                  </Text>
-                  <Text style={s.similarCardMeta}>
-                    {bus.governorateNameAr ?? ''}
-                  </Text>
-                </TouchableOpacity>
-              )
-            }}
-          />
-        </Animated.View>
+        {/* 10. Similar listings */}
+        <SimilarListings section="bus" id={id} entering={getEnteringAnimation(8)} />
 
         {/* 11. Safety Tips */}
         <Animated.View entering={getEnteringAnimation(9)}>
@@ -529,48 +468,5 @@ const s = StyleSheet.create({
   },
   scrollContent: {
     gap: Spacing.space2,
-  },
-  similarCard: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.space3,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
-  },
-  similarCardImagePlaceholder: {
-    height: 88,
-    backgroundColor: Colors.inputBg,
-    borderRadius: Radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.space2,
-    overflow: 'hidden',
-  },
-  similarCardTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
-    color: Colors.text,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginBottom: Spacing.space1,
-  },
-  similarCardPrice: {
-    ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
-    color: Colors.primary,
-    textAlign: 'left',
-  },
-  similarCardMeta: {
-    ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
-    color: Colors.textMuted,
-    textAlign: 'left',
-    marginTop: 2,
   },
 })

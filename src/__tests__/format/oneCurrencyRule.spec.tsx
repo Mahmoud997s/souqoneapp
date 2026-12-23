@@ -83,7 +83,6 @@ describe('one currency rule (F4a)', () => {
       'src/utils/listing-detail/mapCarDetail.ts',
       'src/utils/listing-detail/mapEquipmentDetail.ts',
       'src/utils/listing-detail/mapOperatorDetail.ts',
-      'src/utils/listing-detail/formatSimilarListingPrice.ts',
       'src/components/chat/ListingBanner.tsx',
       'src/screens/services/utils/serviceFormatters.ts',
       'src/utils/cardItemHelpers.ts',

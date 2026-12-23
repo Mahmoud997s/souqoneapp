@@ -16,7 +16,7 @@ interface CardFavoriteButtonProps {
   title: string
   /** What the list said, until the user's favourites are read. */
   isFavorite: boolean
-  /** On a photo, or beside the operator's wage. */
+  /** On a large or a small card's photo, or beside the operator's wage. */
   look?: keyof typeof LOOKS
 }
 
@@ -65,6 +65,13 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
     ...createShadow({ color: Colors.shadowBlack, offsetY: 1, opacity: 0.05, radius: 1, elevation: 1 }),
   },
+  onSmallPhoto: {
+    top: 8,
+    end: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+  },
   inRow: {
     ...CardSystem.styles.glassActionButton,
     position: 'absolute',
@@ -76,5 +83,6 @@ const s = StyleSheet.create({
 /** Each is pressed 44 wide or more, however small it is drawn. */
 const LOOKS = {
   photo: { button: s.onPhoto, iconSize: 20, emptyColor: Colors.cardBody, hitSlop: 4 },
+  smallPhoto: { button: [s.onPhoto, s.onSmallPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
   row: { button: s.inRow, iconSize: 16, emptyColor: Colors.primaryStrong, hitSlop: 9 },
 } as const

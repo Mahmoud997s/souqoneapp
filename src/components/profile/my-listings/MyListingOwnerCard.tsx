@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from 'react'
 import { useAuthStore } from '../../../store/authStore'
 import type { MyListingCardHandlers, MyListingItem } from '../../../types/my-listings.types'
 import { ownerCardState } from '../../../utils/listing-status/ownerCardState'
-import type { CardSize } from '../../cards/cardSize'
+import type { OwnerCardSize } from '../../cards/cardSize'
 import { ListingCard } from '../../cards/ListingCard'
 import { OperatorCard } from '../../cards/OperatorCard'
 import type { CardOwner } from '../../cards/parts/OwnerCardFooter'
@@ -10,7 +10,7 @@ import type { CardOwner } from '../../cards/parts/OwnerCardFooter'
 interface MyListingOwnerCardProps extends Pick<MyListingCardHandlers, 'onOpen' | 'onEdit' | 'onMenu'> {
   item: MyListingItem
   /** An operator's card has one size. */
-  size: CardSize
+  size: OwnerCardSize
   isBusy: boolean
 }
 

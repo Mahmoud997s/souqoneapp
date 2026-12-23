@@ -1,10 +1,8 @@
 import React, { useState, useMemo } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   Linking,
-  TouchableOpacity,
   RefreshControl,
 } from 'react-native'
 import Animated, {
@@ -20,15 +18,10 @@ import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { editRoute } from '../../navigation/listingRoutes'
 import { Image } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { matchesArabicQuery } from '../../utils/arabicNormalize'
 import { Spacing } from '../../constants/spacing'
-import { Radius } from '../../constants/radius'
-import { Shadows } from '../../constants/shadows'
 import { DetailLayoutTokens } from '../../constants/topBarTokens'
-import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
@@ -40,13 +33,8 @@ import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useShareListing } from '../../hooks/listing-detail/useShareListing'
 import { useEquipmentOwnerActions } from '../../hooks/listing-detail/useEquipmentOwnerActions'
-import {
-  useVerticalSimilarListings,
-  type SimilarEquipmentItem,
-} from '../../hooks/listing-detail/useSimilarListings'
 import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
-import { formatSimilarListingPrice } from '../../utils/listing-detail/formatSimilarListingPrice'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import {
   EQUIPMENT_BUYER_SAFETY_TIPS_TITLE,
@@ -70,7 +58,7 @@ import { OwnerManageBar } from '../../components/listing-detail/OwnerManageBar'
 import type { OwnerActionId } from '../../types/ownerActions.types'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SpecsSections } from '../../components/listing-detail/SpecsSections'
-import { SimilarListingsGrid } from '../../components/listing-detail/SimilarListingsGrid'
+import { SimilarListings } from '../../components/listing-detail/SimilarListings'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
 import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
@@ -122,13 +110,11 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
   const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان معدة' })
   const contact = useListingContact('EQUIPMENT_LISTING', id, `/equipment/${id}`, vm?.title)
   const ownerActions = useEquipmentOwnerActions(vm)
-  const similarListings = useVerticalSimilarListings('equipment', id)
 
   // 4. UI Local State
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
   const [isViewerOpen, setIsViewerOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
-  const [similarPage, setSimilarPage] = useState<number>(1)
 
   // 5. Scroll Tracker for glassmorphic navbar and sticky bars
   const scrollY = useSharedValue(0)
@@ -403,64 +389,8 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
           </Animated.View>
         ) : null}
 
-        {/* 11. Similar Listings Grid (shows loading, error, items; hides when empty) */}
-        {similarListings.items.length > 0 || similarListings.isLoading || similarListings.isError ? (
-          <Animated.View entering={getEnteringAnimation(10)} testID="equipment-similar-section">
-            <SimilarListingsGrid<SimilarEquipmentItem>
-              items={similarListings.items}
-              isLoading={similarListings.isLoading}
-              isError={similarListings.isError}
-              onRetry={similarListings.refetch}
-              page={similarPage}
-              pageCount={1}
-              onPageChange={setSimilarPage}
-              renderItem={(eq) => {
-                const rawImg = eq.images?.[0]
-                const imgUri = typeof rawImg === 'string' ? rawImg : rawImg?.url
-                const priceDisplay = formatSimilarListingPrice(eq)
-
-                return (
-                  <TouchableOpacity
-                    key={eq.id}
-                    style={s.similarCard}
-                    onPress={() => router.push(`/equipment/${eq.id}`)}
-                    activeOpacity={0.8}
-                    testID="similar-item-card"
-                  >
-                    <View style={s.similarCardImagePlaceholder}>
-                      {imgUri ? (
-                        <Image
-                          source={{ uri: imgUri }}
-                          style={StyleSheet.absoluteFill}
-                          contentFit="cover"
-                        />
-                      ) : (
-                        <Ionicons
-                          name="hardware-chip-outline"
-                          size={28}
-                          color={Colors.primary}
-                        />
-                      )}
-                    </View>
-                    <Text style={s.similarCardTitle} numberOfLines={2}>
-                      {eq.title}
-                    </Text>
-                    {priceDisplay ? (
-                      <Text style={s.similarCardPrice} numberOfLines={1}>
-                        {priceDisplay}
-                      </Text>
-                    ) : null}
-                    {eq.city ? (
-                      <Text style={s.similarCardMeta} numberOfLines={1}>
-                        {eq.city}
-                      </Text>
-                    ) : null}
-                  </TouchableOpacity>
-                )
-              }}
-            />
-          </Animated.View>
-        ) : null}
+        {/* 11. Similar listings */}
+        <SimilarListings section="equipment" id={id} entering={getEnteringAnimation(10)} />
 
         {/* 12. Safety Tips */}
         <Animated.View entering={getEnteringAnimation(11)}>
@@ -556,48 +486,5 @@ const s = StyleSheet.create({
   },
   scrollContent: {
     gap: Spacing.space2,
-  },
-  similarCard: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.space3,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
-  },
-  similarCardImagePlaceholder: {
-    height: 88,
-    backgroundColor: Colors.inputBg,
-    borderRadius: Radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.space2,
-    overflow: 'hidden',
-  },
-  similarCardTitle: {
-    ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
-    color: Colors.text,
-    textAlign: 'left',
-    marginBottom: Spacing.space1,
-  },
-  similarCardPrice: {
-    ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
-    color: Colors.primary,
-    textAlign: 'left',
-  },
-  similarCardMeta: {
-    ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
-    color: Colors.textMuted,
-    textAlign: 'left',
-    marginTop: 2,
   },
 })

@@ -16,7 +16,7 @@ describe('equipmentQueryKeys & invalidateEquipmentListingQueries', () => {
       expect(equipmentQueryKeys.detail('eq-1')).toEqual(['equipment-detail', 'eq-1'])
       expect(equipmentQueryKeys.detail('eq-1', true)).toEqual(['equipment-detail', 'eq-1', 'auth'])
       expect(equipmentQueryKeys.detail('eq-1', false)).toEqual(['equipment-detail', 'eq-1', 'guest'])
-      expect(equipmentQueryKeys.similar('eq-1', 4)).toEqual(['equipment-similar', 'eq-1', 4])
+      expect(equipmentQueryKeys.similar('eq-1')).toEqual(['equipment-similar', 'eq-1'])
       expect(equipmentQueryKeys.equipment()).toEqual(['equipment', undefined])
       expect(equipmentQueryKeys.equipmentInfinite()).toEqual(['equipment-infinite', undefined])
       expect(equipmentQueryKeys.equipmentItem('eq-1')).toEqual(['equipment-item', 'eq-1'])

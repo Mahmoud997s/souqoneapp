@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
 import { createShadow } from '../../../constants/shadows'
 import type { OwnerCardStatus } from '../../../utils/listing-status/ownerCardState'
-import type { CardSize } from '../cardSize'
+import type { OwnerCardSize } from '../cardSize'
 import { CardText } from './CardText'
 
 const DOT_COLORS: Record<OwnerCardStatus['tone'], string> = {
@@ -17,7 +17,7 @@ export function OwnerStatusDot({ tone }: Pick<OwnerCardStatus, 'tone'>) {
 }
 
 /** Where the listing stands, on its photo in the heart's place. */
-export function OwnerStatusMark({ status, size }: { status: OwnerCardStatus; size: CardSize }) {
+export function OwnerStatusMark({ status, size }: { status: OwnerCardStatus; size: OwnerCardSize }) {
   return (
     <View testID="owner-status" style={[s.mark, size === 'large' ? s.markOnLarge : s.markOnRow]}>
       <OwnerStatusDot tone={status.tone} />

@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-nat
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import type { OwnerCardState } from '../../../utils/listing-status/ownerCardState'
-import type { CardSize } from '../cardSize'
+import type { OwnerCardSize } from '../cardSize'
 import { rowCardLayout } from '../rowCardLayout'
 import { CardText } from './CardText'
 import { DRAWN_ONLY } from './drawnOnly'
@@ -22,7 +22,7 @@ interface OwnerCardFooterProps {
   owner: CardOwner
   /** Names the listing in what each button says to a screen reader. */
   title: string
-  size: CardSize
+  size: OwnerCardSize
   /** The start of the row: the place, or whether an operator takes work. */
   children: React.ReactNode
 }
@@ -72,7 +72,7 @@ export function OwnerCardFooter({ owner, title, size, children }: OwnerCardFoote
 }
 
 /** Why the admins hid the listing, in their words. */
-export function OwnerHiddenReason({ reason, size }: { reason: string; size: CardSize }) {
+export function OwnerHiddenReason({ reason, size }: { reason: string; size: OwnerCardSize }) {
   const isLarge = size === 'large'
   return (
     <View testID="owner-hidden-reason" style={[s.reason, isLarge ? s.reasonOnLarge : s.reasonOnRow]} {...DRAWN_ONLY}>

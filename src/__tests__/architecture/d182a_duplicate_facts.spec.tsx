@@ -61,14 +61,7 @@ jest.mock('@expo/vector-icons', () => {
   }
 })
 
-jest.mock('../../hooks/listing-detail/useSimilarListings', () => ({
-  useVerticalSimilarListings: () => ({
-    items: [],
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
-}))
+jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
 jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,

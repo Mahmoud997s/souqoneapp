@@ -1,25 +1,12 @@
 import React from 'react'
-import * as fs from 'fs'
-import * as path from 'path'
 import { StyleSheet } from 'react-native'
-import { configure, render, waitFor } from '@testing-library/react-native'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { configure, render } from '@testing-library/react-native'
 import { CardImageSwiper } from '../components/ui/CardImageSwiper'
 import { CarCard } from '../components/cars/CarCard'
 import { BusCard } from '../components/buses/BusCard'
 import { EquipCard } from '../components/cards/EquipCard'
 import { PartCard } from '../components/parts/PartCard'
 import { ServiceCard } from '../components/services/ServiceCard'
-import { SimilarListingCard } from '../components/listing-detail/SimilarListingsGrid'
-import {
-  useVerticalSimilarListings,
-  type SimilarVertical,
-} from '../hooks/listing-detail/useSimilarListings'
-import { listingsApi } from '../api/listings'
-import { busesApi } from '../api/buses'
-import { equipmentApi } from '../api/equipment'
-import { partsApi } from '../api/parts'
-import { servicesApi } from '../api/services'
 import {
   mapListingToCard,
   mapBusToCard,
@@ -74,48 +61,7 @@ jest.mock('../store/authStore', () => ({
   useAuthStore: () => ({ user: null }),
 }))
 
-jest.mock('../api/listings', () => ({
-  listingsApi: { getSimilar: jest.fn() },
-}))
-jest.mock('../api/buses', () => ({
-  busesApi: { getSimilar: jest.fn() },
-}))
-jest.mock('../api/equipment', () => ({
-  equipmentApi: { getSimilar: jest.fn() },
-}))
-jest.mock('../api/parts', () => ({
-  partsApi: { getSimilar: jest.fn() },
-}))
-jest.mock('../api/services', () => ({
-  servicesApi: { getSimilar: jest.fn() },
-}))
-
-const ROOT = path.resolve(__dirname, '../..')
-
-function makeWrapper() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  })
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  )
-}
-
-function HookHarness({
-  vertical,
-  id,
-  onResult,
-}: {
-  vertical: SimilarVertical
-  id: string
-  onResult: (res: ReturnType<typeof useVerticalSimilarListings>) => void
-}) {
-  const res = useVerticalSimilarListings(vertical, id, 8)
-  onResult(res)
-  return null
-}
-
-describe('D-386: Photo counter on 1+ images, generic similar hook, Parts/Services similar & card fixes', () => {
+describe('D-386: Photo counter on 1+ images & card fixes', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
@@ -236,87 +182,6 @@ describe('D-386: Photo counter on 1+ images, generic similar hook, Parts/Service
       )
       expect(view.getByTestId('card-image-count-badge')).toBeTruthy()
       expect(view.getByText('1')).toBeTruthy()
-    })
-
-    it('SimilarListingCard hides photo badge when knownImageCount is omitted, and shows it when known', async () => {
-      const hidden = await render(
-        <SimilarListingCard
-          title="قطعة مشابهة"
-          imageUri="https://example.com/p.jpg"
-          placeholderIcon="construct-outline"
-          onPress={jest.fn()}
-        />,
-      )
-      expect(hidden.queryByTestId('similar-card-image-count-badge')).toBeNull()
-    })
-  })
-
-  describe('2. Generic useVerticalSimilarListings hook & Parts/Services detail wiring', () => {
-    it.each<[SimilarVertical, jest.Mock]>([
-      ['car', listingsApi.getSimilar as jest.Mock],
-      ['bus', busesApi.getSimilar as jest.Mock],
-      ['equipment', equipmentApi.getSimilar as jest.Mock],
-      ['part', partsApi.getSimilar as jest.Mock],
-      ['service', servicesApi.getSimilar as jest.Mock],
-    ])('calls the matching API for vertical "%s"', async (vertical, apiMock) => {
-      apiMock.mockResolvedValueOnce({ data: [{ id: `${vertical}-sim-1`, title: 'Test' }] })
-      let latest: ReturnType<typeof useVerticalSimilarListings> | undefined
-      const Wrapper = makeWrapper()
-      await render(
-        <Wrapper>
-          <HookHarness vertical={vertical} id="item-42" onResult={(r) => { latest = r }} />
-        </Wrapper>,
-      )
-
-      await waitFor(() => {
-        expect(apiMock).toHaveBeenCalledWith('item-42', 8)
-        expect(latest?.items).toHaveLength(1)
-        expect(latest?.isError).toBe(false)
-      })
-    })
-
-    it('treats 404 as empty list with isError: false', async () => {
-      ;(partsApi.getSimilar as jest.Mock).mockRejectedValueOnce({
-        response: { status: 404 },
-      })
-      let latest: ReturnType<typeof useVerticalSimilarListings> | undefined
-      const Wrapper = makeWrapper()
-      await render(
-        <Wrapper>
-          <HookHarness vertical="part" id="hidden-part" onResult={(r) => { latest = r }} />
-        </Wrapper>,
-      )
-
-      await waitFor(() => {
-        expect(latest?.isLoading).toBe(false)
-        expect(latest?.isError).toBe(false)
-        expect(latest?.items).toEqual([])
-      })
-    })
-
-    it('deletes duplicate Bus/Equipment hooks and wires SimilarListingsGrid into PartDetailScreen and ServiceDetailScreen', () => {
-      expect(
-        fs.existsSync(path.join(ROOT, 'src/hooks/listing-detail/useBusSimilarListings.ts')),
-      ).toBe(false)
-      expect(
-        fs.existsSync(path.join(ROOT, 'src/hooks/listing-detail/useEquipmentSimilarListings.ts')),
-      ).toBe(false)
-
-      const partSrc = fs.readFileSync(
-        path.join(ROOT, 'src/screens/parts/PartDetailScreen.tsx'),
-        'utf8',
-      )
-      expect(partSrc).toContain("useVerticalSimilarListings('part', id)")
-      expect(partSrc).toContain('SimilarListingsGrid')
-      expect(partSrc).toContain('part-similar-section')
-
-      const svcSrc = fs.readFileSync(
-        path.join(ROOT, 'src/screens/services/ServiceDetailScreen.tsx'),
-        'utf8',
-      )
-      expect(svcSrc).toContain("useVerticalSimilarListings('service', id)")
-      expect(svcSrc).toContain('SimilarListingsGrid')
-      expect(svcSrc).toContain('service-similar-section')
     })
   })
 
