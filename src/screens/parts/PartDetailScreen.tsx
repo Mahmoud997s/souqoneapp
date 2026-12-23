@@ -27,7 +27,6 @@ import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import { usePartWizardStore } from '../../store/partWizardStore'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 
 // Hooks
@@ -36,13 +35,7 @@ import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useShareListing } from '../../hooks/listing-detail/useShareListing'
-import {
-  useVerticalSimilarListings,
-  type SimilarPartItem,
-} from '../../hooks/listing-detail/useSimilarListings'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
-import { mapPartToCard } from '../../utils/mappers'
-import { getPartPriceLabel } from '../../utils/cardItemHelpers'
 
 // Presentational Components
 import { ImageGallery } from '../../components/listing-detail/ImageGallery'
@@ -51,10 +44,7 @@ import { ListingHeaderBlock } from '../../components/listing-detail/ListingHeade
 import { SellerCard } from '../../components/listing-detail/SellerCard'
 import { SellerRatingBlock } from '../../components/listing-detail/SellerRatingBlock'
 import { DetailLocationMap } from '../../components/listing-detail/DetailLocationMap'
-import {
-  SimilarListingsGrid,
-  SimilarListingCard,
-} from '../../components/listing-detail/SimilarListingsGrid'
+import { SimilarListings } from '../../components/listing-detail/SimilarListings'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
@@ -114,14 +104,12 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
   })
   const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان قطعة غيار' })
   const contact = useListingContact('SPARE_PART', id, `/parts/${id}`, vm?.title)
-  const similarListings = useVerticalSimilarListings('part', id)
   const ownerActions = useListingOwnerStatusActions('part', isOwner ? vm : undefined)
 
   // 4. UI Local State
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
   const [isViewerOpen, setIsViewerOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
-  const [similarPage, setSimilarPage] = useState<number>(1)
 
   // 5. Scroll Tracker for glassmorphic navbar and sticky bars
   const scrollY = useSharedValue(0)
@@ -346,36 +334,8 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
           </Animated.View>
         ) : null}
 
-        {/* 7b. Similar Parts Listings (D-386) */}
-        {similarListings.items.length > 0 || similarListings.isLoading || similarListings.isError ? (
-          <Animated.View entering={getEnteringAnimation(7)} testID="part-similar-section">
-            <SimilarListingsGrid<SimilarPartItem>
-              items={similarListings.items}
-              isLoading={similarListings.isLoading}
-              isError={similarListings.isError}
-              onRetry={similarListings.refetch}
-              page={similarPage}
-              pageCount={1}
-              onPageChange={setSimilarPage}
-              renderItem={(part) => {
-                const card = mapPartToCard(part)
-                const rawCount = (part as { _count?: { images?: number } })._count?.images
-                return (
-                  <SimilarListingCard
-                    key={part.id}
-                    title={card.title}
-                    imageUri={card.images[0]}
-                    knownImageCount={typeof rawCount === 'number' && rawCount >= 1 ? rawCount : undefined}
-                    priceLabel={getPartPriceLabel(card)}
-                    metaLabel={card.governorate || undefined}
-                    placeholderIcon="construct-outline"
-                    onPress={() => router.push(`/parts/${part.id}`)}
-                  />
-                )
-              }}
-            />
-          </Animated.View>
-        ) : null}
+        {/* 7b. Similar listings */}
+        <SimilarListings section="part" id={id} entering={getEnteringAnimation(7)} />
 
         {/* 8. Safety Tips */}
         <Animated.View entering={getEnteringAnimation(7)}>

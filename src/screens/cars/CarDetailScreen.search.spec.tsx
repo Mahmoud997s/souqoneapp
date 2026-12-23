@@ -72,13 +72,9 @@ jest.mock('../../hooks/listing-detail/useOwnerActions', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useSimilarListings', () => ({
-  useSimilarListings: () => ({
-    items: [],
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
+const mockUseSimilarCards = jest.fn((_section: string, _id: string) => ({ data: [] }))
+jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({
+  useSimilarCards: (section: string, id: string) => mockUseSimilarCards(section, id),
 }))
 jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
@@ -183,6 +179,11 @@ describe('CarDetailScreen in-page search filtering (D-093 Item 3)', () => {
     expect(screen.getByText('فتحة سقف بانوراما')).toBeTruthy()
     expect(screen.getByText('نظام صوتي فاخر')).toBeTruthy()
     expect(screen.queryByTestId('specs-no-match')).toBeNull()
+  })
+
+  it('shows the ads like this car', async () => {
+    await render(<CarDetailScreen id="car-search-101" />)
+    expect(mockUseSimilarCards).toHaveBeenCalledWith('car', 'car-search-101')
   })
 
   it('filters specification rows when typing matching query into search input', async () => {

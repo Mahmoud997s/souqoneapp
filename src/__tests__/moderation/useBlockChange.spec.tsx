@@ -10,7 +10,7 @@ import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
 import { homeFeedKeys } from '../../features/home/hooks/homeFeedKeys'
 import { homeFeedSnapshotKey } from '../../features/home/utils/homeFeedSnapshot'
-import { useVerticalSimilarListings, type SimilarVertical } from '../../hooks/listing-detail/useSimilarListings'
+import { useSimilarCards, type SimilarSection } from '../../hooks/listing-detail/useSimilarCards'
 import { useBlockUserMutation, useUnblockUserMutation } from '../../hooks/useModeration'
 import { searchQueryKeys } from '../../hooks/searchQueryKeys'
 import { useAuthStore } from '../../store/authStore'
@@ -46,7 +46,7 @@ const LISTS_WITHOUT_BLOCKED_ACCOUNTS = [
   searchQueryKeys.autocomplete(),
 ]
 
-const SIMILAR_ADS: [SimilarVertical, { getSimilar: (id: string, limit?: number) => Promise<unknown> }][] = [
+const SIMILAR_ADS: [SimilarSection, { getSimilar: (id: string, limit?: number) => Promise<unknown> }][] = [
   ['car', listingsApi],
   ['bus', busesApi],
   ['equipment', equipmentApi],
@@ -94,17 +94,17 @@ describe('blocking and unblocking an account refreshes what the app already hold
       expect(LISTS_WITHOUT_BLOCKED_ACCOUNTS.filter((key) => !isStale(key))).toEqual([])
     })
 
-    it.each(SIMILAR_ADS)('shows the new row of similar ads under an open %s', async (vertical, api) => {
+    it.each(SIMILAR_ADS)('shows the new row of similar ads under an open %s', async (section, api) => {
       jest
         .spyOn(api, 'getSimilar')
         .mockResolvedValueOnce({ data: [{ id: 'before' }] })
         .mockResolvedValueOnce({ data: [{ id: 'after' }] })
-      const { result } = await renderHook(() => useVerticalSimilarListings(vertical, 'ad-1'), { wrapper: Wrapper })
-      await waitFor(() => expect(result.current.items).toEqual([{ id: 'before' }]))
+      const { result } = await renderHook(() => useSimilarCards(section, 'ad-1'), { wrapper: Wrapper })
+      await waitFor(() => expect(result.current.data?.map(({ id }) => id)).toEqual(['before']))
 
       await changeSeller()
 
-      await waitFor(() => expect(result.current.items).toEqual([{ id: 'after' }]))
+      await waitFor(() => expect(result.current.data?.map(({ id }) => id)).toEqual(['after']))
     })
 
     it('asks again for that account only, and for nothing that blocking does not change', async () => {

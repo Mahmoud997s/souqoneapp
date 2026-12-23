@@ -6,9 +6,10 @@ import { CardText } from './CardText'
 
 /** The one mark on the photo: what the deal is, or the condition. */
 export function CardMark({ label, size }: { label: string; size: CardSize }) {
+  const look = LOOKS[size]
   return (
-    <View testID="card-mark" style={[s.mark, size === 'large' ? s.markOnLarge : s.markOnRow]}>
-      <CardText style={[s.label, size === 'large' ? s.labelOnLarge : s.labelOnRow]}>{label}</CardText>
+    <View testID="card-mark" style={[s.mark, look.mark]}>
+      <CardText style={[s.label, look.label]}>{label}</CardText>
     </View>
   )
 }
@@ -29,6 +30,11 @@ const s = StyleSheet.create({
     top: 10,
     start: 10,
   },
+  markOnSmall: {
+    top: 8,
+    start: 8,
+    paddingHorizontal: 8,
+  },
   label: {
     color: Colors.white,
   },
@@ -42,4 +48,15 @@ const s = StyleSheet.create({
     fontSize: 10,
     lineHeight: 15,
   },
+  labelOnSmall: {
+    fontFamily: 'Almarai_800ExtraBold',
+    fontSize: 10.5,
+    lineHeight: 16,
+  },
 })
+
+const LOOKS = {
+  large: { mark: s.markOnLarge, label: s.labelOnLarge },
+  row: { mark: s.markOnRow, label: s.labelOnRow },
+  small: { mark: s.markOnSmall, label: s.labelOnSmall },
+} as const

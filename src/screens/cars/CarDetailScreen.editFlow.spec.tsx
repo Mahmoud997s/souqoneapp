@@ -121,14 +121,7 @@ jest.mock('../../hooks/listing-detail/useOwnerActions', () => ({
   isOptimisticLockError: jest.fn(() => false),
 }))
 
-jest.mock('../../hooks/listing-detail/useSimilarListings', () => ({
-  useSimilarListings: () => ({
-    listings: [],
-    loading: false,
-    error: null,
-    refetch: jest.fn(),
-  }),
-}))
+jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
 jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,

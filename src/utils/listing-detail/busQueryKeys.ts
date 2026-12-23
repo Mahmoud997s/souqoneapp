@@ -10,7 +10,7 @@ export const busQueryKeys = {
       ? (['bus-detail', id, isAuthenticated ? 'auth' : 'guest'] as const)
       : (['bus-detail', id] as const),
   detailPrefix: (id: string) => ['bus-detail', id] as const,
-  similar: (id: string, limit = 8) => ['bus-similar', id, limit] as const,
+  similar: (id: string) => ['bus-similar', id] as const,
   buses: (params?: unknown) => ['buses', params] as const,
   busesInfinite: (params?: unknown) => ['buses_infinite', params] as const,
   myBuses: () => ['my-buses'] as const,

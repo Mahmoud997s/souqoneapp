@@ -5,7 +5,6 @@ import { BusContractSection } from './BusContractSection'
 import { DetailLocationMap } from '../../listing-detail/DetailLocationMap'
 import { ListingHeaderBlock } from '../../listing-detail/ListingHeaderBlock'
 import { SpecsSections } from '../../listing-detail/SpecsSections'
-import { SimilarListingsGrid } from '../../listing-detail/SimilarListingsGrid'
 import { SafetyTips } from '../../listing-detail/SafetyTips'
 import { SupportButton } from '../../listing-detail/SupportButton'
 import { Spacing } from '../../../constants/spacing'
@@ -418,7 +417,7 @@ describe('BusContractSection (Variant C)', () => {
       assertAllTextsUseAlmaraiAndSafeLineHeight(view.toJSON() as JsonNode | null)
     })
 
-    it('enforces Almarai, >= 11pt floor, and Impeccable polish rules on ListingHeaderBlock, SpecsSections, SimilarListingsGrid, SafetyTips, and SupportButton', async () => {
+    it('enforces Almarai, >= 11pt floor, and Impeccable polish rules on ListingHeaderBlock, SpecsSections, SafetyTips, and SupportButton', async () => {
       const headerView = await render(
         <ListingHeaderBlock
           title="تويوتا كوستر 2024 للبيع"
@@ -491,22 +490,6 @@ describe('BusContractSection (Variant C)', () => {
       )
       assertAllTextsUseAlmaraiAndSafeLineHeight(safetyView.toJSON() as JsonNode | null)
       expect(JSON.stringify(safetyView.toJSON())).not.toMatch(/#FEFCE8|#FEF08A/i)
-
-      const similarErrView = await render(
-        <SimilarListingsGrid
-          items={[]}
-          isLoading={false}
-          isError={true}
-          onRetry={jest.fn()}
-          renderItem={() => <></>}
-          page={1}
-          pageCount={2}
-          onPageChange={jest.fn()}
-        />
-      )
-      assertAllTextsUseAlmaraiAndSafeLineHeight(similarErrView.toJSON() as JsonNode | null)
-      const retryBtn = screen.getByTestId('btn-similar-retry')
-      expect(StyleSheet.flatten(retryBtn.props.style)?.minHeight).toBeGreaterThanOrEqual(Spacing.touch)
 
       const supportView = await render(<SupportButton onPress={jest.fn()} />)
       assertAllTextsUseAlmaraiAndSafeLineHeight(supportView.toJSON() as JsonNode | null)

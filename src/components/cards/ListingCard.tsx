@@ -10,6 +10,7 @@ import { getListingLocationText, nearestPlaceName } from '../../utils/listingLoc
 import { largeCardLayout } from './largeCardLayout'
 import { getCardModel } from './model/cardModel'
 import { endedStatusLabel } from './model/cardStatus'
+import { CardFacts } from './parts/CardFacts'
 import { CardFavoriteButton } from './parts/CardFavoriteButton'
 import { CardMark } from './parts/CardMark'
 import { CardPhoto } from './parts/CardPhoto'
@@ -17,11 +18,11 @@ import { CardPlaceRow } from './parts/CardPlaceRow'
 import { CardSellerRow } from './parts/CardSellerRow'
 import { CardStatusOverlay } from './parts/CardStatusOverlay'
 import { DRAWN_ONLY } from './parts/drawnOnly'
-import { LargeCardFacts } from './parts/LargeCardFacts'
 import { OwnerCardFooter, OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
 import { OwnerStatusMark } from './parts/OwnerStatusMark'
-import { RowCardFacts } from './parts/RowCardFacts'
+import { SmallCardPlace } from './parts/SmallCardPlace'
 import { rowCardLayout } from './rowCardLayout'
+import { smallCardLayout } from './smallCardLayout'
 
 interface ListingCardBasics {
   item: UnifiedCardItem
@@ -44,9 +45,16 @@ interface RowCardProps extends ListingCardBasics {
   owner: CardOwner
 }
 
-export type ListingCardProps = LargeCardProps | RowCardProps
+/** One of two beside each other. It has no room for the seller. */
+interface SmallCardProps extends ListingCardBasics {
+  size: 'small'
+  seller?: undefined
+  owner?: undefined
+}
 
-const LAYOUTS = { large: largeCardLayout, row: rowCardLayout } as const
+export type ListingCardProps = LargeCardProps | RowCardProps | SmallCardProps
+
+const LAYOUTS = { large: largeCardLayout, row: rowCardLayout, small: smallCardLayout } as const
 
 /**
  * The listing card of every section (his drawing, Dec 22). The sections differ in what
@@ -68,7 +76,7 @@ export const ListingCard = React.memo(function ListingCard({
   const images = getCardImages(item)
   const place = getListingLocationText(item)
   const endedLabel = owner ? null : endedStatusLabel(item.status)
-  const hiddenReason = owner?.state.hiddenReason
+  const owned = size !== 'small' && owner ? { owner, size, ...owner.state } : null
   const layout = LAYOUTS[size]
 
   return (
@@ -92,28 +100,26 @@ export const ListingCard = React.memo(function ListingCard({
           count={item.imageCount ?? images.length}
           placeholderIcon={model.placeholderIcon}
           size={size}
-          isFaded={owner?.state.isFaded === true}
+          isFaded={owned?.isFaded === true}
         />
         {endedLabel && <CardStatusOverlay label={endedLabel} />}
         {model.mark && <CardMark label={model.mark} size={size} />}
-        {owner && <OwnerStatusMark status={owner.state.status} size={size} />}
+        {owned && <OwnerStatusMark status={owned.status} size={owned.size} />}
       </View>
       <View style={layout.body} pointerEvents="box-none">
         <View {...DRAWN_ONLY}>
-          {size === 'large' ? (
-            <LargeCardFacts model={model} timeLabel={item.createdAt ? formatDate(item.createdAt) : ''} />
-          ) : (
-            <RowCardFacts model={model} />
-          )}
+          <CardFacts size={size} model={model} timeLabel={item.createdAt ? formatDate(item.createdAt) : ''} />
         </View>
-        {hiddenReason && <OwnerHiddenReason reason={hiddenReason} size={size} />}
+        {owned?.hiddenReason && <OwnerHiddenReason reason={owned.hiddenReason} size={owned.size} />}
         <View style={layout.lastRow} pointerEvents="box-none">
-          {owner ? (
-            <OwnerCardFooter owner={owner} title={model.title} size={size}>
+          {size === 'small' && <SmallCardPlace place={place} />}
+          {size === 'large' && !owned && (
+            <CardSellerRow item={item} model={model} place={place} showsSeller={seller === 'shown'} isOwn={isOwn} />
+          )}
+          {owned && (
+            <OwnerCardFooter owner={owned.owner} title={model.title} size={owned.size}>
               {place ? <CardPlaceRow place={size === 'large' ? place : nearestPlaceName(place)} /> : null}
             </OwnerCardFooter>
-          ) : (
-            <CardSellerRow item={item} model={model} place={place} showsSeller={seller === 'shown'} isOwn={isOwn} />
           )}
         </View>
       </View>
@@ -123,6 +129,7 @@ export const ListingCard = React.memo(function ListingCard({
           id={item.id}
           title={model.title}
           isFavorite={item.isFavorite === true}
+          look={size === 'small' ? 'smallPhoto' : 'photo'}
         />
       )}
     </View>

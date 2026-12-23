@@ -7,18 +7,17 @@ import { OperatorCard } from './OperatorCard'
 
 interface CardLinkProps {
   item: UnifiedCardItem
-  /** An operator's card is about the person, so it always shows them. */
+  size?: 'large' | 'small'
+  /** For a large card. An operator's card is about the person, so it always shows them. */
   seller?: ListingCardProps['seller']
 }
 
 /** The card of any section, opening its own page: for the lists that mix sections. */
-export const CardLink = React.memo(function CardLink({ item, seller }: CardLinkProps) {
+export const CardLink = React.memo(function CardLink({ item, size = 'large', seller }: CardLinkProps) {
   const { contactEntityType, id } = item
   const open = useCallback(() => router.push(detailRoute(contactEntityType, id)), [contactEntityType, id])
 
-  return contactEntityType === 'OPERATOR_LISTING' ? (
-    <OperatorCard item={item} onPress={open} />
-  ) : (
-    <ListingCard item={item} onPress={open} seller={seller} />
-  )
+  if (contactEntityType === 'OPERATOR_LISTING') return <OperatorCard item={item} onPress={open} />
+  if (size === 'small') return <ListingCard item={item} onPress={open} size="small" />
+  return <ListingCard item={item} onPress={open} seller={seller} />
 })
