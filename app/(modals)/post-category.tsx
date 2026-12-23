@@ -7,46 +7,29 @@ import {
   navigateToServiceForm,
   navigateToEquipmentForm,
 } from '../../src/components/ui/DraftResumePrompt'
-import { POST_CATEGORIES } from '../../src/constants/postCategories'
+import { POST_CATEGORIES, type PostCategoryId } from '../../src/constants/postCategories'
 import { PostCategorySheet } from '../../src/components/post/PostCategorySheet'
+
+const OPEN_FORM: Record<PostCategoryId, (method: 'replace') => void> = {
+  cars: navigateToCarForm,
+  buses: navigateToBusForm,
+  equipment: navigateToEquipmentForm,
+  services: navigateToServiceForm,
+  parts: navigateToPartForm,
+}
+
+const openForm = (id: PostCategoryId) => OPEN_FORM[id]('replace')
+const close = () => router.back()
 
 export default function PostCategoryModal() {
   const insets = useSafeAreaInsets()
-
-  const handleSelect = (categoryId: string) => {
-    if (categoryId === 'equipment') {
-      navigateToEquipmentForm('replace')
-      return
-    }
-
-    if (categoryId === 'cars') {
-      navigateToCarForm('replace')
-      return
-    }
-
-    if (categoryId === 'buses') {
-      navigateToBusForm('replace')
-      return
-    }
-
-    if (categoryId === 'parts') {
-      navigateToPartForm('replace')
-      return
-    }
-
-    if (categoryId === 'services') {
-      navigateToServiceForm('replace')
-      return
-    }
-  }
-
   return (
     <PostCategorySheet
       categories={POST_CATEGORIES}
       topInset={insets.top}
       bottomInset={insets.bottom}
-      onSelectCategory={handleSelect}
-      onCancel={() => router.back()}
+      onSelectCategory={openForm}
+      onCancel={close}
     />
   )
 }

@@ -1,43 +1,17 @@
-import type { MaterialCommunityIcons } from '@expo/vector-icons'
+import { HOME_CATEGORIES } from './homeCategories'
 
-export type PostCategoryId = 'cars' | 'buses' | 'equipment' | 'services' | 'parts'
+/** The sections a listing can be added to, in the order the sheet shows them. An operator is added from the equipment. */
+const POST_CATEGORY_IDS = ['cars', 'buses', 'equipment', 'services', 'parts'] as const
+
+export type PostCategoryId = (typeof POST_CATEGORY_IDS)[number]
 
 export interface PostCategoryOption {
   id: PostCategoryId
-  title: string
-  description: string
-  icon: keyof typeof MaterialCommunityIcons.glyphMap
+  label: string
+  image: number
 }
 
-export const POST_CATEGORIES: readonly PostCategoryOption[] = [
-  {
-    id: 'cars',
-    title: 'سيارات ومركبات',
-    description: 'بيع أو أجّر سيارتك',
-    icon: 'car-sports',
-  },
-  {
-    id: 'buses',
-    title: 'حافلات',
-    description: 'حافلات للبيع أو الإيجار',
-    icon: 'bus-side',
-  },
-  {
-    id: 'equipment',
-    title: 'معدات',
-    description: 'معدات ثقيلة وخفيفة',
-    icon: 'excavator',
-  },
-  {
-    id: 'services',
-    title: 'خدمات',
-    description: 'قدّم خدمتك',
-    icon: 'car-wrench',
-  },
-  {
-    id: 'parts',
-    title: 'قطع غيار',
-    description: 'قطع غيار جديدة ومستعملة',
-    icon: 'car-cog',
-  },
-]
+/** Each with its name and picture from the home. */
+export const POST_CATEGORIES: readonly PostCategoryOption[] = POST_CATEGORY_IDS.flatMap((id) =>
+  HOME_CATEGORIES.filter((section) => section.id === id).map(({ label, image }) => ({ id, label, image })),
+)

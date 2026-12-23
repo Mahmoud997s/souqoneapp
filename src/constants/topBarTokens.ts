@@ -17,7 +17,6 @@ export const TopBarTokens = {
 
   // Glass Background Layers
   blurIntensity: 65,
-  blurTint: 'light' as const,
   tintOverlayColor: Colors.primary,
   tintOverlayOpacity: 0.03,
   gridPatternSize: 30,
