@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
+import { cardImageUrl } from '../../utils/cardImageUrl'
 
 /** The first letter of a name, kept whole when it is a surrogate pair. */
 export function firstLetter(name: string): string {
@@ -40,7 +41,7 @@ export function CardAvatar({ name, uri, size, testIDPrefix }: CardAvatarProps) {
     return (
       <Image
         testID={`${testIDPrefix}-photo`}
-        source={{ uri: photo }}
+        source={{ uri: cardImageUrl(photo, 'avatar') }}
         style={[s.avatar, sizeStyle]}
         contentFit="cover"
         recyclingKey={photo}

@@ -35,7 +35,8 @@ import { BrowseHeader } from '../../src/components/ui/BrowseHeader';
 import { ListingTabs } from '../../src/components/ui/ListingTabs';
 import { CollapsibleSubHeader } from '../../src/components/ui/CollapsibleSubHeader';
 import { QuickFilters, QuickFilterItem } from '../../src/components/ui/QuickFilters';
-import { BusCard } from '../../src/components/buses/BusCard';
+import { ListingCard } from '../../src/components/cards/ListingCard';
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout';
 import { BusesVisualFilters } from '../../src/components/buses/BusesVisualFilters';
 import { BusFilterBottomSheet, BusFilters } from '../../src/components/filters/BusFilterBottomSheet';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
@@ -307,11 +308,7 @@ export default function BusesBrowseScreen() {
   const renderItem = useCallback(
     ({ item }: { item: (typeof listings)[number] }) => (
       <View style={s.cardWrapper}>
-        <BusCard
-          item={item}
-          onPress={getItemPressHandler(item.id)}
-          fullWidth
-        />
+        <ListingCard item={item} onPress={getItemPressHandler(item.id)} />
       </View>
     ),
     [getItemPressHandler]
@@ -568,7 +565,7 @@ const s = StyleSheet.create({
   },
   cardWrapper: {
     paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space4,
+    marginBottom: LARGE_CARD_GAP,
   },
   loader: {
     margin: 20,

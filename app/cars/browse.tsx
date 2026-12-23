@@ -56,10 +56,10 @@ import { useBrands } from '../../src/hooks/useCars';
 import { GOVERNORATE_OPTIONS } from '../../src/constants/filters';
 
 // Components
-import { CarCard } from '../../src/components/cars/CarCard';
+import { ListingCard } from '../../src/components/cards/ListingCard';
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout';
 import { CarsVisualFilters } from '../../src/components/cars/CarsVisualFilters';
 import { FilterBottomSheet } from '../../src/components/filters/FilterBottomSheet';
-import { SkeletonCard } from '../../src/components/ui/SkeletonCard';
 import { CarsBottomBar } from '../../src/components/cars/CarsBottomBar';
 import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
@@ -258,11 +258,7 @@ export default function CarsBrowseScreen() {
   const renderItem = useCallback(
     ({ item }: { item: UnifiedCardItem }) => (
       <View style={s.cardWrapper}>
-        <CarCard
-          item={item}
-          onPress={getItemPressHandler(item.id)}
-          fullWidth
-        />
+        <ListingCard item={item} onPress={getItemPressHandler(item.id)} />
       </View>
     ),
     [getItemPressHandler]
@@ -518,6 +514,6 @@ const s = StyleSheet.create({
   },
   cardWrapper: {
     paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space4,
+    marginBottom: LARGE_CARD_GAP,
   },
 });

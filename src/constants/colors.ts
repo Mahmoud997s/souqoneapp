@@ -62,7 +62,7 @@ export const Colors = {
   primarySoft14: 'rgba(0, 156, 181, 0.14)',
   primarySoft15: 'rgba(0, 156, 181, 0.15)',
   primarySoft25: 'rgba(0, 156, 181, 0.25)',
-  primarySoft28: 'rgba(0, 156, 181, 0.28)', // card quick chat button border
+  primarySoft28: 'rgba(0, 156, 181, 0.28)', // operator card soft button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
   primarySoft32: 'rgba(0, 156, 181, 0.32)', // smart home: location pill border (prototype --brand-border)
   primarySoft22: 'rgba(0, 156, 181, 0.22)', // smart home: glass pill gradient start (operator card "online now")
@@ -250,6 +250,15 @@ export const Colors = {
   amberBright:       '#F18B29',
   gray100Surface:    '#F3F4F6',
   consentGradientTop:'#E6F1F6',
+
+  // The listing card (his drawing, Dec 22)
+  cardTitle:         '#111827',
+  cardSecondary:     '#55686F', // place, time, "negotiable"
+  cardBody:          '#374151', // the specs and an empty heart
+  cardIconStrong:    '#4B5563', // the share button's icon
+  cardSoftSurface:   '#F3F8FA', // behind the specs and the share button
+  cardSoftDivider:   '#D7E6EB', // between two specs
+  cardMintSurface:   '#E9F7FA', // the chat button and a card with no photo
 } as const
 
 export const BrandColors = {

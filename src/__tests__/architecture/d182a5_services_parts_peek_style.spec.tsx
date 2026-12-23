@@ -395,7 +395,7 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       expect(svcDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
       expect(svcDefaultDims.detailsPaddingTop).toBe(10)
       expect(svcDefaultDims.detailsPaddingBottom).toBe(10)
-      expect(svcDefaultDims.staticBodyHeight).toBe(119)
+      expect(svcDefaultDims.staticBodyHeight).toBe(126)
 
       const partDefault = await render(
         <QueryClientProvider client={queryClient}>
@@ -410,7 +410,7 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       expect(partDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
       expect(partDefaultDims.detailsPaddingTop).toBe(10)
       expect(partDefaultDims.detailsPaddingBottom).toBe(10)
-      expect(partDefaultDims.staticBodyHeight).toBe(119)
+      expect(partDefaultDims.staticBodyHeight).toBe(126)
 
       // 2. Landing / Search / My Listings fullWidth card (fullWidth=true, imageHeight=undefined, compactBody=false):
       const svcFullWidth = await render(
@@ -424,8 +424,8 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       )
       expect(svcFullDims.rootWidth).toBe('100%')
       expect(svcFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(svcFullDims.staticBodyHeight).toBe(119)
-      expect(svcFullDims.totalStaticHeight).toBe(301)
+      expect(svcFullDims.staticBodyHeight).toBe(126)
+      expect(svcFullDims.totalStaticHeight).toBe(308)
 
       const partFullWidth = await render(
         <QueryClientProvider client={queryClient}>
@@ -438,8 +438,8 @@ describe('D-182a5 — Home Services & Parts Sections in Cars Peek Style & Size',
       )
       expect(partFullDims.rootWidth).toBe('100%')
       expect(partFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(partFullDims.staticBodyHeight).toBe(119)
-      expect(partFullDims.totalStaticHeight).toBe(301)
+      expect(partFullDims.staticBodyHeight).toBe(126)
+      expect(partFullDims.totalStaticHeight).toBe(308)
     })
   })
 

@@ -254,15 +254,15 @@ describe('Home Cars Section — Peek Carousel, Depth & Geometry (D-164 / D-164e)
       const staticBodyCompact = computeStaticCardBodyHeight(listingCardBaseStyles, true)
 
       // Exact static calculation:
-      // Standard body: 20 pad + 20 title + 8 gap + 23 pills + 10 gap + 38 seller row = 119
-      expect(staticBodyStandard).toBe(119)
+      // Standard body: 20 pad + 20 title + 8 gap + 23 pills + 10 gap + 45 seller row = 126
+      expect(staticBodyStandard).toBe(126)
       // Compact body: 14 pad + 18 title + 4 gap + 22 pills + 4 gap + 16 seller line = 78
       expect(staticBodyCompact).toBe(78)
 
       // Total static estimate for the full-width card:
-      // Image: 180 (CardSystem.fullWidthHeight) + Body: 119 + Card borders (top+bottom = 2) = 301pt
+      // Image: 180 (CardSystem.fullWidthHeight) + Body: 126 + Card borders (top+bottom = 2) = 308pt
       const staticOriginalTotal = CardSystem.fullWidthHeight + staticBodyStandard + 2
-      expect(staticOriginalTotal).toBe(301)
+      expect(staticOriginalTotal).toBe(308)
 
       // Total static estimate for the peek (slider) card stays 250pt:
       // Image: 170 (CARS_PEEK_IMAGE_HEIGHT) + Body: 78 + Card borders: 2 = 250pt

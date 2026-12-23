@@ -458,27 +458,27 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
       expect(busDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
       expect(busDefaultDims.detailsPaddingTop).toBe(10)
       expect(busDefaultDims.detailsPaddingBottom).toBe(10)
-      expect(busDefaultDims.staticBodyHeight).toBe(119)
+      expect(busDefaultDims.staticBodyHeight).toBe(126)
 
       const equipDefaultDims = measureRenderedPeekCard(roots[1] as never, details[1] as never)
       expect(equipDefaultDims.rootWidth).toBe(SW * 0.6)
       expect(equipDefaultDims.imageContainerHeight).toBe(CardSystem.aspectRatioHeight) // 140
       expect(equipDefaultDims.detailsPaddingTop).toBe(10)
       expect(equipDefaultDims.detailsPaddingBottom).toBe(10)
-      expect(equipDefaultDims.staticBodyHeight).toBe(119)
+      expect(equipDefaultDims.staticBodyHeight).toBe(126)
 
       // 2. Landing / Search / My Listings fullWidth card (fullWidth=true, imageHeight=undefined, compactBody=false):
       const busFullDims = measureRenderedPeekCard(roots[2] as never, details[2] as never)
       expect(busFullDims.rootWidth).toBe('100%')
       expect(busFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(busFullDims.staticBodyHeight).toBe(119)
-      expect(busFullDims.totalStaticHeight).toBe(301)
+      expect(busFullDims.staticBodyHeight).toBe(126)
+      expect(busFullDims.totalStaticHeight).toBe(308)
 
       const equipFullDims = measureRenderedPeekCard(roots[3] as never, details[3] as never)
       expect(equipFullDims.rootWidth).toBe('100%')
       expect(equipFullDims.imageContainerHeight).toBe(CardSystem.fullWidthHeight) // 180
-      expect(equipFullDims.staticBodyHeight).toBe(119)
-      expect(equipFullDims.totalStaticHeight).toBe(301)
+      expect(equipFullDims.staticBodyHeight).toBe(126)
+      expect(equipFullDims.totalStaticHeight).toBe(308)
     })
   })
 
