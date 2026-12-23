@@ -163,9 +163,6 @@ export interface OperatorCardSource {
   isPriceNegotiable?: unknown
   images?: unknown
   isPremium?: unknown
-  whatsappEnabled?: unknown
-  /** Legacy rows only: the API's sanitize interceptor strips this number today. */
-  whatsapp?: unknown
   isFavorite?: unknown
   experienceYears?: unknown
   equipmentTypes?: unknown

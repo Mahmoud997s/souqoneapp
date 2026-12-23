@@ -1,11 +1,5 @@
 import { Colors } from './colors'
-import { Shadows, createShadow } from './shadows'
-
-/** Fill and edge of the round white-glass buttons on a card (favourite, share). */
-const CARD_ACTION_BTN_BG = 'rgba(255, 255, 255, 0.88)'
-/** The fill's alpha, so the button's shadow keeps the strength it had. */
-const CARD_ACTION_BTN_FILL = 0.88
-const CARD_ACTION_BTN_BORDER = 'rgba(255, 255, 255, 0.95)'
+import { Shadows } from './shadows'
 
 export const CardSystem = {
   /**
@@ -29,10 +23,6 @@ export const CardSystem = {
   // Liquid Glass Tokens for Cards & Capsules
   glass: {
     cardTint: 'rgba(255, 255, 255, 0.81)',
-    // Opaque card background: cardTint (white @ 0.81) composited over the flat page
-    // backgrounds cards sit on (homeBg / neutralSurface / slateSurface ≈ #F8F9FB).
-    // Replaces the live per-card GlassSurface (no BlurView / GlassView per card).
-    cardSolidBg: '#FEFEFE',
     unreadTint: 'rgba(0, 156, 181, 0.06)', // Subtle primary tint for unread notification cards
     cardBorderColor: Colors.border,
     capsuleTint: 'rgba(238, 242, 245, 0.55)',
@@ -57,18 +47,6 @@ export const CardSystem = {
       borderColor: Colors.border,
     },
     softShadow: Shadows.listingCard,
-    /** The round glass button on a card (favourite, share): 26pt, white glass, soft shadow. */
-    glassActionButton: {
-      width: 26,
-      height: 26,
-      borderRadius: 13,
-      alignItems: 'center' as const,
-      justifyContent: 'center' as const,
-      backgroundColor: CARD_ACTION_BTN_BG,
-      borderWidth: 1,
-      borderColor: CARD_ACTION_BTN_BORDER,
-      ...createShadow({ color: Colors.primaryDark, offsetY: 1, opacity: 0.12, radius: 2, elevation: 2, fillOpacity: CARD_ACTION_BTN_FILL }),
-    },
     // Semantic Backgrounds for Pills (Neutral Specs, Pale Mint for Negotiable Price)
     pillNeutral: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     pillBlue:    { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
