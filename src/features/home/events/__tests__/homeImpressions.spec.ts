@@ -1,4 +1,4 @@
-import { card } from '../../__tests__/fixtures'
+import { card, listing } from '../../__tests__/fixtures'
 import type { HomeRow } from '../../utils/buildHomeRows'
 import { createHomeImpressionTracker, feedPositions, type ImpressionEntry } from '../homeImpressions'
 import { eventSection, filterApplyEvent, searchEvent } from '../searchEvents'
@@ -6,22 +6,26 @@ import { eventSection, filterApplyEvent, searchEvent } from '../searchEvents'
 const a = card('a', 'large')
 const b = card('b', 'small')
 const c = card('c', 'small')
-const op1 = card('o1', 'large', 'OPERATOR')
-const op2 = card('o2', 'large', 'OPERATOR')
+const op = card('o1', 'small', 'OPERATOR')
 
 const rows: HomeRow[] = [
+  { type: 'strip', key: 'strip:nearbyServices', strip: 'nearbyServices', items: [listing('x', 'SERVICE'), listing('y', 'SERVICE')] },
+  { type: 'operators', key: 'operators', items: [listing('o9', 'OPERATOR')], online: 1 },
   { type: 'large', key: 'r1', item: a },
   { type: 'pair', key: 'r2', items: [b, c] },
-  { type: 'strip', key: 's1', strip: { type: 'nearby_services', title: 't', items: [] } as never },
-  { type: 'operators', key: 'ops', items: [op1, op2] },
+  { type: 'operator', key: 'r3', item: op },
 ]
 
+const [strip, operators, large, pair] = rows
 const stripEntry = (id: string, position: number): ImpressionEntry => ({ entityType: 'SERVICE', id, position, source: 'home_strip' })
 
 describe('feed positions', () => {
-  it('counts the cards in the order they come, strips counted inside their strip', () => {
-    const p = feedPositions(rows)
-    expect([p.get(a.key), p.get(b.key), p.get(c.key), p.get(op1.key), p.get(op2.key)]).toEqual([0, 1, 2, 3, 4])
+  it('counts the cards of the feed in the order they come, and leaves the modules above it to their own count', () => {
+    expect([...feedPositions(rows)]).toEqual([[a.key, 0], [b.key, 1], [c.key, 2], [op.key, 3]])
+  })
+
+  it('keeps a card in its place when the pages before it were let go', () => {
+    expect([...feedPositions([large, { type: 'gap', key: 'gap' }, pair], 40)]).toEqual([[a.key, 0], [b.key, 41], [c.key, 42]])
   })
 })
 
@@ -31,8 +35,8 @@ describe('home impressions (plan 6.4)', () => {
     const t = createHomeImpressionTracker(track)
     t.setSession('sess-1')
     const p = feedPositions(rows)
-    t.setVisibleRows(rows.slice(0, 2), p)
-    t.setVisibleRows(rows.slice(0, 2), p)
+    t.setVisibleRows([large, pair], p)
+    t.setVisibleRows([large, pair], p)
     expect(track).toHaveBeenCalledTimes(3)
     expect(track.mock.calls[2][0]).toEqual({
       type: 'impression',
@@ -44,7 +48,7 @@ describe('home impressions (plan 6.4)', () => {
     })
 
     t.setSession('sess-2')
-    t.setVisibleRows(rows.slice(0, 1), p)
+    t.setVisibleRows([large], p)
     expect(track).toHaveBeenCalledTimes(4)
   })
 
@@ -55,21 +59,21 @@ describe('home impressions (plan 6.4)', () => {
     expect(track).not.toHaveBeenCalled()
   })
 
-  it('counts a slider card only while its row is on screen', () => {
+  it.each([strip, operators])('counts a card of the $key slider only while its row is on screen', (row) => {
     const track = jest.fn()
     const t = createHomeImpressionTracker(track)
     t.setSession('s')
-    t.setSliderCards('s1', [stripEntry('x', 0)])
+    t.setSliderCards(row.key, [stripEntry('x', 0)])
     expect(track).not.toHaveBeenCalled()
 
-    t.setVisibleRows([rows[2]], new Map())
+    t.setVisibleRows([row], new Map())
     expect(track).toHaveBeenCalledWith(expect.objectContaining({ entityId: 'x', source: 'home_strip', position: 0 }))
 
-    t.setSliderCards('s1', [stripEntry('x', 0), stripEntry('y', 1)])
+    t.setSliderCards(row.key, [stripEntry('x', 0), stripEntry('y', 1)])
     expect(track).toHaveBeenCalledTimes(2)
 
     t.setVisibleRows([], new Map())
-    t.setSliderCards('s1', [stripEntry('z', 2)])
+    t.setSliderCards(row.key, [stripEntry('z', 2)])
     expect(track).toHaveBeenCalledTimes(2)
   })
 
@@ -77,7 +81,7 @@ describe('home impressions (plan 6.4)', () => {
     const track = jest.fn()
     const t = createHomeImpressionTracker(track)
     t.setSession('s')
-    t.setVisibleRows([rows[0]], new Map([[a.key, 99999]]))
+    t.setVisibleRows([large], new Map([[a.key, 99999]]))
     expect(track.mock.calls[0][0].position).toBe(10000)
   })
 })

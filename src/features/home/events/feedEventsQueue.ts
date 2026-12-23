@@ -14,8 +14,7 @@ import {
 /**
  * The app's event queue (plan 6.4, contract section 7).
  *
- * The queue belongs to one viewer. It collects nothing until the smart home is on
- * for them, and another viewer never sends what it holds: the server would count it
+ * The queue belongs to one viewer: another one never sends what it holds: the server would count it
  * as their taste. Events wait in memory and are saved, under a key of that viewer's
  * own, when the app goes to the background, so a phone offline keeps them for the
  * next send. A batch leaves the queue on 202 (taken) or 400 (refused, sending again
@@ -56,37 +55,27 @@ function loadSaved(viewer: string): Promise<void> {
   return load
 }
 
-/** Empties the queue, with nothing more to read back into it. */
-function emptyQueue(): void {
-  queue = []
-  loaded = Promise.resolve()
-}
-
 /** Deletes every viewer's events, when the account leaves this phone. */
 export async function clearFeedEvents(): Promise<void> {
-  emptyQueue()
+  queue = []
+  // Nothing is left to read back into the queue.
+  loaded = Promise.resolve()
   await removeStoredKeys(STORAGE_PREFIX)
 }
 
-/** Deletes one viewer's events: the server turned the smart home off for them. */
-export async function forgetFeedEventsOf(viewer: string): Promise<void> {
-  if (owner === viewer) emptyQueue()
-  await AsyncStorage.removeItem(savedKey(viewer))
-}
-
 /**
- * Hands the queue to the viewer the server let into the smart home, or to nobody while it has not answered for them.
+ * Hands the queue to the viewer on this phone.
  * It starts with what that viewer saved. Nothing saved is deleted here: at app start a signed-in user is a guest first.
  */
-export function setFeedEventsOwner(viewer: string | null): void {
+export function setFeedEventsOwner(viewer: string): void {
   if (viewer === owner) return
   owner = viewer
   queue = []
   loaded = null
-  if (viewer) void loadSaved(viewer)
+  void loadSaved(viewer)
 }
 
-/** Queues one event. Does nothing while the smart home is off. */
+/** Queues one event. Does nothing before the queue has a viewer. */
 export function trackFeedEvent(event: FeedEventInput): void {
   if (!owner) return
   queue.push({ ...event, id: Crypto.randomUUID(), at: new Date().toISOString() } as FeedEvent)

@@ -8,6 +8,7 @@ import { CardSystem } from '../../constants/cardSystem'
 import { useAuthStore } from '../../store/authStore'
 import { useFavoriteToggle } from '../../features/favorites/useFavoriteToggle'
 import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
+import { cardImageUrl } from '../../utils/cardImageUrl'
 import { formatDate } from '../../utils/format'
 import { cardFavoriteLabel, listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
 import { getListingLocationText } from '../../utils/listingLocation'
@@ -108,7 +109,7 @@ export function ListingCardCompact({
         {hasImage ? (
           <>
             <Image
-              source={{ uri: primaryUri }}
+              source={{ uri: cardImageUrl(primaryUri, 'small') }}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               recyclingKey={primaryUri}

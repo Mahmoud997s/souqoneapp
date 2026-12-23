@@ -72,6 +72,14 @@ jobs:
             exit 1
           fi
 
+      # v1-first-page.json is what the server still sends to the app versions before this contract.
+      - name: Verify the home feed fixtures copy matches server main
+        run: |
+          if ! diff -r -x v1-first-page.json .backend-fixtures/apps/api/contract-fixtures/home-feed src/__tests__/contract/backend-home-feed; then
+            echo "ERROR: src/__tests__/contract/backend-home-feed differs from souqone/souqOneOm main apps/api/contract-fixtures/home-feed"
+            exit 1
+          fi
+
       - name: Verify the query contracts copy matches server main
         run: |
           if ! diff .backend-fixtures/apps/api/contract-fixtures/query-contracts.json src/__tests__/contract/backend-query-contracts.json; then

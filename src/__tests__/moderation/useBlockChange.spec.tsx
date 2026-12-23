@@ -29,18 +29,13 @@ const LISTS_WITHOUT_BLOCKED_ACCOUNTS = [
   ['chat-messages', 'room-1'],
   ['public-profile', 'seller-1'],
   ['public-profile-listings', 'seller-1'],
-  ['listings', { limit: 30 }],
   ['car-listings', { limit: 8 }],
   ['car-listings-infinite', { limit: 30 }],
-  ['buses', { limit: 8 }],
   ['buses_infinite', { limit: 30 }],
-  ['equipment', { limit: 8 }],
   ['equipment-infinite', { limit: 30 }],
   ['operators', { limit: 8 }],
   ['operators-infinite', { limit: 30 }],
-  ['parts', { limit: 8 }],
   ['parts-infinite', { limit: 30 }],
-  ['services', { limit: 8 }],
   ['services-infinite', { limit: 30 }],
   searchQueryKeys.resultsCount({ q: 'تويوتا' }),
   searchQueryKeys.autocomplete(),
@@ -142,14 +137,14 @@ describe('blocking and unblocking an account refreshes what the app already hold
 
   it('changes nothing when the server refuses the block', async () => {
     jest.mocked(moderationApi.blockUser).mockRejectedValue(new Error('refused'))
-    queryClient.setQueryData(['parts', {}], [])
+    queryClient.setQueryData(['parts-infinite', {}], [])
     queryClient.setQueryData(HOME_FEED_KEY, { items: [] })
     const { result } = await renderHook(() => useBlockUserMutation(), { wrapper: Wrapper })
 
     await act(async () => result.current.mutate('seller-1'))
     await waitFor(() => expect(result.current.isError).toBe(true))
 
-    expect(isStale(['parts', {}])).toBe(false)
+    expect(isStale(['parts-infinite', {}])).toBe(false)
     expect(queryClient.getQueryData(HOME_FEED_KEY)).toEqual({ items: [] })
   })
 })

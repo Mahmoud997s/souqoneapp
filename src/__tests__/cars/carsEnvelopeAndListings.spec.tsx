@@ -3,7 +3,6 @@ import { renderHook, waitFor, cleanup } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { listingsApi } from '../../api/listings'
 import { useInfiniteCarListings } from '../../hooks/useCarListings'
-import { useListings } from '../../hooks/useListings'
 import { ListContractError } from '../../utils/parseListEnvelope'
 
 jest.mock('../../api/listings', () => ({
@@ -132,48 +131,4 @@ describe('Cars & Listings Hooks with S1 parseListEnvelope Contract (D-277)', () 
     })
   })
 
-  describe('useListings (S1 + non-swallowing errors)', () => {
-    it('maps { items, meta } payload via parseListEnvelope', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [{ id: 'home-car-1', title: 'Lexus LX' }],
-          meta: { total: 1, page: 1, limit: 8, totalPages: 1 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useListings({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toHaveLength(1)
-      expect(result.current.data?.[0].id).toBe('home-car-1')
-    })
-
-    it('throws rejected API error to React Query instead of returning []', async () => {
-      const serverError = { isAxiosError: true, response: { status: 500 }, message: 'Server Down' }
-      mockedGetAll.mockRejectedValueOnce(serverError)
-
-      const { result } = await renderHook(() => useListings({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toEqual(serverError)
-      expect(result.current.data).toBeUndefined()
-    })
-
-    it('enters isError with ListContractError on unexpected payload shape', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: { results: [] },
-      } as never)
-
-      const { result } = await renderHook(() => useListings({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-    })
-  })
 })

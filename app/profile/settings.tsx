@@ -34,7 +34,6 @@ import {
 } from '../../src/utils/notificationPrefsStorage'
 import { logWarn } from '../../src/utils/safeLog'
 import { dialogService } from '../../src/store/dialogStore'
-import { useHomeFeedConfig } from '../../src/features/home/hooks/useHomeFeedConfig'
 import { usePersonalization } from '../../src/features/home/hooks/usePersonalization'
 import type { User } from '../../src/types/auth.types'
 import type {
@@ -176,14 +175,11 @@ const SettingItem = React.memo(function SettingItem({
 })
 
 /**
- * "الخصوصية" (smart home, phase 4): the "ads based on your interests" switch
- * and "clear my data", for an account or a guest. Shown only while the new
- * home is on; with the flag off it reads and sends nothing.
+ * "الخصوصية" (home, phase 4): the "ads based on your interests" switch
+ * and "clear my data", for an account or a guest.
  */
 function HomePrivacySection() {
-  const { enabled: homeOn } = useHomeFeedConfig()
-  const { personalized, isSaving, isClearing, setPersonalized, clearData } = usePersonalization({ enabled: homeOn })
-  if (!homeOn) return null
+  const { personalized, isSaving, isClearing, setPersonalized, clearData } = usePersonalization()
 
   const onToggle = async (next: boolean) => {
     try {
@@ -563,7 +559,7 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* ── Section 2.5: Privacy (smart home flag only) ── */}
+        {/* ── Section 2.5: Privacy ── */}
         <QueryClientProvider client={queryClient}>
           <HomePrivacySection />
         </QueryClientProvider>

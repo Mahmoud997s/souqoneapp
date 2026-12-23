@@ -10,7 +10,7 @@ import { MyListingsVisualFilters } from '../../src/components/profile/MyListings
 import { MyListingsAllView } from '../../src/components/profile/my-listings/MyListingsAllView'
 import { MyListingsCategoryView } from '../../src/components/profile/my-listings/MyListingsCategoryView'
 import { Colors } from '../../src/constants/colors'
-import { MY_LISTINGS_FAB_SIZE, MY_LISTINGS_FAB_BOTTOM_OFFSET } from '../../src/constants/peekCarousel'
+import { MY_LISTINGS_FAB_SIZE, MY_LISTINGS_FAB_BOTTOM_OFFSET } from '../../src/constants/myListingsLayout'
 import { useMyListingsScreen } from '../../src/hooks/useMyListingsScreen'
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav'
 import { createShadow } from '../../src/constants/shadows'

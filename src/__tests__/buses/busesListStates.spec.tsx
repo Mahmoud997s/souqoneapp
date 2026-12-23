@@ -119,7 +119,7 @@ describe('Buses R3-1: parseListEnvelope & Browse Error/Stale States (D-271)', ()
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   }
 
-  describe('1. useBuses & useInfiniteBuses parseListEnvelope contract enforcement', () => {
+  describe('1. useInfiniteBuses parseListEnvelope contract enforcement', () => {
     it('parses standard { items, meta } envelope and maps BusCard items', async () => {
       mockedGetAll.mockResolvedValueOnce({
         data: {
@@ -128,13 +128,13 @@ describe('Buses R3-1: parseListEnvelope & Browse Error/Stale States (D-271)', ()
         },
       } as any)
 
-      const { result } = await renderHook(() => useBusesModule.useBuses({}, { retry: false }), {
+      const { result } = await renderHook(() => useBusesModule.useInfiniteBuses(), {
         wrapper,
       })
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toHaveLength(1)
-      expect(result.current.data?.[0]?.id).toBe('bus-101')
+      expect(result.current.data?.pages[0]?.data).toHaveLength(1)
+      expect(result.current.data?.pages[0]?.data[0]?.id).toBe('bus-101')
     })
 
     it('parses direct array response via parseListEnvelope', async () => {
@@ -142,12 +142,12 @@ describe('Buses R3-1: parseListEnvelope & Browse Error/Stale States (D-271)', ()
         data: [SAMPLE_BUS_RAW],
       } as any)
 
-      const { result } = await renderHook(() => useBusesModule.useBuses({}, { retry: false }), {
+      const { result } = await renderHook(() => useBusesModule.useInfiniteBuses(), {
         wrapper,
       })
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data?.[0]?.id).toBe('bus-101')
+      expect(result.current.data?.pages[0]?.data[0]?.id).toBe('bus-101')
     })
 
     it('parses legacy { data, total } envelope cleanly', async () => {
@@ -161,12 +161,12 @@ describe('Buses R3-1: parseListEnvelope & Browse Error/Stale States (D-271)', ()
         },
       } as any)
 
-      const { result } = await renderHook(() => useBusesModule.useBuses({}, { retry: false }), {
+      const { result } = await renderHook(() => useBusesModule.useInfiniteBuses(), {
         wrapper,
       })
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data?.[0]?.id).toBe('bus-101')
+      expect(result.current.data?.pages[0]?.data[0]?.id).toBe('bus-101')
     })
 
     it.each([
@@ -181,7 +181,7 @@ describe('Buses R3-1: parseListEnvelope & Browse Error/Stale States (D-271)', ()
     ])('throws ListContractError for malformed payload: %s', async (_label, badPayload) => {
       mockedGetAll.mockResolvedValueOnce({ data: badPayload } as any)
 
-      const { result } = await renderHook(() => useBusesModule.useBuses({}, { retry: false }), {
+      const { result } = await renderHook(() => useBusesModule.useInfiniteBuses(), {
         wrapper,
       })
 

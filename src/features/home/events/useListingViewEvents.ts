@@ -13,8 +13,6 @@ import { trackFeedEvent } from './feedEventsQueue'
  * - dwell when the person leaves the page after 10 seconds or more. Only the
  *   time the app was in front counts, so a page left open in the background
  *   does not count as reading it.
- *
- * Nothing leaves the device unless the smart home flag turned the queue on.
  */
 export function useListingViewEvents(entityType: HomeFeedEntityType, id: string | undefined): void {
   const params = useLocalSearchParams()

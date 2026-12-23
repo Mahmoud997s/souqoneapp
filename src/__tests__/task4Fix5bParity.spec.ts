@@ -113,12 +113,12 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
     ).toBe('1,000 - 2,500 ر.ع')
   })
 
-  it('G9: homeFeedSnapshot uses v2 key and cleans up v1 keys on first read', async () => {
-    expect(homeFeedSnapshotKey('guest', 'cars')).toBe('home-feed:snapshot:v2:guest:cars')
-    await AsyncStorage.setItem('home-feed:snapshot:v1:guest:cars', '{"stale":true}')
+  it('G9: homeFeedSnapshot uses the v3 key and cleans up what earlier versions kept on first read', async () => {
+    expect(homeFeedSnapshotKey('guest', 'cars')).toBe('home-feed:snapshot:v3:guest:cars')
+    const old = ['home-feed:snapshot:v1:guest:cars', 'home-feed:snapshot:v2:u:1:all', 'home-feed:last-config:v1:guest']
+    for (const key of [...old, 'another-key']) await AsyncStorage.setItem(key, '{"stale":true}')
     await readHomeFeedSnapshot('guest', 'cars')
-    const keys = await AsyncStorage.getAllKeys()
-    expect(keys.some((k) => k.startsWith('home-feed:snapshot:v1:'))).toBe(false)
+    expect(await AsyncStorage.getAllKeys()).toEqual(['another-key'])
   })
 
   it('G10: mapPartDetailViewModel reads real dealType and omits missing condition', () => {

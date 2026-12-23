@@ -4,7 +4,6 @@ import {
   __feedEventsForTests,
   clearFeedEvents,
   flushFeedEvents,
-  forgetFeedEventsOf,
   saveFeedEvents,
   setFeedEventsOwner,
   trackFeedEvent,
@@ -32,7 +31,7 @@ beforeEach(async () => {
 })
 
 describe('feed events queue (contract section 7)', () => {
-  it('collects nothing while the smart home is off', () => {
+  it('collects nothing before the queue has a viewer', () => {
     trackFeedEvent(open(1))
     expect(queue()).toHaveLength(0)
   })
@@ -158,7 +157,6 @@ describe('feed events queue (contract section 7)', () => {
     trackFeedEvent(open(1))
     await saveFeedEvents()
 
-    setFeedEventsOwner(null)
     setFeedEventsOwner('guest')
     await saveFeedEvents()
     trackFeedEvent(open(2))
@@ -207,20 +205,5 @@ describe('feed events queue (contract section 7)', () => {
 
     expect(queue()).toHaveLength(0)
     expect(post).not.toHaveBeenCalled()
-  })
-
-  it("forgetting one viewer deletes their events and leaves the others'", async () => {
-    setFeedEventsOwner('guest')
-    trackFeedEvent(open(1))
-    await saveFeedEvents()
-    setFeedEventsOwner('u:1')
-    trackFeedEvent(open(2))
-    await saveFeedEvents()
-
-    await forgetFeedEventsOf('u:1')
-
-    expect(queue()).toHaveLength(0)
-    expect(await savedOf('u:1')).toBeNull()
-    expect(await savedOf('guest')).toContain('car-1')
   })
 })

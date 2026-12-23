@@ -40,6 +40,7 @@ async function renderHeader(
   onCategoryPress = jest.fn(),
   place: { label: string; onPress: jest.Mock } = { label: 'حدد موقعك', onPress: jest.fn() },
   glassSupport = blurSupport,
+  unreadCount = 0,
 ) {
   const ui = await render(
     <SmartHomeHeader
@@ -47,7 +48,7 @@ async function renderHeader(
       gridHeight={{ value: 120 } as any}
       insetTop={44}
       userName={null}
-      unreadCount={0}
+      unreadCount={unreadCount}
       glassSupport={glassSupport}
       onCategoryPress={onCategoryPress}
       onSearchPress={jest.fn()}
@@ -97,6 +98,23 @@ describe('SmartHomeHeader tabs and search bar', () => {
     for (const c of HOME_CATEGORIES) {
       expect(liquid.ui.getByTestId(`smart-home-tab-${c.id}-face-glass-glass-liquid`)).toBeTruthy()
     }
+  })
+})
+
+describe('SmartHomeHeader bell', () => {
+  it('has no badge when every notification was read', async () => {
+    const { ui } = await renderHeader(0)
+    expect(ui.queryByTestId('smart-home-bell-badge')).toBeNull()
+    expect(ui.getByTestId('smart-home-bell-btn').props.accessibilityLabel).toBe('الإشعارات')
+  })
+
+  it.each([
+    [3, '3'],
+    [120, '99+'],
+  ])('with %i unread shows %s, and says the whole number', async (unread, shown) => {
+    const { ui } = await renderHeader(0, undefined, undefined, undefined, unread)
+    expect(ui.getByTestId('smart-home-bell-badge')).toHaveTextContent(shown)
+    expect(ui.getByTestId('smart-home-bell-btn').props.accessibilityLabel).toBe(`الإشعارات، ${unread} غير مقروءة`)
   })
 })
 

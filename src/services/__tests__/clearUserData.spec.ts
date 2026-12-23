@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { clearLocalUserDraftsAndHistory } from '../clearUserData'
 import { useHomeLocationStore } from '../../features/home/location/homeLocationStore'
+import { homeFeedSnapshotKey } from '../../features/home/utils/homeFeedSnapshot'
 import { NOTIFICATION_PREFS_PREFIX } from '../../utils/notificationPrefsStorage'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -57,8 +58,8 @@ describe('clearLocalUserDraftsAndHistory (D-335 notification prefs cleanup)', ()
 describe('clearLocalUserDraftsAndHistory (home)', () => {
   it("drops every viewer's home copies, the chosen place and the queued events, and nothing else", async () => {
     const stored = new Map([
-      ['home-feed:snapshot:v2:u:1:all', '{}'],
-      ['home-feed:snapshot:v2:guest:cars', '{}'],
+      [homeFeedSnapshotKey('u:1', 'all'), '{}'],
+      [homeFeedSnapshotKey('guest', 'cars'), '{}'],
       ['home-location:v1', JSON.stringify({ choice: { kind: 'gps' }, introSeen: true })],
       ['souqone.home.eventsQueue:u:1', '[]'],
       ['unrelated-key', 'kept'],

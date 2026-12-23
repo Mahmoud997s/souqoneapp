@@ -25,7 +25,7 @@ type ScrollPosition = Pick<NativeScrollEvent, 'contentOffset' | 'contentSize' | 
 
 /**
  * One scroll step of the show/hide rules, shared by every scroll handler that
- * drives them (legacy home and the smart home).
+ * drives them (the browse pages and the home).
  */
 export function stepNavVisibility({ navHidden, barHidden }: NavVisibility, scroll: ScrollPosition, lastY: SharedValue<number>) {
   'worklet'
@@ -51,6 +51,12 @@ export function restoreNavAtTop({ navHidden }: NavVisibility, y: number) {
   if (y <= EDGE_ZONE) {
     navHidden.value = withSpring(0, SPRING_SHOW)
   }
+}
+
+/** New content may be too short to scroll, and then no scroll would ever bring the bars back. */
+export function showNav({ navHidden, barHidden }: NavVisibility) {
+  barHidden.value = false
+  navHidden.value = 0
 }
 
 export function useScrollAwareNav() {

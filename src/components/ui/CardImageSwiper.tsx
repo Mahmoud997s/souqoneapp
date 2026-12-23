@@ -16,6 +16,7 @@ import { Radius } from '../../constants/radius'
 import { CardSystem } from '../../constants/cardSystem'
 import { physicalRightStyle, physicalRowDirection } from '../../utils/physicalDirection'
 import { useGestureSwiper } from '../../hooks/useGestureSwiper'
+import { cardImageUrl } from '../../utils/cardImageUrl'
 import { formatNumberWestern } from '../../utils/numberFormat'
 import { useCardPressFeedback } from './cardPressFeedback'
 
@@ -128,7 +129,7 @@ function StaticCardImage({
       {...(hiddenFromAccessibility ? HIDDEN_FROM_ACCESSIBILITY : NOT_HIDDEN)}
     >
       <Image
-        source={{ uri: primaryUri }}
+        source={{ uri: primaryUri && cardImageUrl(primaryUri, 'large') }}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         recyclingKey={primaryUri}

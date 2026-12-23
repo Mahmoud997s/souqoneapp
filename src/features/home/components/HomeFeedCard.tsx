@@ -12,8 +12,6 @@ import { HomeCardMotion } from '../motion/HomeCardMotion'
 import { mapHomeCard } from '../utils/homeCardMapping'
 import type { HomeFeedCard as HomeFeedCardPayload, HomeFeedEntityType } from '../api/homeFeedTypes'
 
-export { mapHomeCard }
-
 /** Contract entityType → the app's route entity type. */
 export const HOME_ROUTE_ENTITY: Record<HomeFeedEntityType, string> = {
   CAR: 'LISTING',

@@ -129,24 +129,12 @@ describe('home place: what the feed is asked with', () => {
   })
 })
 
-function renderPlace(enabled = true, serverLocation: HomeFeedLocation | null = null) {
-  return renderHook((p: { enabled: boolean; serverLocation: HomeFeedLocation | null }) => useHomeLocation(p), {
-    initialProps: { enabled, serverLocation },
-  })
+function renderPlace(serverLocation: HomeFeedLocation | null = null) {
+  return renderHook((answer: HomeFeedLocation | null) => useHomeLocation(answer), { initialProps: serverLocation })
 }
 const flush = () => act(async () => {})
 
 describe('home place: the hook', () => {
-  it('does nothing at all while the flag is off', async () => {
-    const { result } = await renderPlace(false)
-    await flush()
-    expect(mockLocation.getForegroundPermissionsAsync).not.toHaveBeenCalled()
-    expect(useHomeLocationStore.getState().hydrated).toBe(false)
-    expect(result.current.ready).toBe(false)
-    expect(result.current.sheet).toBeNull()
-    expect(result.current.params).toBeUndefined()
-  })
-
   it('opens the explainer 1.2 s after the first open, only before any answer', async () => {
     jest.useFakeTimers()
     try {
@@ -199,8 +187,8 @@ describe('home place: the hook', () => {
 
     // the server names the nearest wilaya: said once
     const answer: HomeFeedLocation = { source: 'gps', governorateId: 1, governorateName: 'مسقط', wilayaId: 7, wilayaName: 'السيب' }
-    await rerender({ enabled: true, serverLocation: answer })
-    await rerender({ enabled: true, serverLocation: { ...answer } })
+    await rerender(answer)
+    await rerender({ ...answer })
     expect(showToast).toHaveBeenCalledTimes(1)
     expect(showToast).toHaveBeenCalledWith({ kind: 'success', title: HOME_LOCATION_TEXTS.rankedNear('السيب') })
     expect(result.current.label).toEqual('السيب، مسقط')
@@ -269,7 +257,7 @@ describe('home place: the hook', () => {
     const { result, rerender } = await renderPlace()
     await flush()
     const first = result.current.params
-    await rerender({ enabled: true, serverLocation: null })
+    await rerender(null)
     expect(result.current.params).toBe(first)
   })
 })

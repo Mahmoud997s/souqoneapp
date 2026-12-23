@@ -3,7 +3,7 @@ import { Text } from 'react-native'
 import { fireEvent, renderHook, screen } from '@testing-library/react-native'
 import { useSharedValue } from 'react-native-reanimated'
 import { NavVisibilityProvider, useNavVisibility, type NavVisibility } from '../../context/NavVisibilityContext'
-import { restoreNavAtTop, stepNavVisibility, useScrollAwareNav } from '../../hooks/useScrollAwareNav'
+import { restoreNavAtTop, showNav, stepNavVisibility, useScrollAwareNav } from '../../hooks/useScrollAwareNav'
 
 const PAGE = 5000
 const SCREEN = 800
@@ -111,4 +111,10 @@ describe('the filters row while a page scrolls', () => {
 
     expect(nav.navHidden.value).toBe(0)
   })
+})
+
+it('new content on a page brings back both the bottom bar and the filters row', async () => {
+  const { nav } = await scrollingPage(1000, { rowFolded: true, barHidden: true })
+  showNav(nav)
+  expect([nav.barHidden.value, nav.navHidden.value]).toEqual([false, 0])
 })

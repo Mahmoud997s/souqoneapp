@@ -3,11 +3,12 @@ import { AppState, Linking } from 'react-native'
 import * as Location from 'expo-location'
 import { toastService } from '../../../store/toastStore'
 import type { HomeFeedLocation, HomeFeedLocationParams } from '../api/homeFeedTypes'
+import type { HomePlace } from '../hooks/homeFirstPage'
 import { homeLocationLabel } from './homeLocationLabel'
 import { useHomeLocationStore, type HomeLocationChoice } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS } from './homeLocationTexts'
 
-/** Prototype: the explainer opens 1.2 s after the first open of the new home. */
+/** Prototype: the explainer opens 1.2 s after the first open of the home. */
 export const HOME_LOCATION_INTRO_DELAY_MS = 1200
 /** A last known place this fresh is used as is (a place for ranking, about 1 km is enough). */
 const LAST_KNOWN_MAX_AGE_MS = 15 * 60 * 1000
@@ -56,20 +57,8 @@ export function homeLocationParams(choice: HomeLocationChoice, permission: HomeL
   return undefined
 }
 
-export interface UseHomeLocationOptions {
-  /**
-   * The server flag. While it is off nothing runs: no permission is read or
-   * asked, no place is read, and nothing is sent (privacy, as on the old home).
-   */
-  enabled: boolean
-  /** The server's answer for the current feed (page one's `location`). */
-  serverLocation: HomeFeedLocation | null
-}
-
-export interface HomeLocationState {
-  /** The feed may ask now (the saved choice is read and, with GPS, the reading is done). */
-  ready: boolean
-  params: HomeFeedLocationParams
+/** `ready`: the saved choice is read and, with GPS, the reading is done. */
+export interface HomeLocationState extends HomePlace {
   /** The header pill's text. */
   label: string
   permission: HomeLocationPermission
@@ -87,11 +76,12 @@ export interface HomeLocationState {
  * The home's one place (plan D15, G5): what the header pill shows, what the
  * feed is ranked by, and the sheet that changes it.
  *
- * First open of the new home: the short explainer, then Apple's prompt (while
+ * First open: the short explainer, then Apple's prompt (while
  * using the app only). If it is refused: the profile's governorate, else
  * "حدد موقعك". A wilaya picked in the sheet is for the home only.
+ * `serverLocation` is the server's answer for the current feed (page one's `location`).
  */
-export function useHomeLocation({ enabled, serverLocation }: UseHomeLocationOptions): HomeLocationState {
+export function useHomeLocation(serverLocation: HomeFeedLocation | null): HomeLocationState {
   const choice = useHomeLocationStore((s) => s.choice)
   const introSeen = useHomeLocationStore((s) => s.introSeen)
   const hydrated = useHomeLocationStore((s) => s.hydrated)
@@ -107,8 +97,8 @@ export function useHomeLocation({ enabled, serverLocation }: UseHomeLocationOpti
   const [sheet, setSheet] = useState<HomeLocationSheetMode>(null)
 
   useEffect(() => {
-    if (enabled) void hydrate()
-  }, [enabled, hydrate])
+    void hydrate()
+  }, [hydrate])
 
   // Permission status only (no prompt), and again when the app comes back from the phone's settings.
   const refreshPermission = useCallback(async () => {
@@ -121,16 +111,15 @@ export function useHomeLocation({ enabled, serverLocation }: UseHomeLocationOpti
     }
   }, [])
   useEffect(() => {
-    if (!enabled) return
     void refreshPermission()
     const sub = AppState.addEventListener('change', (next) => {
       if (next === 'active') void refreshPermission()
     })
     return () => sub.remove()
-  }, [enabled, refreshPermission])
+  }, [refreshPermission])
 
   // GPS: one reading per open while the permission holds.
-  const wantsPoint = enabled && hydrated && choice.kind === 'gps' && permission === 'granted'
+  const wantsPoint = hydrated && choice.kind === 'gps' && permission === 'granted'
   useEffect(() => {
     if (permission === 'granted') return
     setPoint(null)
@@ -155,14 +144,14 @@ export function useHomeLocation({ enabled, serverLocation }: UseHomeLocationOpti
   }, [wantsPoint])
 
   const ready =
-    enabled && hydrated && permission !== 'unknown' && (choice.kind !== 'gps' || permission !== 'granted' || readDone)
+    hydrated && permission !== 'unknown' && (choice.kind !== 'gps' || permission !== 'granted' || readDone)
 
   // The first open: the explainer, once, before Apple's prompt (prototype).
   useEffect(() => {
-    if (!enabled || !hydrated || introSeen || choice.kind !== 'none' || permission !== 'undetermined') return
+    if (!hydrated || introSeen || choice.kind !== 'none' || permission !== 'undetermined') return
     const t = setTimeout(() => setSheet((s) => s ?? 'intro'), HOME_LOCATION_INTRO_DELAY_MS)
     return () => clearTimeout(t)
-  }, [enabled, hydrated, introSeen, choice.kind, permission])
+  }, [hydrated, introSeen, choice.kind, permission])
 
   const lat = point?.lat
   const lng = point?.lng
@@ -255,7 +244,7 @@ export function useHomeLocation({ enabled, serverLocation }: UseHomeLocationOpti
     label,
     permission,
     usingGps: choice.kind === 'gps' && permission === 'granted' && point !== null,
-    sheet: enabled ? sheet : null,
+    sheet,
     openChooser,
     showChooser,
     closeSheet,

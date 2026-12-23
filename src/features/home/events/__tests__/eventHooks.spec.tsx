@@ -1,7 +1,7 @@
 import React from 'react'
 import { AppState, type AppStateStatus } from 'react-native'
 import { act, render, renderHook } from '@testing-library/react-native'
-import { trackFeedEvent, flushFeedEvents, forgetFeedEventsOf, saveFeedEvents, setFeedEventsOwner } from '../feedEventsQueue'
+import { trackFeedEvent, flushFeedEvents, saveFeedEvents, setFeedEventsOwner } from '../feedEventsQueue'
 import { useAuthStore } from '../../../../store/authStore'
 import { useListingViewEvents } from '../useListingViewEvents'
 import { HomeFeedEventsPump } from '../HomeFeedEventsPump'
@@ -13,11 +13,7 @@ jest.mock('../feedEventsQueue', () => ({
   flushFeedEvents: jest.fn(() => Promise.resolve()),
   saveFeedEvents: jest.fn(() => Promise.resolve()),
   setFeedEventsOwner: jest.fn(),
-  forgetFeedEventsOf: jest.fn(() => Promise.resolve()),
 }))
-
-const mockConfig = { enabled: false, isOff: false }
-jest.mock('../../hooks/useHomeFeedConfig', () => ({ useHomeFeedConfig: () => mockConfig }))
 
 let mockParams: Record<string, unknown> = {}
 jest.mock('expo-router', () => {
@@ -36,7 +32,6 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.useFakeTimers()
   mockParams = {}
-  Object.assign(mockConfig, { enabled: false, isOff: false })
   useAuthStore.setState({ user: { id: '1' } as ReturnType<typeof useAuthStore.getState>['user'] })
   appListeners = []
   Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
@@ -101,8 +96,7 @@ describe('listing page events', () => {
 
 describe('events pump', () => {
   it('gives the queue to the viewer, sends every 10 seconds, and sends then saves on background', async () => {
-    mockConfig.enabled = true
-    const view = await render(<HomeFeedEventsPump />)
+    await render(<HomeFeedEventsPump />)
     expect(setFeedEventsOwner).toHaveBeenCalledWith('u:1')
     jest.advanceTimersByTime(10_000)
     expect(flushFeedEvents).toHaveBeenCalledTimes(1)
@@ -113,23 +107,12 @@ describe('events pump', () => {
     expect(saveFeedEvents).toHaveBeenCalled()
     jest.advanceTimersByTime(30_000)
     expect(flushFeedEvents).toHaveBeenCalledTimes(2)
-
-    expect(forgetFeedEventsOf).not.toHaveBeenCalled()
-
-    Object.assign(mockConfig, { enabled: false, isOff: true })
-    await view.rerender(<HomeFeedEventsPump />)
-    expect(setFeedEventsOwner).toHaveBeenLastCalledWith(null)
-    expect(forgetFeedEventsOf).toHaveBeenCalledWith('u:1')
-    jest.advanceTimersByTime(30_000)
-    expect(flushFeedEvents).toHaveBeenCalledTimes(2)
   })
 
-  it('collects, sends and deletes nothing until the server answers', async () => {
+  it('hands the queue over when someone signs in or out', async () => {
     await render(<HomeFeedEventsPump />)
-    expect(setFeedEventsOwner).toHaveBeenCalledWith(null)
-    jest.advanceTimersByTime(30_000)
-    expect(flushFeedEvents).not.toHaveBeenCalled()
-    expect(forgetFeedEventsOf).not.toHaveBeenCalled()
+    await act(async () => useAuthStore.setState({ user: null }))
+    expect(setFeedEventsOwner).toHaveBeenLastCalledWith('guest')
   })
 })
 
@@ -144,7 +127,7 @@ describe('slider impressions', () => {
   it('reports the cards half on screen a second after the slider stops', async () => {
     const tracker = { setSliderCards: jest.fn() } as unknown as HomeImpressionTracker & { setSliderCards: jest.Mock }
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <HomeImpressionsContext.Provider value={{ tracker, positions: new Map() }}>{children}</HomeImpressionsContext.Provider>
+      <HomeImpressionsContext.Provider value={tracker}>{children}</HomeImpressionsContext.Provider>
     )
     const { result } = await renderHook(() => useSliderImpressions('s1', entries), { wrapper })
     // a is fully in, b is half in, c is past the screen's edge.

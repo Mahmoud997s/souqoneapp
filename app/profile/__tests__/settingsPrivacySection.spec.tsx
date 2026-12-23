@@ -8,7 +8,6 @@ import { toastService } from '../../../src/store/toastStore'
 import { personalizationApi } from '../../../src/features/home/api/personalization'
 import { queryClient } from '../../../src/api/queryClient'
 
-let mockHomeOn = false
 let mockAuthState: any = { user: null, isGuest: true, logout: jest.fn() }
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() } }))
@@ -27,9 +26,6 @@ jest.mock('../../../src/store/toastStore', () => ({ toastService: { show: jest.f
 jest.mock('../../../src/components/ui/GlassNavBar', () => ({ GlassNavBar: () => null }))
 jest.mock('../../../src/components/ui/SupportHelpButton', () => ({ SupportHelpButton: () => null }))
 jest.mock('../../../src/components/profile/DeletionScheduledBanner', () => ({ DeletionScheduledBanner: () => null }))
-jest.mock('../../../src/features/home/hooks/useHomeFeedConfig', () => ({
-  useHomeFeedConfig: () => ({ enabled: mockHomeOn, isSettled: true, showNewHome: mockHomeOn }),
-}))
 jest.mock('../../../src/features/home/api/personalization', () => ({
   personalizationApi: { get: jest.fn(), set: jest.fn(), clearData: jest.fn() },
 }))
@@ -41,7 +37,6 @@ const confirm = toastService.confirm as jest.Mock
 beforeEach(() => {
   jest.clearAllMocks()
   queryClient.clear()
-  mockHomeOn = false
   mockAuthState = { user: null, isGuest: true, logout: jest.fn() }
   ;(Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' })
   ;(AsyncStorage.getItem as jest.Mock).mockResolvedValue(null)
@@ -55,15 +50,8 @@ afterEach(async () => {
   jest.restoreAllMocks()
 })
 
-describe('settings privacy section (smart home)', () => {
-  it('is hidden and calls nothing while the home flag is off', async () => {
-    const ui = await render(<SettingsScreen />)
-    expect(ui.queryByTestId('settings-privacy-section')).toBeNull()
-    expect(api.get).not.toHaveBeenCalled()
-  })
-
-  it('shows for a guest too while the flag is on, switch on by default', async () => {
-    mockHomeOn = true
+describe('settings privacy section', () => {
+  it('shows for a guest too, switch on by default', async () => {
     const ui = await render(<SettingsScreen />)
     await waitFor(() => expect(api.get).toHaveBeenCalled())
     expect(ui.getByTestId('settings-privacy-section')).toBeTruthy()
@@ -73,7 +61,6 @@ describe('settings privacy section (smart home)', () => {
   })
 
   it('turning it off saves, says the interests were cleared, and shows the newest-first text', async () => {
-    mockHomeOn = true
     api.set.mockResolvedValue({ enabled: false, updatedAt: null })
     const ui = await render(<SettingsScreen />)
     await waitFor(() => expect(api.get).toHaveBeenCalled())
@@ -85,7 +72,6 @@ describe('settings privacy section (smart home)', () => {
   })
 
   it('puts the switch back and shows an error when saving fails', async () => {
-    mockHomeOn = true
     api.set.mockRejectedValue(new Error('boom'))
     const ui = await render(<SettingsScreen />)
     await waitFor(() => expect(api.get).toHaveBeenCalled())
@@ -96,7 +82,6 @@ describe('settings privacy section (smart home)', () => {
   })
 
   it('clear my data asks first (danger), then clears and confirms', async () => {
-    mockHomeOn = true
     api.clearData.mockResolvedValue(undefined)
     const ui = await render(<SettingsScreen />)
     await waitFor(() => expect(api.get).toHaveBeenCalled())

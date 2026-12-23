@@ -1,4 +1,4 @@
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient, UseQueryOptions } from '@tanstack/react-query'
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { equipmentApi } from '../api/equipment'
 import { mapEquipmentToCard, mapOperatorToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
@@ -6,7 +6,6 @@ import { EquipmentListing, OperatorListing } from '../types/equipment.types'
 import { EquipmentCreatePayload, EquipmentUpdatePayload, EquipmentStatusUpdatePayload } from '../api/equipment'
 import type { EquipmentQueryContract } from '../types/contracts/equipmentQuery'
 import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
-import { UnifiedCardItem } from '../types/unified-card.types'
 import { invalidateOperatorListingQueries } from '../utils/listing-detail/operatorQueryKeys'
 
 // Equipment Queries
@@ -27,22 +26,6 @@ export function useEquipmentInfinite(params?: EquipmentQueryContract) {
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
     initialPageParam: 1,
-  })
-}
-
-// Simple query for homepage cards
-export function useEquipment(
-  params?: EquipmentQueryContract,
-  options?: Partial<UseQueryOptions<UnifiedCardItem[], Error, UnifiedCardItem[], readonly unknown[]>>
-) {
-  return useQuery<UnifiedCardItem[]>({
-    queryKey: ['equipment', params],
-    queryFn: async () => {
-      const res = await equipmentApi.getAll(params)
-      const { items } = parseListEnvelope<EquipmentListing>(res.data)
-      return items.map(mapEquipmentToCard)
-    },
-    ...options,
   })
 }
 

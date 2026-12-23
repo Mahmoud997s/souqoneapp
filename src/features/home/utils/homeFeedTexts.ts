@@ -2,7 +2,7 @@ import type { HomeFeedErrorKind } from '../api/homeFeed'
 import type { HomeFeedSection } from '../api/homeFeedTypes'
 
 /**
- * Every text the smart home shows in its states, in one table (plan G35).
+ * Every text the home shows in its states, in one table (plan G35).
  * Change wording here only, so the list, the footer and the tests agree.
  */
 export const HOME_FEED_TEXTS = {
@@ -30,10 +30,6 @@ export const HOME_FEED_TEXTS = {
     rate_limited: {
       title: 'طلبات كثيرة في وقت قصير',
       subtitle: 'انتظر قليلاً ثم أعد المحاولة.',
-    },
-    disabled: {
-      title: 'تعذر تحميل الإعلانات',
-      subtitle: 'أعد المحاولة بعد قليل.',
     },
   } satisfies Record<HomeFeedErrorKind, { title: string; subtitle: string }>,
   retry: 'إعادة المحاولة',
@@ -64,6 +60,10 @@ export const HOME_FEED_TEXTS = {
 
   // The home's sliders (approved preview, Dec 12-13): a swipe hint in place of a "see all" link.
   swipeHint: 'اسحب لليسار ←',
-  operatorsTitle: 'مشغلين معدات',
+  modules: {
+    quickPicks: 'اختيارات سريعة',
+    nearbyServices: 'قريب منك',
+    operators: 'مشغلين معدات',
+  },
   operatorsOnline: (count: number) => `${count} متصلين الآن`,
 } as const

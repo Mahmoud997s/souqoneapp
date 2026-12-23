@@ -2,7 +2,6 @@ import React from 'react'
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { servicesApi } from '../../api/services'
-import { useServices } from '../../hooks/useServices'
 import { useInfiniteServices } from '../../hooks/useInfiniteServices'
 import { ListContractError } from '../../utils/parseListEnvelope'
 
@@ -46,126 +45,6 @@ describe('Services Hooks with S1 parseListEnvelope Contract (D-262)', () => {
 
   afterEach(() => {
     queryClient?.clear()
-  })
-
-  describe('useServices (single query hook)', () => {
-    it('returns mapped cards on valid { items, meta } response', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [{ id: 'svc-1', title: 'فحص كمبيوتر شامل' }],
-          meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toHaveLength(1)
-      expect(result.current.data?.[0].id).toBe('svc-1')
-      expect(result.current.data?.[0].title).toBe('فحص كمبيوتر شامل')
-    })
-
-    it('returns mapped cards on direct array response', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: [{ id: 'svc-arr-1', title: 'غسيل وتلميع داخلي' }],
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toHaveLength(1)
-      expect(result.current.data?.[0].id).toBe('svc-arr-1')
-    })
-
-    it('returns empty array [] on valid empty { items: [], meta } response', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [],
-          meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toEqual([])
-    })
-
-    it('enters isError state when response is malformed object missing items', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: { error: 'Internal Server Error' },
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-      expect(result.current.data).toBeUndefined()
-    })
-
-    it('enters isError state when response is null', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: null,
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-      expect(result.current.data).toBeUndefined()
-    })
-
-    it('enters isError state when response is primitive number', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: 12345,
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-    })
-
-    it('enters isError state when items is not an array', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: { items: { id: 'single-object' } },
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-    })
-
-    it('enters isError state when meta is corrupted (page > totalPages)', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [{ id: 'svc-1' }],
-          meta: { total: 10, page: 5, limit: 10, totalPages: 1 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useServices({ limit: 20 }, { retry: false }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-    })
   })
 
   describe('useInfiniteServices (infinite query hook)', () => {

@@ -163,9 +163,8 @@ export function useSearchLogic() {
   )
   const activeFiltersCount = activeChips.length
 
-  // Smart home events (contract section 7): a changed set of filters on one
+  // Home feed events (contract section 7): a changed set of filters on one
   // section's tab. Not on the first render, which only shows what was opened.
-  // Nothing leaves the device unless the smart home flag turned the queue on.
   const filterEvent = useMemo(
     () => filterApplyEvent(category, { minPrice, maxPrice, condition, governorateId, wilayaId }),
     [category, minPrice, maxPrice, condition, governorateId, wilayaId]

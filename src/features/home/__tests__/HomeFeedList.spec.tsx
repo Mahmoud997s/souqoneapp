@@ -8,18 +8,19 @@ import { HomeFeedList, type HomeFeedListHandle } from '../components/HomeFeedLis
 import { useHomeRemovedStore } from '../../../store/homeRemovedStore'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
 import { useAuthStore } from '../../../store/authStore'
-import { card, httpError, page } from './fixtures'
+import { rememberOwnNewListing, useOwnNewListingStore } from '../store/ownNewListingStore'
+import { NavVisibilityProvider, useNavVisibility, type NavVisibility } from '../../../context/NavVisibilityContext'
+import { card, HERE, httpError, listing, modules, page, PLACE_UNKNOWN } from './fixtures'
 
 jest.mock('../api/homeFeed', () => {
   const actual = jest.requireActual('../api/homeFeed')
-  return { ...actual, homeFeedApi: { getFeed: jest.fn(), getConfig: jest.fn(), getNewCount: jest.fn() } }
+  return { ...actual, homeFeedApi: { getFeed: jest.fn(), getNewCount: jest.fn() } }
 })
 
 jest.mock('../components/HomeFeedCard', () => {
   const { Text: T } = require('react-native')
   return {
     HomeFeedCard: ({ entityType, id }: any) => <T testID={`card-${entityType}:${id}`}>{id}</T>,
-    mapHomeCard: (_type: string, c: any) => c,
   }
 })
 
@@ -65,11 +66,11 @@ jest.mock('@shopify/flash-list', () => {
       getLayout: (i: number) => ({ x: 0, y: i * 200, width: 400, height: 200 }),
     }))
     mockListProps = props
-    const { data, renderItem, ListHeaderComponent, ListEmptyComponent, ListFooterComponent, onScroll } = props
+    const { data, renderItem, ListHeaderComponent, ListFooterComponent, onScroll } = props
     return (
       <View testID="flash-list" onScroll={onScroll}>
         {ListHeaderComponent}
-        {data?.length ? data.map((item: any, index: number) => <View key={item.key}>{renderItem({ item, index })}</View>) : ListEmptyComponent}
+        {data.map((item: any, index: number) => <View key={item.key}>{renderItem({ item, index })}</View>)}
         {ListFooterComponent}
       </View>
     )
@@ -85,22 +86,35 @@ const getFeed = homeFeedApi.getFeed as jest.Mock
 const getNewCount = homeFeedApi.getNewCount as jest.Mock
 
 let client: QueryClient
+let nav: NavVisibility
+
+function NavProbe() {
+  nav = useNavVisibility()
+  return null
+}
+
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <QueryClientProvider client={client}>
+    <NavVisibilityProvider>
+      <NavProbe />
+      {children}
+    </NavVisibilityProvider>
+  </QueryClientProvider>
+)
 
 async function renderList(over: Partial<React.ComponentProps<typeof HomeFeedList>> = {}, ref?: React.Ref<HomeFeedListHandle>) {
   const props = {
     section: 'all' as const,
-    flagOn: true,
+    place: HERE,
     focused: true,
     onAddListing: jest.fn(),
     onSignIn: jest.fn(),
     ...over,
   }
-  const utils = await render(
-    <QueryClientProvider client={client}>
-      <HomeFeedList ref={ref} {...props} />
-    </QueryClientProvider>,
-  )
-  return { ...utils, props }
+  const utils = await render(<HomeFeedList ref={ref} {...props} />, { wrapper })
+  /** The same list with another tab or place, as the home gives it. */
+  const show = (next: Partial<typeof props>) => utils.rerender(<HomeFeedList ref={ref} {...props} {...next} />)
+  return { ...utils, props, show }
 }
 
 const scrollEnd = (el: any) =>
@@ -115,8 +129,9 @@ beforeEach(async () => {
   getNewCount.mockReset()
   useAuthStore.setState({ isLoggedIn: false, user: null } as any)
   useHomeRemovedStore.getState().clear()
+  useOwnNewListingStore.getState().forget()
   onlineManager.setOnline(true)
-  getNewCount.mockResolvedValue({ count: 0, capped: false, checkedAt: 'x' })
+  getNewCount.mockResolvedValue({ count: 0, capped: false })
   // Same as the app's client (src/api/queryClient.ts): calls are made even
   // when offline, so a lost connection shows as an error the list can retry.
   client = new QueryClient({ defaultOptions: { queries: { retry: false, networkMode: 'always' } } })
@@ -142,8 +157,8 @@ describe('HomeFeedList states', () => {
     expect(ui.queryByTestId('home-feed-skeleton')).toBeNull()
   })
 
-  it('makes no call of any kind while the flag is off', async () => {
-    await renderList({ flagOn: false })
+  it('asks for nothing until the place is known', async () => {
+    await renderList({ place: PLACE_UNKNOWN })
     await act(async () => {})
     expect(getFeed).not.toHaveBeenCalled()
     expect(getNewCount).not.toHaveBeenCalled()
@@ -204,7 +219,7 @@ describe('HomeFeedList states', () => {
 
   it('10: new listings pill refreshes from the top', async () => {
     getFeed.mockResolvedValue(p2)
-    getNewCount.mockResolvedValue({ count: 4, capped: false, checkedAt: 'x' })
+    getNewCount.mockResolvedValue({ count: 4, capped: false })
     const ui = await renderList()
     await waitFor(() => expect(ui.getByText(HOME_FEED_TEXTS.newAds(4, false))).toBeTruthy())
     await fireEvent.press(ui.getByTestId('home-new-ads-pill'))
@@ -258,16 +273,10 @@ describe('HomeFeedList states', () => {
     await fireEvent.scroll(ui.getByTestId('flash-list'), {
       nativeEvent: { contentOffset: { y: 300 }, layoutMeasurement: { height: 400 }, contentSize: { height: 5000 } },
     })
-    const rerender = async (section: 'all' | 'cars') =>
-      ui.rerender(
-        <QueryClientProvider client={client}>
-          <HomeFeedList {...ui.props} section={section} firstOffsetFor={firstOffsetFor} scrollY={scrollY} />
-        </QueryClientProvider>,
-      )
-    await rerender('cars')
+    await ui.show({ section: 'cars' })
     expect(firstOffsetFor).toHaveBeenCalledWith(300)
     await waitFor(() => expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 133, animated: false }))
-    await rerender('all')
+    await ui.show({ section: 'all' })
     await waitFor(() => expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 300, animated: false }))
     expect(firstOffsetFor).toHaveBeenCalledTimes(1)
   })
@@ -331,12 +340,105 @@ describe('HomeFeedList states', () => {
   })
 })
 
+describe('the modules above the feed', () => {
+  const withModules = page([card('1', 'large')], {
+    modules: modules({ quickPicks: [listing('q1')], operators: [listing('o1', 'OPERATOR')], operatorsOnline: 1 }),
+  })
+  const drawn = (ui: Awaited<ReturnType<typeof renderList>>) => ui.getAllByTestId(/^card-/).map((el) => el.props.testID)
+
+  it('are drawn over the cards of the feed', async () => {
+    getFeed.mockResolvedValue(withModules)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    expect(drawn(ui)).toEqual(['card-CAR:q1', 'card-OPERATOR:o1', 'card-CAR:1'])
+  })
+
+  it('leave out the listing the user just published, which stands over them', async () => {
+    useAuthStore.setState({ isLoggedIn: true, user: { id: 'me' } } as any)
+    rememberOwnNewListing('CAR', { data: { id: 'q1', title: 'mine' } }, 'me')
+    getFeed.mockResolvedValue(withModules)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    expect(drawn(ui)).toEqual(['card-CAR:q1', 'card-OPERATOR:o1', 'card-CAR:1'])
+    expect(ui.getByTestId('home-row-own')).toContainElement(ui.getByTestId('card-CAR:q1'))
+  })
+
+  it.each([
+    ['is empty', () => getFeed.mockResolvedValueOnce(page([], { section: 'parts' })), 'home-feed-empty-parts'],
+    ['fails', () => getFeed.mockRejectedValueOnce(httpError(400, 'VALIDATION_FAILED')), 'home-feed-error-server'],
+  ])('stay when a tab %s, with its message under them', async (_case, answerTab, message) => {
+    getFeed.mockResolvedValueOnce(withModules)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    answerTab()
+    await ui.show({ section: 'parts' })
+    await waitFor(() => expect(ui.getByTestId(message)).toBeTruthy())
+    expect(drawn(ui)).toEqual(['card-CAR:q1', 'card-OPERATOR:o1'])
+  })
+
+  it('come fresh with a refresh of another tab too', async () => {
+    getFeed.mockImplementation(async ({ section }) => (section === 'all' ? withModules : { ...p2, section }))
+    const ref = React.createRef<HomeFeedListHandle>()
+    const ui = await renderList({ section: 'cars' }, ref)
+    await waitFor(() => expect(ui.getByTestId('card-CAR:q1')).toBeTruthy())
+    getFeed.mockClear()
+    await act(async () => ref.current?.scrollToTopAndRefresh())
+    await waitFor(() => expect(getFeed.mock.calls.map(([asked]) => asked.section).sort()).toEqual(['all', 'cars']))
+  })
+})
+
+describe('the bottom bar, hidden by a scroll', () => {
+  async function scrolledDownHome() {
+    getFeed.mockResolvedValue(p2)
+    const ref = React.createRef<HomeFeedListHandle>()
+    const ui = await renderList({}, ref)
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    await fireEvent.scroll(ui.getByTestId('flash-list'), {
+      nativeEvent: { contentOffset: { y: 700 }, layoutMeasurement: { height: 400 }, contentSize: { height: 5000 } },
+    })
+    expect(nav.barHidden.value).toBe(true)
+    return { ui, ref }
+  }
+
+  // The new content may be too short to scroll, and then no scroll would bring it back.
+  it('comes back when another tab opens, before its cards arrive and after', async () => {
+    const { ui } = await scrolledDownHome()
+    let answer = () => {}
+    getFeed.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(page([], { section: 'cars' })))))
+    await ui.show({ section: 'cars' })
+    expect(nav.barHidden.value).toBe(false)
+
+    nav.barHidden.value = true
+    await act(async () => answer())
+    await waitFor(() => expect(ui.getByTestId('home-feed-empty-cars')).toBeTruthy())
+    expect(nav.barHidden.value).toBe(false)
+  })
+
+  it('comes back when the same tab gets new content', async () => {
+    const { ref } = await scrolledDownHome()
+    getFeed.mockResolvedValue(page([card('8', 'large')], { sessionId: 's2', generatedAt: '2026-12-13T11:00:00.000Z' }))
+    await act(async () => ref.current?.scrollToTopAndRefresh())
+    await waitFor(() => expect(nav.barHidden.value).toBe(false))
+  })
+
+  it('stays hidden while more of the same list loads', async () => {
+    getFeed.mockResolvedValueOnce(p1).mockResolvedValueOnce(p2)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    await fireEvent.scroll(ui.getByTestId('flash-list'), {
+      nativeEvent: { contentOffset: { y: 3500 }, layoutMeasurement: { height: 400 }, contentSize: { height: 5000 } },
+    })
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    expect(nav.barHidden.value).toBe(true)
+  })
+})
+
 describe('text table', () => {
   it('has an empty text for every tab and an error text for every kind', () => {
     for (const k of ['all', 'cars', 'buses', 'equipment', 'parts', 'services', 'operators'] as const) {
       expect(HOME_FEED_TEXTS.empty[k].title.length).toBeGreaterThan(0)
     }
-    for (const k of ['network', 'server', 'rate_limited', 'disabled'] as const) {
+    for (const k of ['network', 'server', 'rate_limited'] as const) {
       expect(HOME_FEED_TEXTS.error[k].title.length).toBeGreaterThan(0)
     }
     expect(HOME_FEED_TEXTS.newAds(1, false)).toBe('إعلان جديد')

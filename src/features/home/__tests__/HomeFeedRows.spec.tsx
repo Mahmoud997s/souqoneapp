@@ -3,7 +3,7 @@ import { Dimensions } from 'react-native'
 import { render } from '@testing-library/react-native'
 import { HomeOperatorsRow, HomeOwnRow, HomePairRow, HomeStripRow, LARGE_IMAGE_HEIGHT } from '../components/rows/HomeFeedRows'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
-import { card, strip } from './fixtures'
+import { card, listing } from './fixtures'
 
 const mockCard = jest.fn()
 jest.mock('../components/HomeFeedCard', () => {
@@ -13,7 +13,6 @@ jest.mock('../components/HomeFeedCard', () => {
       mockCard(p)
       return <T testID={`card-${p.entityType}:${p.id}`}>{p.id}</T>
     },
-    mapHomeCard: (_type: string, c: any) => c,
   }
 })
 
@@ -33,37 +32,35 @@ describe('home rows', () => {
     }
   })
 
-  it('draws a server strip as a slider of micro cards with the swipe hint and no see-all link', async () => {
-    const s = strip('strip:1', ['a', 'b', 'c'])
-    const r = await render(<HomeStripRow row={{ type: 'strip', key: s.key, strip: s.strip }} />)
-    expect(r.getByText('خدمات قريبة منك')).toBeTruthy()
+  it.each([
+    ['nearbyServices', 'قريب منك', true],
+    ['quickPicks', 'اختيارات سريعة', false],
+  ] as const)('draws %s as a slider of micro cards under «%s», and only the nearby ones name their place', async (strip, title, showsPlace) => {
+    const items = [listing('a', 'SERVICE'), listing('b', 'SERVICE'), listing('c', 'SERVICE')]
+    const r = await render(<HomeStripRow row={{ type: 'strip', key: `strip:${strip}`, strip, items }} />)
+    expect(r.getByText(title)).toBeTruthy()
     expect(r.getByText(HOME_FEED_TEXTS.swipeHint)).toBeTruthy()
     expect(r.queryByText('عرض الكل')).toBeNull()
-    expect(mockCard).toHaveBeenCalledTimes(3)
-    for (const [p] of mockCard.mock.calls) {
-      expect(p.size).toBe('micro')
-      // Nearby services show each card's place.
-      expect(p.showLocation).toBe(true)
-    }
+    expect(mockCard.mock.calls.map(([p]) => [p.id, p.size, p.showLocation, p.feedSource])).toEqual([
+      ['a', 'micro', showsPlace, 'home_strip'],
+      ['b', 'micro', showsPlace, 'home_strip'],
+      ['c', 'micro', showsPlace, 'home_strip'],
+    ])
   })
 
-  it('draws "مشغلين معدات" as one slider with how many are online, each card 85% of the screen', async () => {
-    const op = (id: string, isOnline: boolean) => ({ ...card(id, 'small', 'OPERATOR'), card: { id, isOnline } })
-    const r = await render(
-      <HomeOperatorsRow row={{ type: 'operators', key: 'operators:OPERATOR:o1', items: [op('o1', true), op('o2', false), op('o3', true)] }} />,
-    )
-    expect(r.getByText(HOME_FEED_TEXTS.operatorsTitle)).toBeTruthy()
-    expect(r.getByText(HOME_FEED_TEXTS.operatorsOnline(2))).toBeTruthy()
-    expect(mockCard).toHaveBeenCalledTimes(3)
+  it('draws "مشغلين معدات" as one slider with how many the server says are online, each card 85% of the screen', async () => {
+    const items = [listing('o1', 'OPERATOR'), listing('o2', 'OPERATOR')]
+    const r = await render(<HomeOperatorsRow row={{ type: 'operators', key: 'operators', items, online: 5 }} />)
+    expect(r.getByText(HOME_FEED_TEXTS.modules.operators)).toBeTruthy()
+    expect(r.getByText(HOME_FEED_TEXTS.operatorsOnline(5))).toBeTruthy()
+    expect(mockCard.mock.calls.map(([p]) => [p.id, p.feedSource])).toEqual([['o1', 'home_strip'], ['o2', 'home_strip']])
     for (const slide of r.getAllByTestId('home-operator-slide')) {
       expect(slide).toHaveStyle({ width: Math.round(Dimensions.get('window').width * 0.85) })
     }
   })
 
   it('shows no online count when nobody is online', async () => {
-    const r = await render(
-      <HomeOperatorsRow row={{ type: 'operators', key: 'operators:x', items: [{ ...card('o1', 'small', 'OPERATOR'), card: { id: 'o1' } }] }} />,
-    )
+    const r = await render(<HomeOperatorsRow row={{ type: 'operators', key: 'operators', items: [listing('o1', 'OPERATOR')], online: 0 }} />)
     expect(r.queryByTestId('home-operators-online')).toBeNull()
   })
 

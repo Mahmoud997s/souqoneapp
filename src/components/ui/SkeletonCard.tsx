@@ -166,7 +166,3 @@ const s = StyleSheet.create({
     borderRadius: 5,
   },
 })
-
-/** Read by the card height tests. @internal */
-export const skeletonCardStyles = s
-

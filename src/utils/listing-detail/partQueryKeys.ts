@@ -10,13 +10,10 @@ export const partQueryKeys = {
       ? (['parts-detail', id, isAuthenticated ? 'auth' : 'guest'] as const)
       : (['parts-detail', id] as const),
   detailPrefix: (id: string) => ['parts-detail', id] as const,
-  parts: (params?: unknown) => ['parts', params] as const,
   partsInfinite: (params?: unknown) => ['parts-infinite', params] as const,
   partItem: (id: string) => ['parts-item', id] as const,
-  legacyPart: (id: string) => ['parts', id] as const,
   myParts: () => ['my-parts'] as const,
   myListings: () => ['my-listings'] as const,
-  listings: (params?: unknown) => ['listings', params] as const,
 }
 
 export interface InvalidatePartListingOptions {
@@ -35,23 +32,19 @@ export async function invalidatePartListingQueries(
     if (options?.removeDetail) {
       queryClient.removeQueries({ queryKey: partQueryKeys.detailPrefix(id) })
       queryClient.removeQueries({ queryKey: partQueryKeys.partItem(id) })
-      queryClient.removeQueries({ queryKey: partQueryKeys.legacyPart(id) })
     } else {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: partQueryKeys.detailPrefix(id) }),
         queryClient.refetchQueries({ queryKey: partQueryKeys.detailPrefix(id) }),
         queryClient.invalidateQueries({ queryKey: partQueryKeys.partItem(id) }),
-        queryClient.invalidateQueries({ queryKey: partQueryKeys.legacyPart(id) }),
       ])
     }
   }
 
   await Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['parts'] }),
     queryClient.invalidateQueries({ queryKey: ['parts-infinite'] }),
     queryClient.invalidateQueries({ queryKey: partQueryKeys.myParts() }),
     queryClient.invalidateQueries({ queryKey: partQueryKeys.myListings() }),
-    queryClient.invalidateQueries({ queryKey: ['listings'] }),
     invalidateSearchCaches(queryClient),
   ])
 }
