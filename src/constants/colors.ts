@@ -5,31 +5,21 @@ export const Colors = {
   // Official SouqOne Turquoise (#009CB5)
   primary:       '#009CB5', // الفيروزي الرئيسي: لأيقونات الأقسام والعناصر والخلفيات بدون نص أبيض
   primaryStrong: '#007F95', // الفيروزي الغامق: للأزرار والخلفيات الحاملة لنص أو أيقونة بيضاء (WCAG AA 4.70:1)
-  primaryBright: '#12A9C4', // smart home: line drawing of the camera add button (prototype stroke)
   primaryDark:  '#192435', // الكحلي: لخلفية البانر الداكن والبطاقات العميقة
-  primaryMid:   '#009CB5', // الفيروزي الرئيسي
   primaryLight: '#009CB5', // الفيروزي الرئيسي
   primaryDeep:  '#11232E', // الفحمي: للعناوين، أسماء الأقسام، أسماء السيارات، والأسعار
 
   // Accent & Brand
   accent:       '#009CB5',
-  brandOrange:  '#009CB5',
-  brandLogoBlue:   '#1B8FB5', // Sampled from the brand logo (D-421 Splash brand wordmark)
-  brandLogoOrange: '#E8741A', // Sampled from the brand logo (D-421 Splash brand wordmark)
+  brandLogoBlue:   '#1B8FB5', // Sampled from the brand logo
+  brandLogoOrange: '#E8741A', // Sampled from the brand logo
 
-  // Backward-compatible token aliases mapped to the new palette
-  darkForest:   '#11232E',
-  pineGreen:    '#192435',
-  hunterGreen:  '#009CB5',
+  // Older names for the same palette
   forestGreen:  '#009CB5',
-  sage:         '#009CB5',
   paleMint:     '#ECF8FA', // الفيروزي الفاتح: لخلفية القسم المحدد وخلفية أيقونة الرئيسية النشطة
 
   // Equipment Theme
   equipmentPrimary: '#009CB5',
-  equipmentDark:    '#192435',
-  equipmentLight:   '#ECF8FA',
-  equipmentBg:      '#F7F8FA',
 
   // Surfaces & Backgrounds
   surface:      '#FFFFFF', // الأبيض: للخلفية العامة، بطاقات الإعلانات، والشريط السفلي
@@ -50,28 +40,22 @@ export const Colors = {
 
   // Semantic
   success:      '#009CB5',
-  successDeep:  '#192435',
   error:        '#dc2626',
   errorSoftBg:  'rgba(220, 38, 38, 0.08)', // خلفية خفيفة لأزرار الحذف والتحذير (Danger tint)
   warning:      '#f59e0b',
   warningBg:     '#FFFBEB',
   warningBorder: '#FDE68A',
   warningText:   '#92400E',
-  info:         '#009CB5',
   transparent:  'transparent',
 
   // Named soft tokens (pre-computed alpha variants so render paths never call withAlpha per item)
   primaryClear:  'rgba(0, 156, 181, 0)',
   primarySoft12: 'rgba(0, 156, 181, 0.12)',
   primarySoft14: 'rgba(0, 156, 181, 0.14)',
-  primarySoft15: 'rgba(0, 156, 181, 0.15)',
-  primarySoft28: 'rgba(0, 156, 181, 0.28)', // operator card soft button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
-  primarySoft32: 'rgba(0, 156, 181, 0.32)', // smart home: location pill border (prototype --brand-border)
-  separatorDot:  '#CBD2D9', // smart home: the "·" between facts on a card line
-  primaryHex12:  '#009CB512',
+  primarySoft32: 'rgba(0, 156, 181, 0.32)', // the edge of a mint pill
+  separatorDot:  '#CBD2D9', // the "·" between facts on a card line
   primaryHex14:  '#009CB514',
-  primaryHex15:  '#009CB515',
   primaryHex25:  '#009CB525',
   primaryHex30:  '#009CB530',
   errorSoft06:   'rgba(220, 38, 38, 0.06)',
@@ -92,12 +76,7 @@ export const Colors = {
   whiteAlpha08:  'rgba(255, 255, 255, 0.08)',
   whiteAlpha10:  'rgba(255, 255, 255, 0.10)',
   whiteAlpha12:  'rgba(255, 255, 255, 0.12)',
-  whiteAlpha14:  'rgba(255, 255, 255, 0.14)',
   whiteAlpha15:  'rgba(255, 255, 255, 0.15)',
-  whiteAlpha16:  'rgba(255, 255, 255, 0.16)',
-  whiteAlpha18:  'rgba(255, 255, 255, 0.18)',
-  whiteAlpha22:  'rgba(255, 255, 255, 0.22)',
-  whiteAlpha25:  'rgba(255, 255, 255, 0.25)',
   whiteAlpha30:  'rgba(255, 255, 255, 0.30)',
   whiteAlpha35:  'rgba(255, 255, 255, 0.35)',
   whiteAlpha50:  'rgba(255,255,255,0.5)',
@@ -109,10 +88,7 @@ export const Colors = {
   whiteAlpha82:  'rgba(255, 255, 255, 0.82)',
   whiteAlpha88:  'rgba(255, 255, 255, 0.88)',
   whiteAlpha90:  'rgba(255, 255, 255, 0.90)',
-  whiteAlpha92:  'rgba(255, 255, 255, 0.92)',
   whiteAlpha95:  'rgba(255, 255, 255, 0.95)',
-  scrimDark03:   'rgba(0, 0, 0, 0.03)',
-  scrimDark04:   'rgba(0, 0, 0, 0.04)',
   scrimDark05:   'rgba(0, 0, 0, 0.05)',
   scrimDark06:   'rgba(0, 0, 0, 0.06)',
   scrimDark08:   'rgba(0, 0, 0, 0.08)',
@@ -131,15 +107,8 @@ export const Colors = {
   scrimSlate55:  'rgba(15, 23, 42, 0.55)',
   scrimSlate60:  'rgba(15, 23, 42, 0.60)',
   scrimSlate75:  'rgba(15, 23, 42, 0.75)',
-  navySoft06:    'rgba(13, 48, 96, 0.06)',
   navySoft08:    'rgba(13, 48, 96, 0.08)',
-  navySoft14:    'rgba(13, 48, 96, 0.14)',
-  navySoft16:    'rgba(13, 48, 96, 0.16)',
   blueSoft10:    'rgba(0, 74, 198, 0.10)',
-  readReceiptSoft10: 'rgba(52, 183, 241, 0.10)',
-  flameSoft12:   'rgba(254, 94, 0, 0.12)',
-  amberDeepSoft10: 'rgba(232, 120, 30, 0.10)',
-  iosRedSoft10:  'rgba(255, 59, 48, 0.10)',
   errorSoft35:   'rgba(220, 38, 38, 0.35)',
   mutedSoft12:   'rgba(107, 114, 128, 0.12)',
   skySoft10:     'rgba(56, 189, 248, 0.10)',
@@ -149,7 +118,7 @@ export const Colors = {
   warningBorder38: 'rgba(245, 158, 11, 0.38)',
   warningBorder45: 'rgba(245, 158, 11, 0.45)',
 
-  // legacy palette, exact values, consolidation candidates
+  // Colours of single screens, not part of the brand's palette
   slateBorder:       '#E2E8F0',
   slateSurface:      '#F8FAFC',
   slateHeading:      '#0F172A',
@@ -180,72 +149,51 @@ export const Colors = {
   orangePrimary:     '#EA580C',
   orangeBg:          '#FFF7ED',
   orangeDeep:        '#C2410C',
-  greenSoftBg:       '#F0FDF4',
-  rosePrimary:       '#E11D48',
-  violetSoftBg:      '#F3EEFF',
   dangerDarkText:    '#991B1B',
   dangerDeep:        '#B91C1C',
   greenBorder:       '#BBF7D0',
   greenDarkText:     '#166534',
   amberSoftBg:       '#FEF3C7',
-  roseSoftBg:        '#FFF1F2',
   violetPrimary:     '#7C3AED',
   skyPrimary:        '#0284C7',
-  blueTintBg:        '#EAF2FF',
-  peachTintBg:       '#FFF6EE',
   neutralSurface:    '#F8F9FA',
   blueSoftBg:        '#DBEAFE',
   blueDeepText:      '#1E3A8A',
   blueBright:        '#3B82F6',
   skySoftBg:         '#F0F9FF',
-  skyBorder:         '#BAE6FD',
-  indigoTintBg:      '#EEF3FF',
   neutralBorder:     '#E2E4E8',
   emeraldSoft:       '#10B981',
   greenMintBg:       '#DCFCE7',
   chatDivider:       '#EDF2F7',
-  emeraldLight:      '#34D399',
-  iosRed:            '#FF3B30',
   iosRedSoftBg:      '#FFE5E5',
-  chatBubbleMutedBg: '#F4F6F9',
-  chatSurfaceTint:   '#FAFBFD',
   readReceiptBlue:   '#34B7F1',
-  neutralLightBg:    '#F5F5F5',
   coralDanger:       '#FF4D4D',
   mintSoftBg:        '#E5F6E5',
   forestBadgeText:   '#2E7D32',
   slateSoftBorder:   '#EBF0F6',
   gray50Surface:     '#F9FAFB',
-  slateCoolMuted:    '#8E9BAE',
   chatHeaderBg:      '#F4F7FB',
   chatInputBorder:   '#E6ECF3',
   slateCoolBg:       '#EEF2F6',
   skyLightBg:        '#E0F2FE',
-  coralLight:        '#FF6B6B',
   dangerLightBorder: '#FCA5A5',
-  neutralBorderLight:'#E5E5E5',
   slateMutedCool:    '#8791A3',
   blueLightBorder:   '#93C5FD',
-  blueIceTintBg:     '#F0F7FF',
   dangerSoftBg:      '#FEE2E2',
   emeraldDeepText:   '#065F46',
   emeraldBorder:     '#A7F3D0',
   emeraldDark:       '#047857',
-  warningYellow:     '#FFCC00',
   emeraldSoftBg:     '#D1FAE5',
-  neutralBgLight:    '#FAFAFA',
   primaryTintBg:     '#E6F7F9',
   primaryBorderLight:'#B3E7EE',
-  // Small turquoise text (< 18px) on white or primaryTintBg: 5.45:1 on #FFFFFF, 4.94:1 on #E6F7F9 (WCAG AA, D-451)
+  // Small turquoise text (< 18px) on white or primaryTintBg: 5.45:1 on #FFFFFF, 4.94:1 on #E6F7F9 (WCAG AA)
   primaryText:       '#007488',
   chatOwnBubbleBg:   '#D2F1F6',
   chatOwnBubbleMutedBg: '#E6F7FA',
-  slateLavenderMuted:'#C3C6D6',
-  amberBright:       '#F18B29',
   gray100Surface:    '#F3F4F6',
   consentGradientTop:'#E6F1F6',
 
-  // The listing card (his drawing, Dec 22)
+  // The listing card
   cardTitle:         '#111827',
   cardSecondary:     '#55686F', // place, time, "negotiable"
   cardBody:          '#374151', // the specs, an empty heart and share
@@ -260,13 +208,13 @@ export const Colors = {
   cardFeaturedEdgeEnd: '#C6EDF6', // the light that goes round a quick pick's edge
   cardMutedEdge:     '#D1D5DB', // the handle of the place's sheet
 
-  // The bottom bar (his drawing, Dec 22)
+  // The bottom bar
   barIcon:           '#5F6B6D', // a tab at rest
   barEdge:           '#E4EFF2',
   barShadow:         '#0F2326',
   barFadeEnd:        'rgba(255, 255, 255, 0)', // white that lets everything through: under the bottom bar, and at the sides of a light
 
-  // The home (his drawing, Dec 22)
+  // The home
   homePage:          HOME_PAGE,
   homePageClear:     `${HOME_PAGE}00`, // where the page's colour under the bottom bar lets the page through
   homeTile:          '#D9EDEA', // behind a category's picture while it loads: the picture's own backdrop
@@ -290,15 +238,12 @@ export const Colors = {
 } as const
 
 export const BrandColors = {
-  googleBg:     '#FFFFFF',
   googleBorder: '#DADCE0',
   googleText:   '#3C4043',
   googleBlue:   '#4285F4',
   googleGreen:  '#34A853',
   googleYellow: '#FBBC05',
   googleRed:    '#EA4335',
-  appleBg:      '#000000',
-  appleText:    '#FFFFFF',
   whatsapp:     '#25D366',
 } as const
 

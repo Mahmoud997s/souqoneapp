@@ -1,5 +1,5 @@
 /**
- * What VoiceOver reads for a listing card (plan G6): the title, the price,
+ * What VoiceOver reads for a listing card: the title, the price,
  * "قابل للتفاوض" when the card shows it, the place, then the status that ended it ("مباع", "مؤرشف").
  * One label for the whole card, so the card is one stop and not a stop per line of text.
  */

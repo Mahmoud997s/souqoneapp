@@ -10,18 +10,16 @@ import { ModuleRow } from './ModuleRow'
 const quickPickCard = (listing: HomeFeedListing) => <HomeCard listing={listing} size="featured" isQuickPick via="home_strip" />
 const nearbyCard = (listing: HomeFeedListing) => <HomeCard listing={listing} size="featured" via="home_strip" />
 
-const { quickPicks, nearby } = HOME
-
 const LOOKS = {
   quickPicks: {
     title: { title: HOME_FEED_TEXTS.modules.quickPicks, icon: 'lightning-bolt' },
-    after: quickPicks.after,
-    row: { renderCard: quickPickCard, gap: quickPicks.gap, shadowRoom: quickPicks.glow },
+    after: HOME.quickPicks.after,
+    row: { renderCard: quickPickCard, gap: HOME.quickPicks.gap, shadowRoom: HOME.quickPicks.glow },
   },
   nearbyServices: {
     title: { title: HOME_FEED_TEXTS.modules.nearbyServices },
-    after: nearby.after,
-    row: { renderCard: nearbyCard, gap: nearby.gap },
+    after: HOME.nearby.after,
+    row: { renderCard: nearbyCard, gap: HOME.nearby.gap },
   },
 } as const
 

@@ -163,8 +163,8 @@ export function useSearchLogic() {
   )
   const activeFiltersCount = activeChips.length
 
-  // Home feed events (contract section 7): a changed set of filters on one
-  // section's tab. Not on the first render, which only shows what was opened.
+  // The home learns from a changed set of filters on one section's tab. Not from the first
+  // render, which only shows what was opened.
   const filterEvent = useMemo(
     () => filterApplyEvent(category, { minPrice, maxPrice, condition, governorateId, wilayaId }),
     [category, minPrice, maxPrice, condition, governorateId, wilayaId]

@@ -1,7 +1,6 @@
 import { Colors } from './colors'
 import { Spacing } from './spacing'
 import { Radius } from './radius'
-import { BottomBarTokens } from './bottomBarTokens'
 import { Shadows } from './shadows'
 
 /**
@@ -15,13 +14,10 @@ export const TopBarTokens = {
   rowHeight: 44,
   rowPaddingHorizontal: Spacing.space3, // 12
   rowGap: 6,
-  topPadOffset: 6,
 
   // Glass Background Layers
   blurIntensity: 65,
   blurTint: 'light' as const,
-  blurMethod: 'dimezisBlurView' as const,
-  whiteWashBg: BottomBarTokens.whiteWashBg,
   tintOverlayColor: Colors.primary,
   tintOverlayOpacity: 0.03,
   gridPatternSize: 30,
@@ -40,7 +36,6 @@ export const TopBarTokens = {
 
   // Ice Glass Unified Control Fill (D-182a2: derived from expanded Home header composite rgb(249,252,254) = #F9FCFE)
   iceGlass: '#F9FCFE',
-  searchPillFill: '#F9FCFE',
 
   // Circular Action Buttons (38x38)
   buttonSize: 38,
@@ -58,8 +53,6 @@ export const TopBarTokens = {
   // Compact Search Bar (38h)
   searchHeight: 38,
   searchRadius: Radius.pill,
-  searchBorderColor: Colors.border,
-  searchBorderWidth: 1,
   searchPaddingHorizontal: 10,
   searchGap: 6,
   searchIconSize: 16,

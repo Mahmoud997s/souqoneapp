@@ -7,7 +7,7 @@ export interface HomeBrandLogo {
   height: number
 }
 
-/** The car brands of the home, in the order and at the sizes of his drawing. */
+/** The car brands of the home, in the order and at the sizes they are drawn. */
 export const HOME_BRANDS: readonly HomeBrandLogo[] = [
   { slug: 'toyota', image: require('../../assets/images/home/toyota.webp'), width: 41, height: 28 },
   { slug: 'nissan', image: require('../../assets/images/brands/nissan.png'), width: 37, height: 32 },

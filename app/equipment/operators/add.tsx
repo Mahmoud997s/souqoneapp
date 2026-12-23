@@ -140,7 +140,7 @@ export default function AddOperatorScreen() {
         submitLockRef.current = false
         const createdId = response?.data?.id ?? null
         setCreatedOperatorId(createdId)
-        // G3: the new listing goes on top of the owner's home for this session.
+        // The new listing stays on top of its owner's home for this session.
         rememberOwnNewListing('OPERATOR', response, user?.id)
         resetDraft()
         setPublishSuccess(true)
