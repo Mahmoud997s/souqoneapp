@@ -12,7 +12,7 @@ export const HOME_FEED_TEXTS = {
     brands: 'ماركات السيارات',
     operators: 'مشغلين معدات',
   },
-  operatorsOnline: (count: number) => `${count} متصلين الآن`,
+  operatorsOnline: (count: number) => (count === 1 ? '1 متصل الآن' : `${count} متصلين الآن`),
   feed: 'إعلانات لك',
 
   ownPublished: 'إعلانك اتنشر بنجاح!',
