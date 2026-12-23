@@ -188,7 +188,7 @@ function HomePrivacySection() {
         toastService.show({
           kind: 'success',
           title: 'تم إيقاف التخصيص',
-          message: 'مسحنا اهتماماتك المسجّلة. يمكنك تشغيله في أي وقت.',
+          message: 'مسحنا سجل بحثك واهتماماتك. يمكنك تشغيله في أي وقت.',
         })
       }
     } catch {
@@ -223,7 +223,7 @@ function HomePrivacySection() {
           icon="sparkles-outline"
           iconColor={Colors.primary}
           title="إعلانات حسب اهتماماتك"
-          subtitle={personalized ? 'نرتّب الإعلانات حسب ما تتصفحه وتبحث عنه' : 'متوقف. تظهر لك الإعلانات الأحدث أولاً'}
+          subtitle={personalized ? 'نرتّب الإعلانات حسب ما تتصفحه وتبحث عنه' : 'متوقف. ترتيب عام لا يعتمد على اهتماماتك'}
           hasSwitch
           switchVal={personalized}
           switchDisabled={isSaving}

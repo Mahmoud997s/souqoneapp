@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../../../store/authStore'
+import { useSearchHistoryStore } from '../../../store/searchHistoryStore'
 import { personalizationApi, type PersonalizationState } from '../api/personalization'
+import { dropFeedEventsWith } from '../events/feedEventsQueue'
 import { dropHomeFeed } from './dropHomeFeed'
 import { homeFeedKeys, homeViewerKey } from './homeFeedKeys'
 
 /**
- * The settings privacy section (plan phase 4, privacy). After a change, the home's pages are dropped so the next open is ranked
- * the new way.
+ * The settings privacy section (plan phase 4, privacy). Clearing and turning off delete what the
+ * server learned and what this phone still keeps of it: recent searches and events not sent yet.
+ * After a change, the home's pages are dropped so the next open is ranked the new way.
  */
 export function usePersonalization() {
   const queryClient = useQueryClient()
@@ -25,7 +28,12 @@ export function usePersonalization() {
   const dropFeed = () => void dropHomeFeed(queryClient, viewer)
 
   const setMutation = useMutation({
-    mutationFn: (next: boolean) => personalizationApi.set(next),
+    mutationFn: async (next: boolean) => {
+      // Turning it on drops the events too: they are from when it was off.
+      const state = await dropFeedEventsWith(() => personalizationApi.set(next))
+      if (!next) await useSearchHistoryStore.getState().clear()
+      return state
+    },
     onMutate: async (next) => {
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData<PersonalizationState>(key)
@@ -34,6 +42,8 @@ export function usePersonalization() {
     },
     onError: (_err, _next, ctx) => {
       queryClient.setQueryData(key, ctx?.previous)
+      // The server may have saved the change before the phone failed.
+      void queryClient.invalidateQueries({ queryKey: key })
     },
     onSuccess: (state) => {
       queryClient.setQueryData(key, state)
@@ -42,7 +52,10 @@ export function usePersonalization() {
   })
 
   const clearMutation = useMutation({
-    mutationFn: () => personalizationApi.clearData(),
+    mutationFn: async () => {
+      await dropFeedEventsWith(() => personalizationApi.clearData())
+      await useSearchHistoryStore.getState().clear()
+    },
     onSuccess: dropFeed,
   })
 

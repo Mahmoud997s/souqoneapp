@@ -3,6 +3,7 @@ import { apiClient } from '../../../../api/client'
 import {
   __feedEventsForTests,
   clearFeedEvents,
+  dropFeedEventsWith,
   flushFeedEvents,
   saveFeedEvents,
   setFeedEventsOwner,
@@ -205,5 +206,75 @@ describe('feed events queue (contract section 7)', () => {
 
     expect(queue()).toHaveLength(0)
     expect(post).not.toHaveBeenCalled()
+  })
+})
+
+describe('a privacy change (clear my data, or the interests switch)', () => {
+  beforeEach(() => {
+    setFeedEventsOwner('u:1')
+    post.mockResolvedValue({ status: 202 })
+  })
+
+  it('drops the waiting and the saved events once the server saved the change, and sends none of them', async () => {
+    trackFeedEvent(open(1))
+    await saveFeedEvents()
+
+    expect(await dropFeedEventsWith(async () => 'saved')).toBe('saved')
+    await flushFeedEvents()
+
+    expect(queue()).toHaveLength(0)
+    expect(await savedOf('u:1')).toBeNull()
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('sends nothing while the server saves, also what the user did meanwhile', async () => {
+    trackFeedEvent(open(1))
+    await dropFeedEventsWith(async () => {
+      trackFeedEvent(open(2))
+      await flushFeedEvents()
+    })
+    await flushFeedEvents()
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('lets the batch on its way arrive before the server deletes, and stops the batches after it', async () => {
+    for (let i = 0; i < 60; i++) trackFeedEvent(open(i))
+    const order: string[] = []
+    let arrive = () => {}
+    post.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          arrive = () => {
+            order.push('batch arrived')
+            resolve({ status: 202 })
+          }
+        })
+    )
+    const sending = flushFeedEvents(5)
+    await new Promise(setImmediate)
+
+    const change = dropFeedEventsWith(async () => void order.push('server deleted'))
+    await new Promise(setImmediate)
+    arrive()
+    await Promise.all([sending, change])
+
+    expect(order).toEqual(['batch arrived', 'server deleted'])
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(queue()).toHaveLength(0)
+  })
+
+  it('keeps the events and goes on sending when the change failed', async () => {
+    trackFeedEvent(open(1))
+    await expect(dropFeedEventsWith(() => Promise.reject(httpError(503)))).rejects.toThrow('http')
+    await flushFeedEvents()
+    expect(sentIds()).toEqual(['car-1'])
+  })
+
+  it('collects and sends again after it', async () => {
+    trackFeedEvent(open(1))
+    await dropFeedEventsWith(async () => undefined)
+    trackFeedEvent(open(2))
+    await flushFeedEvents()
+    expect(sentIds()).toEqual(['car-2'])
   })
 })

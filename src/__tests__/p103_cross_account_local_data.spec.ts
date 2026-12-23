@@ -12,6 +12,7 @@ import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
 import { useOperatorWizardStore } from '../store/operatorWizardStore';
 import { usePinStore } from '../store/pinStore';
 import { useChatMessagesStore } from '../store/chatMessagesStore';
+import { useSearchHistoryStore } from '../store/searchHistoryStore';
 import { clearAllUserData } from '../services/clearUserData';
 import type { User } from '../types/auth.types';
 
@@ -92,6 +93,8 @@ async function seedAllLocalDraftsAndHistory() {
     },
   });
 
+  // The search tab is open behind the other screens and holds the same list.
+  useSearchHistoryStore.setState({ terms: ['كمبريسر مكيف', 'حفار كوماتسو'], hydrated: true });
   await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(['كمبريسر مكيف', 'حفار كوماتسو']));
   await AsyncStorage.setItem('part-wizard-draft', JSON.stringify({ state: { formData: { title: 'مسودة قطع' } } }));
   await AsyncStorage.setItem('service-wizard-draft', JSON.stringify({ state: { formData: { title: 'مسودة خدمة' } } }));
@@ -108,6 +111,7 @@ function assertAllStoresAndStorageCleared() {
   expect(useEquipmentWizardStore.getState().formData.title).toBe('');
   expect(useOperatorWizardStore.getState().formData.title).toBe('');
   expect(usePinStore.getState().pinnedIds).toEqual([]);
+  expect(useSearchHistoryStore.getState().terms).toEqual([]);
   expect(useChatMessagesStore.getState().messagesByRoom).toEqual({});
   expect(queryClient.getQueryData(['parts', 'my'])).toBeUndefined();
 }
@@ -136,7 +140,7 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
     useAuthStore.setState({ user: null, isLoggedIn: false, isGuest: false, isLoading: false });
   });
 
-  it('clearAllUserData() resets all 10 Zustand stores (including Part & Service) and wipes recent searches + draft AsyncStorage keys', async () => {
+  it('clearAllUserData() resets all Zustand stores (including Part & Service) and wipes recent searches + draft AsyncStorage keys', async () => {
     secureStoreMap.set('accessToken', 'token-u1');
     secureStoreMap.set('refreshToken', 'refresh-u1');
     await seedAllLocalDraftsAndHistory();
