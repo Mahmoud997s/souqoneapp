@@ -9,10 +9,10 @@ import { CardText } from './CardText'
 export function CardSpecsLine({ specs }: { specs: readonly CardSpec[] }) {
   return (
     <View testID="card-specs" style={s.line}>
-      {specs.map(({ icon, label }) => (
-        <View key={label} style={s.spec}>
-          <Ionicons name={icon} size={15} color={Colors.textMuted} />
-          <CardText style={s.label}>{label}</CardText>
+      {specs.map(({ icon, label, isWarning }) => (
+        <View key={label} style={[s.spec, isWarning && s.whole]}>
+          <Ionicons name={icon} size={15} color={isWarning ? Colors.cardNoteText : Colors.textMuted} />
+          <CardText style={[s.label, isWarning && s.warning]}>{label}</CardText>
         </View>
       ))}
     </View>
@@ -30,11 +30,18 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
   },
+  whole: {
+    flexShrink: 0,
+  },
   label: {
     flexShrink: 1,
     fontFamily: 'Almarai_400Regular',
     fontSize: 12.5,
     lineHeight: 20,
     color: Colors.cardBody,
+  },
+  warning: {
+    fontFamily: 'Almarai_700Bold',
+    color: Colors.cardNoteText,
   },
 })

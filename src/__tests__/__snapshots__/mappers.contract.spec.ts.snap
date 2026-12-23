@@ -34,7 +34,6 @@ exports[`mapBusToCard rental 1`] = `
   "status": undefined,
   "title": "إيجار",
   "transmission": undefined,
-  "whatsappEnabled": false,
   "withDriver": false,
   "year": undefined,
 }
@@ -77,7 +76,6 @@ exports[`mapBusToCard sale 1`] = `
   "status": undefined,
   "title": "كوستر",
   "transmission": undefined,
-  "whatsappEnabled": false,
   "withDriver": false,
   "year": 2018,
 }
@@ -115,7 +113,6 @@ exports[`mapEquipmentToCard rent 1`] = `
   "sellerName": "أحمد البلوشي",
   "status": undefined,
   "title": "إيجار",
-  "whatsappEnabled": false,
   "withDriver": false,
   "year": undefined,
 }
@@ -156,7 +153,6 @@ exports[`mapEquipmentToCard sale 1`] = `
   "sellerName": "أحمد البلوشي",
   "status": undefined,
   "title": "حفارة",
-  "whatsappEnabled": false,
   "withDriver": false,
   "year": 2016,
 }
@@ -194,7 +190,6 @@ exports[`mapEquipmentToCard wanted 1`] = `
   "sellerName": undefined,
   "status": undefined,
   "title": "مطلوب",
-  "whatsappEnabled": false,
   "withDriver": false,
   "year": undefined,
 }
@@ -233,7 +228,6 @@ exports[`mapListingToCard (cars) noSeller 1`] = `
   "status": undefined,
   "title": "x",
   "transmission": undefined,
-  "whatsappEnabled": false,
   "withDriver": false,
   "year": undefined,
 }
@@ -272,7 +266,6 @@ exports[`mapListingToCard (cars) rental 1`] = `
   "status": undefined,
   "title": "إيجار",
   "transmission": undefined,
-  "whatsappEnabled": false,
   "withDriver": false,
   "year": 2022,
 }
@@ -314,7 +307,6 @@ exports[`mapListingToCard (cars) sale 1`] = `
   "status": undefined,
   "title": "كامري",
   "transmission": "automatic",
-  "whatsappEnabled": true,
   "withDriver": false,
   "year": 2019,
 }
@@ -355,7 +347,6 @@ exports[`mapPartToCard brandOnly 1`] = `
   "status": undefined,
   "title": "قطعة Kia",
   "warrantyDuration": undefined,
-  "whatsappEnabled": false,
   "yearFrom": undefined,
   "yearTo": undefined,
 }
@@ -400,7 +391,6 @@ exports[`mapPartToCard full 1`] = `
   "status": undefined,
   "title": "سفايف",
   "warrantyDuration": undefined,
-  "whatsappEnabled": false,
   "yearFrom": 2015,
   "yearTo": 2020,
 }
@@ -439,7 +429,6 @@ exports[`mapPartToCard userKey 1`] = `
   "status": undefined,
   "title": "قطعة",
   "warrantyDuration": undefined,
-  "whatsappEnabled": false,
   "yearFrom": undefined,
   "yearTo": undefined,
 }
@@ -474,7 +463,6 @@ exports[`mapServiceToCard full 1`] = `
   "serviceType": "MAINTENANCE",
   "status": undefined,
   "title": "صيانة سيارات",
-  "whatsappEnabled": false,
   "workingDays": undefined,
   "workingHoursClose": undefined,
   "workingHoursOpen": undefined,
@@ -507,7 +495,6 @@ exports[`mapServiceToCard minimal 1`] = `
   "serviceType": undefined,
   "status": undefined,
   "title": "خدمة",
-  "whatsappEnabled": false,
   "workingDays": undefined,
   "workingHoursClose": undefined,
   "workingHoursOpen": undefined,

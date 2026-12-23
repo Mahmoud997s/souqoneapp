@@ -14,11 +14,14 @@ export function OperatorCardSkeleton() {
           <View style={[s.fill, s.place]} />
         </View>
       </View>
-      <View style={operatorCardLayout.chips}>
-        <View style={[s.fill, s.chip]} />
-        <View style={[s.fill, s.chip]} />
+      <View style={[operatorCardLayout.facts, s.facts]}>
+        <View style={[s.fill, s.fact]} />
+        <View style={[s.fill, s.fact]} />
       </View>
-      <View style={operatorCardLayout.contact}>
+      <View style={operatorCardLayout.lastRow}>
+        <View style={s.priceSide}>
+          <View style={[s.fill, s.price]} />
+        </View>
         <View style={[s.fill, operatorCardLayout.contactButton]} />
         <View style={[s.fill, operatorCardLayout.contactButton]} />
       </View>
@@ -48,9 +51,22 @@ const s = StyleSheet.create({
     height: 9,
     borderRadius: 4.5,
   },
-  chip: {
+  facts: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
+  },
+  fact: {
     width: 84,
-    height: 22,
-    borderRadius: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  priceSide: {
+    flex: 1,
+  },
+  price: {
+    width: 72,
+    height: 14,
+    borderRadius: 7,
   },
 })

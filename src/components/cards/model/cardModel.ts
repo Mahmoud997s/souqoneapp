@@ -19,6 +19,8 @@ type IconName = ComponentProps<typeof Ionicons>['name']
 export interface CardSpec {
   icon: IconName
   label: string
+  /** Said before the listing is opened, so it stands out and is never cut. */
+  isWarning?: boolean
 }
 
 /** A fact a section may have: with no words it is left out. */

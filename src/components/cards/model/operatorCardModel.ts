@@ -1,11 +1,11 @@
 import { operatorAvailabilityLabel } from '../../../constants/operators'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { getEquipmentTypeLabel, getOperatorTypeLabel } from '../../../utils/equipment-mappers'
-import { formatExperienceYears } from '../../../utils/listing-detail/mapOperatorDetail'
 import { getListingLocationText } from '../../../utils/listingLocation'
-import { formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
+import { formatNumberWestern, formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
+import type { CardSpec, SpecCandidate } from './cardModel'
 
-const CHIP_LIMIT = 3
+const FACT_LIMIT = 3
 
 export interface OperatorPrice {
   amount: string
@@ -23,10 +23,10 @@ export interface OperatorCardModel {
   /** Null when the operator is asked for the wage. */
   price: OperatorPrice | null
   priceLabel: string
-  /** Said only about an operator who stopped taking work: the drawing has no mark for the others. */
+  /** Said only about an operator who stopped taking work. */
   unavailableLabel: string | null
   /** What they do, how long, certified or not, then what they drive: the first three. */
-  chips: string[]
+  facts: CardSpec[]
 }
 
 function priceOf({ price, priceLabel, currency }: UnifiedCardItem): OperatorPrice | null {
@@ -38,15 +38,27 @@ function ratingOf({ averageRating, reviewCount }: UnifiedCardItem): string | nul
   return reviewCount ? `${averageRating.toFixed(1)} (${reviewCount})` : averageRating.toFixed(1)
 }
 
-function chipsOf({ operatorType, experienceYears, certificationCount, equipmentTypes = [] }: UnifiedCardItem): string[] {
-  const words = [
-    operatorType && getOperatorTypeLabel(operatorType),
-    experienceYears && formatExperienceYears(experienceYears),
-    certificationCount && 'شهادة معتمدة',
-    ...equipmentTypes.map(getEquipmentTypeLabel),
-  ].flatMap((chip) => chip || [])
-  // A profile can hold one machine twice, by its code and by its old Arabic name.
-  return [...new Set(words)].slice(0, CHIP_LIMIT)
+function yearsLabel(years: number): string {
+  if (years === 1) return 'سنة خبرة'
+  if (years === 2) return 'سنتين خبرة'
+  return `${formatNumberWestern(years)} ${years <= 10 ? 'سنوات' : 'سنة'}`
+}
+
+function factsOf({ operatorType, experienceYears, certificationCount, equipmentTypes = [] }: UnifiedCardItem): CardSpec[] {
+  const candidates: SpecCandidate[] = [
+    { icon: 'construct-outline', label: operatorType && getOperatorTypeLabel(operatorType) },
+    { icon: 'time-outline', label: experienceYears ? yearsLabel(experienceYears) : null },
+    { icon: 'ribbon-outline', label: certificationCount ? 'معتمد' : null },
+    // A profile can hold one machine twice, by its code and by its old Arabic name.
+    ...[...new Set(equipmentTypes.map(getEquipmentTypeLabel))].map((label) => ({ icon: 'pricetag-outline', label }) as const),
+  ]
+  return candidates.flatMap(({ icon, label }) => (label ? [{ icon, label }] : [])).slice(0, FACT_LIMIT)
+}
+
+/** That they take no work now stands first, beside what they do: a third fact would be cut on a narrow card. */
+export function factsWithAvailability({ facts, unavailableLabel }: OperatorCardModel): CardSpec[] {
+  if (!unavailableLabel) return facts
+  return [{ icon: 'pause-circle-outline', label: unavailableLabel, isWarning: true }, ...facts.slice(0, 1)]
 }
 
 export function getOperatorCardModel(item: UnifiedCardItem): OperatorCardModel {
@@ -59,6 +71,6 @@ export function getOperatorCardModel(item: UnifiedCardItem): OperatorCardModel {
     price,
     priceLabel: price ? `${price.amount} / ${price.period}` : PRICE_ON_REQUEST,
     unavailableLabel: item.isAvailableForWork === false ? operatorAvailabilityLabel(false) : null,
-    chips: chipsOf(item),
+    facts: factsOf(item),
   }
 }

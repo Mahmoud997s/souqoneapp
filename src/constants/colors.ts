@@ -68,8 +68,6 @@ export const Colors = {
   primarySoft28: 'rgba(0, 156, 181, 0.28)', // operator card soft button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
   primarySoft32: 'rgba(0, 156, 181, 0.32)', // smart home: location pill border (prototype --brand-border)
-  primarySoft22: 'rgba(0, 156, 181, 0.22)', // smart home: glass pill gradient start (operator card "online now")
-  paleMintAlpha55: 'rgba(236, 248, 250, 0.55)', // smart home: glass pill gradient end
   separatorDot:  '#CBD2D9', // smart home: the "·" between facts on a card line
   primaryHex12:  '#009CB512',
   primaryHex14:  '#009CB514',
@@ -258,11 +256,9 @@ export const Colors = {
   cardNoteSurface:   '#FFF7E8', // why the admins hid the listing
   cardNoteText:      '#7A4A06',
   cardMintSurface:   '#E9F7FA', // the chat button and a card with no photo
-  cardTeal22:        'rgba(0, 127, 149, 0.22)', // where "online now" starts
-  cardTeal28:        'rgba(0, 127, 149, 0.28)', // the edge of WhatsApp and chat
-  cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of an operator's chips
+  cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of the line about the user's new ad
   cardFeaturedEdgeEnd: '#C6EDF6', // the light that goes round a quick pick's edge
-  cardMutedEdge:     '#D1D5DB', // the edge of "not available"
+  cardMutedEdge:     '#D1D5DB', // the handle of the place's sheet
 
   // The bottom bar (his drawing, Dec 22)
   barIcon:           '#5F6B6D', // a tab at rest

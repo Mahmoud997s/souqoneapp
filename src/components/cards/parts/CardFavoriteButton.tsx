@@ -2,7 +2,6 @@ import React from 'react'
 import { StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import Animated from 'react-native-reanimated'
-import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
 import { useFavoriteToggle } from '../../../features/favorites/useFavoriteToggle'
 import { cardFavoriteLabel } from '../../../utils/cardAccessibility'
@@ -15,7 +14,7 @@ interface CardFavoriteButtonProps {
   title: string
   /** What the list said, until the user's favourites are read. */
   isFavorite: boolean
-  /** On the photo of each size of card, or beside the operator's wage. */
+  /** On the photo of each size of card, or beside the operator's name. */
   look?: keyof typeof LOOKS
 }
 
@@ -69,10 +68,15 @@ const s = StyleSheet.create({
     end: 10,
   },
   inRow: {
-    ...CardSystem.styles.glassActionButton,
     position: 'absolute',
     top: 17,
-    end: 10,
+    end: 14,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.cardSoftSurface,
   },
 })
 
@@ -82,5 +86,5 @@ const LOOKS = {
   rowPhoto: { button: [photoButton.circle, s.onRowPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
   featuredPhoto: { button: [photoButton.circle, s.onFeaturedPhoto], iconSize: 20, emptyColor: Colors.cardBody, hitSlop: 4 },
   smallPhoto: { button: [photoButton.circle, s.onSmallPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
-  row: { button: s.inRow, iconSize: 16, emptyColor: Colors.primaryStrong, hitSlop: 9 },
+  row: { button: s.inRow, iconSize: 16, emptyColor: Colors.cardBody, hitSlop: 7 },
 } as const

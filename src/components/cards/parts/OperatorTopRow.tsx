@@ -11,25 +11,31 @@ import { CardText } from './CardText'
 interface OperatorTopRowProps {
   model: OperatorCardModel
   isVerified: boolean
+  isOnline: boolean
   /** Leaves the row's end to the heart. */
   hasHeart: boolean
+  /** The end of the row. */
+  children?: React.ReactNode
 }
 
-/** Who they are, their rating and place, then the wage. */
-export function OperatorTopRow({ model, isVerified, hasHeart }: OperatorTopRowProps) {
-  const { name, photo, rating, place, price, priceLabel } = model
+/** Who they are, whether they are online now, then their rating and place. */
+export function OperatorTopRow({ model, isVerified, isOnline, hasHeart, children }: OperatorTopRowProps) {
+  const { name, photo, rating, place } = model
   return (
     <View style={[operatorCardLayout.top, hasHeart && s.besideHeart]}>
       <View>
         <CardAvatar name={name} uri={photo} size={OPERATOR_AVATAR_SIZE} testIDPrefix="operator-avatar" />
-        {isVerified && (
-          <View testID="operator-verified" style={s.verified}>
-            <VerifiedBadge size={14} />
-          </View>
-        )}
+        {isOnline && <View testID="operator-online" style={s.online} />}
       </View>
       <View style={s.who}>
-        <CardText testID="operator-name" style={s.name}>{name}</CardText>
+        <View style={s.nameLine}>
+          <CardText testID="operator-name" style={s.name}>{name}</CardText>
+          {isVerified && (
+            <View testID="operator-verified">
+              <VerifiedBadge size={14} />
+            </View>
+          )}
+        </View>
         <View style={s.under}>
           {rating && (
             <>
@@ -38,38 +44,43 @@ export function OperatorTopRow({ model, isVerified, hasHeart }: OperatorTopRowPr
               <CardText style={[s.small, s.dot]}>·</CardText>
             </>
           )}
-          <Ionicons name="location-outline" size={11} color={Colors.cardSecondary} />
+          <Ionicons name="location-outline" size={12} color={Colors.cardSecondary} />
           <CardText testID="operator-place" style={[s.small, s.place]}>{place}</CardText>
         </View>
       </View>
-      {price ? (
-        <CardText testID="operator-price" style={s.price}>
-          {price.amount}
-          <CardText style={s.period}>{` / ${price.period}`}</CardText>
-        </CardText>
-      ) : (
-        <CardText testID="operator-price" style={s.askForPrice}>{priceLabel}</CardText>
-      )}
+      {children}
     </View>
   )
 }
 
 const s = StyleSheet.create({
   besideHeart: {
-    paddingEnd: 34,
+    paddingEnd: 40,
   },
-  verified: {
+  online: {
     position: 'absolute',
-    bottom: -2,
-    end: -2,
+    bottom: 0,
+    end: 0,
+    width: 11,
+    height: 11,
+    borderRadius: 5.5,
+    borderWidth: 2,
+    borderColor: Colors.white,
+    backgroundColor: Colors.primaryStrong,
   },
   who: {
     flex: 1,
   },
+  nameLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   name: {
+    flexShrink: 1,
     fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    fontSize: 14.5,
+    lineHeight: 20,
     color: Colors.cardTitle,
   },
   under: {
@@ -79,8 +90,8 @@ const s = StyleSheet.create({
   },
   small: {
     fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 15,
+    fontSize: 11,
+    lineHeight: 18,
     color: Colors.cardSecondary,
   },
   dot: {
@@ -88,22 +99,5 @@ const s = StyleSheet.create({
   },
   place: {
     flexShrink: 1,
-  },
-  price: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 20,
-    color: Colors.primaryStrong,
-  },
-  period: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    color: Colors.cardSecondary,
-  },
-  askForPrice: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 20,
-    color: Colors.cardSecondary,
   },
 })

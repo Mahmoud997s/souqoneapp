@@ -184,7 +184,6 @@ export function mapListingToCard(item: any): UnifiedCardItem {
     status: item.status,
     contactEntityType: 'LISTING',
     category: item.category ?? 'cars',
-    whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
   }
@@ -216,7 +215,6 @@ export function mapServiceToCard(item: any): UnifiedCardItem {
     status: item.status,
     contactEntityType: 'CAR_SERVICE',
     category: 'services',
-    whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
   }
@@ -279,7 +277,6 @@ export function mapPartToCard(item: any): UnifiedCardItem {
     status: item.status,
     category: 'parts',
     dealType: item.dealType,
-    whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
   }
@@ -327,7 +324,6 @@ export function mapBusToCard(item: any): UnifiedCardItem {
     status: item.status,
     contactEntityType: 'BUS_LISTING',
     category: 'buses',
-    whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
   }
@@ -390,7 +386,6 @@ export function mapEquipmentToCard(item: any): UnifiedCardItem {
     dealType: item.dealType,
     // Equipment names the flag `withOperator`; the cards read `withDriver`.
     withDriver: item.withOperator === true,
-    whatsappEnabled: item.whatsappEnabled === true,
     createdAt: item.createdAt,
     raw: item,
   }
@@ -434,9 +429,6 @@ export function mapOperatorToCard(item: OperatorCardSource): UnifiedCardItem {
     contactEntityType: 'OPERATOR_LISTING',
     category: 'operators',
     entityKind: 'OPERATOR',
-    // Same rule the operator card used before it read only this item: the flag, or a legacy
-    // `whatsapp` number on the row. The API's sanitize interceptor strips that number today.
-    whatsappEnabled: Boolean(item.whatsappEnabled) || Boolean(item.whatsapp),
     isFavorite: item.isFavorite === true,
     operatorType: typeof item.operatorType === 'string' && item.operatorType ? item.operatorType : undefined,
     experienceYears: positiveAmount(item.experienceYears),

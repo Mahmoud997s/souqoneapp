@@ -1,6 +1,5 @@
 import React from 'react'
-import { Linking, Text } from 'react-native'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { chatApi } from '../../../api/chat'
@@ -13,6 +12,7 @@ import { mapOperatorToCard } from '../../../utils/mappers'
 import { getOperatorCardModel } from '../model/operatorCardModel'
 import { OperatorCard } from '../OperatorCard'
 import { OperatorCardSkeleton } from '../OperatorCardSkeleton'
+import type { CardOwner } from '../parts/OwnerCardFooter'
 
 const mockRouter = { push: jest.fn() }
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, router: { push: jest.fn() } }))
@@ -69,7 +69,11 @@ async function show(shown: UnifiedCardItem, props?: Partial<React.ComponentProps
 const signInAs = (id: string) =>
   useAuthStore.setState({ user: { id } as ReturnType<typeof useAuthStore.getState>['user'], isLoggedIn: true })
 
-const chips = () => screen.getByTestId('operator-chips', HIDDEN)
+/** The words of the facts in order, without their icons. */
+const facts = () =>
+  within(screen.getByTestId('operator-facts', HIDDEN))
+    .getAllByText(/[ء-ي]/, HIDDEN)
+    .map((words) => words.props.children)
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -89,7 +93,8 @@ describe('OperatorCard', () => {
     expect(screen.getByTestId('operator-rating', HIDDEN)).toHaveTextContent('4.9 (32)')
     expect(screen.getByTestId('operator-place', HIDDEN)).toHaveTextContent('مسقط، مطرح')
     expect(screen.getByTestId('operator-price', HIDDEN)).toHaveTextContent('28 ر.ع / يوم')
-    expect(chips()).toHaveTextContent('متصل الآنمشغل معدات ثقيلة8 سنوات خبرةشهادة معتمدة')
+    expect(screen.getByTestId('operator-online', HIDDEN)).toBeTruthy()
+    expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'معتمد'])
   })
 
   it.each([
@@ -112,41 +117,51 @@ describe('OperatorCard', () => {
     expect(screen.getByTestId('operator-rating', HIDDEN)).toHaveTextContent(/^4\.9$/)
   })
 
-  it('has no star before the first review, and no badge on an account that is not verified', async () => {
-    await show(item({ averageRating: 0, reviewCount: 0, user: { ...row.user, isVerified: false } }))
-    for (const part of ['operator-rating', 'operator-verified']) {
+  it('has no star before the first review, no badge on an account that is not verified, and no dot on one that is offline', async () => {
+    await show(item({ averageRating: 0, reviewCount: 0, isOnline: false, user: { ...row.user, isVerified: false } }))
+    for (const part of ['operator-rating', 'operator-verified', 'operator-online']) {
       expect(screen.queryByTestId(part, HIDDEN)).toBeNull()
     }
     expect(screen.queryByText('·', HIDDEN)).toBeNull()
   })
 
-  it('fills the chips with the equipment they drive when they have no certificate', async () => {
-    await show(item({ certifications: [], isOnline: false }))
-    expect(chips()).toHaveTextContent('مشغل معدات ثقيلة8 سنوات خبرةحفار')
+  it('fills the facts with the equipment they drive when they have no certificate', async () => {
+    await show(item({ certifications: [] }))
+    expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'حفار'])
   })
 
   it('says a machine once when the profile holds it by its code and by its old name', async () => {
-    await show(item({ certifications: [], experienceYears: 0, isOnline: false, equipmentTypes: ['EXCAVATOR', 'حفار', 'CRANE'] }))
-    expect(chips()).toHaveTextContent('مشغل معدات ثقيلةحفاررافعة')
+    await show(item({ certifications: [], experienceYears: 0, equipmentTypes: ['EXCAVATOR', 'حفار', 'CRANE'] }))
+    expect(facts()).toEqual(['مشغل معدات ثقيلة', 'حفار', 'رافعة'])
+  })
+
+  it.each([
+    [1, 'سنة خبرة'],
+    [2, 'سنتين خبرة'],
+    [10, '10 سنوات'],
+    [11, '11 سنة'],
+  ])('says %i years in words that fit the number', async (experienceYears, words) => {
+    await show(item({ experienceYears }))
+    expect(screen.getByText(words, HIDDEN)).toBeTruthy()
   })
 
   it('marks only an operator who stopped taking work, first and for a screen reader too', async () => {
-    const view = await show(item({ isAvailableForWork: false, isOnline: false }))
-    expect(chips()).toHaveTextContent(/^غير متاح حالياً/)
+    const view = await show(item({ isAvailableForWork: false }))
+    expect(facts()).toEqual(['غير متاح حالياً', 'مشغل معدات ثقيلة'])
     expect(screen.getByRole('button', { name: /غير متاح حالياً$/ })).toBeTruthy()
 
     for (const isAvailableForWork of [true, undefined]) {
       await view.rerender(card(item({ isAvailableForWork })))
-      expect(chips()).not.toHaveTextContent(/متاح/)
+      expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'معتمد'])
     }
   })
 
   it('is one button for a screen reader, with the contact buttons and the heart beside it', async () => {
     await show(item())
     expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual([
-      'سالم البلوشي، 28 ر.ع / يوم، مسقط، مطرح',
+      'سالم البلوشي، 28 ر.ع / يوم، مسقط، مطرح، متصل الآن',
       'اتصال بالمشغل',
-      'تواصل عبر واتساب',
+      'محادثة المشغل',
       'إضافة إلى المفضلة',
     ])
   })
@@ -164,19 +179,12 @@ describe('OperatorCard', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('opens WhatsApp with their number, or a chat when they have no WhatsApp', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
-    jest.mocked(contactApi.getContact).mockResolvedValue({ data: { phone: null, whatsappNumber: '+96800000000' } } as never)
+  it('opens a chat and never WhatsApp, even with an operator who has one', async () => {
     jest.mocked(chatApi.createRoom).mockResolvedValue({ data: null } as never)
-    const view = await show(item())
-    await fireEvent.press(screen.getByRole('button', { name: 'تواصل عبر واتساب' }))
-    expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/^whatsapp:/))
-
-    await view.rerender(card(item({ id: 'op-2', whatsappEnabled: false })))
-    expect(screen.queryByRole('button', { name: 'تواصل عبر واتساب' })).toBeNull()
+    await show(item({ whatsappEnabled: true }))
     await fireEvent.press(screen.getByRole('button', { name: 'محادثة المشغل' }))
-    expect(chatApi.createRoom).toHaveBeenCalledWith({ entityType: 'OPERATOR_LISTING', entityId: 'op-2' })
-    expect(contactApi.getContact).toHaveBeenCalledTimes(1)
+    expect(chatApi.createRoom).toHaveBeenCalledWith({ entityType: 'OPERATOR_LISTING', entityId: 'op-1' })
+    expect(contactApi.getContact).not.toHaveBeenCalled()
   })
 
   it('taps the phone when it is saved, and not when it is let go', async () => {
@@ -203,10 +211,34 @@ describe('OperatorCard', () => {
     expect(contactApi.getContact).not.toHaveBeenCalled()
   })
 
-  it('has no heart and no contact buttons on the viewer’s own card', async () => {
+  it('has no heart and no contact buttons on the viewer’s own card, and still says the wage', async () => {
     signInAs('owner-1')
     await show(item())
     expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(within(screen.getByTestId('operator-last-row')).getByTestId('operator-price', HIDDEN)).toHaveTextContent('28 ر.ع / يوم')
+  })
+
+  it("shows its owner whether they take work and their buttons in the last row, and the wage beside the name", async () => {
+    signInAs('owner-1')
+    const owner: CardOwner = {
+      state: { status: { label: 'غير متاح للعمل', tone: 'neutral' }, isFaded: false, canEdit: true, hiddenReason: null, menu: [] },
+      isBusy: false,
+      onEdit: jest.fn(),
+      onMenu: jest.fn(),
+    }
+    await show(item({ isAvailableForWork: false }), { owner })
+
+    const lastRow = within(screen.getByTestId('operator-last-row'))
+    expect(lastRow.getByTestId('owner-status', HIDDEN)).toHaveTextContent('غير متاح للعمل')
+    expect(lastRow.queryByTestId('operator-price', HIDDEN)).toBeNull()
+    expect(screen.getAllByTestId('operator-price', HIDDEN)).toHaveLength(1)
+    // The status says it, so the facts do not say it again.
+    expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'معتمد'])
+    await fireEvent.press(lastRow.getByTestId('owner-edit'))
+    await fireEvent.press(lastRow.getByTestId('owner-menu'))
+    expect(owner.onEdit).toHaveBeenCalledTimes(1)
+    expect(owner.onMenu).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('operator-call')).toBeNull()
   })
 
   it('stays as it is when its list draws again with the same operator', async () => {
@@ -227,15 +259,6 @@ describe('OperatorCard', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'إزالة من المفضلة' })).toBeTruthy())
     expect(timesDrawn()).toBe(drawn)
-  })
-
-  it('keeps the chips line as tall as its text on a phone with a large font', async () => {
-    const dimensions = jest.spyOn(jest.requireActual('react-native').Dimensions, 'get')
-    dimensions.mockReturnValue({ width: 430, height: 900, scale: 3, fontScale: 2 })
-    await show(item())
-    // 16 of text, grown to the card's own limit of 1.3, and 6 of padding and edge.
-    expect(chips()).toHaveStyle({ height: 16 * 1.3 + 6 })
-    dimensions.mockRestore()
   })
 
   it('has the same box as its loading shape, so the list does not jump', async () => {

@@ -5,13 +5,14 @@ import { useAuthStore } from '../../store/authStore'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
 import { isOwnListing } from '../../utils/isOwnListing'
-import { getOperatorCardModel } from './model/operatorCardModel'
+import { factsWithAvailability, getOperatorCardModel } from './model/operatorCardModel'
 import { operatorCardLayout } from './operatorCardLayout'
 import { CardFavoriteButton } from './parts/CardFavoriteButton'
+import { CardSpecsLine } from './parts/CardSpecsLine'
 import { CardText } from './parts/CardText'
 import { DRAWN_ONLY } from './parts/drawnOnly'
-import { OperatorChips } from './parts/OperatorChips'
-import { OperatorContactRow } from './parts/OperatorContactRow'
+import { OperatorContactButtons } from './parts/OperatorContactButtons'
+import { OperatorPrice } from './parts/OperatorPrice'
 import { OperatorTopRow } from './parts/OperatorTopRow'
 import { OwnerCardFooter, OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
 import { OwnerStatusDot } from './parts/OwnerStatusMark'
@@ -20,17 +21,21 @@ export interface OperatorCardProps {
   item: UnifiedCardItem
   /** Keep it the same function between draws, or the card is drawn again with its list. */
   onPress: () => void
-  /** My listings: whether they take work and the owner's buttons, in place of the heart and the contact buttons. */
+  /** My listings: whether they take work and the owner's buttons in the last row, and the wage in the heart's place. */
   owner?: CardOwner
 }
 
+/** The dot on the photo, in words for a screen reader. */
+const ONLINE_LABEL = 'متصل الآن'
+
 /**
- * The operator's card everywhere in the app (his drawing, Dec 22). It is pressed like ListingCard:
+ * The operator's card everywhere in the app, in the large card's look (his drawing, Dec 23). It is pressed like ListingCard:
  * one button lies under everything, and the heart and the contact buttons are buttons of their own.
  */
 export const OperatorCard = React.memo(function OperatorCard({ item, onPress, owner }: OperatorCardProps) {
   const viewerId = useAuthStore((s) => s.user?.id)
   const model = getOperatorCardModel(item)
+  const isOnline = item.isOnline === true
   // The server refuses a heart or a call from the ad's own owner.
   const isForOthers = !owner && !isOwnListing(item, viewerId)
 
@@ -43,35 +48,23 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
           title: model.name,
           priceLabel: model.priceLabel,
           place: model.place,
-          status: owner ? owner.state.status.label : model.unavailableLabel,
+          status: owner ? owner.state.status.label : (model.unavailableLabel ?? (isOnline ? ONLINE_LABEL : null)),
         })}
         onPress={onPress}
         style={StyleSheet.absoluteFill}
       />
       <View {...DRAWN_ONLY}>
-        <OperatorTopRow model={model} isVerified={item.isVerified === true} hasHeart={isForOthers} />
-        <OperatorChips
-          chips={model.chips}
-          isOnline={item.isOnline === true}
-          unavailableLabel={owner ? null : model.unavailableLabel}
-        />
+        <OperatorTopRow model={model} isVerified={item.isVerified === true} isOnline={isOnline} hasHeart={isForOthers}>
+          {owner && <OperatorPrice {...model} />}
+        </OperatorTopRow>
+        <View testID="operator-facts" style={operatorCardLayout.facts}>
+          <CardSpecsLine specs={owner ? model.facts : factsWithAvailability(model)} />
+        </View>
       </View>
-      {isForOthers && (
-        <>
-          <OperatorContactRow id={item.id} name={model.name} hasWhatsApp={item.whatsappEnabled === true} />
-          <CardFavoriteButton
-            entityType="OPERATOR_LISTING"
-            id={item.id}
-            title={model.name}
-            isFavorite={item.isFavorite === true}
-            look="row"
-          />
-        </>
-      )}
-      {owner && (
-        <>
-          {owner.state.hiddenReason && <OwnerHiddenReason reason={owner.state.hiddenReason} size="large" />}
-          <View style={operatorCardLayout.lastRow} pointerEvents="box-none">
+      {owner?.state.hiddenReason && <OwnerHiddenReason reason={owner.state.hiddenReason} size="large" />}
+      <View testID="operator-last-row" style={operatorCardLayout.lastRow} pointerEvents="box-none">
+        {owner ? (
+          <View style={s.fill} pointerEvents="box-none">
             <OwnerCardFooter owner={owner} title={model.name} size="large">
               <View style={s.status}>
                 <OwnerStatusDot tone={owner.state.status.tone} />
@@ -79,13 +72,30 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
               </View>
             </OwnerCardFooter>
           </View>
-        </>
+        ) : (
+          <View style={s.fill} {...DRAWN_ONLY}>
+            <OperatorPrice {...model} />
+          </View>
+        )}
+        {isForOthers && <OperatorContactButtons id={item.id} name={model.name} />}
+      </View>
+      {isForOthers && (
+        <CardFavoriteButton
+          entityType="OPERATOR_LISTING"
+          id={item.id}
+          title={model.name}
+          isFavorite={item.isFavorite === true}
+          look="row"
+        />
       )}
     </View>
   )
 })
 
 const s = StyleSheet.create({
+  fill: {
+    flex: 1,
+  },
   status: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -52,7 +52,6 @@ export interface UnifiedCardItem {
   contactEntityType?: ContactEntityType
   /** Rental cards only: driver (cars, buses) or operator (equipment) comes with the rental. */
   withDriver?: boolean
-  whatsappEnabled?: boolean
   href?: string
   createdAt?: string
   /** Listing status as the server sends it (ACTIVE, SOLD, ARCHIVED, SUSPENDED, ...). */
