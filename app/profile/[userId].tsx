@@ -31,7 +31,6 @@ import { loginRoute } from '../../src/navigation/listingRoutes'
 import { toExpoHref } from '../../src/navigation/authRedirect'
 import { useAuthStore } from '../../src/store/authStore'
 import { toastService, type ActionSheetOption } from '../../src/store/toastStore'
-import { UnifiedCardItem } from '../../src/types/unified-card.types'
 import { findNewestPublicProfileChatTarget } from '../../src/utils/publicProfileChatTarget'
 import { itemsOfPages } from '../../src/utils/pagedItems'
 import {
@@ -365,13 +364,6 @@ export default function PublicProfileScreen() {
           else void activeInventoryQuery?.refetch()
         }}
         onLoadMore={() => { if (activeInventoryQuery?.hasNextPage) void activeInventoryQuery.fetchNextPage() }}
-        onPressItem={(item: UnifiedCardItem) => {
-          if (activeTab === 'car') router.push({ pathname: '/cars/[id]', params: { id: item.id } })
-          if (activeTab === 'bus') router.push({ pathname: '/buses/[id]', params: { id: item.id } })
-          if (activeTab === 'equipment') router.push({ pathname: '/equipment/[id]', params: { id: item.id } })
-          if (activeTab === 'part') router.push({ pathname: '/parts/[id]', params: { id: item.id } })
-          if (activeTab === 'service') router.push({ pathname: '/services/[id]', params: { id: item.id } })
-        }}
         footer={<SupportHelpButton variant="outline" style={s.supportButton} />}
       />
       {userId ? (

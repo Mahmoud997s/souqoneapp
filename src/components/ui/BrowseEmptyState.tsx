@@ -2,18 +2,13 @@ import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { CardSkeleton } from '../cards/CardSkeleton'
-import { LARGE_CARD_GAP } from '../cards/largeCardLayout'
-import { SkeletonPulse } from './SkeletonPulse'
+import { CardSkeletonList } from '../cards/CardSkeletonList'
 import { EmptyState } from './EmptyState'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 
 export const RESET_FILTERS_LABEL = 'إعادة تعيين الفلاتر'
 export const RESET_SEARCH_LABEL = 'مسح البحث'
 export const REFRESH_LIST_LABEL = 'تحديث الصفحة'
-
-/** One more than a screen holds. */
-const SKELETON_CARDS = [1, 2, 3]
 
 export interface BrowseEmptyStateProps {
   isLoading: boolean
@@ -62,13 +57,9 @@ export function BrowseEmptyState({
 }: BrowseEmptyStateProps) {
   if (isLoading) {
     return (
-      <SkeletonPulse>
-        <View style={styles.skeletonList}>
-          {SKELETON_CARDS.map((i) => (
-            <CardSkeleton key={i} />
-          ))}
-        </View>
-      </SkeletonPulse>
+      <View style={styles.skeletonList}>
+        <CardSkeletonList />
+      </View>
     )
   }
 
@@ -140,6 +131,5 @@ const styles = StyleSheet.create({
   skeletonList: {
     paddingTop: Spacing.space2,
     paddingHorizontal: Spacing.space4,
-    gap: LARGE_CARD_GAP,
   },
 })

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
-import type { SearchActiveChip, SearchChipKey } from '../searchActiveChips'
+import type { SearchActiveChip, SearchChipKey } from '../../../utils/search/searchActiveChips'
 
 interface SearchActiveFiltersBarProps {
   /** From buildSearchActiveChips: the same array that feeds the header filter badge. */

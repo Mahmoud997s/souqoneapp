@@ -35,9 +35,9 @@ import { buildOperatorQueryParams } from '../../utils/browse-filters/operatorsBr
 import { buildPartsQueryParams } from '../../utils/browse-filters/partsBrowseFilters'
 import { buildServicesQueryParams } from '../../utils/browse-filters/servicesBrowseFilters'
 import { buildSearchCountProbeParams, EMPTY_SEARCH_FILTER_DRAFT, SEARCH_DEAL_TYPE_OPTIONS } from '../../screens/search/components/SearchFiltersSheet'
-import { searchConditionOptions } from '../../screens/search/searchConditions'
+import { searchConditionOptions } from '../../utils/search/searchConditions'
 import { SEARCH_SORT_OPTIONS } from '../../screens/search/SearchScreen'
-import { SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../screens/search/searchTypes'
+import { SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../utils/search/searchTypes'
 
 interface QueryRule {
   kind: string

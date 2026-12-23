@@ -44,7 +44,8 @@ const config = [
   noImportsFrom(['src/components'], '((app|screens)/|features/(?!favorites/))', BELOW_SCREENS),
   // The home header's motion moves out of features/home with the new header, and this line goes with it.
   noImportsFrom(['src/components/navigation'], '((app|screens)/|features/(?!favorites/|home/utils/homeHeaderMotion$))', BELOW_SCREENS),
-  noImportsFrom(['src/utils', 'src/constants', 'src/types'], '(app|features)/', BELOW_SCREENS),
+  noImportsFrom(['src/utils', 'src/constants', 'src/types'], '(app|features|screens)/', BELOW_SCREENS),
+  noImportsFrom(['src/api', 'src/hooks', 'src/navigation', 'src/services', 'src/store'], '(app|screens)/', BELOW_SCREENS),
 ]
 
 module.exports = config

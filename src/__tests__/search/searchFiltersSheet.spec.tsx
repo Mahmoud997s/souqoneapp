@@ -13,9 +13,9 @@ import {
   buildSearchCountProbeParams,
   type SearchFilterDraft,
 } from '../../screens/search/components/SearchFiltersSheet'
-import { supportsSearchFilter, SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../screens/search/searchTypes'
-import { buildSearchActiveChips } from '../../screens/search/searchActiveChips'
-import type { SearchTabId } from '../../screens/search/searchTypes'
+import { supportsSearchFilter, SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../utils/search/searchTypes'
+import { buildSearchActiveChips } from '../../utils/search/searchActiveChips'
+import type { SearchTabId } from '../../utils/search/searchTypes'
 
 jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: { navigate: jest.fn(), back: jest.fn() },

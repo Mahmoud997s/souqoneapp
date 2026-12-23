@@ -54,6 +54,9 @@ const mockFavoritesData = [
   },
 ]
 
+/** A card reads itself out as one label, so its words are hidden from screen readers. */
+const HIDDEN = { includeHiddenElements: true }
+
 describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
   const mockUseFavorites = useFavorites as jest.Mock
 
@@ -69,8 +72,8 @@ describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
     })
     return ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={queryClient}>
-      <NavVisibilityProvider>{children}</NavVisibilityProvider>
-    </QueryClientProvider>
+        <NavVisibilityProvider>{children}</NavVisibilityProvider>
+      </QueryClientProvider>
     )
   }
 
@@ -85,7 +88,7 @@ describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
 
     await render(<FavoritesScreen />, { wrapper: createWrapper() })
 
-    expect(screen.getByText('تويوتا كامري 2022')).toBeTruthy()
+    expect(screen.getByText('تويوتا كامري 2022', HIDDEN)).toBeTruthy()
     expect(screen.queryByTestId('favorites-error-state')).toBeNull()
     expect(screen.queryByTestId('favorites-empty-state')).toBeNull()
   })
@@ -169,7 +172,7 @@ describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
     await render(<FavoritesScreen />, { wrapper: createWrapper() })
 
     // Cached item remains visible!
-    expect(screen.getByText('تويوتا كامري 2022')).toBeTruthy()
+    expect(screen.getByText('تويوتا كامري 2022', HIDDEN)).toBeTruthy()
     expect(screen.queryByTestId('favorites-error-state')).toBeNull()
   })
 

@@ -25,6 +25,8 @@ export interface ListingCardProps {
   item: UnifiedCardItem
   /** Keep it the same function between draws, or the card is drawn again with its list. */
   onPress: () => void
+  /** 'hidden' where the page already says who sells (a seller's profile), and in search. */
+  seller?: 'shown' | 'hidden'
 }
 
 /**
@@ -34,7 +36,7 @@ export interface ListingCardProps {
  * The whole card opens the listing: one button lies under everything, what is drawn over it
  * lets touches through, and the heart, share and chat are buttons of their own.
  */
-export const ListingCard = React.memo(function ListingCard({ item, onPress }: ListingCardProps) {
+export const ListingCard = React.memo(function ListingCard({ item, onPress, seller = 'shown' }: ListingCardProps) {
   const viewerId = useAuthStore((s) => s.user?.id)
   const isOwn = isOwnListing(item, viewerId)
   const model = getCardModel(item)
@@ -77,7 +79,7 @@ export const ListingCard = React.memo(function ListingCard({ item, onPress }: Li
           )}
         </View>
         <View style={largeCardLayout.seller} pointerEvents="box-none">
-          <CardSellerRow item={item} model={model} place={place} isOwn={isOwn} />
+          <CardSellerRow item={item} model={model} place={place} showsSeller={seller === 'shown'} isOwn={isOwn} />
         </View>
       </View>
       {!isOwn && (
