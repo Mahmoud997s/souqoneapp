@@ -110,7 +110,7 @@ Detox is configured in `.detoxrc.js` with specs in `e2e/`. There is no npm scrip
 
 - **EAS build profiles** (`eas.json`): `development` (development client, internal distribution), `preview` (internal distribution, receives the updates published to the `preview` branch) and `production` (auto-incrementing build number, `production` channel).
 - **Runtime version:** one `fingerprint` policy for both platforms, described below. Over-the-air updates only apply to builds with a matching runtime version, and changes to native modules require a new build.
-- **CI:** `.github/workflows/expo-update.yml` runs on every push to `master` (or manually) and publishes an EAS update to the `preview` branch. It needs the `EXPO_TOKEN` repository secret.
+- **CI:** `.github/workflows/expo-update.yml` runs on every push to `master` (or manually) and publishes an EAS update to the `preview` branch. Run by hand on any other branch, it publishes to the `trial` branch, which no build follows: open it from the Extensions tab of a development build. It needs the `EXPO_TOKEN` repository secret.
 
 ## Native runtime fingerprint
 
