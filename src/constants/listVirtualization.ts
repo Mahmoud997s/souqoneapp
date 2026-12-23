@@ -2,7 +2,7 @@
  * Tuned FlatList virtualization parameters for listing card lists.
  *
  * Viewport & row math (iPhone 13 Pro / 14 Pro Max / 17 Pro, 844-956pt height):
- * - The large ListingCard's row pitch is ~423pt (224pt photo + 183pt body + 2pt border + 14pt gap) and
+ * - The large ListingCard's row pitch is ~485pt on a screen 430 wide (297pt photo + 172pt body + 2pt border + 14pt gap) and
  *   an OperatorCard row's ~162pt (148pt card + 14pt gap).
  * - Visible scroll viewport between header and bottom bar is ~650-760pt (2 large cards, up to 5 operator cards).
  * - A card is one photo and plain views: no blur, no glass, no gradient and no photo slider.

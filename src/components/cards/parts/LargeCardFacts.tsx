@@ -4,7 +4,7 @@ import { Colors } from '../../../constants/colors'
 import { largeCardLayout } from '../largeCardLayout'
 import type { ListingCardModel } from '../model/cardModel'
 import { CardPriceRow } from './CardPriceRow'
-import { CardSpecsGrid } from './CardSpecsGrid'
+import { CardSpecsLine } from './CardSpecsLine'
 import { CardText } from './CardText'
 
 interface LargeCardFactsProps {
@@ -21,7 +21,7 @@ export function LargeCardFacts({ model, timeLabel }: LargeCardFactsProps) {
       <CardText testID="card-title" style={[s.title, largeCardLayout.title]}>{model.title}</CardText>
       {model.specs.length > 0 && (
         <View style={largeCardLayout.specs}>
-          <CardSpecsGrid specs={model.specs} />
+          <CardSpecsLine specs={model.specs} />
         </View>
       )}
     </>

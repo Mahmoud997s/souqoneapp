@@ -19,6 +19,7 @@ import { CardFrame } from './parts/CardFrame'
 import { CardLastRow } from './parts/CardLastRow'
 import { CardMark } from './parts/CardMark'
 import { CardPhoto } from './parts/CardPhoto'
+import { CardShareButton } from './parts/CardShareButton'
 import { CardStatusOverlay } from './parts/CardStatusOverlay'
 import { DRAWN_ONLY } from './parts/drawnOnly'
 import { FeaturedGlow } from './parts/FeaturedGlow'
@@ -147,6 +148,7 @@ export const ListingCard = React.memo(function ListingCard({
           />
         </View>
       </View>
+      {size === 'large' && !owner && <CardShareButton message={model.shareMessage} isBesideHeart={!isOwn} />}
       {!isOwn && (
         <CardFavoriteButton
           entityType={model.entityType}

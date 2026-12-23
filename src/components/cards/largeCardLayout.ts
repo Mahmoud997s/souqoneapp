@@ -6,8 +6,11 @@ import { createShadow } from '../../constants/shadows'
 /** Between two large cards in a list. */
 export const LARGE_CARD_GAP = 14
 
+export const SELLER_PHOTO_SIZE = 30
+
 /** A name over a place. A card without the name, or with its owner's buttons, keeps the height. */
 export const LAST_ROW_HEIGHT = 39
+const LAST_ROW_TOP = { line: 1, space: 12 }
 
 /**
  * The large card's box and rows (his drawing, 430 wide). The card and its loading shape are both
@@ -22,7 +25,8 @@ export const largeCardLayout = StyleSheet.create({
     ...createShadow({ color: Colors.slateHeading, offsetY: 3, opacity: 0.04, radius: 6, elevation: 1 }),
   },
   photo: {
-    height: 224,
+    // The shape most photos are taken in, so little of them is cut.
+    aspectRatio: 4 / 3,
     backgroundColor: Colors.gray100Surface,
   },
   body: {
@@ -34,11 +38,13 @@ export const largeCardLayout = StyleSheet.create({
     marginTop: 2,
   },
   specs: {
-    marginTop: 12,
+    marginTop: 8,
   },
   lastRow: {
-    minHeight: LAST_ROW_HEIGHT,
-    justifyContent: 'center',
+    minHeight: LAST_ROW_TOP.line + LAST_ROW_TOP.space + LAST_ROW_HEIGHT,
     marginTop: 12,
+    paddingTop: LAST_ROW_TOP.space,
+    borderTopWidth: LAST_ROW_TOP.line,
+    borderTopColor: Colors.cardDivider,
   },
 })
