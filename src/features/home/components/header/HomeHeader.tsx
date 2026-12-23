@@ -1,6 +1,5 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
@@ -10,7 +9,6 @@ import { HOME } from '../../homeTokens'
 import { HOME_LOCATION_TEXTS } from '../../location/homeLocationTexts'
 import { HomeWordmark } from './HomeWordmark'
 
-const LOGO = require('../../../../../assets/images/auth-logo-ring.png')
 /** The place's line is 20 high; a finger needs 44. */
 const PLACE_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 8 }
 
@@ -23,7 +21,7 @@ interface HomeHeaderProps {
   onBellPress: () => void
 }
 
-/** The top of the home's page: the logo and the name over the place, then search and the bell. It scrolls away with the page. */
+/** The top of the home's page: the app's name over the place, then search and the bell. It scrolls away with the page. */
 export const HomeHeader = React.memo(function HomeHeader({
   place,
   unread,
@@ -33,26 +31,23 @@ export const HomeHeader = React.memo(function HomeHeader({
 }: HomeHeaderProps) {
   return (
     <View style={s.header} testID="home-header">
-      <View style={s.brand}>
-        <Image source={LOGO} style={s.logo} contentFit="contain" accessible={false} />
-        <View style={s.names}>
-          <HomeWordmark />
-          <Pressable
-            testID="home-place"
-            style={s.place}
-            onPress={onPlacePress}
-            onPressIn={PressHaptics.button}
-            hitSlop={PLACE_HIT_SLOP}
-            accessibilityRole="button"
-            accessibilityLabel={HOME_LOCATION_TEXTS.button(place)}
-          >
-            <Ionicons name="location-outline" size={HOME.header.pin} color={Colors.primaryStrong} />
-            <Text style={s.placeText} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-              {place}
-            </Text>
-            <Ionicons name="chevron-down" size={HOME.header.chevron} color={Colors.cardBody} />
-          </Pressable>
-        </View>
+      <View style={s.names}>
+        <HomeWordmark />
+        <Pressable
+          testID="home-place"
+          style={s.place}
+          onPress={onPlacePress}
+          onPressIn={PressHaptics.button}
+          hitSlop={PLACE_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel={HOME_LOCATION_TEXTS.button(place)}
+        >
+          <Ionicons name="location-outline" size={HOME.header.pin} color={Colors.primaryStrong} />
+          <Text style={s.placeText} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+            {place}
+          </Text>
+          <Ionicons name="chevron-down" size={HOME.header.chevron} color={Colors.cardBody} />
+        </Pressable>
       </View>
       <View style={s.buttons}>
         <RoundButton testID="home-search" icon="search-outline" label="البحث" onPress={onSearchPress} />
@@ -115,8 +110,6 @@ const s = StyleSheet.create({
     paddingTop: HOME.header.top,
     paddingBottom: HOME.header.bottom,
   },
-  brand: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: HOME.header.nameGap },
-  logo: { width: HOME.header.logo, height: HOME.header.logo },
   names: { flex: 1, minWidth: 0, alignItems: 'flex-start' },
   place: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: HOME.header.placeGap },
   placeText: {

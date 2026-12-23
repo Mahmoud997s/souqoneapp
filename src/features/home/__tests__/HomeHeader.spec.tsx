@@ -1,4 +1,5 @@
 import React from 'react'
+import { StyleSheet } from 'react-native'
 import { render } from '@testing-library/react-native'
 import { HomeHeader } from '../components/header/HomeHeader'
 
@@ -19,6 +20,16 @@ describe('the home header', () => {
     const ui = await draw()
     expect(ui.getByRole('header', { name: 'سوق ون' })).toBeTruthy()
     expect(ui.getByRole('button', { name: 'الموقع: السيب، مسقط' })).toBeTruthy()
+  })
+
+  it('draws the name as its brand picture, whole, with no logo beside it', async () => {
+    const ui = await draw()
+    const name = ui.getByRole('header')
+    expect(name.props.source).toEqual([require('../../../../assets/images/home/app-name.png')])
+    expect(name.props.contentFit).toBe('contain')
+    expect(StyleSheet.flatten(name.props.style)).toEqual({ width: 103, height: 29 })
+    expect(ui.getAllByRole('header')).toHaveLength(1)
+    expect(JSON.stringify(ui.toJSON())).not.toContain('auth-logo-ring')
   })
 
   it('has no number on the bell without notifications', async () => {

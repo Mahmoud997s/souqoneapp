@@ -4,7 +4,7 @@ import { HOME } from '../homeTokens'
 describe('the sizes of the home', () => {
   it('the header', () => {
     expect(HOME.side).toBe(16)
-    expect(HOME.header).toMatchObject({ top: 6, bottom: 10, logo: 48, nameHeight: 29, placeText: 12.5, placeLine: 20, button: 48 })
+    expect(HOME.header).toMatchObject({ top: 6, bottom: 10, nameWidth: 103, nameHeight: 29, placeText: 12.5, placeLine: 20, button: 48 })
   })
 
   it('the rings', () => {
