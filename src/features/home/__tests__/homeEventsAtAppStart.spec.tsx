@@ -6,9 +6,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { apiClient } from '../../../api/client'
 import { useAuthStore } from '../../../store/authStore'
 import { homeFeedApi } from '../api/homeFeed'
-import { SmartHomeCardDesignProvider } from '../components/SmartHomeCardDesignProvider'
 import { __feedEventsForTests } from '../events/feedEventsQueue'
 import { FLUSH_EVERY_MS } from '../events/feedEventTypes'
+import { HomeFeedEventsPump } from '../events/HomeFeedEventsPump'
 
 jest.mock('../../../api/client', () => ({ apiClient: { post: jest.fn(async () => ({ status: 202 })) } }))
 jest.mock('../api/deviceId', () => ({ deviceIdHeaders: jest.fn(async () => ({})) }))
@@ -32,7 +32,7 @@ const sentIds = () =>
 async function openApp() {
   await render(
     <QueryClientProvider client={client}>
-      <SmartHomeCardDesignProvider>{null}</SmartHomeCardDesignProvider>
+      <HomeFeedEventsPump />
     </QueryClientProvider>,
   )
 }

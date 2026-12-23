@@ -1,9 +1,10 @@
 import React, { memo, useCallback, useMemo } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
 import { CardSystem } from '../../../../constants/cardSystem'
+import { operatorSlideWidth } from '../../../../components/cards/operatorCardLayout'
 import type { HomeFeedCardItem, HomeFeedStripEntry, HomeFeedStripItem } from '../../api/homeFeedTypes'
 import type { HomeRow } from '../../utils/buildHomeRows'
 import type { ImpressionEntry } from '../../events/homeImpressions'
@@ -32,13 +33,12 @@ export const HomeLargeRow = memo(function HomeLargeRow({ row }: { row: Extract<H
 
 /**
  * G3: the listing the user just published, on top of their own home, under the line
- * "إعلانك اتنشر". The card is the same card the feed draws; an operator keeps its row card.
+ * "إعلانك اتنشر". The card is the same card the feed draws.
  */
 export const HomeOwnRow = memo(function HomeOwnRow({ row }: { row: Extract<HomeRow, { type: 'own' }> }) {
   const { item } = row
-  const isOperator = item.entityType === 'OPERATOR'
   return (
-    <View style={isOperator ? s.operatorRow : s.row} testID="home-row-own">
+    <View style={s.row} testID="home-row-own">
       <View style={s.ownLine} accessible accessibilityRole="text">
         <Ionicons name="checkmark-circle" size={14} color={Colors.primary} />
         <Text style={s.ownText} maxFontSizeMultiplier={CardSystem.maxFontScale} numberOfLines={1}>
@@ -50,17 +50,17 @@ export const HomeOwnRow = memo(function HomeOwnRow({ row }: { row: Extract<HomeR
         id={item.id}
         card={item.card}
         size="large"
-        imageHeight={isOperator ? undefined : LARGE_IMAGE_HEIGHT}
+        imageHeight={LARGE_IMAGE_HEIGHT}
       />
     </View>
   )
 })
 
-/** An operator in the operators section: one full-width row card (the card draws its own bottom gap). */
+/** An operator in the operators section: one full-width card. */
 export const HomeOperatorRow = memo(function HomeOperatorRow({ row }: { row: Extract<HomeRow, { type: 'operator' }> }) {
   const { item } = row
   return (
-    <View style={s.operatorRow} testID={`home-row-operator-${item.key}`}>
+    <View style={s.row} testID={`home-row-operator-${item.key}`}>
       <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" />
     </View>
   )
@@ -206,9 +206,16 @@ const onlineCount = (items: readonly HomeFeedCardItem[]) =>
 
 const operatorKey = (item: HomeFeedCardItem) => item.key
 
-const renderOperatorCard = (item: HomeFeedCardItem) => (
-  <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" operatorLayout="strip" />
-)
+function OperatorSlide({ item }: { item: HomeFeedCardItem }) {
+  const { width } = useWindowDimensions()
+  return (
+    <View testID="home-operator-slide" style={{ width: operatorSlideWidth(width) }}>
+      <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" />
+    </View>
+  )
+}
+
+const renderOperatorCard = (item: HomeFeedCardItem) => <OperatorSlide item={item} />
 
 /** "مشغلين معدات": every operator of the mixed home in one slider (approved preview, Dec 13). */
 export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: Extract<HomeRow, { type: 'operators' }> }) {
@@ -243,7 +250,6 @@ export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: E
 
 const s = StyleSheet.create({
   row: { paddingHorizontal: FEED_SIDE_PADDING, paddingBottom: FEED_GAP },
-  operatorRow: { paddingHorizontal: FEED_SIDE_PADDING },
   ownLine: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 6 },
   ownText: {
     flexShrink: 1,

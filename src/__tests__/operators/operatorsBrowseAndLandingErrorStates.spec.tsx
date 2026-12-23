@@ -100,6 +100,15 @@ describe('Operators Browse & Landing Error States (D-283 / R5-1)', () => {
   })
 
   describe('BrowseOperatorsScreen Error & Stale Handling', () => {
+    it("shows the operator card's shape and no ad while the first page loads", async () => {
+      mockedUseOperatorsInfinite.mockReturnValue({ data: undefined, isLoading: true, isError: false } as any)
+
+      const { getAllByTestId, queryByText } = await renderWithClient(<BrowseOperatorsScreen />)
+
+      expect(getAllByTestId('operator-card-skeleton')).toHaveLength(5)
+      expect(queryByText('لا توجد نتائج مطابقة')).toBeNull()
+    })
+
     it('renders operators-browse-error-state on initial fetch error with empty data and wires retry', async () => {
       const refetchMock = jest.fn()
       mockedUseOperatorsInfinite.mockReturnValue({

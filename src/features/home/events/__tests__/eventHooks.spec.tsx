@@ -2,6 +2,7 @@ import React from 'react'
 import { AppState, type AppStateStatus } from 'react-native'
 import { act, render, renderHook } from '@testing-library/react-native'
 import { trackFeedEvent, flushFeedEvents, forgetFeedEventsOf, saveFeedEvents, setFeedEventsOwner } from '../feedEventsQueue'
+import { useAuthStore } from '../../../../store/authStore'
 import { useListingViewEvents } from '../useListingViewEvents'
 import { HomeFeedEventsPump } from '../HomeFeedEventsPump'
 import { HomeImpressionsContext, SLIDER_SETTLE_MS, useSliderImpressions } from '../useSliderImpressions'
@@ -14,6 +15,9 @@ jest.mock('../feedEventsQueue', () => ({
   setFeedEventsOwner: jest.fn(),
   forgetFeedEventsOf: jest.fn(() => Promise.resolve()),
 }))
+
+const mockConfig = { enabled: false, isOff: false }
+jest.mock('../../hooks/useHomeFeedConfig', () => ({ useHomeFeedConfig: () => mockConfig }))
 
 let mockParams: Record<string, unknown> = {}
 jest.mock('expo-router', () => {
@@ -32,6 +36,8 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.useFakeTimers()
   mockParams = {}
+  Object.assign(mockConfig, { enabled: false, isOff: false })
+  useAuthStore.setState({ user: { id: '1' } as ReturnType<typeof useAuthStore.getState>['user'] })
   appListeners = []
   Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, fn) => {
@@ -95,7 +101,8 @@ describe('listing page events', () => {
 
 describe('events pump', () => {
   it('gives the queue to the viewer, sends every 10 seconds, and sends then saves on background', async () => {
-    const view = await render(<HomeFeedEventsPump viewer="u:1" isOn isOff={false} />)
+    mockConfig.enabled = true
+    const view = await render(<HomeFeedEventsPump />)
     expect(setFeedEventsOwner).toHaveBeenCalledWith('u:1')
     jest.advanceTimersByTime(10_000)
     expect(flushFeedEvents).toHaveBeenCalledTimes(1)
@@ -109,7 +116,8 @@ describe('events pump', () => {
 
     expect(forgetFeedEventsOf).not.toHaveBeenCalled()
 
-    await view.rerender(<HomeFeedEventsPump viewer="u:1" isOn={false} isOff />)
+    Object.assign(mockConfig, { enabled: false, isOff: true })
+    await view.rerender(<HomeFeedEventsPump />)
     expect(setFeedEventsOwner).toHaveBeenLastCalledWith(null)
     expect(forgetFeedEventsOf).toHaveBeenCalledWith('u:1')
     jest.advanceTimersByTime(30_000)
@@ -117,7 +125,7 @@ describe('events pump', () => {
   })
 
   it('collects, sends and deletes nothing until the server answers', async () => {
-    await render(<HomeFeedEventsPump viewer="u:1" isOn={false} isOff={false} />)
+    await render(<HomeFeedEventsPump />)
     expect(setFeedEventsOwner).toHaveBeenCalledWith(null)
     jest.advanceTimersByTime(30_000)
     expect(flushFeedEvents).not.toHaveBeenCalled()

@@ -19,12 +19,14 @@ import { Radius } from '../../../src/constants/radius'
 import { Spacing } from '../../../src/constants/spacing'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../../src/constants/listVirtualization'
 import { OperatorCard } from '../../../src/components/cards/OperatorCard'
+import { OperatorCardSkeleton } from '../../../src/components/cards/OperatorCardSkeleton'
+import { LARGE_CARD_GAP } from '../../../src/components/cards/largeCardLayout'
 import { useOperatorsInfinite, useMyOperators } from '../../../src/hooks/useEquipment'
 import { useAuthStore } from '../../../src/store/authStore'
 import { useDebounce } from '../../../src/hooks/useDebounce'
 import { useScrollAwareNav } from '../../../src/hooks/useScrollAwareNav'
 import { useOperatorNavigation } from '../../../src/hooks/useOperatorNavigation'
-import { SkeletonCard } from '../../../src/components/ui/SkeletonCard'
+import { SkeletonPulse } from '../../../src/components/ui/SkeletonPulse'
 import { EmptyState } from '../../../src/components/ui/EmptyState'
 import { SectionFooterAction } from '../../../src/components/ui/SectionFooterAction'
 import { CATEGORY_ICONS } from '../../../src/constants/categoryIcons'
@@ -63,6 +65,9 @@ import {
 import { UnifiedCardItem } from '../../../src/types/unified-card.types'
 
 export { buildOperatorQueryParams } from '../../../src/utils/browse-filters/operatorsBrowseFilters'
+
+/** One more than a screen holds. */
+const SKELETON_CARDS = [1, 2, 3, 4, 5]
 
 export default function BrowseOperatorsScreen() {
   const insets = useSafeAreaInsets()
@@ -263,7 +268,9 @@ export default function BrowseOperatorsScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: UnifiedCardItem }) => (
-      <OperatorCard item={item} onPress={getItemPressHandler(item.id)} />
+      <View style={s.cardWrapper}>
+        <OperatorCard item={item} onPress={getItemPressHandler(item.id)} />
+      </View>
     ),
     [getItemPressHandler]
   )
@@ -302,11 +309,13 @@ export default function BrowseOperatorsScreen() {
 
         {/* Skeleton Loading State */}
         {isLoading && (
-          <View style={s.skeletonWrap}>
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
-          </View>
+          <SkeletonPulse>
+            {SKELETON_CARDS.map((i) => (
+              <View key={i} style={s.cardWrapper}>
+                <OperatorCardSkeleton />
+              </View>
+            ))}
+          </SkeletonPulse>
         )}
       </>
     ),
@@ -490,8 +499,8 @@ const s = StyleSheet.create({
   listContent: {
     paddingHorizontal: Spacing.space4,
   },
-  skeletonWrap: {
-    gap: 8,
+  cardWrapper: {
+    marginBottom: LARGE_CARD_GAP,
   },
   emptyContainer: {
     alignItems: 'center',

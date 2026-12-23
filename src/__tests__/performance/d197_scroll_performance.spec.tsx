@@ -18,7 +18,6 @@ import { BusCard } from '../../components/buses/BusCard'
 import { EquipCard } from '../../components/cards/EquipCard'
 import { PartCard } from '../../components/parts/PartCard'
 import { ServiceCard } from '../../components/services/ServiceCard'
-import { OperatorCard } from '../../components/cards/OperatorCard'
 import { FAVORITE_IDS_QUERY_KEY } from '../../features/favorites/useFavoriteIds'
 import { useAuthStore } from '../../store/authStore'
 import { Colors } from '../../constants/colors'
@@ -158,13 +157,13 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
   describe('Item 1: Card memoization (React.memo + render-relevant comparator)', () => {
     const memoSymbol = Symbol.for('react.memo')
 
-    it('wraps ListingCardBase, CarCard, BusCard, EquipCard, PartCard, ServiceCard, and OperatorCard in React.memo', () => {
+    it('wraps ListingCardBase, CarCard, BusCard, EquipCard, PartCard and ServiceCard in React.memo', () => {
       expect((ListingCardBase as unknown as { $$typeof: symbol }).$$typeof).toBe(memoSymbol)
       expect((ListingCardBase as unknown as { compare: unknown }).compare).toBe(
         areListingCardBasePropsEqual
       )
 
-      for (const CardComp of [CarCard, BusCard, EquipCard, PartCard, ServiceCard, OperatorCard]) {
+      for (const CardComp of [CarCard, BusCard, EquipCard, PartCard, ServiceCard]) {
         expect((CardComp as unknown as { $$typeof: symbol }).$$typeof).toBe(memoSymbol)
         expect((CardComp as unknown as { compare: unknown }).compare).toBe(areCardPropsEqual)
       }

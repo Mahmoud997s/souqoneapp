@@ -3,10 +3,10 @@ import path from 'path'
 
 const ROOT = path.resolve(__dirname, '../../..')
 const CARDS = 'src/components/cards'
-/** The cards this look replaces; they leave with their last user. */
-const OLD_CARDS = ['EquipCard.tsx', 'OperatorCard.tsx']
+/** The card this look replaces; it leaves with its last user. */
+const OLD_CARDS = ['EquipCard.tsx']
 
-/** Every source file of the new listing card, so a file added to it is checked with the rest. */
+/** Every source file of the new cards, so a file added to it is checked with the rest. */
 export function newCardFiles(): string[] {
   return ['.', 'model', 'parts'].flatMap((folder) =>
     fs

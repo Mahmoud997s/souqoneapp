@@ -130,7 +130,7 @@ export const SEARCH_TYPES = {
     supportsDealType: false,
     supportsAvailableNow: true,
     renderCard: ({ item, onPress }) =>
-      React.createElement(OperatorCard, { item, onPress, fullWidth: true }),
+      React.createElement(OperatorCard, { item, onPress }),
     detailRoute: (id) => `/equipment/operators/${id}`,
   },
 } as const satisfies Record<string, SearchTypeConfig>

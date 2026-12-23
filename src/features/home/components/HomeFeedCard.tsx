@@ -32,15 +32,14 @@ export interface HomeFeedCardProps {
   card: HomeFeedCardPayload
   /**
    * large: the full card at full width. small: the compact half-width card.
-   * micro: the strips' compact card. An operator draws its own card: the full-width
-   * row, or the narrower slider card with `operatorLayout="strip"`.
+   * micro: the strips' compact card. An operator draws its own card, as wide as
+   * the space it is given.
    */
   size: HomeFeedCardSize
   /** Large cards only: the photo height. */
   imageHeight?: number
   /** Micro cards only: a place line under the title (the nearby services strip). */
   showLocation?: boolean
-  operatorLayout?: 'row' | 'strip'
   /** Where the card sits, carried to the listing page for its events: the feed or a strip. */
   feedSource?: HomeFeedVia
 }
@@ -52,7 +51,6 @@ export const HomeFeedCard = memo(function HomeFeedCard({
   size,
   imageHeight,
   showLocation,
-  operatorLayout = 'row',
   feedSource = 'home',
 }: HomeFeedCardProps) {
   const item = useMemo(() => mapHomeCard(entityType, card), [entityType, card])
@@ -64,7 +62,7 @@ export const HomeFeedCard = memo(function HomeFeedCard({
 
   let body: React.ReactElement | null = null
   if (entityType === 'OPERATOR') {
-    body = <OperatorCard item={item} onPress={onPress} fullWidth layout={operatorLayout} maxChips={3} />
+    body = <OperatorCard item={item} onPress={onPress} />
   } else {
     const common =
       size === 'large'

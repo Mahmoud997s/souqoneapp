@@ -1,10 +1,14 @@
 import React from 'react'
 import { StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import Animated from 'react-native-reanimated'
+import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
 import { createShadow } from '../../../constants/shadows'
 import { useFavoriteToggle } from '../../../features/favorites/useFavoriteToggle'
 import { cardFavoriteLabel } from '../../../utils/cardAccessibility'
+import { useCardPressFeedback } from '../../ui/cardPressFeedback'
+import { useHeartPulse } from '../../ui/motion/useHeartPulse'
 
 interface CardFavoriteButtonProps {
   entityType: string
@@ -12,32 +16,44 @@ interface CardFavoriteButtonProps {
   title: string
   /** What the list said, until the user's favourites are read. */
   isFavorite: boolean
+  /** On a photo, or beside the operator's wage. */
+  look?: keyof typeof LOOKS
 }
 
 /** Reads its own state, so a tap draws this button again and not the card. */
-export function CardFavoriteButton({ entityType, id, title, isFavorite: listed }: CardFavoriteButtonProps) {
+export function CardFavoriteButton({ entityType, id, title, isFavorite: listed, look = 'photo' }: CardFavoriteButtonProps) {
   const { isFavorite, toggle } = useFavoriteToggle(entityType, id, listed, { title })
+  const pressFeedback = useCardPressFeedback()
+  const heart = useHeartPulse()
+  const { button, iconSize, emptyColor, hitSlop } = LOOKS[look]
+  const onPress = () => {
+    toggle()
+    heart.pulse(!isFavorite)
+  }
   return (
     <TouchableOpacity
       testID="card-favorite"
       accessibilityRole="button"
       accessibilityLabel={cardFavoriteLabel(isFavorite)}
-      onPress={toggle}
+      onPress={onPress}
+      {...pressFeedback}
       activeOpacity={0.8}
-      hitSlop={4}
-      style={s.button}
+      hitSlop={hitSlop}
+      style={button}
     >
-      <Ionicons
-        name={isFavorite ? 'heart' : 'heart-outline'}
-        size={20}
-        color={isFavorite ? Colors.dangerBright : Colors.cardBody}
-      />
+      <Animated.View style={heart.style}>
+        <Ionicons
+          name={isFavorite ? 'heart' : 'heart-outline'}
+          size={iconSize}
+          color={isFavorite ? Colors.dangerBright : emptyColor}
+        />
+      </Animated.View>
     </TouchableOpacity>
   )
 }
 
 const s = StyleSheet.create({
-  button: {
+  onPhoto: {
     position: 'absolute',
     top: 12,
     end: 12,
@@ -49,4 +65,16 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
     ...createShadow({ color: Colors.shadowBlack, offsetY: 1, opacity: 0.05, radius: 1, elevation: 1 }),
   },
+  inRow: {
+    ...CardSystem.styles.glassActionButton,
+    position: 'absolute',
+    top: 17,
+    end: 10,
+  },
 })
+
+/** Each is pressed 44 wide or more, however small it is drawn. */
+const LOOKS = {
+  photo: { button: s.onPhoto, iconSize: 20, emptyColor: Colors.cardBody, hitSlop: 4 },
+  row: { button: s.inRow, iconSize: 16, emptyColor: Colors.primaryStrong, hitSlop: 9 },
+} as const
