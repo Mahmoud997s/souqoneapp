@@ -16,6 +16,7 @@ import { Config } from '../../constants/config'
 import { ChatRoom } from '../../types/listing.types'
 import { UserSummary } from '../../types/auth.types'
 import { formatNumberWestern } from '../../utils/numberFormat'
+import { unreadNumber } from '../../utils/unreadNumber'
 import type { ActionSheetAnchor } from '../../store/toastStore'
 import { measureViewAnchor } from '../ui/popoverPlacement'
 import { getMessagePreviewText } from '../../utils/chatReplyText'
@@ -90,7 +91,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
   const initialLetter = displayName.trim().charAt(0) || 'م'
   const unreadCount = room.unreadCount ?? 0
   const hasUnread = unreadCount > 0
-  const unreadBadgeText = unreadCount > 99 ? '99+' : String(unreadCount)
+  const unreadBadgeText = unreadNumber(unreadCount)
 
   const lastMessage = room.lastMessage
   const isOwnLastMessage =

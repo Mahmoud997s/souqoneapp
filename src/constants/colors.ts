@@ -61,7 +61,6 @@ export const Colors = {
   primarySoft12: 'rgba(0, 156, 181, 0.12)',
   primarySoft14: 'rgba(0, 156, 181, 0.14)',
   primarySoft15: 'rgba(0, 156, 181, 0.15)',
-  primarySoft25: 'rgba(0, 156, 181, 0.25)',
   primarySoft28: 'rgba(0, 156, 181, 0.28)', // operator card soft button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
   primarySoft32: 'rgba(0, 156, 181, 0.32)', // smart home: location pill border (prototype --brand-border)
@@ -273,6 +272,18 @@ export const Colors = {
   barEdge:           '#E4EFF2',
   barShadow:         '#0F2326',
   barFadeEnd:        'rgba(255, 255, 255, 0)', // where the white under the bar lets the page through
+
+  // The home (his drawing, Dec 22)
+  homeCircle:        '#F4F6F8', // the header's round buttons
+  homeTile:          '#E6F2F5', // behind a category's picture while it loads
+  homeDot:           '#D0DFE4', // a banner that is not the one shown
+  homeSky:           '#54CCE4', // where the ring's edge starts
+  homeSky20:         'rgba(84, 204, 228, 0.20)', // the circle on a banner
+  homeBannerStart:   '#0089A2',
+  homeBannerMid:     '#007389',
+  homeBannerEnd:     '#005A6E',
+  homeBannerAction:  '#006C7F', // the words on a banner's white button
+  homeStickyBar:     'rgba(255, 255, 255, 0.98)',
 } as const
 
 export const BrandColors = {

@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
 import { TopBarTokens } from '../../constants/topBarTokens'
-import { BrandHeaderLayout } from './BrandHeader'
 import { GlassFace } from './GlassFace'
 import type { GlassSupport } from './glassSupport'
 import { PressHaptics } from '../../utils/pressHaptics'
@@ -20,13 +19,13 @@ export interface BrandSearchFieldProps {
   clearTestID: string
 }
 
-const H = BrandHeaderLayout.compactBarHeight
+const H = 38
 /** The 16 pt clear icon plus this on each side makes a 44 pt touch target. */
 const CLEAR_HIT_SLOP = { top: 14, bottom: 14, left: 14, right: 14 }
 
 /**
- * A search field on the brand header: the folded header's search pill (glass
- * face, search icon, 12 pt text) that takes typing, with a clear button.
+ * A search field on the brand header: a pill with a glass face, the search icon
+ * and a clear button.
  */
 export const BrandSearchField = React.memo(function BrandSearchField({
   value,
@@ -41,7 +40,7 @@ export const BrandSearchField = React.memo(function BrandSearchField({
   return (
     <View style={s.field} testID={testID}>
       <GlassFace support={glassSupport} radius={H / 2} testID={`${testID}-face`} />
-      <Ionicons name="search" size={BrandHeaderLayout.searchIconCompact} color={Colors.primary} style={s.icon} />
+      <Ionicons name="search" size={16} color={Colors.primary} style={s.icon} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -78,8 +77,8 @@ const s = StyleSheet.create({
     height: H,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: BrandHeaderLayout.searchPadding,
-    gap: BrandHeaderLayout.searchGap,
+    paddingHorizontal: 12,
+    gap: 8,
   },
   icon: { opacity: TopBarTokens.searchIconOpacity },
   input: {
@@ -87,7 +86,7 @@ const s = StyleSheet.create({
     height: H,
     paddingVertical: 0,
     fontFamily: 'Almarai_400Regular',
-    fontSize: BrandHeaderLayout.searchTextCompact,
+    fontSize: 12,
     color: Colors.slateDark,
     writingDirection: 'rtl',
   },

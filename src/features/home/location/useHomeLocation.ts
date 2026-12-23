@@ -4,7 +4,7 @@ import * as Location from 'expo-location'
 import { toastService } from '../../../store/toastStore'
 import type { HomeFeedLocation, HomeFeedLocationParams } from '../api/homeFeedTypes'
 import type { HomePlace } from '../hooks/homeFirstPage'
-import { homeLocationLabel } from './homeLocationLabel'
+import { homeArea, homeLocationLabel, type HomeArea } from './homeLocationLabel'
 import { useHomeLocationStore, type HomeLocationChoice } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS } from './homeLocationTexts'
 
@@ -61,6 +61,8 @@ export function homeLocationParams(choice: HomeLocationChoice, permission: HomeL
 export interface HomeLocationState extends HomePlace {
   /** The header pill's text. */
   label: string
+  /** The same place for the pages the home opens. */
+  area: HomeArea | null
   permission: HomeLocationPermission
   /** Using GPS right now (the chooser's "مستخدم دلوقتي"). */
   usingGps: boolean
@@ -168,6 +170,7 @@ export function useHomeLocation(serverLocation: HomeFeedLocation | null): HomeLo
   if (serverLocation) lastServer.current = serverLocation
   const server = serverLocation ?? lastServer.current
   const label = homeLocationLabel(choice, server)
+  const area = useMemo(() => homeArea(choice, server), [choice, server])
 
   // After "use my location", the server names the nearest wilaya; say it once.
   const gpsToastPending = useRef(false)
@@ -242,6 +245,7 @@ export function useHomeLocation(serverLocation: HomeFeedLocation | null): HomeLo
     ready,
     params,
     label,
+    area,
     permission,
     usingGps: choice.kind === 'gps' && permission === 'granted' && point !== null,
     sheet,

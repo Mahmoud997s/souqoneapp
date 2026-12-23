@@ -16,6 +16,8 @@ export type HomeRow =
   /** The modules, always above the feed. */
   | { type: 'strip'; key: string; strip: HomeStripName; items: HomeFeedListing[] }
   | { type: 'operators'; key: 'operators'; items: HomeFeedListing[]; online: number }
+  /** The feed's filters, between the modules and the feed. */
+  | { type: 'filters'; key: 'filters' }
   | { type: 'end'; key: 'end' }
   /** P9: pages above here were let go to keep memory flat; reaching this row loads them back. */
   | { type: 'gap'; key: 'gap' }
@@ -142,10 +144,12 @@ export function buildModuleRows(modules: HomeFeedModules | null, { removedKeys, 
   ]
 }
 
-/** The page's rows: the user's own new listing, the modules, then the feed. */
+const FILTERS_ROW: HomeRow = { type: 'filters', key: 'filters' }
+
+/** The page's rows: the user's own new listing, the modules, the filters, then the feed. */
 export function placeModuleRows(feedRows: readonly HomeRow[], moduleRows: readonly HomeRow[]): HomeRow[] {
   const feedStart = feedRows[0]?.type === 'own' ? 1 : 0
-  return [...feedRows.slice(0, feedStart), ...moduleRows, ...feedRows.slice(feedStart)]
+  return [...feedRows.slice(0, feedStart), ...moduleRows, FILTERS_ROW, ...feedRows.slice(feedStart)]
 }
 
 function sameList<T>(a: readonly T[], b: readonly T[]): boolean {

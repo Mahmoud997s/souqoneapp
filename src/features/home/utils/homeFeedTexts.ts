@@ -8,15 +8,6 @@ import type { HomeFeedSection } from '../api/homeFeedTypes'
 export const HOME_FEED_TEXTS = {
   /** G3: above the user's own new listing on their home (plan wording). */
   ownPublished: 'إعلانك اتنشر',
-  sections: {
-    all: 'الكل',
-    cars: 'سيارات',
-    buses: 'حافلات',
-    equipment: 'معدات',
-    parts: 'قطع غيار',
-    services: 'خدمات',
-    operators: 'مشغلين',
-  } satisfies Record<HomeFeedSection, string>,
 
   error: {
     network: {

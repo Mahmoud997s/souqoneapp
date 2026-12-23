@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { BrandHeaderFill, BrandHeaderRow, BrandStatusBar, headerFoldedHeight, headerRowTop } from './BrandHeader'
+import { BrandHeaderFill, BrandHeaderRow, BrandStatusBar, brandHeaderHeight, headerRowTop } from './BrandHeader'
 
 export interface BrandBarProps {
   /** The leading control (back). */
@@ -17,21 +17,21 @@ export interface BrandBarProps {
 
 /** Height of a page's BrandBar; place the page's content (and pull-to-refresh) under it. */
 export function useBrandBarHeight(): number {
-  return headerFoldedHeight(useSafeAreaInsets().top)
+  return brandHeaderHeight(useSafeAreaInsets().top)
 }
 
 /**
- * The home header's folded state as a page's own header (details, messages,
- * chat room): the same brand fill, edge, row and glass controls, one row high.
+ * A page's own header (details, messages, chat room): the brand fill and its
+ * edge, and one row of glass controls.
  * Place the page's content at useBrandBarHeight().
  */
 export const BrandBar = React.memo(function BrandBar({ start, center, end, floating = true, testID }: BrandBarProps) {
   const insets = useSafeAreaInsets()
-  const height = headerFoldedHeight(insets.top)
+  const height = brandHeaderHeight(insets.top)
   return (
     <View style={[floating && s.floating, { height }]} testID={testID} pointerEvents="box-none">
       <BrandStatusBar />
-      <BrandHeaderFill insetTop={insets.top} height={height} testID={`${testID}-fill`} />
+      <BrandHeaderFill insetTop={insets.top} testID={`${testID}-fill`} />
       <BrandHeaderRow top={headerRowTop(insets.top)} start={start} center={center} end={end} />
     </View>
   )

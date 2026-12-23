@@ -11,9 +11,8 @@ function routeFileExists(route: string): boolean {
 }
 
 describe('home categories: one list, every entry opens a real page', () => {
-  it('keeps the seven entries in order, browse all last as the action', () => {
-    expect(HOME_CATEGORIES.map((c) => c.id)).toEqual(['cars', 'services', 'parts', 'equipment', 'buses', 'operators', 'browse'])
-    expect(HOME_CATEGORIES.filter((c) => c.isAction).map((c) => c.id)).toEqual(['browse'])
+  it('keeps the drawing order', () => {
+    expect(HOME_CATEGORIES.map((c) => c.id)).toEqual(['cars', 'services', 'parts', 'equipment', 'buses', 'operators'])
   })
 
   it.each(HOME_CATEGORIES.map((c) => [c.id, c.route]))('%s opens %s, which exists in the app', (_id, route) => {

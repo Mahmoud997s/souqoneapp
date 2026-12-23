@@ -12,6 +12,21 @@ export function joinPlace(wilayaName: string | null | undefined, governorateName
   return w ?? g
 }
 
+/** A place the browse pages can filter by. */
+export interface HomeArea {
+  governorateId: number
+  governorateName: string | null
+  wilayaId: number | null
+}
+
+/** The place the header names, as ids; none until it is known. */
+export function homeArea(choice: HomeLocationChoice, server: HomeFeedLocation | null): HomeArea | null {
+  const place = choice.kind === 'manual' ? choice : server
+  if (!place?.governorateId) return null
+  const { governorateId, governorateName, wilayaId } = place
+  return { governorateId, governorateName, wilayaId }
+}
+
 /**
  * The pill's text: a wilaya picked here is known at once; otherwise the
  * server's answer (nearest wilaya to the phone, or the profile's governorate);

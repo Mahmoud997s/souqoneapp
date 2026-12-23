@@ -73,7 +73,7 @@ const s = StyleSheet.create({
     height: AVATAR,
     borderRadius: AVATAR / 2,
     backgroundColor: Colors.slateSubtleBg,
-    borderWidth: BrandHeaderTokens.logoBorderWidth,
+    borderWidth: BrandHeaderTokens.photoBorderWidth,
     borderColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',

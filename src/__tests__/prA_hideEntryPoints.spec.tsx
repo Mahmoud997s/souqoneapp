@@ -19,7 +19,7 @@ describe('PR-A: Hide Jobs & Transport Entry Points', () => {
     const ids = HOME_CATEGORIES.map(c => c.id)
     expect(ids).not.toContain('jobs')
     expect(ids).not.toContain('transport')
-    expect(ids).toEqual(['cars', 'services', 'parts', 'equipment', 'buses', 'operators', 'browse'])
+    expect(ids).toEqual(['cars', 'services', 'parts', 'equipment', 'buses', 'operators'])
   })
 
   it('routeForNotification routes jobs and transport to null (safe fallback)', () => {

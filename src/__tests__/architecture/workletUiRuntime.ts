@@ -14,7 +14,7 @@ import path from 'path'
 const ROOT = path.resolve(__dirname, '../../..')
 
 export interface CompiledWorklet {
-  /** The worklet's name as the plugin wrote it, e.g. headerProgress_homeHeaderMotionTs1. */
+  /** The worklet's name as the plugin wrote it, e.g. isNearGap_useHomeScrollTs1. */
   name: string
   /** The code the UI thread runs. */
   code: string
