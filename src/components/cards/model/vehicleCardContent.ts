@@ -21,6 +21,12 @@ export const yearSpec = (item: UnifiedCardItem): SpecCandidate => ({
   label: item.year ? String(item.year) : null,
 })
 
+/** Who drives a rented vehicle: someone renting asks that before how it is built or how far it has gone. */
+export const rentalDriverSpec = (item: UnifiedCardItem, words: string): SpecCandidate => ({
+  icon: 'person-outline',
+  label: item.dealType === RENTAL && item.withDriver ? words : null,
+})
+
 export const mileageSpec = (item: UnifiedCardItem): SpecCandidate => ({
   icon: 'speedometer-outline',
   label: formatCardMileage(item.mileage),

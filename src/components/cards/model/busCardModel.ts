@@ -3,7 +3,9 @@ import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { labelOrValue } from '../../../utils/cardSpecs'
 import { conditionMarks, dealMarks } from './cardMark'
 import type { CardContent } from './cardModel'
-import { mileageSpec, vehicleBasics, yearSpec } from './vehicleCardContent'
+import { mileageSpec, rentalDriverSpec, vehicleBasics, yearSpec } from './vehicleCardContent'
+
+const WITH_DRIVER = 'مع سائق'
 
 export function busCardContent(item: UnifiedCardItem): CardContent {
   return {
@@ -12,11 +14,12 @@ export function busCardContent(item: UnifiedCardItem): CardContent {
       ...dealMarks(item.dealType),
       ...conditionMarks('buses', item.condition),
       CONTRACT: item.hasContract ? 'بيع بعقد' : undefined,
-      DRIVER: item.withDriver ? 'مع سائق' : undefined,
+      DRIVER: item.withDriver ? WITH_DRIVER : undefined,
     },
     specs: [
       { icon: 'people-outline', label: item.capacity ? `${item.capacity} مقعد` : null },
       yearSpec(item),
+      rentalDriverSpec(item, WITH_DRIVER),
       mileageSpec(item),
       { icon: 'settings-outline', label: labelOrValue(TRANSMISSION_LABELS, item.transmission) },
     ],

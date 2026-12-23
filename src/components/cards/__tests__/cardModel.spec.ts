@@ -36,10 +36,26 @@ describe('getCardModel', () => {
     expect(model).toMatchObject({ title: 'سيارة', priceLabel: 'تواصل للسعر', isNegotiable: false, mark: null, specs: [] })
   })
 
-  it('says who drives rented equipment in place of its hours', () => {
-    const rented = getCardModel(mapEquipmentToCard({ ...digger, dealType: 'RENTAL', dailyPrice: 45, withOperator: true }))
-    expect(rented.mark).toBe('إيجار')
-    expect(labels(rented)).toEqual(['حفار', '2019', 'مع مشغّل'])
+  describe('a rental', () => {
+    const rent = { dealType: 'RENTAL', dailyPrice: 45 }
+
+    it.each([
+      ['car with a driver', mapListingToCard({ ...car, ...rent, withDriver: true }), ['2021', '64 ألف كم', 'مع سائق']],
+      ['car alone', mapListingToCard({ ...car, ...rent }), ['2021', '64 ألف كم', 'أوتوماتيك']],
+      ['bus with a driver', mapBusToCard({ ...bus, ...rent, withDriver: true }), ['30 مقعد', '2020', 'مع سائق']],
+      ['bus alone', mapBusToCard({ ...bus, ...rent }), ['30 مقعد', '2020', '120 ألف كم']],
+      ['digger with its operator', mapEquipmentToCard({ ...digger, ...rent, withOperator: true }), ['حفار', '2019', 'مع مشغّل']],
+      ['digger alone', mapEquipmentToCard({ ...digger, ...rent }), ['حفار', '2019', '3,500 ساعة']],
+    ])('of a %s says who drives, or the usual facts', (_case, item, specs) => {
+      const model = getCardModel(item)
+      expect(model.mark).toBe('إيجار')
+      expect(labels(model)).toEqual(specs)
+    })
+
+    it('brings back the fact the driver replaced when another one is missing', () => {
+      const noMileage = mapListingToCard({ ...car, ...rent, withDriver: true, mileage: null })
+      expect(labels(getCardModel(noMileage))).toEqual(['2021', 'مع سائق', 'أوتوماتيك'])
+    })
   })
 
   it('gives equipment sold with its operator its hours, and says the operator on the photo', () => {
