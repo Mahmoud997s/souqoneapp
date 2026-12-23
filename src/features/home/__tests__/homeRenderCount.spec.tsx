@@ -9,7 +9,7 @@ import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { homeFeedApi } from '../api/homeFeed'
 import { HomeList } from '../components/list/HomeList'
-import { useEdgeTurn } from '../hooks/useQuickPicksMotion'
+import { useEdgeTurn, useTilesGlow } from '../hooks/useHomeMotion'
 import { card, HERE, listing, modules, page } from './fixtures'
 import { reachEnd, scrollTo } from './homeListMocks'
 
@@ -29,10 +29,10 @@ jest.mock('../../../components/cards/model/cardModel', () => {
   const actual = jest.requireActual('../../../components/cards/model/cardModel')
   return { ...actual, getCardModel: jest.fn(actual.getCardModel) }
 })
-// The real movement, watched: the page says when the quick picks are on the screen.
-jest.mock('../hooks/useQuickPicksMotion', () => {
-  const actual = jest.requireActual('../hooks/useQuickPicksMotion')
-  return { ...actual, useEdgeTurn: jest.fn(actual.useEdgeTurn) }
+// The real movement, watched: the page says when its moving parts are on the screen.
+jest.mock('../hooks/useHomeMotion', () => {
+  const actual = jest.requireActual('../hooks/useHomeMotion')
+  return { ...actual, useEdgeTurn: jest.fn(actual.useEdgeTurn), useTilesGlow: jest.fn(actual.useTilesGlow) }
 })
 
 Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
@@ -101,6 +101,21 @@ it('moves the quick picks only until they are scrolled away, and draws no card f
   const seen = []
   // The row of quick picks is the first one, 200 high, and the bar over it is 54.
   for (const y of [0, 145, 146, 3000, 0]) {
+    await scrollTo(screen.getAllByTestId('flash-list')[0], y)
+    seen.push(areShown())
+  }
+  expect(seen).toEqual([true, true, false, false, true])
+  expect(drawnCards()).toEqual([])
+})
+
+it("moves the light over the sections' pictures only until they are scrolled away, and not before the page is laid out", async () => {
+  await openHome()
+  const areShown = () => jest.mocked(useTilesGlow).mock.lastCall?.[0].areShown.value
+  expect(areShown()).toBe(false)
+  await fireEvent(screen.getByTestId('home-list-top'), 'layout', { nativeEvent: { layout: { height: 700 } } })
+  const seen = []
+  // The pictures end 24 over the end of the page's top, and the bar over them is 54.
+  for (const y of [0, 621, 622, 3000, 0]) {
     await scrollTo(screen.getAllByTestId('flash-list')[0], y)
     seen.push(areShown())
   }
