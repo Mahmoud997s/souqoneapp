@@ -46,6 +46,8 @@ export interface HomeFeedLocation {
   governorateName: string | null
   wilayaId: number | null
   wilayaName: string | null
+  /** The phone is too far from every wilaya. Missing when it is not, and from a server that can't tell. */
+  outsideServiceArea?: true
 }
 
 export interface HomeFeedPage {

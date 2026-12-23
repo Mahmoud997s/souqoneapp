@@ -46,6 +46,19 @@ describe('an answer that is not the contract', () => {
   })
 })
 
+describe('a phone outside the service area', () => {
+  const readWith = (extra: object) =>
+    parseHomeFeedPage({ ...all, location: { ...all.location, ...extra } }, 'all').location.outsideServiceArea
+
+  it.each([
+    ['the server says so', { outsideServiceArea: true }, true],
+    ['the server says nothing', {}, undefined],
+    ['the word is not one this version knows', { outsideServiceArea: 'far' }, undefined],
+  ])('%s', (_case, extra, isOutside) => {
+    expect(readWith(extra)).toBe(isOutside)
+  })
+})
+
 describe('a part that can not be read', () => {
   const [first, second, ...rest] = all.items
 
