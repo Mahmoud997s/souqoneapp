@@ -11,8 +11,6 @@ import { BusCard } from '../components/buses/BusCard'
 import { makeUnifiedCardItem } from './helpers/typedFixtures'
 import { EquipCard } from '../components/cards/EquipCard'
 import { PartCard } from '../components/parts/PartCard'
-import BusesLandingScreen from '../../app/buses/index'
-import { NavVisibilityProvider } from '../context/NavVisibilityContext'
 import { Listing } from '../types/listing.types'
 import { UnifiedCardItem } from '../types/unified-card.types'
 
@@ -40,41 +38,6 @@ jest.mock('../features/favorites/useFavoriteToggle', () => ({
 
 jest.mock('../hooks/useCars', () => ({
   useBrands: () => ({ data: [] }),
-}))
-
-jest.mock('../hooks/useBuses', () => ({
-  useBuses: () => ({
-    data: [
-      {
-        id: 'bus-premium-1',
-        title: 'حافلة سياحية مميزة',
-        price: 15000,
-        currency: 'OMR',
-        images: ['https://example.com/bus.jpg'],
-        dealType: 'SALE',
-        condition: 'NEW',
-        isPremium: true,
-      },
-    ],
-    isLoading: false,
-    isError: false,
-    error: null,
-    refetch: jest.fn(),
-    isRefetchError: false,
-    isRefetching: false,
-  }),
-}))
-
-jest.mock('../components/buses/BusesBottomBar', () => ({
-  BusesBottomBar: () => null,
-}))
-
-jest.mock('../components/navigation/SectionHeader', () => ({
-  SectionHeader: ({ title }: { title: string }) => {
-    const ReactLib = require('react')
-    const { Text } = require('react-native')
-    return ReactLib.createElement(Text, null, title)
-  },
 }))
 
 const mockReplace = jest.fn()
@@ -278,7 +241,7 @@ describe('P1-04 + X-02: Feature Flags & Hidden Payments Surfaces (D-322)', () =>
   })
 })
 
-describe('M-033: Premium badge and buses premium section gating', () => {
+describe('M-033: Premium badge gating', () => {
   const premiumListing: Listing = {
     id: 'item-premium-1',
     title: 'مركبة اختبارية مميزة',
@@ -362,31 +325,5 @@ describe('M-033: Premium badge and buses premium section gating', () => {
     expect(screen.getByText('مركبة اختبارية مميزة')).toBeTruthy()
     expect(screen.getAllByText('جديد').length).toBeGreaterThan(0)
     expect(screen.queryByText('مميز')).toBeNull()
-  })
-
-  it('hides the "حافلات مميزة" section on BusesLandingScreen when PAYMENTS_ENABLED is false', async () => {
-    expect(FEATURES.PAYMENTS_ENABLED).toBe(false)
-
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    })
-
-    const screen = await render(
-      <QueryClientProvider client={client}>
-        <NavVisibilityProvider>
-          <BusesLandingScreen />
-        </NavVisibilityProvider>
-      </QueryClientProvider>
-    )
-
-    await waitFor(
-      () => {
-        expect(screen.getByText('أحدث اعلانات الحافلات')).toBeTruthy()
-      },
-      { timeout: 3000 }
-    )
-
-    expect(screen.queryByText('حافلات مميزة')).toBeNull()
-    expect(screen.queryByText('إعلانات موثوقة ومختارة بعناية')).toBeNull()
   })
 })

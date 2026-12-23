@@ -148,16 +148,11 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
 
   describe('4. Screen Section Mapping Verification (Static Gate)', () => {
     const screensMap = [
-      { file: 'app/cars/index.tsx', expected: 'CATEGORY_ICONS.cars' },
       { file: 'app/cars/browse.tsx', expected: 'CATEGORY_ICONS.cars' },
-      { file: 'app/buses/index.tsx', expected: 'CATEGORY_ICONS.buses' },
       { file: 'app/buses/browse.tsx', expected: 'CATEGORY_ICONS.buses' },
-      { file: 'app/equipment/index.tsx', expected: 'CATEGORY_ICONS.equipment' },
       { file: 'app/equipment/browse.tsx', expected: 'CATEGORY_ICONS.equipment' },
       { file: 'app/equipment/operators/browse.tsx', expected: 'CATEGORY_ICONS.operators' },
-      { file: 'app/parts/index.tsx', expected: 'CATEGORY_ICONS.parts' },
       { file: 'app/parts/browse.tsx', expected: 'CATEGORY_ICONS.parts' },
-      { file: 'app/services/index.tsx', expected: 'CATEGORY_ICONS.services' },
       { file: 'app/services/browse.tsx', expected: 'CATEGORY_ICONS.services' },
     ]
 
@@ -170,7 +165,7 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
     })
 
     it('TEETH PROOF: ensures buses screen does NOT pass cars icon', () => {
-      const fullPath = path.resolve(process.cwd(), 'app/buses/index.tsx')
+      const fullPath = path.resolve(process.cwd(), 'app/buses/browse.tsx')
       const content = fs.readFileSync(fullPath, 'utf8')
       expect(content).not.toContain('iconImage={CATEGORY_ICONS.cars}')
       expect(content).toContain('iconImage={CATEGORY_ICONS.buses}')

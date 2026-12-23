@@ -22,7 +22,7 @@ const car = {
 }
 
 /**
- * Every CarCard caller reads `/listings` (cars browse and landing, home, search, profile, "إعلاناتي");
+ * Every CarCard caller reads `/listings` (cars browse, home, search, profile, "إعلاناتي");
  * equipment comes from `/equipment` and renders in EquipCard. CarCard only knows car rows.
  */
 describe('CarCard renders a car as a car', () => {

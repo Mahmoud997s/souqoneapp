@@ -419,7 +419,7 @@ export default function NewCarListingScreen() {
               if (targetId) {
                 router.replace(`/cars/${targetId}`)
               } else {
-                router.replace('/cars')
+                router.replace('/cars/browse')
               }
             },
             testID: 'publish-success-primary-btn',

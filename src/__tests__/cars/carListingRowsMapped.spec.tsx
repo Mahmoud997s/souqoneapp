@@ -1,9 +1,8 @@
 /**
- * Cleanup plan step F1a: the cars landing lists and cars browse get their rows from
- * `useCarListings` / `useInfiniteCarListings`, which used to hand raw `Listing` rows to CarCard.
- * They now map every row through `mapListingToCard`, like home and every other vertical.
+ * Cleanup plan step F1a: cars browse gets its rows from `useInfiniteCarListings`, which used to hand raw `Listing` rows to CarCard.
+ * It now maps every row through `mapListingToCard`, like home and every other vertical.
  *
- * 1. Both hooks return mapped cards that keep the API row as `raw`.
+ * 1. The hook returns mapped cards that keep the API row as `raw`.
  * 2. CarCard looks exactly the same: for each row shape below, the props it hands to
  *    ListingCardBase (and what ListingCardBase derives from `item` itself) are compared raw vs mapped.
  * 3. One intended difference: a sale with price 0 showed "0 ر.ع" on the cars pages, while the same
@@ -27,7 +26,7 @@ import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityType
 import { formatDate } from '../../utils/format'
 import { buildListingShareUrl } from '../../navigation/listingRoutes'
 import { listingsApi } from '../../api/listings'
-import { useCarListings, useInfiniteCarListings } from '../../hooks/useCarListings'
+import { useInfiniteCarListings } from '../../hooks/useCarListings'
 import type { Listing } from '../../types/listing.types'
 
 jest.mock('../../components/ui/ListingCardBase', () => ({
@@ -179,13 +178,6 @@ describe('F1a: car rows are mapped with mapListingToCard', () => {
     mockedGetAll.mockReset()
     const mockedFn: jest.Mock = mockedGetAll
     mockedFn.mockResolvedValue(axiosOk({ items: apiRows, meta: { total: 2, page: 1, limit: 30, totalPages: 1 } }))
-  })
-
-  it('useCarListings returns mapped cards that keep the row as raw', async () => {
-    const { result } = await renderHook(() => useCarListings({ dealType: 'RENTAL', limit: 10 }), { wrapper })
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(result.current.data).toEqual(expected)
-    expect(result.current.data?.[0]?.raw).toBe(apiRows[0])
   })
 
   it('useInfiniteCarListings returns mapped cards that keep the row as raw', async () => {

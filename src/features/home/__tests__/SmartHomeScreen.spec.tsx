@@ -142,11 +142,11 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
   })
 
   const SECTION_PAGES: [string, string][] = [
-    ['cars', '/cars'],
-    ['services', '/services'],
-    ['parts', '/parts'],
-    ['equipment', '/equipment'],
-    ['buses', '/buses'],
+    ['cars', '/cars/browse'],
+    ['services', '/services/browse'],
+    ['parts', '/parts/browse'],
+    ['equipment', '/equipment/browse'],
+    ['buses', '/buses/browse'],
     ['operators', '/equipment/operators/browse'],
     ['browse', '/(tabs)/search'],
   ]

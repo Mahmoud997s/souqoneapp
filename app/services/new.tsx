@@ -438,7 +438,7 @@ export default function NewServiceListingScreen() {
               if (targetId) {
                 router.replace(`/services/${targetId}`)
               } else {
-                router.replace('/services')
+                router.replace('/services/browse')
               }
             },
             testID: 'publish-success-primary-btn',

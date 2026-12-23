@@ -19,8 +19,6 @@ import type { OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.ty
 import { GlassSurface } from '../navigation/GlassSurface'
 import type { GlassSupport } from '../navigation/glassCapability'
 
-export const OWNER_MANAGE_BAR_HEIGHT = 60.4
-
 const STATUS_OPTION_CONFIRM_DELAY_MS = 400
 
 export interface OwnerManageBarProps {

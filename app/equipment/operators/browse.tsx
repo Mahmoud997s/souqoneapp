@@ -66,6 +66,9 @@ import { UnifiedCardItem } from '../../../src/types/unified-card.types'
 
 export { buildOperatorQueryParams } from '../../../src/utils/browse-filters/operatorsBrowseFilters'
 
+const EQUIPMENT_TAB = 'equipment'
+const OPERATORS_BROWSE_TABS = [...OPERATOR_ROLE_TABS, { id: EQUIPMENT_TAB, label: 'المعدات' }]
+
 /** One more than a screen holds. */
 const SKELETON_CARDS = [1, 2, 3, 4, 5]
 
@@ -381,7 +384,9 @@ export default function BrowseOperatorsScreen() {
           <>
             <OperatorFAQ />
             <SectionFooterAction
-              isLanding
+              style={s.footer}
+              bannerStyle={s.footerBanner}
+              supportStyle={s.footerSupport}
               title="هل أنت مشغل معدات محترف؟"
               subtitle="سجل بروفايلك المهني الآن وتلق عروض عمل ومشاريع مجزية"
               buttonText="سجل كمشغل"
@@ -410,9 +415,13 @@ export default function BrowseOperatorsScreen() {
       {/* ═══════════════ 2. SUB-HEADER: TABS & QUICK FILTERS ═══════════════ */}
       <CollapsibleSubHeader>
         <ListingTabs
-          tabs={OPERATOR_ROLE_TABS}
+          tabs={OPERATORS_BROWSE_TABS}
           activeTabId={filters.operatorType || 'all'}
           onChangeTab={(tabId: string) => {
+            if (tabId === EQUIPMENT_TAB) {
+              router.dismissTo('/equipment/browse')
+              return
+            }
             setFilters((prev) => ({
               ...prev,
               operatorType: tabId === 'all' ? undefined : (tabId as OperatorListing['operatorType']),
@@ -498,6 +507,18 @@ const s = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: Spacing.space4,
+  },
+  // The list already keeps the side space that the footer adds on the other pages.
+  footer: {
+    marginTop: Spacing.space1,
+  },
+  footerBanner: {
+    paddingHorizontal: 0,
+    paddingTop: 0,
+  },
+  footerSupport: {
+    marginHorizontal: 0,
+    marginBottom: Spacing.space2,
   },
   cardWrapper: {
     marginBottom: LARGE_CARD_GAP,

@@ -18,19 +18,12 @@ import {
   HomeBusCard,
   HomeEquipCard,
 } from '../../../app/(tabs)/index'
-import { CarHorizontalList } from '../../components/cars/CarHorizontalList'
-import { BusHorizontalList } from '../../components/buses/landing/BusHorizontalList'
-import { EquipmentHorizontalList } from '../../components/equipment/landing/EquipmentHorizontalList'
-import { OperatorHorizontalList } from '../../components/equipment/landing/OperatorHorizontalList'
-import { PartHorizontalList } from '../../components/parts/PartHorizontalList'
-import { ServiceHorizontalList } from '../../components/services/ServiceHorizontalList'
 import { HomeCategoriesGrid } from '../../components/home/HomeCategoriesGrid'
 import { HomeAddListingBanner } from '../../components/home/HomeAddListingBanner'
-import { GlassCategoriesGrid } from '../../components/ui/GlassCategoriesGrid'
 import { AnimatedHeroHeader } from '../../components/ui/AnimatedHeroHeader'
 import { type GlassSupport } from '../../components/navigation/glassSupport'
 
-describe('D-203 Home + Landing Scroll Safe Fixes', () => {
+describe('D-203 Home Scroll Safe Fixes', () => {
   describe('Item 1: HorizontalScrollCard windowing while preserving slot geometry', () => {
     it('exports HORIZONTAL_WINDOW_BUFFER = 2 and mounts only activeIndex +- 2 slots', () => {
       expect(HORIZONTAL_WINDOW_BUFFER).toBe(2)
@@ -234,7 +227,7 @@ describe('D-203 Home + Landing Scroll Safe Fixes', () => {
       kind: 'blur',
     }
 
-    it('wraps CategorySection, Home*Card components, and all 6 landing HorizontalLists in React.memo', () => {
+    it('wraps CategorySection, Home*Card components in React.memo', () => {
       const reactMemoSymbol = Symbol.for('react.memo')
       expect((CategorySection as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
       expect((HomeCarCard as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
@@ -243,17 +236,11 @@ describe('D-203 Home + Landing Scroll Safe Fixes', () => {
       expect((HomeBusCard as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
       expect((HomeEquipCard as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
 
-      expect((CarHorizontalList as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
-      expect((BusHorizontalList as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
-      expect((EquipmentHorizontalList as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
-      expect((OperatorHorizontalList as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
-      expect((PartHorizontalList as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
-      expect((ServiceHorizontalList as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
       expect((HomeCategoriesGrid as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
       expect((HomeAddListingBanner as unknown as { $$typeof?: symbol }).$$typeof).toBe(reactMemoSymbol)
     })
 
-    it('does NOT subscribe to AccessibilityInfo.addEventListener in HomeCategoriesGrid, GlassCategoriesGrid, AnimatedHeroHeader, or HomeAddListingBanner when shared glassSupport is passed', async () => {
+    it('does NOT subscribe to AccessibilityInfo.addEventListener in HomeCategoriesGrid, AnimatedHeroHeader, or HomeAddListingBanner when shared glassSupport is passed', async () => {
       const addListenerSpy = jest
         .spyOn(AccessibilityInfo, 'addEventListener')
         .mockReturnValue({ remove: jest.fn() } as never)
@@ -270,19 +257,6 @@ describe('D-203 Home + Landing Scroll Safe Fixes', () => {
             glassSupport={sharedGlassSupport}
           />
           <HomeCategoriesGrid support={sharedGlassSupport} reducedMotion={false} />
-          <GlassCategoriesGrid
-            items={[
-              {
-                id: 'new',
-                label: 'جديدة',
-                icon: 'sparkles',
-                iconBg: '#E6F4F1',
-                iconColor: '#0A6847',
-                onPress: jest.fn(),
-              },
-            ]}
-            support={sharedGlassSupport}
-          />
           <HomeAddListingBanner onPress={jest.fn()} support={sharedGlassSupport} />
         </View>
       )

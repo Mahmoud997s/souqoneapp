@@ -1,7 +1,7 @@
 import { Colors } from './colors'
 import { Radius } from './radius'
 import { Spacing } from './spacing'
-import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../components/ui/WizardStickyFooter'
+import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from './bottomBarTokens'
 
 /**
  * Shared visual tokens for the Reviews screen and all review cards

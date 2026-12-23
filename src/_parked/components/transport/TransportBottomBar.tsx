@@ -1,6 +1,6 @@
 import React from 'react';
 import { UnifiedBottomBar } from '../navigation/UnifiedBottomBar';
-import { useTransportBottomBar } from '../../hooks/useDepartmentBottomBar';
+import { useTransportBottomBar } from '../navigation/useDepartmentBottomBar';
 
 export const TransportBottomBar = () => {
   const {

@@ -27,6 +27,12 @@ export interface BrowseHeaderProps {
   disableAutoCorrect?: boolean;
 }
 
+/** Opened by a link or after publishing, the page has none before it. */
+function goBackOrHome() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/(tabs)');
+}
+
 export function BrowseHeader({
   searchQuery,
   onSearchChange,
@@ -55,7 +61,7 @@ export function BrowseHeader({
             accessibilityRole="button"
             accessibilityLabel="رجوع"
             style={s.iconBtn}
-            onPress={() => router.back()}
+            onPress={goBackOrHome}
             hitSlop={TopBarTokens.buttonHitSlop}
             activeOpacity={0.7}
           >

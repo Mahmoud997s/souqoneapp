@@ -338,7 +338,7 @@ export default function NewEquipmentListingScreen() {
               if (targetId) {
                 router.replace(`/equipment/${targetId}`)
               } else {
-                router.replace('/equipment')
+                router.replace('/equipment/browse')
               }
             },
             testID: 'publish-success-primary-btn',
@@ -348,7 +348,7 @@ export default function NewEquipmentListingScreen() {
             onPress: () => {
               resetDraft()
               if (publishSuccess.isEdit) {
-                router.replace('/equipment')
+                router.replace('/equipment/browse')
               } else {
                 setPublishSuccess(null)
               }
@@ -365,7 +365,7 @@ export default function NewEquipmentListingScreen() {
           }}
           onHardwareBack={() => {
             resetDraft()
-            router.replace('/equipment')
+            router.replace('/equipment/browse')
             return true
           }}
         />

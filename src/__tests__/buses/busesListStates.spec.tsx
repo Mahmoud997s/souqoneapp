@@ -2,7 +2,6 @@ import React from 'react'
 import { render, renderHook, waitFor, fireEvent, act, cleanup } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import BusesBrowseScreen from '../../../app/buses/browse'
-import { BusHorizontalList } from '../../components/buses/landing/BusHorizontalList'
 import * as useBusesModule from '../../hooks/useBuses'
 import { busesApi } from '../../api/buses'
 import { ListContractError } from '../../utils/parseListEnvelope'
@@ -94,7 +93,7 @@ const SAMPLE_BUS_CARD = {
   raw: SAMPLE_BUS_RAW,
 }
 
-describe('Buses R3-1: parseListEnvelope, Browse Error/Stale States & BusHorizontalList (D-271)', () => {
+describe('Buses R3-1: parseListEnvelope & Browse Error/Stale States (D-271)', () => {
   let queryClient: QueryClient
   let activeSpies: jest.SpyInstance[] = []
 
@@ -287,80 +286,6 @@ describe('Buses R3-1: parseListEnvelope, Browse Error/Stale States & BusHorizont
 
       expect(screen.getByTestId('buses-browse-error-state')).toBeTruthy()
       expect(screen.getByText('انتهت مهلة الاتصال')).toBeTruthy()
-    })
-  })
-
-  describe('3. BusHorizontalList compact error & stale banner states', () => {
-    it('renders compact error state instead of emptyText when isError=true and calls onRetry', async () => {
-      const onRetryMock = jest.fn()
-      const screen = await render(
-        <BusHorizontalList
-          title="أحدث اعلانات الحافلات"
-          data={[]}
-          isLoading={false}
-          isError={true}
-          error={{ isAxiosError: true, code: 'ERR_NETWORK', request: {} }}
-          onRetry={onRetryMock}
-          emptyText="لا توجد حافلات مضافة حالياً"
-          onSeeAll={jest.fn()}
-          onPressItem={jest.fn()}
-        />,
-        { wrapper }
-      )
-
-      expect(screen.getByTestId('buses-horizontal-error-state')).toBeTruthy()
-      expect(screen.getByText('لا يوجد اتصال بالإنترنت')).toBeTruthy()
-      expect(screen.queryByText('لا توجد حافلات مضافة حالياً')).toBeNull()
-
-      const retryBtn = screen.getByText('إعادة المحاولة')
-      await act(async () => {
-        fireEvent.press(retryBtn)
-      })
-      expect(onRetryMock).toHaveBeenCalledTimes(1)
-    })
-
-    it('renders StaleDataBanner above bus cards when isRefetchError=true and data is non-empty', async () => {
-      const onRetryMock = jest.fn()
-      const screen = await render(
-        <BusHorizontalList
-          title="حافلات للبيع"
-          data={[SAMPLE_BUS_CARD]}
-          isLoading={false}
-          isRefetchError={true}
-          onRetry={onRetryMock}
-          emptyText="لا توجد حافلات للبيع حالياً"
-          onSeeAll={jest.fn()}
-          onPressItem={jest.fn()}
-        />,
-        { wrapper }
-      )
-
-      expect(screen.getByTestId('stale-data-banner')).toBeTruthy()
-      expect(screen.queryByTestId('buses-horizontal-error-state')).toBeNull()
-
-      const retryBtn = screen.getByTestId('stale-data-retry-button')
-      await act(async () => {
-        fireEvent.press(retryBtn)
-      })
-      expect(onRetryMock).toHaveBeenCalledTimes(1)
-    })
-
-    it('renders emptyText normally when not loading and no error occurred', async () => {
-      const screen = await render(
-        <BusHorizontalList
-          title="حافلات للإيجار"
-          data={[]}
-          isLoading={false}
-          isError={false}
-          emptyText="لا توجد حافلات للإيجار حالياً"
-          onSeeAll={jest.fn()}
-          onPressItem={jest.fn()}
-        />,
-        { wrapper }
-      )
-
-      expect(screen.getByText('لا توجد حافلات للإيجار حالياً')).toBeTruthy()
-      expect(screen.queryByTestId('buses-horizontal-error-state')).toBeNull()
     })
   })
 })

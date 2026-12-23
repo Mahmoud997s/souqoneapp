@@ -36,11 +36,4 @@ describe('card item shape (F1b)', () => {
       expect(src).not.toMatch(/\bListing\b(?!Tabs)/)
     },
   )
-
-  it('ServiceHorizontalList takes typed UnifiedCardItem rows with no any', () => {
-    const src = read('src/components/services/ServiceHorizontalList.tsx')
-    expect(src).not.toMatch(/\bany\b/)
-    expect(src).toMatch(/data: UnifiedCardItem\[\]/)
-    expect(src).toMatch(/onPressItem: \(item: UnifiedCardItem\) => void/)
-  })
 })

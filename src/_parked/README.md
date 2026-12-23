@@ -41,7 +41,7 @@ When re-activating the Jobs and/or Transport modules:
    - In `jest.config.js`: remove `'<rootDir>/src/_parked/'` from `testPathIgnorePatterns`.
    - In `tsconfig.json`: remove `"src/_parked/**"` from `exclude`.
 3. **Restore Surgical Edits**:
-   - In `src/hooks/useDepartmentBottomBar.ts`: restore `useTransportBottomBar` and `useJobsBottomBar`.
+   - In `src/components/navigation/useDepartmentBottomBar.ts`: restore `useTransportBottomBar` and `useJobsBottomBar`.
    - In `src/utils/mappers.ts`: restore `mapJobToCard`, `mapTransportToCard`, and the label dictionaries (`JOB_TYPE_LABELS`, `SERVICE_TYPE_LABELS`, `REQUEST_STATUS_LABELS`, `SALARY_PERIOD_LABELS`, `LICENSE_TYPE_LABELS`).
    - In `src/utils/normalizeAndMerge.ts`: restore `mapJobToCard` import and the `// 4. Jobs` loop.
    - In `src/components/profile/ProfilePhoneGuardView.tsx`: restore `'jobs'` variant to `ProfilePhoneGuardHeaderVariant` and `AppHeader`.

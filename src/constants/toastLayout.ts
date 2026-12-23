@@ -1,9 +1,12 @@
 import { Platform } from 'react-native'
-import { BottomBarTokens, CHAT_INPUT_BAR_HEIGHT } from './bottomBarTokens'
+import {
+  BottomBarTokens,
+  CHAT_INPUT_BAR_HEIGHT,
+  CONTACT_ACTIONS_BAR_HEIGHT,
+  OWNER_MANAGE_BAR_HEIGHT,
+  WIZARD_STICKY_FOOTER_CONTENT_HEIGHT,
+} from './bottomBarTokens'
 import { Spacing } from './spacing'
-import { CONTACT_ACTIONS_BAR_HEIGHT } from '../components/listing-detail/ContactActions'
-import { OWNER_MANAGE_BAR_HEIGHT } from '../components/listing-detail/OwnerManageBar'
-import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../components/ui/WizardStickyFooter'
 
 export type ToastBottomBarKind =
   | 'tab'
@@ -32,17 +35,12 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/chat', kind: 'tab' },
   { pattern: '/profile', kind: 'tab' },
 
-  // Section browse & hub screens (UnifiedBottomBar -> GlassBottomBarShell)
-  { pattern: '/cars', kind: 'section' },
+  // Section browse screens (UnifiedBottomBar -> GlassBottomBarShell)
   { pattern: '/cars/browse', kind: 'section' },
-  { pattern: '/buses', kind: 'section' },
   { pattern: '/buses/browse', kind: 'section' },
-  { pattern: '/equipment', kind: 'section' },
   { pattern: '/equipment/browse', kind: 'section' },
   { pattern: '/equipment/operators/browse', kind: 'section' },
-  { pattern: '/parts', kind: 'section' },
   { pattern: '/parts/browse', kind: 'section' },
-  { pattern: '/services', kind: 'section' },
   { pattern: '/services/browse', kind: 'section' },
 
   // 6 Listing detail screens (ContactActions 64.4 vs OwnerManageBar 60.4 -> max)

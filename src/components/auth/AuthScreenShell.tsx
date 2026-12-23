@@ -11,14 +11,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
+import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../../constants/bottomBarTokens'
 import {
   FloatingGlassTopBar,
   getFloatingTopBarContentPaddingTop,
 } from '../navigation/FloatingGlassTopBar'
-import {
-  WizardStickyFooter,
-  WIZARD_STICKY_FOOTER_CONTENT_HEIGHT,
-} from '../ui/WizardStickyFooter'
+import { WizardStickyFooter } from '../ui/WizardStickyFooter'
 import { WizardKeyboardScrollView } from '../wizard/WizardKeyboardScrollView'
 import { useAuthLayoutMetrics, type AuthClassMetrics } from './authLayoutMetrics'
 

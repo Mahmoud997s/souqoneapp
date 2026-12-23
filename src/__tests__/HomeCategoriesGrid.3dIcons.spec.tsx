@@ -316,7 +316,7 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
       await act(async () => {
         fireEvent.press(carsTile)
       })
-      expect(router.push).toHaveBeenCalledWith('/cars')
+      expect(router.push).toHaveBeenCalledWith('/cars/browse')
 
       const browseTile = getByTestId('category-tile-browse')
       await act(async () => {
@@ -425,11 +425,11 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
         'browse',
       ])
       expect(HOME_CATEGORIES.map((c) => c.route)).toEqual([
-        '/cars',
-        '/services',
-        '/parts',
-        '/equipment',
-        '/buses',
+        '/cars/browse',
+        '/services/browse',
+        '/parts/browse',
+        '/equipment/browse',
+        '/buses/browse',
         '/equipment/operators/browse',
         '/(tabs)/search',
       ])

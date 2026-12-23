@@ -1,11 +1,10 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useRouter, usePathname, useFocusEffect, type Href } from 'expo-router';
-import { loginRoute } from '../navigation/listingRoutes';
-import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../store/authStore';
-import { buildFavoritesRoute } from '../utils/favoritesCategoryTabs';
-import { BottomBarTabItem, IconFamily } from '../components/navigation/UnifiedBottomBar';
-import { navigateToCarForm, navigateToBusForm, navigateToPartForm, navigateToServiceForm, navigateToEquipmentForm } from '../components/ui/DraftResumePrompt';
+import { loginRoute } from '../../navigation/listingRoutes';
+import { useAuthStore } from '../../store/authStore';
+import { buildFavoritesRoute } from '../../utils/favoritesCategoryTabs';
+import { BottomBarTabItem, IconFamily } from './UnifiedBottomBar';
+import { navigateToCarForm, navigateToBusForm, navigateToPartForm, navigateToServiceForm, navigateToEquipmentForm } from '../ui/DraftResumePrompt';
 
 export interface DepartmentTabConfig {
   id: string;
@@ -21,7 +20,6 @@ export interface DepartmentTabConfig {
 }
 
 export interface DepartmentBottomBarConfig {
-  category: string;
   customTabs?: DepartmentTabConfig[];
   homeIcon?: string;
   homeIconOutline?: string;
@@ -29,12 +27,10 @@ export interface DepartmentBottomBarConfig {
   favoritesTab?: string;
   postRoute?: string;
   onPost?: () => void;
-  onHomePress?: () => void;
   scrollAware?: boolean;
 }
 
 export function useDepartmentBottomBar({
-  category,
   customTabs,
   homeIcon = 'home',
   homeIconOutline = 'home-outline',
@@ -42,7 +38,6 @@ export function useDepartmentBottomBar({
   favoritesTab,
   postRoute,
   onPost,
-  onHomePress,
   scrollAware = true,
 }: DepartmentBottomBarConfig) {
   const router = useRouter();
@@ -114,33 +109,14 @@ export function useDepartmentBottomBar({
     }
   }, [isLoggedIn, onPost, postRoute, router]);
 
-  const CATEGORY_HOME_ROUTES: Record<string, Href> = {
-    cars: '/cars',
-    buses: '/buses',
-    equipment: '/equipment',
-    parts: '/parts',
-    services: '/services',
-  };
-
-  const handleHomeNavigation = useCallback(
-    (customRoute?: Href) => {
-      setActiveTab('home');
-      if (onHomePress) {
-        onHomePress();
-        return;
-      }
-      const targetRoute = customRoute || CATEGORY_HOME_ROUTES[category];
-      const cleanPathname = (pathname || '').split('?')[0].replace(/\/+$/, '');
-      const cleanTarget = typeof targetRoute === 'string' ? targetRoute.split('?')[0].replace(/\/+$/, '') : '';
-      if (targetRoute && cleanPathname !== cleanTarget) {
-        router.replace(targetRoute);
-      }
-    },
-    [category, onHomePress, pathname, router]
-  );
-
   const handleTabPress = useCallback(
     (tab: BottomBarTabItem) => {
+      if (tab.id === 'home') {
+        // Back to the home that is already open under the section, so it is not loaded a second time.
+        router.dismissTo('/(tabs)');
+        return;
+      }
+
       // Check if this tab is configured with custom routing in customTabs
       if (customTabs) {
         const customDef = customTabs.find((t) => t.id === tab.id);
@@ -154,21 +130,14 @@ export function useDepartmentBottomBar({
             return;
           }
           if (customDef.route) {
-            if (customDef.id === 'home') {
-              handleHomeNavigation(customDef.route);
-            } else {
-              router.push(customDef.route as any);
-            }
+            router.push(customDef.route as any);
             return;
           }
         }
       }
 
       // Default routing behaviors
-      if (tab.id === 'home') {
-        const homeCustomRoute = customTabs?.find((t) => t.id === 'home')?.route;
-        handleHomeNavigation(homeCustomRoute);
-      } else if (tab.id === 'favorites') {
+      if (tab.id === 'favorites') {
         if (!isLoggedIn) {
           router.push(loginRoute());
           return;
@@ -188,7 +157,7 @@ export function useDepartmentBottomBar({
         router.push('/(tabs)/profile' as any);
       }
     },
-    [customTabs, favoritesTab, handleHomeNavigation, isLoggedIn, router]
+    [customTabs, favoritesTab, isLoggedIn, router]
   );
 
   return {
@@ -205,10 +174,9 @@ export function useDepartmentBottomBar({
 
 export function useCarsBottomBar() {
   return useDepartmentBottomBar({
-    category: 'cars',
     onPost: navigateToCarForm,
     customTabs: [
-      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/cars' },
+      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons' },
       { id: 'browse', label: 'تصفح', icon: 'car-multiple', iconOutline: 'car-multiple', family: 'MaterialCommunityIcons', route: '/cars/browse' },
       { id: 'post', isPost: true },
       { id: 'favorites', label: 'مفضلتي', icon: 'heart', iconOutline: 'heart-outline', family: 'Ionicons', route: buildFavoritesRoute('cars'), requireAuth: true },
@@ -220,10 +188,9 @@ export function useCarsBottomBar() {
 
 export function useServicesBottomBar() {
   return useDepartmentBottomBar({
-    category: 'services',
     onPost: navigateToServiceForm,
     customTabs: [
-      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/services' },
+      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons' },
       { id: 'browse', label: 'الخدمات', icon: 'toolbox', iconOutline: 'toolbox-outline', family: 'MaterialCommunityIcons', route: '/services/browse' },
       { id: 'post', isPost: true },
       { id: 'favorites', label: 'مفضلتي', icon: 'heart', iconOutline: 'heart-outline', family: 'Ionicons', route: buildFavoritesRoute('services'), requireAuth: true },
@@ -234,10 +201,9 @@ export function useServicesBottomBar() {
 
 export function usePartsBottomBar() {
   return useDepartmentBottomBar({
-    category: 'parts',
     onPost: navigateToPartForm,
     customTabs: [
-      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/parts' },
+      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons' },
       { id: 'browse', label: 'قطع الغيار', icon: 'car-wrench', iconOutline: 'car-wrench', family: 'MaterialCommunityIcons', route: '/parts/browse' },
       { id: 'post', isPost: true },
       { id: 'favorites', label: 'مفضلتي', icon: 'heart', iconOutline: 'heart-outline', family: 'Ionicons', route: buildFavoritesRoute('parts'), requireAuth: true },
@@ -248,10 +214,9 @@ export function usePartsBottomBar() {
 
 export function useEquipmentBottomBar() {
   return useDepartmentBottomBar({
-    category: 'equipment',
     onPost: navigateToEquipmentForm,
     customTabs: [
-      { id: 'home', label: 'الرئيسية', icon: 'hammer-wrench', iconOutline: 'hammer-wrench', family: 'MaterialCommunityIcons', route: '/equipment' },
+      { id: 'home', label: 'الرئيسية', icon: 'hammer-wrench', iconOutline: 'hammer-wrench', family: 'MaterialCommunityIcons' },
       { id: 'browse', label: 'المعدات', icon: 'excavator', iconOutline: 'excavator', family: 'MaterialCommunityIcons', route: '/equipment/browse' },
       { id: 'post', isPost: true },
       { id: 'operators', label: 'المشغلين', icon: 'account-hard-hat', iconOutline: 'account-hard-hat-outline', family: 'MaterialCommunityIcons', route: '/equipment/operators/browse' },
@@ -262,10 +227,9 @@ export function useEquipmentBottomBar() {
 
 export function useBusesBottomBar() {
   return useDepartmentBottomBar({
-    category: 'buses',
     onPost: navigateToBusForm,
     customTabs: [
-      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons', route: '/buses' },
+      { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline', family: 'Ionicons' },
       { id: 'browse', label: 'الحافلات', icon: 'bus-side', iconOutline: 'bus-side', family: 'MaterialCommunityIcons', route: '/buses/browse' },
       { id: 'post', isPost: true },
       { id: 'favorites', label: 'مفضلتي', icon: 'heart', iconOutline: 'heart-outline', family: 'Ionicons', route: buildFavoritesRoute('buses'), requireAuth: true },
@@ -273,8 +237,3 @@ export function useBusesBottomBar() {
     ],
   });
 }
-
-
-
-
-

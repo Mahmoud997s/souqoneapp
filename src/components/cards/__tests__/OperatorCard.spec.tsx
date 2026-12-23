@@ -127,6 +127,11 @@ describe('OperatorCard', () => {
     expect(chips()).toHaveTextContent('مشغل معدات ثقيلة8 سنوات خبرةحفار')
   })
 
+  it('says a machine once when the profile holds it by its code and by its old name', async () => {
+    await show(item({ certifications: [], experienceYears: 0, isOnline: false, equipmentTypes: ['EXCAVATOR', 'حفار', 'CRANE'] }))
+    expect(chips()).toHaveTextContent('مشغل معدات ثقيلةحفاررافعة')
+  })
+
   it('marks only an operator who stopped taking work, first and for a screen reader too', async () => {
     const view = await show(item({ isAvailableForWork: false, isOnline: false }))
     expect(chips()).toHaveTextContent(/^غير متاح حالياً/)

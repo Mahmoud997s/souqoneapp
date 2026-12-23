@@ -1,1 +1,0 @@
-export { EquipmentHowItWorks } from '../EquipmentHowItWorks'

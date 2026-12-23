@@ -9,7 +9,7 @@ import {
   useWizardKeyboardScroll,
 } from '../components/wizard/WizardKeyboardScrollView';
 import { AppInput } from '../components/ui/AppInput';
-import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../components/ui/WizardStickyFooter';
+import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../constants/bottomBarTokens';
 
 const WIZARD_ENTRY_FILES = [
   'app/cars/new.tsx',

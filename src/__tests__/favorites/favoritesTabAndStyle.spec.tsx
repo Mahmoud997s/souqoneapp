@@ -14,7 +14,7 @@ import {
   usePartsBottomBar,
   useEquipmentBottomBar,
   useBusesBottomBar,
-} from '../../hooks/useDepartmentBottomBar'
+} from '../../components/navigation/useDepartmentBottomBar'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { Colors } from '../../constants/colors'
 

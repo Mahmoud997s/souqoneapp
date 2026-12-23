@@ -425,7 +425,7 @@ export default function NewPartListingScreen() {
                     if (targetId) {
                       router.replace(`/parts/${targetId}`)
                     } else {
-                      router.replace('/parts')
+                      router.replace('/parts/browse')
                     }
                   },
                   testID: 'publish-success-primary-btn',
@@ -441,7 +441,7 @@ export default function NewPartListingScreen() {
                     if (targetId) {
                       router.replace(`/parts/${targetId}`)
                     } else {
-                      router.replace('/parts')
+                      router.replace('/parts/browse')
                     }
                   },
                   testID: 'publish-success-primary-btn',
@@ -488,7 +488,7 @@ export default function NewPartListingScreen() {
             if (publishSuccess.isEdit) {
               router.back()
             } else {
-              router.replace('/parts')
+              router.replace('/parts/browse')
             }
             return true
           }}
