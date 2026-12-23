@@ -1,12 +1,10 @@
-/** The statuses that end a listing, in the words the card shows. A saved listing can reach one after it was saved. */
-const ENDED_LABELS = new Map([
-  ['SOLD', 'مباع'],
-  ['RENTED', 'مؤجر'],
-  ['ARCHIVED', 'مؤرشف'],
-  ['SUSPENDED', 'موقوف'],
-])
+import { LISTING_STATUS_LABELS } from '../../../constants/listingStatus'
 
-/** Why the listing is over, or null while it is not. */
+/** The statuses that end a listing. A saved listing can reach one after it was saved. */
+const ENDED_STATUSES = ['SOLD', 'RENTED', 'ARCHIVED', 'SUSPENDED'] as const
+
+/** Why the listing is over, in the words the card shows, or null while it is not. */
 export function endedStatusLabel(status: string | undefined): string | null {
-  return (status && ENDED_LABELS.get(status)) || null
+  const ended = ENDED_STATUSES.find((known) => known === status)
+  return ended ? LISTING_STATUS_LABELS[ended] : null
 }

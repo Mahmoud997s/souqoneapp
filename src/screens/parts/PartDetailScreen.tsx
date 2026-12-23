@@ -274,7 +274,6 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
           <ModerationHiddenBanner
             hiddenByModeration={moderationInfo.hiddenByModeration}
             moderationReason={moderationInfo.moderationReason}
-            variant="banner"
           />
         ) : null}
 

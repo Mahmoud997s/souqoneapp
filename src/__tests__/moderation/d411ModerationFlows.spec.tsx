@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReportListingRow } from '../../components/moderation/ReportListingRow'
 import { ModerationHiddenBanner } from '../../components/moderation/ModerationHiddenBanner'
 import { ChatBlockedBanner } from '../../components/chat/ChatBlockedBanner'
-import { OwnerCardActions } from '../../components/profile/my-listings/OwnerCardActions'
 import { normalizeAndMerge } from '../../utils/normalizeAndMerge'
 import { BLOCK_CONFIRM_MESSAGE_AR } from '../../utils/moderationErrors'
 import { moderationApi } from '../../api/moderation'
@@ -186,7 +185,6 @@ describe('D-411 Moderation UI Placements, Hidden Badges, Chat Blocked Banner & R
       <ModerationHiddenBanner
         hiddenByModeration={true}
         moderationReason="صور مخالفة للسياسة"
-        variant="banner"
       />
     )
     expect(hiddenView.getByTestId('moderation-hidden-banner')).toBeTruthy()
@@ -195,23 +193,10 @@ describe('D-411 Moderation UI Placements, Hidden Badges, Chat Blocked Banner & R
     await cleanup()
 
     const visibleView = await render(
-      <ModerationHiddenBanner hiddenByModeration={false} moderationReason="ignored" variant="banner" />
+      <ModerationHiddenBanner hiddenByModeration={false} moderationReason="ignored" />
     )
     expect(visibleView.queryByTestId('moderation-hidden-banner')).toBeNull()
     await cleanup()
-
-    const ownerCardView = await render(
-      <OwnerCardActions
-        isEditSupported={true}
-        hiddenByModeration={true}
-        moderationReason="محتوى مضلل"
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
-      />
-    )
-    expect(ownerCardView.getByTestId('moderation-hidden-badge')).toBeTruthy()
-    expect(ownerCardView.getByText('مخفي بواسطة الإدارة')).toBeTruthy()
-    expect(ownerCardView.getByText('السبب: محتوى مضلل')).toBeTruthy()
 
     const merged = normalizeAndMerge({
       cars: [

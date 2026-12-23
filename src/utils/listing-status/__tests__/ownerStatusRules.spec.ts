@@ -63,7 +63,7 @@ describe('owner status actions mirror the server rules (every section x deal typ
   it.each(cases)('$section $dealType $status: delete always, edit unless the server refuses edits', ({ section, dealType, status }) => {
     const ids = buildSectionOwnerActions(section, status, dealType).map((action) => action.id)
     expect(ids).toContain('delete')
-    const editRefused = section !== 'service' && (status === 'SOLD' || status === 'SUSPENDED')
+    const editRefused = status === 'SOLD' || status === 'SUSPENDED'
     expect(ids.includes('edit')).toBe(!editRefused)
   })
 })

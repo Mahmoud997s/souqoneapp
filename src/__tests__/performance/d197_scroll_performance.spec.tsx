@@ -5,6 +5,7 @@ import { configure, render, cleanup, act, fireEvent, waitFor } from '@testing-li
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../constants/listVirtualization'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
+import { cardHandlers } from '../helpers/myListings'
 import {
   ListingCardBase,
   computeInitialCardWidth,
@@ -119,10 +120,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
           hasNextPage={false}
           fetchNextPage={jest.fn()}
           onRefresh={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={60}
         />

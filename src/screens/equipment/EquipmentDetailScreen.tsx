@@ -309,7 +309,6 @@ export function EquipmentDetailScreen({ id }: EquipmentDetailScreenProps) {
           <ModerationHiddenBanner
             hiddenByModeration={moderationInfo.hiddenByModeration}
             moderationReason={moderationInfo.moderationReason}
-            variant="banner"
           />
         ) : null}
 

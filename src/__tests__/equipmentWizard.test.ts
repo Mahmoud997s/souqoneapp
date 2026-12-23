@@ -373,6 +373,14 @@ describe('Heavy Equipment Wizard (Add & Edit Tests)', () => {
       expect(state.formData.existingImages?.length).toBe(1)
     })
 
+    it('locks the deal type of rented equipment only', () => {
+      const { initEditMode } = useEquipmentWizardStore.getState()
+      initEditMode({ id: 'eq-1', dealType: 'RENTAL', status: 'RENTED' })
+      expect(useEquipmentWizardStore.getState().formData.isDealTypeLocked).toBe(true)
+      initEditMode({ id: 'eq-1', dealType: 'RENTAL', status: 'ACTIVE' })
+      expect(useEquipmentWizardStore.getState().formData.isDealTypeLocked).toBe(false)
+    })
+
     it('should fallback to governorateRef.id and wilayaRef.id when numeric IDs are null/missing', () => {
       const legacyListing = {
         id: 'cmogga1ff003qraj0ffjgw9xc',

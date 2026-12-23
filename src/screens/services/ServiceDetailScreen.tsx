@@ -353,7 +353,6 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
           <ModerationHiddenBanner
             hiddenByModeration={moderationInfo.hiddenByModeration}
             moderationReason={moderationInfo.moderationReason}
-            variant="banner"
           />
         ) : null}
 

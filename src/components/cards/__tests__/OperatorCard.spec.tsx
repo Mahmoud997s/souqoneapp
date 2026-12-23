@@ -208,14 +208,10 @@ describe('OperatorCard', () => {
     expect(contactApi.getContact).not.toHaveBeenCalled()
   })
 
-  it.each([
-    ['the viewer’s own card', 'owner-1', undefined],
-    ['my listings', 'viewer-1', <Text key="edit">تعديل</Text>],
-  ])('has no heart and no contact buttons on %s', async (_case, viewer, ownerActions) => {
-    signInAs(viewer)
-    await show(item(), { ownerActions })
+  it('has no heart and no contact buttons on the viewer’s own card', async () => {
+    signInAs('owner-1')
+    await show(item())
     expect(screen.getAllByRole('button')).toHaveLength(1)
-    expect(screen.queryByText('تعديل') !== null).toBe(ownerActions !== undefined)
   })
 
   it('stays as it is when its list draws again with the same operator', async () => {

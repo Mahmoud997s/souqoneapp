@@ -1,6 +1,7 @@
 import type { CarListingStatusAction, OwnerAction, OwnerActionId } from '../../types/ownerActions.types'
 import type { ListingStatus } from './listingStatus'
 import type { DealType } from '../../constants/options/dealType'
+import { OPERATOR_DELETION_REQUEST_CONFIRM, operatorAvailabilityLabel } from '../../constants/operators'
 
 export type { OwnerAction, OwnerActionId, ListingStatus }
 
@@ -117,15 +118,16 @@ const DELETE_ACTION: OwnerAction = {
   confirmLabel: 'حذف',
 }
 
+/** The server refuses an edit to a SOLD or SUSPENDED listing in every section. */
+function editUnlessClosed(status: ListingStatus): OwnerAction[] {
+  return status === 'SOLD' || status === 'SUSPENDED' ? [] : [{ ...EDIT_ACTION }]
+}
+
 export function buildCarOwnerActions(
   status: ListingStatus,
   dealType: DealType
 ): OwnerAction[] {
-  const actions: OwnerAction[] = []
-
-  if (status !== 'SOLD' && status !== 'SUSPENDED') {
-    actions.push({ ...EDIT_ACTION })
-  }
+  const actions = editUnlessClosed(status)
 
   if (status === 'ACTIVE') {
     if (dealType === 'RENTAL') {
@@ -151,11 +153,7 @@ export function buildBusOwnerActions(
   status: ListingStatus,
   dealType: DealType
 ): OwnerAction[] {
-  const actions: OwnerAction[] = []
-
-  if (status !== 'SOLD' && status !== 'SUSPENDED') {
-    actions.push({ ...EDIT_ACTION })
-  }
+  const actions = editUnlessClosed(status)
 
   if (status === 'ACTIVE') {
     if (dealType === 'RENTAL') {
@@ -201,11 +199,7 @@ export function buildEquipmentOwnerActions(
   status: ListingStatus,
   dealType?: DealType
 ): OwnerAction[] {
-  const actions: OwnerAction[] = []
-
-  if (status !== 'SOLD' && status !== 'SUSPENDED') {
-    actions.push({ ...EDIT_ACTION })
-  }
+  const actions = editUnlessClosed(status)
 
   if (status === 'ACTIVE') {
     if (dealType === 'RENTAL') {
@@ -254,16 +248,12 @@ export function buildEquipmentOwnerActions(
   return actions
 }
 
-/** Parts deal types are SALE and WANTED; SOLD is final and the server refuses edits to SOLD or SUSPENDED parts. */
+/** Parts deal types are SALE and WANTED, and SOLD is final. */
 export function buildPartOwnerActions(
   status: ListingStatus,
   dealType?: DealType
 ): OwnerAction[] {
-  const actions: OwnerAction[] = []
-
-  if (status !== 'SOLD' && status !== 'SUSPENDED') {
-    actions.push({ ...EDIT_ACTION })
-  }
+  const actions = editUnlessClosed(status)
 
   if (status === 'ACTIVE') {
     if (dealType === 'WANTED') {
@@ -285,7 +275,7 @@ export function buildPartOwnerActions(
 
 /** Services have no deal type: the owner archives an active service and republishes an archived one. */
 export function buildServiceOwnerActions(status: ListingStatus): OwnerAction[] {
-  const actions: OwnerAction[] = [{ ...EDIT_ACTION }]
+  const actions = editUnlessClosed(status)
 
   if (status === 'ACTIVE') {
     actions.push({ ...ARCHIVE_ACTION })
@@ -299,5 +289,64 @@ export function buildServiceOwnerActions(status: ListingStatus): OwnerAction[] {
 
   actions.push({ ...DELETE_ACTION })
 
+  return actions
+}
+
+/** How long after asking the owner can take a deletion request back: the server refuses it later. */
+const DELETION_CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000
+
+const REQUEST_DELETION_ACTION: OwnerAction = {
+  id: 'delete',
+  label: 'طلب حذف',
+  tone: 'danger',
+  icon: 'trash-outline',
+  requiresConfirm: true,
+  confirmTitle: OPERATOR_DELETION_REQUEST_CONFIRM.title,
+  confirmMessage: OPERATOR_DELETION_REQUEST_CONFIRM.message,
+  confirmLabel: OPERATOR_DELETION_REQUEST_CONFIRM.confirmLabel,
+}
+
+const CANCEL_DELETION_ACTION: OwnerAction = {
+  id: 'cancelDeletion',
+  label: 'إلغاء طلب الحذف',
+  tone: 'primary',
+  icon: 'arrow-undo-outline',
+  requiresConfirm: true,
+  confirmTitle: 'إلغاء طلب الحذف',
+  confirmMessage: 'هل تريد إلغاء طلب الحذف وإبقاء إعلان المشغل نشطاً في التطبيق؟',
+  confirmLabel: 'إلغاء طلب الحذف',
+  cancelLabel: 'تراجع',
+}
+
+function toggleAvailabilityAction(isAvailableForWork: boolean): OwnerAction {
+  return {
+    id: 'toggleAvailability',
+    // Named after the status it moves to.
+    label: operatorAvailabilityLabel(!isAvailableForWork),
+    tone: 'neutral',
+    icon: isAvailableForWork ? 'pause-circle-outline' : 'checkmark-circle-outline',
+    requiresConfirm: false,
+  }
+}
+
+export interface OperatorOwnerFacts {
+  /** Undefined when the row does not say. */
+  isAvailableForWork: boolean | undefined
+  /** When the owner asked the admins to delete the listing, while they have not answered. */
+  deletionRequestedAt: string | undefined
+}
+
+/**
+ * An operator is not deleted by the owner: the owner asks the admins, and can take the request
+ * back for a day. After that the listing only waits for them.
+ */
+export function buildOperatorOwnerActions({ isAvailableForWork, deletionRequestedAt }: OperatorOwnerFacts): OwnerAction[] {
+  const actions: OwnerAction[] = [{ ...EDIT_ACTION }]
+  if (isAvailableForWork !== undefined) actions.push(toggleAvailabilityAction(isAvailableForWork))
+  if (deletionRequestedAt === undefined) {
+    actions.push({ ...REQUEST_DELETION_ACTION })
+  } else if (Date.now() - Date.parse(deletionRequestedAt) <= DELETION_CANCEL_WINDOW_MS) {
+    actions.push({ ...CANCEL_DELETION_ACTION })
+  }
   return actions
 }

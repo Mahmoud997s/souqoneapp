@@ -1,5 +1,6 @@
 import React from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { Colors } from '../../constants/colors'
 import { useAuthStore } from '../../store/authStore'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
@@ -8,29 +9,32 @@ import { useCardPressFeedback } from '../ui/cardPressFeedback'
 import { getOperatorCardModel } from './model/operatorCardModel'
 import { operatorCardLayout } from './operatorCardLayout'
 import { CardFavoriteButton } from './parts/CardFavoriteButton'
+import { CardText } from './parts/CardText'
 import { DRAWN_ONLY } from './parts/drawnOnly'
 import { OperatorChips } from './parts/OperatorChips'
 import { OperatorContactRow } from './parts/OperatorContactRow'
 import { OperatorTopRow } from './parts/OperatorTopRow'
+import { OwnerCardFooter, OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
+import { OwnerStatusDot } from './parts/OwnerStatusMark'
 
 export interface OperatorCardProps {
   item: UnifiedCardItem
   /** Keep it the same function between draws, or the card is drawn again with its list. */
   onPress: () => void
-  /** My listings: what the owner can do, in place of the heart and the contact buttons. */
-  ownerActions?: React.ReactNode
+  /** My listings: whether they take work and the owner's buttons, in place of the heart and the contact buttons. */
+  owner?: CardOwner
 }
 
 /**
  * The operator's card everywhere in the app (his drawing, Dec 22). It is pressed like ListingCard:
  * one button lies under everything, and the heart and the contact buttons are buttons of their own.
  */
-export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ownerActions }: OperatorCardProps) {
+export const OperatorCard = React.memo(function OperatorCard({ item, onPress, owner }: OperatorCardProps) {
   const viewerId = useAuthStore((s) => s.user?.id)
   const pressFeedback = useCardPressFeedback()
   const model = getOperatorCardModel(item)
   // The server refuses a heart or a call from the ad's own owner.
-  const isForOthers = !ownerActions && !isOwnListing(item, viewerId)
+  const isForOthers = !owner && !isOwnListing(item, viewerId)
 
   return (
     <View testID="operator-card" style={operatorCardLayout.card}>
@@ -41,7 +45,7 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
           title: model.name,
           priceLabel: model.priceLabel,
           place: model.place,
-          status: model.unavailableLabel,
+          status: owner ? owner.state.status.label : model.unavailableLabel,
         })}
         onPress={onPress}
         {...pressFeedback}
@@ -52,7 +56,7 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
         <OperatorChips
           chips={model.chips}
           isOnline={item.isOnline === true}
-          unavailableLabel={model.unavailableLabel}
+          unavailableLabel={owner ? null : model.unavailableLabel}
         />
       </View>
       {isForOthers && (
@@ -67,13 +71,34 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
           />
         </>
       )}
-      {ownerActions && <View style={s.ownerActions}>{ownerActions}</View>}
+      {owner && (
+        <>
+          {owner.state.hiddenReason && <OwnerHiddenReason reason={owner.state.hiddenReason} size="large" />}
+          <View style={operatorCardLayout.lastRow} pointerEvents="box-none">
+            <OwnerCardFooter owner={owner} title={model.name} size="large">
+              <View style={s.status}>
+                <OwnerStatusDot tone={owner.state.status.tone} />
+                <CardText testID="owner-status" style={s.statusWords}>{owner.state.status.label}</CardText>
+              </View>
+            </OwnerCardFooter>
+          </View>
+        </>
+      )}
     </View>
   )
 })
 
 const s = StyleSheet.create({
-  ownerActions: {
-    marginTop: 10,
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statusWords: {
+    flexShrink: 1,
+    fontFamily: 'Almarai_700Bold',
+    fontSize: 12,
+    lineHeight: 19,
+    color: Colors.cardBody,
   },
 })

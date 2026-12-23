@@ -49,6 +49,7 @@ describe('D-366 GlassActionSheet multi-option menu', () => {
 
     toastService.showActionSheet({
       title: 'خيارات الرسالة',
+      subtitle: 'الحالة: نشط',
       options: [
         { text: 'نسخ النص', onPress: onCopy },
         { text: 'حذف الرسالة', style: 'destructive', onPress: onDelete },
@@ -58,6 +59,7 @@ describe('D-366 GlassActionSheet multi-option menu', () => {
     await render(<GlassActionSheetHost />)
 
     expect(screen.getByText('خيارات الرسالة')).toBeTruthy()
+    expect(screen.getByText('الحالة: نشط')).toBeTruthy()
     expect(screen.getByText('نسخ النص')).toBeTruthy()
     expect(screen.getByText('حذف الرسالة')).toBeTruthy()
     expect(screen.getByTestId('glass-action-sheet-cancel-btn')).toBeTruthy()

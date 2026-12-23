@@ -10,6 +10,7 @@ export type OwnerActionId =
   | 'restore'
   | 'submit'
   | 'toggleAvailability' // operators: the owner's "available for work" switch
+  | 'cancelDeletion' // operators: takes the deletion request back
 
 export interface OwnerAction {
   id: OwnerActionId
@@ -20,6 +21,8 @@ export interface OwnerAction {
   confirmTitle?: string
   confirmMessage?: string
   confirmLabel?: string
+  /** Says no to the confirmation; 'إلغاء' unless the action itself is a cancel. */
+  cancelLabel?: string
 }
 
 export type OwnerBusyAction = OwnerActionId | 'manageStatus' | null

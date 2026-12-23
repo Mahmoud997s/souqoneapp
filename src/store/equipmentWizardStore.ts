@@ -160,6 +160,7 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
           formData: {
             editMode: true,
             editListingId: listing.id,
+            isDealTypeLocked: listing.status === 'RENTED',
 
             title: listing.title || '',
             description: listing.description || '',

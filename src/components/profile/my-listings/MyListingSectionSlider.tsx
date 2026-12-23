@@ -1,58 +1,40 @@
-import React from 'react'
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Dimensions,
-} from 'react-native'
+import React, { useCallback } from 'react'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
-import { Spacing } from '../../../constants/spacing'
+import type { ListingSectionConfig } from '../../../constants/myListingsSections'
 import { Radius } from '../../../constants/radius'
-import { MyListingItem, MyListingEntityType } from '../../../types/my-listings.types'
-import { ListingSectionConfig } from '../../../constants/myListingsSections'
+import { Spacing } from '../../../constants/spacing'
+import type { MyListingCardHandlers, MyListingItem } from '../../../types/my-listings.types'
+import { myListingKey } from '../../../utils/myListingKey'
+import { LARGE_CARD_GAP } from '../../cards/largeCardLayout'
+import { HorizontalCardRow } from '../../ui/HorizontalCardRow'
 import { MyListingOwnerCard } from './MyListingOwnerCard'
-import { type OwnerCardBusyAction } from './OwnerCardActions'
-import {
-  getPeekSliderConfig,
-  getMyListingsOwnerPeekHeight,
-} from '../../../constants/peekCarousel'
-import { HorizontalScrollCard } from '../../ui/HorizontalScrollCard'
-import { SkeletonCard } from '../../ui/SkeletonCard'
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window')
-const PEEK_CONFIG = getPeekSliderConfig(SCREEN_WIDTH)
-const SKELETON_CARD_HEIGHT = getMyListingsOwnerPeekHeight()
-
-export interface MyListingSectionSliderProps {
+interface MyListingSectionSliderProps {
   config: ListingSectionConfig
   items: MyListingItem[]
-  isLoading?: boolean
   onSelectCategory: (categoryId: string) => void
-  onView: (item: MyListingItem) => void
-  onEdit: (item: MyListingItem) => void
-  onDelete: (item: MyListingItem) => void
-  onStatusChange?: (item: MyListingItem) => void
-  onCancelDeletionRequest?: (item: MyListingItem) => void
-  getBusyAction?: (item: MyListingItem) => OwnerCardBusyAction
-  isEditSupported: (entityType: MyListingEntityType) => boolean
+  cards: MyListingCardHandlers
 }
 
-export function MyListingSectionSlider({
-  config,
-  items,
-  isLoading = false,
-  onSelectCategory,
-  onView,
-  onEdit,
-  onDelete,
-  onStatusChange,
-  onCancelDeletionRequest,
-  getBusyAction,
-  isEditSupported,
-}: MyListingSectionSliderProps) {
-  if (!isLoading && (!items || items.length === 0)) return null
+/** One section of "الكل": a row of listings that swipes, or the owner's operators under each other. */
+export function MyListingSectionSlider({ config, items, onSelectCategory, cards }: MyListingSectionSliderProps) {
+  const { onOpen, onEdit, onMenu, isBusy } = cards
+  const renderCard = useCallback(
+    (item: MyListingItem) => (
+      <MyListingOwnerCard
+        key={myListingKey(item)}
+        item={item}
+        size="row"
+        isBusy={isBusy(item)}
+        onOpen={onOpen}
+        onEdit={onEdit}
+        onMenu={onMenu}
+      />
+    ),
+    [onOpen, onEdit, onMenu, isBusy],
+  )
 
   return (
     <View style={s.section} testID="my-listing-section-slider">
@@ -63,10 +45,10 @@ export function MyListingSectionSlider({
             <MaterialCommunityIcons name={config.icon} size={16} color={Colors.primary} />
           </View>
           <Text style={s.sectionTitle}>{config.title}</Text>
-          
+
           {/* Count Badge */}
           <View style={s.countBadge}>
-            <Text style={s.countText}>{items?.length || 0}</Text>
+            <Text style={s.countText}>{items.length}</Text>
           </View>
         </View>
 
@@ -82,60 +64,10 @@ export function MyListingSectionSlider({
         </TouchableOpacity>
       </View>
 
-      {/* ── Horizontal List ── */}
-      {isLoading ? (
-        <HorizontalScrollCard
-          key="loading-skeleton"
-          data={[1, 2, 3]}
-          trackPendingIndex
-          cardWidth={PEEK_CONFIG.cardWidth}
-          gap={PEEK_CONFIG.gap}
-          paddingEnd={PEEK_CONFIG.paddingEnd}
-          paging={PEEK_CONFIG.paging}
-          depthEffect={PEEK_CONFIG.depthEffect}
-          keyExtractor={(item) => String(item)}
-          renderItem={() => (
-            <SkeletonCard
-              fullWidth={PEEK_CONFIG.fullWidth}
-              imageHeight={PEEK_CONFIG.imageHeight}
-              compactBody={PEEK_CONFIG.compactBody}
-              style={{ width: PEEK_CONFIG.cardWidth, minHeight: SKELETON_CARD_HEIGHT }}
-            />
-          )}
-        />
+      {config.entityType === 'operator' ? (
+        <View style={s.operators}>{items.map(renderCard)}</View>
       ) : (
-        <HorizontalScrollCard
-          key="loaded-cards"
-          data={items}
-          trackPendingIndex
-          cardWidth={PEEK_CONFIG.cardWidth}
-          gap={PEEK_CONFIG.gap}
-          paddingEnd={PEEK_CONFIG.paddingEnd}
-          paging={PEEK_CONFIG.paging}
-          showDots={items.length > 1 && PEEK_CONFIG.showDots}
-          depthEffect={PEEK_CONFIG.depthEffect}
-          keyExtractor={(item) => `${item.entityType}-${item.id}`}
-          onSeeAll={items.length > 1 ? () => onSelectCategory(config.categoryId) : undefined}
-          seeAllTitle="عرض الكل"
-          seeAllSubtitle={`جميع إعلانات ${config.title}`}
-          renderItem={({ item }) => (
-            <View style={{ width: PEEK_CONFIG.cardWidth }}>
-              <MyListingOwnerCard
-                item={item}
-                onView={onView}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onStatusChange={onStatusChange}
-                onCancelDeletionRequest={onCancelDeletionRequest}
-                busyAction={getBusyAction ? getBusyAction(item) : null}
-                isEditSupported={isEditSupported(item.entityType)}
-                fullWidth={PEEK_CONFIG.fullWidth}
-                imageHeight={PEEK_CONFIG.imageHeight}
-                compactBody={PEEK_CONFIG.compactBody}
-              />
-            </View>
-          )}
-        />
+        <HorizontalCardRow data={items} keyOf={myListingKey} renderCard={renderCard} />
       )}
     </View>
   )
@@ -144,6 +76,10 @@ export function MyListingSectionSlider({
 const s = StyleSheet.create({
   section: {
     marginBottom: Spacing.space5,
+  },
+  operators: {
+    paddingHorizontal: Spacing.space4,
+    gap: LARGE_CARD_GAP,
   },
   sectionHeader: {
     flexDirection: 'row',

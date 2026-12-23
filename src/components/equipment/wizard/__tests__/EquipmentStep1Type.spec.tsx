@@ -45,6 +45,19 @@ describe('EquipmentStep1Type (D-352 inline select field adoption)', () => {
     expect(getByText('رافعة / كرين')).toBeTruthy()
   })
 
+  it('keeps the deal type of rented equipment, and says why', async () => {
+    const { getByTestId, getByText, queryByTestId } = await render(
+      <EquipmentStep1Type
+        formData={{ ...BASE_FORM, dealType: 'RENTAL', isDealTypeLocked: true }}
+        errors={{}}
+        onUpdateField={jest.fn()}
+      />
+    )
+    await fireEvent.press(getByTestId('equipment-listing-type-select'))
+    expect(queryByTestId('listing-type-SALE')).toBeNull()
+    expect(getByText('الإعلان مؤجر الآن. أعد إتاحته للإيجار أولاً لتغيير نوعه')).toBeTruthy()
+  })
+
   it('expands dealType inline and updates dealType without modal', async () => {
     const onUpdateField = jest.fn()
     const { getByTestId } = await render(

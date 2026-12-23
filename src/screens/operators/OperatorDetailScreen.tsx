@@ -35,6 +35,8 @@ import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useGlassSupport } from '../../components/navigation/glassSupport'
 import { DetailTopBar } from '../../components/listing-detail/DetailTopBar'
 import { translateOperatorOwnerError } from '../../utils/listing-detail/operatorOwnerErrors'
+import { confirmOwnerAction } from '../../utils/listing-status/confirmOwnerAction'
+import { operatorActionDoneTitle } from '../../utils/listing-status/operatorOwnerCommands'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import {
@@ -127,48 +129,28 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
     return { mode: 'noWhatsapp' }
   }, [vm])
 
-  const handleOwnerAction = async (actionId: OwnerActionId) => {
+  const runOwnerAction = async (actionId: OwnerActionId) => {
+    try {
+      await ownerActions.run(actionId)
+      const title = operatorActionDoneTitle(actionId)
+      if (title) toastService.show({ kind: 'success', title })
+    } catch (err) {
+      toastService.show({ kind: 'error', title: translateOperatorOwnerError(err) })
+    }
+  }
+
+  const handleOwnerAction = (actionId: OwnerActionId) => {
     if (actionId === 'edit') {
       if (!assertOwnerHasPhoneForEdit()) return
       router.push(editRoute('OPERATOR_LISTING', id))
       return
     }
-
-    const actionDef = ownerActions.actions.find((a) => a.id === actionId)
-    if (actionDef?.requiresConfirm) {
-      toastService.confirm({
-        title: actionDef.confirmTitle ?? 'تأكيد الإجراء',
-        message: actionDef.confirmMessage ?? 'هل أنت متأكد من تنفيذ هذا الإجراء؟',
-        intent: actionDef.tone === 'danger' ? 'danger' : 'primary',
-        confirmLabel: actionDef.confirmLabel ?? 'تأكيد',
-        cancelLabel: 'إلغاء',
-        onConfirm: async () => {
-          try {
-            await ownerActions.run(actionId)
-            toastService.show({
-              kind: 'success',
-              title: actionId === 'delete' ? 'تم إرسال طلب الحذف' : 'تم إلغاء طلب الحذف',
-            })
-          } catch (err) {
-            const msg = translateOperatorOwnerError(err)
-            toastService.show({ kind: 'error', title: msg })
-          }
-        },
-      })
-      return
-    }
-
-    try {
-      await ownerActions.run(actionId)
-    } catch (err) {
-      const msg = translateOperatorOwnerError(err)
-      toastService.show({ kind: 'error', title: msg })
-    }
+    const action = ownerActions.actions.find((a) => a.id === actionId)
+    if (action) confirmOwnerAction(action, () => runOwnerAction(actionId))
   }
 
-  const handleCancelPendingDeletion = () => {
-    handleOwnerAction('restore')
-  }
+  // The server takes the request back for a day only, so later there is nothing to press.
+  const canCancelDeletion = ownerActions.actions.some((a) => a.id === 'cancelDeletion')
 
   const handleOpenReviewsList = () => {
     if (!vm) return
@@ -277,7 +259,6 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
           <ModerationHiddenBanner
             hiddenByModeration={moderationInfo.hiddenByModeration}
             moderationReason={moderationInfo.moderationReason}
-            variant="banner"
           />
         ) : null}
 
@@ -285,8 +266,8 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
         {isOwner && vm.pendingDeletion && (
           <OperatorPendingDeletionBanner
             pendingDeletion={vm.pendingDeletion}
-            onCancel={handleCancelPendingDeletion}
-            busyAction={ownerActions.busyAction === 'restore' ? 'cancelDeletion' : null}
+            onCancel={canCancelDeletion ? () => handleOwnerAction('cancelDeletion') : undefined}
+            busyAction={ownerActions.busyAction === 'cancelDeletion' ? 'cancelDeletion' : null}
           />
         )}
 

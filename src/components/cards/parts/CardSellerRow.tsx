@@ -7,7 +7,6 @@ import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { CardAvatar } from '../../ui/CardAvatar'
 import { CardQuickChatButton } from '../../ui/CardQuickChatButton'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
-import { SELLER_ROW_HEIGHT } from '../largeCardLayout'
 import type { ListingCardModel } from '../model/cardModel'
 import { CardPlaceRow } from './CardPlaceRow'
 import { CardText } from './CardText'
@@ -66,7 +65,6 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: SELLER_ROW_HEIGHT,
   },
   seller: {
     flex: 1,
