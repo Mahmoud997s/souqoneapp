@@ -4,8 +4,6 @@ on:
   pull_request:
     branches:
       - master
-      # The new home is built on this branch; the line goes with the PR that merges it to master.
-      - feat/new-home
   push:
     branches:
       - master
