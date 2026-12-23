@@ -12,7 +12,7 @@ export interface PersonalizationState {
 /**
  * The privacy switch and the clear button, for an account or a guest
  * phone (the server keys a guest by the device id). Called only from the
- * settings section, which shows only while the new home is on. Every call
+ * settings section. Every call
  * skips the global error toast: the section shows its own.
  */
 export const personalizationApi = {

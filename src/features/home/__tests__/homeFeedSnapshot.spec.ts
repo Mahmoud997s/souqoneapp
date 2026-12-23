@@ -23,6 +23,7 @@ describe('home page-one copy (P11)', () => {
     expect(parseHomeFeedSnapshot(raw(one, NOW + 3_600_000), 'all', NOW)).toBeNull()
     expect(parseHomeFeedSnapshot(raw(page([])), 'all', NOW)).toBeNull()
     expect(parseHomeFeedSnapshot(raw({ ...one, items: 'x' }), 'all', NOW)).toBeNull()
+    expect(parseHomeFeedSnapshot(raw({ ...one, contractVersion: 1 }), 'all', NOW)).toBeNull()
     expect(parseHomeFeedSnapshot('{', 'all', NOW)).toBeNull()
     expect(parseHomeFeedSnapshot(null, 'all', NOW)).toBeNull()
   })

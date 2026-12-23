@@ -4,19 +4,21 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
-import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
+import { restoreNavAtTop, showNav, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
 import { useHeaderSettle } from '../../../components/navigation/useHeaderSettle'
 import { Colors } from '../../../constants/colors'
 import { whiteBarSpace } from '../../../constants/whiteBar'
 import { CardMotionListProvider } from '../../../components/ui/motion/CardMotionList'
 import { useAuthStore } from '../../../store/authStore'
-import type { HomeFeedLocation, HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
+import type { HomeFeedLocation, HomeFeedSection } from '../api/homeFeedTypes'
+import type { HomePlace } from '../hooks/homeFirstPage'
 import { useHomeFeed } from '../hooks/useHomeFeed'
+import { useHomeModules } from '../hooks/useHomeModules'
 import { useIsOnline } from '../hooks/useIsOnline'
 import { useNewAdsCount } from '../hooks/useNewAdsCount'
 import { useSlowLoad } from '../hooks/useSlowLoad'
 import { useHomeRemovedStore } from '../../../store/homeRemovedStore'
-import { getHomeRowKey, getHomeRowType, type HomeRow } from '../utils/buildHomeRows'
+import { getHomeRowKey, getHomeRowType, placeModuleRows, type HomeRow } from '../utils/buildHomeRows'
 import { HomeFeedFooter, HomeFeedLoadingBox, HomeFeedRetryBox } from './HomeFeedFooter'
 import { HomeFeedSkeleton } from './HomeFeedSkeleton'
 import { HomeFeedEmptyState, HomeFeedErrorState, HomeNewAdsPill, HomeOfflineBar } from './HomeFeedStates'
@@ -26,7 +28,7 @@ import { createEnterTracker } from '../motion/homeEnterTracker'
 import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
 import { trackFeedEvent } from '../events/feedEventsQueue'
 import { createHomeImpressionTracker, feedPositions } from '../events/homeImpressions'
-import { HomeImpressionsContext, type HomeImpressionsValue } from '../events/useSliderImpressions'
+import { HomeImpressionsContext } from '../events/useSliderImpressions'
 import { useSettledFeedImpressions } from '../events/settledFeedImpressions'
 import { prefetchRowPhotos } from '../utils/prefetchRowPhotos'
 
@@ -71,13 +73,10 @@ export interface HomeFeedListHandle {
 
 export interface HomeFeedListProps {
   section: HomeFeedSection
-  /** The server flag. Every call below waits for it (privacy: nothing goes out from the old home). */
-  flagOn: boolean
-  /** The server has not answered yet: show the first-open loading shape meanwhile. */
-  waitingForFlag?: boolean
+  /** Where the home is for; no listing is asked for until it is known. */
+  place: HomePlace
   /** The home is the screen in front (new-listings checks run only then). */
   focused: boolean
-  location?: HomeFeedLocationParams
   onAddListing: () => void
   onSignIn: () => void
   /** Content at the top of the list (the category grid), kept inside the one list. */
@@ -92,7 +91,7 @@ export interface HomeFeedListProps {
   settleHeader?: boolean
   /**
    * Where a section opened for the first time starts, given the scroll of the
-   * one being left (the smart home keeps its header closed when it was closed).
+   * one being left (the home keeps its header closed when it was closed).
    */
   firstOffsetFor?: (leavingY: number) => number
   /**
@@ -137,8 +136,9 @@ function renderRow({ item }: { item: HomeRow }) {
 }
 
 /**
- * The smart home list (plan 6.1, 6.3): one FlashList, one row type each, and
- * every state of the home in one place.
+ * The home's list (plan 6.1, 6.3): one FlashList, one row type each, and
+ * every state of the home in one place. The modules stand above the feed and
+ * stay there while a tab of it loads, fails or is empty.
  *
  * 1 first open: skeleton · 2 pull to refresh · 3 load more · 4 first-open
  * error · 5 inline load-more error · 6 offline bar over the loaded cards and
@@ -148,7 +148,7 @@ function renderRow({ item }: { item: HomeRow }) {
  * keeps its scroll · 14 home tab tap: top and refresh.
  */
 export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(function HomeFeedList(
-  { section, flagOn, waitingForFlag = false, focused, location, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor, onServerLocation },
+  { section, place, focused, onAddListing, onSignIn, ListTopComponent, scrollY: scrollYProp, topInset = 0, headerBottom, settleHeader = false, firstOffsetFor, onServerLocation },
   ref,
 ) {
   const ownScrollY = useSharedValue(0)
@@ -160,8 +160,10 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const removedKeys = useHomeRemovedStore((s) => s.keys)
   const isOnline = useIsOnline()
 
-  const feed = useHomeFeed({ section, location, enabled: flagOn, removedKeys })
-  const newAds = useNewAdsCount({ section, since: feed.since, enabled: flagOn && focused && isOnline })
+  const feed = useHomeFeed({ section, place, removedKeys })
+  const ownRow = feed.rows[0]?.type === 'own' ? feed.rows[0] : null
+  const modules = useHomeModules({ place, removedKeys, ownKey: ownRow?.item.key })
+  const newAds = useNewAdsCount({ section, since: feed.since, enabled: focused && isOnline })
   const slow = useSlowLoad(feed.isInitialLoading)
 
   // D15: the header names the place the server ranked by; told only when it changes.
@@ -176,10 +178,18 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
     listRef.current?.scrollToOffset({ offset: 0, animated })
   }, [])
 
+  // The modules come with "all", which is already the open tab's page or is asked for beside it.
+  const { refresh: refreshFeed } = feed
+  const { refresh: refreshModules } = modules
+  const refresh = useCallback(() => {
+    void refreshFeed()
+    if (section !== 'all') void refreshModules()
+  }, [section, refreshFeed, refreshModules])
+
   const scrollToTopAndRefresh = useCallback(() => {
     scrollToTop()
-    void feed.refresh()
-  }, [scrollToTop, feed])
+    refresh()
+  }, [scrollToTop, refresh])
 
   useImperativeHandle(ref, () => ({ scrollToTopAndRefresh }), [scrollToTopAndRefresh])
 
@@ -203,6 +213,11 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section, hasRows])
 
+  // Another tab, or a new page one in this one, starts with the bottom bar on screen.
+  useEffect(() => {
+    if (nav) showNav(nav)
+  }, [nav, section, feed.since, hasRows])
+
   // 3: load more at 60%, asked once per content height (the hook also guards it).
   const loadMoreRef = useRef(feed.loadMore)
   loadMoreRef.current = feed.loadMore
@@ -217,15 +232,14 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const askedAtGap = useSharedValue(-1)
 
   // The end row is drawn by the footer, so the list shows card rows only.
-  const data = useMemo(
-    () => (feed.rows[feed.rows.length - 1]?.type === 'end' ? feed.rows.slice(0, -1) : feed.rows),
-    [feed.rows],
-  )
+  const data = useMemo(() => {
+    const feedRows = feed.rows[feed.rows.length - 1]?.type === 'end' ? feed.rows.slice(0, -1) : feed.rows
+    return placeModuleRows(feedRows, modules.rows)
+  }, [feed.rows, modules.rows])
   // Photos of each new page start loading as soon as the page arrives (see prefetchRowPhotos).
   useEffect(() => prefetchRowPhotos(data), [data])
 
-  // Plan 6.4: impressions, once per card per feed session. Events only leave the
-  // device while the flag is on (the queue is off otherwise).
+  // Plan 6.4: impressions, once per card per feed session.
   const [impressions] = useState(() => createHomeImpressionTracker(trackFeedEvent))
   useEffect(() => impressions.setSession(feed.sessionId), [impressions, feed.sessionId])
   const positions = useMemo(() => feedPositions(data, feed.droppedItems), [data, feed.droppedItems])
@@ -243,7 +257,6 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
     const id = requestAnimationFrame(measureGap)
     return () => cancelAnimationFrame(id)
   }, [measureGap, data])
-  const impressionsValue = useMemo<HomeImpressionsValue>(() => ({ tracker: impressions, positions }), [impressions, positions])
   const positionsRef = useRef(positions)
   positionsRef.current = positions
   const reportVisibleRows = useCallback(
@@ -301,7 +314,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const wasOnline = useRef(isOnline)
   useEffect(() => {
     if (isOnline && !wasOnline.current) {
-      if (feed.isInitialError || feed.isSnapshot) feed.retry()
+      if (feed.isInitialError || feed.isPicture) feed.retry()
       else if (feed.isMoreError) feed.retryMore()
       else if (feed.isPreviousError) feed.loadPrevious()
     }
@@ -334,16 +347,16 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
 
   const guestLimited = !isLoggedIn && feed.errorKind === 'rate_limited'
 
-  let emptyComponent: React.ReactElement | null = null
-  if (feed.isInitialLoading || (!flagOn && waitingForFlag)) {
-    emptyComponent = (
+  /** What stands where the feed's rows would, while there are none. */
+  let noRows: React.ReactElement | null = null
+  if (feed.isInitialLoading) {
+    noRows = (
       <Animated.View entering={FadeIn.duration(SKELETON_FADE_MS)}>
         <HomeFeedSkeleton slow={slow} />
       </Animated.View>
     )
-  }
-  else if (feed.isInitialError) emptyComponent = <HomeFeedErrorState kind={feed.errorKind ?? 'server'} onRetry={feed.retry} />
-  else if (feed.isEmpty) emptyComponent = <HomeFeedEmptyState section={section} onAddListing={onAddListing} />
+  } else if (feed.isInitialError) noRows = <HomeFeedErrorState kind={feed.errorKind ?? 'server'} onRetry={feed.retry} />
+  else if (feed.isEmpty) noRows = <HomeFeedEmptyState section={section} onAddListing={onAddListing} />
 
   const showOfflineBar = !isOnline && hasRows
   // Kept as the same element while nothing in it changed, so the list does not redraw its top.
@@ -367,11 +380,13 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
       onBackToTop={() => scrollToTop()}
       onSignIn={onSignIn}
     />
-  ) : null
+  ) : (
+    noRows
+  )
 
   return (
     <View style={s.fill} testID="home-feed-list">
-      <HomeImpressionsContext.Provider value={impressionsValue}>
+      <HomeImpressionsContext.Provider value={impressions}>
         <HomeGapContext.Provider value={gapValue}>
           <HomeMotionProvider value={motion}>
             <CardMotionListProvider value={cardMotion}>
@@ -382,7 +397,6 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
                 keyExtractor={getHomeRowKey}
                 getItemType={getHomeRowType}
                 ListHeaderComponent={header}
-                ListEmptyComponent={emptyComponent}
                 ListFooterComponent={footer}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
@@ -392,7 +406,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
                 refreshControl={
                   <RefreshControl
                     refreshing={feed.isRefreshing}
-                    onRefresh={() => void feed.refresh()}
+                    onRefresh={refresh}
                     tintColor={Colors.primary}
                     progressViewOffset={topInset}
                   />

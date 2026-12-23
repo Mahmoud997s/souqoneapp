@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
 import { useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated'
 import { Colors } from '../../../constants/colors'
+import { DeletionScheduledBanner } from '../../../components/profile/DeletionScheduledBanner'
 import { useAuthStore } from '../../../store/authStore'
 import { useGlassSupport } from '../../../components/navigation/glassSupport'
 import { clampUnreadCount, useUnreadNotificationsCount } from '../../../hooks/useProfile'
@@ -16,24 +17,14 @@ import { BrandStatusBar, headerContentTop, headerLiveHeight, useHeaderMotion } f
 import type { HomeFeedLocation } from '../api/homeFeedTypes'
 import { useHomeLocation } from '../location/useHomeLocation'
 import { HomeLocationSheet } from '../location/HomeLocationSheet'
+import { FEED_SIDE_PADDING } from './rows/HomeFeedRows'
 import { useHomeLocationStore } from '../location/homeLocationStore'
 
 /**
- * The new home, shown only when the server flag is on for this viewer: the
- * floating header with its one search bar, the category grid that folds into
- * the header tabs, and the list with all its states.
+ * The home: the floating header with its one search bar, the category grid that
+ * folds into the header tabs, and the list with all its states.
  */
-export interface SmartHomeScreenProps {
-  /** The server's own answer (useHomeFeedConfig().enabled): every feed call waits for it. */
-  flagOn: boolean
-  /**
-   * The screen is drawn from the last answer and the server has not answered yet:
-   * the list shows its first-open loading shape meanwhile.
-   */
-  waitingForFlag: boolean
-}
-
-export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps) {
+export function HomeScreen() {
   const insets = useSafeAreaInsets()
   const user = useAuthStore((s) => s.user)
   const focused = useIsFocused()
@@ -44,7 +35,7 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
 
   // D15, G5: the home's one place. The feed waits for it (no second fetch once GPS answers).
   const [serverLocation, setServerLocation] = useState<HomeFeedLocation | null>(null)
-  const place = useHomeLocation({ enabled: flagOn, serverLocation })
+  const place = useHomeLocation(serverLocation)
   const pickedWilayaId = useHomeLocationStore((st) => (st.choice.kind === 'manual' ? st.choice.wilayaId : null))
 
   // The header follows the scroll with a short spring (plan 6.6), straight with reduced motion.
@@ -104,22 +95,25 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
 
   const userName = user?.displayName || user?.username || null
 
-  // The same grid element across renders (focus, unread count), so the list keeps its top as is.
-  const grid = useMemo(
-    () => <SmartHomeCategoryCard motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />,
+  // The same element across renders (focus, unread count), so the list keeps its top as is.
+  const top = useMemo(
+    () => (
+      <>
+        <SmartHomeCategoryCard motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />
+        <DeletionScheduledBanner style={s.deletionBanner} />
+      </>
+    ),
     [motionY, gridHeight, glassSupport, onCategory],
   )
 
   return (
-    <View style={s.screen} testID="smart-home-screen">
+    <View style={s.screen} testID="home-screen">
       {/* White status bar text on the brand header while home is on screen; leaving it restores the app's dark text. */}
       <BrandStatusBar />
       <HomeFeedList
         ref={listRef}
         section="all"
-        flagOn={flagOn && place.ready}
-        waitingForFlag={waitingForFlag || (flagOn && !place.ready)}
-        location={place.params}
+        place={place}
         onServerLocation={setServerLocation}
         focused={focused}
         onAddListing={onAddListing}
@@ -128,7 +122,7 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
         topInset={headerContentTop(insets.top)}
         headerBottom={headerBottom}
         settleHeader={!reduceMotion}
-        ListTopComponent={grid}
+        ListTopComponent={top}
       />
       <SmartHomeHeader
         motionY={motionY}
@@ -160,4 +154,5 @@ export function SmartHomeScreen({ flagOn, waitingForFlag }: SmartHomeScreenProps
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.surface },
+  deletionBanner: { marginHorizontal: FEED_SIDE_PADDING },
 })

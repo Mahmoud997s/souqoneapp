@@ -53,7 +53,7 @@ describe('my listings: deleting a listing', () => {
   }
 
   it.each(SECTIONS)('$section: every list that showed it reloads and its detail is dropped', async ({ rows, mine, remove, browse, detail }) => {
-    const lists = [[browse, { page: 1 }], ['search-results', 'x'], ['search-autocomplete', 'x'], ['listings', undefined]]
+    const lists = [[browse, { page: 1 }], ['search-results', 'x'], ['search-autocomplete', 'x']]
     for (const key of lists) queryClient.setQueryData(key, [{ id: 'mine' }])
     queryClient.setQueryData([detail, 'mine'], { id: 'mine' })
     queryClient.setQueryData([mine], [{ id: 'mine' }, { id: 'other' }])

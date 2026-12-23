@@ -15,11 +15,11 @@ import {
   useOwnNewListingStore,
 } from '../store/ownNewListingStore'
 import { useAuthStore } from '../../../store/authStore'
-import { card, page, strip } from './fixtures'
+import { card, HERE, page } from './fixtures'
 
 jest.mock('../api/homeFeed', () => {
   const actual = jest.requireActual('../api/homeFeed')
-  return { ...actual, homeFeedApi: { getFeed: jest.fn(), getConfig: jest.fn(), getNewCount: jest.fn() } }
+  return { ...actual, homeFeedApi: { getFeed: jest.fn(), getNewCount: jest.fn() } }
 })
 
 const getFeed = homeFeedApi.getFeed as jest.Mock
@@ -33,8 +33,6 @@ const shape = (rows: ReturnType<typeof buildHomeRows>) =>
       ? `pair(${r.items.map((i) => i.id).join(',')})`
       : r.type === 'large'
       ? `large(${r.item.id})`
-      : r.type === 'strip'
-      ? `strip(${r.strip.items.map((e) => e.id).join(',')})`
       : r.type,
   )
 
@@ -110,17 +108,11 @@ describe('the create answer (G3)', () => {
 describe('the own row in the feed (G3)', () => {
   const own = card('9', 'large')
 
-  it('goes first, and the feed copy of the same listing is left out (cards and strips)', () => {
-    const items = [card('1', 'large'), card('9', 'small'), strip('st', ['9', '5'])]
+  it('goes first, and the feed copy of the same listing is left out, but not another type with the same id', () => {
+    const items = [card('1', 'large'), card('9', 'small')]
     const serviceOwn = { ...own, key: 'SERVICE:9', entityType: 'SERVICE' as const }
-    expect(shape(buildHomeRows(items, { hasMore: false, own }))).toEqual(['own(9)', 'large(1)', 'strip(9,5)', 'end'])
-    expect(shape(buildHomeRows(items, { hasMore: false, own: serviceOwn }))).toEqual([
-      'own(9)',
-      'large(1)',
-      'pair(9)',
-      'strip(5)',
-      'end',
-    ])
+    expect(shape(buildHomeRows(items, { hasMore: false, own }))).toEqual(['own(9)', 'large(1)', 'end'])
+    expect(shape(buildHomeRows(items, { hasMore: false, own: serviceOwn }))).toEqual(['own(9)', 'large(1)', 'pair(9)', 'end'])
   })
 
   it('is not shown once the listing was removed from the home', () => {
@@ -146,7 +138,7 @@ describe('the own row in the feed (G3)', () => {
     getFeed.mockImplementationOnce(
       () => new Promise<ReturnType<typeof page>>((resolve) => { resolveFirstPage = resolve })
     )
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all', enabled: true }), { wrapper })
+    const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
     // Nothing on top of the skeleton: the row waits for the feed.
     expect(result.current.isInitialLoading).toBe(true)
     expect(result.current.rows).toEqual([])

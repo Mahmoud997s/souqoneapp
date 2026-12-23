@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { removeStoredKeys } from '../../../utils/removeStoredKeys'
 import type { HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
+import { parseHomeFeedPage } from '../api/parseHomeFeed'
 
 /**
  * P11: the app keeps page one of the home between opens, so the next open
@@ -10,20 +11,22 @@ import type { HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
  *   fresh page arrives.
  * - It is a picture, not a session: its cursor and session are never used
  *   (no "load more", no impressions) and it is never written back to the server.
- * - Only while the new home's flag is on (the hook that reads and writes it
- *   is off otherwise), and dropped when personalization changes.
+ * - Dropped when personalization changes, and when the account leaves the phone.
  */
-const V1_PREFIX = 'home-feed:snapshot:v1:'
-const PREFIX = 'home-feed:snapshot:v2:'
+const PREFIX = 'home-feed:snapshot:v3:'
+/** Left on phones by earlier versions: copies of an older contract, and the server's answer about a home that was not for everyone. */
+const OLD_PREFIXES = ['home-feed:snapshot:v1:', 'home-feed:snapshot:v2:', 'home-feed:last-config:v1:']
 /** Older than this, the copy is too far from the live feed to be worth drawing. */
 export const HOME_FEED_SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
-let v1Cleaned = false
+/** A copy "saved" further ahead than this means the phone's clock moved, so its age can't be told. */
+const CLOCK_SLACK_MS = 60 * 1000
+let oldCopiesCleaned = false
 
-async function cleanupLegacySnapshots(): Promise<void> {
-  if (v1Cleaned) return
-  v1Cleaned = true
+async function cleanupOldCopies(): Promise<void> {
+  if (oldCopiesCleaned) return
+  oldCopiesCleaned = true
   // A failed cleanup leaves an unused copy behind and nothing else.
-  await removeStoredKeys(V1_PREFIX).catch(() => undefined)
+  for (const prefix of OLD_PREFIXES) await removeStoredKeys(prefix).catch(() => undefined)
 }
 
 export interface HomeFeedSnapshot {
@@ -35,35 +38,22 @@ export function homeFeedSnapshotKey(viewer: string, section: HomeFeedSection): s
   return `${PREFIX}${viewer}:${section}`
 }
 
-function isPage(value: unknown, section: HomeFeedSection): value is HomeFeedPage {
-  const p = value as HomeFeedPage | null
-  return (
-    !!p &&
-    typeof p === 'object' &&
-    p.section === section &&
-    typeof p.generatedAt === 'string' &&
-    Array.isArray(p.items) &&
-    typeof p.location === 'object' &&
-    p.location !== null
-  )
-}
-
 /** Reads the copy; anything unreadable, for another tab, or too old counts as none. */
 export function parseHomeFeedSnapshot(raw: string | null, section: HomeFeedSection, now = Date.now()): HomeFeedSnapshot | null {
   if (!raw) return null
   try {
-    const parsed = JSON.parse(raw) as Partial<HomeFeedSnapshot>
-    if (typeof parsed.savedAt !== 'number' || !isPage(parsed.page, section)) return null
-    if (now - parsed.savedAt > HOME_FEED_SNAPSHOT_MAX_AGE_MS || parsed.savedAt > now + 60_000) return null
-    if (parsed.page.items.length === 0) return null
-    return { savedAt: parsed.savedAt, page: parsed.page }
+    const saved: { savedAt?: unknown; page?: unknown } | null = JSON.parse(raw)
+    if (typeof saved?.savedAt !== 'number') return null
+    if (now - saved.savedAt > HOME_FEED_SNAPSHOT_MAX_AGE_MS || saved.savedAt > now + CLOCK_SLACK_MS) return null
+    const page = parseHomeFeedPage(saved.page, section)
+    return page.items.length > 0 ? { savedAt: saved.savedAt, page } : null
   } catch {
     return null
   }
 }
 
 export async function readHomeFeedSnapshot(viewer: string, section: HomeFeedSection): Promise<HomeFeedSnapshot | null> {
-  await cleanupLegacySnapshots()
+  await cleanupOldCopies()
   try {
     return parseHomeFeedSnapshot(await AsyncStorage.getItem(homeFeedSnapshotKey(viewer, section)), section)
   } catch {
@@ -71,12 +61,13 @@ export async function readHomeFeedSnapshot(viewer: string, section: HomeFeedSect
   }
 }
 
-export function saveHomeFeedSnapshot(viewer: string, section: HomeFeedSection, page: HomeFeedPage, now = Date.now()): void {
-  if (page.items.length === 0) return
+/** Keeps page one for the next open, and gives the copy back; an empty tab is not worth one. */
+export function saveHomeFeedSnapshot(viewer: string, section: HomeFeedSection, page: HomeFeedPage, now = Date.now()): HomeFeedSnapshot | null {
+  if (page.items.length === 0) return null
   // The copy never reopens a session: no cursor or session id is kept.
-  const copy: HomeFeedPage = { ...page, sessionId: null, nextCursor: null, hasMore: false }
-  const snapshot: HomeFeedSnapshot = { savedAt: now, page: copy }
-  AsyncStorage.setItem(homeFeedSnapshotKey(viewer, section), JSON.stringify(snapshot)).catch(() => {})
+  const snapshot = { savedAt: now, page: { ...page, sessionId: null, nextCursor: null, hasMore: false } }
+  AsyncStorage.setItem(homeFeedSnapshotKey(viewer, section), JSON.stringify(snapshot)).catch(() => undefined)
+  return snapshot
 }
 
 /** Drops every tab's copy for this viewer (personalization changed: the order is not theirs any more). */

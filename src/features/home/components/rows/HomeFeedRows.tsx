@@ -5,12 +5,12 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { operatorSlideWidth } from '../../../../components/cards/operatorCardLayout'
-import type { HomeFeedCardItem, HomeFeedStripEntry, HomeFeedStripItem } from '../../api/homeFeedTypes'
-import type { HomeRow } from '../../utils/buildHomeRows'
+import type { HomeFeedListing } from '../../api/homeFeedTypes'
+import type { HomeRow, HomeStripName } from '../../utils/buildHomeRows'
 import type { ImpressionEntry } from '../../events/homeImpressions'
-import { useHomeFeedPositions, useSliderImpressions } from '../../events/useSliderImpressions'
+import { useSliderImpressions } from '../../events/useSliderImpressions'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
-import { HomeFeedCard, mapHomeCard } from '../HomeFeedCard'
+import { HomeFeedCard } from '../HomeFeedCard'
 
 /** The large card's photo: the listing cards' full-width height (prototype .lc-img, 180). */
 export const LARGE_IMAGE_HEIGHT = CardSystem.fullWidthHeight
@@ -78,21 +78,18 @@ export const HomePairRow = memo(function HomePairRow({ row }: { row: Extract<Hom
   )
 })
 
-interface SliderSectionProps<T> {
+interface SliderSectionProps {
   testID: string
   /** The row's key, for its impressions. */
   rowKey: string
-  /** One entry per card, in the order of the cards (plan 6.4). */
-  impressions: readonly ImpressionEntry[]
   icon: React.ReactNode
   title: string
   /** Next to the title, e.g. how many operators are online now. */
   titleExtra?: React.ReactNode
-  /** The slider's cards, in order. */
-  data: readonly T[]
-  keyOf: (item: T) => string
+  /** The slider's listings, in order. */
+  items: readonly HomeFeedListing[]
   /** Draws one card; kept the same function across renders so reused cells are not redrawn. */
-  renderCard: (item: T) => React.ReactElement
+  renderCard: (listing: HomeFeedListing) => React.ReactElement
 }
 
 /** The space between two slider cards (the old row's gap). */
@@ -100,33 +97,29 @@ function SliderGap() {
   return <View style={s.sliderGap} />
 }
 
+const listingKey = (listing: HomeFeedListing) => listing.key
+
 /**
- * The home's slider section (prototype "خدمات بالقرب منك", "مختارات سريعة", "مشغلين معدات"):
+ * One of the home's modules (prototype "خدمات بالقرب منك", "مختارات سريعة", "مشغلين معدات"):
  * a framed box with an icon, the title and the swipe hint, then one horizontal row of cards.
  * The row is a recycling list: only the cards near the screen are drawn, and a card
  * swiped away is reused for the next one instead of being drawn again.
  */
-function HomeSliderSection<T>({
-  testID,
-  rowKey,
-  impressions,
-  icon,
-  title,
-  titleExtra,
-  data,
-  keyOf,
-  renderCard,
-}: SliderSectionProps<T>) {
+function HomeSliderSection({ testID, rowKey, icon, title, titleExtra, items, renderCard }: SliderSectionProps) {
+  // A module's cards are counted inside it: the feed's places start after the modules (contract section 7).
+  const impressions = useMemo<ImpressionEntry[]>(
+    () => items.map(({ entityType, id }, position) => ({ entityType, id, position, source: 'home_strip' })),
+    [items],
+  )
   const { cardRef, scrollHandlers } = useSliderImpressions(rowKey, impressions)
   const renderItem = useCallback(
-    ({ item, index }: { item: T; index: number }) => (
+    ({ item, index }: { item: HomeFeedListing; index: number }) => (
       <View ref={cardRef(index)} collapsable={false}>
         {renderCard(item)}
       </View>
     ),
     [cardRef, renderCard],
   )
-  const keyExtractor = useCallback((item: T) => keyOf(item), [keyOf])
   return (
     <View style={s.sliderRow} testID={testID}>
       <View style={s.slider}>
@@ -142,9 +135,9 @@ function HomeSliderSection<T>({
         </View>
         <FlashList
           horizontal
-          data={data as T[]}
+          data={items}
           renderItem={renderItem}
-          keyExtractor={keyExtractor}
+          keyExtractor={listingKey}
           ItemSeparatorComponent={SliderGap}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.sliderContent}
@@ -157,92 +150,61 @@ function HomeSliderSection<T>({
   )
 }
 
-const stripKey = (e: HomeFeedStripEntry) => `${e.entityType}:${e.id}`
-
-const STRIP_ICONS: Record<HomeFeedStripItem['strip']['type'], { name: keyof typeof Ionicons.glyphMap; color: string }> = {
-  nearby_services: { name: 'location-outline', color: Colors.primary },
-  quick_picks: { name: 'flame-outline', color: Colors.warning },
+const STRIP_ICONS: Record<HomeStripName, { name: keyof typeof Ionicons.glyphMap; color: string }> = {
+  nearbyServices: { name: 'location-outline', color: Colors.primary },
+  quickPicks: { name: 'flame-outline', color: Colors.warning },
 }
 
-/** A server strip: micro cards; the nearby services strip adds each card's place. */
+/** A strip of micro cards; the nearby services add each card's place. */
 export const HomeStripRow = memo(function HomeStripRow({ row }: { row: Extract<HomeRow, { type: 'strip' }> }) {
-  const { strip } = row
-  const icon = STRIP_ICONS[strip.type] ?? STRIP_ICONS.quick_picks
-  const showLocation = strip.type === 'nearby_services'
-  const impressions = useMemo<ImpressionEntry[]>(
-    () => strip.items.map((e, position) => ({ entityType: e.entityType, id: e.id, position, source: 'home_strip' })),
-    [strip.items],
-  )
+  const icon = STRIP_ICONS[row.strip]
+  const showLocation = row.strip === 'nearbyServices'
   const renderCard = useCallback(
-    (entry: HomeFeedStripEntry) => (
-      <HomeFeedCard
-        entityType={entry.entityType}
-        id={entry.id}
-        card={entry.card}
-        size="micro"
-        showLocation={showLocation}
-        feedSource="home_strip"
-      />
+    ({ entityType, id, card }: HomeFeedListing) => (
+      <HomeFeedCard entityType={entityType} id={id} card={card} size="micro" showLocation={showLocation} feedSource="home_strip" />
     ),
     [showLocation],
   )
   return (
     <HomeSliderSection
-      testID={`home-row-strip-${row.key}`}
+      testID={`home-row-${row.key}`}
       rowKey={row.key}
-      impressions={impressions}
       icon={<Ionicons name={icon.name} size={SLIDER_ICON_SIZE} color={icon.color} />}
-      title={strip.title}
-      data={strip.items}
-      keyOf={stripKey}
+      title={HOME_FEED_TEXTS.modules[row.strip]}
+      items={row.items}
       renderCard={renderCard}
     />
   )
 })
 
-/** Online is read through the operator mapper, the same field the card's own online pill shows. */
-const onlineCount = (items: readonly HomeFeedCardItem[]) =>
-  items.filter((i) => mapHomeCard(i.entityType, i.card)?.isOnline === true).length
-
-const operatorKey = (item: HomeFeedCardItem) => item.key
-
-function OperatorSlide({ item }: { item: HomeFeedCardItem }) {
+function OperatorSlide({ entityType, id, card }: HomeFeedListing) {
   const { width } = useWindowDimensions()
   return (
     <View testID="home-operator-slide" style={{ width: operatorSlideWidth(width) }}>
-      <HomeFeedCard entityType={item.entityType} id={item.id} card={item.card} size="large" />
+      <HomeFeedCard entityType={entityType} id={id} card={card} size="large" feedSource="home_strip" />
     </View>
   )
 }
 
-const renderOperatorCard = (item: HomeFeedCardItem) => <OperatorSlide item={item} />
+const renderOperatorCard = (listing: HomeFeedListing) => <OperatorSlide {...listing} />
 
-/** "مشغلين معدات": every operator of the mixed home in one slider (approved preview, Dec 13). */
+/** "مشغلين معدات": the best operators available for work, in one slider (approved preview, Dec 13). */
 export const HomeOperatorsRow = memo(function HomeOperatorsRow({ row }: { row: Extract<HomeRow, { type: 'operators' }> }) {
-  const positions = useHomeFeedPositions()
-  const online = useMemo(() => onlineCount(row.items), [row.items])
-  const impressions = useMemo<ImpressionEntry[]>(
-    () =>
-      row.items.map((i) => ({ entityType: i.entityType, id: i.id, position: positions?.get(i.key) ?? 0, source: 'home' })),
-    [row.items, positions],
-  )
   return (
     <HomeSliderSection
-      testID={`home-row-operators-${row.key}`}
+      testID="home-row-operators"
       rowKey={row.key}
-      impressions={impressions}
       icon={<MaterialCommunityIcons name="hard-hat" size={SLIDER_ICON_SIZE} color={Colors.primary} />}
-      title={HOME_FEED_TEXTS.operatorsTitle}
+      title={HOME_FEED_TEXTS.modules.operators}
       titleExtra={
-        online > 0 ? (
+        row.online > 0 ? (
           <View style={s.onlinePill} testID="home-operators-online">
             <View style={s.onlineDot} />
-            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.onlineText}>{HOME_FEED_TEXTS.operatorsOnline(online)}</Text>
+            <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.onlineText}>{HOME_FEED_TEXTS.operatorsOnline(row.online)}</Text>
           </View>
         ) : null
       }
-      data={row.items}
-      keyOf={operatorKey}
+      items={row.items}
       renderCard={renderOperatorCard}
     />
   )

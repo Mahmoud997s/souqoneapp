@@ -7,7 +7,7 @@ import { Shadows } from './shadows'
 /**
  * TopBarTokens
  * Single source of truth for the glassmorphic compact navigation bar styling,
- * used by AnimatedHeroHeader (compact state) and the app's other glass bars.
+ * used by the app's glass bars.
  * Extracted per task D-160 to guarantee 100% visual parity without style drift.
  */
 export const TopBarTokens = {

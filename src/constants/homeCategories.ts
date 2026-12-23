@@ -1,9 +1,9 @@
 import type { MaterialCommunityIcons } from '@expo/vector-icons'
 
 /**
- * The home's sections, in the order both homes show them. Each entry opens its
- * browse page, and "browse all" the search tab. The old home's grid, the smart
- * home's grid and header tabs, and links from outside all read this one list.
+ * The home's sections, in the order it shows them. Each entry opens its browse
+ * page, and "browse all" the search tab. The home's grid and header tabs, and
+ * links from outside, all read this one list.
  */
 export interface HomeCategoryItem {
   id: string
@@ -24,7 +24,7 @@ export const HOME_CATEGORIES: readonly HomeCategoryItem[] = [
 ]
 
 /**
- * The smart home's categories card (prototype approved Dec 14): each tile's
+ * The home's categories card (prototype approved Dec 14): each tile's
  * subtitle and glyph, in the card's order, and the full-width browse bar last.
  * Names and routes come from HOME_CATEGORIES by id.
  */

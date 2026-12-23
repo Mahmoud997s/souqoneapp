@@ -1,7 +1,7 @@
 import React from 'react'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { SmartHomeScreen } from '../components/SmartHomeScreen'
+import { HomeScreen } from '../components/HomeScreen'
 import { headerContentTop, headerFullHeight, headerRowTop } from '../../../components/navigation/BrandHeader'
 import { useAuthStore } from '../../../store/authStore'
 import { useHomeLocationStore } from '../location/homeLocationStore'
@@ -73,7 +73,7 @@ jest.mock('../../../api/locations', () => ({
 
 let queryClient: QueryClient
 const withQuery = (ui: React.ReactElement) => <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
-const renderScreen = () => render(withQuery(<SmartHomeScreen flagOn waitingForFlag={false} />))
+const renderScreen = () => render(withQuery(<HomeScreen />))
 
 beforeEach(() => {
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
@@ -84,7 +84,7 @@ beforeEach(() => {
   useAuthStore.setState({ isLoggedIn: false, user: null } as any)
 })
 
-describe('SmartHomeScreen header and categories (prototype)', () => {
+describe('HomeScreen header and categories (prototype)', () => {
   it('draws the header: title, greeting, location pill, one search bar, chat, bell with its count', async () => {
     const ui = await renderScreen()
     expect(ui.getByText('ســوق ون')).toBeTruthy()
@@ -103,7 +103,7 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
     expect(ui.getByText('أهلاً بك، محمود')).toBeTruthy()
   })
 
-  it('opens search, chat (sign in first for a guest) and notifications like the old home', async () => {
+  it('opens search, chat (sign in first for a guest) and notifications', async () => {
     const ui = await renderScreen()
     await fireEvent.press(ui.getByTestId('smart-home-search'))
     expect(mockPush).toHaveBeenLastCalledWith('/(tabs)/search')
@@ -173,17 +173,24 @@ describe('SmartHomeScreen header and categories (prototype)', () => {
   })
 })
 
-describe('SmartHomeScreen place (plan D15, G5)', () => {
+describe('HomeScreen with an account waiting to be deleted', () => {
+  it('says so under the categories, and nothing for any other account', async () => {
+    useAuthStore.setState({ isLoggedIn: true, user: { id: 'u1', deletionScheduledAt: '2027-01-20T10:00:00.000Z' } } as any)
+    const ui = await renderScreen()
+    expect(ui.getByTestId('deletion-scheduled-banner')).toBeTruthy()
+    await act(async () => useAuthStore.setState({ user: { id: 'u1', deletionScheduledAt: null } } as any))
+    expect(ui.queryByTestId('deletion-scheduled-banner')).toBeNull()
+  })
+})
+
+describe('HomeScreen place (plan D15, G5)', () => {
   it('holds the feed until the saved place and the permission are known, then asks once', async () => {
     let resolvePermission: (v: unknown) => void = () => {}
     mockLocation.getForegroundPermissionsAsync.mockReturnValue(new Promise((r) => (resolvePermission = r)))
     const ui = await renderScreen()
-    expect(mockListProps.current.flagOn).toBe(false)
-    expect(mockListProps.current.waitingForFlag).toBe(true)
+    expect(mockListProps.current.place.ready).toBe(false)
     await act(async () => resolvePermission({ status: 'undetermined', canAskAgain: true }))
-    expect(mockListProps.current.flagOn).toBe(true)
-    expect(mockListProps.current.waitingForFlag).toBe(false)
-    expect(mockListProps.current.location).toBeUndefined()
+    expect(mockListProps.current.place).toMatchObject({ ready: true, params: undefined })
     expect(ui.queryByTestId('home-location-sheet')).toBeNull()
   })
 
@@ -195,7 +202,7 @@ describe('SmartHomeScreen place (plan D15, G5)', () => {
     })
     const ui = await renderScreen()
     await act(async () => {})
-    expect(mockListProps.current.location).toEqual({ wilayaId: 7 })
+    expect(mockListProps.current.place).toMatchObject({ ready: true, params: { wilayaId: 7 } })
     expect(ui.getByText('السيب، مسقط')).toBeTruthy()
   })
 
@@ -219,17 +226,5 @@ describe('SmartHomeScreen place (plan D15, G5)', () => {
     await act(async () => {})
     await fireEvent.press(ui.getByTestId('smart-home-location-pill'))
     expect(ui.getByTestId('home-location-chooser')).toBeTruthy()
-  })
-
-  it('with the flag off reads no permission, asks nothing and opens no sheet (privacy, as on the old home)', async () => {
-    useHomeLocationStore.setState({ choice: { kind: 'none' }, introSeen: false, hydrated: false })
-    const ui = await render(withQuery(<SmartHomeScreen flagOn={false} waitingForFlag={false} />))
-    await act(async () => {})
-    expect(mockLocation.getForegroundPermissionsAsync).not.toHaveBeenCalled()
-    expect(mockLocation.requestForegroundPermissionsAsync).not.toHaveBeenCalled()
-    expect(mockLocation.getLastKnownPositionAsync).not.toHaveBeenCalled()
-    expect(useHomeLocationStore.getState().hydrated).toBe(false)
-    expect(mockListProps.current.location).toBeUndefined()
-    expect(ui.queryByTestId('home-location-sheet')).toBeNull()
   })
 })

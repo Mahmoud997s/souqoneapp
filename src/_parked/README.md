@@ -15,6 +15,7 @@ The Jobs and Transport modules are temporarily parked to streamline the primary 
    - `src/_parked/components/transport/`: 20 UI components, wizards, landing sections
    - `src/_parked/components/cards/`: `JobCard.tsx`, `DriverCard.tsx`, `ProposalCard.tsx`, `job/*`
    - `src/_parked/components/filters/`: `DriversFilterBottomSheet.tsx`, `JobsFilterBottomSheet.tsx`
+   - `src/_parked/components/ui/`: `AnimatedHeroHeader.tsx`, `HorizontalScrollCard.tsx`, `SeeAllHorizontalCard.tsx` (no page of the app draws them any more)
 3. **State Management**:
    - `src/_parked/store/`: `jobProfileStore.ts`, `jobPostStore.ts`, `carrierWizardStore.ts` (+ spec), `transportWizardStore.ts` (+ spec)
 4. **Constants & Types**:

@@ -11,12 +11,10 @@ export const busQueryKeys = {
       : (['bus-detail', id] as const),
   detailPrefix: (id: string) => ['bus-detail', id] as const,
   similar: (id: string) => ['bus-similar', id] as const,
-  buses: (params?: unknown) => ['buses', params] as const,
   busesInfinite: (params?: unknown) => ['buses_infinite', params] as const,
   myBuses: () => ['my-buses'] as const,
   myListings: () => ['my-listings'] as const,
   legacyBus: (id: string) => ['bus', id] as const,
-  listings: (params?: unknown) => ['listings', params] as const,
 }
 
 export interface InvalidateBusListingOptions {
@@ -27,11 +25,9 @@ export interface InvalidateBusListingOptions {
  * Invalidates (or removes) all cached queries related to a bus listing:
  * 1. Detail query for the specific bus ID (invalidated or removed depending on options).
  * 2. Legacy 'bus' detail query for backward compatibility.
- * 3. Prefix invalidation for bus standard browse queries (['buses']).
- * 4. Prefix invalidation for bus infinite browse queries (['buses_infinite']).
- * 5. Current user's bus listings (['my-buses'] used in useMyBusesInfinite).
- * 6. Current user's combined listings (['my-listings']).
- * 7. General home listings (['listings']).
+ * 3. Prefix invalidation for bus infinite browse queries (['buses_infinite']).
+ * 4. Current user's bus listings (['my-buses'] used in useMyBusesInfinite).
+ * 5. Current user's combined listings (['my-listings']).
  */
 export async function invalidateBusListingQueries(
   queryClient: QueryClient,
@@ -52,11 +48,9 @@ export async function invalidateBusListingQueries(
   }
 
   await Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['buses'] }),
     queryClient.invalidateQueries({ queryKey: ['buses_infinite'] }),
     queryClient.invalidateQueries({ queryKey: ['my-buses'] }),
     queryClient.invalidateQueries({ queryKey: ['my-listings'] }),
-    queryClient.invalidateQueries({ queryKey: ['listings'] }),
     invalidateSearchCaches(queryClient),
   ])
 }

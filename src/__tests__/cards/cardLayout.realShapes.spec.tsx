@@ -3,10 +3,9 @@
  *
  * The wrapper contract snapshots freeze the props each wrapper hands to ListingCardBase, so they
  * cannot see the look itself. This spec renders the real wrappers and ListingCardBase together,
- * for the five sections and the four places a card shows:
+ * for the five sections and the places a card shows:
  *
  * - browse: a full card (browse lists, favourites);
- * - slider: the compact peek card (home and landing sliders), 170 photo;
  * - search: a full card with the seller hidden (search, and a seller's public profile);
  * - owner: the viewer owns the listing and the card carries the owner buttons (my listings);
  * - ownInBrowse: the viewer's own listing met on a browse or search list (no chat, no heart).
@@ -31,7 +30,6 @@ import {
   mapPartToCard,
   mapServiceToCard,
 } from '../../utils/mappers'
-import { CARS_PEEK_IMAGE_HEIGHT } from '../../constants/peekCarousel'
 
 jest.mock('@expo/vector-icons', () => {
   const ReactLib = require('react')
@@ -149,14 +147,13 @@ const rows: Record<string, { card: 'car' | 'bus' | 'equipment' | 'part' | 'servi
   },
 }
 
-type Mode = 'browse' | 'slider' | 'search' | 'owner' | 'ownInBrowse'
-const MODES: Mode[] = ['browse', 'slider', 'search', 'owner', 'ownInBrowse']
+type Mode = 'browse' | 'search' | 'owner' | 'ownInBrowse'
+const MODES: Mode[] = ['browse', 'search', 'owner', 'ownInBrowse']
 
 function element(card: string, row: Row, mode: Mode): React.ReactElement {
   const props = {
     onPress: jest.fn(),
     fullWidth: true,
-    ...(mode === 'slider' ? { compactBody: true, imageHeight: CARS_PEEK_IMAGE_HEIGHT } : {}),
     ...(mode === 'search' ? { hideSeller: true } : {}),
     ...(mode === 'owner'
       ? { ownerActions: <View testID="owner-actions-stub" />, disableImageSwipe: true }

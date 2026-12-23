@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
 
 /**
- * Where the smart home ranks "near you" from (plan D15, G5). Kept on the
+ * Where the home ranks "near you" from (plan D15, G5). Kept on the
  * phone only and for the home only: a wilaya picked here never changes the
  * profile.
  *

@@ -10,7 +10,6 @@ import { toastService } from '../store/toastStore'
 import { router } from 'expo-router'
 import { makeAuthUser } from './helpers/typedFixtures'
 
-jest.mock('../../src/hooks/useParts')
 jest.mock('../../src/screens/parts/hooks/usePartDetail')
 jest.mock('../utils/listing-detail/partQueryKeys', () => ({
   partQueryKeys: {

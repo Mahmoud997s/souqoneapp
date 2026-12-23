@@ -226,7 +226,6 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     }))
     expect(useBusWizardStore.getState().currentStep).toBe(1)
     expect(useBusWizardStore.getState().data.title).toBe('')
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses_infinite'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-buses'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-listings'] })

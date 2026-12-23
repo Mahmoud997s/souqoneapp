@@ -3,10 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, fireEvent } from '@testing-library/react-native'
 import { router } from 'expo-router'
 import { HOME_ROUTE_ENTITY, HomeFeedCard } from '../components/HomeFeedCard'
-import { homeCardPhoto, mapHomeCard } from '../utils/homeCardMapping'
+import { homeCardPhotoUrl, mapHomeCard } from '../utils/homeCardMapping'
 import { detailRoute } from '../../../navigation/listingRoutes'
 import { homeFeedVia, isOpenedFromHomeFeed } from '../../../navigation/listingSheetTransition'
-import { HOME_FEED_ENTITY_TYPES } from '../api/homeFeedTypes'
+import { HOME_FEED_ENTITY_TYPES, type HomeFeedListing } from '../api/homeFeedTypes'
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
@@ -48,7 +48,7 @@ describe('mapHomeCard', () => {
         React.createElement(HomeFeedCard, { entityType: 'CAR', id: 'car-77', card: cardData, size: 'large' })
       )
     )
-    fireEvent.press(homeView.getByText('كامري'))
+    await fireEvent.press(homeView.getByText('كامري'))
     const homeParams = { id: 'car-77', via: 'home' }
     expect(pushMock).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: homeParams })
     expect(isOpenedFromHomeFeed(homeParams)).toBe(true)
@@ -68,7 +68,7 @@ describe('mapHomeCard', () => {
         })
       )
     )
-    fireEvent.press(stripView.getByText('كامري'))
+    await fireEvent.press(stripView.getByText('كامري'))
     const stripParams = { id: 'car-77', via: 'home_strip' }
     expect(pushMock).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: stripParams })
     expect(isOpenedFromHomeFeed(stripParams)).toBe(true)
@@ -82,10 +82,32 @@ describe('mapHomeCard', () => {
     expect(mapHomeCard('CAR', { ...card })).not.toBe(first)
   })
 
-  it('finds the first photo a card shows', () => {
-    const url = 'https://res.cloudinary.com/demo/image/upload/w_400/a.jpg'
-    expect(homeCardPhoto('CAR', { id: 'p1', title: 't', images: [{ url }] })).toBe(url)
-    expect(homeCardPhoto('OPERATOR', { id: 'o1', title: 't', profileImageUrl: url, images: [] })).toBe(url)
-    expect(homeCardPhoto('CAR', { id: 'p2', title: 't', images: [] })).toBeUndefined()
+  it('names the photo a card shows by the very address the card asks for', async () => {
+    const original = 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg'
+    const car = { key: 'CAR:p1', entityType: 'CAR' as const, id: 'p1', card: { id: 'p1', title: 'كامري', price: 1, images: [{ url: original }] } }
+    const operator = {
+      key: 'OPERATOR:o1', entityType: 'OPERATOR' as const, id: 'o1', card: { id: 'o1', title: 'سائق', profileImageUrl: original, images: [] },
+    }
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+    const drawn = async (listing: HomeFeedListing, size: 'large' | 'small') => {
+      const ui = await render(
+        React.createElement(QueryClientProvider, { client }, React.createElement(HomeFeedCard, { ...listing, size })),
+      )
+      const urls = JSON.stringify(ui.toJSON())
+      await ui.unmount()
+      return urls
+    }
+
+    const cases = [[car, 'large', 'w_800'], [car, 'small', 'w_600'], [operator, 'large', 'w_96']] as const
+    for (const [listing, size, width] of cases) {
+      const url = homeCardPhotoUrl(listing, size)
+      expect(url).toContain(`/${width},`)
+      expect(await drawn(listing, size)).toContain(url)
+    }
+  })
+
+  it('has no photo address for a card without one', () => {
+    expect(homeCardPhotoUrl({ key: 'CAR:p2', entityType: 'CAR', id: 'p2', card: { id: 'p2', title: 't', images: [] } }, 'large')).toBeUndefined()
+    expect(homeCardPhotoUrl({ key: 'OPERATOR:o2', entityType: 'OPERATOR', id: 'o2', card: { id: 'o2', title: 't' } }, 'small')).toBeUndefined()
   })
 })

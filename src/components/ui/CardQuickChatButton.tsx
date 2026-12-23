@@ -90,6 +90,3 @@ const s = StyleSheet.create({
     writingDirection: 'rtl',
   },
 })
-
-/** Read by the card height tests. @internal */
-export const cardQuickChatButtonStyles = s

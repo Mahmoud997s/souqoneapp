@@ -10,7 +10,6 @@ import { usePartDetail } from '../screens/parts/hooks/usePartDetail'
 import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
 import { useLocalSearchParams } from 'expo-router'
 
-jest.mock('../../src/hooks/useParts')
 jest.mock('../../src/screens/parts/hooks/usePartDetail')
 jest.mock('../utils/listing-detail/partQueryKeys', () => ({
   partQueryKeys: {

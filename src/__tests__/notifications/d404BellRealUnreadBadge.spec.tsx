@@ -2,9 +2,6 @@ import React from 'react'
 import { AccessibilityInfo, AppState } from 'react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, renderHook, waitFor } from '@testing-library/react-native'
-import fs from 'fs'
-import path from 'path'
-import { AnimatedHeroHeader } from '../../components/ui/AnimatedHeroHeader'
 import { GlobalSocketHandler } from '../../components/GlobalSocketHandler'
 import { notificationsApi } from '../../api/notifications'
 import { apiClient } from '../../api/client'
@@ -103,54 +100,7 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     jest.restoreAllMocks()
   })
 
-  it('1. Bell UI: no badge at 0, "3" at 3, "99+" at 120, and accessibilityLabel updates with count', async () => {
-    jest.spyOn(notificationsApi, 'getUnreadCount').mockResolvedValue({ data: { count: 0 } } as any)
-
-    const view = await render(
-      <QueryClientProvider client={qc}>
-        <AnimatedHeroHeader title="سوق ون" onHeaderIconPress={jest.fn()} />
-      </QueryClientProvider>
-    )
-    await act(async () => {})
-    expect(view.queryByTestId('notification-bell-badge')).toBeNull()
-    expect(view.getByTestId('hero-header-notification-btn').props.accessibilityLabel).toBe(
-      'الإشعارات'
-    )
-
-    await view.rerender(
-      <QueryClientProvider client={qc}>
-        <AnimatedHeroHeader
-          title="سوق ون"
-          onHeaderIconPress={jest.fn()}
-          headerIconBadgeCount={3}
-        />
-      </QueryClientProvider>
-    )
-    await act(async () => {})
-    expect(view.getByTestId('notification-bell-badge')).toBeTruthy()
-    expect(view.getByText('3')).toBeTruthy()
-    expect(view.getByTestId('hero-header-notification-btn').props.accessibilityLabel).toBe(
-      'الإشعارات، 3 غير مقروءة'
-    )
-
-    await view.rerender(
-      <QueryClientProvider client={qc}>
-        <AnimatedHeroHeader
-          title="سوق ون"
-          onHeaderIconPress={jest.fn()}
-          headerIconBadgeCount={120}
-        />
-      </QueryClientProvider>
-    )
-    await act(async () => {})
-    expect(view.getByText('99+')).toBeTruthy()
-    expect(view.getByTestId('hero-header-notification-btn').props.accessibilityLabel).toBe(
-      'الإشعارات، 120 غير مقروءة'
-    )
-    await view.unmount()
-  })
-
-  it('2. Contract: notificationsApi.getUnreadCount sends GET /notifications/unread-count with exactly { excludeChat: true } and skipErrorDialog: true', async () => {
+  it('1. Contract: notificationsApi.getUnreadCount sends GET /notifications/unread-count with exactly { excludeChat: true } and skipErrorDialog: true', async () => {
     const getSpy = jest.spyOn(apiClient, 'get').mockResolvedValue({ data: { count: 4 } } as any)
 
     await notificationsApi.getUnreadCount()
@@ -162,7 +112,7 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     expect(config?.params).toEqual({ excludeChat: true })
   })
 
-  it('3. Silent failure: API error returns count 0 with skipErrorDialog: true and no dialog', async () => {
+  it('2. Silent failure: API error returns count 0 with skipErrorDialog: true and no dialog', async () => {
     const getSpy = jest
       .spyOn(apiClient, 'get')
       .mockRejectedValue(new Error('Network Error'))
@@ -179,7 +129,7 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     await unmount()
   })
 
-  it('4. Socket notification event: SYSTEM triggers refetch, MESSAGE does NOT', async () => {
+  it('3. Socket notification event: SYSTEM triggers refetch, MESSAGE does NOT', async () => {
     const listeners = new Map<string, (...args: unknown[]) => void>()
     jest.spyOn(socketService, 'connect').mockResolvedValue({} as any)
     jest.spyOn(socketService, 'disconnect').mockImplementation(() => {})
@@ -223,7 +173,7 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     await view.unmount()
   })
 
-  it('5. Foreground push & AppState: non-chat push passes filter, chat push is excluded; AppState active refetches count', async () => {
+  it('4. Foreground push & AppState: non-chat push passes filter, chat push is excluded; AppState active refetches count', async () => {
     expect(isChatPushNotification({ type: 'SYSTEM' })).toBe(false)
     expect(isChatPushNotification(undefined)).toBe(false)
     expect(isChatPushNotification({ type: 'MESSAGE' })).toBe(true)
@@ -257,7 +207,7 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     await view.unmount()
   })
 
-  it('6. Mark-read / mark-all-read / delete never go below 0', async () => {
+  it('5. Mark-read / mark-all-read / delete never go below 0', async () => {
     jest.spyOn(notificationsApi, 'markRead').mockResolvedValue({} as any)
     jest.spyOn(notificationsApi, 'readAll').mockResolvedValue({} as any)
     jest.spyOn(notificationsApi, 'deleteOne').mockResolvedValue({} as any)
@@ -304,7 +254,7 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     await unmount()
   })
 
-  it('7. Logout clears the unread count so next user never sees stale count', async () => {
+  it('6. Logout clears the unread count so next user never sees stale count', async () => {
     jest.spyOn(notificationsApi, 'getUnreadCount').mockResolvedValue({ data: { count: 7 } } as any)
     appQueryClient.setQueryData(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, 7)
     qc.setQueryData(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, 7)
@@ -322,14 +272,5 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     expect(appQueryClient.getQueryData(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY)).toBeUndefined()
     expect(result.current).toBe(0)
     await unmount()
-  })
-
-  it('8. Regression guard: old always-on greenDot JSX/style no longer exists in AnimatedHeroHeader', () => {
-    const heroHeaderPath = path.resolve(
-      __dirname,
-      '../../components/ui/AnimatedHeroHeader.tsx'
-    )
-    const source = fs.readFileSync(heroHeaderPath, 'utf8')
-    expect(source).not.toContain('greenDot')
   })
 })

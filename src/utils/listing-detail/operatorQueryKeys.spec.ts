@@ -16,7 +16,6 @@ describe('operatorQueryKeys', () => {
     expect(operatorQueryKeys.operatorItem('op-1')).toEqual(['operator-item', 'op-1'])
     expect(operatorQueryKeys.myOperators()).toEqual(['my-operators'])
     expect(operatorQueryKeys.myListings()).toEqual(['my-listings'])
-    expect(operatorQueryKeys.listings()).toEqual(['listings', undefined])
   })
 
   it('invalidates all operator-related query caches upon mutation', async () => {
@@ -32,7 +31,6 @@ describe('operatorQueryKeys', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['operators-infinite'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-operators'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-listings'] })
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['listings'] })
   })
 
   it('removes detail query when removeDetail option is passed', async () => {

@@ -6,11 +6,6 @@ import type { QueryClient } from '@tanstack/react-query'
 
 describe('serviceQueryKeys', () => {
   it('generates consistent keys for service queries', () => {
-    expect(serviceQueryKeys.all).toEqual(['services'])
-    expect(serviceQueryKeys.lists()).toEqual(['services', 'list'])
-    expect(serviceQueryKeys.infinite()).toEqual(['services', 'infinite'])
-    expect(serviceQueryKeys.my()).toEqual(['services', 'my'])
-    expect(serviceQueryKeys.details()).toEqual(['services', 'detail'])
     expect(serviceQueryKeys.detail('srv-123', true)).toEqual([
       'services-detail',
       'srv-123',
@@ -42,9 +37,6 @@ describe('serviceQueryKeys', () => {
       )
 
       expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({
-        queryKey: ['services'],
-      })
-      expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({
         queryKey: ['services-infinite'],
       })
       expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({
@@ -52,9 +44,6 @@ describe('serviceQueryKeys', () => {
       })
       expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({
         queryKey: ['my-listings'],
-      })
-      expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({
-        queryKey: ['listings'],
       })
       expect(mockQueryClient.removeQueries).not.toHaveBeenCalled()
     })

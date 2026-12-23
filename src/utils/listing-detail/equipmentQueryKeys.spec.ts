@@ -17,12 +17,10 @@ describe('equipmentQueryKeys & invalidateEquipmentListingQueries', () => {
       expect(equipmentQueryKeys.detail('eq-1', true)).toEqual(['equipment-detail', 'eq-1', 'auth'])
       expect(equipmentQueryKeys.detail('eq-1', false)).toEqual(['equipment-detail', 'eq-1', 'guest'])
       expect(equipmentQueryKeys.similar('eq-1')).toEqual(['equipment-similar', 'eq-1'])
-      expect(equipmentQueryKeys.equipment()).toEqual(['equipment', undefined])
       expect(equipmentQueryKeys.equipmentInfinite()).toEqual(['equipment-infinite', undefined])
       expect(equipmentQueryKeys.equipmentItem('eq-1')).toEqual(['equipment-item', 'eq-1'])
       expect(equipmentQueryKeys.myEquipment()).toEqual(['my-equipment'])
       expect(equipmentQueryKeys.myListings()).toEqual(['my-listings'])
-      expect(equipmentQueryKeys.listings()).toEqual(['listings', undefined])
     })
   })
 
@@ -36,12 +34,9 @@ describe('equipmentQueryKeys & invalidateEquipmentListingQueries', () => {
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment-detail', 'eq-123'] })
       expect(refetchSpy).toHaveBeenCalledWith({ queryKey: ['equipment-detail', 'eq-123'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment-item', 'eq-123'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment', 'eq-123'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment-infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-equipment'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-listings'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['listings'] })
     })
 
     it('removes detail queries when removeDetail: true', async () => {
@@ -52,8 +47,6 @@ describe('equipmentQueryKeys & invalidateEquipmentListingQueries', () => {
 
       expect(removeSpy).toHaveBeenCalledWith({ queryKey: ['equipment-detail', 'eq-123'] })
       expect(removeSpy).toHaveBeenCalledWith({ queryKey: ['equipment-item', 'eq-123'] })
-      expect(removeSpy).toHaveBeenCalledWith({ queryKey: ['equipment', 'eq-123'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment'] })
     })
   })
 })

@@ -8,7 +8,6 @@ export const listingKeys = {
   detail: (id: string) => ['listing', id] as const,
   carsInfinite: (params?: unknown) => ['car-listings-infinite', params] as const,
   carsListings: (params?: unknown) => ['car-listings', params] as const,
-  homeListings: (params?: unknown) => ['listings', params] as const,
   myCars: () => ['my-cars'] as const,
 }
 
@@ -21,8 +20,7 @@ export interface InvalidateCarListingOptions {
  * 1. Detail query for the specific listing ID (invalidated or removed depending on options).
  * 2. Prefix invalidation for car infinite browse queries (all filter variants).
  * 3. Prefix invalidation for car standard browse queries (all filter variants).
- * 4. Prefix invalidation for home / general listings (all filter variants).
- * 5. Prefix invalidation for current user's car listings (my-cars).
+ * 4. Prefix invalidation for current user's car listings (my-cars).
  *
  * Note on React Query behavior: By default, queryClient.invalidateQueries({ queryKey })
  * performs a partial/prefix match (exact: false). This guarantees that all variations of
@@ -44,7 +42,6 @@ export async function invalidateCarListingQueries(
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['car-listings-infinite'] }),
     queryClient.invalidateQueries({ queryKey: ['car-listings'] }),
-    queryClient.invalidateQueries({ queryKey: ['listings'] }),
     queryClient.invalidateQueries({ queryKey: ['my-cars'] }),
     invalidateSearchCaches(queryClient),
   ])
