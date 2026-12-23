@@ -3,6 +3,8 @@ import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import ServicesBrowseScreen from '../../../app/services/browse'
 import { useInfiniteServices } from '../../hooks/useInfiniteServices'
+import { mapServiceToCard } from '../../utils/mappers'
+import { router } from 'expo-router'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -43,17 +45,6 @@ jest.mock('../../components/ui/CollapsibleSubHeader', () => ({
   CollapsibleSubHeader: ({ children }: { children: React.ReactNode }) => {
     const { View } = require('react-native')
     return <View>{children}</View>
-  },
-}))
-
-jest.mock('../../components/services/ServiceCard', () => ({
-  ServiceCard: ({ item }: { item: any }) => {
-    const { Text, View } = require('react-native')
-    return (
-      <View testID={`service-browse-card-${item.id}`}>
-        <Text>{item.title}</Text>
-      </View>
-    )
   },
 }))
 
@@ -134,12 +125,7 @@ describe('Services Browse Screen Error and Empty States (D-262)', () => {
     mockedUseInfiniteServices.mockReturnValue({
       data: {
         pages: [{
-          items: [{
-            id: 'svc-c1',
-            title: 'مركز الصيانة المعتمد',
-            images: [],
-            price: 25,
-          }],
+          items: [mapServiceToCard({ id: 'svc-c1', title: 'مركز الصيانة المعتمد', images: [] })],
         }],
       },
       isLoading: false,
@@ -154,12 +140,11 @@ describe('Services Browse Screen Error and Empty States (D-262)', () => {
       isFetchNextPageError: false,
     } as any)
 
-    const { getByTestId, queryByTestId, getByText } = await renderWithClient(
+    const { getByTestId, queryByTestId, getByRole } = await renderWithClient(
       <ServicesBrowseScreen />
     )
 
-    expect(getByTestId('service-browse-card-svc-c1')).toBeTruthy()
-    expect(getByText('مركز الصيانة المعتمد')).toBeTruthy()
+    expect(getByRole('button', { name: /^مركز الصيانة المعتمد/ })).toBeTruthy()
 
     expect(getByTestId('stale-data-banner')).toBeTruthy()
     const retryBannerBtn = getByTestId('stale-data-retry-button')
@@ -175,12 +160,7 @@ describe('Services Browse Screen Error and Empty States (D-262)', () => {
     mockedUseInfiniteServices.mockReturnValue({
       data: {
         pages: [{
-          items: [{
-            id: 'svc-p1',
-            title: 'تلميع سيارات متنقل',
-            images: [],
-            price: 15,
-          }],
+          items: [mapServiceToCard({ id: 'svc-p1', title: 'تلميع سيارات متنقل', images: [] })],
         }],
       },
       isLoading: false,
@@ -206,5 +186,28 @@ describe('Services Browse Screen Error and Empty States (D-262)', () => {
     const retryPageBtn = getByTestId('services-pagination-retry-button')
     fireEvent.press(retryPageBtn)
     expect(fetchNextPageMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('draws card shapes and no ad while the first page loads', async () => {
+    mockedUseInfiniteServices.mockReturnValue({ data: undefined, isLoading: true, isFetching: true, isError: false } as any)
+
+    const { getAllByTestId, queryByTestId } = await renderWithClient(<ServicesBrowseScreen />)
+
+    expect(getAllByTestId('card-skeleton', { includeHiddenElements: true })).toHaveLength(3)
+    expect(queryByTestId('listing-card')).toBeNull()
+  })
+
+  it('opens the ad that was pressed', async () => {
+    const items = [
+      mapServiceToCard({ id: 'svc-1', title: 'غسيل سيارات', images: [] }),
+      mapServiceToCard({ id: 'svc-2', title: 'ورشة كهرباء', images: [] }),
+    ]
+    mockedUseInfiniteServices.mockReturnValue({ data: { pages: [{ items }] }, isLoading: false, isFetching: false, isError: false } as any)
+
+    const { getByRole } = await renderWithClient(<ServicesBrowseScreen />)
+    await fireEvent.press(getByRole('button', { name: /^ورشة كهرباء/ }))
+
+    expect(router.push).toHaveBeenCalledTimes(1)
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/services/[id]', params: { id: 'svc-2' } })
   })
 })
