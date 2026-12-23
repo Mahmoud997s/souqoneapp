@@ -12,7 +12,7 @@ import { useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../src/hooks/useParts')
 jest.mock('../../src/screens/parts/hooks/usePartDetail')
-jest.mock('../../src/screens/parts/hooks/partQueryKeys', () => ({
+jest.mock('../utils/listing-detail/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),
   },

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { authApi } from '../../api/auth';
-import { clearLocalUserDraftsAndHistory, clearAllUserData } from '../../utils/clearUserData';
+import { clearLocalUserDraftsAndHistory, clearAllUserData } from '../../services/clearUserData';
 import { LAST_USER_ID_KEY, useAuthStore } from '../authStore';
 
 jest.mock('expo-secure-store', () => ({
@@ -22,7 +22,7 @@ jest.mock('../../api/auth', () => ({
   },
 }));
 
-jest.mock('../../utils/clearUserData', () => ({
+jest.mock('../../services/clearUserData', () => ({
   clearAllUserData: jest.fn().mockResolvedValue(undefined),
   clearLocalUserDraftsAndHistory: jest.fn().mockResolvedValue(undefined),
 }));

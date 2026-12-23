@@ -11,7 +11,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { MyListingItem, MyListingEntityType } from '../../../types/my-listings.types'
-import { ListingSectionConfig } from './sections.config'
+import { ListingSectionConfig } from '../../../constants/myListingsSections'
 import { MyListingOwnerCard } from './MyListingOwnerCard'
 import { type OwnerCardBusyAction } from './OwnerCardActions'
 import {

@@ -5,7 +5,7 @@
  */
 
 import type { Href } from 'expo-router'
-import { isSafeInternalPath, resolveRedirect } from '../../utils/listing-detail/safeRedirect'
+import { isSafeInternalPath, resolveRedirect } from '../utils/listing-detail/safeRedirect'
 
 const AUTH_VERIFY_EMAIL_PATH = '/(auth)/verify-email'
 const AUTH_REGISTER_PATH = '/(auth)/register'

@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import {
   partQueryKeys,
   invalidatePartListingQueries,
-} from '../partQueryKeys'
+} from './partQueryKeys'
 
 describe('partQueryKeys', () => {
   it('generates consistent detail keys for auth and guest', () => {

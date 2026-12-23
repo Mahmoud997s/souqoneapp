@@ -6,16 +6,15 @@ Single source of truth and one unified pipeline for all favorite interactions (c
 1. **IDs Cache (`useFavoriteIds`)**:
    - Fetches `GET /favorites/ids` on login.
    - Parses into an in-memory `Set<string>` formatted as `<ENTITY_TYPE>:<entityId>`.
-   - All heart components read synchronously from this Set via `useFavoriteToggle`.
+   - Each heart reads only its own answer from the Set (`useIsFavoriteId`), so a tap draws one card again, not the list.
 2. **Unified Mutation (`useFavoriteToggle`)**:
-   - Single pipeline per toggle action: optimistic cache update of `['favorite-ids']` and check key.
-   - In-flight request guard per entity key prevents duplicate requests or stale latches.
-   - Server confirmation shows professional bottom-anchored floating `GlobalToast` (5 seconds).
-   - Network failure performs instant rollback and shows Arabic error alert via `dialogService`.
-   - On settle, invalidates `['favorite-ids']`, `['favorites']`, and detail query keys.
+   - A tap changes its own key in `['favorite-ids']` at once. A failure takes back that key only, even if the card shows another listing by then.
+   - Until the server answers, every heart of the same listing shows the tap and ignores another one.
+   - The result, or an Arabic error, shows as a toast.
+   - On settle, invalidates `['favorite-ids']` and `['favorites']`.
 3. **Entity Resolution (`favoriteEntityTypes.ts`)**:
    - Single authority mapping cards/categories to backend supported entity types.
-   - Operators have NO favorites (`favoriteTypeForCard` returns `null`).
+   - Profiles (driver, employer, carrier) have no favorites (`favoriteTypeForCard` returns `null`).
 
 ## Strict Architectural Guard
 - **NEVER** import or call `favoritesApi` outside `src/features/favorites/` or `src/api/favorites.ts`.

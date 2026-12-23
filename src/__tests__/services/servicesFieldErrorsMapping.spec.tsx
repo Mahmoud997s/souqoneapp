@@ -9,7 +9,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useServiceWizardStore, defaultServiceFormData } from '../../store/serviceWizardStore'
 import { toastService } from '../../store/toastStore'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
-import * as serviceQueryKeysModule from '../../screens/services/hooks/serviceQueryKeys'
+import * as serviceQueryKeysModule from '../../utils/listing-detail/serviceQueryKeys'
 
 jest.mock('../../api/services', () => ({
   servicesApi: {

@@ -2,9 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { apiClient } from '../../../../api/client'
 import {
   __feedEventsForTests,
+  clearFeedEvents,
   flushFeedEvents,
   saveFeedEvents,
-  setFeedEventsEnabled,
+  setFeedEventsOwner,
   trackFeedEvent,
 } from '../feedEventsQueue'
 import { MAX_EVENT_AGE_MS, MAX_QUEUED_EVENTS } from '../feedEventTypes'
@@ -34,7 +35,7 @@ describe('feed events queue (contract section 7)', () => {
   })
 
   it('gives each event an id and a time, and sends with the device id and no error toast', async () => {
-    setFeedEventsEnabled(true)
+    setFeedEventsOwner('u:1')
     trackFeedEvent(open(1))
     expect(queue()[0]).toMatchObject({ id: 'event-id-1', type: 'open_detail', entityId: 'car-1' })
     expect(Number.isNaN(Date.parse(queue()[0].at))).toBe(false)
@@ -50,7 +51,7 @@ describe('feed events queue (contract section 7)', () => {
   })
 
   it('sends at most 50 events a batch', async () => {
-    setFeedEventsEnabled(true)
+    setFeedEventsOwner('u:1')
     for (let i = 0; i < 120; i++) trackFeedEvent(open(i))
     post.mockResolvedValue({ status: 202 })
     await flushFeedEvents()
@@ -63,7 +64,7 @@ describe('feed events queue (contract section 7)', () => {
   })
 
   it('drops a batch the server refused (400), and keeps it on 429, 5xx or no network', async () => {
-    setFeedEventsEnabled(true)
+    setFeedEventsOwner('u:1')
     trackFeedEvent(open(1))
     for (const error of [httpError(429), httpError(503), new Error('Network Error')]) {
       post.mockRejectedValueOnce(error)
@@ -76,14 +77,14 @@ describe('feed events queue (contract section 7)', () => {
   })
 
   it('keeps at most 500 events, the newest', () => {
-    setFeedEventsEnabled(true)
+    setFeedEventsOwner('u:1')
     for (let i = 0; i < MAX_QUEUED_EVENTS + 20; i++) trackFeedEvent(open(i))
     expect(queue()).toHaveLength(MAX_QUEUED_EVENTS)
     expect(queue()[0]).toMatchObject({ entityId: 'car-20' })
   })
 
   it('does not send events older than 24 hours', async () => {
-    setFeedEventsEnabled(true)
+    setFeedEventsOwner('u:1')
     jest.useFakeTimers({ now: Date.now() - MAX_EVENT_AGE_MS - 1000 })
     trackFeedEvent(open(1))
     jest.useRealTimers()
@@ -94,24 +95,79 @@ describe('feed events queue (contract section 7)', () => {
   })
 
   it('saves what is left for the next start, and reads it back first', async () => {
-    setFeedEventsEnabled(true)
+    setFeedEventsOwner('u:1')
     trackFeedEvent(open(1))
     await saveFeedEvents()
-    expect(JSON.parse((await AsyncStorage.getItem(KEY)) as string)).toHaveLength(1)
+    expect(await AsyncStorage.getItem(KEY)).toContain('car-1')
 
     __feedEventsForTests().reset()
-    setFeedEventsEnabled(true)
+    setFeedEventsOwner('u:1')
     trackFeedEvent(open(2))
     post.mockResolvedValue({ status: 202 })
     await flushFeedEvents()
     expect(post.mock.calls[0][1].events.map((e: { entityId: string }) => e.entityId)).toEqual(['car-1', 'car-2'])
   })
 
-  it('turning off empties the queue and deletes the saved copy', async () => {
-    setFeedEventsEnabled(true)
+  it("never sends one viewer's events as another's", async () => {
+    setFeedEventsOwner('u:1')
     trackFeedEvent(open(1))
     await saveFeedEvents()
-    setFeedEventsEnabled(false)
+
+    setFeedEventsOwner('u:2')
+    trackFeedEvent(open(2))
+    post.mockResolvedValue({ status: 202 })
+    await flushFeedEvents()
+
+    expect(post.mock.calls[0][1].events.map((e: { entityId: string }) => e.entityId)).toEqual(['car-2'])
+  })
+
+  it('reads a saved copy back only for the viewer who left it, also when the app starts as a guest', async () => {
+    setFeedEventsOwner('u:1')
+    trackFeedEvent(open(1))
+    await saveFeedEvents()
+    __feedEventsForTests().reset()
+    post.mockResolvedValue({ status: 202 })
+
+    setFeedEventsOwner('guest')
+    await flushFeedEvents()
+    expect(post).not.toHaveBeenCalled()
+
+    setFeedEventsOwner('u:1')
+    await flushFeedEvents()
+    expect(post.mock.calls[0][1].events.map((e: { entityId: string }) => e.entityId)).toEqual(['car-1'])
+  })
+
+  it('sends nothing more of a viewer who left between two batches', async () => {
+    setFeedEventsOwner('u:1')
+    for (let i = 0; i < 60; i++) trackFeedEvent(open(i))
+    post.mockImplementationOnce(async () => {
+      setFeedEventsOwner('u:2')
+      return { status: 202 }
+    })
+
+    await flushFeedEvents(5)
+
+    expect(post).toHaveBeenCalledTimes(1)
+  })
+
+  it('clearing drops the queue and the saved copy, and goes on collecting', async () => {
+    setFeedEventsOwner('u:1')
+    trackFeedEvent(open(1))
+    await saveFeedEvents()
+
+    await clearFeedEvents()
+
+    expect(queue()).toHaveLength(0)
+    expect(await AsyncStorage.getItem(KEY)).toBeNull()
+    trackFeedEvent(open(2))
+    expect(queue()).toHaveLength(1)
+  })
+
+  it('turning off empties the queue and deletes the saved copy', async () => {
+    setFeedEventsOwner('u:1')
+    trackFeedEvent(open(1))
+    await saveFeedEvents()
+    setFeedEventsOwner(null)
     expect(queue()).toHaveLength(0)
     await Promise.resolve()
     expect(await AsyncStorage.getItem(KEY)).toBeNull()

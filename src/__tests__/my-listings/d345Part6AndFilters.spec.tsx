@@ -9,7 +9,7 @@ import {
   MY_LISTINGS_STATUS_FILTERS,
   MyListingsVisualFilters,
 } from '../../components/profile/MyListingsVisualFilters'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../../components/profile/my-listings/sections.config'
+import { MY_LISTINGS_SECTIONS_CONFIG } from '../../constants/myListingsSections'
 import { MyListingSectionSlider } from '../../components/profile/my-listings/MyListingSectionSlider'
 import { MyListingsAllView } from '../../components/profile/my-listings/MyListingsAllView'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'

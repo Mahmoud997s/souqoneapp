@@ -13,16 +13,21 @@ import {
 /**
  * The app's event queue (plan 6.4, contract section 7).
  *
- * Collects nothing until the smart home is on for this viewer: while it is off
- * the queue is empty and the saved copy is deleted (privacy rule for the old
- * home). Events wait in memory and are saved when the app goes to the
- * background, so a phone offline keeps them for the next send. A batch leaves
- * the queue on 202 (taken) or 400 (refused, sending again would not help);
+ * The queue belongs to one viewer. It collects nothing until the smart home is on
+ * for them, and another viewer never sends, or keeps, what it holds: the server
+ * would count it as their taste. Events wait in memory and are saved when the app
+ * goes to the background, so a phone offline keeps them for the next send. A batch
+ * leaves the queue on 202 (taken) or 400 (refused, sending again would not help);
  * on 429, 5xx or no network it stays and goes with the next send.
  */
 const STORAGE_KEY = 'souqone.home.eventsQueue'
 
-let enabled = false
+interface SavedQueue {
+  owner: string
+  events: FeedEvent[]
+}
+
+let owner: string | null = null
 let queue: FeedEvent[] = []
 let loaded: Promise<void> | null = null
 let sending: Promise<void> | null = null
@@ -31,40 +36,45 @@ function fresh(events: FeedEvent[], now: number): FeedEvent[] {
   return events.filter((e) => now - Date.parse(e.at) < MAX_EVENT_AGE_MS).slice(-MAX_QUEUED_EVENTS)
 }
 
-function loadSaved(): Promise<void> {
-  if (!loaded) {
-    loaded = (async () => {
-      try {
-        const raw = await AsyncStorage.getItem(STORAGE_KEY)
-        const saved = raw ? (JSON.parse(raw) as unknown) : []
-        if (Array.isArray(saved) && enabled) {
-          // Saved events go first: they happened before anything queued since the start.
-          queue = fresh([...(saved as FeedEvent[]), ...queue], Date.now())
-        }
-      } catch {
-        // A broken saved copy is dropped; new events still queue.
-      }
-    })()
-  }
+function savedEventsOf(viewer: string, raw: string | null): FeedEvent[] {
+  if (!raw) return []
+  const saved: Partial<SavedQueue> | null = JSON.parse(raw)
+  return saved?.owner === viewer && Array.isArray(saved.events) ? saved.events : []
+}
+
+function loadSaved(viewer: string): Promise<void> {
+  loaded ??= AsyncStorage.getItem(STORAGE_KEY)
+    .then((raw) => {
+      // Saved events go first: they happened before anything queued since the start.
+      if (owner === viewer) queue = fresh([...savedEventsOf(viewer, raw), ...queue], Date.now())
+    })
+    // A broken saved copy is dropped; new events still queue.
+    .catch(() => undefined)
   return loaded
 }
 
-/** Turned on and off with the smart home flag. Off empties the queue and deletes the saved copy. */
-export function setFeedEventsEnabled(on: boolean): void {
-  if (on === enabled) return
-  enabled = on
-  if (on) {
-    void loadSaved()
-    return
-  }
+/** Empties the queue and deletes the saved copy. */
+export async function clearFeedEvents(): Promise<void> {
+  queue = []
+  await AsyncStorage.removeItem(STORAGE_KEY)
+}
+
+/**
+ * Hands the queue to the viewer the smart home is on for, or to nobody. It starts with what that viewer saved, never with
+ * what another one left. At app start a signed-in user is a guest for a moment, so their saved copy stays until they are known.
+ */
+export function setFeedEventsOwner(viewer: string | null): void {
+  if (viewer === owner) return
+  owner = viewer
   queue = []
   loaded = null
-  AsyncStorage.removeItem(STORAGE_KEY).catch(() => undefined)
+  if (viewer) void loadSaved(viewer)
+  else clearFeedEvents().catch(() => undefined)
 }
 
 /** Queues one event. Does nothing while the smart home is off. */
 export function trackFeedEvent(event: FeedEventInput): void {
-  if (!enabled) return
+  if (!owner) return
   queue.push({ ...event, id: Crypto.randomUUID(), at: new Date().toISOString() } as FeedEvent)
   if (queue.length > MAX_QUEUED_EVENTS) queue.splice(0, queue.length - MAX_QUEUED_EVENTS)
 }
@@ -99,30 +109,31 @@ async function sendOneBatch(): Promise<boolean> {
  * small; going to the background sends a few more.
  */
 export function flushFeedEvents(maxBatches = 1): Promise<void> {
-  if (!enabled) return Promise.resolve()
-  if (!sending) {
-    sending = (async () => {
-      try {
-        await loadSaved()
-        queue = fresh(queue, Date.now())
-        for (let i = 0; i < maxBatches && enabled; i++) {
-          if (!(await sendOneBatch())) break
-        }
-      } finally {
-        sending = null
-      }
-    })()
-  }
+  if (!owner) return Promise.resolve()
+  sending ??= sendBatches(owner, maxBatches).finally(() => {
+    sending = null
+  })
   return sending
+}
+
+async function sendBatches(viewer: string, maxBatches: number): Promise<void> {
+  await loadSaved(viewer)
+  queue = fresh(queue, Date.now())
+  for (let i = 0; i < maxBatches; i++) {
+    if (!(await sendOneBatch())) return
+  }
 }
 
 /** Saves what is still queued, for the next start. Called when the app goes to the background. */
 export async function saveFeedEvents(): Promise<void> {
-  if (!enabled) return
+  if (!owner) return
+  const viewer = owner
+  await loadSaved(viewer)
+  if (owner !== viewer) return
+  const saved: SavedQueue = { owner: viewer, events: queue }
   try {
-    await loadSaved()
     if (queue.length === 0) await AsyncStorage.removeItem(STORAGE_KEY)
-    else await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(queue))
+    else await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
   } catch {
     // Storage full or unavailable: the events stay in memory for this run.
   }
@@ -135,7 +146,7 @@ export function __feedEventsForTests(): { readonly queue: FeedEvent[]; reset: ()
       return queue
     },
     reset: () => {
-      enabled = false
+      owner = null
       queue = []
       loaded = null
       sending = null

@@ -83,13 +83,18 @@ export function saveHomeFeedSnapshot(viewer: string, section: HomeFeedSection, p
   AsyncStorage.setItem(homeFeedSnapshotKey(viewer, section), JSON.stringify(snapshot)).catch(() => {})
 }
 
+async function removeSnapshots(prefix: string): Promise<void> {
+  const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(prefix))
+  if (keys.length > 0) await AsyncStorage.multiRemove(keys)
+}
+
 /** Drops every tab's copy for this viewer (personalization changed: the order is not theirs any more). */
 export async function forgetHomeFeedSnapshots(viewer: string): Promise<void> {
-  try {
-    const keys = await AsyncStorage.getAllKeys()
-    const mine = keys.filter((k) => k.startsWith(`${PREFIX}${viewer}:`))
-    if (mine.length > 0) await AsyncStorage.multiRemove(mine)
-  } catch {
-    // nothing kept is nothing to drop
-  }
+  // The home still opens without the copy, so a phone storage error is not the caller's problem.
+  await removeSnapshots(`${PREFIX}${viewer}:`).catch(() => undefined)
+}
+
+/** Drops every viewer's copies, when the account leaves this phone. */
+export function forgetAllHomeFeedSnapshots(): Promise<void> {
+  return removeSnapshots(PREFIX)
 }

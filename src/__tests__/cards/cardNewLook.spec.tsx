@@ -51,7 +51,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), router:
 
 const mockAuth: { user: { id: string } | null; isLoggedIn: boolean } = { user: { id: 'viewer-1' }, isLoggedIn: true }
 jest.mock('../../store/authStore', () => ({
-  useAuthStore: Object.assign(() => mockAuth, { getState: () => mockAuth }),
+  useAuthStore: Object.assign((select?: (state: typeof mockAuth) => unknown) => (select ? select(mockAuth) : mockAuth), { getState: () => mockAuth }),
 }))
 jest.mock('../../features/favorites/useFavoriteToggle', () => ({
   useFavoriteToggle: () => ({ isFavorite: false, toggle: jest.fn() }),

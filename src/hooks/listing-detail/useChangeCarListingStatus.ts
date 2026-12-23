@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { CarListingStatusAction } from '../../types/ownerActions.types'
 import { listingsApi } from '../../api/listings'
+import { showInHome } from '../../utils/listing-status/ownerStatusCommands'
 import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKeys'
-
-export type CarListingStatusAction = 'submit' | 'mark-sold' | 'archive' | 'restore'
 
 export interface ChangeCarListingStatusParams {
   id: string
@@ -24,6 +24,7 @@ export function useChangeCarListingStatus() {
       return res.data
     },
     onSuccess: async (_data, variables) => {
+      showInHome('car', variables.id, variables.action === 'submit' || variables.action === 'restore')
       await invalidateCarListingQueries(queryClient, variables.id)
     },
   })

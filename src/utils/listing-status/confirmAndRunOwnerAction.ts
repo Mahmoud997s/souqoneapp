@@ -1,4 +1,4 @@
-import type { OwnerAction } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerAction } from '../../types/ownerActions.types'
 import { toastService } from '../../store/toastStore'
 import { resolveOwnerActionSuccessToastTitle } from '../listing-detail/ownerActionToast'
 import { showOwnerStatusError } from './ownerStatusErrors'

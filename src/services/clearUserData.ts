@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as SecureStore from 'expo-secure-store'
-import { disconnectSocket } from '../services/socket'
+import { disconnectSocket } from './socket'
 import { usersApi } from '../api/users'
 import { queryClient } from '../api/queryClient'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
@@ -11,9 +11,12 @@ import { useChatMessagesStore } from '../store/chatMessagesStore'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { usePartWizardStore } from '../store/partWizardStore'
 import { useServiceWizardStore } from '../store/serviceWizardStore'
-import { logWarn, logError } from './safeLog'
-import { clearAllNotificationPrefs } from './notificationPrefsStorage'
-import { clearAllProfileCounts } from './profileCountsStorage'
+import { logWarn, logError } from '../utils/safeLog'
+import { clearAllNotificationPrefs } from '../utils/notificationPrefsStorage'
+import { clearAllProfileCounts } from '../utils/profileCountsStorage'
+import { clearFeedEvents } from '../features/home/events/feedEventsQueue'
+import { useHomeLocationStore } from '../features/home/location/homeLocationStore'
+import { forgetAllHomeFeedSnapshots } from '../features/home/utils/homeFeedSnapshot'
 
 export const USER_LOCAL_DRAFT_AND_HISTORY_KEYS = [
   'part-wizard-draft',
@@ -72,6 +75,14 @@ export const clearLocalUserDraftsAndHistory = async (): Promise<void> => {
     await clearAllProfileCounts()
   } catch (error) {
     logWarn('clearUserData:ClearProfileCounts', error)
+  }
+  const homeResults = await Promise.allSettled([
+    forgetAllHomeFeedSnapshots(),
+    useHomeLocationStore.getState().forgetChoice(),
+    clearFeedEvents(),
+  ])
+  for (const result of homeResults) {
+    if (result.status === 'rejected') logWarn('clearUserData:ClearHome', result.reason)
   }
 
   // 3. Clear React Query Cache

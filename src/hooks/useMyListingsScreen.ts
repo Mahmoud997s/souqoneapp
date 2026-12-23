@@ -8,9 +8,8 @@ import { toastService, type ActionSheetOption } from '../store/toastStore'
 import { useAuthStore } from '../store/authStore'
 import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
 import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../components/profile/my-listings/sections.config'
-import { GroupedSectionData } from '../components/profile/my-listings/MyListingsAllView'
-import type { OwnerAction } from '../components/listing-detail/OwnerManageBar'
+import { MY_LISTINGS_SECTIONS_CONFIG, type GroupedSectionData } from '../constants/myListingsSections'
+import type { OwnerAction } from '../types/ownerActions.types'
 import { parseListingStatus } from '../utils/listing-detail/listingStatus'
 import {
   buildSectionOwnerActions,

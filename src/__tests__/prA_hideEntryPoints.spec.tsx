@@ -5,7 +5,7 @@ import { HOME_CATEGORIES } from '../constants/homeCategories'
 import { routeForNotification } from '../utils/notificationRouter'
 import { QUICK_CATEGORIES, TRENDING_KEYWORDS } from '../screens/search/components/SearchInitialState'
 import { SEARCH_CATEGORY_TABS } from '../screens/search/components/SearchCategoryTabs'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../components/profile/my-listings/sections.config'
+import { MY_LISTINGS_SECTIONS_CONFIG } from '../constants/myListingsSections'
 import { FAVORITES_CATEGORY_FILTERS } from '../../app/profile/favorites'
 import { SearchHeaderBar } from '../screens/search/components/SearchHeaderBar'
 

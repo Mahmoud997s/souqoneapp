@@ -1,4 +1,4 @@
-import type { OwnerActionId } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerActionId } from '../../types/ownerActions.types'
 
 /**
  * Maps owner listing action IDs to short D-366 Section 4 Arabic success toast titles.

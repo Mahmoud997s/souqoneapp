@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { invalidateSearchCaches } from '../../../hooks/searchQueryKeys'
+import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
 /**
  * Standard query keys for Car Service listing data fetching & cache invalidation.

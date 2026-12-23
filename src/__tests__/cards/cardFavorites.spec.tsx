@@ -46,11 +46,19 @@ jest.mock('../../store/toastStore', () => ({
 }))
 
 jest.mock('../../store/authStore', () => ({
-  useAuthStore: jest.fn(() => ({
-    isLoggedIn: true,
-    user: { id: 'u1', name: 'Test User' },
-  })),
+  useAuthStore: jest.fn(),
 }))
+
+interface MockAuth {
+  isLoggedIn: boolean
+  user: { id: string; name: string } | null
+}
+
+function signInAs(auth: MockAuth) {
+  ;(useAuthStore as unknown as jest.Mock).mockImplementation((select?: (state: MockAuth) => unknown) =>
+    select ? select(auth) : auth
+  )
+}
 
 const createWrapper = () => {
   const queryClient = new QueryClient({
@@ -68,7 +76,7 @@ describe('Card Favorites Entity Types & Error Handling (D-091)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockRouterPush.mockClear()
-    ;(useAuthStore as unknown as jest.Mock).mockReturnValue({
+    signInAs({
       isLoggedIn: true,
       user: { id: 'u1', name: 'Test User' },
     })
@@ -268,7 +276,7 @@ describe('Card Favorites Entity Types & Error Handling (D-091)', () => {
   })
 
   it('unauthenticated press redirects to login and does NOT permanently latch the heart button', async () => {
-    ;(useAuthStore as unknown as jest.Mock).mockReturnValue({
+    signInAs({
       isLoggedIn: false,
       user: null,
     })
@@ -309,7 +317,7 @@ describe('Card Favorites Entity Types & Error Handling (D-091)', () => {
   })
 
   it('unauthenticated press redirects to login, then switches to logged-in and allows favorite toggle on same card', async () => {
-    ;(useAuthStore as unknown as jest.Mock).mockReturnValue({
+    signInAs({
       isLoggedIn: false,
       user: null,
     })
@@ -342,7 +350,7 @@ describe('Card Favorites Entity Types & Error Handling (D-091)', () => {
     expect(favoritesApi.add).not.toHaveBeenCalled()
 
     // Switch store to logged-in on the same mounted card
-    ;(useAuthStore as unknown as jest.Mock).mockReturnValue({
+    signInAs({
       isLoggedIn: true,
       user: { id: 'u1', name: 'Logged In User' },
     })

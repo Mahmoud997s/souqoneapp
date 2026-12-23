@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
-import { invalidateSearchCaches } from '../../../hooks/searchQueryKeys'
+import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
 /**
  * Single source of truth for spare parts query keys across the application.

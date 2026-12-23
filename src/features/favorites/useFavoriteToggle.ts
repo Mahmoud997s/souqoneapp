@@ -1,11 +1,10 @@
-import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useSyncExternalStore } from 'react'
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { favoritesApi } from '../../api/favorites'
 import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
-import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
 import { favoriteKey } from './favoriteEntityTypes'
-import { useFavoriteIds, FAVORITE_IDS_QUERY_KEY } from './useFavoriteIds'
+import { useIsFavoriteId, FAVORITE_IDS_QUERY_KEY } from './useFavoriteIds'
 import { getDetailErrorKind, getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 import { detailRoute, hrefToPath } from '../../navigation/listingRoutes'
 
@@ -22,174 +21,92 @@ export interface UseFavoriteToggleReturn {
   toggle: () => void
 }
 
-const inFlightKeys = new Set<string>()
+/** One tap. It names its own listing, because the card may show another one by the time the server answers. */
+interface FavoriteTap {
+  entityType: string
+  id: string
+  favorited: boolean
+  title?: string
+}
+
+const tapKey = (key: string) => ['favorite-toggle', key] as const
+
+/** Changes one listing in the loaded favourites and leaves every other heart as it is now. */
+function setFavorited(queryClient: QueryClient, { entityType, id }: FavoriteTap, favorited: boolean): void {
+  queryClient.setQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY, (loaded) => {
+    if (!loaded) return undefined
+    const next = new Set(loaded)
+    if (favorited) next.add(favoriteKey(entityType, id))
+    else next.delete(favoriteKey(entityType, id))
+    return next
+  })
+}
+
+function showSaved(favorited: boolean, title: string | undefined): void {
+  toastService.show(
+    favorited
+      ? { kind: 'success', icon: 'heart', title: 'تمت إضافة الإعلان إلى المفضلة', message: title }
+      : { kind: 'neutral', icon: 'heart-dislike-outline', title: 'تمت إزالة الإعلان من المفضلة', message: title },
+  )
+}
+
+function showFailed(error: unknown): void {
+  if (getDetailErrorKind(error) === 'canceled') return
+  toastService.show({ kind: 'error', title: getMutationErrorMessage(error, 'تعذّر تحديث المفضلة، حاول مرة أخرى') })
+}
+
+/** What a tap still waiting for the server asked for, on any screen that shows this listing. */
+function usePendingTap(key: string): boolean | undefined {
+  const mutations = useQueryClient().getMutationCache()
+  return useSyncExternalStore(
+    useCallback((onChange) => mutations.subscribe(onChange), [mutations]),
+    () => mutations.find<unknown, Error, FavoriteTap>({ mutationKey: tapKey(key), status: 'pending' })?.state.variables?.favorited,
+  )
+}
 
 export function useFavoriteToggle(
   entityType: string | null | undefined,
   id: string | null | undefined,
   initialIsFavorite: boolean = false,
-  options: UseFavoriteToggleOptions = {}
+  { redirectPath, title }: UseFavoriteToggleOptions = {},
 ): UseFavoriteToggleReturn {
-  const resolvedType = entityType ?? ''
-  const resolvedId = id ?? ''
-  const redirectPath = options.redirectPath ?? hrefToPath(detailRoute(resolvedType, resolvedId))
-
-  const currentEntityKey = useMemo(
-    () => (resolvedType && resolvedId ? favoriteKey(resolvedType, resolvedId) : ''),
-    [resolvedType, resolvedId]
-  )
-
-  const [optimisticFav, setOptimisticFav] = useState<boolean | null>(null)
-  const [isBusy, setIsBusy] = useState<boolean>(false)
-
-  const { ids, data: idsData } = useFavoriteIds()
-
-  const hasUserToggledRef = useRef<boolean>(false)
-  const requestKeyRef = useRef<string>(currentEntityKey)
-  const initialIsFavoriteRef = useRef<boolean>(initialIsFavorite)
-
-  useEffect(() => {
-    requestKeyRef.current = currentEntityKey
-  }, [currentEntityKey])
-
-  useEffect(() => {
-    initialIsFavoriteRef.current = initialIsFavorite
-  }, [initialIsFavorite])
-
-  // Reset local state when entity identity changes
-  useEffect(() => {
-    hasUserToggledRef.current = false
-    setIsBusy(false)
-    setOptimisticFav(null)
-  }, [currentEntityKey])
-
   const queryClient = useQueryClient()
   const { requireAuth } = useRequireAuth()
-  const requireAuthRef = useRef(requireAuth)
-  useEffect(() => {
-    requireAuthRef.current = requireAuth
-  }, [requireAuth])
+  const key = entityType && id ? favoriteKey(entityType, id) : ''
 
-  const isLoggedIn = Boolean(useAuthStore((s) => s.isLoggedIn))
+  const { mutate } = useMutation({
+    mutationKey: tapKey(key),
+    mutationFn: (tap: FavoriteTap) => favoritesApi.add(tap.entityType, tap.id),
+    onMutate: (tap) => setFavorited(queryClient, tap, tap.favorited),
+    onSuccess: (res, tap) => {
+      const favorited = typeof res?.data?.favorited === 'boolean' ? res.data.favorited : tap.favorited
+      setFavorited(queryClient, tap, favorited)
+      showSaved(favorited, tap.title)
+    },
+    onError: (error, tap) => {
+      setFavorited(queryClient, tap, !tap.favorited)
+      showFailed(error)
+    },
+    onSettled: () => {
+      const areLoaded = queryClient.getQueryData(FAVORITE_IDS_QUERY_KEY) !== undefined
+      void queryClient.invalidateQueries({ queryKey: ['favorites'] })
+      const idsRead = queryClient.invalidateQueries({ queryKey: FAVORITE_IDS_QUERY_KEY })
+      // Before the first read there is no list to hold the new heart, so the tap counts until the list arrives.
+      return areLoaded ? undefined : idsRead
+    },
+  })
 
-  // Compute single source of truth favorite state (D-092e)
-  // State = optimistic (in-flight) ?? shared ids store when loaded ?? initialIsFavorite
-  const isFavorite = useMemo(() => {
-    if (optimisticFav !== null) {
-      return optimisticFav
-    }
-    if (isLoggedIn && idsData !== undefined && currentEntityKey) {
-      return ids.has(currentEntityKey)
-    }
-    return initialIsFavoriteRef.current
-  }, [optimisticFav, isLoggedIn, idsData, currentEntityKey, ids])
-
-  const isFavoriteRef = useRef<boolean>(isFavorite)
-  useEffect(() => {
-    isFavoriteRef.current = isFavorite
-  }, [isFavorite])
-
-  const titleRef = useRef(options.title)
-  useEffect(() => {
-    titleRef.current = options.title
-  }, [options.title])
+  const pendingTap = usePendingTap(key)
+  const loadedState = useIsFavoriteId(key)
+  const isFavorite = pendingTap ?? loadedState ?? initialIsFavorite
 
   const toggle = useCallback(() => {
-    if (!resolvedType || !resolvedId || !currentEntityKey) {
-      return
-    }
-    if (isBusy || inFlightKeys.has(currentEntityKey)) {
-      return
-    }
-
-    requireAuthRef.current(redirectPath, () => {
-      const activeKey = currentEntityKey
-      if (inFlightKeys.has(activeKey)) {
-        return
-      }
-
-      inFlightKeys.add(activeKey)
-      hasUserToggledRef.current = true
-      setIsBusy(true)
-
-      const prevFav = isFavoriteRef.current
-      const nextFav = !prevFav
-
-      setOptimisticFav(nextFav)
-      isFavoriteRef.current = nextFav
-
-      // Optimistic update of ['favorite-ids']
-      const prevIds = queryClient.getQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY)
-      const nextIds = new Set<string>(prevIds ?? [])
-      if (nextFav) {
-        nextIds.add(activeKey)
-      } else {
-        nextIds.delete(activeKey)
-      }
-      queryClient.setQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY, nextIds)
-
-      favoritesApi
-        .add(resolvedType, resolvedId)
-        .then((res) => {
-          if (requestKeyRef.current !== activeKey) return
-          const serverFavorited =
-            typeof res?.data?.favorited === 'boolean' ? res.data.favorited : nextFav
-
-          // Write confirmed value into ['favorite-ids'] cache Set by serverFavorited
-          const currentCache = queryClient.getQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY)
-          const updatedCache = new Set<string>(currentCache ?? [])
-          if (serverFavorited) {
-            updatedCache.add(activeKey)
-          } else {
-            updatedCache.delete(activeKey)
-          }
-          queryClient.setQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY, updatedCache)
-          isFavoriteRef.current = serverFavorited
-
-          if (serverFavorited) {
-            toastService.show({
-              kind: 'success',
-              icon: 'heart',
-              title: 'تمت إضافة الإعلان إلى المفضلة',
-              message: titleRef.current,
-            })
-          } else {
-            toastService.show({
-              kind: 'neutral',
-              icon: 'heart-dislike-outline',
-              title: 'تمت إزالة الإعلان من المفضلة',
-              message: titleRef.current,
-            })
-          }
-        })
-        .catch((err) => {
-          if (requestKeyRef.current !== activeKey) return
-          // Restore prevIds on failure
-          isFavoriteRef.current = prevFav
-          queryClient.setQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY, prevIds)
-          const kind = getDetailErrorKind(err)
-          if (kind === 'canceled') {
-            return
-          }
-          const message = getMutationErrorMessage(err, 'تعذّر تحديث المفضلة، حاول مرة أخرى')
-          toastService.show({ kind: 'error', title: message })
-        })
-        .finally(() => {
-          inFlightKeys.delete(activeKey)
-          if (requestKeyRef.current === activeKey) {
-            setIsBusy(false)
-            // Clear local override so isFavorite derives strictly from shared ids store
-            setOptimisticFav(null)
-          }
-          queryClient.invalidateQueries({ queryKey: FAVORITE_IDS_QUERY_KEY })
-          queryClient.invalidateQueries({ queryKey: ['favorites'] })
-        })
+    if (!entityType || !id) return
+    requireAuth(redirectPath ?? hrefToPath(detailRoute(entityType, id)), () => {
+      if (queryClient.isMutating({ mutationKey: tapKey(key) }) > 0) return
+      mutate({ entityType, id, favorited: !isFavorite, title })
     })
-  }, [resolvedType, resolvedId, currentEntityKey, isBusy, redirectPath, queryClient])
+  }, [entityType, id, key, isFavorite, title, redirectPath, requireAuth, mutate, queryClient])
 
-  return {
-    isFavorite,
-    isBusy,
-    toggle,
-  }
+  return { isFavorite, isBusy: pendingTap !== undefined, toggle }
 }

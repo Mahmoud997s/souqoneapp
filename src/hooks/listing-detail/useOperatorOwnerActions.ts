@@ -1,10 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import type {
-  OwnerAction,
-  OwnerActionId,
-  OwnerBusyAction,
-} from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.types'
 import type { OperatorDetailViewModel } from '../../types/operatorDetailViewModel.types'
 import { equipmentApi } from '../../api/equipment'
 import { invalidateOperatorListingQueries } from '../../utils/listing-detail/operatorQueryKeys'

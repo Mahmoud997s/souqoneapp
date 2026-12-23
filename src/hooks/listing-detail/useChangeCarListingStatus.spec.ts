@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useChangeCarListingStatus } from './useChangeCarListingStatus'
 import { listingsApi } from '../../api/listings'
 import * as queryKeysModule from '../../utils/listing-detail/queryKeys'
+import { useHomeRemovedStore } from '../../store/homeRemovedStore'
 
 jest.mock('../../api/listings', () => ({
   listingsApi: {
@@ -80,6 +81,20 @@ describe('useChangeCarListingStatus', () => {
 
     expect(invalidateSpy).toHaveBeenCalledTimes(1)
     expect(invalidateSpy).toHaveBeenCalledWith(queryClient, 'car-789')
+  })
+
+  it('drops a paused car from an open home, and shows it again once it is active', async () => {
+    ;(listingsApi.updateStatus as jest.Mock).mockResolvedValue({ data: {} })
+    const hook = renderStatusHook(queryClient)
+    await waitFor(() => expect(hook.current).toBeDefined())
+    const change = (action: 'archive' | 'restore') =>
+      act(async () => void (await hook.current!.mutateAsync({ id: 'car-7', action, version: 1 })))
+
+    await change('archive')
+    expect(useHomeRemovedStore.getState().keys).toContain('CAR:car-7')
+
+    await change('restore')
+    expect(useHomeRemovedStore.getState().keys).not.toContain('CAR:car-7')
   })
 
   it('surfaces error and does NOT invalidate queries when API fails', async () => {

@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MyListingsAllView } from '../../components/profile/my-listings/MyListingsAllView'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../../components/profile/my-listings/sections.config'
+import { MY_LISTINGS_SECTIONS_CONFIG } from '../../constants/myListingsSections'
 import { MyListingItem } from '../../types/my-listings.types'
 import axios from 'axios'
 

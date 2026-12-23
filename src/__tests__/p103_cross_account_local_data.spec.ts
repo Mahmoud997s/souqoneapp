@@ -12,7 +12,7 @@ import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
 import { useOperatorWizardStore } from '../store/operatorWizardStore';
 import { usePinStore } from '../store/pinStore';
 import { useChatMessagesStore } from '../store/chatMessagesStore';
-import { clearAllUserData } from '../utils/clearUserData';
+import { clearAllUserData } from '../services/clearUserData';
 import type { User } from '../types/auth.types';
 
 jest.mock('expo-secure-store', () => ({
