@@ -12,8 +12,8 @@ import { Colors, withAlpha } from './colors'
  * React Native draws a box shadow with layer shadowRadius = blurRadius / 2 (RCTBoxShadow.mm),
  * so blurRadius = 2 * radius keeps the exact shadow the design was written with.
  *
- * Android: `elevation` exactly as before. `shadowColor` is kept only where the old style also
- * set it on Android (`tintAndroid`), because Android 9+ tints the elevation shadow with it.
+ * Android: `elevation`. `shadowColor` is given only with `tintAndroid`, because Android 9+ tints
+ * the elevation shadow with it.
  *
  * Every style is built once, at module load, never per render.
  */
@@ -26,7 +26,7 @@ export interface ShadowSpec {
   radius: number
   /** Android elevation. Left out where Android had no elevation. */
   elevation?: number
-  /** True where the old style also gave Android the shadowColor. */
+  /** Gives Android the shadowColor too. */
   tintAndroid?: boolean
   /**
    * Alpha of the view's own fill when it is see-through and not glass (for example white at 45%).
@@ -74,8 +74,6 @@ export const ShadowSpecs = {
   draftBadge: { color: Colors.primaryDark, offsetY: 2, opacity: 0.04, radius: 6, elevation: 1 },
   /** Small wizard choice tiles. */
   hairline: { color: Colors.slateHeading, offsetY: 2, opacity: 0.03, radius: 4, elevation: 1 },
-  /** Loading placeholder cards. */
-  skeletonCard: { color: Colors.slateHeading, offsetY: 4, opacity: 0.05, radius: 10, elevation: 2 },
   /** Logout and other danger rows. */
   danger: { color: Colors.dangerBright, offsetY: 2, opacity: 0.08, radius: 6, elevation: 2 },
   /** Small raised blocks (help button, draft gallery thumbnails). */
@@ -84,8 +82,6 @@ export const ShadowSpecs = {
   primaryButton: { color: Colors.primary, offsetY: 2, opacity: 0.15, radius: 4, elevation: 2, tintAndroid: true },
   /** Selected segmented tab. */
   activeTab: { color: Colors.primaryDark, offsetY: 1.5, opacity: 0.12, radius: 3, elevation: 2 },
-  /** Category tiles in the glass categories grid. */
-  categoryTile: { color: Colors.primaryDark, offsetY: 2, opacity: 0.05, radius: 4, elevation: 2, tintAndroid: true },
   /** Glass top bars and sticky headers. */
   topBar: { color: Colors.slateHeading, offsetY: 2, opacity: 0.05, radius: 8, elevation: 3 },
   /** Round 38pt top-bar buttons. */
@@ -108,12 +104,10 @@ export const Shadows = {
   wizardCard: createShadow(ShadowSpecs.wizardCard),
   draftBadge: createShadow(ShadowSpecs.draftBadge),
   hairline: createShadow(ShadowSpecs.hairline),
-  skeletonCard: createShadow(ShadowSpecs.skeletonCard),
   danger: createShadow(ShadowSpecs.danger),
   raisedSmall: createShadow(ShadowSpecs.raisedSmall),
   primaryButton: createShadow(ShadowSpecs.primaryButton),
   activeTab: createShadow(ShadowSpecs.activeTab),
-  categoryTile: createShadow(ShadowSpecs.categoryTile),
   topBar: createShadow(ShadowSpecs.topBar),
   topBarButton: createShadow(ShadowSpecs.topBarButton),
   glassBar: createShadow(ShadowSpecs.glassBar),

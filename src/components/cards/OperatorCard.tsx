@@ -29,7 +29,7 @@ export interface OperatorCardProps {
 const ONLINE_LABEL = 'متصل الآن'
 
 /**
- * The operator's card everywhere in the app, in the large card's look (his drawing, Dec 23). It is pressed like ListingCard:
+ * The operator's card everywhere in the app, in the large card's look. It is pressed like ListingCard:
  * one button lies under everything, and the heart and the contact buttons are buttons of their own.
  */
 export const OperatorCard = React.memo(function OperatorCard({ item, onPress, owner }: OperatorCardProps) {
@@ -64,7 +64,7 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
       {owner?.state.hiddenReason && <OwnerHiddenReason reason={owner.state.hiddenReason} size="large" />}
       <View testID="operator-last-row" style={operatorCardLayout.lastRow} pointerEvents="box-none">
         {owner ? (
-          <View style={s.fill} pointerEvents="box-none">
+          <View style={s.owner} pointerEvents="box-none">
             <OwnerCardFooter owner={owner} title={model.name} size="large">
               <View style={s.status}>
                 <OwnerStatusDot tone={owner.state.status.tone} />
@@ -73,7 +73,7 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
             </OwnerCardFooter>
           </View>
         ) : (
-          <View style={s.fill} {...DRAWN_ONLY}>
+          <View testID="operator-price-side" style={operatorCardLayout.priceSide} {...DRAWN_ONLY}>
             <OperatorPrice {...model} />
           </View>
         )}
@@ -93,7 +93,7 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
 })
 
 const s = StyleSheet.create({
-  fill: {
+  owner: {
     flex: 1,
   },
   status: {

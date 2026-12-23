@@ -254,7 +254,7 @@ export default function NewPartListingScreen() {
         {
           onSuccess: async () => {
             submitLockRef.current = false
-            // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+            // The feed shows an edited listing as saved, so it leaves the top of the home.
             forgetOwnNewListing(editId)
             imageReconciliation.setListingSaved(true, editId)
 
@@ -340,7 +340,7 @@ export default function NewPartListingScreen() {
           const targetId = res.data?.id ? String(res.data.id) : ''
 
           if (targetId) {
-            // G3: the new listing goes on top of the owner's home for this session.
+            // The new listing stays on top of its owner's home for this session.
             rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id)
             void invalidatePartListingQueries(queryClient, targetId)
           } else {

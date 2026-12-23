@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 
 /**
- * The user's own listings that left the public lists while the home is open (plan 6.3
- * "إعلان اتشال"). The home drops them at once; the server leaves them out of
- * the next session anyway. Keys are the contract keys, e.g. CAR:123.
+ * The user's own listings that left the public lists while the home is open. The
+ * home drops them at once; the server leaves them out of the next session anyway. Keys are the
+ * feed's own, e.g. CAR:123.
  */
 interface HomeRemovedState {
   keys: ReadonlySet<string>

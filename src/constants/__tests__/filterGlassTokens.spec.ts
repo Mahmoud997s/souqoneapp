@@ -6,10 +6,6 @@ describe('FilterGlassTokens', () => {
   it('correctly maps all shared tokens to TopBarTokens and Colors', () => {
     expect(FilterGlassTokens.iceGlassBg).toBe(TopBarTokens.iceGlass);
     expect(FilterGlassTokens.borderColor).toBe(TopBarTokens.buttonBorderColor);
-    expect(FilterGlassTokens.borderWidth).toBe(TopBarTokens.buttonBorderWidth);
-    expect(FilterGlassTokens.shadow).toEqual(TopBarTokens.buttonShadow);
-    expect(FilterGlassTokens.blurIntensity).toBe(TopBarTokens.blurIntensity);
-    expect(FilterGlassTokens.washColor).toBe(TopBarTokens.iceGlass);
   });
 
   it('guarantees geometry parity with master 7353e69 (no size/radius drift)', () => {
@@ -42,7 +38,6 @@ describe('FilterGlassTokens', () => {
 
     // QuickFilterModal sheet strictly matching master 7353e69 QuickFilterModal.tsx
     expect(FilterGlassTokens.sheet.cardRadius).toBe(16);
-    expect(FilterGlassTokens.sheet.cardBorderWidth).toBe(0); // master has no border per M-036
     expect(FilterGlassTokens.sheet.dividerWidth).toBe(1); // master borderBottomWidth: 1 per M-036
     expect(FilterGlassTokens.sheet.titleFontSize).toBe(16);
     expect(FilterGlassTokens.sheet.titleLineHeight).toBe(22);
@@ -55,12 +50,9 @@ describe('FilterGlassTokens', () => {
   });
 
   it('preserves semantic state colors across active and selected items', () => {
-    expect(FilterGlassTokens.chip.activeBg).toBe(Colors.primaryStrong);
-    expect(FilterGlassTokens.chip.activeTextColor).toBe(Colors.white);
     expect(QuickChipTokens.selected.bg).toBe(Colors.primaryStrong);
     expect(QuickChipTokens.selected.textColor).toBe(Colors.white);
     expect(QuickChipTokens.pressed.bg).toBe(Colors.paleMint);
-    expect(FilterGlassTokens.card.selectedTextColor).toBe(Colors.primary);
     expect(FilterGlassTokens.resultsBar.clearTextColor).toBe(Colors.error);
   });
 });

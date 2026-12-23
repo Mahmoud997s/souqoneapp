@@ -11,7 +11,7 @@ import { GlassFace } from './GlassFace'
 import { BrandFill } from '../ui/BrandFill'
 import { PressHaptics } from '../../utils/pressHaptics'
 
-/** Prototype numbers (approved Dec 14), in px. */
+/** The header's sizes, in points. */
 const ROW_H = 44
 /** Room under the row. */
 const BOTTOM_PAD = 4
@@ -123,7 +123,7 @@ export function BrandHeaderTitle({
   )
 }
 
-/** The header's row: a start control, the middle, and the end controls, on the prototype's grid. */
+/** The header's row: a start control, the middle, and the end controls. */
 export function BrandHeaderRow({
   top,
   start,

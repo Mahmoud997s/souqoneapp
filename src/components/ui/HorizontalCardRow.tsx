@@ -22,7 +22,7 @@ interface HorizontalCardRowProps<T> {
   >
 }
 
-/** Between two cards of a row that swipes (his drawing). */
+/** Between two cards of a row that swipes. */
 export const ROW_CARD_GAP = 12
 
 const SIDES = { paddingHorizontal: Spacing.space4 }

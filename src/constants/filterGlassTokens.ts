@@ -26,20 +26,10 @@ export const FilterGlassTokens = {
   // Shared glass recipe tokens
   iceGlassBg: TopBarTokens.iceGlass, // '#F9FCFE'
   borderColor: TopBarTokens.buttonBorderColor, // Colors.border ('#E5E7EB')
-  borderWidth: TopBarTokens.buttonBorderWidth, // 1
-  shadow: TopBarTokens.buttonShadow,
-  blurIntensity: TopBarTokens.blurIntensity, // 65
-  blurTint: TopBarTokens.blurTint, // 'light'
-  washColor: TopBarTokens.iceGlass,
 
   // QuickFilters chips tokens
   chip: {
     borderRadius: 20,
-    textColor: Colors.text,
-    iconColor: Colors.textMuted,
-    activeBg: Colors.primaryStrong,
-    activeTextColor: Colors.white,
-    activeIconColor: Colors.white,
     fontFamily: 'Almarai_700Bold',
     fontSize: 11, // Restored to master 7353e69 value per M-034 (was 11.5)
     lineHeight: 15, // Restored to master 7353e69 value per M-034 (was 15.5)
@@ -66,8 +56,6 @@ export const FilterGlassTokens = {
   card: {
     borderColor: TopBarTokens.buttonBorderColor,
     borderRadius: 8,
-    textColor: Colors.text,
-    selectedTextColor: Colors.primary,
     viewAllBg: Colors.surfaceAlt,
     viewAllIconBg: Colors.paleMint,
     viewAllTextColor: Colors.primary,
@@ -106,9 +94,6 @@ export const FilterGlassTokens = {
     overlayBg: MODAL_BACKDROP_OVERLAY,
     bottomSheetOverlayBg: BOTTOM_SHEET_BACKDROP_OVERLAY,
     cardBg: TopBarTokens.iceGlass,
-    // master 7353e69 QuickFilterModal.tsx modalContent has no border (borderWidth: 0) to avoid 1pt inner layout shift per M-036
-    cardBorderColor: 'transparent',
-    cardBorderWidth: 0,
     cardRadius: 16,
     // master 7353e69 QuickFilterModal.tsx:75 modalContent shadow (offset 0/10, opacity 0.2, radius 20, elevation 10) per M-036
     cardShadow: Shadows.sheetCard,
@@ -117,8 +102,6 @@ export const FilterGlassTokens = {
     titleColor: Colors.text,
     closeIconColor: Colors.textMuted,
     optionTextColor: Colors.text2,
-    optionActiveTextColor: Colors.primary,
-    optionCheckmarkColor: Colors.primary,
     titleFontFamily: 'Almarai_800ExtraBold',
     titleFontSize: 16,
     titleLineHeight: 22,
@@ -179,7 +162,5 @@ export const QuickChipTokens = {
     bg: Colors.primaryStrong,
     borderColor: Colors.primaryStrong,
     overlayBg: Colors.scrimDark15,
-    textColor: Colors.white,
-    iconColor: Colors.white,
   },
 } as const;

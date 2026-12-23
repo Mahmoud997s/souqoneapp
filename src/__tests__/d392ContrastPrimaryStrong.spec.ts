@@ -53,7 +53,6 @@ describe('D-392: WCAG AA Contrast for White Text/Icons on Primary Fills (Colors.
 
   it('shared button, chip, and tab tokens use Colors.primaryStrong under white text/icons', () => {
     expect(Gradients.button).toEqual([Colors.primaryStrong, Colors.primaryStrong])
-    expect(FilterGlassTokens.chip.activeBg).toBe(Colors.primaryStrong)
     expect(FilterGlassTokens.tab.activeBg).toBe(Colors.primaryStrong)
     expect(QuickChipTokens.selected.bg).toBe(Colors.primaryStrong)
     expect(QuickChipTokens.selected.borderColor).toBe(Colors.primaryStrong)

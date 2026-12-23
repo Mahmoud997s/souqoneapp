@@ -1,4 +1,5 @@
 import React from 'react'
+import { StyleSheet } from 'react-native'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
@@ -259,6 +260,19 @@ describe('OperatorCard', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'إزالة من المفضلة' })).toBeTruthy())
     expect(timesDrawn()).toBe(drawn)
+  })
+
+  it('narrows the contact buttons, down to their words, before it cuts the wage', async () => {
+    await show(item({ dailyRate: null, hourlyRate: '1250.5' }))
+    const priceSide = StyleSheet.flatten(screen.getByTestId('operator-price-side', HIDDEN).props.style)
+    expect(priceSide).toMatchObject({ flexGrow: 1, flexShrink: 1 })
+    expect(priceSide.flexBasis).toBeUndefined()
+    for (const id of ['operator-call', 'operator-chat']) {
+      const button = StyleSheet.flatten(screen.getByTestId(id).props.style)
+      expect(button.flexShrink).toBeGreaterThan(100)
+      // 48 for the longest word at the largest text, 13 for the icon and 6 between them.
+      expect(button.minWidth).toBeGreaterThanOrEqual(67)
+    }
   })
 
   it('has the same box as its loading shape, so the list does not jump', async () => {
