@@ -107,4 +107,5 @@ const s = StyleSheet.create({
   },
 })
 
+/** Read by the card height tests. @internal */
 export const cardQuickChatButtonStyles = s

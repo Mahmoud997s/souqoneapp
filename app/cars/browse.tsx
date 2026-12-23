@@ -35,7 +35,7 @@ import {
 import { CAR_DEAL_TYPE_OPTIONS } from '../../src/constants/filters';
 
 const CAR_DEAL_TABS = CAR_DEAL_TYPE_OPTIONS.map((t) => ({ id: t.value, label: t.labelAr }));
-import { BROWSE_BODY_TYPES } from '../../src/constants/cars';
+import { BODY_TYPES } from '../../src/constants/cars';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { useFilterLocations } from '../../src/hooks/useFilterLocations';
 import {
@@ -190,7 +190,7 @@ export default function CarsBrowseScreen() {
       const { bodyType } = filters;
       isActive = !!bodyType;
       if (bodyType) {
-        const foundType = BROWSE_BODY_TYPES.find((t) => t.value === bodyType.toUpperCase());
+        const foundType = BODY_TYPES.find((t) => t.value === bodyType.toUpperCase());
         displayLabel = foundType ? foundType.label : bodyType;
       }
     } else if (qf.id === 'sort') {

@@ -7,8 +7,6 @@ declare module 'axios' {
   }
 }
 
-export const CHAT_CONVERSATIONS_ALLOWED_PARAMS = ['search', 'includeArchived'] as const
-
 export interface GetChatRoomsParams {
   search?: string
   includeArchived?: boolean

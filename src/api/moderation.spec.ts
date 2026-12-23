@@ -1,6 +1,4 @@
 import {
-  CREATE_REPORT_ALLOWED_KEYS,
-  GET_BLOCKED_USERS_ALLOWED_PARAMS,
   buildCreateReportPayload,
   buildGetBlockedUsersParams,
   moderationApi,
@@ -45,9 +43,6 @@ describe('D-411 moderation API contract & strict DTO whitelisting', () => {
       reason: 'SCAM',
       details: 'سعر وهمي',
     })
-    for (const key of Object.keys(payload)) {
-      expect((CREATE_REPORT_ALLOWED_KEYS as readonly string[]).includes(key)).toBe(true)
-    }
   })
 
   it('throws when targetType is LISTING and targetModel is missing', () => {
@@ -151,9 +146,6 @@ describe('D-411 moderation API contract & strict DTO whitelisting', () => {
   it('whitelists getBlockedUsers query params and clamps limit to 50', () => {
     const params = buildGetBlockedUsersParams({ page: 1, limit: 99 })
     expect(params).toEqual({ page: 1, limit: 50 })
-    for (const key of Object.keys(params ?? {})) {
-      expect((GET_BLOCKED_USERS_ALLOWED_PARAMS as readonly string[]).includes(key)).toBe(true)
-    }
     expect(buildGetBlockedUsersParams({ page: 0, limit: -5 })).toBeUndefined()
   })
 

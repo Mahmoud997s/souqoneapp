@@ -3,7 +3,6 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import PartDetailScreen from '../../app/parts/[id]'
 import { useAuthStore } from '../store/authStore'
 import { usePartWizardStore } from '../store/partWizardStore'
-import { usePart } from '../hooks/useParts'
 import { usePartDetail } from '../screens/parts/hooks/usePartDetail'
 import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
 import { partsApi } from '../api/parts'
@@ -13,7 +12,6 @@ import { makeAuthUser } from './helpers/typedFixtures'
 
 jest.mock('../../src/hooks/useParts')
 jest.mock('../../src/screens/parts/hooks/usePartDetail')
-jest.mock('../../src/hooks/listing-detail/usePartDetail')
 jest.mock('../../src/screens/parts/hooks/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),
@@ -147,11 +145,6 @@ describe('PartDetailScreen Ownership & Actions', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     usePartWizardStore.getState().reset()
-    ;(usePart as jest.Mock).mockReturnValue({
-      data: mockPartData,
-      isLoading: false,
-      isError: false,
-    })
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',
       vm: mapPartDetailViewModel(mockPartData),

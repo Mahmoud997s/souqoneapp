@@ -295,11 +295,6 @@ const s = StyleSheet.create({
   stepWrap: {
     gap: Spacing.space3,
   },
-  contactSwitchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
   row: {
     flexDirection: 'row',
     gap: 10,
@@ -327,11 +322,6 @@ const s = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'rtl',
     marginTop: 1,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
   },
   mapSectionDivider: {
     height: 1,

@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBrands, useCarModels } from '../../hooks/useCars';
 import { CarBrand, CarModelItem } from '../../api/cars';
 import { getBrandLogo } from '../../constants/brandLogos';
-import { BROWSE_BODY_TYPES } from '../../constants/cars';
+import { BODY_TYPES } from '../../constants/cars';
 import { type ResolvedTopCity } from '../../constants/topCities';
 import { useTopCities } from '../../hooks/useTopCities';
 import { Colors } from '../../constants/colors';
@@ -35,7 +35,7 @@ const BODY_TYPE_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 
 const CAR_TYPES: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap }[] =
-  BROWSE_BODY_TYPES.map(({ value, label }) => ({
+  BODY_TYPES.map(({ value, label }) => ({
     id: value,
     name: label,
     icon: BODY_TYPE_ICONS[value] ?? 'car-outline',

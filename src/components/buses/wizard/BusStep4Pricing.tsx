@@ -406,11 +406,6 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  chipsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 9,

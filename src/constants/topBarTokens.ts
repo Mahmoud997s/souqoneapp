@@ -107,8 +107,6 @@ export const SearchBarSurface = {
   washColor: TopBarTokens.iceGlass,
 } as const
 
-export type SearchBarSurfaceValue = typeof SearchBarSurface
-
 /**
  * The one glass face of the smart home's controls (prototype approved Dec 14),
  * in two presets: on the brand fill (header controls) and on a light surface

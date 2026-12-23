@@ -35,18 +35,6 @@ import {
 } from '../types/adminModeration.types'
 import type { ReportTargetType, ReportableListingModel } from '../types/moderation.types'
 
-export const GET_ADMIN_REPORTS_ALLOWED_PARAMS = [
-  'status',
-  'targetType',
-  'page',
-  'limit',
-] as const
-
-export const RESOLVE_REPORT_ALLOWED_KEYS = ['action', 'note', 'suspendDays'] as const
-export const MODERATION_REASON_ALLOWED_KEYS = ['reason'] as const
-export const GET_BANNED_TERMS_ALLOWED_PARAMS = ['severity', 'page', 'limit'] as const
-export const CREATE_BANNED_TERM_ALLOWED_KEYS = ['term', 'severity'] as const
-
 const VALID_REPORT_STATUSES: readonly AdminReportStatus[] = ['OPEN', 'ACTIONED', 'DISMISSED']
 const VALID_TARGET_TYPES: readonly ReportTargetType[] = ['LISTING', 'USER', 'MESSAGE', 'REVIEW']
 const VALID_ACTIONS: readonly AdminResolutionAction[] = [

@@ -11,7 +11,6 @@ export const authApi = {
       ...(ageConfirmed !== undefined ? { ageConfirmed } : {}),
     }),
   loginApple:     (payload: AppleLoginPayload) => apiClient.post<AuthResponse>('/auth/apple', payload),
-  refresh:        (refreshToken: string)    => apiClient.post<AuthResponse>('/auth/refresh', { refreshToken }),
   logout:         (refreshToken: string)    => apiClient.post('/auth/logout', { refreshToken }),
   verifyEmail:    (code: string, token?: string) =>
     apiClient.post<VerifyEmailResponse>(

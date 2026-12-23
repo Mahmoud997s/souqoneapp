@@ -19,8 +19,6 @@ export interface PermissionAdapter {
   request(): Promise<PermissionResponse>
 }
 
-export type PermissionResultStatus = 'granted' | 'denied-can-ask-again' | 'denied-blocked'
-
 export interface PermissionGrantedResult {
   status: 'granted'
   granted: true

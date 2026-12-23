@@ -3,7 +3,6 @@ import {
   dedupeIds,
   appendRemovedImageIds,
   normalizeLocalImage,
-  normalizeExistingImage,
   serializeLedger,
   deserializeLedger,
   makeOpKey,
@@ -54,7 +53,7 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
     })
   })
 
-  describe('normalizeLocalImage & normalizeExistingImage', () => {
+  describe('normalizeLocalImage', () => {
     it('normalizes string URIs and object inputs', () => {
       expect(normalizeLocalImage('file:///photo.jpg')).toEqual({ uri: 'file:///photo.jpg' })
       expect(normalizeLocalImage({ uri: 'file:///photo.jpg', isPrimary: true })).toEqual({
@@ -63,18 +62,6 @@ describe('imageReconciliation utilities (S6 / D-243)', () => {
       })
       expect(normalizeLocalImage('')).toBeNull()
       expect(normalizeLocalImage(null as any)).toBeNull()
-    })
-
-    it('normalizes existing images', () => {
-      expect(normalizeExistingImage('https://cdn.example.com/car.jpg')).toEqual({
-        url: 'https://cdn.example.com/car.jpg',
-      })
-      expect(normalizeExistingImage({ id: 'img_9', url: 'https://cdn.example.com/car.jpg' })).toEqual({
-        id: 'img_9',
-        url: 'https://cdn.example.com/car.jpg',
-      })
-      expect(normalizeExistingImage('')).toBeNull()
-      expect(normalizeExistingImage(null as any)).toBeNull()
     })
   })
 

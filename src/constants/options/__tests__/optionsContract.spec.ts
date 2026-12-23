@@ -5,7 +5,6 @@ import contract from '../options-contract.json'
 import { DEAL_TYPE_BY_SECTION, getBusDealFilterOptions, getDealTypeLabel } from '../dealType'
 import {
   BODY_TYPES,
-  BROWSE_BODY_TYPES,
   CANCELLATION_POLICIES,
   CAR_DEAL_TYPES,
   DRIVE_TYPES,
@@ -26,7 +25,6 @@ describe('options-contract.json (v3) parity with mobile option lists', () => {
     expect(contract.version).toBe(3)
     expect(contract.bodyType).not.toContain('CONVERTIBLE')
     expect(BODY_TYPES.map((b) => b.value)).toEqual(contract.bodyType)
-    expect(BROWSE_BODY_TYPES.map((b) => b.value)).toEqual(contract.bodyType)
   })
 
   it('cars option lists match contract values and Arabic labels', () => {

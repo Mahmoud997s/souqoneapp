@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { BusWizardData, useBusWizardStore } from '../store/busWizardStore';
+import { BusWizardData } from '../store/busWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
 import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
@@ -148,19 +147,4 @@ export function validateStep(step: number, data: BusWizardData): ValidationResul
     default:
       return { isValid: true, errors: {} };
   }
-}
-
-export function useBusValidation(step?: number) {
-  const data = useBusWizardStore((state) => state.data);
-
-  const stepResult = useMemo(() => {
-    if (step === undefined) return { isValid: true, errors: {} };
-    return validateStep(step, data);
-  }, [step, data]);
-
-  return {
-    validateStep: (s: number, customData?: BusWizardData) => validateStep(s, customData || data),
-    isValid: stepResult.isValid,
-    errors: stepResult.errors,
-  };
 }

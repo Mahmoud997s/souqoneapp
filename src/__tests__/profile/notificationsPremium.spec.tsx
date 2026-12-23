@@ -37,7 +37,6 @@ jest.mock('../../api/notifications', () => ({
     readAll: jest.fn(),
     markRead: jest.fn(),
     deleteOne: jest.fn(),
-    deleteAllRead: jest.fn(),
   },
 }))
 

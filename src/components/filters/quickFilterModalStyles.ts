@@ -56,7 +56,4 @@ export const quickFilterModalStyles = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'rtl',
   },
-  modalOptionTxtActive: {
-    color: FilterGlassTokens.sheet.optionActiveTextColor,
-  },
 });

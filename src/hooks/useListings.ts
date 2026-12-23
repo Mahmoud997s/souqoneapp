@@ -23,17 +23,6 @@ export function useListings(params?: CarsQuery) {
   })
 }
 
-export function useListing(id: string) {
-  return useQuery({
-    queryKey: ['listing', id],
-    queryFn: async () => {
-      const res = await listingsApi.getById(id)
-      return res.data
-    },
-    enabled: !!id,
-  })
-}
-
 export const MY_LISTINGS_QUERY_KEY = ['my-listings'] as const
 
 export async function fetchMyListings() {

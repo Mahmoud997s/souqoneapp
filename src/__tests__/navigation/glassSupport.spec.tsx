@@ -5,7 +5,7 @@ import {
   resolveNativeGlassSupport,
   getGlassSupport,
   useGlassSupport,
-} from '../../components/navigation/glassSupport'
+} from '../../components/navigation/glassCapability'
 
 const mockIsLiquidGlassAvailable = jest.fn(() => true)
 const mockIsGlassEffectAPIAvailable = jest.fn(() => true)
@@ -52,7 +52,7 @@ describe('glassSupport adapter (Task D-166b & D-166d)', () => {
 
     jest.isolateModules(() => {
       const { getGlassSupport: getGlassSupportIsolated } =
-        require('../../components/navigation/glassSupport')
+        require('../../components/navigation/glassCapability')
       expect(getGlassSupportIsolated(false)).toEqual({ kind: 'blur' })
     })
   })
@@ -63,7 +63,7 @@ describe('glassSupport adapter (Task D-166b & D-166d)', () => {
 
     jest.isolateModules(() => {
       const { getGlassSupport: getGlassSupportIsolated } =
-        require('../../components/navigation/glassSupport')
+        require('../../components/navigation/glassCapability')
       expect(getGlassSupportIsolated(false)).toEqual({ kind: 'blur' })
     })
   })
@@ -76,7 +76,7 @@ describe('glassSupport adapter (Task D-166b & D-166d)', () => {
 
     jest.isolateModules(() => {
       const { getGlassSupport: getGlassSupportIsolated } =
-        require('../../components/navigation/glassSupport')
+        require('../../components/navigation/glassCapability')
       expect(() => getGlassSupportIsolated(false)).not.toThrow()
       expect(getGlassSupportIsolated(false)).toEqual({ kind: 'blur' })
     })
@@ -137,7 +137,7 @@ describe('glassSupport adapter (Task D-166b & D-166d)', () => {
     jest.isolateModules(() => {
       setPlatform('android')
       const { getGlassSupport: getGlassSupportIsolated } =
-        require('../../components/navigation/glassSupport')
+        require('../../components/navigation/glassCapability')
       const support = getGlassSupportIsolated(false)
       expect(support).toEqual({ kind: 'blur' })
       expect(mockIsLiquidGlassAvailable).not.toHaveBeenCalled()
@@ -152,7 +152,7 @@ describe('glassSupport adapter (Task D-166b & D-166d)', () => {
     let first: ReturnType<typeof resolveNativeGlassSupport> | undefined
     let second: ReturnType<typeof resolveNativeGlassSupport> | undefined
     jest.isolateModules(() => {
-      const mod = require('../../components/navigation/glassSupport')
+      const mod = require('../../components/navigation/glassCapability')
       first = mod.resolveNativeGlassSupport()
       second = mod.resolveNativeGlassSupport()
       mod.getGlassSupport(false)

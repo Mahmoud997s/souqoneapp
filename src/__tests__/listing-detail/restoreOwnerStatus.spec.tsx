@@ -7,7 +7,6 @@ import { CarDetailScreen } from '../../screens/cars/CarDetailScreen'
 import { equipmentApi } from '../../api/equipment'
 import { busesApi } from '../../api/buses'
 import { listingsApi } from '../../api/listings'
-import { favoritesApi } from '../../api/favorites'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
 import * as phoneGuard from '../../utils/profilePhoneGuard'
@@ -179,7 +178,6 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
         queries: { retry: false },
       },
     })
-    ;(favoritesApi.check as jest.Mock).mockResolvedValue({ data: { favorited: false } })
     ;(equipmentApi.getSimilar as jest.Mock).mockResolvedValue({ data: [] })
     ;(busesApi.getSimilar as jest.Mock).mockResolvedValue({ data: [] })
 

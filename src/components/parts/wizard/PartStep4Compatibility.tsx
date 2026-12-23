@@ -456,10 +456,6 @@ const s = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'rtl',
   },
-  chipRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
   makesWrapper: {
     gap: 10,
   },

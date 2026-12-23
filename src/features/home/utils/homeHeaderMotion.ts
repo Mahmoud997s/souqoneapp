@@ -20,7 +20,7 @@ export const HEADER_SETTLE_AT = 0.45
 /** Height of the section tabs row that opens under the closed header: 4 + tab 30 + 3. */
 export const HEADER_TABS_H = 37
 /** The category fold starts only after the header has closed. */
-export const FOLD_START = HEADER_SNAP
+const FOLD_START = HEADER_SNAP
 export const FOLD_MIN_SPAN = 60
 export const FOLD_SPAN_SHARE = 0.7
 

@@ -24,7 +24,7 @@ describe('glassSupport OTA safety (Task D-166b)', () => {
 
   it('(b) require throws: renders the blur branch, does not throw', () => {
     const { getGlassSupport, resolveNativeGlassSupport } =
-      require('../../components/navigation/glassSupport')
+      require('../../components/navigation/glassCapability')
     expect(() => getGlassSupport(false)).not.toThrow()
     expect(getGlassSupport(false)).toEqual({ kind: 'blur' })
     expect(resolveNativeGlassSupport()).toEqual({ kind: 'blur' })

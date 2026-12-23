@@ -207,14 +207,12 @@ jest.mock('../api/notifications', () => ({
     readAll: jest.fn(),
     markRead: jest.fn(),
     deleteOne: jest.fn(),
-    deleteAllRead: jest.fn(),
   },
 }))
 
 jest.mock('../api/payments', () => ({
   paymentsApi: {
     subscribe: jest.fn(),
-    featureListing: jest.fn(),
   },
 }))
 

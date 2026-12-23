@@ -10,7 +10,6 @@ export interface ServiceStepProps {
   onUpdateField: <K extends keyof ServiceFormData>(field: K, value: ServiceFormData[K]) => void
 }
 
-export interface ServiceStep1Props extends ServiceStepProps {}
 export interface ServiceStep3Props extends ServiceStepProps {}
 export interface ServiceStep4Props extends ServiceStepProps {}
 export interface ServiceStep5Props extends ServiceStepProps {

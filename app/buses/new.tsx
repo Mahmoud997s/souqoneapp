@@ -50,7 +50,7 @@ import {
   prepareImageForUpload,
   runWithConcurrency,
 } from '../../src/utils/imageUpload'
-import { isOptimisticLockError } from '../../src/hooks/listing-detail/useUpdateCarListing'
+import { isOptimisticLockError } from '../../src/utils/apiError'
 import { mapBusBackendErrors } from '../../src/utils/wizardBackendErrors'
 
 import { BusStep1TypeCategory } from '../../src/components/buses/wizard/BusStep1TypeCategory'

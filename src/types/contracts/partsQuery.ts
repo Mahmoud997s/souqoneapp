@@ -30,6 +30,7 @@ export interface PartsQueryContract {
   compatibleVehicleType?: string;
 }
 
+/** Compared with the server's own list in backendQueryContracts.spec. @internal */
 export const PARTS_QUERY_ALLOW_LIST = [
   'search',
   'partCategory',

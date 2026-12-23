@@ -6,14 +6,12 @@ import { partsApi } from '../api/parts'
 import { useAuthStore } from '../store/authStore'
 import { usePartWizardStore } from '../store/partWizardStore'
 import { validateStep } from '../hooks/usePartValidation'
-import { usePart } from '../hooks/useParts'
 import { usePartDetail } from '../screens/parts/hooks/usePartDetail'
 import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
 import { useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../src/hooks/useParts')
 jest.mock('../../src/screens/parts/hooks/usePartDetail')
-jest.mock('../../src/hooks/listing-detail/usePartDetail')
 jest.mock('../../src/screens/parts/hooks/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),
@@ -273,11 +271,6 @@ describe('P1-06 Spare Parts Edit Mode dealType Prefill', () => {
       id: 'part-detail-1',
       dealType: 'WANTED',
     })
-    ;(usePart as jest.Mock).mockReturnValue({
-      data: wantedPart,
-      isLoading: false,
-      isError: false,
-    })
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',
       vm: mapPartDetailViewModel(wantedPart),
@@ -300,11 +293,6 @@ describe('P1-06 Spare Parts Edit Mode dealType Prefill', () => {
     const defaultPart = makePartPayload({
       id: 'part-detail-2',
       dealType: undefined,
-    })
-    ;(usePart as jest.Mock).mockReturnValue({
-      data: defaultPart,
-      isLoading: false,
-      isError: false,
     })
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',

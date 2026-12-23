@@ -255,15 +255,6 @@ const s = StyleSheet.create({
   stepWrap: {
     gap: 12,
   },
-  inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
-    color: Colors.error,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginTop: -4,
-  },
   row: {
     flexDirection: 'row',
     gap: 10,

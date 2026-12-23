@@ -49,7 +49,6 @@ jest.mock('../../api/favorites', () => ({
       return { data: { favorited: true } }
     }),
     ids: jest.fn().mockImplementation(async () => ({ data: mockActiveFavoriteIds })),
-    check: jest.fn().mockResolvedValue({ data: { favorited: false } }),
   },
 }))
 

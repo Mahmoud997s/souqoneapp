@@ -14,14 +14,3 @@ export function useParts(params?: PartsQueryContract) {
     },
   })
 }
-
-export function usePart(id: string) {
-  return useQuery({
-    queryKey: ['part', id],
-    queryFn: async () => {
-      const res = await partsApi.getById(id)
-      return res.data
-    },
-    enabled: !!id,
-  })
-}

@@ -7,21 +7,19 @@ import fs from 'fs'
 import path from 'path'
 import {
   HomeCategoriesGrid,
-  HOME_CATEGORIES,
   CATEGORY_GRID_COLUMNS,
   CATEGORY_GRID_GAP,
   CATEGORY_GRID_PADDING_H,
   CATEGORY_ITEM_HEIGHT,
   CATEGORY_ICON_SIZE,
   CATEGORY_ITEM_WIDTH,
-  CATEGORY_ITEM_SIZE,
   calculateCategoryItemWidth,
   calculateCategoryItemHeight,
-  calculateCategoryGridGap,
 } from '../components/home/HomeCategoriesGrid'
+import { HOME_CATEGORIES } from '../constants/homeCategories'
 import { Colors } from '../constants/colors'
 import { NOTIFICATIONS_EMPTY_CTA_ROUTE } from '../../app/profile/notifications'
-import * as glassSupportModule from '../components/navigation/glassSupport'
+import { getGlassSupport, type BlurGlassSupport, type LiquidGlassSupport } from '../components/navigation/glassCapability'
 
 jest.mock('@expo/vector-icons', () => {
   const React = require('react')
@@ -135,7 +133,6 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
       expect(CATEGORY_ICON_SIZE).toBe(21)
       expect(CATEGORY_ITEM_WIDTH).toBeGreaterThan(0)
       expect(CATEGORY_ITEM_HEIGHT).toBe(calculateCategoryItemHeight())
-      expect(CATEGORY_ITEM_SIZE).toBe(CATEGORY_ITEM_WIDTH)
     })
 
     it('Tooth d: 10% height reduction & geometric harmony for screen widths', () => {
@@ -157,9 +154,6 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
       expect(calculateCategoryItemWidth(430)).toBe(95)
       expect(calculateCategoryItemHeight(430)).toBe(86)
 
-      expect(calculateCategoryGridGap(360)).toBe(6)
-      expect(calculateCategoryGridGap(390)).toBe(6)
-      expect(calculateCategoryGridGap(430)).toBe(6)
     })
   })
 
@@ -352,7 +346,7 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
 
   describe('6. Liquid Glass Surface & Fallbacks (D-172b Teeth Tests)', () => {
     it('Tooth a: liquid branch renders a glass surface per tile when module is available', async () => {
-      const liquidSupport: glassSupportModule.LiquidGlassSupport = {
+      const liquidSupport: LiquidGlassSupport = {
         kind: 'liquid',
         GlassView: ((props: any) => <View testID="mock-native-glass-view" {...props} />) as any,
       }
@@ -369,7 +363,7 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
     })
 
     it('Tooth b: blur branch when module is missing: no crash, all 7 tiles render blur and press normally', async () => {
-      const blurSupport: glassSupportModule.BlurGlassSupport = {
+      const blurSupport: BlurGlassSupport = {
         kind: 'blur',
       }
 
@@ -392,7 +386,7 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
     })
 
     it('Tooth c: reduce-transparency fallback: returns blur support and renders blur surfaces', async () => {
-      const resolved = glassSupportModule.getGlassSupport(true)
+      const resolved = getGlassSupport(true)
       expect(resolved.kind).toBe('blur')
 
       const { getByTestId } = await render(
@@ -411,7 +405,7 @@ describe('HomeCategoriesGrid — Vector Category Icons & 4+3 Layout (D-196)', ()
         jest.isolateModules(() => {
           Object.defineProperty(Platform, 'OS', { configurable: true, get: () => 'android' })
           const { getGlassSupport: getGlassSupportIsolated } =
-            require('../components/navigation/glassSupport')
+            require('../components/navigation/glassCapability')
           const support = getGlassSupportIsolated(false)
           expect(support.kind).toBe('blur')
         })

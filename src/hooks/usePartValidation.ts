@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { PartFormData, usePartWizardStore } from '../store/partWizardStore';
+import { PartFormData } from '../store/partWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
 import { getMaxListingYear, isListingYearInRange, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
 
@@ -77,9 +76,4 @@ export function validateStep(step: number, formData: PartFormData): ValidationRe
     case 6: return { isValid: true, errors: {} };
     default: return { isValid: true, errors: {} };
   }
-}
-
-export function usePartValidation(step: number) {
-  const formData = usePartWizardStore((state) => state.formData);
-  return useMemo(() => validateStep(step, formData), [step, formData]);
 }

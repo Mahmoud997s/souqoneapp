@@ -1,9 +1,8 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { FEATURES } from '../constants/features'
-import { HOME_CATEGORIES } from '../components/home/HomeCategoriesGrid'
+import { HOME_CATEGORIES } from '../constants/homeCategories'
 import { routeForNotification } from '../utils/notificationRouter'
-import { getListingDetailRoute } from '../utils/navigationHelper'
 import { QUICK_CATEGORIES, TRENDING_KEYWORDS } from '../screens/search/components/SearchInitialState'
 import { SEARCH_CATEGORY_TABS } from '../screens/search/components/SearchCategoryTabs'
 import { MY_LISTINGS_SECTIONS_CONFIG } from '../components/profile/my-listings/sections.config'
@@ -30,11 +29,6 @@ describe('PR-A: Hide Jobs & Transport Entry Points', () => {
     expect(routeForNotification({ bookingId: '101' } as any)).toBeNull()
     expect(routeForNotification({ entityType: 'JOB', entityId: '123' } as any)).toBeNull()
     expect(routeForNotification({ entityType: 'TRANSPORT_REQUEST', entityId: '789' } as any)).toBeNull()
-  })
-
-  it('getListingDetailRoute routes jobs to /(tabs) safely', () => {
-    expect(getListingDetailRoute({ id: '123', category: 'jobs' })).toBe('/(tabs)')
-    expect(getListingDetailRoute({ id: '123', category: 'job' })).toBe('/(tabs)')
   })
 
   it('SearchInitialState quick categories contains no jobs or transport and bus label is باصات', () => {

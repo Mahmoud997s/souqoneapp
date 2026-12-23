@@ -46,17 +46,6 @@ export function useEquipment(
   })
 }
 
-export function useEquipmentItem(id: string) {
-  return useQuery({
-    queryKey: ['equipment-item', id],
-    queryFn: async () => {
-      const res = await equipmentApi.getById(id)
-      return res.data
-    },
-    enabled: !!id,
-  })
-}
-
 // Operators Queries
 export function useOperatorsInfinite(params?: OperatorsQueryContract) {
   return useInfiniteQuery({

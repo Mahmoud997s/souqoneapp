@@ -24,12 +24,6 @@ function asHttpError(err: unknown): HttpLikeError {
   return err as HttpLikeError
 }
 
-export function getModerationErrorCode(err: unknown): string | undefined {
-  const httpErr = asHttpError(err)
-  const dataCode = httpErr.response?.data?.code
-  return typeof dataCode === 'string' ? dataCode : undefined
-}
-
 export function isUserBlockedError(err: unknown): boolean {
   const httpErr = asHttpError(err)
   if (httpErr.response?.status === 403 && httpErr.response?.data?.code === 'USER_BLOCKED') {

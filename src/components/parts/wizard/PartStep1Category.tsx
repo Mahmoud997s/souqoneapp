@@ -157,15 +157,4 @@ const s = StyleSheet.create({
     writingDirection: 'rtl',
     marginTop: 1,
   },
-  inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: Colors.error,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginTop: -4,
-    marginBottom: 6,
-  },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 })

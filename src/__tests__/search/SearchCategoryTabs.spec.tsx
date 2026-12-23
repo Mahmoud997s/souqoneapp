@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 import { render, fireEvent, cleanup } from '@testing-library/react-native'
 import {
   SearchCategoryTabs,
-  CATEGORIES,
+  SEARCH_CATEGORY_TABS,
 } from '../../screens/search/components/SearchCategoryTabs'
 import { Colors } from '../../constants/colors'
 
@@ -23,7 +23,7 @@ describe('SearchCategoryTabs — MyListings VisualFilters Parity (D-163d) + D-45
   })
 
   it('renders «الكل» first, then the registry tabs including operators', () => {
-    expect(CATEGORIES.map((c) => c.id)).toEqual([
+    expect(SEARCH_CATEGORY_TABS.map((c) => c.id)).toEqual([
       'all',
       'cars',
       'parts',
@@ -32,7 +32,7 @@ describe('SearchCategoryTabs — MyListings VisualFilters Parity (D-163d) + D-45
       'services',
       'operators',
     ])
-    expect(CATEGORIES[0].label).toBe('الكل')
+    expect(SEARCH_CATEGORY_TABS[0].label).toBe('الكل')
   })
 
   it('labels the heavy-equipment tab «معدات ثقيلة» and the operators tab «مشغّلين»', async () => {

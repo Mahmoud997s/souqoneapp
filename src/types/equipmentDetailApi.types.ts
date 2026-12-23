@@ -117,21 +117,3 @@ export interface EquipmentSimilarItemApi {
   }
   createdAt: string
 }
-
-export interface EquipmentStatusLogApi {
-  id: string
-  equipmentListingId: string
-  fromStatus: BaseDetailViewModel['status']
-  toStatus: BaseDetailViewModel['status']
-  changedBy: string
-  createdAt: string
-}
-
-export interface EquipmentStatsApi {
-  viewCount: number
-  favoritesCount: number
-  conversationsCount: number
-  status: BaseDetailViewModel['status']
-  createdAt: string
-  statusHistory: EquipmentStatusLogApi[]
-}

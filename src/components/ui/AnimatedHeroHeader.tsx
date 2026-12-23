@@ -510,9 +510,6 @@ export function AnimatedHeroHeader({
   );
 }
 
-// Export LandingHeader alias for future-proof imports
-export { AnimatedHeroHeader as LandingHeader };
-
 const s = StyleSheet.create({
   stickyHeader: {
     position: 'absolute',

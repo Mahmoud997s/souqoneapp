@@ -377,12 +377,6 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     color: Colors.slateText,
   },
-  coordValue: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 15,
-    color: Colors.slateHeading,
-  },
   helpText: {
     fontFamily: 'Almarai_400Regular',
     fontSize: 11,

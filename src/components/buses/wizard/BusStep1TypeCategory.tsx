@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { View, Text, StyleSheet, Platform, Switch } from 'react-native'
+import { View, Text, StyleSheet, Switch } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
@@ -9,7 +9,6 @@ import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { BUS_DEAL_TYPES } from '../../../constants/buses'
 import { BUS_CONTRACT_LABELS } from '../../../constants/options/dealType'
-import { createShadow } from '../../../constants/shadows'
 
 export interface BusStep1Props {
   data: BusWizardData
@@ -181,16 +180,6 @@ const s = StyleSheet.create({
     writingDirection: 'rtl',
     marginTop: 1,
   },
-  inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: Colors.error,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginTop: -4,
-    marginBottom: 8,
-  },
   contractSwitchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -200,130 +189,5 @@ const s = StyleSheet.create({
     paddingTop: Spacing.space3,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-  },
-  dealTypesRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  typeCard: {
-    flex: 1,
-    backgroundColor: Colors.whiteAlpha45,
-    paddingVertical: 12,
-    paddingHorizontal: 4,
-    borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: Colors.white,
-    position: 'relative',
-    ...createShadow({ color: Colors.slateMuted, offsetY: 4, opacity: 0.12, radius: 8, elevation: 2, tintAndroid: true, fillOpacity: 0.45 }),
-    minHeight: 110,
-  },
-  typeCardActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.whiteAlpha95,
-  },
-  typeIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.skyLightBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  typeIconWrapActive: {
-    backgroundColor: Colors.primary,
-  },
-  typeTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    color: Colors.slateHeading,
-    textAlign: 'center',
-    lineHeight: 18,
-    paddingTop: Platform.OS === 'android' ? 2 : 0,
-    writingDirection: 'rtl',
-  },
-  typeTitleActive: {
-    color: Colors.primary,
-  },
-  typeDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 9.5,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 14,
-    marginTop: 2,
-    paddingHorizontal: 2,
-    writingDirection: 'rtl',
-  },
-  typeDescActive: {
-    color: Colors.text2,
-  },
-  typeCheckIcon: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-  },
-  gridWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  gridCard: {
-    width: '31.3%',
-    backgroundColor: Colors.surface,
-    borderWidth: 1.5,
-    borderRadius: Radius.md,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 100,
-    position: 'relative',
-  },
-  gridCardActive: {
-    backgroundColor: Colors.infoSoftBg,
-    borderColor: Colors.primary,
-  },
-  gridIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: Colors.infoSoftBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  gridIconWrapActive: {
-    backgroundColor: Colors.primary,
-  },
-  gridCardTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    color: Colors.slateBody,
-    textAlign: 'center',
-    lineHeight: 16,
-    writingDirection: 'rtl',
-  },
-  gridCardTxtActive: {
-    color: Colors.primary,
-  },
-  gridCardSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 9,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 13,
-    marginTop: 2,
-    writingDirection: 'rtl',
-  },
-  gridCardSubActive: {
-    color: Colors.text2,
-  },
-  gridCheckIcon: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
   },
 })

@@ -9,15 +9,6 @@ export function useBrands(popular?: boolean) {
   });
 }
 
-export function useSearchBrands(q: string) {
-  return useQuery<CarBrand[]>({
-    queryKey: ['car-brands-search', q],
-    queryFn: () => carsApi.searchBrands(q),
-    enabled: q.trim().length >= 2,
-    staleTime: 10 * 60 * 1000, // 10 minutes
-  });
-}
-
 export function useCarModels(brandId: string) {
   return useQuery<CarModelItem[]>({
     queryKey: ['car-models', brandId],

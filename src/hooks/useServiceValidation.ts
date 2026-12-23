@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { ServiceFormData, useServiceWizardStore } from '../store/serviceWizardStore';
+import { ServiceFormData } from '../store/serviceWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors';
 
@@ -94,11 +93,6 @@ export function validateStep(step: number, formData: ServiceFormData): Validatio
     default:
       return { isValid: true, errors: {} };
   }
-}
-
-export function useServiceValidation(step: number): ValidationResult {
-  const formData = useServiceWizardStore((state) => state.formData);
-  return useMemo(() => validateStep(step, formData), [step, formData]);
 }
 
 export interface MappedServiceBackendErrors {

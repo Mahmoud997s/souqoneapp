@@ -150,28 +150,6 @@ const s = StyleSheet.create({
   stepWrap: {
     gap: Spacing.space3,
   },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  switchTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 20,
-    color: Colors.slateDark,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  switchSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
-    color: Colors.textMuted,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginTop: 2,
-  },
   mapSectionDivider: {
     height: 1,
     backgroundColor: Colors.slateSubtleBg,

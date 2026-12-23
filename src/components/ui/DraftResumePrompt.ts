@@ -1,24 +1,3 @@
-import { toastService } from '../../store/toastStore'
-
-/**
- * Checks if a draft exists with meaningful data and prompts the user to resume or discard it.
- * Designed to be reusable across vertical stores (Cars, Equipment, Operators, etc).
- */
-export function showDraftResumePrompt(config: {
-  onResume: () => void
-  onDiscard: () => void
-}) {
-  toastService.confirm({
-    title: 'استكمال المسودة',
-    message: 'يبدو أن لديك إعلان غير مكتمل سابقاً. هل تود استكمال البيانات أم البدء من جديد؟',
-    intent: 'primary',
-    confirmLabel: 'كمّل',
-    cancelLabel: 'ابدأ من جديد',
-    onConfirm: config.onResume,
-    onCancel: config.onDiscard,
-  })
-}
-
 /**
  * Meaningful data definition for carWizardStore
  * A draft is meaningful if it has more than just empty strings in its core fields.

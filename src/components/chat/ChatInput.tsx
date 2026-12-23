@@ -7,15 +7,12 @@ import * as DocumentPicker from 'expo-document-picker'
 import { Colors } from '../../constants/colors'
 import { toastService } from '../../store/toastStore'
 import { VoiceRecorder } from './VoiceRecorder'
-import { CHAT_INPUT_BAR_HEIGHT } from '../../constants/bottomBarTokens'
 import { computeChatInputBottomPadding, useKeyboardVisible } from '../../hooks/useKeyboardVisible'
 import {
   CHAT_DOCUMENT_PICKER_TYPES,
   CHAT_UNSUPPORTED_FILE_ERROR_AR,
 } from '../../constants/chatMedia'
 import { isAllowedChatAttachment, validateChatMediaSize } from '../../utils/chatMediaUpload'
-
-export { CHAT_INPUT_BAR_HEIGHT }
 
 export interface ChatFileInfo {
   name?: string

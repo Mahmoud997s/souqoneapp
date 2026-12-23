@@ -50,6 +50,7 @@ export function shouldAllowNavigation(href: Href, now: number = Date.now()): boo
   return true
 }
 
+/** @internal */
 export function resetNavigationGuard(): void {
   lastNormalizedHref = null
   lastNavigationAt = -Infinity

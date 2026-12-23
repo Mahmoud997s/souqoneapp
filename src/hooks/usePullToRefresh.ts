@@ -1,11 +1,6 @@
 import {
   useDetailRefresh,
-  DetailRefetchFn,
-  UseDetailRefreshResult,
 } from './listing-detail/useDetailRefresh'
-
-export type PullToRefreshFn = DetailRefetchFn
-export type UsePullToRefreshResult = UseDetailRefreshResult
 
 /**
  * usePullToRefresh

@@ -64,13 +64,6 @@ export const PROVIDER_TYPES = [
   { id: 'COMPANY', label: 'مركز خدمة معتمد / شركة' },
 ]
 
-export const WORKING_DAYS_OPTIONS = [
-  'طوال أيام الأسبوع (يومياً)',
-  'من السبت إلى الخميس',
-  'من الأحد إلى الخميس',
-  'أيام العطلات ونهاية الأسبوع فقط',
-]
-
 export const WORKING_DAYS_AR: readonly string[] = contract.workingDays
 
 export const COMMON_SPECIALIZATIONS: Record<string, string[]> = Object.fromEntries(

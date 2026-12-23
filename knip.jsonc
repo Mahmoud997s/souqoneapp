@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6.57.0/schema-jsonc.json",
+  // Files, exports and types that nothing uses fail CI. CI runs this twice: the normal run, and
+  // --production, which also finds code that only a test uses. Patterns ending in ! count as production.
+  // Something a test needs from live code, and nothing else does, is marked @internal where it is written.
+  "include": ["files", "exports", "types", "enumMembers", "duplicates", "unresolved"],
+  // Exported and used only inside its own file is not dead code.
+  "ignoreExportsUsedInFile": true,
+  "entry": [
+    // Jobs and transport are hidden, not deleted: what they import has to stay for the day they return.
+    "src/_parked/**/*.{ts,tsx}!",
+    // Checked by tsc, not run by jest.
+    "src/**/*.type-check.ts",
+    "e2e/jest.config.js"
+  ],
+  "project": ["{app,src}/**/*.{ts,tsx,css}!", "!src/**/__tests__/**!", "e2e/**/*.{ts,js}", ".github/scripts/*.js"],
+  "ignoreIssues": { "src/_parked/**": ["exports", "types", "duplicates"] }
+}

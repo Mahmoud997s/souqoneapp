@@ -6,12 +6,6 @@ export interface PaginatedResponse<T> {
   totalPages: number
 }
 
-export interface ApiError {
-  message: string
-  statusCode: number
-  error?: string
-}
-
 export interface UploadResponse {
   url: string
   key: string
@@ -25,15 +19,6 @@ export interface NotificationItem {
   isRead: boolean
   data?: Record<string, unknown>
   createdAt: string
-}
-
-export interface SubscriptionPlan {
-  id: string
-  name: string
-  price: number
-  currency: 'OMR'
-  duration: number
-  features: string[]
 }
 
 export interface PaymentResponse {

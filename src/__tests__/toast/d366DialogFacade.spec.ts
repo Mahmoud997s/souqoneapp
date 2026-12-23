@@ -50,12 +50,4 @@ describe('D-366 dialogService stateless facade compatibility', () => {
     useToastStore.getState().activeDecision?.onConfirm()
     expect(onConfirm).toHaveBeenCalledTimes(1)
   })
-
-  it('routes dialogService.showOptions to toastService.showActionSheet', () => {
-    const onSelect = jest.fn()
-    dialogService.showOptions('خيارات', [{ text: 'خيار 1', onPress: onSelect }])
-
-    expect(useToastStore.getState().activeSheet?.title).toBe('خيارات')
-    expect(useToastStore.getState().activeSheet?.options).toHaveLength(1)
-  })
 })

@@ -6,7 +6,7 @@ import fs from 'fs'
 import path from 'path'
 import { AnimatedHeroHeader } from '../../components/ui/AnimatedHeroHeader'
 import { GlobalSocketHandler } from '../../components/GlobalSocketHandler'
-import { notificationsApi, UNREAD_COUNT_ALLOWED_PARAMS } from '../../api/notifications'
+import { notificationsApi } from '../../api/notifications'
 import { apiClient } from '../../api/client'
 import {
   NOTIFICATIONS_QUERY_KEY,
@@ -159,9 +159,7 @@ describe('D-404 — Bell Real Unread Badge & Live Updates', () => {
     const [url, config] = getSpy.mock.calls[0]
     expect(url).toBe('/notifications/unread-count')
     expect(config?.skipErrorDialog).toBe(true)
-    const paramKeys = Object.keys((config?.params as Record<string, unknown>) ?? {})
-    expect(paramKeys).toEqual([...UNREAD_COUNT_ALLOWED_PARAMS])
-    expect((config?.params as Record<string, unknown>).excludeChat).toBe(true)
+    expect(config?.params).toEqual({ excludeChat: true })
   })
 
   it('3. Silent failure: API error returns count 0 with skipErrorDialog: true and no dialog', async () => {

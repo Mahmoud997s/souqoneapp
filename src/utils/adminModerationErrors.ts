@@ -54,11 +54,6 @@ export function isReportAlreadyResolvedError(err: unknown): boolean {
   return status === 409 && code === 'REPORT_ALREADY_RESOLVED'
 }
 
-export function isAdminForbiddenError(err: unknown): boolean {
-  const { status } = extractStatusAndCode(err)
-  return status === 403
-}
-
 /**
  * Maps backend admin moderation HTTP errors (400/403/404/409/429/other)
  * to clear, user-facing Arabic messages.

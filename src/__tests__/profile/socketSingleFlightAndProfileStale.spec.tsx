@@ -7,7 +7,6 @@ import {
   useMarkAllRead,
   useMarkNotificationRead,
   useDeleteNotification,
-  useDeleteAllReadNotifications,
 } from '../../hooks/useProfile'
 import { useProfileOverview } from '../../hooks/useProfileOverview'
 import { notificationsApi } from '../../api/notifications'
@@ -66,7 +65,6 @@ jest.mock('../../api/notifications', () => ({
     readAll: jest.fn(),
     markRead: jest.fn(),
     deleteOne: jest.fn(),
-    deleteAllRead: jest.fn(),
   },
 }))
 
@@ -268,26 +266,6 @@ describe('G6 / D-287: Socket Single-Flight, Mutation Toast Feedback, Profile Sta
         expect(toast).toBeTruthy()
         expect(toast?.kind).toBe('error')
         expect(toast?.title).toContain('تعذر حذف الإشعار')
-      })
-    })
-
-    it('useDeleteAllReadNotifications() displays error toast on mutation failure', async () => {
-      ;(notificationsApi.deleteAllRead as jest.Mock).mockRejectedValueOnce(
-        new Error('Server 500')
-      )
-
-      const queryClient = createQueryClient()
-      const hook = await renderHook(() => useDeleteAllReadNotifications(), {
-        wrapper: createWrapper(queryClient),
-      })
-
-      hook.result.current.mutate()
-
-      await waitFor(() => {
-        const toast = useToastStore.getState().current
-        expect(toast).toBeTruthy()
-        expect(toast?.kind).toBe('error')
-        expect(toast?.title).toContain('تعذر حذف الإشعارات المقروءة')
       })
     })
   })

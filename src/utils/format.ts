@@ -26,15 +26,6 @@ export const formatDate = (iso: string): string => {
   return `${date.getDate()} ${months[date.getMonth()]}`
 }
 
-export const formatPhone = (phone: string): string =>
-  phone.startsWith('+968') ? phone : `+968${phone}`
-
-export const formatNumber = (num: number): string => {
-  if (num >= 1000000) return `${(num / 1000000).toFixed(1)}م`
-  if (num >= 1000) return `${(num / 1000).toFixed(1)}ك`
-  return num.toString()
-}
-
 const SALARY_PERIOD_AR: Record<string, string> = {
   DAILY: 'يومي',
   MONTHLY: 'شهري',

@@ -14,16 +14,16 @@ function readResponse(err: unknown): object | undefined {
   return response && typeof response === 'object' ? response : undefined
 }
 
-/** True when the error carries an HTTP response (the server answered). */
-export function hasApiResponse(err: unknown): boolean {
-  return readResponse(err) !== undefined
-}
-
 /** The HTTP status of the error's response, if any. */
 export function getApiErrorStatus(err: unknown): number | undefined {
   const response = readResponse(err)
   if (!response || !('status' in response)) return undefined
   return typeof response.status === 'number' ? response.status : undefined
+}
+
+/** The listing changed on another device since this one read it (HTTP 409). */
+export function isOptimisticLockError(err: unknown): boolean {
+  return getApiErrorStatus(err) === 409
 }
 
 function isApiFieldError(item: unknown): item is ApiFieldError {

@@ -1,6 +1,6 @@
 import { GovernorateRef } from '../../types/location.types';
 import { PRICE_RANGES, SORT_OPTIONS, YEARS } from '../../constants/browseFilters';
-import { BROWSE_BODY_TYPES } from '../../constants/cars';
+import { BODY_TYPES } from '../../constants/cars';
 import { BUS_TYPES } from '../../constants/buses';
 import {
   SERVICE_TYPES,
@@ -191,7 +191,7 @@ export function buildQuickFilterDropdownData({
     }
 
     case 'type': {
-      const options: QuickFilterOption[] = BROWSE_BODY_TYPES.map((t) => ({
+      const options: QuickFilterOption[] = BODY_TYPES.map((t) => ({
         id: t.value,
         label: t.label,
       }));
