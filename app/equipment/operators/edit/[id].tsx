@@ -196,7 +196,7 @@ export default function EditOperatorScreen() {
       {
         onSuccess: () => {
           submitLockRef.current = false
-          // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+          // The feed shows an edited listing as saved, so it leaves the top of the home.
           forgetOwnNewListing(id)
           setPublishSuccess(true)
           toastService.show({ kind: 'success', title: 'تم حفظ التعديلات' })

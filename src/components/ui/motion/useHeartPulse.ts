@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import * as Haptics from 'expo-haptics'
 import { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
 
-/** The heart grows, dips and settles (his drawing: 0.38 s). */
+/** The heart grows, dips and settles (0.38 s). */
 export const HEART_PULSE = [
   { to: 1.35, ms: 152 },
   { to: 0.92, ms: 114 },

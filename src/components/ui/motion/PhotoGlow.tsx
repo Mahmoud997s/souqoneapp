@@ -17,7 +17,7 @@ interface PhotoGlowProps {
   testID: string
 }
 
-/** The light that passes over a photo from time to time: soft at both sides, and leaning (his recording, Dec 23). */
+/** The light that passes over a photo from time to time: soft at both sides, and leaning. */
 export function PhotoGlow({ progress, width, height, testID }: PhotoGlowProps) {
   const light = useMemo<Light>(
     () => ({

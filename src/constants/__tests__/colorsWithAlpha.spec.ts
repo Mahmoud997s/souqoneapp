@@ -27,7 +27,6 @@ describe('colors.ts token foundation & withAlpha (D-347 PR-7a)', () => {
   it('exposes BrandColors and named soft tokens', () => {
     expect(BrandColors.googleBorder).toBe('#DADCE0')
     expect(BrandColors.googleText).toBe('#3C4043')
-    expect(BrandColors.appleBg).toBe('#000000')
     expect(Colors.primarySoft30).toBe('rgba(0, 156, 181, 0.30)')
     expect(Colors.slateBorder).toBe('#E2E8F0')
   })

@@ -175,7 +175,7 @@ const SettingItem = React.memo(function SettingItem({
 })
 
 /**
- * "الخصوصية" (home, phase 4): the "ads based on your interests" switch
+ * "الخصوصية": the "ads based on your interests" switch
  * and "clear my data", for an account or a guest.
  */
 function HomePrivacySection() {

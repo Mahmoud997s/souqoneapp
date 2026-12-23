@@ -2,11 +2,7 @@ import { Colors } from './colors'
 import { Shadows } from './shadows'
 
 export const CardSystem = {
-  /**
-   * Largest text size the phone's font setting can give card and home text
-   * (plan G6): bigger text still works, up to the size where a card's rows
-   * would no longer fit. At the default size it changes nothing.
-   */
+  /** The most the phone's font setting enlarges card and home text: past it a card's rows no longer fit. */
   maxFontScale: 1.3,
 
   // Dimensions
@@ -53,7 +49,7 @@ export const CardSystem = {
     pillAmber:   { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     pillGreen:   { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.border },
     pillOrange:  { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-    /** The mint pill of the v2 card look: pale mint, teal text, soft teal edge. */
+    /** Pale mint with a soft teal edge, for teal text. */
     pillMint:    { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.primarySoft32 },
   },
 

@@ -1,6 +1,6 @@
 import { Platform } from 'react-native'
 
-/** The app's bottom bar, in points (his drawing, Dec 22). */
+/** The app's bottom bar, in points. */
 export const WHITE_BAR = {
   height: 68,
   radius: 24,
@@ -17,7 +17,7 @@ export const WHITE_BAR = {
 } as const
 
 /**
- * The gap under the bar. The iPhone's home line fits inside the drawing's gap; Android's
+ * The gap under the bar. The iPhone's home line fits inside the gap; Android's
  * three buttons are taller than it, and the bar stands on them.
  */
 export function whiteBarGap(bottomInset: number, platformOS: string = Platform.OS): number {

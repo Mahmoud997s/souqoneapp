@@ -1,5 +1,5 @@
 /**
- * Short names for the card pills (his pick on Dec 11), so three pills fit on one line with no "...".
+ * Short names for the card pills, so three pills fit on one line with no "...".
  * The full names stay in the forms and on the listing page. A code missing here falls back to the
  * full name, then to the code itself.
  */

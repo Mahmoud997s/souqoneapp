@@ -289,7 +289,7 @@ export default function NewCarListingScreen() {
         {
           onSuccess: async () => {
             submitLockRef.current = false
-            // G3: an edited listing leaves the top of the home (the feed shows it as saved).
+            // The feed shows an edited listing as saved, so it leaves the top of the home.
             forgetOwnNewListing(formData.editListingId)
             let imagesSuccess = true
             try {
@@ -356,7 +356,7 @@ export default function NewCarListingScreen() {
         onSuccess: async (res) => {
           submitLockRef.current = false
           const createdId = res.data?.id ?? ''
-          // G3: the new listing goes on top of the owner's home for this session.
+          // The new listing stays on top of its owner's home for this session.
           rememberOwnNewListing('CAR', res, useAuthStore.getState().user?.id)
           await invalidateCarListingQueries(queryClient, createdId || undefined)
           resetForm()

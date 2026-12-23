@@ -10,10 +10,10 @@ Arabic-language (RTL) marketplace app for Oman and the wider GCC, built with Rea
 | Buses | `app/buses` |
 | Equipment | `app/equipment` |
 | Operators | `app/equipment/operators` |
-| Jobs (including drivers) | `app/jobs`, `app/jobs/drivers` |
 | Parts | `app/parts` |
 | Services | `app/services` |
-| Transport (including carriers) | `app/transport`, `app/transport/carriers` |
+
+Jobs and transport are hidden for now. Their code is kept in `src/_parked`.
 
 Shared flows: authentication, chat, listing details, the multi-step posting wizard, profile and reviews.
 
@@ -21,7 +21,7 @@ Shared flows: authentication, chat, listing details, the multi-step posting wiza
 
 Exact versions are pinned in `package.json`.
 
-- **Framework:** Expo SDK 57, Expo Router, React Native 0.86, React 19, TypeScript 6
+- **Framework:** Expo SDK 58, Expo Router, React Native 0.88, React 19, TypeScript 6
 - **State and data:** Zustand, TanStack React Query, Axios, Socket.IO client
 - **Styling and UI:** NativeWind (Tailwind CSS 4), React Native Reanimated 4, Gorhom Bottom Sheet, FlashList
 - **Maps and location:** react-native-maps, expo-location
@@ -77,7 +77,7 @@ app/            Expo Router screens and layouts
   (auth)/       Sign-in and account flows
   (modals)/     Modal screens
   (tabs)/       Main tab screens
-  cars/ buses/ equipment/ jobs/ parts/ services/ transport/   Vertical routes
+  cars/ buses/ equipment/ parts/ services/   Vertical routes
   chat/ listings/ post/ profile/ reviews/                     Shared routes
 src/
   api/          Axios client and token interceptor
@@ -85,7 +85,9 @@ src/
   config/       Configuration
   constants/    Constants and environment config
   context/      React contexts
+  features/     The home and favourites, each with its own data, hooks and screens
   hooks/        Custom hooks
+  navigation/   Routes built from data
   screens/      Larger screen implementations
   services/     Sockets, notifications and sign-in services
   store/        Zustand stores
