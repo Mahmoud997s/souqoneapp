@@ -2,6 +2,7 @@ import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import FavoritesScreen from '../../../../app/profile/favorites'
+import { NavVisibilityProvider } from '../../../context/NavVisibilityContext'
 import { CarCard } from '../../../components/cars/CarCard'
 import { BusCard } from '../../../components/buses/BusCard'
 import { EquipCard } from '../../../components/cards/EquipCard'
@@ -13,7 +14,9 @@ const createWrapper = () => {
     defaultOptions: { queries: { retry: false } },
   })
   return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <NavVisibilityProvider>{children}</NavVisibilityProvider>
+    </QueryClientProvider>
   )
 }
 
@@ -71,18 +74,6 @@ jest.mock('../../../hooks/useListings', () => ({
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 40, bottom: 20, left: 0, right: 0 }),
-}))
-
-jest.mock('../../../hooks/useScrollAwareNav', () => ({
-  useScrollAwareNav: () => ({
-    scrollHandler: jest.fn(),
-  }),
-}))
-
-jest.mock('../../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    setNavVisible: jest.fn(),
-  }),
 }))
 
 jest.mock('expo-router', () => ({

@@ -60,14 +60,6 @@ jest.mock('../../store/pinStore', () => ({
   usePinStore: () => ({ pinnedIds: [], togglePin: jest.fn() }),
 }))
 
-jest.mock('../../hooks/useScrollAwareNav', () => ({
-  useScrollAwareNav: () => ({ scrollHandler: jest.fn(), scrollY: { value: 0 } }),
-}))
-
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({ navHidden: { value: 0 } }),
-}))
-
 jest.mock('../../services/ChatSyncService', () => ({
   ChatSyncService: {
     joinRoom: jest.fn(),

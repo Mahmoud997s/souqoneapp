@@ -27,13 +27,6 @@ jest.mock('../../hooks/useScrollAwareNav', () => ({
   }),
 }))
 
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    navHidden: { value: 0 },
-    setNavVisible: jest.fn(),
-  }),
-}))
-
 jest.mock('../../components/ui/CollapsibleSubHeader', () => ({
   CollapsibleSubHeader: ({ children }: { children: React.ReactNode }) => {
     const { View } = require('react-native')

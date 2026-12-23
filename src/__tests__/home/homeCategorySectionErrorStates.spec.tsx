@@ -4,6 +4,7 @@ import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
 import HomeScreen, { CategorySection, HomeCustomCardProps } from '../../../app/(tabs)/index'
+import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
 
 jest.setTimeout(30000)
 
@@ -65,11 +66,6 @@ jest.mock('react-native-reanimated', () => {
     withTiming: jest.fn((val) => val),
   }
 })
-
-jest.mock('../../../src/context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({ navHidden: { value: 0 } }),
-  TAB_BAR_H: 60,
-}))
 
 jest.mock('../../../src/store/authStore', () => ({
   useAuthStore: () => ({ user: null }),
@@ -219,7 +215,9 @@ describe('Home CategorySection & HomeScreen Error States (R6)', () => {
 
     const { getByTestId, getByText, queryByTestId } = await render(
       <QueryClientProvider client={queryClient}>
-        <HomeScreen />
+        <NavVisibilityProvider>
+          <HomeScreen />
+        </NavVisibilityProvider>
       </QueryClientProvider>
     )
 

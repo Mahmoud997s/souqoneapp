@@ -23,6 +23,7 @@ import {
   computeStaticCardBodyHeight,
   computeStaticSkeletonBodyHeight,
 } from '../helpers/cardHeightEstimate'
+import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 jest.mock('expo-router', () => ({
@@ -45,13 +46,6 @@ jest.mock('../../features/favorites/useFavoriteToggle', () => ({
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
-}))
-
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    navHidden: { value: 0 },
-  }),
-  TAB_BAR_H: 60,
 }))
 
 jest.mock('../../store/authStore', () => ({
@@ -486,7 +480,9 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
     it('renders all 5 Home sections in peek mode (80% width, 6pt gap, 20pt leading inset, dots, depth, 170pt image, compact 78pt body = 250pt total)', async () => {
       const { getAllByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <HomeScreen />
+          <NavVisibilityProvider>
+            <HomeScreen />
+          </NavVisibilityProvider>
         </QueryClientProvider>
       )
 
@@ -536,7 +532,9 @@ describe('D-182a6 — Home Buses & Equipment Sections in Cars Peek Style & 250pt
 
       const { getAllByTestId } = await render(
         <QueryClientProvider client={queryClient}>
-          <HomeScreen />
+          <NavVisibilityProvider>
+            <HomeScreen />
+          </NavVisibilityProvider>
         </QueryClientProvider>
       )
 

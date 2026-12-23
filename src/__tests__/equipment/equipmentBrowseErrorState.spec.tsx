@@ -26,13 +26,6 @@ jest.mock('../../hooks/useScrollAwareNav', () => ({
   }),
 }))
 
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    navHidden: { value: 0 },
-    setNavVisible: jest.fn(),
-  }),
-}))
-
 jest.mock('../../api/locations', () => ({
   locationsApi: {
     getGovernorates: jest.fn().mockResolvedValue([]),
