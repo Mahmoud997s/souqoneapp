@@ -15,7 +15,7 @@ jest.mock('expo-router', () => ({
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 afterAll(() => client.clear())
 
-const draw = (listing: HomeFeedListing, size: 'large' | 'small') =>
+const draw = (listing: HomeFeedListing, size: 'large' | 'featured') =>
   render(
     <QueryClientProvider client={client}>
       <HomeCard listing={listing} size={size} via="home" />
@@ -62,16 +62,20 @@ describe('mapHomeCard', () => {
     const operator = {
       key: 'OPERATOR:o1', entityType: 'OPERATOR' as const, id: 'o1', card: { id: 'o1', title: 'سائق', profileImageUrl: original, images: [] },
     }
-    const drawn = async (listing: HomeFeedListing, size: 'large' | 'small') => {
+    const drawn = async (listing: HomeFeedListing, size: 'large' | 'featured') => {
       const ui = await draw(listing, size)
       const urls = JSON.stringify(ui.toJSON())
       await ui.unmount()
       return urls
     }
 
-    const cases = [[car, 'large', 'w_800'], [car, 'small', 'w_600'], [operator, 'large', 'w_96']] as const
-    for (const [listing, size, width] of cases) {
-      const url = homeCardPhotoUrl(listing, size)
+    const cases = [
+      [car, 'large', 'large', 'w_800'],
+      [car, 'featured', 'small', 'w_600'],
+      [operator, 'large', 'large', 'w_96'],
+    ] as const
+    for (const [listing, size, photoSize, width] of cases) {
+      const url = homeCardPhotoUrl(listing, photoSize)
       expect(url).toContain(`/${width},`)
       expect(await drawn(listing, size)).toContain(url)
     }

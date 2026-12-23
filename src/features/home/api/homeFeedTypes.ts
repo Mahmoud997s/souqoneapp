@@ -23,9 +23,9 @@ export interface HomeFeedListing {
   card: HomeFeedCard
 }
 
+/** The server also says how large to draw it, for the apps before this one. Here every card is large. */
 export interface HomeFeedCardItem extends HomeFeedListing {
   kind: 'card'
-  layout: 'large' | 'small'
 }
 
 /** The parts of the home above the list. Their listings never come in the list as well. */

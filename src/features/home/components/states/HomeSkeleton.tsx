@@ -143,7 +143,7 @@ const s = StyleSheet.create({
   },
   tile: { gap: 8 },
   title: { marginTop: HOME.grid.after, marginBottom: 12, paddingHorizontal: HOME.side },
-  cards: { flexDirection: 'row', gap: HOME.nearby.gap, paddingHorizontal: HOME.side, overflow: 'hidden' },
+  cards: { flexDirection: 'row', gap: HOME.quickPicks.gap, paddingHorizontal: HOME.side, overflow: 'hidden' },
   card: {
     width: FEATURED_CARD_WIDTH,
     borderRadius: FEATURED_CARD_RADIUS,

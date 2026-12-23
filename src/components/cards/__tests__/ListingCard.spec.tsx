@@ -58,6 +58,15 @@ async function show(shown: UnifiedCardItem, onPress?: () => void) {
   return view
 }
 
+async function showQuickPick(changes: object = {}) {
+  await render(
+    <QueryClientProvider client={client}>
+      <ListingCard item={item(changes)} onPress={() => undefined} size="featured" isQuickPick />
+    </QueryClientProvider>,
+  )
+  await act(async () => undefined)
+}
+
 async function showSized(size: 'row' | 'featured' | 'small', changes: object = {}) {
   await render(
     <QueryClientProvider client={client}>
@@ -148,20 +157,20 @@ describe('ListingCard', () => {
     expect(lastRow.getByText(fact, HIDDEN)).toBeTruthy()
   })
 
-  it('featured: says it is a quick pick in the place of its own mark', async () => {
-    await showSized('featured')
+  it('quick pick: says that it is one in the place of its own mark', async () => {
+    await showQuickPick()
     expect(screen.getByText('اختيار سريع', HIDDEN)).toBeTruthy()
     expect(screen.queryByText('مستعمل', HIDDEN)).toBeNull()
   })
 
-  it('featured: has its coloured edge, and no light over the photo where no page moves one', async () => {
-    await showSized('featured')
-    expect(screen.getByTestId('card-featured-edge')).toBeTruthy()
+  it('quick pick: has no light over the photo where no page moves one', async () => {
+    await showQuickPick()
+    expect(screen.getByTestId('card-featured-edge-light')).toBeTruthy()
     expect(screen.queryByTestId('card-featured-glow', HIDDEN)).toBeNull()
   })
 
-  it('featured: never offers a listing someone is looking for', async () => {
-    await showSized('featured', { dealType: 'WANTED' })
+  it('quick pick: never offers a listing someone is looking for', async () => {
+    await showQuickPick({ dealType: 'WANTED' })
     expect(screen.getByText('مطلوب', HIDDEN)).toBeTruthy()
     expect(screen.queryByText('اختيار سريع', HIDDEN)).toBeNull()
   })

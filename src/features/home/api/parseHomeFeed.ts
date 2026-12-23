@@ -52,8 +52,7 @@ function readListing(raw: unknown): HomeFeedListing | null {
 function readCardItem(raw: unknown): HomeFeedCardItem | null {
   const listing = readListing(raw)
   if (!listing || !isFields(raw) || raw.kind !== 'card') return null
-  if (raw.layout !== 'large' && raw.layout !== 'small') return null
-  return { ...listing, kind: 'card', layout: raw.layout }
+  return { ...listing, kind: 'card' }
 }
 
 /** One unreadable card is left out alone, named by its type and id; the rest of the page shows. */

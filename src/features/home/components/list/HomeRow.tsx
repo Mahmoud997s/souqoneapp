@@ -11,8 +11,8 @@ import { ListingStrip } from '../blocks/ListingStrip'
 import { OperatorsBlock } from '../blocks/OperatorsBlock'
 import { MoreAdsError, MoreAdsLoading } from '../states/MoreAds'
 import { FeedFilters } from './FeedFilters'
-import { PairRow, WideCardRow } from './FeedRows'
 import { OwnListingBanner } from './OwnListingBanner'
+import { WideCardRow } from './WideCardRow'
 
 interface HomeRowState {
   section: HomeFeedSection
@@ -67,8 +67,6 @@ export function renderHomeRow({ item }: { item: HomeRowData }) {
     case 'large':
     case 'operator':
       return <WideCardRow row={item} />
-    case 'pair':
-      return <PairRow row={item} />
     case 'gap':
       return <GapRow />
   }

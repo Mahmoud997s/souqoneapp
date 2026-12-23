@@ -1,5 +1,5 @@
 import type { HomeFeedListing } from '../api/homeFeedTypes'
-import { buildHomeRows, buildModuleRows, getHomeRowType, reuseHomeRows, type HomeRow } from '../utils/buildHomeRows'
+import { buildHomeRows, buildModuleRows, getHomeRowKey, getHomeRowType, reuseHomeRows, type HomeRow } from '../utils/buildHomeRows'
 import { brand, card, listing, modules } from './fixtures'
 import { feedPositions } from '../events/homeImpressions'
 
@@ -7,7 +7,6 @@ const ids = (items: readonly HomeFeedListing[]) => items.map((item) => item.id).
 
 function shapeOf(row: HomeRow): string {
   switch (row.type) {
-    case 'pair':
     case 'operators':
       return `${row.type}(${ids(row.items)})`
     case 'strip':
@@ -23,62 +22,26 @@ function shapeOf(row: HomeRow): string {
 const shape = (rows: readonly HomeRow[]) => rows.map(shapeOf)
 
 describe('buildHomeRows', () => {
-  it('makes one row per large card and one per two small cards', () => {
-    const items = [card('1', 'large'), card('2', 'small'), card('3', 'small'), card('4', 'small'), card('5', 'small')]
-    expect(shape(buildHomeRows(items, { hasMore: false }))).toEqual(['large(1)', 'pair(2,3)', 'pair(4,5)'])
+  it('gives every ad a large card of its own, and an operator a row of another shape', () => {
+    const rows = buildHomeRows([card('1'), card('2'), card('o1', 'OPERATOR'), card('3')])
+    expect(shape(rows)).toEqual(['large(1)', 'large(2)', 'operator(o1)', 'large(3)'])
+    expect(rows.map(getHomeRowType)).toEqual(['large', 'large', 'operator', 'large'])
+    expect(rows.map(getHomeRowKey)).toEqual(['CAR:1', 'CAR:2', 'OPERATOR:o1', 'CAR:3'])
   })
 
-  it('holds a last small card while more pages come, then pairs it across the page edge', () => {
-    const page1 = [card('1', 'large'), card('2', 'small'), card('3', 'small'), card('4', 'small')]
-    expect(shape(buildHomeRows(page1, { hasMore: true }))).toEqual(['large(1)', 'pair(2,3)'])
-
-    const both = [...page1, card('5', 'small'), card('6', 'large')]
-    const rows = buildHomeRows(both, { hasMore: true })
-    expect(shape(rows)).toEqual(['large(1)', 'pair(2,3)', 'pair(4,5)', 'large(6)'])
-    // The row keeps the key it gets from its first card, so it is stable once shown.
-    expect(rows[2].key).toBe('pair:CAR:4')
-  })
-
-  it('draws the small card left alone at the end of the feed large, so no hole shows beside it', () => {
-    const rows = buildHomeRows([card('1', 'small'), card('2', 'small'), card('3', 'small')], { hasMore: false })
-    expect(shape(rows)).toEqual(['pair(1,2)', 'large(3)'])
-  })
-
-  it('gives an operator its own full-width row whatever its layout', () => {
-    const items = [card('1', 'large'), card('o1', 'small', 'OPERATOR'), card('o2', 'large', 'OPERATOR'), card('2', 'small'), card('3', 'small')]
-    const rows = buildHomeRows(items, { hasMore: false })
-    expect(shape(rows)).toEqual(['large(1)', 'operator(o1)', 'operator(o2)', 'pair(2,3)'])
-    expect(rows.map(getHomeRowType)).toContain('operator')
-    expect(rows[1].key).toBe('OPERATOR:o1')
-  })
-
-  it('lets a waiting small card pair with the next small card after an operator, so no hole shows', () => {
-    const items = [card('1', 'small'), card('o1', 'small', 'OPERATOR'), card('2', 'small')]
-    expect(shape(buildHomeRows(items, { hasMore: false }))).toEqual(['operator(o1)', 'pair(1,2)'])
-    // While more pages come, the waiting card stays hidden and the operator row shows.
-    expect(shape(buildHomeRows(items.slice(0, 2), { hasMore: true }))).toEqual(['operator(o1)'])
-  })
-
-  it('leaves out removed listings and pairs the small cards around them again', () => {
-    const items = [card('1', 'small'), card('2', 'small'), card('3', 'small'), card('4', 'large')]
-    const rows = buildHomeRows(items, { hasMore: false, removedKeys: new Set(['CAR:2']) })
-    expect(shape(rows)).toEqual(['pair(1,3)', 'large(4)'])
+  it('leaves out removed listings', () => {
+    const rows = buildHomeRows([card('1'), card('2'), card('3')], { removedKeys: new Set(['CAR:2']) })
+    expect(shape(rows)).toEqual(['large(1)', 'large(3)'])
   })
 
   it('keeps the first of two items with the same key', () => {
-    const items = [card('1', 'large'), card('1', 'large'), card('2', 'large')]
-    expect(shape(buildHomeRows(items, { hasMore: false }))).toEqual(['large(1)', 'large(2)'])
+    const items = [card('1'), card('1'), card('2')]
+    expect(shape(buildHomeRows(items))).toEqual(['large(1)', 'large(2)'])
   })
 
   it('has no rows on an empty tab', () => {
-    expect(buildHomeRows([], { hasMore: false })).toEqual([])
+    expect(buildHomeRows([])).toEqual([])
   })
-
-  it('names each row type for FlashList recycling', () => {
-    const rows = buildHomeRows([card('1', 'large'), card('2', 'small'), card('3', 'small')], { hasMore: false })
-    expect(rows.map(getHomeRowType)).toEqual(['large', 'pair'])
-  })
-
 })
 
 describe('the parts above the feed', () => {
@@ -111,28 +74,26 @@ describe('the parts above the feed', () => {
 })
 
 describe('reuseHomeRows', () => {
-  const page1 = [card('1', 'large'), card('2', 'small'), card('3', 'small')]
-  const page2 = [card('5', 'large'), card('6', 'small'), card('7', 'small')]
+  const page1 = [card('1'), card('2'), card('3')]
+  const page2 = [card('5'), card('6'), card('7')]
 
   it('keeps every row of the earlier pages as the same object when a page comes', () => {
-    const first = reuseHomeRows([], buildHomeRows(page1, { hasMore: true }))
-    const second = reuseHomeRows(first, buildHomeRows([...page1, ...page2], { hasMore: true }))
-    expect(second).toHaveLength(first.length + 2)
+    const first = reuseHomeRows([], buildHomeRows(page1))
+    const second = reuseHomeRows(first, buildHomeRows([...page1, ...page2]))
+    expect(second).toHaveLength(first.length + 3)
     first.forEach((row, i) => expect(second[i]).toBe(row))
   })
 
   it('gives the same array back when nothing changed', () => {
-    const first = reuseHomeRows([], buildHomeRows(page1, { hasMore: true }))
-    expect(reuseHomeRows(first, buildHomeRows(page1, { hasMore: true }))).toBe(first)
+    const first = reuseHomeRows([], buildHomeRows(page1))
+    expect(reuseHomeRows(first, buildHomeRows(page1))).toBe(first)
   })
 
-  it('gives a new row to a pair that a removed listing re-pairs, and leaves the others', () => {
-    const rows = reuseHomeRows([], buildHomeRows([...page1, ...page2], { hasMore: true }))
-    const removed = reuseHomeRows(rows, buildHomeRows([...page1, ...page2], { hasMore: true, removedKeys: new Set(['CAR:2']) }))
-    expect(shape(removed)).toEqual(['large(1)', 'large(3)', 'large(5)', 'pair(6,7)'])
-    expect(rows).toContain(removed[0])
-    expect(rows).not.toContain(removed[1])
-    expect(rows).toContain(removed[3])
+  it('keeps every other row when a listing is removed', () => {
+    const rows = reuseHomeRows([], buildHomeRows([...page1, ...page2]))
+    const left = reuseHomeRows(rows, buildHomeRows([...page1, ...page2], { removedKeys: new Set(['CAR:2']) }))
+    expect(left).toHaveLength(rows.length - 1)
+    left.forEach((row) => expect(rows).toContain(row))
   })
 
   it('gives a new row only to the part that changed', () => {
@@ -146,15 +107,15 @@ describe('reuseHomeRows', () => {
     expect(isKept(reuseHomeRows(first, buildModuleRows(before, [brand('kia')])))).toEqual([true, false, true])
   })
 
-  it('P9: puts the gap row where pages were let go, and never pairs small cards across it', () => {
-    const items = [card('1', 'small'), card('o1', 'small', 'OPERATOR'), card('2', 'small'), card('3', 'small')]
-    expect(shape(buildHomeRows(items, { hasMore: true, gapAt: 2 }))).toEqual(['operator(o1)', 'large(1)', 'gap', 'pair(2,3)'])
-    expect(shape(buildHomeRows(items.slice(0, 2), { hasMore: true, gapAt: 2 }))).toEqual(['operator(o1)', 'large(1)', 'gap'])
-    expect(shape(buildHomeRows(items, { hasMore: true, gapAt: null }))).not.toContain('gap')
+  it('P9: puts the gap row where pages were let go', () => {
+    const items = [card('1'), card('2'), card('3')]
+    expect(shape(buildHomeRows(items, { gapAt: 2 }))).toEqual(['large(1)', 'large(2)', 'gap', 'large(3)'])
+    expect(shape(buildHomeRows(items.slice(0, 2), { gapAt: 2 }))).toEqual(['large(1)', 'large(2)', 'gap'])
+    expect(shape(buildHomeRows(items, { gapAt: null }))).not.toContain('gap')
   })
 
   it('P9: a card keeps its feed position after the pages above it were let go', () => {
-    const rows = buildHomeRows([card('1', 'large'), card('2', 'large'), card('9', 'large')], { hasMore: true, gapAt: 2 })
+    const rows = buildHomeRows([card('1'), card('2'), card('9')], { gapAt: 2 })
     const positions = feedPositions(rows, 14)
     expect(positions.get('CAR:1')).toBe(0)
     expect(positions.get('CAR:2')).toBe(1)

@@ -9,7 +9,6 @@ const photo = (n: number, width: number) => `https://res.cloudinary.com/demo/ima
 const card = (n: number) => ({
   key: `k${n}`,
   kind: 'card' as const,
-  layout: 'small' as const,
   entityType: 'CAR' as const,
   id: `c${n}`,
   card: { id: `c${n}`, title: 't', images: [{ url: original(n) }] },
@@ -25,12 +24,12 @@ describe('prefetchRowPhotos', () => {
   it('asks once for the first photo of every card in new rows, at the size its card draws, into the cards’ cache', () => {
     const rows: HomeRow[] = [
       { type: 'large', key: 'r1', item: card(1) },
-      { type: 'pair', key: 'r2', items: [card(2), card(3)] },
-      { type: 'strip', key: 'r3', strip: 'quickPicks', items: [card(4)] },
+      { type: 'large', key: 'r2', item: card(2) },
+      { type: 'strip', key: 'r3', strip: 'quickPicks', items: [card(3), card(4)] },
     ]
     prefetchRowPhotos(rows)
     expect(prefetch).toHaveBeenCalledTimes(1)
-    expect(prefetch).toHaveBeenCalledWith([photo(1, 800), photo(2, 600), photo(3, 600), photo(4, 600)], { cachePolicy: 'memory-disk' })
+    expect(prefetch).toHaveBeenCalledWith([photo(1, 800), photo(2, 800), photo(3, 600), photo(4, 600)], { cachePolicy: 'memory-disk' })
 
     // The next page keeps the old rows: only the new row is asked for.
     prefetchRowPhotos([...rows, { type: 'large', key: 'r4', item: card(5) }])

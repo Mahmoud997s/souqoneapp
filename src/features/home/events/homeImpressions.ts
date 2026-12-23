@@ -73,8 +73,6 @@ export function createHomeImpressionTracker(track: Track): HomeImpressionTracker
         nextVisible.add(row.key)
         if (row.type === 'large' || row.type === 'operator') {
           impress(feedEntry(row.item, positions))
-        } else if (row.type === 'pair') {
-          for (const item of row.items) impress(feedEntry(item, positions))
         } else if (row.type === 'strip' || row.type === 'operators') {
           if (!visibleRows.has(row.key)) sliders.get(row.key)?.forEach(impress)
         }
@@ -101,7 +99,6 @@ export function feedPositions(rows: readonly HomeRow[], droppedAtGap = 0): Map<s
   for (const row of rows) {
     if (row.type === 'gap') next += droppedAtGap
     else if (row.type === 'large' || row.type === 'operator') positions.set(row.item.key, next++)
-    else if (row.type === 'pair') row.items.forEach((item) => positions.set(item.key, next++))
   }
   return positions
 }

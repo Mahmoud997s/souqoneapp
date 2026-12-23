@@ -20,19 +20,23 @@ const REACH = 210
 /** The light's own width, with the soft sides. */
 const LIGHT_WIDTH = 240
 
-/**
- * A quick pick's coloured edge with a light that goes round it. The light is a clock's hand from the
- * card's middle: the white card covers it, and only the edge shows where it passes.
- */
-export function FeaturedEdge() {
+/** The coloured edge, under the white card: only its rim shows, with whatever stands in it. */
+export function FeaturedEdge({ children }: { children?: React.ReactNode }) {
+  return (
+    <View testID="card-featured-edge" pointerEvents="none" style={[StyleSheet.absoluteFill, featuredCardLayout.edge]}>
+      {children}
+    </View>
+  )
+}
+
+/** The light that goes round a quick pick's edge: a clock's hand from the card's middle, seen only where it passes the edge. */
+export function EdgeLight() {
   const turn = useContext(FeaturedEdgeTurnContext)
   const turned = useAnimatedStyle(() => ({ transform: [{ rotate: `${REST_DEGREES + (turn?.value ?? 0) * 360}deg` }] }))
   return (
-    <View testID="card-featured-edge" pointerEvents="none" style={[StyleSheet.absoluteFill, featuredCardLayout.edge]}>
-      <Animated.View testID="card-featured-edge-light" style={[s.clock, turned]}>
-        <LinearGradient colors={LIGHT} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.hand} />
-      </Animated.View>
-    </View>
+    <Animated.View testID="card-featured-edge-light" style={[s.clock, turned]}>
+      <LinearGradient colors={LIGHT} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.hand} />
+    </Animated.View>
   )
 }
 

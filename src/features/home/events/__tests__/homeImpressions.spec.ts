@@ -3,20 +3,21 @@ import type { HomeRow } from '../../utils/buildHomeRows'
 import { createHomeImpressionTracker, feedPositions, type ImpressionEntry } from '../homeImpressions'
 import { eventSection, filterApplyEvent, searchEvent } from '../searchEvents'
 
-const a = card('a', 'large')
-const b = card('b', 'small')
-const c = card('c', 'small')
-const op = card('o1', 'small', 'OPERATOR')
+const a = card('a')
+const b = card('b')
+const c = card('c')
+const op = card('o1', 'OPERATOR')
 
 const rows: HomeRow[] = [
   { type: 'strip', key: 'strip:nearbyServices', strip: 'nearbyServices', items: [listing('x', 'SERVICE'), listing('y', 'SERVICE')] },
   { type: 'operators', key: 'operators', items: [listing('o9', 'OPERATOR')], online: 1 },
   { type: 'large', key: 'r1', item: a },
-  { type: 'pair', key: 'r2', items: [b, c] },
-  { type: 'operator', key: 'r3', item: op },
+  { type: 'large', key: 'r2', item: b },
+  { type: 'large', key: 'r3', item: c },
+  { type: 'operator', key: 'r4', item: op },
 ]
 
-const [strip, operators, large, pair] = rows
+const [strip, operators, large, second, third] = rows
 const stripEntry = (id: string, position: number): ImpressionEntry => ({ entityType: 'SERVICE', id, position, source: 'home_strip' })
 
 describe('feed positions', () => {
@@ -25,7 +26,7 @@ describe('feed positions', () => {
   })
 
   it('keeps a card in its place when the pages before it were let go', () => {
-    expect([...feedPositions([large, { type: 'gap', key: 'gap' }, pair], 40)]).toEqual([[a.key, 0], [b.key, 41], [c.key, 42]])
+    expect([...feedPositions([large, { type: 'gap', key: 'gap' }, second, third], 40)]).toEqual([[a.key, 0], [b.key, 41], [c.key, 42]])
   })
 })
 
@@ -35,8 +36,8 @@ describe('home impressions (plan 6.4)', () => {
     const t = createHomeImpressionTracker(track)
     t.setSession('sess-1')
     const p = feedPositions(rows)
-    t.setVisibleRows([large, pair], p)
-    t.setVisibleRows([large, pair], p)
+    t.setVisibleRows([large, second, third], p)
+    t.setVisibleRows([large, second, third], p)
     expect(track).toHaveBeenCalledTimes(3)
     expect(track.mock.calls[2][0]).toEqual({
       type: 'impression',

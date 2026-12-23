@@ -31,16 +31,17 @@ const open = jest.fn()
 interface PickProps {
   shown: SharedValue<boolean>
   isPageOpen?: boolean
+  isQuickPick?: boolean
 }
 
 let client: QueryClient
 
-/** A quick pick on the home, as the page draws it. */
-function Pick({ shown, isPageOpen = true }: PickProps) {
+/** A card of the home's rows, as the page draws it. */
+function Pick({ shown, isPageOpen = true, isQuickPick = true }: PickProps) {
   return (
     <QueryClientProvider client={client}>
       <QuickPicksMotion areShown={shown} isPageOpen={isPageOpen}>
-        <ListingCard item={car} onPress={open} size="featured" />
+        <ListingCard item={car} onPress={open} size="featured" isQuickPick={isQuickPick} />
       </QuickPicksMotion>
     </QueryClientProvider>
   )
@@ -177,4 +178,17 @@ describe("the light over a quick pick's photo", () => {
     await fireEvent.press(screen.getByTestId('listing-card-open'))
     expect(open).toHaveBeenCalledTimes(1)
   })
+})
+
+it('gives a card of the same size that is no quick pick its edge alone: no light, and no glow round it', async () => {
+  const glow = () => StyleSheet.flatten(screen.getByTestId('listing-card').props.style).boxShadow
+  const pick = await render(<Pick shown={makeMutable(true)} />)
+  expect(glow()).toHaveLength(1)
+  await pick.unmount()
+
+  await render(<Pick shown={makeMutable(true)} isQuickPick={false} />)
+  expect(glow()).toBeUndefined()
+  expect(screen.getByTestId('card-featured-edge')).toBeTruthy()
+  expect(screen.queryByTestId('card-featured-edge-light')).toBeNull()
+  expect(screen.queryByTestId('card-featured-glow', HIDDEN)).toBeNull()
 })

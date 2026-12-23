@@ -41,15 +41,15 @@ afterEach(() => {
   cleanup()
 })
 
-const page1 = page([card('1', 'large'), card('2', 'small'), card('3', 'small')], { hasMore: true, nextCursor: 'c1' })
-const page2 = page([card('4', 'large')], { hasMore: false, nextCursor: null })
+const page1 = page([card('1'), card('2'), card('3')], { hasMore: true, nextCursor: 'c1' })
+const page2 = page([card('4')], { hasMore: false, nextCursor: null })
 
 describe('useHomeFeed', () => {
   it('shows the skeleton, then rows from page one', async () => {
     getFeed.mockResolvedValueOnce(page1)
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
     expect(result.current.isInitialLoading).toBe(true)
-    await waitFor(() => expect(result.current.rows).toHaveLength(2))
+    await waitFor(() => expect(result.current.rows).toHaveLength(3))
     expect(result.current.isInitialLoading).toBe(false)
     expect(result.current.since).toBe('2026-12-13T10:00:00.000Z')
     expect(getFeed.mock.calls[0][0]).toMatchObject({ section: 'all', cursor: null })
@@ -72,7 +72,7 @@ describe('useHomeFeed', () => {
     expect(getFeed.mock.calls[1][0]).toMatchObject({ cursor: 'c1' })
 
     await act(async () => release())
-    await waitFor(() => expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'pair', 'large']))
+    await waitFor(() => expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'large', 'large', 'large']))
     expect(result.current.hasMore).toBe(false)
   })
 
@@ -96,7 +96,7 @@ describe('useHomeFeed', () => {
   })
 
   it('restarts the tab silently from page one when the session is lost', async () => {
-    const fresh = page([card('9', 'large')], { sessionId: 's2', hasMore: false })
+    const fresh = page([card('9')], { sessionId: 's2', hasMore: false })
     getFeed.mockResolvedValueOnce(page1).mockRejectedValueOnce(httpError(410, 'FEED_SESSION_EXPIRED')).mockResolvedValueOnce(fresh)
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
     await waitFor(() => expect(result.current.hasMore).toBe(true))
@@ -142,7 +142,7 @@ describe('useHomeFeed', () => {
     expect(getFeed).not.toHaveBeenCalled()
 
     await rerender({ place: { ready: true, params: { wilayaId: 7 } } })
-    await waitFor(() => expect(result.current.rows).toHaveLength(2))
+    await waitFor(() => expect(result.current.rows).toHaveLength(3))
     expect(getFeed.mock.calls.map(([asked]) => asked.location)).toEqual([{ wilayaId: 7 }])
   })
 
@@ -155,10 +155,10 @@ describe('useHomeFeed', () => {
     await waitFor(() => expect(result.current.sessionId).toBe('s1'))
 
     let answer = () => {}
-    getFeed.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(page([card('9', 'large')], { sessionId: 's9' })))))
+    getFeed.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(page([card('9')], { sessionId: 's9' })))))
     await rerender({ place: { ready: true, params: { wilayaId: 7 } } })
     expect(result.current).toMatchObject({ isPicture: true, isInitialLoading: false, sessionId: null, hasMore: false })
-    expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'pair'])
+    expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'large', 'large'])
 
     await act(async () => answer())
     await waitFor(() => expect(result.current.sessionId).toBe('s9'))
@@ -166,11 +166,11 @@ describe('useHomeFeed', () => {
   })
 
   it('keeps each tab apart in the cache', async () => {
-    getFeed.mockResolvedValueOnce(page1).mockResolvedValueOnce(page([card('5', 'large', 'PART')], { section: 'parts' }))
+    getFeed.mockResolvedValueOnce(page1).mockResolvedValueOnce(page([card('5', 'PART')], { section: 'parts' }))
     const all = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
     const parts = await renderHook(() => useHomeFeed({ section: 'parts', place: HERE }), { wrapper })
     await waitFor(() => expect(parts.result.current.rows).toHaveLength(1))
-    expect(all.result.current.rows).toHaveLength(2)
+    expect(all.result.current.rows).toHaveLength(3)
     expect(getFeed).toHaveBeenCalledTimes(2)
   })
 })
@@ -178,7 +178,7 @@ describe('useHomeFeed', () => {
 describe('useHomeFeed memory cap (P9)', () => {
   // Page n has two large cards and points to page n+1; 14 pages in all.
   const nth = (n: number) =>
-    page([card(`${n}a`, 'large'), card(`${n}b`, 'large')], {
+    page([card(`${n}a`), card(`${n}b`)], {
       hasMore: n < 13,
       nextCursor: n < 13 ? `c${n + 1}` : null,
     })
@@ -228,7 +228,7 @@ describe('useHomeFeed memory cap (P9)', () => {
 
   it('chains each page to the one before it, counting the items in between', () => {
     const first = { cursor: 'c1', prev: null, start: 3 }
-    const second = nextMoreParam(page([card('1', 'large'), card('2', 'large')], { hasMore: true, nextCursor: 'c2' }), first)
+    const second = nextMoreParam(page([card('1'), card('2')], { hasMore: true, nextCursor: 'c2' }), first)
     expect(second).toEqual({ cursor: 'c2', prev: first, start: 5 })
     expect(previousMoreParam(second!)).toBe(first)
     expect(previousMoreParam(first)).toBeUndefined()
@@ -237,7 +237,7 @@ describe('useHomeFeed memory cap (P9)', () => {
 })
 
 describe('useHomeFeed saved page one (P11)', () => {
-  const saved = page([card('s1', 'large'), card('s2', 'small')], { sessionId: 'old', hasMore: true, nextCursor: 'old-c' })
+  const saved = page([card('s1'), card('s2')], { sessionId: 'old', hasMore: true, nextCursor: 'old-c' })
 
   it('draws the copy from the last open at once, with no load more and no session, then the fresh page', async () => {
     saveHomeFeedSnapshot('guest', 'all', saved)
@@ -257,7 +257,7 @@ describe('useHomeFeed saved page one (P11)', () => {
     await act(async () => release())
     await waitFor(() => expect(result.current.isPicture).toBe(false))
     expect(result.current.sessionId).toBe('s1')
-    expect(result.current.rows.map((r) => (r.type === 'large' ? r.item.id : r.type))).toEqual(['1', 'pair'])
+    expect(result.current.rows.map((r) => (r.type === 'large' ? r.item.id : r.type))).toEqual(['1', '2', '3'])
   })
 
   it('keeps showing the copy when the first open fails, and retries on request', async () => {

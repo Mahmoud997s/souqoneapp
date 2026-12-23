@@ -20,8 +20,8 @@ const getFeed = jest.mocked(homeFeedApi.getFeed)
 const asked = () => getFeed.mock.calls.map(([{ section }]) => section)
 
 const picks = (...ids: string[]) => modules({ quickPicks: ids.map((id) => listing(id)) })
-const allPage = page([card('1', 'large')], { modules: picks('p1', 'p2') })
-const carsPage = page([card('7', 'large')], { section: 'cars', sessionId: 's-cars' })
+const allPage = page([card('1')], { modules: picks('p1', 'p2') })
+const carsPage = page([card('7')], { section: 'cars', sessionId: 's-cars' })
 
 let client: QueryClient
 const wrapper = ({ children }: { children: React.ReactNode }) => (

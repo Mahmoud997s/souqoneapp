@@ -24,7 +24,9 @@ describe("the server's own examples", () => {
     ['guest', guest, 'all'],
     ['redis-down', redisDown, 'all'],
   ] as const)('%s is read whole, with nothing dropped', (_name, example, section) => {
-    expect(parseHomeFeedPage(example, section)).toEqual(example)
+    // The size is for the apps before this one: here every card is large.
+    const items = example.items.map(({ layout: _layout, ...item }) => item)
+    expect(parseHomeFeedPage(example, section)).toEqual({ ...example, items })
     expect(warn).not.toHaveBeenCalled()
   })
 })
@@ -66,7 +68,6 @@ describe('a part that can not be read', () => {
     ['no listing in it', { ...second, card: null }],
     ['a listing without an id', { ...second, card: { title: 'x' } }],
     ['a type this version does not know', { ...second, entityType: 'JOB' }],
-    ['a size this version does not know', { ...second, layout: 'huge' }],
     ['no key', { ...second, key: undefined }],
     ['nothing at all', null],
   ])('a card with %s goes alone, and the rest shows', (_case, broken) => {

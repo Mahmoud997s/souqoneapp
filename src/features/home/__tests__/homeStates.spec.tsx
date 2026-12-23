@@ -40,6 +40,11 @@ it.each([
   expect(screen.getByRole('header', { name: title })).toBeTruthy()
 })
 
+it('waits for ads in the shape of large cards', async () => {
+  await render(<FeedSkeleton section="cars" />)
+  expect(screen.getAllByTestId('card-skeleton', { includeHiddenElements: true })).toHaveLength(2)
+})
+
 it('waits for operators in the shape of their own cards', async () => {
   await render(<FeedSkeleton section="operators" />)
   expect(screen.getAllByTestId('operator-card-skeleton', { includeHiddenElements: true })).toHaveLength(4)

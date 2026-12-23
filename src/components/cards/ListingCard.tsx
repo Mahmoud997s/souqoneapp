@@ -49,14 +49,25 @@ interface RowCardProps extends ListingCardBasics {
   owner?: CardOwner
 }
 
-/** A quick pick, in a row that swipes; or one of two beside each other. Neither has room for the seller. */
-interface OtherCardProps extends ListingCardBasics {
-  size: 'featured' | 'small'
+/** In one of the home's own rows. It has no room for the seller. */
+interface FeaturedCardProps extends ListingCardBasics {
+  size: 'featured'
+  /** It says so on its photo, and its edge and photo have their moving lights. */
+  isQuickPick?: boolean
   seller?: undefined
   owner?: undefined
 }
 
-export type ListingCardProps = LargeCardProps | RowCardProps | OtherCardProps
+/** One of two beside each other. It has no room for the seller either. */
+interface SmallCardProps extends ListingCardBasics {
+  size: 'small'
+  seller?: undefined
+  owner?: undefined
+}
+
+type PlainCardProps = (LargeCardProps | RowCardProps | SmallCardProps) & { isQuickPick?: undefined }
+
+export type ListingCardProps = PlainCardProps | FeaturedCardProps
 
 const LAYOUTS = { large: largeCardLayout, row: rowCardLayout, featured: featuredCardLayout, small: smallCardLayout } as const
 const HEARTS = { large: 'photo', row: 'rowPhoto', featured: 'featuredPhoto', small: 'smallPhoto' } as const
@@ -76,6 +87,7 @@ export const ListingCard = React.memo(function ListingCard({
   size = 'large',
   seller = 'shown',
   owner,
+  isQuickPick = false,
 }: ListingCardProps) {
   const viewerId = useAuthStore((s) => s.user?.id)
   const isOwn = owner !== undefined || isOwnListing(item, viewerId)
@@ -85,12 +97,12 @@ export const ListingCard = React.memo(function ListingCard({
   const endedLabel = owner ? null : endedStatusLabel(item.status)
   const owned = (size === 'large' || size === 'row') && owner ? { owner, size, ...owner.state } : null
   // Someone looking for a car must not read as one on offer.
-  const isMarkedAsPick = size === 'featured' && model.mark !== WANTED_MARK
+  const isMarkedAsPick = isQuickPick && model.mark !== WANTED_MARK
   const layout = LAYOUTS[size]
   const press = usePressShrink(PRESSED_SCALE[size])
 
   return (
-    <CardFrame size={size} pressStyle={press.style}>
+    <CardFrame size={size} isQuickPick={isQuickPick} pressStyle={press.style}>
       <Pressable
         testID="listing-card-open"
         accessibilityRole="button"
@@ -113,7 +125,7 @@ export const ListingCard = React.memo(function ListingCard({
           size={size}
           isFaded={owned?.isFaded === true}
         />
-        {size === 'featured' && <FeaturedGlow />}
+        {isQuickPick && <FeaturedGlow />}
         {endedLabel && <CardStatusOverlay label={endedLabel} />}
         {isMarkedAsPick ? <QuickPickMark /> : model.mark && <CardMark label={model.mark} size={size} />}
         {owned && <OwnerStatusMark status={owned.status} size={owned.size} />}

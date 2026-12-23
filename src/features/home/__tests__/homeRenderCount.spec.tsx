@@ -40,12 +40,12 @@ Object.defineProperty(AppState, 'currentState', { value: 'active', configurable:
 const drawnCards = () => jest.mocked(getCardModel).mock.calls.map(([item]) => item.id)
 const forgetDraws = () => jest.mocked(getCardModel).mockClear()
 
-const FIRST = page([card('1', 'large'), card('2', 'small'), card('3', 'small')], {
+const FIRST = page([card('1'), card('2'), card('3')], {
   hasMore: true,
   nextCursor: 'c1',
   modules: modules({ quickPicks: [listing('q1')], nearbyServices: [listing('n1', 'SERVICE')] }),
 })
-const SECOND = page([card('4', 'large')])
+const SECOND = page([card('4')])
 
 let client: QueryClient
 // The home gives the list the same functions each time it draws.
