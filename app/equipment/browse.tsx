@@ -54,8 +54,8 @@ import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
 import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
 import { itemsOfPages } from '../../src/utils/pagedItems';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
-import { EquipmentBottomBar } from '../../src/components/equipment/EquipmentBottomBar';
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
+import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
@@ -541,7 +541,7 @@ export default function EquipmentBrowseScreen() {
           s.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         onScroll={scrollHandler}
@@ -586,7 +586,7 @@ export default function EquipmentBrowseScreen() {
         onApplyFilters={handleApplyFilters}
       />
 
-      <EquipmentBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToEquipmentForm} />
     </View>
   );
 }

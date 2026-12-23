@@ -70,13 +70,6 @@ export function findRawColourViolations(
   const hits: string[] = []
   for (let idx = 0; idx < lines.length; idx++) {
     const line = lines[idx]
-    // Single documented dynamic-suffix exception (M-130 / M-136)
-    if (
-      relPath === 'src/components/navigation/UnifiedBottomBar.tsx' &&
-      /borderColor:\s*activeColor\s*\+\s*'30'/.test(line)
-    ) {
-      continue
-    }
     const matches = line.match(RAW_COLOUR_RE)
     if (matches) {
       hits.push(`${relPath}:${idx + 1} -> ${matches.join(', ')}`)

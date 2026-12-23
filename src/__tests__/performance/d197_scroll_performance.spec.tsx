@@ -34,7 +34,6 @@ import { ListingTabs } from '../../components/ui/ListingTabs'
 import { QuickFilters } from '../../components/ui/QuickFilters'
 import { VisualFiltersBase } from '../../components/ui/VisualFiltersBase'
 import { BrowseResultsBar } from '../../components/ui/BrowseResultsBar'
-import { UnifiedBottomBar } from '../../components/navigation/UnifiedBottomBar'
 
 // These checks read what the card draws on its photo. VoiceOver skips that part,
 // because the card's own label already reads it (plan G6), so look in hidden parts too.
@@ -421,17 +420,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
                 fullWidth
               />
             ))}
-            <UnifiedBottomBar
-              tabs={[
-                { id: 'home', label: 'الرئيسية', icon: 'home', iconOutline: 'home-outline' },
-                { id: 'post', isPost: true },
-                { id: 'browse', label: 'تصفح', icon: 'grid', iconOutline: 'grid-outline' },
-              ]}
-              activeTab="browse"
-              onTabPress={noop}
-              onPostPress={noop}
-              glassSupport={glassSupport}
-            />
           </QueryClientProvider>
         )
       }
@@ -453,7 +441,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
       'app/equipment/operators/browse.tsx',
       'app/parts/browse.tsx',
       'app/services/browse.tsx',
-    ])('calls useGlassSupport() once in %s and passes glassSupport to header, filters and bottom bar', (relPath) => {
+    ])('calls useGlassSupport() once in %s and passes glassSupport to header and filters', (relPath) => {
       const content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8')
       const hookMatches = content.match(/useGlassSupport\s*\(\s*\)/g) || []
       expect(hookMatches).toHaveLength(1)

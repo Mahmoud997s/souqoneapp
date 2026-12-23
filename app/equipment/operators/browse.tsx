@@ -54,8 +54,8 @@ import { getEquipmentTypeLabel } from '../../../src/utils/equipment-mappers'
 import { OperatorFilterState } from '../../../src/types/filters.types'
 import { OperatorListing } from '../../../src/types/equipment.types'
 import { useFilterLocations } from '../../../src/hooks/useFilterLocations'
-import { EquipmentBottomBar } from '../../../src/components/equipment/EquipmentBottomBar'
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../../src/components/navigation/UnifiedBottomBar'
+import { SectionBottomBar } from '../../../src/components/navigation/SectionBottomBar'
+import { whiteBarSpace } from '../../../src/constants/whiteBar'
 import { useGlassSupport } from '../../../src/components/navigation/glassSupport'
 import {
   buildOperatorQueryParams,
@@ -462,7 +462,7 @@ export default function BrowseOperatorsScreen() {
           s.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -495,7 +495,7 @@ export default function BrowseOperatorsScreen() {
         resultsCount={operators.length}
       />
 
-      <EquipmentBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToAddOperator} />
     </View>
   )
 }

@@ -263,6 +263,12 @@ export const Colors = {
   cardTeal28:        'rgba(0, 127, 149, 0.28)', // the edge of WhatsApp and chat
   cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of an operator's chips
   cardMutedEdge:     '#D1D5DB', // the edge of "not available"
+
+  // The bottom bar (his drawing, Dec 22)
+  barIcon:           '#5F6B6D', // a tab at rest
+  barEdge:           '#E4EFF2',
+  barShadow:         '#0F2326',
+  barFadeEnd:        'rgba(255, 255, 255, 0)', // where the white under the bar lets the page through
 } as const
 
 export const BrandColors = {

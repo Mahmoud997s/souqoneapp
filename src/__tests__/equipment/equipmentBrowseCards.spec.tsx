@@ -2,6 +2,7 @@ import React from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import EquipmentBrowseScreen from '../../../app/equipment/browse'
+import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
 import { mapEquipmentToCard } from '../../utils/mappers'
 import { router } from 'expo-router'
 
@@ -20,23 +21,6 @@ const mockUseEquipmentInfinite = jest.fn()
 
 jest.mock('../../hooks/useEquipment', () => ({
   useEquipmentInfinite: (...args: any[]) => mockUseEquipmentInfinite(...args),
-}))
-
-jest.mock('../../hooks/useScrollAwareNav', () => ({
-  useScrollAwareNav: () => ({
-    scrollHandler: jest.fn(),
-  }),
-}))
-
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    navHidden: { value: 0 },
-    setNavVisible: jest.fn(),
-  }),
-  useOptionalNavVisibility: () => ({
-    navHidden: { value: 0 },
-    setNavVisible: jest.fn(),
-  }),
 }))
 
 jest.mock('../../api/locations', () => ({
@@ -76,7 +60,9 @@ const createWrapper = () => {
     defaultOptions: { queries: { retry: false } },
   })
   return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <NavVisibilityProvider>{children}</NavVisibilityProvider>
+    </QueryClientProvider>
   )
 }
 

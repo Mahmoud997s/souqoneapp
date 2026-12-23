@@ -151,38 +151,26 @@ describe('GlobalToast', () => {
     expect(classifyToastRoute(undefined)).toBe('plain')
     expect(classifyToastRoute('')).toBe('plain')
 
-    // D-517 Item 4 (N3): measured bottom bar top guarantees clearance above mounted GlassBottomBarShell
-    // e.g. iPhone bottomPad=34 + bar height=56 -> top=90 -> toast bottom >= 90 + 12 = 102
-    expect(
-      computeGlobalToastBottomOffset({
-        pathname: '/',
-        bottomInset: 34,
-        measuredBottomBarTop: 96,
-      })
-    ).toBe(108)
-    expect(
-      computeGlobalToastBottomOffset({
-        pathname: '/profile/settings',
-        bottomInset: 34,
-        measuredBottomBarTop: 0,
-      })
-    ).toBe(50)
-
     // Closed keyboard — iPhone (bottomInset = 34)
-    expect(computeGlobalToastBottomOffset({ pathname: '/', bottomInset: 34 })).toBe(102)
-    expect(computeGlobalToastBottomOffset({ pathname: '/cars/browse', bottomInset: 34 })).toBe(102)
+    expect(computeGlobalToastBottomOffset({ pathname: '/', bottomInset: 34 })).toBe(122)
+    expect(computeGlobalToastBottomOffset({ pathname: '/cars/browse', bottomInset: 34 })).toBe(122)
     expect(computeGlobalToastBottomOffset({ pathname: '/cars/abc', bottomInset: 34 })).toBe(111)
     expect(computeGlobalToastBottomOffset({ pathname: '/cars/new', bottomInset: 34 })).toBe(116)
     expect(computeGlobalToastBottomOffset({ pathname: '/chat/r1', bottomInset: 34 })).toBe(118)
     expect(computeGlobalToastBottomOffset({ pathname: '/profile/settings', bottomInset: 34 })).toBe(50)
 
     // Closed keyboard — Android (bottomInset = 0)
-    expect(computeGlobalToastBottomOffset({ pathname: '/', bottomInset: 0 })).toBe(84)
-    expect(computeGlobalToastBottomOffset({ pathname: '/cars/browse', bottomInset: 0 })).toBe(80)
+    expect(computeGlobalToastBottomOffset({ pathname: '/', bottomInset: 0 })).toBe(122)
+    expect(computeGlobalToastBottomOffset({ pathname: '/cars/browse', bottomInset: 0 })).toBe(122)
     expect(computeGlobalToastBottomOffset({ pathname: '/cars/abc', bottomInset: 0 })).toBe(89)
     expect(computeGlobalToastBottomOffset({ pathname: '/cars/new', bottomInset: 0 })).toBe(94)
     expect(computeGlobalToastBottomOffset({ pathname: '/chat/r1', bottomInset: 0 })).toBe(96)
     expect(computeGlobalToastBottomOffset({ pathname: '/profile/settings', bottomInset: 0 })).toBe(28)
+
+    // Android with its three buttons (bottomInset = 48): the message rises with the bar
+    for (const pathname of ['/', '/cars/browse']) {
+      expect(computeGlobalToastBottomOffset({ pathname, bottomInset: 48, platformOS: 'android' })).toBe(144)
+    }
 
     // Keyboard open branches: iOS adds keyboardHeight; Android adjustResize does not double-add
     expect(

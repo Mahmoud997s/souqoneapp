@@ -43,8 +43,8 @@ jest.mock('../../components/navigation/glassSupport', () => ({
   GlassSurface: () => null,
 }))
 
-jest.mock('../../components/cars/CarsBottomBar', () => ({
-  CarsBottomBar: () => null,
+jest.mock('../../components/navigation/SectionBottomBar', () => ({
+  SectionBottomBar: () => null,
 }))
 
 jest.mock('../../components/ui/CollapsibleSubHeader', () => ({

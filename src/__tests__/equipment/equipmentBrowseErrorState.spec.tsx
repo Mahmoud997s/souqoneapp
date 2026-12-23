@@ -39,8 +39,8 @@ jest.mock('../../api/locations', () => ({
   },
 }))
 
-jest.mock('../../components/equipment/EquipmentBottomBar', () => ({
-  EquipmentBottomBar: () => null,
+jest.mock('../../components/navigation/SectionBottomBar', () => ({
+  SectionBottomBar: () => null,
 }))
 
 jest.mock('../../components/ui/CollapsibleSubHeader', () => ({

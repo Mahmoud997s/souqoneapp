@@ -53,8 +53,8 @@ import { useBuses } from '../../src/hooks/useBuses'
 import { useEquipment } from '../../src/hooks/useEquipment'
 import Animated, { interpolate, Extrapolation, useAnimatedStyle, FadeInDown } from 'react-native-reanimated'
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav'
+import { whiteBarSpace } from '../../src/constants/whiteBar'
 import { usePullToRefresh } from '../../src/hooks/usePullToRefresh'
-import { useNavVisibility } from '../../src/context/NavVisibilityContext'
 import { useAuthStore } from '../../src/store/authStore'
 import { useHomeFeedConfig } from '../../src/features/home/hooks/useHomeFeedConfig'
 import { SmartHomeScreen } from '../../src/features/home/components/SmartHomeScreen'
@@ -438,7 +438,6 @@ function LegacyHomeScreen() {
   } = useEquipment({ limit: 8 })
 
   const { scrollHandler, scrollY } = useScrollAwareNav()
-  const { navHidden } = useNavVisibility()
 
   const handleHomeRefresh = useCallback(
     () =>
@@ -530,7 +529,7 @@ function LegacyHomeScreen() {
         showsVerticalScrollIndicator={false} 
         contentContainerStyle={[s.content, { 
           paddingTop: insets.top + 114 + Spacing.space4, 
-          paddingBottom: 100 
+          paddingBottom: whiteBarSpace(insets.bottom),
         }]}
         onScroll={scrollHandler}
         scrollEventThrottle={16}

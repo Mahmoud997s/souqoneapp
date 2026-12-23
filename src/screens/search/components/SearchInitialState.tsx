@@ -7,9 +7,11 @@ import {
   ScrollView,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { whiteBarSpace } from '../../../constants/whiteBar'
 import { CategoryFilterType } from '../../../hooks/useSearchLogic'
 import { createShadow } from '../../../constants/shadows'
 
@@ -51,10 +53,11 @@ export const SearchInitialState = React.memo(function SearchInitialState({
   onClearHistory,
   onSelectCategory,
 }: SearchInitialStateProps) {
+  const insets = useSafeAreaInsets()
   return (
     <ScrollView
       style={s.container}
-      contentContainerStyle={s.content}
+      contentContainerStyle={[s.content, { paddingBottom: whiteBarSpace(insets.bottom) }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -161,7 +164,6 @@ const s = StyleSheet.create({
   },
   content: {
     padding: Spacing.space4,
-    paddingBottom: 40,
     gap: 22,
   },
   section: {
