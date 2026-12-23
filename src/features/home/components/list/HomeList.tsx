@@ -31,7 +31,6 @@ import { HomeRowContext, renderHomeRow } from './HomeRow'
 import { NewAdsPill, NewAdsRoom } from './NewAdsPill'
 import { PullCircle } from './PullCircle'
 import { StickyCategoryBar } from './StickyCategoryBar'
-import { StickyFiltersBar } from './StickyFiltersBar'
 
 /** The iPhone draws its own circle in the room of a pull; Android's circle takes the app's colour. */
 const IS_IOS = Platform.OS === 'ios'
@@ -64,7 +63,7 @@ export interface HomeListProps {
 }
 
 /**
- * The home's one list and the bars that stick over it. The header, the parts and the
+ * The home's one list and the bar that sticks over it. The header, the parts and the
  * filters stand above the feed and stay there while a section of it loads, fails or is empty.
  * Only the header stands while the page's first ads come, or once they failed.
  */
@@ -104,7 +103,7 @@ export function HomeList({
     sessionId: feed.sessionId,
     droppedItems: feed.droppedItems,
   })
-  const scroll = useHomeScroll({ listRef, rows, section, bottomSpace, loadPrevious: feed.loadPrevious, onMoveStart, onRest })
+  const scroll = useHomeScroll({ listRef, rows, bottomSpace, loadPrevious: feed.loadPrevious, onMoveStart, onRest })
 
   // Another section, or a new page one in this one, starts with the bottom bar on screen.
   const hasAds = feed.rows.length > 0
@@ -113,14 +112,14 @@ export function HomeList({
   }, [nav, section, feed.since, hasAds])
 
   const { refresh, isRefreshing } = useHomeRefresh({ section, isOnline, refreshPlace })
-  const { scrollToTop, isAtTop, holdPlace, startAtFirstAd, scrollToFirstAd } = scroll
+  const { scrollToTop, isAtTop, holdPlace } = scroll
   const showNewAds = useCallback(() => {
     scrollToTop()
     void refresh()
   }, [scrollToTop, refresh])
   useImperativeHandle(ref, () => ({ goHome: () => (isAtTop() ? void refresh() : scrollToTop()) }), [isAtTop, refresh, scrollToTop])
 
-  const selectInPage = useCallback(
+  const selectSection = useCallback(
     (next: HomeFeedSection) => {
       if (next === section) return
       holdPlace()
@@ -128,18 +127,10 @@ export function HomeList({
     },
     [section, holdPlace, onSelectSection],
   )
-  const selectInBar = useCallback(
-    (next: HomeFeedSection) => {
-      if (next === section) return scrollToFirstAd()
-      startAtFirstAd()
-      selectInPage(next)
-    },
-    [section, scrollToFirstAd, startAtFirstAd, selectInPage],
-  )
 
   const rowState = useMemo(
-    () => ({ section, onSelectSection: selectInPage, isGapError: feed.isPreviousError, retryGap: feed.loadPrevious }),
-    [section, selectInPage, feed.isPreviousError, feed.loadPrevious],
+    () => ({ section, onSelectSection: selectSection, isGapError: feed.isPreviousError, retryGap: feed.loadPrevious }),
+    [section, selectSection, feed.isPreviousError, feed.loadPrevious],
   )
 
   const hasNewAds = newAds.count > 0
@@ -205,14 +196,13 @@ export function HomeList({
         </HomeImpressionsContext.Provider>
         <NewAdsPill count={newAds.count} capped={newAds.capped} onPress={showNewAds} />
         <StickyCategoryBar isShown={scroll.categoriesShown} onOpen={onOpenCategory} />
-        <StickyFiltersBar isShown={scroll.filtersShown} selected={section} onSelect={selectInBar} />
       </View>
     </>
   )
 }
 
 const s = StyleSheet.create({
-  // The bars wait above the page's top edge, out of sight.
+  // The bar waits above the page's top edge, out of sight.
   fill: { flex: 1, overflow: 'hidden', backgroundColor: Colors.homePage },
   top: { backgroundColor: Colors.homePage },
 })

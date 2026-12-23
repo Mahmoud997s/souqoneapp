@@ -1,10 +1,8 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { useSharedValue, withTiming } from 'react-native-reanimated'
-import { Colors } from '../../../constants/colors'
+import { withTiming } from 'react-native-reanimated'
 import { FeedFilters } from '../components/list/FeedFilters'
-import { StickyFiltersBar } from '../components/list/StickyFiltersBar'
 
 jest.mock('react-native-reanimated', () => {
   const mocked = jest.requireActual('./homeListMocks').reanimatedOnTestEvents()
@@ -83,22 +81,5 @@ describe('the filters of the feed', () => {
       await drawAgain('cars')
       expect(swiped()).toBe(0)
     })
-  })
-})
-
-// From his phone (Dec 23, iOS 26): the bar's filters were blurred, and the page showed through the bar.
-describe('the filters stuck to the top of the screen', () => {
-  function ShownBar() {
-    return <StickyFiltersBar isShown={useSharedValue(true)} selected="all" onSelect={jest.fn()} />
-  }
-
-  it('hold no scroll view, since the phone blurs the top of one that stands under the clock', async () => {
-    const { container } = await render(<ShownBar />)
-    expect(container.queryAll((node) => String(node.type).includes('Scroll'))).toHaveLength(0)
-  })
-
-  it('lie on a bar the page does not show through', async () => {
-    await render(<ShownBar />)
-    expect(StyleSheet.flatten(screen.getByTestId('home-sticky-filters').props.style).backgroundColor).toBe(Colors.homePage)
   })
 })
