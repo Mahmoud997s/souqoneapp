@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { largeCardLayout } from './largeCardLayout'
 
-/** How much of the screen one card takes in a row that swipes (his drawing: 366 of 430). */
+/** How much of the screen one card takes in a row that swipes: the edge of the next one shows. */
 const SLIDE_RATIO = 0.85
 
 export const operatorSlideWidth = (windowWidth: number) => Math.round(windowWidth * SLIDE_RATIO)
@@ -37,8 +37,16 @@ export const operatorCardLayout = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.cardDivider,
   },
+  /** Room for the whole wage, which gives way only once the buttons are as narrow as they go. */
+  priceSide: {
+    flexGrow: 1,
+    flexShrink: 1,
+  },
   contactButton: {
     width: 86,
+    // The icon and the longest word, "محادثة", at the largest text a card allows.
+    minWidth: 68,
+    flexShrink: 1000,
     height: 32,
     borderRadius: 16,
   },

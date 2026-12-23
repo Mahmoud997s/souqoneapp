@@ -19,7 +19,7 @@ export function OperatorCardSkeleton() {
         <View style={[s.fill, s.fact]} />
       </View>
       <View style={operatorCardLayout.lastRow}>
-        <View style={s.priceSide}>
+        <View style={operatorCardLayout.priceSide}>
           <View style={[s.fill, s.price]} />
         </View>
         <View style={[s.fill, operatorCardLayout.contactButton]} />
@@ -60,9 +60,6 @@ const s = StyleSheet.create({
     width: 84,
     height: 10,
     borderRadius: 5,
-  },
-  priceSide: {
-    flex: 1,
   },
   price: {
     width: 72,
