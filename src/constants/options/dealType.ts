@@ -6,6 +6,9 @@ export type DealTypeSection = keyof typeof contract.dealTypeBySection
 export const DEAL_TYPE_BY_SECTION: Record<DealTypeSection, readonly DealType[]> = contract.dealTypeBySection
 export const DEAL_TYPE_LABELS: Record<string, string> = contract.labels.dealType
 
+/** Under the deal type of a rented listing, which cannot change until it is offered again. */
+export const DEAL_TYPE_LOCKED_HINT = 'الإعلان مؤجر الآن. أعد إتاحته للإيجار أولاً لتغيير نوعه'
+
 export const BUS_CONTRACT_LABELS = contract.labels.busContract
 
 export function isSectionDealType(section: DealTypeSection, value: unknown): value is DealType {

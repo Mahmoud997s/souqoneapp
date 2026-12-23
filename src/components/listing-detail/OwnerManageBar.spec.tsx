@@ -1,4 +1,5 @@
 import React from 'react'
+import { chooseFrom } from '../../__tests__/helpers/myListings'
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import { OwnerManageBar } from './OwnerManageBar'
 import {
@@ -164,64 +165,24 @@ describe('OwnerManageBar', () => {
     ])
   })
 
-  it('(e) with jest fake timers, calling an option onPress and advancing 400 ms calls onAction once with the right id, and NOT before 400 ms', async () => {
+  it('(e) choosing a status runs it at once', async () => {
     const onAction = jest.fn()
-    const actions = buildCarOwnerActions('ACTIVE', 'SALE')
-
     await render(
       <OwnerManageBar
         variant="sticky"
         viewCount={12}
         busy={false}
-        actions={actions}
+        actions={buildCarOwnerActions('ACTIVE', 'SALE')}
         onAction={onAction}
       />
     )
-
     await fireEvent.press(screen.getByTestId('btn-owner-manage-status'))
-    const { options } = (toastService.showActionSheet as jest.Mock).mock.calls[0][0]
-
-    jest.useFakeTimers()
-    options[1].onPress()
-    jest.advanceTimersByTime(399)
-    expect(onAction).not.toHaveBeenCalled()
-
-    jest.advanceTimersByTime(1)
+    chooseFrom(jest.mocked(toastService.showActionSheet).mock.calls[0][0], 'أرشفة')
     expect(onAction).toHaveBeenCalledTimes(1)
     expect(onAction).toHaveBeenCalledWith('archive')
-    jest.useRealTimers()
   })
 
-  it('(f) unmount before the 400 ms timer fires -> onAction never called', async () => {
-    const onAction = jest.fn()
-    const actions = buildCarOwnerActions('ACTIVE', 'SALE')
-
-    const rendered = await render(
-      <OwnerManageBar
-        variant="sticky"
-        viewCount={12}
-        busy={false}
-        actions={actions}
-        onAction={onAction}
-      />
-    )
-
-    await fireEvent.press(screen.getByTestId('btn-owner-manage-status'))
-    const { options } = (toastService.showActionSheet as jest.Mock).mock.calls[0][0]
-
-    jest.useFakeTimers()
-    options[0].onPress()
-
-    const unmountPromise = rendered.unmount()
-    jest.advanceTimersByTime(0)
-    await unmountPromise
-
-    jest.advanceTimersByTime(400)
-    expect(onAction).not.toHaveBeenCalled()
-    jest.useRealTimers()
-  })
-
-  it('(g) inline variant renders ALL actions in order (operator case: edit, restore)', async () => {
+  it('(g) inline variant renders ALL actions in order (operator case: edit, cancel deletion)', async () => {
     const onAction = jest.fn()
 
     await render(
@@ -237,7 +198,7 @@ describe('OwnerManageBar', () => {
             icon: 'create-outline',
           },
           {
-            id: 'restore',
+            id: 'cancelDeletion',
             label: 'إلغاء طلب الحذف',
             tone: 'primary',
             icon: 'refresh-outline',
@@ -248,36 +209,10 @@ describe('OwnerManageBar', () => {
     )
 
     expect(screen.getByTestId('btn-owner-edit')).toBeTruthy()
-    expect(screen.getByTestId('btn-owner-restore')).toBeTruthy()
+    expect(screen.getByTestId('btn-owner-cancelDeletion')).toBeTruthy()
     expect(screen.queryByTestId('btn-owner-manage-status')).toBeNull()
     expect(screen.getByText('تعديل')).toBeTruthy()
     expect(screen.getByText('إلغاء طلب الحذف')).toBeTruthy()
-  })
-
-  it('(h) ignores status option selection invoked after OwnerManageBar has already unmounted', async () => {
-    const onAction = jest.fn()
-    const actions = buildCarOwnerActions('ACTIVE', 'SALE')
-
-    const rendered = await render(
-      <OwnerManageBar
-        variant="sticky"
-        viewCount={12}
-        busy={false}
-        actions={actions}
-        onAction={onAction}
-      />
-    )
-
-    await fireEvent.press(screen.getByTestId('btn-owner-manage-status'))
-    const { options } = (toastService.showActionSheet as jest.Mock).mock.calls[0][0]
-
-    await rendered.unmount()
-
-    jest.useFakeTimers()
-    options[0].onPress()
-    jest.advanceTimersByTime(400)
-    expect(onAction).not.toHaveBeenCalled()
-    jest.useRealTimers()
   })
 
   it('(i) D-333c: edit=primary, manage-status=neutral, delete=danger using named Colors.errorSoftBg (no literal danger rgba)', async () => {

@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../constants/colors'
-import { SELLER_ROW_HEIGHT, largeCardLayout } from './largeCardLayout'
+import { LAST_ROW_HEIGHT, largeCardLayout } from './largeCardLayout'
 
 /** A large listing card while it loads: the card's own box and rows, empty. */
 export function CardSkeleton() {
@@ -16,7 +16,7 @@ export function CardSkeleton() {
           <View style={[s.fill, s.title]} />
         </View>
         <View style={[s.fill, s.specs, largeCardLayout.specs]} />
-        <View style={[s.sellerRow, largeCardLayout.seller]}>
+        <View style={[s.lastRow, largeCardLayout.lastRow]}>
           <View style={[s.fill, s.avatar]} />
           <View style={[s.fill, s.name]} />
           <View style={[s.fill, s.chat]} />
@@ -53,8 +53,8 @@ const s = StyleSheet.create({
     height: 40,
     borderRadius: 12,
   },
-  sellerRow: {
-    height: SELLER_ROW_HEIGHT,
+  lastRow: {
+    height: LAST_ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,

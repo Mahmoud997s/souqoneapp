@@ -6,8 +6,8 @@ import { createShadow } from '../../constants/shadows'
 /** Between two large cards in a list. */
 export const LARGE_CARD_GAP = 14
 
-/** A name over a place. A card without the name keeps the height, so every card in a list has the same rows. */
-export const SELLER_ROW_HEIGHT = 39
+/** A name over a place. A card without the name, or with its owner's buttons, keeps the height. */
+export const LAST_ROW_HEIGHT = 39
 
 /**
  * The large card's box and rows (his drawing, 430 wide). The card and its loading shape are both
@@ -36,7 +36,9 @@ export const largeCardLayout = StyleSheet.create({
   specs: {
     marginTop: 12,
   },
-  seller: {
+  lastRow: {
+    minHeight: LAST_ROW_HEIGHT,
+    justifyContent: 'center',
     marginTop: 12,
   },
 })

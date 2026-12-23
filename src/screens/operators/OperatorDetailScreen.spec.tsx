@@ -8,6 +8,9 @@ import { useOperatorOwnerActions } from '../../hooks/listing-detail/useOperatorO
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useAuthStore } from '../../store/authStore'
+import { toastService } from '../../store/toastStore'
+import { buildOperatorOwnerActions } from '../../utils/listing-detail/ownerActionMatrix'
+import type { OwnerAction } from '../../types/ownerActions.types'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 import * as profilePhoneGuard from '../../utils/profilePhoneGuard'
 import { useRouter } from 'expo-router'
@@ -390,34 +393,43 @@ describe('OperatorDetailScreen', () => {
     expect(mockContact.chat).not.toHaveBeenCalled()
   })
 
-  it('renders pending deletion banner when owner has pending deletion and triggers restore on cancel', async () => {
-    ;(useAuthStore as unknown as jest.Mock).mockImplementation((selector: any) =>
-      selector({ user: { id: 'user-seller-9' } })
-    )
-
-    const vmWithPending: OperatorDetailViewModel = {
-      ...sampleOperatorVm,
-      pendingDeletion: {
-        id: 'del-req-99',
-        requestedAt: '2026-10-22',
-        requestedAtLabel: 'منذ ساعة',
-        status: 'PENDING',
-      },
+  describe('the banner of a pending deletion', () => {
+    async function showPending(actions: OwnerAction[]) {
+      ;(useAuthStore as unknown as jest.Mock).mockImplementation((selector: (state: { user: { id: string } }) => unknown) =>
+        selector({ user: { id: 'user-seller-9' } })
+      )
+      ;(useOperatorDetail as jest.Mock).mockReturnValue({
+        state: 'ready',
+        vm: {
+          ...sampleOperatorVm,
+          pendingDeletion: { id: 'del-req-99', requestedAt: '2026-10-22', requestedAtLabel: 'منذ ساعة', status: 'PENDING' },
+        },
+        refetch: jest.fn(),
+      })
+      jest.mocked(useOperatorOwnerActions).mockReturnValue({ ...mockOwnerActions, actions })
+      await render(<OperatorDetailScreen id="op-100" />)
+      expect(screen.getByTestId('operator-pending-deletion-banner')).toBeTruthy()
     }
 
-    ;(useOperatorDetail as jest.Mock).mockReturnValue({
-      state: 'ready',
-      vm: vmWithPending,
-      refetch: jest.fn(),
+    it('takes the request back, after asking', async () => {
+      const confirm = jest.spyOn(toastService, 'confirm').mockImplementation(() => undefined)
+      await showPending(
+        buildOperatorOwnerActions({ isAvailableForWork: true, deletionRequestedAt: new Date().toISOString() })
+      )
+      await fireEvent.press(screen.getByTestId('operator-cancel-deletion-button'))
+      expect(mockOwnerActions.run).not.toHaveBeenCalled()
+
+      await act(async () => {
+        await confirm.mock.calls[0][0].onConfirm()
+      })
+      expect(mockOwnerActions.run).toHaveBeenCalledWith('cancelDeletion')
+      confirm.mockRestore()
     })
 
-    await render(<OperatorDetailScreen id="op-100" />)
-
-    expect(screen.getByTestId('operator-pending-deletion-banner')).toBeTruthy()
-    const cancelBtn = screen.getByTestId('operator-cancel-deletion-button')
-    fireEvent.press(cancelBtn)
-
-    expect(mockOwnerActions.run).toHaveBeenCalledWith('restore')
+    it('has no cancel button once the server would refuse it', async () => {
+      await showPending(buildOperatorOwnerActions({ isAvailableForWork: true, deletionRequestedAt: '2026-10-22' }))
+      expect(screen.queryByTestId('operator-cancel-deletion-button')).toBeNull()
+    })
   })
 
   it('opens certificate document image in viewer modal when pressed', async () => {

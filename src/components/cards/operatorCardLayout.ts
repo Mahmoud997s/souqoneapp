@@ -9,6 +9,13 @@ export const operatorSlideWidth = (windowWidth: number) => Math.round(windowWidt
 
 export const OPERATOR_AVATAR_SIZE = 40
 
+const LAST_ROW = {
+  marginTop: 10,
+  paddingTop: 10,
+  borderTopWidth: 1,
+  borderTopColor: Colors.border,
+}
+
 /** Built into both the operator's card and its loading shape, so the list does not jump when the real card arrives. */
 export const operatorCardLayout = StyleSheet.create({
   card: {
@@ -34,11 +41,10 @@ export const operatorCardLayout = StyleSheet.create({
   contact: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 10,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    ...LAST_ROW,
   },
+  /** The owner's buttons, in the place of the contact buttons. */
+  lastRow: LAST_ROW,
   contactButton: {
     flex: 1,
     height: 34,

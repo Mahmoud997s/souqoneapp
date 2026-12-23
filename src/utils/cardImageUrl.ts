@@ -1,6 +1,8 @@
 const TRANSFORMATIONS = {
   /** The large card's photo. */
   large: 'w_800,f_auto,q_auto',
+  /** The photo of every smaller card. */
+  small: 'w_600,f_auto,q_auto',
   /** A person's photo on a card. */
   avatar: 'w_96,f_auto,q_auto',
 } as const

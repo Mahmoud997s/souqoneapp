@@ -8,6 +8,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { AppInput } from '../../ui/AppInput'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { EQUIPMENT_DEAL_TYPES, EQUIPMENT_CATEGORY_GROUPS } from '../../../constants/equipment'
+import { DEAL_TYPE_LOCKED_HINT } from '../../../constants/options/dealType'
 import { EquipmentStep1Props } from '../../../types/equipmentForm.types'
 import { EquipmentType } from '../../../types/equipment.types'
 
@@ -51,7 +52,11 @@ export function EquipmentStep1Type({ formData, errors, onUpdateField }: Equipmen
       {/* 1. Listing Type Selection */}
       <WizardCard
         title="نوع الإعلان *"
-        subtitle="حدد الغرض من الإعلان لتخصيص خيارات التسعير والمواصفات"
+        subtitle={
+          formData.isDealTypeLocked
+            ? DEAL_TYPE_LOCKED_HINT
+            : 'حدد الغرض من الإعلان لتخصيص خيارات التسعير والمواصفات'
+        }
       >
         <WizardSelectField
           glass
@@ -59,6 +64,7 @@ export function EquipmentStep1Type({ formData, errors, onUpdateField }: Equipmen
           value={formData.dealType}
           placeholder="اختر نوع الإعلان"
           options={dealTypeOptions}
+          disabled={formData.isDealTypeLocked}
           error={errors.dealType}
           onSelect={(val) => onUpdateField('dealType', val)}
         />

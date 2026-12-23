@@ -63,6 +63,16 @@ const sampleOperatorVm: OperatorDetailViewModel = {
   pendingDeletion: null,
 }
 
+const askedToDelete = (requestedAt: Date): OperatorDetailViewModel => ({
+  ...sampleOperatorVm,
+  pendingDeletion: {
+    id: 'del-req-5',
+    requestedAt: requestedAt.toISOString(),
+    requestedAtLabel: 'منذ قليل',
+    status: 'PENDING',
+  },
+})
+
 describe('useOperatorOwnerActions', () => {
   let queryClient: QueryClient
 
@@ -87,25 +97,21 @@ describe('useOperatorOwnerActions', () => {
     expect(result.current.viewCount).toBe(150)
   })
 
-  it('provides edit and cancel deletion (restore) action when deletion request is pending', async () => {
-    const pendingVm: OperatorDetailViewModel = {
-      ...sampleOperatorVm,
-      pendingDeletion: {
-        id: 'del-req-5',
-        requestedAt: '2026-10-20',
-        requestedAtLabel: 'منذ يوم',
-        status: 'PENDING',
-      },
-    }
-
-    const { result } = await renderHook(() => useOperatorOwnerActions(pendingVm), {
+  it('provides edit and cancel deletion while the request can still be taken back', async () => {
+    const { result } = await renderHook(() => useOperatorOwnerActions(askedToDelete(new Date())), {
       wrapper,
     })
 
-    expect(result.current.actions.map((a) => a.id)).toEqual(['edit', 'toggleAvailability', 'restore'])
+    expect(result.current.actions.map((a) => a.id)).toEqual(['edit', 'toggleAvailability', 'cancelDeletion'])
     expect(result.current.actions[2].label).toBe('إلغاء طلب الحذف')
     expect(result.current.actions[2].tone).toBe('primary')
     expect(result.current.actions.find((a) => a.id === 'delete')).toBeUndefined()
+  })
+
+  it('offers neither delete nor cancel once the request is older than a day', async () => {
+    const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000)
+    const { result } = await renderHook(() => useOperatorOwnerActions(askedToDelete(twoDaysAgo)), { wrapper })
+    expect(result.current.actions.map((a) => a.id)).toEqual(['edit', 'toggleAvailability'])
   })
 
   it('hides all owner actions when user is not the owner', async () => {
@@ -139,22 +145,12 @@ describe('useOperatorOwnerActions', () => {
       data: { id: 'del-req-5', status: 'CANCELLED' },
     })
 
-    const pendingVm: OperatorDetailViewModel = {
-      ...sampleOperatorVm,
-      pendingDeletion: {
-        id: 'del-req-5',
-        requestedAt: '2026-10-20',
-        requestedAtLabel: 'منذ يوم',
-        status: 'PENDING',
-      },
-    }
-
-    const { result } = await renderHook(() => useOperatorOwnerActions(pendingVm), {
+    const { result } = await renderHook(() => useOperatorOwnerActions(askedToDelete(new Date())), {
       wrapper,
     })
 
     await act(async () => {
-      await result.current.run('restore')
+      await result.current.run('cancelDeletion')
     })
 
     expect(equipmentApi.cancelOperatorDeletionRequest).toHaveBeenCalledWith('del-req-5')

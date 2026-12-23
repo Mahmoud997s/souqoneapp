@@ -81,6 +81,8 @@ export interface EquipmentFormData {
 
   editMode?: boolean
   editListingId?: string
+  /** The server keeps the deal type of rented equipment, so the form does too. */
+  isDealTypeLocked?: boolean
 }
 
 export interface EquipmentFormErrors {

@@ -258,6 +258,10 @@ export const Colors = {
   cardIconStrong:    '#4B5563', // the share button's icon
   cardSoftSurface:   '#F3F8FA', // behind the specs and the share button
   cardSoftDivider:   '#D7E6EB', // between two specs
+  cardDivider:       '#EAF2F5', // over the last row of the smaller cards
+  cardStatusDot:     '#8A9698', // the owner's status, when it is neither live nor a warning
+  cardNoteSurface:   '#FFF7E8', // why the admins hid the listing
+  cardNoteText:      '#7A4A06',
   cardMintSurface:   '#E9F7FA', // the chat button and a card with no photo
   cardTeal22:        'rgba(0, 127, 149, 0.22)', // where "online now" starts
   cardTeal28:        'rgba(0, 127, 149, 0.28)', // the edge of WhatsApp and chat

@@ -47,3 +47,12 @@ export interface MyListingItem {
     status: string
   }
 }
+
+/** What a card in my listings asks its screen to do. Each stays the same function, so a card draws again only for its own row. */
+export interface MyListingCardHandlers {
+  onOpen: (item: MyListingItem) => void
+  onEdit: (item: MyListingItem) => void
+  /** "⋯": the status changes and the delete. */
+  onMenu: (item: MyListingItem) => void
+  isBusy: (item: MyListingItem) => boolean
+}

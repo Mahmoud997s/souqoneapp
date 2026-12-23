@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React from 'react'
 import {
   View,
   Text,
@@ -18,8 +18,6 @@ import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import type { OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.types'
 import { GlassSurface } from '../navigation/GlassSurface'
 import type { GlassSupport } from '../navigation/glassCapability'
-
-const STATUS_OPTION_CONFIRM_DELAY_MS = 400
 
 export interface OwnerManageBarProps {
   variant?: 'inline' | 'sticky'
@@ -51,19 +49,6 @@ export function OwnerManageBar({
   support,
 }: OwnerManageBarProps) {
   const insets = useSafeAreaInsets()
-  const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const isMountedRef = useRef(false)
-
-  useEffect(() => {
-    isMountedRef.current = true
-    return () => {
-      isMountedRef.current = false
-      if (statusTimeoutRef.current) {
-        clearTimeout(statusTimeoutRef.current)
-        statusTimeoutRef.current = null
-      }
-    }
-  }, [])
 
   const getButtonStyles = (tone: 'primary' | 'danger' | 'neutral') => {
     switch (tone) {
@@ -110,17 +95,7 @@ export function OwnerManageBar({
       options: statusActions.map((a) => ({
         text: a.label,
         icon: a.icon,
-        onPress: () => {
-          if (!isMountedRef.current) return
-          if (statusTimeoutRef.current) {
-            clearTimeout(statusTimeoutRef.current)
-          }
-          statusTimeoutRef.current = setTimeout(() => {
-            statusTimeoutRef.current = null
-            if (!isMountedRef.current) return
-            onAction(a.id)
-          }, STATUS_OPTION_CONFIRM_DELAY_MS)
-        },
+        onPress: () => onAction(a.id),
       })),
     })
   }
