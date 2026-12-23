@@ -230,10 +230,10 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
     await fireEvent.press(screen.getByTestId('publish-success-primary-btn'))
     expect(router.replace).toHaveBeenCalledWith('/equipment/eq-edit-789')
 
-    // Secondary -> الرجوع للمعدات (/equipment)
+    // Secondary -> الرجوع للمعدات (/equipment/browse)
     expect(screen.getByText('الرجوع للمعدات')).toBeTruthy()
     await fireEvent.press(screen.getByTestId('publish-success-secondary-btn'))
-    expect(router.replace).toHaveBeenCalledWith('/equipment')
+    expect(router.replace).toHaveBeenCalledWith('/equipment/browse')
   })
 
   it('3. handles structured 429 daily and monthly rate-limit responses via getPublishRateLimitErrorMessage', async () => {
@@ -380,7 +380,7 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
       handled = handler()
     })
     expect(handled).toBe(true)
-    expect(router.replace).toHaveBeenCalledWith('/equipment')
+    expect(router.replace).toHaveBeenCalledWith('/equipment/browse')
     expect(useEquipmentWizardStore.getState().formData.title).toBe('')
 
     addListenerSpy.mockRestore()

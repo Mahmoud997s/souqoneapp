@@ -257,6 +257,6 @@ describe('EditBusScreen (app/buses/edit/[id])', () => {
     await act(async () => {
       fireEvent.press(screen.getByText('الرجوع للرئيسية'))
     })
-    expect(mockReplace).toHaveBeenCalledWith('/buses')
+    expect(mockReplace).toHaveBeenCalledWith('/buses/browse')
   })
 })

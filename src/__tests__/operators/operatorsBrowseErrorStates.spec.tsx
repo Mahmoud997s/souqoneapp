@@ -3,7 +3,6 @@ import axios from 'axios'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import BrowseOperatorsScreen from '../../../app/equipment/operators/browse'
-import { OperatorHorizontalList } from '../../components/equipment/landing/OperatorHorizontalList'
 import { useOperatorsInfinite, useMyOperators } from '../../hooks/useEquipment'
 import { mapOperatorToCard } from '../../utils/mappers'
 
@@ -90,7 +89,7 @@ async function renderWithClient(ui: React.ReactElement) {
   return await render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
 }
 
-describe('Operators Browse & Landing Error States (D-283 / R5-1)', () => {
+describe('Operators Browse Error States (D-283 / R5-1)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockedUseMyOperators.mockReturnValue({
@@ -213,70 +212,6 @@ describe('Operators Browse & Landing Error States (D-283 / R5-1)', () => {
       const retryBtn = getByTestId('stale-data-retry-button')
       fireEvent.press(retryBtn)
       expect(refetchMock).toHaveBeenCalledTimes(1)
-    })
-  })
-
-  describe('OperatorHorizontalList Landing Error & Stale Handling', () => {
-    it('renders StaleDataBanner when (isError || isRefetchError) and data.length > 0 while keeping cards', async () => {
-      const onRetryMock = jest.fn()
-      const operators = [
-        { id: 'card-1', title: 'مشغل كرين 50 طن' },
-        { id: 'card-2', title: 'مشغل بوكلين' },
-      ].map(mapOperatorToCard)
-
-      const { getByTestId } = await renderWithClient(
-        <OperatorHorizontalList
-          title="أمهر المشغلين"
-          data={operators}
-          isLoading={false}
-          isRefetchError={true}
-          isRefetching={false}
-          onRetry={onRetryMock}
-          emptyText="لا يوجد مشغلين مسجلين حالياً"
-          onSeeAll={jest.fn()}
-          onPressItem={jest.fn()}
-        />
-      )
-
-      expect(getByTestId('operator-card-card-1')).toBeTruthy()
-      expect(getByTestId('operator-card-card-2')).toBeTruthy()
-      expect(getByTestId('stale-data-banner')).toBeTruthy()
-
-      const retryBtn = getByTestId('stale-data-retry-button')
-      fireEvent.press(retryBtn)
-      expect(onRetryMock).toHaveBeenCalledTimes(1)
-    })
-
-    it('renders classified empty error state when data is empty and isError is true', async () => {
-      const onRetryMock = jest.fn()
-      const timeoutError = new axios.AxiosError(
-        'Timeout',
-        'ECONNABORTED',
-        {} as any,
-        {},
-        undefined
-      )
-
-      const { getByTestId, getByText } = await renderWithClient(
-        <OperatorHorizontalList
-          title="أمهر المشغلين"
-          data={[]}
-          isLoading={false}
-          isError={true}
-          error={timeoutError}
-          onRetry={onRetryMock}
-          emptyText="لا يوجد مشغلين مسجلين حالياً"
-          onSeeAll={jest.fn()}
-          onPressItem={jest.fn()}
-        />
-      )
-
-      expect(getByTestId('operator-list-error-state')).toBeTruthy()
-      expect(getByText('انتهت مهلة الاتصال')).toBeTruthy()
-
-      const retryBtn = getByText('إعادة المحاولة')
-      fireEvent.press(retryBtn)
-      expect(onRetryMock).toHaveBeenCalledTimes(1)
     })
   })
 })

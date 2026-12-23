@@ -6,8 +6,6 @@ import { PART_CATEGORIES, PART_CATEGORY_LABELS } from '../constants/parts'
 import { SERVICE_TYPES, SERVICE_TYPE_LABELS } from '../constants/services'
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category'
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
-import { PARTS_LANDING_CATEGORIES, PartsCategoriesGrid } from '../components/parts/PartsCategoriesGrid'
-import { SERVICES_LANDING_CATEGORIES, ServicesCategoriesGrid } from '../components/services/ServicesCategoriesGrid'
 import { PartsVisualFilters } from '../components/parts/PartsVisualFilters'
 import { ServicesVisualFilters } from '../components/services/ServicesVisualFilters'
 import { MAIN_CATEGORY_TABS } from '../components/profile/MyListingsVisualFilters'
@@ -61,17 +59,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
 
       await fireEvent.press(getByTestId('category-SUSPENSION'))
       expect(onUpdateField).toHaveBeenCalledWith('partCategory', 'SUSPENSION')
-    })
-
-    it('PartsCategoriesGrid derives exact ids, order, and labels from PART_CATEGORIES and navigates with enum id', async () => {
-      const gridItems = PARTS_LANDING_CATEGORIES.filter((c) => c.id !== 'all')
-      expect(gridItems.map((c) => ({ id: c.id, label: c.label }))).toEqual(
-        PART_CATEGORIES.map((c) => ({ id: c.id, label: c.label }))
-      )
-
-      const { getByText } = await render(<PartsCategoriesGrid />)
-      await fireEvent.press(getByText(PART_CATEGORY_LABELS.ENGINE))
-      expect(mockPush).toHaveBeenCalledWith('/parts/browse?category=ENGINE')
     })
 
     it('PartsVisualFilters renders canonical PART_CATEGORIES labels and passes exact enum id to onSelectFilter', async () => {
@@ -137,17 +124,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       expect(onUpdateField).toHaveBeenCalledWith('serviceType', 'ACCESSORIES_INSTALL')
     })
 
-    it('ServicesCategoriesGrid derives exact ids, order, and labels from SERVICE_TYPES and navigates with enum id', async () => {
-      const gridItems = SERVICES_LANDING_CATEGORIES.filter((c) => c.id !== 'all')
-      expect(gridItems.map((c) => ({ id: c.id, label: c.label }))).toEqual(
-        SERVICE_TYPES.map((t) => ({ id: t.id, label: t.label }))
-      )
-
-      const { getByText } = await render(<ServicesCategoriesGrid />)
-      await fireEvent.press(getByText(SERVICE_TYPE_LABELS.TOWING))
-      expect(mockPush).toHaveBeenCalledWith('/services/browse?serviceType=TOWING')
-    })
-
     it('ServicesVisualFilters renders canonical SERVICE_TYPES labels and passes exact enum id to onSelectFilter', async () => {
       const onSelectFilter = jest.fn()
       const { getByText } = await render(
@@ -206,12 +182,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       expect(readRepoFile('src/utils/mappers.ts')).not.toContain('const CATEGORY_MAP')
       expect(readRepoFile('src/components/services/ServiceCard.tsx')).not.toContain(
         'const SERVICE_TYPE_LABELS'
-      )
-      expect(readRepoFile('src/components/parts/PartsCategoriesGrid.tsx')).toContain(
-        'PART_CATEGORIES'
-      )
-      expect(readRepoFile('src/components/services/ServicesCategoriesGrid.tsx')).toContain(
-        'SERVICE_TYPES'
       )
       expect(readRepoFile('src/components/profile/MyListingsVisualFilters.tsx')).toContain(
         'PART_CATEGORIES'

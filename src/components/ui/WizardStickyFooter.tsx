@@ -1,19 +1,11 @@
 import React from 'react'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
-import { BottomBarTokens } from '../../constants/bottomBarTokens'
+import { BottomBarTokens, WIZARD_FOOTER_PADDING_VERTICAL } from '../../constants/bottomBarTokens'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { createShadow } from '../../constants/shadows'
-
-const WIZARD_FOOTER_PADDING_VERTICAL = Spacing.space2 + 2
-/** Matches `AppButton` `size="sm"` height (`src/components/ui/AppButton.tsx:47`). */
-const WIZARD_FOOTER_BUTTON_HEIGHT = 38
-const WIZARD_FOOTER_BOTTOM_LIFT = Spacing.space3
-/** Content height above `paddingBottom` for floating `WizardStickyFooter`. */
-export const WIZARD_STICKY_FOOTER_CONTENT_HEIGHT =
-  WIZARD_FOOTER_PADDING_VERTICAL * 2 + WIZARD_FOOTER_BUTTON_HEIGHT + WIZARD_FOOTER_BOTTOM_LIFT
 
 export interface WizardStickyFooterProps {
   paddingBottom: number

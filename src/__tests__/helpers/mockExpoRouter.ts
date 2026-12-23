@@ -10,6 +10,7 @@ type ExpoRouterMock = {
     setParams: jest.MockedFunction<(params: Record<string, string>) => void>
     navigate: jest.MockedFunction<RouterFunction>
     dismiss: jest.MockedFunction<RouterFunction>
+    dismissTo: jest.MockedFunction<RouterFunction>
   }
 }
 
@@ -22,6 +23,7 @@ export function createExpoRouterMock(overrides: Record<string, unknown> = {}): E
     setParams: jest.fn(),
     navigate: jest.fn(),
     dismiss: jest.fn(),
+    dismissTo: jest.fn(),
   }
   const navigation = {
     addListener: jest.fn(() => jest.fn()),

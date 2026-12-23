@@ -1,6 +1,7 @@
 import { Platform, I18nManager } from 'react-native'
 import { Colors } from './colors'
 import { Shadows } from './shadows'
+import { Spacing } from './spacing'
 
 const BLUR_INTENSITY_IOS = 65
 const BLUR_INTENSITY_ANDROID = 45
@@ -18,6 +19,19 @@ export const CHAT_INPUT_BAR_HEIGHT =
   CHAT_INPUT_MIN_HEIGHT +
   CHAT_INPUT_MARGIN_BOTTOM +
   CHAT_INPUT_PADDING_BOTTOM
+
+/** The contact bar under a listing (`ContactActions`), above the safe area. */
+export const CONTACT_ACTIONS_BAR_HEIGHT = 64.4
+/** The owner's bar in the same place (`OwnerManageBar`). */
+export const OWNER_MANAGE_BAR_HEIGHT = 60.4
+
+export const WIZARD_FOOTER_PADDING_VERTICAL = Spacing.space2 + 2
+/** `AppButton` at `size="sm"`. */
+const WIZARD_FOOTER_BUTTON_HEIGHT = 38
+const WIZARD_FOOTER_BOTTOM_LIFT = Spacing.space3
+/** Content height above `paddingBottom` for the floating `WizardStickyFooter`. */
+export const WIZARD_STICKY_FOOTER_CONTENT_HEIGHT =
+  WIZARD_FOOTER_PADDING_VERTICAL * 2 + WIZARD_FOOTER_BUTTON_HEIGHT + WIZARD_FOOTER_BOTTOM_LIFT
 
 /**
  * BottomBarTokens

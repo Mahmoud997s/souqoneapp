@@ -1,7 +1,7 @@
 import React from 'react';
 import { UnifiedBottomBar } from '../navigation/UnifiedBottomBar';
 import { type GlassSupport } from '../navigation/glassSupport';
-import { useCarsBottomBar } from '../../hooks/useDepartmentBottomBar';
+import { useCarsBottomBar } from '../navigation/useDepartmentBottomBar';
 
 export const CarsBottomBar = ({ glassSupport }: { glassSupport?: GlassSupport }) => {
   const {

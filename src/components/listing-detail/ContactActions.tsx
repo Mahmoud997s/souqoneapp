@@ -24,7 +24,6 @@ import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { GlassSurface } from '../navigation/GlassSurface'
 import type { GlassSupport } from '../navigation/glassCapability'
 
-export const CONTACT_ACTIONS_BAR_HEIGHT = 64.4
 export const CONTACT_ACTIONS_HIDDEN_TRANSLATE_Y = 100
 
 

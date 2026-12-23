@@ -5,13 +5,12 @@ import type { GlassViewProps } from 'expo-glass-effect'
 import type { SharedValue } from 'react-native-reanimated'
 import {
   ContactActions,
-  CONTACT_ACTIONS_BAR_HEIGHT,
   CONTACT_ACTIONS_HIDDEN_TRANSLATE_Y,
 } from '../../components/listing-detail/ContactActions'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
-import { BottomBarTokens } from '../../constants/bottomBarTokens'
+import { BottomBarTokens, CONTACT_ACTIONS_BAR_HEIGHT } from '../../constants/bottomBarTokens'
 
 // Mock react-native-safe-area-context
 jest.mock('react-native-safe-area-context', () => ({

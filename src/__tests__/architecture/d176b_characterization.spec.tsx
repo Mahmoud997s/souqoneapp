@@ -2,7 +2,7 @@ import React from 'react'
 import { StyleSheet, View, Text } from 'react-native'
 import { render, cleanup } from '@testing-library/react-native'
 import { Colors } from '../../constants/colors'
-import { BottomBarTokens } from '../../constants/bottomBarTokens'
+import { BottomBarTokens, CONTACT_ACTIONS_BAR_HEIGHT } from '../../constants/bottomBarTokens'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import { WizardStickyFooter } from '../../components/ui/WizardStickyFooter'
@@ -13,7 +13,6 @@ import { ProfilePhoneGuardView } from '../../components/profile/ProfilePhoneGuar
 import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
 import {
   ContactActions,
-  CONTACT_ACTIONS_BAR_HEIGHT,
   CONTACT_ACTIONS_HIDDEN_TRANSLATE_Y,
 } from '../../components/listing-detail/ContactActions'
 import {

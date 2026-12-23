@@ -576,7 +576,7 @@ function LegacyHomeScreen() {
           subTitle="صيانة وفحص وورش متخصصة"
           icon="car-wrench"
           iconColor={Colors.accent}
-          seeAllRoute="/services"
+          seeAllRoute="/services/browse"
           data={services}
           isLoading={loadingServices}
           isError={errorFlagServices}
@@ -593,7 +593,7 @@ function LegacyHomeScreen() {
           subTitle="قطع أصلية وتجارية وسكراب بأفضل الأسعار"
           icon="car-cog"
           iconColor={Colors.primary}
-          seeAllRoute="/parts"
+          seeAllRoute="/parts/browse"
           data={parts}
           isLoading={loadingParts}
           isError={errorFlagParts}
@@ -610,7 +610,7 @@ function LegacyHomeScreen() {
           subTitle="حافلات للبيع وللإيجار بمختلف السعات"
           icon="bus-side"
           iconColor={Colors.forestGreen}
-          seeAllRoute="/buses"
+          seeAllRoute="/buses/browse"
           data={buses}
           isLoading={loadingBuses}
           isError={errorFlagBuses}
@@ -627,7 +627,7 @@ function LegacyHomeScreen() {
           subTitle="معدات ثقيلة وخفيفة ومشغلون معتمدون"
           icon="excavator"
           iconColor={Colors.primary}
-          seeAllRoute="/equipment"
+          seeAllRoute="/equipment/browse"
           data={equipment}
           isLoading={loadingEquipment}
           isError={errorFlagEquipment}

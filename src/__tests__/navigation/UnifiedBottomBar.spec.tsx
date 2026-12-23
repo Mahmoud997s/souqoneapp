@@ -80,7 +80,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 
 // Mock useDepartmentBottomBar for the five section wrappers
-jest.mock('../../hooks/useDepartmentBottomBar', () => ({
+jest.mock('../../components/navigation/useDepartmentBottomBar', () => ({
   useCarsBottomBar: () => ({
     tabs: [
       { id: 'home', label: 'الرئيسية', icon: 'car-sport', iconOutline: 'car-sport-outline', family: 'Ionicons' },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { UnifiedBottomBar } from '../navigation/UnifiedBottomBar';
-import { useJobsBottomBar } from '../../hooks/useDepartmentBottomBar';
+import { useJobsBottomBar } from '../navigation/useDepartmentBottomBar';
 
 export const JobsBottomBar = () => {
   const {

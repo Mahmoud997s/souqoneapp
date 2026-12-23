@@ -7,7 +7,7 @@ import {
   useServicesBottomBar,
   useEquipmentBottomBar,
   useBusesBottomBar,
-} from '../hooks/useDepartmentBottomBar'
+} from '../components/navigation/useDepartmentBottomBar'
 import { navigateToPartForm, navigateToCarForm, navigateToServiceForm, navigateToBusForm } from '../components/ui/DraftResumePrompt'
 import { useAuthStore } from '../store/authStore'
 

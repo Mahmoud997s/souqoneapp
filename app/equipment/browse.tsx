@@ -69,7 +69,11 @@ import { Radius } from '../../src/constants/radius';
 
 type FilterState = EquipmentFilterState;
 
-const EQUIPMENT_BROWSE_TABS = EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label }));
+const OPERATORS_TAB = 'operators';
+const EQUIPMENT_BROWSE_TABS = [
+  ...EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label })),
+  { id: OPERATORS_TAB, label: 'المشغلين' },
+];
 
 const DROPDOWN_FILTERS: Array<{
   id: EquipmentDropdownKind;
@@ -501,7 +505,9 @@ export default function EquipmentBrowseScreen() {
           tabs={EQUIPMENT_BROWSE_TABS}
           activeTabId={filters.dealType || ''}
           onChangeTab={(id) => {
-            if (id === filters.dealType) {
+            if (id === OPERATORS_TAB) {
+              router.push('/equipment/operators/browse');
+            } else if (id === filters.dealType) {
                const newFilters = { ...filters };
                delete newFilters.dealType;
                setFilters(newFilters);

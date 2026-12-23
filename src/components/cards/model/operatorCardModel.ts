@@ -39,14 +39,14 @@ function ratingOf({ averageRating, reviewCount }: UnifiedCardItem): string | nul
 }
 
 function chipsOf({ operatorType, experienceYears, certificationCount, equipmentTypes = [] }: UnifiedCardItem): string[] {
-  return [
+  const words = [
     operatorType && getOperatorTypeLabel(operatorType),
     experienceYears && formatExperienceYears(experienceYears),
     certificationCount && 'شهادة معتمدة',
     ...equipmentTypes.map(getEquipmentTypeLabel),
-  ]
-    .flatMap((words) => words || [])
-    .slice(0, CHIP_LIMIT)
+  ].flatMap((chip) => chip || [])
+  // A profile can hold one machine twice, by its code and by its old Arabic name.
+  return [...new Set(words)].slice(0, CHIP_LIMIT)
 }
 
 export function getOperatorCardModel(item: UnifiedCardItem): OperatorCardModel {

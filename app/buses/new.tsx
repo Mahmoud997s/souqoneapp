@@ -419,7 +419,7 @@ export default function NewBusListingScreen() {
               if (targetId) {
                 router.replace(`/buses/${targetId}`)
               } else {
-                router.replace('/buses')
+                router.replace('/buses/browse')
               }
             },
             testID: 'publish-success-primary-btn',
@@ -431,7 +431,7 @@ export default function NewBusListingScreen() {
               reset()
               setPublishSuccess(null)
               if (wasEdit) {
-                router.replace('/buses')
+                router.replace('/buses/browse')
               }
             },
             testID: 'publish-success-secondary-btn',
@@ -448,7 +448,7 @@ export default function NewBusListingScreen() {
           onHardwareBack={() => {
             reset()
             setPublishSuccess(null)
-            router.replace('/buses')
+            router.replace('/buses/browse')
             return true
           }}
         />
