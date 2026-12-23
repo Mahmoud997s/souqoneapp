@@ -178,6 +178,7 @@ export function HomeList({
                 }
                 onScroll={scroll.onScroll}
                 scrollEventThrottle={16}
+                showsVerticalScrollIndicator={false}
                 onCommitLayoutEffect={scroll.measureRows}
                 contentContainerStyle={{ paddingBottom: bottomSpace }}
                 onEndReached={feed.loadMore}

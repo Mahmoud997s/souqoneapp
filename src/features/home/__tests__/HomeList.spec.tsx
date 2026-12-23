@@ -5,6 +5,8 @@ import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-libra
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { homeFeedApi } from '../api/homeFeed'
 import { Colors } from '../../../constants/colors'
+import { BannerCarousel } from '../components/blocks/BannerCarousel'
+import { CategoryRings } from '../components/blocks/CategoryRings'
 import { HomeList, type HomeListHandle } from '../components/list/HomeList'
 import { useHomeRemovedStore } from '../../../store/homeRemovedStore'
 import { HOME_FEED_MAX_PAGES } from '../hooks/useHomeMorePages'
@@ -401,6 +403,25 @@ describe('the modules above the feed', () => {
     await act(async () => ref.current?.goHome())
     await waitFor(() => expect(getFeed.mock.calls.map(([asked]) => asked.section).sort()).toEqual(['all', 'cars']))
   })
+})
+
+it('shows no scroll bar, down the page or along any of its rows', async () => {
+  const quickPicks = [listing('q1')]
+  getFeed.mockResolvedValue(page([card('1')], { modules: modules({ quickPicks, nearbyServices: quickPicks, operators: quickPicks }) }))
+  const top = (
+    <>
+      <CategoryRings onOpen={jest.fn()} />
+      <BannerCarousel onOpen={jest.fn()} />
+    </>
+  )
+  const ui = await renderList({ top })
+  await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+
+  const scrolls = ui.container.queryAll((view) => view.type === 'RCTScrollView')
+  const [down, along] = [scrolls.filter((view) => !view.props.horizontal), scrolls.filter((view) => view.props.horizontal)]
+  expect(down.map((view) => view.props.showsVerticalScrollIndicator)).toEqual([false])
+  // The rings, the banners and the three rows of cards.
+  expect(along.map((view) => view.props.showsHorizontalScrollIndicator)).toEqual(Array(5).fill(false))
 })
 
 describe('the bar that sticks to the top', () => {
