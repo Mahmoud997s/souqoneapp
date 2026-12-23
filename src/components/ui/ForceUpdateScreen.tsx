@@ -57,7 +57,7 @@ export function ForceUpdateScreen({ message }: ForceUpdateScreenProps) {
 const s = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
+    backgroundColor: Colors.page,
   },
   container: {
     flex: 1,

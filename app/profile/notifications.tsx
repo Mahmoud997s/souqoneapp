@@ -541,7 +541,7 @@ export default function NotificationsScreen() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.homeBg },
+  root: { flex: 1 },
 
   markAllBtn: {
     width: 32,
@@ -556,7 +556,6 @@ const s = StyleSheet.create({
   },
 
   headerContainer: {
-    backgroundColor: Colors.white,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     justifyContent: 'center',

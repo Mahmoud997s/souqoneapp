@@ -93,7 +93,6 @@ export const FilterGlassTokens = {
   sheet: {
     overlayBg: MODAL_BACKDROP_OVERLAY,
     bottomSheetOverlayBg: BOTTOM_SHEET_BACKDROP_OVERLAY,
-    cardBg: TopBarTokens.iceGlass,
     cardRadius: 16,
     // master 7353e69 QuickFilterModal.tsx:75 modalContent shadow (offset 0/10, opacity 0.2, radius 20, elevation 10) per M-036
     cardShadow: Shadows.sheetCard,

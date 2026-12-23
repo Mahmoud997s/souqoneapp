@@ -206,7 +206,7 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       expect(flatStyle.borderColor).toBe(Colors.border)
     })
 
-    it('(f) ProfilePhoneGuardView uses solid wizard card Colors.surface on Colors.homeBg without card GlassSurface (D-378)', async () => {
+    it('(f) ProfilePhoneGuardView uses solid wizard card Colors.surface on the colour of the page, without card GlassSurface (D-378)', async () => {
       const { getByTestId, queryByTestId } = await render(
         <ProfilePhoneGuardView
           title="توثيق الهاتف"
@@ -215,7 +215,7 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       )
 
       const rootStyle = StyleSheet.flatten(getByTestId('profile-phone-guard-view').props.style)
-      expect(rootStyle.backgroundColor).toBe(Colors.homeBg)
+      expect(rootStyle.backgroundColor).toBeUndefined()
 
       const cardStyle = StyleSheet.flatten(getByTestId('profile-phone-guard-card').props.style)
       expect(cardStyle.backgroundColor).toBe(Colors.surface)

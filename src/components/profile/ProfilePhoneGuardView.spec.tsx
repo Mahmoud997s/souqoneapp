@@ -84,16 +84,16 @@ describe('ProfilePhoneGuardView', () => {
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
-  describe('D-378: wizard look (Colors.homeBg + solid Colors.surface card, no gradient/orbs/card GlassSurface) and centered layout', () => {
+  describe('D-378: wizard look (solid Colors.surface card, no gradient/orbs/card GlassSurface) and centered layout', () => {
     it.each(['glass', 'app'] as const)(
-      '%s variant uses Colors.homeBg root, solid Colors.surface wizard card, and no card GlassSurface',
+      '%s variant leaves the colour of the page to the navigator, uses a solid Colors.surface wizard card, and no card GlassSurface',
       async (variant) => {
         await render(
           <ProfilePhoneGuardView title="إضافة إعلان" headerVariant={variant} />
         );
 
         const rootStyle = StyleSheet.flatten(screen.getByTestId('profile-phone-guard-view').props.style);
-        expect(rootStyle.backgroundColor).toBe(Colors.homeBg);
+        expect(rootStyle.backgroundColor).toBeUndefined();
 
         const cardStyle = StyleSheet.flatten(screen.getByTestId('profile-phone-guard-card').props.style);
         expect(cardStyle.backgroundColor).toBe(Colors.surface);

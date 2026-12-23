@@ -438,7 +438,6 @@ export function SearchScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.slateSurface,
   },
   mainBody: {
     flex: 1,
@@ -572,7 +571,7 @@ const s = StyleSheet.create({
   sortModalContent: {
     width: '100%',
     maxWidth: 320,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     borderRadius: Radius.xl,
     padding: 20,
     gap: 12,

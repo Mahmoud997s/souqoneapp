@@ -315,10 +315,8 @@ export default function AdminReportsScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   filtersWrap: {
-    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     paddingVertical: Spacing.space2,

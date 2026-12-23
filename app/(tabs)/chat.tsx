@@ -433,7 +433,6 @@ export default function ChatListScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   contentContainer: {
     flexGrow: 1,

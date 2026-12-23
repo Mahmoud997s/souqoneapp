@@ -120,7 +120,7 @@ const s = StyleSheet.create({
   notchedBox: {
     height: NOTCHED_FIELD_HEIGHT,
     minHeight: NOTCHED_FIELD_HEIGHT,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: Colors.page,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.slateBorderStrong,
@@ -146,7 +146,7 @@ const s = StyleSheet.create({
     start: Spacing.space3,
     zIndex: 2,
     paddingHorizontal: Spacing.space1,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: Colors.page,
     fontFamily: Typography.labelMd.fontFamily,
     fontSize: Typography.labelMd.fontSize,
     lineHeight: lineHeightFor(Typography.labelMd.fontSize),

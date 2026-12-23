@@ -34,7 +34,7 @@ export const ChatListSkeleton: React.FC = () => {
   const items = [0, 1, 2, 3, 4, 5]
 
   return (
-    <View style={styles.container} testID="chat-list-skeleton">
+    <View testID="chat-list-skeleton">
       {items.map((idx) => (
         <Animated.View key={idx} style={[styles.row, { opacity: pulseAnim }]}>
           <View style={styles.avatar} />
@@ -54,9 +54,6 @@ export const ChatListSkeleton: React.FC = () => {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: Colors.surface,
-  },
   row: {
     height: 76,
     paddingHorizontal: Spacing.space4,
@@ -67,7 +64,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: Colors.slateSubtleBg,
+    backgroundColor: Colors.slateBorder,
   },
   contentCol: {
     flex: 1,
@@ -84,25 +81,25 @@ const styles = StyleSheet.create({
     width: 120,
     height: 12,
     borderRadius: 6,
-    backgroundColor: Colors.slateSubtleBg,
+    backgroundColor: Colors.slateBorder,
   },
   timeLine: {
     width: 36,
     height: 10,
     borderRadius: 5,
-    backgroundColor: Colors.slateSubtleBg,
+    backgroundColor: Colors.slateBorder,
   },
   metaLine: {
     width: 150,
     height: 10,
     borderRadius: 5,
-    backgroundColor: Colors.slateSubtleBg,
+    backgroundColor: Colors.slateBorder,
   },
   messageLine: {
     width: '82%',
     height: 11,
     borderRadius: 5.5,
-    backgroundColor: Colors.slateSubtleBg,
+    backgroundColor: Colors.slateBorder,
   },
   divider: {
     position: 'absolute',

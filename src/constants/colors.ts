@@ -1,5 +1,5 @@
-/** The home's page: a twentieth of the brand's turquoise on white. This value is all there is to change. */
-const HOME_PAGE = '#F2FAFB'
+/** Behind every page and every sheet: a twentieth of the brand's turquoise on white. This value is all there is to change. */
+const PAGE = '#F2FAFB'
 
 export const Colors = {
   // Official SouqOne Turquoise (#009CB5)
@@ -22,9 +22,10 @@ export const Colors = {
   equipmentPrimary: '#009CB5',
 
   // Surfaces & Backgrounds
-  surface:      '#FFFFFF', // الأبيض: للخلفية العامة، بطاقات الإعلانات، والشريط السفلي
+  page:         PAGE,
+  pageClear:    `${PAGE}00`, // where the page's colour under the bottom bar lets the page through
+  surface:      '#FFFFFF', // الأبيض: لبطاقات الإعلانات والشريط السفلي
   surfaceAlt:   '#F7F8FA', // الرمادي الفاتح جدًا: لخلفيات بطاقات الأقسام
-  homeBg:       '#F8F9FB', // خلفية الرئيسية والصفحات المحايدة
   white:        '#FFFFFF', // الأبيض
   inputBg:      '#EEF2F5', // الرمادي الفاتح: لمربعات الأيقونات وحقول الإدخال والبحث
 
@@ -156,7 +157,6 @@ export const Colors = {
   amberSoftBg:       '#FEF3C7',
   violetPrimary:     '#7C3AED',
   skyPrimary:        '#0284C7',
-  neutralSurface:    '#F8F9FA',
   blueSoftBg:        '#DBEAFE',
   blueDeepText:      '#1E3A8A',
   blueBright:        '#3B82F6',
@@ -172,7 +172,6 @@ export const Colors = {
   forestBadgeText:   '#2E7D32',
   slateSoftBorder:   '#EBF0F6',
   gray50Surface:     '#F9FAFB',
-  chatHeaderBg:      '#F4F7FB',
   chatInputBorder:   '#E6ECF3',
   slateCoolBg:       '#EEF2F6',
   skyLightBg:        '#E0F2FE',
@@ -191,7 +190,6 @@ export const Colors = {
   chatOwnBubbleBg:   '#D2F1F6',
   chatOwnBubbleMutedBg: '#E6F7FA',
   gray100Surface:    '#F3F4F6',
-  consentGradientTop:'#E6F1F6',
 
   // The listing card
   cardTitle:         '#111827',
@@ -212,11 +210,9 @@ export const Colors = {
   barIcon:           '#5F6B6D', // a tab at rest
   barEdge:           '#E4EFF2',
   barShadow:         '#0F2326',
-  barFadeEnd:        'rgba(255, 255, 255, 0)', // white that lets everything through: under the bottom bar, and at the sides of a light
+  barFadeEnd:        'rgba(255, 255, 255, 0)', // white that lets everything through, at the sides of a light
 
   // The home
-  homePage:          HOME_PAGE,
-  homePageClear:     `${HOME_PAGE}00`, // where the page's colour under the bottom bar lets the page through
   homeTile:          '#D9EDEA', // behind a category's picture while it loads: the picture's own backdrop
   homeDot:           '#D0DFE4', // a banner that is not the one shown
   homeSky:           '#54CCE4', // where the ring's edge starts

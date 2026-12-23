@@ -35,6 +35,8 @@ jest.mock('expo-router', () => ({
     ({ children }: { children?: React.ReactNode }) => <>{children}</>,
     { Screen: () => null }
   ),
+  ThemeProvider: ({ children }: { children?: React.ReactNode }) => children,
+  DefaultTheme: { colors: {} },
   router: { back: jest.fn(), replace: jest.fn() },
   useRouter: () => ({ replace: jest.fn(), back: jest.fn() }),
   useSegments: () => mockSegments,

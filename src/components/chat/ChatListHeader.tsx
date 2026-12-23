@@ -102,7 +102,6 @@ const s = StyleSheet.create({
     backgroundColor: Colors.error,
   },
   tabsRow: {
-    backgroundColor: Colors.surface,
     borderBottomWidth: TopBarTokens.borderBottomWidth,
     borderBottomColor: TopBarTokens.borderBottomColor,
   },

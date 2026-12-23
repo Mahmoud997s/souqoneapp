@@ -87,13 +87,10 @@ describe('the bar on the main tabs', () => {
     expect(screen.getByRole('button', { name: 'أضف إعلان' })).toBeTruthy()
   })
 
-  it.each([
-    ['/', Colors.homePage, Colors.homePageClear],
-    ['/search', Colors.white, Colors.barFadeEnd],
-  ])('covers the page behind it in the colour of %s', async (url, colour, clear) => {
+  it.each(['/', '/search'])('covers %s behind it in the colour of the page', async (url) => {
     await openPage(url)
     const [fade] = screen.getByTestId('white-bottom-bar').children
-    expect(typeof fade === 'string' ? null : fade.props.colors).toEqual([colour, colour, clear].map(processColor))
+    expect(typeof fade === 'string' ? null : fade.props.colors).toEqual([Colors.page, Colors.page, Colors.pageClear].map(processColor))
   })
 
   it('shows a visitor the four tabs alone', async () => {

@@ -269,7 +269,7 @@ export function TermsAcceptanceModal() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     paddingHorizontal: Spacing.space5,
     justifyContent: 'space-between',
   },

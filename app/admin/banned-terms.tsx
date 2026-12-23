@@ -366,10 +366,8 @@ export default function AdminBannedTermsScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   addCard: {
-    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     padding: Spacing.space4,

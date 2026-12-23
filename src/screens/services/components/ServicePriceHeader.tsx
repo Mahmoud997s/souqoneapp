@@ -161,7 +161,6 @@ export function ServicePriceHeader({
 
 const s = StyleSheet.create({
   container: {
-    backgroundColor: Colors.white,
     paddingHorizontal: Spacing.space4,
     paddingTop: Spacing.space3,
     paddingBottom: Spacing.space4,

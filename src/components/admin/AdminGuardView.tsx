@@ -49,7 +49,6 @@ export function AdminGuardView({
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   center: {
     flex: 1,

@@ -469,7 +469,6 @@ export default function AdminReportDetailScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   skeletonWrap: {
     padding: Spacing.space4,

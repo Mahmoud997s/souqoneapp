@@ -268,7 +268,7 @@ const s = StyleSheet.create({
   placeholderContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
   },
   compactEmptyContainer: {
     height: COMPACT_EMPTY_GALLERY_HEIGHT,
@@ -277,7 +277,7 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space4,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     gap: Spacing.space2,

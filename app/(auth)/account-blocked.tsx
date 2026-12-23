@@ -184,7 +184,6 @@ export default function AccountBlockedScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   scrollView: {
     flex: 1,

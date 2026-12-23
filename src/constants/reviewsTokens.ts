@@ -8,7 +8,6 @@ import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from './bottomBarTokens'
  * (ReviewsSummaryCard, ReviewCard, ReviewWriteForm, SellerRatingBlock, OperatorReviewsCard).
  */
 export const ReviewsTokens = {
-  pageBackground: Colors.slateTintBg,
   pagePadding: Spacing.space4,
   cardBackground: Colors.white,
   cardRadius: Radius.lg,

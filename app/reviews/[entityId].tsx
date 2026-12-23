@@ -186,7 +186,7 @@ export default function ReviewsScreen() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: ReviewsTokens.pageBackground },
+  root: { flex: 1 },
   loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: {
     flexGrow: 1,

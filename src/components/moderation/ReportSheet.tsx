@@ -313,7 +313,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.scrimDark45,
   },
   sheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.page,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     paddingHorizontal: Spacing.space4,

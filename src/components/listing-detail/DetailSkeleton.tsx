@@ -125,7 +125,6 @@ export function DetailSkeleton({
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   scroll: {
     flex: 1,
@@ -134,7 +133,7 @@ const s = StyleSheet.create({
     paddingBottom: 90,
   },
   placeholder: {
-    backgroundColor: Colors.inputBg,
+    backgroundColor: Colors.slateBorder,
   },
   galleryBlock: {
     width: '100%',
@@ -232,7 +231,7 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     height: 70,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.page,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
     flexDirection: 'row',

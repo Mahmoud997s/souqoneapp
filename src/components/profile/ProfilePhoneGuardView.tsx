@@ -14,8 +14,8 @@ import { Shadows } from '../../constants/shadows';
 
 /**
  * Header style of the form that renders the guard:
- * - glass: GlassNavBar on calm Colors.homeBg with centered solid wizard card (cars / buses / parts / services / equipment / operators)
- * - app:   AppHeader showBack on calm Colors.homeBg with centered solid wizard card (post/step2)
+ * - glass: GlassNavBar on the page's own colour with centered solid wizard card (cars / buses / parts / services / equipment / operators)
+ * - app:   AppHeader showBack on the page's own colour with centered solid wizard card (post/step2)
  */
 export type ProfilePhoneGuardHeaderVariant = 'glass' | 'app';
 
@@ -148,7 +148,6 @@ const s = StyleSheet.create({
   flex: { flex: 1 },
   root: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
   },
   scrollContent: {
     flexGrow: 1,

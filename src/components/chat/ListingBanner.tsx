@@ -274,7 +274,6 @@ const s = StyleSheet.create({
   wrapper: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: Colors.slateSurface,
     borderBottomWidth: 1,
     borderBottomColor: Colors.chatDivider,
   },

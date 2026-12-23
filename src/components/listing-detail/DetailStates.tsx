@@ -171,7 +171,6 @@ export function DetailStates({
 const s = StyleSheet.create({
   loadingRoot: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   centerContainer: {
     flex: 1,
@@ -179,6 +178,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.space6,
-    backgroundColor: Colors.surface,
   },
 })

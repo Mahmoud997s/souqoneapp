@@ -1,5 +1,4 @@
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AUTH_COPY } from '../../constants/authMessages'
 import { Colors } from '../../constants/colors'
@@ -62,13 +61,6 @@ export function OAuthTermsModal({
       onRequestClose={onCancel}
     >
       <View style={s.screen} testID="oauth-terms-modal">
-        <LinearGradient
-          colors={[Colors.consentGradientTop, Colors.chatHeaderBg, Colors.chatHeaderBg]}
-          locations={[0, 0.28, 1]}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
-
         <FloatingGlassTopBar
           title="إكمال إنشاء الحساب"
           topInset={insets.top}
@@ -163,7 +155,7 @@ export function OAuthTermsModal({
 const s = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: Colors.chatHeaderBg,
+    backgroundColor: Colors.page,
   },
   scroll: {
     flex: 1,

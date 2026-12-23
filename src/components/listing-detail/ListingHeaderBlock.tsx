@@ -170,7 +170,6 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space4,
     paddingTop: Spacing.space4,
     paddingBottom: Spacing.space4,
-    backgroundColor: Colors.white,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },

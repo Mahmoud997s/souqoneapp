@@ -226,7 +226,7 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
             r="85%"
           >
             <Stop offset="0%" stopColor={Colors.primary} stopOpacity={0.12} />
-            <Stop offset="100%" stopColor={Colors.surfaceAlt} stopOpacity={0} />
+            <Stop offset="100%" stopColor={Colors.page} stopOpacity={0} />
           </RadialGradient>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#operator-detail-top-glow-gradient)" />
@@ -395,7 +395,6 @@ export function OperatorDetailScreen({ id }: OperatorDetailScreenProps) {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   topGlow: {
     position: 'absolute',

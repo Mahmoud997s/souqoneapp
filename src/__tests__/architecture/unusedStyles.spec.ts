@@ -1,6 +1,7 @@
 /** knip sees files and exports, not the keys of a StyleSheet, so a style nobody reads is caught here. */
 import ts from 'typescript'
 import { appSourceFiles, type SourceFile } from '../helpers/appSourceFiles'
+import { syntaxNodes } from '../helpers/syntaxNodes'
 
 interface StyleSheetDeclaration {
   name: string
@@ -10,18 +11,6 @@ interface StyleSheetDeclaration {
 
 /** Stands for every key: the sheet is passed on whole, or read by a key known only at run time. */
 const ANY_KEY = '*'
-
-function parse({ path, text }: SourceFile): ts.SourceFile {
-  return ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, path.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
-}
-
-function nodesOf(node: ts.Node): ts.Node[] {
-  const children: ts.Node[] = []
-  ts.forEachChild(node, (child) => {
-    children.push(child)
-  })
-  return [node, ...children.flatMap(nodesOf)]
-}
 
 function styleSheetsIn(nodes: ts.Node[]): StyleSheetDeclaration[] {
   const constants = nodes.filter(ts.isVariableDeclaration)
@@ -66,7 +55,7 @@ function readsIn(nodes: ts.Node[]): Set<string> {
 
 function findUnusedStyles(files: SourceFile[]): string[] {
   const parsed = files.map((file) => {
-    const nodes = nodesOf(parse(file))
+    const nodes = syntaxNodes(file)
     return { path: file.path, sheets: styleSheetsIn(nodes), reads: readsIn(nodes) }
   })
   return parsed.flatMap(({ path, sheets, reads }) =>

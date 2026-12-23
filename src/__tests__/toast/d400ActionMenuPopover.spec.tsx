@@ -186,7 +186,7 @@ describe('D-400 Action Menu Popover & Solid-White Sheet', () => {
   })
 
   describe('GlassActionSheetHost — Bottom Sheet mode (anchor absent)', () => {
-    it('renders title and cancel button on solid white surface with scrimDark35', async () => {
+    it('renders title and cancel button on the colour of the page with scrimDark35', async () => {
       const onCancel = jest.fn()
       const view = await render(<GlassActionSheetHost />)
 
@@ -205,7 +205,7 @@ describe('D-400 Action Menu Popover & Solid-White Sheet', () => {
       expect(view.getByTestId('glass-action-sheet-cancel-btn')).toBeTruthy()
 
       const cardStyle = flattenStyle(view.getByTestId('glass-action-sheet').props.style)
-      expect(cardStyle.backgroundColor).toBe(Colors.white)
+      expect(cardStyle.backgroundColor).toBe(Colors.page)
       expect(cardStyle.borderColor).toBe(Colors.primarySoft30)
 
       const scrimStyle = flattenStyle(view.getByTestId('glass-action-sheet-scrim').props.style)

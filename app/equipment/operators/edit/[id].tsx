@@ -15,7 +15,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 
 import { WizardStickyFooter } from '../../../../src/components/ui/WizardStickyFooter'
-import { Colors } from '../../../../src/constants/colors'
 import { Spacing } from '../../../../src/constants/spacing'
 import { GlassNavBar } from '../../../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../../../src/components/ui/AppButton'
@@ -397,11 +396,9 @@ export default function EditOperatorScreen() {
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.homeBg,
   },
   successRoot: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   scrollView: {
     flex: 1,

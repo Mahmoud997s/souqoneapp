@@ -484,7 +484,6 @@ export default function DeleteAccountScreen() {
                     testID="delete-account-password-input"
                     label="كلمة المرور"
                     labelStyle="notched"
-                    labelBackground={Colors.surfaceAlt}
                     iconRight="lock-closed-outline"
                     iconLeft={showPassword ? 'eye' : 'eye-off'}
                     onIconLeftPress={() => setShowPassword(!showPassword)}
@@ -608,7 +607,6 @@ export default function DeleteAccountScreen() {
                     testID="delete-account-confirm-input"
                     label="اكتب «حذف حسابي» للتأكيد"
                     labelStyle="notched"
-                    labelBackground={Colors.surfaceAlt}
                     iconRight="trash-outline"
                     placeholder="حذف حسابي"
                     value={confirmation}
@@ -693,11 +691,9 @@ export default function DeleteAccountScreen() {
 const s = StyleSheet.create({
   keyboardAvoid: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   root: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
   },
   scrollView: {
     flex: 1,

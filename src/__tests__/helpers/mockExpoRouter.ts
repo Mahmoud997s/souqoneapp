@@ -51,6 +51,8 @@ export function createExpoRouterMock(overrides: Record<string, unknown> = {}): E
     Link: jest.fn(() => null),
     Stack,
     Tabs,
+    ThemeProvider: jest.fn(({ children }: { children?: unknown }) => children),
+    DefaultTheme: { colors: {} },
     Redirect: jest.fn(() => null),
     ...overrides,
   } as ExpoRouterMock

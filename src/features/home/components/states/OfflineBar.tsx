@@ -23,7 +23,7 @@ export function OfflineBar() {
 }
 
 const s = StyleSheet.create({
-  place: { paddingHorizontal: HOME.side, paddingBottom: HOME.offline.after, backgroundColor: Colors.homePage },
+  place: { paddingHorizontal: HOME.side, paddingBottom: HOME.offline.after },
   bar: {
     minHeight: HOME.offline.height,
     flexDirection: 'row',

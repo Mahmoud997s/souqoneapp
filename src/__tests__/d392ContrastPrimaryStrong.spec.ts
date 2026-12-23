@@ -47,8 +47,8 @@ describe('D-392: WCAG AA Contrast for White Text/Icons on Primary Fills (Colors.
     expect(newRatio).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(['primaryText', 'cardSecondary', 'cardBody'] as const)('small words in Colors.%s stay readable on the page of the home', (words) => {
-    expect(contrastRatio(Colors[words], Colors.homePage)).toBeGreaterThanOrEqual(4.5)
+  it.each(['primaryText', 'cardSecondary', 'cardBody'] as const)('small words in Colors.%s stay readable on a page', (words) => {
+    expect(contrastRatio(Colors[words], Colors.page)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('shared button, chip, and tab tokens use Colors.primaryStrong under white text/icons', () => {
