@@ -5,8 +5,8 @@ import type { HomeBrand } from './homeBrands'
 export type HomeStripName = 'quickPicks' | 'nearbyServices'
 
 /**
- * Rows the home's list draws. One row type for each shape, so getItemType
- * can recycle a row only into a row of the same shape.
+ * Rows the home's list draws. getHomeRowType gives each shape a type of its own,
+ * so the list can recycle a row only into a row of the same shape.
  */
 export type HomeRow =
   /** The listing the user just published, over the parts of the page. */
@@ -23,7 +23,7 @@ export type HomeRow =
   /** P9: pages above here were let go to keep memory flat; reaching this row loads them back. */
   | { type: 'gap'; key: 'gap' }
 
-export type HomeRowType = HomeRow['type']
+export type HomeRowType = Exclude<HomeRow['type'], 'strip'> | HomeStripName
 
 export interface BuildHomeRowsOptions {
   /** More pages to come. While true, a last small card waits for its partner. */
@@ -165,8 +165,9 @@ export function reuseHomeRows(previous: readonly HomeRow[], next: HomeRow[]): Ho
   return changed ? rows : (previous as HomeRow[])
 }
 
+/** The two strips never take each other's place: one would come sideways where the other was left. */
 export function getHomeRowType(row: HomeRow): HomeRowType {
-  return row.type
+  return row.type === 'strip' ? row.strip : row.type
 }
 
 export function getHomeRowKey(row: HomeRow): string {

@@ -94,6 +94,10 @@ describe('the parts above the feed', () => {
     expect(shape(buildModuleRows(all, brands))).toEqual(['quickPicks(1,b1)', 'nearbyServices(s1,s2)', 'brands', 'operators(o1,o2)'])
   })
 
+  it('stand in the list as four kinds of row, so none takes the place of another', () => {
+    expect(new Set(buildModuleRows(all, brands).map(getHomeRowType)).size).toBe(4)
+  })
+
   it('are left out when empty, and the brands stay when the server could not read the others', () => {
     expect(shape(buildModuleRows({ ...all, nearbyServices: [] }, []))).toEqual(['quickPicks(1,b1)', 'operators(o1,o2)'])
     expect(shape(buildModuleRows(null, brands))).toEqual(['brands'])
