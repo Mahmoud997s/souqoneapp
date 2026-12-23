@@ -33,7 +33,7 @@ export interface UseGestureSwiperOptions {
   dragThresholdRatio?: number
   /**
    * Whether to strictly enforce paging by 1 item at a time (default: false).
-   * When true (e.g. CardImageSwiper), each swipe advances at most 1 card/image.
+   * When true (ImageGallery), each swipe advances at most 1 card/image.
    * When false (e.g. HorizontalScrollCard), allows multi-card fluid momentum scrolling based on velocity.
    */
   paging?: boolean
@@ -54,7 +54,7 @@ export interface UseGestureSwiperOptions {
  * useGestureSwiper
  *
  * Shared hook extracting the zero-RTL-dependent gesture and Reanimated physics engine
- * used by HorizontalScrollCard and CardImageSwiper.
+ * used by HorizontalScrollCard and ImageGallery.
  *
  * Features:
  * - Direct 1:1 physical touch tracking via getGestureDirectionMultiplier()
@@ -159,7 +159,7 @@ export function useGestureSwiper({
         let targetIndex = Math.round(rawIndex)
 
         if (paging) {
-          // Strictly 1 card/page at a time (e.g. CardImageSwiper, ImageGallery)
+          // Strictly 1 card/page at a time (ImageGallery)
           if (Math.abs(vx) > velocityThreshold) {
             if (vx > 0) {
               targetIndex = currentIndex.value + 1

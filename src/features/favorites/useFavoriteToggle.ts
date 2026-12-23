@@ -3,7 +3,7 @@ import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-q
 import { favoritesApi } from '../../api/favorites'
 import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
 import { toastService } from '../../store/toastStore'
-import { favoriteKey } from './favoriteEntityTypes'
+import { favoriteKey } from './favoriteKey'
 import { useIsFavoriteId, FAVORITE_IDS_QUERY_KEY } from './useFavoriteIds'
 import { getDetailErrorKind, getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 import { detailRoute, hrefToPath } from '../../navigation/listingRoutes'

@@ -192,7 +192,6 @@ jest.mock('../../hooks/public-profile/usePublicProfileParts', () => ({ usePublic
 jest.mock('../../hooks/public-profile/usePublicProfileServices', () => ({ usePublicProfileServices: () => mockEmptyQuery }))
 jest.mock('../../components/ui/SkeletonCard', () => ({ SkeletonCard: () => null }))
 jest.mock('../../components/ui/VerifiedBadge', () => ({ VerifiedBadge: () => null }))
-jest.mock('../../components/cars/CarCard', () => ({ CarCard: () => null }))
 jest.mock('../../components/ui/popoverPlacement', () => ({
   measureViewAnchor: (
     _node: unknown,

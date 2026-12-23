@@ -1,11 +1,18 @@
 import React, { createContext, useContext } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { router } from 'expo-router'
 import type { HomeFeedSection } from '../../api/homeFeedTypes'
 import { HOME } from '../../homeTokens'
 import type { HomeRow as HomeRowData } from '../../utils/buildHomeRows'
-import { HomeFeedLoadingBox, HomeFeedRetryBox } from '../HomeFeedFooter'
-import { HomeLargeRow, HomeOperatorRow, HomeOperatorsRow, HomeOwnRow, HomePairRow, HomeStripRow } from '../rows/HomeFeedRows'
+import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
+import { BlockTitle } from '../blocks/BlockTitle'
+import { BrandsBlock } from '../blocks/BrandsBlock'
+import { ListingStrip } from '../blocks/ListingStrip'
+import { OperatorsBlock } from '../blocks/OperatorsBlock'
+import { MoreAdsError, MoreAdsLoading } from '../states/MoreAds'
 import { FeedFilters } from './FeedFilters'
+import { PairRow, WideCardRow } from './FeedRows'
+import { OwnListingBanner } from './OwnListingBanner'
 
 interface HomeRowState {
   section: HomeFeedSection
@@ -23,10 +30,16 @@ export const HomeRowContext = createContext<HomeRowState>({
   retryGap: () => {},
 })
 
+const openSearch = () => router.push('/(tabs)/search')
+
+/** "إعلانات لك" and its filters. */
 function FiltersRow() {
   const { section, onSelectSection } = useContext(HomeRowContext)
   return (
     <View style={s.filters} testID="home-filters">
+      <View style={s.feedTitle}>
+        <BlockTitle title={HOME_FEED_TEXTS.feed} onSeeAll={openSearch} />
+      </View>
       <FeedFilters selected={section} onSelect={onSelectSection} />
     </View>
   )
@@ -34,34 +47,34 @@ function FiltersRow() {
 
 function GapRow() {
   const { isGapError, retryGap } = useContext(HomeRowContext)
-  if (isGapError) return <HomeFeedRetryBox testID="home-feed-gap-error" onRetry={retryGap} />
-  return <HomeFeedLoadingBox testID="home-feed-gap" />
+  if (isGapError) return <MoreAdsError testID="home-feed-gap-error" onRetry={retryGap} />
+  return <MoreAdsLoading testID="home-feed-gap" />
 }
 
 /** Draws one row of the home's list, by its type. */
 export function renderHomeRow({ item }: { item: HomeRowData }) {
   switch (item.type) {
     case 'own':
-      return <HomeOwnRow row={item} />
-    case 'large':
-      return <HomeLargeRow row={item} />
-    case 'operator':
-      return <HomeOperatorRow row={item} />
-    case 'operators':
-      return <HomeOperatorsRow row={item} />
-    case 'pair':
-      return <HomePairRow row={item} />
+      return <OwnListingBanner listing={item.listing} />
     case 'strip':
-      return <HomeStripRow row={item} />
+      return <ListingStrip row={item} />
+    case 'brands':
+      return <BrandsBlock row={item} />
+    case 'operators':
+      return <OperatorsBlock row={item} />
     case 'filters':
       return <FiltersRow />
+    case 'large':
+    case 'operator':
+      return <WideCardRow row={item} />
+    case 'pair':
+      return <PairRow row={item} />
     case 'gap':
       return <GapRow />
-    default:
-      return null
   }
 }
 
 const s = StyleSheet.create({
   filters: { paddingBottom: HOME.filters.after },
+  feedTitle: { marginBottom: HOME.feed.titleAfter },
 })

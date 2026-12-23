@@ -8,7 +8,6 @@ const asked = new WeakSet<HomeRow>()
 
 function listingsOf(row: HomeRow): readonly HomeFeedListing[] {
   switch (row.type) {
-    case 'own':
     case 'large':
     case 'operator':
       return [row.item]
@@ -33,7 +32,7 @@ export function prefetchRowPhotos(rows: readonly HomeRow[]): void {
   for (const row of rows) {
     if (asked.has(row)) continue
     asked.add(row)
-    const size = row.type === 'large' || row.type === 'own' ? 'large' : 'small'
+    const size = row.type === 'large' ? 'large' : 'small'
     for (const listing of listingsOf(row)) {
       const url = homeCardPhotoUrl(listing, size)
       if (url) urls.push(url)

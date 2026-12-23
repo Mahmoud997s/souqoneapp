@@ -1,6 +1,6 @@
 import { FUEL_TYPE_LABELS, TRANSMISSION_LABELS } from '../../../constants/cars'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
-import { labelOrValue } from '../../../utils/cardSpecs'
+import { labelOrValue } from '../../../utils/labelOrValue'
 import { conditionMarks, dealMarks } from './cardMark'
 import type { CardContent } from './cardModel'
 import { mileageSpec, rentalDriverSpec, vehicleBasics, yearSpec } from './vehicleCardContent'

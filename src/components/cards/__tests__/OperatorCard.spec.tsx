@@ -10,8 +10,6 @@ import { loginRoute } from '../../../navigation/listingRoutes'
 import { useAuthStore } from '../../../store/authStore'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { mapOperatorToCard } from '../../../utils/mappers'
-import { CardPressFeedbackProvider } from '../../ui/cardPressFeedback'
-import { CardMotionListProvider } from '../../ui/motion/CardMotionList'
 import { getOperatorCardModel } from '../model/operatorCardModel'
 import { OperatorCard } from '../OperatorCard'
 import { OperatorCardSkeleton } from '../OperatorCardSkeleton'
@@ -181,19 +179,16 @@ describe('OperatorCard', () => {
     expect(contactApi.getContact).toHaveBeenCalledTimes(1)
   })
 
-  it('tells the home feed about a press on any of its buttons, and taps the phone when it is saved', async () => {
-    const onPressIn = jest.fn()
+  it('taps the phone when it is saved, and not when it is let go', async () => {
     jest.mocked(favoritesApi.add).mockResolvedValue({ data: { favorited: true } } as never)
-    await render(
-      <CardMotionListProvider value={{ reduceMotion: false }}>
-        <CardPressFeedbackProvider value={{ onPressIn }}>{card(item())}</CardPressFeedbackProvider>
-      </CardMotionListProvider>,
-    )
-    const buttons = screen.getAllByRole('button')
-    for (const button of buttons) await fireEvent(button, 'pressIn')
-    expect(onPressIn).toHaveBeenCalledTimes(buttons.length)
+    await show(item())
+    jest.mocked(favoritesApi.ids).mockResolvedValue({ data: ['OPERATOR_LISTING:op-1'] } as never)
 
     await fireEvent.press(screen.getByTestId('card-favorite'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'إزالة من المفضلة' })).toBeTruthy())
+    await fireEvent.press(screen.getByTestId('card-favorite'))
+
+    expect(favoritesApi.add).toHaveBeenCalledTimes(2)
     expect(Haptics.impactAsync).toHaveBeenCalledTimes(1)
   })
 

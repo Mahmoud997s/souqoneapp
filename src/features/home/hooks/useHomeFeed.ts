@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuthStore } from '../../../store/authStore'
 import { homeFeedErrorKind, isFeedSessionLost } from '../api/homeFeed'
 import type { HomeFeedCardItem, HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
-import { ownNewListingItem, useOwnNewListingStore } from '../store/ownNewListingStore'
 import { buildHomeRows } from '../utils/buildHomeRows'
 import { homeViewerKey } from './homeFeedKeys'
 import type { HomePlace } from './homeFirstPage'
@@ -20,13 +19,6 @@ export interface UseHomeFeedOptions {
   place: HomePlace
   /** Listings removed while scrolling; they drop out of the rows at once. */
   removedKeys?: ReadonlySet<string>
-}
-
-/** G3: the user's own new listing, on top of their home for this session. */
-function useOwnListing(section: HomeFeedSection): HomeFeedCardItem | null {
-  const userId = useAuthStore((s) => s.user?.id ?? null)
-  const listing = useOwnNewListingStore((s) => s.listing)
-  return useMemo(() => ownNewListingItem(listing, userId, section), [listing, userId, section])
 }
 
 interface SessionState {
@@ -67,11 +59,10 @@ function useFeedItems(shown: HomeFeedPage | null, laterPages: readonly HomeFeedP
  * One tab of the home's list (plan 6.1): page one, then the later pages. Each tab
  * and place has its own cache entry, so switching tabs keeps each tab's pages and
  * scroll (plan 6.3), and nothing refetches by itself. `refresh` (pull to refresh,
- * home tap on home) keeps what is on screen while a new session loads.
+ * home tap on home) keeps what is on screen while a new session loads, and says whether it came.
  */
 export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions) {
   const viewer = homeViewerKey(useAuthStore((s) => s.user?.id ?? null))
-  const own = useOwnListing(section)
   const first = useHomeFirstPage(viewer, section, place)
   const more = useHomeMorePages(viewer, section, place, first.page)
   const { page, picture, refetch } = first
@@ -89,7 +80,8 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
   const refresh = useCallback(async () => {
     setRefreshing(true)
     try {
-      await refetch()
+      const { isSuccess } = await refetch()
+      return isSuccess
     } finally {
       setRefreshing(false)
     }
@@ -98,14 +90,11 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
 
   const items = useFeedItems(shown, more.pages)
   const gapAt = more.hasPrevious ? (page?.items.length ?? null) : null
-  const isPicture = picture !== null
   const rows = useReusedRows(
-    useMemo(() => {
-      if (!shown) return []
-      const built = buildHomeRows(items, { hasMore: more.hasMore, removedKeys, gapAt, own })
-      // A picture is page one alone: its last small card shows, but the feed is not over.
-      return isPicture ? built.filter((row) => row.type !== 'end') : built
-    }, [shown, items, more.hasMore, removedKeys, gapAt, own, isPicture]),
+    useMemo(
+      () => buildHomeRows(items, { hasMore: more.hasMore, removedKeys, gapAt }),
+      [items, more.hasMore, removedKeys, gapAt],
+    ),
   )
 
   return {
@@ -117,7 +106,7 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     location: shown?.location ?? null,
     hasMore: more.hasMore,
     /** P11: what shows is a copy; the live page is loading or failed. */
-    isPicture,
+    isPicture: picture !== null,
     /** P9: listings let go at the top, before the first page still in memory. */
     droppedItems: more.droppedItems,
 
@@ -127,6 +116,8 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     isInitialError: first.isFailed && !isRestarting,
     /** Loaded, and the server has nothing for this tab. */
     isEmpty: Boolean(page) && rows.length === 0 && !more.hasMore,
+    /** The server has no more ads than the ones shown. A picture does not know. */
+    isEnd: Boolean(page) && rows.length > 0 && !more.hasMore,
     isRefreshing,
     isFetchingMore: more.isFetchingMore,
     /** A later page failed: inline error row with a retry. */

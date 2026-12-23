@@ -53,7 +53,7 @@ describe('the modules above the list', () => {
   it('come with the list in one request when the home opens', async () => {
     const { result } = await openHome()
     await waitFor(() => expect(result.current.modules.rows).toHaveLength(1))
-    expect(result.current.feed.rows.map((row) => row.key)).toEqual(['CAR:1', 'end'])
+    expect(result.current.feed.rows.map((row) => row.key)).toEqual(['CAR:1'])
     expect(asked()).toEqual(['all'])
   })
 
@@ -63,7 +63,7 @@ describe('the modules above the list', () => {
     const { rows } = result.current.modules
 
     await rerender({ section: 'cars', place: HERE })
-    await waitFor(() => expect(result.current.feed.rows.map((row) => row.key)).toEqual(['CAR:7', 'end']))
+    await waitFor(() => expect(result.current.feed.rows.map((row) => row.key)).toEqual(['CAR:7']))
     expect(asked()).toEqual(['all', 'cars'])
     expect(result.current.modules.rows).toBe(rows)
   })

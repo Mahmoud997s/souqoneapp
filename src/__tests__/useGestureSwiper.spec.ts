@@ -6,7 +6,7 @@ import {
   getGestureDirectionMultiplier,
 } from '../utils/physicalDirection'
 
-describe('useGestureSwiper & CardImageSwiper Physics Engine', () => {
+describe('useGestureSwiper & ImageGallery Physics Engine', () => {
   describe('1. Physical Direction & Touch Coordinate Mapping', () => {
     test('Under RTL mode, gesture multiplier is 1 (1:1 physical drag)', () => {
       I18nManager.isRTL = true
@@ -36,7 +36,7 @@ describe('useGestureSwiper & CardImageSwiper Physics Engine', () => {
       I18nManager.isRTL = true
     })
 
-    test('CardImageSwiper places Image 0 on physical right and Image 1 to its left', () => {
+    test('ImageGallery places Image 0 on physical right and Image 1 to its left', () => {
       const cardWidth = 320
 
       // Image 0 offset = 0
@@ -147,7 +147,7 @@ describe('useGestureSwiper & CardImageSwiper Physics Engine', () => {
       expect(computeTargetIndex(270, 0, 1)).toBe(1)
     })
 
-    test('Paging mode (CardImageSwiper): flick advances strictly 1 card at a time', () => {
+    test('Paging mode (ImageGallery): flick advances strictly 1 card at a time', () => {
       // High velocity flick (2500 px/s) in paging mode advances strictly 1 image
       expect(computeTargetIndex(40, 2500, 0, true)).toBe(1)
 

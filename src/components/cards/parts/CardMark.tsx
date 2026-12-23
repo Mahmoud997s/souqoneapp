@@ -58,5 +58,6 @@ const s = StyleSheet.create({
 const LOOKS = {
   large: { mark: s.markOnLarge, label: s.labelOnLarge },
   row: { mark: s.markOnRow, label: s.labelOnRow },
+  featured: { mark: s.markOnRow, label: s.labelOnRow },
   small: { mark: s.markOnSmall, label: s.labelOnSmall },
 } as const

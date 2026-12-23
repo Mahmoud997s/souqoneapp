@@ -1,37 +1,18 @@
 import { create } from 'zustand'
-import type {
-  HomeFeedCard,
-  HomeFeedCardItem,
-  HomeFeedEntityType,
-  HomeFeedSection,
-} from '../api/homeFeedTypes'
+import type { HomeFeedCard, HomeFeedEntityType, HomeFeedListing } from '../api/homeFeedTypes'
 
 /**
- * G3 (plan): the listing the user just published shows on top of their own home,
- * in the same session, with the line "إعلانك اتنشر". Nobody else sees it there
- * (they get it from the new-ads pill). It lives in memory only: a new app start,
- * another account or the end of the feed session (30 minutes, the server's
+ * The listing the user just published stands on top of their own home for a while
+ * ("إعلانك اتنشر"). Nobody else sees it there. It lives in memory only: a new app
+ * start, another account or the end of the feed session (30 minutes, the server's
  * session life) lets it go.
  *
- * The card is the create call's own answer: the same row the section's list
- * sends (contract R3), so the section's mapper draws it, and no extra request
- * is made (opening the listing would count a view).
+ * It keeps the create call's own answer, so no extra request is made
+ * (opening the listing would count a view).
  */
 export const OWN_NEW_LISTING_TTL_MS = 30 * 60 * 1000
 
-export const HOME_ENTITY_SECTION: Record<HomeFeedEntityType, Exclude<HomeFeedSection, 'all'>> = {
-  CAR: 'cars',
-  BUS: 'buses',
-  EQUIPMENT: 'equipment',
-  PART: 'parts',
-  SERVICE: 'services',
-  OPERATOR: 'operators',
-}
-
-export interface OwnNewListing {
-  entityType: HomeFeedEntityType
-  id: string
-  card: HomeFeedCard
+export interface OwnNewListing extends HomeFeedListing {
   ownerId: string
   expiresAt: number
 }
@@ -84,58 +65,25 @@ export function createdListingFrom(response: unknown): HomeFeedCard | null {
   return null
 }
 
-/** The photos in the order the seller put them (the create answer does not sort them). */
-function orderedImages(images: unknown): unknown {
-  if (!Array.isArray(images)) return images
-  const withOrder = images.every((img) => img && typeof img === 'object' && typeof (img as { order?: unknown }).order === 'number')
-  if (!withOrder) return images
-  return [...images].sort((a, b) => (a as { order: number }).order - (b as { order: number }).order)
-}
-
 /**
  * Called by each create screen once the listing is published (never on edit).
- * Screens that attach the photos after the create call pass the photos that were
- * saved, so the card shows what the listing has. Does nothing without a signed-in
- * owner or a listing id.
+ * Does nothing without a signed-in owner or a listing id.
  */
 export function rememberOwnNewListing(
   entityType: HomeFeedEntityType,
   response: unknown,
   ownerId: string | null | undefined,
-  options?: { images?: readonly string[] },
 ): void {
   const created = createdListingFrom(response)
   if (!created || !ownerId) return
-  const card: HomeFeedCard = options?.images
-    ? { ...created, images: [...options.images], _count: { images: options.images.length } }
-    : Array.isArray(created.images)
-      ? { ...created, images: orderedImages(created.images) }
-      : created
   useOwnNewListingStore.getState().remember({
+    key: `${entityType}:${created.id}`,
     entityType,
-    id: String((created as { id: string }).id),
-    card,
+    id: String(created.id),
+    card: created,
     ownerId,
     expiresAt: Date.now() + OWN_NEW_LISTING_TTL_MS,
   })
-}
-
-/** The own listing as a feed item for this viewer and tab, or null. */
-export function ownNewListingItem(
-  listing: OwnNewListing | null,
-  viewerId: string | null,
-  section: HomeFeedSection,
-): HomeFeedCardItem | null {
-  if (!listing || !viewerId || listing.ownerId !== viewerId) return null
-  if (section !== 'all' && HOME_ENTITY_SECTION[listing.entityType] !== section) return null
-  return {
-    key: `${listing.entityType}:${listing.id}`,
-    kind: 'card',
-    layout: 'large',
-    entityType: listing.entityType,
-    id: listing.id,
-    card: listing.card,
-  }
 }
 
 /**

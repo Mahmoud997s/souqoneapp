@@ -11,11 +11,6 @@ describe('D-174a Token Deduplication & Dead Token Absence (Value-Equality)', () 
       expect(CardSystem.glass.capsuleBorderColor).toBe('rgba(229, 231, 235, 0.90)')
     })
 
-    it('CardSystem.glass action button tokens equal exact old literals from ListingCardBase.tsx', () => {
-      expect(CardSystem.glass.actionBtnBg).toBe('rgba(255, 255, 255, 0.88)')
-      expect(CardSystem.glass.actionBtnBorderColor).toBe('rgba(255, 255, 255, 0.95)')
-    })
-
     it('CardSystem.glass verified badge token equals exact old literal from VerifiedBadge.tsx', () => {
       expect(CardSystem.glass.verifiedBadgeDarkBorderColor).toBe('rgba(0, 156, 181, 0.35)')
     })

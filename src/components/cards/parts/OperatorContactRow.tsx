@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
 import { CardMintShine } from '../../ui/CardMintShine'
-import { useCardPressFeedback } from '../../ui/cardPressFeedback'
 import { operatorCardLayout } from '../operatorCardLayout'
 import { CardText } from './CardText'
 
@@ -20,8 +19,7 @@ const HIT_SLOP = { top: 5, bottom: 5 }
 /** Call, and WhatsApp or, without it, chat. The number is asked for on the tap, never while the list is drawn. */
 export function OperatorContactRow({ id, name, hasWhatsApp }: OperatorContactRowProps) {
   const contact = useListingContact('OPERATOR_LISTING', id, `/equipment/operators/${id}`, name, { toastErrors: true })
-  const pressFeedback = useCardPressFeedback()
-  const button = { accessibilityRole: 'button', activeOpacity: 0.8, hitSlop: HIT_SLOP, ...pressFeedback } as const
+  const button = { accessibilityRole: 'button', activeOpacity: 0.8, hitSlop: HIT_SLOP } as const
   return (
     <View style={operatorCardLayout.contact} pointerEvents="box-none">
       <TouchableOpacity

@@ -12,9 +12,8 @@ Single source of truth and one unified pipeline for all favorite interactions (c
    - Until the server answers, every heart of the same listing shows the tap and ignores another one.
    - The result, or an Arabic error, shows as a toast.
    - On settle, invalidates `['favorite-ids']` and `['favorites']`.
-3. **Entity Resolution (`favoriteEntityTypes.ts`)**:
-   - Single authority mapping cards/categories to backend supported entity types.
-   - Profiles (driver, employer, carrier) have no favorites (`favoriteTypeForCard` returns `null`).
+3. **Keys (`favoriteKey.ts`)**:
+   - Builds the key of a favourite. The type is the backend's own name, which each mapper puts on the card (`contactEntityType`).
 
 ## Strict Architectural Guard
 - **NEVER** import or call `favoritesApi` outside `src/features/favorites/` or `src/api/favorites.ts`.
@@ -22,6 +21,4 @@ Single source of truth and one unified pipeline for all favorite interactions (c
 - Enforced by `src/__tests__/architecture/favoritesSingleSource.spec.ts`.
 
 ## Adding a New Vertical
-1. Add the backend model enum to `SUPPORTED_FAVORITE_ENTITY_TYPES` in `favoriteEntityTypes.ts`.
-2. Map its category in `favoriteTypeForCard`.
-3. Pass `favoriteType` to the card or let `favoriteTypeForCard` resolve it automatically.
+1. Set `contactEntityType` to the backend's name in the vertical's mapper. The card saves the listing under it.

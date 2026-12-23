@@ -6,7 +6,6 @@ import { VerifiedBadge } from '../../components/ui/VerifiedBadge'
 import { SearchCategoryTabs } from '../../screens/search/components/SearchCategoryTabs'
 import { Colors } from '../../constants/colors'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
-import { ListingCardBase } from '../../components/ui/ListingCardBase'
 
 // Mock expo-blur
 jest.mock('expo-blur', () => {
@@ -155,35 +154,7 @@ describe('D-174a Characterization Tests (Pre-Change Baseline)', () => {
     })
   })
 
-  describe('2. ListingCardBase action buttons characterization', () => {
-    it('floating action button renders actionBtnGlass with exact backgroundColor and borderColor', async () => {
-      const sampleItem = {
-        id: 'test-item-1',
-        title: 'إعلان تجريبي',
-        price: 1500,
-        currency: 'OMR',
-        images: ['https://example.com/test.jpg'],
-      }
-
-      const { getByTestId } = await render(
-        <ListingCardBase
-          item={sampleItem}
-          title="إعلان تجريبي"
-          priceLabel="1,500 ر.ع"
-          onPress={jest.fn()}
-          shareMessage="مشاركة الإعلان"
-        />
-      )
-
-      const shareBtn = getByTestId('listing-card-share')
-      const shareStyle = StyleSheet.flatten(shareBtn.props.style)
-      expect(shareStyle.backgroundColor).toBe('rgba(255, 255, 255, 0.88)')
-      expect(shareStyle.borderColor).toBe('rgba(255, 255, 255, 0.95)')
-      expect(shareStyle.borderWidth).toBe(1)
-    })
-  })
-
-  describe('3. VerifiedBadge container and checkStroke characterization', () => {
+  describe('2. VerifiedBadge container and checkStroke characterization', () => {
     it('variant="dark" renders containerDark with exact dark border color', async () => {
       const { getByTestId } = await render(
         <VerifiedBadge showText text="موثق" variant="dark" testID="test-verified-badge" />
@@ -209,7 +180,7 @@ describe('D-174a Characterization Tests (Pre-Change Baseline)', () => {
     })
   })
 
-  describe('4. SearchCategoryTabs track and active tab characterization', () => {
+  describe('3. SearchCategoryTabs track and active tab characterization', () => {
     it('renders segmented track with exact background #f1f5f9 and active tab with #ffffff', async () => {
       const { getByTestId } = await render(
         <SearchCategoryTabs selectedCategory="all" onSelectCategory={jest.fn()} />

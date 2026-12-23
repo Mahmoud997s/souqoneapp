@@ -47,7 +47,6 @@ describe('Architecture: Single Source of Truth for Favorites', () => {
   ]
 
   const ALLOWED_ENTITY_TYPE_MAP_FILES = [
-    path.normalize('src/features/favorites/favoriteEntityTypes.ts'),
     path.normalize('src/utils/contactEntityType.ts'),
     path.normalize('src/hooks/useListings.ts'),
     path.normalize('src/hooks/listing-detail/useListingContact.ts'),
