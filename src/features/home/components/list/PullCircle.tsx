@@ -59,6 +59,6 @@ const s = StyleSheet.create({
     borderRadius: circle / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.cardMintSurface,
+    backgroundColor: Colors.white,
   },
 })

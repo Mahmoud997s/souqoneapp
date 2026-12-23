@@ -160,7 +160,7 @@ export function HomeList({
   return (
     <>
       {!isOnline && hasAds && <OfflineBar />}
-      <View style={[s.fill, isBare && feed.isInitialError && s.failed]} testID="home-list">
+      <View style={s.fill} testID="home-list">
         <HomeImpressionsContext.Provider value={impressions}>
           <HomeRowContext.Provider value={rowState}>
             <AnimatedFlashList
@@ -210,7 +210,6 @@ export function HomeList({
 
 const s = StyleSheet.create({
   // The bars wait above the page's top edge, out of sight.
-  fill: { flex: 1, overflow: 'hidden', backgroundColor: Colors.surface },
-  failed: { backgroundColor: Colors.cardSoftSurface },
-  top: { backgroundColor: Colors.surface },
+  fill: { flex: 1, overflow: 'hidden', backgroundColor: Colors.homePage },
+  top: { backgroundColor: Colors.homePage },
 })

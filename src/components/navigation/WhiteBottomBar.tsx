@@ -29,7 +29,9 @@ const ACCOUNT_SIDE = [
 const SLIDE = { duration: 280, easing: Easing.bezier(0.22, 1, 0.36, 1) }
 /** From the screen's edge up to here the page behind is fully covered. */
 const SOLID_WHITE = 62
-const FADE_COLORS = [Colors.white, Colors.white, Colors.barFadeEnd] as const
+const WHITE_FADE = [Colors.white, Colors.white, Colors.barFadeEnd] as const
+/** The home's page has a colour of its own. */
+const HOME_FADE = [Colors.homePage, Colors.homePage, Colors.homePageClear] as const
 
 interface WhiteBottomBarProps {
   /** The open main page. Left out on a section's pages: a section is none of the four. */
@@ -84,7 +86,7 @@ export const WhiteBottomBar = memo(function WhiteBottomBar({ activeTab, onTabPre
       <LinearGradient
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
-        colors={FADE_COLORS}
+        colors={activeTab === 'index' ? HOME_FADE : WHITE_FADE}
         locations={[0, (gap - WHITE_BAR.gap + SOLID_WHITE) / space, 1]}
         start={{ x: 0, y: 1 }}
         end={{ x: 0, y: 0 }}

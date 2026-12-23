@@ -99,6 +99,26 @@ export function computeHorizontalSnapStops({
 }
 
 /**
+ * The offset that puts one item in the middle of the track, or as near as the track's ends allow.
+ * Null until every item is measured.
+ */
+export function computeCenteredStop(
+  { itemWidths, gap, paddingStart, paddingEnd, containerWidth }: HorizontalSnapInput,
+  index: number
+): number | null {
+  if (index < 0 || index >= itemWidths.length || itemWidths.some((width) => width <= 0)) {
+    return null
+  }
+  const widthOf = (items: readonly number[]) =>
+    items.reduce((sum, width) => sum + width, 0) + Math.max(0, items.length - 1) * gap
+
+  const itemEnd = paddingStart + widthOf(itemWidths.slice(0, index + 1))
+  const maxScroll = Math.max(0, paddingStart + widthOf(itemWidths) + paddingEnd - containerWidth)
+  const centered = itemEnd - itemWidths[index] / 2 - containerWidth / 2
+  return Math.max(0, Math.min(maxScroll, centered))
+}
+
+/**
  * Worklet-safe nearest stop lookup.
  * Clamps projectedX into [0, maxScroll] and snaps to the closest boundary stop.
  * When maxScroll <= 0 or no valid stops exist, returns 0 (or clamped projectedX).

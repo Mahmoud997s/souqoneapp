@@ -3,7 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Colors } from '../../../../constants/colors'
 import { HOME } from '../../homeTokens'
 
-/** The soft panel a state stands on inside the feed. */
+/** The white panel a state stands on inside the feed. */
 export function FeedPanel({ style, children }: React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   return <View style={[s.panel, style]}>{children}</View>
 }
@@ -13,7 +13,7 @@ const s = StyleSheet.create({
     marginHorizontal: HOME.side,
     paddingVertical: HOME.state.panelPadding,
     borderRadius: HOME.state.panelRadius,
-    backgroundColor: Colors.cardSoftSurface,
+    backgroundColor: Colors.white,
     justifyContent: 'center',
   },
 })

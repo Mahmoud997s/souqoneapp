@@ -19,9 +19,11 @@ import {
   getGestureDirectionMultiplier,
 } from '../../utils/physicalDirection'
 import {
+  computeCenteredStop,
   computeHorizontalSnapStops,
   findNearestScrollStop,
 } from '../../utils/horizontalTrackSnap'
+import { useTrackFocus } from './useTrackFocus'
 
 export interface PhysicalHorizontalTrackProps {
   children: React.ReactNode
@@ -30,6 +32,9 @@ export interface PhysicalHorizontalTrackProps {
   resetKey?: string | number
   dataLength?: number
   minHeight?: number
+  testID?: string
+  /** The chosen child, kept in the middle of the track or as near as its ends allow. */
+  focusedIndex?: number
 }
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window')
@@ -74,6 +79,8 @@ export function PhysicalHorizontalTrack({
   resetKey,
   dataLength,
   minHeight = 88,
+  testID,
+  focusedIndex,
 }: PhysicalHorizontalTrackProps) {
   const [containerWidth, setContainerWidth] = useState(SCREEN_WIDTH)
   const [contentWidth, setContentWidth] = useState(0)
@@ -167,6 +174,18 @@ export function PhysicalHorizontalTrack({
     snapStopsShared.value = snapStops
   }, [snapStops])
 
+  const focusedStop = useMemo(
+    () =>
+      focusedIndex === undefined
+        ? null
+        : computeCenteredStop(
+            { itemWidths: childWidthsRef.current.slice(0, childrenCount), containerWidth, ...trackLayoutMetrics },
+            focusedIndex
+          ),
+    [focusedIndex, childrenCount, measuredWidthsVersion, trackLayoutMetrics, containerWidth]
+  )
+  useTrackFocus(translateX, focusedIndex, focusedStop)
+
   // Guard: if content shrinks dynamically and maxScroll < current position, clamp it smoothly
   useEffect(() => {
     if (isMeasured && contentWidth > 0 && translateX.value > maxScroll) {
@@ -235,6 +254,7 @@ export function PhysicalHorizontalTrack({
 
   return (
     <View
+      testID={testID}
       style={[
         styles.container,
         { minHeight: contentHeight },
