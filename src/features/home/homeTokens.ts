@@ -138,9 +138,7 @@ export const HOME = {
     height: 54,
     /** How far up the page is before the sections stick to its top. */
     categoriesFrom: 160,
-    /** The filters stick once their own row's end is this close to the top. */
-    filtersAt: 64,
-    /** Between the bar and the first ad when the page starts from it. */
+    /** Between the bar and the first ad, at the furthest a page with few ads can always be scrolled. */
     beforeFeed: 14,
     slideMs: 220,
     fadeMs: 180,

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 import type { FlashListRef } from '@shopify/flash-list'
 import { runOnJS, useAnimatedScrollHandler, useDerivedValue, useSharedValue } from 'react-native-reanimated'
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
-import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { HOME } from '../homeTokens'
 import type { HomeRow } from '../utils/buildHomeRows'
 
@@ -20,12 +19,6 @@ export function isNearGap(y: number, viewHeight: number, gapEnd: number): boolea
   return y <= gapEnd + viewHeight * LOAD_PREVIOUS_SCREENS
 }
 
-/** The filters' own row has passed under the bar that takes their place. */
-export function areFiltersPast(y: number, filtersEnd: number): boolean {
-  'worklet'
-  return filtersEnd - HOME.filters.after - y < HOME.stickyBar.filtersAt
-}
-
 /** A part of the page that ends here still shows under the bar. */
 function isPartShown(y: number, partEnd: number): boolean {
   'worklet'
@@ -33,14 +26,13 @@ function isPartShown(y: number, partEnd: number): boolean {
 }
 
 /** The scroll that puts the first ad just under the bar. */
-export function firstAdOffset(filtersEnd: number): number {
+function firstAdOffset(filtersEnd: number): number {
   return filtersEnd - HOME.stickyBar.height - HOME.stickyBar.beforeFeed
 }
 
 interface HomeScrollOptions {
   listRef: React.RefObject<FlashListRef<HomeRow> | null>
   rows: readonly HomeRow[]
-  section: HomeFeedSection
   /** The empty room the list leaves at its end for the bottom bar. */
   bottomSpace: number
   loadPrevious: () => void
@@ -48,15 +40,14 @@ interface HomeScrollOptions {
   onRest: () => void
 }
 
-/** The home's scroll: which bar sticks to the top, the bottom bar, and where a section starts. All of it moves without drawing the page again. */
-export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPrevious, onMoveStart, onRest }: HomeScrollOptions) {
+/** The home's scroll: when the sections stick to the top, the bottom bar, and how long the page is. All of it moves without drawing the page again. */
+export function useHomeScroll({ listRef, rows, bottomSpace, loadPrevious, onMoveStart, onRest }: HomeScrollOptions) {
   const nav = useOptionalNavVisibility()
   const scrollY = useSharedValue(0)
   const lastY = useSharedValue(0)
 
   // Where the page's parts end. The rows count from the end of the header.
   const headerHeight = useSharedValue(0)
-  const filtersEnd = useSharedValue(NO_ROW)
   const gapEnd = useSharedValue(NO_ROW)
   const picksEnd = useSharedValue(NO_ROW)
   const askedAtGap = useSharedValue(NO_ROW)
@@ -89,16 +80,12 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
     const places = `${filters} ${gap} ${picks} ${room}`
     if (places === measured.current) return
     measured.current = places
-    filtersEnd.value = filters
     gapEnd.value = gap
     picksEnd.value = picks
     footerRoom.value = room
-  }, [listRef, rows.length, filtersIndex, gapIndex, picksIndex, bottomSpace, filtersEnd, gapEnd, picksEnd, footerRoom])
+  }, [listRef, rows.length, filtersIndex, gapIndex, picksIndex, bottomSpace, gapEnd, picksEnd, footerRoom])
 
-  const filtersShown = useDerivedValue(
-    () => filtersEnd.value !== NO_ROW && areFiltersPast(scrollY.value, headerHeight.value + filtersEnd.value),
-  )
-  const categoriesShown = useDerivedValue(() => !filtersShown.value && scrollY.value > HOME.stickyBar.categoriesFrom)
+  const categoriesShown = useDerivedValue(() => scrollY.value > HOME.stickyBar.categoriesFrom)
 
   const picksShown = useDerivedValue(
     () => picksEnd.value !== NO_ROW && isPartShown(scrollY.value, headerHeight.value + picksEnd.value),
@@ -128,40 +115,21 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
   const scrollToTop = useCallback(() => listRef.current?.scrollToOffset({ offset: 0, animated: true }), [listRef])
   const isAtTop = useCallback(() => scrollY.value <= TOP, [scrollY])
 
-  const scrollToFirstAd = useCallback(
-    () => listRef.current?.scrollToOffset({ offset: firstAdOffset(headerHeight.value + filtersEnd.value), animated: false }),
-    [listRef, headerHeight, filtersEnd],
-  )
   /** Until the next section's rows are measured, the page must not get shorter than the reader's place in it. */
   const holdPlace = useCallback(() => {
     measured.current = ''
     footerRoom.value = listRef.current?.getWindowSize().height ?? 0
   }, [listRef, footerRoom])
 
-  // After the new section is drawn: the list keeps an ad that both sections have where it was.
-  const startsAtFirstAd = useRef(false)
-  const startAtFirstAd = useCallback(() => {
-    startsAtFirstAd.current = true
-  }, [])
-  useEffect(() => {
-    if (!startsAtFirstAd.current) return
-    startsAtFirstAd.current = false
-    const frame = requestAnimationFrame(scrollToFirstAd)
-    return () => cancelAnimationFrame(frame)
-  }, [section, scrollToFirstAd])
-
   return {
     scrollY,
     footerRoom,
-    filtersShown,
     categoriesShown,
     picksShown,
     onScroll,
     onHeaderLayout,
     measureRows,
     holdPlace,
-    startAtFirstAd,
-    scrollToFirstAd,
     scrollToTop,
     isAtTop,
   }

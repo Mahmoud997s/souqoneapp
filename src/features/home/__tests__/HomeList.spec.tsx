@@ -4,6 +4,7 @@ import { AppState, Dimensions, StyleSheet, Text } from 'react-native'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { homeFeedApi } from '../api/homeFeed'
+import { Colors } from '../../../constants/colors'
 import { HomeList, type HomeListHandle } from '../components/list/HomeList'
 import { useHomeRemovedStore } from '../../../store/homeRemovedStore'
 import { HOME_FEED_MAX_PAGES } from '../hooks/useHomeMorePages'
@@ -402,7 +403,7 @@ describe('the modules above the feed', () => {
   })
 })
 
-describe('the bars that stick to the top', () => {
+describe('the bar that sticks to the top', () => {
   // In these tests the page's top is 700 high, and the filters are the first row under it, 200 high.
   const HEADER = 700
   const FIRST_AD = HEADER + 200 - 54 - 14
@@ -416,22 +417,32 @@ describe('the bars that stick to the top', () => {
   }
   const footerRoom = (ui: Awaited<ReturnType<typeof renderList>>) =>
     StyleSheet.flatten(ui.getByTestId('home-list-footer').props.style).minHeight
-  const shownBars = async (ui: Awaited<ReturnType<typeof renderList>>, y: number) => {
+  const barAt = async (ui: Awaited<ReturnType<typeof renderList>>, y: number) => {
     await scrollTo(ui.getByTestId('flash-list'), y)
     // The shared values are read again when the page is drawn.
     await ui.show({})
-    return ['home-sticky-categories', 'home-sticky-filters'].filter(
-      (id) => StyleSheet.flatten(ui.getByTestId(id, { includeHiddenElements: true }).props.style).opacity === 1,
-    )
+    return StyleSheet.flatten(ui.getByTestId('home-sticky-categories', { includeHiddenElements: true }).props.style)
   }
 
-  it('shows the sections from 160 on, then the filters once their own row has passed', async () => {
+  it('is the sections, from 160 on and all the way down the ads', async () => {
     const ui = await readyHome()
-    expect(await shownBars(ui, 160)).toEqual([])
-    expect(await shownBars(ui, 161)).toEqual(['home-sticky-categories'])
-    expect(await shownBars(ui, 829)).toEqual(['home-sticky-categories'])
-    expect(await shownBars(ui, 830)).toEqual(['home-sticky-filters'])
-    expect(await shownBars(ui, 0)).toEqual([])
+    expect((await barAt(ui, 160)).opacity).toBe(0)
+    for (const y of [161, 829, 830, 5000]) expect((await barAt(ui, y)).opacity).toBe(1)
+    expect((await barAt(ui, 0)).opacity).toBe(0)
+  })
+
+  // From his phone (Dec 23): the page showed through the bar.
+  it('lets nothing of the page show through', async () => {
+    const ui = await readyHome()
+    expect((await barAt(ui, 400)).backgroundColor).toBe(Colors.homePage)
+  })
+
+  // He wants them in the page alone (Dec 23).
+  it('never holds the filters: they pass under it with their own row', async () => {
+    const ui = await readyHome()
+    await barAt(ui, 5000)
+    expect(ui.getAllByTestId('home-filters-row', { includeHiddenElements: true })).toHaveLength(1)
+    expect(within(ui.getByTestId('home-sticky-categories')).queryByTestId(/^home-filter/)).toBeNull()
   })
 
   it('a filter picked in the page leaves the page where it is', async () => {
@@ -449,29 +460,6 @@ describe('the bars that stick to the top', () => {
     expect(listSpy.scrollToOffset).not.toHaveBeenCalled()
   })
 
-  it('a filter picked in the bar starts from the first ad, also when it is the one already open', async () => {
-    const ui = await readyHome()
-    await shownBars(ui, 2000)
-    const bar = within(ui.getByTestId('home-sticky-filters'))
-    await fireEvent.press(bar.getByTestId('home-filter-cars'))
-    expect(ui.props.onSelectSection).toHaveBeenCalledWith('cars')
-    expect(listSpy.scrollToOffset).not.toHaveBeenCalled()
-    await ui.show({ section: 'cars' })
-    await waitFor(() => expect(listSpy.scrollToOffset).toHaveBeenCalledWith({ offset: FIRST_AD, animated: false }))
-
-    listSpy.scrollToOffset.mockClear()
-    await fireEvent.press(bar.getByTestId('home-filter-cars'))
-    expect(listSpy.scrollToOffset).toHaveBeenCalledWith({ offset: FIRST_AD, animated: false })
-    expect(ui.props.onSelectSection).toHaveBeenCalledTimes(1)
-
-    // The next one is picked in the page, which stays where it is.
-    listSpy.scrollToOffset.mockClear()
-    await fireEvent.press(within(ui.getByTestId('home-filters')).getByTestId('home-filter-parts'))
-    await ui.show({ section: 'parts' })
-    await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)))
-    expect(listSpy.scrollToOffset).not.toHaveBeenCalled()
-  })
-
   it('keeps room under a short section, so its first ad can still reach the bar', async () => {
     const ui = await readyHome()
     await ui.show({})
@@ -483,7 +471,7 @@ describe('the bars that stick to the top', () => {
     const ui = await readyHome()
     await fireEvent.press(ui.getByTestId('home-sticky-buses'))
     expect(ui.props.onOpenCategory).not.toHaveBeenCalled()
-    await shownBars(ui, 400)
+    await barAt(ui, 400)
     await fireEvent.press(ui.getByTestId('home-sticky-buses'))
     expect(ui.props.onOpenCategory).toHaveBeenCalledWith(expect.objectContaining({ id: 'buses' }))
   })

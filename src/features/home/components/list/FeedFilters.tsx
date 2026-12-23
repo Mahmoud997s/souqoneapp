@@ -21,12 +21,7 @@ interface FeedFiltersProps {
   onSelect: (section: HomeFeedSection) => void
 }
 
-/**
- * The feed's sections. The chosen one is kept in sight, also when the row is drawn again.
- *
- * Not a ScrollView: from iOS 26 the phone blurs the top of any scroll view that stands just under
- * the clock, and that is where the row sticks. Nothing in React Native turns it off.
- */
+/** The feed's sections. The chosen one is kept in sight, also when the row is drawn again. */
 export const FeedFilters = React.memo(function FeedFilters({ selected, onSelect }: FeedFiltersProps) {
   return (
     <PhysicalHorizontalTrack
