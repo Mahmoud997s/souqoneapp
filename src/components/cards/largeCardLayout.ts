@@ -6,6 +6,9 @@ import { createShadow } from '../../constants/shadows'
 /** Between two large cards in a list. */
 export const LARGE_CARD_GAP = 14
 
+/** A name over a place. A card without the name keeps the height, so every card in a list has the same rows. */
+export const SELLER_ROW_HEIGHT = 39
+
 /**
  * The large card's box and rows (his drawing, 430 wide). The card and its loading shape are both
  * built from these, so the list does not jump when the real card arrives.

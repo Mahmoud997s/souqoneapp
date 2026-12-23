@@ -1,12 +1,4 @@
-import React from 'react'
-import type { Href } from 'expo-router'
 import type { Ionicons } from '@expo/vector-icons'
-import { CarCard } from '../../components/cars/CarCard'
-import { BusCard } from '../../components/buses/BusCard'
-import { EquipCard } from '../../components/cards/EquipCard'
-import { PartCard } from '../../components/parts/PartCard'
-import { ServiceCard } from '../../components/services/ServiceCard'
-import { OperatorCard } from '../../components/cards/OperatorCard'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -14,22 +6,14 @@ import {
   mapOperatorToCard,
   mapPartToCard,
   mapServiceToCard,
-} from '../../utils/mappers'
-import { uniqueBy } from '../../utils/pagedItems'
+} from '../mappers'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 /**
  * A raw search hit (flat Meilisearch document or DB fallback row).
  * Untyped until Part 2 maps hits through the browse mappers (D-450 R5).
  */
 export type SearchHit = any
-
-export interface SearchCardRenderProps {
-  item: SearchHit
-  onPress: () => void
-  windowWidth: number
-  /** Search results hide the seller's photo and name (stage 3 card look). */
-  hideSeller?: boolean
-}
 
 export interface SearchTypeConfig {
   /** Tab id used by the tabs, the `category` URL param and the active-filter chip. */
@@ -40,14 +24,12 @@ export interface SearchTypeConfig {
   /** Raw type values a search hit may carry for this vertical (lower-case). */
   aliases: readonly string[]
   /** Maps a backend search document to the card's input shape (same mapper as browse). */
-  mapHit: (item: SearchHit) => SearchHit
+  mapHit: (item: SearchHit) => UnifiedCardItem
   /** Mirrors backend FILTER_SUPPORT for this index. */
   supportsCondition: boolean
   supportsDealType: boolean
   /** Operators only: the owner's "available for work" switch. */
   supportsAvailableNow: boolean
-  renderCard: (props: SearchCardRenderProps) => React.ReactElement
-  detailRoute: (id: string) => Href
 }
 
 /**
@@ -64,9 +46,6 @@ export const SEARCH_TYPES = {
     supportsCondition: true,
     supportsDealType: true,
     supportsAvailableNow: false,
-    renderCard: ({ item, onPress, hideSeller }) =>
-      React.createElement(CarCard, { item, onPress, fullWidth: true, hideSeller }),
-    detailRoute: (id) => `/cars/${id}`,
   },
   parts: {
     tabId: 'parts',
@@ -77,9 +56,6 @@ export const SEARCH_TYPES = {
     supportsCondition: true,
     supportsDealType: false,
     supportsAvailableNow: false,
-    renderCard: ({ item, onPress, hideSeller }) =>
-      React.createElement(PartCard, { item, onPress, fullWidth: true, hideSeller }),
-    detailRoute: (id) => `/parts/${id}`,
   },
   buses: {
     tabId: 'buses',
@@ -90,9 +66,6 @@ export const SEARCH_TYPES = {
     supportsCondition: false,
     supportsDealType: false,
     supportsAvailableNow: false,
-    renderCard: ({ item, onPress, hideSeller }) =>
-      React.createElement(BusCard, { item, onPress, fullWidth: true, hideSeller }),
-    detailRoute: (id) => `/buses/${id}`,
   },
   equipment: {
     tabId: 'equipment',
@@ -103,9 +76,6 @@ export const SEARCH_TYPES = {
     supportsCondition: true,
     supportsDealType: true,
     supportsAvailableNow: false,
-    renderCard: ({ item, onPress, hideSeller }) =>
-      React.createElement(EquipCard, { item, onPress, fullWidth: true, hideSeller }),
-    detailRoute: (id) => `/equipment/${id}`,
   },
   services: {
     tabId: 'services',
@@ -116,9 +86,6 @@ export const SEARCH_TYPES = {
     supportsCondition: false,
     supportsDealType: false,
     supportsAvailableNow: false,
-    renderCard: ({ item, onPress, hideSeller }) =>
-      React.createElement(ServiceCard, { item, onPress, fullWidth: true, hideSeller }),
-    detailRoute: (id) => `/services/${id}`,
   },
   operators: {
     tabId: 'operators',
@@ -129,9 +96,6 @@ export const SEARCH_TYPES = {
     supportsCondition: false,
     supportsDealType: false,
     supportsAvailableNow: true,
-    renderCard: ({ item, onPress }) =>
-      React.createElement(OperatorCard, { item, onPress }),
-    detailRoute: (id) => `/equipment/operators/${id}`,
   },
 } as const satisfies Record<string, SearchTypeConfig>
 
@@ -198,15 +162,4 @@ export function resolveSearchHitType(item: SearchHit): SearchEntityType | null {
     ''
   ).toLowerCase()
   return SEARCH_ENTITY_TYPES.find((type) => (SEARCH_TYPES[type].aliases as readonly string[]).includes(raw)) ?? null
-}
-
-/** Stable list key `${entityType}:${id}`; hits of unknown type fall back to `unknown:${id}`. */
-export function searchHitKey(item: SearchHit): string {
-  const type = resolveSearchHitType(item) ?? 'unknown'
-  return `${type}:${String(item?.id ?? item?._id ?? '')}`
-}
-
-/** Merges result pages, keeping the first occurrence of each `${entityType}:${id}` key. */
-export function dedupeSearchHits(items: readonly SearchHit[]): SearchHit[] {
-  return uniqueBy(items.filter(Boolean), searchHitKey)
 }

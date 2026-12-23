@@ -19,7 +19,9 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { whiteBarSpace } from '../../constants/whiteBar'
-import { SkeletonCard } from '../../components/ui/SkeletonCard'
+import { CardLink } from '../../components/cards/CardLink'
+import { CardSkeletonList } from '../../components/cards/CardSkeletonList'
+import { LARGE_CARD_GAP } from '../../components/cards/largeCardLayout'
 import { StaleDataBanner } from '../../components/listing-detail/StaleDataBanner'
 import { useSearchLogic, type SearchSection } from '../../hooks/useSearchLogic'
 import { getListErrorProps } from '../../utils/getListErrorProps'
@@ -30,11 +32,12 @@ import { SearchCategoryTabs } from './components/SearchCategoryTabs'
 import { SearchActiveFiltersBar } from './components/SearchActiveFiltersBar'
 import { SearchInitialState } from './components/SearchInitialState'
 import { SearchAutocompleteList } from './components/SearchAutocompleteList'
-import { SearchCardDispatcher } from './components/SearchCardDispatcher'
 import { SearchEmptyState } from './components/SearchEmptyState'
 import { SortBy } from '../../api/search'
-import { ALL_SEARCH_TAB_ID, SEARCH_TYPES, searchHitKey, type SearchHit } from './searchTypes'
-import type { SearchChipKey } from './searchActiveChips'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
+import { cardKey } from '../../utils/cardItemHelpers'
+import { ALL_SEARCH_TAB_ID, SEARCH_TYPES } from '../../utils/search/searchTypes'
+import type { SearchChipKey } from '../../utils/search/searchActiveChips'
 
 /** Copy of the reset confirmation (D-451 §5), shown through the shared decision toast. */
 export const RESET_SEARCH_CONFIRM = {
@@ -49,6 +52,14 @@ export const SEARCH_SORT_OPTIONS: { id: SortBy; label: string }[] = [
   { id: 'price:asc', label: 'الأقل سعراً' },
   { id: 'price:desc', label: 'الأعلى سعراً' },
 ]
+
+function renderCard({ item }: { item: UnifiedCardItem }) {
+  return (
+    <View style={s.cardWrapper}>
+      <CardLink item={item} seller="hidden" />
+    </View>
+  )
+}
 
 export function SearchScreen() {
   const insets = useSafeAreaInsets()
@@ -220,11 +231,7 @@ export function SearchScreen() {
     if (isLoading && !hasDisplayResults) {
       return (
         <View style={s.loadingContainer}>
-          {[1, 2, 3, 4].map((i) => (
-            <View key={i} style={s.skeletonWrapper}>
-              <SkeletonCard />
-            </View>
-          ))}
+          <CardSkeletonList />
         </View>
       )
     }
@@ -274,10 +281,10 @@ export function SearchScreen() {
               <StaleDataBanner onRetry={() => refetch()} isRefetching={isRefetching} />
             </View>
           ) : null}
-          <SectionList<SearchHit, SearchSection>
+          <SectionList<UnifiedCardItem, SearchSection>
             testID="search-sections-list"
             sections={sections}
-            keyExtractor={(item) => searchHitKey(item)}
+            keyExtractor={cardKey}
             stickySectionHeadersEnabled={false}
             renderSectionHeader={({ section }) => (
               <View style={s.sectionHeader} testID={`search-section-header-${section.entityType}`}>
@@ -297,11 +304,7 @@ export function SearchScreen() {
                 </TouchableOpacity>
               </View>
             )}
-            renderItem={({ item }) => (
-              <View style={s.cardWrapper}>
-                <SearchCardDispatcher item={item} hideSeller />
-              </View>
-            )}
+            renderItem={renderCard}
             ListHeaderComponent={renderResultsHeader}
             contentContainerStyle={listContent}
             showsVerticalScrollIndicator={false}
@@ -321,12 +324,8 @@ export function SearchScreen() {
         ) : null}
         <FlatList
           data={results}
-          keyExtractor={(item) => searchHitKey(item)}
-          renderItem={({ item }) => (
-            <View style={s.cardWrapper}>
-              <SearchCardDispatcher item={item} hideSeller />
-            </View>
-          )}
+          keyExtractor={cardKey}
+          renderItem={renderCard}
           ListHeaderComponent={renderResultsHeader}
           contentContainerStyle={listContent}
           showsVerticalScrollIndicator={false}
@@ -489,7 +488,7 @@ const s = StyleSheet.create({
   },
   cardWrapper: {
     width: '100%',
-    marginBottom: Spacing.space4,
+    marginBottom: LARGE_CARD_GAP,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -520,10 +519,6 @@ const s = StyleSheet.create({
   },
   loadingContainer: {
     padding: Spacing.space4,
-    gap: Spacing.space4,
-  },
-  skeletonWrapper: {
-    width: '100%',
   },
   errorContainer: {
     alignItems: 'center',

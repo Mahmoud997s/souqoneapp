@@ -68,7 +68,6 @@ describe('D-355: Seller profile compact, contact icon row, support card, @handle
         onRefresh={jest.fn()}
         onRetry={jest.fn()}
         onLoadMore={jest.fn()}
-        onPressItem={jest.fn()}
         footer={<SupportHelpButton variant="outline" />}
       />
     )

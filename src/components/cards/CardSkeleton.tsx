@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../constants/colors'
-import { largeCardLayout } from './largeCardLayout'
+import { SELLER_ROW_HEIGHT, largeCardLayout } from './largeCardLayout'
 
 /** A large listing card while it loads: the card's own box and rows, empty. */
 export function CardSkeleton() {
@@ -54,7 +54,7 @@ const s = StyleSheet.create({
     borderRadius: 12,
   },
   sellerRow: {
-    height: 39,
+    height: SELLER_ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,

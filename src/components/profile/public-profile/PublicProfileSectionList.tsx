@@ -4,8 +4,10 @@ import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { UnifiedCardItem } from '../../../types/unified-card.types'
-import { SkeletonCard } from '../../ui/SkeletonCard'
-import { ListingCardByType } from '../ListingCardByType'
+import { cardKey } from '../../../utils/cardItemHelpers'
+import { CardLink } from '../../cards/CardLink'
+import { CardSkeletonList } from '../../cards/CardSkeletonList'
+import { LARGE_CARD_GAP } from '../../cards/largeCardLayout'
 import { PublicProfileListingVertical } from '../../../hooks/public-profile/publicProfileKeys'
 
 const EMPTY_LABELS: Record<PublicProfileListingVertical, string> = {
@@ -29,13 +31,12 @@ export interface PublicProfileSectionListProps {
   onRefresh: () => void
   onRetry: () => void
   onLoadMore: () => void
-  onPressItem: (item: UnifiedCardItem) => void
   footer?: ReactNode
 }
 
 export function PublicProfileSectionList({
   vertical, header, items, isLoading, isError, isRefreshing, isFetchingNextPage, hasNextPage, contentContainerStyle,
-  onRefresh, onRetry, onLoadMore, onPressItem, footer,
+  onRefresh, onRetry, onLoadMore, footer,
 }: PublicProfileSectionListProps) {
   return (
     <ScrollView
@@ -44,7 +45,7 @@ export function PublicProfileSectionList({
     >
       {header}
       {isLoading
-        ? <View style={s.list} accessibilityRole="progressbar" accessibilityLabel="جارٍ تحميل الإعلانات"><SkeletonCard fullWidth /><SkeletonCard fullWidth /></View>
+        ? <View accessibilityRole="progressbar" accessibilityLabel="جارٍ تحميل الإعلانات"><CardSkeletonList /></View>
         : isError && items.length === 0
           ? <View style={s.state}>
               <Text style={s.stateText} accessibilityRole="alert">تعذر تحميل الإعلانات</Text>
@@ -54,7 +55,7 @@ export function PublicProfileSectionList({
             </View>
           : items.length === 0
             ? <View style={s.state}><Text style={s.stateText}>{EMPTY_LABELS[vertical]}</Text></View>
-            : items.map((item) => <ListingCardByType key={`${vertical}-${item.id}`} vertical={vertical} item={item} onPress={() => onPressItem(item)} hideSeller />)}
+            : <View style={s.list}>{items.map((item) => <CardLink key={cardKey(item)} item={item} seller="hidden" />)}</View>}
       {!isLoading && isError && items.length > 0 && (
         <TouchableOpacity style={s.action} onPress={onRetry} accessibilityRole="button" accessibilityLabel="إعادة تحميل الإعلانات">
           <Text style={s.actionText}>إعادة المحاولة</Text>
@@ -72,7 +73,7 @@ export function PublicProfileSectionList({
 
 const s = StyleSheet.create({
   content: { gap: Spacing.space4, paddingBottom: Spacing.space6 },
-  list: { gap: Spacing.space4 },
+  list: { gap: LARGE_CARD_GAP },
   state: { minHeight: 180, alignItems: 'center', justifyContent: 'center', gap: Spacing.space3 },
   stateText: { fontFamily: 'Almarai_700Bold', fontSize: 15, lineHeight: 24, color: Colors.textMuted, textAlign: 'center' },
   action: { minHeight: Spacing.touch, alignSelf: 'center', minWidth: 150, paddingHorizontal: Spacing.space4, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: Colors.primary },

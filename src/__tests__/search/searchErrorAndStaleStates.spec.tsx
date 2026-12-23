@@ -69,8 +69,8 @@ jest.mock('../../screens/search/components/SearchEmptyState', () => ({
   },
 }))
 
-jest.mock('../../screens/search/components/SearchCardDispatcher', () => ({
-  SearchCardDispatcher: ({ item }: any) => {
+jest.mock('../../components/cards/CardLink', () => ({
+  CardLink: ({ item }: any) => {
     const { Text } = require('react-native')
     return <Text testID={`search-result-card-${item.id}`}>{item.title}</Text>
   },
@@ -129,7 +129,7 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
       ;(searchApi.autocomplete as jest.Mock).mockResolvedValue({ data: [] })
       ;(searchApi.search as jest.Mock).mockResolvedValueOnce({
         data: {
-          items: [{ id: 's-1', title: 'كامري 2024' }],
+          items: [{ _entityType: 'listings', id: 's-1', title: 'كامري 2024' }],
           meta: { total: 42, page: 1, limit: 20, totalPages: 3 },
         },
       })
@@ -148,7 +148,7 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
 
       // Legacy { data: [...] }
       ;(searchApi.search as jest.Mock).mockResolvedValueOnce({
-        data: { data: [{ id: 's-2', title: 'لكزس 2022' }], total: 15, totalPages: 1 },
+        data: { data: [{ _entityType: 'listings', id: 's-2', title: 'لكزس 2022' }], total: 15, totalPages: 1 },
       })
       await act(async () => {
         result.current.setQuery('لكزس')
@@ -161,7 +161,7 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
 
       // Plain array [...]
       ;(searchApi.search as jest.Mock).mockResolvedValueOnce({
-        data: [{ id: 's-3', title: 'نيسان باترول' }],
+        data: [{ _entityType: 'listings', id: 's-3', title: 'نيسان باترول' }],
       })
       await act(async () => {
         result.current.setQuery('نيسان')
@@ -228,7 +228,7 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
         .mockResolvedValueOnce({
           data: {
             sections: [
-              { entityType: 'listings', items: [{ id: 'car-ok-1', title: 'برادو 2021 نظيف' }], total: 1 },
+              { entityType: 'listings', items: [{ _entityType: 'listings', id: 'car-ok-1', title: 'برادو 2021 نظيف' }], total: 1 },
             ],
             meta: { processingTimeMs: 1 },
           },
@@ -293,7 +293,7 @@ describe('Search Error, Autocomplete & Stale Data States (R6)', () => {
         .mockResolvedValueOnce({
           data: {
             sections: [
-              { entityType: 'listings', items: [{ id: 'stale-1', title: 'شفروليه تاهو 2020' }], total: 1 },
+              { entityType: 'listings', items: [{ _entityType: 'listings', id: 'stale-1', title: 'شفروليه تاهو 2020' }], total: 1 },
             ],
             meta: { processingTimeMs: 1 },
           },

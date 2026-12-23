@@ -130,8 +130,8 @@ jest.mock('../../screens/search/components/SearchEmptyState', () => ({
   },
 }))
 
-jest.mock('../../screens/search/components/SearchCardDispatcher', () => ({
-  SearchCardDispatcher: () => null,
+jest.mock('../../components/cards/CardLink', () => ({
+  CardLink: () => null,
 }))
 
 const LIST_TEST_ID = 'search-autocomplete-row'

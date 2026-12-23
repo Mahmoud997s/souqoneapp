@@ -12,7 +12,8 @@ import { readFileSync, readdirSync } from 'fs'
 import { join } from 'path'
 import { render, cleanup } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { SEARCH_ENTITY_TYPES, SEARCH_TYPES, resolveSearchHitType, type SearchEntityType } from '../../screens/search/searchTypes'
+import { CardLink } from '../../components/cards/CardLink'
+import { SEARCH_ENTITY_TYPES, SEARCH_TYPES, resolveSearchHitType, type SearchEntityType } from '../../utils/search/searchTypes'
 import { isOwnListing } from '../../utils/isOwnListing'
 import { useAuthStore } from '../../store/authStore'
 
@@ -129,13 +130,7 @@ describe('backend search hits contract (F6)', () => {
     // The operator card leads with the person's name; every other card leads with the listing title.
     const headline = type === 'operators' ? guest.user?.displayName : guest.title
     expect(headline).toBeTruthy()
-    // Typed as the config's contract (SearchTypeConfig.renderCard), not the union of each card's element.
-    const element: React.ReactElement = SEARCH_TYPES[type].renderCard({
-      item: SEARCH_TYPES[type].mapHit(guest),
-      onPress: jest.fn(),
-      windowWidth: 390,
-    })
-    const view = await render(element, { wrapper })
+    const view = await render(<CardLink item={SEARCH_TYPES[type].mapHit(guest)} />, { wrapper })
     // A card reads itself out as one label, so its words are hidden from screen readers.
     expect(view.getAllByText(headline as string, { includeHiddenElements: true }).length).toBeGreaterThan(0)
   })

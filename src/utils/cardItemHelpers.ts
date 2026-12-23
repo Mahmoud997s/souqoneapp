@@ -16,6 +16,11 @@ export type CardItemLike =
       [key: string]: unknown
     }
 
+/** Names a card in a list that mixes sections, where two can share an id. */
+export function cardKey(item: UnifiedCardItem): string {
+  return `${item.contactEntityType}:${item.id}`
+}
+
 /**
  * Whether the price is negotiable, as the mapper set it on the card item.
  * The server row is not read: a missing flag stays unknown.

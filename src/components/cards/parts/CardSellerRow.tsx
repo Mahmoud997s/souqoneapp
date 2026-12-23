@@ -7,6 +7,7 @@ import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { CardAvatar } from '../../ui/CardAvatar'
 import { CardQuickChatButton } from '../../ui/CardQuickChatButton'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
+import { SELLER_ROW_HEIGHT } from '../largeCardLayout'
 import type { ListingCardModel } from '../model/cardModel'
 import { CardPlaceRow } from './CardPlaceRow'
 import { CardText } from './CardText'
@@ -16,6 +17,8 @@ interface CardSellerRowProps {
   item: UnifiedCardItem
   model: ListingCardModel
   place: string
+  /** Off, the row keeps the place and the buttons. */
+  showsSeller: boolean
   /** The viewer's own listing: nobody to chat with. */
   isOwn: boolean
 }
@@ -26,8 +29,8 @@ function share(message: string): void {
 }
 
 /** Who sells it and where, then share and chat. */
-export function CardSellerRow({ item, model, place, isOwn }: CardSellerRowProps) {
-  const name = item.sellerName?.trim()
+export function CardSellerRow({ item, model, place, showsSeller, isOwn }: CardSellerRowProps) {
+  const name = showsSeller ? item.sellerName?.trim() : undefined
   return (
     <View style={s.row} pointerEvents="box-none">
       <View style={s.seller} {...DRAWN_ONLY}>
@@ -63,6 +66,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    minHeight: SELLER_ROW_HEIGHT,
   },
   seller: {
     flex: 1,

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -12,8 +12,11 @@ import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { FilterGlassTokens } from '../../src/constants/filterGlassTokens'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization'
-import { SearchCardDispatcher } from '../../src/screens/search/components/SearchCardDispatcher'
-import { SkeletonCard } from '../../src/components/ui/SkeletonCard'
+import { CardLink } from '../../src/components/cards/CardLink'
+import { CardSkeletonList } from '../../src/components/cards/CardSkeletonList'
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout'
+import type { UnifiedCardItem } from '../../src/types/unified-card.types'
+import { cardKey } from '../../src/utils/cardItemHelpers'
 import { EmptyState } from '../../src/components/ui/EmptyState'
 import { useFavorites } from '../../src/hooks/useListings'
 import { usePullToRefresh } from '../../src/hooks/usePullToRefresh'
@@ -30,6 +33,10 @@ import { useAnimatedStyle, interpolate, Extrapolation } from 'react-native-reani
 
 export { FAVORITES_CATEGORY_FILTERS }
 export const CATEGORY_FILTERS = FAVORITES_CATEGORY_FILTERS
+
+function renderCard({ item }: { item: UnifiedCardItem }) {
+  return <CardLink item={item} />
+}
 
 export default function FavoritesScreen() {
   const insets = useSafeAreaInsets()
@@ -54,14 +61,6 @@ export default function FavoritesScreen() {
     [data, activeTab]
   )
 
-  const keyExtractor = useCallback((i: (typeof filteredData)[number]) => i.id, [])
-  const renderItem = useCallback(
-    ({ item }: { item: (typeof filteredData)[number] }) => (
-      <SearchCardDispatcher item={item} />
-    ),
-    []
-  )
-
   const hasData = Boolean(data && data.length > 0)
   const isInitialLoading = isLoading && !data
   const isInitialError = isError && !hasData
@@ -74,7 +73,7 @@ export default function FavoritesScreen() {
           reflect real card colors instead of just showing the flat page background. */}
       {isInitialLoading ? (
         <View style={[s.list, { paddingTop: contentTopOffset }]} testID="favorites-skeleton">
-          {[1, 2, 3].map(i => <SkeletonCard key={i} />)}
+          <CardSkeletonList />
         </View>
       ) : isInitialError && errorProps ? (
         <ScrollView
@@ -113,7 +112,7 @@ export default function FavoritesScreen() {
           onScroll={scrollHandler}
           scrollEventThrottle={16}
           data={filteredData}
-          keyExtractor={keyExtractor}
+          keyExtractor={cardKey}
           contentContainerStyle={[s.list, { paddingTop: contentTopOffset, paddingBottom: insets.bottom || 20 }]}
           refreshControl={
             <RefreshControl
@@ -167,7 +166,7 @@ export default function FavoritesScreen() {
               </TouchableOpacity>
             </View>
           }
-          renderItem={renderItem}
+          renderItem={renderCard}
         />
       )}
       <GlassNavBar
@@ -232,7 +231,7 @@ const s = StyleSheet.create({
     fontFamily: FilterGlassTokens.tab.activeFontFamily,
     color: FilterGlassTokens.tab.activeTextColor,
   },
-  list: { paddingHorizontal: Spacing.space4, gap: Spacing.space4 },
+  list: { paddingHorizontal: Spacing.space4, gap: LARGE_CARD_GAP },
   
   // Empty State
   emptyState: { alignItems: 'center', justifyContent: 'center', marginTop: 60, paddingHorizontal: 30 },

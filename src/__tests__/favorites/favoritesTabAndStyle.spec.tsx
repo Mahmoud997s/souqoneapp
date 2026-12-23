@@ -71,8 +71,8 @@ jest.mock('../../hooks/usePullToRefresh', () => ({
   usePullToRefresh: () => ({ refreshing: false, onRefresh: jest.fn() }),
 }))
 
-jest.mock('../../screens/search/components/SearchCardDispatcher', () => ({
-  SearchCardDispatcher: ({ item }: any) => {
+jest.mock('../../components/cards/CardLink', () => ({
+  CardLink: ({ item }: any) => {
     const React = require('react')
     const { Text } = require('react-native')
     return React.createElement(Text, { testID: `fav-card-${item.id}` }, item.title)
