@@ -136,6 +136,7 @@ describe('backend search hits contract (F6)', () => {
       windowWidth: 390,
     })
     const view = await render(element, { wrapper })
-    expect(view.getAllByText(headline as string).length).toBeGreaterThan(0)
+    // A card reads itself out as one label, so its words are hidden from screen readers.
+    expect(view.getAllByText(headline as string, { includeHiddenElements: true }).length).toBeGreaterThan(0)
   })
 })

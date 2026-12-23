@@ -1,4 +1,5 @@
 import React from 'react'
+import { Dimensions } from 'react-native'
 import * as fs from 'fs'
 import * as path from 'path'
 import { render, fireEvent } from '@testing-library/react-native'
@@ -97,7 +98,7 @@ describe('OperatorHorizontalList (D-225)', () => {
       { id: 'real-op-2', title: 'سائق شاحنة ثقيلة' },
     ].map(mapOperatorToCard)
 
-    const { getByTestId, getByText } = await renderWithClient(
+    const { getAllByTestId, getByTestId, getByText } = await renderWithClient(
       <OperatorHorizontalList
         title="أمهر المشغلين"
         data={realOperators}
@@ -112,6 +113,9 @@ describe('OperatorHorizontalList (D-225)', () => {
     expect(getByText('مشغل كرين محترف معتمد')).toBeTruthy()
     expect(getByTestId('operator-card-real-op-2')).toBeTruthy()
     expect(getByText('سائق شاحنة ثقيلة')).toBeTruthy()
+    for (const slide of getAllByTestId('operator-swiper-item-wrapper')) {
+      expect(slide).toHaveStyle({ width: Math.round(Dimensions.get('window').width * 0.85) })
+    }
   })
 
   it('contract check: verifies MOCK_OPERATORS was eradicated from app/equipment/index.tsx', () => {

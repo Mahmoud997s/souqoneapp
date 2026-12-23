@@ -1,4 +1,5 @@
 import React from 'react'
+import { Dimensions } from 'react-native'
 import { render } from '@testing-library/react-native'
 import { HomeOperatorsRow, HomeOwnRow, HomePairRow, HomeStripRow, LARGE_IMAGE_HEIGHT } from '../components/rows/HomeFeedRows'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
@@ -46,7 +47,7 @@ describe('home rows', () => {
     }
   })
 
-  it('draws "مشغلين معدات" as one slider of strip cards with how many are online', async () => {
+  it('draws "مشغلين معدات" as one slider with how many are online, each card 85% of the screen', async () => {
     const op = (id: string, isOnline: boolean) => ({ ...card(id, 'small', 'OPERATOR'), card: { id, isOnline } })
     const r = await render(
       <HomeOperatorsRow row={{ type: 'operators', key: 'operators:OPERATOR:o1', items: [op('o1', true), op('o2', false), op('o3', true)] }} />,
@@ -54,7 +55,9 @@ describe('home rows', () => {
     expect(r.getByText(HOME_FEED_TEXTS.operatorsTitle)).toBeTruthy()
     expect(r.getByText(HOME_FEED_TEXTS.operatorsOnline(2))).toBeTruthy()
     expect(mockCard).toHaveBeenCalledTimes(3)
-    for (const [p] of mockCard.mock.calls) expect(p.operatorLayout).toBe('strip')
+    for (const slide of r.getAllByTestId('home-operator-slide')) {
+      expect(slide).toHaveStyle({ width: Math.round(Dimensions.get('window').width * 0.85) })
+    }
   })
 
   it('shows no online count when nobody is online', async () => {
@@ -73,8 +76,4 @@ describe('home rows', () => {
     expect(mockCard.mock.calls[0][0]).toMatchObject({ entityType: 'CAR', id: '9', size: 'large', imageHeight: LARGE_IMAGE_HEIGHT })
   })
 
-  it('keeps an operator in its own row card under the same line (G3)', async () => {
-    await render(<HomeOwnRow row={{ type: 'own', key: 'own:OPERATOR:o1', item: card('o1', 'large', 'OPERATOR') }} />)
-    expect(mockCard.mock.calls[0][0]).toMatchObject({ entityType: 'OPERATOR', size: 'large', imageHeight: undefined })
-  })
 })

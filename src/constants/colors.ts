@@ -259,6 +259,10 @@ export const Colors = {
   cardSoftSurface:   '#F3F8FA', // behind the specs and the share button
   cardSoftDivider:   '#D7E6EB', // between two specs
   cardMintSurface:   '#E9F7FA', // the chat button and a card with no photo
+  cardTeal22:        'rgba(0, 127, 149, 0.22)', // where "online now" starts
+  cardTeal28:        'rgba(0, 127, 149, 0.28)', // the edge of WhatsApp and chat
+  cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of an operator's chips
+  cardMutedEdge:     '#D1D5DB', // the edge of "not available"
 } as const
 
 export const BrandColors = {

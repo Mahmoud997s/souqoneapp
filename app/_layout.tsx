@@ -13,7 +13,7 @@ import * as Notifications from 'expo-notifications'
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated'
 import { enableFreeze } from 'react-native-screens'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { SmartHomeCardDesignProvider } from '../src/features/home/components/SmartHomeCardDesignProvider'
+import { HomeFeedEventsPump } from '../src/features/home/events/HomeFeedEventsPump'
 import { queryClient } from '../src/api/queryClient'
 import { installOnlineManager } from '../src/api/onlineManagerSetup'
 import { useAuthStore } from '../src/store/authStore'
@@ -209,30 +209,29 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar barStyle="dark-content" />
       <QueryClientProvider client={queryClient}>
-        <SmartHomeCardDesignProvider>
-          <NavVisibilityProvider>
-            <BottomSheetModalProvider>
-              <GlobalSocketHandler />
-              <Stack
-                screenOptions={({ route }) => ({
-                  headerShown: false,
-                  ...listingSheetScreenOptions(route.params),
-                })}
-              >
-                <Stack.Screen
-                  name="(modals)"
-                  options={{
-                    presentation: 'transparentModal',
-                    animation: 'slide_from_bottom',
-                    gestureEnabled: true,
-                  }}
-                />
-              </Stack>
-              <GlobalToast />
-              <TermsAcceptanceModal />
-            </BottomSheetModalProvider>
-          </NavVisibilityProvider>
-        </SmartHomeCardDesignProvider>
+        <HomeFeedEventsPump />
+        <NavVisibilityProvider>
+          <BottomSheetModalProvider>
+            <GlobalSocketHandler />
+            <Stack
+              screenOptions={({ route }) => ({
+                headerShown: false,
+                ...listingSheetScreenOptions(route.params),
+              })}
+            >
+              <Stack.Screen
+                name="(modals)"
+                options={{
+                  presentation: 'transparentModal',
+                  animation: 'slide_from_bottom',
+                  gestureEnabled: true,
+                }}
+              />
+            </Stack>
+            <GlobalToast />
+            <TermsAcceptanceModal />
+          </BottomSheetModalProvider>
+        </NavVisibilityProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   )

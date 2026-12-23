@@ -130,13 +130,7 @@ function MyListingOwnerCardComponent({
       )
     case 'operator':
       return (
-        <OperatorCard
-          item={mapped}
-          onPress={() => onView(item)}
-          fullWidth={fullWidth}
-          compactBody={compactBody}
-          ownerActions={ownerActions}
-        />
+        <OperatorCard item={mapped} onPress={() => onView(item)} ownerActions={ownerActions} />
       )
     case 'job':
     default:

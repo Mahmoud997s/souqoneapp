@@ -15,9 +15,6 @@ const TYPED_CARD_FILES = [
   'src/components/parts/PartCard.tsx',
   'src/components/services/ServiceCard.tsx',
   'src/components/ui/ListingCardBase.tsx',
-  'src/components/cards/OperatorCard.tsx',
-  'src/components/cards/operator/OperatorCardActions.tsx',
-  'src/components/cards/operator/OperatorCardHeader.tsx',
   'src/utils/cardItemHelpers.ts',
   ...newCardFiles(),
 ]

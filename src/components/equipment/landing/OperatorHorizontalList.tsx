@@ -12,7 +12,8 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { OperatorCard } from '../../cards/OperatorCard'
-import { SkeletonCard } from '../../ui/SkeletonCard'
+import { OperatorCardSkeleton } from '../../cards/OperatorCardSkeleton'
+import { operatorSlideWidth } from '../../cards/operatorCardLayout'
 import { HorizontalScrollCard } from '../../ui/HorizontalScrollCard'
 import { EmptyState } from '../../ui/EmptyState'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
@@ -20,8 +21,6 @@ import { CardSystem } from '../../../constants/cardSystem'
 import { type GlassSupport } from '../../navigation/glassSupport'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { UnifiedCardItem } from '../../../types/unified-card.types'
-
-export const OPERATOR_SWIPER_WIDTH_RATIO = 0.65
 
 /** Operators come from useOperatorsInfinite, already mapped by mapOperatorToCard. */
 export type OperatorHorizontalListItem = UnifiedCardItem
@@ -58,7 +57,7 @@ export const OperatorHorizontalList = memo(function OperatorHorizontalList({
   glassSupport,
 }: Props) {
   const { width: windowWidth } = useWindowDimensions()
-  const cardWidth = Math.round(windowWidth * OPERATOR_SWIPER_WIDTH_RATIO)
+  const cardWidth = operatorSlideWidth(windowWidth)
   const errorProps = isError ? getListErrorProps(error, 'تعذر تحميل المشغلين') : null
 
   const renderLoadedItem = useCallback(
@@ -97,7 +96,9 @@ export const OperatorHorizontalList = memo(function OperatorHorizontalList({
             paddingEnd={Spacing.space5}
             keyExtractor={(item) => String(item)}
             renderItem={() => (
-              <SkeletonCard style={{ width: cardWidth }} />
+              <View style={{ width: cardWidth }}>
+                <OperatorCardSkeleton />
+              </View>
             )}
           />
         </View>
