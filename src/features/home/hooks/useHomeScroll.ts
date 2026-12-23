@@ -26,6 +26,12 @@ export function areFiltersPast(y: number, filtersEnd: number): boolean {
   return filtersEnd - HOME.filters.after - y < HOME.stickyBar.filtersAt
 }
 
+/** A part of the page that ends here still shows under the bar. */
+function isPartShown(y: number, partEnd: number): boolean {
+  'worklet'
+  return y < partEnd - HOME.stickyBar.height
+}
+
 /** The scroll that puts the first ad just under the bar. */
 export function firstAdOffset(filtersEnd: number): number {
   return filtersEnd - HOME.stickyBar.height - HOME.stickyBar.beforeFeed
@@ -52,6 +58,7 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
   const headerHeight = useSharedValue(0)
   const filtersEnd = useSharedValue(NO_ROW)
   const gapEnd = useSharedValue(NO_ROW)
+  const picksEnd = useSharedValue(NO_ROW)
   const askedAtGap = useSharedValue(NO_ROW)
   /** Keeps the page long enough for the first ad to stay under the bar, however few ads the section has. */
   const footerRoom = useSharedValue(0)
@@ -65,6 +72,7 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
 
   const filtersIndex = useMemo(() => rows.findIndex(({ type }) => type === 'filters'), [rows])
   const gapIndex = useMemo(() => rows.findIndex(({ type }) => type === 'gap'), [rows])
+  const picksIndex = useMemo(() => rows.findIndex((row) => row.type === 'strip' && row.strip === 'quickPicks'), [rows])
   // The list calls this each time it settles its rows, also while it scrolls, and they seldom move.
   const measured = useRef('')
   const measureRows = useCallback(() => {
@@ -76,19 +84,25 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
     }
     const filters = endOf(filtersIndex)
     const gap = endOf(gapIndex)
+    const picks = endOf(picksIndex)
     const room = Math.max(0, firstAdOffset(filters) + list.getWindowSize().height - endOf(rows.length - 1) - bottomSpace)
-    const places = `${filters} ${gap} ${room}`
+    const places = `${filters} ${gap} ${picks} ${room}`
     if (places === measured.current) return
     measured.current = places
     filtersEnd.value = filters
     gapEnd.value = gap
+    picksEnd.value = picks
     footerRoom.value = room
-  }, [listRef, rows.length, filtersIndex, gapIndex, bottomSpace, filtersEnd, gapEnd, footerRoom])
+  }, [listRef, rows.length, filtersIndex, gapIndex, picksIndex, bottomSpace, filtersEnd, gapEnd, picksEnd, footerRoom])
 
   const filtersShown = useDerivedValue(
     () => filtersEnd.value !== NO_ROW && areFiltersPast(scrollY.value, headerHeight.value + filtersEnd.value),
   )
   const categoriesShown = useDerivedValue(() => !filtersShown.value && scrollY.value > HOME.stickyBar.categoriesFrom)
+
+  const picksShown = useDerivedValue(
+    () => picksEnd.value !== NO_ROW && isPartShown(scrollY.value, headerHeight.value + picksEnd.value),
+  )
 
   const onScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -141,6 +155,7 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
     footerRoom,
     filtersShown,
     categoriesShown,
+    picksShown,
     onScroll,
     onHeaderLayout,
     measureRows,

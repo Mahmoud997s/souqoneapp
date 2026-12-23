@@ -58,6 +58,7 @@ export const Colors = {
   transparent:  'transparent',
 
   // Named soft tokens (pre-computed alpha variants so render paths never call withAlpha per item)
+  primaryClear:  'rgba(0, 156, 181, 0)',
   primarySoft12: 'rgba(0, 156, 181, 0.12)',
   primarySoft14: 'rgba(0, 156, 181, 0.14)',
   primarySoft15: 'rgba(0, 156, 181, 0.15)',
@@ -97,6 +98,7 @@ export const Colors = {
   whiteAlpha22:  'rgba(255, 255, 255, 0.22)',
   whiteAlpha25:  'rgba(255, 255, 255, 0.25)',
   whiteAlpha30:  'rgba(255, 255, 255, 0.30)',
+  whiteAlpha35:  'rgba(255, 255, 255, 0.35)',
   whiteAlpha50:  'rgba(255,255,255,0.5)',
   whiteAlpha60:  'rgba(255, 255, 255, 0.60)',
   whiteAlpha70:  'rgba(255,255,255,0.7)',
@@ -257,7 +259,7 @@ export const Colors = {
   cardTeal22:        'rgba(0, 127, 149, 0.22)', // where "online now" starts
   cardTeal28:        'rgba(0, 127, 149, 0.28)', // the edge of WhatsApp and chat
   cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of an operator's chips
-  cardFeaturedEdgeEnd: '#C6EDF6', // where a quick pick's edge ends
+  cardFeaturedEdgeEnd: '#C6EDF6', // the light that goes round a quick pick's edge
   cardMutedEdge:     '#D1D5DB', // the edge of "not available"
 
   // The bottom bar (his drawing, Dec 22)
