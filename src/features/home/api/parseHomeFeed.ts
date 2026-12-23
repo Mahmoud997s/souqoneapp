@@ -55,9 +55,15 @@ function readCardItem(raw: unknown): HomeFeedCardItem | null {
   return { ...listing, kind: 'card' }
 }
 
+/** The server leaves the viewer's own ads out. The phone's copy from before it did, and an older server, still hold them. */
+function isViewersOwn(raw: unknown): boolean {
+  return isFields(raw) && isFields(raw.card) && raw.card.isOwn === true
+}
+
 /** One unreadable card is left out alone, named by its type and id; the rest of the page shows. */
 function readEach<T>(raw: readonly unknown[], readOne: (one: unknown) => T | null): T[] {
   return raw.flatMap((one) => {
+    if (isViewersOwn(one)) return []
     const readable = readOne(one)
     if (readable) return [readable]
     const { entityType, id } = isFields(one) ? one : {}
