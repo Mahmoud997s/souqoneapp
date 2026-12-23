@@ -18,6 +18,7 @@ export function CardFacts({ size, model, timeLabel }: CardFactsProps) {
     case 'large':
       return <LargeCardFacts model={model} timeLabel={timeLabel} />
     case 'row':
+    case 'featured':
       return <RowCardFacts model={model} />
     case 'small':
       return <SmallCardFacts model={model} />

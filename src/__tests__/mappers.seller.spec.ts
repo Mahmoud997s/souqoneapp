@@ -6,7 +6,6 @@ import {
   mapServiceToCard,
   mapOperatorToCard,
 } from '../utils/mappers'
-import { getCardSellerVerified } from '../utils/cardItemHelpers'
 import type { UnifiedCardItem } from '../types/unified-card.types'
 
 type Mapper = (item: never) => UnifiedCardItem
@@ -74,15 +73,9 @@ describe('card seller fields come from one place', () => {
       expect(run(fn, { id: 'x', images: [], isVerified: true }).isVerified).toBe(true)
     })
 
-    it('agrees with what the card reads (getCardSellerVerified)', () => {
-      for (const verified of [true, false]) {
-        const out = run(fn, { id: 'x', images: [], [key]: owner({ isVerified: verified }) })
-        expect(getCardSellerVerified(out)).toBe(verified)
-      }
-    })
   })
 
-  it('keeps the flat fields at the top level so the card memo comparator sees them', () => {
+  it('keeps the flat fields at the top level so the card reads them', () => {
     const out = run(mapListingToCard, { id: 'x', images: [], seller: owner() })
     expect('seller' in out).toBe(false)
     expect('user' in out).toBe(false)

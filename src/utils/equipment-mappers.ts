@@ -1,7 +1,7 @@
 import { EquipmentType, OperatorType } from '../types/equipment.types'
 import { EQUIPMENT_CARD_CONDITION_LABELS } from '../constants/equipment'
 import contract from '../constants/options/options-contract.json'
-import { labelOrValue } from './cardSpecs'
+import { labelOrValue } from './labelOrValue'
 
 export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: string }> = {
   EXCAVATOR: { label: 'حفار', icon: 'excavator' },

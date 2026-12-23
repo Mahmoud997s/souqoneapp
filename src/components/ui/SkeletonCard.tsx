@@ -87,7 +87,6 @@ const s = StyleSheet.create({
   image: {
     width: '100%',
   },
-  // Same sizes as ListingCardBase's body, so the swap from skeleton to card does not jump.
   body: {
     paddingHorizontal: 12,
     paddingTop: 10,

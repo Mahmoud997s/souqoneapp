@@ -59,6 +59,73 @@ export const HOME = {
     labelTop: 7,
   },
 
+  /** A titled part of the page. */
+  block: {
+    title: 18,
+    titleLine: 28,
+    titleIcon: 20,
+    titleAfter: 10,
+    seeAll: 12.5,
+    seeAllLine: 20,
+    seeAllIcon: 14,
+  },
+
+  quickPicks: { gap: 14, after: 26, glow: { top: 6, bottom: 26 } },
+  nearby: { gap: 12, after: 22 },
+  operators: { gap: 10, after: 22, shadow: { top: 2, bottom: 14 }, online: 10.5, onlineLine: 16, onlineDot: 6 },
+
+  brands: {
+    box: 62,
+    radius: 18,
+    gap: 20,
+    labelGap: 8,
+    label: 12,
+    labelLine: 18,
+    titleAfter: 12,
+    after: 26,
+  },
+
+  ownListing: {
+    radius: 14,
+    padding: 12,
+    icon: 36,
+    title: 12.5,
+    titleLine: 19,
+    text: 11,
+    textLine: 17,
+    after: 20,
+  },
+
+  feed: {
+    /** From the title to the filters. Their own row adds the rest. */
+    titleAfter: 8,
+    rowGap: 14,
+    pairGap: 10,
+  },
+
+  /** The offline bar over the page. */
+  offline: { height: 44, radius: 14, icon: 28, text: 12.5, textLine: 19, after: 10 },
+
+  /** Loading, an error, nothing to show and the end of the feed. */
+  state: {
+    width: 288,
+    art: 208,
+    smallArt: 88,
+    title: 18,
+    titleLine: 28,
+    text: 13,
+    textLine: 22,
+    button: 48,
+    panelRadius: 20,
+    panelPadding: 32,
+    /** Tall enough to stand in the middle of the screen under the filters. */
+    emptyHeight: 579,
+    loadingMore: 76,
+  },
+
+  /** The turning circle over the page while it is pulled down. */
+  pull: { circle: 36, icon: 20, turn: 4 },
+
   filters: {
     paddingX: 16,
     paddingY: 6,

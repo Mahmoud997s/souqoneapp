@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ViewStyle,
   TextStyle,
-  Linking,
   Platform,
   StyleProp,
 } from 'react-native';
@@ -13,8 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
-import { SUPPORT_MAILTO } from '../../constants/support';
-import { toastService } from '../../store/toastStore';
+import { openSupportMail } from '../../utils/openSupportMail';
 import { NoShadow, Shadows, createShadow } from '../../constants/shadows';
 
 export interface SupportHelpButtonProps {
@@ -28,22 +26,12 @@ export interface SupportHelpButtonProps {
 
 export function SupportHelpButton({
   title = 'تحتاج للمساعدة؟ تواصل مع الدعم الفني',
-  onPress,
+  onPress = openSupportMail,
   style,
   textStyle,
   iconName = 'headset-outline',
   variant = 'outline',
 }: SupportHelpButtonProps) {
-  const handlePress = () => {
-    if (onPress) {
-      onPress();
-    } else {
-      Linking.openURL(SUPPORT_MAILTO).catch(() => {
-        toastService.show({ kind: 'error', title: 'تعذر فتح تطبيق البريد' });
-      });
-    }
-  };
-
   const isSubtle = variant === 'subtle';
   const isOutline = !isSubtle;
   const iconColor = Colors.primary;
@@ -57,7 +45,7 @@ export function SupportHelpButton({
         style,
       ]}
       activeOpacity={0.85}
-      onPress={handlePress}
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={title}
     >

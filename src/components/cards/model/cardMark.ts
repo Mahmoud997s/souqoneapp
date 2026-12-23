@@ -22,10 +22,11 @@ export type CardMarks = Partial<Record<CardMarkKind, string>>
 export const RENTAL = 'RENTAL'
 export const SALE = 'SALE'
 const WANTED = 'WANTED'
+export const WANTED_MARK = 'مطلوب'
 
 /** What the owner does with the listing: looks for one, or rents one out. A plain sale has no mark. */
 export function dealMarks(dealType: string | undefined): CardMarks {
-  if (dealType === WANTED) return { WANTED: 'مطلوب' }
+  if (dealType === WANTED) return { WANTED: WANTED_MARK }
   if (dealType === RENTAL) return { RENTAL: 'إيجار' }
   return {}
 }

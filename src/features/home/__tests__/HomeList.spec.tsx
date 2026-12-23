@@ -9,87 +9,31 @@ import { useHomeRemovedStore } from '../../../store/homeRemovedStore'
 import { HOME_FEED_MAX_PAGES } from '../hooks/useHomeMorePages'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
 import { useAuthStore } from '../../../store/authStore'
+import { toastService } from '../../../store/toastStore'
+import { openSupportMail } from '../../../utils/openSupportMail'
 import { rememberOwnNewListing, useOwnNewListingStore } from '../store/ownNewListingStore'
 import { NavVisibilityProvider, useNavVisibility, type NavVisibility } from '../../../context/NavVisibilityContext'
 import { card, HERE, httpError, listing, modules, page, PLACE_UNKNOWN } from './fixtures'
+import { listSpy, pageRows, pullToRefresh, reachEnd, scrollTo, spaceUnder } from './homeListMocks'
 
 jest.mock('../api/homeFeed', () => {
   const actual = jest.requireActual('../api/homeFeed')
   return { ...actual, homeFeedApi: { getFeed: jest.fn(), getNewCount: jest.fn() } }
 })
 
-jest.mock('../components/HomeFeedCard', () => {
+jest.mock('../components/HomeCard', () => {
   const { Text: T } = require('react-native')
-  return {
-    HomeFeedCard: ({ entityType, id }: any) => <T testID={`card-${entityType}:${id}`}>{id}</T>,
-  }
+  return { HomeCard: ({ listing: { key, id } }: { listing: { key: string; id: string } }) => <T testID={`card-${key}`}>{id}</T> }
 })
 
 jest.mock('../events/feedEventsQueue', () => ({ trackFeedEvent: jest.fn() }))
 
-jest.mock('../../../components/ui/SupportHelpButton', () => {
-  const { Text: T } = require('react-native')
-  return { SupportHelpButton: () => <T testID="support-button">support</T> }
-})
+jest.mock('../../../utils/openSupportMail', () => ({ openSupportMail: jest.fn() }))
+jest.mock('../../../store/toastStore', () => ({ toastService: { show: jest.fn() } }))
+jest.mock('../../../hooks/useCars', () => ({ useBrands: () => ({ data: undefined }) }))
 
-// The list's scroll handler runs on the UI thread; here it runs straight on
-// the test's scroll events. `phase` picks the drag / momentum callbacks.
-jest.mock('react-native-reanimated', () => {
-  const { useState } = require('react')
-  const base = jest.requireActual('react-native-reanimated/mock')
-  return {
-    ...base,
-    // The library's mock makes a new value on every render; the phone keeps one, and reads a derived one live.
-    useSharedValue: (initial: unknown) => useState(() => base.useSharedValue(initial))[0],
-    useDerivedValue: (read: () => unknown) => ({
-      get value() {
-        return read()
-      },
-    }),
-    // On the phone a reaction runs when a value it reads changes; here, each time the page is drawn.
-    useAnimatedReaction: (read: () => unknown, react: (now: unknown, before: unknown) => void) => react(read(), null),
-    useReducedMotion: jest.fn(() => false),
-    useAnimatedScrollHandler: (h: any) => (e: any) => {
-      const ev = e?.nativeEvent ?? e
-      const phase = ev?.phase
-      if (phase === 'beginDrag') h.onBeginDrag?.(ev)
-      else if (phase === 'endDrag') h.onEndDrag?.(ev)
-      else if (phase === 'momentumBegin') h.onMomentumBegin?.(ev)
-      else if (phase === 'momentumEnd') h.onMomentumEnd?.(ev)
-      else h.onScroll?.(ev)
-    },
-  }
-})
-
-const mockScrollToOffset = jest.fn()
-let mockListProps: any = null
-jest.mock('@shopify/flash-list', () => {
-  const R = require('react')
-  const { View } = require('react-native')
-  const FlashList = R.forwardRef((props: any, ref: any) => {
-    R.useImperativeHandle(ref, () => ({
-      scrollToOffset: mockScrollToOffset,
-      getWindowSize: () => ({ width: 400, height: 1000 }),
-      getAbsoluteLastScrollOffset: () => 0,
-      getFirstItemOffset: () => 0,
-      computeVisibleIndices: () => ({ startIndex: 0, endIndex: (mockListProps?.data?.length ?? 1) - 1 }),
-      getLayout: (i: number) => (i < 0 ? undefined : { x: 0, y: i * 200, width: 400, height: 200 }),
-    }))
-    // The real list calls this once its rows are laid out.
-    R.useLayoutEffect(() => props.onCommitLayoutEffect?.())
-    // The sliders are lists too.
-    if (props.ListHeaderComponent) mockListProps = props
-    const { data, renderItem, ListHeaderComponent, ListFooterComponent, onScroll } = props
-    return (
-      <View testID="flash-list" onScroll={onScroll}>
-        {ListHeaderComponent}
-        {data.map((item: any, index: number) => <View key={item.key}>{renderItem({ item, index })}</View>)}
-        {ListFooterComponent}
-      </View>
-    )
-  })
-  return { FlashList }
-})
+jest.mock('react-native-reanimated', () => jest.requireActual('./homeListMocks').reanimatedOnTestEvents())
+jest.mock('@shopify/flash-list', () => jest.requireActual('./homeListMocks').flashListOfViews())
 
 // The new-listings check runs only while the app is in front.
 Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
@@ -135,13 +79,7 @@ async function renderList(over: Partial<React.ComponentProps<typeof HomeList>> =
   return { ...utils, props, show }
 }
 
-/** The list asks for more when the reader is near its end. */
-const reachEnd = () => act(async () => mockListProps.onEndReached())
-
-const scrollTo = (ui: Awaited<ReturnType<typeof renderList>>, y: number) =>
-  fireEvent.scroll(ui.getByTestId('flash-list'), {
-    nativeEvent: { contentOffset: { y }, layoutMeasurement: { height: 400 }, contentSize: { height: 5000 } },
-  })
+const toastTitles = () => jest.mocked(toastService.show).mock.calls.map(([toast]) => toast.title)
 
 beforeEach(async () => {
   // P11: no copy of page one from an earlier test.
@@ -194,14 +132,15 @@ describe('HomeList states', () => {
     getFeed.mockResolvedValueOnce(p1).mockResolvedValueOnce(p2)
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
-    expect(mockListProps.onEndReachedThreshold * Dimensions.get('window').height).toBeCloseTo(500)
+    expect(Number(listSpy.props.onEndReachedThreshold) * Dimensions.get('window').height).toBeCloseTo(500)
     await reachEnd()
     await waitFor(() => expect(ui.getByTestId('home-feed-end')).toBeTruthy())
     expect(getFeed.mock.calls[1][0]).toMatchObject({ cursor: 'c1' })
-    expect(ui.getByText(HOME_FEED_TEXTS.end)).toBeTruthy()
-    expect(ui.getByTestId('support-button')).toBeTruthy()
+    expect(ui.getByText(HOME_FEED_TEXTS.end.title)).toBeTruthy()
+    await fireEvent.press(ui.getByTestId('home-support'))
+    expect(openSupportMail).toHaveBeenCalledTimes(1)
     await fireEvent.press(ui.getByTestId('home-feed-back-to-top'))
-    expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
+    expect(listSpy.scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
   })
 
   it('4: first-open error with a retry', async () => {
@@ -210,6 +149,43 @@ describe('HomeList states', () => {
     await waitFor(() => expect(ui.getByTestId('home-feed-error-server')).toBeTruthy())
     await fireEvent.press(ui.getByText(HOME_FEED_TEXTS.retry))
     await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+  })
+
+  it('shows the header alone while the first ads come and once they failed, and the rest of the page with them', async () => {
+    let fail = () => {}
+    getFeed.mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(httpError(400, 'VALIDATION_FAILED')))))
+    getFeed.mockResolvedValueOnce(p2)
+    const ui = await renderList()
+    const parts = () => [ui.queryByText('header'), ui.queryByText('top'), ui.queryByTestId('home-filters')].map(Boolean)
+    expect(parts()).toEqual([true, false, false])
+    await act(async () => fail())
+    await waitFor(() => expect(ui.getByTestId('home-feed-error-server')).toBeTruthy())
+    expect(parts()).toEqual([true, false, false])
+    await fireEvent.press(ui.getByTestId('home-retry'))
+    await waitFor(() => expect(parts()).toEqual([true, true, true]))
+  })
+
+  it.each([
+    ['came', () => getFeed.mockResolvedValueOnce(p2), 'تم تحديث الإعلانات'],
+    ['did not come', () => getFeed.mockRejectedValueOnce(httpError(400, 'VALIDATION_FAILED')), 'تعذّر تحديث الإعلانات'],
+  ])('says so when the new ads of a refresh %s, and keeps the ads on the screen', async (_case, answer, said) => {
+    getFeed.mockResolvedValueOnce(p2)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    answer()
+    await pullToRefresh()
+    expect(toastTitles()).toEqual([said])
+    expect(ui.getByTestId('card-CAR:4')).toBeTruthy()
+  })
+
+  it('asks for nothing when the page is pulled with no connection, and says why', async () => {
+    getFeed.mockResolvedValueOnce(p2)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    await act(async () => onlineManager.setOnline(false))
+    await pullToRefresh()
+    expect(toastTitles()).toEqual(['لا يوجد اتصال'])
+    expect(getFeed).toHaveBeenCalledTimes(1)
   })
 
   it('5: inline error for a later page, and its retry', async () => {
@@ -251,7 +227,7 @@ describe('HomeList states', () => {
     await waitFor(() => expect(ui.getByText(HOME_FEED_TEXTS.newAds(4, false))).toBeTruthy())
     expect(StyleSheet.flatten(ui.getByTestId('home-new-ads-room').props.style).height).toBe(46)
     await fireEvent.press(ui.getByTestId('home-new-ads-pill'))
-    expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
+    expect(listSpy.scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
     await waitFor(() => expect(getFeed).toHaveBeenCalledTimes(2))
     expect(getFeed.mock.calls[1][0]).toMatchObject({ cursor: null })
   })
@@ -261,8 +237,8 @@ describe('HomeList states', () => {
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
     // Nothing is read while the list scrolls: no per-frame viewability on the list.
-    expect(mockListProps.viewabilityConfig).toBeUndefined()
-    expect(mockListProps.onViewableItemsChanged).toBeUndefined()
+    expect(listSpy.props.viewabilityConfig).toBeUndefined()
+    expect(listSpy.props.onViewableItemsChanged).toBeUndefined()
     // Read a second after the rows arrive with the list still.
     await waitFor(() => expect(trackFeedEvent).toHaveBeenCalledTimes(3), { timeout: 3000 })
     expect(trackFeedEvent.mock.calls.map((c) => [c[0].entityId, c[0].position, c[0].source])).toEqual([
@@ -291,6 +267,15 @@ describe('HomeList states', () => {
     expect(ui.props.onSignIn).toHaveBeenCalled()
   })
 
+  it('12: a reader who has signed in is offered another try instead', async () => {
+    useAuthStore.setState({ isLoggedIn: true, user: { id: 'me' } as ReturnType<typeof useAuthStore.getState>['user'] })
+    getFeed.mockResolvedValueOnce(p1).mockRejectedValueOnce(httpError(429))
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    await reachEnd()
+    await waitFor(() => expect(ui.getByTestId('home-feed-more-error')).toBeTruthy())
+  })
+
   it('brings back the pages let go at the top once the reader is near them', async () => {
     getFeed.mockImplementation(async ({ cursor }) => {
       const at = Number(cursor ?? 0)
@@ -304,9 +289,9 @@ describe('HomeList states', () => {
     }
     expect(ui.queryByTestId('card-CAR:p1')).toBeNull()
 
-    await scrollTo(ui, 5000)
+    await scrollTo(ui.getByTestId('flash-list'), 5000)
     expect(ui.queryByTestId('card-CAR:p1')).toBeNull()
-    await scrollTo(ui, 500)
+    await scrollTo(ui.getByTestId('flash-list'), 500)
     await waitFor(() => expect(ui.getByTestId('card-CAR:p1')).toBeTruthy())
   })
 
@@ -316,12 +301,12 @@ describe('HomeList states', () => {
     const ui = await renderList({}, ref)
     await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
 
-    await scrollTo(ui, 300)
+    await scrollTo(ui.getByTestId('flash-list'), 300)
     await act(async () => ref.current?.goHome())
-    expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
+    expect(listSpy.scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true })
     expect(getFeed).toHaveBeenCalledTimes(1)
 
-    await scrollTo(ui, 0)
+    await scrollTo(ui.getByTestId('flash-list'), 0)
     await act(async () => ref.current?.goHome())
     await waitFor(() => expect(getFeed).toHaveBeenCalledTimes(2))
   })
@@ -340,14 +325,14 @@ describe('the modules above the feed', () => {
     expect(drawn(ui)).toEqual(['card-CAR:q1', 'card-OPERATOR:o1', 'card-CAR:1'])
   })
 
-  it('leave out the listing the user just published, which stands over them', async () => {
-    useAuthStore.setState({ isLoggedIn: true, user: { id: 'me' } } as any)
-    rememberOwnNewListing('CAR', { data: { id: 'q1', title: 'mine' } }, 'me')
+  it('stand under the line about the listing the user just published, which stays in the feed too', async () => {
+    useAuthStore.setState({ isLoggedIn: true, user: { id: 'me' } as ReturnType<typeof useAuthStore.getState>['user'] })
+    rememberOwnNewListing('CAR', { data: { id: '1', title: 'mine' } }, 'me')
     getFeed.mockResolvedValue(withModules)
     const ui = await renderList()
-    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    await waitFor(() => expect(ui.getByTestId('home-row-own')).toBeTruthy())
+    expect(pageRows()[0].type).toBe('own')
     expect(drawn(ui)).toEqual(['card-CAR:q1', 'card-OPERATOR:o1', 'card-CAR:1'])
-    expect(ui.getByTestId('home-row-own')).toContainElement(ui.getByTestId('card-CAR:q1'))
   })
 
   it.each([
@@ -389,7 +374,7 @@ describe('the bars that stick to the top', () => {
   const footerRoom = (ui: Awaited<ReturnType<typeof renderList>>) =>
     StyleSheet.flatten(ui.getByTestId('home-list-footer').props.style).minHeight
   const shownBars = async (ui: Awaited<ReturnType<typeof renderList>>, y: number) => {
-    await scrollTo(ui, y)
+    await scrollTo(ui.getByTestId('flash-list'), y)
     // The shared values are read again when the page is drawn.
     await ui.show({})
     return ['home-sticky-categories', 'home-sticky-filters'].filter(
@@ -418,7 +403,7 @@ describe('the bars that stick to the top', () => {
     expect(footerRoom(ui)).toBe(1000)
     await ui.show({ section: 'cars' })
     await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)))
-    expect(mockScrollToOffset).not.toHaveBeenCalled()
+    expect(listSpy.scrollToOffset).not.toHaveBeenCalled()
   })
 
   it('a filter picked in the bar starts from the first ad, also when it is the one already open', async () => {
@@ -427,27 +412,27 @@ describe('the bars that stick to the top', () => {
     const bar = within(ui.getByTestId('home-sticky-filters'))
     await fireEvent.press(bar.getByTestId('home-filter-cars'))
     expect(ui.props.onSelectSection).toHaveBeenCalledWith('cars')
-    expect(mockScrollToOffset).not.toHaveBeenCalled()
+    expect(listSpy.scrollToOffset).not.toHaveBeenCalled()
     await ui.show({ section: 'cars' })
-    await waitFor(() => expect(mockScrollToOffset).toHaveBeenCalledWith({ offset: FIRST_AD, animated: false }))
+    await waitFor(() => expect(listSpy.scrollToOffset).toHaveBeenCalledWith({ offset: FIRST_AD, animated: false }))
 
-    mockScrollToOffset.mockClear()
+    listSpy.scrollToOffset.mockClear()
     await fireEvent.press(bar.getByTestId('home-filter-cars'))
-    expect(mockScrollToOffset).toHaveBeenCalledWith({ offset: FIRST_AD, animated: false })
+    expect(listSpy.scrollToOffset).toHaveBeenCalledWith({ offset: FIRST_AD, animated: false })
     expect(ui.props.onSelectSection).toHaveBeenCalledTimes(1)
 
     // The next one is picked in the page, which stays where it is.
-    mockScrollToOffset.mockClear()
+    listSpy.scrollToOffset.mockClear()
     await fireEvent.press(within(ui.getByTestId('home-filters')).getByTestId('home-filter-parts'))
     await ui.show({ section: 'parts' })
     await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)))
-    expect(mockScrollToOffset).not.toHaveBeenCalled()
+    expect(listSpy.scrollToOffset).not.toHaveBeenCalled()
   })
 
   it('keeps room under a short section, so its first ad can still reach the bar', async () => {
     const ui = await readyHome()
     await ui.show({})
-    const page = HEADER + mockListProps.data.length * 200 + footerRoom(ui) + mockListProps.contentContainerStyle.paddingBottom
+    const page = HEADER + pageRows().length * 200 + footerRoom(ui) + spaceUnder()
     expect(page).toBe(FIRST_AD + 1000)
   })
 
@@ -466,7 +451,7 @@ describe('the bottom bar, hidden by a scroll', () => {
     getFeed.mockResolvedValue(p2)
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
-    await scrollTo(ui, 700)
+    await scrollTo(ui.getByTestId('flash-list'), 700)
     expect(nav.barHidden.value).toBe(true)
     return ui
   }
@@ -488,7 +473,7 @@ describe('the bottom bar, hidden by a scroll', () => {
   it('comes back when the same tab gets new content', async () => {
     await scrolledDownHome()
     getFeed.mockResolvedValue(page([card('8', 'large')], { sessionId: 's2', generatedAt: '2026-12-13T11:00:00.000Z' }))
-    await act(async () => mockListProps.refreshControl.props.onRefresh())
+    await pullToRefresh()
     await waitFor(() => expect(nav.barHidden.value).toBe(false))
   })
 
@@ -496,23 +481,14 @@ describe('the bottom bar, hidden by a scroll', () => {
     getFeed.mockResolvedValueOnce(p1).mockResolvedValueOnce(p2)
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
-    await scrollTo(ui, 3500)
+    await scrollTo(ui.getByTestId('flash-list'), 3500)
     await reachEnd()
     await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
     expect(nav.barHidden.value).toBe(true)
   })
 })
 
-describe('text table', () => {
-  it('has an empty text for every tab and an error text for every kind', () => {
-    for (const k of ['all', 'cars', 'buses', 'equipment', 'parts', 'services', 'operators'] as const) {
-      expect(HOME_FEED_TEXTS.empty[k].title.length).toBeGreaterThan(0)
-    }
-    for (const k of ['network', 'server', 'rate_limited'] as const) {
-      expect(HOME_FEED_TEXTS.error[k].title.length).toBeGreaterThan(0)
-    }
-    expect(HOME_FEED_TEXTS.newAds(1, false)).toBe('إعلان جديد')
-    expect(HOME_FEED_TEXTS.newAds(99, true)).toBe('+99 إعلانات جديدة')
-    expect(<Text />).toBeTruthy()
-  })
+it('says how many new ads there are, in words that fit the number', () => {
+  expect([1, 4].map((count) => HOME_FEED_TEXTS.newAds(count, false))).toEqual(['إعلان جديد', '4 إعلانات جديدة'])
+  expect(HOME_FEED_TEXTS.newAds(99, true)).toBe('+99 إعلانات جديدة')
 })

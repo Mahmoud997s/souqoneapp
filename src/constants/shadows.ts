@@ -94,8 +94,6 @@ export const ShadowSpecs = {
   glassBar: { color: Colors.primaryDark, offsetY: 6, opacity: 0.08, radius: 14, elevation: 6 },
   /** Listing cards. */
   listingCard: { color: Colors.primaryDark, offsetY: 4, opacity: 0.05, radius: 10, elevation: 3 },
-  /** Badges on listing cards. */
-  cardBadge: { color: Colors.primaryDark, offsetY: 1, opacity: 0.1, radius: 2, elevation: 2, tintAndroid: true },
   /** Modal sheet card. */
   sheetCard: { color: Colors.shadowBlack, offsetY: 10, opacity: 0.2, radius: 20, elevation: 10 },
 } as const satisfies Record<string, ShadowSpec>
@@ -120,6 +118,5 @@ export const Shadows = {
   topBarButton: createShadow(ShadowSpecs.topBarButton),
   glassBar: createShadow(ShadowSpecs.glassBar),
   listingCard: createShadow(ShadowSpecs.listingCard),
-  cardBadge: createShadow(ShadowSpecs.cardBadge),
   sheetCard: createShadow(ShadowSpecs.sheetCard),
 } as const satisfies Record<keyof typeof ShadowSpecs, ViewStyle>

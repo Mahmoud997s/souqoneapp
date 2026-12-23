@@ -6,21 +6,24 @@ import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
 import { getCardImages } from '../../utils/cardItemHelpers'
 import { formatDate } from '../../utils/format'
 import { isOwnListing } from '../../utils/isOwnListing'
-import { getListingLocationText, nearestPlaceName } from '../../utils/listingLocation'
+import { getListingLocationText } from '../../utils/listingLocation'
+import { usePressShrink } from '../ui/motion/usePressShrink'
+import { featuredCardLayout } from './featuredCardLayout'
 import { largeCardLayout } from './largeCardLayout'
+import { WANTED_MARK } from './model/cardMark'
 import { getCardModel } from './model/cardModel'
 import { endedStatusLabel } from './model/cardStatus'
 import { CardFacts } from './parts/CardFacts'
 import { CardFavoriteButton } from './parts/CardFavoriteButton'
+import { CardFrame } from './parts/CardFrame'
+import { CardLastRow } from './parts/CardLastRow'
 import { CardMark } from './parts/CardMark'
 import { CardPhoto } from './parts/CardPhoto'
-import { CardPlaceRow } from './parts/CardPlaceRow'
-import { CardSellerRow } from './parts/CardSellerRow'
 import { CardStatusOverlay } from './parts/CardStatusOverlay'
 import { DRAWN_ONLY } from './parts/drawnOnly'
-import { OwnerCardFooter, OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
+import { OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
 import { OwnerStatusMark } from './parts/OwnerStatusMark'
-import { SmallCardPlace } from './parts/SmallCardPlace'
+import { QuickPickMark } from './parts/QuickPickMark'
 import { rowCardLayout } from './rowCardLayout'
 import { smallCardLayout } from './smallCardLayout'
 
@@ -38,23 +41,26 @@ interface LargeCardProps extends ListingCardBasics {
   owner?: CardOwner
 }
 
-/** In a row that swipes. Only my listings draws one. */
+/** In a row that swipes. */
 interface RowCardProps extends ListingCardBasics {
   size: 'row'
   seller?: undefined
-  owner: CardOwner
+  owner?: CardOwner
 }
 
-/** One of two beside each other. It has no room for the seller. */
-interface SmallCardProps extends ListingCardBasics {
-  size: 'small'
+/** A quick pick, in a row that swipes; or one of two beside each other. Neither has room for the seller. */
+interface OtherCardProps extends ListingCardBasics {
+  size: 'featured' | 'small'
   seller?: undefined
   owner?: undefined
 }
 
-export type ListingCardProps = LargeCardProps | RowCardProps | SmallCardProps
+export type ListingCardProps = LargeCardProps | RowCardProps | OtherCardProps
 
-const LAYOUTS = { large: largeCardLayout, row: rowCardLayout, small: smallCardLayout } as const
+const LAYOUTS = { large: largeCardLayout, row: rowCardLayout, featured: featuredCardLayout, small: smallCardLayout } as const
+const HEARTS = { large: 'photo', row: 'rowPhoto', featured: 'featuredPhoto', small: 'smallPhoto' } as const
+/** The wider the card, the less of itself it gives up under the finger. */
+const PRESSED_SCALE = { large: 0.995, row: 0.99, featured: 0.99, small: 0.99 } as const
 
 /**
  * The listing card of every section (his drawing, Dec 22). The sections differ in what
@@ -76,11 +82,14 @@ export const ListingCard = React.memo(function ListingCard({
   const images = getCardImages(item)
   const place = getListingLocationText(item)
   const endedLabel = owner ? null : endedStatusLabel(item.status)
-  const owned = size !== 'small' && owner ? { owner, size, ...owner.state } : null
+  const owned = (size === 'large' || size === 'row') && owner ? { owner, size, ...owner.state } : null
+  // Someone looking for a car must not read as one on offer.
+  const isMarkedAsPick = size === 'featured' && model.mark !== WANTED_MARK
   const layout = LAYOUTS[size]
+  const press = usePressShrink(PRESSED_SCALE[size])
 
   return (
-    <View testID="listing-card" style={layout.card}>
+    <CardFrame size={size} pressStyle={press.style}>
       <Pressable
         testID="listing-card-open"
         accessibilityRole="button"
@@ -92,6 +101,7 @@ export const ListingCard = React.memo(function ListingCard({
           status: owner ? owner.state.status.label : endedLabel,
         })}
         onPress={onPress}
+        {...press.handlers}
         style={StyleSheet.absoluteFill}
       />
       <View style={layout.photo} {...DRAWN_ONLY}>
@@ -103,7 +113,7 @@ export const ListingCard = React.memo(function ListingCard({
           isFaded={owned?.isFaded === true}
         />
         {endedLabel && <CardStatusOverlay label={endedLabel} />}
-        {model.mark && <CardMark label={model.mark} size={size} />}
+        {isMarkedAsPick ? <QuickPickMark /> : model.mark && <CardMark label={model.mark} size={size} />}
         {owned && <OwnerStatusMark status={owned.status} size={owned.size} />}
       </View>
       <View style={layout.body} pointerEvents="box-none">
@@ -112,15 +122,15 @@ export const ListingCard = React.memo(function ListingCard({
         </View>
         {owned?.hiddenReason && <OwnerHiddenReason reason={owned.hiddenReason} size={owned.size} />}
         <View style={layout.lastRow} pointerEvents="box-none">
-          {size === 'small' && <SmallCardPlace place={place} />}
-          {size === 'large' && !owned && (
-            <CardSellerRow item={item} model={model} place={place} showsSeller={seller === 'shown'} isOwn={isOwn} />
-          )}
-          {owned && (
-            <OwnerCardFooter owner={owned.owner} title={model.title} size={owned.size}>
-              {place ? <CardPlaceRow place={size === 'large' ? place : nearestPlaceName(place)} /> : null}
-            </OwnerCardFooter>
-          )}
+          <CardLastRow
+            item={item}
+            model={model}
+            place={place}
+            size={size}
+            showsSeller={seller === 'shown'}
+            isOwn={isOwn}
+            owner={owner}
+          />
         </View>
       </View>
       {!isOwn && (
@@ -129,9 +139,9 @@ export const ListingCard = React.memo(function ListingCard({
           id={item.id}
           title={model.title}
           isFavorite={item.isFavorite === true}
-          look={size === 'small' ? 'smallPhoto' : 'photo'}
+          look={HEARTS[size]}
         />
       )}
-    </View>
+    </CardFrame>
   )
 })

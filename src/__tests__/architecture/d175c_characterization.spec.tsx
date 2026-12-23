@@ -117,8 +117,6 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
         path.normalize('src/components/navigation/GlassSurface.tsx'),
         // Deferred to D-175d
         path.normalize('src/components/ui/GlassNavBar.tsx'),
-        // (O) Overlay / Sold backdrop
-        path.normalize('src/components/ui/ListingCardBase.tsx'),
         // Forbidden to touch
         path.normalize('app/(auth)/login.tsx'),
       ])

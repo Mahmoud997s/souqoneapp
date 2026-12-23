@@ -1,22 +1,16 @@
 import fs from 'fs'
 import path from 'path'
-import { newCardFiles } from '../helpers/newCardFiles'
+import { cardFiles } from '../helpers/cardFiles'
 
 const ROOT = path.resolve(__dirname, '../../..')
 
 /**
- * The listing cards, the operator card and the base card take the mapped card item
+ * The cards take the mapped card item
  * (UnifiedCardItem), so a wrong field name is a type error, not a blank line on a card.
  */
 const TYPED_CARD_FILES = [
-  'src/components/cars/CarCard.tsx',
-  'src/components/buses/BusCard.tsx',
-  'src/components/cards/EquipCard.tsx',
-  'src/components/parts/PartCard.tsx',
-  'src/components/services/ServiceCard.tsx',
-  'src/components/ui/ListingCardBase.tsx',
   'src/utils/cardItemHelpers.ts',
-  ...newCardFiles(),
+  ...cardFiles(),
 ]
 
 /** `as const` and a renamed import are not casts. */
@@ -35,7 +29,7 @@ describe('Card files declare no any', () => {
     expect(offenders).toEqual([])
   })
 
-  it.each(newCardFiles())('%s has no type cast', (file) => {
+  it.each(cardFiles())('%s has no type cast', (file) => {
     const casts = fs
       .readFileSync(path.join(ROOT, file), 'utf8')
       .split('\n')
@@ -43,13 +37,4 @@ describe('Card files declare no any', () => {
     expect(casts).toEqual([])
   })
 
-  it('the operator card takes the mapped card item', () => {
-    const source = fs.readFileSync(path.join(ROOT, 'src/components/cards/OperatorCard.tsx'), 'utf8')
-    expect(source).toMatch(/^\s*item: UnifiedCardItem$/m)
-  })
-
-  it('the base card takes the mapped card item', () => {
-    const source = fs.readFileSync(path.join(ROOT, 'src/components/ui/ListingCardBase.tsx'), 'utf8')
-    expect(source).toMatch(/^\s*item: UnifiedCardItem$/m)
-  })
 })

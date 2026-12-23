@@ -178,11 +178,7 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       expect(readRepoFile('src/components/parts/wizard/PartStep1Category.tsx')).not.toContain(
         'CATEGORIES_DATA'
       )
-      expect(readRepoFile('src/components/parts/PartCard.tsx')).not.toContain('const CATEGORY_MAP')
       expect(readRepoFile('src/utils/mappers.ts')).not.toContain('const CATEGORY_MAP')
-      expect(readRepoFile('src/components/services/ServiceCard.tsx')).not.toContain(
-        'const SERVICE_TYPE_LABELS'
-      )
       expect(readRepoFile('src/components/profile/MyListingsVisualFilters.tsx')).toContain(
         'PART_CATEGORIES'
       )

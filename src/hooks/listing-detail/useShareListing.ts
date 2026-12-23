@@ -31,7 +31,6 @@ export function buildShareMessage(
 /**
  * useShareListing
  * Hook for sharing a listing via React Native's native Share API.
- * Follows the existing convention in ListingCardBase, equipment, and buses.
  */
 export function useShareListing(
   vm: BaseDetailViewModel | null | undefined,

@@ -5,7 +5,6 @@ import { useAuthStore } from '../../store/authStore'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
 import { isOwnListing } from '../../utils/isOwnListing'
-import { useCardPressFeedback } from '../ui/cardPressFeedback'
 import { getOperatorCardModel } from './model/operatorCardModel'
 import { operatorCardLayout } from './operatorCardLayout'
 import { CardFavoriteButton } from './parts/CardFavoriteButton'
@@ -31,7 +30,6 @@ export interface OperatorCardProps {
  */
 export const OperatorCard = React.memo(function OperatorCard({ item, onPress, owner }: OperatorCardProps) {
   const viewerId = useAuthStore((s) => s.user?.id)
-  const pressFeedback = useCardPressFeedback()
   const model = getOperatorCardModel(item)
   // The server refuses a heart or a call from the ad's own owner.
   const isForOthers = !owner && !isOwnListing(item, viewerId)
@@ -48,7 +46,6 @@ export const OperatorCard = React.memo(function OperatorCard({ item, onPress, ow
           status: owner ? owner.state.status.label : model.unavailableLabel,
         })}
         onPress={onPress}
-        {...pressFeedback}
         style={StyleSheet.absoluteFill}
       />
       <View {...DRAWN_ONLY}>

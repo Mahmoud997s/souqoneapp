@@ -113,6 +113,11 @@ describe('getCardModel', () => {
     })
   })
 
+  it('names a vehicle with no title by its make, its model and its year', () => {
+    const nameless = mapListingToCard({ id: 'c1', make: 'Nissan', model: 'Patrol', year: 2021 })
+    expect(getCardModel(nameless).title).toBe('Nissan Patrol 2021')
+  })
+
   it('offers to negotiate a sale and not a rental', () => {
     expect(getCardModel(mapListingToCard({ ...car, isPriceNegotiable: true })).isNegotiable).toBe(true)
     const rental = { ...car, dealType: 'RENTAL', dailyPrice: 14, isPriceNegotiable: true }

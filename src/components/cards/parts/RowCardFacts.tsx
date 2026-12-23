@@ -6,7 +6,7 @@ import type { ListingCardModel } from '../model/cardModel'
 import { rowCardLayout } from '../rowCardLayout'
 import { CardText } from './CardText'
 
-/** What the card of a swiping row says under the photo: the price and the name. */
+/** What a card in a row that swipes says under the photo: the price and the name. */
 export function RowCardFacts({ model }: { model: ListingCardModel }) {
   return (
     <>

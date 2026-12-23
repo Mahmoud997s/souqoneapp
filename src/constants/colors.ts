@@ -97,8 +97,6 @@ export const Colors = {
   whiteAlpha22:  'rgba(255, 255, 255, 0.22)',
   whiteAlpha25:  'rgba(255, 255, 255, 0.25)',
   whiteAlpha30:  'rgba(255, 255, 255, 0.30)',
-  whiteAlpha35:  'rgba(255, 255, 255, 0.35)',
-  whiteAlpha40:  'rgba(255, 255, 255, 0.40)',
   whiteAlpha50:  'rgba(255,255,255,0.5)',
   whiteAlpha60:  'rgba(255, 255, 255, 0.60)',
   whiteAlpha70:  'rgba(255,255,255,0.7)',
@@ -118,13 +116,9 @@ export const Colors = {
   scrimDark10:   'rgba(0, 0, 0, 0.10)',
   scrimDark15:   'rgba(0, 0, 0, 0.15)',
   scrimDark20:   'rgba(0, 0, 0, 0.20)',
-  scrimDark30:   'rgba(0, 0, 0, 0.30)',
   scrimDark35:   'rgba(0, 0, 0, 0.35)',
   scrimDark40:   'rgba(0, 0, 0, 0.40)',
   scrimDark50:   'rgba(0, 0, 0, 0.50)',
-  // Card image shade (stage 3 card look): clear at the top, dark under the price.
-  scrimDark00:   'rgba(0, 0, 0, 0)',
-  scrimDark55:   'rgba(0, 0, 0, 0.55)',
   navyDarkSoft85:'rgba(25, 36, 53, 0.85)',
   emeraldBrightSoft10: 'rgba(22, 163, 74, 0.10)',
   emeraldBrightSoft25: 'rgba(22, 163, 74, 0.25)',
@@ -146,7 +140,6 @@ export const Colors = {
   iosRedSoft10:  'rgba(255, 59, 48, 0.10)',
   errorSoft35:   'rgba(220, 38, 38, 0.35)',
   mutedSoft12:   'rgba(107, 114, 128, 0.12)',
-  iosRedSoft90:  'rgba(255, 59, 48, 0.90)',
   skySoft10:     'rgba(56, 189, 248, 0.10)',
   warningSoft15: 'rgba(245, 158, 11, 0.15)',
   warningSoft16: 'rgba(245, 158, 11, 0.16)',
@@ -265,6 +258,7 @@ export const Colors = {
   cardTeal22:        'rgba(0, 127, 149, 0.22)', // where "online now" starts
   cardTeal28:        'rgba(0, 127, 149, 0.28)', // the edge of WhatsApp and chat
   cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of an operator's chips
+  cardFeaturedEdgeEnd: '#C6EDF6', // where a quick pick's edge ends
   cardMutedEdge:     '#D1D5DB', // the edge of "not available"
 
   // The bottom bar (his drawing, Dec 22)
@@ -283,6 +277,16 @@ export const Colors = {
   homeBannerMid:     '#007389',
   homeBannerEnd:     '#005A6E',
   homeBannerAction:  '#006C7F', // the words on a banner's white button
+  homeEdge:          '#DFEAEE', // around a brand, the loading cards and a white button
+  homeLoading:       '#DEEAEE', // the loading shapes
+  homeLoadingIcon:   '#B3CDD5',
+  homeOfflineText:   '#0B4957',
+  // The drawings of the page's states
+  stateArtLine:      '#CEE3E9',
+  stateArtBack:      '#CEE5EB',
+  stateArtEdge:      '#C4DCE3',
+  stateArtSignal:    '#7CCBDA',
+  stateArtWait:      '#B45309',
   homeStickyBar:     'rgba(255, 255, 255, 0.98)',
 } as const
 

@@ -2,11 +2,7 @@ import React from 'react'
 import * as fs from 'fs'
 import * as path from 'path'
 import { configure, render } from '@testing-library/react-native'
-import { CarCard } from '../../components/cars/CarCard'
-import { BusCard } from '../../components/buses/BusCard'
-import { EquipCard } from '../../components/cards/EquipCard'
-import { PartCard } from '../../components/parts/PartCard'
-import { ServiceCard } from '../../components/services/ServiceCard'
+import { ListingCard } from '../../components/cards/ListingCard'
 import { OperatorCard } from '../../components/cards/OperatorCard'
 import {
   formatLocation,
@@ -18,6 +14,7 @@ import {
   mapServiceToCard,
 } from '../../utils/mappers'
 import { getListingLocationText } from '../../utils/listingLocation'
+import { cardFiles } from '../helpers/cardFiles'
 
 // These checks read what the card draws on its photo. VoiceOver skips that part,
 // because the card's own label already reads it (plan G6), so look in hidden parts too.
@@ -86,15 +83,17 @@ async function shownTexts(card: React.ReactElement): Promise<string[]> {
   return view.queryAllByText(/./).map((node) => String(node.props.children))
 }
 
-const cardCases: Array<[string, (raw: Record<string, unknown>) => React.ReactElement]> = [
-  ['car', (raw) => <CarCard item={mapListingToCard(raw)} onPress={jest.fn()} fullWidth disableImageSwipe />],
-  ['bus', (raw) => <BusCard item={mapBusToCard(raw)} onPress={jest.fn()} fullWidth disableImageSwipe />],
-  ['equipment', (raw) => <EquipCard item={mapEquipmentToCard(raw)} onPress={jest.fn()} fullWidth disableImageSwipe />],
-  ['part', (raw) => <PartCard item={mapPartToCard(raw)} onPress={jest.fn()} fullWidth disableImageSwipe />],
-  ['service', (raw) => <ServiceCard item={mapServiceToCard(raw)} onPress={jest.fn()} fullWidth />],
-]
+const cardCases = [
+  ['car', mapListingToCard],
+  ['bus', mapBusToCard],
+  ['equipment', mapEquipmentToCard],
+  ['part', mapPartToCard],
+  ['service', mapServiceToCard],
+] as const
 
-describe.each(cardCases)('%s card', (_name, card) => {
+describe.each(cardCases)('%s card', (_name, toItem) => {
+  const card = (raw: Record<string, unknown>) => <ListingCard item={toItem(raw)} onPress={jest.fn()} />
+
   it('shows the mapped location', async () => {
     expect(await shownTexts(card(row({ governorate: 'OM_MUS', city: 'مطرح' })))).toContain('مسقط، مطرح')
   })
@@ -125,15 +124,7 @@ describe('no card keeps its own location code', () => {
     expect(src).not.toMatch(/resolveListingLocation|getCardLocation|GOVERNORATE_OPTIONS|OMAN_LOCATIONS/)
   })
 
-  it.each([
-    'components/ui/ListingCardBase.tsx',
-    'components/cards/EquipCard.tsx',
-    'components/parts/PartCard.tsx',
-    'components/services/ServiceCard.tsx',
-    'components/cards/OperatorCard.tsx',
-    'components/cars/CarCard.tsx',
-    'components/buses/BusCard.tsx',
-  ])('%s does not build a location itself', (rel) => {
-    expect(read(rel)).not.toMatch(/resolveListingLocation|getCardLocation|formatLocation/)
+  it.each(cardFiles())('%s does not build a location itself', (rel) => {
+    expect(fs.readFileSync(path.join(root, '..', rel), 'utf8')).not.toMatch(/resolveListingLocation|getCardLocation|formatLocation/)
   })
 })

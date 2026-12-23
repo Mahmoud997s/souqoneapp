@@ -340,8 +340,8 @@ export default function NewPartListingScreen() {
           const targetId = res.data?.id ? String(res.data.id) : ''
 
           if (targetId) {
-            // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
-            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id, { images: uploadedImageUrls })
+            // G3: the new listing goes on top of the owner's home for this session.
+            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id)
             void invalidatePartListingQueries(queryClient, targetId)
           } else {
             void invalidatePartListingQueries(queryClient)

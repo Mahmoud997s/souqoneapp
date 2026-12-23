@@ -1,14 +1,12 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ServiceStep4Schedule } from '../../components/services/wizard/ServiceStep4Schedule'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
 import { ServiceScheduleCard } from '../../screens/services/components/ServiceScheduleCard'
-import { ServiceCard } from '../../components/services/ServiceCard'
+import { getCardModel } from '../../components/cards/model/cardModel'
 import { defaultServiceFormData } from '../../store/serviceWizardStore'
 import { WORKING_DAYS_AR } from '../../constants/services'
 import type { ServiceScheduleViewModel } from '../../types/serviceDetailViewModel.types'
-import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { mapServiceToCard } from '../../utils/mappers'
 
 // Mocks
@@ -35,15 +33,6 @@ jest.mock('react-native-modal-datetime-picker', () => {
     return null
   }
 })
-
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
-}
 
 describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
   describe('ServiceStep4Schedule', () => {
@@ -220,60 +209,10 @@ describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
     })
   })
 
-  describe('ServiceCard', () => {
-    it('shows no open-state pill when working hours are empty / unspecified', async () => {
-      const item: UnifiedCardItem = mapServiceToCard({
-        id: 'srv-1',
-        title: 'خدمة بدون جدول عمل',
-        priceFrom: 25,
-        currency: 'OMR',
-        images: [],
-        serviceType: 'MAINTENANCE',
-        providerName: 'كراج الفلاح',
-        providerType: 'WORKSHOP',
-        workingHoursOpen: null,
-        workingHoursClose: null,
-        workingDays: [],
-      })
-
-      const { getByText, queryByText } = await render(
-        <ServiceCard item={item} onPress={jest.fn()} />,
-        { wrapper: createWrapper() }
-      )
-
-      // Stage 4 row: open/closed now, service type, provider type. With no hours it cannot tell.
-      expect(getByText('ورشة')).toBeTruthy()
-      expect(queryByText('متاح الآن')).toBeNull()
-      expect(queryByText('مغلق الآن')).toBeNull()
-      expect(queryByText(/-/)).toBeNull()
-    })
-
-    it('shows no open-state pill when the hours are set but the days are empty, and no hours pill (stage 4)', async () => {
-      const item: UnifiedCardItem = mapServiceToCard({
-        id: 'srv-2',
-        title: 'خدمة مع جدول عمل بساعات فقط',
-        priceFrom: 40,
-        currency: 'OMR',
-        images: [],
-        serviceType: 'MAINTENANCE',
-        providerName: 'كراج الفلاح',
-        providerType: 'WORKSHOP',
-        workingHoursOpen: '08:00',
-        workingHoursClose: '18:00',
-        workingDays: [], // Empty days
-      })
-
-      const { getByText, queryByText } = await render(
-        <ServiceCard item={item} onPress={jest.fn()} />,
-        { wrapper: createWrapper() }
-      )
-
-      // D-233 showed "08:00 - 18:00" here. The stage 4 row has no hours pill; without days the card
-      // cannot tell open or closed, so it shows neither. The hours stay on the detail page.
-      expect(getByText('ورشة')).toBeTruthy()
-      expect(queryByText('08:00 - 18:00')).toBeNull()
-      expect(queryByText('متاح الآن')).toBeNull()
-      expect(queryByText('مغلق الآن')).toBeNull()
-    })
+  it.each([
+    ['no hours and no days', { workingHoursOpen: null, workingHoursClose: null, workingDays: [] }],
+    ['hours with no days', { workingHoursOpen: '08:00', workingHoursClose: '18:00', workingDays: [] }],
+  ])('the card does not say that a service with %s is open', (_case, schedule) => {
+    expect(getCardModel(mapServiceToCard({ id: 'srv-1', ...schedule })).mark).toBeNull()
   })
 })

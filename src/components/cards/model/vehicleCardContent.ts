@@ -1,8 +1,8 @@
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { getVehiclePriceLabel } from '../../../utils/cardItemHelpers'
-import { formatCardMileage } from '../../../utils/cardSpecs'
-import type { CardContent, SpecCandidate } from './cardModel'
 import { RENTAL, SALE } from './cardMark'
+import { formatCardMileage } from './cardMileage'
+import type { CardContent, SpecCandidate } from './cardModel'
 
 /** The title, price and "negotiable" that cars, buses and equipment work out the same way. */
 export function vehicleBasics(

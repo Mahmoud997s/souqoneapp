@@ -72,7 +72,7 @@ describe('useHomeFeed', () => {
     expect(getFeed.mock.calls[1][0]).toMatchObject({ cursor: 'c1' })
 
     await act(async () => release())
-    await waitFor(() => expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'pair', 'large', 'end']))
+    await waitFor(() => expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'pair', 'large']))
     expect(result.current.hasMore).toBe(false)
   })
 
@@ -92,7 +92,7 @@ describe('useHomeFeed', () => {
 
     await act(async () => result.current.retryMore())
     await waitFor(() => expect(result.current.isMoreError).toBe(false))
-    expect(result.current.rows.at(-1)?.type).toBe('end')
+    expect(result.current.isEnd).toBe(true)
   })
 
   it('restarts the tab silently from page one when the session is lost', async () => {
@@ -105,7 +105,7 @@ describe('useHomeFeed', () => {
     await waitFor(() => expect(result.current.sessionId).toBe('s2'))
     expect(getFeed.mock.calls[2][0]).toMatchObject({ cursor: null })
     expect(result.current.isMoreError).toBe(false)
-    expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'end'])
+    expect(result.current.rows.map((r) => r.type)).toEqual(['large'])
   })
 
   it('pull to refresh keeps page one on screen and opens a new session', async () => {
@@ -179,14 +179,14 @@ describe('useHomeFeed', () => {
 
     await act(async () => answer())
     await waitFor(() => expect(result.current.sessionId).toBe('s9'))
-    expect(result.current.rows.map((r) => r.key)).toEqual(['CAR:9', 'end'])
+    expect(result.current.rows.map((r) => r.key)).toEqual(['CAR:9'])
   })
 
   it('keeps each tab apart in the cache', async () => {
     getFeed.mockResolvedValueOnce(page1).mockResolvedValueOnce(page([card('5', 'large', 'PART')], { section: 'parts' }))
     const all = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
     const parts = await renderHook(() => useHomeFeed({ section: 'parts', place: HERE }), { wrapper })
-    await waitFor(() => expect(parts.result.current.rows).toHaveLength(2))
+    await waitFor(() => expect(parts.result.current.rows).toHaveLength(1))
     expect(all.result.current.rows).toHaveLength(2)
     expect(getFeed).toHaveBeenCalledTimes(2)
   })
@@ -262,7 +262,8 @@ describe('useHomeFeed saved page one (P11)', () => {
     getFeed.mockImplementationOnce(() => new Promise((r) => (release = () => r(page1))))
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
     await waitFor(() => expect(result.current.isPicture).toBe(true))
-    expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'pair'])
+    expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'large'])
+    expect(result.current.isEnd).toBe(false)
     expect(result.current.isInitialLoading).toBe(false)
     expect(result.current.sessionId).toBeNull()
     expect(result.current.since).toBeNull()
