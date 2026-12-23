@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors'
 import { createShadow } from '../../constants/shadows'
 import { WHITE_BAR } from '../../constants/whiteBar'
 import { PressHaptics } from '../../utils/pressHaptics'
+import { unreadNumber } from '../../utils/unreadNumber'
 
 type IconName = React.ComponentProps<typeof Ionicons>['name']
 
@@ -20,7 +21,7 @@ interface WhiteBarTabProps {
 
 /** One tab: its icon alone at rest; selected, a mint pill with the filled icon over the tab's name. */
 export function WhiteBarTab({ id, label, icon, restIcon, selected, unread, onPress }: WhiteBarTabProps) {
-  const count = unread > 99 ? '99+' : String(unread)
+  const count = unreadNumber(unread)
   return (
     <Pressable
       testID={`tab-${id}`}

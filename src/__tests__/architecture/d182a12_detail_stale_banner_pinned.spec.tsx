@@ -2,7 +2,7 @@ import React from 'react'
 import { render, screen, within } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 import { BusDetailScreen } from '../../screens/buses/BusDetailScreen'
-import { headerFoldedHeight } from '../../components/navigation/BrandHeader'
+import { brandHeaderHeight } from '../../components/navigation/BrandHeader'
 import type { BusDetailViewModel } from '../../types/busDetailViewModel.types'
 
 // Mock dependencies
@@ -178,7 +178,7 @@ describe('D-182a12: StaleDataBanner pinned under overlaid DetailTopBar', () => {
     expect(wrapperStyle.position).toBe('absolute')
     expect(wrapperStyle.left).toBe(0)
     expect(wrapperStyle.right).toBe(0)
-    expect(wrapperStyle.top).toBe(headerFoldedHeight(mockInsets.top))
+    expect(wrapperStyle.top).toBe(brandHeaderHeight(mockInsets.top))
     expect(wrapperStyle.zIndex).toBe(49)
   })
 
@@ -188,7 +188,7 @@ describe('D-182a12: StaleDataBanner pinned under overlaid DetailTopBar', () => {
     const { rerender } = await render(<BusDetailScreen id="bus-101" />)
     const scrollViewWithError = screen.getByTestId('bus-detail-scroll-view')
     const contentStyleWithError = StyleSheet.flatten(scrollViewWithError.props.contentContainerStyle)
-    const expectedPaddingTop = headerFoldedHeight(mockInsets.top)
+    const expectedPaddingTop = brandHeaderHeight(mockInsets.top)
     expect(contentStyleWithError.paddingTop).toBe(expectedPaddingTop)
 
     // Render with error = false

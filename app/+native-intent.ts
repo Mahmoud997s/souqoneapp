@@ -1,7 +1,7 @@
 import type { NativeIntent } from 'expo-router'
 import { HOME_CATEGORIES } from '../src/constants/homeCategories'
 
-const BROWSE_BY_SECTION = new Map(
+const BROWSE_BY_SECTION = new Map<string, string>(
   HOME_CATEGORIES.filter(({ id, route }) => route === `/${id}/browse`).map(({ id, route }) => [id, route])
 )
 

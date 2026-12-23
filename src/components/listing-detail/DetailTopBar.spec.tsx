@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { DetailTopBar, type DetailTopBarProps } from './DetailTopBar'
 import { DetailSkeleton } from './DetailSkeleton'
-import { headerFoldedHeight } from '../navigation/BrandHeader'
+import { brandHeaderHeight } from '../navigation/BrandHeader'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
@@ -25,7 +25,7 @@ describe('DetailTopBar', () => {
     await render(<DetailTopBar onBack={jest.fn()} />)
 
     const flatStyle = StyleSheet.flatten(screen.getByTestId('detail-top-bar').props.style)
-    expect(flatStyle.height).toBe(headerFoldedHeight(44))
+    expect(flatStyle.height).toBe(brandHeaderHeight(44))
     expect(screen.getByTestId('detail-top-bar-fill')).toBeTruthy()
   })
 
@@ -35,7 +35,7 @@ describe('DetailTopBar', () => {
     const bar = StyleSheet.flatten(screen.getByTestId('detail-skeleton-top-bar').props.style)
     expect(bar.position).toBe('absolute')
     expect(bar.zIndex).toBe(50)
-    expect(bar.height).toBe(headerFoldedHeight(44))
+    expect(bar.height).toBe(brandHeaderHeight(44))
   })
 
   it('renders minimal top bar without share and without search', async () => {

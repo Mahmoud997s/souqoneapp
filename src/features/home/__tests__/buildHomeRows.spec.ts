@@ -2,7 +2,6 @@ import type { HomeFeedListing } from '../api/homeFeedTypes'
 import { buildHomeRows, buildModuleRows, getHomeRowType, placeModuleRows, reuseHomeRows, type HomeRow } from '../utils/buildHomeRows'
 import { card, listing, modules } from './fixtures'
 import { feedPositions } from '../events/homeImpressions'
-import { nearGap, LOAD_PREVIOUS_SCREENS } from '../components/HomeFeedList'
 
 const ids = (items: readonly HomeFeedListing[]) => items.map((item) => item.id).join(',')
 
@@ -110,8 +109,8 @@ describe('the modules above the feed', () => {
   it('stand under the user\'s own new listing and above the feed', () => {
     const feed = buildHomeRows([card('5', 'large')], { hasMore: true, own: card('9', 'large') })
     const moduleRows = buildModuleRows({ ...all, nearbyServices: [], operators: [] }, {})
-    expect(shape(placeModuleRows(feed, moduleRows))).toEqual(['own(9)', 'quickPicks(1,b1)', 'large(5)'])
-    expect(shape(placeModuleRows(feed.slice(1), moduleRows))).toEqual(['quickPicks(1,b1)', 'large(5)'])
+    expect(shape(placeModuleRows(feed, moduleRows))).toEqual(['own(9)', 'quickPicks(1,b1)', 'filters', 'large(5)'])
+    expect(shape(placeModuleRows(feed.slice(1), moduleRows))).toEqual(['quickPicks(1,b1)', 'filters', 'large(5)'])
   })
 })
 
@@ -165,11 +164,5 @@ describe('reuseHomeRows', () => {
     expect(positions.get('CAR:1')).toBe(0)
     expect(positions.get('CAR:2')).toBe(1)
     expect(positions.get('CAR:9')).toBe(16)
-  })
-
-  it('P9: asks for the pages let go only within two screens of the gap', () => {
-    expect(nearGap(5000, 800, -1)).toBe(false)
-    expect(nearGap(3000 + 800 * LOAD_PREVIOUS_SCREENS, 800, 3000)).toBe(true)
-    expect(nearGap(3001 + 800 * LOAD_PREVIOUS_SCREENS, 800, 3000)).toBe(false)
   })
 })

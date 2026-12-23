@@ -1,142 +1,102 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useIsFocused, useNavigation } from 'expo-router'
-import { useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated'
-import { Colors } from '../../../constants/colors'
 import { DeletionScheduledBanner } from '../../../components/profile/DeletionScheduledBanner'
-import { useAuthStore } from '../../../store/authStore'
-import { useGlassSupport } from '../../../components/navigation/glassSupport'
-import { clampUnreadCount, useUnreadNotificationsCount } from '../../../hooks/useProfile'
-import type { HomeCategoryItem } from '../../../constants/homeCategories'
-import { HEADER_TABS_H, foldProgress, headerProgress, tabsOpen } from '../utils/homeHeaderMotion'
-import { HomeFeedList, type HomeFeedListHandle } from './HomeFeedList'
-import { SmartHomeCategoryCard } from './header/SmartHomeCategoryCard'
-import { SmartHomeHeader } from './header/SmartHomeHeader'
-import { BrandStatusBar, headerContentTop, headerLiveHeight, useHeaderMotion } from '../../../components/navigation/BrandHeader'
-import type { HomeFeedLocation } from '../api/homeFeedTypes'
-import { useHomeLocation } from '../location/useHomeLocation'
+import { Colors } from '../../../constants/colors'
+import type { HomeCategory } from '../../../constants/homeCategories'
+import { useUnreadNotificationsCount } from '../../../hooks/useProfile'
+import { loginRoute } from '../../../navigation/listingRoutes'
+import { useListingNavigation } from '../../../navigation/useListingNavigation'
+import type { HomeFeedLocation, HomeFeedSection } from '../api/homeFeedTypes'
+import { HOME } from '../homeTokens'
+import { useOpenBanner } from '../hooks/useOpenBanner'
 import { HomeLocationSheet } from '../location/HomeLocationSheet'
-import { FEED_SIDE_PADDING } from './rows/HomeFeedRows'
 import { useHomeLocationStore } from '../location/homeLocationStore'
+import { useHomeLocation } from '../location/useHomeLocation'
+import { BannerCarousel } from './blocks/BannerCarousel'
+import { CategoryGrid } from './blocks/CategoryGrid'
+import { CategoryRings } from './blocks/CategoryRings'
+import { HomeHeader } from './header/HomeHeader'
+import { HomeList, type HomeListHandle } from './list/HomeList'
 
-/**
- * The home: the floating header with its one search bar, the category grid that
- * folds into the header tabs, and the list with all its states.
- */
+const openCategory = ({ route }: HomeCategory) => router.push(route)
+const openSearch = () => router.push('/(tabs)/search')
+const openNotifications = () => router.push('/profile/notifications')
+const signIn = () => router.push(loginRoute())
+
+/** What the home uses of its own tab. */
+interface HomeTab {
+  isFocused: () => boolean
+  addListener: (event: 'tabPress', listener: () => void) => () => void
+}
+
+/** The app's first page: the header, the sections, the banners, then the ads. */
 export function HomeScreen() {
   const insets = useSafeAreaInsets()
-  const user = useAuthStore((s) => s.user)
   const focused = useIsFocused()
-  const glassSupport = useGlassSupport()
-  const reduceMotion = useReducedMotion()
-  const unread = clampUnreadCount(useUnreadNotificationsCount())
-  const listRef = useRef<HomeFeedListHandle>(null)
+  const unread = useUnreadNotificationsCount()
+  const listRef = useRef<HomeListHandle>(null)
+  const [section, setSection] = useState<HomeFeedSection>('all')
 
-  // D15, G5: the home's one place. The feed waits for it (no second fetch once GPS answers).
+  // The home's one place. The feed waits for it, so it is not asked for twice once the GPS answers.
   const [serverLocation, setServerLocation] = useState<HomeFeedLocation | null>(null)
   const place = useHomeLocation(serverLocation)
-  const pickedWilayaId = useHomeLocationStore((st) => (st.choice.kind === 'manual' ? st.choice.wilayaId : null))
+  const pickedWilayaId = useHomeLocationStore((s) => (s.choice.kind === 'manual' ? s.choice.wilayaId : null))
 
-  // The header follows the scroll with a short spring (plan 6.6), straight with reduced motion.
-  const scrollY = useSharedValue(0)
-  const gridHeight = useSharedValue(0)
-  const motionY = useHeaderMotion(scrollY, gridHeight)
-  // The header's live bottom edge, so the new-ads pill stays just under it.
-  const insetTop = insets.top
-  const headerBottom = useDerivedValue(() =>
-    headerLiveHeight(
-      insetTop,
-      headerProgress(motionY.value).bar,
-      HEADER_TABS_H * tabsOpen(foldProgress(motionY.value, gridHeight.value)),
-    ),
+  const navigation = useNavigation<HomeTab>()
+  useEffect(
+    () =>
+      navigation.addListener('tabPress', () => {
+        if (navigation.isFocused()) listRef.current?.goHome()
+      }),
+    [navigation],
   )
 
-  // 14: tapping the home tab while on home goes to the top and refreshes.
-  const navigation = useNavigation()
-  React.useEffect(() => {
-    const unsubscribe = (navigation as any)?.addListener?.('tabPress', () => {
-      if (navigation.isFocused?.()) listRef.current?.scrollToTopAndRefresh()
-    })
-    return typeof unsubscribe === 'function' ? unsubscribe : undefined
-  }, [navigation])
+  const { openPostListing } = useListingNavigation()
+  const addListing = useCallback(() => openPostListing({ requireAuth: true }), [openPostListing])
+  const openBanner = useOpenBanner(place.area)
 
-  const onAddListing = useCallback(() => {
-    const { loginRoute, postEntryRoute } = require('../../../navigation/listingRoutes')
-    router.push(user ? postEntryRoute() : loginRoute())
-  }, [user])
-
-  const onSignIn = useCallback(() => {
-    const { loginRoute } = require('../../../navigation/listingRoutes')
-    router.push(loginRoute())
-  }, [])
-
-  const onSearch = useCallback(() => {
-    router.push('/(tabs)/search')
-  }, [])
-
-  const onChat = useCallback(() => {
-    if (!user) {
-      const { loginRoute } = require('../../../navigation/listingRoutes')
-      router.push(loginRoute())
-      return
-    }
-    router.push('/(tabs)/chat')
-  }, [user])
-
-  const onBell = useCallback(() => {
-    router.push('/profile/notifications')
-  }, [])
-
-  // A grid tile or header tab opens its section's page, as in the rest of the app.
-  const onCategory = useCallback((category: HomeCategoryItem) => {
-    router.push(category.route as never)
-  }, [])
-
-  const userName = user?.displayName || user?.username || null
-
-  // The same element across renders (focus, unread count), so the list keeps its top as is.
+  // The same elements while nothing in them changed, so the list does not draw its top again.
+  const { label, openChooser } = place
+  const header = useMemo(
+    () => (
+      <HomeHeader
+        place={label}
+        unread={unread}
+        onPlacePress={openChooser}
+        onSearchPress={openSearch}
+        onBellPress={openNotifications}
+      />
+    ),
+    [label, unread, openChooser],
+  )
   const top = useMemo(
     () => (
       <>
-        <SmartHomeCategoryCard motionY={motionY} gridHeight={gridHeight} glassSupport={glassSupport} onPress={onCategory} />
-        <DeletionScheduledBanner style={s.deletionBanner} />
+        <DeletionScheduledBanner style={s.deletion} />
+        <CategoryRings onOpen={openCategory} />
+        <BannerCarousel onOpen={openBanner} />
+        <CategoryGrid onOpen={openCategory} />
       </>
     ),
-    [motionY, gridHeight, glassSupport, onCategory],
+    [openBanner],
   )
 
   return (
-    <View style={s.screen} testID="home-screen">
-      {/* White status bar text on the brand header while home is on screen; leaving it restores the app's dark text. */}
-      <BrandStatusBar />
-      <HomeFeedList
+    <View style={[s.screen, { paddingTop: insets.top }]} testID="home-screen">
+      <HomeList
         ref={listRef}
-        section="all"
+        section={section}
+        onSelectSection={setSection}
         place={place}
         onServerLocation={setServerLocation}
         focused={focused}
-        onAddListing={onAddListing}
-        onSignIn={onSignIn}
-        scrollY={scrollY}
-        topInset={headerContentTop(insets.top)}
-        headerBottom={headerBottom}
-        settleHeader={!reduceMotion}
-        ListTopComponent={top}
-      />
-      <SmartHomeHeader
-        motionY={motionY}
-        gridHeight={gridHeight}
-        insetTop={insets.top}
-        userName={userName}
-        unreadCount={unread}
-        glassSupport={glassSupport}
-        onCategoryPress={onCategory}
-        onSearchPress={onSearch}
-        onChatPress={onChat}
-        onBellPress={onBell}
-        locationLabel={place.label}
-        onLocationPress={place.openChooser}
+        onOpenCategory={openCategory}
+        onAddListing={addListing}
+        onSignIn={signIn}
+        header={header}
+        top={top}
       />
       <HomeLocationSheet
         mode={place.sheet}
@@ -154,5 +114,5 @@ export function HomeScreen() {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.surface },
-  deletionBanner: { marginHorizontal: FEED_SIDE_PADDING },
+  deletion: { marginHorizontal: HOME.side },
 })

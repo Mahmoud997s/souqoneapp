@@ -5,17 +5,13 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native'
-import Animated, { type useAnimatedStyle } from 'react-native-reanimated'
 import { BlurView } from 'expo-blur'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { CardSystem } from '../../constants/cardSystem'
 import { useGlassSupport, type GlassSupport } from './glassCapability'
 
-export type AnimatedRadiusStyle = ReturnType<typeof useAnimatedStyle<ViewStyle>>
-
 export interface GlassSurfaceProps {
   testID?: string
-  radiusStyle?: AnimatedRadiusStyle | StyleProp<ViewStyle>
   style?: StyleProp<ViewStyle>
   borderRadius?: number
   glassEffectStyle?: 'regular' | 'clear'
@@ -35,7 +31,6 @@ interface GlassSurfaceViewProps extends Omit<GlassSurfaceProps, 'support'> {
 
 function GlassSurfaceView({
   testID = 'glass-surface',
-  radiusStyle,
   style,
   borderRadius,
   glassEffectStyle,
@@ -58,14 +53,13 @@ function GlassSurfaceView({
   if (glass.kind === 'liquid') {
     const { GlassView } = glass
     return (
-      <Animated.View
+      <View
         testID={`${testID}-glass-liquid`}
         pointerEvents="none"
         style={[
           isCapsule ? s.capsuleLiquidWrapper : s.liquidWrapper,
           borderStyle,
           radiusOverride,
-          radiusStyle,
           style,
         ]}
       >
@@ -81,20 +75,19 @@ function GlassSurfaceView({
             ]}
           />
         ) : null}
-      </Animated.View>
+      </View>
     )
   }
 
   if (isCapsule) {
     return (
-      <Animated.View
+      <View
         testID={`${testID}-glass-blur`}
         pointerEvents="none"
         style={[
           s.capsuleBlurWrapper,
           borderStyle,
           radiusOverride,
-          radiusStyle,
           style,
         ]}
       >
@@ -104,7 +97,7 @@ function GlassSurfaceView({
             tintOverlayColor ? { backgroundColor: tintOverlayColor } : null,
           ]}
         />
-      </Animated.View>
+      </View>
     )
   }
 
@@ -116,10 +109,10 @@ function GlassSurfaceView({
   }
 
   return (
-    <Animated.View
+    <View
       testID={`${testID}-glass-blur`}
       pointerEvents="none"
-      style={[s.blurWrapper, borderStyle, radiusOverride, radiusStyle, style]}
+      style={[s.blurWrapper, borderStyle, radiusOverride, style]}
     >
       <BlurView
         intensity={intensity}
@@ -135,7 +128,7 @@ function GlassSurfaceView({
           tintOverlayColor ? { backgroundColor: tintOverlayColor } : null,
         ]}
       />
-    </Animated.View>
+    </View>
   )
 }
 

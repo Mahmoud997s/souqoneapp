@@ -31,7 +31,6 @@ describe('import direction between folders', () => {
   it.each([
     ['src/components/cards/ListingCard.tsx', '../../features/favorites/useFavoriteToggle'],
     ['src/components/cards/ListingCard.tsx', '../ui/AppButton'],
-    ['src/components/navigation/BrandHeader.tsx', '../../features/home/utils/homeHeaderMotion'],
     ['src/features/home/components/HomeScreen.tsx', '../../../components/cards/ListingCard'],
     ['src/hooks/useModeration.ts', '../features/home/hooks/dropHomeFeed'],
     ['app/(tabs)/index.tsx', '../../src/features/home/components/HomeScreen'],

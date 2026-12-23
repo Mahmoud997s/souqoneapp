@@ -6,7 +6,7 @@ import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import { ChatRoomNavTitle } from '../../components/chat/ChatRoomNavTitle'
 import { ChatListHeader } from '../../components/chat/ChatListHeader'
 import ChatListScreen from '../../../app/(tabs)/chat'
-import { headerFoldedHeight } from '../../components/navigation/BrandHeader'
+import { brandHeaderHeight } from '../../components/navigation/BrandHeader'
 import { CHAT_FILTER_TABS_HEIGHT } from '../../components/chat/ChatFilterTabs'
 import { TopBarTokens } from '../../constants/topBarTokens'
 
@@ -74,7 +74,7 @@ describe('D-396 — Chat Headers Glass & Refresh Offset', () => {
 
     // Before the header measures itself: the brand bar, the tabs row and its edge.
     expect(list.props.refreshControl.props.progressViewOffset).toBe(
-      headerFoldedHeight(44) + CHAT_FILTER_TABS_HEIGHT + TopBarTokens.borderBottomWidth,
+      brandHeaderHeight(44) + CHAT_FILTER_TABS_HEIGHT + TopBarTokens.borderBottomWidth,
     )
 
     const header = screen.getByTestId('chat-list-header')

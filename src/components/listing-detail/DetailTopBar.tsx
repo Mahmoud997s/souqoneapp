@@ -34,7 +34,7 @@ export type DetailTopBarProps = DetailTopBarWithoutSearchProps | DetailTopBarWit
 /**
  * The detail pages' header (cars, buses, parts, equipment, services, operators):
  * the home header's folded state (BrandBar) with back, the page's search, share
- * and favourite. Place the page content at headerFoldedHeight(insets.top).
+ * and favourite. Place the page content at brandHeaderHeight(insets.top).
  */
 export function DetailTopBar(props: DetailTopBarProps) {
   const { onBack, onShare, isFavorite = false, favoriteBusy = false, canFavorite = false, onToggleFavorite } = props
