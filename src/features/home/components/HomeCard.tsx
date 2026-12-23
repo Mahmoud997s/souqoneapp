@@ -10,7 +10,8 @@ import { mapHomeCard } from '../utils/homeCardMapping'
 
 interface HomeCardLook {
   /** An operator has one card, as wide as the room it is given. */
-  size: 'large' | 'small' | 'row' | 'featured'
+  size: 'large' | 'featured'
+  isQuickPick?: boolean
   /** Where the card stands: in the feed, or in one of the parts above it. The listing's page counts its visit by it. */
   via: HomeFeedVia
 }
@@ -21,7 +22,7 @@ export const HomeCard = memo(function HomeCard({ listing, ...look }: HomeCardLoo
   return item && <MappedCard item={item} {...look} />
 })
 
-function MappedCard({ item, size, via }: HomeCardLook & { item: UnifiedCardItem }) {
+function MappedCard({ item, size, isQuickPick, via }: HomeCardLook & { item: UnifiedCardItem }) {
   const { contactEntityType, id } = item
   const open = useCallback(
     () => router.push(viaHomeFeed(detailRoute(contactEntityType, id), via)),
@@ -29,6 +30,5 @@ function MappedCard({ item, size, via }: HomeCardLook & { item: UnifiedCardItem 
   )
   if (contactEntityType === 'OPERATOR_LISTING') return <OperatorCard item={item} onPress={open} />
   if (size === 'large') return <ListingCard item={item} onPress={open} />
-  if (size === 'row') return <ListingCard item={item} onPress={open} size="row" />
-  return <ListingCard item={item} onPress={open} size={size} />
+  return <ListingCard item={item} onPress={open} size={size} isQuickPick={isQuickPick} />
 }

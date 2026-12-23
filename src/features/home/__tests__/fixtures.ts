@@ -11,8 +11,8 @@ export function listing(id: string, entityType: HomeFeedListing['entityType'] = 
   return { key: `${entityType}:${id}`, entityType, id, card: { id, title: `t${id}` } }
 }
 
-export function card(id: string, layout: 'large' | 'small', entityType: HomeFeedCardItem['entityType'] = 'CAR'): HomeFeedCardItem {
-  return { ...listing(id, entityType), kind: 'card', layout }
+export function card(id: string, entityType: HomeFeedCardItem['entityType'] = 'CAR'): HomeFeedCardItem {
+  return { ...listing(id, entityType), kind: 'card' }
 }
 
 export function carBrand(slug: string): CarBrand {

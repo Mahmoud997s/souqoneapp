@@ -180,7 +180,7 @@ describe('while the server has not answered', () => {
   beforeEach(() => getFeed.mockReturnValue(new Promise(() => {})))
 
   it('the button names the place of the last open', async () => {
-    saveHomeFeedSnapshot('guest', 'all', page([card('1', 'large')], { location: PROFILE }))
+    saveHomeFeedSnapshot('guest', 'all', page([card('1')], { location: PROFILE }))
     const home = await openHome()
     await waitFor(() => expect(home.current.label).toBe('ظفار'))
   })

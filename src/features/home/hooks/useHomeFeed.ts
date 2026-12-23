@@ -81,8 +81,8 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
   const gapAt = more.hasPrevious ? (page?.items.length ?? null) : null
   const rows = useReusedRows(
     useMemo(
-      () => buildHomeRows(items, { hasMore: more.hasMore, removedKeys, gapAt }),
-      [items, more.hasMore, removedKeys, gapAt],
+      () => buildHomeRows(items, { removedKeys, gapAt }),
+      [items, removedKeys, gapAt],
     ),
   )
 

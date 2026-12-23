@@ -10,7 +10,7 @@ import {
 import { card, page } from './fixtures'
 
 const NOW = Date.parse('2026-12-14T08:00:00Z')
-const one = page([card('1', 'large')])
+const one = page([card('1')])
 
 beforeEach(() => AsyncStorage.clear())
 
@@ -29,7 +29,7 @@ describe('home page-one copy (P11)', () => {
   })
 
   it('keeps no session or cursor, and nothing for an empty page', async () => {
-    saveHomeFeedSnapshot('u:1', 'all', page([card('1', 'large')], { sessionId: 's', nextCursor: 'c', hasMore: true }), NOW)
+    saveHomeFeedSnapshot('u:1', 'all', page([card('1')], { sessionId: 's', nextCursor: 'c', hasMore: true }), NOW)
     saveHomeFeedSnapshot('u:1', 'cars', page([], { section: 'cars' }), NOW)
     await new Promise((r) => setImmediate(r))
     const stored = JSON.parse((await AsyncStorage.getItem(homeFeedSnapshotKey('u:1', 'all')))!)
@@ -39,7 +39,7 @@ describe('home page-one copy (P11)', () => {
 
   it('forgets every tab of one viewer only (personalization changed)', async () => {
     saveHomeFeedSnapshot('u:1', 'all', one)
-    saveHomeFeedSnapshot('u:1', 'cars', page([card('2', 'large')], { section: 'cars' }))
+    saveHomeFeedSnapshot('u:1', 'cars', page([card('2')], { section: 'cars' }))
     saveHomeFeedSnapshot('u:2', 'all', one)
     await new Promise((r) => setImmediate(r))
     await forgetHomeFeedSnapshots('u:1')

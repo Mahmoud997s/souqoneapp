@@ -12,7 +12,6 @@ function listingsOf(row: HomeRow): readonly HomeFeedListing[] {
     case 'operator':
       return [row.item]
     case 'operators':
-    case 'pair':
     case 'strip':
       return row.items
     default:

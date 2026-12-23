@@ -26,13 +26,13 @@ describe('the sizes of the home', () => {
   it('the parts above the feed', () => {
     expect(HOME.block).toMatchObject({ title: 18, titleLine: 28, seeAll: 12.5 })
     expect(HOME.quickPicks).toMatchObject({ gap: 14, after: 26 })
-    expect(HOME.nearby).toEqual({ gap: 12, after: 22 })
+    expect(HOME.nearby).toEqual({ gap: 14, after: 22 })
     expect(HOME.operators).toMatchObject({ gap: 10, after: 22 })
     expect(HOME.brands).toMatchObject({ box: 62, radius: 18, gap: 20, label: 12, after: 26 })
   })
 
   it('the feed', () => {
-    expect(HOME.feed).toMatchObject({ rowGap: 14, pairGap: 10 })
+    expect(HOME.feed).toMatchObject({ rowGap: 14 })
   })
 
   it('the filters, the bars and the new ads', () => {

@@ -62,7 +62,7 @@ describe('the row over the parts of the page (G3)', () => {
   })
 
   it('counts no place in the feed', () => {
-    const feed = buildHomeRows([card('1', 'large')], { hasMore: true })
+    const feed = buildHomeRows([card('1')])
     const positions = feedPositions([{ type: 'own', key: 'own', listing: listing('9') }, ...feed])
     expect([...positions]).toEqual([['CAR:1', 0]])
   })

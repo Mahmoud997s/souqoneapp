@@ -6,25 +6,26 @@ import { featuredCardLayout } from '../featuredCardLayout'
 import { largeCardLayout } from '../largeCardLayout'
 import { rowCardLayout } from '../rowCardLayout'
 import { smallCardLayout } from '../smallCardLayout'
-import { FeaturedEdge } from './FeaturedEdge'
+import { EdgeLight, FeaturedEdge } from './FeaturedEdge'
 
 const BOXES = { large: largeCardLayout.card, row: rowCardLayout.card, small: smallCardLayout.card } as const
 
 interface CardFrameProps {
   size: CardSize
+  isQuickPick: boolean
   /** How the card answers the finger. */
   pressStyle: AnimatedStyle<ViewStyle>
   children: React.ReactNode
 }
 
-/** The card's own box: white with a thin edge, or a quick pick's coloured edge with a light that goes round it. */
-export function CardFrame({ size, pressStyle, children }: CardFrameProps) {
+/** The card's own box: white with a thin edge, or a thin coloured edge, which glows and has a light going round it on a quick pick. */
+export function CardFrame({ size, isQuickPick, pressStyle, children }: CardFrameProps) {
   if (size !== 'featured') {
     return <Animated.View testID="listing-card" style={[BOXES[size], pressStyle]}>{children}</Animated.View>
   }
   return (
-    <Animated.View testID="listing-card" style={[featuredCardLayout.frame, pressStyle]}>
-      <FeaturedEdge />
+    <Animated.View testID="listing-card" style={[featuredCardLayout.frame, isQuickPick && featuredCardLayout.glow, pressStyle]}>
+      <FeaturedEdge>{isQuickPick && <EdgeLight />}</FeaturedEdge>
       <View style={featuredCardLayout.card}>{children}</View>
     </Animated.View>
   )

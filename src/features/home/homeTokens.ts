@@ -71,7 +71,7 @@ export const HOME = {
   },
 
   quickPicks: { gap: 14, after: 26, glow: { top: 16, bottom: 26 } },
-  nearby: { gap: 12, after: 22 },
+  nearby: { gap: 14, after: 22 },
   operators: { gap: 10, after: 22, shadow: { top: 10, bottom: 20 }, online: 10.5, onlineLine: 16, onlineDot: 6 },
 
   brands: {
@@ -100,7 +100,6 @@ export const HOME = {
     /** From the title to the filters. Their own row adds the rest. */
     titleAfter: 8,
     rowGap: 14,
-    pairGap: 10,
   },
 
   /** The offline bar over the page. */

@@ -9,7 +9,7 @@ export const FEATURED_PHOTO_HEIGHT = 178
 /** Thin, and in whole pixels, so its four sides are equally thick. */
 const EDGE = PixelRatio.roundToNearestPixel(1.4)
 
-/** A quick pick's card (his drawing, 430 wide): a row's card in a coloured edge that glows. */
+/** The card of the home's own rows (his drawing, 430 wide): a row's card in a thin coloured edge. */
 export const featuredCardLayout = StyleSheet.create({
   /** The coloured edge. The card stands inside it. */
   frame: {
@@ -17,8 +17,9 @@ export const featuredCardLayout = StyleSheet.create({
     flexGrow: 1,
     padding: EDGE,
     borderRadius: FEATURED_CARD_RADIUS,
-    ...createShadow({ color: Colors.primaryStrong, offsetY: 6, opacity: 0.2, radius: 11, elevation: 6, tintAndroid: true }),
   },
+  /** Round a quick pick. */
+  glow: createShadow({ color: Colors.primaryStrong, offsetY: 6, opacity: 0.2, radius: 11, elevation: 6, tintAndroid: true }),
   edge: {
     borderRadius: FEATURED_CARD_RADIUS,
     overflow: 'hidden',

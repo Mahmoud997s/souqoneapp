@@ -105,8 +105,8 @@ afterEach(async () => {
   client.clear()
 })
 
-const p1 = page([card('1', 'large'), card('2', 'small'), card('3', 'small')], { hasMore: true, nextCursor: 'c1' })
-const p2 = page([card('4', 'large')], { hasMore: false })
+const p1 = page([card('1'), card('2'), card('3')], { hasMore: true, nextCursor: 'c1' })
+const p2 = page([card('4')], { hasMore: false })
 
 describe('HomeList states', () => {
   it('1: skeleton first, then the cards', async () => {
@@ -245,7 +245,7 @@ describe('HomeList states', () => {
   })
 
   it('starts again from the first page on a refresh, without the pages that came after it', async () => {
-    getFeed.mockResolvedValueOnce(p1).mockResolvedValueOnce(p2).mockResolvedValueOnce(page([card('7', 'large')], { sessionId: 's2' }))
+    getFeed.mockResolvedValueOnce(p1).mockResolvedValueOnce(p2).mockResolvedValueOnce(page([card('7')], { sessionId: 's2' }))
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
     await reachEnd()
@@ -322,7 +322,7 @@ describe('HomeList states', () => {
   it('brings back the pages let go at the top once the reader is near them', async () => {
     getFeed.mockImplementation(async ({ cursor }) => {
       const at = Number(cursor ?? 0)
-      return page([card(`p${at}`, 'large')], { hasMore: true, nextCursor: String(at + 1) })
+      return page([card(`p${at}`)], { hasMore: true, nextCursor: String(at + 1) })
     })
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:p0')).toBeTruthy())
@@ -356,7 +356,7 @@ describe('HomeList states', () => {
 })
 
 describe('the modules above the feed', () => {
-  const withModules = page([card('1', 'large')], {
+  const withModules = page([card('1')], {
     modules: modules({ quickPicks: [listing('q1')], operators: [listing('o1', 'OPERATOR')], operatorsOnline: 1 }),
   })
   const drawn = (ui: Awaited<ReturnType<typeof renderList>>) => ui.getAllByTestId(/^card-/).map((el) => el.props.testID)
@@ -515,7 +515,7 @@ describe('the bottom bar, hidden by a scroll', () => {
 
   it('comes back when the same tab gets new content', async () => {
     await scrolledDownHome()
-    getFeed.mockResolvedValue(page([card('8', 'large')], { sessionId: 's2', generatedAt: '2026-12-13T11:00:00.000Z' }))
+    getFeed.mockResolvedValue(page([card('8')], { sessionId: 's2', generatedAt: '2026-12-13T11:00:00.000Z' }))
     await pullToRefresh()
     await waitFor(() => expect(nav.barHidden.value).toBe(false))
   })

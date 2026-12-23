@@ -19,74 +19,41 @@ export type HomeRow =
   | { type: 'filters'; key: 'filters' }
   | { type: 'large'; key: string; item: HomeFeedCardItem }
   | { type: 'operator'; key: string; item: HomeFeedCardItem }
-  | { type: 'pair'; key: string; items: [HomeFeedCardItem, HomeFeedCardItem] }
   /** P9: pages above here were let go to keep memory flat; reaching this row loads them back. */
   | { type: 'gap'; key: 'gap' }
 
 export type HomeRowType = Exclude<HomeRow['type'], 'strip'> | HomeStripName
 
+const GAP_ROW: HomeRow = { type: 'gap', key: 'gap' }
+
 export interface BuildHomeRowsOptions {
-  /** More pages to come. While true, a last small card waits for its partner. */
-  hasMore: boolean
   /** Keys of listings removed while the user scrolls ("إعلان اتشال"), e.g. CAR:123. */
   removedKeys?: ReadonlySet<string>
   /**
    * P9: the number of items (page one's) before the pages that were let go.
-   * A gap row stands there, and small cards do not pair across it.
+   * A gap row stands there.
    */
   gapAt?: number | null
 }
 
 /**
- * Turns the loaded items of every page, in order, into rows.
- *
- * - A large card is one row; two small cards in a row are one row.
- * - An operator is its own full-width row, whatever its layout. A small card waiting
- *   for its partner keeps waiting, so it pairs with the next small card after the operator.
- * - A small card with nobody beside it is drawn large, so no hole shows (his drawing).
- * - Small cards pair across page edges. While more pages are coming, a last small card
- *   waits, so a row never redraws from one card to two under the user's finger.
- * - A removed listing is left out and the small cards around it pair again.
- * - The same key twice keeps only the first.
+ * Turns the loaded items of every page, in order, into rows of one large card each. An operator's
+ * card has a shape of its own, so its row does too. A removed listing is left out, and the same key
+ * twice keeps only the first.
  */
 export function buildHomeRows(
   items: readonly HomeFeedCardItem[],
-  { hasMore, removedKeys, gapAt = null }: BuildHomeRowsOptions,
+  { removedKeys, gapAt = null }: BuildHomeRowsOptions = {},
 ): HomeRow[] {
   const rows: HomeRow[] = []
   const seen = new Set<string>()
-  let waiting: HomeFeedCardItem | null = null
-
-  const drawLarge = (item: HomeFeedCardItem) => rows.push({ type: 'large', key: item.key, item })
-  const stopWaiting = () => {
-    if (waiting) drawLarge(waiting)
-    waiting = null
-  }
-  const openGap = () => {
-    stopWaiting()
-    rows.push({ type: 'gap', key: 'gap' })
-  }
-
   items.forEach((item, index) => {
-    if (index === gapAt) openGap()
+    if (index === gapAt) rows.push(GAP_ROW)
     if (seen.has(item.key) || removedKeys?.has(item.key)) return
     seen.add(item.key)
-
-    if (item.entityType === 'OPERATOR') {
-      rows.push({ type: 'operator', key: item.key, item })
-    } else if (item.layout === 'large') {
-      stopWaiting()
-      drawLarge(item)
-    } else if (waiting) {
-      rows.push({ type: 'pair', key: `pair:${waiting.key}`, items: [waiting, item] })
-      waiting = null
-    } else {
-      waiting = item
-    }
+    rows.push({ type: item.entityType === 'OPERATOR' ? 'operator' : 'large', key: item.key, item })
   })
-
-  if (gapAt !== null && gapAt >= items.length) openGap()
-  if (!hasMore) stopWaiting()
+  if (gapAt !== null && gapAt >= items.length) rows.push(GAP_ROW)
   return rows
 }
 
@@ -131,8 +98,6 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
     case 'large':
     case 'operator':
       return b.type === a.type && a.item === b.item
-    case 'pair':
-      return b.type === a.type && sameList<HomeFeedCardItem>(a.items, b.items)
     case 'strip':
       return b.type === a.type && sameList(a.items, b.items)
     case 'operators':
