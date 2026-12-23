@@ -18,7 +18,7 @@ import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav';
 import { TransportCategoriesGrid } from '../../src/components/transport/landing/TransportCategoriesGrid';
 import { TransportHorizontalList } from '../../src/components/transport/landing/TransportHorizontalList';
 import { TransportHowItWorks } from '../../src/components/transport/landing/TransportHowItWorks';
-import { TransportBottomBar } from '../../src/components/transport/TransportBottomBar';
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
 import { CarrierCard } from '../../src/components/transport/CarrierCard';
 import { AnimatedHeroHeader } from '../../src/components/ui/AnimatedHeroHeader';
 import { ActionBanner } from '../../src/components/ui/ActionBanner';
@@ -26,7 +26,7 @@ import { SkeletonCard } from '../../src/components/ui/SkeletonCard';
 
 import { TransportRequest, CarrierProfile } from '../../src/types/transport.types';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
+import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { HorizontalScrollCard } from '../../src/components/ui/HorizontalScrollCard';
 
 const { width: SW } = Dimensions.get('window');
@@ -216,7 +216,7 @@ export default function TransportLandingScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingTop: insets.top + 106 + Spacing.space5,
-          paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+          paddingBottom: whiteBarSpace(insets.bottom),
         }}
       >
         <View style={s.content}>
@@ -284,7 +284,6 @@ export default function TransportLandingScreen() {
 
           {/* Unified Action Banner & Support Help */}
           <SectionFooterAction
-            isLanding
             title="هل تملك مركبة نقل وترغب بزيادة دخلك؟"
             subtitle="انضم لشبكة ناقلي سوق ون، تصفح الطلبات وقدم عروضك بسهولة"
             buttonText="سجل كناقل"
@@ -294,7 +293,7 @@ export default function TransportLandingScreen() {
         </View>
       </Animated.ScrollView>
 
-      <TransportBottomBar />
+      <SectionBottomBar onAddPress={() => router.push('/transport/new')} />
     </View>
   );
 }

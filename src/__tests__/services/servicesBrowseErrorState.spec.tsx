@@ -25,8 +25,8 @@ jest.mock('../../hooks/useScrollAwareNav', () => ({
   }),
 }))
 
-jest.mock('../../components/services/ServicesBottomBar', () => ({
-  ServicesBottomBar: () => null,
+jest.mock('../../components/navigation/SectionBottomBar', () => ({
+  SectionBottomBar: () => null,
 }))
 
 jest.mock('../../components/services/ServicesVisualFilters', () => ({

@@ -2,10 +2,12 @@ import React, { createContext, forwardRef, useCallback, useContext, useEffect, u
 import { RefreshControl, StyleSheet, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { FadeIn, runOnJS, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
 import { useHeaderSettle } from '../../../components/navigation/useHeaderSettle'
 import { Colors } from '../../../constants/colors'
+import { whiteBarSpace } from '../../../constants/whiteBar'
 import { CardMotionListProvider } from '../../../components/ui/motion/CardMotionList'
 import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedLocation, HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
@@ -152,6 +154,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const ownScrollY = useSharedValue(0)
   const scrollY = scrollYProp ?? ownScrollY
   const nav = useOptionalNavVisibility()
+  const insets = useSafeAreaInsets()
   const listRef = useRef<FlashListRef<HomeRow>>(null)
   const isLoggedIn = useAuthStore((s) => Boolean(s.isLoggedIn))
   const removedKeys = useHomeRemovedStore((s) => s.keys)
@@ -255,14 +258,13 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
   const scrollListTo = useCallback((offset: number) => listRef.current?.scrollToOffset({ offset, animated: true }), [])
   const { settleSoon, cancelSettle } = useHeaderSettle(scrollY, scrollListTo)
 
-  const navHidden = nav?.navHidden
   const lastY = useSharedValue(0)
   const onScroll = useAnimatedScrollHandler(
     {
       onScroll: (e) => {
         const y = e.contentOffset.y
         scrollY.value = y
-        if (navHidden) stepNavVisibility(navHidden, y, lastY)
+        if (nav) stepNavVisibility(nav, e, lastY)
         const h = e.contentSize.height
         if (h > 0 && h !== askedAtHeight.value && y + e.layoutMeasurement.height >= h * LOAD_MORE_AT) {
           askedAtHeight.value = h
@@ -287,7 +289,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
         runOnJS(impressionsMoveStart)()
       },
       onMomentumEnd: (e) => {
-        if (navHidden) restoreNavAtTop(navHidden, e.contentOffset.y)
+        if (nav) restoreNavAtTop(nav, e.contentOffset.y)
         if (gapBottom.value >= 0) runOnJS(measureGap)()
         if (settleHeader) runOnJS(settleSoon)()
         runOnJS(impressionsRest)()
@@ -384,7 +386,7 @@ export const HomeFeedList = forwardRef<HomeFeedListHandle, HomeFeedListProps>(fu
                 ListFooterComponent={footer}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
-                contentContainerStyle={topInset > 0 ? { paddingTop: topInset } : undefined}
+                contentContainerStyle={{ paddingTop: topInset, paddingBottom: whiteBarSpace(insets.bottom) }}
                 onEndReached={feed.loadMore}
                 onEndReachedThreshold={1}
                 refreshControl={

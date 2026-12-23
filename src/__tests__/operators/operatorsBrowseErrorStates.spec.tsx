@@ -27,13 +27,6 @@ jest.mock('../../hooks/useScrollAwareNav', () => ({
   }),
 }))
 
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    navHidden: { value: 0 },
-    setNavVisible: jest.fn(),
-  }),
-}))
-
 jest.mock('../../components/ui/CollapsibleSubHeader', () => ({
   CollapsibleSubHeader: ({ children }: { children: React.ReactNode }) => {
     const { View } = require('react-native')
@@ -48,8 +41,8 @@ jest.mock('../../hooks/useOperatorNavigation', () => ({
   }),
 }))
 
-jest.mock('../../components/equipment/EquipmentBottomBar', () => ({
-  EquipmentBottomBar: () => null,
+jest.mock('../../components/navigation/SectionBottomBar', () => ({
+  SectionBottomBar: () => null,
 }))
 
 jest.mock('../../components/operators/OperatorSmartBanner', () => ({

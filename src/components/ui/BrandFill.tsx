@@ -1,7 +1,7 @@
 import React, { useCallback, useId, useMemo, useState } from 'react'
-import { I18nManager, Platform, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native'
+import { I18nManager, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import Svg, { Defs, LinearGradient as SvgGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
+import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg'
 import { BrandFillTokens, type BrandFillEdge } from '../../constants/gradients'
 
 /** Where the two waves sit on a brand surface. */
@@ -23,8 +23,6 @@ export const HEADER_WAVES: BrandWavesLayout = { kind: 'band', height: 50 }
 export const BAR_WAVES: BrandWavesLayout = { kind: 'full' }
 /** The categories icon squares: the bar's proportions (360 / 44), 1.1 x height outward. */
 export const ICON_WAVES: BrandWavesLayout = { kind: 'ends', ratio: 8.2, left: 1.1, right: 1.1 }
-/** The bottom bar's marble pieces: laid across the width (17.5 x height), 2.2 and 2 x height outward. */
-export const MARBLE_WAVES: BrandWavesLayout = { kind: 'ends', ratio: 17.5, left: 2.2, right: 2 }
 
 /**
  * The CSS angle's gradient line for a box, as LinearGradient start and end
@@ -94,45 +92,11 @@ function Waves({ layout, width, height }: { layout: BrandWavesLayout; width: num
   )
 }
 
-/** The marble's glass sheen: one static drawing over the fill (prototype `--hc-glass-sheen`). */
-const MarbleSheen = React.memo(function MarbleSheen({ width, height }: { width: number; height: number }) {
-  const id = useId().replace(/[^A-Za-z0-9_-]/g, '')
-  const m = BrandFillTokens.marble
-  return (
-    <View style={[StyleSheet.absoluteFill, { opacity: m.sheenOpacity }]} pointerEvents="none">
-      <Svg width={width} height={height}>
-        <Defs>
-          <SvgGradient id={`${id}t`} x1="0" y1="0" x2="0" y2="1">
-            {m.sheenTop.map(([offset, opacity]) => (
-              <Stop key={offset} offset={String(offset)} stopColor={m.sheenColor} stopOpacity={opacity} />
-            ))}
-          </SvgGradient>
-          {m.sheenGlows.map((g, i) => (
-            <RadialGradient key={i} id={`${id}g${i}`} cx={g.cx} cy={g.cy} rx={g.rx} ry={g.ry} fx={g.cx} fy={g.cy}>
-              <Stop offset="0" stopColor={m.sheenColor} stopOpacity={g.opacity} />
-              <Stop offset={String(g.end)} stopColor={m.sheenColor} stopOpacity={0} />
-            </RadialGradient>
-          ))}
-        </Defs>
-        {/* CSS paints its first layer on top, so the glows go down first and the top light last. */}
-        {m.sheenGlows.map((_, i) => (
-          <Rect key={i} width={width} height={height} fill={`url(#${id}g${m.sheenGlows.length - 1 - i})`} />
-        ))}
-        <Rect width={width} height={height} fill={`url(#${id}t)`} />
-      </Svg>
-    </View>
-  )
-})
-
-/** `bar`: the browse button's own fill at full strength. `marble`: the bottom bar's marble glass. */
-export type BrandFillTone = 'bar' | 'marble'
-
 export interface BrandFillProps {
   /** Leave out to take the width the parent gives (measured once, then again only if it changes). */
   width?: number
   height: number
   waves: BrandWavesLayout
-  tone?: BrandFillTone
   radius?: number
   /** A rim and its shadows for a small piece (BrandFillTokens.edges). */
   edge?: BrandFillEdge
@@ -144,14 +108,13 @@ export interface BrandFillProps {
 
 /**
  * The smart home's one brand colour surface: the browse button's gradient with
- * its two waves, as one static layer, or the same drawing as marble glass. It
- * draws once and never animates; a parent moves or fades it.
+ * its two waves, as one static layer. It draws once and never animates; a parent
+ * moves or fades it.
  */
 export const BrandFill = React.memo(function BrandFill({
   width,
   height,
   waves,
-  tone = 'bar',
   radius = 0,
   edge,
   style,
@@ -166,7 +129,6 @@ export const BrandFill = React.memo(function BrandFill({
   const w = width ?? measured
   const { start, end } = useMemo(() => gradientPoints(BrandFillTokens.angleDeg, w, height), [w, height])
   const rim = edge ? BrandFillTokens.edges[edge] : null
-  const marble = tone === 'marble'
   return (
     <View
       testID={testID}
@@ -176,22 +138,14 @@ export const BrandFill = React.memo(function BrandFill({
     >
       {w > 0 ? (
         <View style={[s.clip, { borderRadius: radius }]} pointerEvents="none">
-          <View
-            style={[StyleSheet.absoluteFill, marble && { opacity: BrandFillTokens.marble.opacity }]}
-            // One layer at 88%, not the fill and the waves each at 88% (Android fades children one by one).
-            needsOffscreenAlphaCompositing={marble && Platform.OS === 'android'}
-            renderToHardwareTextureAndroid={marble}
-          >
-            <LinearGradient
-              colors={marble ? BrandFillTokens.marble.colors : BrandFillTokens.bar}
-              locations={BrandFillTokens.locations}
-              start={start}
-              end={end}
-              style={StyleSheet.absoluteFill}
-            />
-            <Waves layout={waves} width={w} height={height} />
-          </View>
-          {marble ? <MarbleSheen width={w} height={height} /> : null}
+          <LinearGradient
+            colors={BrandFillTokens.bar}
+            locations={BrandFillTokens.locations}
+            start={start}
+            end={end}
+            style={StyleSheet.absoluteFill}
+          />
+          <Waves layout={waves} width={w} height={height} />
         </View>
       ) : null}
       {rim ? (

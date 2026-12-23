@@ -2,6 +2,7 @@ import React from 'react'
 import { render, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import HomeScreen from '../../../app/(tabs)/index'
+import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
 
 jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: { push: jest.fn() },
@@ -33,11 +34,6 @@ jest.mock('react-native-reanimated', () => {
     withTiming: jest.fn((val) => val),
   }
 })
-
-jest.mock('../../../src/context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({ navHidden: { value: 0 } }),
-  TAB_BAR_H: 60,
-}))
 
 jest.mock('../../../src/store/authStore', () => ({
   useAuthStore: () => ({
@@ -87,7 +83,9 @@ describe('Wave 3a (3.7 / S-07): HomeScreen greeting & pull-to-refresh', () => {
 
     const { getByText, queryByText, getByTestId } = await render(
       <QueryClientProvider client={queryClient}>
-        <HomeScreen />
+        <NavVisibilityProvider>
+          <HomeScreen />
+        </NavVisibilityProvider>
       </QueryClientProvider>
     )
 

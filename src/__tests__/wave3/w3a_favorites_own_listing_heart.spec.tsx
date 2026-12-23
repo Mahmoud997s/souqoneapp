@@ -5,6 +5,7 @@ import { ServiceCard } from '../../components/services/ServiceCard'
 import { mapServiceToCard } from '../../utils/mappers'
 import { SearchCardDispatcher } from '../../screens/search/components/SearchCardDispatcher'
 import FavoritesScreen from '../../../app/profile/favorites'
+import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
 
 // These checks read what the card draws on its photo. VoiceOver skips that part,
 // because the card's own label already reads it (plan G6), so look in hidden parts too.
@@ -32,11 +33,6 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: jest.fn((cb) => cb()),
   }
 })
-
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({ navHidden: { value: 0 } }),
-  TAB_BAR_H: 60,
-}))
 
 jest.mock('../../store/authStore', () => ({
   useAuthStore: () => ({
@@ -144,7 +140,9 @@ describe('Wave 3a (3.10 / S-10): Own listing favorite heart & favorites card ren
   it('renders FavoritesScreen cards without heart on own listings and with heart on others', async () => {
     const { getByText, getAllByTestId } = await render(
       <QueryClientProvider client={queryClient}>
-        <FavoritesScreen />
+        <NavVisibilityProvider>
+          <FavoritesScreen />
+        </NavVisibilityProvider>
       </QueryClientProvider>
     )
 

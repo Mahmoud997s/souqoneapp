@@ -13,10 +13,12 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { router, useLocalSearchParams } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
+import { whiteBarSpace } from '../../constants/whiteBar'
 import { SkeletonCard } from '../../components/ui/SkeletonCard'
 import { StaleDataBanner } from '../../components/listing-detail/StaleDataBanner'
 import { useSearchLogic, type SearchSection } from '../../hooks/useSearchLogic'
@@ -49,6 +51,8 @@ export const SEARCH_SORT_OPTIONS: { id: SortBy; label: string }[] = [
 ]
 
 export function SearchScreen() {
+  const insets = useSafeAreaInsets()
+  const listContent = [s.listContent, { paddingBottom: whiteBarSpace(insets.bottom) }]
   const {
     query,
     setQuery,
@@ -299,7 +303,7 @@ export function SearchScreen() {
               </View>
             )}
             ListHeaderComponent={renderResultsHeader}
-            contentContainerStyle={s.listContent}
+            contentContainerStyle={listContent}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           />
@@ -324,7 +328,7 @@ export function SearchScreen() {
             </View>
           )}
           ListHeaderComponent={renderResultsHeader}
-          contentContainerStyle={s.listContent}
+          contentContainerStyle={listContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           onEndReached={() => {
@@ -482,7 +486,6 @@ const s = StyleSheet.create({
   listContent: {
     paddingHorizontal: Spacing.space4,
     paddingTop: Spacing.space2,
-    paddingBottom: 110,
   },
   cardWrapper: {
     width: '100%',

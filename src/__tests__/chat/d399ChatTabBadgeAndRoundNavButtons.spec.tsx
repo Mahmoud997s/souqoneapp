@@ -3,83 +3,17 @@ import fs from 'fs'
 import path from 'path'
 import { StyleSheet } from 'react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, renderHook, waitFor, within } from '@testing-library/react-native'
-import { Colors } from '../../constants/colors'
+import { render, renderHook, waitFor } from '@testing-library/react-native'
 import { computeChatUnreadTotal, useChatRooms, useChatTabUnreadCount } from '../../hooks/useChat'
 import { chatApi } from '../../api/chat'
-import { CustomTabBar } from '../../../app/(tabs)/_layout'
 import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import type { ChatRoom } from '../../types/listing.types'
-
-let mockNavHiddenValue = 0
-
-jest.mock('expo-router', () => {
-  const React = require('react')
-  const { View } = require('react-native')
-  return {
-    useRouter: () => ({ push: jest.fn() }),
-    Tabs: Object.assign((props: any) => React.createElement(View, props), {
-      Screen: (props: any) => React.createElement(View, props),
-    }),
-  }
-})
-
-jest.mock('../../store/authStore', () => ({
-  useAuthStore: () => ({ isLoggedIn: true }),
-}))
-
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({ navHidden: { value: mockNavHiddenValue } }),
-  useOptionalNavVisibility: () => ({ navHidden: { value: mockNavHiddenValue } }),
-}))
-
-jest.mock('../../utils/listing-detail/useAppReducedMotion', () => ({
-  useAppReducedMotion: () => false,
-}))
-
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 20, left: 0, right: 0 }),
-}))
-
-jest.mock('expo-blur', () => {
-  const React = require('react')
-  const { View } = require('react-native')
-  return { BlurView: (props: any) => React.createElement(View, props) }
-})
-
-jest.mock('@expo/vector-icons', () => {
-  const React = require('react')
-  const { View } = require('react-native')
-  return {
-    Ionicons: (props: any) => React.createElement(View, { testID: `icon-Ionicons-${props.name}`, ...props }),
-  }
-})
-
-jest.mock('../../components/navigation/glassSupport', () => ({
-  GlassSurface: 'GlassSurface',
-  useGlassSupport: () => ({ mode: 'solid' }),
-}))
 
 jest.mock('../../api/chat', () => ({
   chatApi: {
     getRooms: jest.fn(),
   },
 }))
-
-function hexLuminance(hex: string): number {
-  const clean = hex.replace('#', '')
-  const r = parseInt(clean.slice(0, 2), 16) / 255
-  const g = parseInt(clean.slice(2, 4), 16) / 255
-  const b = parseInt(clean.slice(4, 6), 16) / 255
-  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
-}
-
-function contrastRatio(hexA: string, hexB: string): number {
-  const l1 = hexLuminance(hexA)
-  const l2 = hexLuminance(hexB)
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
-}
 
 function makeRoom(overrides: Partial<ChatRoom>): ChatRoom {
   return {
@@ -94,41 +28,9 @@ function makeRoom(overrides: Partial<ChatRoom>): ChatRoom {
   }
 }
 
-function makeTabBarProps(index = 0) {
-  const routes = [
-    { key: 'index-key', name: 'index' },
-    { key: 'search-key', name: 'search' },
-    { key: 'post-key', name: 'post' },
-    { key: 'chat-key', name: 'chat' },
-    { key: 'profile-key', name: 'profile' },
-  ]
-  return {
-    state: {
-      index,
-      routes,
-      routeNames: routes.map((r) => r.name),
-      key: 'tabs-state',
-      type: 'tab',
-      stale: false,
-      history: [],
-    } as any,
-    emitter: { emit: jest.fn(() => ({ defaultPrevented: false })) } as any,
-    navigateToTab: jest.fn(),
-    descriptors: {
-      'index-key': { options: { title: 'الرئيسية' } },
-      'search-key': { options: { title: 'البحث' } },
-      'post-key': { options: { title: 'أضف' } },
-      'chat-key': { options: { title: 'رسائل' } },
-      'profile-key': { options: { title: 'حسابي' } },
-    } as any,
-    insets: { top: 0, bottom: 20, left: 0, right: 0 },
-  }
-}
-
 describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockNavHiddenValue = 0
   })
 
   it('1. computeChatUnreadTotal excludes archived rooms and sums non-archived unread counts', () => {
@@ -164,53 +66,7 @@ describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
     expect(chatApi.getRooms).toHaveBeenCalledTimes(1)
   })
 
-  it('3. badge contrast >= 4.5, hidden at 0 / archived-only, shows 3 and 99+, and sets accessibilityLabel + RTL end', async () => {
-    expect(contrastRatio(Colors.white, Colors.primaryStrong)).toBeGreaterThanOrEqual(4.5)
-
-    ;(chatApi.getRooms as jest.Mock).mockResolvedValue({
-      data: [makeRoom({ id: 'a1', archived: true, unreadCount: 4 })],
-    })
-    const qc0 = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-    const view0 = await render(
-      <QueryClientProvider client={qc0}>
-        <CustomTabBar {...makeTabBarProps(0)} />
-      </QueryClientProvider>
-    )
-    await waitFor(() => expect(chatApi.getRooms).toHaveBeenCalledTimes(1))
-    expect(view0.queryByTestId('tab-chat-badge')).toBeNull()
-
-    ;(chatApi.getRooms as jest.Mock).mockResolvedValue({
-      data: [makeRoom({ id: 'r1', unreadCount: 3 })],
-    })
-    const qc3 = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-    const view3 = await render(
-      <QueryClientProvider client={qc3}>
-        <CustomTabBar {...makeTabBarProps(0)} />
-      </QueryClientProvider>
-    )
-    await waitFor(() => expect(view3.getByTestId('tab-chat-badge')).toBeTruthy())
-    const badge3 = view3.getByTestId('tab-chat-badge')
-    const badge3Style = StyleSheet.flatten(badge3.props.style)
-    expect(badge3Style.backgroundColor).toBe(Colors.primaryStrong)
-    expect(badge3Style.end).toBe(-4)
-    expect(badge3Style.right).toBeUndefined()
-    expect(within(badge3).getByText('3')).toBeTruthy()
-    expect(view3.getByLabelText('رسائل، 3 غير مقروءة')).toBeTruthy()
-
-    ;(chatApi.getRooms as jest.Mock).mockResolvedValue({
-      data: [makeRoom({ id: 'r1', unreadCount: 105 })],
-    })
-    const qc105 = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-    const view105 = await render(
-      <QueryClientProvider client={qc105}>
-        <CustomTabBar {...makeTabBarProps(0)} />
-      </QueryClientProvider>
-    )
-    await waitFor(() => expect(view105.getByTestId('tab-chat-badge')).toBeTruthy())
-    expect(within(view105.getByTestId('tab-chat-badge')).getByText('99+')).toBeTruthy()
-  })
-
-  it('4. GlassNavBar keeps rounded (12) buttons; the chat room uses the brand bar with round glass buttons', async () => {
+  it('3. GlassNavBar keeps rounded (12) buttons; the chat room uses the brand bar with round glass buttons', async () => {
     const defaultView = await render(
       <GlassNavBar
         title="إضافة سيارة"

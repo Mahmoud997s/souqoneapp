@@ -98,16 +98,6 @@ export const DetailLayoutTokens = {
 } as const
 
 /**
- * The search bar's surface (the smart home header bar): an ice backing under the
- * app glass washed with the same ice. One source for every surface that has to
- * match it (the smart home bottom bar, Dec 13).
- */
-export const SearchBarSurface = {
-  backingColor: TopBarTokens.iceGlass,
-  washColor: TopBarTokens.iceGlass,
-} as const
-
-/**
  * The one glass face of the smart home's controls (prototype approved Dec 14),
  * in two presets: on the brand fill (header controls) and on a light surface
  * (the categories card's tiles and chevrons). Liquid glass goes under it where

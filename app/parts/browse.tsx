@@ -62,8 +62,8 @@ import {
   PartsDropdownKind,
   ApplyPartsFilterExtra,
 } from '../../src/utils/browse-filters/partsBrowseFilters';
-import { PartsBottomBar } from '../../src/components/parts/PartsBottomBar';
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
+import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 
 // Constants
@@ -549,7 +549,7 @@ export default function PartsBrowseScreen() {
           s.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -607,7 +607,7 @@ export default function PartsBrowseScreen() {
         accentColor={Colors.primary}
       />
 
-      <PartsBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToPartForm} />
     </View>
   );
 }

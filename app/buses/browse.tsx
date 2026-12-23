@@ -54,8 +54,8 @@ import { navigateToBusForm } from '../../src/components/ui/DraftResumePrompt';
 
 import { Colors } from '../../src/constants/colors';
 import { Spacing } from '../../src/constants/spacing';
-import { BusesBottomBar } from '../../src/components/buses/BusesBottomBar';
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
+import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
 
@@ -496,7 +496,7 @@ export default function BusesBrowseScreen() {
           s.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -547,7 +547,7 @@ export default function BusesBrowseScreen() {
         onClose={() => setActiveDropdown(null)}
       />
 
-      <BusesBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToBusForm} />
     </View>
   );
 }
