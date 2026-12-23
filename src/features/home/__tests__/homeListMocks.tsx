@@ -66,9 +66,16 @@ export function flashListOfViews() {
     useLayoutEffect(() => props.onCommitLayoutEffect?.())
     // The rows that swipe are lists too.
     if (props.ListHeaderComponent) listSpy.props = props
-    const { data, renderItem, ListHeaderComponent, ListFooterComponent, onScroll } = props
+    const { data, renderItem, ListHeaderComponent, ListFooterComponent, onScroll, horizontal } = props
+    const { showsVerticalScrollIndicator, showsHorizontalScrollIndicator } = props
     return (
-      <ScrollView testID="flash-list" onScroll={onScroll}>
+      <ScrollView
+        testID="flash-list"
+        onScroll={onScroll}
+        horizontal={horizontal ?? false}
+        showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+        showsHorizontalScrollIndicator={showsHorizontalScrollIndicator}
+      >
         {React.isValidElement(ListHeaderComponent) && ListHeaderComponent}
         {data?.map((item, index) => <View key={item.key}>{renderItem?.({ item, index, target: 'Cell' })}</View>)}
         {React.isValidElement(ListFooterComponent) && ListFooterComponent}
