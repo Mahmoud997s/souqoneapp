@@ -1,0 +1,71 @@
+import React, { Children, isValidElement } from 'react'
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { render, screen } from '@testing-library/react-native'
+import { HorizontalCardRow, ROW_CARD_GAP } from '../HorizontalCardRow'
+
+const CARD_WIDTH = 218
+const STEP = CARD_WIDTH + ROW_CARD_GAP
+
+/** The width each cell was last measured at, by its place in the row. */
+const mockMeasured = new Map<number, number>()
+
+interface MockCell {
+  props: { index: number; children: React.ReactNode }
+}
+
+const mockStyleOf = (node: React.ReactNode) =>
+  isValidElement<{ style?: StyleProp<ViewStyle> }>(node) ? StyleSheet.flatten(node.props.style) ?? {} : {}
+
+/** As wide as it says, or as what stands in it. */
+const mockWidthOf = (node: React.ReactNode): number => {
+  const { width } = mockStyleOf(node)
+  if (typeof width === 'number') return width
+  if (!isValidElement<{ children?: React.ReactNode }>(node)) return 0
+  return Math.max(0, ...Children.toArray(node.props.children).map(mockWidthOf))
+}
+
+/** What the phone answers: a cell is as wide as its card and gap, but one whose card grows takes the whole row. */
+const mockMeasure = ({ props: { index, children } }: MockCell) => {
+  const [card, gap] = Children.toArray(children)
+  const own = mockWidthOf(card) + (gap ? ROW_CARD_GAP : 0)
+  const row = [...mockMeasured.values()].reduce((sum, width) => sum + width, 0)
+  const width = mockStyleOf(card).flexGrow ? Math.max(own, row) : own
+  mockMeasured.set(index, width)
+  return { x: 0, y: 0, width, height: 260 }
+}
+
+// No phone lays the row out here, so the real list is told what a phone would have measured.
+jest.mock('@shopify/flash-list/dist/recyclerview/utils/measureLayout', () => ({
+  ...jest.requireActual<object>('@shopify/flash-list/dist/recyclerview/utils/measureLayout'),
+  measureParentSize: () => ({ width: 430, height: 264 }),
+  measureFirstChildLayout: () => ({ x: 16, y: 0, width: 0, height: 0 }),
+  measureItemLayout: (cell: MockCell) => mockMeasure(cell),
+}))
+
+/** As the cards of the home and of my listings: as wide as the drawing, and as tall as the tallest beside it. */
+const growingCard = (id: string) => <View testID={id} style={{ width: CARD_WIDTH, flexGrow: 1 }} />
+
+const row = (ids: string[]) => <HorizontalCardRow data={ids} keyOf={(id) => id} renderCard={growingCard} />
+
+/** Where a card stands in its row. */
+const startOf = (id: string) => {
+  let node = screen.getByTestId(id).parent
+  while (node && StyleSheet.flatten(node.props.style)?.position !== 'absolute') node = node.parent
+  return StyleSheet.flatten(node?.props.style)?.left
+}
+
+describe('HorizontalCardRow', () => {
+  beforeEach(() => mockMeasured.clear())
+
+  // The first trial of the new home on a phone (Dec 23): its rows came and went without end.
+  it('keeps cards that grow one step apart, and draws all that are near the screen', async () => {
+    await render(row(['one', 'two', 'three']))
+    expect(await screen.findByTestId('three')).toBeTruthy()
+    expect(['one', 'two', 'three'].map(startOf)).toEqual([0, STEP, 2 * STEP])
+  })
+
+  it('never has the phone move the row to hold a card in its place', async () => {
+    await render(row(['one']))
+    expect(screen.getByTestId('card-row').props.maintainVisibleContentPosition).toBeUndefined()
+  })
+})
