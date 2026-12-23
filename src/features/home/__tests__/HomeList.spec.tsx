@@ -65,7 +65,7 @@ async function renderList(over: Partial<React.ComponentProps<typeof HomeList>> =
     place: HERE,
     focused: true,
     onSelectSection: jest.fn(),
-    onServerLocation: jest.fn(),
+    refreshPlace: async () => HERE,
     onOpenCategory: jest.fn(),
     onAddListing: jest.fn(),
     onSignIn: jest.fn(),
@@ -118,7 +118,6 @@ describe('HomeList states', () => {
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
     expect(ui.getByTestId('card-CAR:3')).toBeTruthy()
     expect(ui.queryByTestId('home-feed-skeleton')).toBeNull()
-    expect(ui.props.onServerLocation).toHaveBeenCalledWith(p1.location)
   })
 
   it('asks for nothing until the place is known', async () => {
@@ -178,6 +177,26 @@ describe('HomeList states', () => {
     expect(ui.getByTestId('card-CAR:4')).toBeTruthy()
   })
 
+  it('reads the place again before a refresh, and brings the ads of where the phone is now', async () => {
+    const moved = { ready: true, params: { lat: 17.02, lng: 54.09 } }
+    getFeed.mockResolvedValueOnce(p1).mockResolvedValueOnce(p2)
+    let found = () => {}
+    const refreshPlace = () => new Promise<typeof moved>((resolve) => (found = () => resolve(moved)))
+    const ui = await renderList({ refreshPlace })
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    await act(async () => {
+      void listSpy.props.refreshControl?.props.onRefresh?.()
+    })
+    expect(listSpy.props.refreshControl?.props.refreshing).toBe(true)
+    // The home gives the list its new place while the refresh asks with it.
+    await act(async () => found())
+    await ui.show({ place: moved })
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    expect(getFeed.mock.calls.map(([asked]) => asked.location)).toEqual([undefined, moved.params])
+    expect(listSpy.props.refreshControl?.props.refreshing).toBe(false)
+    expect(toastTitles()).toEqual(['تم تحديث الإعلانات'])
+  })
+
   it('asks for nothing when the page is pulled with no connection, and says why', async () => {
     getFeed.mockResolvedValueOnce(p2)
     const ui = await renderList()
@@ -210,6 +229,30 @@ describe('HomeList states', () => {
     await act(async () => onlineManager.setOnline(true))
     await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
     expect(ui.queryByTestId('home-feed-offline')).toBeNull()
+  })
+
+  it('keeps the ads when a new place is picked with no connection, and brings its ads when there is one', async () => {
+    getFeed.mockResolvedValueOnce(p1).mockRejectedValueOnce(Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' })).mockResolvedValueOnce(p2)
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    await act(async () => onlineManager.setOnline(false))
+    await ui.show({ place: { ready: true, params: { wilayaId: 7 } } })
+    await waitFor(() => expect(getFeed).toHaveBeenCalledTimes(2))
+    expect(ui.getByTestId('card-CAR:1')).toBeTruthy()
+    await act(async () => onlineManager.setOnline(true))
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    expect(getFeed).toHaveBeenLastCalledWith(expect.objectContaining({ location: { wilayaId: 7 } }))
+  })
+
+  it('starts again from the first page on a refresh, without the pages that came after it', async () => {
+    getFeed.mockResolvedValueOnce(p1).mockResolvedValueOnce(p2).mockResolvedValueOnce(page([card('7', 'large')], { sessionId: 's2' }))
+    const ui = await renderList()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
+    await reachEnd()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:4')).toBeTruthy())
+    await pullToRefresh()
+    await waitFor(() => expect(ui.getByTestId('card-CAR:7')).toBeTruthy())
+    expect(ui.queryByTestId('card-CAR:4')).toBeNull()
   })
 
   it('8: empty tab with add listing', async () => {

@@ -1,21 +1,25 @@
-/** Every text of the home's place sheet (prototype "locSheet", approved Dec 12), in one table. */
+/** Every text of the home's place button and its sheet, in one table. */
 export const HOME_LOCATION_TEXTS = {
-  introTitle: 'اعرض الأقرب ليك',
+  empty: 'حدد موقعك',
+  locating: 'جارٍ تحديد موقعك',
+  button: (place: string) => `الموقع: ${place}`,
+
+  introTitle: 'اعرض الأقرب إليك',
   introBody:
-    'سوق ون بيستخدم موقعك وانت فاتح التطبيق بس، عشان يرتب الإعلانات والخدمات حسب الأقرب ليك. تقدر تغيّره في أي وقت من فوق، تحت اسم سوق ون.',
+    'نستخدم موقعك أثناء فتح التطبيق فقط، لترتيب الإعلانات والخدمات حسب الأقرب إليك. يمكنك تغييره في أي وقت من أعلى الصفحة الرئيسية.',
   useMyLocation: 'استخدم موقعي',
-  pickMyself: 'اختار الولاية بنفسي',
-  later: 'مش دلوقتي',
-  chooserTitle: 'موقعك',
-  chooserBody: 'الإعلانات والخدمات بتترتب حسب الأقرب للمكان ده. اختيارك هنا للهوم بس، ومش بيغيّر بروفايلك.',
-  useCurrent: 'استخدم موقعي الحالي',
-  permissionOff: 'الإذن مقفول',
-  inUse: 'مستخدم دلوقتي',
-  orPick: 'أو اختار الولاية',
+  pickMyself: 'اختر الولاية',
+  later: 'ليس الآن',
+
+  title: 'موقعك',
   close: 'إغلاق',
-  pillLabel: (place: string) => `موقعك: ${place}، اضغط للتغيير`,
-  loadError: 'تعذر تحميل الولايات',
+  orPick: 'أو اختر الولاية',
+  loadError: 'تعذّر تحميل الولايات',
   retry: 'إعادة المحاولة',
-  rankedNear: (place: string) => `رتبنا الإعلانات حسب الأقرب ليك في ${place}`,
-  deniedHint: 'تمام، تقدر تختار ولايتك من فوق، تحت اسم سوق ون',
+
+  gps: 'موقعي الحالي',
+  openSettings: 'فتح الإعدادات',
+
+  changed: (place: string) => `تم تحديث الموقع إلى: ${place}`,
+  refused: 'يمكنك اختيار ولايتك من أعلى الصفحة',
 } as const

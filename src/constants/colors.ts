@@ -118,7 +118,6 @@ export const Colors = {
   scrimDark20:   'rgba(0, 0, 0, 0.20)',
   scrimDark35:   'rgba(0, 0, 0, 0.35)',
   scrimDark40:   'rgba(0, 0, 0, 0.40)',
-  scrimDark50:   'rgba(0, 0, 0, 0.50)',
   navyDarkSoft85:'rgba(25, 36, 53, 0.85)',
   emeraldBrightSoft10: 'rgba(22, 163, 74, 0.10)',
   emeraldBrightSoft25: 'rgba(22, 163, 74, 0.25)',

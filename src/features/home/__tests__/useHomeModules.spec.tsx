@@ -33,7 +33,7 @@ async function openHome() {
   return renderHook(
     ({ section, place }: { section: HomeFeedSection; place: HomePlace }) => ({
       feed: useHomeFeed({ section, place }),
-      modules: useHomeModules({ place }),
+      moduleRows: useHomeModules({ place }),
     }),
     { wrapper, initialProps: { section: 'all', place: HERE } },
   )
@@ -52,31 +52,20 @@ afterEach(() => client.clear())
 describe('the modules above the list', () => {
   it('come with the list in one request when the home opens', async () => {
     const { result } = await openHome()
-    await waitFor(() => expect(result.current.modules.rows).toHaveLength(1))
+    await waitFor(() => expect(result.current.moduleRows).toHaveLength(1))
     expect(result.current.feed.rows.map((row) => row.key)).toEqual(['CAR:1'])
     expect(asked()).toEqual(['all'])
   })
 
   it('stay as they are when a tab is picked: only its own list is asked for', async () => {
     const { result, rerender } = await openHome()
-    await waitFor(() => expect(result.current.modules.rows).toHaveLength(1))
-    const { rows } = result.current.modules
+    await waitFor(() => expect(result.current.moduleRows).toHaveLength(1))
+    const rows = result.current.moduleRows
 
     await rerender({ section: 'cars', place: HERE })
     await waitFor(() => expect(result.current.feed.rows.map((row) => row.key)).toEqual(['CAR:7']))
     expect(asked()).toEqual(['all', 'cars'])
-    expect(result.current.modules.rows).toBe(rows)
-  })
-
-  it('refresh from page one of "all"', async () => {
-    const { result } = await openHome()
-    await waitFor(() => expect(result.current.modules.rows).toHaveLength(1))
-    getFeed.mockResolvedValue({ ...allPage, modules: picks('p3') })
-    await act(async () => result.current.modules.refresh())
-    expect(asked()).toEqual(['all', 'all'])
-    await waitFor(() =>
-      expect(result.current.modules.rows).toMatchObject([{ key: 'strip:quickPicks', items: [{ id: 'p3' }] }]),
-    )
+    expect(result.current.moduleRows).toBe(rows)
   })
 
   it("show from the last open's copy while page one loads, and go when the server could not read them, although the copy stays", async () => {
@@ -84,20 +73,20 @@ describe('the modules above the list', () => {
     let answer = () => {}
     getFeed.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(page([])))))
     const { result } = await openHome()
-    await waitFor(() => expect(result.current.modules.rows).toHaveLength(1))
+    await waitFor(() => expect(result.current.moduleRows).toHaveLength(1))
     await act(async () => answer())
-    await waitFor(() => expect(result.current.modules.rows).toEqual([]))
+    await waitFor(() => expect(result.current.moduleRows).toEqual([]))
     expect(result.current.feed.isEmpty).toBe(true)
   })
 
   it('are asked for again with the new place', async () => {
     const { result, rerender } = await openHome()
-    await waitFor(() => expect(result.current.modules.rows).toHaveLength(1))
+    await waitFor(() => expect(result.current.moduleRows).toHaveLength(1))
     getFeed.mockResolvedValue({ ...allPage, modules: picks('near') })
     await rerender({ section: 'all', place: { ready: true, params: { wilayaId: 7 } } })
     // The old place's modules stay until the new ones come.
-    expect(result.current.modules.rows).toHaveLength(1)
-    await waitFor(() => expect(result.current.modules.rows).toMatchObject([{ items: [{ id: 'near' }] }]))
+    expect(result.current.moduleRows).toHaveLength(1)
+    await waitFor(() => expect(result.current.moduleRows).toMatchObject([{ items: [{ id: 'near' }] }]))
     expect(getFeed).toHaveBeenCalledTimes(2)
   })
 })

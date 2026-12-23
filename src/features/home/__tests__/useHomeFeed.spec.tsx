@@ -108,23 +108,6 @@ describe('useHomeFeed', () => {
     expect(result.current.rows.map((r) => r.type)).toEqual(['large'])
   })
 
-  it('pull to refresh keeps page one on screen and opens a new session', async () => {
-    const fresh = page([card('7', 'large')], { sessionId: 's2' })
-    getFeed.mockResolvedValueOnce(page1).mockResolvedValueOnce(page2).mockResolvedValueOnce(fresh)
-    const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
-    await waitFor(() => expect(result.current.hasMore).toBe(true))
-    await act(async () => result.current.loadMore())
-    await waitFor(() => expect(result.current.hasMore).toBe(false))
-
-    await act(async () => {
-      await result.current.refresh()
-    })
-    expect(getFeed).toHaveBeenCalledTimes(3)
-    expect(getFeed.mock.calls[2][0]).toMatchObject({ cursor: null })
-    expect(result.current.sessionId).toBe('s2')
-    expect(result.current.isRefreshing).toBe(false)
-  })
-
   it('reports a first-load error with its kind', async () => {
     getFeed.mockRejectedValueOnce(httpError(429))
     const { result } = await renderHook(() => useHomeFeed({ section: 'cars', place: HERE }), { wrapper })

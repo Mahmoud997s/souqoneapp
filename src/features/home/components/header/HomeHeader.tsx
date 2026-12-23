@@ -44,7 +44,7 @@ export const HomeHeader = React.memo(function HomeHeader({
             onPressIn={PressHaptics.button}
             hitSlop={PLACE_HIT_SLOP}
             accessibilityRole="button"
-            accessibilityLabel={HOME_LOCATION_TEXTS.pillLabel(place)}
+            accessibilityLabel={HOME_LOCATION_TEXTS.button(place)}
           >
             <Ionicons name="location-outline" size={HOME.header.pin} color={Colors.primaryStrong} />
             <Text style={s.placeText} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>

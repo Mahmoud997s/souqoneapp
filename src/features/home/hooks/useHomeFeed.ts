@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useAuthStore } from '../../../store/authStore'
 import { homeFeedErrorKind, isFeedSessionLost } from '../api/homeFeed'
 import type { HomeFeedCardItem, HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
@@ -58,8 +58,7 @@ function useFeedItems(shown: HomeFeedPage | null, laterPages: readonly HomeFeedP
 /**
  * One tab of the home's list (plan 6.1): page one, then the later pages. Each tab
  * and place has its own cache entry, so switching tabs keeps each tab's pages and
- * scroll (plan 6.3), and nothing refetches by itself. `refresh` (pull to refresh,
- * home tap on home) keeps what is on screen while a new session loads, and says whether it came.
+ * scroll (plan 6.3), and nothing refetches by itself.
  */
 export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions) {
   const viewer = homeViewerKey(useAuthStore((s) => s.user?.id ?? null))
@@ -76,16 +75,6 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     restart: refetch,
   })
 
-  const [isRefreshing, setRefreshing] = useState(false)
-  const refresh = useCallback(async () => {
-    setRefreshing(true)
-    try {
-      const { isSuccess } = await refetch()
-      return isSuccess
-    } finally {
-      setRefreshing(false)
-    }
-  }, [refetch])
   const retry = useCallback(() => void refetch(), [refetch])
 
   const items = useFeedItems(shown, more.pages)
@@ -103,7 +92,6 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     since: page?.generatedAt ?? null,
     /** None for a picture, so no impression is counted for it. */
     sessionId: page?.sessionId ?? null,
-    location: shown?.location ?? null,
     hasMore: more.hasMore,
     /** P11: what shows is a copy; the live page is loading or failed. */
     isPicture: picture !== null,
@@ -118,7 +106,6 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     isEmpty: Boolean(page) && rows.length === 0 && !more.hasMore,
     /** The server has no more ads than the ones shown. A picture does not know. */
     isEnd: Boolean(page) && rows.length > 0 && !more.hasMore,
-    isRefreshing,
     isFetchingMore: more.isFetchingMore,
     /** A later page failed: inline error row with a retry. */
     isMoreError: more.isMoreError && !isRestarting,
@@ -129,7 +116,6 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     loadMore: more.loadMore,
     retryMore: more.retryMore,
     loadPrevious: more.loadPrevious,
-    refresh,
     retry,
   }
 }
