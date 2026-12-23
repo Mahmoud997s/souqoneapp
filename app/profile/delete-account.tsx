@@ -314,7 +314,6 @@ export default function DeleteAccountScreen() {
               paddingBottom: scrollPaddingBottom,
             },
           ]}
-          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >

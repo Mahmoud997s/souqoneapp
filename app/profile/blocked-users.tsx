@@ -145,6 +145,7 @@ export default function BlockedUsersScreen() {
         </View>
       ) : (
         <FlatList
+          showsVerticalScrollIndicator={false}
           testID="blocked-users-list"
           data={items}
           keyExtractor={(item) => item.id}

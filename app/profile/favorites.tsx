@@ -77,6 +77,7 @@ export default function FavoritesScreen() {
         </View>
       ) : isInitialError && errorProps ? (
         <ScrollView
+          showsVerticalScrollIndicator={false}
           onScroll={scrollHandler}
           scrollEventThrottle={16}
           contentContainerStyle={[
@@ -107,6 +108,7 @@ export default function FavoritesScreen() {
         </ScrollView>
       ) : (
         <Animated.FlatList
+          showsVerticalScrollIndicator={false}
           testID="favorites-flat-list"
           {...BROWSE_LIST_VIRTUALIZATION_PROPS}
           onScroll={scrollHandler}

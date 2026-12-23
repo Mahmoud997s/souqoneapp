@@ -102,6 +102,7 @@ export function LocationPickerModal({
             </View>
           ) : (
             <FlatList
+              showsVerticalScrollIndicator={false}
               data={data}
               keyExtractor={(item) => String(item.id)}
               keyboardShouldPersistTaps="handled"

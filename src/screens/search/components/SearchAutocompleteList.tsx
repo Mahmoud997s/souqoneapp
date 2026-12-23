@@ -99,6 +99,7 @@ export const SearchAutocompleteList = React.memo(function SearchAutocompleteList
   return (
     <View style={s.container}>
       <FlatList
+        showsVerticalScrollIndicator={false}
         data={suggestions}
         keyExtractor={(item, index) => `${typeof item === 'string' ? item : (item as any)?.id || index}-${index}`}
         keyboardShouldPersistTaps="handled"

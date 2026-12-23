@@ -528,7 +528,6 @@ export default function NewPartListingScreen() {
           ref={scrollViewRef}
           style={s.scrollView}
           contentContainerStyle={[s.content, { paddingTop: getWizardContentPaddingTop(insets.top) }]}
-          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           {/* Stepper Header */}

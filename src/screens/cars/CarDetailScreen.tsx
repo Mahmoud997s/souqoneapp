@@ -242,6 +242,7 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
 
       {/* Main Content ScrollView */}
       <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
         testID="car-detail-scroll-view"
         onScroll={scrollHandler}
         scrollEventThrottle={16}

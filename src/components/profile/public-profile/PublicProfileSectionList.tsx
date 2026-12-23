@@ -40,6 +40,7 @@ export function PublicProfileSectionList({
 }: PublicProfileSectionListProps) {
   return (
     <ScrollView
+      showsVerticalScrollIndicator={false}
       contentContainerStyle={[s.content, contentContainerStyle]}
       refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
     >

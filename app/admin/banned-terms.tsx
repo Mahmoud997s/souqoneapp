@@ -305,6 +305,7 @@ export default function AdminBannedTermsScreen() {
         />
       ) : (
         <FlatList
+          showsVerticalScrollIndicator={false}
           data={items}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}

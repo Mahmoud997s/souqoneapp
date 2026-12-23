@@ -476,6 +476,7 @@ export default function NotificationsScreen() {
         </View>
       ) : (
         <SectionList
+          showsVerticalScrollIndicator={false}
           sections={sections}
           keyExtractor={(i: any) => i.id}
           contentContainerStyle={s.list}

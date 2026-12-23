@@ -101,7 +101,6 @@ export function AuthScreenShell({
           keepVisibleRef={keepVisibleRef}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={keyboardDismissMode}
-          showsVerticalScrollIndicator={false}
           bounces={false}
           alwaysBounceVertical={false}
           contentContainerStyle={[

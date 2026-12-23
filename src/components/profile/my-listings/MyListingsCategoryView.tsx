@@ -86,6 +86,7 @@ export function MyListingsCategoryView({
 
   return (
     <Animated.FlatList
+      showsVerticalScrollIndicator={false}
       testID="my-listings-category-flat-list"
       {...BROWSE_LIST_VIRTUALIZATION_PROPS}
       onScroll={onScroll}
