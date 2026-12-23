@@ -274,7 +274,7 @@ export const Colors = {
   // The home (his drawing, Dec 22)
   homePage:          HOME_PAGE,
   homePageClear:     `${HOME_PAGE}00`, // where the page's colour under the bottom bar lets the page through
-  homeTile:          '#E6F2F5', // behind a category's picture while it loads
+  homeTile:          '#D9EDEA', // behind a category's picture while it loads: the picture's own backdrop
   homeDot:           '#D0DFE4', // a banner that is not the one shown
   homeSky:           '#54CCE4', // where the ring's edge starts
   homeSky20:         'rgba(84, 204, 228, 0.20)', // the circle on a banner

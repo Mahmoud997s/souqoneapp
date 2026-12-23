@@ -1,5 +1,5 @@
-import React from 'react'
-import { StyleSheet } from 'react-native'
+import React, { Profiler } from 'react'
+import { Dimensions, StyleSheet } from 'react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { makeMutable, useReducedMotion, type SharedValue } from 'react-native-reanimated'
@@ -8,7 +8,8 @@ import { FEATURED_CARD_WIDTH, FEATURED_PHOTO_HEIGHT } from '../../../components/
 import { ListingCard } from '../../../components/cards/ListingCard'
 import { getCardModel } from '../../../components/cards/model/cardModel'
 import { mapListingToCard } from '../../../utils/mappers'
-import { QuickPicksMotion } from '../components/blocks/QuickPicksMotion'
+import { CategoryGrid } from '../components/blocks/CategoryGrid'
+import { HomeMotion } from '../components/blocks/HomeMotion'
 import { HOME } from '../homeTokens'
 
 // The library itself, so the picks really move with the test's clock.
@@ -27,6 +28,7 @@ jest.mock('../../../components/cards/model/cardModel', () => {
 const HIDDEN = { includeHiddenElements: true }
 const car = mapListingToCard({ id: 'car-1', title: 'كامري', dealType: 'SALE', price: 8500, images: [{ url: 'https://img.example.com/1.jpg' }] })
 const open = jest.fn()
+const NEVER = makeMutable(false)
 
 interface PickProps {
   shown: SharedValue<boolean>
@@ -40,9 +42,9 @@ let client: QueryClient
 function Pick({ shown, isPageOpen = true, isQuickPick = true }: PickProps) {
   return (
     <QueryClientProvider client={client}>
-      <QuickPicksMotion areShown={shown} isPageOpen={isPageOpen}>
+      <HomeMotion picksShown={shown} tilesShown={NEVER} isPageOpen={isPageOpen}>
         <ListingCard item={car} onPress={open} size="featured" isQuickPick={isQuickPick} />
-      </QuickPicksMotion>
+      </HomeMotion>
     </QueryClientProvider>
   )
 }
@@ -105,7 +107,7 @@ describe("the light on a quick pick's edge", () => {
     expect(degrees()).toBeGreaterThan(stopped)
     expect(degrees()).toBeLessThan(stopped + 45)
     // As fast as before.
-    const half = await degreesIn(HOME.quickPicksMotion.turnMs / 2)
+    const half = await degreesIn(HOME.motion.turnMs / 2)
     expect(half).toBeGreaterThan(170)
     expect(half).toBeLessThan(190)
   })
@@ -128,7 +130,7 @@ describe("the light on a quick pick's edge", () => {
 })
 
 describe("the light over a quick pick's photo", () => {
-  const { glowMs, glowRestMs } = HOME.quickPicksMotion
+  const { glowMs, glowRestMs } = HOME.motion
 
   it('passes from the left of the screen to the right, rests out of the photo, and passes again', async () => {
     await render(<Pick shown={makeMutable(true)} />)
@@ -191,4 +193,106 @@ it('gives a card of the same size that is no quick pick its edge alone: no light
   expect(screen.getByTestId('card-featured-edge')).toBeTruthy()
   expect(screen.queryByTestId('card-featured-edge-light')).toBeNull()
   expect(screen.queryByTestId('card-featured-glow', HIDDEN)).toBeNull()
+})
+
+describe("the light over the sections' pictures", () => {
+  const { glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
+  const SIX = 6
+  /** The width of the cars' picture, the first one: three fifths of its row. */
+  const { width: screenWidth } = Dimensions.get('window')
+  const CARS_WIDTH = (screenWidth - 2 * HOME.side - HOME.grid.large.gap) * 0.6
+
+  const glows = () => screen.getAllByTestId('home-tile-glow', HIDDEN)
+  const placeOf = (glow: ReturnType<typeof glows>[number]) => glow.props.jestAnimatedStyle.value.transform[0].translateX
+  /** The light is over the picture, and not past one of its sides. */
+  const isPassing = () => Math.abs(placeOf(glows()[0])) < CARS_WIDTH * 0.9
+  const middleOfPass = glowMs / 2
+
+  let gridsDrawn: number
+  const Tiles = ({ shown, isPageOpen = true }: { shown: SharedValue<boolean>; isPageOpen?: boolean }) => (
+    <HomeMotion picksShown={NEVER} tilesShown={shown} isPageOpen={isPageOpen}>
+      <Profiler id="grid" onRender={() => (gridsDrawn += 1)}>
+        <CategoryGrid onOpen={open} />
+      </Profiler>
+    </HomeMotion>
+  )
+  const setShown = (shown: SharedValue<boolean>, value: boolean) =>
+    act(async () => {
+      shown.value = value
+    })
+
+  beforeEach(() => {
+    gridsDrawn = 0
+  })
+
+  it('passes over all six together from left to right, then once every 30 seconds, and never draws them again', async () => {
+    await render(<Tiles shown={makeMutable(true)} />)
+    expect(tilesGlowEveryMs).toBe(30_000)
+    const drawn = gridsDrawn
+    await pass(glowRestMs - 100)
+    expect(isPassing()).toBe(false)
+    await pass(100 + middleOfPass)
+    expect(glows()).toHaveLength(SIX)
+    for (const glow of glows()) expect(Math.abs(placeOf(glow))).toBeLessThan(CARS_WIDTH / 4)
+    const middle = placeOf(glows()[0])
+    await pass(glowMs / 4)
+    expect(placeOf(glows()[0])).toBeGreaterThan(middle)
+
+    const seen: boolean[] = []
+    for (let second = 1; second <= 28; second++) {
+      await pass(1000)
+      seen.push(isPassing())
+    }
+    expect(seen.slice(1)).not.toContain(true)
+    await pass(2000 - glowMs / 4)
+    expect(isPassing()).toBe(true)
+    expect(gridsDrawn).toBe(drawn)
+  })
+
+  it('comes no sooner for tiles that were scrolled away and back', async () => {
+    const shown = makeMutable(true)
+    await render(<Tiles shown={shown} />)
+    await pass(glowRestMs + glowMs)
+    await setShown(shown, false)
+    await pass(5000)
+    await setShown(shown, true)
+    await pass(glowRestMs + middleOfPass)
+    expect(isPassing()).toBe(false)
+    await pass(tilesGlowEveryMs - glowMs - 5000 - glowRestMs)
+    expect(isPassing()).toBe(true)
+  })
+
+  it('skips the lights that were due while the tiles were away, and stops one that was passing', async () => {
+    const shown = makeMutable(true)
+    await render(<Tiles shown={shown} />)
+    await pass(glowRestMs + middleOfPass)
+    expect(isPassing()).toBe(true)
+    await setShown(shown, false)
+    const seen: boolean[] = []
+    for (let second = 0; second < 40; second++) {
+      await pass(1000)
+      seen.push(isPassing())
+    }
+    expect(seen).not.toContain(true)
+  })
+
+  it.each([
+    ['while another page is open', false, false],
+    ['with reduced motion', true, true],
+  ])('never comes %s', async (_when, isPageOpen, isStill) => {
+    jest.mocked(useReducedMotion).mockReturnValue(isStill)
+    await render(<Tiles shown={makeMutable(true)} isPageOpen={isPageOpen} />)
+    await pass(glowRestMs + middleOfPass)
+    expect(isPassing()).toBe(false)
+  })
+
+  it('lies on the picture alone, inside its round corners, and lets a finger through to the section', async () => {
+    await render(<Tiles shown={makeMutable(true)} />)
+    const [cars] = glows()
+    expect(cars.props.pointerEvents).toBe('none')
+    expect(StyleSheet.flatten(cars.parent?.props.style)).toMatchObject({ height: 90, borderRadius: 20, overflow: 'hidden' })
+    expect(placeOf(cars)).toBeCloseTo(-CARS_WIDTH)
+    await fireEvent.press(screen.getByTestId('home-tile-cars'))
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'cars' }))
+  })
 })

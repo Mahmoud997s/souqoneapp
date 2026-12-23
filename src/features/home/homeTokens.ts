@@ -174,13 +174,15 @@ export const HOME = {
     slideMs: 250,
   },
 
-  /** What moves on the quick picks (his recording, Dec 23). */
-  quickPicksMotion: {
-    /** One turn of the light on a card's edge. */
+  /** The lights of the page (his recording, Dec 23). */
+  motion: {
+    /** One turn of the light on a quick pick's edge. */
     turnMs: 3200,
-    /** The light over a card's photo: how long it takes to pass, and how long until the next. */
+    /** The light over a photo: how long it takes to pass, and how long until the next on the quick picks. */
     glowMs: 1300,
     glowRestMs: 2000,
+    /** From one light over the sections' pictures to the next. */
+    tilesGlowEveryMs: 30_000,
   },
 
   /** The next page is asked for with this much left to scroll. */

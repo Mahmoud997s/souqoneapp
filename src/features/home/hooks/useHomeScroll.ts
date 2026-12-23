@@ -103,6 +103,8 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
   const picksShown = useDerivedValue(
     () => picksEnd.value !== NO_ROW && isPartShown(scrollY.value, headerHeight.value + picksEnd.value),
   )
+  // The sections' pictures are the last thing in the header.
+  const tilesShown = useDerivedValue(() => isPartShown(scrollY.value, headerHeight.value - HOME.grid.after))
 
   const onScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -156,6 +158,7 @@ export function useHomeScroll({ listRef, rows, section, bottomSpace, loadPreviou
     filtersShown,
     categoriesShown,
     picksShown,
+    tilesShown,
     onScroll,
     onHeaderLayout,
     measureRows,
