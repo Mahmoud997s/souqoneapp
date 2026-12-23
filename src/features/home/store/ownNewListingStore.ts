@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { fieldsOf, textField } from '../../../utils/fields'
 import type { HomeFeedCard, HomeFeedEntityType, HomeFeedListing } from '../api/homeFeedTypes'
 
 /**
@@ -51,18 +52,8 @@ export const useOwnNewListingStore = create<OwnNewListingState>((set, get) => ({
  * the body's `data` when the server wraps it. Null when it has no id.
  */
 export function createdListingFrom(response: unknown): HomeFeedCard | null {
-  const candidates = [
-    (response as { data?: { data?: unknown } } | null)?.data?.data,
-    (response as { data?: unknown } | null)?.data,
-    response,
-  ]
-  for (const c of candidates) {
-    if (c && typeof c === 'object' && !Array.isArray(c)) {
-      const id = (c as { id?: unknown }).id
-      if (typeof id === 'string' && id.length > 0) return c as HomeFeedCard
-    }
-  }
-  return null
+  const { data } = fieldsOf(response)
+  return [fieldsOf(data).data, data, response].map(fieldsOf).find(({ id }) => textField(id)) ?? null
 }
 
 /**

@@ -4,7 +4,7 @@ import type { HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
 import { parseHomeFeedPage } from '../api/parseHomeFeed'
 
 /**
- * P11: the app keeps page one of the home between opens, so the next open
+ * The app keeps page one of the home between opens, so the next open
  * draws it at once while the fresh page loads.
  *
  * - One copy per viewer and tab (not per place): it is only shown until the

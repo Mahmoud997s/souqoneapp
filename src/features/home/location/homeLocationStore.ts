@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
+import { fieldsOf } from '../../../utils/fields'
 
 /**
- * Where the home ranks "near you" from (plan D15, G5). Kept on the
- * phone only and for the home only: a wilaya picked here never changes the
+ * Where the home ranks "near you" from. Kept on the phone only and for the home only: a wilaya picked here never changes the
  * profile.
  *
  * - `manual`: a wilaya picked in the header's sheet.
@@ -41,15 +41,14 @@ interface HomeLocationState extends Saved {
 const DEFAULTS: Saved = { choice: { kind: 'none' }, introSeen: false }
 
 function isChoice(value: unknown): value is HomeLocationChoice {
-  const v = value as HomeLocationChoice | null
-  if (!v || typeof v !== 'object') return false
-  if (v.kind === 'none' || v.kind === 'gps') return true
+  const { kind, wilayaId, governorateId, wilayaName, governorateName } = fieldsOf(value)
+  if (kind === 'none' || kind === 'gps') return true
   return (
-    v.kind === 'manual' &&
-    Number.isInteger(v.wilayaId) &&
-    Number.isInteger(v.governorateId) &&
-    typeof v.wilayaName === 'string' &&
-    typeof v.governorateName === 'string'
+    kind === 'manual' &&
+    Number.isInteger(wilayaId) &&
+    Number.isInteger(governorateId) &&
+    typeof wilayaName === 'string' &&
+    typeof governorateName === 'string'
   )
 }
 
@@ -57,11 +56,8 @@ function isChoice(value: unknown): value is HomeLocationChoice {
 export function parseSaved(raw: string | null): Saved {
   if (!raw) return DEFAULTS
   try {
-    const parsed = JSON.parse(raw) as Partial<Saved>
-    return {
-      choice: isChoice(parsed.choice) ? parsed.choice : DEFAULTS.choice,
-      introSeen: parsed.introSeen === true,
-    }
+    const { choice, introSeen } = fieldsOf(JSON.parse(raw))
+    return { choice: isChoice(choice) ? choice : DEFAULTS.choice, introSeen: introSeen === true }
   } catch {
     return DEFAULTS
   }

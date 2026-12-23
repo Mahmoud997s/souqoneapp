@@ -48,7 +48,6 @@ function makeItem(params: {
       governorate: 'مسقط',
       createdAt: '2026-10-26',
       category: 'cars',
-      raw: rawObj,
     }),
     version: params.version ?? 1,
   }

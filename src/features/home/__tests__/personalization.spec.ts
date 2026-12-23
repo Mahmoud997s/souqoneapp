@@ -18,7 +18,7 @@ beforeEach(async () => {
   await AsyncStorage.clear()
 })
 
-describe('personalizationApi (contract section 8)', () => {
+describe('personalizationApi', () => {
   it('reads the switch with the device id and no global error toast; on unless the server says false', async () => {
     client.get.mockResolvedValueOnce({ data: { enabled: false, updatedAt: '2026-12-13T10:00:00.000Z' } })
     expect(await personalizationApi.get()).toEqual({ enabled: false, updatedAt: '2026-12-13T10:00:00.000Z' })

@@ -584,7 +584,7 @@ export default function ServicesBrowseScreen() {
         onClose={() => setIsFilterVisible(false)}
         initialFilters={filters}
         onApplyFilters={setFilters}
-        resultsCount={infiniteData?.pages[0]?.rawItems?.length}
+        resultsCount={infiniteData?.pages[0]?.items.length}
       />
 
       <SectionBottomBar onAddPress={navigateToServiceForm} />

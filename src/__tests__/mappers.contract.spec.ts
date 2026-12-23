@@ -2,10 +2,8 @@
  * Characterization ("golden master") of the five card mappers: server list item → UnifiedCardItem.
  *
  * Inputs mirror what the list endpoints return (seller/user selects, image rows, location refs).
- * The mapped `raw` is checked by identity and replaced by a marker in the snapshot. Do NOT update
- * these snapshots with `-u` unless the change in output is intended and reviewed.
+ * Do NOT update these snapshots with `-u` unless the change in output is intended and reviewed.
  */
-import type { UnifiedCardItem } from '../types/unified-card.types'
 import {
   mapListingToCard,
   mapBusToCard,
@@ -29,12 +27,6 @@ const images = [
   { id: 'i2', url: 'https://img.test/2.jpg', order: 1 },
 ]
 
-function mapped<T extends Record<string, unknown>>(fn: (item: T) => UnifiedCardItem, input: T) {
-  const out = fn(input)
-  expect(out.raw).toBe(input)
-  return { ...out, raw: '[raw]' }
-}
-
 describe('mapListingToCard (cars)', () => {
   const sale = {
     id: 'l1', title: 'كامري', price: '5200', currency: 'OMR', dealType: 'SALE', condition: 'used',
@@ -48,7 +40,7 @@ describe('mapListingToCard (cars)', () => {
     make: 'Hyundai', model: 'Accent', year: 2022, images: [], seller: owner(false),
   }
   it.each([['sale', sale], ['rental', rental], ['noSeller', { id: 'l3', title: 'x', price: 1, images: [] }]])(
-    '%s', (_n, input) => expect(mapped(mapListingToCard, input)).toMatchSnapshot(),
+    '%s', (_n, input) => expect(mapListingToCard(input)).toMatchSnapshot(),
   )
 })
 
@@ -64,7 +56,7 @@ describe('mapBusToCard', () => {
     dealType: 'RENTAL', hasContract: false, make: 'Isuzu', images: [], user: owner(false),
   }
   it.each([['sale', sale], ['rental', rental]])('%s', (_n, input) =>
-    expect(mapped(mapBusToCard, input)).toMatchSnapshot(),
+    expect(mapBusToCard(input)).toMatchSnapshot(),
   )
 })
 
@@ -83,7 +75,7 @@ describe('mapEquipmentToCard', () => {
     dealType: 'WANTED', images: [],
   }
   it.each([['sale', sale], ['rent', rent], ['wanted', wanted]])('%s', (_n, input) =>
-    expect(mapped(mapEquipmentToCard, input)).toMatchSnapshot(),
+    expect(mapEquipmentToCard(input)).toMatchSnapshot(),
   )
 })
 
@@ -97,7 +89,7 @@ describe('mapPartToCard', () => {
   const brandOnly = { id: 'p2', price: 0, brand: 'Kia', images: [], seller: owner(false) }
   const userKey = { id: 'p3', title: 'قطعة', price: 3, images: [], user: owner(true) }
   it.each([['full', full], ['brandOnly', brandOnly], ['userKey', userKey]])('%s', (_n, input) =>
-    expect(mapped(mapPartToCard, input)).toMatchSnapshot(),
+    expect(mapPartToCard(input)).toMatchSnapshot(),
   )
 })
 
@@ -109,6 +101,6 @@ describe('mapServiceToCard', () => {
   }
   const minimal = { id: 's2', title: 'خدمة', images: [] }
   it.each([['full', full], ['minimal', minimal]])('%s', (_n, input) =>
-    expect(mapped(mapServiceToCard, input)).toMatchSnapshot(),
+    expect(mapServiceToCard(input)).toMatchSnapshot(),
   )
 })

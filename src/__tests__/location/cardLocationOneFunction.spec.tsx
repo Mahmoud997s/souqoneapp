@@ -13,11 +13,10 @@ import {
   mapPartToCard,
   mapServiceToCard,
 } from '../../utils/mappers'
-import { getListingLocationText } from '../../utils/listingLocation'
 import { cardFiles } from '../helpers/cardFiles'
 
 // These checks read what the card draws on its photo. VoiceOver skips that part,
-// because the card's own label already reads it (plan G6), so look in hidden parts too.
+// because the card's own label already reads it, so look in hidden parts too.
 configure({ defaultIncludeHiddenElements: true })
 
 jest.mock('expo-router', () => ({
@@ -47,34 +46,22 @@ jest.mock('../../hooks/useMakesCatalog', () => ({ useMakesCatalog: () => ({ data
 jest.mock('../../features/favorites/useFavoriteToggle', () => ({
   useFavoriteToggle: () => ({ isFavorite: false, toggle: jest.fn(), isBusy: false }),
 }))
-jest.mock('../../store/authStore', () => ({ useAuthStore: () => ({ user: null }) }))
+jest.mock('../../store/authStore', () => ({ useAuthStore: (select: (state: { user: null }) => unknown) => select({ user: null }) }))
 
 const row = (extra: Record<string, unknown>) => ({
   id: 'r1', title: 'إعلان', price: 100, currency: 'OMR', dealType: 'SALE', ...extra,
 })
 
-describe('getListingLocationText: the one card location function', () => {
-  it('a mapped card shows the label its mapper built', () => {
-    const item = mapListingToCard(row({ governorate: 'OM_MUS', city: 'مطرح' }))
-    expect(getListingLocationText(item)).toBe('مسقط، مطرح')
-    expect(getListingLocationText(item)).toBe(formatLocation(item.raw))
-  })
-
-  it('a row with no mapping is formatted with the mapper formatter', () => {
-    expect(getListingLocationText(row({ governorate: 'OM_MUS', city: 'مطرح' }))).toBe('مسقط، مطرح')
-    expect(
-      getListingLocationText(row({ governorateRef: { nameAr: 'مسقط' }, wilayaRef: { nameAr: 'السيب' } })),
-    ).toBe('مسقط، السيب')
-  })
-
-  it('a governorate that is not a string, or nothing at all, gives no location', () => {
-    expect(getListingLocationText({ governorate: 5, raw: {} } as never)).toBe('')
-    expect(getListingLocationText(undefined as never)).toBe('')
-    expect(getListingLocationText(row({}))).toBe('')
-  })
-
-  it('an unknown location string is hidden, never shown as it came', () => {
-    expect(getListingLocationText(row({ governorate: 'Atlantis', city: 'Nowhere' }))).toBe('')
+describe('formatLocation: the one place a location text is built', () => {
+  it.each([
+    ['codes of the old rows', { governorate: 'OM_MUS', city: 'مطرح' }, 'مسقط، مطرح'],
+    ['the governorate and wilaya relations', { governorateRef: { nameAr: 'مسقط' }, wilayaRef: { nameAr: 'السيب' } }, 'مسقط، السيب'],
+    ['a governorate that is not text', { governorate: 5 }, ''],
+    ['a place the app does not know', { governorate: 'Atlantis', city: 'Nowhere' }, ''],
+    ['nothing', {}, ''],
+  ])('from %s', (_case, place, expected) => {
+    expect(formatLocation(row(place))).toBe(expected)
+    expect(mapListingToCard(row(place)).governorate).toBe(expected)
   })
 })
 
@@ -117,14 +104,8 @@ describe('operator card', () => {
 
 describe('no card keeps its own location code', () => {
   const root = path.resolve(__dirname, '../..')
-  const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8')
-
-  it('listingLocation.ts has one function and no fallback chain of its own', () => {
-    const src = read('utils/listingLocation.ts')
-    expect(src).not.toMatch(/resolveListingLocation|getCardLocation|GOVERNORATE_OPTIONS|OMAN_LOCATIONS/)
-  })
 
   it.each(cardFiles())('%s does not build a location itself', (rel) => {
-    expect(fs.readFileSync(path.join(root, '..', rel), 'utf8')).not.toMatch(/resolveListingLocation|getCardLocation|formatLocation/)
+    expect(fs.readFileSync(path.join(root, '..', rel), 'utf8')).not.toMatch(/formatLocation|formatOmanLocation/)
   })
 })

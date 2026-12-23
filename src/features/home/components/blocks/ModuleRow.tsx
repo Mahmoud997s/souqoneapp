@@ -20,7 +20,7 @@ const keyOf = ({ key }: HomeFeedListing) => key
 
 /** The listings of one part of the home in a row that swipes. It reports which of them were seen. */
 export function ModuleRow({ rowKey, listings, renderCard, ...row }: ModuleRowProps) {
-  // A part's cards are counted inside it: the feed's places start after the parts (contract section 7).
+  // A part's cards are counted inside it: the feed's places start after the parts.
   const impressions = useMemo<ImpressionEntry[]>(
     () => listings.map(({ entityType, id }, position) => ({ entityType, id, position, source: 'home_strip' })),
     [listings],

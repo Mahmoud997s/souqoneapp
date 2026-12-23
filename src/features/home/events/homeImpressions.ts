@@ -3,7 +3,7 @@ import type { HomeRow } from '../utils/buildHomeRows'
 import { MAX_POSITION, type FeedEventInput, type FeedEventSource } from './feedEventTypes'
 
 /**
- * Impressions (plan 6.4, contract section 7): a card counts once per feed
+ * Impressions: a card counts once per feed
  * session, after half of it has been on screen for a second.
  *
  * The feed list reports its rows that meet that rule. A card in a row counts
@@ -89,7 +89,7 @@ export function createHomeImpressionTracker(track: Track): HomeImpressionTracker
 
 /**
  * Each card's place in the feed, counted in the order the cards come. The modules
- * above the feed count their own cards. Listings let go at the top (P9)
+ * above the feed count their own cards. Listings let go at the top
  * still count, so a card keeps its place: `droppedAtGap` is how many stood
  * where the gap row is.
  */

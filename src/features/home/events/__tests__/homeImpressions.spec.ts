@@ -30,7 +30,7 @@ describe('feed positions', () => {
   })
 })
 
-describe('home impressions (plan 6.4)', () => {
+describe('home impressions', () => {
   it('counts each card once per session, with its place and the session', () => {
     const track = jest.fn()
     const t = createHomeImpressionTracker(track)

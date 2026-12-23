@@ -1,34 +1,21 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import { toastService } from '../../../store/toastStore'
-import type { HomeFeedLocationParams } from '../api/homeFeedTypes'
 import type { HomePlace } from '../hooks/homeFirstPage'
 import { GPS_STATE_TEXTS, gpsState, type GpsState } from './gpsState'
 import { homeArea, homeLocationLabel, placeName, type HomeArea } from './homeLocationLabel'
-import { useHomeLocationStore, type HomeLocationChoice, type PickedWilaya } from './homeLocationStore'
+import { homeLocationParams } from './homeLocationParams'
+import { useHomeLocationStore, type PickedWilaya } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS } from './homeLocationTexts'
-import { askForLocation, openLocationSettings, readLocationAccess, type LocationAccess, type PhonePoint } from './phoneLocation'
+import { askForLocation, openLocationSettings, readLocationAccess, type LocationAccess } from './phoneLocation'
+import { useLocationSheet, type HomeLocationSheetMode } from './useLocationSheet'
 import { usePhonePoint } from './usePhonePoint'
 import { usePlaceAnswer } from './usePlaceAnswer'
 
-/** The explainer opens this long after the first open of the home. */
-export const HOME_LOCATION_INTRO_DELAY_MS = 1200
 /** Away from the app longer than this, the phone may be somewhere else. */
 export const HOME_LOCATION_MAX_AGE_MS = 15 * 60 * 1000
 /** Asked for by the reader: a place younger than this is where they are now. */
 const FRESH_MAX_AGE_MS = 60 * 1000
-
-export type HomeLocationSheetMode = 'intro' | 'chooser' | null
-
-/** What the feed is asked with. With no place of its own it asks with nothing, and the server uses the profile. */
-export function homeLocationParams(
-  choice: HomeLocationChoice,
-  access: LocationAccess | null,
-  point: PhonePoint | null,
-): HomeFeedLocationParams {
-  if (choice.kind === 'manual') return { wilayaId: choice.wilayaId }
-  return choice.kind === 'gps' && access === 'granted' && point ? point : undefined
-}
 
 export interface HomeLocationState {
   /** What the feed is asked with, and whether it may be asked for yet. */
@@ -65,7 +52,8 @@ export function useHomeLocation(): HomeLocationState {
 
   const [access, setAccess] = useState<LocationAccess | null>(null)
   const { point, status, hasRead, read, age } = usePhonePoint()
-  const [sheet, setSheet] = useState<HomeLocationSheetMode>(null)
+  // Once, on the first open, before the phone's own question.
+  const [sheet, setSheet] = useLocationSheet(hydrated && !introSeen && choice.kind === 'none' && access === 'undetermined')
   /** Who waits to hear where the phone is, until the server names the place. */
   const [asking, setAsking] = useState<'opening' | 'press' | null>(null)
   const lastSearch = useRef(0)
@@ -131,14 +119,6 @@ export function useHomeLocation(): HomeLocationState {
     })
     return () => sub.remove()
   }, [])
-
-  // Once, on the first open, before the phone's own question.
-  const isNew = hydrated && !introSeen && choice.kind === 'none' && access === 'undetermined'
-  useEffect(() => {
-    if (!isNew) return
-    const timer = setTimeout(() => setSheet((open) => open ?? 'intro'), HOME_LOCATION_INTRO_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [isNew])
 
   useEffect(() => {
     if (!asking || status === 'reading' || !(phoneAnswer || isError)) return

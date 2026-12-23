@@ -1,11 +1,11 @@
 import type { FeedEventInput, FeedEventSection } from './feedEventTypes'
 import { MAX_SEARCH_QUERY } from './feedEventTypes'
 
-const SECTIONS: readonly string[] = ['cars', 'buses', 'equipment', 'parts', 'services', 'operators'] satisfies FeedEventSection[]
+const SECTIONS: readonly FeedEventSection[] = ['cars', 'buses', 'equipment', 'parts', 'services', 'operators']
 
-/** The search tab as an event section; «الكل» has none (the contract needs one section). */
+/** The search tab as an event section; «الكل» has none (an event names one). */
 export function eventSection(tabId: string): FeedEventSection | null {
-  return SECTIONS.includes(tabId) ? (tabId as FeedEventSection) : null
+  return SECTIONS.find((section) => section === tabId) ?? null
 }
 
 /** A submitted search, or null when it can't be sent (no text, or the «الكل» tab). */
@@ -16,7 +16,7 @@ export function searchEvent(tabId: string, query: string): FeedEventInput | null
   return { type: 'search', section, query: text }
 }
 
-/** The search filters the server keeps (contract section 7). Anything else stays on the device. */
+/** The search filters the server keeps. Anything else stays on the device. */
 export interface SearchEventFilters {
   minPrice?: number
   maxPrice?: number

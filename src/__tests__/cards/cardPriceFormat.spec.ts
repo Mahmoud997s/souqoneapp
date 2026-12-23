@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { PRICE_ON_REQUEST, formatPriceAmount, parsePriceAmount } from '../../utils/numberFormat'
-import { CardItemLike, getPartPriceLabel, getServicePriceLabel } from '../../utils/cardItemHelpers'
+import { getPartPriceLabel, getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { mapEquipmentToCard, mapPartToCard } from '../../utils/mappers'
 
 const ROOT = path.resolve(__dirname, '../../..')
@@ -35,16 +35,15 @@ describe('one card price format (F2a)', () => {
   })
 
   it('part card price gets separators and keeps USD from the server row', () => {
-    expect(getPartPriceLabel({ id: 'p', title: 't', images: [], price: 12500 })).toBe('12,500 ر.ع')
+    expect(getPartPriceLabel({ price: 12500 })).toBe('12,500 ر.ع')
     expect(getPartPriceLabel(mapPartToCard({ id: 'p', price: '3200', currency: 'USD' }))).toBe('3,200 $')
-    expect(getPartPriceLabel({ id: 'p', title: 't', images: [] })).toBe(PRICE_ON_REQUEST)
+    expect(getPartPriceLabel({})).toBe(PRICE_ON_REQUEST)
   })
 
   it('service card price and range get separators', () => {
-    const base = { id: 's', title: 't', images: [] }
-    expect(getServicePriceLabel({ ...base, price: 1500 })).toBe('من 1,500 ر.ع')
-    expect(getServicePriceLabel({ ...base, price: 1500, priceTo: 2500 })).toBe('1,500 - 2,500 ر.ع')
-    expect(getServicePriceLabel(base)).toBe(PRICE_ON_REQUEST)
+    expect(getServicePriceLabel({ price: 1500 })).toBe('من 1,500 ر.ع')
+    expect(getServicePriceLabel({ price: 1500, priceTo: 2500 })).toBe('1,500 - 2,500 ر.ع')
+    expect(getServicePriceLabel({})).toBe(PRICE_ON_REQUEST)
   })
 
   it('wanted equipment budget text is unchanged and uses the shared format', () => {

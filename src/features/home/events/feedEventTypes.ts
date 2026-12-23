@@ -1,8 +1,8 @@
 import type { HomeFeedEntityType, HomeFeedSection } from '../api/homeFeedTypes'
 
 /**
- * Events the app sends to POST /api/v1/events (API contract section 7).
- * Favourites, chat and calls are not sent: the server records them itself (R4).
+ * The events the app sends. Favourites, chat and calls are not among them: the server records
+ * them itself.
  */
 export type FeedEventSource = 'home' | 'home_strip' | 'search' | 'section' | 'favorites' | 'profile' | 'other'
 
@@ -23,10 +23,10 @@ export type FeedEventInput =
   | { type: 'search'; section: FeedEventSection; query: string }
   | { type: 'filter_apply'; section: FeedEventSection; filters: Record<string, string | number> }
 
-/** What goes on the wire: each event gets a unique id (G21) and its time. */
+/** What goes on the wire: each event gets a unique id and its time. */
 export type FeedEvent = FeedEventInput & { id: string; at: string }
 
-/** Contract limits. */
+/** The server's limits. */
 export const MAX_EVENTS_PER_BATCH = 50
 export const MAX_QUEUED_EVENTS = 500
 export const MAX_EVENT_AGE_MS = 24 * 60 * 60 * 1000

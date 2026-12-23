@@ -5,12 +5,12 @@ import type { HomeFeedCardItem, HomeFeedPage, HomeFeedSection } from '../api/hom
 import { homeFeedKeys, homeLocationKey } from './homeFeedKeys'
 import { HOME_FEED_GC_TIME_MS, homeFeedRetry, type HomePlace } from './homeFirstPage'
 
-/** P9: at most 10 pages (about 200 listings) in memory: page one and the 9 around the reader. */
+/** At most 10 pages (about 200 listings) in memory: page one and the 9 around the reader. */
 export const HOME_FEED_MAX_PAGES = 10
 
 /**
  * Where a later page starts. `prev` is the page before it, so a page let go
- * at the top (P9) can be read again with its own cursor while the session
+ * at the top can be read again with its own cursor while the session
  * lives; `start` counts the items before it, for impression positions.
  */
 export interface HomeFeedMoreParam {
@@ -41,7 +41,7 @@ function firstMoreParam(page: HomeFeedPage | undefined): HomeFeedMoreParam | nul
 /**
  * The pages after page one, read with the server's cursor: one infinite list per session.
  *
- * - P9: at most HOME_FEED_MAX_PAGES pages in memory. Older ones are let go at the
+ * - At most HOME_FEED_MAX_PAGES pages in memory. Older ones are let go at the
  *   top and come back with their own cursors when the reader scrolls up to the gap.
  * - `loadMore` never asks twice at once, and after a failed page it waits for
  *   `retryMore` (the inline retry).
@@ -97,7 +97,6 @@ export function useHomeMorePages(viewer: string, section: HomeFeedSection, place
     isMoreError: isFetchNextPageError,
     isPreviousError: more.isFetchPreviousPageError,
     isFetchingMore: isFetchingNextPage,
-    isFetchingPrevious: isFetchingPreviousPage,
     loadMore,
     retryMore,
     loadPrevious,

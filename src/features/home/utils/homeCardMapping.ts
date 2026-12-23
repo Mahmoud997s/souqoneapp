@@ -7,11 +7,10 @@ import {
   mapServiceToCard,
 } from '../../../utils/mappers'
 import { cardImageUrl } from '../../../utils/cardImageUrl'
-import { getCardImages } from '../../../utils/cardItemHelpers'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import type { HomeFeedCard as HomeFeedCardPayload, HomeFeedEntityType, HomeFeedListing } from '../api/homeFeedTypes'
 
-const MAPPERS: Record<HomeFeedEntityType, (raw: any) => UnifiedCardItem> = {
+const MAPPERS: Record<HomeFeedEntityType, (row: object) => UnifiedCardItem> = {
   CAR: mapListingToCard,
   BUS: mapBusToCard,
   EQUIPMENT: mapEquipmentToCard,
@@ -21,7 +20,7 @@ const MAPPERS: Record<HomeFeedEntityType, (raw: any) => UnifiedCardItem> = {
 }
 
 /**
- * The home card is the section's own list row (contract R3), so the
+ * The home card is the section's own list row, so the
  * section's own mapper and card draw it, exactly as on the section's page.
  * A card the mapper can't read draws nothing rather than crash the list.
  */
@@ -60,6 +59,6 @@ export function homeCardPhotoUrl({ entityType, card }: HomeFeedListing, size: 'l
     const person = item.profileImageUrl || item.sellerAvatarUrl
     return person ? cardImageUrl(person, 'avatar') : undefined
   }
-  const photo = getCardImages(item)[0]
+  const photo = item.images[0]
   return photo && cardImageUrl(photo, size)
 }

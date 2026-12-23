@@ -1,4 +1,4 @@
-import { CardItemLike, getServicePriceLabel } from '../../utils/cardItemHelpers'
+import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { mapServiceToCard } from '../../utils/mappers'
 import { PRICE_ON_REQUEST } from '../../utils/numberFormat'
 import { formatServicePrice } from '../../screens/services/utils/serviceFormatters'
@@ -40,7 +40,7 @@ describe('service price "حتى Y" when only the highest price is set', () => {
 
     it('a card item with only priceTo shows "حتى"', () => {
       const item = { price: undefined, priceText: PRICE_ON_REQUEST, priceTo: 20 }
-      expect(getServicePriceLabel(item as CardItemLike)).toBe('حتى 20 ر.ع')
+      expect(getServicePriceLabel(item)).toBe('حتى 20 ر.ع')
     })
   })
 

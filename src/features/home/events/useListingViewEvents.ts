@@ -7,7 +7,7 @@ import { MAX_DWELL_MS, MIN_DWELL_MS, type FeedEventSource } from './feedEventTyp
 import { trackFeedEvent } from './feedEventsQueue'
 
 /**
- * A listing page's events (contract section 7):
+ * A listing page's events:
  * - open_detail once when the page opens, with where it was opened from
  *   (the home feed, a home strip, or anywhere else).
  * - dwell when the person leaves the page after 10 seconds or more. Only the
@@ -22,7 +22,6 @@ export function useListingViewEvents(entityType: HomeFeedEntityType, id: string 
     if (!id) return
     trackFeedEvent({ type: 'open_detail', entityType, entityId: id, source })
     // Once per listing: the source is fixed for the page that opened it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entityType, id])
 
   useFocusEffect(

@@ -60,7 +60,7 @@ describe('useHomeFeed', () => {
     let release!: () => void
     getFeed.mockImplementationOnce(() => new Promise((r) => (release = () => r(page2))))
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
-    await waitFor(() => expect(result.current.hasMore).toBe(true))
+    await waitFor(() => expect(result.current.sessionId).toBe('s1'))
 
     await act(async () => {
       result.current.loadMore()
@@ -73,14 +73,14 @@ describe('useHomeFeed', () => {
 
     await act(async () => release())
     await waitFor(() => expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'large', 'large', 'large']))
-    expect(result.current.hasMore).toBe(false)
+    expect(result.current.isEnd).toBe(true)
   })
 
   it('shows an inline error for a failed later page and retries only on tap', async () => {
     // 400 is not retried, so the error shows at once.
     getFeed.mockResolvedValueOnce(page1).mockRejectedValueOnce(httpError(400, 'VALIDATION_FAILED')).mockResolvedValueOnce(page2)
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
-    await waitFor(() => expect(result.current.hasMore).toBe(true))
+    await waitFor(() => expect(result.current.sessionId).toBe('s1'))
 
     await act(async () => result.current.loadMore())
     await waitFor(() => expect(result.current.isMoreError).toBe(true))
@@ -99,7 +99,7 @@ describe('useHomeFeed', () => {
     const fresh = page([card('9')], { sessionId: 's2', hasMore: false })
     getFeed.mockResolvedValueOnce(page1).mockRejectedValueOnce(httpError(410, 'FEED_SESSION_EXPIRED')).mockResolvedValueOnce(fresh)
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
-    await waitFor(() => expect(result.current.hasMore).toBe(true))
+    await waitFor(() => expect(result.current.sessionId).toBe('s1'))
 
     await act(async () => result.current.loadMore())
     await waitFor(() => expect(result.current.sessionId).toBe('s2'))
@@ -157,7 +157,7 @@ describe('useHomeFeed', () => {
     let answer = () => {}
     getFeed.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(page([card('9')], { sessionId: 's9' })))))
     await rerender({ place: { ready: true, params: { wilayaId: 7 } } })
-    expect(result.current).toMatchObject({ isPicture: true, isInitialLoading: false, sessionId: null, hasMore: false })
+    expect(result.current).toMatchObject({ isPicture: true, isInitialLoading: false, sessionId: null, isEnd: false })
     expect(result.current.rows.map((r) => r.type)).toEqual(['large', 'large', 'large'])
 
     await act(async () => answer())
@@ -175,7 +175,7 @@ describe('useHomeFeed', () => {
   })
 })
 
-describe('useHomeFeed memory cap (P9)', () => {
+describe('useHomeFeed memory cap', () => {
   // Page n has two large cards and points to page n+1; 14 pages in all.
   const nth = (n: number) =>
     page([card(`${n}a`), card(`${n}b`)], {
@@ -187,12 +187,12 @@ describe('useHomeFeed memory cap (P9)', () => {
   // Wait for the page itself, not for the fetching flag: the flag reaches the hook a tick
   // after the call, so it can still read false and let the next call go while this one is
   // in flight, where loadMore drops it.
-  const idsOf = (rows: HomeRow[]) => rows.map((r) => (r.type === 'large' ? r.item.id : r.type))
+  const idsOf = (rows: readonly HomeRow[]) => rows.map((r) => (r.type === 'large' ? r.item.id : r.type))
 
   it('keeps page one and the last 9 pages, lets older ones go behind a gap, and reads them back with their own cursor', async () => {
     getFeed.mockImplementation(byCursor)
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
-    await waitFor(() => expect(result.current.hasMore).toBe(true))
+    await waitFor(() => expect(result.current.sessionId).toBe('s1'))
     for (let i = 1; i <= 11; i++) {
       await act(async () => result.current.loadMore())
       await waitFor(() => expect(idsOf(result.current.rows).at(-1)).toBe(`${i}b`))
@@ -209,7 +209,6 @@ describe('useHomeFeed memory cap (P9)', () => {
     getFeed.mockClear()
     await act(async () => result.current.loadPrevious())
     await waitFor(() => expect(idsOf(result.current.rows)[3]).toBe('2a'))
-    await waitFor(() => expect(result.current.isFetchingPrevious).toBe(false))
     expect(getFeed).toHaveBeenCalledTimes(1)
     expect(getFeed.mock.calls[0][0]).toMatchObject({ cursor: 'c2' })
     // page 2 came back at the top, and the bottom page went instead (still 10 in memory)
@@ -236,7 +235,7 @@ describe('useHomeFeed memory cap (P9)', () => {
   })
 })
 
-describe('useHomeFeed saved page one (P11)', () => {
+describe('useHomeFeed saved page one', () => {
   const saved = page([card('s1'), card('s2')], { sessionId: 'old', hasMore: true, nextCursor: 'old-c' })
 
   it('draws the copy from the last open at once, with no load more and no session, then the fresh page', async () => {
@@ -250,7 +249,6 @@ describe('useHomeFeed saved page one (P11)', () => {
     expect(result.current.isInitialLoading).toBe(false)
     expect(result.current.sessionId).toBeNull()
     expect(result.current.since).toBeNull()
-    expect(result.current.hasMore).toBe(false)
     await act(async () => result.current.loadMore())
     expect(getFeed).toHaveBeenCalledTimes(1)
 

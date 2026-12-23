@@ -10,7 +10,7 @@ const BACKGROUND_BATCHES = 5
 
 /**
  * Sends the queued events every 10 seconds while the app is in front, and once
- * more when it goes to the background, then saves what is left (plan 6.4).
+ * more when it goes to the background, then saves what is left.
  * Mounted once at the root.
  */
 export function HomeFeedEventsPump() {

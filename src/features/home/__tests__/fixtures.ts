@@ -36,7 +36,6 @@ export function page(items: HomeFeedPage['items'], over: Partial<HomeFeedPage> =
     sessionId: 's1',
     generatedAt: '2026-12-13T10:00:00.000Z',
     section: 'all',
-    personalized: false,
     location: { source: 'none', governorateId: null, governorateName: null, wilayaId: null, wilayaName: null },
     modules: null,
     items,

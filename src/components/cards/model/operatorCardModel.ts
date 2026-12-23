@@ -1,7 +1,6 @@
 import { operatorAvailabilityLabel } from '../../../constants/operators'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { getEquipmentTypeLabel, getOperatorTypeLabel } from '../../../utils/equipment-mappers'
-import { getListingLocationText } from '../../../utils/listingLocation'
 import { formatNumberWestern, formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { CardSpec, SpecCandidate } from './cardModel'
 
@@ -67,7 +66,7 @@ export function getOperatorCardModel(item: UnifiedCardItem): OperatorCardModel {
     name: item.sellerName || item.title || 'مشغل في سوق ون',
     photo: item.profileImageUrl || item.sellerAvatarUrl,
     rating: ratingOf(item),
-    place: getListingLocationText(item) || 'سلطنة عمان',
+    place: item.governorate || 'سلطنة عمان',
     price,
     priceLabel: price ? `${price.amount} / ${price.period}` : PRICE_ON_REQUEST,
     unavailableLabel: item.isAvailableForWork === false ? operatorAvailabilityLabel(false) : null,

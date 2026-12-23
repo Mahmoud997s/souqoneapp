@@ -1,11 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '../../../store/authStore'
 import { useAppActive } from '../../../hooks/useAppActive'
 import { homeFeedApi } from '../api/homeFeed'
 import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { homeFeedKeys, homeViewerKey } from './homeFeedKeys'
 
-/** Plan D9: ask once a minute while the home is open. */
 export const NEW_ADS_POLL_MS = 60 * 1000
 
 export interface UseNewAdsCountOptions {
@@ -17,7 +16,7 @@ export interface UseNewAdsCountOptions {
 }
 
 /**
- * "New listings" pill (plan 6.3). Polls only while the home is on screen and
+ * The count on the "new ads" pill. Polls only while the home is on screen and
  * the app is in front, so a phone in a pocket asks nothing. A failed check
  * keeps the last count and the pill stays quiet: it never shows an error.
  */
@@ -28,7 +27,7 @@ export function useNewAdsCount({ section, since, enabled }: UseNewAdsCountOption
 
   const query = useQuery({
     queryKey: homeFeedKeys.newCount(homeViewerKey(userId), section, since),
-    queryFn: ({ signal }) => homeFeedApi.getNewCount(section, since as string, signal),
+    queryFn: since ? ({ signal }) => homeFeedApi.getNewCount(section, since, signal) : skipToken,
     enabled: on,
     refetchInterval: on ? NEW_ADS_POLL_MS : false,
     refetchIntervalInBackground: false,

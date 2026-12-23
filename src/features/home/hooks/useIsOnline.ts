@@ -2,9 +2,8 @@ import { useSyncExternalStore } from 'react'
 import { onlineManager } from '@tanstack/react-query'
 
 /**
- * Online / offline from TanStack's onlineManager. The phone's real state
- * reaches it through NetInfo once that build is installed; before that it
- * always says online, so the offline bar simply never shows.
+ * Whether the phone has a connection, from TanStack's onlineManager. A build without NetInfo tells it
+ * nothing, so there it always says yes and the offline bar never shows.
  */
 export function useIsOnline(): boolean {
   return useSyncExternalStore(

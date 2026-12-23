@@ -1,3 +1,5 @@
+import type { Fields } from '../../../utils/fields'
+
 /**
  * The home's contract, as the server sends it (backend
  * apps/api/src/home-feed/api/home-feed.contract.ts). Field names match the
@@ -12,7 +14,7 @@ export type HomeFeedSection = (typeof HOME_FEED_SECTIONS)[number]
 export const HOME_FEED_ENTITY_TYPES = ['CAR', 'BUS', 'EQUIPMENT', 'PART', 'SERVICE', 'OPERATOR'] as const
 export type HomeFeedEntityType = (typeof HOME_FEED_ENTITY_TYPES)[number]
 
-export type HomeFeedCard = Record<string, unknown>
+export type HomeFeedCard = Fields
 
 /** One listing, ready to draw. The same in the list and in the modules. */
 export interface HomeFeedListing {
@@ -55,7 +57,6 @@ export interface HomeFeedPage {
   sessionId: string | null
   generatedAt: string
   section: HomeFeedSection
-  personalized: boolean
   location: HomeFeedLocation
   /** On page one of "all". Null on every other page, or when the server could not read them. */
   modules: HomeFeedModules | null

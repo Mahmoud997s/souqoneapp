@@ -56,9 +56,9 @@ function useFeedItems(shown: HomeFeedPage | null, laterPages: readonly HomeFeedP
 }
 
 /**
- * One tab of the home's list (plan 6.1): page one, then the later pages. Each tab
+ * One tab of the home's list: page one, then the later pages. Each tab
  * and place has its own cache entry, so switching tabs keeps each tab's pages and
- * scroll (plan 6.3), and nothing refetches by itself.
+ * scroll, and nothing refetches by itself.
  */
 export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions) {
   const viewer = homeViewerKey(useAuthStore((s) => s.user?.id ?? null))
@@ -92,10 +92,9 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     since: page?.generatedAt ?? null,
     /** None for a picture, so no impression is counted for it. */
     sessionId: page?.sessionId ?? null,
-    hasMore: more.hasMore,
-    /** P11: what shows is a copy; the live page is loading or failed. */
+    /** What shows is a copy; the live page is loading or failed. */
     isPicture: picture !== null,
-    /** P9: listings let go at the top, before the first page still in memory. */
+    /** Listings let go at the top, before the first page still in memory. */
     droppedItems: more.droppedItems,
 
     /** Nothing to show yet: the skeleton. */
@@ -109,7 +108,6 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     isFetchingMore: more.isFetchingMore,
     /** A later page failed: inline error row with a retry. */
     isMoreError: more.isMoreError && !isRestarting,
-    isFetchingPrevious: more.isFetchingPrevious,
     isPreviousError: more.isPreviousError && !isRestarting,
     errorKind: error && !isRestarting ? homeFeedErrorKind(error) : null,
 

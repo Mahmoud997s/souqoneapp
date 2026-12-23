@@ -4,7 +4,7 @@ import {
   halfVisibleIndices,
   useSettledFeedImpressions,
   type FeedListMeasure,
-} from '../events/settledFeedImpressions'
+} from '../events/useSettledFeedImpressions'
 
 /** Rows 200 tall in a 500 tall window, scrolled to `offset`, with a 100 tall list header. */
 function list(offset: number, count = 10): FeedListMeasure {

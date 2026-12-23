@@ -14,7 +14,7 @@ const one = page([card('1')])
 
 beforeEach(() => AsyncStorage.clear())
 
-describe('home page-one copy (P11)', () => {
+describe('home page-one copy', () => {
   it('reads only a whole page of the same tab, not too old and not empty', () => {
     const raw = (p: unknown, savedAt = NOW) => JSON.stringify({ savedAt, page: p })
     expect(parseHomeFeedSnapshot(raw(one), 'all', NOW)?.page.items).toHaveLength(1)

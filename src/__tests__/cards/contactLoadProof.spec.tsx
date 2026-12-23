@@ -25,13 +25,12 @@ jest.mock('react-native/Libraries/Linking/Linking', () => ({
 }))
 
 jest.mock('../../store/authStore', () => ({
-  useAuthStore: jest.fn(() => ({
-    isLoggedIn: true,
-    user: { id: 'u1' },
-  })),
+  useAuthStore: (select?: (state: object) => unknown) => {
+    const state = { isLoggedIn: true, user: { id: 'u1' } }
+    return select ? select(state) : state
+  },
 }))
 
-import { useAuthStore } from '../../store/authStore'
 
 describe('Load Proof (Spec 5): 40 OperatorCards (On-Demand Contact)', () => {
   let queryClient: QueryClient
@@ -42,10 +41,6 @@ describe('Load Proof (Spec 5): 40 OperatorCards (On-Demand Contact)', () => {
       defaultOptions: {
         queries: { retry: false, gcTime: 0 },
       },
-    })
-    ;(useAuthStore as unknown as jest.Mock).mockReturnValue({
-      isLoggedIn: true,
-      user: { id: 'u1' },
     })
     ;(contactApi.getContact as jest.Mock).mockResolvedValue({
       data: {

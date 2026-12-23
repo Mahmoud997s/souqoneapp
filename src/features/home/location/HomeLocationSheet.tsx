@@ -12,7 +12,7 @@ import type { GpsState } from './gpsState'
 import type { PickedWilaya } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS as T } from './homeLocationTexts'
 import { LocationIntro } from './LocationIntro'
-import type { HomeLocationSheetMode } from './useHomeLocation'
+import type { HomeLocationSheetMode } from './useLocationSheet'
 import { WilayaPicker } from './WilayaPicker'
 
 const SHEET = HOME.placeSheet

@@ -8,7 +8,7 @@ let cached: string | null = null
 let pending: Promise<string | null> | null = null
 
 /**
- * Anonymous device id for the X-Device-Id header (home plan G9, contract 3).
+ * Anonymous device id for the X-Device-Id header.
  *
  * A random UUID v4 kept on the phone. It names no person: the server uses it
  * to rate limit guests per phone and to keep a guest's interests until they

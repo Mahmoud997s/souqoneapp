@@ -35,7 +35,7 @@ export function halfVisibleIndices(list: FeedListMeasure): number[] {
 }
 
 /**
- * Plan 6.4 impressions for the feed's own rows, read a second after the list
+ * Impressions for the feed's own rows, read a second after the list
  * comes to rest (as the sliders already do), so nothing runs per scroll frame.
  * `onMoveStart` is called when a drag or a fling starts, `onRest` when the
  * finger lifts or the fling ends. New rows (first load, a new page, a refresh)

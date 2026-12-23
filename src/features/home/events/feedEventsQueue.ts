@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Crypto from 'expo-crypto'
 import { apiClient } from '../../../api/client'
+import { getApiErrorStatus } from '../../../utils/apiError'
 import { removeStoredKeys } from '../../../utils/removeStoredKeys'
 import { deviceIdHeaders } from '../api/deviceId'
 import {
@@ -12,9 +13,9 @@ import {
 } from './feedEventTypes'
 
 /**
- * The app's event queue (plan 6.4, contract section 7).
+ * The app's event queue.
  *
- * The queue belongs to one viewer: another one never sends what it holds: the server would count it
+ * The queue belongs to one viewer. Another one never sends what it holds: the server would count it
  * as their taste. Events wait in memory and are saved, under a key of that viewer's
  * own, when the app goes to the background, so a phone offline keeps them for the
  * next send. A batch leaves the queue on 202 (taken) or 400 (refused, sending again
@@ -97,13 +98,8 @@ export function setFeedEventsOwner(viewer: string): void {
 /** Queues one event. Does nothing before the queue has a viewer. */
 export function trackFeedEvent(event: FeedEventInput): void {
   if (!owner) return
-  queue.push({ ...event, id: Crypto.randomUUID(), at: new Date().toISOString() } as FeedEvent)
+  queue.push({ ...event, id: Crypto.randomUUID(), at: new Date().toISOString() })
   if (queue.length > MAX_QUEUED_EVENTS) queue.splice(0, queue.length - MAX_QUEUED_EVENTS)
-}
-
-function statusOf(error: unknown): number | null {
-  const status = (error as { response?: { status?: unknown } })?.response?.status
-  return typeof status === 'number' ? status : null
 }
 
 async function sendOneBatch(): Promise<boolean> {
@@ -114,10 +110,10 @@ async function sendOneBatch(): Promise<boolean> {
     await apiClient.post('/events', { events: batch }, {
       headers: await deviceIdHeaders(),
       skipErrorDialog: true,
-    } as any)
+    })
     drop = true
   } catch (error) {
-    drop = statusOf(error) === 400
+    drop = getApiErrorStatus(error) === 400
   }
   if (!drop) return false
   const sent = new Set(batch.map((e) => e.id))

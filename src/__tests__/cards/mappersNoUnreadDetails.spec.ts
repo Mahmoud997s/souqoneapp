@@ -41,9 +41,4 @@ describe('card mappers no longer build the icon list that no card reads', () => 
     const src = fs.readFileSync(path.resolve(__dirname, '../../types/unified-card.types.ts'), 'utf8')
     expect(/^\s*details\?:/m.test(src)).toBe(false)
   })
-
-  it('the raw row keeps its own details object, which some cards still read', () => {
-    const raw = { id: 'b2', title: 'حافلة', details: { capacity: 25 } }
-    expect(mapBusToCard(raw).raw.details).toEqual({ capacity: 25 })
-  })
 })

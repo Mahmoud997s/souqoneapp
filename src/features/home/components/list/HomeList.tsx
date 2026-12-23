@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import { Platform, RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native'
-import { FlashList, type FlashListRef } from '@shopify/flash-list'
+import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors } from '../../../../constants/colors'
@@ -36,7 +36,10 @@ import { StickyCategoryBar } from './StickyCategoryBar'
 const IS_IOS = Platform.OS === 'ios'
 const PULL_COLORS = [Colors.primaryStrong]
 
-const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
+type HomeFlashListProps = FlashListProps<HomeRow> & { ref?: React.Ref<FlashListRef<HomeRow>> }
+/** Named with its row, because an animated copy forgets what the list holds. */
+const HomeFlashList: React.ComponentType<HomeFlashListProps> = FlashList
+const AnimatedFlashList = Animated.createAnimatedComponent(HomeFlashList)
 
 export interface HomeListHandle {
   /** The home tab was tapped on the home: up to the top, or a fresh page when already there. */

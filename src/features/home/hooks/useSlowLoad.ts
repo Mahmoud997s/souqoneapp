@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** Plan 6.3 "نت بطيء": true once a load has run longer than `afterMs`. */
+/** True once a load has run longer than `afterMs`. */
 export const SLOW_LOAD_MS = 6000
 
 export function useSlowLoad(loading: boolean, afterMs: number = SLOW_LOAD_MS): boolean {

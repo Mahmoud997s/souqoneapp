@@ -5,7 +5,6 @@ import { router } from 'expo-router'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { detailRoute } from '../../../../navigation/listingRoutes'
-import { getListingLocationText } from '../../../../utils/listingLocation'
 import type { HomeFeedListing } from '../../api/homeFeedTypes'
 import { HOME } from '../../homeTokens'
 import { mapHomeCard } from '../../utils/homeCardMapping'
@@ -18,7 +17,7 @@ const HIT_SLOP = 8
 export const OwnListingBanner = memo(function OwnListingBanner({ listing }: { listing: HomeFeedListing }) {
   const item = mapHomeCard(listing.entityType, listing.card)
   if (!item) return null
-  const about = [item.title, getListingLocationText(item)].filter(Boolean).join(' • ')
+  const about = [item.title, item.governorate].filter(Boolean).join(' • ')
   return (
     <View style={s.place} testID="home-row-own">
       <View style={s.banner}>

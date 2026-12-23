@@ -8,10 +8,6 @@ import { usePublicProfileServices } from '../../hooks/public-profile/usePublicPr
 
 jest.mock('../../api/parts', () => ({ partsApi: { getAll: jest.fn() } }))
 jest.mock('../../api/services', () => ({ servicesApi: { getAll: jest.fn() } }))
-jest.mock('../../utils/mappers', () => ({
-  mapPartToCard: (item: { id: string }) => ({ id: item.id, title: item.id, images: [], raw: item }),
-  mapServiceToCard: (item: { id: string }) => ({ id: item.id, title: item.id, images: [], raw: item }),
-}))
 
 const mockedPartsGetAll = jest.mocked(partsApi.getAll)
 const mockedServicesGetAll = jest.mocked(servicesApi.getAll)
@@ -29,13 +25,13 @@ describe('public profile parts and services queries', () => {
   beforeEach(() => jest.clearAllMocks())
   afterEach(() => queryClient.clear())
 
-  it('filters parts by seller id and retains the raw payload on its mapped card', async () => {
+  it('filters parts by seller id and maps its cards', async () => {
     mockedPartsGetAll.mockResolvedValueOnce({ data: { items: [{ id: 'part-1' }], meta: { page: 1, totalPages: 1 } } } as never)
     const { result } = await renderHook(() => usePublicProfileParts('seller-part'), { wrapper: createWrapper() })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(mockedPartsGetAll).toHaveBeenCalledWith({ sellerId: 'seller-part', limit: 10, page: 1 })
-    expect(result.current.data?.pages[0].data[0].raw).toEqual({ id: 'part-1' })
+    expect(result.current.data?.pages[0].data).toMatchObject([{ id: 'part-1', contactEntityType: 'SPARE_PART' }])
   })
 
   it('filters services by user id and uses an isolated service query key', async () => {
@@ -46,6 +42,6 @@ describe('public profile parts and services queries', () => {
     expect(mockedServicesGetAll).toHaveBeenCalledWith({ userId: 'seller-service', limit: 10, page: 1 })
     const keys = queryClient.getQueryCache().getAll().map((query) => query.queryKey)
     expect(keys).toContainEqual(['public-profile-listings', 'seller-service', 'service', { userId: 'seller-service', limit: 10 }])
-    expect(result.current.data?.pages[0].data[0].raw).toEqual({ id: 'service-1' })
+    expect(result.current.data?.pages[0].data).toMatchObject([{ id: 'service-1', contactEntityType: 'CAR_SERVICE' }])
   })
 })

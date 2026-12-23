@@ -3,10 +3,10 @@ import { CardSystem } from '../../constants/cardSystem'
 import { Colors } from '../../constants/colors'
 import { createShadow } from '../../constants/shadows'
 
-/** Between two small cards, beside each other and under each other (his drawing). */
+/** Between two small cards, beside each other and under each other. */
 export const SMALL_CARD_GAP = 10
 
-/** One of two cards beside each other (his drawing, 430 wide). The card and its loading shape are both built from these. */
+/** One of two cards beside each other, drawn on a screen 430 wide. The card and its loading shape are both built from these. */
 export const smallCardLayout = StyleSheet.create({
   card: {
     // As wide as half the row, and as tall as the card beside it.
