@@ -42,6 +42,8 @@ jobs:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
           INPUT_MSG: ${{ inputs.message }}
           COMMIT_SHA: ${{ github.sha }}
+          # Only master goes where the app looks for updates. A run on any other branch goes to one that no build follows.
+          UPDATE_BRANCH: ${{ github.ref == 'refs/heads/master' && 'preview' || 'trial' }}
         run: |
           MSG="${INPUT_MSG:-$COMMIT_MSG}"
           CLEAN_MSG=""
@@ -52,4 +54,4 @@ jobs:
             SHORT_SHA="${COMMIT_SHA:0:7}"
             CLEAN_MSG="manual OTA update ${SHORT_SHA:-update}"
           fi
-          eas update --branch preview --message "$CLEAN_MSG" --non-interactive
+          eas update --branch "$UPDATE_BRANCH" --message "$CLEAN_MSG" --non-interactive
