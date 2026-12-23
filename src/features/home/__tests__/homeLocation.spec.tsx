@@ -1,316 +1,467 @@
 import React from 'react'
-import { Linking } from 'react-native'
+import { AppState, Linking, Platform, type AppStateStatus } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { act, fireEvent, render, renderHook } from '@testing-library/react-native'
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useAuthStore } from '../../../store/authStore'
 import { toastService } from '../../../store/toastStore'
-import type { HomeFeedLocation } from '../api/homeFeedTypes'
+import { homeFeedApi } from '../api/homeFeed'
+import type { HomeFeedLocation, HomeFeedLocationParams } from '../api/homeFeedTypes'
+import { homeArea, homeLocationLabel, placeName } from '../location/homeLocationLabel'
 import { HOME_LOCATION_STORAGE_KEY, parseSaved, useHomeLocationStore } from '../location/homeLocationStore'
-import { HOME_LOCATION_EMPTY_LABEL, homeLocationLabel, joinPlace } from '../location/homeLocationLabel'
-import { HOME_LOCATION_INTRO_DELAY_MS, homeLocationParams, readHomePoint, useHomeLocation } from '../location/useHomeLocation'
-import { HomeLocationSheet } from '../location/HomeLocationSheet'
-import { HOME_LOCATION_TEXTS } from '../location/homeLocationTexts'
+import { PHONE_POINT_TIMEOUT_MS } from '../location/phoneLocation'
+import { HOME_LOCATION_INTRO_DELAY_MS, HOME_LOCATION_MAX_AGE_MS, useHomeLocation } from '../location/useHomeLocation'
+import { at, phone, resetPhone } from './fakePhone'
+import { saveHomeFeedSnapshot } from '../utils/homeFeedSnapshot'
+import { card, httpError, page } from './fixtures'
 
-const mockLocation = {
-  getForegroundPermissionsAsync: jest.fn(),
-  requestForegroundPermissionsAsync: jest.fn(),
-  getLastKnownPositionAsync: jest.fn(),
-  getCurrentPositionAsync: jest.fn(),
-}
-jest.mock('expo-location', () => ({
-  Accuracy: { Low: 2 },
-  getForegroundPermissionsAsync: (...a: unknown[]) => mockLocation.getForegroundPermissionsAsync(...a),
-  requestForegroundPermissionsAsync: (...a: unknown[]) => mockLocation.requestForegroundPermissionsAsync(...a),
-  getLastKnownPositionAsync: (...a: unknown[]) => mockLocation.getLastKnownPositionAsync(...a),
-  getCurrentPositionAsync: (...a: unknown[]) => mockLocation.getCurrentPositionAsync(...a),
+jest.mock('expo-location', () => jest.requireActual('./fakePhone').expoLocation)
+jest.mock('../api/homeFeed', () => ({
+  ...jest.requireActual('../api/homeFeed'),
+  homeFeedApi: { getFeed: jest.fn(), getNewCount: jest.fn() },
 }))
+jest.mock('../../../store/toastStore', () => ({ toastService: { show: jest.fn() } }))
 
-jest.mock('../../../api/locations', () => ({
-  locationsApi: {
-    getGovernorates: jest.fn(async () => [
-      { id: 1, nameAr: 'مسقط', nameEn: 'Muscat' },
-      { id: 2, nameAr: 'ظفار', nameEn: 'Dhofar' },
-    ]),
-    getWilayas: jest.fn(async (id: number) =>
-      id === 1 ? [{ id: 7, nameAr: 'السيب', nameEn: 'Seeb' }, { id: 8, nameAr: 'مسقط', nameEn: 'Muscat' }] : [],
-    ),
-  },
-}))
-
-jest.mock('../../../components/ui/ModalToastHost', () => ({ ModalToastHost: () => null }))
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
-}))
-jest.mock('@expo/vector-icons', () => {
-  const { View } = require('react-native')
-  return { Ionicons: (p: any) => <View testID={`icon-${p.name}`} /> }
-})
-
-const showToast = jest.spyOn(toastService, 'show').mockImplementation(() => undefined as any)
-const fix = (lat: number, lng: number) => ({ coords: { latitude: lat, longitude: lng } })
 const SEEB = { wilayaId: 7, wilayaName: 'السيب', governorateId: 1, governorateName: 'مسقط' }
+const SALALAH = { wilayaId: 9, wilayaName: 'صلالة', governorateId: 3, governorateName: 'ظفار' }
+const NOWHERE = { wilayaId: null, wilayaName: null, governorateId: null, governorateName: null }
+const PROFILE: HomeFeedLocation = { source: 'profile', governorateId: 3, governorateName: 'ظفار', wilayaId: null, wilayaName: null }
+
+const MEMBER = { id: 'u1', email: '', username: 'm', role: 'USER', isVerified: true, createdAt: '' } as const
+
+/** The server: a picked wilaya, else the wilaya near the point, else the profile's governorate, else nothing. */
+const server = { profile: null as HomeFeedLocation | null, isDown: false }
+function rankedFor(asked: HomeFeedLocationParams): HomeFeedLocation {
+  if (asked && 'wilayaId' in asked) return { source: 'manual', ...(asked.wilayaId === 7 ? SEEB : SALALAH) }
+  if (asked && asked.lat > 23) return { source: 'gps', ...SEEB }
+  if (asked && asked.lat > 16) return { source: 'gps', ...SALALAH }
+  return server.profile ?? { source: 'none', ...NOWHERE }
+}
+const getFeed = jest.mocked(homeFeedApi.getFeed)
+const askedWith = () => getFeed.mock.calls.map(([{ location }]) => location)
+
+const IN_SEEB = at(23.61, 58.47)
+const IN_SALALAH = at(17.02, 54.09)
+const OUT_OF_OMAN = at(10, 10)
+
+const said = () => jest.mocked(toastService.show).mock.calls.map(([{ title }]) => title)
+
+let client: QueryClient
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <QueryClientProvider client={client}>{children}</QueryClientProvider>
+)
+
+let tellAppState: (state: AppStateStatus) => void
+/** The reader comes back to the app. */
+const comeBack = () => act(async () => tellAppState('active'))
+
+/** What the reader chose on an earlier open. */
+const chosenBefore = (choice: ReturnType<typeof useHomeLocationStore.getState>['choice']) =>
+  AsyncStorage.setItem(HOME_LOCATION_STORAGE_KEY, JSON.stringify({ choice, introSeen: true }))
+const savedChoice = async () => JSON.parse((await AsyncStorage.getItem(HOME_LOCATION_STORAGE_KEY)) ?? 'null')?.choice
+
+/** Opens the home's place, once the server has answered. */
+async function openHome() {
+  const hook = await renderHook(() => useHomeLocation(), { wrapper })
+  await act(async () => {})
+  return hook.result
+}
+type Home = Awaited<ReturnType<typeof openHome>>
+/** Presses "my current location"; the phone may still be looking when this ends. */
+const locate = (home: Home) =>
+  act(async () => {
+    home.current.locate()
+  })
 
 beforeEach(async () => {
-  for (const fn of Object.values(mockLocation)) fn.mockReset()
-  mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ status: 'undetermined', canAskAgain: true })
-  mockLocation.getLastKnownPositionAsync.mockResolvedValue(null)
-  showToast.mockClear()
+  jest.clearAllMocks()
+  resetPhone()
+  Object.assign(server, { profile: null, isDown: false })
   await AsyncStorage.clear()
+  await chosenBefore({ kind: 'none' })
+  getFeed.mockReset()
+  getFeed.mockImplementation(async ({ location }) => {
+    if (server.isDown) throw httpError(400, 'VALIDATION_FAILED')
+    return page([], { location: rankedFor(location) })
+  })
+  useAuthStore.setState({ isLoggedIn: false, user: null })
   useHomeLocationStore.setState({ choice: { kind: 'none' }, introSeen: false, hydrated: false })
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
+    tellAppState = listener
+    return { remove: jest.fn() }
+  })
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
 })
 
-describe('home place: the saved choice', () => {
-  it('reads what was saved and drops anything it cannot read', () => {
-    expect(parseSaved(null)).toEqual({ choice: { kind: 'none' }, introSeen: false })
-    expect(parseSaved('not json')).toEqual({ choice: { kind: 'none' }, introSeen: false })
+afterEach(async () => {
+  await cleanup()
+  jest.useRealTimers()
+  jest.restoreAllMocks()
+  client.clear()
+})
+
+describe('the saved choice', () => {
+  it('drops anything it cannot read', () => {
+    const none = { choice: { kind: 'none' }, introSeen: false }
+    expect(parseSaved(null)).toEqual(none)
+    expect(parseSaved('not json')).toEqual(none)
     expect(parseSaved(JSON.stringify({ choice: { kind: 'manual', ...SEEB }, introSeen: true }))).toEqual({
       choice: { kind: 'manual', ...SEEB },
       introSeen: true,
     })
-    // a wilaya without its names, or ids that are not whole numbers, is not a place
-    expect(parseSaved(JSON.stringify({ choice: { kind: 'manual', wilayaId: 7 } })).choice).toEqual({ kind: 'none' })
-    expect(parseSaved(JSON.stringify({ choice: { ...SEEB, kind: 'manual', wilayaId: '7' } })).choice).toEqual({ kind: 'none' })
-    expect(parseSaved(JSON.stringify({ choice: { kind: 'gps' }, introSeen: 'yes' }))).toEqual({ choice: { kind: 'gps' }, introSeen: false })
+    // A wilaya without its names, or with an id that is not a whole number, is not a place.
+    expect(parseSaved(JSON.stringify({ choice: { kind: 'manual', wilayaId: 7 } }))).toEqual(none)
+    expect(parseSaved(JSON.stringify({ choice: { kind: 'manual', ...SEEB, wilayaId: '7' } }))).toEqual(none)
   })
 
-  it('saves a choice without any point, and a choice made during the first read wins', async () => {
-    let finishRead: (v: string | null) => void = () => {}
-    jest.spyOn(AsyncStorage, 'getItem').mockImplementationOnce(() => new Promise((r) => (finishRead = r)))
+  it('made while the saved one is still being read, wins', async () => {
+    let finishRead: (saved: string) => void = () => {}
+    jest.spyOn(AsyncStorage, 'getItem').mockImplementationOnce(() => new Promise((resolve) => (finishRead = resolve)))
     const reading = useHomeLocationStore.getState().hydrate()
     useHomeLocationStore.getState().setChoice({ kind: 'gps' })
     finishRead(JSON.stringify({ choice: { kind: 'manual', ...SEEB }, introSeen: true }))
     await reading
     expect(useHomeLocationStore.getState().choice).toEqual({ kind: 'gps' })
-    const saved = await AsyncStorage.getItem(HOME_LOCATION_STORAGE_KEY)
-    expect(JSON.parse(saved!)).toEqual({ choice: { kind: 'gps' }, introSeen: true })
-    expect(saved).not.toMatch(/lat|lng/)
   })
 })
 
-describe('home place: the pill text', () => {
-  it('joins wilaya and governorate like the prototype, once when they share a name', () => {
-    expect(joinPlace('السيب', 'مسقط')).toBe('السيب، مسقط')
-    expect(joinPlace('مسقط', 'مسقط')).toBe('مسقط')
-    expect(joinPlace(null, 'ظفار')).toBe('ظفار')
-    expect(joinPlace(' ', null)).toBeNull()
+describe('the name of the place', () => {
+  it('is the governorate and the wilaya, once when they share a name', () => {
+    expect(placeName(SEEB)).toBe('مسقط، السيب')
+    expect(placeName({ governorateName: 'مسقط', wilayaName: 'مسقط' })).toBe('مسقط')
+    expect(placeName(PROFILE)).toBe('ظفار')
+    expect(placeName({ governorateName: ' ', wilayaName: null })).toBe('')
   })
 
-  it('a picked wilaya first, then the server answer, then the empty pill', () => {
-    const server: HomeFeedLocation = { source: 'gps', governorateId: 2, governorateName: 'ظفار', wilayaId: 9, wilayaName: 'صلالة' }
-    expect(homeLocationLabel({ kind: 'manual', ...SEEB }, server)).toEqual('السيب، مسقط')
-    expect(homeLocationLabel({ kind: 'gps' }, server)).toEqual('صلالة، ظفار')
-    expect(homeLocationLabel({ kind: 'none' }, { ...server, source: 'none' })).toEqual(HOME_LOCATION_EMPTY_LABEL)
-    expect(homeLocationLabel({ kind: 'none' }, null)).toEqual(HOME_LOCATION_EMPTY_LABEL)
-  })
-})
-
-describe('home place: what the feed is asked with', () => {
-  it('sends a wilaya, or a point only with the permission and a reading, else nothing', () => {
-    expect(homeLocationParams({ kind: 'manual', ...SEEB }, 'denied', null)).toEqual({ wilayaId: 7 })
-    expect(homeLocationParams({ kind: 'gps' }, 'granted', { lat: 23.6, lng: 58.4 })).toEqual({ lat: 23.6, lng: 58.4 })
-    expect(homeLocationParams({ kind: 'gps' }, 'denied', { lat: 23.6, lng: 58.4 })).toBeUndefined()
-    expect(homeLocationParams({ kind: 'gps' }, 'granted', null)).toBeUndefined()
-    expect(homeLocationParams({ kind: 'none' }, 'granted', { lat: 1, lng: 2 })).toBeUndefined()
+  it('is the picked wilaya, or else what the server said', () => {
+    expect(homeLocationLabel({ kind: 'manual', ...SEEB }, PROFILE)).toBe('مسقط، السيب')
+    expect(homeLocationLabel({ kind: 'gps' }, PROFILE)).toBe('ظفار')
+    expect(homeLocationLabel({ kind: 'none' }, null)).toBe('حدد موقعك')
   })
 
-  it('uses a fresh last known place, else one quick reading, and gives up after the time limit', async () => {
-    mockLocation.getLastKnownPositionAsync.mockResolvedValueOnce(fix(23.6, 58.4))
-    await expect(readHomePoint()).resolves.toEqual({ lat: 23.6, lng: 58.4 })
-    expect(mockLocation.getCurrentPositionAsync).not.toHaveBeenCalled()
-
-    mockLocation.getCurrentPositionAsync.mockResolvedValueOnce(fix(17, 54))
-    await expect(readHomePoint()).resolves.toEqual({ lat: 17, lng: 54 })
-
-    mockLocation.getCurrentPositionAsync.mockReturnValueOnce(new Promise(() => {}))
-    await expect(readHomePoint(10)).resolves.toBeNull()
-
-    mockLocation.getLastKnownPositionAsync.mockRejectedValueOnce(new Error('off'))
-    await expect(readHomePoint()).resolves.toBeNull()
+  it('comes with its ids for the pages the home opens', () => {
+    expect(homeArea({ kind: 'manual', ...SEEB }, PROFILE)).toEqual({ governorateId: 1, governorateName: 'مسقط', wilayaId: 7 })
+    expect(homeArea({ kind: 'none' }, { source: 'none', ...NOWHERE })).toBeNull()
   })
 })
 
-function renderPlace(serverLocation: HomeFeedLocation | null = null) {
-  return renderHook((answer: HomeFeedLocation | null) => useHomeLocation(answer), { initialProps: serverLocation })
-}
-const flush = () => act(async () => {})
-
-describe('home place: the hook', () => {
-  it('opens the explainer 1.2 s after the first open, only before any answer', async () => {
+describe('the first open', () => {
+  const afterDelay = (ms: number) => act(async () => jest.advanceTimersByTime(ms))
+  beforeEach(async () => {
+    await AsyncStorage.clear()
     jest.useFakeTimers()
-    try {
-      const { result } = await renderPlace()
-      await flush()
-      expect(result.current.ready).toBe(true)
-      await act(async () => jest.advanceTimersByTime(HOME_LOCATION_INTRO_DELAY_MS - 1))
-      expect(result.current.sheet).toBeNull()
-      await act(async () => jest.advanceTimersByTime(1))
-      expect(result.current.sheet).toBe('intro')
-      await act(async () => result.current.closeSheet())
-      expect(result.current.sheet).toBeNull()
-      expect(useHomeLocationStore.getState().introSeen).toBe(true)
-    } finally {
-      jest.useRealTimers()
-    }
   })
 
-  it('never opens the explainer again once answered, or when the permission was already decided', async () => {
-    jest.useFakeTimers()
-    try {
-      useHomeLocationStore.setState({ introSeen: true, hydrated: true })
-      const seen = await renderPlace()
-      await act(async () => jest.advanceTimersByTime(5000))
-      expect(seen.result.current.sheet).toBeNull()
+  it('explains once, a moment after the home opens, and asks the phone nothing', async () => {
+    const home = await openHome()
+    await afterDelay(HOME_LOCATION_INTRO_DELAY_MS - 1)
+    expect(home.current.sheet).toBeNull()
+    await afterDelay(1)
+    expect(home.current.sheet).toBe('intro')
+    expect(phone.questions).toBe(0)
 
-      useHomeLocationStore.setState({ introSeen: false })
-      mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ status: 'denied', canAskAgain: false })
-      const denied = await renderPlace()
-      await act(async () => jest.advanceTimersByTime(5000))
-      expect(denied.result.current.sheet).toBeNull()
-    } finally {
-      jest.useRealTimers()
-    }
+    await act(async () => home.current.closeSheet())
+    const again = await openHome()
+    await afterDelay(HOME_LOCATION_INTRO_DELAY_MS)
+    expect(again.current.sheet).toBeNull()
   })
 
-  it('"use my location" asks Apple, reads the place once, ranks by it and saves gps', async () => {
-    mockLocation.requestForegroundPermissionsAsync.mockResolvedValue({ status: 'granted', canAskAgain: true })
-    mockLocation.getLastKnownPositionAsync.mockResolvedValue(fix(23.61, 58.47))
-    const { result, rerender } = await renderPlace()
-    await flush()
-    await act(async () => result.current.locateMe())
-    await flush()
-    expect(mockLocation.requestForegroundPermissionsAsync).toHaveBeenCalledTimes(1)
-    expect(result.current.params).toEqual({ lat: 23.61, lng: 58.47 })
-    expect(result.current.usingGps).toBe(true)
-    expect(result.current.ready).toBe(true)
-    expect(useHomeLocationStore.getState().choice).toEqual({ kind: 'gps' })
-    expect(mockLocation.getLastKnownPositionAsync).toHaveBeenCalledTimes(1)
+  it('explains nothing to a reader who has already answered the phone', async () => {
+    resetPhone({ permission: 'denied', canAskAgain: false })
+    const home = await openHome()
+    await afterDelay(HOME_LOCATION_INTRO_DELAY_MS)
+    expect(home.current.sheet).toBeNull()
+  })
+})
 
-    // the server names the nearest wilaya: said once
-    const answer: HomeFeedLocation = { source: 'gps', governorateId: 1, governorateName: 'مسقط', wilayaId: 7, wilayaName: 'السيب' }
-    await rerender(answer)
-    await rerender({ ...answer })
-    expect(showToast).toHaveBeenCalledTimes(1)
-    expect(showToast).toHaveBeenCalledWith({ kind: 'success', title: HOME_LOCATION_TEXTS.rankedNear('السيب') })
-    expect(result.current.label).toEqual('السيب، مسقط')
+describe('while the server has not answered', () => {
+  beforeEach(() => getFeed.mockReturnValue(new Promise(() => {})))
+
+  it('the button names the place of the last open', async () => {
+    saveHomeFeedSnapshot('guest', 'all', page([card('1', 'large')], { location: PROFILE }))
+    const home = await openHome()
+    await waitFor(() => expect(home.current.label).toBe('ظفار'))
   })
 
-  it('a refused prompt keeps the home on the profile and says where to pick a wilaya', async () => {
-    mockLocation.requestForegroundPermissionsAsync.mockResolvedValue({ status: 'denied', canAskAgain: false })
-    const { result } = await renderPlace()
-    await flush()
-    await act(async () => result.current.locateMe())
-    await flush()
-    expect(result.current.params).toBeUndefined()
-    expect(result.current.permission).toBe('denied')
-    expect(useHomeLocationStore.getState().choice).toEqual({ kind: 'none' })
-    expect(useHomeLocationStore.getState().introSeen).toBe(true)
-    expect(showToast).toHaveBeenCalledWith({ kind: 'info', title: HOME_LOCATION_TEXTS.deniedHint })
-    expect(mockLocation.getLastKnownPositionAsync).not.toHaveBeenCalled()
+  it('and never the place of another account', async () => {
+    getFeed.mockResolvedValueOnce(page([], { location: PROFILE }))
+    const home = await openHome()
+    await waitFor(() => expect(home.current.label).toBe('ظفار'))
+    await act(async () => useAuthStore.setState({ user: MEMBER }))
+    expect(home.current.label).toBe('حدد موقعك')
+  })
+})
+
+describe('"my current location"', () => {
+  it('allowed: the button says it is looking, then names the wilaya, and only the choice is saved', async () => {
+    let giveReading: (fix: typeof IN_SEEB) => void = () => {}
+    phone.takeReading = () => new Promise((resolve) => (giveReading = resolve))
+    const home = await openHome()
+    expect(home.current.label).toBe('حدد موقعك')
+
+    await locate(home)
+    expect(home.current).toMatchObject({ label: 'جارٍ تحديد موقعك', gps: 'locating', sheet: null })
+    await act(async () => giveReading(IN_SEEB))
+    await waitFor(() => expect(home.current).toMatchObject({ label: 'مسقط، السيب', gps: 'inUse' }))
+    expect(home.current.area).toEqual({ governorateId: 1, governorateName: 'مسقط', wilayaId: 7 })
+    expect(askedWith()).toEqual([undefined, { lat: 23.61, lng: 58.47 }])
+    expect(said()).toEqual(['تم تحديث الموقع إلى: مسقط، السيب'])
+    expect(await savedChoice()).toEqual({ kind: 'gps' })
   })
 
-  it('with the permission turned off for good, "use my location" opens the phone settings instead', async () => {
-    mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ status: 'denied', canAskAgain: false })
+  it.each([
+    ['a member stays on the governorate of the profile', PROFILE, 'ظفار'],
+    ['a guest is still asked to set the place', null, 'حدد موقعك'],
+  ])('refused: %s, and is told where to pick a wilaya', async (_who, profile, label) => {
+    server.profile = profile
+    phone.reply = 'refusedForGood'
+    const home = await openHome()
+    await locate(home)
+    expect(home.current).toMatchObject({ label, sheet: null })
+    expect(said()).toEqual(['يمكنك اختيار ولايتك من أعلى الصفحة'])
+    expect(askedWith()).toEqual([undefined])
+  })
+
+  it('refused once: the phone lets the home ask again', async () => {
+    resetPhone({ permission: 'denied', canAskAgain: true, lastKnown: IN_SEEB })
+    const home = await openHome()
+    expect(home.current.gps).toBe('idle')
+    await locate(home)
+    expect(phone.questions).toBe(1)
+    await waitFor(() => expect(home.current.gps).toBe('inUse'))
+  })
+
+  it('refused for good: leads to the settings, and finds the place by itself when the reader comes back with it allowed', async () => {
+    resetPhone({ permission: 'denied', canAskAgain: false, lastKnown: IN_SEEB })
     const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined)
-    const { result } = await renderPlace()
-    await flush()
-    await act(async () => result.current.locateMe())
+    const home = await openHome()
+    await act(async () => home.current.openChooser())
+    expect(home.current).toMatchObject({ sheet: 'chooser', gps: 'blocked' })
+
+    await act(async () => home.current.openSettings())
     expect(openSettings).toHaveBeenCalledTimes(1)
-    expect(mockLocation.requestForegroundPermissionsAsync).not.toHaveBeenCalled()
+    phone.permission = 'granted'
+    await comeBack()
+    await waitFor(() => expect(home.current).toMatchObject({ sheet: null, gps: 'inUse', label: 'مسقط، السيب' }))
+    expect(phone.questions).toBe(0)
   })
 
-  it('a saved gps choice holds the feed until the reading is back, with no prompt', async () => {
-    useHomeLocationStore.setState({ choice: { kind: 'gps' }, introSeen: true, hydrated: true })
-    mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ status: 'granted', canAskAgain: true })
-    let giveFix: (v: unknown) => void = () => {}
-    mockLocation.getLastKnownPositionAsync.mockReturnValue(new Promise((r) => (giveFix = r)))
-    const { result } = await renderPlace()
-    await flush()
-    expect(result.current.ready).toBe(false)
-    await act(async () => giveFix(fix(17.02, 54.09)))
-    expect(result.current.ready).toBe(true)
-    expect(result.current.params).toEqual({ lat: 17.02, lng: 54.09 })
-    expect(mockLocation.requestForegroundPermissionsAsync).not.toHaveBeenCalled()
+  it('comes back from the settings with nothing changed: the row stays as it was', async () => {
+    resetPhone({ permission: 'denied', canAskAgain: false })
+    jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined)
+    const home = await openHome()
+    await act(async () => home.current.openChooser())
+    await act(async () => home.current.openSettings())
+    await comeBack()
+    expect(home.current).toMatchObject({ sheet: 'chooser', gps: 'blocked' })
+    // Allowed on a later visit to the settings, which had nothing to do with the home's button.
+    phone.permission = 'granted'
+    await comeBack()
+    expect(phone.readings).toEqual([])
   })
 
-  it('a saved gps choice whose permission was taken away asks with nothing (the server uses the profile)', async () => {
-    useHomeLocationStore.setState({ choice: { kind: 'gps' }, introSeen: true, hydrated: true })
-    mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ status: 'denied', canAskAgain: true })
-    const { result } = await renderPlace()
-    await flush()
-    expect(result.current.ready).toBe(true)
-    expect(result.current.params).toBeUndefined()
-    expect(mockLocation.getLastKnownPositionAsync).not.toHaveBeenCalled()
+  it('location is off on the phone: says so beside the wilayas, and asks for no permission', async () => {
+    phone.isLocationOn = false
+    const home = await openHome()
+    await locate(home)
+    expect(home.current).toMatchObject({ sheet: 'chooser', gps: 'off' })
+    expect(phone.questions).toBe(0)
   })
 
-  it('a picked wilaya ranks at once, keeps its name, and says so', async () => {
-    const { result } = await renderPlace()
-    await flush()
-    await act(async () => result.current.pickWilaya(SEEB))
-    expect(result.current.params).toEqual({ wilayaId: 7 })
-    expect(result.current.label).toEqual('السيب، مسقط')
-    expect(result.current.sheet).toBeNull()
-    expect(showToast).toHaveBeenCalledWith({ kind: 'success', title: HOME_LOCATION_TEXTS.rankedNear('السيب') })
+  it.each([
+    ['off', 'android', 'sendIntent', ['android.settings.LOCATION_SOURCE_SETTINGS']],
+    ['off', 'ios', 'openSettings', []],
+    ['refused for good', 'android', 'openSettings', []],
+  ] as const)('%s on %s: the button opens the page that has it', async (why, os, opens, args) => {
+    resetPhone({ isLocationOn: why !== 'off', permission: 'denied', canAskAgain: false })
+    jest.replaceProperty(Platform, 'OS', os)
+    const opened = jest.spyOn(Linking, opens).mockResolvedValue(undefined)
+    const home = await openHome()
+    await act(async () => home.current.openSettings())
+    expect(opened.mock.calls).toEqual([args])
   })
 
-  it('keeps the same params object while nothing about the place changed (no refetch)', async () => {
-    useHomeLocationStore.setState({ choice: { kind: 'manual', ...SEEB }, introSeen: true, hydrated: true })
-    const { result, rerender } = await renderPlace()
-    await flush()
-    const first = result.current.params
-    await rerender(null)
-    expect(result.current.params).toBe(first)
+  it('slow: goes on after 4 seconds on the place it had, and says so', async () => {
+    jest.useFakeTimers()
+    await chosenBefore({ kind: 'manual', ...SALALAH })
+    resetPhone({ permission: 'granted', takeReading: () => new Promise(() => {}) })
+    const home = await openHome()
+    await locate(home)
+    await act(async () => jest.advanceTimersByTime(PHONE_POINT_TIMEOUT_MS - 1))
+    expect(home.current.gps).toBe('locating')
+    await act(async () => jest.advanceTimersByTime(1))
+    expect(home.current).toMatchObject({ gps: 'notFound', label: 'ظفار، صلالة' })
+    expect(home.current.place).toEqual({ ready: true, params: { wilayaId: 9 } })
+    expect(said()).toEqual(['تعذّر تحديد موقعك'])
+  })
+
+  it('outside Oman: says so, beside the wilayas', async () => {
+    resetPhone({ permission: 'granted', lastKnown: OUT_OF_OMAN })
+    const home = await openHome()
+    await locate(home)
+    await waitFor(() => expect(home.current).toMatchObject({ sheet: 'chooser', gps: 'outside', label: 'حدد موقعك' }))
+    expect(said()).toEqual(['موقعك خارج عُمان'])
+  })
+
+  it('a wilaya picked while the phone is still looking stays', async () => {
+    let giveReading: (fix: typeof IN_SEEB) => void = () => {}
+    resetPhone({ permission: 'granted', takeReading: () => new Promise((resolve) => (giveReading = resolve)) })
+    const home = await openHome()
+    await locate(home)
+    await act(async () => home.current.pickWilaya(SALALAH))
+    await act(async () => giveReading(IN_SEEB))
+    expect(home.current).toMatchObject({ label: 'ظفار، صلالة', gps: 'idle' })
+    expect(home.current.place.params).toEqual({ wilayaId: 9 })
+  })
+
+  it('the server fails: the button stops looking and keeps the last place', async () => {
+    server.profile = PROFILE
+    resetPhone({ permission: 'granted', lastKnown: IN_SEEB })
+    const home = await openHome()
+    await waitFor(() => expect(home.current.label).toBe('ظفار'))
+    server.isDown = true
+    await locate(home)
+    await waitFor(() => expect(home.current.label).toBe('ظفار'))
+    expect(said()).toEqual([])
   })
 })
 
-describe('home place: the sheet', () => {
-  const props = {
-    permission: 'undetermined' as const,
-    usingGps: false,
-    selectedWilayaId: null,
-    onClose: jest.fn(),
-    onShowChooser: jest.fn(),
-    onLocateMe: jest.fn(),
-    onPickWilaya: jest.fn(),
-  }
-  const renderSheet = (extra: Partial<React.ComponentProps<typeof HomeLocationSheet>>) => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-    return render(
-      <QueryClientProvider client={client}>
-        <HomeLocationSheet mode={null} {...props} {...extra} />
-      </QueryClientProvider>,
-    )
-  }
-  beforeEach(() => Object.values(props).forEach((v) => typeof v === 'function' && (v as jest.Mock).mockClear()))
-
-  it('the explainer has the prototype words and its three answers', async () => {
-    const ui = await renderSheet({ mode: 'intro' })
-    expect(ui.getByText(HOME_LOCATION_TEXTS.introTitle)).toBeTruthy()
-    await fireEvent.press(ui.getByTestId('home-location-use'))
-    await fireEvent.press(ui.getByTestId('home-location-pick'))
-    await fireEvent.press(ui.getByTestId('home-location-later'))
-    expect(props.onLocateMe).toHaveBeenCalledTimes(1)
-    expect(props.onShowChooser).toHaveBeenCalledTimes(1)
-    expect(props.onClose).toHaveBeenCalledTimes(1)
+describe('a wilaya picked by hand', () => {
+  it('is named at once, ranks the ads, and is saved on the phone', async () => {
+    const home = await openHome()
+    await act(async () => home.current.openChooser())
+    await act(async () => home.current.pickWilaya(SEEB))
+    expect(home.current).toMatchObject({ label: 'مسقط، السيب', sheet: null })
+    expect(askedWith()).toEqual([undefined, { wilayaId: 7 }])
+    expect(said()).toEqual(['تم تحديث الموقع إلى: مسقط، السيب'])
+    expect(await savedChoice()).toEqual({ kind: 'manual', ...SEEB })
   })
 
-  it('the chooser lists the app governorates, opens one and picks a wilaya with both names', async () => {
-    const ui = await renderSheet({ mode: 'chooser' })
-    await fireEvent.press(await ui.findByTestId('home-location-gov-1'))
-    expect(ui.getByText('ظفار')).toBeTruthy()
-    await fireEvent.press(await ui.findByTestId('home-location-wilaya-7'))
-    expect(props.onPickWilaya).toHaveBeenCalledWith({ wilayaId: 7, wilayaName: 'السيب', governorateId: 1, governorateName: 'مسقط' })
+  it('gives way to the phone when the reader wants it back', async () => {
+    await chosenBefore({ kind: 'manual', ...SALALAH })
+    resetPhone({ permission: 'granted', lastKnown: IN_SEEB })
+    const home = await openHome()
+    expect(home.current).toMatchObject({ label: 'ظفار، صلالة', gps: 'idle' })
+    await locate(home)
+    await waitFor(() => expect(home.current).toMatchObject({ label: 'مسقط، السيب', gps: 'inUse' }))
   })
 
-  it('says when the permission is closed, and when the location is in use', async () => {
-    const denied = await renderSheet({ mode: 'chooser', permission: 'denied' })
-    expect(denied.getByTestId('home-location-perm-note').props.children).toBe(HOME_LOCATION_TEXTS.permissionOff)
-    const inUse = await renderSheet({ mode: 'chooser', permission: 'granted', usingGps: true })
-    expect(inUse.getByTestId('home-location-perm-note').props.children).toBe(HOME_LOCATION_TEXTS.inUse)
+  it('stays with no connection, and the ads come by it once there is one', async () => {
+    const home = await openHome()
+    server.isDown = true
+    await act(async () => home.current.pickWilaya(SEEB))
+    expect(home.current.label).toBe('مسقط، السيب')
+    expect(home.current.place).toEqual({ ready: true, params: { wilayaId: 7 } })
+  })
+})
+
+describe('a home that follows the phone', () => {
+  beforeEach(async () => {
+    await chosenBefore({ kind: 'gps' })
+    resetPhone({ permission: 'granted', lastKnown: IN_SEEB })
   })
 
-  it('draws nothing while closed', async () => {
-    const ui = await renderSheet({ mode: null })
-    expect(ui.queryByTestId('home-location-intro')).toBeNull()
-    expect(ui.queryByTestId('home-location-chooser')).toBeNull()
+  it('waits for the place when it opens, asks for the ads once, and says nothing', async () => {
+    let giveReading: (fix: typeof IN_SEEB) => void = () => {}
+    resetPhone({ permission: 'granted', takeReading: () => new Promise((resolve) => (giveReading = resolve)) })
+    const home = await openHome()
+    expect(home.current.place.ready).toBe(false)
+    await act(async () => giveReading(IN_SEEB))
+    await waitFor(() => expect(home.current.label).toBe('مسقط، السيب'))
+    expect(askedWith()).toEqual([{ lat: 23.61, lng: 58.47 }])
+    expect(said()).toEqual([])
+    expect(phone.questions).toBe(0)
   })
+
+  it.each([
+    ['the phone is slow', () => (phone.lastKnown = null), 'تعذّر تحديد موقعك'],
+    ['location was turned off', () => (phone.isLocationOn = false), 'خدمة الموقع مغلقة'],
+    ['the phone is outside Oman', () => (phone.lastKnown = OUT_OF_OMAN), 'موقعك خارج عُمان'],
+  ])('opens on the profile and says why when %s, with no sheet over the home', async (_why, happen, title) => {
+    server.profile = PROFILE
+    happen()
+    const home = await openHome()
+    await waitFor(() => expect(home.current.label).toBe('ظفار'))
+    expect(said()).toEqual([title])
+    expect(home.current.sheet).toBeNull()
+  })
+
+  it('opens on the profile, quietly, after the permission was taken away', async () => {
+    server.profile = PROFILE
+    resetPhone({ permission: 'denied', canAskAgain: false })
+    const home = await openHome()
+    await waitFor(() => expect(home.current).toMatchObject({ label: 'ظفار', gps: 'blocked' }))
+    expect(askedWith()).toEqual([undefined])
+    expect(said()).toEqual([])
+  })
+
+  it('reads the place again for a refresh, and keeps the last one when the phone does not answer', async () => {
+    const home = await openHome()
+    phone.lastKnown = IN_SALALAH
+    let asked: unknown
+    await act(async () => (asked = await home.current.refresh()))
+    expect(asked).toEqual({ ready: true, params: { lat: 17.02, lng: 54.09 } })
+    await waitFor(() => expect(home.current.label).toBe('ظفار، صلالة'))
+
+    phone.lastKnown = null
+    await act(async () => (asked = await home.current.refresh()))
+    expect(asked).toMatchObject({ params: { lat: 17.02, lng: 54.09 } })
+    expect(said()).toEqual([])
+  })
+
+  it('keeps the name on the button while the place is read again', async () => {
+    const home = await openHome()
+    await waitFor(() => expect(home.current.label).toBe('مسقط، السيب'))
+    phone.lastKnown = null
+    phone.takeReading = () => new Promise(() => {})
+    await locate(home)
+    expect(home.current).toMatchObject({ gps: 'locating', label: 'مسقط، السيب' })
+  })
+
+  it('takes a place up to a quarter of an hour old when it opens, and only a fresh one when the reader asks', async () => {
+    const home = await openHome()
+    await locate(home)
+    await act(async () => home.current.refresh())
+    expect(phone.readings).toEqual([15 * 60_000, 60_000, 60_000])
+  })
+
+  it('goes back to the profile when the permission is taken away meanwhile', async () => {
+    server.profile = PROFILE
+    const home = await openHome()
+    await waitFor(() => expect(home.current.label).toBe('مسقط، السيب'))
+    Object.assign(phone, { permission: 'denied', canAskAgain: false })
+    await comeBack()
+    await waitFor(() => expect(home.current).toMatchObject({ label: 'ظفار', gps: 'blocked' }))
+    expect(home.current.place).toEqual({ ready: true, params: undefined })
+  })
+
+  it('asks for nothing new while the phone is in the same kilometre', async () => {
+    const home = await openHome()
+    const { place } = home.current
+    phone.lastKnown = at(23.6101, 58.4701)
+    await act(async () => home.current.refresh())
+    expect(home.current.place).toBe(place)
+  })
+
+  it('reads the place again when the reader comes back after a quarter of an hour, not before', async () => {
+    const now = jest.spyOn(Date, 'now')
+    const home = await openHome()
+    const opened = Date.now()
+    phone.lastKnown = IN_SALALAH
+    now.mockReturnValue(opened + HOME_LOCATION_MAX_AGE_MS - 1000)
+    await comeBack()
+    expect(home.current.label).toBe('مسقط، السيب')
+    now.mockReturnValue(opened + HOME_LOCATION_MAX_AGE_MS + 1000)
+    await comeBack()
+    await waitFor(() => expect(home.current.label).toBe('ظفار، صلالة'))
+  })
+})
+
+it('a home on a picked wilaya never reads the phone', async () => {
+  await chosenBefore({ kind: 'manual', ...SEEB })
+  resetPhone({ permission: 'granted', lastKnown: IN_SALALAH })
+  const home = await openHome()
+  await act(async () => home.current.refresh())
+  await comeBack()
+  expect(phone.readings).toEqual([])
 })

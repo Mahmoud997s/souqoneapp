@@ -10,7 +10,7 @@ import { useOptionalNavVisibility } from '../../../../context/NavVisibilityConte
 import { showNav } from '../../../../hooks/useScrollAwareNav'
 import { useAuthStore } from '../../../../store/authStore'
 import { useHomeRemovedStore } from '../../../../store/homeRemovedStore'
-import type { HomeFeedLocation, HomeFeedSection } from '../../api/homeFeedTypes'
+import type { HomeFeedSection } from '../../api/homeFeedTypes'
 import { useFeedImpressions } from '../../events/useFeedImpressions'
 import { HomeImpressionsContext } from '../../events/useSliderImpressions'
 import { HOME } from '../../homeTokens'
@@ -23,7 +23,6 @@ import { useHomeScroll } from '../../hooks/useHomeScroll'
 import { useIsOnline } from '../../hooks/useIsOnline'
 import { useNewAdsCount } from '../../hooks/useNewAdsCount'
 import { useRetryOnline } from '../../hooks/useRetryOnline'
-import { useServerPlace } from '../../hooks/useServerPlace'
 import { getHomeRowKey, getHomeRowType, type HomeRow } from '../../utils/buildHomeRows'
 import { HomeFeedEnd } from '../states/HomeFeedEnd'
 import { OfflineBar } from '../states/OfflineBar'
@@ -50,7 +49,8 @@ export interface HomeListProps {
   onSelectSection: (section: HomeFeedSection) => void
   /** Where the home is for; no listing is asked for until it is known. */
   place: HomePlace
-  onServerLocation: (location: HomeFeedLocation) => void
+  /** Reads the place again before a refresh, when the home follows the phone. */
+  refreshPlace: () => Promise<HomePlace>
   /** The home is the screen in front: only then does it check for new ads. */
   focused: boolean
   onOpenCategory: (category: HomeCategory) => void
@@ -72,7 +72,7 @@ export function HomeList({
   section,
   onSelectSection,
   place,
-  onServerLocation,
+  refreshPlace,
   focused,
   onOpenCategory,
   onAddListing,
@@ -89,13 +89,12 @@ export function HomeList({
   const isOnline = useIsOnline()
 
   const feed = useHomeFeed({ section, place, removedKeys })
-  const modules = useHomeModules({ place, removedKeys })
+  const moduleRows = useHomeModules({ place, removedKeys })
   const newAds = useNewAdsCount({ section, since: feed.since, enabled: focused && isOnline })
-  useServerPlace(feed.location, onServerLocation)
   useRetryOnline(isOnline, feed)
 
   const isBare = section === 'all' && (feed.isInitialLoading || feed.isInitialError)
-  const rows = useHomeRows({ feed, moduleRows: modules.rows, removedKeys, isBare })
+  const rows = useHomeRows({ feed, moduleRows, removedKeys, isBare })
 
   const getList = useCallback(() => listRef.current, [])
   const { impressions, onMoveStart, onRest } = useFeedImpressions({
@@ -112,7 +111,7 @@ export function HomeList({
     if (nav) showNav(nav)
   }, [nav, section, feed.since, hasAds])
 
-  const refresh = useHomeRefresh({ section, isOnline, refreshFeed: feed.refresh, refreshModules: modules.refresh })
+  const { refresh, isRefreshing } = useHomeRefresh({ section, isOnline, refreshPlace })
   const { scrollToTop, isAtTop, holdPlace, startAtFirstAd, scrollToFirstAd } = scroll
   const showNewAds = useCallback(() => {
     scrollToTop()
@@ -148,13 +147,13 @@ export function HomeList({
   const listHeader = useMemo(
     () => (
       <View style={s.top} onLayout={onHeaderLayout} testID="home-list-top">
-        {IS_IOS && <PullCircle scrollY={scrollY} isRefreshing={feed.isRefreshing} />}
+        {IS_IOS && <PullCircle scrollY={scrollY} isRefreshing={isRefreshing} />}
         {header}
         <NewAdsRoom isOpen={hasNewAds} scrollY={scrollY} />
         {isBare ? null : top}
       </View>
     ),
-    [header, top, isBare, hasNewAds, feed.isRefreshing, scrollY, onHeaderLayout],
+    [header, top, isBare, hasNewAds, isRefreshing, scrollY, onHeaderLayout],
   )
 
   const footerStyle = useAnimatedStyle(() => ({ minHeight: scroll.footerRoom.value }))
@@ -192,7 +191,7 @@ export function HomeList({
               onEndReachedThreshold={HOME.loadMoreAt / windowHeight}
               refreshControl={
                 <RefreshControl
-                  refreshing={feed.isRefreshing}
+                  refreshing={isRefreshing}
                   onRefresh={refresh}
                   tintColor={Colors.transparent}
                   colors={PULL_COLORS}

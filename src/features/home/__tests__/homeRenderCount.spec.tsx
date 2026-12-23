@@ -47,7 +47,7 @@ const PROPS = {
   place: HERE,
   focused: true,
   onSelectSection: jest.fn(),
-  onServerLocation: jest.fn(),
+  refreshPlace: async () => HERE,
   onOpenCategory: jest.fn(),
   onAddListing: jest.fn(),
   onSignIn: jest.fn(),

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useBrands } from '../../../hooks/useCars'
 import { useAuthStore } from '../../../store/authStore'
@@ -25,7 +25,7 @@ const modulesOfSnapshot = (snapshot: HomeFeedSnapshot | null) => snapshot?.page.
  */
 export function useHomeModules({ place, removedKeys }: UseHomeModulesOptions) {
   const viewer = homeViewerKey(useAuthStore((s) => s.user?.id ?? null))
-  const { data: live, refetch } = useQuery({ ...homeFirstPageOptions(viewer, 'all', place), select: modulesOfPage })
+  const { data: live } = useQuery({ ...homeFirstPageOptions(viewer, 'all', place), select: modulesOfPage })
   const { data: stored } = useQuery({ ...homeSnapshotOptions(viewer, 'all'), select: modulesOfSnapshot })
   // Null is an answer: the server could not read them, so no older ones are shown as if they were live.
   const modules = live === undefined ? (stored ?? null) : live
@@ -34,7 +34,5 @@ export function useHomeModules({ place, removedKeys }: UseHomeModulesOptions) {
   const { data: carBrands } = useBrands()
   const brands = useMemo(() => pickHomeBrands(carBrands ?? []), [carBrands])
 
-  const rows = useReusedRows(useMemo(() => buildModuleRows(modules, brands, removedKeys), [modules, brands, removedKeys]))
-  const refresh = useCallback(async () => void (await refetch()), [refetch])
-  return { rows, refresh }
+  return useReusedRows(useMemo(() => buildModuleRows(modules, brands, removedKeys), [modules, brands, removedKeys]))
 }

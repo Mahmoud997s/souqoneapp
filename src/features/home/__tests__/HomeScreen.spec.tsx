@@ -1,11 +1,14 @@
 import React from 'react'
-import { act, fireEvent, render } from '@testing-library/react-native'
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HomeScreen } from '../components/HomeScreen'
 import { loginRoute } from '../../../navigation/listingRoutes'
 import { HOME_CATEGORIES } from '../../../constants/homeCategories'
 import { useAuthStore } from '../../../store/authStore'
+import { homeFeedApi } from '../api/homeFeed'
 import { useHomeLocationStore } from '../location/homeLocationStore'
+import { resetPhone } from './fakePhone'
+import { page } from './fixtures'
 
 const mockPush = jest.fn()
 const mockListProps: { current: any } = { current: null }
@@ -65,18 +68,10 @@ jest.mock('../components/list/HomeList', () => {
   }
 })
 
-const mockLocation = {
-  getForegroundPermissionsAsync: jest.fn(),
-  requestForegroundPermissionsAsync: jest.fn(),
-  getLastKnownPositionAsync: jest.fn(),
-  getCurrentPositionAsync: jest.fn(),
-}
-jest.mock('expo-location', () => ({
-  Accuracy: { Low: 2 },
-  getForegroundPermissionsAsync: (...a: unknown[]) => mockLocation.getForegroundPermissionsAsync(...a),
-  requestForegroundPermissionsAsync: (...a: unknown[]) => mockLocation.requestForegroundPermissionsAsync(...a),
-  getLastKnownPositionAsync: (...a: unknown[]) => mockLocation.getLastKnownPositionAsync(...a),
-  getCurrentPositionAsync: (...a: unknown[]) => mockLocation.getCurrentPositionAsync(...a),
+jest.mock('expo-location', () => jest.requireActual('./fakePhone').expoLocation)
+jest.mock('../api/homeFeed', () => ({
+  ...jest.requireActual('../api/homeFeed'),
+  homeFeedApi: { getFeed: jest.fn(), getNewCount: jest.fn() },
 }))
 
 jest.mock('../../../api/locations', () => ({
@@ -94,8 +89,8 @@ beforeEach(() => {
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   mockPush.mockClear()
   mockGoHome.mockClear()
-  for (const fn of Object.values(mockLocation)) fn.mockReset()
-  mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ status: 'undetermined', canAskAgain: true })
+  resetPhone()
+  jest.mocked(homeFeedApi.getFeed).mockResolvedValue(page([]))
   useHomeLocationStore.setState({ choice: { kind: 'none' }, introSeen: true, hydrated: false })
   useAuthStore.setState({ isLoggedIn: false, user: null } as any)
 })
@@ -190,15 +185,6 @@ describe('the banners of the home', () => {
 
   it('and on every service while the place is not known', async () => {
     const ui = await renderScreen()
-    await act(async () =>
-      mockListProps.current.onServerLocation({
-        source: 'none',
-        governorateId: null,
-        governorateName: null,
-        wilayaId: null,
-        wilayaName: null,
-      }),
-    )
     await fireEvent.press(ui.getByTestId('home-banner-services'))
     expect(mockPush).toHaveBeenLastCalledWith('/services/browse')
   })
@@ -214,49 +200,24 @@ describe('HomeScreen with an account waiting to be deleted', () => {
   })
 })
 
-describe('HomeScreen place (plan D15, G5)', () => {
-  it('holds the feed until the saved place and the permission are known, then asks once', async () => {
-    let resolvePermission: (v: unknown) => void = () => {}
-    mockLocation.getForegroundPermissionsAsync.mockReturnValue(new Promise((r) => (resolvePermission = r)))
-    const ui = await renderScreen()
-    expect(mockListProps.current.place.ready).toBe(false)
-    await act(async () => resolvePermission({ status: 'undetermined', canAskAgain: true }))
-    expect(mockListProps.current.place).toMatchObject({ ready: true, params: undefined })
-    expect(ui.queryByTestId('home-location-sheet')).toBeNull()
-  })
-
-  it('sends a picked wilaya with the feed and shows it in the header', async () => {
+describe('the place of the home', () => {
+  it('goes with the ads, is named in the header, and is the one its sheet opens on', async () => {
     useHomeLocationStore.setState(SEEB)
     const ui = await renderScreen()
-    await act(async () => {})
-    expect(mockListProps.current.place).toMatchObject({ ready: true, params: { wilayaId: 7 } })
-    expect(ui.getByText('السيب، مسقط')).toBeTruthy()
+    await waitFor(() => expect(mockListProps.current.place).toEqual({ ready: true, params: { wilayaId: 7 } }))
+    await fireEvent.press(ui.getByRole('button', { name: 'الموقع: مسقط، السيب' }))
+    expect((await ui.findByTestId('home-location-wilaya-7')).props.accessibilityState).toEqual({ selected: true })
   })
 
-  it('shows the server place (the profile governorate) when nothing was picked', async () => {
+  it('is the one the server says while the reader has picked none', async () => {
+    const location = { source: 'profile', governorateId: 3, governorateName: 'ظفار', wilayaId: null, wilayaName: null } as const
+    jest.mocked(homeFeedApi.getFeed).mockResolvedValue(page([], { location }))
     const ui = await renderScreen()
-    await act(async () => {})
-    await act(async () =>
-      mockListProps.current.onServerLocation({
-        source: 'profile',
-        governorateId: 3,
-        governorateName: 'ظفار',
-        wilayaId: null,
-        wilayaName: null,
-      }),
-    )
-    expect(ui.getByText('ظفار')).toBeTruthy()
+    expect(await ui.findByText('ظفار')).toBeTruthy()
     await fireEvent.press(ui.getByTestId('home-banner-services'))
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/services/browse',
       params: { governorateId: '3', governorate: 'ظفار' },
     })
-  })
-
-  it('opens the chooser from the header', async () => {
-    const ui = await renderScreen()
-    await act(async () => {})
-    await fireEvent.press(ui.getByTestId('home-place'))
-    expect(ui.getByTestId('home-location-chooser')).toBeTruthy()
   })
 })

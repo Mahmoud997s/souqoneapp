@@ -1,15 +1,13 @@
 import type { HomeFeedLocation } from '../api/homeFeedTypes'
 import type { HomeLocationChoice } from './homeLocationStore'
+import { HOME_LOCATION_TEXTS } from './homeLocationTexts'
 
-/** Shown in the header pill when the home has no place (plan D15). */
-export const HOME_LOCATION_EMPTY_LABEL = 'حدد موقعك'
+type NamedPlace = Pick<HomeFeedLocation, 'governorateName' | 'wilayaName'>
 
-/** Prototype: "السيب، مسقط", or one name when the wilaya and governorate share it. */
-export function joinPlace(wilayaName: string | null | undefined, governorateName: string | null | undefined): string | null {
-  const w = wilayaName?.trim() || null
-  const g = governorateName?.trim() || null
-  if (w && g) return w === g ? w : `${w}، ${g}`
-  return w ?? g
+/** "مسقط، السيب", or one name when the governorate and its wilaya share it. */
+export function placeName({ governorateName, wilayaName }: NamedPlace): string {
+  const names = [governorateName?.trim(), wilayaName?.trim()].filter(Boolean)
+  return [...new Set(names)].join('، ')
 }
 
 /** A place the browse pages can filter by. */
@@ -27,18 +25,8 @@ export function homeArea(choice: HomeLocationChoice, server: HomeFeedLocation | 
   return { governorateId, governorateName, wilayaId }
 }
 
-/**
- * The pill's text: a wilaya picked here is known at once; otherwise the
- * server's answer (nearest wilaya to the phone, or the profile's governorate);
- * otherwise "حدد موقعك".
- */
+/** The button's text: a wilaya picked here is known at once, and the server names any other place. */
 export function homeLocationLabel(choice: HomeLocationChoice, server: HomeFeedLocation | null): string {
-  if (choice.kind === 'manual') {
-    return joinPlace(choice.wilayaName, choice.governorateName) ?? HOME_LOCATION_EMPTY_LABEL
-  }
-  if (server && server.source !== 'none') {
-    const text = joinPlace(server.wilayaName, server.governorateName)
-    if (text) return text
-  }
-  return HOME_LOCATION_EMPTY_LABEL
+  const place = choice.kind === 'manual' ? choice : server
+  return (place && placeName(place)) || HOME_LOCATION_TEXTS.empty
 }

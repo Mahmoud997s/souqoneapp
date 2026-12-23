@@ -18,7 +18,7 @@ describe('the home header', () => {
   it('names the app and the place', async () => {
     const ui = await draw()
     expect(ui.getByRole('header', { name: 'سوق ون' })).toBeTruthy()
-    expect(ui.getByRole('button', { name: 'موقعك: السيب، مسقط، اضغط للتغيير' })).toBeTruthy()
+    expect(ui.getByRole('button', { name: 'الموقع: السيب، مسقط' })).toBeTruthy()
   })
 
   it('has no number on the bell without notifications', async () => {

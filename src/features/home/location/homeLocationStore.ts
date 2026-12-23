@@ -11,10 +11,14 @@ import { create } from 'zustand'
  *   saved; it is read again on each open, and only a rounded copy is sent.
  * - `none`: nothing chosen; the server falls back to the profile's governorate.
  */
-export type HomeLocationChoice =
-  | { kind: 'manual'; wilayaId: number; wilayaName: string; governorateId: number; governorateName: string }
-  | { kind: 'gps' }
-  | { kind: 'none' }
+export type HomeLocationChoice = ({ kind: 'manual' } & PickedWilaya) | { kind: 'gps' } | { kind: 'none' }
+
+export interface PickedWilaya {
+  wilayaId: number
+  wilayaName: string
+  governorateId: number
+  governorateName: string
+}
 
 export const HOME_LOCATION_STORAGE_KEY = 'home-location:v1'
 

@@ -156,6 +156,25 @@ export const HOME = {
     room: 46,
   },
 
+  /** The sheet that changes the home's place. */
+  placeSheet: {
+    radius: 24,
+    padding: 20,
+    bottom: 32,
+    handle: { width: 40, height: 4, after: 16 },
+    title: 18,
+    titleLine: 28,
+    titleAfter: 16,
+    close: 36,
+    closeIcon: 16,
+    row: { height: 68, radius: 16, paddingX: 12, gap: 12, circle: 44, icon: 20, title: 14, text: 12, line: 20, end: 16 },
+    action: { height: 40, paddingX: 16, radius: 12, text: 12.5, textLine: 19 },
+    or: { around: 16, gap: 12, text: 12, textLine: 18 },
+    tile: { height: 48, paddingX: 14, radius: 12, gap: 8, text: 13, textLine: 20, check: 16 },
+    fadeMs: 200,
+    slideMs: 250,
+  },
+
   /** The next page is asked for with this much left to scroll. */
   loadMoreAt: 500,
 } as const

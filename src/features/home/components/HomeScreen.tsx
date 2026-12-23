@@ -8,7 +8,7 @@ import type { HomeCategory } from '../../../constants/homeCategories'
 import { useUnreadNotificationsCount } from '../../../hooks/useProfile'
 import { loginRoute } from '../../../navigation/listingRoutes'
 import { useListingNavigation } from '../../../navigation/useListingNavigation'
-import type { HomeFeedLocation, HomeFeedSection } from '../api/homeFeedTypes'
+import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { HOME } from '../homeTokens'
 import { useOpenBanner } from '../hooks/useOpenBanner'
 import { HomeLocationSheet } from '../location/HomeLocationSheet'
@@ -40,8 +40,7 @@ export function HomeScreen() {
   const [section, setSection] = useState<HomeFeedSection>('all')
 
   // The home's one place. The feed waits for it, so it is not asked for twice once the GPS answers.
-  const [serverLocation, setServerLocation] = useState<HomeFeedLocation | null>(null)
-  const place = useHomeLocation(serverLocation)
+  const location = useHomeLocation()
   const pickedWilayaId = useHomeLocationStore((s) => (s.choice.kind === 'manual' ? s.choice.wilayaId : null))
 
   const navigation = useNavigation<HomeTab>()
@@ -55,10 +54,10 @@ export function HomeScreen() {
 
   const { openPostListing } = useListingNavigation()
   const addListing = useCallback(() => openPostListing({ requireAuth: true }), [openPostListing])
-  const openBanner = useOpenBanner(place.area)
+  const openBanner = useOpenBanner(location.area)
 
   // The same elements while nothing in them changed, so the list does not draw its top again.
-  const { label, openChooser } = place
+  const { label, openChooser } = location
   const header = useMemo(
     () => (
       <HomeHeader
@@ -89,8 +88,8 @@ export function HomeScreen() {
         ref={listRef}
         section={section}
         onSelectSection={setSection}
-        place={place}
-        onServerLocation={setServerLocation}
+        place={location.place}
+        refreshPlace={location.refresh}
         focused={focused}
         onOpenCategory={openCategory}
         onAddListing={addListing}
@@ -99,14 +98,15 @@ export function HomeScreen() {
         top={top}
       />
       <HomeLocationSheet
-        mode={place.sheet}
-        permission={place.permission}
-        usingGps={place.usingGps}
-        selectedWilayaId={pickedWilayaId}
-        onClose={place.closeSheet}
-        onShowChooser={place.showChooser}
-        onLocateMe={place.locateMe}
-        onPickWilaya={place.pickWilaya}
+        mode={location.sheet}
+        gps={location.gps}
+        governorateId={location.area?.governorateId ?? null}
+        wilayaId={pickedWilayaId}
+        onClose={location.closeSheet}
+        onShowChooser={openChooser}
+        onLocate={location.locate}
+        onOpenSettings={location.openSettings}
+        onPickWilaya={location.pickWilaya}
       />
     </View>
   )
