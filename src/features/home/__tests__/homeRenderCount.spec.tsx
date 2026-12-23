@@ -9,6 +9,7 @@ import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { homeFeedApi } from '../api/homeFeed'
 import { HomeList } from '../components/list/HomeList'
+import { useEdgeTurn } from '../hooks/useQuickPicksMotion'
 import { card, HERE, listing, modules, page } from './fixtures'
 import { reachEnd, scrollTo } from './homeListMocks'
 
@@ -27,6 +28,11 @@ jest.mock('../../../hooks/useCars', () => ({ useBrands: () => ({ data: undefined
 jest.mock('../../../components/cards/model/cardModel', () => {
   const actual = jest.requireActual('../../../components/cards/model/cardModel')
   return { ...actual, getCardModel: jest.fn(actual.getCardModel) }
+})
+// The real movement, watched: the page says when the quick picks are on the screen.
+jest.mock('../hooks/useQuickPicksMotion', () => {
+  const actual = jest.requireActual('../hooks/useQuickPicksMotion')
+  return { ...actual, useEdgeTurn: jest.fn(actual.useEdgeTurn) }
 })
 
 Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
@@ -86,6 +92,19 @@ afterEach(() => client.clear())
 it('draws no card on a scroll, with the bars that stick coming and going', async () => {
   await openHome()
   for (const y of [100, 400, 3000, 0]) await scrollTo(screen.getAllByTestId('flash-list')[0], y)
+  expect(drawnCards()).toEqual([])
+})
+
+it('moves the quick picks only until they are scrolled away, and draws no card for it', async () => {
+  await openHome()
+  const areShown = () => jest.mocked(useEdgeTurn).mock.lastCall?.[0].areShown.value
+  const seen = []
+  // The row of quick picks is the first one, 200 high, and the bar over it is 54.
+  for (const y of [0, 145, 146, 3000, 0]) {
+    await scrollTo(screen.getAllByTestId('flash-list')[0], y)
+    seen.push(areShown())
+  }
+  expect(seen).toEqual([true, true, false, false, true])
   expect(drawnCards()).toEqual([])
 })
 

@@ -21,6 +21,7 @@ import { CardMark } from './parts/CardMark'
 import { CardPhoto } from './parts/CardPhoto'
 import { CardStatusOverlay } from './parts/CardStatusOverlay'
 import { DRAWN_ONLY } from './parts/drawnOnly'
+import { FeaturedGlow } from './parts/FeaturedGlow'
 import { OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
 import { OwnerStatusMark } from './parts/OwnerStatusMark'
 import { QuickPickMark } from './parts/QuickPickMark'
@@ -112,6 +113,7 @@ export const ListingCard = React.memo(function ListingCard({
           size={size}
           isFaded={owned?.isFaded === true}
         />
+        {size === 'featured' && <FeaturedGlow />}
         {endedLabel && <CardStatusOverlay label={endedLabel} />}
         {isMarkedAsPick ? <QuickPickMark /> : model.mark && <CardMark label={model.mark} size={size} />}
         {owned && <OwnerStatusMark status={owned.status} size={owned.size} />}

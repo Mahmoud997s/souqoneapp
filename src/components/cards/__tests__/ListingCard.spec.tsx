@@ -154,6 +154,12 @@ describe('ListingCard', () => {
     expect(screen.queryByText('مستعمل', HIDDEN)).toBeNull()
   })
 
+  it('featured: has its coloured edge, and no light over the photo where no page moves one', async () => {
+    await showSized('featured')
+    expect(screen.getByTestId('card-featured-edge')).toBeTruthy()
+    expect(screen.queryByTestId('card-featured-glow', HIDDEN)).toBeNull()
+  })
+
   it('featured: never offers a listing someone is looking for', async () => {
     await showSized('featured', { dealType: 'WANTED' })
     expect(screen.getByText('مطلوب', HIDDEN)).toBeTruthy()

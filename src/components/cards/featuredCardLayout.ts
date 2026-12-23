@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native'
+import { PixelRatio, StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { createShadow } from '../../constants/shadows'
 import { rowCardLayout } from './rowCardLayout'
@@ -6,7 +6,8 @@ import { rowCardLayout } from './rowCardLayout'
 export const FEATURED_CARD_WIDTH = 244
 export const FEATURED_CARD_RADIUS = 22
 export const FEATURED_PHOTO_HEIGHT = 178
-const EDGE = 2.5
+/** Thin, and in whole pixels, so its four sides are equally thick. */
+const EDGE = PixelRatio.roundToNearestPixel(1.4)
 
 /** A quick pick's card (his drawing, 430 wide): a row's card in a coloured edge that glows. */
 export const featuredCardLayout = StyleSheet.create({
@@ -21,6 +22,7 @@ export const featuredCardLayout = StyleSheet.create({
   edge: {
     borderRadius: FEATURED_CARD_RADIUS,
     overflow: 'hidden',
+    backgroundColor: Colors.primary,
   },
   card: {
     flexGrow: 1,

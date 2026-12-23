@@ -24,6 +24,7 @@ import { useIsOnline } from '../../hooks/useIsOnline'
 import { useNewAdsCount } from '../../hooks/useNewAdsCount'
 import { useRetryOnline } from '../../hooks/useRetryOnline'
 import { getHomeRowKey, getHomeRowType, type HomeRow } from '../../utils/buildHomeRows'
+import { QuickPicksMotion } from '../blocks/QuickPicksMotion'
 import { HomeFeedEnd } from '../states/HomeFeedEnd'
 import { OfflineBar } from '../states/OfflineBar'
 import { HomeRowContext, renderHomeRow } from './HomeRow'
@@ -163,41 +164,43 @@ export function HomeList({
       <View style={s.fill} testID="home-list">
         <HomeImpressionsContext.Provider value={impressions}>
           <HomeRowContext.Provider value={rowState}>
-            <AnimatedFlashList
-              ref={listRef}
-              data={rows}
-              renderItem={renderHomeRow}
-              keyExtractor={getHomeRowKey}
-              getItemType={getHomeRowType}
-              ListHeaderComponent={listHeader}
-              ListFooterComponent={
-                <Animated.View style={footerStyle} testID="home-list-footer">
-                  <HomeFeedEnd
-                    feed={feed}
-                    section={section}
-                    isBare={isBare}
-                    isLoggedIn={isLoggedIn}
-                    onAddListing={onAddListing}
-                    onSignIn={onSignIn}
-                    onBackToTop={scrollToTop}
+            <QuickPicksMotion areShown={scroll.picksShown} isPageOpen={focused}>
+              <AnimatedFlashList
+                ref={listRef}
+                data={rows}
+                renderItem={renderHomeRow}
+                keyExtractor={getHomeRowKey}
+                getItemType={getHomeRowType}
+                ListHeaderComponent={listHeader}
+                ListFooterComponent={
+                  <Animated.View style={footerStyle} testID="home-list-footer">
+                    <HomeFeedEnd
+                      feed={feed}
+                      section={section}
+                      isBare={isBare}
+                      isLoggedIn={isLoggedIn}
+                      onAddListing={onAddListing}
+                      onSignIn={onSignIn}
+                      onBackToTop={scrollToTop}
+                    />
+                  </Animated.View>
+                }
+                onScroll={scroll.onScroll}
+                scrollEventThrottle={16}
+                onCommitLayoutEffect={scroll.measureRows}
+                contentContainerStyle={{ paddingBottom: bottomSpace }}
+                onEndReached={feed.loadMore}
+                onEndReachedThreshold={HOME.loadMoreAt / windowHeight}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={isRefreshing}
+                    onRefresh={refresh}
+                    tintColor={Colors.transparent}
+                    colors={PULL_COLORS}
                   />
-                </Animated.View>
-              }
-              onScroll={scroll.onScroll}
-              scrollEventThrottle={16}
-              onCommitLayoutEffect={scroll.measureRows}
-              contentContainerStyle={{ paddingBottom: bottomSpace }}
-              onEndReached={feed.loadMore}
-              onEndReachedThreshold={HOME.loadMoreAt / windowHeight}
-              refreshControl={
-                <RefreshControl
-                  refreshing={isRefreshing}
-                  onRefresh={refresh}
-                  tintColor={Colors.transparent}
-                  colors={PULL_COLORS}
-                />
-              }
-            />
+                }
+              />
+            </QuickPicksMotion>
           </HomeRowContext.Provider>
         </HomeImpressionsContext.Provider>
         <NewAdsPill count={newAds.count} capped={newAds.capped} onPress={showNewAds} />
