@@ -286,7 +286,6 @@ export const Colors = {
   stateArtEdge:      '#C4DCE3',
   stateArtSignal:    '#7CCBDA',
   stateArtWait:      '#B45309',
-  homeStickyBar:     'rgba(255, 255, 255, 0.98)',
 } as const
 
 export const BrandColors = {

@@ -14,7 +14,10 @@ export interface StickyBarProps {
   isShown: SharedValue<boolean>
 }
 
-/** A white bar that slides down from the page's top edge. With reduced motion it is simply there. */
+/**
+ * A white bar that slides down from the page's top edge. It is solid, so the page passing under it
+ * never shows through its words. With reduced motion it is simply there.
+ */
 export function StickyBar({ isShown, testID, children }: React.PropsWithChildren<StickyBarProps & { testID: string }>) {
   const style = useAnimatedStyle(() => ({
     opacity: withTiming(isShown.value ? 1 : 0, FADE),
@@ -38,7 +41,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
-    backgroundColor: Colors.homeStickyBar,
+    backgroundColor: Colors.white,
     ...createShadow({ color: Colors.slateHeading, offsetY: 4, opacity: 0.06, radius: 6, elevation: 3 }),
   },
 })

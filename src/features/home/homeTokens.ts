@@ -70,9 +70,9 @@ export const HOME = {
     seeAllIcon: 14,
   },
 
-  quickPicks: { gap: 14, after: 26, glow: { top: 6, bottom: 26 } },
+  quickPicks: { gap: 14, after: 26, glow: { top: 16, bottom: 26 } },
   nearby: { gap: 12, after: 22 },
-  operators: { gap: 10, after: 22, shadow: { top: 2, bottom: 14 }, online: 10.5, onlineLine: 16, onlineDot: 6 },
+  operators: { gap: 10, after: 22, shadow: { top: 10, bottom: 20 }, online: 10.5, onlineLine: 16, onlineDot: 6 },
 
   brands: {
     box: 62,

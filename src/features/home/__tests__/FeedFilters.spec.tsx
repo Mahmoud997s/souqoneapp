@@ -1,12 +1,34 @@
 import React from 'react'
-import { ScrollView } from 'react-native'
-import { fireEvent, render } from '@testing-library/react-native'
+import { StyleSheet } from 'react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
+import { useSharedValue, withTiming } from 'react-native-reanimated'
 import { FeedFilters } from '../components/list/FeedFilters'
+import { StickyFiltersBar } from '../components/list/StickyFiltersBar'
 
-const FILTER = 80
+jest.mock('react-native-reanimated', () => {
+  const mocked = jest.requireActual('./homeListMocks').reanimatedOnTestEvents()
+  return { ...mocked, withTiming: jest.fn(mocked.withTiming) }
+})
+
 const VIEW = 400
-const CONTENT = 700
+const PILL = 80
+const GAP = 8
+const SIDE = 16
 const IDS = ['all', 'cars', 'services', 'parts', 'equipment', 'buses', 'operators'] as const
+const END = 2 * SIDE + IDS.length * PILL + (IDS.length - 1) * GAP - VIEW
+/** The swipe that puts a pill in the middle of the row. */
+const middleOf = (id: (typeof IDS)[number]) => SIDE + IDS.indexOf(id) * (PILL + GAP) + PILL / 2 - VIEW / 2
+
+const layout = (width: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width, height: 47 } } })
+/** The style of a moving view is read when it is drawn, so the row is drawn again before looking. */
+const drawAgain = (selected: (typeof IDS)[number]) => screen.rerender(<FeedFilters selected={selected} onSelect={jest.fn()} />)
+
+const swiped = () => {
+  let node = screen.getByTestId('home-filter-all').parent
+  while (node && !StyleSheet.flatten(node.props.style)?.transform) node = node.parent
+  return StyleSheet.flatten(node?.props.style).transform[0].translateX
+}
+
 
 describe('the filters of the feed', () => {
   afterEach(() => jest.clearAllMocks())
@@ -33,36 +55,49 @@ describe('the filters of the feed', () => {
     expect(onSelect).toHaveBeenCalledWith('buses')
   })
 
-  it('brings the chosen one to the middle too when its own place is the last to be known', async () => {
-    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {})
-    const ui = await render(<FeedFilters selected="equipment" onSelect={jest.fn()} />)
-    const row = ui.getByTestId('home-filters-row')
-    await fireEvent(row, 'layout', { nativeEvent: { layout: { width: VIEW } } })
-    await fireEvent(row, 'contentSizeChange', CONTENT, 33)
-    expect(scrollTo).not.toHaveBeenCalled()
-    await fireEvent(ui.getByTestId('home-filter-equipment'), 'layout', {
-      nativeEvent: { layout: { x: 400, y: 0, width: FILTER, height: 33 } },
+  describe('in a row wider than the screen', () => {
+    const measureAll = async () => {
+      await fireEvent(screen.getByTestId('home-filters-row'), 'layout', layout(VIEW))
+      for (const id of IDS) await fireEvent(screen.getByTestId(`home-filter-${id}`), 'layout', layout(PILL))
+    }
+
+    it('starts with the chosen one in the middle, at once', async () => {
+      await render(<FeedFilters selected="parts" onSelect={jest.fn()} />)
+      await measureAll()
+      await drawAgain('parts')
+      expect(swiped()).toBe(middleOf('parts'))
+      expect(withTiming).not.toHaveBeenCalled()
     })
-    expect(scrollTo).toHaveBeenLastCalledWith({ x: 400 + FILTER / 2 - VIEW / 2, animated: false })
+
+    it('slides to another one when it is chosen, and stops at the ends of the row', async () => {
+      await render(<FeedFilters selected="parts" onSelect={jest.fn()} />)
+      await measureAll()
+
+      await drawAgain('operators')
+      expect(jest.mocked(withTiming).mock.calls.map(([to]) => to)).toEqual([END])
+      await drawAgain('operators')
+      expect(swiped()).toBe(END)
+
+      await drawAgain('cars')
+      await drawAgain('cars')
+      expect(swiped()).toBe(0)
+    })
+  })
+})
+
+// From his phone (Dec 23, iOS 26): the bar's filters were blurred, and the page showed through the bar.
+describe('the filters stuck to the top of the screen', () => {
+  function ShownBar() {
+    return <StickyFiltersBar isShown={useSharedValue(true)} selected="all" onSelect={jest.fn()} />
+  }
+
+  it('hold no scroll view, since the phone blurs the top of one that stands under the clock', async () => {
+    const { container } = await render(<ShownBar />)
+    expect(container.queryAll((node) => String(node.type).includes('Scroll'))).toHaveLength(0)
   })
 
-  it('brings the chosen one to the middle, at once when the row is first drawn', async () => {
-    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {})
-    const ui = await render(<FeedFilters selected="equipment" onSelect={jest.fn()} />)
-    const row = ui.getByTestId('home-filters-row')
-    for (const [index, id] of IDS.entries()) {
-      await fireEvent(ui.getByTestId(`home-filter-${id}`), 'layout', {
-        nativeEvent: { layout: { x: index * 100, y: 0, width: FILTER, height: 33 } },
-      })
-    }
-    await fireEvent(row, 'layout', { nativeEvent: { layout: { width: VIEW } } })
-    expect(scrollTo).not.toHaveBeenCalled()
-    await fireEvent(row, 'contentSizeChange', CONTENT, 33)
-    expect(scrollTo).toHaveBeenLastCalledWith({ x: 400 + FILTER / 2 - VIEW / 2, animated: false })
-
-    await ui.rerender(<FeedFilters selected="cars" onSelect={jest.fn()} />)
-    expect(scrollTo).toHaveBeenLastCalledWith({ x: 0, animated: true })
-    await ui.rerender(<FeedFilters selected="operators" onSelect={jest.fn()} />)
-    expect(scrollTo).toHaveBeenLastCalledWith({ x: CONTENT - VIEW, animated: true })
+  it('lie on a bar the page does not show through', async () => {
+    await render(<ShownBar />)
+    expect(StyleSheet.flatten(screen.getByTestId('home-sticky-filters').props.style).backgroundColor).toBe('#FFFFFF')
   })
 })
