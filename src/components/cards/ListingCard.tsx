@@ -3,10 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useAuthStore } from '../../store/authStore'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
-import { getCardImages } from '../../utils/cardItemHelpers'
 import { formatDate } from '../../utils/format'
 import { isOwnListing } from '../../utils/isOwnListing'
-import { getListingLocationText } from '../../utils/listingLocation'
 import { usePressShrink } from '../ui/motion/usePressShrink'
 import { featuredCardLayout } from './featuredCardLayout'
 import { largeCardLayout } from './largeCardLayout'
@@ -76,7 +74,7 @@ const HEARTS = { large: 'photo', row: 'rowPhoto', featured: 'featuredPhoto', sma
 const PRESSED_SCALE = { large: 0.995, row: 0.99, featured: 0.99, small: 0.99 } as const
 
 /**
- * The listing card of every section (his drawing, Dec 22). The sections differ in what
+ * The listing card of every section. The sections differ in what
  * `getCardModel` says, never in how the card is drawn.
  *
  * The whole card opens the listing: one button lies under everything, what is drawn over it
@@ -93,8 +91,7 @@ export const ListingCard = React.memo(function ListingCard({
   const viewerId = useAuthStore((s) => s.user?.id)
   const isOwn = owner !== undefined || isOwnListing(item, viewerId)
   const model = getCardModel(item)
-  const images = getCardImages(item)
-  const place = getListingLocationText(item)
+  const { images, governorate: place = '' } = item
   const endedLabel = owner ? null : endedStatusLabel(item.status)
   const owned = (size === 'large' || size === 'row') && owner ? { owner, size, ...owner.state } : null
   // Someone looking for a car must not read as one on offer.

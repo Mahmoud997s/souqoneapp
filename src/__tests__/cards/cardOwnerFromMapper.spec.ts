@@ -1,4 +1,3 @@
-import { isOwnListing } from '../../utils/isOwnListing'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -7,9 +6,6 @@ import {
   mapPartToCard,
   mapServiceToCard,
 } from '../../utils/mappers'
-import { UnifiedCardItem } from '../../types/unified-card.types'
-
-type Row = Record<string, unknown>
 
 const MAPPERS = {
   listing: mapListingToCard,
@@ -19,52 +15,6 @@ const MAPPERS = {
   equipment: mapEquipmentToCard,
   operator: mapOperatorToCard,
 }
-
-const VIEWER = 'u1'
-
-/** Every place a server row can name its owner, plus the backend's own `isOwn` answer. */
-const OWNER_SHAPES: Row[] = [
-  {},
-  { userId: VIEWER },
-  { sellerId: VIEWER },
-  { ownerId: VIEWER },
-  { authorId: VIEWER },
-  { user: { id: VIEWER } },
-  { seller: { id: VIEWER } },
-  { user: { id: 'u2' } },
-  { userId: 'u2', seller: { id: VIEWER } },
-  { userId: VIEWER, user: { id: 'u2' } },
-  { userId: '  ' },
-  { isOwn: true },
-  { isOwn: false, userId: VIEWER },
-  { isOwn: true, user: { id: 'u2' } },
-]
-
-const LISTING_TYPES: Row[] = [{}, { dealType: 'SALE' }, { dealType: 'RENTAL' }, { type: 'sale' }]
-
-function rows(): Array<Row & { id: string }> {
-  return OWNER_SHAPES.flatMap((owner) => LISTING_TYPES.map((type) => ({ id: 'x', title: 't', ...type, ...owner })))
-}
-
-function withoutRaw(item: UnifiedCardItem): UnifiedCardItem {
-  const copy: Row = { ...item }
-  delete copy.raw
-  return copy as unknown as UnifiedCardItem
-}
-
-describe('the owner check on a card needs only the mapped item', () => {
-  it.each(Object.keys(MAPPERS) as (keyof typeof MAPPERS)[])('%s: same answer without the server row', (section) => {
-    const mismatches: string[] = []
-    for (const row of rows()) {
-      const mapped = MAPPERS[section](row)
-      const before = isOwnListing(mapped, VIEWER)
-      const after = isOwnListing(withoutRaw(mapped), VIEWER)
-      if (before !== after) mismatches.push(`${JSON.stringify(row)} -> ${before} vs ${after}`)
-    }
-    expect(mismatches).toEqual([])
-  })
-
-})
 
 describe('the mappers copy the owner', () => {
   it.each(Object.keys(MAPPERS) as (keyof typeof MAPPERS)[])('%s keeps the owner id and the backend answer', (section) => {

@@ -1,7 +1,7 @@
 import type { HomeFeedErrorKind } from '../api/homeFeed'
 
 /**
- * Every text the home shows in its parts and states, in one table (his drawing, Dec 22).
+ * Every text the home shows in its parts and states, in one table.
  * Change wording here only, so the page and the tests agree.
  */
 export const HOME_FEED_TEXTS = {

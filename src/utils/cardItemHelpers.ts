@@ -1,107 +1,52 @@
-import { Listing, CardRawPayload } from '../types/listing.types'
-import { UnifiedCardItem } from '../types/unified-card.types'
+import type { UnifiedCardItem } from '../types/unified-card.types'
 import { PRICE_ON_REQUEST, formatNumberWestern, formatPriceAmount, parsePriceAmount } from './numberFormat'
-
-export type { CardRawPayload }
-
-export type CardItemLike =
-  | UnifiedCardItem
-  | Listing
-  | {
-      isPriceNegotiable?: boolean
-      isVerified?: boolean
-      raw?: CardRawPayload
-      user?: { isVerified?: boolean; id?: string }
-      seller?: { isVerified?: boolean; id?: string }
-      [key: string]: unknown
-    }
 
 /** Names a card in a list that mixes sections, where two can share an id. */
 export function cardKey(item: UnifiedCardItem): string {
   return `${item.contactEntityType}:${item.id}`
 }
 
-function imageUrlOf(entry: unknown): string | undefined {
-  if (typeof entry === 'string') return entry || undefined
-  if (!entry || typeof entry !== 'object') return undefined
-  const { url, path } = entry as { url?: unknown; path?: unknown }
-  const resolved = url || path
-  return typeof resolved === 'string' && resolved ? resolved : undefined
-}
+type PriceFields = Pick<UnifiedCardItem, 'price' | 'priceText' | 'currency'>
+type VehiclePriceFields = PriceFields & Pick<UnifiedCardItem, 'priceLabel' | 'dailyPrice' | 'monthlyPrice'>
 
-/**
- * The image URLs a card displays: the mapped `images` list (the mapper already falls back
- * to the row's single `imageUrl` or `image`). Each entry is a URL string or an object read
- * as `url || path`; empty entries are dropped. The server row is not read.
- */
-export function getCardImages(item: CardItemLike | null | undefined): string[] {
-  if (!item) return []
-  const { images } = item as { images?: unknown }
-  if (!Array.isArray(images)) return []
-  return images.map(imageUrlOf).filter((url): url is string => url !== undefined)
-}
-
-export interface VehiclePriceOptions {
+interface VehiclePriceOptions {
   /** The card treats this listing as a rental (each section has its own rental listing types). */
   isRental: boolean
 }
 
 /**
- * Price line of a car, a bus or a piece of equipment. Reads only the mapped card fields.
- * `priceText` wins (the mapper sets it for "on request" and for a wanted budget), then the
- * price with the rental period: the mapper's `priceLabel`, else the daily price, else the
- * monthly price. The currency is read from the item only.
+ * The price line of a car, a bus or a piece of equipment. The mapper's own words win ("on request",
+ * a wanted budget), then the price with its rental period: the one the mapper named, else the day, else the month.
  */
-export function getVehiclePriceLabel(item: CardItemLike, { isRental }: VehiclePriceOptions): string {
-  const fields = item as Record<string, unknown>
-  if (fields.priceText) return String(fields.priceText)
-
-  const amount = fields.price || fields.dailyPrice || fields.monthlyPrice
+export function getVehiclePriceLabel(item: VehiclePriceFields, { isRental }: VehiclePriceOptions): string {
+  const { price, priceText, priceLabel, dailyPrice, monthlyPrice, currency } = item
+  if (priceText) return priceText
+  const amount = price || dailyPrice || monthlyPrice
   if (!amount) return PRICE_ON_REQUEST
-
-  const withCurrency = (value: unknown) => formatPriceAmount(value, fields.currency)
-  const base = withCurrency(amount)
-
-  if (isRental) {
-    if (fields.priceLabel) return `${base} / ${String(fields.priceLabel)}`
-    if (fields.dailyPrice) return `${withCurrency(fields.dailyPrice)} / يوم`
-    if (fields.monthlyPrice) return `${withCurrency(fields.monthlyPrice)} / شهر`
+  if (isRental && !priceLabel) {
+    if (dailyPrice) return `${formatPriceAmount(dailyPrice, currency)} / يوم`
+    if (monthlyPrice) return `${formatPriceAmount(monthlyPrice, currency)} / شهر`
   }
-  return base
+  const line = formatPriceAmount(amount, currency)
+  return isRental && priceLabel ? `${line} / ${priceLabel}` : line
 }
 
-/**
- * Price line of a part. Unlike a vehicle's, a real price beats `priceText`.
- * Reads only the mapped price and currency.
- */
-export function getPartPriceLabel(item: CardItemLike): string {
-  const fields = item as Record<string, unknown>
-  const amount = parsePriceAmount(fields.price)
-  if (amount > 0) {
-    return formatPriceAmount(amount, fields.currency)
-  }
-  return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
+/** The price line of a part. Unlike a vehicle's, a real price beats the mapper's words. */
+export function getPartPriceLabel({ price, priceText, currency }: PriceFields): string {
+  return price ? formatPriceAmount(price, currency) : priceText || PRICE_ON_REQUEST
 }
 
-/**
- * Price line of a service: "من X" or a "X - Y" range when the mapped `priceTo` is higher,
- * and "حتى Y" when there is no positive lowest price but `priceTo` is positive.
- * Reads only the mapped card fields; mapServiceToCard copies `priceTo` from the server row.
- */
-export function getServicePriceLabel(item: CardItemLike): string {
-  const fields = item as Record<string, unknown>
-  const price = parsePriceAmount(fields.price)
-  const priceTo = parsePriceAmount(fields.priceTo)
+/** The price line of a service: "from", a range when there is a higher price, "up to" when that one is alone. */
+export function getServicePriceLabel(item: PriceFields & Pick<UnifiedCardItem, 'priceTo'>): string {
+  const { priceText, currency } = item
+  // A chat's banner calls this with prices no mapper read.
+  const price = parsePriceAmount(item.price)
+  const priceTo = parsePriceAmount(item.priceTo)
   if (price > 0) {
     return priceTo > price
-      ? `${formatNumberWestern(price)} - ${formatPriceAmount(priceTo, fields.currency)}`
-      : `من ${formatPriceAmount(price, fields.currency)}`
+      ? `${formatNumberWestern(price)} - ${formatPriceAmount(priceTo, currency)}`
+      : `من ${formatPriceAmount(price, currency)}`
   }
-  if (priceTo > 0) return `حتى ${formatPriceAmount(priceTo, fields.currency)}`
-  return fields.priceText ? String(fields.priceText) : PRICE_ON_REQUEST
-}
-
-/** A top-level field of a card item that its declared types do not list (raw rows carry more than the types say). */
-export function getCardItemField(item: CardItemLike, key: string): unknown {
-  return (item as Record<string, unknown>)[key]
+  if (priceTo > 0) return `حتى ${formatPriceAmount(priceTo, currency)}`
+  return priceText || PRICE_ON_REQUEST
 }

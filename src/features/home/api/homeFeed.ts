@@ -1,4 +1,6 @@
 import { apiClient } from '../../../api/client'
+import { getApiErrorCode, getApiErrorStatus } from '../../../utils/apiError'
+import { fieldsOf } from '../../../utils/fields'
 import { deviceIdHeaders } from './deviceId'
 import type { HomeFeedLocationParams, HomeFeedNewCount, HomeFeedPage, HomeFeedSection } from './homeFeedTypes'
 import { parseHomeFeedNewCount, parseHomeFeedPage } from './parseHomeFeed'
@@ -57,25 +59,16 @@ export const homeFeedApi = {
   },
 }
 
-type ErrorFields = { code?: unknown; message?: unknown; response?: { status?: unknown; data?: { code?: unknown } } }
-
-function fieldsOf(error: unknown): ErrorFields {
-  return typeof error === 'object' && error !== null ? error : {}
-}
-
-const errorStatus = (error: unknown) => fieldsOf(error).response?.status
-const errorCode = (error: unknown) => fieldsOf(error).response?.data?.code
-
 /** 410 FEED_SESSION_EXPIRED or 400 INVALID_CURSOR: start the tab again with no cursor. */
 export function isFeedSessionLost(error: unknown): boolean {
-  const status = errorStatus(error)
-  const code = errorCode(error)
+  const status = getApiErrorStatus(error)
+  const code = getApiErrorCode(error)
   return (status === 410 && code === 'FEED_SESSION_EXPIRED') || (status === 400 && code === 'INVALID_CURSOR')
 }
 
 /** 429: too many requests (guest limit per phone). */
 export function isFeedRateLimited(error: unknown): boolean {
-  return errorStatus(error) === 429
+  return getApiErrorStatus(error) === 429
 }
 
 /** No response at all: no connection, timeout or DNS. */
@@ -87,7 +80,7 @@ export function isFeedNetworkError(error: unknown): boolean {
 
 export type HomeFeedErrorKind = 'rate_limited' | 'network' | 'server'
 
-/** One word for the home's error states (plan G35 texts are picked by this). */
+/** One word for the home's error states. */
 export function homeFeedErrorKind(error: unknown): HomeFeedErrorKind {
   if (isFeedRateLimited(error)) return 'rate_limited'
   if (isFeedNetworkError(error)) return 'network'

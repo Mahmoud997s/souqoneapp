@@ -7,7 +7,7 @@ import { dropHomeFeed } from './dropHomeFeed'
 import { homeFeedKeys, homeViewerKey } from './homeFeedKeys'
 
 /**
- * The settings privacy section (plan phase 4, privacy). Clearing and turning off delete what the
+ * The settings privacy section. Clearing and turning off delete what the
  * server learned and what this phone still keeps of it: recent searches and events not sent yet.
  * After a change, the home's pages are dropped so the next open is ranked the new way.
  */

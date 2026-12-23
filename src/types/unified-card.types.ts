@@ -26,10 +26,6 @@ export interface UnifiedCardItem {
    * own words, so the mapper never stores a translated label here.
    */
   condition?: string
-  description?: string
-  raw?: any
-  isPremium?: boolean
-  isElite?: boolean
   isFavorite?: boolean
   isVerified?: boolean
   /**
@@ -41,7 +37,7 @@ export interface UnifiedCardItem {
   sellerId?: string
   /**
    * The owner's id as the server row names it (userId, sellerId, ownerId, authorId, then the
-   * user or seller object), so the owner check never reads `raw`.
+   * user or seller object).
    */
   ownerId?: string
   /** The backend's own answer for the viewer, when it sent one (search hits carry no owner id). */
@@ -52,7 +48,6 @@ export interface UnifiedCardItem {
   contactEntityType?: ContactEntityType
   /** Rental cards only: driver (cars, buses) or operator (equipment) comes with the rental. */
   withDriver?: boolean
-  href?: string
   createdAt?: string
   /** Listing status as the server sends it (ACTIVE, SOLD, ARCHIVED, SUSPENDED, ...). */
   status?: string
@@ -67,8 +62,6 @@ export interface UnifiedCardItem {
   fuelType?: string
   /** Buses: number of seats. */
   capacity?: number
-  /** Buses: bus type code (COACH, MINIBUS, ...). */
-  busType?: string
   /** Equipment: hours of use. */
   hoursUsed?: number
   /** Equipment: equipment type code (EXCAVATOR, LOADER, ...). */
@@ -80,17 +73,8 @@ export interface UnifiedCardItem {
   partNumber?: string
   /** Parts: make ids or names the part fits; the card turns them into names with the makes catalog. */
   compatibleMakes?: string[]
-  /** Parts: the models the part fits, ready to show ("Camry، Corolla"). */
-  compatibleModelsText?: string
-  yearFrom?: number
-  yearTo?: number
-  hasWarranty?: boolean
-  warrantyDuration?: string
-  /** Parts: vehicle type codes the part fits (CAR, BUS, EQUIPMENT). */
-  compatibleVehicleTypes?: string[]
   /** Services: the highest price, when the provider gave a range or only a top price. */
   priceTo?: number
-  providerName?: string
   /** Services: provider type code (WORKSHOP, INDIVIDUAL, MOBILE, COMPANY). */
   providerType?: string
   /** Services: service type code (MAINTENANCE, CAR_WASH, ...). */

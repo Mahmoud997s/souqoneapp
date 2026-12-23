@@ -278,7 +278,7 @@ describe('HomeList states', () => {
     expect(getFeed.mock.calls[1][0]).toMatchObject({ cursor: null })
   })
 
-  it('counts a card seen when half of it was on screen for a second, once per session (plan 6.4)', async () => {
+  it('counts a card seen when half of it was on screen for a second, once per session', async () => {
     getFeed.mockResolvedValueOnce(p1)
     const ui = await renderList()
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())

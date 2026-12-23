@@ -17,7 +17,7 @@ const OWNER = 'user-owner'
 beforeEach(() => useOwnNewListingStore.getState().forget())
 afterEach(() => jest.useRealTimers())
 
-describe('the create answer (G3)', () => {
+describe('the create answer', () => {
   it('reads the listing from the axios body, a wrapped body, or the object itself', () => {
     expect(createdListingFrom({ data: { id: 'a1', title: 'x' } })).toEqual({ id: 'a1', title: 'x' })
     expect(createdListingFrom({ data: { data: { id: 'a2' } } })).toEqual({ id: 'a2' })
@@ -46,7 +46,7 @@ describe('the create answer (G3)', () => {
   })
 })
 
-describe('the row over the parts of the page (G3)', () => {
+describe('the row over the parts of the page', () => {
   const NONE: ReadonlySet<string> = new Set()
   const rowFor = async (userId: string | null, removedKeys = NONE) => {
     useAuthStore.setState({ user: userId ? ({ id: userId } as ReturnType<typeof useAuthStore.getState>['user']) : null })
@@ -68,7 +68,7 @@ describe('the row over the parts of the page (G3)', () => {
   })
 })
 
-describe('the 30-minute life (G3)', () => {
+describe('the 30-minute life', () => {
   it('lets go after the feed session life (30 minutes)', () => {
     jest.useFakeTimers()
     rememberOwnNewListing('CAR', { data: { id: 'c1' } }, OWNER)

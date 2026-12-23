@@ -35,11 +35,10 @@ describe('car rows are mapped with mapListingToCard', () => {
     mockedFn.mockResolvedValue(axiosOk({ items: apiRows, meta: { total: 2, page: 1, limit: 30, totalPages: 1 } }))
   })
 
-  it('useInfiniteCarListings returns mapped cards that keep the row as raw', async () => {
+  it('useInfiniteCarListings returns mapped cards', async () => {
     const { result } = await renderHook(() => useInfiniteCarListings({ dealType: 'SALE' }), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data?.pages[0]?.items).toEqual(apiRows.map((row) => mapListingToCard(row)))
-    expect(result.current.data?.pages[0]?.items[1]?.raw).toBe(apiRows[1])
   })
 })
 

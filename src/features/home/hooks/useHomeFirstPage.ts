@@ -5,7 +5,7 @@ import { saveHomeFeedSnapshot } from '../utils/homeFeedSnapshot'
 import { homeFirstPageOptions, homeSnapshotOptions, type HomePlace } from './homeFirstPage'
 
 /**
- * Page one of a tab (plan 6.1): the start of a session. It can't be read again
+ * Page one of a tab: the start of a session. It can't be read again
  * without opening a new session, so it is always kept, and it refetches only when asked.
  */
 export function useHomeFirstPage(viewer: string, section: HomeFeedSection, place: HomePlace) {

@@ -24,9 +24,10 @@ describe("the server's own examples", () => {
     ['guest', guest, 'all'],
     ['redis-down', redisDown, 'all'],
   ] as const)('%s is read whole, with nothing dropped', (_name, example, section) => {
-    // The size is for the apps before this one: here every card is large.
+    // Not read here: the size (every card is large), and whether the order is the reader's own.
+    const { personalized: _personalized, ...page } = example
     const items = example.items.map(({ layout: _layout, ...item }) => item)
-    expect(parseHomeFeedPage(example, section)).toEqual({ ...example, items })
+    expect(parseHomeFeedPage(example, section)).toEqual({ ...page, items })
     expect(warn).not.toHaveBeenCalled()
   })
 })

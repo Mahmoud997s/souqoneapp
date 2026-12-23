@@ -8,12 +8,10 @@ import {
   mapServiceToCard,
 } from '../mappers'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
+import { fieldsOf, textField } from '../fields'
 
-/**
- * A raw search hit (flat Meilisearch document or DB fallback row).
- * Untyped until Part 2 maps hits through the browse mappers (D-450 R5).
- */
-export type SearchHit = any
+/** A row of the search: the section's own row, with a field that names its type. */
+export type SearchHit = object
 
 export interface SearchTypeConfig {
   /** Tab id used by the tabs, the `category` URL param and the active-filter chip. */
@@ -148,18 +146,14 @@ export function parseSearchTabParam(raw: unknown): SearchTabId {
   return ALL_SEARCH_TAB_ID
 }
 
-/** Resolves the registry entry of a raw hit from its type fields (today's normalisation), or null. */
-export function resolveSearchHitType(item: SearchHit): SearchEntityType | null {
-  if (!item) return null
-  const raw = String(
-    item._entityType ||
-    item.entityType ||
-    item.type ||
-    item.category ||
-    item.raw?._entityType ||
-    item.raw?.entityType ||
-    item.raw?.category ||
-    ''
-  ).toLowerCase()
-  return SEARCH_ENTITY_TYPES.find((type) => (SEARCH_TYPES[type].aliases as readonly string[]).includes(raw)) ?? null
+/** The type as the hit writes it. The search's index and its database fallback name the field differently. */
+export function searchHitTypeName(hit: SearchHit): string {
+  const { _entityType, entityType, type, category } = fieldsOf(hit)
+  return textField(_entityType) ?? textField(entityType) ?? textField(type) ?? textField(category) ?? ''
+}
+
+/** The hit's section, or null for one the app does not show. */
+export function resolveSearchHitType(hit: SearchHit): SearchEntityType | null {
+  const name = searchHitTypeName(hit).toLowerCase()
+  return SEARCH_ENTITY_TYPES.find((type) => SEARCH_TYPES[type].aliases.some((alias) => alias === name)) ?? null
 }

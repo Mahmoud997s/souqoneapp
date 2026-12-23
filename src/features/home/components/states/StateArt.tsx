@@ -6,7 +6,7 @@ export type StateArtKind = 'server' | 'offline' | 'busy' | 'empty' | 'end' | 'gu
 
 export const ART_BOX = { width: 240, height: 176 } as const
 
-/** A listing's card, torn, with the connection cut, empty, seen to the end or locked (his drawing). */
+/** A listing's card, torn, with the connection cut, empty, seen to the end or locked. */
 export function StateArt({ kind, width }: { kind: StateArtKind; width: number }) {
   return (
     <Svg width={width} height={(width * ART_BOX.height) / ART_BOX.width} viewBox={`0 0 ${ART_BOX.width} ${ART_BOX.height}`}>

@@ -1,19 +1,15 @@
 import { apiClient } from '../../../api/client'
 import { deviceIdHeaders } from './deviceId'
 
-/** Server contract section 8 (GET/PUT /personalization, DELETE /personalization/data). */
 export interface PersonalizationState {
   /** "إعلانات حسب اهتماماتك": on by default. */
   enabled: boolean
   updatedAt: string | null
 }
 
-
 /**
- * The privacy switch and the clear button, for an account or a guest
- * phone (the server keys a guest by the device id). Called only from the
- * settings section. Every call
- * skips the global error toast: the section shows its own.
+ * The privacy switch and the clear button, for an account or a guest phone (the server knows a
+ * guest by the device id). The settings show their own errors, so no call opens the global one.
  */
 export const personalizationApi = {
   async get(signal?: AbortSignal): Promise<PersonalizationState> {
@@ -21,7 +17,7 @@ export const personalizationApi = {
       signal,
       headers: await deviceIdHeaders(),
       skipErrorDialog: true,
-    } as any)
+    })
     return { enabled: res.data?.enabled !== false, updatedAt: res.data?.updatedAt ?? null }
   },
 
@@ -30,7 +26,7 @@ export const personalizationApi = {
     const res = await apiClient.put('/personalization', { enabled }, {
       headers: await deviceIdHeaders(),
       skipErrorDialog: true,
-    } as any)
+    })
     return { enabled: res.data?.enabled === true, updatedAt: res.data?.updatedAt ?? null }
   },
 
@@ -39,6 +35,6 @@ export const personalizationApi = {
     await apiClient.delete('/personalization/data', {
       headers: await deviceIdHeaders(),
       skipErrorDialog: true,
-    } as any)
+    })
   },
 }

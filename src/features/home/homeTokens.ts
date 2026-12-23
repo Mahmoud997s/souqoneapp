@@ -1,4 +1,4 @@
-/** The home's sizes, in points (his drawing, Dec 22, on a screen 430 wide). */
+/** The home's sizes, in points, drawn on a screen 430 wide. */
 export const HOME = {
   /** From the screen's edge to everything on the page. */
   side: 16,
@@ -171,7 +171,7 @@ export const HOME = {
     slideMs: 250,
   },
 
-  /** The lights of the page (his recording, Dec 23). */
+  /** The lights of the page. */
   motion: {
     /** One turn of the light on a quick pick's edge. */
     turnMs: 3200,

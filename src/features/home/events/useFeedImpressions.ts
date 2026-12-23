@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { HomeRow } from '../utils/buildHomeRows'
 import { trackFeedEvent } from './feedEventsQueue'
 import { createHomeImpressionTracker, feedPositions } from './homeImpressions'
-import { useSettledFeedImpressions, type FeedListMeasure } from './settledFeedImpressions'
+import { useSettledFeedImpressions, type FeedListMeasure } from './useSettledFeedImpressions'
 
 interface FeedImpressionsOptions {
   getList: () => FeedListMeasure | null
@@ -12,7 +12,7 @@ interface FeedImpressionsOptions {
   droppedItems: number
 }
 
-/** Counts each card of the home as seen, once per feed session (plan 6.4). */
+/** Counts each card of the home as seen, once per feed session. */
 export function useFeedImpressions({ getList, rows, sessionId, droppedItems }: FeedImpressionsOptions) {
   const [impressions] = useState(() => createHomeImpressionTracker(trackFeedEvent))
   useEffect(() => impressions.setSession(sessionId), [impressions, sessionId])

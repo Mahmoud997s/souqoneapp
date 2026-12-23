@@ -9,7 +9,7 @@ export const FEATURED_PHOTO_HEIGHT = 178
 /** Thin, and in whole pixels, so its four sides are equally thick. */
 const EDGE = PixelRatio.roundToNearestPixel(1.4)
 
-/** The card of the home's own rows (his drawing, 430 wide): a row's card in a thin coloured edge. */
+/** The card of the home's own rows, drawn on a screen 430 wide: a row's card in a thin coloured edge. */
 export const featuredCardLayout = StyleSheet.create({
   /** The coloured edge. The card stands inside it. */
   frame: {

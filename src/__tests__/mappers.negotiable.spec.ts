@@ -6,7 +6,7 @@ import {
 } from '../utils/mappers'
 
 describe('mappers isPriceNegotiable parity test suite', () => {
-  it('mapListingToCard preserves isPriceNegotiable from direct field and raw', () => {
+  it('mapListingToCard preserves isPriceNegotiable from the row', () => {
     const itemWithDirect = {
       id: 'car-1',
       title: 'تويوتا كامري 2022',
@@ -16,16 +16,6 @@ describe('mappers isPriceNegotiable parity test suite', () => {
     }
     const card1 = mapListingToCard(itemWithDirect)
     expect(card1.isPriceNegotiable).toBe(true)
-
-    const itemWithRaw = {
-      id: 'car-2',
-      title: 'هيونداي سوناتا',
-      price: 5000,
-      raw: { isPriceNegotiable: true },
-      dealType: 'SALE',
-    }
-    const card2 = mapListingToCard(itemWithRaw)
-    expect(card2.isPriceNegotiable).toBe(true)
 
     const itemNonNegotiable = {
       id: 'car-3',

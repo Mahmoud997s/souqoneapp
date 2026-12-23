@@ -19,7 +19,7 @@ export const homeFeedKeys = {
   /** The pages after page one, for one session (a new session starts an empty list). */
   feedMore: (viewer: string, section: HomeFeedSection, location: string, session: string) =>
     ['home-feed', 'feed', viewer, section, location, 'more', session] as const,
-  /** The copy of page one that shows until the live one comes (P11). */
+  /** The copy of page one that shows until the live one comes. */
   feedSnapshot: (viewer: string, section: HomeFeedSection) => ['home-feed', 'feed', viewer, section, 'snapshot'] as const,
   newCount: (viewer: string, section: HomeFeedSection, since: string | null) =>
     ['home-feed', 'new-count', viewer, section, since ?? ''] as const,

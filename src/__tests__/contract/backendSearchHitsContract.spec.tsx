@@ -15,7 +15,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CardLink } from '../../components/cards/CardLink'
 import { SEARCH_ENTITY_TYPES, SEARCH_TYPES, resolveSearchHitType, type SearchEntityType } from '../../utils/search/searchTypes'
 import { isOwnListing } from '../../utils/isOwnListing'
-import { useAuthStore } from '../../store/authStore'
 
 jest.mock('expo-image', () => ({ Image: () => <></> }))
 jest.mock('expo-blur', () => ({ BlurView: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
@@ -29,7 +28,12 @@ jest.mock('../../api/favorites', () => ({
     getAll: jest.fn().mockResolvedValue({ data: [] }),
   },
 }))
-jest.mock('../../store/authStore', () => ({ useAuthStore: jest.fn() }))
+jest.mock('../../store/authStore', () => ({
+  useAuthStore: (select?: (state: object) => unknown) => {
+    const state = { isLoggedIn: true, user: { id: 'viewer-1' } }
+    return select ? select(state) : state
+  },
+}))
 
 const FIXTURES_DIR = join(__dirname, 'backend-search-hits')
 const VIEWER = 'viewer-1'
@@ -76,9 +80,6 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 describe('backend search hits contract (F6)', () => {
-  beforeEach(() => {
-    jest.mocked(useAuthStore).mockReturnValue({ isLoggedIn: true, user: { id: VIEWER } } as never)
-  })
   afterEach(cleanup)
 
   it('the backend sends exactly the verticals the search registry knows', () => {

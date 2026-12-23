@@ -31,7 +31,7 @@ beforeEach(async () => {
   await AsyncStorage.clear()
 })
 
-describe('feed events queue (contract section 7)', () => {
+describe('feed events queue', () => {
   it('collects nothing before the queue has a viewer', () => {
     trackFeedEvent(open(1))
     expect(queue()).toHaveLength(0)

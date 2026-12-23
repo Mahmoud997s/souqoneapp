@@ -1,6 +1,7 @@
-// Lint is limited on purpose to three things: the rules of hooks, because a hook called after an
+// Lint is limited on purpose to four things: the rules of hooks, because a hook called after an
 // early return crashes a screen when its data changes, the direction of imports between folders,
-// and no scroll bar anywhere, because the phone draws one unless each list says not to.
+// no scroll bar anywhere, because the phone draws one unless each list says not to, and the size
+// of the files of the home and the cards, so that they stay short.
 // Add other rules only together with the fixes they require.
 const tsParser = require('@typescript-eslint/parser')
 const reactHooks = require('eslint-plugin-react-hooks')
@@ -26,6 +27,18 @@ const OPENS_SCROLL = `JSXOpeningElement:matches([name.name=${SCROLLS}], [name.pr
 const HORIZONTAL = ':has(> JSXAttribute[name.name="horizontal"])'
 const without = (/** @type {string} */ prop) => `:not(:has(> JSXAttribute[name.name="${prop}"][value.expression.value=false]))`
 
+const SHORT_FOLDERS = ['src/features/home', 'src/components/cards']
+
+/**
+ * Holds the files a pattern names, tests aside, to a number of lines.
+ * @type {(names: string, lines: number) => import('eslint').Linter.Config}
+ */
+const shortFiles = (names, lines) => ({
+  files: SHORT_FOLDERS.map((folder) => `${folder}/**/${names}`),
+  ignores: ['**/__tests__/**', '**/*.spec.{ts,tsx}'],
+  rules: { 'max-lines': ['error', { max: lines }] },
+})
+
 const BELOW_SCREENS = 'Code shared by screens does not know the screen it is in. Move what both need to src/components or src/utils'
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -40,7 +53,7 @@ const config = [
       parserOptions: { ecmaFeatures: { jsx: true }, sourceType: 'module' },
     },
     plugins: { 'react-hooks': reactHooks },
-    linterOptions: { reportUnusedDisableDirectives: 'off' },
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
       'react-hooks/rules-of-hooks': 'error',
     },
@@ -61,6 +74,13 @@ const config = [
         },
       ],
     },
+  },
+  shortFiles('*.{ts,tsx}', 250),
+  shortFiles('use*.ts', 200),
+  {
+    files: SHORT_FOLDERS.map((folder) => `${folder}/**/*.ts`),
+    ignores: ['**/__tests__/**', '**/*.spec.ts', '**/use*.ts'],
+    rules: { 'max-lines-per-function': ['error', { max: 50 }] },
   },
   noImportsFrom(['src/screens'], 'app/', 'A route in app/ imports its screen, never the other way round'),
   noImportsFrom(['src/features'], '(app|screens)/', BELOW_SCREENS),

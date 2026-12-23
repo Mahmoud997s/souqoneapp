@@ -13,7 +13,7 @@ import { useEdgeTurn, useTilesGlow } from '../hooks/useHomeMotion'
 import { card, HERE, listing, modules, page } from './fixtures'
 import { reachEnd, scrollTo } from './homeListMocks'
 
-/** How much of the page is drawn again when one thing in it changes (specification, section 8). */
+/** How much of the page is drawn again when one thing in it changes. */
 jest.mock('react-native-reanimated', () => jest.requireActual('./homeListMocks').reanimatedOnTestEvents())
 jest.mock('@shopify/flash-list', () => jest.requireActual('./homeListMocks').flashListOfViews())
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), router: { push: jest.fn() } }))

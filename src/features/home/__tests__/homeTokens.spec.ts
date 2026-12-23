@@ -1,6 +1,6 @@
 import { HOME } from '../homeTokens'
 
-/** The numbers of his drawing, as the specification lists them (section 9.1). */
+/** The numbers of the home's drawing. */
 describe('the sizes of the home', () => {
   it('the header', () => {
     expect(HOME.side).toBe(16)

@@ -48,7 +48,7 @@ describe('Services Hooks with S1 parseListEnvelope Contract (D-262)', () => {
   })
 
   describe('useInfiniteServices (infinite query hook)', () => {
-    it('returns items, rawItems, and computes nextPage correctly when page < totalPages', async () => {
+    it('returns items and computes nextPage correctly when page < totalPages', async () => {
       mockedGetAll.mockResolvedValueOnce({
         data: {
           items: [{ id: 'svc-p1', title: 'تغيير زيوت' }],
@@ -62,8 +62,7 @@ describe('Services Hooks with S1 parseListEnvelope Contract (D-262)', () => {
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true))
       const firstPage = result.current.data?.pages[0]
-      expect(firstPage?.items).toHaveLength(1)
-      expect(firstPage?.rawItems).toEqual([{ id: 'svc-p1', title: 'تغيير زيوت' }])
+      expect(firstPage?.items).toMatchObject([{ id: 'svc-p1', title: 'تغيير زيوت' }])
       expect(firstPage?.nextPage).toBe(2)
       expect(result.current.hasNextPage).toBe(true)
     })

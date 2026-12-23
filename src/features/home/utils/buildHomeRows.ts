@@ -19,7 +19,7 @@ export type HomeRow =
   | { type: 'filters'; key: 'filters' }
   | { type: 'large'; key: string; item: HomeFeedCardItem }
   | { type: 'operator'; key: string; item: HomeFeedCardItem }
-  /** P9: pages above here were let go to keep memory flat; reaching this row loads them back. */
+  /** Pages above here were let go to keep memory flat; reaching this row loads them back. */
   | { type: 'gap'; key: 'gap' }
 
 export type HomeRowType = Exclude<HomeRow['type'], 'strip'> | HomeStripName
@@ -30,7 +30,7 @@ export interface BuildHomeRowsOptions {
   /** Keys of listings removed while the user scrolls ("إعلان اتشال"), e.g. CAR:123. */
   removedKeys?: ReadonlySet<string>
   /**
-   * P9: the number of items (page one's) before the pages that were let go.
+   * The number of items (page one's) before the pages that were let go.
    * A gap row stands there.
    */
   gapAt?: number | null
@@ -116,7 +116,7 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
  * page only draws its new rows: the list and the row components see the same
  * object and leave the rows already on screen as they are.
  */
-export function reuseHomeRows(previous: readonly HomeRow[], next: HomeRow[]): HomeRow[] {
+export function reuseHomeRows(previous: readonly HomeRow[], next: readonly HomeRow[]): readonly HomeRow[] {
   if (previous.length === 0) return next
   const byKey = new Map<string, HomeRow>()
   for (const row of previous) byKey.set(row.key, row)
@@ -127,7 +127,7 @@ export function reuseHomeRows(previous: readonly HomeRow[], next: HomeRow[]): Ho
     if (kept !== previous[i]) changed = true
     return kept
   })
-  return changed ? rows : (previous as HomeRow[])
+  return changed ? rows : previous
 }
 
 /** The two strips never take each other's place: one would come sideways where the other was left. */

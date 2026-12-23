@@ -1,3 +1,4 @@
+import { isFields, type Fields } from '../../../utils/fields'
 import { logWarn } from '../../../utils/safeLog'
 import { mapHomeCard } from '../utils/homeCardMapping'
 import {
@@ -19,12 +20,6 @@ export class HomeFeedContractError extends Error {
     super(`Home feed contract: ${field}`)
     this.name = 'HomeFeedContractError'
   }
-}
-
-type Fields = Record<string, unknown>
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 const isString = (value: unknown): value is string => typeof value === 'string'
@@ -119,7 +114,6 @@ export function parseHomeFeedPage(raw: unknown, section: HomeFeedSection): HomeF
     section,
     sessionId: read(raw, 'sessionId', isNullOr(isString)),
     generatedAt: read(raw, 'generatedAt', isString),
-    personalized: read(raw, 'personalized', isBoolean),
     location: readLocation(read(raw, 'location', isFields)),
     modules: readModules(raw.modules),
     items: readEach(raw.items, readCardItem),

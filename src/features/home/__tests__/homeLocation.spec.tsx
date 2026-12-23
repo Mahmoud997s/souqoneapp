@@ -10,7 +10,8 @@ import type { HomeFeedLocation, HomeFeedLocationParams } from '../api/homeFeedTy
 import { homeArea, homeLocationLabel, placeName } from '../location/homeLocationLabel'
 import { HOME_LOCATION_STORAGE_KEY, parseSaved, useHomeLocationStore } from '../location/homeLocationStore'
 import { PHONE_POINT_TIMEOUT_MS } from '../location/phoneLocation'
-import { HOME_LOCATION_INTRO_DELAY_MS, HOME_LOCATION_MAX_AGE_MS, useHomeLocation } from '../location/useHomeLocation'
+import { HOME_LOCATION_MAX_AGE_MS, useHomeLocation } from '../location/useHomeLocation'
+import { HOME_LOCATION_INTRO_DELAY_MS } from '../location/useLocationSheet'
 import { at, phone, resetPhone } from './fakePhone'
 import { saveHomeFeedSnapshot } from '../utils/homeFeedSnapshot'
 import { card, httpError, page } from './fixtures'
@@ -113,7 +114,9 @@ describe('the saved choice', () => {
     })
     // A wilaya without its names, or with an id that is not a whole number, is not a place.
     expect(parseSaved(JSON.stringify({ choice: { kind: 'manual', wilayaId: 7 } }))).toEqual(none)
-    expect(parseSaved(JSON.stringify({ choice: { kind: 'manual', ...SEEB, wilayaId: '7' } }))).toEqual(none)
+    for (const wrong of [{ wilayaId: '7' }, { governorateId: '1' }, { wilayaName: 7 }, { governorateName: null }]) {
+      expect(parseSaved(JSON.stringify({ choice: { kind: 'manual', ...SEEB, ...wrong } }))).toEqual(none)
+    }
   })
 
   it('made while the saved one is still being read, wins', async () => {

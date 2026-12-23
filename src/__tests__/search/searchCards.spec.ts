@@ -15,7 +15,6 @@ describe('the cards of a search answer', () => {
       { _entityType: 'listings', id: 'c1' },
       { _entityType: 'jobs', id: 'j2' },
       { id: 'no-type' },
-      null,
     ]
     expect(shown(hits)).toEqual([['LISTING', 'c1']])
     expect(warn).toHaveBeenCalledTimes(2)

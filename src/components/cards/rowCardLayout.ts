@@ -3,7 +3,7 @@ import { CardSystem } from '../../constants/cardSystem'
 import { Colors } from '../../constants/colors'
 import { createShadow } from '../../constants/shadows'
 
-/** The card of a row that swipes (his drawing, 430 wide). The card and its loading shape are both built from these. */
+/** The card of a row that swipes, drawn on a screen 430 wide. The card and its loading shape are both built from these. */
 export const rowCardLayout = StyleSheet.create({
   card: {
     width: 218,

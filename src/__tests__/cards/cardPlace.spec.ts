@@ -1,5 +1,4 @@
 import { formatLocation, mapPartToCard } from '../../utils/mappers'
-import { getListingLocationText } from '../../utils/listingLocation'
 
 describe('the place on a card', () => {
   it.each([
@@ -9,7 +8,7 @@ describe('the place on a card', () => {
     ['a governorate code alone', { governorate: 'OM_DHO' }, 'ظفار'],
     ['a code the app does not know', { governorate: 'OM_XXX' }, ''],
   ])('of %s', (_case, place, words) => {
-    expect(getListingLocationText(mapPartToCard({ id: 'p1', ...place }))).toBe(words)
+    expect(mapPartToCard({ id: 'p1', ...place }).governorate).toBe(words)
   })
 })
 
