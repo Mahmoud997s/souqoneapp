@@ -29,6 +29,12 @@ const SIDES = { paddingHorizontal: Spacing.space4 }
 /** The little room under the cards is for their soft shadow. */
 const PLAIN_ROW = { row: undefined, content: { ...SIDES, paddingBottom: Spacing.space1 } }
 
+/**
+ * The phone would move a row to keep the card on the screen in its place when the row's width changes.
+ * It measures from the left, and an Arabic row starts on the right, so it would leave its own start.
+ */
+const STAYS_PUT = { disabled: true }
+
 const rowWithRoom = ({ top, bottom }: { top: number; bottom: number }) => ({
   row: { marginTop: -top, marginBottom: -bottom },
   content: { ...SIDES, paddingTop: top, paddingBottom: bottom },
@@ -47,7 +53,12 @@ export function HorizontalCardRow<T>({
   snapStep,
   scrollHandlers,
 }: HorizontalCardRowProps<T>) {
-  const renderItem = useCallback(({ item, index }: { item: T; index: number }) => renderCard(item, index), [renderCard])
+  // The list lays a card and the gap after it side by side, where `flexGrow` takes width: the card would be as
+  // wide as the row, the row wider for it, and so on without end. In a column of its own a card grows in height.
+  const renderItem = useCallback(
+    ({ item, index }: { item: T; index: number }) => <View>{renderCard(item, index)}</View>,
+    [renderCard],
+  )
   const CardGap = useCallback(() => <View style={{ width: gap }} />, [gap])
   const look = useMemo(() => (shadowRoom ? rowWithRoom(shadowRoom) : PLAIN_ROW), [shadowRoom])
   return (
@@ -61,6 +72,7 @@ export function HorizontalCardRow<T>({
       showsHorizontalScrollIndicator={false}
       style={look.row}
       contentContainerStyle={look.content}
+      maintainVisibleContentPosition={STAYS_PUT}
       snapToInterval={snapStep}
       decelerationRate={snapStep ? 'fast' : undefined}
       {...scrollHandlers}
