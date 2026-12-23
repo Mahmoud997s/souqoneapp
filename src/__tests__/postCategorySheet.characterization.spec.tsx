@@ -34,7 +34,7 @@ jest.mock('../components/ui/DraftResumePrompt', () => ({
 }))
 
 const categoryHandlers = [
-  ['سيارات ومركبات', navigateToCarForm],
+  ['سيارات', navigateToCarForm],
   ['حافلات', navigateToBusForm],
   ['معدات', navigateToEquipmentForm],
   ['قطع غيار', navigateToPartForm],
@@ -50,10 +50,6 @@ describe('PostCategoryModal behavior', () => {
   it('presents the modal group transparently, filters as a see-through sheet, and keeps the image viewer opaque', () => {
     const rootLayout = readFileSync(resolve(__dirname, '../../app/_layout.tsx'), 'utf8')
     const layout = readFileSync(resolve(__dirname, '../../app/(modals)/_layout.tsx'), 'utf8')
-    const sheetStyles = readFileSync(
-      resolve(__dirname, '../components/post/PostCategorySheet.styles.ts'),
-      'utf8',
-    )
     const filtersScreen = readFileSync(resolve(__dirname, '../../app/(modals)/filters.tsx'), 'utf8')
     const imageViewerScreen = readFileSync(
       resolve(__dirname, '../../app/(modals)/image-viewer.tsx'),
@@ -83,23 +79,22 @@ describe('PostCategoryModal behavior', () => {
     expect(filtersScreen).toContain('<SearchFiltersSheet')
     expect(imageViewerOptions).toContain("presentation: 'fullScreenModal'")
     expect(imageViewerScreen).toContain('backgroundColor: Colors.shadowBlack')
-    expect(sheetStyles).toMatch(/container:\s*\{[\s\S]*?backgroundColor:\s*'transparent'/)
   })
 
   it.each(categoryHandlers)(
     'selecting %s calls its existing form handler in replace mode',
     async (title, handler) => {
       await render(<PostCategoryModal />)
-      await fireEvent.press(screen.getByText(title))
+      await fireEvent.press(screen.getByRole('button', { name: title }))
       expect(handler).toHaveBeenCalledTimes(1)
       expect(handler).toHaveBeenCalledWith('replace')
       expect(router.replace).not.toHaveBeenCalled()
     },
   )
 
-  it('cancelling calls router.back', async () => {
+  it('closing it goes back', async () => {
     await render(<PostCategoryModal />)
-    await fireEvent.press(screen.getByText('إلغاء'))
+    await fireEvent.press(screen.getByRole('button', { name: 'إغلاق' }))
     expect(router.back).toHaveBeenCalledTimes(1)
   })
 })

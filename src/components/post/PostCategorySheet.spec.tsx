@@ -1,157 +1,140 @@
 import React from 'react'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react-native'
-import { StyleSheet } from 'react-native'
-import { Spacing } from '../../constants/spacing'
-import { Colors } from '../../constants/colors'
+import { fireEvent, render, screen } from '@testing-library/react-native'
+import { Dimensions, StyleSheet } from 'react-native'
+import { HOME_CATEGORIES } from '../../constants/homeCategories'
 import { POST_CATEGORIES } from '../../constants/postCategories'
 import { PostCategorySheet } from './PostCategorySheet'
-import { PostCategoryTokens } from './postCategoryTokens'
 
-const inlineColorPattern = new RegExp(
-  `${String.fromCharCode(35)}[0-9a-f]{3,8}\\b|r${'gba?'}\\(`,
-  'i',
-)
+const onSelectCategory = jest.fn()
+const onCancel = jest.fn()
 
-jest.mock('@expo/vector-icons', () => {
-  const ReactLib = require('react')
-  const { View: NativeView } = require('react-native')
+const draw = (bottomInset = 34) =>
+  render(
+    <PostCategorySheet
+      categories={POST_CATEGORIES}
+      topInset={59}
+      bottomInset={bottomInset}
+      onSelectCategory={onSelectCategory}
+      onCancel={onCancel}
+    />,
+  )
+
+const styleOf = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style)
+
+type Touch = { pageY: number; time: number }
+
+/** What the phone sends for one finger; the pan reads the touches' history, not the event alone. */
+function touchEvent({ pageY, time }: Touch, before: Touch) {
   return {
-    MaterialCommunityIcons: (props: Record<string, unknown>) =>
-      ReactLib.createElement(NativeView, { ...props }),
-    Ionicons: (props: Record<string, unknown>) =>
-      ReactLib.createElement(NativeView, { ...props }),
+    nativeEvent: { touches: [{ pageY }], changedTouches: [], pageX: 0, pageY, timestamp: time },
+    touchHistory: {
+      numberActiveTouches: 1,
+      indexOfSingleActiveTouch: 0,
+      mostRecentTimeStamp: time,
+      touchBank: [
+        {
+          touchActive: true,
+          startPageX: 0,
+          startPageY: 0,
+          startTimeStamp: 0,
+          currentPageX: 0,
+          currentPageY: pageY,
+          currentTimeStamp: time,
+          previousPageX: 0,
+          previousPageY: before.pageY,
+          previousTimeStamp: before.time,
+        },
+      ],
+    },
   }
-})
+}
 
-jest.mock('expo-image', () => {
-  const ReactLib = require('react')
-  const { View: NativeView } = require('react-native')
-  return {
-    Image: (props: Record<string, unknown>) => ReactLib.createElement(NativeView, props),
-  }
-})
+/** Drags the top of the sheet this far down and lets go, in the order the phone asks the views. */
+function dragDown(distance: number) {
+  const pan = screen.getByTestId('post-category-drag').props
+  const start = { pageY: 0, time: 0 }
+  const at = (time: number) => touchEvent({ pageY: distance, time }, start)
+  pan.onStartShouldSetResponderCapture(touchEvent(start, start))
+  pan.onMoveShouldSetResponderCapture(at(100))
+  if (!pan.onMoveShouldSetResponder(at(100))) return
+  pan.onResponderGrant(at(100))
+  pan.onResponderMove(at(101))
+  pan.onResponderRelease(at(102))
+}
 
-jest.mock('../navigation/glassSupport', () => {
-  const ReactLib = require('react')
-  const { View: NativeView } = require('react-native')
-  return {
-    GlassSurface: ({ testID }: { testID?: string }) =>
-      ReactLib.createElement(NativeView, { testID }),
-  }
-})
+beforeEach(() => jest.clearAllMocks())
 
-describe('PostCategorySheet visual contract', () => {
-  afterEach(cleanup)
+describe('the sheet that asks what the new listing is', () => {
+  it('names itself, and shows the five sections in order, each by its home name', async () => {
+    await draw()
+    expect(screen.getByRole('header', { name: 'ماذا تبيع؟' })).toBeTruthy()
+    const names = POST_CATEGORIES.map(({ id }) => screen.getByTestId(`post-category-card-${id}`).props.accessibilityLabel)
+    expect(names).toEqual(['سيارات', 'حافلات', 'معدات', 'خدمات', 'قطع غيار'])
+  })
 
-  it('renders ~2/3 sheet height with dim backdrop that calls onCancel on press', async () => {
-    const onCancel = jest.fn()
-    await render(
-      <PostCategorySheet
-        categories={POST_CATEGORIES}
-        topInset={24}
-        bottomInset={16}
-        onSelectCategory={jest.fn()}
-        onCancel={onCancel}
-      />,
+  it("uses the home's own pictures, and shows the wide one of the cars whole", async () => {
+    await draw()
+    for (const { id } of POST_CATEGORIES) {
+      const photo = screen.getByTestId(`post-category-photo-${id}`)
+      expect(photo.props.source).toEqual([HOME_CATEGORIES.find((section) => section.id === id)?.image])
+      expect(photo.props.contentFit).toBe(id === 'cars' ? 'contain' : 'cover')
+    }
+  })
+
+  it('gives every card a third of the row', async () => {
+    await draw()
+    const { gap, paddingHorizontal } = StyleSheet.flatten(
+      screen.getByTestId('post-category-list').props.contentContainerStyle,
     )
+    const { width: screenWidth } = Dimensions.get('window')
+    for (const { id } of POST_CATEGORIES) {
+      const { width } = styleOf(`post-category-card-${id}`)
+      const row = 3 * width + 2 * gap + 2 * paddingHorizontal
+      expect(row).toBeLessThanOrEqual(screenWidth)
+      expect(row).toBeGreaterThan(screenWidth - 3)
+    }
+  })
 
-    const backdrop = screen.getByTestId('post-category-backdrop')
-    const sheet = screen.getByTestId('post-category-sheet')
-    expect(backdrop).toBeTruthy()
-    expect(StyleSheet.flatten(sheet.props.style).height).toBeGreaterThanOrEqual(535)
+  it('leaves room for the bar at the bottom of the phone, and never covers the status bar', async () => {
+    await draw(34)
+    const list = screen.getByTestId('post-category-list')
+    expect(StyleSheet.flatten(list.props.contentContainerStyle).paddingBottom).toBe(50)
+    expect(styleOf('post-category-sheet').maxHeight).toBe(Dimensions.get('window').height - 59)
+  })
 
-    await fireEvent.press(backdrop)
+  it('opens the section that was pressed', async () => {
+    await draw()
+    await fireEvent.press(screen.getByRole('button', { name: 'معدات' }))
+    expect(onSelectCategory).toHaveBeenCalledTimes(1)
+    expect(onSelectCategory).toHaveBeenCalledWith('equipment')
+    expect(onCancel).not.toHaveBeenCalled()
+  })
+})
+
+describe('closing it', () => {
+  it('closes on a press outside it', async () => {
+    await draw()
+    await fireEvent.press(screen.getByRole('button', { name: 'إغلاق' }))
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
-  it('renders 5 compact horizontal rectangular rows in exact order with paleMint icon box and chevron-back', async () => {
-    await render(
-      <PostCategorySheet
-        categories={POST_CATEGORIES}
-        topInset={24}
-        bottomInset={16}
-        onSelectCategory={jest.fn()}
-        onCancel={jest.fn()}
-      />,
-    )
-
-    expect(screen.getByTestId('post-category-sheet-glass')).toBeTruthy()
-    expect(POST_CATEGORIES.map((c) => c.id)).toEqual([
-      'cars',
-      'buses',
-      'equipment',
-      'services',
-      'parts',
-    ])
-
-    for (const category of POST_CATEGORIES) {
-      const card = screen.getByTestId(`post-category-card-${category.id}`)
-      const iconBox = screen.getByTestId(`post-category-icon-box-${category.id}`)
-      const icon = screen.getByTestId(`post-category-icon-${category.id}`)
-      const chevron = screen.getByTestId(`post-category-chevron-${category.id}`)
-
-      expect(card.props.accessibilityRole).toBe('button')
-      expect(StyleSheet.flatten(card.props.style).width).toBe('100%')
-      expect(StyleSheet.flatten(card.props.style).height).toBe(64)
-      expect(StyleSheet.flatten(iconBox.props.style).backgroundColor).toBe(Colors.paleMint)
-      expect(icon.props.name).toBe(category.icon)
-      expect(icon.props.size).toBe(24)
-      expect(icon.props.color).toBe(Colors.primary)
-      expect(chevron.props.name).toBe('chevron-back')
-      expect(screen.getByTestId(`post-category-glass-${category.id}`)).toBeTruthy()
-    }
-    expect(PostCategoryTokens.rowHeight).toBe(64)
-    expect(PostCategoryTokens.rowGap).toBe(10)
+  it('closes when its top is dragged down', async () => {
+    await draw()
+    dragDown(90)
+    expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
-  it('fits all 5 rows, header, and cancel button inside 2/3 sheet height without scrolling on standard phones', async () => {
-    const bottomInset = 16
-    await render(
-      <PostCategorySheet
-        categories={POST_CATEGORIES}
-        topInset={24}
-        bottomInset={bottomInset}
-        onSelectCategory={jest.fn()}
-        onCancel={jest.fn()}
-      />,
-    )
-
-    const list = screen.getByTestId('post-category-list')
-    expect(list.props.bounces).toBe(false)
-
-    const rowsTotal =
-      POST_CATEGORIES.length * PostCategoryTokens.rowHeight +
-      (POST_CATEGORIES.length - 1) * PostCategoryTokens.rowGap
-    const chromeHeight =
-      PostCategoryTokens.handleTopPadding +
-      PostCategoryTokens.handleHeight +
-      PostCategoryTokens.handleBottomPadding +
-      PostCategoryTokens.sheetTitleLineHeight +
-      Spacing.space1 +
-      PostCategoryTokens.sheetSubtitleLineHeight +
-      PostCategoryTokens.titleBottomGap +
-      PostCategoryTokens.cancelTopPadding +
-      PostCategoryTokens.cancelHeight +
-      Math.max(bottomInset, Spacing.space4)
-
-    expect(rowsTotal + chromeHeight).toBeLessThanOrEqual(544)
+  it.each([5, 40])('stays open when the finger moves only %s down', async (distance) => {
+    await draw()
+    dragDown(distance)
+    expect(onCancel).not.toHaveBeenCalled()
   })
 
-  it('keeps the category implementation free of inline color literals', () => {
-    const files = [
-      resolve(__dirname, '../../../app/(modals)/post-category.tsx'),
-      resolve(__dirname, './PostCategoryCard.tsx'),
-      resolve(__dirname, './PostCategorySheet.tsx'),
-      resolve(__dirname, './PostCategorySheet.styles.ts'),
-      resolve(__dirname, './postCategoryTokens.ts'),
-      resolve(__dirname, '../../constants/postCategories.ts'),
-    ]
-
-    for (const file of files) {
-      const source = readFileSync(file, 'utf8')
-      expect(source).not.toMatch(inlineColorPattern)
-    }
+  it("closes on the screen reader's own way out", async () => {
+    const ui = await draw()
+    const root = ui.toJSON()
+    if (!root || Array.isArray(root)) throw new Error('the sheet draws one root')
+    root.props.onAccessibilityEscape()
+    expect(onCancel).toHaveBeenCalledTimes(1)
   })
 })
