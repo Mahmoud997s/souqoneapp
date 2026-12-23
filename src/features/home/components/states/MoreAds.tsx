@@ -54,7 +54,7 @@ const s = StyleSheet.create({
     marginHorizontal: HOME.side,
     padding: 16,
     borderRadius: HOME.state.panelRadius,
-    backgroundColor: Colors.cardSoftSurface,
+    backgroundColor: Colors.white,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   button: { flexDirection: 'row', marginTop: 12 },

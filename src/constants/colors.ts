@@ -1,3 +1,6 @@
+/** The home's page: a twentieth of the brand's turquoise on white. This value is all there is to change. */
+const HOME_PAGE = '#F2FAFB'
+
 export const Colors = {
   // Official SouqOne Turquoise (#009CB5)
   primary:       '#009CB5', // الفيروزي الرئيسي: لأيقونات الأقسام والعناصر والخلفيات بدون نص أبيض
@@ -264,10 +267,11 @@ export const Colors = {
   barIcon:           '#5F6B6D', // a tab at rest
   barEdge:           '#E4EFF2',
   barShadow:         '#0F2326',
-  barFadeEnd:        'rgba(255, 255, 255, 0)', // where the white under the bar lets the page through
+  barFadeEnd:        'rgba(255, 255, 255, 0)', // white that lets everything through: under the bottom bar, and at the sides of a light
 
   // The home (his drawing, Dec 22)
-  homeCircle:        '#F4F6F8', // the header's round buttons
+  homePage:          HOME_PAGE,
+  homePageClear:     `${HOME_PAGE}00`, // where the page's colour under the bottom bar lets the page through
   homeTile:          '#E6F2F5', // behind a category's picture while it loads
   homeDot:           '#D0DFE4', // a banner that is not the one shown
   homeSky:           '#54CCE4', // where the ring's edge starts

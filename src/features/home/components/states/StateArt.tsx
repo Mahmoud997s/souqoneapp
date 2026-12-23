@@ -52,7 +52,7 @@ function Cards({ isEmpty = false }: { isEmpty?: boolean }) {
 function Mark({ color, children }: { color: string; children: React.ReactNode }) {
   return (
     <>
-      <Circle cx={176} cy={136} r={23} fill={color} stroke={Colors.cardSoftSurface} strokeWidth={6} />
+      <Circle cx={176} cy={136} r={23} fill={color} stroke={Colors.white} strokeWidth={6} />
       <G fill="none" stroke={Colors.white} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round">
         {children}
       </G>

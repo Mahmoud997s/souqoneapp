@@ -50,7 +50,7 @@ const s = StyleSheet.create({
     paddingBottom: HOME.rings.bottom,
     marginBottom: HOME.rings.after,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.cardDivider,
+    borderBottomColor: Colors.homeEdge,
   },
   row: { flexDirection: 'row', gap: HOME.rings.gap, paddingHorizontal: HOME.side },
   item: { width: HOME.rings.size, alignItems: 'center', gap: HOME.rings.labelGap },

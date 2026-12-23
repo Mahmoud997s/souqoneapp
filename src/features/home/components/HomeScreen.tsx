@@ -113,6 +113,6 @@ export function HomeScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.surface },
+  screen: { flex: 1, backgroundColor: Colors.homePage },
   deletion: { marginHorizontal: HOME.side },
 })

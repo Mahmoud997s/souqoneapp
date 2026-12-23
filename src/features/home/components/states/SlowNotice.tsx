@@ -31,7 +31,7 @@ const s = StyleSheet.create({
     marginBottom: 16,
     padding: 16,
     borderRadius: HOME.state.panelRadius,
-    backgroundColor: Colors.cardSoftSurface,
+    backgroundColor: Colors.white,
   },
   icon: {
     width: ICON_BOX,

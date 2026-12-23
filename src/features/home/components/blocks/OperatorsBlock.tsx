@@ -70,7 +70,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: CardSystem.radius.badge,
-    backgroundColor: Colors.cardMintSurface,
+    backgroundColor: Colors.white,
   },
   dot: {
     width: HOME.operators.onlineDot,
@@ -82,7 +82,7 @@ const s = StyleSheet.create({
     fontFamily: 'Almarai_700Bold',
     fontSize: HOME.operators.online,
     lineHeight: HOME.operators.onlineLine,
-    color: Colors.primaryStrong,
+    color: Colors.primaryText,
     writingDirection: 'rtl',
   },
 })

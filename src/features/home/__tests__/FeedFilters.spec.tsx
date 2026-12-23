@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { useSharedValue, withTiming } from 'react-native-reanimated'
+import { Colors } from '../../../constants/colors'
 import { FeedFilters } from '../components/list/FeedFilters'
 import { StickyFiltersBar } from '../components/list/StickyFiltersBar'
 
@@ -98,6 +99,6 @@ describe('the filters stuck to the top of the screen', () => {
 
   it('lie on a bar the page does not show through', async () => {
     await render(<ShownBar />)
-    expect(StyleSheet.flatten(screen.getByTestId('home-sticky-filters').props.style).backgroundColor).toBe('#FFFFFF')
+    expect(StyleSheet.flatten(screen.getByTestId('home-sticky-filters').props.style).backgroundColor).toBe(Colors.homePage)
   })
 })

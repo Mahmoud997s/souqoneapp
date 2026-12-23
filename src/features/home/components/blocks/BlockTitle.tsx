@@ -70,7 +70,7 @@ const s = StyleSheet.create({
     fontFamily: 'Almarai_700Bold',
     fontSize: HOME.block.seeAll,
     lineHeight: HOME.block.seeAllLine,
-    color: Colors.primaryStrong,
+    color: Colors.primaryText,
     writingDirection: 'rtl',
   },
 })

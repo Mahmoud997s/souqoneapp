@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { DeviceEventEmitter, Text } from 'react-native'
+import { DeviceEventEmitter, processColor, Text } from 'react-native'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Stack, router } from 'expo-router'
@@ -8,6 +8,7 @@ import type { SharedValue } from 'react-native-reanimated'
 import TabsLayout from '../../../app/(tabs)/_layout'
 import { chatApi } from '../../api/chat'
 import { SectionBottomBar } from '../../components/navigation/SectionBottomBar'
+import { Colors } from '../../constants/colors'
 import { NavVisibilityProvider, useNavVisibility } from '../../context/NavVisibilityContext'
 import { useAuthStore } from '../../store/authStore'
 import type { ChatRoom } from '../../types/listing.types'
@@ -84,6 +85,15 @@ describe('the bar on the main tabs', () => {
     await openPage('/')
     expect(barTabs()).toEqual(['tab-index', 'tab-search', 'tab-chat', 'tab-profile'])
     expect(screen.getByRole('button', { name: 'أضف إعلان' })).toBeTruthy()
+  })
+
+  it.each([
+    ['/', Colors.homePage, Colors.homePageClear],
+    ['/search', Colors.white, Colors.barFadeEnd],
+  ])('covers the page behind it in the colour of %s', async (url, colour, clear) => {
+    await openPage(url)
+    const [fade] = screen.getByTestId('white-bottom-bar').children
+    expect(typeof fade === 'string' ? null : fade.props.colors).toEqual([colour, colour, clear].map(processColor))
   })
 
   it('shows a visitor the four tabs alone', async () => {
