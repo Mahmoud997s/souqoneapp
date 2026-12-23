@@ -14,15 +14,10 @@ import { SkeletonCard } from '../../ui/SkeletonCard'
 import { EmptyState } from '../../ui/EmptyState'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { MyListingItem, MyListingEntityType } from '../../../types/my-listings.types'
-import { ListingSectionConfig } from './sections.config'
+import type { GroupedSectionData } from '../../../constants/myListingsSections'
 import { MyListingSectionSlider } from './MyListingSectionSlider'
 import { type OwnerCardBusyAction } from './OwnerCardActions'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
-
-export interface GroupedSectionData {
-  config: ListingSectionConfig
-  items: MyListingItem[]
-}
 
 export interface MyListingsAllViewProps {
   groupedSections: GroupedSectionData[]

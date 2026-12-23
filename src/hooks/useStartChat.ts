@@ -5,12 +5,12 @@ import { useAuthStore } from '../store/authStore'
 import type { ChatRoom } from '../types/listing.types'
 import { chatApi } from '../api/chat'
 import { toastService } from '../store/toastStore'
-import { toExpoHref } from '../components/auth/authRedirect'
+import { toExpoHref } from '../navigation/authRedirect'
 import { isUserBlockedError } from '../utils/moderationErrors'
 import { useTermsGateStore } from '../store/termsGateStore'
 import { isTermsNotAcceptedError } from '../utils/termsAndContentErrors'
 import { contactErrorMessage } from '../utils/contactErrorMessage'
-import type { ContactEntityType } from './listing-detail/useListingContact'
+import type { ContactEntityType } from '../types/contact.types'
 
 export interface UseStartChatReturn {
   /** Opens (or creates) the chat room for the entity. Resolves to the error message, or null on success. */

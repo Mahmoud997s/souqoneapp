@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { removeStoredKeys } from '../../../utils/removeStoredKeys'
 import type { HomeFeedPage, HomeFeedSection } from '../api/homeFeedTypes'
 
 /**
@@ -21,13 +22,8 @@ let v1Cleaned = false
 async function cleanupLegacySnapshots(): Promise<void> {
   if (v1Cleaned) return
   v1Cleaned = true
-  try {
-    const keys = await AsyncStorage.getAllKeys()
-    const legacy = keys.filter((k) => k.startsWith(V1_PREFIX))
-    if (legacy.length > 0) await AsyncStorage.multiRemove(legacy)
-  } catch {
-    // ignore cleanup failure
-  }
+  // A failed cleanup leaves an unused copy behind and nothing else.
+  await removeStoredKeys(V1_PREFIX).catch(() => undefined)
 }
 
 export interface HomeFeedSnapshot {
@@ -85,11 +81,11 @@ export function saveHomeFeedSnapshot(viewer: string, section: HomeFeedSection, p
 
 /** Drops every tab's copy for this viewer (personalization changed: the order is not theirs any more). */
 export async function forgetHomeFeedSnapshots(viewer: string): Promise<void> {
-  try {
-    const keys = await AsyncStorage.getAllKeys()
-    const mine = keys.filter((k) => k.startsWith(`${PREFIX}${viewer}:`))
-    if (mine.length > 0) await AsyncStorage.multiRemove(mine)
-  } catch {
-    // nothing kept is nothing to drop
-  }
+  // The home still opens without the copy, so a phone storage error is not the caller's problem.
+  await removeStoredKeys(`${PREFIX}${viewer}:`).catch(() => undefined)
+}
+
+/** Drops every viewer's copies, when the account leaves this phone. */
+export function forgetAllHomeFeedSnapshots(): Promise<void> {
+  return removeStoredKeys(PREFIX)
 }

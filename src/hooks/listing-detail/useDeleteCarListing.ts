@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { listingsApi } from '../../api/listings'
+import { showInHome } from '../../utils/listing-status/ownerStatusCommands'
 import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKeys'
 
 /**
@@ -15,6 +16,7 @@ export function useDeleteCarListing() {
       await listingsApi.remove(id)
     },
     onSuccess: async (_, id) => {
+      showInHome('car', id, false)
       await invalidateCarListingQueries(queryClient, id, { removeDetail: true })
     },
   })

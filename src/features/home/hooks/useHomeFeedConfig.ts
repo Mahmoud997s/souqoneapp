@@ -25,6 +25,7 @@ async function readRemembered(viewer: string): Promise<boolean> {
  * server or collects anything waits for it (privacy). `showNewHome` is what to
  * draw: the server's answer, or, until it comes, the answer it gave this viewer
  * last time, so a viewer of the new home does not see the old home first.
+ * `isOff` is the server saying no; while it has not answered, or failed, both are false.
  */
 export function useHomeFeedConfig() {
   const userId = useAuthStore((s) => s.user?.id ?? null)
@@ -60,6 +61,7 @@ export function useHomeFeedConfig() {
 
   return {
     enabled,
+    isOff: query.data?.enabled === false,
     /** True once the server answered or failed; until then show the old home. */
     isSettled,
     showNewHome: enabled || (!isSettled && remembered.data === true),

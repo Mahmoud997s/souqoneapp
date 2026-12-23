@@ -1,10 +1,6 @@
-import type {
-  OwnerAction,
-  OwnerActionId,
-} from '../../components/listing-detail/OwnerManageBar'
+import type { CarListingStatusAction, OwnerAction, OwnerActionId } from '../../types/ownerActions.types'
 import type { ListingStatus } from './listingStatus'
 import type { DealType } from '../../constants/options/dealType'
-import type { CarListingStatusAction } from '../../hooks/listing-detail/useChangeCarListingStatus'
 
 export type { OwnerAction, OwnerActionId, ListingStatus }
 

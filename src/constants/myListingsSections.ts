@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { MyListingEntityType } from '../../../types/my-listings.types'
+import type { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
 
 export interface ListingSectionConfig {
   entityType: MyListingEntityType
@@ -46,3 +46,8 @@ export const MY_LISTINGS_SECTIONS_CONFIG: readonly ListingSectionConfig[] = [
     categoryId: 'operators',
   },
 ] as const
+
+export interface GroupedSectionData {
+  config: ListingSectionConfig
+  items: MyListingItem[]
+}

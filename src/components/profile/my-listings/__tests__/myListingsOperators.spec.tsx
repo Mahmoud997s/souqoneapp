@@ -1,4 +1,4 @@
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../sections.config'
+import { MY_LISTINGS_SECTIONS_CONFIG } from '../../../../constants/myListingsSections'
 import { MAIN_CATEGORY_TABS } from '../../MyListingsVisualFilters'
 
 // TASK 4b reverses D-154: operators show in my listings with their availability switch.

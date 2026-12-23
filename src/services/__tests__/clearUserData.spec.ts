@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { clearLocalUserDraftsAndHistory } from '../clearUserData'
-import { NOTIFICATION_PREFS_PREFIX } from '../notificationPrefsStorage'
+import { useHomeLocationStore } from '../../features/home/location/homeLocationStore'
+import { NOTIFICATION_PREFS_PREFIX } from '../../utils/notificationPrefsStorage'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
   setItem: jest.fn(),
+  removeItem: jest.fn(),
   multiRemove: jest.fn(),
   getAllKeys: jest.fn(),
 }))
@@ -14,7 +16,7 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(),
 }))
 
-jest.mock('../../services/socket', () => ({
+jest.mock('../socket', () => ({
   disconnectSocket: jest.fn(),
 }))
 
@@ -49,5 +51,30 @@ describe('clearLocalUserDraftsAndHistory (D-335 notification prefs cleanup)', ()
     )
     const allRemovedKeys = (AsyncStorage.multiRemove as jest.Mock).mock.calls.flatMap((c) => c[0])
     expect(allRemovedKeys).not.toContain('unrelated-key')
+  })
+})
+
+describe('clearLocalUserDraftsAndHistory (home)', () => {
+  it("drops every viewer's home copies, the chosen place and the queued events, and nothing else", async () => {
+    const stored = new Map([
+      ['home-feed:snapshot:v2:u:1:all', '{}'],
+      ['home-feed:snapshot:v2:guest:cars', '{}'],
+      ['home-location:v1', JSON.stringify({ choice: { kind: 'gps' }, introSeen: true })],
+      ['souqone.home.eventsQueue:u:1', '[]'],
+      ['unrelated-key', 'kept'],
+    ])
+    jest.mocked(AsyncStorage.getAllKeys).mockImplementation(async () => [...stored.keys()])
+    jest.mocked(AsyncStorage.getItem).mockImplementation(async (key) => stored.get(key) ?? null)
+    jest.mocked(AsyncStorage.setItem).mockImplementation(async (key, value) => void stored.set(key, value))
+    jest.mocked(AsyncStorage.removeItem).mockImplementation(async (key) => void stored.delete(key))
+    jest.mocked(AsyncStorage.multiRemove).mockImplementation(async (keys) => keys.forEach((key) => stored.delete(key)))
+
+    await clearLocalUserDraftsAndHistory()
+
+    expect(Object.fromEntries(stored)).toEqual({
+      'home-location:v1': JSON.stringify({ choice: { kind: 'none' }, introSeen: true }),
+      'unrelated-key': 'kept',
+    })
+    expect(useHomeLocationStore.getState().choice).toEqual({ kind: 'none' })
   })
 })

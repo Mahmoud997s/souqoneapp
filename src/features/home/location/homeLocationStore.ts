@@ -28,6 +28,8 @@ interface HomeLocationState extends Saved {
   hydrated: boolean
   hydrate: () => Promise<void>
   setChoice: (choice: HomeLocationChoice) => void
+  /** Forgets the place when the account leaves this phone; the explainer stays seen. */
+  forgetChoice: () => Promise<void>
   /** The first-open explainer was answered or put off; it never opens by itself again. */
   markIntroSeen: () => void
 }
@@ -61,8 +63,8 @@ export function parseSaved(raw: string | null): Saved {
   }
 }
 
-function save({ choice, introSeen }: Saved): void {
-  AsyncStorage.setItem(HOME_LOCATION_STORAGE_KEY, JSON.stringify({ choice, introSeen })).catch(() => {})
+function save({ choice, introSeen }: Saved): Promise<void> {
+  return AsyncStorage.setItem(HOME_LOCATION_STORAGE_KEY, JSON.stringify({ choice, introSeen }))
 }
 
 let hydrating: Promise<void> | null = null
@@ -85,11 +87,16 @@ export const useHomeLocationStore = create<HomeLocationState>((set, get) => ({
   },
   setChoice: (choice) => {
     set({ choice, introSeen: true, hydrated: true })
-    save(get())
+    save(get()).catch(() => {})
+  },
+  forgetChoice: async () => {
+    await get().hydrate()
+    set({ choice: DEFAULTS.choice })
+    await save(get())
   },
   markIntroSeen: () => {
     if (get().introSeen) return
     set({ introSeen: true })
-    save(get())
+    save(get()).catch(() => {})
   },
 }))

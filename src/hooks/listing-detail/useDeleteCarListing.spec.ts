@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useDeleteCarListing } from './useDeleteCarListing'
 import { listingsApi } from '../../api/listings'
 import * as queryKeysModule from '../../utils/listing-detail/queryKeys'
+import { useHomeRemovedStore } from '../../store/homeRemovedStore'
 
 jest.mock('../../api/listings', () => ({
   listingsApi: {
@@ -80,6 +81,7 @@ describe('useDeleteCarListing', () => {
     expect(removeQueriesSpy).toHaveBeenCalledWith({
       queryKey: ['listing', 'car-delete-123'],
     })
+    expect(useHomeRemovedStore.getState().keys).toContain('CAR:car-delete-123')
   })
 
   it('surfaces error and does NOT invalidate or remove queries when API fails', async () => {

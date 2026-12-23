@@ -8,8 +8,8 @@ import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKey
 import { invalidateBusListingQueries } from '../../utils/listing-detail/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../../utils/listing-detail/equipmentQueryKeys'
 import { invalidateOperatorListingQueries } from '../../utils/listing-detail/operatorQueryKeys'
-import { invalidatePartListingQueries } from '../../screens/parts/hooks/partQueryKeys'
-import { invalidateServiceListingQueries } from '../../screens/services/hooks/serviceQueryKeys'
+import { invalidatePartListingQueries } from '../../utils/listing-detail/partQueryKeys'
+import { invalidateServiceListingQueries } from '../../utils/listing-detail/serviceQueryKeys'
 import { CarFormData } from '../../types/carForm.types'
 
 describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () => {

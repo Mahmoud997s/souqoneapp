@@ -15,7 +15,7 @@ import {
 } from '../../store/partWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { dialogService } from '../../store/dialogStore'
-import * as partQueryKeysModule from '../../screens/parts/hooks/partQueryKeys'
+import * as partQueryKeysModule from '../../utils/listing-detail/partQueryKeys'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { serializeLedger, createEmptyLedger } from '../../utils/imageReconciliation'
 

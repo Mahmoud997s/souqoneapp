@@ -1,7 +1,7 @@
 import React from 'react'
 import { AppState, type AppStateStatus } from 'react-native'
 import { act, render, renderHook } from '@testing-library/react-native'
-import { trackFeedEvent, flushFeedEvents, saveFeedEvents, setFeedEventsEnabled } from '../feedEventsQueue'
+import { trackFeedEvent, flushFeedEvents, forgetFeedEventsOf, saveFeedEvents, setFeedEventsOwner } from '../feedEventsQueue'
 import { useListingViewEvents } from '../useListingViewEvents'
 import { HomeFeedEventsPump } from '../HomeFeedEventsPump'
 import { HomeImpressionsContext, SLIDER_SETTLE_MS, useSliderImpressions } from '../useSliderImpressions'
@@ -11,7 +11,8 @@ jest.mock('../feedEventsQueue', () => ({
   trackFeedEvent: jest.fn(),
   flushFeedEvents: jest.fn(() => Promise.resolve()),
   saveFeedEvents: jest.fn(() => Promise.resolve()),
-  setFeedEventsEnabled: jest.fn(),
+  setFeedEventsOwner: jest.fn(),
+  forgetFeedEventsOf: jest.fn(() => Promise.resolve()),
 }))
 
 let mockParams: Record<string, unknown> = {}
@@ -93,9 +94,9 @@ describe('listing page events', () => {
 })
 
 describe('events pump', () => {
-  it('turns the queue on with the flag, sends every 10 seconds, and sends then saves on background', async () => {
-    const view = await render(<HomeFeedEventsPump enabled />)
-    expect(setFeedEventsEnabled).toHaveBeenCalledWith(true)
+  it('gives the queue to the viewer, sends every 10 seconds, and sends then saves on background', async () => {
+    const view = await render(<HomeFeedEventsPump viewer="u:1" isOn isOff={false} />)
+    expect(setFeedEventsOwner).toHaveBeenCalledWith('u:1')
     jest.advanceTimersByTime(10_000)
     expect(flushFeedEvents).toHaveBeenCalledTimes(1)
 
@@ -106,17 +107,21 @@ describe('events pump', () => {
     jest.advanceTimersByTime(30_000)
     expect(flushFeedEvents).toHaveBeenCalledTimes(2)
 
-    await view.rerender(<HomeFeedEventsPump enabled={false} />)
-    expect(setFeedEventsEnabled).toHaveBeenLastCalledWith(false)
+    expect(forgetFeedEventsOf).not.toHaveBeenCalled()
+
+    await view.rerender(<HomeFeedEventsPump viewer="u:1" isOn={false} isOff />)
+    expect(setFeedEventsOwner).toHaveBeenLastCalledWith(null)
+    expect(forgetFeedEventsOf).toHaveBeenCalledWith('u:1')
     jest.advanceTimersByTime(30_000)
     expect(flushFeedEvents).toHaveBeenCalledTimes(2)
   })
 
-  it('with the flag off, collects and sends nothing', async () => {
-    await render(<HomeFeedEventsPump enabled={false} />)
-    expect(setFeedEventsEnabled).toHaveBeenCalledWith(false)
+  it('collects, sends and deletes nothing until the server answers', async () => {
+    await render(<HomeFeedEventsPump viewer="u:1" isOn={false} isOff={false} />)
+    expect(setFeedEventsOwner).toHaveBeenCalledWith(null)
     jest.advanceTimersByTime(30_000)
     expect(flushFeedEvents).not.toHaveBeenCalled()
+    expect(forgetFeedEventsOf).not.toHaveBeenCalled()
   })
 })
 

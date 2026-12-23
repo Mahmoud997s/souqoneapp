@@ -5,6 +5,7 @@ import { busesApi } from '../../../api/buses'
 import { equipmentApi } from '../../../api/equipment'
 import { partsApi } from '../../../api/parts'
 import { servicesApi } from '../../../api/services'
+import { useHomeRemovedStore } from '../../../store/homeRemovedStore'
 
 jest.mock('../../../api/listings', () => ({ listingsApi: { updateStatus: jest.fn() } }))
 jest.mock('../../../api/buses', () => ({ busesApi: { update: jest.fn(), remove: jest.fn() } }))
@@ -22,6 +23,7 @@ describe('owner status commands: one endpoint per section, always with the versi
   beforeEach(() => {
     jest.clearAllMocks()
     queryClient = new QueryClient()
+    useHomeRemovedStore.getState().clear()
   })
 
   it.each<[OwnerStatusCommand['section'], OwnerStatusCommand['actionId'], jest.Mock, unknown[]]>([
@@ -61,6 +63,38 @@ describe('owner status commands: one endpoint per section, always with the versi
     ).rejects.toThrow('does not change a service listing')
     expect(servicesApi.archive).not.toHaveBeenCalled()
     expect(servicesApi.restore).not.toHaveBeenCalled()
+  })
+
+  describe('an open home', () => {
+    const removedFromHome = () => [...useHomeRemovedStore.getState().keys]
+
+    it.each<[OwnerStatusCommand['section'], OwnerStatusCommand['actionId'], string]>([
+      ['car', 'markSold', 'CAR:x1'],
+      ['bus', 'markRented', 'BUS:x1'],
+      ['equipment', 'pause', 'EQUIPMENT:x1'],
+      ['part', 'archive', 'PART:x1'],
+      ['service', 'archive', 'SERVICE:x1'],
+    ])('drops a %s after %s and shows it again once it is active', async (section, actionId, key) => {
+      await sendOwnerStatusCommand(queryClient, { section, id: 'x1', version: 1, actionId })
+      expect(removedFromHome()).toEqual([key])
+
+      await sendOwnerStatusCommand(queryClient, { section, id: 'x1', version: 2, actionId: 'restore' })
+      expect(removedFromHome()).toEqual([])
+    })
+
+    it('drops a deleted listing', async () => {
+      await deleteOwnedListing(queryClient, 'part', 'p9')
+
+      expect(removedFromHome()).toEqual(['PART:p9'])
+    })
+
+    it('keeps the listing when the server refuses the change', async () => {
+      jest.mocked(partsApi.remove).mockRejectedValueOnce(new Error('network'))
+
+      await expect(deleteOwnedListing(queryClient, 'part', 'p9')).rejects.toThrow('network')
+
+      expect(removedFromHome()).toEqual([])
+    })
   })
 
   it('a delete removes the detail cache of the deleted listing', async () => {

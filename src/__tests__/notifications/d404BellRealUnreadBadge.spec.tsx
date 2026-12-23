@@ -19,7 +19,7 @@ import {
 import { useAuthStore } from '../../store/authStore'
 import { socketService } from '../../services/socket'
 import { isChatPushNotification } from '../../services/notifications'
-import { clearAllUserData } from '../../utils/clearUserData'
+import { clearAllUserData } from '../../services/clearUserData'
 import { queryClient as appQueryClient } from '../../api/queryClient'
 
 jest.mock('expo-notifications', () => ({

@@ -1,4 +1,4 @@
-import type { ContactEntityType } from '../hooks/listing-detail/useListingContact'
+import type { ContactEntityType } from './contact.types'
 
 export interface UnifiedCardItem {
   id: string

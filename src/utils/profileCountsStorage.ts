@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { logWarn } from './safeLog'
+import { removeStoredKeys } from './removeStoredKeys'
 
 export const PROFILE_COUNTS_KEY_PREFIX = 'souqone_profile_counts:'
 
@@ -45,11 +46,7 @@ export async function writeProfileCounts(
 
 export async function clearAllProfileCounts(): Promise<void> {
   try {
-    const keys = await AsyncStorage.getAllKeys()
-    const countKeys = keys.filter((key) => key.startsWith(PROFILE_COUNTS_KEY_PREFIX))
-    if (countKeys.length > 0) {
-      await AsyncStorage.multiRemove(countKeys)
-    }
+    await removeStoredKeys(PROFILE_COUNTS_KEY_PREFIX)
   } catch (error) {
     logWarn('profileCountsStorage:ClearAll', error)
   }

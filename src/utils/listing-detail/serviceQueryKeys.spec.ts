@@ -1,7 +1,7 @@
 import {
   serviceQueryKeys,
   invalidateServiceListingQueries,
-} from '../serviceQueryKeys'
+} from './serviceQueryKeys'
 import type { QueryClient } from '@tanstack/react-query'
 
 describe('serviceQueryKeys', () => {

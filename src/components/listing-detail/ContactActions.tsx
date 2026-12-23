@@ -15,6 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors, BrandColors } from '../../constants/colors'
+import type { ContactActionType } from '../../types/contact.types'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
@@ -26,7 +27,6 @@ import type { GlassSupport } from '../navigation/glassCapability'
 export const CONTACT_ACTIONS_BAR_HEIGHT = 64.4
 export const CONTACT_ACTIONS_HIDDEN_TRANSLATE_Y = 100
 
-export type ContactActionType = 'call' | 'whatsapp' | 'chat'
 
 export type ContactAvailability =
   | { mode: 'full' }

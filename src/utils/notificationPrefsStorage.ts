@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { logWarn } from './safeLog'
+import { removeStoredKeys } from './removeStoredKeys'
 
 export const NOTIFICATION_PREFS_PREFIX = '@souqone_notification_prefs:'
 
@@ -41,10 +42,6 @@ export async function saveNotificationPrefs(userId: string, prefs: NotificationP
   await AsyncStorage.setItem(getNotificationPrefsKey(userId), JSON.stringify(prefs))
 }
 
-export async function clearAllNotificationPrefs(): Promise<void> {
-  const allKeys = await AsyncStorage.getAllKeys()
-  const prefKeys = allKeys.filter((key) => key.startsWith(NOTIFICATION_PREFS_PREFIX))
-  if (prefKeys.length > 0) {
-    await AsyncStorage.multiRemove(prefKeys)
-  }
+export function clearAllNotificationPrefs(): Promise<void> {
+  return removeStoredKeys(NOTIFICATION_PREFS_PREFIX)
 }

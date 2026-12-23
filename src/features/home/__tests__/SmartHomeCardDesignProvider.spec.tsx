@@ -4,7 +4,7 @@ import { render } from '@testing-library/react-native'
 import { SmartHomeCardDesignProvider } from '../components/SmartHomeCardDesignProvider'
 import { useCardDesign } from '../../../context/CardDesignContext'
 
-const mockConfig = { enabled: false, isSettled: false, showNewHome: false }
+const mockConfig = { enabled: false, isOff: false, isSettled: false, showNewHome: false }
 jest.mock('../hooks/useHomeFeedConfig', () => ({ useHomeFeedConfig: () => mockConfig }))
 
 function Probe() {

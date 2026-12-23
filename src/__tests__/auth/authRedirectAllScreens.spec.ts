@@ -5,7 +5,7 @@ import {
   buildVerifyEmailRoute,
   resolvePostAuthTarget,
   toExpoHref,
-} from '../../components/auth/authRedirect'
+} from '../../navigation/authRedirect'
 import { loginRoute } from '../../navigation/listingRoutes'
 
 const APP_DIR = path.resolve(__dirname, '../../../app')

@@ -51,10 +51,8 @@ import {
   ContactActions,
   type ContactAvailability,
 } from '../../components/listing-detail/ContactActions'
-import {
-  OwnerManageBar,
-  type OwnerActionId,
-} from '../../components/listing-detail/OwnerManageBar'
+import { OwnerManageBar } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerActionId } from '../../types/ownerActions.types'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'

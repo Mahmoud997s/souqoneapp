@@ -24,7 +24,7 @@ jest.mock('@tanstack/react-query', () => {
   }
 })
 
-jest.mock('../hooks/partQueryKeys', () => ({
+jest.mock('../../../utils/listing-detail/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),
   },

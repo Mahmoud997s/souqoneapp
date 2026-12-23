@@ -6,7 +6,7 @@ import type { ServiceDetailViewModel } from '../../../types/serviceDetailViewMod
 import { toastService } from '../../../store/toastStore'
 import { servicesApi } from '../../../api/services'
 import { useServiceWizardStore } from '../../../store/serviceWizardStore'
-import * as queryKeys from '../hooks/serviceQueryKeys'
+import * as queryKeys from '../../../utils/listing-detail/serviceQueryKeys'
 import type { ServiceDetailResponse } from '../../../types/serviceDetailResponse.types'
 
 jest.setTimeout(25000)

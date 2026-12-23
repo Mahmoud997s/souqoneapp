@@ -1,5 +1,7 @@
 import React from 'react'
 import { CardDesignProvider } from '../../../context/CardDesignContext'
+import { useAuthStore } from '../../../store/authStore'
+import { homeViewerKey } from '../hooks/homeFeedKeys'
 import { useHomeFeedConfig } from '../hooks/useHomeFeedConfig'
 import { HomeFeedEventsPump } from '../events/HomeFeedEventsPump'
 
@@ -11,10 +13,11 @@ import { HomeFeedEventsPump } from '../events/HomeFeedEventsPump'
  */
 export function SmartHomeCardDesignProvider({ children }: { children: React.ReactNode }) {
   // The look follows what is drawn; events wait for the server's own answer.
-  const { enabled, showNewHome } = useHomeFeedConfig()
+  const { enabled, isOff, showNewHome } = useHomeFeedConfig()
+  const viewer = homeViewerKey(useAuthStore((s) => s.user?.id))
   return (
     <CardDesignProvider design={showNewHome ? 'v2' : 'legacy'}>
-      <HomeFeedEventsPump enabled={enabled} />
+      <HomeFeedEventsPump viewer={viewer} isOn={enabled} isOff={isOff} />
       {children}
     </CardDesignProvider>
   )

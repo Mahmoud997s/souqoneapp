@@ -9,7 +9,7 @@ import { router } from 'expo-router'
 import { usePartWizardStore, defaultPartFormData } from '../../store/partWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import * as partQueryKeysModule from '../../screens/parts/hooks/partQueryKeys'
+import * as partQueryKeysModule from '../../utils/listing-detail/partQueryKeys'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 jest.mock('../../api/parts')

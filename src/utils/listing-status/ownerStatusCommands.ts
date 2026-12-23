@@ -1,10 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { OwnerAction, OwnerActionId } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerAction, OwnerActionId } from '../../types/ownerActions.types'
 import { listingsApi } from '../../api/listings'
 import { busesApi } from '../../api/buses'
 import { equipmentApi } from '../../api/equipment'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
+import { useHomeRemovedStore } from '../../store/homeRemovedStore'
 import { isSectionDealType } from '../../constants/options/dealType'
 import {
   buildBusOwnerActions,
@@ -19,8 +20,8 @@ import {
 import { invalidateCarListingQueries } from '../listing-detail/queryKeys'
 import { busQueryKeys, invalidateBusListingQueries } from '../listing-detail/busQueryKeys'
 import { equipmentQueryKeys, invalidateEquipmentListingQueries } from '../listing-detail/equipmentQueryKeys'
-import { invalidatePartListingQueries, partQueryKeys } from '../../screens/parts/hooks/partQueryKeys'
-import { invalidateServiceListingQueries, serviceQueryKeys } from '../../screens/services/hooks/serviceQueryKeys'
+import { invalidatePartListingQueries, partQueryKeys } from '../listing-detail/partQueryKeys'
+import { invalidateServiceListingQueries, serviceQueryKeys } from '../listing-detail/serviceQueryKeys'
 
 /** The sections whose owner can change a listing's status. Operators use the availability switch. */
 export type OwnerStatusSection = 'car' | 'bus' | 'equipment' | 'part' | 'service'
@@ -111,6 +112,21 @@ function invalidateSectionListing(
   }
 }
 
+const HOME_CARD_TYPE: Record<OwnerStatusSection, string> = {
+  car: 'CAR',
+  bus: 'BUS',
+  equipment: 'EQUIPMENT',
+  part: 'PART',
+  service: 'SERVICE',
+}
+
+/** An open home follows the owner's change at once. Like the server, it shows active listings only. */
+export function showInHome(section: OwnerStatusSection, id: string, isActive: boolean): void {
+  const { markRemoved, markReturned } = useHomeRemovedStore.getState()
+  const mark = isActive ? markReturned : markRemoved
+  mark(`${HOME_CARD_TYPE[section]}:${id}`)
+}
+
 export interface OwnerStatusCommand {
   section: OwnerStatusSection
   id: string
@@ -131,6 +147,7 @@ export async function sendOwnerStatusCommand(
     throw new Error(`Owner action "${actionId}" does not change a ${section} listing's status`)
   }
   await request(id, version)
+  showInHome(section, id, OWNER_STATUS_TARGET[actionId] === 'ACTIVE')
   await invalidateSectionListing(queryClient, section, id)
 }
 
@@ -173,5 +190,6 @@ export async function deleteOwnedListing(
   id: string,
 ): Promise<void> {
   await deleteRequest(section, id)
+  showInHome(section, id, false)
   await invalidateSectionListing(queryClient, section, id, { removeDetail: true })
 }

@@ -339,6 +339,41 @@ describe('useListingContact', () => {
       })
     })
 
+    describe('a card that a list reuses for another listing', () => {
+      const contactOf = (phone: string) => ({ data: { phone, whatsappNumber: null } })
+      const card = (id: string) => React.createElement(TestContactHarness, { id })
+
+      it('calls the listing on screen, not the one whose number was read before', async () => {
+        ;(contactApi.getContact as jest.Mock).mockImplementation(async (_type: string, id: string) =>
+          contactOf(id === 'car-A' ? '+96811111111' : '+96822222222')
+        )
+        const { rerender } = await render(card('car-A'))
+        await act(async () => fireEvent.press(screen.getByTestId('btn-call')))
+
+        await rerender(card('car-B'))
+        await act(async () => fireEvent.press(screen.getByTestId('btn-call')))
+
+        expect(openUrlSpy).toHaveBeenLastCalledWith('tel:+96822222222')
+      })
+
+      it('shows neither the busy button nor the late error of the listing before it', async () => {
+        let refuse: (error: Error) => void = () => {}
+        ;(contactApi.getContact as jest.Mock)
+          .mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)))
+          .mockReturnValueOnce(new Promise(() => {}))
+        const { rerender } = await render(card('car-A'))
+        await act(async () => fireEvent.press(screen.getByTestId('btn-call')))
+
+        await rerender(card('car-B'))
+        expect(screen.getByTestId('busy-status')).toHaveTextContent('IDLE')
+
+        await act(async () => fireEvent.press(screen.getByTestId('btn-call')))
+        await act(async () => refuse(new Error('network')))
+        expect(screen.getByTestId('error-status')).toHaveTextContent('NO_ERROR')
+        expect(screen.getByTestId('busy-status')).toHaveTextContent('BUSY')
+      })
+    })
+
     it('busy transitions to true during flight and blocks concurrent taps', async () => {
       let resolveContact: (val: any) => void = () => {}
       const contactPromise = new Promise((resolve) => {

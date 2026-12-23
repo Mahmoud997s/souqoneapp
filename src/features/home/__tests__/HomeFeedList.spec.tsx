@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { homeFeedApi } from '../api/homeFeed'
 import { HomeFeedList, type HomeFeedListHandle } from '../components/HomeFeedList'
-import { useHomeRemovedStore } from '../store/homeRemovedStore'
+import { useHomeRemovedStore } from '../../../store/homeRemovedStore'
 import { HOME_FEED_TEXTS } from '../utils/homeFeedTexts'
 import { useAuthStore } from '../../../store/authStore'
 import { card, httpError, page } from './fixtures'

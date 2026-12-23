@@ -363,4 +363,104 @@ describe('useFavoriteToggle (Feature Module)', () => {
     )
     expect(useToastStore.getState().current).toBeNull()
   })
+
+  describe('several hearts at once', () => {
+    const idsInCache = () => [...(queryClient.getQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY) ?? [])]
+
+    /** Answers each listing's tap when the test says so. */
+    function heldTaps() {
+      const taps = new Map<string, { accept: () => void; refuse: () => void }>()
+      ;(favoritesApi.add as jest.Mock).mockImplementation(
+        (type: string, id: string) =>
+          new Promise((resolve, reject) => {
+            taps.set(id, {
+              accept: () => {
+                serverSet.add(`${type}:${id}`)
+                resolve({ data: { favorited: true } })
+              },
+              refuse: () => reject(new Error('Network error')),
+            })
+          })
+      )
+      return (id: string) => {
+        const tap = taps.get(id)
+        if (!tap) throw new Error(`${id} was not tapped`)
+        return tap
+      }
+    }
+
+    function Heart({ id, onRender }: { id: string; onRender?: () => void }) {
+      const { isFavorite, isBusy, toggle } = useFavoriteToggle('LISTING', id)
+      onRender?.()
+      return (
+        <TouchableOpacity testID={`heart-${id}`} onPress={toggle}>
+          <Text testID={`state-${id}`}>{`${isFavorite ? 'ON' : 'OFF'} ${isBusy ? 'BUSY' : 'IDLE'}`}</Text>
+        </TouchableOpacity>
+      )
+    }
+
+    const inProvider = (children: React.ReactNode) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    )
+    const tap = (id: string) => act(async () => fireEvent.press(screen.getByTestId(`heart-${id}`)))
+    const stateOf = (id: string) => screen.getByTestId(`state-${id}`).props.children
+
+    it('takes back only the heart that failed', async () => {
+      const answer = heldTaps()
+      await render(inProvider(<><Heart id="a" /><Heart id="b" /></>))
+      await tap('a')
+      await tap('b')
+
+      await act(async () => answer('a').refuse())
+
+      expect([stateOf('a'), stateOf('b')]).toEqual(['OFF IDLE', 'ON BUSY'])
+      await act(async () => answer('b').accept())
+      await waitFor(() => expect(stateOf('b')).toBe('ON IDLE'))
+    })
+
+    it('takes back the failed listing after the card moved on to another one, and says so', async () => {
+      const answer = heldTaps()
+      const { rerender } = await render(inProvider(<Heart id="a" />))
+      await tap('a')
+      expect(idsInCache()).toEqual(['LISTING:a'])
+
+      await rerender(inProvider(<Heart id="b" />))
+      expect(stateOf('b')).toBe('OFF IDLE')
+      await act(async () => answer('a').refuse())
+
+      expect(idsInCache()).toEqual([])
+      expect(stateOf('b')).toBe('OFF IDLE')
+      expect(useToastStore.getState().current).toMatchObject({ kind: 'error' })
+    })
+
+    it('keeps a tap made before the favourites were read until they arrive', async () => {
+      const reads: ((ids: string[]) => void)[] = []
+      ;(favoritesApi.ids as jest.Mock).mockImplementation(
+        () => new Promise((resolve) => reads.push((data) => resolve({ data })))
+      )
+      const answer = heldTaps()
+      await render(inProvider(<Heart id="a" />))
+      await tap('a')
+
+      await act(async () => answer('a').accept())
+      expect(stateOf('a')).toBe('ON BUSY')
+
+      await act(async () => reads.at(-1)?.(['LISTING:a']))
+      await waitFor(() => expect(stateOf('a')).toBe('ON IDLE'))
+    })
+
+    it('draws only the tapped card again', async () => {
+      const answer = heldTaps()
+      const other = jest.fn()
+      queryClient.setQueryData<Set<string>>(FAVORITE_IDS_QUERY_KEY, new Set())
+      await render(inProvider(<><Heart id="a" /><Heart id="b" onRender={other} /></>))
+      other.mockClear()
+
+      await tap('a')
+      await act(async () => answer('a').accept())
+      await waitFor(() => expect(stateOf('a')).toBe('ON IDLE'))
+
+      expect(other).not.toHaveBeenCalled()
+    })
+  })
 })
