@@ -96,6 +96,7 @@ function readLocation(raw: Fields): HomeFeedLocation {
     governorateName: read(raw, 'governorateName', isNullOr(isString)),
     wilayaId: read(raw, 'wilayaId', isNullOr(isNumber)),
     wilayaName: read(raw, 'wilayaName', isNullOr(isString)),
+    ...(raw.outsideServiceArea === true ? { outsideServiceArea: true } : null),
   }
 }
 

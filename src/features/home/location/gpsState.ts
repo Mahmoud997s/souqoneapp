@@ -27,10 +27,7 @@ export function gpsState({ access, reading, answer }: GpsFacts): GpsState {
   if (access === 'off' || access === 'blocked') return access
   if (reading === 'failed') return 'notFound'
   if (!answer) return 'idle'
-  return isOutside(answer) ? 'outside' : 'inUse'
-}
-
-/** The server names the wilaya nearest to the phone, and goes on to the profile when none is near. */
-export function isOutside(answer: HomeFeedLocation): boolean {
-  return answer.source !== 'gps'
+  if (answer.source === 'gps') return 'inUse'
+  // Any other source is what the server went on to after it could not name the phone's wilaya.
+  return answer.outsideServiceArea ? 'outside' : 'notFound'
 }

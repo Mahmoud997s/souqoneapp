@@ -30,12 +30,14 @@ const PROFILE: HomeFeedLocation = { source: 'profile', governorateId: 3, governo
 const MEMBER = { id: 'u1', email: '', username: 'm', role: 'USER', isVerified: true, createdAt: '' } as const
 
 /** The server: a picked wilaya, else the wilaya near the point, else the profile's governorate, else nothing. */
-const server = { profile: null as HomeFeedLocation | null, isDown: false }
+const server = { profile: null as HomeFeedLocation | null, isDown: false, canPlacePoints: true }
 function rankedFor(asked: HomeFeedLocationParams): HomeFeedLocation {
   if (asked && 'wilayaId' in asked) return { source: 'manual', ...(asked.wilayaId === 7 ? SEEB : SALALAH) }
-  if (asked && asked.lat > 23) return { source: 'gps', ...SEEB }
-  if (asked && asked.lat > 16) return { source: 'gps', ...SALALAH }
-  return server.profile ?? { source: 'none', ...NOWHERE }
+  const otherwise: HomeFeedLocation = server.profile ?? { source: 'none', ...NOWHERE }
+  if (!asked || !server.canPlacePoints) return otherwise
+  if (asked.lat > 23) return { source: 'gps', ...SEEB }
+  if (asked.lat > 16) return { source: 'gps', ...SALALAH }
+  return { ...otherwise, outsideServiceArea: true }
 }
 const getFeed = jest.mocked(homeFeedApi.getFeed)
 const askedWith = () => getFeed.mock.calls.map(([{ location }]) => location)
@@ -76,7 +78,7 @@ const locate = (home: Home) =>
 beforeEach(async () => {
   jest.clearAllMocks()
   resetPhone()
-  Object.assign(server, { profile: null, isDown: false })
+  Object.assign(server, { profile: null, isDown: false, canPlacePoints: true })
   await AsyncStorage.clear()
   await chosenBefore({ kind: 'none' })
   getFeed.mockReset()
@@ -303,6 +305,16 @@ describe('"my current location"', () => {
     expect(said()).toEqual(['موقعك خارج عُمان'])
   })
 
+  it('the server can not place the phone: says it was not found, and never that it is outside Oman', async () => {
+    server.profile = PROFILE
+    server.canPlacePoints = false
+    resetPhone({ permission: 'granted', lastKnown: IN_SEEB })
+    const home = await openHome()
+    await locate(home)
+    await waitFor(() => expect(home.current).toMatchObject({ gps: 'notFound', label: 'ظفار', sheet: null }))
+    expect(said()).toEqual(['تعذّر تحديد موقعك'])
+  })
+
   it('a wilaya picked while the phone is still looking stays', async () => {
     let giveReading: (fix: typeof IN_SEEB) => void = () => {}
     resetPhone({ permission: 'granted', takeReading: () => new Promise((resolve) => (giveReading = resolve)) })
@@ -377,6 +389,7 @@ describe('a home that follows the phone', () => {
     ['the phone is slow', () => (phone.lastKnown = null), 'تعذّر تحديد موقعك'],
     ['location was turned off', () => (phone.isLocationOn = false), 'خدمة الموقع مغلقة'],
     ['the phone is outside Oman', () => (phone.lastKnown = OUT_OF_OMAN), 'موقعك خارج عُمان'],
+    ['the server can not place the phone', () => (server.canPlacePoints = false), 'تعذّر تحديد موقعك'],
   ])('opens on the profile and says why when %s, with no sheet over the home', async (_why, happen, title) => {
     server.profile = PROFILE
     happen()

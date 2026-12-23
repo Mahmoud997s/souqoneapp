@@ -3,7 +3,7 @@ import { AppState } from 'react-native'
 import { toastService } from '../../../store/toastStore'
 import type { HomeFeedLocationParams } from '../api/homeFeedTypes'
 import type { HomePlace } from '../hooks/homeFirstPage'
-import { GPS_STATE_TEXTS, gpsState, isOutside, type GpsState } from './gpsState'
+import { GPS_STATE_TEXTS, gpsState, type GpsState } from './gpsState'
 import { homeArea, homeLocationLabel, placeName, type HomeArea } from './homeLocationLabel'
 import { useHomeLocationStore, type HomeLocationChoice, type PickedWilaya } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS } from './homeLocationTexts'
@@ -81,6 +81,7 @@ export function useHomeLocation(): HomeLocationState {
   )
   const { answer, latest, isError } = usePlaceAnswer(place)
   const phoneAnswer = followsPhone && point ? answer : null
+  const gps = gpsState({ access, reading: status, answer: phoneAnswer })
 
   const checkAccess = useCallback(async () => {
     const now = await readLocationAccess()
@@ -144,13 +145,10 @@ export function useHomeLocation(): HomeLocationState {
     setAsking(null)
     // The home shows its own error.
     if (!phoneAnswer) return
-    if (isOutside(phoneAnswer)) {
-      say(GPS_STATE_TEXTS.outside)
-      if (asking === 'press') setSheet('chooser')
-    } else if (asking === 'press') {
-      sayChanged(placeName(phoneAnswer))
-    }
-  }, [asking, status, phoneAnswer, isError])
+    if (gps !== 'inUse') say(GPS_STATE_TEXTS[gps])
+    else if (asking === 'press') sayChanged(placeName(phoneAnswer))
+    if (gps === 'outside' && asking === 'press') setSheet('chooser')
+  }, [asking, status, phoneAnswer, isError, gps])
 
   const openChooser = useCallback(() => {
     void checkAccess()
@@ -202,7 +200,7 @@ export function useHomeLocation(): HomeLocationState {
     place,
     label: isLocating ? HOME_LOCATION_TEXTS.locating : homeLocationLabel(choice, latest),
     area,
-    gps: gpsState({ access, reading: status, answer: phoneAnswer }),
+    gps,
     sheet,
     openChooser,
     closeSheet,
