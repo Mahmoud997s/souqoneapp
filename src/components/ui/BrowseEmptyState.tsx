@@ -36,7 +36,6 @@ export interface BrowseEmptyStateProps {
   emptySubtitle?: string
   emptyFilteredSubtitle?: string
   errorText?: string
-  renderSkeleton?: () => React.ReactNode
 }
 
 export function BrowseEmptyState({
@@ -60,12 +59,8 @@ export function BrowseEmptyState({
   emptySubtitle = 'جرب تغيير الفلاتر أو كلمة البحث للعثور على نتائج أخرى',
   emptyFilteredSubtitle,
   errorText = 'حدث خطأ أثناء تحميل البيانات',
-  renderSkeleton,
 }: BrowseEmptyStateProps) {
   if (isLoading) {
-    if (renderSkeleton) {
-      return <>{renderSkeleton()}</>
-    }
     return (
       <SkeletonPulse>
         <View style={styles.skeletonList}>

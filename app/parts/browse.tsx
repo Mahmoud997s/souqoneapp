@@ -43,8 +43,8 @@ import { itemsOfPages } from '../../src/utils/pagedItems';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
 
 // Parts Components
-import { PartCard } from '../../src/components/parts/PartCard';
-import { PartSkeletonCard } from '../../src/components/parts/PartSkeletonCard';
+import { ListingCard } from '../../src/components/cards/ListingCard';
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout';
 import { PartsVisualFilters } from '../../src/components/parts/PartsVisualFilters';
 import { PartsFilterBottomSheet } from '../../src/components/parts/PartsFilterBottomSheet';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
@@ -363,10 +363,7 @@ export default function PartsBrowseScreen() {
     return handler;
   }, []);
 
-  const keyExtractor = useCallback(
-    (item: UnifiedCardItem, index: number) => item?.id || String(index),
-    []
-  );
+  const keyExtractor = useCallback((item: UnifiedCardItem) => item.id, []);
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -377,11 +374,7 @@ export default function PartsBrowseScreen() {
   const renderItem = useCallback(
     ({ item }: { item: UnifiedCardItem }) => (
       <View style={s.cardWrapper}>
-        <PartCard
-          item={item}
-          onPress={getItemPressHandler(item.id)}
-          fullWidth
-        />
+        <ListingCard item={item} onPress={getItemPressHandler(item.id)} />
       </View>
     ),
     [getItemPressHandler]
@@ -494,15 +487,6 @@ export default function PartsBrowseScreen() {
         emptyTitle="لا توجد قطع غيار مطابقة"
         emptySubtitle="لا توجد قطع غيار متاحة في هذا القسم حالياً."
         emptyFilteredSubtitle="لم نعثر على أي نتائج تطابق خيارات التصفية أو البحث الحالية. جرب مسح بعض الفلاتر."
-        renderSkeleton={() => (
-          <View style={s.skeletonGrid}>
-            {[1, 2, 3, 4].map((i) => (
-              <View key={i} style={s.fullCard}>
-                <PartSkeletonCard fullWidth />
-              </View>
-            ))}
-          </View>
-        )}
       />
     ),
     [
@@ -641,14 +625,6 @@ const s = StyleSheet.create({
   },
   cardWrapper: {
     paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space3,
-  },
-  skeletonGrid: {
-    paddingHorizontal: Spacing.space4,
-    gap: Spacing.space3,
-    paddingTop: Spacing.space2,
-  },
-  fullCard: {
-    width: '100%',
+    marginBottom: LARGE_CARD_GAP,
   },
 });
