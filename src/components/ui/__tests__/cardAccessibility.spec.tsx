@@ -41,8 +41,8 @@ describe('listingCardAccessibilityLabel (plan G6)', () => {
     )
   })
 
-  it('leaves out an empty place and adds sold at the end', () => {
-    expect(listingCardAccessibilityLabel({ title: 'كامري', priceLabel: '5,000 ر.ع', place: '  ', sold: true })).toBe(
+  it('leaves out an empty place and adds the status that ended it at the end', () => {
+    expect(listingCardAccessibilityLabel({ title: 'كامري', priceLabel: '5,000 ر.ع', place: '  ', status: 'مباع' })).toBe(
       'كامري، 5,000 ر.ع، مباع',
     )
   })

@@ -1,0 +1,26 @@
+import { TRANSMISSION_LABELS } from '../../../constants/cars'
+import type { UnifiedCardItem } from '../../../types/unified-card.types'
+import { labelOrValue } from '../../../utils/cardSpecs'
+import { conditionMarks, dealMarks } from './cardMark'
+import type { CardContent } from './cardModel'
+import { mileageSpec, vehicleBasics, yearSpec } from './vehicleCardContent'
+
+export function busCardContent(item: UnifiedCardItem): CardContent {
+  return {
+    ...vehicleBasics(item, 'إعلان حافلة'),
+    marks: {
+      ...dealMarks(item.dealType),
+      ...conditionMarks('buses', item.condition),
+      CONTRACT: item.hasContract ? 'بيع بعقد' : undefined,
+      DRIVER: item.withDriver ? 'مع سائق' : undefined,
+    },
+    specs: [
+      { icon: 'people-outline', label: item.capacity ? `${item.capacity} مقعد` : null },
+      yearSpec(item),
+      mileageSpec(item),
+      { icon: 'settings-outline', label: labelOrValue(TRANSMISSION_LABELS, item.transmission) },
+    ],
+    placeholderIcon: 'bus-outline',
+    shareName: 'هذه الحافلة المعروضة',
+  }
+}

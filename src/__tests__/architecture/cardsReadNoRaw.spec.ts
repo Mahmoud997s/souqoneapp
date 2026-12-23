@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { newCardFiles } from '../helpers/newCardFiles'
 
 const ROOT = path.resolve(__dirname, '../../..')
 
@@ -15,6 +16,7 @@ const CARDS_WITHOUT_RAW = [
   'src/components/services/ServiceCard.tsx',
   'src/components/ui/ListingCardBase.tsx',
   'src/components/cards/OperatorCard.tsx',
+  ...newCardFiles(),
 ]
 
 describe('Cards do not read the server row', () => {

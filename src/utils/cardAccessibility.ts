@@ -1,22 +1,22 @@
 /**
  * What VoiceOver reads for a listing card (plan G6): the title, the price,
- * "قابل للتفاوض" when the card shows it, the place, then "مباع" when it is sold. One label for the whole card, so the
- * card is one stop and not a stop per line of text.
+ * "قابل للتفاوض" when the card shows it, the place, then the status that ended it ("مباع", "مؤرشف").
+ * One label for the whole card, so the card is one stop and not a stop per line of text.
  */
 export function listingCardAccessibilityLabel({
   title,
   priceLabel,
   negotiable,
   place,
-  sold,
+  status,
 }: {
   title: string
   priceLabel: string
   negotiable?: boolean
   place?: string | null
-  sold?: boolean
+  status?: string | null
 }): string {
-  return [title, priceLabel, negotiable ? CARD_NEGOTIABLE_LABEL : null, place, sold ? 'مباع' : null]
+  return [title, priceLabel, negotiable ? CARD_NEGOTIABLE_LABEL : null, place, status]
     .map((part) => (typeof part === 'string' ? part.trim() : ''))
     .filter((part) => part.length > 0)
     .join('، ')

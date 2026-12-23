@@ -222,7 +222,7 @@ const ListingCardBaseComponent = ({
     priceLabel,
     negotiable: isPriceNegotiable,
     place: hasLocation ? trimmedLocation : null,
-    sold: isActuallySold,
+    status: isActuallySold ? 'مباع' : null,
   })
 
   const effectiveImageCount: number | null | undefined =

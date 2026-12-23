@@ -20,7 +20,7 @@ exports[`card layout map per section and place (frozen) busSaleWithContractNoPho
   "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
   "      listing-card-seller-photo",
   "      verified-badge-3d-image",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -89,7 +89,7 @@ exports[`card layout map per section and place (frozen) busSaleWithContractNoPho
   "      listing-card-pill-wrap-mileage: 210 ألف كم",
   "    listing-card-seller-row",
   "      listing-card-time: [time-outline] | منذ 3 أيام",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -137,7 +137,7 @@ exports[`card layout map per section and place (frozen) carRentalWithDriver / br
   "      listing-card-pill-wrap-trans: أوتوماتيك",
   "    listing-card-seller-row: سالم | منذ يوم",
   "      listing-card-seller-initial: س",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -210,7 +210,7 @@ exports[`card layout map per section and place (frozen) carRentalWithDriver / se
   "      listing-card-pill-wrap-trans: أوتوماتيك",
   "    listing-card-seller-row",
   "      listing-card-time: [time-outline] | منذ يوم",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -261,7 +261,7 @@ exports[`card layout map per section and place (frozen) carSaleNegotiable / brow
   "    listing-card-seller-row: بائع تجريبي | منذ أسبوع",
   "      listing-card-seller-photo",
   "      verified-badge-3d-image",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -338,7 +338,7 @@ exports[`card layout map per section and place (frozen) carSaleNegotiable / sear
   "      listing-card-pill-wrap-trans: أوتوماتيك",
   "    listing-card-seller-row",
   "      listing-card-time: [time-outline] | منذ أسبوع",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -391,7 +391,7 @@ exports[`card layout map per section and place (frozen) equipRentWithOperator / 
   "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
   "      listing-card-seller-photo",
   "      verified-badge-3d-image",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -468,7 +468,7 @@ exports[`card layout map per section and place (frozen) equipRentWithOperator / 
   "      listing-card-pill-wrap-model: 320",
   "    listing-card-seller-row",
   "      listing-card-time: [time-outline] | منذ 3 أيام",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -521,7 +521,7 @@ exports[`card layout map per section and place (frozen) partNew / browse 1`] = `
   "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
   "      listing-card-seller-photo",
   "      verified-badge-3d-image",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -598,7 +598,7 @@ exports[`card layout map per section and place (frozen) partNew / search 1`] = `
   "      listing-card-pill-wrap-partNo: 04152-YZZA1",
   "    listing-card-seller-row",
   "      listing-card-time: [time-outline] | منذ 3 أيام",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -649,7 +649,7 @@ exports[`card layout map per section and place (frozen) serviceHomeRange / brows
   "    listing-card-seller-row: بائع تجريبي | منذ 3 أيام",
   "      listing-card-seller-photo",
   "      verified-badge-3d-image",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 
@@ -721,7 +721,7 @@ exports[`card layout map per section and place (frozen) serviceHomeRange / searc
   "      listing-card-pill-wrap-providerType: ورشة",
   "    listing-card-seller-row",
   "      listing-card-time: [time-outline] | منذ 3 أيام",
-  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة سريعة",
+  "      listing-card-quick-chat: [chatbubble-ellipses-outline] | محادثة",
 ]
 `;
 

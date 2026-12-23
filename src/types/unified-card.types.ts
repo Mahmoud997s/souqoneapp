@@ -64,6 +64,8 @@ export interface UnifiedCardItem {
   mileage?: number
   /** Gearbox code (AUTOMATIC, MANUAL, ...). */
   transmission?: string
+  /** Cars: fuel code (PETROL, DIESEL, ...). */
+  fuelType?: string
   /** Buses: number of seats. */
   capacity?: number
   /** Buses: bus type code (COACH, MINIBUS, ...). */

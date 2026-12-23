@@ -224,7 +224,7 @@ describe('Buses R3-1: parseListEnvelope, Browse Error/Stale States & BusHorizont
       const screen = await render(<BusesBrowseScreen />, { wrapper })
 
       expect(screen.getByTestId('stale-data-banner')).toBeTruthy()
-      expect(screen.getByText('تويوتا كوستر 2023 نظيفة جداً')).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^تويوتا كوستر 2023 نظيفة جداً/ })).toBeTruthy()
       expect(screen.queryByTestId('buses-browse-error-state')).toBeNull()
 
       const retryBtn = screen.getByTestId('stale-data-retry-button')

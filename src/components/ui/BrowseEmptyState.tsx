@@ -2,13 +2,18 @@ import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { SkeletonCard } from './SkeletonCard'
+import { CardSkeleton } from '../cards/CardSkeleton'
+import { LARGE_CARD_GAP } from '../cards/largeCardLayout'
+import { SkeletonPulse } from './SkeletonPulse'
 import { EmptyState } from './EmptyState'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 
 export const RESET_FILTERS_LABEL = 'إعادة تعيين الفلاتر'
 export const RESET_SEARCH_LABEL = 'مسح البحث'
 export const REFRESH_LIST_LABEL = 'تحديث الصفحة'
+
+/** One more than a screen holds. */
+const SKELETON_CARDS = [1, 2, 3]
 
 export interface BrowseEmptyStateProps {
   isLoading: boolean
@@ -62,13 +67,13 @@ export function BrowseEmptyState({
       return <>{renderSkeleton()}</>
     }
     return (
-      <View style={styles.skeletonGrid}>
-        {[1, 2, 3, 4].map((i) => (
-          <View key={i} style={styles.fullCard}>
-            <SkeletonCard />
-          </View>
-        ))}
-      </View>
+      <SkeletonPulse>
+        <View style={styles.skeletonList}>
+          {SKELETON_CARDS.map((i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </View>
+      </SkeletonPulse>
     )
   }
 
@@ -137,12 +142,9 @@ export function BrowseEmptyState({
 }
 
 const styles = StyleSheet.create({
-  skeletonGrid: {
+  skeletonList: {
     paddingTop: Spacing.space2,
-  },
-  fullCard: {
-    width: '100%',
     paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space3,
+    gap: LARGE_CARD_GAP,
   },
 })

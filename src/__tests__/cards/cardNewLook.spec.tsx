@@ -262,11 +262,11 @@ describe('ListingCardBase stage 3 look', () => {
   })
 
   describe('quick chat button', () => {
-    it('shows "محادثة سريعة" for someone else\'s listing and starts the chat for the listing', async () => {
+    it('shows "محادثة" for someone else\'s listing and starts the chat for the listing', async () => {
       const view = await renderCard()
       const button = view.getByTestId('listing-card-quick-chat')
       expect(button.props.accessibilityLabel).toBe(CARD_QUICK_CHAT_LABEL)
-      expect(view.getByText('محادثة سريعة')).toBeTruthy()
+      expect(view.getByText('محادثة')).toBeTruthy()
       expect(mockUseStartChat).toHaveBeenCalledWith('LISTING', 'car-7', { toastErrors: true })
 
       const stopPropagation = jest.fn()
@@ -305,15 +305,11 @@ describe('ListingCardBase stage 3 look', () => {
       expect(view.queryByTestId('listing-card-quick-chat')).toBeNull()
     })
 
-    it('uses the "mint with shine" style: light gradient, teal text and a soft teal border', async () => {
+    it('is a pale mint pill of 36 with strong teal words (his drawing, Dec 22)', async () => {
       const view = await renderCard()
-      const button = view.getByTestId('listing-card-quick-chat')
-      const style = StyleSheet.flatten(button.props.style)
-      expect(style.borderColor).toBe(Colors.primarySoft28)
-      expect(Colors.primarySoft28).toBe('rgba(0, 156, 181, 0.28)')
-      expect(Colors.paleMint).toBe('#ECF8FA')
-      expect(Colors.primary).toBe('#009CB5')
-      expect(StyleSheet.flatten(view.getByText('محادثة سريعة').props.style).color).toBe(Colors.primary)
+      const button = StyleSheet.flatten(view.getByTestId('listing-card-quick-chat').props.style)
+      expect(button).toMatchObject({ height: 36, borderRadius: 18, backgroundColor: '#E9F7FA' })
+      expect(StyleSheet.flatten(view.getByText('محادثة').props.style).color).toBe('#007F95')
     })
   })
 

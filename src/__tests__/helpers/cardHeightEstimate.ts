@@ -39,8 +39,7 @@ export function computeStaticCardBodyHeight(
   } else {
     // Row: top padding + top border + the tallest of: name+time column, quick chat button, photo
     const textCol = n(styles.sellerName.lineHeight) + n(styles.sellerTime.lineHeight)
-    const b = cardQuickChatButtonStyles.button
-    const chatButton = n(b.paddingVertical) * 2 + n(b.borderWidth) * 2 + n(cardQuickChatButtonStyles.label.lineHeight)
+    const chatButton = n(cardQuickChatButtonStyles.button.height)
     const avatar = 24
     seller = n(styles.sellerRow.paddingTop) + n(styles.sellerRow.borderTopWidth) + Math.max(textCol, chatButton, avatar)
   }

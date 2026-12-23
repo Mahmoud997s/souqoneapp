@@ -46,7 +46,8 @@ import { ListingTabs } from '../../src/components/ui/ListingTabs';
 import { CollapsibleSubHeader } from '../../src/components/ui/CollapsibleSubHeader';
 import { QuickFilters } from '../../src/components/ui/QuickFilters';
 import { EquipmentVisualFilters } from '../../src/components/equipment/EquipmentVisualFilters';
-import { EquipCard } from '../../src/components/cards/EquipCard';
+import { ListingCard } from '../../src/components/cards/ListingCard';
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout';
 import { EquipmentFilterBottomSheet } from '../../src/components/filters/EquipmentFilterBottomSheet';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
@@ -364,11 +365,7 @@ export default function EquipmentBrowseScreen() {
   const renderItem = useCallback(
     ({ item }: { item: UnifiedCardItem }) => (
       <View style={s.cardWrapper}>
-        <EquipCard
-          item={item}
-          onPress={getItemPressHandler(item.id)}
-          fullWidth
-        />
+        <ListingCard item={item} onPress={getItemPressHandler(item.id)} />
       </View>
     ),
     [getItemPressHandler]
@@ -601,7 +598,7 @@ const s = StyleSheet.create({
     margin: Spacing.space5,
   },
   cardWrapper: {
-    paddingHorizontal: 16,
-    marginBottom: 16,
+    paddingHorizontal: Spacing.space4,
+    marginBottom: LARGE_CARD_GAP,
   },
 });
