@@ -4,6 +4,7 @@ import {
   __feedEventsForTests,
   clearFeedEvents,
   flushFeedEvents,
+  forgetFeedEventsOf,
   saveFeedEvents,
   setFeedEventsOwner,
   trackFeedEvent,
@@ -16,7 +17,9 @@ let mockUuid = 0
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => `event-id-${++mockUuid}`) }))
 
 const post = (apiClient as unknown as { post: jest.Mock }).post
-const KEY = 'souqone.home.eventsQueue'
+const UNOWNED_KEY = 'souqone.home.eventsQueue'
+const savedOf = (viewer: string) => AsyncStorage.getItem(`${UNOWNED_KEY}:${viewer}`)
+const sentIds = () => post.mock.calls.flatMap((call) => call[1].events.map((e: { entityId: string }) => e.entityId))
 const open = (n: number) => ({ type: 'open_detail' as const, entityType: 'CAR' as const, entityId: `car-${n}`, source: 'home' as const })
 const httpError = (status: number) => Object.assign(new Error('http'), { response: { status } })
 const queue = () => __feedEventsForTests().queue
@@ -91,21 +94,21 @@ describe('feed events queue (contract section 7)', () => {
     trackFeedEvent(open(2))
     post.mockResolvedValue({ status: 202 })
     await flushFeedEvents()
-    expect(post.mock.calls[0][1].events.map((e: { entityId: string }) => e.entityId)).toEqual(['car-2'])
+    expect(sentIds()).toEqual(['car-2'])
   })
 
   it('saves what is left for the next start, and reads it back first', async () => {
     setFeedEventsOwner('u:1')
     trackFeedEvent(open(1))
     await saveFeedEvents()
-    expect(await AsyncStorage.getItem(KEY)).toContain('car-1')
+    expect(await savedOf('u:1')).toContain('car-1')
 
     __feedEventsForTests().reset()
     setFeedEventsOwner('u:1')
     trackFeedEvent(open(2))
     post.mockResolvedValue({ status: 202 })
     await flushFeedEvents()
-    expect(post.mock.calls[0][1].events.map((e: { entityId: string }) => e.entityId)).toEqual(['car-1', 'car-2'])
+    expect(sentIds()).toEqual(['car-1', 'car-2'])
   })
 
   it("never sends one viewer's events as another's", async () => {
@@ -118,7 +121,7 @@ describe('feed events queue (contract section 7)', () => {
     post.mockResolvedValue({ status: 202 })
     await flushFeedEvents()
 
-    expect(post.mock.calls[0][1].events.map((e: { entityId: string }) => e.entityId)).toEqual(['car-2'])
+    expect(sentIds()).toEqual(['car-2'])
   })
 
   it('reads a saved copy back only for the viewer who left it, also when the app starts as a guest', async () => {
@@ -134,7 +137,7 @@ describe('feed events queue (contract section 7)', () => {
 
     setFeedEventsOwner('u:1')
     await flushFeedEvents()
-    expect(post.mock.calls[0][1].events.map((e: { entityId: string }) => e.entityId)).toEqual(['car-1'])
+    expect(sentIds()).toEqual(['car-1'])
   })
 
   it('sends nothing more of a viewer who left between two batches', async () => {
@@ -150,28 +153,74 @@ describe('feed events queue (contract section 7)', () => {
     expect(post).toHaveBeenCalledTimes(1)
   })
 
-  it('clearing drops the queue and the saved copy, and goes on collecting', async () => {
+  it("keeps a viewer's saved events while another one uses the phone and saves", async () => {
     setFeedEventsOwner('u:1')
     trackFeedEvent(open(1))
+    await saveFeedEvents()
+
+    setFeedEventsOwner(null)
+    setFeedEventsOwner('guest')
+    await saveFeedEvents()
+    trackFeedEvent(open(2))
+    await saveFeedEvents()
+
+    expect(await savedOf('u:1')).toContain('car-1')
+    expect(await savedOf('guest')).toContain('car-2')
+  })
+
+  it('drops the events an earlier version saved without an owner', async () => {
+    await AsyncStorage.setItem(UNOWNED_KEY, JSON.stringify([{ ...open(1), id: 'old', at: new Date().toISOString() }]))
+
+    setFeedEventsOwner('u:1')
+    await flushFeedEvents()
+
+    expect(post).not.toHaveBeenCalled()
+    expect(await AsyncStorage.getItem(UNOWNED_KEY)).toBeNull()
+  })
+
+  it("clearing drops every viewer's events, and goes on collecting", async () => {
+    setFeedEventsOwner('guest')
+    trackFeedEvent(open(1))
+    await saveFeedEvents()
+    setFeedEventsOwner('u:1')
+    trackFeedEvent(open(2))
     await saveFeedEvents()
 
     await clearFeedEvents()
 
     expect(queue()).toHaveLength(0)
-    expect(await AsyncStorage.getItem(KEY)).toBeNull()
-    trackFeedEvent(open(2))
+    expect(await savedOf('guest')).toBeNull()
+    expect(await savedOf('u:1')).toBeNull()
+    trackFeedEvent(open(3))
     expect(queue()).toHaveLength(1)
   })
 
-  it('turning off empties the queue and deletes the saved copy', async () => {
+  it('clearing while the phone still reads the saved copy does not bring it back', async () => {
     setFeedEventsOwner('u:1')
     trackFeedEvent(open(1))
     await saveFeedEvents()
-    setFeedEventsOwner(null)
-    expect(queue()).toHaveLength(0)
-    await Promise.resolve()
-    expect(await AsyncStorage.getItem(KEY)).toBeNull()
+    __feedEventsForTests().reset()
+
+    setFeedEventsOwner('u:1')
+    await clearFeedEvents()
     await flushFeedEvents()
+
+    expect(queue()).toHaveLength(0)
     expect(post).not.toHaveBeenCalled()
+  })
+
+  it("forgetting one viewer deletes their events and leaves the others'", async () => {
+    setFeedEventsOwner('guest')
+    trackFeedEvent(open(1))
+    await saveFeedEvents()
+    setFeedEventsOwner('u:1')
+    trackFeedEvent(open(2))
+    await saveFeedEvents()
+
+    await forgetFeedEventsOf('u:1')
+
+    expect(queue()).toHaveLength(0)
+    expect(await savedOf('u:1')).toBeNull()
+    expect(await savedOf('guest')).toContain('car-1')
   })
 })

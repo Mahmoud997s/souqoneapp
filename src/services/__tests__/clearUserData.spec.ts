@@ -60,7 +60,7 @@ describe('clearLocalUserDraftsAndHistory (home)', () => {
       ['home-feed:snapshot:v2:u:1:all', '{}'],
       ['home-feed:snapshot:v2:guest:cars', '{}'],
       ['home-location:v1', JSON.stringify({ choice: { kind: 'gps' }, introSeen: true })],
-      ['souqone.home.eventsQueue', '{"owner":"u:1","events":[]}'],
+      ['souqone.home.eventsQueue:u:1', '[]'],
       ['unrelated-key', 'kept'],
     ])
     jest.mocked(AsyncStorage.getAllKeys).mockImplementation(async () => [...stored.keys()])

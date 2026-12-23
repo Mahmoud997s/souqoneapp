@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Crypto from 'expo-crypto'
 import { apiClient } from '../../../api/client'
+import { removeStoredKeys } from '../../../utils/removeStoredKeys'
 import { deviceIdHeaders } from '../api/deviceId'
 import {
   MAX_EVENTS_PER_BATCH,
@@ -14,18 +15,16 @@ import {
  * The app's event queue (plan 6.4, contract section 7).
  *
  * The queue belongs to one viewer. It collects nothing until the smart home is on
- * for them, and another viewer never sends, or keeps, what it holds: the server
- * would count it as their taste. Events wait in memory and are saved when the app
- * goes to the background, so a phone offline keeps them for the next send. A batch
- * leaves the queue on 202 (taken) or 400 (refused, sending again would not help);
- * on 429, 5xx or no network it stays and goes with the next send.
+ * for them, and another viewer never sends what it holds: the server would count it
+ * as their taste. Events wait in memory and are saved, under a key of that viewer's
+ * own, when the app goes to the background, so a phone offline keeps them for the
+ * next send. A batch leaves the queue on 202 (taken) or 400 (refused, sending again
+ * would not help); on 429, 5xx or no network it stays and goes with the next send.
  */
-const STORAGE_KEY = 'souqone.home.eventsQueue'
-
-interface SavedQueue {
-  owner: string
-  events: FeedEvent[]
-}
+const STORAGE_PREFIX = 'souqone.home.eventsQueue'
+/** Earlier versions saved here without saying whose events they were, so nobody can send them. */
+const UNOWNED_KEY = STORAGE_PREFIX
+const savedKey = (viewer: string) => `${STORAGE_PREFIX}:${viewer}`
 
 let owner: string | null = null
 let queue: FeedEvent[] = []
@@ -36,32 +35,48 @@ function fresh(events: FeedEvent[], now: number): FeedEvent[] {
   return events.filter((e) => now - Date.parse(e.at) < MAX_EVENT_AGE_MS).slice(-MAX_QUEUED_EVENTS)
 }
 
-function savedEventsOf(viewer: string, raw: string | null): FeedEvent[] {
-  if (!raw) return []
-  const saved: Partial<SavedQueue> | null = JSON.parse(raw)
-  return saved?.owner === viewer && Array.isArray(saved.events) ? saved.events : []
+function parseSaved(raw: string | null): FeedEvent[] {
+  const saved: unknown = raw ? JSON.parse(raw) : null
+  return Array.isArray(saved) ? saved : []
 }
 
 function loadSaved(viewer: string): Promise<void> {
-  loaded ??= AsyncStorage.getItem(STORAGE_KEY)
+  if (loaded) return loaded
+  AsyncStorage.removeItem(UNOWNED_KEY).catch(() => undefined)
+  const load: Promise<void> = AsyncStorage.getItem(savedKey(viewer))
     .then((raw) => {
+      // The queue changed hands, or was emptied, while the phone was reading.
+      if (loaded !== load) return
       // Saved events go first: they happened before anything queued since the start.
-      if (owner === viewer) queue = fresh([...savedEventsOf(viewer, raw), ...queue], Date.now())
+      queue = fresh([...parseSaved(raw), ...queue], Date.now())
     })
     // A broken saved copy is dropped; new events still queue.
     .catch(() => undefined)
-  return loaded
+  loaded = load
+  return load
 }
 
-/** Empties the queue and deletes the saved copy. */
-export async function clearFeedEvents(): Promise<void> {
+/** Empties the queue, with nothing more to read back into it. */
+function emptyQueue(): void {
   queue = []
-  await AsyncStorage.removeItem(STORAGE_KEY)
+  loaded = Promise.resolve()
+}
+
+/** Deletes every viewer's events, when the account leaves this phone. */
+export async function clearFeedEvents(): Promise<void> {
+  emptyQueue()
+  await removeStoredKeys(STORAGE_PREFIX)
+}
+
+/** Deletes one viewer's events: the server turned the smart home off for them. */
+export async function forgetFeedEventsOf(viewer: string): Promise<void> {
+  if (owner === viewer) emptyQueue()
+  await AsyncStorage.removeItem(savedKey(viewer))
 }
 
 /**
- * Hands the queue to the viewer the smart home is on for, or to nobody. It starts with what that viewer saved, never with
- * what another one left. At app start a signed-in user is a guest for a moment, so their saved copy stays until they are known.
+ * Hands the queue to the viewer the server let into the smart home, or to nobody while it has not answered for them.
+ * It starts with what that viewer saved. Nothing saved is deleted here: at app start a signed-in user is a guest first.
  */
 export function setFeedEventsOwner(viewer: string | null): void {
   if (viewer === owner) return
@@ -69,7 +84,6 @@ export function setFeedEventsOwner(viewer: string | null): void {
   queue = []
   loaded = null
   if (viewer) void loadSaved(viewer)
-  else clearFeedEvents().catch(() => undefined)
 }
 
 /** Queues one event. Does nothing while the smart home is off. */
@@ -130,10 +144,9 @@ export async function saveFeedEvents(): Promise<void> {
   const viewer = owner
   await loadSaved(viewer)
   if (owner !== viewer) return
-  const saved: SavedQueue = { owner: viewer, events: queue }
   try {
-    if (queue.length === 0) await AsyncStorage.removeItem(STORAGE_KEY)
-    else await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    if (queue.length === 0) await AsyncStorage.removeItem(savedKey(viewer))
+    else await AsyncStorage.setItem(savedKey(viewer), JSON.stringify(queue))
   } catch {
     // Storage full or unavailable: the events stay in memory for this run.
   }

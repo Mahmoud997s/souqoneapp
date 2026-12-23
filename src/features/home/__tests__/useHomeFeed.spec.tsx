@@ -295,7 +295,7 @@ describe('useHomeFeedConfig', () => {
 
     // The server now says off: the old home, and it is remembered for next time.
     await act(async () => answer({ enabled: false }))
-    await waitFor(() => expect(next.result.current).toEqual({ enabled: false, isSettled: true, showNewHome: false }))
+    await waitFor(() => expect(next.result.current).toEqual({ enabled: false, isOff: true, isSettled: true, showNewHome: false }))
     await next.unmount()
 
     client.clear()
@@ -310,15 +310,15 @@ describe('useHomeFeedConfig', () => {
     let answer: (v: { enabled: boolean }) => void = () => {}
     getConfig.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
     const on = await renderHook(() => useHomeFeedConfig(), { wrapper })
-    expect(on.result.current).toEqual({ enabled: false, isSettled: false, showNewHome: false })
+    expect(on.result.current).toEqual({ enabled: false, isOff: false, isSettled: false, showNewHome: false })
     await act(async () => answer({ enabled: true }))
-    await waitFor(() => expect(on.result.current).toEqual({ enabled: true, isSettled: true, showNewHome: true }))
+    await waitFor(() => expect(on.result.current).toEqual({ enabled: true, isOff: false, isSettled: true, showNewHome: true }))
 
     client.clear()
     getConfig.mockRejectedValue(httpError(503))
     const off = await renderHook(() => useHomeFeedConfig(), { wrapper })
     await waitFor(() => expect(off.result.current.isSettled).toBe(true), { timeout: 4000 })
-    expect(off.result.current.enabled).toBe(false)
+    expect(off.result.current).toMatchObject({ enabled: false, isOff: false })
   })
 })
 
