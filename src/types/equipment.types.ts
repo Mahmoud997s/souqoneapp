@@ -191,14 +191,3 @@ export interface OperatorCardSource {
   seller?: unknown
   raw?: unknown
 }
-
-export interface EquipmentBid {
-  id: string
-  amount: number
-  message?: string
-  equipmentId: string
-  userId: string
-  user?: UserSummary
-  createdAt: string
-  updatedAt: string
-}

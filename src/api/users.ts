@@ -38,6 +38,4 @@ export const usersApi = {
     apiClient.post<{ message: string; deletionScheduledAt: string }>('/users/me/delete-account', payload),
   cancelDeletion: () =>
     apiClient.post<{ message: string }>('/users/me/cancel-deletion'),
-  blockUser: (userId: string, reason?: string) => apiClient.post(`/users/${userId}/block`, { reason }),
-  reportUser: (userId: string, reason?: string) => apiClient.post(`/users/${userId}/report`, { reason }),
 }

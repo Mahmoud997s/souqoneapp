@@ -5,8 +5,6 @@ import {
 } from '../constants/chatMedia'
 import type { LocalChatMessageType } from './chatMessageType'
 
-export type ChatMediaRuleKind = keyof typeof CHAT_MEDIA_MAX_BYTES
-
 export function extractFileExtension(filenameOrUri: string): string {
   const clean = filenameOrUri.split('?')[0].split('#')[0]
   const lastSegment = clean.split('/').pop() ?? clean

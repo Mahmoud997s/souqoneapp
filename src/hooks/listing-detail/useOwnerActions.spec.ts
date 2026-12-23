@@ -7,7 +7,8 @@
 import React from 'react'
 import { render, waitFor, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useOwnerActions, isOptimisticLockError } from './useOwnerActions'
+import { isOptimisticLockError } from '../../utils/apiError'
+import { useOwnerActions } from './useOwnerActions'
 import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
 import { useAuthStore } from '../../store/authStore'
 import { makeAuthUser } from '../../__tests__/helpers/typedFixtures'
@@ -31,13 +32,6 @@ jest.mock('./useChangeCarListingStatus', () => ({
     mutateAsync: mockStatusMutateAsync,
     isPending: false,
   }),
-}))
-
-// isOptimisticLockError comes from useUpdateCarListing — keep real implementation
-jest.mock('./useUpdateCarListing', () => ({
-  isOptimisticLockError: (error: unknown) =>
-    jest.requireActual<typeof import('../../utils/apiError')>('../../utils/apiError').getApiErrorStatus(error) === 409,
-  useUpdateCarListing: jest.fn(),
 }))
 
 // ─────────────────────────────────────────────────────────────────────────────

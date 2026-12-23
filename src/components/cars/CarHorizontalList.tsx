@@ -213,15 +213,6 @@ const s = StyleSheet.create({
     lineHeight: 16,
     paddingTop: 1,
   },
-  emptyListTxt: {
-    fontFamily: 'Almarai_400Regular', 
-    fontSize: 13, color: Colors.textMuted, textAlign: 'center', marginTop: Spacing.space3, width: '100%'
-  },
-  scrollContent: {
-    paddingHorizontal: Spacing.space5, 
-    gap: Spacing.space3,
-    paddingVertical: 4,
-  },
   emptyCard: {
     width: Dimensions.get('window').width * 0.6,
     height: 250,

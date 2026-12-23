@@ -155,15 +155,6 @@ OMAN_LOCATIONS.forEach(g => {
   }));
 });
 
-export const OMAN_GOVERNORATES_AR = OMAN_LOCATIONS.map(g => g.labelAr);
-
-// B. Post Types (Used by the Post/Edit Form)
-// Expects: { value: 'muscat', label: 'مسقط' }
-export const POST_GOVERNORATES = OMAN_LOCATIONS.map(g => ({
-  value: g.id,
-  label: g.labelAr
-}));
-
 // Expects: { 'muscat': [ { value: 'seeb', label: 'السيب' } ] }
 export const POST_CITIES_BY_GOVERNORATE: Record<string, { value: string, label: string }[]> = {};
 OMAN_LOCATIONS.forEach(g => {
@@ -172,9 +163,6 @@ OMAN_LOCATIONS.forEach(g => {
     label: w.labelAr
   }));
 });
-
-// Backward compatibility arrays
-export const OMAN_GOVERNORATES = POST_GOVERNORATES;
 
 export const getWilayatsForGovernorate = (governorate: string) => {
   // Try to find by id first (modern)

@@ -15,7 +15,7 @@ import {
   sendOwnerStatusCommand,
   type DetailOwnerSection,
 } from '../../utils/listing-status/ownerStatusCommands'
-import { isOptimisticLockError } from './useUpdateCarListing'
+import { isOptimisticLockError } from '../../utils/apiError'
 
 /** The facts of a listing that decide its owner actions and the version its status change sends. */
 export interface OwnerStatusListing {

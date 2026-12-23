@@ -31,12 +31,6 @@ export interface User {
   currentTermsVersion?: string | null
 }
 
-export interface GoogleLoginPayload {
-  credential: string
-  acceptTerms?: boolean
-  ageConfirmed?: boolean
-}
-
 export interface AppleLoginPayload {
   identityToken: string
   nonce: string

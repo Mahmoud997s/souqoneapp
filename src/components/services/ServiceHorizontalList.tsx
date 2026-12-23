@@ -215,9 +215,6 @@ const s = StyleSheet.create({
     lineHeight: 16,
     paddingTop: 1,
   },
-  scrollView: {
-    marginHorizontal: -Spacing.space5,
-  },
   scrollContent: {
     paddingHorizontal: Spacing.space5, 
     gap: Spacing.space3,

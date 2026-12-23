@@ -1,10 +1,5 @@
 import { apiClient } from './client'
 import {
-  CREATE_BANNED_TERM_ALLOWED_KEYS,
-  GET_ADMIN_REPORTS_ALLOWED_PARAMS,
-  GET_BANNED_TERMS_ALLOWED_PARAMS,
-  MODERATION_REASON_ALLOWED_KEYS,
-  RESOLVE_REPORT_ALLOWED_KEYS,
   adminModerationApi,
   buildCreateBannedTermPayload,
   buildGetAdminReportsParams,
@@ -75,9 +70,6 @@ describe('D-413: adminRole, adminModeration API whitelists, and error mapping', 
         page: 2,
         limit: 50,
       })
-      for (const key of Object.keys(params ?? {})) {
-        expect(GET_ADMIN_REPORTS_ALLOWED_PARAMS).toContain(key)
-      }
     })
 
     it('buildResolveReportPayload requires suspendDays 1..365 for SUSPEND_OWNER and forbids it for other actions', () => {
@@ -94,9 +86,6 @@ describe('D-413: adminRole, adminModeration API whitelists, and error mapping', 
         note: 'مخالفة متكررة',
         suspendDays: 14,
       })
-      for (const key of Object.keys(suspendPayload)) {
-        expect(RESOLVE_REPORT_ALLOWED_KEYS).toContain(key)
-      }
 
       const dismissPayload = buildResolveReportPayload({
         action: 'DISMISS',
@@ -136,7 +125,6 @@ describe('D-413: adminRole, adminModeration API whitelists, and error mapping', 
 
       const payload = buildModerationReasonPayload(dirty)
       expect(payload).toEqual({ reason: 'محتوى مخالف' })
-      expect(Object.keys(payload)).toEqual([...MODERATION_REASON_ALLOWED_KEYS])
 
       expect(() => buildModerationReasonPayload({ reason: '' })).toThrow()
       expect(() => buildModerationReasonPayload({ reason: 'a'.repeat(301) })).toThrow()
@@ -152,9 +140,6 @@ describe('D-413: adminRole, adminModeration API whitelists, and error mapping', 
 
       const params = buildGetBannedTermsParams(dirtyQuery)
       expect(params).toEqual({ severity: 'BLOCK', page: 1, limit: 100 })
-      for (const key of Object.keys(params ?? {})) {
-        expect(GET_BANNED_TERMS_ALLOWED_PARAMS).toContain(key)
-      }
 
       const dirtyCreate = {
         term: '  test-term-a  ',
@@ -164,7 +149,6 @@ describe('D-413: adminRole, adminModeration API whitelists, and error mapping', 
 
       const createPayload = buildCreateBannedTermPayload(dirtyCreate)
       expect(createPayload).toEqual({ term: 'test-term-a', severity: 'FLAG' })
-      expect(Object.keys(createPayload)).toEqual([...CREATE_BANNED_TERM_ALLOWED_KEYS])
       expect(() => buildCreateBannedTermPayload({ term: '   ', severity: 'BLOCK' })).toThrow(
         'INVALID_BANNED_TERM'
       )

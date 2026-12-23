@@ -29,6 +29,7 @@ export interface EquipmentQueryContract {
   hoursUsedMax?: number;
 }
 
+/** Compared with the server's own list in backendQueryContracts.spec. @internal */
 export const EQUIPMENT_QUERY_ALLOW_LIST = [
   'equipmentType',
   'dealType',

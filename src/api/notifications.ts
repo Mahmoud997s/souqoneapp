@@ -1,8 +1,6 @@
 import { apiClient } from './client'
 import { NotificationItem } from '../types/api.types'
 
-export const UNREAD_COUNT_ALLOWED_PARAMS = ['excludeChat'] as const
-
 export interface UnreadNotificationsCountResponse {
   count: number
 }
@@ -17,5 +15,4 @@ export const notificationsApi = {
   readAll:  () => apiClient.patch('/notifications/read-all'),
   markRead: (id: string) => apiClient.patch(`/notifications/${id}/read`),
   deleteOne: (id: string) => apiClient.delete(`/notifications/${id}`),
-  deleteAllRead: () => apiClient.delete('/notifications/read'),
 }

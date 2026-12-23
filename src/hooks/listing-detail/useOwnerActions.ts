@@ -6,7 +6,6 @@ import type {
 } from '../../components/listing-detail/OwnerManageBar'
 import { useDeleteCarListing } from './useDeleteCarListing'
 import { useChangeCarListingStatus } from './useChangeCarListingStatus'
-import { isOptimisticLockError } from './useUpdateCarListing'
 import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
 import { useAuthStore } from '../../store/authStore'
 import { promptProfilePhoneRequired } from '../../utils/profilePhoneGuard'
@@ -110,5 +109,3 @@ export function useOwnerActions(vm: CarDetailViewModel | null | undefined): UseO
     viewCount: vm?.viewCount ?? 0,
   }
 }
-
-export { isOptimisticLockError }

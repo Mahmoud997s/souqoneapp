@@ -1,6 +1,6 @@
 import { apiClient } from './client'
 import { authApi } from './auth'
-import { ACCEPT_TERMS_ALLOWED_KEYS, buildAcceptTermsPayload, termsApi } from './terms'
+import { buildAcceptTermsPayload, termsApi } from './terms'
 import { needsTermsAcceptance } from '../utils/termsAndContentErrors'
 import type { User } from '../types/auth.types'
 
@@ -22,7 +22,6 @@ describe('termsApi & authApi terms contract (D-412)', () => {
     it('builds a strict payload containing only the trimmed version key', () => {
       const payload = buildAcceptTermsPayload('  2026-12-01  ')
       expect(payload).toEqual({ version: '2026-12-01' })
-      expect(Object.keys(payload)).toEqual([...ACCEPT_TERMS_ALLOWED_KEYS])
     })
 
     it('throws when version is empty or whitespace', () => {

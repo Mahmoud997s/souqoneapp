@@ -1,7 +1,5 @@
 import { apiClient } from './client'
 
-export const ACCEPT_TERMS_ALLOWED_KEYS = ['version'] as const
-
 export interface AcceptTermsPayload {
   version: string
 }

@@ -3,7 +3,6 @@ import contract from './options-contract.json'
 export type DealType = (typeof contract.dealType)[number]
 export type DealTypeSection = keyof typeof contract.dealTypeBySection
 
-export const DEAL_TYPES: readonly DealType[] = contract.dealType
 export const DEAL_TYPE_BY_SECTION: Record<DealTypeSection, readonly DealType[]> = contract.dealTypeBySection
 export const DEAL_TYPE_LABELS: Record<string, string> = contract.labels.dealType
 

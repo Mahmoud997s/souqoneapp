@@ -1,6 +1,5 @@
 import { UnifiedCardItem } from '../types/unified-card.types'
 import { GOVERNORATE_OPTIONS, FilterOption } from '../constants/filters'
-import { POST_GOVERNORATES, POST_CITIES_BY_GOVERNORATE, OMAN_LOCATIONS } from '../constants/locations'
 import { PRICE_ON_REQUEST, parsePriceAmount } from './numberFormat'
 import { extractListingOwnerId } from './isOwnListing'
 import { formatListingPrice, type FormattedListingPrice } from './listingPrice'
@@ -20,12 +19,6 @@ function toCardPriceFields(
     priceLabel: hasExplicitRentalPeriod ? formatted.priceLabel : undefined,
     priceText: isBudgetRange ? formatted.priceText : undefined,
   }
-}
-
-export function translateEnum(value: string | undefined | null, options: FilterOption[]): string {
-  if (!value) return '';
-  const opt = options.find(o => o.value.toUpperCase() === value.toUpperCase());
-  return opt ? opt.labelAr : value;
 }
 
 import { getStrictGovernorate } from './omanLocationMapper';

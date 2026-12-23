@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { View, Text, StyleSheet, Platform } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
@@ -9,7 +9,6 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { CarStep1Props } from '../../../types/carForm.types'
 import { CAR_DEAL_TYPES } from '../../../constants/cars'
-import { createShadow } from '../../../constants/shadows'
 
 export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props) {
   const dealTypeOptions = useMemo(
@@ -115,77 +114,5 @@ const s = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'rtl',
     marginTop: 1,
-  },
-  sectionLabel: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: Colors.slateHeading,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginBottom: 3,
-  },
-  sectionSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
-    color: Colors.textMuted,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginBottom: Spacing.space3,
-  },
-  inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: Colors.error,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginTop: -4,
-    marginBottom: 6,
-  },
-  dealTypesRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: Spacing.space3,
-  },
-  typeCard: {
-    flex: 1,
-    backgroundColor: Colors.whiteAlpha45, // Glass transparency
-    paddingVertical: 10, 
-    borderRadius: Radius.lg,
-    alignItems: 'center', 
-    justifyContent: 'center',
-    borderWidth: 1.5, 
-    borderColor: Colors.white,
-    ...createShadow({ color: Colors.slateMuted, offsetY: 6, opacity: 0.15, radius: 12, elevation: 3, tintAndroid: true, fillOpacity: 0.45 }), // 3D floating shadow
-  },
-  typeCardActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.whiteAlpha95,
-  },
-  typeIconWrap: {
-    width: 36, 
-    height: 36, 
-    borderRadius: 18, 
-    backgroundColor: Colors.skyLightBg,
-    alignItems: 'center', 
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  typeIconWrapActive: {
-    backgroundColor: Colors.primary,
-  },
-  typeTitle: {
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 12, 
-    color: Colors.slateHeading, 
-    textAlign: 'center',
-    lineHeight: 18, 
-    paddingTop: Platform.OS === 'android' ? 2 : 0, 
-    writingDirection: 'rtl'
-  },
-  typeTitleActive: {
-    color: Colors.primary,
   },
 })

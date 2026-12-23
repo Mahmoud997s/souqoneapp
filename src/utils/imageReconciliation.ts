@@ -173,23 +173,6 @@ export function normalizeLocalImage(
 }
 
 /**
- * Normalizes an existing image input into a consistent object.
- */
-export function normalizeExistingImage(
-  input: ExistingImageInput
-): { id?: string; url?: string; isPrimary?: boolean; [key: string]: unknown } | null {
-  if (!input) return null
-  if (typeof input === 'string') {
-    const trimmed = input.trim()
-    return trimmed.length > 0 ? { url: trimmed } : null
-  }
-  if (typeof input === 'object') {
-    return { ...input }
-  }
-  return null
-}
-
-/**
  * Maximum array items and string lengths to prevent storage overflow.
  */
 export const LEDGER_LIMITS = {

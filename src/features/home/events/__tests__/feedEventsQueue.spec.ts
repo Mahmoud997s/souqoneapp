@@ -3,7 +3,6 @@ import { apiClient } from '../../../../api/client'
 import {
   __feedEventsForTests,
   flushFeedEvents,
-  isFeedEventsEnabled,
   saveFeedEvents,
   setFeedEventsEnabled,
   trackFeedEvent,
@@ -31,7 +30,6 @@ beforeEach(async () => {
 describe('feed events queue (contract section 7)', () => {
   it('collects nothing while the smart home is off', () => {
     trackFeedEvent(open(1))
-    expect(isFeedEventsEnabled()).toBe(false)
     expect(queue()).toHaveLength(0)
   })
 

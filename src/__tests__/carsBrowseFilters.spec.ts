@@ -9,7 +9,7 @@ import {
   type CarsFilterState,
 } from '../utils/browse-filters/carsBrowseFilters';
 import { CARS_QUERY_ALLOWED_KEYS, type CarsQuery } from '../types/contracts/carsQuery';
-import { BODY_TYPES as ALL_CAR_BODY_TYPES, BROWSE_BODY_TYPES } from '../constants/cars';
+import { BODY_TYPES } from '../constants/cars';
 import { BODY_TYPES as FILTER_BODY_TYPES } from '../constants/filters';
 import { buildQuickFilterDropdownData } from '../utils/browse-filters/quickFilterDropdown';
 
@@ -258,25 +258,24 @@ describe('Cars Browse Filter Logic & Contract', () => {
   });
 
   describe('body type browse tiles and filter options (contract v2)', () => {
-    it('excludes removed values from BODY_TYPES, browse tiles, and filter options', () => {
-      expect(ALL_CAR_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
-      expect(BROWSE_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
-      expect(BROWSE_BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
+    it('excludes removed values from BODY_TYPES and filter options', () => {
+      expect(BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
+      expect(BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
       expect(FILTER_BODY_TYPES.some((b) => b.value === 'CONVERTIBLE')).toBe(false);
       expect(FILTER_BODY_TYPES.some((b) => b.value === 'MINIVAN')).toBe(false);
     });
 
-    it('quick chip type options equal BROWSE_BODY_TYPES and resolve canonical Arabic label', () => {
+    it('quick chip type options equal BODY_TYPES and resolve canonical Arabic label', () => {
       const dropdown = buildQuickFilterDropdownData({
         activeDropdown: 'type',
         filters: { bodyType: 'SEDAN' },
         vertical: 'cars',
       });
       expect(dropdown?.options).toEqual(
-        BROWSE_BODY_TYPES.map((b) => ({ id: b.value, label: b.label })),
+        BODY_TYPES.map((b) => ({ id: b.value, label: b.label })),
       );
       expect(dropdown?.selectedId).toBe('SEDAN');
-      expect(BROWSE_BODY_TYPES.find((b) => b.value === 'SEDAN')?.label).toBe('سيدان');
+      expect(BODY_TYPES.find((b) => b.value === 'SEDAN')?.label).toBe('سيدان');
     });
   });
 });

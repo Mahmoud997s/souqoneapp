@@ -131,11 +131,6 @@ const s = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'rtl',
   },
-  chipsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',

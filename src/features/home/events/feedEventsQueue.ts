@@ -62,10 +62,6 @@ export function setFeedEventsEnabled(on: boolean): void {
   AsyncStorage.removeItem(STORAGE_KEY).catch(() => undefined)
 }
 
-export function isFeedEventsEnabled(): boolean {
-  return enabled
-}
-
 /** Queues one event. Does nothing while the smart home is off. */
 export function trackFeedEvent(event: FeedEventInput): void {
   if (!enabled) return
@@ -132,7 +128,7 @@ export async function saveFeedEvents(): Promise<void> {
   }
 }
 
-/** Tests only. */
+/** @internal */
 export function __feedEventsForTests(): { readonly queue: FeedEvent[]; reset: () => void } {
   return {
     get queue() {

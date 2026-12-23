@@ -142,7 +142,7 @@ export function useGlassSupport(enabled: boolean = true): GlassSupport {
   return getGlassSupport(reduceTransparency)
 }
 
-/** Tests only: forget the shared setting and its listener. */
+/** Forgets the shared setting and its listener. @internal */
 export function resetGlassSupportForTests(): void {
   reduceTransparencySubscription?.remove()
   reduceTransparencySubscription = null

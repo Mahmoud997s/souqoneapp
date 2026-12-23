@@ -35,8 +35,6 @@ export const SEARCH_CATEGORY_TABS: CategoryTabItem[] = [
   })),
 ]
 
-export const CATEGORIES = SEARCH_CATEGORY_TABS
-
 /** Lifts the 28pt tab (16 line + 2x6 padding) to a 44pt vertical touch target. */
 const TAB_HIT_SLOP = { top: 8, bottom: 8, left: 0, right: 0 }
 
@@ -64,7 +62,7 @@ export const SearchCategoryTabs = React.memo(function SearchCategoryTabs({
     <View style={s.wrapper}>
       <View style={s.segmentedTrack} testID="search-category-track">
         <PhysicalHorizontalTrack minHeight={28} contentContainerStyle={s.trackContent}>
-          {CATEGORIES.map((cat) => {
+          {SEARCH_CATEGORY_TABS.map((cat) => {
             const isActive = selectedCategory === cat.id
             return (
               <TouchableOpacity

@@ -19,7 +19,6 @@ jest.mock('../../api/favorites', () => ({
   favoritesApi: {
     add: jest.fn(),
     ids: jest.fn(),
-    check: jest.fn(),
   },
 }))
 
@@ -76,7 +75,6 @@ describe('useFavoriteToggle (Feature Module)', () => {
     ;(favoritesApi.ids as jest.Mock).mockImplementation(async () => ({
       data: Array.from(serverSet),
     }))
-    ;(favoritesApi.check as jest.Mock).mockResolvedValue({ data: { favorited: false } })
   })
 
   afterEach(() => {

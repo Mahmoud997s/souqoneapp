@@ -20,8 +20,6 @@ export const TERMS_NOT_ACCEPTED_MESSAGE_AR =
 export const TERMS_REQUIRED_MESSAGE_AR =
   'يجب الموافقة على الشروط والأحكام وسياسة الخصوصية لإنشاء الحساب'
 
-export const AGE_CONFIRMATION_LABEL_AR = 'أؤكد أن عمري 18 سنة أو أكثر'
-
 export const AGE_CONFIRMATION_REQUIRED_MESSAGE_AR =
   'يجب تأكيد أن عمرك 18 سنة أو أكثر لإنشاء الحساب'
 

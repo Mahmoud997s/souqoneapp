@@ -27,6 +27,8 @@ export type FieldRegistry = readonly FieldDef[]
 /**
  * Fields from CarFormData that are intentionally excluded from the specification
  * grid because they are rendered in specialized cards or represent wizard internal state.
+ * The spec next to this file fails when a form field is in neither list.
+ * @internal
  */
 export const EXCLUDED_FROM_DETAIL: Record<string, string> = {
   // Title & Content

@@ -144,5 +144,3 @@ const s = StyleSheet.create({
     letterSpacing: 0.2,
   },
 });
-
-export default VerifiedBadge;

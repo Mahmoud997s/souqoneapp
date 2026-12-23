@@ -18,7 +18,6 @@ jest.mock('../../api/favorites', () => ({
   favoritesApi: {
     add: jest.fn(),
     ids: jest.fn(),
-    check: jest.fn(),
   },
 }))
 
@@ -89,11 +88,6 @@ describe('useFavoriteToggle cross-instance synchronization (D-092e)', () => {
 
     ;(favoritesApi.ids as jest.Mock).mockImplementation(async () => {
       return { data: Array.from(serverFavoriteSet) }
-    })
-
-    ;(favoritesApi.check as jest.Mock).mockImplementation(async (type: string, id: string) => {
-      const key = `${type}:${id}`
-      return { data: { favorited: serverFavoriteSet.has(key) } }
     })
 
     ;(favoritesApi.add as jest.Mock).mockImplementation(async (type: string, id: string) => {
@@ -218,7 +212,7 @@ describe('useFavoriteToggle cross-instance synchronization (D-092e)', () => {
     })
   })
 
-  it('Defect 2 teeth: mounting 5 hearts calls favoritesApi.check 0 times and favoritesApi.ids at most once', async () => {
+  it('Defect 2 teeth: mounting 5 hearts calls favoritesApi.ids once', async () => {
     await render(
       <QueryClientProvider client={queryClient}>
         <FiveHeartsHarness />
@@ -229,7 +223,6 @@ describe('useFavoriteToggle cross-instance synchronization (D-092e)', () => {
       expect(screen.getByTestId('h1')).toBeTruthy()
     })
 
-    expect(favoritesApi.check).toHaveBeenCalledTimes(0)
     expect(favoritesApi.ids).toHaveBeenCalledTimes(1)
   })
 })

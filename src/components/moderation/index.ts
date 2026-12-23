@@ -1,12 +1,5 @@
-export { ReportSheet, type ReportSheetProps } from './ReportSheet'
-export { ReportListingRow, type ReportListingRowProps } from './ReportListingRow'
-export {
-  ModerationHiddenBanner,
-  MODERATION_HIDDEN_TITLE_AR,
-  type ModerationHiddenBannerProps,
-} from './ModerationHiddenBanner'
-export {
-  TermsConsentCheckbox,
-  type TermsConsentCheckboxProps,
-} from './TermsConsentCheckbox'
+export { ReportSheet } from './ReportSheet'
+export { ReportListingRow } from './ReportListingRow'
+export { ModerationHiddenBanner } from './ModerationHiddenBanner'
+export { TermsConsentCheckbox } from './TermsConsentCheckbox'
 export { TermsAcceptanceModal } from './TermsAcceptanceModal'

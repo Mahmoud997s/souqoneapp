@@ -12,7 +12,7 @@ import {
 import type {
   LiquidGlassSupport,
   BlurGlassSupport,
-} from '../components/navigation/glassSupport'
+} from '../components/navigation/glassCapability'
 
 describe('GlassCategoriesGrid Swipe Engine & Layout Math', () => {
   const PADDING_END = 16

@@ -17,7 +17,6 @@ jest.mock('../../api/favorites', () => ({
   favoritesApi: {
     getAll: jest.fn(),
     ids: jest.fn(),
-    check: jest.fn(),
     add: jest.fn(),
     remove: jest.fn(),
   },
@@ -77,7 +76,6 @@ describe('useFavoriteToggle', () => {
     ;(favoritesApi.ids as jest.Mock).mockImplementation(async () => ({
       data: Array.from(serverSet),
     }))
-    ;(favoritesApi.check as jest.Mock).mockResolvedValue({ data: { favorited: false } })
     ;(favoritesApi.add as jest.Mock).mockImplementation(async (type: string, id: string) => {
       const k = `${type}:${id}`
       if (serverSet.has(k)) {
@@ -106,11 +104,10 @@ describe('useFavoriteToggle', () => {
     )
 
     await waitFor(() => expect(screen.getByText('FAVORITED')).toBeTruthy())
-    expect(favoritesApi.check).not.toHaveBeenCalled()
     expect(favoritesApi.ids).toHaveBeenCalled()
   })
 
-  it('guest makes NO check call and remains at initial state', async () => {
+  it('guest favourites are not read, and the heart remains at initial state', async () => {
     useAuthStore.setState({ isLoggedIn: false, user: null })
 
     await render(
@@ -122,7 +119,7 @@ describe('useFavoriteToggle', () => {
     )
 
     expect(screen.getByText('UNFAVORITED')).toBeTruthy()
-    expect(favoritesApi.check).not.toHaveBeenCalled()
+    expect(favoritesApi.ids).not.toHaveBeenCalled()
   })
 
   it('after check returns true, the first tap sends toggle once and flips to unfavorited', async () => {
@@ -474,9 +471,6 @@ describe('useFavoriteToggle', () => {
       resolveAddA = resolve
     })
     ;(favoritesApi.add as jest.Mock).mockReturnValue(addPromiseA)
-
-    // Check query for item-B remains pending so it does not auto-hydrate over our state
-    ;(favoritesApi.check as jest.Mock).mockReturnValue(new Promise(() => {}))
 
     const { rerender } = await render(
       React.createElement(

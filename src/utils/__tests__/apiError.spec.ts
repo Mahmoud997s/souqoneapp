@@ -1,4 +1,4 @@
-import { getApiErrorStatus, getApiFieldErrors, hasApiFieldError, hasApiResponse } from '../apiError'
+import { getApiErrorStatus, getApiFieldErrors, hasApiFieldError, isOptimisticLockError } from '../apiError'
 
 describe('apiError typed readers', () => {
   const imagesRequired = {
@@ -9,7 +9,6 @@ describe('apiError typed readers', () => {
   }
 
   it('reads status and fieldErrors from a server 400', () => {
-    expect(hasApiResponse(imagesRequired)).toBe(true)
     expect(getApiErrorStatus(imagesRequired)).toBe(400)
     expect(getApiFieldErrors(imagesRequired)).toEqual([{ field: 'images', code: 'REQUIRED' }])
     expect(hasApiFieldError(imagesRequired, 'images', 'REQUIRED')).toBe(true)
@@ -19,6 +18,12 @@ describe('apiError typed readers', () => {
   it('needs status 400 for a field error match', () => {
     const conflict = { response: { status: 409, data: imagesRequired.response.data } }
     expect(hasApiFieldError(conflict, 'images', 'REQUIRED')).toBe(false)
+  })
+
+  it('calls only a 409 an edit conflict', () => {
+    expect(isOptimisticLockError({ response: { status: 409 } })).toBe(true)
+    expect(isOptimisticLockError(imagesRequired)).toBe(false)
+    expect(isOptimisticLockError(new Error('network'))).toBe(false)
   })
 
   it('ignores the old object-map shape and malformed entries', () => {
@@ -32,7 +37,6 @@ describe('apiError typed readers', () => {
 
   it('returns nothing for errors without a response', () => {
     for (const err of [undefined, null, 'boom', new Error('network'), { response: null }, { response: 'x' }]) {
-      expect(hasApiResponse(err)).toBe(false)
       expect(getApiErrorStatus(err)).toBeUndefined()
       expect(getApiFieldErrors(err)).toEqual([])
     }

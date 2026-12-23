@@ -7,8 +7,6 @@ import RNMapView, {
   MapViewProps,
 } from 'react-native-maps';
 
-export const GOOGLE_MAPS_API_KEY = 'AIzaSyDT7aik5y9KetS55fp-HsQbj2t0shJVHU8';
-
 /**
  * Enhanced MapView with platform-safe provider resolution:
  * - Android: Uses Google Maps (PROVIDER_GOOGLE) with the configured API Key.

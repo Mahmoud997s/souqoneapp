@@ -46,6 +46,12 @@ jobs:
       - name: Run lint (ESLint)
         run: npm run lint
 
+      - name: Dead code (knip)
+        run: npx knip@6.57.0 --tsConfig tsconfig.knip.json --treat-config-hints-as-errors
+
+      - name: Dead code outside tests (knip)
+        run: npx knip@6.57.0 --tsConfig tsconfig.knip.json --treat-config-hints-as-errors --production
+
       - name: Fetch backend contract fixtures (read-only)
         uses: actions/checkout@v4
         with:

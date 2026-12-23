@@ -63,23 +63,6 @@ export interface Listing {
   withDriver?: boolean
 }
 
-export interface Job {
-  id: string
-  title: string
-  description: string
-  salary?: number
-  requirements?: string
-  jobType: 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'HIRING' | 'OFFERING'
-  governorateId?: number
-  wilayaId?: number
-  governorateRef?: { id: number; nameAr: string; nameEn: string }
-  wilayaRef?: { id: number; nameAr: string; nameEn: string }
-  governorate: string
-  city: string
-  user: UserSummary
-  createdAt: string
-}
-
 export interface Service {
   id: string
   title: string
@@ -151,32 +134,6 @@ export interface Part {
   images: ListingImage[]
   createdAt: string
   isPremium?: boolean
-}
-
-export interface Equipment {
-  id: string
-  title: string
-  description: string
-  price: number
-  currency: 'OMR' | 'USD'
-  governorateId?: number
-  wilayaId?: number
-  governorateRef?: { id: number; nameAr: string; nameEn: string }
-  wilayaRef?: { id: number; nameAr: string; nameEn: string }
-  governorate: string
-  city: string
-  isPremium: boolean
-  user: UserSummary
-  images: ListingImage[]
-  bids?: EquipmentBid[]
-  createdAt: string
-}
-
-export interface EquipmentBid {
-  id: string
-  amount: number
-  user: UserSummary
-  createdAt: string
 }
 
 export interface ChatMessage {

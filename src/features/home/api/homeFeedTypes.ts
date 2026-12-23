@@ -5,8 +5,6 @@
  * section's existing card mapper draws it.
  */
 
-export const HOME_FEED_CONTRACT_VERSION = 1
-
 export const HOME_FEED_SECTIONS = ['all', 'cars', 'buses', 'equipment', 'parts', 'services', 'operators'] as const
 export type HomeFeedSection = (typeof HOME_FEED_SECTIONS)[number]
 

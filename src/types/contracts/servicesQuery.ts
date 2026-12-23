@@ -20,6 +20,7 @@ export interface ServicesQuery {
   userId?: string;
 }
 
+/** Compared with the server's own list in backendQueryContracts.spec. @internal */
 export const SERVICES_QUERY_ALLOWED_KEYS = [
   'limit',
   'page',

@@ -131,7 +131,6 @@ export {
   AppleAuthenticationButton,
   AppleAuthenticationButtonType,
   AppleAuthenticationButtonStyle,
-  AppleAuthenticationScope,
 } from 'expo-apple-authentication'
 
 export { AppleAuthentication }

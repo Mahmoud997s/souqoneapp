@@ -2,7 +2,8 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import { render, screen, fireEvent, act, waitFor, cleanup } from '@testing-library/react-native'
 import { usePathname } from 'expo-router'
-import { GlobalToast, TOAST_ENTER_OFFSET_Y, TOAST_EXIT_OFFSET_Y } from './GlobalToast'
+import { GlobalToast } from './GlobalToast'
+import { TOAST_ENTER_OFFSET_Y, TOAST_EXIT_OFFSET_Y } from './ToastOverlayHost'
 import { useToastStore } from '../../store/toastStore'
 import {
   classifyToastRoute,

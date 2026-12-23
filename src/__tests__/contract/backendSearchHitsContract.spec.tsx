@@ -26,7 +26,6 @@ jest.mock('../../api/favorites', () => ({
   favoritesApi: {
     add: jest.fn(),
     getAll: jest.fn().mockResolvedValue({ data: [] }),
-    check: jest.fn().mockResolvedValue({ data: { favorited: false } }),
   },
 }))
 jest.mock('../../store/authStore', () => ({ useAuthStore: jest.fn() }))

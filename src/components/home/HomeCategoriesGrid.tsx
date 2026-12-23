@@ -21,7 +21,7 @@ import { GlassSurface, useGlassSupport, type GlassSupport } from '../navigation/
 import { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
 import { createShadow } from '../../constants/shadows'
 
-export { HOME_CATEGORIES, type HomeCategoryItem } from '../../constants/homeCategories'
+export { type HomeCategoryItem } from '../../constants/homeCategories'
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window')
 export const CATEGORY_GRID_COLUMNS = 4
@@ -51,19 +51,8 @@ export function calculateCategoryItemHeight(
   return Math.round(calculateCategoryItemWidth(screenWidth, columns) * 0.9)
 }
 
-/**
- * Height a tile's content needs: padding 5 + 4, icon box 38, gap 3, label 18, border 1 + 1.
- * A narrower tile (five to a row) is never shorter than this, so nothing is cut.
- */
-export const CATEGORY_TILE_CONTENT_HEIGHT = 5 + 4 + 38 + 3 + 18 + 2
-
-export function calculateCategoryGridGap(_screenWidth: number = SCREEN_WIDTH): number {
-  return CATEGORY_GRID_GAP
-}
-
 export const CATEGORY_ITEM_WIDTH = calculateCategoryItemWidth(SCREEN_WIDTH)
 export const CATEGORY_ITEM_HEIGHT = calculateCategoryItemHeight(SCREEN_WIDTH)
-export const CATEGORY_ITEM_SIZE = CATEGORY_ITEM_WIDTH
 
 export interface CategoryTileProps {
   item: HomeCategoryItem

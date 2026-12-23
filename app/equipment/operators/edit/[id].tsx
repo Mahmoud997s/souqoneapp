@@ -16,7 +16,6 @@ import { Ionicons } from '@expo/vector-icons'
 
 import { WizardStickyFooter } from '../../../../src/components/ui/WizardStickyFooter'
 import { Colors } from '../../../../src/constants/colors'
-import { Radius } from '../../../../src/constants/radius'
 import { Spacing } from '../../../../src/constants/spacing'
 import { GlassNavBar } from '../../../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../../../src/components/ui/AppButton'
@@ -404,45 +403,12 @@ const s = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.surface,
   },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.space4,
-  },
   scrollView: {
     flex: 1,
   },
   content: {
     paddingHorizontal: Spacing.space4 - 4,
     paddingBottom: 120,
-  },
-  loadingTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
-    color: Colors.textMuted,
-    marginTop: 12,
-  },
-  errorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
-    color: Colors.error,
-    textAlign: 'center',
-    marginTop: 10,
-    marginBottom: 16,
-  },
-  retryBtn: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: Radius.md,
-  },
-  retryTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
-    color: Colors.white,
   },
   footerBtnGroup: {
     flexDirection: 'row',

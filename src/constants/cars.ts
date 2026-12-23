@@ -64,9 +64,6 @@ export const BODY_TYPES = contract.bodyType.map((value) => ({
   label: contractLabels.bodyType[value] ?? value,
 }))
 
-/** Body types shown in browse tiles and the filter sheet (matches contract.bodyType). */
-export const BROWSE_BODY_TYPES = BODY_TYPES
-
 export const FUEL_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   FUEL_TYPES.map(({ value, label }) => [value, label]),
 )

@@ -1,7 +1,6 @@
 import React from 'react'
 import { View, Text, StyleSheet, Switch } from 'react-native'
 import { Colors } from '../../constants/colors'
-import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { AppInput } from '../ui/AppInput'
 import { GovernorateWilayaSelect } from '../ui/GovernorateWilayaSelect'
@@ -9,7 +8,6 @@ import { OperatorWizardFormData } from '../../store/operatorWizardStore'
 import { WizardCard } from '../ui/WizardCard'
 import { formatRtlPlaceholder } from '../../utils/wizardHelpers'
 import { WhatsappToggle } from '../ui/WhatsappToggle'
-import { Shadows } from '../../constants/shadows'
 
 export interface OperatorRatesLocationStepProps {
   formData: OperatorWizardFormData
@@ -94,33 +92,6 @@ export function OperatorRatesLocationStep({
 const s = StyleSheet.create({
   stepWrap: {
     gap: Spacing.space3,
-  },
-  cardSection: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.space4,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
-    gap: Spacing.space3,
-    ...Shadows.wizardCard,
-  },
-  cardTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: Colors.slateHeading,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  cardSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
-    color: Colors.textMuted,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginTop: -4,
-    marginBottom: Spacing.space1,
   },
   ratesRow: {
     flexDirection: 'row',

@@ -22,5 +22,4 @@ export const listingsApi = {
   updateStatus: (id: string, action: 'submit' | 'mark-sold' | 'archive' | 'restore', version: number) => 
     apiClient.post(`/listings/${id}/${action}`, { version }),
   remove:    (id: string)                      => apiClient.delete(`/listings/${id}`),
-  report:    (id: string, reason?: string) => apiClient.post(`/listings/${id}/report`, { reason }),
 }

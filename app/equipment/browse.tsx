@@ -604,10 +604,4 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 16,
   },
-  skeletonGrid: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    gap: 16,
-  },
-  fullCard: { width: '100%' },
 });

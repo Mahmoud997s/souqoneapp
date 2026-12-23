@@ -1,0 +1,7 @@
+{
+  // Only for knip. Files under src/_parked still import by the path they had before they were parked.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDirs": ["./src", "./src/_parked", "./src/src"]
+  }
+}

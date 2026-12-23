@@ -225,31 +225,3 @@ export function useDeleteNotification() {
     },
   })
 }
-
-export function useDeleteAllReadNotifications() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: () => notificationsApi.deleteAllRead(),
-    onMutate: async () => {
-      await qc.cancelQueries({ queryKey: ['notifications'] })
-      const prev = qc.getQueryData(['notifications'])
-      qc.setQueryData(['notifications'], (old: any) => {
-        if (!old) return old
-        return {
-          ...old,
-          pages: old.pages.map((page: any) => ({
-            ...page,
-            items: page.items.filter((item: any) => !item.isRead)
-          }))
-        }
-      })
-      return { prev }
-    },
-    onError: (err, _vars, context) => {
-      qc.setQueryData(['notifications'], context?.prev)
-      const message = getMutationErrorMessage(err, 'تعذر حذف الإشعارات المقروءة')
-      toastService.show({ kind: 'error', title: message })
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: ['notifications'] }),
-  })
-}

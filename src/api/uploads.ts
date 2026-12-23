@@ -39,8 +39,6 @@ export const uploadsApi = {
               apiClient.patch(`/uploads/listings/${listingId}/images/reorder`, { imageIds }),
   reorderPartImages: (partId: string, imageIds: string[]) =>
               apiClient.patch(`/uploads/parts/${partId}/images/reorder`, { imageIds }),
-  reorderServiceImages: (serviceId: string, imageIds: string[]) =>
-              apiClient.patch(`/uploads/services/${serviceId}/images/reorder`, { imageIds }),
   reorderBusImages: (busId: string, imageIds: string[]) =>
               apiClient.patch(`/uploads/buses/${busId}/images/reorder`, { imageIds }),
   reorderEquipmentImages: (equipmentId: string, imageIds: string[]) =>

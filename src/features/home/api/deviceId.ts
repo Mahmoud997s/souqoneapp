@@ -44,7 +44,7 @@ export async function deviceIdHeaders(): Promise<Record<string, string>> {
   return id ? { 'X-Device-Id': id } : {}
 }
 
-/** Tests only. */
+/** @internal */
 export function __resetDeviceIdForTests(): void {
   cached = null
   pending = null

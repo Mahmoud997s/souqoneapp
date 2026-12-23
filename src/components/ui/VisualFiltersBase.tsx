@@ -33,11 +33,6 @@ export interface VisualFilterItemLike {
   onPress?: () => void;
 }
 
-export interface VisualFilterItem<T = object> extends VisualFilterItemLike {
-  id: string;
-  payload?: T;
-}
-
 export interface VisualFilterTab<TTabId extends string = string, TItem extends VisualFilterItemLike = VisualFilterItemLike> {
   id: TTabId;
   label: string;

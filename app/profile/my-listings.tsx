@@ -158,28 +158,6 @@ const s = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.homeBg,
   },
-  sharedBlur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 40,
-    overflow: 'hidden',
-    borderBottomWidth: 1,
-  },
-  whiteWash: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: Colors.white,
-    opacity: 0.08,
-  },
-  tintOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: Colors.primary,
-    opacity: 0.04,
-  },
-  filterBarMeasure: {
-    flexShrink: 0,
-  },
   fab: {
     position: 'absolute',
     left: 20, // Bottom-left in RTL

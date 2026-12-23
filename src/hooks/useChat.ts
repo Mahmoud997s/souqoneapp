@@ -177,12 +177,3 @@ export function useChatMessagesInfinite(roomId: string) {
     }),
   })
 }
-
-export function useCreateRoom() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (data: { entityType: string; entityId: string; receiverId: string }) =>
-      chatApi.createRoom(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['chat-rooms'] }),
-  })
-}

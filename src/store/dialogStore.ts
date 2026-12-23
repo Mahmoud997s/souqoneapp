@@ -192,21 +192,4 @@ export const dialogService = {
       onConfirm,
     })
   },
-
-  showOptions: (title: string, opts: DialogOption[]) => {
-    toastService.showActionSheet({
-      title,
-      options: opts.map((opt) => ({
-        text: opt.text,
-        icon: opt.icon,
-        onPress: opt.onPress,
-        style: opt.style,
-      })),
-    })
-  },
-
-  hide: () => {
-    toastService.hide()
-    toastService.hideActionSheet(false)
-  },
 }

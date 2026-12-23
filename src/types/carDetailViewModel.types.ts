@@ -1,7 +1,6 @@
 import type {
   PriceView,
   GalleryImage,
-  LocationView,
   SellerView,
   SpecItemView,
   SpecSectionView,
@@ -11,7 +10,6 @@ import type {
 export type {
   PriceView,
   GalleryImage,
-  LocationView,
   SellerView,
   SpecItemView,
   SpecSectionView,

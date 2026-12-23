@@ -26,7 +26,6 @@ jest.mock('../api/favorites', () => ({
   favoritesApi: {
     add: jest.fn(),
     ids: jest.fn(),
-    check: jest.fn(),
   },
 }))
 
@@ -85,7 +84,6 @@ describe('F-07 GlobalToast Liquid Glass Capsule, Icon Mapping & Smooth Exit', ()
       .spyOn(AccessibilityInfo, 'isReduceTransparencyEnabled')
       .mockResolvedValue(false)
     ;(favoritesApi.ids as jest.Mock).mockResolvedValue({ data: [] })
-    ;(favoritesApi.check as jest.Mock).mockResolvedValue({ data: { favorited: false } })
   })
 
   afterEach(async () => {

@@ -41,10 +41,6 @@ export const carsApi = {
     return apiClient.get<CarBrand[]>('/cars/brands', { params }).then(res => res.data);
   },
   
-  searchBrands: (q: string, limit = 15) => {
-    return apiClient.get<CarBrand[]>('/cars/brands/search', { params: { q, limit } }).then(res => res.data);
-  },
-  
   getModels: (brandId: string) => {
     return apiClient.get<CarModelItem[]>(`/cars/brands/${brandId}/models`).then(res => res.data);
   },

@@ -176,7 +176,5 @@ class SocketService {
 
 export const socketService = new SocketService()
 
-// Backward compatibility for existing imports
-export const connectSocket = () => socketService.connect()
 export const disconnectSocket = () => socketService.disconnect()
 export const getSocket = () => socketService.getSocket()

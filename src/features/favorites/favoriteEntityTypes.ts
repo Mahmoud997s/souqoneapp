@@ -14,7 +14,6 @@ export const SUPPORTED_FAVORITE_ENTITY_TYPES = [
 ] as const
 
 export type FavoriteEntityType = (typeof SUPPORTED_FAVORITE_ENTITY_TYPES)[number]
-export type SupportedFavoriteEntityType = FavoriteEntityType
 
 const SUPPORTED_SET: Set<string> = new Set(SUPPORTED_FAVORITE_ENTITY_TYPES)
 

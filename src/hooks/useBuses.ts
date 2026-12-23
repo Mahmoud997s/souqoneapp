@@ -2,7 +2,7 @@ import { useQuery, useInfiniteQuery, UseQueryOptions } from '@tanstack/react-que
 import { busesApi } from '../api/buses'
 import { mapBusToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
-import { BusManufacturer, BusModel, BusListing } from '../types/bus.types'
+import { BusManufacturer, BusListing } from '../types/bus.types'
 import type { BusesQueryContract } from '../types/contracts/busesQuery'
 import { UnifiedCardItem } from '../types/unified-card.types'
 
@@ -110,15 +110,6 @@ export function useBusManufacturers() {
   return useQuery<BusManufacturer[]>({
     queryKey: ['bus-manufacturers'],
     queryFn: () => busesApi.getManufacturers(),
-    staleTime: 60 * 60 * 1000,
-  })
-}
-
-export function useBusModels(manufacturerId: string) {
-  return useQuery<BusModel[]>({
-    queryKey: ['bus-models', manufacturerId],
-    queryFn: () => busesApi.getModels(manufacturerId),
-    enabled: !!manufacturerId,
     staleTime: 60 * 60 * 1000,
   })
 }

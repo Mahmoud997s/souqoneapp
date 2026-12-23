@@ -215,14 +215,6 @@ const s = StyleSheet.create({
     lineHeight: 16,
     paddingTop: 1,
   },
-  loaderWrap: {
-    height: 220, 
-    alignItems: 'center', 
-    justifyContent: 'center',
-  },
-  scrollView: {
-    marginHorizontal: -Spacing.space5,
-  },
   scrollContent: {
     paddingHorizontal: Spacing.space5, 
     gap: Spacing.space3,

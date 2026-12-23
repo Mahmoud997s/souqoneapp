@@ -471,11 +471,6 @@ export function FilterBottomSheet({
 }
 
 const s = StyleSheet.create({
-  wrapRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
   moreBtn: {
     flexDirection: 'row',
     alignItems: 'center',

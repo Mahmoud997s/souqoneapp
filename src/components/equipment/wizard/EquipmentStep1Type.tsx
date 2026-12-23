@@ -10,7 +10,6 @@ import { WizardSelectField } from '../../ui/WizardSelectField'
 import { EQUIPMENT_DEAL_TYPES, EQUIPMENT_CATEGORY_GROUPS } from '../../../constants/equipment'
 import { EquipmentStep1Props } from '../../../types/equipmentForm.types'
 import { EquipmentType } from '../../../types/equipment.types'
-import { Shadows, createShadow } from '../../../constants/shadows'
 
 export function EquipmentStep1Type({ formData, errors, onUpdateField }: EquipmentStep1Props) {
   const dealTypeOptions = useMemo(
@@ -151,109 +150,5 @@ const s = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'rtl',
     marginTop: 1,
-  },
-  inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: Colors.error,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginTop: -4,
-    marginBottom: 6,
-  },
-  dealTypesRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: Spacing.space3,
-  },
-  typeCard: {
-    flex: 1,
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: 11,
-    borderWidth: 1.5,
-    borderColor: Colors.slateBorder,
-    alignItems: 'center',
-    gap: 5,
-    ...Shadows.hairline,
-  },
-  typeCardActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.infoSoftBg,
-  },
-  typeIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.slateSubtleBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  typeIconWrapActive: {
-    backgroundColor: Colors.primary,
-  },
-  typeTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12,
-    lineHeight: 17,
-    color: Colors.slateHeading,
-    textAlign: 'center',
-  },
-  typeTitleActive: {
-    color: Colors.primary,
-  },
-  typeDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 9.5,
-    lineHeight: 13,
-    color: Colors.textMuted,
-    textAlign: 'center',
-  },
-  categoriesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: Spacing.space3,
-  },
-  catCard: {
-    width: '31.3%',
-    minHeight: 88,
-    backgroundColor: Colors.white,
-    borderRadius: Radius.md,
-    paddingHorizontal: 8,
-    paddingVertical: 10,
-    borderWidth: 1.5,
-    borderColor: Colors.slateBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    ...createShadow({ color: Colors.slateHeading, offsetY: 1, opacity: 0.03, radius: 3, elevation: 1 }),
-  },
-  catCardActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.infoSoftBg,
-  },
-  catIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.slateSubtleBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  catIconWrapActive: {
-    backgroundColor: Colors.primary,
-  },
-  catTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
-    color: Colors.slateBody,
-    textAlign: 'center',
-  },
-  catTitleActive: {
-    color: Colors.primary,
-    fontFamily: 'Almarai_800ExtraBold',
   },
 })

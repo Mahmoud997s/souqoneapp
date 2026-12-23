@@ -10,16 +10,6 @@ import {
   type UnblockUserResponse,
 } from '../types/moderation.types'
 
-export const CREATE_REPORT_ALLOWED_KEYS = [
-  'targetType',
-  'targetId',
-  'targetModel',
-  'reason',
-  'details',
-] as const
-
-export const GET_BLOCKED_USERS_ALLOWED_PARAMS = ['page', 'limit'] as const
-
 export interface GetBlockedUsersParams {
   page?: number
   limit?: number
