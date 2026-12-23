@@ -1,23 +1,25 @@
-import {
-  HOME_FEED_ENTITY_TYPES,
-  type HomeFeedCardItem,
-  type HomeFeedItem,
-  type HomeFeedStripItem,
-} from '../api/homeFeedTypes'
+import type { HomeFeedCardItem, HomeFeedListing, HomeFeedModules } from '../api/homeFeedTypes'
+import type { HomeBrand } from './homeBrands'
+
+/** The modules drawn as a row of listing photos. */
+export type HomeStripName = 'quickPicks' | 'nearbyServices'
 
 /**
- * Rows the home list draws (plan 6.1). One FlashList row type each, so
- * getItemType can recycle a row only into a row of the same shape.
+ * Rows the home's list draws. One row type for each shape, so getItemType
+ * can recycle a row only into a row of the same shape.
  */
 export type HomeRow =
+  /** The listing the user just published, over the parts of the page. */
+  | { type: 'own'; key: 'own'; listing: HomeFeedListing }
+  /** The parts of the page, always above the feed. */
+  | { type: 'strip'; key: string; strip: HomeStripName; items: HomeFeedListing[] }
+  | { type: 'brands'; key: 'brands'; brands: HomeBrand[] }
+  | { type: 'operators'; key: 'operators'; items: HomeFeedListing[]; online: number }
+  /** The feed's title and filters, between the parts and the feed. */
+  | { type: 'filters'; key: 'filters' }
   | { type: 'large'; key: string; item: HomeFeedCardItem }
-  /** G3: the listing the user just published, on top of their own home. */
-  | { type: 'own'; key: string; item: HomeFeedCardItem }
   | { type: 'operator'; key: string; item: HomeFeedCardItem }
-  | { type: 'operators'; key: string; items: HomeFeedCardItem[] }
-  | { type: 'pair'; key: string; items: [HomeFeedCardItem] | [HomeFeedCardItem, HomeFeedCardItem] }
-  | { type: 'strip'; key: string; strip: HomeFeedStripItem['strip'] }
-  | { type: 'end'; key: 'end' }
+  | { type: 'pair'; key: string; items: [HomeFeedCardItem, HomeFeedCardItem] }
   /** P9: pages above here were let go to keep memory flat; reaching this row loads them back. */
   | { type: 'gap'; key: 'gap' }
 
@@ -29,132 +31,92 @@ export interface BuildHomeRowsOptions {
   /** Keys of listings removed while the user scrolls ("إعلان اتشال"), e.g. CAR:123. */
   removedKeys?: ReadonlySet<string>
   /**
-   * Gather the operators into one "مشغلين معدات" slider (approved preview, Dec 13),
-   * placed where the first one comes. The mixed home ("الكل") does this; the operators
-   * section keeps one full-width row per operator.
-   */
-  groupOperators?: boolean
-  /**
    * P9: the number of items (page one's) before the pages that were let go.
    * A gap row stands there, and small cards do not pair across it.
    */
   gapAt?: number | null
-  /**
-   * G3: the user's own new listing. It goes first, and the feed's own copy of it
-   * (once the server has it) is left out, so it shows once.
-   */
-  own?: HomeFeedCardItem | null
-}
-
-const KNOWN_ENTITY_TYPES: ReadonlySet<string> = new Set(HOME_FEED_ENTITY_TYPES)
-
-function isKnownCard(item: HomeFeedItem): item is HomeFeedCardItem {
-  return item.kind === 'card' && KNOWN_ENTITY_TYPES.has(item.entityType) && (item.layout === 'large' || item.layout === 'small')
 }
 
 /**
  * Turns the loaded items of every page, in order, into rows.
  *
  * - A large card is one row; two small cards in a row are one row.
- * - An operator is its own full-width row, whatever its layout (Dec 13:
- *   "سطر لوحدة بعرض الشاشة"). With groupOperators, every operator goes into one
- *   "مشغلين معدات" slider row instead, at the place of the first one; operators of
- *   later pages join it. Either way a small card waiting for its partner keeps
- *   waiting, so it pairs with the next small card after the operator and no hole shows.
- * - Small cards pair across page edges. While more pages are coming, a last
- *   small card with no partner waits, so a row never redraws from one card to
- *   two under the user's finger.
- * - A removed listing is left out and the small cards around it pair again,
- *   so no hole shows.
- * - The same key twice keeps only the first; unknown card kinds from a newer
- *   server are skipped; a strip whose cards were all removed is skipped.
- * - A strip's cards are photo micro cards, so an operator in a strip is left out;
- *   operators have their own "مشغلين معدات" slider.
- * - The end row ("وصلت لآخر الإعلانات") comes only when the feed has no more
- *   and at least one card was shown.
+ * - An operator is its own full-width row, whatever its layout. A small card waiting
+ *   for its partner keeps waiting, so it pairs with the next small card after the operator.
+ * - A small card with nobody beside it is drawn large, so no hole shows (his drawing).
+ * - Small cards pair across page edges. While more pages are coming, a last small card
+ *   waits, so a row never redraws from one card to two under the user's finger.
+ * - A removed listing is left out and the small cards around it pair again.
+ * - The same key twice keeps only the first.
  */
 export function buildHomeRows(
-  items: readonly HomeFeedItem[],
-  { hasMore, removedKeys, groupOperators = false, gapAt = null, own = null }: BuildHomeRowsOptions,
+  items: readonly HomeFeedCardItem[],
+  { hasMore, removedKeys, gapAt = null }: BuildHomeRowsOptions,
 ): HomeRow[] {
   const rows: HomeRow[] = []
   const seen = new Set<string>()
-  const ownKey = own && !removedKeys?.has(own.key) ? own.key : null
-  let pendingSmall: HomeFeedCardItem | null = null
-  let operatorsRow: Extract<HomeRow, { type: 'operators' }> | null = null
-  let shownCards = 0
+  let waiting: HomeFeedCardItem | null = null
 
-  if (own && ownKey) {
-    seen.add(ownKey)
-    rows.push({ type: 'own', key: `own:${ownKey}`, item: own })
-    shownCards++
+  const drawLarge = (item: HomeFeedCardItem) => rows.push({ type: 'large', key: item.key, item })
+  const stopWaiting = () => {
+    if (waiting) drawLarge(waiting)
+    waiting = null
   }
-
-  const flushPending = () => {
-    if (pendingSmall) {
-      rows.push({ type: 'pair', key: `pair:${pendingSmall.key}`, items: [pendingSmall] })
-      pendingSmall = null
-    }
-  }
-
-  for (let index = 0; index < items.length; index++) {
-    if (index === gapAt) {
-      flushPending()
-      rows.push({ type: 'gap', key: 'gap' })
-    }
-    const item = items[index]
-    if (!item || seen.has(item.key)) continue
-    seen.add(item.key)
-
-    if (item.kind === 'strip') {
-      const entries = (item.strip?.items ?? []).filter(
-        (e) =>
-          KNOWN_ENTITY_TYPES.has(e.entityType) &&
-          e.entityType !== 'OPERATOR' &&
-          `${e.entityType}:${e.id}` !== ownKey &&
-          !removedKeys?.has(`${e.entityType}:${e.id}`),
-      )
-      if (entries.length === 0) continue
-      flushPending()
-      rows.push({ type: 'strip', key: item.key, strip: { ...item.strip, items: entries } })
-      continue
-    }
-
-    if (!isKnownCard(item) || removedKeys?.has(item.key)) continue
-    shownCards++
-
-    if (item.entityType === 'OPERATOR' && groupOperators) {
-      if (operatorsRow) {
-        operatorsRow.items.push(item)
-      } else {
-        operatorsRow = { type: 'operators', key: `operators:${item.key}`, items: [item] }
-        rows.push(operatorsRow)
-      }
-    } else if (item.entityType === 'OPERATOR') {
-      rows.push({ type: 'operator', key: item.key, item })
-    } else if (item.layout === 'large') {
-      flushPending()
-      rows.push({ type: 'large', key: item.key, item })
-    } else if (pendingSmall) {
-      rows.push({ type: 'pair', key: `pair:${pendingSmall.key}`, items: [pendingSmall, item] })
-      pendingSmall = null
-    } else {
-      pendingSmall = item
-    }
-  }
-
-  if (gapAt !== null && gapAt >= items.length) {
-    flushPending()
+  const openGap = () => {
+    stopWaiting()
     rows.push({ type: 'gap', key: 'gap' })
   }
 
-  if (!hasMore) {
-    flushPending()
-    if (shownCards > 0) rows.push({ type: 'end', key: 'end' })
-  }
+  items.forEach((item, index) => {
+    if (index === gapAt) openGap()
+    if (seen.has(item.key) || removedKeys?.has(item.key)) return
+    seen.add(item.key)
 
+    if (item.entityType === 'OPERATOR') {
+      rows.push({ type: 'operator', key: item.key, item })
+    } else if (item.layout === 'large') {
+      stopWaiting()
+      drawLarge(item)
+    } else if (waiting) {
+      rows.push({ type: 'pair', key: `pair:${waiting.key}`, items: [waiting, item] })
+      waiting = null
+    } else {
+      waiting = item
+    }
+  })
+
+  if (gapAt !== null && gapAt >= items.length) openGap()
+  if (!hasMore) stopWaiting()
   return rows
 }
+
+/**
+ * The parts of the page as rows, in the drawing's order. An empty one is left out. A strip
+ * draws listing photos, so an operator the server picked for one is left to the
+ * operators' own row.
+ */
+export function buildModuleRows(
+  modules: HomeFeedModules | null,
+  brands: HomeBrand[],
+  removedKeys?: ReadonlySet<string>,
+): HomeRow[] {
+  const isShown = ({ key }: HomeFeedListing) => !removedKeys?.has(key)
+  const strip = (name: HomeStripName): HomeRow[] => {
+    const items = modules?.[name].filter((listing) => listing.entityType !== 'OPERATOR' && isShown(listing)) ?? []
+    return items.length > 0 ? [{ type: 'strip', key: `strip:${name}`, strip: name, items }] : []
+  }
+  const operators = modules?.operators.filter(isShown) ?? []
+  return [
+    ...strip('quickPicks'),
+    ...strip('nearbyServices'),
+    ...(brands.length > 0 ? [{ type: 'brands' as const, key: 'brands' as const, brands }] : []),
+    ...(operators.length > 0
+      ? [{ type: 'operators' as const, key: 'operators' as const, items: operators, online: modules?.operatorsOnline ?? 0 }]
+      : []),
+  ]
+}
+
+export const FILTERS_ROW: HomeRow = { type: 'filters', key: 'filters' }
 
 function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
   if (a === b) return true
@@ -169,21 +131,14 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
     case 'large':
     case 'operator':
       return b.type === a.type && a.item === b.item
-    case 'operators':
     case 'pair':
       return b.type === a.type && sameList<HomeFeedCardItem>(a.items, b.items)
-    case 'own':
-      // Built fresh from the store each time: the same listing and card is the same row.
-      return b.type === 'own' && a.item.key === b.item.key && a.item.card === b.item.card
-    case 'strip': {
-      if (b.type !== 'strip') return false
-      const { items: ai, ...aRest } = a.strip
-      const { items: bi, ...bRest } = b.strip
-      const aKeys = Object.keys(aRest) as (keyof typeof aRest)[]
-      if (aKeys.length !== Object.keys(bRest).length) return false
-      return aKeys.every((k) => aRest[k] === bRest[k]) && sameList(ai, bi)
-    }
-    case 'end':
+    case 'strip':
+      return b.type === a.type && sameList(a.items, b.items)
+    case 'operators':
+      return b.type === a.type && a.online === b.online && sameList(a.items, b.items)
+    case 'brands':
+      return b.type === a.type && a.brands === b.brands
     case 'gap':
       return b.type === a.type
     default:
@@ -194,8 +149,7 @@ function sameRow(a: HomeRow, b: HomeRow): boolean {
 /**
  * Keeps each row object from the last build when nothing in it changed, so a new
  * page only draws its new rows: the list and the row components see the same
- * object and leave the rows already on screen as they are. A row that changed
- * (the operators slider gaining operators of the new page) is the new object.
+ * object and leave the rows already on screen as they are.
  */
 export function reuseHomeRows(previous: readonly HomeRow[], next: HomeRow[]): HomeRow[] {
   if (previous.length === 0) return next

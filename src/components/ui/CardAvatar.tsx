@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
+import { cardImageUrl } from '../../utils/cardImageUrl'
 
 /** The first letter of a name, kept whole when it is a surrogate pair. */
 export function firstLetter(name: string): string {
@@ -32,19 +33,20 @@ function initialStyleFor(size: number) {
  * operator card so both draw a person the same way.
  */
 export function CardAvatar({ name, uri, size, testIDPrefix }: CardAvatarProps) {
-  const [failed, setFailed] = useState(false)
+  // Kept with the photo it is about: a list reuses the avatar for another person.
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
   const sizeStyle = { width: size, height: size, borderRadius: size / 2 }
   const photo = typeof uri === 'string' ? uri.trim() : ''
-  if (photo.length > 0 && !failed) {
+  if (photo.length > 0 && photo !== failedPhoto) {
     return (
       <Image
         testID={`${testIDPrefix}-photo`}
-        source={{ uri: photo }}
+        source={{ uri: cardImageUrl(photo, 'avatar') }}
         style={[s.avatar, sizeStyle]}
         contentFit="cover"
         recyclingKey={photo}
         cachePolicy="memory-disk"
-        onError={() => setFailed(true)}
+        onError={() => setFailedPhoto(photo)}
       />
     )
   }

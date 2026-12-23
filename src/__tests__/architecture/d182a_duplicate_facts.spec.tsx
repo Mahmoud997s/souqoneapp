@@ -5,7 +5,8 @@ import { ServiceDetailScreen } from '../../screens/services/ServiceDetailScreen'
 import { ListingHeaderBlock } from '../../components/listing-detail/ListingHeaderBlock'
 import { ServicePriceHeader } from '../../screens/services/components/ServicePriceHeader'
 import { ServiceScheduleCard } from '../../screens/services/components/ServiceScheduleCard'
-import { OwnerManageBar, type OwnerAction } from '../../components/listing-detail/OwnerManageBar'
+import { OwnerManageBar } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerAction } from '../../types/ownerActions.types'
 import type { PartDetailViewModel } from '../../types/partDetailViewModel.types'
 import type { ServiceDetailViewModel, ServiceScheduleViewModel } from '../../types/serviceDetailViewModel.types'
 import type { UsePartDetailResult } from '../../screens/parts/hooks/usePartDetail'
@@ -60,14 +61,7 @@ jest.mock('@expo/vector-icons', () => {
   }
 })
 
-jest.mock('../../hooks/listing-detail/useSimilarListings', () => ({
-  useVerticalSimilarListings: () => ({
-    items: [],
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
-}))
+jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
 jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,

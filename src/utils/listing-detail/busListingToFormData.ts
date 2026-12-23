@@ -36,6 +36,7 @@ export function busListingToFormData(raw: BusDetailApi | null | undefined): Part
 
   return {
     dealType: raw.dealType || '',
+    isDealTypeLocked: raw.status === 'RENTED',
     hasContract: raw.dealType === 'SALE' && Boolean(raw.hasContract),
     busType: raw.busType || '',
     make: raw.make || '',

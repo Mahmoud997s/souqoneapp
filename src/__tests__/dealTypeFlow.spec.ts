@@ -10,7 +10,6 @@ import { busListingToFormData } from '../utils/listing-detail/busListingToFormDa
 import { mapCarBackendErrors } from '../hooks/useCarValidation'
 import { startEdit } from '../navigation/listingRoutes'
 import { BusStep1TypeCategory } from '../components/buses/wizard/BusStep1TypeCategory'
-import { BusCategoriesGrid } from '../components/buses/landing/BusCategoriesGrid'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
@@ -347,17 +346,5 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
       })
     )
     expect(rentalScreen.queryByTestId('bus-has-contract-switch')).toBeNull()
-  })
-
-  it('BusCategoriesGrid pressing sale-with-contract tile pushes dealType=SALE and hasContract=true', async () => {
-    mockRouterPush.mockClear()
-    const { getByText } = await render(React.createElement(BusCategoriesGrid))
-    await act(async () => {
-      fireEvent.press(getByText('بيع مع عقد تشغيل'))
-    })
-    expect(mockRouterPush).toHaveBeenCalledWith({
-      pathname: '/buses/browse',
-      params: { dealType: 'SALE', hasContract: 'true' },
-    })
   })
 })

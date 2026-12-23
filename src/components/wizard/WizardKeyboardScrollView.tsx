@@ -19,7 +19,7 @@ import {
   StyleSheet,
   TextInput,
 } from 'react-native'
-import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../ui/WizardStickyFooter'
+import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../../constants/bottomBarTokens'
 
 export const WIZARD_FOCUSED_INPUT_GAP = 28
 

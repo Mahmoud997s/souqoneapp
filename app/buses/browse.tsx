@@ -35,7 +35,8 @@ import { BrowseHeader } from '../../src/components/ui/BrowseHeader';
 import { ListingTabs } from '../../src/components/ui/ListingTabs';
 import { CollapsibleSubHeader } from '../../src/components/ui/CollapsibleSubHeader';
 import { QuickFilters, QuickFilterItem } from '../../src/components/ui/QuickFilters';
-import { BusCard } from '../../src/components/buses/BusCard';
+import { ListingCard } from '../../src/components/cards/ListingCard';
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout';
 import { BusesVisualFilters } from '../../src/components/buses/BusesVisualFilters';
 import { BusFilterBottomSheet, BusFilters } from '../../src/components/filters/BusFilterBottomSheet';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
@@ -53,8 +54,8 @@ import { navigateToBusForm } from '../../src/components/ui/DraftResumePrompt';
 
 import { Colors } from '../../src/constants/colors';
 import { Spacing } from '../../src/constants/spacing';
-import { BusesBottomBar } from '../../src/components/buses/BusesBottomBar';
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
+import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
 
@@ -307,11 +308,7 @@ export default function BusesBrowseScreen() {
   const renderItem = useCallback(
     ({ item }: { item: (typeof listings)[number] }) => (
       <View style={s.cardWrapper}>
-        <BusCard
-          item={item}
-          onPress={getItemPressHandler(item.id)}
-          fullWidth
-        />
+        <ListingCard item={item} onPress={getItemPressHandler(item.id)} />
       </View>
     ),
     [getItemPressHandler]
@@ -499,7 +496,7 @@ export default function BusesBrowseScreen() {
           s.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -550,7 +547,7 @@ export default function BusesBrowseScreen() {
         onClose={() => setActiveDropdown(null)}
       />
 
-      <BusesBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToBusForm} />
     </View>
   );
 }
@@ -568,7 +565,7 @@ const s = StyleSheet.create({
   },
   cardWrapper: {
     paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space4,
+    marginBottom: LARGE_CARD_GAP,
   },
   loader: {
     margin: 20,

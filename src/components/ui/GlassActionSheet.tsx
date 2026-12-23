@@ -43,6 +43,7 @@ const POPOVER_INITIAL_SCALE = 0.92
 export interface GlassActionSheetProps {
   visible: boolean
   title?: string
+  subtitle?: string
   options: ActionSheetOption[]
   cancelLabel?: string
   onClose: () => void
@@ -53,6 +54,7 @@ export interface GlassActionSheetProps {
 export function GlassActionSheet({
   visible,
   title,
+  subtitle,
   options,
   cancelLabel = 'إلغاء',
   onClose,
@@ -235,6 +237,11 @@ export function GlassActionSheet({
             {title}
           </Text>
         )}
+        {Boolean(subtitle) && (
+          <Text testID={`${testID}-subtitle`} style={s.subtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        )}
 
         <View style={s.sheetOptionsCard}>{renderOptions()}</View>
 
@@ -267,6 +274,7 @@ export function GlassActionSheetHost() {
     <GlassActionSheet
       visible
       title={activeSheet.title}
+      subtitle={activeSheet.subtitle}
       options={activeSheet.options}
       cancelLabel={activeSheet.cancelLabel}
       anchor={activeSheet.anchor}
@@ -341,6 +349,17 @@ const s = StyleSheet.create({
     color: Colors.text,
     textAlign: 'left',
     ...RTLText,
+    marginBottom: Spacing.space3,
+  },
+  // Sits close to the title: takes back most of the title's own space under it.
+  subtitle: {
+    fontFamily: 'Almarai_400Regular',
+    fontSize: 12.5,
+    lineHeight: 19,
+    color: Colors.cardSecondary,
+    textAlign: 'left',
+    ...RTLText,
+    marginTop: -Spacing.space3,
     marginBottom: Spacing.space3,
   },
   sheetOptionsCard: {

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
 
 /**
- * Where the smart home ranks "near you" from (plan D15, G5). Kept on the
+ * Where the home ranks "near you" from (plan D15, G5). Kept on the
  * phone only and for the home only: a wilaya picked here never changes the
  * profile.
  *
@@ -11,10 +11,14 @@ import { create } from 'zustand'
  *   saved; it is read again on each open, and only a rounded copy is sent.
  * - `none`: nothing chosen; the server falls back to the profile's governorate.
  */
-export type HomeLocationChoice =
-  | { kind: 'manual'; wilayaId: number; wilayaName: string; governorateId: number; governorateName: string }
-  | { kind: 'gps' }
-  | { kind: 'none' }
+export type HomeLocationChoice = ({ kind: 'manual' } & PickedWilaya) | { kind: 'gps' } | { kind: 'none' }
+
+export interface PickedWilaya {
+  wilayaId: number
+  wilayaName: string
+  governorateId: number
+  governorateName: string
+}
 
 export const HOME_LOCATION_STORAGE_KEY = 'home-location:v1'
 
@@ -28,6 +32,8 @@ interface HomeLocationState extends Saved {
   hydrated: boolean
   hydrate: () => Promise<void>
   setChoice: (choice: HomeLocationChoice) => void
+  /** Forgets the place when the account leaves this phone; the explainer stays seen. */
+  forgetChoice: () => Promise<void>
   /** The first-open explainer was answered or put off; it never opens by itself again. */
   markIntroSeen: () => void
 }
@@ -61,8 +67,8 @@ export function parseSaved(raw: string | null): Saved {
   }
 }
 
-function save({ choice, introSeen }: Saved): void {
-  AsyncStorage.setItem(HOME_LOCATION_STORAGE_KEY, JSON.stringify({ choice, introSeen })).catch(() => {})
+function save({ choice, introSeen }: Saved): Promise<void> {
+  return AsyncStorage.setItem(HOME_LOCATION_STORAGE_KEY, JSON.stringify({ choice, introSeen }))
 }
 
 let hydrating: Promise<void> | null = null
@@ -85,11 +91,16 @@ export const useHomeLocationStore = create<HomeLocationState>((set, get) => ({
   },
   setChoice: (choice) => {
     set({ choice, introSeen: true, hydrated: true })
-    save(get())
+    save(get()).catch(() => {})
+  },
+  forgetChoice: async () => {
+    await get().hydrate()
+    set({ choice: DEFAULTS.choice })
+    await save(get())
   },
   markIntroSeen: () => {
     if (get().introSeen) return
     set({ introSeen: true })
-    save(get())
+    save(get()).catch(() => {})
   },
 }))

@@ -1,30 +1,33 @@
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react-native'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { router } from 'expo-router'
 import { PublicProfileSectionList } from '../../components/profile/public-profile/PublicProfileSectionList'
-import { UnifiedCardItem } from '../../types/unified-card.types'
+import { mapListingToCard } from '../../utils/mappers'
 
-jest.mock('../../components/profile/ListingCardByType', () => ({
-  ListingCardByType: ({ item }: { item: UnifiedCardItem }) => require('react').createElement(require('react-native').Text, { testID: 'inventory-card' }, item.title),
-}))
+jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useRouter: () => ({ push: jest.fn() }) }))
+jest.mock('../../api/favorites', () => ({ favoritesApi: { ids: jest.fn(async () => ({ data: [] })) } }))
 
-const item: UnifiedCardItem = { id: 'car-1', title: 'Car', images: [] }
+const item = mapListingToCard({ id: 'car-1', title: 'تويوتا كامري', user: { id: 'seller-1', displayName: 'متجر النور' } })
+const HIDDEN = { includeHiddenElements: true }
 
 function renderList(overrides: Partial<React.ComponentProps<typeof PublicProfileSectionList>> = {}) {
   return render(
-    <PublicProfileSectionList
-      vertical="car"
-      items={[]}
-      isLoading={false}
-      isError={false}
-      isRefreshing={false}
-      isFetchingNextPage={false}
-      hasNextPage={false}
-      onRefresh={jest.fn()}
-      onRetry={jest.fn()}
-      onLoadMore={jest.fn()}
-      onPressItem={jest.fn()}
-      {...overrides}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <PublicProfileSectionList
+        vertical="car"
+        items={[]}
+        isLoading={false}
+        isError={false}
+        isRefreshing={false}
+        isFetchingNextPage={false}
+        hasNextPage={false}
+        onRefresh={jest.fn()}
+        onRetry={jest.fn()}
+        onLoadMore={jest.fn()}
+        {...overrides}
+      />
+    </QueryClientProvider>,
   )
 }
 
@@ -44,7 +47,7 @@ describe('PublicProfileSectionList states', () => {
   it('shows load more and forwards the action when another page exists', async () => {
     const onLoadMore = jest.fn()
     await renderList({ items: [item], hasNextPage: true, onLoadMore })
-    expect(screen.getByTestId('inventory-card')).toBeTruthy()
+    expect(screen.getByText('تويوتا كامري', HIDDEN)).toBeTruthy()
     fireEvent.press(screen.getByRole('button', { name: 'تحميل المزيد من الإعلانات' }))
     expect(onLoadMore).toHaveBeenCalledTimes(1)
   })
@@ -52,9 +55,17 @@ describe('PublicProfileSectionList states', () => {
   it('keeps loaded listings visible and offers retry after a later-page error', async () => {
     const onRetry = jest.fn()
     await renderList({ items: [item], isError: true, hasNextPage: true, onRetry })
-    expect(screen.getByTestId('inventory-card')).toBeTruthy()
+    expect(screen.getByText('تويوتا كامري', HIDDEN)).toBeTruthy()
     expect(screen.queryByText('تعذر تحميل الإعلانات')).toBeNull()
     fireEvent.press(screen.getByRole('button', { name: 'إعادة تحميل الإعلانات' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the ads without the seller, who is at the top of the page, and opens the pressed one', async () => {
+    await renderList({ items: [item] })
+    expect(screen.queryByText('متجر النور', HIDDEN)).toBeNull()
+
+    await fireEvent.press(screen.getByTestId('listing-card-open'))
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: { id: 'car-1' } })
   })
 })

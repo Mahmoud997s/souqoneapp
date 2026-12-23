@@ -2,19 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, type Compone
 import { useWindowDimensions, type View } from 'react-native'
 import type { HomeImpressionTracker, ImpressionEntry } from './homeImpressions'
 
-export interface HomeImpressionsValue {
-  tracker: HomeImpressionTracker
-  /** Each card's place in the feed (see feedPositions). */
-  positions: ReadonlyMap<string, number>
-}
-
-/** The feed list's tracker; none outside a tracked feed (the old home, tests). */
-export const HomeImpressionsContext = createContext<HomeImpressionsValue | null>(null)
-
-/** Each card's place in the feed, for rows that build their own impressions. */
-export function useHomeFeedPositions(): ReadonlyMap<string, number> | undefined {
-  return useContext(HomeImpressionsContext)?.positions
-}
+/** The feed list's tracker; none outside a tracked feed. */
+export const HomeImpressionsContext = createContext<HomeImpressionTracker | null>(null)
 
 /** A card has to stay this long where the slider stopped (contract: one second). */
 export const SLIDER_SETTLE_MS = 1000
@@ -26,7 +15,7 @@ const HALF = 0.5
  * Measured a second after the slider stops, so a card swiped past does not count.
  */
 export function useSliderImpressions(rowKey: string, entries: readonly ImpressionEntry[]) {
-  const tracker = useContext(HomeImpressionsContext)?.tracker ?? null
+  const tracker = useContext(HomeImpressionsContext)
   const { width: screenWidth } = useWindowDimensions()
   const cards = useRef<(ComponentRef<typeof View> | null)[]>([])
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)

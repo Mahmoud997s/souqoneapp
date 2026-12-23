@@ -226,7 +226,6 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     }))
     expect(useBusWizardStore.getState().currentStep).toBe(1)
     expect(useBusWizardStore.getState().data.title).toBe('')
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses_infinite'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-buses'] })
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-listings'] })
@@ -367,7 +366,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     expect(confirmSpy).not.toHaveBeenCalledWith(expect.objectContaining({ title: 'لا يوجد اتصال' }))
   })
 
-  it('5. Hardware back button on PublishSuccessView navigates to /buses and blocks going back to form', async () => {
+  it('5. Hardware back button on PublishSuccessView navigates to /buses/browse and blocks going back to form', async () => {
     const createMock: jest.Mock = mockedBusesCreate
     createMock.mockResolvedValueOnce(axiosOk({ id: 'bus-hw-back' }))
 
@@ -384,11 +383,11 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     })
 
     expect(handled).toBe(true)
-    expect(mockReplace).toHaveBeenCalledWith('/buses')
+    expect(mockReplace).toHaveBeenCalledWith('/buses/browse')
     expect(mockBack).not.toHaveBeenCalled()
   })
 
-  it('6. Edit mode partial image failure renders PublishSuccessView with edit warning subtitle and secondary action to /buses', async () => {
+  it('6. Edit mode partial image failure renders PublishSuccessView with edit warning subtitle and secondary action to /buses/browse', async () => {
     useBusWizardStore.setState({
       currentStep: 6,
       data: { ...VALID_BUS_WIZARD_DATA },
@@ -418,6 +417,6 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     await act(async () => {
       fireEvent.press(screen.getByTestId('publish-success-secondary-btn'))
     })
-    expect(mockReplace).toHaveBeenCalledWith('/buses')
+    expect(mockReplace).toHaveBeenCalledWith('/buses/browse')
   })
 })

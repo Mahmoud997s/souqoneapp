@@ -5,6 +5,8 @@ import { sanitizeBusDraftForm } from '../constants/options/sanitizeDraft'
 
 export interface BusWizardData {
   dealType: string
+  /** The server keeps the deal type of a rented bus, so the form does too. */
+  isDealTypeLocked?: boolean
   hasContract: boolean
   busType: string
   make: string

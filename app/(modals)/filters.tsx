@@ -1,7 +1,7 @@
 import React from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import { SearchFiltersSheet, type SearchFilterDraft } from '../../src/screens/search/components/SearchFiltersSheet'
-import { parseSearchTabParam } from '../../src/screens/search/searchTypes'
+import { parseSearchTabParam } from '../../src/utils/search/searchTypes'
 
 function readParam(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) || ''

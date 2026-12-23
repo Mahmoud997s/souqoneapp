@@ -59,6 +59,11 @@ describe('busListingToFormData', () => {
     wilayaRef: { id: 10, nameAr: 'السيب' },
   }
 
+  it('locks the deal type of a rented bus only', () => {
+    expect(busListingToFormData({ ...sampleBus, status: 'RENTED' }).isDealTypeLocked).toBe(true)
+    expect(busListingToFormData(sampleBus).isDealTypeLocked).toBe(false)
+  })
+
   it('correctly maps all 34 bus form fields from api response', () => {
     const formData = busListingToFormData(sampleBus)
 

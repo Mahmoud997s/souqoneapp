@@ -7,7 +7,7 @@ import { servicesApi } from '../../api/services'
 import { WORKING_DAYS_AR } from '../../constants/services'
 import { router } from 'expo-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import * as serviceQueryKeysModule from '../../screens/services/hooks/serviceQueryKeys'
+import * as serviceQueryKeysModule from '../../utils/listing-detail/serviceQueryKeys'
 
 jest.mock('expo-router', () => require('../helpers/mockExpoRouter').createExpoRouterMock({
   router: {

@@ -23,7 +23,7 @@ import {
   buildResetPasswordRoute,
   buildVerifyEmailRoute,
   resolvePostAuthTarget,
-} from '../components/auth/authRedirect'
+} from '../navigation/authRedirect'
 
 describe('D-419 Addendum E & A1d: Pure Validators, Payload Parity Oracle, and Auth Redirect Helper', () => {
   describe('Table-driven validators (boundaries & formal Omani Arabic messages)', () => {

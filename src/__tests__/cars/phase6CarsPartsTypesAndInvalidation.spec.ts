@@ -8,8 +8,8 @@ import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKey
 import { invalidateBusListingQueries } from '../../utils/listing-detail/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../../utils/listing-detail/equipmentQueryKeys'
 import { invalidateOperatorListingQueries } from '../../utils/listing-detail/operatorQueryKeys'
-import { invalidatePartListingQueries } from '../../screens/parts/hooks/partQueryKeys'
-import { invalidateServiceListingQueries } from '../../screens/services/hooks/serviceQueryKeys'
+import { invalidatePartListingQueries } from '../../utils/listing-detail/partQueryKeys'
+import { invalidateServiceListingQueries } from '../../utils/listing-detail/serviceQueryKeys'
 import { CarFormData } from '../../types/carForm.types'
 
 describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () => {
@@ -172,7 +172,6 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['listing', 'car-123'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['car-listings-infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['car-listings'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['listings'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-cars'] })
     })
 
@@ -180,14 +179,12 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
       await invalidatePartListingQueries(queryClient, 'part-456')
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['parts-detail', 'part-456'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['parts-item', 'part-456'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['parts'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['parts-infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-parts'] })
     })
 
     it('verifies service domain invalidation prefixes', async () => {
       await invalidateServiceListingQueries(queryClient, 'service-789')
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['services'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['services-infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-services'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['services-detail', 'service-789'] })
@@ -198,7 +195,6 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
       await invalidateEquipmentListingQueries(queryClient, 'eq-101')
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment-detail', 'eq-101'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment-item', 'eq-101'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['equipment-infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-equipment'] })
     })
@@ -207,7 +203,6 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
       await invalidateBusListingQueries(queryClient, 'bus-202')
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['bus-detail', 'bus-202'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['bus', 'bus-202'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['buses_infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-buses'] })
     })

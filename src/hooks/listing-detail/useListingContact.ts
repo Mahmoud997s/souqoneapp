@@ -6,22 +6,7 @@ import { useRequireAuth } from './useRequireAuth'
 import { isUserBlockedError } from '../../utils/moderationErrors'
 import { contactErrorMessage } from '../../utils/contactErrorMessage'
 import { useStartChat } from '../useStartChat'
-import type { ContactActionType } from '../../components/listing-detail/ContactActions'
-
-export type ContactEntityType =
-  | 'LISTING'
-  | 'BUS_LISTING'
-  | 'EQUIPMENT_LISTING'
-  | 'OPERATOR_LISTING'
-  | 'SPARE_PART'
-  | 'CAR_SERVICE'
-  | 'DRIVER_JOB'
-  | 'JOB'
-  | 'DRIVER_PROFILE'
-  | 'EMPLOYER_PROFILE'
-  | 'CARRIER_PROFILE'
-  | 'TRANSPORT_REQUEST'
-  | (string & {})
+import type { ContactActionType, ContactEntityType } from '../../types/contact.types'
 
 export interface UseListingContactOptions {
   /**
@@ -36,14 +21,27 @@ export interface UseListingContactReturn {
   busy: boolean
   busyAction: ContactActionType | null
   error: string | null
-  phone: string | null
-  whatsappNumber: string | null
-  contactInfo: ContactInfo | null
   call: () => Promise<void>
   whatsApp: () => Promise<void>
   chat: () => Promise<void>
-  getContact: () => Promise<ContactInfo | null>
 }
+
+interface ContactState {
+  /** The listing this state is about. A list reuses the card for another listing, so state of an older one counts as none. */
+  listing: string
+  busyAction: ContactActionType | null
+  error: string | null
+  contactInfo: ContactInfo | null
+}
+
+interface OutsideApp {
+  urlFor: (info: ContactInfo | null) => string | null
+  readFailed: string
+  openFailed: string
+  openFailedToast: string
+}
+
+const digitsOf = (phone: string) => phone.replace(/[^0-9+]/g, '')
 
 /**
  * useListingContact
@@ -68,140 +66,96 @@ export function useListingContact(
   options: UseListingContactOptions = {}
 ): UseListingContactReturn {
   const { toastErrors = false } = options
-  const [busyAction, setBusyAction] = useState<ContactActionType | null>(null)
-  const busy = busyAction !== null
-  const [error, setError] = useState<string | null>(null)
-  const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null)
+  const listing = `${entityType}:${id}`
+  const [saved, setSaved] = useState<ContactState | null>(null)
+  const { busyAction, error, contactInfo } =
+    saved?.listing === listing ? saved : { busyAction: null, error: null, contactInfo: null }
 
   const { requireAuth } = useRequireAuth()
   const { startChat } = useStartChat(entityType, id, { toastErrors })
 
-  const startChatInternal = useCallback(async () => {
+  /** Drops an answer that comes back after the card moved on to another listing. */
+  const update = useCallback(
+    (change: Partial<Omit<ContactState, 'listing'>>) =>
+      setSaved((current) => (current?.listing === listing ? { ...current, ...change } : current)),
+    [listing]
+  )
+
+  const run = useCallback(
+    (action: ContactActionType, work: () => Promise<void>) => {
+      if (busyAction !== null) return
+      requireAuth(redirectPath, () => {
+        setSaved({ listing, busyAction: action, error: null, contactInfo })
+        void work().finally(() => update({ busyAction: null }))
+      })
+    },
+    [busyAction, contactInfo, listing, redirectPath, requireAuth, update]
+  )
+
+  const openChat = useCallback(async () => {
     const message = await startChat()
-    if (message) setError(message)
-  }, [startChat])
+    if (message) update({ error: message })
+  }, [startChat, update])
 
-  const chat = useCallback(async () => {
-    if (busyAction !== null) return
-    requireAuth(redirectPath, () => {
-      setBusyAction('chat')
-      setError(null)
-      ;(async () => {
-        try {
-          await startChatInternal()
-        } finally {
-          setBusyAction(null)
-        }
-      })()
-    })
-  }, [busyAction, redirectPath, requireAuth, startChatInternal])
+  const readContact = useCallback(async (): Promise<ContactInfo | null> => {
+    if (contactInfo) return contactInfo
+    const res = await contactApi.getContact(entityType, id)
+    const info = res.data ?? null
+    update({ contactInfo: info })
+    return info
+  }, [contactInfo, entityType, id, update])
 
-  const getContact = useCallback(async (): Promise<ContactInfo | null> => {
-    try {
-      const res = await contactApi.getContact(entityType, id)
-      if (res.data) {
-        setContactInfo(res.data)
-        return res.data
+  const openOutsideApp = useCallback(
+    async ({ urlFor, readFailed, openFailed, openFailedToast }: OutsideApp) => {
+      let url: string | null
+      try {
+        url = urlFor(await readContact())
+      } catch (err: unknown) {
+        const message = contactErrorMessage(err, readFailed)
+        update({ error: message })
+        if (toastErrors || isUserBlockedError(err)) toastService.show({ kind: 'error', title: message })
+        return
       }
-      return null
-    } catch (err: unknown) {
-      setError(contactErrorMessage(err, 'تعذر جلب بيانات الاتصال'))
-      return null
-    }
-  }, [entityType, id])
+      if (!url) {
+        await openChat()
+        return
+      }
+      try {
+        await Linking.openURL(url)
+      } catch {
+        update({ error: openFailed })
+        toastService.show({ kind: 'error', title: openFailedToast })
+      }
+    },
+    [openChat, readContact, toastErrors, update]
+  )
 
-  const call = useCallback(async () => {
-    if (busyAction !== null) return
-    requireAuth(redirectPath, () => {
-      setBusyAction('call')
-      setError(null)
-      ;(async () => {
-        try {
-          let info = contactInfo
-          if (!info) {
-            const res = await contactApi.getContact(entityType, id)
-            info = res.data ?? null
-            setContactInfo(info)
-          }
-          const phone = info?.phone
-          if (phone) {
-            const cleanPhone = phone.replace(/[^0-9+]/g, '')
-            try {
-              await Linking.openURL(`tel:${cleanPhone}`)
-            } catch {
-              setError('تعذر فتح تطبيق الهاتف')
-              toastService.show({ kind: 'error', title: 'تعذر إجراء المكالمة' })
-            }
-          } else {
-            // Fall back to chat when phone is absent
-            await startChatInternal()
-          }
-        } catch (err: unknown) {
-          const message = contactErrorMessage(err, 'تعذر جلب بيانات الاتصال')
-          setError(message)
-          if (toastErrors || isUserBlockedError(err)) {
-            toastService.show({ kind: 'error', title: message })
-          }
-        } finally {
-          setBusyAction(null)
-        }
-      })()
-    })
-  }, [busyAction, contactInfo, entityType, id, redirectPath, requireAuth, startChatInternal, toastErrors])
+  const chat = useCallback(async () => run('chat', openChat), [run, openChat])
+
+  const call = useCallback(
+    async () =>
+      run('call', () =>
+        openOutsideApp({
+          urlFor: (info) => (info?.phone ? `tel:${digitsOf(info.phone)}` : null),
+          readFailed: 'تعذر جلب بيانات الاتصال',
+          openFailed: 'تعذر فتح تطبيق الهاتف',
+          openFailedToast: 'تعذر إجراء المكالمة',
+        })
+      ),
+    [run, openOutsideApp]
+  )
 
   const whatsApp = useCallback(async () => {
-    if (busyAction !== null) return
-    requireAuth(redirectPath, () => {
-      setBusyAction('whatsapp')
-      setError(null)
-      ;(async () => {
-        try {
-          let info = contactInfo
-          if (!info) {
-            const res = await contactApi.getContact(entityType, id)
-            info = res.data ?? null
-            setContactInfo(info)
-          }
-          const whatsappNumber = info?.whatsappNumber
-          if (whatsappNumber) {
-            const cleanPhone = whatsappNumber.replace(/[^0-9+]/g, '')
-            const messageText = listingTitle
-              ? `مرحباً، بخصوص إعلانك: ${listingTitle}`
-              : 'مرحباً، بخصوص إعلانك'
-            const encodedMsg = encodeURIComponent(messageText)
-            try {
-              await Linking.openURL(`whatsapp://send?phone=${cleanPhone}&text=${encodedMsg}`)
-            } catch {
-              setError('تعذر فتح تطبيق واتساب')
-              toastService.show({ kind: 'error', title: 'تعذر فتح واتساب' })
-            }
-          } else {
-            // Fall back to chat when WhatsApp is disabled / absent
-            await startChatInternal()
-          }
-        } catch (err: unknown) {
-          const message = contactErrorMessage(err, 'تعذر جلب بيانات التواصل')
-          setError(message)
-          if (toastErrors || isUserBlockedError(err)) {
-            toastService.show({ kind: 'error', title: message })
-          }
-        } finally {
-          setBusyAction(null)
-        }
-      })()
-    })
-  }, [busyAction, contactInfo, entityType, id, redirectPath, listingTitle, requireAuth, startChatInternal, toastErrors])
+    const text = encodeURIComponent(listingTitle ? `مرحباً، بخصوص إعلانك: ${listingTitle}` : 'مرحباً، بخصوص إعلانك')
+    run('whatsapp', () =>
+      openOutsideApp({
+        urlFor: (info) => (info?.whatsappNumber ? `whatsapp://send?phone=${digitsOf(info.whatsappNumber)}&text=${text}` : null),
+        readFailed: 'تعذر جلب بيانات التواصل',
+        openFailed: 'تعذر فتح تطبيق واتساب',
+        openFailedToast: 'تعذر فتح واتساب',
+      })
+    )
+  }, [run, openOutsideApp, listingTitle])
 
-  return {
-    busy,
-    busyAction,
-    error,
-    phone: contactInfo?.phone ?? null,
-    whatsappNumber: contactInfo?.whatsappNumber ?? null,
-    contactInfo,
-    call,
-    whatsApp,
-    chat,
-    getContact,
-  }
+  return { busy: busyAction !== null, busyAction, error, call, whatsApp, chat }
 }

@@ -17,7 +17,7 @@ export interface UseRequireAuthReturn {
  * this parameter, which is separate auth flow work; this hook routes guests there correctly.
  */
 export function useRequireAuth(): UseRequireAuthReturn {
-  const { isLoggedIn } = useAuthStore()
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
 
   const navRouter = useRouter()
 

@@ -1,0 +1,27 @@
+import { useCallback } from 'react'
+import { router } from 'expo-router'
+import type { HomeBanner } from '../../../constants/homeBanners'
+import { useRequireAuth } from '../../../hooks/listing-detail/useRequireAuth'
+import type { HomeArea } from '../location/homeLocationLabel'
+
+/** What the services page filters by, when the home's place is known. */
+function areaParams({ governorateId, governorateName, wilayaId }: HomeArea) {
+  return {
+    governorateId: String(governorateId),
+    ...(governorateName ? { governorate: governorateName } : null),
+    ...(wilayaId ? { wilayaId: String(wilayaId) } : null),
+  }
+}
+
+/** Opens a banner's page: near the home's place, or after a guest has signed in, as the banner says. */
+export function useOpenBanner(area: HomeArea | null) {
+  const { requireAuth } = useRequireAuth()
+  return useCallback(
+    ({ route, needsAccount, nearby }: HomeBanner) => {
+      if (needsAccount) requireAuth(route, () => router.push(route))
+      else if (nearby && area) router.push({ pathname: route, params: areaParams(area) })
+      else router.push(route)
+    },
+    [area, requireAuth],
+  )
+}

@@ -1,10 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import type {
-  OwnerAction,
-  OwnerActionId,
-  OwnerBusyAction,
-} from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.types'
 import type { ListingStatus } from '../../utils/listing-detail/ownerActionMatrix'
 import { useAuthStore } from '../../store/authStore'
 import { promptProfilePhoneRequired } from '../../utils/profilePhoneGuard'

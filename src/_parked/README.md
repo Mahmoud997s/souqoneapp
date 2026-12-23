@@ -15,6 +15,7 @@ The Jobs and Transport modules are temporarily parked to streamline the primary 
    - `src/_parked/components/transport/`: 20 UI components, wizards, landing sections
    - `src/_parked/components/cards/`: `JobCard.tsx`, `DriverCard.tsx`, `ProposalCard.tsx`, `job/*`
    - `src/_parked/components/filters/`: `DriversFilterBottomSheet.tsx`, `JobsFilterBottomSheet.tsx`
+   - `src/_parked/components/ui/`: `AnimatedHeroHeader.tsx`, `HorizontalScrollCard.tsx`, `SeeAllHorizontalCard.tsx` (no page of the app draws them any more)
 3. **State Management**:
    - `src/_parked/store/`: `jobProfileStore.ts`, `jobPostStore.ts`, `carrierWizardStore.ts` (+ spec), `transportWizardStore.ts` (+ spec)
 4. **Constants & Types**:
@@ -41,11 +42,10 @@ When re-activating the Jobs and/or Transport modules:
    - In `jest.config.js`: remove `'<rootDir>/src/_parked/'` from `testPathIgnorePatterns`.
    - In `tsconfig.json`: remove `"src/_parked/**"` from `exclude`.
 3. **Restore Surgical Edits**:
-   - In `src/hooks/useDepartmentBottomBar.ts`: restore `useTransportBottomBar` and `useJobsBottomBar`.
    - In `src/utils/mappers.ts`: restore `mapJobToCard`, `mapTransportToCard`, and the label dictionaries (`JOB_TYPE_LABELS`, `SERVICE_TYPE_LABELS`, `REQUEST_STATUS_LABELS`, `SALARY_PERIOD_LABELS`, `LICENSE_TYPE_LABELS`).
    - In `src/utils/normalizeAndMerge.ts`: restore `mapJobToCard` import and the `// 4. Jobs` loop.
    - In `src/components/profile/ProfilePhoneGuardView.tsx`: restore `'jobs'` variant to `ProfilePhoneGuardHeaderVariant` and `AppHeader`.
-   - In test files (`uploads.spec.ts`, `editFormsWhatsappPreservation.spec.tsx`, `useDepartmentBottomBar.parts.spec.tsx`, `mappers.location.spec.ts`, `favoritesScreenBranch.spec.tsx`): restore test blocks.
+   - In test files (`uploads.spec.ts`, `editFormsWhatsappPreservation.spec.tsx`, `mappers.location.spec.ts`, `favoritesScreenBranch.spec.tsx`): restore test blocks.
    - In `app.json`: revert location permission message if needed.
 4. **Verification**:
    - Run `npx tsc --noEmit` and `npx jest --ci` to confirm all types and tests pass.

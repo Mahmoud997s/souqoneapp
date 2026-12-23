@@ -1,176 +1,147 @@
-import { useCallback, useState } from 'react'
-import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { equipmentApi } from '../api/equipment'
+import { useCallback } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useListingNavigation } from '../navigation/useListingNavigation'
+import { useAuthStore } from '../store/authStore'
 import { toastService } from '../store/toastStore'
+import type { MyListingItem } from '../types/my-listings.types'
+import type { OwnerAction } from '../types/ownerActions.types'
+import { assertOwnerHasPhoneForEdit } from '../utils/assertOwnerHasPhoneForEdit'
+import { translateOperatorOwnerError } from '../utils/listing-detail/operatorOwnerErrors'
+import { resolveOwnerActionSuccessToastTitle } from '../utils/listing-detail/ownerActionToast'
+import { confirmOwnerAction } from '../utils/listing-status/confirmOwnerAction'
+import { operatorActionDoneTitle, sendOperatorOwnerCommand } from '../utils/listing-status/operatorOwnerCommands'
+import { ownerCardState } from '../utils/listing-status/ownerCardState'
+import {
+  deleteOwnedListing,
+  isOwnerStatusSection,
+  sendOwnerStatusCommand,
+  type OwnerStatusSection,
+} from '../utils/listing-status/ownerStatusCommands'
+import { OWNER_STATUS_FALLBACK_MESSAGE, showOwnerStatusError } from '../utils/listing-status/ownerStatusErrors'
+import { promptProfilePhoneRequired } from '../utils/profilePhoneGuard'
+import { removeCachedRow } from '../utils/removeCachedRow'
 import { showErrorDialog } from '../utils/showErrorDialog'
-import { invalidateOperatorListingQueries } from '../utils/listing-detail/operatorQueryKeys'
-import { deleteOwnedListing, isOwnerStatusSection } from '../utils/listing-status/ownerStatusCommands'
-import { OPERATOR_DELETION_REQUEST_CONFIRM } from '../constants/operators'
-import { MyListingEntityType, MyListingItem } from '../types/my-listings.types'
-import type { OwnerCardBusyAction } from '../components/profile/my-listings/OwnerCardActions'
+import { useBusyListings } from './useBusyListings'
 
-export const MY_LISTING_ENTITY_QUERY_KEYS: Record<MyListingEntityType, string[]> = {
-  car: ['my-cars'],
-  bus: ['my-buses'],
-  equipment: ['my-equipment'],
-  operator: ['my-operators'],
-  part: ['my-parts'],
-  service: ['my-services'],
-  job: ['my-jobs'],
+/** Where each section keeps the owner's own listings. */
+const MY_LIST_KEY: Record<OwnerStatusSection, string> = {
+  car: 'my-cars',
+  bus: 'my-buses',
+  equipment: 'my-equipment',
+  part: 'my-parts',
+  service: 'my-services',
 }
 
-export function getMyListingItemKey(item: Pick<MyListingItem, 'entityType' | 'id'>): string {
-  return `${item.entityType}:${item.id}`
-}
-
-function removeIdFromCacheData(oldData: unknown, id: string): unknown {
-  if (!oldData) return oldData
-  if (Array.isArray(oldData)) {
-    return oldData.filter((entry: any) => entry?.id !== id)
-  }
-  if (typeof oldData === 'object') {
-    const record = oldData as Record<string, unknown>
-    if (Array.isArray(record.pages)) {
-      const infinite = oldData as InfiniteData<any>
-      return {
-        ...infinite,
-        pages: infinite.pages.map((page) => removeIdFromCacheData(page, id)),
-      }
-    }
-    if (Array.isArray(record.items)) {
-      return { ...record, items: record.items.filter((entry: any) => entry?.id !== id) }
-    }
-    if (Array.isArray(record.data)) {
-      return { ...record, data: record.data.filter((entry: any) => entry?.id !== id) }
-    }
-  }
-  return oldData
-}
-
-export function useMyListingOwnerActions() {
+/** What the owner does from a card in my listings: edit, and what "⋯" offers. `refresh` reloads the lists. */
+export function useMyListingOwnerActions(refresh: () => Promise<void>) {
   const queryClient = useQueryClient()
-  const [busyByKey, setBusyByKey] = useState<Record<string, OwnerCardBusyAction>>({})
+  const { editListing } = useListingNavigation()
+  const { isBusy, runBusy } = useBusyListings()
 
-  const setBusy = useCallback((item: MyListingItem, action: OwnerCardBusyAction) => {
-    const key = getMyListingItemKey(item)
-    setBusyByKey((prev) => {
-      if (action === null) {
-        if (!(key in prev)) return prev
-        const next = { ...prev }
-        delete next[key]
-        return next
-      }
-      return { ...prev, [key]: action }
-    })
-  }, [])
-
-  const getBusyAction = useCallback(
-    (item: MyListingItem): OwnerCardBusyAction => busyByKey[getMyListingItemKey(item)] ?? null,
-    [busyByKey]
+  const deleteListing = useCallback(
+    (item: MyListingItem, section: OwnerStatusSection) =>
+      runBusy(item, async () => {
+        const queryKey = [MY_LIST_KEY[section]]
+        const before = queryClient.getQueriesData({ queryKey })
+        queryClient.setQueriesData({ queryKey }, (cached: unknown) => removeCachedRow(cached, item.id))
+        try {
+          await deleteOwnedListing(queryClient, section, item.id)
+          toastService.show({ kind: 'success', title: resolveOwnerActionSuccessToastTitle('delete') })
+        } catch (err: unknown) {
+          for (const [key, cached] of before) queryClient.setQueryData(key, cached)
+          showErrorDialog(err, 'حدث خطأ أثناء الحذف')
+        }
+      }),
+    [queryClient, runBusy],
   )
 
-  // Operators are not deleted by the owner: the owner asks the admins, and the card stays with
-  // its pending request until they decide or the owner takes it back.
-  const requestOperatorDeletion = useCallback(
-    (item: MyListingItem) => {
-      toastService.confirm({
-        ...OPERATOR_DELETION_REQUEST_CONFIRM,
-        intent: 'danger',
-        cancelLabel: 'إلغاء',
-        onConfirm: async () => {
-          setBusy(item, 'delete')
-          try {
-            await equipmentApi.deleteOperator(item.id)
-            await invalidateOperatorListingQueries(queryClient, item.id)
-            toastService.show({ kind: 'success', title: 'تم إرسال طلب الحذف' })
-          } catch (err: unknown) {
-            showErrorDialog(err, 'حدث خطأ أثناء إرسال طلب الحذف')
-          } finally {
-            setBusy(item, null)
-          }
-        },
-      })
-    },
-    [queryClient, setBusy]
+  const changeStatus = useCallback(
+    (item: MyListingItem, section: OwnerStatusSection, version: number, action: OwnerAction) =>
+      runBusy(item, async () => {
+        try {
+          await sendOwnerStatusCommand(queryClient, { section, id: item.id, version, actionId: action.id })
+          await refresh()
+          toastService.show({ kind: 'success', title: resolveOwnerActionSuccessToastTitle(action.id) })
+        } catch (err: unknown) {
+          showOwnerStatusError(err, {
+            onAddImages: () => void editListing(section, item.id, undefined, 'images'),
+            onStaleVersion: () => void refresh(),
+          })
+        }
+      }),
+    [queryClient, runBusy, refresh, editListing],
   )
 
-  const handleDelete = useCallback(
-    (item: MyListingItem) => {
-      if (item.pendingDeletionRequest?.status === 'PENDING') {
-        toastService.show({ kind: 'warning', title: 'يوجد طلب حذف قيد المراجعة بالفعل' })
+  const runOnOperator = useCallback(
+    (item: MyListingItem, action: OwnerAction) =>
+      runBusy(item, async () => {
+        try {
+          await sendOperatorOwnerCommand(queryClient, {
+            id: item.id,
+            actionId: action.id,
+            isAvailableForWork: item.mapped?.isAvailableForWork,
+            deletionRequestId: item.pendingDeletionRequest?.id,
+          })
+          const title = operatorActionDoneTitle(action.id)
+          if (title) toastService.show({ kind: 'success', title })
+        } catch (err: unknown) {
+          toastService.show({ kind: 'error', title: translateOperatorOwnerError(err) })
+        }
+      }),
+    [queryClient, runBusy],
+  )
+
+  const choose = useCallback(
+    (item: MyListingItem, action: OwnerAction) => {
+      const { entityType: section, version } = item
+      if (!isOwnerStatusSection(section)) {
+        confirmOwnerAction(action, () => runOnOperator(item, action))
         return
       }
-      if (item.entityType === 'operator') {
-        requestOperatorDeletion(item)
+      if (action.id === 'delete') {
+        confirmOwnerAction(action, () => deleteListing(item, section))
         return
       }
-      const section = item.entityType
-      if (!isOwnerStatusSection(section)) return
-
-      toastService.confirm({
-        title: 'حذف الإعلان',
-        message: 'هل أنت متأكد من رغبتك في حذف هذا الإعلان نهائياً؟',
-        intent: 'danger',
-        confirmLabel: 'حذف',
-        cancelLabel: 'إلغاء',
-        onConfirm: async () => {
-          const queryKey = MY_LISTING_ENTITY_QUERY_KEYS[section]
-          setBusy(item, 'delete')
-          const previousSnapshots = queryClient.getQueriesData({ queryKey })
-
-          queryClient.setQueriesData({ queryKey }, (oldData) =>
-            removeIdFromCacheData(oldData, item.id)
-          )
-
-          try {
-            await deleteOwnedListing(queryClient, section, item.id)
-            toastService.show({ kind: 'success', title: 'تم حذف الإعلان' })
-          } catch (err: unknown) {
-            for (const [key, data] of previousSnapshots) {
-              queryClient.setQueryData(key, data)
-            }
-            showErrorDialog(err, 'حدث خطأ أثناء الحذف')
-          } finally {
-            setBusy(item, null)
-          }
-        },
-      })
+      if ((action.id === 'restore' || action.id === 'submit') && !useAuthStore.getState().user?.phone) {
+        promptProfilePhoneRequired()
+        return
+      }
+      // A row without its version is reloaded, never sent with a guessed one the server would refuse.
+      if (version === undefined) {
+        toastService.show({ kind: 'error', title: OWNER_STATUS_FALLBACK_MESSAGE })
+        void refresh()
+        return
+      }
+      confirmOwnerAction(action, () => changeStatus(item, section, version, action))
     },
-    [queryClient, setBusy, requestOperatorDeletion]
+    [runOnOperator, deleteListing, changeStatus, refresh],
   )
 
-  const handleCancelDeletionRequest = useCallback(
+  const openMenu = useCallback(
     (item: MyListingItem) => {
-      if (!item.pendingDeletionRequest) return
-
-      toastService.confirm({
-        title: 'إلغاء طلب الحذف',
-        message: 'هل أنت متأكد من رغبتك في إلغاء طلب حذف البروفايل؟',
-        intent: 'primary',
-        confirmLabel: 'تأكيد الإلغاء',
-        cancelLabel: 'تراجع',
-        onConfirm: async () => {
-          setBusy(item, 'cancelDeletion')
-          try {
-            await equipmentApi.cancelOperatorDeletionRequest(item.pendingDeletionRequest!.id)
-            await queryClient.invalidateQueries({
-              queryKey: MY_LISTING_ENTITY_QUERY_KEYS['operator'],
-            })
-            toastService.show({ kind: 'success', title: 'تم إلغاء طلب حذف الحساب' })
-          } catch (err: unknown) {
-            showErrorDialog(err, 'حدث خطأ أثناء إلغاء الطلب')
-          } finally {
-            setBusy(item, null)
-          }
-        },
+      const { status, menu } = ownerCardState(item, Boolean(useAuthStore.getState().user?.deletionScheduledAt))
+      toastService.showActionSheet({
+        title: item.mapped?.title || item.title,
+        subtitle: `الحالة: ${status.label}`,
+        options: menu.map((action) => ({
+          text: action.label,
+          icon: action.icon,
+          style: action.tone === 'danger' ? 'destructive' : 'default',
+          onPress: () => choose(item, action),
+        })),
       })
     },
-    [queryClient, setBusy]
+    [choose],
   )
 
-  return {
-    getBusyAction,
-    handleDelete,
-    handleCancelDeletionRequest,
-  }
+  const edit = useCallback(
+    (item: MyListingItem) => {
+      // As on the operator's own page.
+      if (item.entityType === 'operator' && !assertOwnerHasPhoneForEdit()) return
+      void editListing(item.entityType, item.id)
+    },
+    [editListing],
+  )
+
+  return { edit, openMenu, isBusy }
 }

@@ -17,7 +17,6 @@ jest.mock('expo-router', () => ({
 }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 jest.mock('../components/ui/AppHeader', () => ({ AppHeader: () => null }))
-jest.mock('../components/cars/CarCard', () => ({ CarCard: () => null }))
 jest.mock('../api/chat', () => ({ chatApi: { createRoom: jest.fn() } }))
 jest.mock('../utils/publicProfileChatTarget', () => ({ findNewestPublicProfileChatTarget: jest.fn() }))
 jest.mock('../components/ui/SkeletonCard', () => ({ SkeletonCard: () => null }))

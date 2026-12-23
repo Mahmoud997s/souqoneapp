@@ -42,7 +42,7 @@ export const OPERATOR_ROLES: OperatorRoleOption[] = [
 
 export const OPERATOR_ROLE_TABS = [
   { id: 'all', label: 'الكل' },
-  { id: 'OPERATOR', label: 'مشغلو معدات' },
+  { id: 'OPERATOR', label: 'مشغلون' },
   { id: 'DRIVER', label: 'سائقون' },
   { id: 'TECHNICIAN', label: 'فنيون' },
   { id: 'MAINTENANCE', label: 'صيانة' },

@@ -4,7 +4,6 @@ import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 import { validateStep3 as validateBusStep3, validateStep2 as validateBusStep2 } from '../hooks/useBusValidation'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { formatListingPrice } from '../utils/listingPrice'
-import { formatSimilarListingPrice } from '../utils/listing-detail/formatSimilarListingPrice'
 import { homeFeedSnapshotKey, readHomeFeedSnapshot } from '../features/home/utils/homeFeedSnapshot'
 import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
 import { defaultPartFormData } from '../store/partWizardStore'
@@ -105,22 +104,21 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
     expect(newPass.isValid).toBe(true)
   })
 
-  it('G7 & G12: formatListingPrice & formatSimilarListingPrice never format 0 / يوم', () => {
+  it('G7 & G12: formatListingPrice never formats 0 / يوم', () => {
     expect(formatListingPrice({ dealType: 'RENTAL', dailyPrice: 0, monthlyPrice: 0, price: 0 }).amount).toBe(0)
-    expect(formatSimilarListingPrice({ dealType: 'RENTAL', dailyPrice: 0, monthlyPrice: 0, price: 0 })).toBe('')
-    expect(formatSimilarListingPrice({ dealType: 'RENTAL', dailyPrice: 80, currency: 'OMR' })).toBe('80 ر.ع / يوم')
+    expect(formatListingPrice({ dealType: 'RENTAL', dailyPrice: 80, currency: 'OMR' }).priceText).toBe('80 ر.ع / يوم')
     expect(formatListingPrice({ isOperator: true, dailyRate: 50, currency: 'OMR' }).priceText).toBe('50 ر.ع / يوم')
     expect(
       formatListingPrice({ dealType: 'WANTED', budgetMin: 1000, budgetMax: 2500, currency: 'OMR' }).priceText,
     ).toBe('1,000 - 2,500 ر.ع')
   })
 
-  it('G9: homeFeedSnapshot uses v2 key and cleans up v1 keys on first read', async () => {
-    expect(homeFeedSnapshotKey('guest', 'cars')).toBe('home-feed:snapshot:v2:guest:cars')
-    await AsyncStorage.setItem('home-feed:snapshot:v1:guest:cars', '{"stale":true}')
+  it('G9: homeFeedSnapshot uses the v3 key and cleans up what earlier versions kept on first read', async () => {
+    expect(homeFeedSnapshotKey('guest', 'cars')).toBe('home-feed:snapshot:v3:guest:cars')
+    const old = ['home-feed:snapshot:v1:guest:cars', 'home-feed:snapshot:v2:u:1:all', 'home-feed:last-config:v1:guest']
+    for (const key of [...old, 'another-key']) await AsyncStorage.setItem(key, '{"stale":true}')
     await readHomeFeedSnapshot('guest', 'cars')
-    const keys = await AsyncStorage.getAllKeys()
-    expect(keys.some((k) => k.startsWith('home-feed:snapshot:v1:'))).toBe(false)
+    expect(await AsyncStorage.getAllKeys()).toEqual(['another-key'])
   })
 
   it('G10: mapPartDetailViewModel reads real dealType and omits missing condition', () => {

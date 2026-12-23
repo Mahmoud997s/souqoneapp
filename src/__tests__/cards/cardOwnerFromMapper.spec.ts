@@ -1,5 +1,4 @@
 import { isOwnListing } from '../../utils/isOwnListing'
-import { favoriteTypeForCard } from '../../features/favorites/favoriteEntityTypes'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -65,16 +64,6 @@ describe('the owner check on a card needs only the mapped item', () => {
     expect(mismatches).toEqual([])
   })
 
-  it.each(Object.keys(MAPPERS) as (keyof typeof MAPPERS)[])('%s: favorite type is the same without the server row', (section) => {
-    const mismatches: string[] = []
-    for (const row of rows()) {
-      const mapped = MAPPERS[section](row)
-      const before = favoriteTypeForCard(mapped)
-      const after = favoriteTypeForCard(withoutRaw(mapped))
-      if (before !== after) mismatches.push(`${JSON.stringify(row)} -> ${before} vs ${after}`)
-    }
-    expect(mismatches).toEqual([])
-  })
 })
 
 describe('the mappers copy the owner', () => {

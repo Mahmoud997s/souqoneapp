@@ -9,10 +9,12 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { TopBarTokens } from '../../src/constants/topBarTokens'
+import { whiteBarSpace } from '../../src/constants/whiteBar'
 import { useBrandBarHeight } from '../../src/components/navigation/BrandBar'
 import { useChatRooms, useArchiveRoom, useMarkRoomRead } from '../../src/hooks/useChat'
 import { useAuthStore } from '../../src/store/authStore'
@@ -31,6 +33,7 @@ import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import { getMessagePreviewText } from '../../src/utils/chatReplyText'
 
 export default function ChatListScreen() {
+  const insets = useSafeAreaInsets()
   const barHeight = useBrandBarHeight()
   /** The header measures itself; until then, the brand bar plus the tabs row and its edge. */
   const [headerHeight, setHeaderHeight] = useState(
@@ -408,7 +411,7 @@ export default function ChatListScreen() {
         ListEmptyComponent={renderEmptyComponent}
         contentContainerStyle={[
           styles.contentContainer,
-          { paddingTop: headerHeight + 6 },
+          { paddingTop: headerHeight + 6, paddingBottom: whiteBarSpace(insets.bottom) },
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -433,7 +436,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
   },
   contentContainer: {
-    paddingBottom: 110,
     flexGrow: 1,
   },
   errorStateWrapper: {

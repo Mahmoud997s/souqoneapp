@@ -1,6 +1,7 @@
-import type { OwnerAction } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerAction } from '../../types/ownerActions.types'
 import { toastService } from '../../store/toastStore'
 import { resolveOwnerActionSuccessToastTitle } from '../listing-detail/ownerActionToast'
+import { confirmOwnerAction } from './confirmOwnerAction'
 import { showOwnerStatusError } from './ownerStatusErrors'
 
 export interface OwnerActionRun {
@@ -41,16 +42,5 @@ export function confirmAndRunOwnerAction({
     }
   }
 
-  if (!action.requiresConfirm) {
-    void execute()
-    return
-  }
-  toastService.confirm({
-    title: action.confirmTitle ?? 'تأكيد الإجراء',
-    message: action.confirmMessage ?? 'هل أنت متأكد من تنفيذ هذا الإجراء؟',
-    intent: action.tone === 'danger' ? 'danger' : 'primary',
-    confirmLabel: action.confirmLabel ?? 'تأكيد',
-    cancelLabel: 'إلغاء',
-    onConfirm: execute,
-  })
+  confirmOwnerAction(action, execute)
 }

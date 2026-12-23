@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React from 'react'
 import {
   View,
   Text,
@@ -15,38 +15,9 @@ import { Shadows } from '../../constants/shadows'
 import { lineHeightFor } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
+import type { OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.types'
 import { GlassSurface } from '../navigation/GlassSurface'
 import type { GlassSupport } from '../navigation/glassCapability'
-
-export const OWNER_MANAGE_BAR_HEIGHT = 60.4
-
-const STATUS_OPTION_CONFIRM_DELAY_MS = 400
-
-// Canonical owner action IDs across Cars, Buses, Equipment, and Operators
-export type OwnerActionId =
-  | 'edit'
-  | 'delete'
-  | 'markSold'
-  | 'markRented'
-  | 'archive'
-  | 'pause'       // RENTAL "إيقاف مؤقت"
-  | 'stopSearch'  // WANTED "إيقاف البحث"
-  | 'restore'
-  | 'submit'
-  | 'toggleAvailability' // operators: the owner's "available for work" switch
-
-export interface OwnerAction {
-  id: OwnerActionId
-  label: string
-  tone: 'primary' | 'danger' | 'neutral'
-  icon: string
-  requiresConfirm: boolean
-  confirmTitle?: string
-  confirmMessage?: string
-  confirmLabel?: string
-}
-
-export type OwnerBusyAction = OwnerActionId | 'manageStatus' | null
 
 export interface OwnerManageBarProps {
   variant?: 'inline' | 'sticky'
@@ -78,19 +49,6 @@ export function OwnerManageBar({
   support,
 }: OwnerManageBarProps) {
   const insets = useSafeAreaInsets()
-  const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const isMountedRef = useRef(false)
-
-  useEffect(() => {
-    isMountedRef.current = true
-    return () => {
-      isMountedRef.current = false
-      if (statusTimeoutRef.current) {
-        clearTimeout(statusTimeoutRef.current)
-        statusTimeoutRef.current = null
-      }
-    }
-  }, [])
 
   const getButtonStyles = (tone: 'primary' | 'danger' | 'neutral') => {
     switch (tone) {
@@ -137,17 +95,7 @@ export function OwnerManageBar({
       options: statusActions.map((a) => ({
         text: a.label,
         icon: a.icon,
-        onPress: () => {
-          if (!isMountedRef.current) return
-          if (statusTimeoutRef.current) {
-            clearTimeout(statusTimeoutRef.current)
-          }
-          statusTimeoutRef.current = setTimeout(() => {
-            statusTimeoutRef.current = null
-            if (!isMountedRef.current) return
-            onAction(a.id)
-          }, STATUS_OPTION_CONFIRM_DELAY_MS)
-        },
+        onPress: () => onAction(a.id),
       })),
     })
   }

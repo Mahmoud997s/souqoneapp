@@ -22,7 +22,7 @@ import {
   buildRegisterRoute,
   buildVerifyEmailRoute,
   toExpoHref,
-} from '../../src/components/auth/authRedirect'
+} from '../../src/navigation/authRedirect'
 import { useAuthFieldErrors } from '../../src/components/auth/useAuthFieldErrors'
 import { useDeferredPostAuthRedirect } from '../../src/components/auth/useDeferredPostAuthRedirect'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'

@@ -1,4 +1,4 @@
-import type { ContactEntityType } from '../hooks/listing-detail/useListingContact'
+import type { ContactEntityType } from './contact.types'
 
 export interface UnifiedCardItem {
   id: string
@@ -64,6 +64,8 @@ export interface UnifiedCardItem {
   mileage?: number
   /** Gearbox code (AUTOMATIC, MANUAL, ...). */
   transmission?: string
+  /** Cars: fuel code (PETROL, DIESEL, ...). */
+  fuelType?: string
   /** Buses: number of seats. */
   capacity?: number
   /** Buses: bus type code (COACH, MINIBUS, ...). */

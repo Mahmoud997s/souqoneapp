@@ -2,7 +2,7 @@ import React from 'react'
 import fs from 'fs'
 import path from 'path'
 import { StyleSheet } from 'react-native'
-import { render, waitFor } from '@testing-library/react-native'
+import { fireEvent, render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import NotificationsScreen, {
   resolveNotificationVisualConfig,
@@ -10,11 +10,13 @@ import NotificationsScreen, {
 import { notificationsApi } from '../../api/notifications'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
+import { axiosOk } from '../helpers/typedFixtures'
 
 jest.setTimeout(30000)
 
+const mockPush = jest.fn()
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: jest.fn() }),
   useFocusEffect: (cb: () => void) => {
     const ReactModule = require('react')
     ReactModule.useEffect(() => {
@@ -154,6 +156,13 @@ describe('D-343 Notifications Premium Redesign', () => {
 
     expect(notifSrc.match(/#[0-9a-fA-F]{3,8}|rgba?\(/g)).toBeNull()
     expect(datesSrc.match(/#[0-9a-fA-F]{3,8}|rgba?\(/g)).toBeNull()
+  })
+
+  it('with no notifications offers the listings, on the search page', async () => {
+    jest.mocked(notificationsApi.getAll).mockResolvedValueOnce(axiosOk([]))
+    const screen = await render(<NotificationsScreen />, { wrapper: createWrapper() })
+    await fireEvent.press(await screen.findByText('تصفح الإعلانات المتاحة'))
+    expect(mockPush).toHaveBeenCalledWith('/(tabs)/search')
   })
 
   it('renders a single unread indicator (dot, no unreadBar, calm uniform border) and centered sticky date pill', async () => {

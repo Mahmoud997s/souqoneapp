@@ -16,7 +16,6 @@ export const operatorQueryKeys = {
   operatorItem: (id: string) => ['operator-item', id] as const,
   myOperators: () => ['my-operators'] as const,
   myListings: () => ['my-listings'] as const,
-  listings: (params?: unknown) => ['listings', params] as const,
 }
 
 export interface InvalidateOperatorListingOptions {
@@ -30,7 +29,6 @@ export interface InvalidateOperatorListingOptions {
  * 3. Current user's operator listings (['my-operators']).
  * 4. Current user's combined listings (['my-listings']).
  * 5. Reviews query for the operator ID (['reviews', id]).
- * 6. General home listings (['listings']).
  */
 export async function invalidateOperatorListingQueries(
   queryClient: QueryClient,
@@ -55,7 +53,6 @@ export async function invalidateOperatorListingQueries(
     queryClient.invalidateQueries({ queryKey: ['operators-infinite'] }),
     queryClient.invalidateQueries({ queryKey: operatorQueryKeys.myOperators() }),
     queryClient.invalidateQueries({ queryKey: operatorQueryKeys.myListings() }),
-    queryClient.invalidateQueries({ queryKey: ['listings'] }),
     invalidateSearchCaches(queryClient),
   ])
 }

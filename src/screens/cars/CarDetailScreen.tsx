@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Linking,
   RefreshControl,
 } from 'react-native'
@@ -21,17 +20,14 @@ import { useBrandBarHeight } from '../../components/navigation/BrandBar'
 import { useRouter } from 'expo-router'
 import { startEdit } from '../../navigation/listingRoutes'
 import { Image } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { DetailLayoutTokens } from '../../constants/topBarTokens'
-import { RTLText } from '../../constants/rtl'
 import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
-import { useCarWizardStore } from '../../store/carWizardStore'
 import { toastService } from '../../store/toastStore'
 
 // Hooks & Utilities
@@ -43,12 +39,6 @@ import { useShareListing } from '../../hooks/listing-detail/useShareListing'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { useOwnerActions } from '../../hooks/listing-detail/useOwnerActions'
 import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
-import {
-  useSimilarListings,
-  type SimilarCarItem,
-} from '../../hooks/listing-detail/useSimilarListings'
-import { carListingToFormData } from '../../utils/listing-detail/carListingToFormData'
-import { formatSimilarListingPrice } from '../../utils/listing-detail/formatSimilarListingPrice'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import {
   BUYER_SAFETY_TIPS_TITLE,
@@ -69,13 +59,11 @@ import {
   ContactActions,
   type ContactAvailability,
 } from '../../components/listing-detail/ContactActions'
-import {
-  OwnerManageBar,
-  type OwnerActionId,
-} from '../../components/listing-detail/OwnerManageBar'
+import { OwnerManageBar } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerActionId } from '../../types/ownerActions.types'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SpecsSections } from '../../components/listing-detail/SpecsSections'
-import { SimilarListingsGrid } from '../../components/listing-detail/SimilarListingsGrid'
+import { SimilarListings } from '../../components/listing-detail/SimilarListings'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
 import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
@@ -113,13 +101,11 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
   const shareListing = useShareListing(vm, { shareTitle: vm?.title ?? 'إعلان سيارة' })
   const contact = useListingContact('LISTING', id, `/cars/${id}`, vm?.title)
   const ownerActions = useOwnerActions(vm)
-  const similarListings = useSimilarListings(id)
 
   // 4. UI Local State
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
   const [isViewerOpen, setIsViewerOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
-  const [similarPage, setSimilarPage] = useState<number>(1)
   const [isMapMounted, setIsMapMounted] = useState<boolean>(false)
 
   useEffect(() => {
@@ -298,7 +284,6 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
           <ModerationHiddenBanner
             hiddenByModeration={moderationInfo.hiddenByModeration}
             moderationReason={moderationInfo.moderationReason}
-            variant="banner"
           />
         ) : null}
 
@@ -375,51 +360,8 @@ export function CarDetailScreen({ id }: CarDetailScreenProps) {
           </Animated.View>
         ) : null}
 
-        {/* 8. Similar Listings Grid (paginated vertical grid, RTL-safe) */}
-        <Animated.View entering={getEnteringAnimation(7)}>
-          <SimilarListingsGrid<SimilarCarItem>
-            items={similarListings.items}
-            isLoading={similarListings.isLoading}
-            isError={similarListings.isError}
-            onRetry={similarListings.refetch}
-            page={similarPage}
-            pageCount={1}
-            onPageChange={setSimilarPage}
-            renderItem={(car) => (
-              <TouchableOpacity
-                key={car.id}
-                style={s.similarCard}
-                onPress={() => router.push({ pathname: '/cars/[id]', params: { id: car.id } })}
-                activeOpacity={0.8}
-              >
-                <View style={s.similarCardImagePlaceholder}>
-                  {car.images?.[0]?.url ? (
-                    <Image
-                      source={{ uri: car.images[0].url }}
-                      style={StyleSheet.absoluteFill}
-                      contentFit="cover"
-                    />
-                  ) : (
-                    <Ionicons
-                      name="car-sport"
-                      size={28}
-                      color={Colors.primaryLight}
-                    />
-                  )}
-                </View>
-                <Text style={s.similarCardTitle} numberOfLines={2}>
-                  {car.title}
-                </Text>
-                <Text style={s.similarCardPrice}>
-                  {formatSimilarListingPrice(car)}
-                </Text>
-                <Text style={s.similarCardMeta}>
-                  {car.governorate ?? car.city ?? ''}
-                </Text>
-              </TouchableOpacity>
-            )}
-          />
-        </Animated.View>
+        {/* 8. Similar listings */}
+        <SimilarListings section="car" id={id} entering={getEnteringAnimation(7)} />
 
         {/* 9. Safety Tips */}
         <Animated.View entering={getEnteringAnimation(8)}>
@@ -510,49 +452,6 @@ const s = StyleSheet.create({
   },
   scrollContent: {
     gap: Spacing.space2,
-  },
-  similarCard: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.space3,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
-  },
-  similarCardImagePlaceholder: {
-    height: 88,
-    backgroundColor: Colors.inputBg,
-    borderRadius: Radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.space2,
-    overflow: 'hidden',
-  },
-  similarCardTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
-    color: Colors.text,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-    marginBottom: Spacing.space1,
-  },
-  similarCardPrice: {
-    ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
-    color: Colors.primary,
-    textAlign: 'left',
-  },
-  similarCardMeta: {
-    ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
-    color: Colors.textMuted,
-    textAlign: 'left',
-    marginTop: 2,
   },
   noMatchContainer: {
     marginHorizontal: Spacing.space4,

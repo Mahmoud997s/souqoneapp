@@ -18,7 +18,7 @@ export function JobCardFooter({
     <>
       <View style={s.divider} />
       <View style={s.footerRow}>
-        {/* Salary Pill (Exact same scale, style, and pill structure as CarCard) */}
+        {/* Salary Pill */}
         <View style={[s.detailPill, s.pillNeutral, { flex: 1 }]}>
           <Ionicons name="wallet-outline" size={13} color="#64748b" />
           <Text style={s.budgetValText} numberOfLines={1}>
@@ -26,7 +26,7 @@ export function JobCardFooter({
           </Text>
         </View>
 
-        {/* Applications Pill (Secondary pill identical to CarCard) */}
+        {/* Applications Pill */}
         <View style={[s.detailPill, hasApplications ? s.pillOrange : s.pillNeutral]}>
           <Ionicons
             name={hasApplications ? 'people' : 'people-outline'}

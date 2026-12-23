@@ -3,7 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MyListingsAllView } from '../../components/profile/my-listings/MyListingsAllView'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../../components/profile/my-listings/sections.config'
+import { cardHandlers } from '../helpers/myListings'
+import { MY_LISTINGS_SECTIONS_CONFIG } from '../../constants/myListingsSections'
 import { MyListingItem } from '../../types/my-listings.types'
 import axios from 'axios'
 
@@ -58,6 +59,9 @@ const mockGroupedSectionsEmpty = MY_LISTINGS_SECTIONS_CONFIG.map((cfg) => ({
   items: [],
 }))
 
+/** A card reads itself out as one label, so its words are hidden from screen readers. */
+const HIDDEN = { includeHiddenElements: true }
+
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -81,10 +85,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           isRefreshing={false}
           onRefresh={jest.fn()}
           onSelectCategory={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
@@ -93,7 +94,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
 
       expect(screen.queryByTestId('my-listings-error-state')).toBeNull()
       expect(screen.queryByTestId('my-listings-empty-state')).toBeNull()
-      expect(screen.getByText('نيسان باترول 2021')).toBeTruthy()
+      expect(screen.getByText('نيسان باترول 2021', HIDDEN)).toBeTruthy()
     })
 
     it('renders empty state: shows empty state when request succeeds with 0 items', async () => {
@@ -106,10 +107,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           isRefreshing={false}
           onRefresh={jest.fn()}
           onSelectCategory={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
@@ -135,10 +133,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           isRefreshing={false}
           onRefresh={onRefreshMock}
           onSelectCategory={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
@@ -173,10 +168,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           isRefreshing={false}
           onRefresh={jest.fn()}
           onSelectCategory={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
@@ -198,10 +190,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           isRefreshing={false}
           onRefresh={jest.fn()}
           onSelectCategory={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
@@ -209,7 +198,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
       )
 
       // Cached item remains visible!
-      expect(screen.getByText('نيسان باترول 2021')).toBeTruthy()
+      expect(screen.getByText('نيسان باترول 2021', HIDDEN)).toBeTruthy()
       expect(screen.queryByTestId('my-listings-error-state')).toBeNull()
     })
   })
@@ -227,17 +216,14 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           hasNextPage={false}
           fetchNextPage={jest.fn()}
           onRefresh={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
         { wrapper: createWrapper() }
       )
 
-      expect(screen.getByText('نيسان باترول 2021')).toBeTruthy()
+      expect(screen.getByText('نيسان باترول 2021', HIDDEN)).toBeTruthy()
       expect(screen.queryByTestId('my-listings-category-error-state')).toBeNull()
       expect(screen.queryByTestId('my-listings-category-empty-state')).toBeNull()
     })
@@ -254,10 +240,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           hasNextPage={false}
           fetchNextPage={jest.fn()}
           onRefresh={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
@@ -285,10 +268,7 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           hasNextPage={false}
           fetchNextPage={jest.fn()}
           onRefresh={onRefreshMock}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
@@ -316,17 +296,14 @@ describe('MyListings — Error vs Empty vs Data & Refresh States', () => {
           hasNextPage={false}
           fetchNextPage={jest.fn()}
           onRefresh={jest.fn()}
-          onView={jest.fn()}
-          onEdit={jest.fn()}
-          onDelete={jest.fn()}
-          isEditSupported={() => true}
+          cards={cardHandlers()}
           bottomInset={20}
           topInset={80}
         />,
         { wrapper: createWrapper() }
       )
 
-      expect(screen.getByText('نيسان باترول 2021')).toBeTruthy()
+      expect(screen.getByText('نيسان باترول 2021', HIDDEN)).toBeTruthy()
       expect(screen.queryByTestId('my-listings-category-error-state')).toBeNull()
     })
   })

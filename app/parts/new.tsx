@@ -16,7 +16,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { WizardStickyFooter } from '../../src/components/ui/WizardStickyFooter'
 import { WizardKeyboardScrollView } from '../../src/components/wizard/WizardKeyboardScrollView'
 import { WizardStepTransition } from '../../src/components/wizard/WizardStepTransition'
-import { invalidatePartListingQueries } from '../../src/screens/parts/hooks/partQueryKeys'
+import { invalidatePartListingQueries } from '../../src/utils/listing-detail/partQueryKeys'
 import { PublishSuccessView } from '../../src/components/publish/PublishSuccessView'
 import { useWizardImageReconciliation } from '../../src/hooks/useWizardImageReconciliation'
 import { partsImageReconciliationAdapter } from '../../src/utils/imageReconciliation'
@@ -340,8 +340,8 @@ export default function NewPartListingScreen() {
           const targetId = res.data?.id ? String(res.data.id) : ''
 
           if (targetId) {
-            // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
-            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id, { images: uploadedImageUrls })
+            // G3: the new listing goes on top of the owner's home for this session.
+            rememberOwnNewListing('PART', res, useAuthStore.getState().user?.id)
             void invalidatePartListingQueries(queryClient, targetId)
           } else {
             void invalidatePartListingQueries(queryClient)
@@ -425,7 +425,7 @@ export default function NewPartListingScreen() {
                     if (targetId) {
                       router.replace(`/parts/${targetId}`)
                     } else {
-                      router.replace('/parts')
+                      router.replace('/parts/browse')
                     }
                   },
                   testID: 'publish-success-primary-btn',
@@ -441,7 +441,7 @@ export default function NewPartListingScreen() {
                     if (targetId) {
                       router.replace(`/parts/${targetId}`)
                     } else {
-                      router.replace('/parts')
+                      router.replace('/parts/browse')
                     }
                   },
                   testID: 'publish-success-primary-btn',
@@ -488,7 +488,7 @@ export default function NewPartListingScreen() {
             if (publishSuccess.isEdit) {
               router.back()
             } else {
-              router.replace('/parts')
+              router.replace('/parts/browse')
             }
             return true
           }}

@@ -30,9 +30,9 @@ import { normalizeJobType } from '../../src/utils/normalizeJobType'
 import VerificationBanner from '../../src/components/jobs/VerificationBanner'
 import { useVerificationStatus } from '../../src/hooks/useVerification'
 import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav'
-import { JobsBottomBar } from '../../src/components/jobs/JobsBottomBar'
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar'
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction'
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar'
+import { whiteBarSpace } from '../../src/constants/whiteBar'
 import { HorizontalScrollCard } from '../../src/components/ui/HorizontalScrollCard'
 
 const { width: SW } = Dimensions.get('window')
@@ -377,7 +377,7 @@ export default function JobsLandingScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           s.content,
-          { paddingTop: insets.top + 185 + 4, paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8 },
+          { paddingTop: insets.top + 185 + 4, paddingBottom: whiteBarSpace(insets.bottom) },
         ]}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
@@ -458,7 +458,6 @@ export default function JobsLandingScreen() {
 
         {/* Unified Action Banner & Support Help */}
         <SectionFooterAction
-          isLanding
           style={{ paddingHorizontal: 10 }}
           title="تبحث عن سائق أو فرصة عمل؟"
           subtitle="انشر إعلانك الآن وتواصل مع أصحاب العمل والسائقين مباشرة"
@@ -468,7 +467,7 @@ export default function JobsLandingScreen() {
         />
       </Animated.ScrollView>
 
-      <JobsBottomBar />
+      <SectionBottomBar onAddPress={() => router.push('/jobs/create')} />
     </View>
   )
 }

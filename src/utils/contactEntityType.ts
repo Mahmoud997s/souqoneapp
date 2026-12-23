@@ -1,4 +1,4 @@
-import { ContactEntityType } from '../hooks/listing-detail/useListingContact'
+import type { ContactEntityType } from '../types/contact.types'
 import { UnifiedCardItem } from '../types/unified-card.types'
 import type { ConditionSection } from '../constants/conditions'
 

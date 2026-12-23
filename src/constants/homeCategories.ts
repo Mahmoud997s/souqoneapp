@@ -1,48 +1,30 @@
 import type { MaterialCommunityIcons } from '@expo/vector-icons'
 
-/**
- * The home's sections, in the order both homes show them. Each entry opens its
- * own page: the five sections open their landing pages, the operators entry the
- * operators page, and "browse all" the search tab. The old home's grid and the
- * smart home's grid and header tabs all read this one list.
- */
-export interface HomeCategoryItem {
-  id: string
+export interface HomeCategory {
+  id: 'cars' | 'services' | 'parts' | 'equipment' | 'buses' | 'operators'
   label: string
+  /** Its browse page. */
   route: string
   icon: keyof typeof MaterialCommunityIcons.glyphMap
-  isAction?: boolean
+  /** A picture that ships with the app. */
+  image: number
 }
-
-export const HOME_CATEGORIES: readonly HomeCategoryItem[] = [
-  { id: 'cars', label: 'سيارات', route: '/cars', icon: 'car-sports' },
-  { id: 'services', label: 'خدمات', route: '/services', icon: 'car-wrench' },
-  { id: 'parts', label: 'قطع غيار', route: '/parts', icon: 'car-cog' },
-  { id: 'equipment', label: 'معدات', route: '/equipment', icon: 'excavator' },
-  { id: 'buses', label: 'حافلات', route: '/buses', icon: 'bus-side' },
-  { id: 'operators', label: 'المشغلين', route: '/equipment/operators/browse', icon: 'account-hard-hat' },
-  { id: 'browse', label: 'تصفح الكل', route: '/(tabs)/search', icon: 'grid-large', isAction: true },
-]
 
 /**
- * The smart home's categories card (prototype approved Dec 14): each tile's
- * subtitle and glyph, in the card's order, and the full-width browse bar last.
- * Names and routes come from HOME_CATEGORIES by id.
+ * The app's sections, in the order the home shows them. The home's rings, grid, bar and
+ * filters, and links from outside, all read this one list.
  */
-export interface HomeGridTile {
-  id: HomeCategoryItem['id']
-  sub: string
-  glyph: keyof typeof MaterialCommunityIcons.glyphMap
-  /** The browse bar: full width, its own label. */
-  wide?: { label: string }
-}
-
-export const HOME_GRID_TILES: readonly HomeGridTile[] = [
-  { id: 'cars', sub: 'بيع وشراء جميع أنواع السيارات', glyph: 'car' },
-  { id: 'services', sub: 'خدمات السيارات والصيانة والمساندة', glyph: 'wrench' },
-  { id: 'parts', sub: 'قطع ومستلزمات السيارات والمعدات', glyph: 'cog' },
-  { id: 'equipment', sub: 'معدات وآليات متنوعة', glyph: 'excavator' },
-  { id: 'buses', sub: 'حافلات ومواصلات تجارية وسياحية', glyph: 'bus' },
-  { id: 'operators', sub: 'أفراد وشركات متخصصة', glyph: 'account-hard-hat' },
-  { id: 'browse', sub: 'اكتشف كل التصنيفات والفئات المتاحة', glyph: 'view-grid-outline', wide: { label: 'تصفح جميع الأقسام' } },
+export const HOME_CATEGORIES: readonly HomeCategory[] = [
+  { id: 'cars', label: 'سيارات', route: '/cars/browse', icon: 'car', image: require('../../assets/images/home/cars.webp') },
+  { id: 'services', label: 'خدمات', route: '/services/browse', icon: 'wrench', image: require('../../assets/images/home/services.webp') },
+  { id: 'parts', label: 'قطع غيار', route: '/parts/browse', icon: 'cog', image: require('../../assets/images/home/parts.webp') },
+  { id: 'equipment', label: 'معدات', route: '/equipment/browse', icon: 'excavator', image: require('../../assets/images/home/equipment.webp') },
+  { id: 'buses', label: 'حافلات', route: '/buses/browse', icon: 'bus', image: require('../../assets/images/home/buses.webp') },
+  {
+    id: 'operators',
+    label: 'المشغلين',
+    route: '/equipment/operators/browse',
+    icon: 'account-hard-hat',
+    image: require('../../assets/images/home/operators.webp'),
+  },
 ]

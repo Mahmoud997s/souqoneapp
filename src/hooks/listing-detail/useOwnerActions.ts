@@ -1,9 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import type {
-  OwnerAction,
-  OwnerActionId,
-  OwnerBusyAction,
-} from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.types'
 import { useDeleteCarListing } from './useDeleteCarListing'
 import { useChangeCarListingStatus } from './useChangeCarListingStatus'
 import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'

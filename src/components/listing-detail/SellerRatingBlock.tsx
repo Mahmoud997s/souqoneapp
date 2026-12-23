@@ -11,7 +11,7 @@ import { RatingStars } from '../ui/RatingStars'
 import { useSellerReviewSummary } from '../../hooks/listing-detail/useSellerReviewSummary'
 import { useAuthStore } from '../../store/authStore'
 import { loginRoute } from '../../navigation/listingRoutes'
-import { toExpoHref } from '../auth/authRedirect'
+import { toExpoHref } from '../../navigation/authRedirect'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
 export interface SellerRatingBlockProps {

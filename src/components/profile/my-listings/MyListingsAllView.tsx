@@ -3,28 +3,23 @@ import {
   View,
   StyleSheet,
   RefreshControl,
+  type ScrollViewProps,
 } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { router } from 'expo-router'
 import { postEntryRoute } from '../../../navigation/listingRoutes'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
-import { getMyListingsBottomPadding } from '../../../constants/peekCarousel'
-import { SkeletonCard } from '../../ui/SkeletonCard'
+import { getMyListingsBottomPadding } from '../../../constants/myListingsLayout'
 import { EmptyState } from '../../ui/EmptyState'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
-import { MyListingItem, MyListingEntityType } from '../../../types/my-listings.types'
-import { ListingSectionConfig } from './sections.config'
+import type { MyListingCardHandlers } from '../../../types/my-listings.types'
+import type { GroupedSectionData } from '../../../constants/myListingsSections'
 import { MyListingSectionSlider } from './MyListingSectionSlider'
-import { type OwnerCardBusyAction } from './OwnerCardActions'
+import { MyListingsRowsSkeleton } from './MyListingsRowsSkeleton'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
 
-export interface GroupedSectionData {
-  config: ListingSectionConfig
-  items: MyListingItem[]
-}
-
-export interface MyListingsAllViewProps {
+interface MyListingsAllViewProps {
   groupedSections: GroupedSectionData[]
   isLoading: boolean
   isError?: boolean
@@ -32,17 +27,11 @@ export interface MyListingsAllViewProps {
   isRefreshing: boolean
   onRefresh: () => void
   onSelectCategory: (categoryId: string) => void
-  onView: (item: MyListingItem) => void
-  onEdit: (item: MyListingItem) => void
-  onDelete: (item: MyListingItem) => void
-  onStatusChange?: (item: MyListingItem) => void
-  onCancelDeletionRequest?: (item: MyListingItem) => void
-  getBusyAction?: (item: MyListingItem) => OwnerCardBusyAction
-  isEditSupported: (entityType: MyListingEntityType) => boolean
+  cards: MyListingCardHandlers
   bottomInset: number
   topInset: number
-  onScroll?: any
-  header?: React.ReactElement | null;
+  onScroll?: ScrollViewProps['onScroll']
+  header?: React.ReactElement | null
 }
 
 export function MyListingsAllView({
@@ -53,13 +42,7 @@ export function MyListingsAllView({
   isRefreshing,
   onRefresh,
   onSelectCategory,
-  onView,
-  onEdit,
-  onDelete,
-  onStatusChange,
-  onCancelDeletionRequest,
-  getBusyAction,
-  isEditSupported,
+  cards,
   bottomInset,
   topInset,
   onScroll,
@@ -67,10 +50,8 @@ export function MyListingsAllView({
 }: MyListingsAllViewProps) {
   if (isLoading) {
     return (
-      <View style={[s.loaderContainer, { paddingTop: topInset + Spacing.space4 }]} testID="my-listings-loading">
-        {[1, 2, 3].map((i) => (
-          <SkeletonCard key={i} />
-        ))}
+      <View style={{ paddingTop: topInset + Spacing.space4 }} testID="my-listings-loading">
+        <MyListingsRowsSkeleton />
       </View>
     )
   }
@@ -152,13 +133,7 @@ export function MyListingsAllView({
           config={section.config}
           items={section.items}
           onSelectCategory={onSelectCategory}
-          onView={onView}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onStatusChange={onStatusChange}
-          onCancelDeletionRequest={onCancelDeletionRequest}
-          getBusyAction={getBusyAction}
-          isEditSupported={isEditSupported}
+          cards={cards}
         />
       ))}
     </Animated.ScrollView>
@@ -167,10 +142,6 @@ export function MyListingsAllView({
 
 const s = StyleSheet.create({
   contentContainer: {},
-  loaderContainer: {
-    paddingHorizontal: Spacing.space5,
-    gap: Spacing.space4,
-  },
   emptyScroll: {
     flexGrow: 1,
   },

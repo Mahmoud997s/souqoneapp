@@ -348,7 +348,7 @@ describe('D-175d Characterization Tests: GlassNavBar Geometry & Props API', () =
   })
 
   describe('5. Architectural Guard: expo-blur whitelist enforcement', () => {
-    it('verifies GlassNavBar.tsx does NOT import expo-blur, and only 3 allowed files remain', () => {
+    it('verifies GlassNavBar.tsx does NOT import expo-blur, and only the allowed files import it', () => {
       const glassNavBarPath = path.resolve(__dirname, '../../components/ui/GlassNavBar.tsx')
       const glassNavBarContent = fs.readFileSync(glassNavBarPath, 'utf8')
 
@@ -357,7 +357,6 @@ describe('D-175d Characterization Tests: GlassNavBar Geometry & Props API', () =
 
       const allowedFiles = new Set([
         path.normalize('src/components/navigation/GlassSurface.tsx'),
-        path.normalize('src/components/ui/ListingCardBase.tsx'),
         path.normalize('app/(auth)/login.tsx'),
       ])
 

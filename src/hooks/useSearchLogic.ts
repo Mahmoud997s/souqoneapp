@@ -2,24 +2,25 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, router } from 'expo-router'
 import { searchApi, EntityType, SortBy, SearchParams } from '../api/search'
+import type { UnifiedCardItem } from '../types/unified-card.types'
 import { useDebounce } from './useDebounce'
 import { useSearchHistory } from './useSearchHistory'
 import { useFilterLocations } from './useFilterLocations'
+import { itemsOfPages } from '../utils/pagedItems'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { searchQueryKeys } from './searchQueryKeys'
 import {
   ALL_SEARCH_TAB_ID,
   SEARCH_TYPES,
-  dedupeSearchHits,
   entityTypeForTab,
   parseSearchTabParam,
   supportsSearchFilter,
   type SearchEntityType,
-  type SearchHit,
   type SearchTabId,
-} from '../screens/search/searchTypes'
-import { buildSearchActiveChips, type SearchChipKey } from '../screens/search/searchActiveChips'
-import { searchConditionFor } from '../screens/search/searchConditions'
+} from '../utils/search/searchTypes'
+import { searchCards } from '../utils/search/searchCards'
+import { buildSearchActiveChips, type SearchChipKey } from '../utils/search/searchActiveChips'
+import { searchConditionFor } from '../utils/search/searchConditions'
 import { trackFeedEvent } from '../features/home/events/feedEventsQueue'
 import { filterApplyEvent, searchEvent } from '../features/home/events/searchEvents'
 
@@ -27,7 +28,7 @@ export interface SearchSection {
   entityType: SearchEntityType
   title: string
   total: number
-  data: SearchHit[]
+  data: UnifiedCardItem[]
 }
 
 /**
@@ -65,7 +66,7 @@ export function parseSearchSectionsEnvelope(raw: unknown): SearchSection[] {
       entityType,
       title: SEARCH_TYPES[entityType].label,
       total: rec.total,
-      data: dedupeSearchHits(rec.items),
+      data: searchCards(rec.items),
     })
   }
   return out
@@ -162,9 +163,8 @@ export function useSearchLogic() {
   )
   const activeFiltersCount = activeChips.length
 
-  // Smart home events (contract section 7): a changed set of filters on one
+  // Home feed events (contract section 7): a changed set of filters on one
   // section's tab. Not on the first render, which only shows what was opened.
-  // Nothing leaves the device unless the smart home flag turned the queue on.
   const filterEvent = useMemo(
     () => filterApplyEvent(category, { minPrice, maxPrice, condition, governorateId, wilayaId }),
     [category, minPrice, maxPrice, condition, governorateId, wilayaId]
@@ -287,7 +287,7 @@ export function useSearchLogic() {
         const nonEmptySections = allSections.filter((sec) => sec.data.length > 0)
         const total = allSections.reduce((sum, sec) => sum + sec.total, 0)
         return {
-          items: [] as SearchHit[],
+          items: [] as UnifiedCardItem[],
           sections: nonEmptySections,
           page: 1,
           total,
@@ -296,7 +296,7 @@ export function useSearchLogic() {
       }
 
       const parsed = parseListEnvelope<any>(normalizeSearchEnvelope(raw))
-      const items = parsed.items
+      const items = searchCards(parsed.items)
       const rawRecord =
         raw !== null && typeof raw === 'object' && !Array.isArray(raw)
           ? (raw as Record<string, unknown>)
@@ -307,7 +307,7 @@ export function useSearchLogic() {
           ? parsed.meta.total
           : typeof rawRecord?.total === 'number'
           ? rawRecord.total
-          : items.length
+          : parsed.items.length
 
       const totalPages =
         typeof parsed.meta?.totalPages === 'number'
@@ -336,10 +336,10 @@ export function useSearchLogic() {
     staleTime: 30 * 1000,
   })
 
-  // Flattened results list for single-vertical tabs, de-duplicated by `${entityType}:${id}` across pages
+  // Flattened results list for single-vertical tabs, de-duplicated across pages
   const results = useMemo(() => {
     if (isSectionsView || !data?.pages) return []
-    return dedupeSearchHits(data.pages.flatMap(page => page.items))
+    return itemsOfPages(data.pages, (page) => page.items)
   }, [isSectionsView, data])
 
   const sections = useMemo(() => {

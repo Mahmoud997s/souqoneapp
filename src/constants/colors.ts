@@ -11,8 +11,8 @@ export const Colors = {
   // Accent & Brand
   accent:       '#009CB5',
   brandOrange:  '#009CB5',
-  brandLogoBlue:   '#1B8FB5', // Sampled from assets/logo.png (D-421 Splash brand wordmark)
-  brandLogoOrange: '#E8741A', // Sampled from assets/logo.png (D-421 Splash brand wordmark)
+  brandLogoBlue:   '#1B8FB5', // Sampled from the brand logo (D-421 Splash brand wordmark)
+  brandLogoOrange: '#E8741A', // Sampled from the brand logo (D-421 Splash brand wordmark)
 
   // Backward-compatible token aliases mapped to the new palette
   darkForest:   '#11232E',
@@ -61,8 +61,7 @@ export const Colors = {
   primarySoft12: 'rgba(0, 156, 181, 0.12)',
   primarySoft14: 'rgba(0, 156, 181, 0.14)',
   primarySoft15: 'rgba(0, 156, 181, 0.15)',
-  primarySoft25: 'rgba(0, 156, 181, 0.25)',
-  primarySoft28: 'rgba(0, 156, 181, 0.28)', // card quick chat button border
+  primarySoft28: 'rgba(0, 156, 181, 0.28)', // operator card soft button border
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
   primarySoft32: 'rgba(0, 156, 181, 0.32)', // smart home: location pill border (prototype --brand-border)
   primarySoft22: 'rgba(0, 156, 181, 0.22)', // smart home: glass pill gradient start (operator card "online now")
@@ -98,8 +97,6 @@ export const Colors = {
   whiteAlpha22:  'rgba(255, 255, 255, 0.22)',
   whiteAlpha25:  'rgba(255, 255, 255, 0.25)',
   whiteAlpha30:  'rgba(255, 255, 255, 0.30)',
-  whiteAlpha35:  'rgba(255, 255, 255, 0.35)',
-  whiteAlpha40:  'rgba(255, 255, 255, 0.40)',
   whiteAlpha50:  'rgba(255,255,255,0.5)',
   whiteAlpha60:  'rgba(255, 255, 255, 0.60)',
   whiteAlpha70:  'rgba(255,255,255,0.7)',
@@ -119,13 +116,8 @@ export const Colors = {
   scrimDark10:   'rgba(0, 0, 0, 0.10)',
   scrimDark15:   'rgba(0, 0, 0, 0.15)',
   scrimDark20:   'rgba(0, 0, 0, 0.20)',
-  scrimDark30:   'rgba(0, 0, 0, 0.30)',
   scrimDark35:   'rgba(0, 0, 0, 0.35)',
   scrimDark40:   'rgba(0, 0, 0, 0.40)',
-  scrimDark50:   'rgba(0, 0, 0, 0.50)',
-  // Card image shade (stage 3 card look): clear at the top, dark under the price.
-  scrimDark00:   'rgba(0, 0, 0, 0)',
-  scrimDark55:   'rgba(0, 0, 0, 0.55)',
   navyDarkSoft85:'rgba(25, 36, 53, 0.85)',
   emeraldBrightSoft10: 'rgba(22, 163, 74, 0.10)',
   emeraldBrightSoft25: 'rgba(22, 163, 74, 0.25)',
@@ -147,7 +139,6 @@ export const Colors = {
   iosRedSoft10:  'rgba(255, 59, 48, 0.10)',
   errorSoft35:   'rgba(220, 38, 38, 0.35)',
   mutedSoft12:   'rgba(107, 114, 128, 0.12)',
-  iosRedSoft90:  'rgba(255, 59, 48, 0.90)',
   skySoft10:     'rgba(56, 189, 248, 0.10)',
   warningSoft15: 'rgba(245, 158, 11, 0.15)',
   warningSoft16: 'rgba(245, 158, 11, 0.16)',
@@ -250,6 +241,52 @@ export const Colors = {
   amberBright:       '#F18B29',
   gray100Surface:    '#F3F4F6',
   consentGradientTop:'#E6F1F6',
+
+  // The listing card (his drawing, Dec 22)
+  cardTitle:         '#111827',
+  cardSecondary:     '#55686F', // place, time, "negotiable"
+  cardBody:          '#374151', // the specs and an empty heart
+  cardIconStrong:    '#4B5563', // the share button's icon
+  cardSoftSurface:   '#F3F8FA', // behind the specs and the share button
+  cardSoftDivider:   '#D7E6EB', // between two specs
+  cardDivider:       '#EAF2F5', // over the last row of the smaller cards
+  cardStatusDot:     '#8A9698', // the owner's status, when it is neither live nor a warning
+  cardNoteSurface:   '#FFF7E8', // why the admins hid the listing
+  cardNoteText:      '#7A4A06',
+  cardMintSurface:   '#E9F7FA', // the chat button and a card with no photo
+  cardTeal22:        'rgba(0, 127, 149, 0.22)', // where "online now" starts
+  cardTeal28:        'rgba(0, 127, 149, 0.28)', // the edge of WhatsApp and chat
+  cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of an operator's chips
+  cardFeaturedEdgeEnd: '#C6EDF6', // where a quick pick's edge ends
+  cardMutedEdge:     '#D1D5DB', // the edge of "not available"
+
+  // The bottom bar (his drawing, Dec 22)
+  barIcon:           '#5F6B6D', // a tab at rest
+  barEdge:           '#E4EFF2',
+  barShadow:         '#0F2326',
+  barFadeEnd:        'rgba(255, 255, 255, 0)', // where the white under the bar lets the page through
+
+  // The home (his drawing, Dec 22)
+  homeCircle:        '#F4F6F8', // the header's round buttons
+  homeTile:          '#E6F2F5', // behind a category's picture while it loads
+  homeDot:           '#D0DFE4', // a banner that is not the one shown
+  homeSky:           '#54CCE4', // where the ring's edge starts
+  homeSky20:         'rgba(84, 204, 228, 0.20)', // the circle on a banner
+  homeBannerStart:   '#0089A2',
+  homeBannerMid:     '#007389',
+  homeBannerEnd:     '#005A6E',
+  homeBannerAction:  '#006C7F', // the words on a banner's white button
+  homeEdge:          '#DFEAEE', // around a brand, the loading cards and a white button
+  homeLoading:       '#DEEAEE', // the loading shapes
+  homeLoadingIcon:   '#B3CDD5',
+  homeOfflineText:   '#0B4957',
+  // The drawings of the page's states
+  stateArtLine:      '#CEE3E9',
+  stateArtBack:      '#CEE5EB',
+  stateArtEdge:      '#C4DCE3',
+  stateArtSignal:    '#7CCBDA',
+  stateArtWait:      '#B45309',
+  homeStickyBar:     'rgba(255, 255, 255, 0.98)',
 } as const
 
 export const BrandColors = {

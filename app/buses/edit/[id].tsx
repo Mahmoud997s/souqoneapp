@@ -39,7 +39,7 @@ export default function EditBusScreen() {
       router.back()
       return
     }
-    router.replace('/buses' as any)
+    router.replace('/buses/browse')
   }, [])
 
   const load = useCallback(async () => {

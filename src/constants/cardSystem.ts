@@ -1,12 +1,6 @@
 import { Colors } from './colors'
 import { Shadows, createShadow } from './shadows'
 
-/** The spec pills a card row shows at most (3 on his ask, so the row is not crowded). */
-export const CARD_SPEC_PILL_LIMIT = 3
-
-/** How much of the image height the light shade under the price covers (card look, lighter on his ask). */
-export const CARD_IMAGE_SHADE_RATIO = 0.4
-
 /** Fill and edge of the round white-glass buttons on a card (favourite, share). */
 const CARD_ACTION_BTN_BG = 'rgba(255, 255, 255, 0.88)'
 /** The fill's alpha, so the button's shadow keeps the strength it had. */
@@ -30,13 +24,10 @@ export const CardSystem = {
     outer: 16,
     inner: 6,
     badge: 100,
-    /** The rounder pill of the v2 card look (operator row card, Dec 13: "دائرية شوية"). */
-    softPill: 10,
   },
 
   // Liquid Glass Tokens for Cards & Capsules
   glass: {
-    capsuleRadius: 6, // Restored to match original CardSystem.radius.inner (6)
     cardTint: 'rgba(255, 255, 255, 0.81)',
     // Opaque card background: cardTint (white @ 0.81) composited over the flat page
     // backgrounds cards sit on (homeBg / neutralSurface / slateSurface ≈ #F8F9FB).
@@ -47,11 +38,7 @@ export const CardSystem = {
     capsuleTint: 'rgba(238, 242, 245, 0.55)',
     capsuleBlurWashBg: 'rgba(238, 242, 245, 0.82)',
     capsuleBorderColor: 'rgba(229, 231, 235, 0.90)',
-    negotiableTint: 'rgba(0, 156, 181, 0.12)',
     negotiableBorderColor: 'rgba(0, 156, 181, 0.30)',
-    dividerColor: 'rgba(17, 35, 46, 0.06)',
-    actionBtnBg: CARD_ACTION_BTN_BG,
-    actionBtnBorderColor: CARD_ACTION_BTN_BORDER,
     verifiedBadgeDarkBorderColor: 'rgba(0, 156, 181, 0.35)',
   },
 
@@ -60,7 +47,6 @@ export const CardSystem = {
     dense: 12,
   },
   gap: {
-    primary: 8,
     secondary: 6,
   },
 
@@ -83,15 +69,11 @@ export const CardSystem = {
       borderColor: CARD_ACTION_BTN_BORDER,
       ...createShadow({ color: Colors.primaryDark, offsetY: 1, opacity: 0.12, radius: 2, elevation: 2, fillOpacity: CARD_ACTION_BTN_FILL }),
     },
-    badgeShadow: {
-    ...Shadows.cardBadge,
-    },
     // Semantic Backgrounds for Pills (Neutral Specs, Pale Mint for Negotiable Price)
     pillNeutral: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     pillBlue:    { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     pillAmber:   { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     pillGreen:   { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.border },
-    pillRed:     { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     pillOrange:  { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     /** The mint pill of the v2 card look: pale mint, teal text, soft teal edge. */
     pillMint:    { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.primarySoft32 },
@@ -121,19 +103,4 @@ export const CardSystem = {
       letterSpacing: 0.2,
     }
   }
-}
-
-/**
- * Shared standard card width used by Home horizontal sliders and My Listings sliders.
- * Matches Home's existing `Math.round(screenWidth * 0.6)` formula.
- */
-export function getHomeStandardCardWidth(screenWidth: number): number {
-  return Math.round(screenWidth * 0.6)
-}
-
-/**
- * Shared standard card image height (`CardSystem.aspectRatioHeight` = 140px).
- */
-export function getHomeStandardImageHeight(): number {
-  return CardSystem.aspectRatioHeight
 }

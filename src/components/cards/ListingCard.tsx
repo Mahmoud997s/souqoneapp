@@ -1,0 +1,147 @@
+import React from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useAuthStore } from '../../store/authStore'
+import type { UnifiedCardItem } from '../../types/unified-card.types'
+import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
+import { getCardImages } from '../../utils/cardItemHelpers'
+import { formatDate } from '../../utils/format'
+import { isOwnListing } from '../../utils/isOwnListing'
+import { getListingLocationText } from '../../utils/listingLocation'
+import { usePressShrink } from '../ui/motion/usePressShrink'
+import { featuredCardLayout } from './featuredCardLayout'
+import { largeCardLayout } from './largeCardLayout'
+import { WANTED_MARK } from './model/cardMark'
+import { getCardModel } from './model/cardModel'
+import { endedStatusLabel } from './model/cardStatus'
+import { CardFacts } from './parts/CardFacts'
+import { CardFavoriteButton } from './parts/CardFavoriteButton'
+import { CardFrame } from './parts/CardFrame'
+import { CardLastRow } from './parts/CardLastRow'
+import { CardMark } from './parts/CardMark'
+import { CardPhoto } from './parts/CardPhoto'
+import { CardStatusOverlay } from './parts/CardStatusOverlay'
+import { DRAWN_ONLY } from './parts/drawnOnly'
+import { OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
+import { OwnerStatusMark } from './parts/OwnerStatusMark'
+import { QuickPickMark } from './parts/QuickPickMark'
+import { rowCardLayout } from './rowCardLayout'
+import { smallCardLayout } from './smallCardLayout'
+
+interface ListingCardBasics {
+  item: UnifiedCardItem
+  /** Keep it the same function between draws, or the card is drawn again with its list. */
+  onPress: () => void
+}
+
+interface LargeCardProps extends ListingCardBasics {
+  size?: 'large'
+  /** 'hidden' where the page already says who sells (a seller's profile), and in search. */
+  seller?: 'shown' | 'hidden'
+  /** My listings: the status in the heart's place, and the owner's buttons in the seller's. */
+  owner?: CardOwner
+}
+
+/** In a row that swipes. */
+interface RowCardProps extends ListingCardBasics {
+  size: 'row'
+  seller?: undefined
+  owner?: CardOwner
+}
+
+/** A quick pick, in a row that swipes; or one of two beside each other. Neither has room for the seller. */
+interface OtherCardProps extends ListingCardBasics {
+  size: 'featured' | 'small'
+  seller?: undefined
+  owner?: undefined
+}
+
+export type ListingCardProps = LargeCardProps | RowCardProps | OtherCardProps
+
+const LAYOUTS = { large: largeCardLayout, row: rowCardLayout, featured: featuredCardLayout, small: smallCardLayout } as const
+const HEARTS = { large: 'photo', row: 'rowPhoto', featured: 'featuredPhoto', small: 'smallPhoto' } as const
+/** The wider the card, the less of itself it gives up under the finger. */
+const PRESSED_SCALE = { large: 0.995, row: 0.99, featured: 0.99, small: 0.99 } as const
+
+/**
+ * The listing card of every section (his drawing, Dec 22). The sections differ in what
+ * `getCardModel` says, never in how the card is drawn.
+ *
+ * The whole card opens the listing: one button lies under everything, what is drawn over it
+ * lets touches through, and the heart, share, chat and the owner's buttons are buttons of their own.
+ */
+export const ListingCard = React.memo(function ListingCard({
+  item,
+  onPress,
+  size = 'large',
+  seller = 'shown',
+  owner,
+}: ListingCardProps) {
+  const viewerId = useAuthStore((s) => s.user?.id)
+  const isOwn = owner !== undefined || isOwnListing(item, viewerId)
+  const model = getCardModel(item)
+  const images = getCardImages(item)
+  const place = getListingLocationText(item)
+  const endedLabel = owner ? null : endedStatusLabel(item.status)
+  const owned = (size === 'large' || size === 'row') && owner ? { owner, size, ...owner.state } : null
+  // Someone looking for a car must not read as one on offer.
+  const isMarkedAsPick = size === 'featured' && model.mark !== WANTED_MARK
+  const layout = LAYOUTS[size]
+  const press = usePressShrink(PRESSED_SCALE[size])
+
+  return (
+    <CardFrame size={size} pressStyle={press.style}>
+      <Pressable
+        testID="listing-card-open"
+        accessibilityRole="button"
+        accessibilityLabel={listingCardAccessibilityLabel({
+          title: model.title,
+          priceLabel: model.priceLabel,
+          negotiable: model.isNegotiable,
+          place,
+          status: owner ? owner.state.status.label : endedLabel,
+        })}
+        onPress={onPress}
+        {...press.handlers}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={layout.photo} {...DRAWN_ONLY}>
+        <CardPhoto
+          uri={images[0]}
+          count={item.imageCount ?? images.length}
+          placeholderIcon={model.placeholderIcon}
+          size={size}
+          isFaded={owned?.isFaded === true}
+        />
+        {endedLabel && <CardStatusOverlay label={endedLabel} />}
+        {isMarkedAsPick ? <QuickPickMark /> : model.mark && <CardMark label={model.mark} size={size} />}
+        {owned && <OwnerStatusMark status={owned.status} size={owned.size} />}
+      </View>
+      <View style={layout.body} pointerEvents="box-none">
+        <View {...DRAWN_ONLY}>
+          <CardFacts size={size} model={model} timeLabel={item.createdAt ? formatDate(item.createdAt) : ''} />
+        </View>
+        {owned?.hiddenReason && <OwnerHiddenReason reason={owned.hiddenReason} size={owned.size} />}
+        <View style={layout.lastRow} pointerEvents="box-none">
+          <CardLastRow
+            item={item}
+            model={model}
+            place={place}
+            size={size}
+            showsSeller={seller === 'shown'}
+            isOwn={isOwn}
+            owner={owner}
+          />
+        </View>
+      </View>
+      {!isOwn && (
+        <CardFavoriteButton
+          entityType={model.entityType}
+          id={item.id}
+          title={model.title}
+          isFavorite={item.isFavorite === true}
+          look={HEARTS[size]}
+        />
+      )}
+    </CardFrame>
+  )
+})

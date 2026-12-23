@@ -10,9 +10,8 @@ import { usePartDetail } from '../screens/parts/hooks/usePartDetail'
 import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
 import { useLocalSearchParams } from 'expo-router'
 
-jest.mock('../../src/hooks/useParts')
 jest.mock('../../src/screens/parts/hooks/usePartDetail')
-jest.mock('../../src/screens/parts/hooks/partQueryKeys', () => ({
+jest.mock('../utils/listing-detail/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),
   },
@@ -37,14 +36,7 @@ jest.mock('../../src/features/favorites/useFavoriteToggle', () => ({
   }),
 }))
 
-jest.mock('../../src/hooks/listing-detail/useSimilarListings', () => ({
-  useVerticalSimilarListings: () => ({
-    items: [],
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
-}))
+jest.mock('../../src/hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
 jest.mock('../../src/hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,

@@ -1,19 +1,14 @@
 import React from 'react'
-import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
-import {
-  getMyListingStatusBadge,
-  getMyListingStatusBadgeForItem,
-} from '../../components/profile/my-listings/myListingStatusBadge'
+import { cleanup, fireEvent, render } from '@testing-library/react-native'
 import {
   MAIN_CATEGORY_TABS,
   MY_LISTINGS_STATUS_FILTERS,
   MyListingsVisualFilters,
 } from '../../components/profile/MyListingsVisualFilters'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../../components/profile/my-listings/sections.config'
-import { MyListingSectionSlider } from '../../components/profile/my-listings/MyListingSectionSlider'
+import { MY_LISTINGS_SECTIONS_CONFIG } from '../../constants/myListingsSections'
 import { MyListingsAllView } from '../../components/profile/my-listings/MyListingsAllView'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
-import { Colors } from '../../constants/colors'
+import { cardHandlers } from '../helpers/myListings'
 import type { MyListingItem } from '../../types/my-listings.types'
 
 jest.mock('@expo/vector-icons', () => ({
@@ -74,21 +69,9 @@ const sampleCar: MyListingItem = {
   } as any,
 }
 
-describe('D-345 Commit 4: Status badges, unified filters, Home section header, & Part 6 UI states', () => {
+describe('My listings: unified filters and the states of its lists (D-345)', () => {
   afterEach(async () => {
     await cleanup()
-  })
-
-  it('maps only real backend ListingStatus values and returns null for non-API statuses', () => {
-    expect(getMyListingStatusBadge('ACTIVE')).toEqual({ label: 'نشط', tone: 'success' })
-    expect(getMyListingStatusBadge('DRAFT')).toEqual({ label: 'مسودة', tone: 'neutral' })
-    expect(getMyListingStatusBadge('SOLD')).toEqual({ label: 'مباع', tone: 'neutral' })
-    expect(getMyListingStatusBadge('RENTED')).toEqual({ label: 'مؤجر', tone: 'neutral' })
-    expect(getMyListingStatusBadge('ARCHIVED')).toEqual({ label: 'مؤرشف', tone: 'neutral' })
-    expect(getMyListingStatusBadge('SUSPENDED')).toEqual({ label: 'موقوف', tone: 'warning' })
-    expect(getMyListingStatusBadge('REJECTED')).toBeNull()
-    expect(getMyListingStatusBadge('PENDING_REVIEW')).toBeNull()
-    expect(getMyListingStatusBadgeForItem(sampleCar)).toEqual({ label: 'نشط', tone: 'success' })
   })
 
   it('reuses MY_LISTINGS_STATUS_FILTERS across category tabs', () => {
@@ -102,30 +85,6 @@ describe('D-345 Commit 4: Status badges, unified filters, Home section header, &
     }
   })
 
-  it('renders Home-aligned 32x32 paleMint section icon box in MyListingSectionSlider', async () => {
-    const { getByTestId, getByText } = await render(
-      <MyListingSectionSlider
-        config={MY_LISTINGS_SECTIONS_CONFIG[0]}
-        items={[sampleCar]}
-        onSelectCategory={jest.fn()}
-        onView={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
-        isEditSupported={() => true}
-      />
-    )
-
-    const iconBox = getByTestId('my-listing-section-icon-box')
-    expect(iconBox.props.style).toEqual(
-      expect.objectContaining({
-        width: 32,
-        height: 32,
-        backgroundColor: Colors.paleMint,
-      })
-    )
-    expect(getByText('إعلانات السيارات')).toBeTruthy()
-  })
-
   it('covers Part 6 UI states in MyListingsAllView (loading, empty, error, stale)', async () => {
     const onRefresh = jest.fn()
     const baseProps = {
@@ -135,10 +94,7 @@ describe('D-345 Commit 4: Status badges, unified filters, Home section header, &
       isRefreshing: false,
       onRefresh,
       onSelectCategory: jest.fn(),
-      onView: jest.fn(),
-      onEdit: jest.fn(),
-      onDelete: jest.fn(),
-      isEditSupported: () => true,
+      cards: cardHandlers(),
       bottomInset: 0,
       topInset: 0,
     }
@@ -176,10 +132,7 @@ describe('D-345 Commit 4: Status badges, unified filters, Home section header, &
       hasNextPage: false,
       fetchNextPage,
       onRefresh: jest.fn(),
-      onView: jest.fn(),
-      onEdit: jest.fn(),
-      onDelete: jest.fn(),
-      isEditSupported: () => true,
+      cards: cardHandlers(),
       bottomInset: 0,
       topInset: 0,
     }

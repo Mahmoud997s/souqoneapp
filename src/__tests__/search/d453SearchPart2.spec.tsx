@@ -1,15 +1,16 @@
 import React from 'react'
 import { render, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
+import { router } from 'expo-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SearchScreen } from '../../screens/search/SearchScreen'
-import { SearchCardDispatcher } from '../../screens/search/components/SearchCardDispatcher'
+import { axiosOk } from '../helpers/typedFixtures'
 import {
   SearchFiltersSheet,
   EMPTY_SEARCH_FILTER_DRAFT,
   buildSearchFilterRouteParams,
 } from '../../screens/search/components/SearchFiltersSheet'
-import { buildSearchActiveChips } from '../../screens/search/searchActiveChips'
-import { searchHitKey } from '../../screens/search/searchTypes'
+import { buildSearchActiveChips } from '../../utils/search/searchActiveChips'
+import { SEARCH_TYPES } from '../../utils/search/searchTypes'
 import { searchApi, type SearchParams } from '../../api/search'
 
 let mockParams: Record<string, string> = {}
@@ -299,46 +300,34 @@ describe('D-453: Sections for «الكل», Mapper Reuse & Filters', () => {
     expect(secondParams.view).toBeUndefined()
   })
 
-function renderDispatcher(item: unknown) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
-  return render(
-    <QueryClientProvider client={qc}>
-      <SearchCardDispatcher item={item} />
-    </QueryClientProvider>
-  )
-}
+  it.each([
+    ['listings', '/cars/[id]'],
+    ['parts', '/parts/[id]'],
+    ['buses', '/buses/[id]'],
+    ['equipment', '/equipment/[id]'],
+    ['services', '/services/[id]'],
+    ['operators', '/equipment/operators/[id]'],
+  ] as const)('a %s result opens its own page', async (entityType, pathname) => {
+    const doc = REAL_DOCS[entityType]
+    mockParams = { category: SEARCH_TYPES[entityType].tabId }
+    jest.mocked(searchApi.search).mockResolvedValue(axiosOk({ items: [doc], meta: { total: 1, page: 1, limit: 20, totalPages: 1 } }))
+    const { findByRole } = await renderScreen()
 
-  it.each(['listings', 'parts', 'buses', 'equipment', 'services', 'operators'] as const)(
-    'renders %s through its mapper from real doc fixture',
-    async (key) => {
-      const { toJSON } = await renderDispatcher(REAL_DOCS[key])
-      expect(toJSON()).not.toBeNull()
-    }
-  )
+    fireEvent.press(await findByRole('button', { name: new RegExp(entityType === 'operators' ? 'علي الحارثي' : doc.title) }))
 
-  it('rent bus shows / يوم; operators full-width; jobs/unknown render null', async () => {
-    // Rent bus shows daily price with / يوم
-    const busRender = await renderDispatcher(REAL_DOCS.buses)
-    expect(JSON.stringify(busRender.toJSON())).toContain('/ يوم')
-
-    // Operator renders full-width without the 0.65 wrapper
-    const opRender = await renderDispatcher(REAL_DOCS.operators)
-    expect(opRender.queryByTestId('search-operator-card-wrapper')).toBeNull()
-
-    // Jobs and unknown render nothing
-    const jobRender = await renderDispatcher({ id: 'j1', title: 'سائق', _entityType: 'jobs' })
-    expect(jobRender.toJSON()).toBeNull()
-
-    const unkRender = await renderDispatcher({ id: 'u1', title: 'X', _entityType: 'unknown_xyz' })
-    expect(unkRender.toJSON()).toBeNull()
+    expect(router.push).toHaveBeenCalledWith({ pathname, params: { id: doc.id } })
   })
 
-  it('keys are unique across sections even if two verticals share the same id', () => {
-    const k1 = searchHitKey({ id: 'same-1', _entityType: 'listings' })
-    const k2 = searchHitKey({ id: 'same-1', _entityType: 'buses' })
-    expect(k1).toBe('listings:same-1')
-    expect(k2).toBe('buses:same-1')
-    expect(k1).not.toBe(k2)
+  it('a result shows its place and never its seller, even when the answer names one', async () => {
+    mockParams = { category: 'services' }
+    const named = { ...REAL_DOCS.services, user: { displayName: 'سعيد الحارثي', isVerified: true } }
+    jest.mocked(searchApi.search).mockResolvedValue(
+      axiosOk({ items: [named], meta: { total: 1, page: 1, limit: 20, totalPages: 1 } })
+    )
+    const { findByText, queryByText } = await renderScreen()
+
+    expect(await findByText('شمال الباطنة، صحار', { includeHiddenElements: true })).toBeTruthy()
+    expect(queryByText('سعيد الحارثي', { includeHiddenElements: true })).toBeNull()
   })
 
   it('new filters: route params and active chips include dealType, wilayaId, and LIKE_NEW', () => {

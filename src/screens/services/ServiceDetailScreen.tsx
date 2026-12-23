@@ -26,7 +26,6 @@ import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { assertOwnerHasPhoneForEdit } from '../../utils/assertOwnerHasPhoneForEdit'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 
@@ -36,12 +35,6 @@ import { useDetailRefresh } from '../../hooks/listing-detail/useDetailRefresh'
 import { useFavoriteToggle } from '../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../hooks/listing-detail/useListingContact'
 import { buildShareMessage } from '../../hooks/listing-detail/useShareListing'
-import {
-  useVerticalSimilarListings,
-  type SimilarServiceItem,
-} from '../../hooks/listing-detail/useSimilarListings'
-import { mapServiceToCard } from '../../utils/mappers'
-import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 
 // Presentational Components
 import {
@@ -55,10 +48,7 @@ import { ImageViewerModal } from '../../components/listing-detail/ImageViewerMod
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SellerCard } from '../../components/listing-detail/SellerCard'
 import { SellerRatingBlock } from '../../components/listing-detail/SellerRatingBlock'
-import {
-  SimilarListingsGrid,
-  SimilarListingCard,
-} from '../../components/listing-detail/SimilarListingsGrid'
+import { SimilarListings } from '../../components/listing-detail/SimilarListings'
 import { SafetyTips } from '../../components/listing-detail/SafetyTips'
 import { SupportButton } from '../../components/listing-detail/SupportButton'
 import { ModerationHiddenBanner, ReportListingRow } from '../../components/moderation'
@@ -68,10 +58,8 @@ import {
   ContactActions,
   type ContactAvailability,
 } from '../../components/listing-detail/ContactActions'
-import {
-  OwnerManageBar,
-  type OwnerActionId,
-} from '../../components/listing-detail/OwnerManageBar'
+import { OwnerManageBar } from '../../components/listing-detail/OwnerManageBar'
+import type { OwnerActionId } from '../../types/ownerActions.types'
 import { useListingOwnerStatusActions } from '../../hooks/listing-detail/useListingOwnerStatusActions'
 import { confirmAndRunOwnerAction } from '../../utils/listing-status/confirmAndRunOwnerAction'
 
@@ -118,7 +106,6 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
   const [galleryIndex, setGalleryIndex] = useState<number>(0)
   const [isViewerOpen, setIsViewerOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
-  const [similarPage, setSimilarPage] = useState<number>(1)
 
   // Filter specializations by in-page search query
   const filteredSpecializations = useMemo(() => {
@@ -141,7 +128,6 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
     `/services/${id}`,
     vm?.title,
   )
-  const similarListings = useVerticalSimilarListings('service', id)
 
   const handleShare = async () => {
     try {
@@ -355,7 +341,6 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
           <ModerationHiddenBanner
             hiddenByModeration={moderationInfo.hiddenByModeration}
             moderationReason={moderationInfo.moderationReason}
-            variant="banner"
           />
         ) : null}
 
@@ -445,36 +430,8 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
           </Animated.View>
         )}
 
-        {/* 9b. Similar Services Listings (D-386) */}
-        {similarListings.items.length > 0 || similarListings.isLoading || similarListings.isError ? (
-          <Animated.View entering={getEnteringAnimation(9)} testID="service-similar-section">
-            <SimilarListingsGrid<SimilarServiceItem>
-              items={similarListings.items}
-              isLoading={similarListings.isLoading}
-              isError={similarListings.isError}
-              onRetry={similarListings.refetch}
-              page={similarPage}
-              pageCount={1}
-              onPageChange={setSimilarPage}
-              renderItem={(svc) => {
-                const card = mapServiceToCard(svc)
-                const rawCount = (svc as { _count?: { images?: number } })._count?.images
-                return (
-                  <SimilarListingCard
-                    key={svc.id}
-                    title={card.title}
-                    imageUri={card.images[0]}
-                    knownImageCount={typeof rawCount === 'number' && rawCount >= 1 ? rawCount : undefined}
-                    priceLabel={getServicePriceLabel(card)}
-                    metaLabel={card.governorate || undefined}
-                    placeholderIcon="build"
-                    onPress={() => router.push(`/services/${svc.id}`)}
-                  />
-                )
-              }}
-            />
-          </Animated.View>
-        ) : null}
+        {/* 9b. Similar listings */}
+        <SimilarListings section="service" id={id} entering={getEnteringAnimation(9)} />
 
         {/* 10. Safety Tips */}
         <Animated.View entering={getEnteringAnimation(9)}>

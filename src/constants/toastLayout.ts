@@ -1,9 +1,12 @@
 import { Platform } from 'react-native'
-import { BottomBarTokens, CHAT_INPUT_BAR_HEIGHT } from './bottomBarTokens'
+import {
+  CHAT_INPUT_BAR_HEIGHT,
+  CONTACT_ACTIONS_BAR_HEIGHT,
+  OWNER_MANAGE_BAR_HEIGHT,
+  WIZARD_STICKY_FOOTER_CONTENT_HEIGHT,
+} from './bottomBarTokens'
 import { Spacing } from './spacing'
-import { CONTACT_ACTIONS_BAR_HEIGHT } from '../components/listing-detail/ContactActions'
-import { OWNER_MANAGE_BAR_HEIGHT } from '../components/listing-detail/OwnerManageBar'
-import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../components/ui/WizardStickyFooter'
+import { whiteBarSpace } from './whiteBar'
 
 export type ToastBottomBarKind =
   | 'tab'
@@ -25,24 +28,19 @@ export interface RouteBottomBarEntry {
  * fall back without an explicit classification.
  */
 export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
-  // Root & tab bar screens (GlassBottomBarShell in app/(tabs)/_layout.tsx)
+  // Main tabs (WhiteBottomBar)
   { pattern: '/', kind: 'tab' },
   { pattern: '/search', kind: 'tab' },
   { pattern: '/post', kind: 'tab' },
   { pattern: '/chat', kind: 'tab' },
   { pattern: '/profile', kind: 'tab' },
 
-  // Section browse & hub screens (UnifiedBottomBar -> GlassBottomBarShell)
-  { pattern: '/cars', kind: 'section' },
+  // Section browse screens (the same bar)
   { pattern: '/cars/browse', kind: 'section' },
-  { pattern: '/buses', kind: 'section' },
   { pattern: '/buses/browse', kind: 'section' },
-  { pattern: '/equipment', kind: 'section' },
   { pattern: '/equipment/browse', kind: 'section' },
   { pattern: '/equipment/operators/browse', kind: 'section' },
-  { pattern: '/parts', kind: 'section' },
   { pattern: '/parts/browse', kind: 'section' },
-  { pattern: '/services', kind: 'section' },
   { pattern: '/services/browse', kind: 'section' },
 
   // 6 Listing detail screens (ContactActions 64.4 vs OwnerManageBar 60.4 -> max)
@@ -102,7 +100,6 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/admin/banned-terms', kind: 'plain' },
 ]
 
-const TAB_BAR_MIN_BOTTOM_PAD = 16
 const BAR_MIN_BOTTOM_PAD = 12
 const DETAIL_STICKY_BAR_HEIGHT = Math.ceil(
   Math.max(CONTACT_ACTIONS_BAR_HEIGHT, OWNER_MANAGE_BAR_HEIGHT)
@@ -144,8 +141,6 @@ export interface ComputeToastBottomOffsetParams {
   bottomInset: number
   keyboardHeight?: number
   platformOS?: 'ios' | 'android' | string
-  /** Measured `bottomPad + height` of the mounted GlassBottomBarShell (0 when unmeasured/unmounted). */
-  measuredBottomBarTop?: number
 }
 
 /**
@@ -157,7 +152,6 @@ export function computeGlobalToastBottomOffset({
   bottomInset,
   keyboardHeight = 0,
   platformOS = Platform.OS,
-  measuredBottomBarTop = 0,
 }: ComputeToastBottomOffsetParams): number {
   const safeBottom = Math.max(0, bottomInset)
   const kind = classifyToastRoute(pathname)
@@ -170,42 +164,25 @@ export function computeGlobalToastBottomOffset({
     return chatClearance + (kind === 'chat' ? Spacing.space3 : Spacing.space4)
   }
 
-  let routeOffset: number
   switch (kind) {
-    case 'tab': {
-      const tabPad = safeBottom > 0 ? safeBottom : TAB_BAR_MIN_BOTTOM_PAD
-      routeOffset = tabPad + BottomBarTokens.collapsedSize + Spacing.space3
-      break
-    }
-    case 'section': {
-      const sectionPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)
-      routeOffset = sectionPad + BottomBarTokens.collapsedSize + Spacing.space3
-      break
-    }
+    case 'tab':
+    case 'section':
+      return whiteBarSpace(safeBottom, platformOS)
     case 'detail': {
       const detailPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)
-      routeOffset = detailPad + DETAIL_STICKY_BAR_HEIGHT + Spacing.space3
-      break
+      return detailPad + DETAIL_STICKY_BAR_HEIGHT + Spacing.space3
     }
     case 'wizard': {
       const wizardPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)
-      routeOffset = wizardPad + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT + Spacing.space3
-      break
+      return wizardPad + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT + Spacing.space3
     }
     case 'chat': {
       const chatPad = safeBottom || Spacing.space3
-      routeOffset = chatPad + CHAT_INPUT_BAR_HEIGHT + Spacing.space3
-      break
+      return chatPad + CHAT_INPUT_BAR_HEIGHT + Spacing.space3
     }
     case 'plain':
     default: {
-      routeOffset = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD) + Spacing.space4
-      break
+      return Math.max(safeBottom, BAR_MIN_BOTTOM_PAD) + Spacing.space4
     }
   }
-
-  if (measuredBottomBarTop > 0) {
-    return Math.max(routeOffset, measuredBottomBarTop + Spacing.space3)
-  }
-  return routeOffset
 }

@@ -59,6 +59,8 @@ export interface ActionSheetOption {
 export interface ActionSheetConfig {
   id?: string
   title?: string
+  /** One line under the title. */
+  subtitle?: string
   options: ActionSheetOption[]
   cancelLabel?: string
   onCancel?: () => void

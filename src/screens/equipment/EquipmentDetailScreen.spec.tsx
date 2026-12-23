@@ -131,17 +131,9 @@ jest.mock('../../hooks/listing-detail/useEquipmentOwnerActions', () => ({
   isOptimisticLockError: jest.fn(() => false),
 }))
 
-let mockSimilarItems: any[] = []
-let mockSimilarLoading = false
-let mockSimilarError = false
-const mockSimilarRefetch = jest.fn()
-jest.mock('../../hooks/listing-detail/useSimilarListings', () => ({
-  useVerticalSimilarListings: () => ({
-    items: mockSimilarItems,
-    isLoading: mockSimilarLoading,
-    isError: mockSimilarError,
-    refetch: mockSimilarRefetch,
-  }),
+const mockUseSimilarCards = jest.fn((_section: string, _id: string) => ({ data: [] }))
+jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({
+  useSimilarCards: (section: string, id: string) => mockUseSimilarCards(section, id),
 }))
 jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
@@ -229,7 +221,6 @@ describe('EquipmentDetailScreen', () => {
     ;(assertOwnerHasPhoneForEdit as jest.Mock).mockReturnValue(true)
     mockRouterPush.mockClear()
     mockRouterBack.mockClear()
-    mockSimilarItems = []
     mockEquipmentDetailResult = {
       state: 'ready',
       vm: makeSampleVm(),
@@ -567,55 +558,10 @@ describe('EquipmentDetailScreen', () => {
   })
 
   describe('Similar Listings & Navigation bar', () => {
-    it('hides similar listings section when items are empty', async () => {
-      mockSimilarItems = []
+    it('shows the ads like this equipment', async () => {
       await render(<EquipmentDetailScreen id="eq-101" />)
-
-      expect(screen.queryByTestId('equipment-similar-section')).toBeNull()
+      expect(mockUseSimilarCards).toHaveBeenCalledWith('equipment', 'eq-101')
     })
-
-    it('shows similar listings section when items exist', async () => {
-      mockSimilarItems = [
-        {
-          id: 'eq-202',
-          slug: 'cat-loader',
-          title: 'شيول كتربلر 966',
-          equipmentType: 'LOADER',
-          dealType: 'SALE',
-          price: 25000,
-          currency: 'ر.ع',
-          city: 'صحار',
-          images: [{ url: 'https://example.com/wheel-loader.jpg' }],
-        },
-      ]
-      await render(<EquipmentDetailScreen id="eq-101" />)
-
-      expect(screen.getByTestId('equipment-similar-section')).toBeTruthy()
-      expect(screen.getByText('شيول كتربلر 966')).toBeTruthy()
-    })
-
-    it('shows similar listings section during loading even when items are empty', async () => {
-      mockSimilarItems = []
-      mockSimilarLoading = true
-      await render(<EquipmentDetailScreen id="eq-101" />)
-
-      expect(screen.getByTestId('equipment-similar-section')).toBeTruthy()
-      expect(screen.getByText('إعلانات مشابهة')).toBeTruthy()
-    })
-
-    it('shows similar listings section on error and exposes retry trigger', async () => {
-      mockSimilarItems = []
-      mockSimilarLoading = false
-      mockSimilarError = true
-      await render(<EquipmentDetailScreen id="eq-101" />)
-
-      expect(screen.getByTestId('equipment-similar-section')).toBeTruthy()
-      const retryBtn = screen.getByText('إعادة المحاولة')
-      expect(retryBtn).toBeTruthy()
-      fireEvent.press(retryBtn)
-      expect(mockSimilarRefetch).toHaveBeenCalled()
-    })
-
 
     it('stops navigation and prompts for phone when phone is missing on edit click', async () => {
       mockCurrentUser = { id: 'seller-999' }

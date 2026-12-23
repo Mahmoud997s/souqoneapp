@@ -100,6 +100,13 @@ describe('BusStep1TypeCategory', () => {
     expect(mockOnUpdateField).toHaveBeenCalledWith('dealType', 'SALE');
   });
 
+  it('keeps the deal type of a rented bus, and says why', async () => {
+    await render(<BusStep1TypeCategory {...defaultProps} data={{ ...mockData, dealType: 'RENTAL', isDealTypeLocked: true }} />);
+    await fireEvent.press(screen.getByTestId('bus-listing-type-select'));
+    expect(screen.queryByTestId('listing-type-SALE')).toBeNull();
+    expect(screen.getByText('الإعلان مؤجر الآن. أعد إتاحته للإيجار أولاً لتغيير نوعه')).toBeTruthy();
+  });
+
   it('shows contract switch for SALE and clears hasContract when switching to RENTAL', async () => {
     const saleWithContract = { ...mockData, dealType: 'SALE', hasContract: true };
     await render(<BusStep1TypeCategory {...defaultProps} data={saleWithContract} />);

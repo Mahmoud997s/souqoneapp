@@ -8,7 +8,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { BUS_DEAL_TYPES } from '../../../constants/buses'
-import { BUS_CONTRACT_LABELS } from '../../../constants/options/dealType'
+import { BUS_CONTRACT_LABELS, DEAL_TYPE_LOCKED_HINT } from '../../../constants/options/dealType'
 
 export interface BusStep1Props {
   data: BusWizardData
@@ -91,13 +91,17 @@ export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Pr
       </View>
 
       {/* 1. Deal Type */}
-      <WizardCard title="نوع الإعلان *" subtitle="حدد الغرض من الإعلان">
+      <WizardCard
+        title="نوع الإعلان *"
+        subtitle={data.isDealTypeLocked ? DEAL_TYPE_LOCKED_HINT : 'حدد الغرض من الإعلان'}
+      >
         <WizardSelectField
           glass
           testID="bus-listing-type-select"
           value={data.dealType}
           placeholder="اختر نوع الإعلان"
           options={dealTypeOptions}
+          disabled={data.isDealTypeLocked}
           error={errors.dealType}
           errorTestID="error-bus-listing-type"
           onSelect={(val) => {

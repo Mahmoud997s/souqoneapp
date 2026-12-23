@@ -26,38 +26,20 @@ jest.mock('../../hooks/useScrollAwareNav', () => ({
   }),
 }))
 
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    navHidden: { value: 0 },
-    setNavVisible: jest.fn(),
-  }),
-}))
-
 jest.mock('../../api/locations', () => ({
   locationsApi: {
     getGovernorates: jest.fn().mockResolvedValue([]),
   },
 }))
 
-jest.mock('../../components/equipment/EquipmentBottomBar', () => ({
-  EquipmentBottomBar: () => null,
+jest.mock('../../components/navigation/SectionBottomBar', () => ({
+  SectionBottomBar: () => null,
 }))
 
 jest.mock('../../components/ui/CollapsibleSubHeader', () => ({
   CollapsibleSubHeader: ({ children }: { children: React.ReactNode }) => {
     const { View } = require('react-native')
     return <View>{children}</View>
-  },
-}))
-
-jest.mock('../../components/cards/EquipCard', () => ({
-  EquipCard: ({ item }: { item: any }) => {
-    const { View, Text } = require('react-native')
-    return (
-      <View testID={`equip-card-${item.id}`}>
-        <Text>{item.title}</Text>
-      </View>
-    )
   },
 }))
 
@@ -172,13 +154,12 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
       isRefetchError: true,
     } as any)
 
-    const { getByTestId, queryByTestId, getByText } = await renderWithClient(
+    const { getByTestId, queryByTestId, getByRole } = await renderWithClient(
       <EquipmentBrowseScreen />
     )
 
     expect(getByTestId('stale-data-banner')).toBeTruthy()
-    expect(getByTestId('equip-card-eq-cached-1')).toBeTruthy()
-    expect(getByText('حفارة كاتربيلر مخزنة')).toBeTruthy()
+    expect(getByRole('button', { name: /^حفارة كاتربيلر مخزنة/ })).toBeTruthy()
 
     fireEvent.press(getByTestId('stale-data-retry-button'))
     expect(refetchMock).toHaveBeenCalledTimes(1)
@@ -208,9 +189,9 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
       isRefetchError: false,
     } as any)
 
-    const { getByTestId, queryByTestId } = await renderWithClient(<EquipmentBrowseScreen />)
+    const { getByRole, queryByTestId } = await renderWithClient(<EquipmentBrowseScreen />)
 
-    expect(getByTestId('equip-card-eq-cached-2')).toBeTruthy()
+    expect(getByRole('button', { name: /^رافعة شوكية، 9,500/ })).toBeTruthy()
     expect(queryByTestId('equipment-browse-error-state')).toBeNull()
     expect(queryByTestId('equipment-browse-empty-state')).toBeNull()
     expect(queryByTestId('stale-data-banner')).toBeNull()
@@ -228,7 +209,7 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
       mockedUseEquipmentInfinite.mockReturnValue({ ...idle, ...PAGING, data: loadedPage, hasNextPage, fetchNextPage } as any)
       const { getByTestId } = await renderWithClient(<EquipmentBrowseScreen />)
 
-      await fireEvent(getByTestId('equip-card-eq-1'), 'endReached')
+      await fireEvent(getByTestId('listing-card-open'), 'endReached')
       expect(fetchNextPage).toHaveBeenCalledTimes(requests)
     })
 
@@ -239,7 +220,7 @@ describe('Equipment Browse Screen Error, Empty, and Stale States (D-264)', () =>
       } as any)
       const { getByTestId, queryByTestId } = await renderWithClient(<EquipmentBrowseScreen />)
 
-      expect(getByTestId('equip-card-eq-1')).toBeTruthy()
+      expect(getByTestId('listing-card-open')).toBeTruthy()
       expect(queryByTestId('stale-data-banner')).toBeNull()
       await fireEvent.press(getByTestId('equipment-pagination-retry-button'))
       expect(fetchNextPage).toHaveBeenCalledTimes(1)

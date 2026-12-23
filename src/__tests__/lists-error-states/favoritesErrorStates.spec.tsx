@@ -2,6 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import FavoritesScreen from '../../../app/profile/favorites'
+import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
 import { useFavorites } from '../../hooks/useListings'
 import axios from 'axios'
 
@@ -30,18 +31,6 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 40, bottom: 20, left: 0, right: 0 }),
 }))
 
-jest.mock('../../hooks/useScrollAwareNav', () => ({
-  useScrollAwareNav: () => ({
-    scrollHandler: jest.fn(),
-  }),
-}))
-
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    setNavVisible: jest.fn(),
-  }),
-}))
-
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ tab: 'all' }),
   router: {
@@ -65,6 +54,9 @@ const mockFavoritesData = [
   },
 ]
 
+/** A card reads itself out as one label, so its words are hidden from screen readers. */
+const HIDDEN = { includeHiddenElements: true }
+
 describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
   const mockUseFavorites = useFavorites as jest.Mock
 
@@ -79,7 +71,9 @@ describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
       },
     })
     return ({ children }: { children: React.ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <NavVisibilityProvider>{children}</NavVisibilityProvider>
+      </QueryClientProvider>
     )
   }
 
@@ -94,7 +88,7 @@ describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
 
     await render(<FavoritesScreen />, { wrapper: createWrapper() })
 
-    expect(screen.getByText('تويوتا كامري 2022')).toBeTruthy()
+    expect(screen.getByText('تويوتا كامري 2022', HIDDEN)).toBeTruthy()
     expect(screen.queryByTestId('favorites-error-state')).toBeNull()
     expect(screen.queryByTestId('favorites-empty-state')).toBeNull()
   })
@@ -178,7 +172,7 @@ describe('FavoritesScreen — Error vs Empty vs Data & Refresh', () => {
     await render(<FavoritesScreen />, { wrapper: createWrapper() })
 
     // Cached item remains visible!
-    expect(screen.getByText('تويوتا كامري 2022')).toBeTruthy()
+    expect(screen.getByText('تويوتا كامري 2022', HIDDEN)).toBeTruthy()
     expect(screen.queryByTestId('favorites-error-state')).toBeNull()
   })
 

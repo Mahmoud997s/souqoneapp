@@ -367,10 +367,8 @@ export default function NewBusListingScreen() {
           submitLockRef.current = false
           const targetId = res.data?.id ? String(res.data.id) : ''
 
-          // G3: the new listing goes on top of the owner's home for this session, with the photos that were saved.
-          rememberOwnNewListing('BUS', res, useAuthStore.getState().user?.id, {
-            images: finalImageUrls,
-          })
+          // G3: the new listing goes on top of the owner's home for this session.
+          rememberOwnNewListing('BUS', res, useAuthStore.getState().user?.id)
           void invalidateBusListingQueries(queryClient, targetId || undefined)
           reset()
           setPublishSuccess({
@@ -419,7 +417,7 @@ export default function NewBusListingScreen() {
               if (targetId) {
                 router.replace(`/buses/${targetId}`)
               } else {
-                router.replace('/buses')
+                router.replace('/buses/browse')
               }
             },
             testID: 'publish-success-primary-btn',
@@ -431,7 +429,7 @@ export default function NewBusListingScreen() {
               reset()
               setPublishSuccess(null)
               if (wasEdit) {
-                router.replace('/buses')
+                router.replace('/buses/browse')
               }
             },
             testID: 'publish-success-secondary-btn',
@@ -448,7 +446,7 @@ export default function NewBusListingScreen() {
           onHardwareBack={() => {
             reset()
             setPublishSuccess(null)
-            router.replace('/buses')
+            router.replace('/buses/browse')
             return true
           }}
         />

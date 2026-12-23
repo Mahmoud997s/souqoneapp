@@ -1,0 +1,130 @@
+import React from 'react'
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg'
+import { Colors } from '../../../../constants/colors'
+
+export type StateArtKind = 'server' | 'offline' | 'busy' | 'empty' | 'end' | 'guest'
+
+export const ART_BOX = { width: 240, height: 176 } as const
+
+/** A listing's card, torn, with the connection cut, empty, seen to the end or locked (his drawing). */
+export function StateArt({ kind, width }: { kind: StateArtKind; width: number }) {
+  return (
+    <Svg width={width} height={(width * ART_BOX.height) / ART_BOX.width} viewBox={`0 0 ${ART_BOX.width} ${ART_BOX.height}`}>
+      {DRAWINGS[kind]}
+    </Svg>
+  )
+}
+
+function Line({ x, y, width }: { x: number; y: number; width: number }) {
+  return <Rect x={x} y={y} width={width} height={7} rx={3.5} fill={Colors.stateArtLine} />
+}
+
+/** The two cards behind and the one in front. An empty one has a dashed edge. */
+function Cards({ isEmpty = false }: { isEmpty?: boolean }) {
+  const back = { y: 34, width: 92, height: 112, rx: 16, fill: Colors.white, stroke: Colors.stateArtBack, strokeWidth: 2 }
+  return (
+    <>
+      <G transform="rotate(-9 80 90)">
+        <Rect x={42} {...back} />
+      </G>
+      <G transform="rotate(8 160 90)">
+        <Rect x={106} {...back} />
+      </G>
+      <Rect
+        x={68}
+        y={22}
+        width={104}
+        height={128}
+        rx={18}
+        fill={Colors.white}
+        stroke={isEmpty ? Colors.primary : Colors.stateArtEdge}
+        strokeWidth={2.5}
+        strokeDasharray={isEmpty ? '7 6' : undefined}
+      />
+      <Rect x={80} y={34} width={80} height={62} rx={11} fill={Colors.cardMintSurface} />
+      <Line x={108} y={108} width={52} />
+      <Line x={126} y={123} width={34} />
+    </>
+  )
+}
+
+/** The round mark on the card's corner that says what happened. */
+function Mark({ color, children }: { color: string; children: React.ReactNode }) {
+  return (
+    <>
+      <Circle cx={176} cy={136} r={23} fill={color} stroke={Colors.cardSoftSurface} strokeWidth={6} />
+      <G fill="none" stroke={Colors.white} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </G>
+    </>
+  )
+}
+
+const HALF = { fill: Colors.white, stroke: Colors.stateArtEdge, strokeWidth: 2.5, strokeLinejoin: 'round' } as const
+
+const DRAWINGS: Record<StateArtKind, React.ReactElement> = {
+  server: (
+    <>
+      <G transform="rotate(-6 90 90) translate(-7 2)">
+        <Path d="M84 22h26l-9 24 14 20-16 22 13 24-10 38H84a16 16 0 0 1-16-16V38a16 16 0 0 1 16-16z" {...HALF} />
+        <Line x={78} y={108} width={20} />
+        <Line x={78} y={123} width={14} />
+      </G>
+      <G transform="rotate(6 150 90) translate(7 2)">
+        <Path d="M118 22h38a16 16 0 0 1 16 16v96a16 16 0 0 1-16 16h-46l10-38-13-24 16-22-14-20z" {...HALF} />
+        <Path d="M126 36h22a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10h-33l-2-8 15-22-12-18z" fill={Colors.cardMintSurface} />
+        <Line x={126} y={108} width={34} />
+        <Line x={134} y={123} width={26} />
+      </G>
+      <Mark color={Colors.error}>
+        <Path d="M176 125v12M176 146v.5" />
+      </Mark>
+    </>
+  ),
+  offline: (
+    <>
+      <Path d="M74 138a34 34 0 0 1-3-67 52 52 0 0 1 100-8 38 38 0 0 1 1 75z" {...HALF} />
+      <G fill="none" stroke={Colors.stateArtSignal} strokeWidth={8} strokeLinecap="round">
+        <Path d="M82 80a54 54 0 0 1 76 0" />
+        <Path d="M99 98a30 30 0 0 1 42 0" />
+      </G>
+      <Circle cx={120} cy={116} r={6.5} fill={Colors.primaryStrong} />
+      <Path d="M90 66l62 62" stroke={Colors.white} strokeWidth={15} strokeLinecap="round" />
+      <Path d="M90 66l62 62" stroke={Colors.primaryStrong} strokeWidth={7} strokeLinecap="round" />
+      <Path d="M84 160h14M112 160h16M142 160h14" stroke={Colors.stateArtEdge} strokeWidth={5} strokeLinecap="round" />
+    </>
+  ),
+  busy: (
+    <>
+      <Cards />
+      <Mark color={Colors.stateArtWait}>
+        <Path d="M176 124v12l8 5" />
+      </Mark>
+    </>
+  ),
+  empty: (
+    <>
+      <Cards isEmpty />
+      <Mark color={Colors.primaryStrong}>
+        <Path d="M176 126v20M166 136h20" />
+      </Mark>
+    </>
+  ),
+  end: (
+    <>
+      <Cards />
+      <Mark color={Colors.primaryStrong}>
+        <Path d="M166 137l7 7 13-14" />
+      </Mark>
+    </>
+  ),
+  guest: (
+    <>
+      <Cards />
+      <Mark color={Colors.primaryStrong}>
+        <Rect x={167} y={134} width={18} height={13} rx={3} fill={Colors.white} stroke="none" />
+        <Path d="M170.5 134v-4a5.5 5.5 0 0 1 11 0v4" strokeWidth={3.5} />
+      </Mark>
+    </>
+  ),
+}

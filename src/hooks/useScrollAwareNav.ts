@@ -1,121 +1,87 @@
 /**
  * useScrollAwareNav
  * ─────────────────────────────────────────────────────────
- * Returns a Reanimated scroll handler that drives the
- * tab bar hide/show animation entirely on the UI thread.
+ * A Reanimated scroll handler that shows and hides the filters row and the
+ * bottom bar from the scroll's direction, entirely on the UI thread.
  *
  * Usage:
  *   const { scrollHandler } = useScrollAwareNav()
  *   <Animated.ScrollView onScroll={scrollHandler} scrollEventThrottle={16} />
  */
-import { runOnJS, useSharedValue, useAnimatedScrollHandler, useReducedMotion, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
-import { useHeaderSettle } from '../components/navigation/useHeaderSettle'
-import { useNavVisibility, TAB_BAR_H } from '../context/NavVisibilityContext'
+import { useEffect } from 'react'
+import type { NativeScrollEvent } from 'react-native'
+import { useSharedValue, useAnimatedScrollHandler, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
+import { useNavVisibility, type NavVisibility } from '../context/NavVisibilityContext'
 
 // ─── Tuning ──────────────────────────────────────────────
-const SCROLL_THRESHOLD  = 12   // px delta before triggering hide/show
-const TOP_RESTORE_Y     = 60   // always restore nav when within 60px of top
-const HIDE_OFFSET       = TAB_BAR_H + 40  // total translateY to push bar off screen
+const ROW_THRESHOLD = 12   // px in one step before the filters row folds or opens
+const BAR_THRESHOLD = 4    // px in one step before the bottom bar moves
+const EDGE_ZONE     = 60   // this close to the page's start everything shows, and to its end the bar does
 
 const SPRING_SHOW  = { damping: 20, stiffness: 280, mass: 0.8 }
 const TIMING_HIDE  = { duration: 220 }
 
+type ScrollPosition = Pick<NativeScrollEvent, 'contentOffset' | 'contentSize' | 'layoutMeasurement'>
+
 /**
- * One scroll step of the bar hide/show rule, shared by every scroll handler
- * that drives the bottom bar (legacy home and the smart home).
+ * One scroll step of the show/hide rules, shared by every scroll handler that
+ * drives them (the browse pages and the home).
  */
-export function stepNavVisibility(navHidden: SharedValue<number>, y: number, lastY: SharedValue<number>) {
+export function stepNavVisibility({ navHidden, barHidden }: NavVisibility, scroll: ScrollPosition, lastY: SharedValue<number>) {
   'worklet'
-  const dy = y - lastY.value
-
-  // ── Always restore at top ──────────────────────────
-  if (y <= TOP_RESTORE_Y) {
-    if (navHidden.value !== 0) {
-      navHidden.value = withSpring(0, SPRING_SHOW)
-    }
-    lastY.value = y
-    return
-  }
-
-  // ── Ignore micro-jitter ────────────────────────────
-  if (Math.abs(dy) < SCROLL_THRESHOLD) {
-    lastY.value = y
-    return
-  }
-
-  if (dy > 0) {
-    // ── Scrolling DOWN → hide ──────────────────────────
-    if (navHidden.value !== 1) {
-      navHidden.value = withTiming(1, TIMING_HIDE)
-    }
-  } else if (navHidden.value !== 0) {
-    // ── Scrolling UP → show ────────────────────────────
-    navHidden.value = withSpring(0, SPRING_SHOW)
-  }
-
+  const y = scroll.contentOffset.y
+  const moved = y - lastY.value
+  const left = scroll.contentSize.height - scroll.layoutMeasurement.height - y
+  const atTop = y <= EDGE_ZONE
   lastY.value = y
+
+  if (atTop || left <= EDGE_ZONE || moved < -BAR_THRESHOLD) barHidden.value = false
+  else if (moved > BAR_THRESHOLD) barHidden.value = true
+
+  if (atTop || moved <= -ROW_THRESHOLD) {
+    if (navHidden.value !== 0) navHidden.value = withSpring(0, SPRING_SHOW)
+  } else if (moved >= ROW_THRESHOLD && navHidden.value !== 1) {
+    navHidden.value = withTiming(1, TIMING_HIDE)
+  }
 }
 
-/** Momentum ended near the top: bring the bar back. */
-export function restoreNavAtTop(navHidden: SharedValue<number>, y: number) {
+/** Momentum ended near the top: bring the filters row back. */
+export function restoreNavAtTop({ navHidden }: NavVisibility, y: number) {
   'worklet'
-  if (y <= TOP_RESTORE_Y) {
+  if (y <= EDGE_ZONE) {
     navHidden.value = withSpring(0, SPRING_SHOW)
   }
 }
 
-const noScroll = () => {}
-
-export interface ScrollAwareNavOptions {
-  /**
-   * The page has the brand header: once the page stops with the header half
-   * closed, move it to fully open or closed with this (the page's scrollTo).
-   * Skipped with reduced motion.
-   */
-  settleHeaderTo?: (offset: number) => void
+/** New content may be too short to scroll, and then no scroll would ever bring the bars back. */
+export function showNav({ navHidden, barHidden }: NavVisibility) {
+  barHidden.value = false
+  navHidden.value = 0
 }
 
-export function useScrollAwareNav({ settleHeaderTo }: ScrollAwareNavOptions = {}) {
-  const { navHidden } = useNavVisibility()
-  const reduceMotion = useReducedMotion()
-  const settle = !!settleHeaderTo && !reduceMotion
+export function useScrollAwareNav() {
+  const nav = useNavVisibility()
+  const { navHidden } = nav
+  const scrollY = useSharedValue(0)
+  const lastY   = useSharedValue(0)
 
-  // Track last scroll position on UI thread (no React state)
-  const scrollY  = useSharedValue(0)
-  const lastY    = useSharedValue(0)
-  const velocity = useSharedValue(0)
-  const { settleSoon, cancelSettle } = useHeaderSettle(scrollY, settleHeaderTo ?? noScroll)
+  // A page opens at its top, wherever the page it was opened from was scrolled to.
+  useEffect(() => {
+    navHidden.value = 0
+  }, [navHidden])
 
-  const scrollHandler = useAnimatedScrollHandler(
-    {
-      onScroll(event) {
-        const y  = event.contentOffset.y
-        scrollY.value = y
-        const dy = y - lastY.value
-        if (Math.abs(dy) >= SCROLL_THRESHOLD) velocity.value = dy
-        stepNavVisibility(navHidden, y, lastY)
-      },
-
-      onBeginDrag(event) {
-        lastY.value = event.contentOffset.y
-        if (settle) runOnJS(cancelSettle)()
-      },
-
-      onEndDrag() {
-        if (settle) runOnJS(settleSoon)()
-      },
-
-      onMomentumBegin() {
-        if (settle) runOnJS(cancelSettle)()
-      },
-
-      onMomentumEnd(event) {
-        // Restore if momentum scrolled back to top
-        restoreNavAtTop(navHidden, event.contentOffset.y)
-        if (settle) runOnJS(settleSoon)()
-      },
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll(event) {
+      scrollY.value = event.contentOffset.y
+      stepNavVisibility(nav, event, lastY)
     },
-  )
+    onBeginDrag(event) {
+      lastY.value = event.contentOffset.y
+    },
+    onMomentumEnd(event) {
+      restoreNavAtTop(nav, event.contentOffset.y)
+    },
+  })
 
-  return { scrollHandler, HIDE_OFFSET, scrollY }
+  return { scrollHandler, scrollY }
 }

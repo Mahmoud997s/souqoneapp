@@ -40,12 +40,12 @@ import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization';
 
 // Services Components
-import { ServiceCard } from '../../src/components/services/ServiceCard';
-import { ServiceSkeletonCard } from '../../src/components/services/ServiceSkeletonCard';
+import { ListingCard } from '../../src/components/cards/ListingCard';
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout';
 import { ServicesVisualFilters } from '../../src/components/services/ServicesVisualFilters';
 import { ServicesFilterBottomSheet } from '../../src/components/services/ServicesFilterBottomSheet';
-import { ServicesBottomBar } from '../../src/components/services/ServicesBottomBar';
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
+import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { UnifiedCardItem } from '../../src/types/unified-card.types';
 
@@ -343,15 +343,7 @@ export default function ServicesBrowseScreen() {
     return handler;
   }, []);
 
-  const listData = useMemo(
-    () => (showSkeleton ? (Array(6).fill({}) as UnifiedCardItem[]) : listings),
-    [showSkeleton, listings]
-  );
-
-  const keyExtractor = useCallback(
-    (item: UnifiedCardItem, index: number) => item.id || `skeleton-${index}`,
-    []
-  );
+  const keyExtractor = useCallback((item: UnifiedCardItem) => item.id, []);
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -360,25 +352,12 @@ export default function ServicesBrowseScreen() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const renderItem = useCallback(
-    ({ item }: { item: UnifiedCardItem }) => {
-      if (showSkeleton) {
-        return (
-          <View style={styles.cardWrapper}>
-            <ServiceSkeletonCard fullWidth />
-          </View>
-        );
-      }
-      return (
-        <View style={styles.cardWrapper}>
-          <ServiceCard
-            item={item}
-            fullWidth
-            onPress={getItemPressHandler(item.id)}
-          />
-        </View>
-      );
-    },
-    [showSkeleton, getItemPressHandler]
+    ({ item }: { item: UnifiedCardItem }) => (
+      <View style={styles.cardWrapper}>
+        <ListingCard item={item} onPress={getItemPressHandler(item.id)} />
+      </View>
+    ),
+    [getItemPressHandler]
   );
 
   const listHeaderComponent = useMemo(
@@ -496,7 +475,6 @@ export default function ServicesBrowseScreen() {
         emptyTitle="لم يتم العثور على خدمات مطابقة"
         emptySubtitle="لا توجد خدمات متاحة في هذا القسم حالياً."
         emptyFilteredSubtitle="جرب تغيير معايير البحث أو إزالة بعض الفلاتر."
-        renderSkeleton={() => null}
       />
     ),
     [
@@ -550,14 +528,14 @@ export default function ServicesBrowseScreen() {
       <Animated.FlatList
         ref={flatListRef}
         {...BROWSE_LIST_VIRTUALIZATION_PROPS}
-        data={listData}
+        data={listings}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
         contentContainerStyle={[
           styles.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -609,7 +587,7 @@ export default function ServicesBrowseScreen() {
         resultsCount={infiniteData?.pages[0]?.rawItems?.length}
       />
 
-      <ServicesBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToServiceForm} />
     </View>
   );
 }
@@ -627,7 +605,7 @@ const styles = StyleSheet.create({
   },
   cardWrapper: {
     paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space4,
+    marginBottom: LARGE_CARD_GAP,
   },
   footerLoader: {
     paddingVertical: Spacing.space4,

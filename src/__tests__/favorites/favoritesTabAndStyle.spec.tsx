@@ -1,20 +1,12 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
 import { render, fireEvent, cleanup } from '@testing-library/react-native'
-import { renderHook } from '@testing-library/react-native'
 import FavoritesScreen, { FAVORITES_CATEGORY_FILTERS } from '../../../app/profile/favorites'
+import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
 import {
   FAVORITES_CATEGORY_FILTERS as SHARED_FILTERS,
   normalizeFavoritesTabParam,
-  buildFavoritesRoute,
 } from '../../utils/favoritesCategoryTabs'
-import {
-  useCarsBottomBar,
-  useServicesBottomBar,
-  usePartsBottomBar,
-  useEquipmentBottomBar,
-  useBusesBottomBar,
-} from '../../hooks/useDepartmentBottomBar'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { Colors } from '../../constants/colors'
 
@@ -50,20 +42,6 @@ jest.mock('../../components/navigation/glassSupport', () => ({
   useGlassSupport: () => ({ supported: false, mode: 'blur' }),
 }))
 
-jest.mock('../../hooks/useScrollAwareNav', () => ({
-  useScrollAwareNav: () => ({
-    scrollHandler: jest.fn(),
-    isVisible: { value: 1 },
-  }),
-}))
-
-jest.mock('../../context/NavVisibilityContext', () => ({
-  useNavVisibility: () => ({
-    setNavVisible: jest.fn(),
-    isNavVisible: { value: 1 },
-  }),
-}))
-
 jest.mock('../../store/authStore', () => ({
   useAuthStore: (selector?: any) => {
     const state = { isAuthenticated: true, isLoggedIn: true, user: { id: 'u1' } }
@@ -93,8 +71,8 @@ jest.mock('../../hooks/usePullToRefresh', () => ({
   usePullToRefresh: () => ({ refreshing: false, onRefresh: jest.fn() }),
 }))
 
-jest.mock('../../screens/search/components/SearchCardDispatcher', () => ({
-  SearchCardDispatcher: ({ item }: any) => {
+jest.mock('../../components/cards/CardLink', () => ({
+  CardLink: ({ item }: any) => {
     const React = require('react')
     const { Text } = require('react-native')
     return React.createElement(Text, { testID: `fav-card-${item.id}` }, item.title)
@@ -151,42 +129,12 @@ describe('D-338: Favorites ?tab normalization, canonical bottom bar routes, and 
       expect(normalizeFavoritesTabParam('jobs')).toBe('all')
       expect(normalizeFavoritesTabParam('unknown')).toBe('all')
     })
-
-    it('builds canonical favorites routes via buildFavoritesRoute', () => {
-      expect(buildFavoritesRoute()).toBe('/profile/favorites')
-      expect(buildFavoritesRoute('all')).toBe('/profile/favorites')
-      expect(buildFavoritesRoute('الكل')).toBe('/profile/favorites')
-      expect(buildFavoritesRoute('cars')).toBe('/profile/favorites?tab=cars')
-      expect(buildFavoritesRoute('سيارات')).toBe('/profile/favorites?tab=cars')
-      expect(buildFavoritesRoute('قطع غيار')).toBe('/profile/favorites?tab=parts')
-    })
   })
 
-  describe('2. useDepartmentBottomBar canonical favorites routes', () => {
-    it('uses canonical tab IDs in all 5 department bottom bar hooks', async () => {
-      const cases = [
-        { hook: useCarsBottomBar, expected: '/profile/favorites?tab=cars' },
-        { hook: useServicesBottomBar, expected: '/profile/favorites?tab=services' },
-        { hook: usePartsBottomBar, expected: '/profile/favorites?tab=parts' },
-        { hook: useEquipmentBottomBar, expected: '/profile/favorites?tab=equipment' },
-        { hook: useBusesBottomBar, expected: '/profile/favorites?tab=buses' },
-      ]
-
-      for (const { hook, expected } of cases) {
-        mockPush.mockClear()
-        const { result } = await renderHook(() => hook())
-        const favTab = result.current.tabs.find((t) => t.id === 'favorites')
-        expect(favTab).toBeDefined()
-        result.current.handleTabPress(favTab!)
-        expect(mockPush).toHaveBeenCalledWith(expected)
-      }
-    })
-  })
-
-  describe('3. FavoritesScreen normalization, param sync, and FilterGlassTokens.tab styling', () => {
+  describe('2. FavoritesScreen normalization, param sync, and FilterGlassTokens.tab styling', () => {
     it('normalizes legacy Arabic ?tab=سيارات, filters to cars, and applies turquoise active styling', async () => {
       mockParams = { tab: 'سيارات' }
-      const { getByTestId, queryByTestId } = await render(<FavoritesScreen />)
+      const { getByTestId, queryByTestId } = await render(<FavoritesScreen />, { wrapper: NavVisibilityProvider })
 
       expect(getByTestId('fav-card-car-1')).toBeTruthy()
       expect(queryByTestId('fav-card-srv-1')).toBeNull()
@@ -210,7 +158,7 @@ describe('D-338: Favorites ?tab normalization, canonical bottom bar routes, and 
 
     it('syncs activeTab when route params.tab changes and updates when user taps another tab', async () => {
       mockParams = { tab: 'cars' }
-      const { rerender, getByTestId, queryByTestId } = await render(<FavoritesScreen />)
+      const { rerender, getByTestId, queryByTestId } = await render(<FavoritesScreen />, { wrapper: NavVisibilityProvider })
       expect(getByTestId('fav-card-car-1')).toBeTruthy()
       expect(queryByTestId('fav-card-srv-1')).toBeNull()
 
@@ -226,7 +174,7 @@ describe('D-338: Favorites ?tab normalization, canonical bottom bar routes, and 
 
     it('shows operator favorites in both all and equipment tabs without adding a new tab (M-143)', async () => {
       mockParams = { tab: 'all' }
-      const { getByTestId, queryByTestId } = await render(<FavoritesScreen />)
+      const { getByTestId, queryByTestId } = await render(<FavoritesScreen />, { wrapper: NavVisibilityProvider })
       expect(getByTestId('fav-card-op-1')).toBeTruthy()
       expect(getByTestId('fav-card-eq-1')).toBeTruthy()
 

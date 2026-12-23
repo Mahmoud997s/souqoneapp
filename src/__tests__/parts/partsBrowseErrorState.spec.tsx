@@ -3,6 +3,8 @@ import { render, fireEvent } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import PartsBrowseScreen from '../../../app/parts/browse'
 import { useInfiniteParts } from '../../hooks/useInfiniteParts'
+import { mapPartToCard } from '../../utils/mappers'
+import { router } from 'expo-router'
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -33,8 +35,8 @@ jest.mock('../../api/locations', () => ({
   },
 }))
 
-jest.mock('../../components/parts/PartsBottomBar', () => ({
-  PartsBottomBar: () => null,
+jest.mock('../../components/navigation/SectionBottomBar', () => ({
+  SectionBottomBar: () => null,
 }))
 
 jest.mock('../../components/ui/CollapsibleSubHeader', () => ({
@@ -123,12 +125,7 @@ describe('Parts Browse Screen Error and Empty States (D-235)', () => {
     mockedUseInfiniteParts.mockReturnValue({
       data: {
         pages: [{
-          items: [{
-            id: 'part-c1',
-            title: 'محرك نيسان التيما',
-            images: [],
-            price: 450,
-          }],
+          items: [mapPartToCard({ id: 'part-c1', title: 'محرك نيسان التيما', images: [], price: 450 })],
         }],
       },
       isLoading: false,
@@ -161,12 +158,7 @@ describe('Parts Browse Screen Error and Empty States (D-235)', () => {
     mockedUseInfiniteParts.mockReturnValue({
       data: {
         pages: [{
-          items: [{
-            id: 'part-p1',
-            title: 'دينامو كامري',
-            images: [],
-            price: 60,
-          }],
+          items: [mapPartToCard({ id: 'part-p1', title: 'دينامو كامري', images: [], price: 60 })],
         }],
       },
       isLoading: false,
@@ -197,12 +189,7 @@ describe('Parts Browse Screen Error and Empty States (D-235)', () => {
     mockedUseInfiniteParts.mockReturnValue({
       data: {
         pages: [{
-          items: [{
-            id: 'part-1',
-            title: 'قماش فرامل',
-            images: [],
-            price: 15,
-          }],
+          items: [mapPartToCard({ id: 'part-1', title: 'قماش فرامل', images: [], price: 15 })],
         }],
       },
       isLoading: false,
@@ -217,10 +204,34 @@ describe('Parts Browse Screen Error and Empty States (D-235)', () => {
       isFetchNextPageError: false,
     } as any)
 
-    const { queryByTestId } = await renderWithClient(<PartsBrowseScreen />)
+    const { getByRole, queryByTestId } = await renderWithClient(<PartsBrowseScreen />)
 
-    // Neither error nor empty state is visible
+    expect(getByRole('button', { name: /^قماش فرامل/ })).toBeTruthy()
+    expect(queryByTestId('card-skeleton', { includeHiddenElements: true })).toBeNull()
     expect(queryByTestId('parts-browse-error-state')).toBeNull()
     expect(queryByTestId('parts-browse-empty-state')).toBeNull()
+  })
+
+  it('draws card shapes and no ad while the first page loads', async () => {
+    mockedUseInfiniteParts.mockReturnValue({ data: undefined, isLoading: true, isFetching: true, isError: false } as any)
+
+    const { getAllByTestId, queryByTestId } = await renderWithClient(<PartsBrowseScreen />)
+
+    expect(getAllByTestId('card-skeleton', { includeHiddenElements: true })).toHaveLength(3)
+    expect(queryByTestId('listing-card')).toBeNull()
+  })
+
+  it('opens the ad that was pressed', async () => {
+    const items = [
+      mapPartToCard({ id: 'part-1', title: 'دينامو كامري', images: [] }),
+      mapPartToCard({ id: 'part-2', title: 'كمبروسر مكيف', images: [] }),
+    ]
+    mockedUseInfiniteParts.mockReturnValue({ data: { pages: [{ items }] }, isLoading: false, isFetching: false, isError: false } as any)
+
+    const { getByRole } = await renderWithClient(<PartsBrowseScreen />)
+    await fireEvent.press(getByRole('button', { name: /^كمبروسر مكيف/ }))
+
+    expect(router.push).toHaveBeenCalledTimes(1)
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/parts/[id]', params: { id: 'part-2' } })
   })
 })

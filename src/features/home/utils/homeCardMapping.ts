@@ -6,9 +6,10 @@ import {
   mapPartToCard,
   mapServiceToCard,
 } from '../../../utils/mappers'
+import { cardImageUrl } from '../../../utils/cardImageUrl'
 import { getCardImages } from '../../../utils/cardItemHelpers'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
-import type { HomeFeedCard as HomeFeedCardPayload, HomeFeedEntityType } from '../api/homeFeedTypes'
+import type { HomeFeedCard as HomeFeedCardPayload, HomeFeedEntityType, HomeFeedListing } from '../api/homeFeedTypes'
 
 const MAPPERS: Record<HomeFeedEntityType, (raw: any) => UnifiedCardItem> = {
   CAR: mapListingToCard,
@@ -51,10 +52,14 @@ function mapFresh(entityType: HomeFeedEntityType, card: HomeFeedCardPayload): Un
   }
 }
 
-/** The one photo a card shows first: the operator's picture, or the listing's first image. */
-export function homeCardPhoto(entityType: HomeFeedEntityType, card: HomeFeedCardPayload): string | undefined {
+/** The very address the card asks for (its photo at the size it is drawn), so a photo loaded early is the one that shows. */
+export function homeCardPhotoUrl({ entityType, card }: HomeFeedListing, size: 'large' | 'small'): string | undefined {
   const item = mapHomeCard(entityType, card)
   if (!item) return undefined
-  if (entityType === 'OPERATOR') return item.profileImageUrl || item.sellerAvatarUrl || undefined
-  return getCardImages(item)[0]
+  if (entityType === 'OPERATOR') {
+    const person = item.profileImageUrl || item.sellerAvatarUrl
+    return person ? cardImageUrl(person, 'avatar') : undefined
+  }
+  const photo = getCardImages(item)[0]
+  return photo && cardImageUrl(photo, size)
 }

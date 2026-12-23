@@ -19,12 +19,14 @@ import { Radius } from '../../../src/constants/radius'
 import { Spacing } from '../../../src/constants/spacing'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../../src/constants/listVirtualization'
 import { OperatorCard } from '../../../src/components/cards/OperatorCard'
+import { OperatorCardSkeleton } from '../../../src/components/cards/OperatorCardSkeleton'
+import { LARGE_CARD_GAP } from '../../../src/components/cards/largeCardLayout'
 import { useOperatorsInfinite, useMyOperators } from '../../../src/hooks/useEquipment'
 import { useAuthStore } from '../../../src/store/authStore'
 import { useDebounce } from '../../../src/hooks/useDebounce'
 import { useScrollAwareNav } from '../../../src/hooks/useScrollAwareNav'
 import { useOperatorNavigation } from '../../../src/hooks/useOperatorNavigation'
-import { SkeletonCard } from '../../../src/components/ui/SkeletonCard'
+import { SkeletonPulse } from '../../../src/components/ui/SkeletonPulse'
 import { EmptyState } from '../../../src/components/ui/EmptyState'
 import { SectionFooterAction } from '../../../src/components/ui/SectionFooterAction'
 import { CATEGORY_ICONS } from '../../../src/constants/categoryIcons'
@@ -52,8 +54,8 @@ import { getEquipmentTypeLabel } from '../../../src/utils/equipment-mappers'
 import { OperatorFilterState } from '../../../src/types/filters.types'
 import { OperatorListing } from '../../../src/types/equipment.types'
 import { useFilterLocations } from '../../../src/hooks/useFilterLocations'
-import { EquipmentBottomBar } from '../../../src/components/equipment/EquipmentBottomBar'
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../../src/components/navigation/UnifiedBottomBar'
+import { SectionBottomBar } from '../../../src/components/navigation/SectionBottomBar'
+import { whiteBarSpace } from '../../../src/constants/whiteBar'
 import { useGlassSupport } from '../../../src/components/navigation/glassSupport'
 import {
   buildOperatorQueryParams,
@@ -63,6 +65,12 @@ import {
 import { UnifiedCardItem } from '../../../src/types/unified-card.types'
 
 export { buildOperatorQueryParams } from '../../../src/utils/browse-filters/operatorsBrowseFilters'
+
+const EQUIPMENT_TAB = 'equipment'
+const OPERATORS_BROWSE_TABS = [...OPERATOR_ROLE_TABS, { id: EQUIPMENT_TAB, label: 'المعدات' }]
+
+/** One more than a screen holds. */
+const SKELETON_CARDS = [1, 2, 3, 4, 5]
 
 export default function BrowseOperatorsScreen() {
   const insets = useSafeAreaInsets()
@@ -263,7 +271,9 @@ export default function BrowseOperatorsScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: UnifiedCardItem }) => (
-      <OperatorCard item={item} onPress={getItemPressHandler(item.id)} />
+      <View style={s.cardWrapper}>
+        <OperatorCard item={item} onPress={getItemPressHandler(item.id)} />
+      </View>
     ),
     [getItemPressHandler]
   )
@@ -302,11 +312,13 @@ export default function BrowseOperatorsScreen() {
 
         {/* Skeleton Loading State */}
         {isLoading && (
-          <View style={s.skeletonWrap}>
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
-          </View>
+          <SkeletonPulse>
+            {SKELETON_CARDS.map((i) => (
+              <View key={i} style={s.cardWrapper}>
+                <OperatorCardSkeleton />
+              </View>
+            ))}
+          </SkeletonPulse>
         )}
       </>
     ),
@@ -372,7 +384,9 @@ export default function BrowseOperatorsScreen() {
           <>
             <OperatorFAQ />
             <SectionFooterAction
-              isLanding
+              style={s.footer}
+              bannerStyle={s.footerBanner}
+              supportStyle={s.footerSupport}
               title="هل أنت مشغل معدات محترف؟"
               subtitle="سجل بروفايلك المهني الآن وتلق عروض عمل ومشاريع مجزية"
               buttonText="سجل كمشغل"
@@ -401,9 +415,13 @@ export default function BrowseOperatorsScreen() {
       {/* ═══════════════ 2. SUB-HEADER: TABS & QUICK FILTERS ═══════════════ */}
       <CollapsibleSubHeader>
         <ListingTabs
-          tabs={OPERATOR_ROLE_TABS}
+          tabs={OPERATORS_BROWSE_TABS}
           activeTabId={filters.operatorType || 'all'}
           onChangeTab={(tabId: string) => {
+            if (tabId === EQUIPMENT_TAB) {
+              router.dismissTo('/equipment/browse')
+              return
+            }
             setFilters((prev) => ({
               ...prev,
               operatorType: tabId === 'all' ? undefined : (tabId as OperatorListing['operatorType']),
@@ -444,7 +462,7 @@ export default function BrowseOperatorsScreen() {
           s.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -477,7 +495,7 @@ export default function BrowseOperatorsScreen() {
         resultsCount={operators.length}
       />
 
-      <EquipmentBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToAddOperator} />
     </View>
   )
 }
@@ -490,8 +508,20 @@ const s = StyleSheet.create({
   listContent: {
     paddingHorizontal: Spacing.space4,
   },
-  skeletonWrap: {
-    gap: 8,
+  // The list already keeps the side space that the footer adds on the other pages.
+  footer: {
+    marginTop: Spacing.space1,
+  },
+  footerBanner: {
+    paddingHorizontal: 0,
+    paddingTop: 0,
+  },
+  footerSupport: {
+    marginHorizontal: 0,
+    marginBottom: Spacing.space2,
+  },
+  cardWrapper: {
+    marginBottom: LARGE_CARD_GAP,
   },
   emptyContainer: {
     alignItems: 'center',

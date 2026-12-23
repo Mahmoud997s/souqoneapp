@@ -43,19 +43,8 @@ jest.mock('../../components/navigation/glassSupport', () => ({
   GlassSurface: () => null,
 }))
 
-jest.mock('../../components/cars/CarsBottomBar', () => ({
-  CarsBottomBar: () => null,
-}))
-
-jest.mock('../../components/cars/CarCard', () => ({
-  CarCard: ({ item }: { item: any }) => {
-    const { View, Text } = require('react-native')
-    return (
-      <View testID={`car-card-${item.id}`}>
-        <Text>{item.title}</Text>
-      </View>
-    )
-  },
+jest.mock('../../components/navigation/SectionBottomBar', () => ({
+  SectionBottomBar: () => null,
 }))
 
 jest.mock('../../components/ui/CollapsibleSubHeader', () => ({
@@ -215,10 +204,10 @@ describe('Cars Browse Screen S2 Error and Stale States (D-277)', () => {
         isFetchingNextPage: false,
       } as any)
 
-      const { getByTestId, getByText, queryByTestId } = await renderWithClient(<CarsBrowseScreen />)
+      const { getByTestId, getByRole, queryByTestId } = await renderWithClient(<CarsBrowseScreen />)
 
       expect(getByTestId('stale-data-banner')).toBeTruthy()
-      expect(getByText('نيسان باترول 2023')).toBeTruthy()
+      expect(getByRole('button', { name: /^نيسان باترول 2023/ })).toBeTruthy()
       expect(queryByTestId('browse-error-state')).toBeNull()
 
       fireEvent.press(getByTestId('stale-data-retry-button'))

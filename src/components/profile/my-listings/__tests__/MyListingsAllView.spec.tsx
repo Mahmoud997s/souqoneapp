@@ -1,16 +1,14 @@
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
-import { render, screen } from '@testing-library/react-native'
+import { render } from '@testing-library/react-native'
+import { cardHandlers } from '../../../../__tests__/helpers/myListings'
 import { MyListingsAllView } from '../MyListingsAllView'
 
 describe('MyListingsAllView — Empty & Error State Layout (D-155)', () => {
   const mockHandlers = {
     onRefresh: jest.fn(),
     onSelectCategory: jest.fn(),
-    onView: jest.fn(),
-    onEdit: jest.fn(),
-    onDelete: jest.fn(),
-    isEditSupported: () => true,
+    cards: cardHandlers(),
     bottomInset: 20,
     topInset: 40,
   }

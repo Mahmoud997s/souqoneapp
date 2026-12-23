@@ -3,23 +3,25 @@ import {
   View,
   StyleSheet,
   ActivityIndicator,
+  type ScrollViewProps,
 } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { router } from 'expo-router'
 import { postEntryRoute } from '../../../navigation/listingRoutes'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
-import { getMyListingsBottomPadding } from '../../../constants/peekCarousel'
+import { getMyListingsBottomPadding } from '../../../constants/myListingsLayout'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../../constants/listVirtualization'
-import { SkeletonCard } from '../../ui/SkeletonCard'
+import { CardSkeletonList } from '../../cards/CardSkeletonList'
+import { LARGE_CARD_GAP } from '../../cards/largeCardLayout'
 import { EmptyState } from '../../ui/EmptyState'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
-import { MyListingItem, MyListingEntityType } from '../../../types/my-listings.types'
+import type { MyListingCardHandlers, MyListingItem } from '../../../types/my-listings.types'
+import { myListingKey } from '../../../utils/myListingKey'
 import { MyListingOwnerCard } from './MyListingOwnerCard'
-import { type OwnerCardBusyAction } from './OwnerCardActions'
 import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
 
-export interface MyListingsCategoryViewProps {
+interface MyListingsCategoryViewProps {
   data: MyListingItem[]
   isLoading: boolean
   isError?: boolean
@@ -29,17 +31,11 @@ export interface MyListingsCategoryViewProps {
   hasNextPage: boolean
   fetchNextPage: () => void
   onRefresh: () => void
-  onView: (item: MyListingItem) => void
-  onEdit: (item: MyListingItem) => void
-  onDelete: (item: MyListingItem) => void
-  onStatusChange?: (item: MyListingItem) => void
-  onCancelDeletionRequest?: (item: MyListingItem) => void
-  getBusyAction?: (item: MyListingItem) => OwnerCardBusyAction
-  isEditSupported: (entityType: MyListingEntityType) => boolean
+  cards: MyListingCardHandlers
   bottomInset: number
   topInset: number
-  onScroll?: any
-  header?: React.ReactElement | null;
+  onScroll?: ScrollViewProps['onScroll']
+  header?: React.ReactElement | null
 }
 
 export function MyListingsCategoryView({
@@ -52,60 +48,36 @@ export function MyListingsCategoryView({
   hasNextPage,
   fetchNextPage,
   onRefresh,
-  onView,
-  onEdit,
-  onDelete,
-  onStatusChange,
-  onCancelDeletionRequest,
-  getBusyAction,
-  isEditSupported,
+  cards,
   bottomInset,
   topInset,
   onScroll,
   header,
 }: MyListingsCategoryViewProps) {
-  const keyExtractor = useCallback(
-    (item: MyListingItem) => `${item.entityType}-${item.id}`,
-    []
-  )
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage()
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+  const { onOpen, onEdit, onMenu, isBusy } = cards
   const renderItem = useCallback(
     ({ item }: { item: MyListingItem }) => (
-      <View style={s.cardWrapper}>
-        <MyListingOwnerCard
-          item={item}
-          onView={onView}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onStatusChange={onStatusChange}
-          onCancelDeletionRequest={onCancelDeletionRequest}
-          busyAction={getBusyAction ? getBusyAction(item) : null}
-          isEditSupported={isEditSupported(item.entityType)}
-          fullWidth={true}
-        />
-      </View>
+      <MyListingOwnerCard
+        item={item}
+        size="large"
+        isBusy={isBusy(item)}
+        onOpen={onOpen}
+        onEdit={onEdit}
+        onMenu={onMenu}
+      />
     ),
-    [
-      onView,
-      onEdit,
-      onDelete,
-      onStatusChange,
-      onCancelDeletionRequest,
-      getBusyAction,
-      isEditSupported,
-    ]
+    [onOpen, onEdit, onMenu, isBusy],
   )
 
   if (isLoading) {
     return (
       <View style={[s.list, { paddingTop: topInset + Spacing.space4 }]} testID="my-listings-category-loading">
-        {[1, 2, 3].map((i) => (
-          <SkeletonCard key={i} />
-        ))}
+        <CardSkeletonList />
       </View>
     )
   }
@@ -130,7 +102,7 @@ export function MyListingsCategoryView({
         </>
       }
       data={data}
-      keyExtractor={keyExtractor}
+      keyExtractor={myListingKey}
       contentContainerStyle={[s.list, { paddingTop: topInset, paddingBottom: getMyListingsBottomPadding(bottomInset) }]}
       refreshing={isRefreshing}
       onRefresh={onRefresh}
@@ -174,11 +146,8 @@ export function MyListingsCategoryView({
 
 const s = StyleSheet.create({
   list: {
-    paddingHorizontal: Spacing.space5,
-    gap: Spacing.space4,
-  },
-  cardWrapper: {
-    marginBottom: Spacing.space2,
+    paddingHorizontal: Spacing.space4,
+    gap: LARGE_CARD_GAP,
   },
   footerLoader: {
     paddingVertical: Spacing.space4,

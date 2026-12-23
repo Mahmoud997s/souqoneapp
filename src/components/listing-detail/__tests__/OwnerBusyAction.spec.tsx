@@ -186,7 +186,7 @@ describe('D-346 per-button busyAction pattern', () => {
       expect(result.current.busy).toBe(false)
     })
 
-    it('useOperatorOwnerActions sets busyAction="restore" during cancel and resets in finally', async () => {
+    it('useOperatorOwnerActions sets busyAction="cancelDeletion" during cancel and resets in finally', async () => {
       useAuthStore.setState({ user: makeAuthUser({ id: 'owner-1', phone: '+96891234567' }) })
       let resolveCancel!: () => void
       ;(equipmentApi.cancelOperatorDeletionRequest as jest.Mock).mockImplementationOnce(
@@ -208,7 +208,7 @@ describe('D-346 per-button busyAction pattern', () => {
         pendingDeletionRequest: {
           id: 'req-9',
           status: 'PENDING',
-          createdAt: '2026-01-01T00:00:00Z',
+          createdAt: new Date().toISOString(),
         },
         viewCount: 3,
         status: 'ACTIVE',
@@ -222,12 +222,12 @@ describe('D-346 per-button busyAction pattern', () => {
 
       let promise!: Promise<void>
       await act(async () => {
-        promise = rendered.result.current.run('restore')
-        void rendered.result.current.run('restore')
+        promise = rendered.result.current.run('cancelDeletion')
+        void rendered.result.current.run('cancelDeletion')
       })
 
       expect(equipmentApi.cancelOperatorDeletionRequest).toHaveBeenCalledTimes(1)
-      expect(rendered.result.current.busyAction).toBe('restore')
+      expect(rendered.result.current.busyAction).toBe('cancelDeletion')
 
       await act(async () => {
         resolveCancel()

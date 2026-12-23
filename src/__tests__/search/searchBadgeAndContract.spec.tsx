@@ -3,7 +3,7 @@ import { render, waitFor, act, cleanup } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SearchScreen } from '../../screens/search/SearchScreen'
 import { searchApi, type SearchParams } from '../../api/search'
-import { buildSearchActiveChips } from '../../screens/search/searchActiveChips'
+import { buildSearchActiveChips } from '../../utils/search/searchActiveChips'
 import {
   buildSearchCountProbeParams,
   EMPTY_SEARCH_FILTER_DRAFT,
@@ -52,8 +52,8 @@ jest.mock('../../screens/search/components/SearchEmptyState', () => ({
   SearchEmptyState: () => null,
 }))
 
-jest.mock('../../screens/search/components/SearchCardDispatcher', () => ({
-  SearchCardDispatcher: () => null,
+jest.mock('../../components/cards/CardLink', () => ({
+  CardLink: () => null,
 }))
 
 function renderScreen() {

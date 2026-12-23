@@ -7,11 +7,9 @@ import { favoritesApi } from '../../api/favorites'
 import { useAuthStore } from '../../store/authStore'
 
 const mockPush = jest.fn()
-jest.mock('expo-router', () => ({
-  useRouter: () => ({
-    push: mockPush,
-  }),
-}))
+// One router for every render, as expo-router gives.
+const mockRouter = { push: (href: string) => mockPush(href) }
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }))
 
 jest.mock('../../api/favorites', () => ({
   favoritesApi: {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { router } from 'expo-router'
-import { resolvePostAuthTarget, toExpoHref } from './authRedirect'
+import { resolvePostAuthTarget, toExpoHref } from '../../navigation/authRedirect'
 
 const POST_AUTH_REDIRECT_DELAY_MS = 100
 

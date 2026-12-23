@@ -2,7 +2,7 @@ import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { SkeletonCard } from './SkeletonCard'
+import { CardSkeletonList } from '../cards/CardSkeletonList'
 import { EmptyState } from './EmptyState'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 
@@ -31,7 +31,6 @@ export interface BrowseEmptyStateProps {
   emptySubtitle?: string
   emptyFilteredSubtitle?: string
   errorText?: string
-  renderSkeleton?: () => React.ReactNode
 }
 
 export function BrowseEmptyState({
@@ -55,19 +54,11 @@ export function BrowseEmptyState({
   emptySubtitle = 'جرب تغيير الفلاتر أو كلمة البحث للعثور على نتائج أخرى',
   emptyFilteredSubtitle,
   errorText = 'حدث خطأ أثناء تحميل البيانات',
-  renderSkeleton,
 }: BrowseEmptyStateProps) {
   if (isLoading) {
-    if (renderSkeleton) {
-      return <>{renderSkeleton()}</>
-    }
     return (
-      <View style={styles.skeletonGrid}>
-        {[1, 2, 3, 4].map((i) => (
-          <View key={i} style={styles.fullCard}>
-            <SkeletonCard />
-          </View>
-        ))}
+      <View style={styles.skeletonList}>
+        <CardSkeletonList />
       </View>
     )
   }
@@ -137,12 +128,8 @@ export function BrowseEmptyState({
 }
 
 const styles = StyleSheet.create({
-  skeletonGrid: {
+  skeletonList: {
     paddingTop: Spacing.space2,
-  },
-  fullCard: {
-    width: '100%',
     paddingHorizontal: Spacing.space4,
-    marginBottom: Spacing.space3,
   },
 })

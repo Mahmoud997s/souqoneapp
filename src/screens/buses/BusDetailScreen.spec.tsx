@@ -139,17 +139,9 @@ jest.mock('../../hooks/listing-detail/useBusOwnerActions', () => ({
   isOptimisticLockError: jest.fn(() => false),
 }))
 
-let mockSimilarItems: any[] = []
-let mockSimilarLoading = false
-let mockSimilarError = false
-const mockSimilarRefetch = jest.fn()
-jest.mock('../../hooks/listing-detail/useSimilarListings', () => ({
-  useVerticalSimilarListings: () => ({
-    items: mockSimilarItems,
-    isLoading: mockSimilarLoading,
-    isError: mockSimilarError,
-    refetch: mockSimilarRefetch,
-  }),
+const mockUseSimilarCards = jest.fn((_section: string, _id: string) => ({ data: [] }))
+jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({
+  useSimilarCards: (section: string, id: string) => mockUseSimilarCards(section, id),
 }))
 jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
@@ -234,9 +226,6 @@ describe('BusDetailScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockCurrentUser = null
-    mockSimilarItems = []
-    mockSimilarLoading = false
-    mockSimilarError = false
     mockOwnerActionsList = [
       { id: 'edit', label: 'تعديل', tone: 'neutral', icon: 'create-outline', requiresConfirm: false },
       { id: 'delete', label: 'حذف', tone: 'danger', icon: 'trash-outline', requiresConfirm: true },
@@ -511,47 +500,8 @@ describe('BusDetailScreen', () => {
     })
   })
 
-  // 10. Similar listings: rendered when items present, omitted when empty
-  describe('10. Similar Listings Grid', () => {
-    it('renders similar listings grid when items are present', async () => {
-      mockSimilarItems = [
-        {
-          id: 'sim-1',
-          title: 'باص ميتسوبيشي روزا 2021',
-          price: 18000,
-          currency: 'OMR',
-          governorateNameAr: 'مسقط',
-          images: ['https://images.souqone.om/rosa.jpg'],
-        },
-        {
-          id: 'sim-2',
-          title: 'باص للإيجار اليومي',
-          dailyPrice: 45,
-          currency: 'OMR',
-          governorateNameAr: 'ظفار',
-        },
-        {
-          id: 'sim-3',
-          title: 'باص للإيجار الشهري',
-          monthlyPrice: 650,
-          currency: 'OMR',
-          governorateNameAr: 'الباطنة',
-        },
-      ]
-      await render(<BusDetailScreen id="bus-101" />)
-
-      expect(screen.getByText('إعلانات مشابهة')).toBeTruthy()
-      expect(screen.getByText('باص ميتسوبيشي روزا 2021')).toBeTruthy()
-      expect(screen.getByText('18,000 ر.ع')).toBeTruthy()
-      expect(screen.getByText('45 ر.ع / يوم')).toBeTruthy()
-      expect(screen.getByText('650 ر.ع / شهر')).toBeTruthy()
-    })
-
-    it('omits similar listings grid when items list is empty', async () => {
-      mockSimilarItems = []
-      await render(<BusDetailScreen id="bus-101" />)
-
-      expect(screen.queryByText('إعلانات مشابهة')).toBeNull()
-    })
+  it('shows the ads like this bus', async () => {
+    await render(<BusDetailScreen id="bus-101" />)
+    expect(mockUseSimilarCards).toHaveBeenCalledWith('bus', 'bus-101')
   })
 })

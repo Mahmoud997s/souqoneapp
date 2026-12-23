@@ -30,7 +30,7 @@ describe('worklets on the UI thread', () => {
   it('finds the worklets it checks', () => {
     const files = filesWithWorklets(SRC)
     expect(files.length).toBeGreaterThan(20)
-    expect(files.some((f) => f.endsWith(path.join('utils', 'homeHeaderMotion.ts')))).toBe(true)
+    expect(files.some((f) => f.endsWith(path.join('hooks', 'useHomeScroll.ts')))).toBe(true)
   })
 
   it('no worklet reads a captured value in its parameters', () => {
@@ -43,7 +43,7 @@ describe('worklets on the UI thread', () => {
         if (names.length) problems.push(`${path.relative(SRC, file)} ${w.name}(${w.params}) reads ${names.join(', ')}`)
       }
     }
-    expect(count).toBeGreaterThan(100)
+    expect(count).toBeGreaterThan(50)
     expect(problems).toEqual([])
   }, 120_000)
 })

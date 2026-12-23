@@ -1,5 +1,5 @@
-import { buildSearchActiveChips } from '../../screens/search/searchActiveChips'
-import type { SearchTabId } from '../../screens/search/searchTypes'
+import { buildSearchActiveChips } from '../../utils/search/searchActiveChips'
+import type { SearchTabId } from '../../utils/search/searchTypes'
 
 const conditionChip = (category: SearchTabId, condition: string) =>
   buildSearchActiveChips({ category, condition }).find((chip) => chip.key === 'condition')?.label

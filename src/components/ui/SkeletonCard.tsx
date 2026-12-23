@@ -87,7 +87,6 @@ const s = StyleSheet.create({
   image: {
     width: '100%',
   },
-  // Same sizes as ListingCardBase's body, so the swap from skeleton to card does not jump.
   body: {
     paddingHorizontal: 12,
     paddingTop: 10,
@@ -129,9 +128,9 @@ const s = StyleSheet.create({
   chipCompact: {
     height: 22,
   },
-  // paddingTop 8 + top border 1 + 29 content = 38
+  // paddingTop 8 + top border 1 + 36 content = 45
   sellerRow: {
-    height: 38,
+    height: 45,
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: Colors.slateSubtleBg,
@@ -153,8 +152,8 @@ const s = StyleSheet.create({
   },
   chatFill: {
     width: 92,
-    height: 29,
-    borderRadius: 12,
+    height: 36,
+    borderRadius: 18,
   },
   sellerLine: {
     height: 16,
@@ -166,7 +165,3 @@ const s = StyleSheet.create({
     borderRadius: 5,
   },
 })
-
-/** Read by the card height tests. @internal */
-export const skeletonCardStyles = s
-

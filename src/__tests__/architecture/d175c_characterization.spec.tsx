@@ -8,7 +8,6 @@ import { WizardCard } from '../../components/ui/WizardCard'
 import { WizardStickyFooter } from '../../components/ui/WizardStickyFooter'
 import { WizardReviewCard } from '../../components/ui/WizardReviewCard'
 import { Stepper } from '../../components/ui/Stepper'
-import { AnimatedHeroHeader } from '../../components/ui/AnimatedHeroHeader'
 import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
 import { ProfilePhoneGuardView } from '../../components/profile/ProfilePhoneGuardView'
 import { Radius } from '../../constants/radius'
@@ -118,8 +117,6 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
         path.normalize('src/components/navigation/GlassSurface.tsx'),
         // Deferred to D-175d
         path.normalize('src/components/ui/GlassNavBar.tsx'),
-        // (O) Overlay / Sold backdrop
-        path.normalize('src/components/ui/ListingCardBase.tsx'),
         // Forbidden to touch
         path.normalize('app/(auth)/login.tsx'),
       ])
@@ -243,24 +240,7 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
     })
   })
 
-  describe('6. AnimatedHeroHeader Component', () => {
-    it('renders GlassSurface with exact intensity=65 without opacity in glass', async () => {
-      const { getByTestId } = await render(
-        <AnimatedHeroHeader
-          title="العنوان الرئيسي"
-          // Note: 'as any' is intentionally preserved on this characterization test fixture to mock a SharedValue without full native Reanimated bindings
-          scrollY={{ value: 0 } as any}
-        />
-      )
-
-      const glass = getByTestId('animated-hero-header-glass-glass-liquid')
-      expect(glass).toBeTruthy()
-      const flat = StyleSheet.flatten(glass.props.style)
-      expect(flat.opacity).toBeUndefined()
-    })
-  })
-
-  describe('7. ProfilePhoneGuardView Component', () => {
+  describe('6. ProfilePhoneGuardView Component', () => {
     it('renders GlassSurface card in glass mode', async () => {
       const { getByText } = await render(
         <ProfilePhoneGuardView
@@ -273,7 +253,7 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
     })
   })
 
-  describe('8. DraftResumeScreen Component', () => {
+  describe('7. DraftResumeScreen Component', () => {
     it('renders draft card and footer using GlassSurface', async () => {
       const { getByText } = await render(
         <DraftResumeScreen

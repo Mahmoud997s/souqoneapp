@@ -46,15 +46,16 @@ import { ListingTabs } from '../../src/components/ui/ListingTabs';
 import { CollapsibleSubHeader } from '../../src/components/ui/CollapsibleSubHeader';
 import { QuickFilters } from '../../src/components/ui/QuickFilters';
 import { EquipmentVisualFilters } from '../../src/components/equipment/EquipmentVisualFilters';
-import { EquipCard } from '../../src/components/cards/EquipCard';
+import { ListingCard } from '../../src/components/cards/ListingCard';
+import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout';
 import { EquipmentFilterBottomSheet } from '../../src/components/filters/EquipmentFilterBottomSheet';
 import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
 import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
 import { itemsOfPages } from '../../src/utils/pagedItems';
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
-import { EquipmentBottomBar } from '../../src/components/equipment/EquipmentBottomBar';
-import { UNIFIED_BOTTOM_BAR_HEIGHT } from '../../src/components/navigation/UnifiedBottomBar';
+import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
+import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
@@ -68,7 +69,11 @@ import { Radius } from '../../src/constants/radius';
 
 type FilterState = EquipmentFilterState;
 
-const EQUIPMENT_BROWSE_TABS = EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label }));
+const OPERATORS_TAB = 'operators';
+const EQUIPMENT_BROWSE_TABS = [
+  ...EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label })),
+  { id: OPERATORS_TAB, label: 'المشغلين' },
+];
 
 const DROPDOWN_FILTERS: Array<{
   id: EquipmentDropdownKind;
@@ -364,11 +369,7 @@ export default function EquipmentBrowseScreen() {
   const renderItem = useCallback(
     ({ item }: { item: UnifiedCardItem }) => (
       <View style={s.cardWrapper}>
-        <EquipCard
-          item={item}
-          onPress={getItemPressHandler(item.id)}
-          fullWidth
-        />
+        <ListingCard item={item} onPress={getItemPressHandler(item.id)} />
       </View>
     ),
     [getItemPressHandler]
@@ -504,7 +505,9 @@ export default function EquipmentBrowseScreen() {
           tabs={EQUIPMENT_BROWSE_TABS}
           activeTabId={filters.dealType || ''}
           onChangeTab={(id) => {
-            if (id === filters.dealType) {
+            if (id === OPERATORS_TAB) {
+              router.push('/equipment/operators/browse');
+            } else if (id === filters.dealType) {
                const newFilters = { ...filters };
                delete newFilters.dealType;
                setFilters(newFilters);
@@ -538,7 +541,7 @@ export default function EquipmentBrowseScreen() {
           s.listContent,
           {
             paddingTop: Spacing.space2,
-            paddingBottom: UNIFIED_BOTTOM_BAR_HEIGHT + Math.max(insets.bottom, 12) + 8,
+            paddingBottom: whiteBarSpace(insets.bottom),
           },
         ]}
         onScroll={scrollHandler}
@@ -583,7 +586,7 @@ export default function EquipmentBrowseScreen() {
         onApplyFilters={handleApplyFilters}
       />
 
-      <EquipmentBottomBar glassSupport={glassSupport} />
+      <SectionBottomBar onAddPress={navigateToEquipmentForm} />
     </View>
   );
 }
@@ -601,7 +604,7 @@ const s = StyleSheet.create({
     margin: Spacing.space5,
   },
   cardWrapper: {
-    paddingHorizontal: 16,
-    marginBottom: 16,
+    paddingHorizontal: Spacing.space4,
+    marginBottom: LARGE_CARD_GAP,
   },
 });

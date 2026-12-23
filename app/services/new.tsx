@@ -16,7 +16,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { WizardStickyFooter } from '../../src/components/ui/WizardStickyFooter'
 import { WizardKeyboardScrollView } from '../../src/components/wizard/WizardKeyboardScrollView'
 import { WizardStepTransition } from '../../src/components/wizard/WizardStepTransition'
-import { invalidateServiceListingQueries } from '../../src/screens/services/hooks/serviceQueryKeys'
+import { invalidateServiceListingQueries } from '../../src/utils/listing-detail/serviceQueryKeys'
 import { PublishSuccessView } from '../../src/components/publish/PublishSuccessView'
 import { getPublishRateLimitErrorMessage } from '../../src/utils/publishRateLimitError'
 import { getMutationErrorMessage } from '../../src/utils/listing-detail/getDetailErrorKind'
@@ -438,7 +438,7 @@ export default function NewServiceListingScreen() {
               if (targetId) {
                 router.replace(`/services/${targetId}`)
               } else {
-                router.replace('/services')
+                router.replace('/services/browse')
               }
             },
             testID: 'publish-success-primary-btn',

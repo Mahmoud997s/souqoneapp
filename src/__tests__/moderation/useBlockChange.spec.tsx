@@ -10,7 +10,7 @@ import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
 import { homeFeedKeys } from '../../features/home/hooks/homeFeedKeys'
 import { homeFeedSnapshotKey } from '../../features/home/utils/homeFeedSnapshot'
-import { useVerticalSimilarListings, type SimilarVertical } from '../../hooks/listing-detail/useSimilarListings'
+import { useSimilarCards, type SimilarSection } from '../../hooks/listing-detail/useSimilarCards'
 import { useBlockUserMutation, useUnblockUserMutation } from '../../hooks/useModeration'
 import { searchQueryKeys } from '../../hooks/searchQueryKeys'
 import { useAuthStore } from '../../store/authStore'
@@ -29,24 +29,19 @@ const LISTS_WITHOUT_BLOCKED_ACCOUNTS = [
   ['chat-messages', 'room-1'],
   ['public-profile', 'seller-1'],
   ['public-profile-listings', 'seller-1'],
-  ['listings', { limit: 30 }],
   ['car-listings', { limit: 8 }],
   ['car-listings-infinite', { limit: 30 }],
-  ['buses', { limit: 8 }],
   ['buses_infinite', { limit: 30 }],
-  ['equipment', { limit: 8 }],
   ['equipment-infinite', { limit: 30 }],
   ['operators', { limit: 8 }],
   ['operators-infinite', { limit: 30 }],
-  ['parts', { limit: 8 }],
   ['parts-infinite', { limit: 30 }],
-  ['services', { limit: 8 }],
   ['services-infinite', { limit: 30 }],
   searchQueryKeys.resultsCount({ q: 'تويوتا' }),
   searchQueryKeys.autocomplete(),
 ]
 
-const SIMILAR_ADS: [SimilarVertical, { getSimilar: (id: string, limit?: number) => Promise<unknown> }][] = [
+const SIMILAR_ADS: [SimilarSection, { getSimilar: (id: string, limit?: number) => Promise<unknown> }][] = [
   ['car', listingsApi],
   ['bus', busesApi],
   ['equipment', equipmentApi],
@@ -94,17 +89,17 @@ describe('blocking and unblocking an account refreshes what the app already hold
       expect(LISTS_WITHOUT_BLOCKED_ACCOUNTS.filter((key) => !isStale(key))).toEqual([])
     })
 
-    it.each(SIMILAR_ADS)('shows the new row of similar ads under an open %s', async (vertical, api) => {
+    it.each(SIMILAR_ADS)('shows the new row of similar ads under an open %s', async (section, api) => {
       jest
         .spyOn(api, 'getSimilar')
         .mockResolvedValueOnce({ data: [{ id: 'before' }] })
         .mockResolvedValueOnce({ data: [{ id: 'after' }] })
-      const { result } = await renderHook(() => useVerticalSimilarListings(vertical, 'ad-1'), { wrapper: Wrapper })
-      await waitFor(() => expect(result.current.items).toEqual([{ id: 'before' }]))
+      const { result } = await renderHook(() => useSimilarCards(section, 'ad-1'), { wrapper: Wrapper })
+      await waitFor(() => expect(result.current.data?.map(({ id }) => id)).toEqual(['before']))
 
       await changeSeller()
 
-      await waitFor(() => expect(result.current.items).toEqual([{ id: 'after' }]))
+      await waitFor(() => expect(result.current.data?.map(({ id }) => id)).toEqual(['after']))
     })
 
     it('asks again for that account only, and for nothing that blocking does not change', async () => {
@@ -142,14 +137,14 @@ describe('blocking and unblocking an account refreshes what the app already hold
 
   it('changes nothing when the server refuses the block', async () => {
     jest.mocked(moderationApi.blockUser).mockRejectedValue(new Error('refused'))
-    queryClient.setQueryData(['parts', {}], [])
+    queryClient.setQueryData(['parts-infinite', {}], [])
     queryClient.setQueryData(HOME_FEED_KEY, { items: [] })
     const { result } = await renderHook(() => useBlockUserMutation(), { wrapper: Wrapper })
 
     await act(async () => result.current.mutate('seller-1'))
     await waitFor(() => expect(result.current.isError).toBe(true))
 
-    expect(isStale(['parts', {}])).toBe(false)
+    expect(isStale(['parts-infinite', {}])).toBe(false)
     expect(queryClient.getQueryData(HOME_FEED_KEY)).toEqual({ items: [] })
   })
 })

@@ -37,4 +37,11 @@ describe('GlobalToast route classification guard', () => {
     const unclassified = actualRoutes.filter((route) => !configuredPatterns.has(route))
     expect(unclassified).toEqual([])
   })
+
+  it('keeps no entry for a page that is gone', () => {
+    const appDir = path.resolve(__dirname, '../../app')
+    const actualRoutes = new Set(collectAppRoutes(appDir, appDir))
+
+    expect(ROUTE_BOTTOM_BAR_ENTRIES.map((e) => e.pattern).filter((route) => !actualRoutes.has(route))).toEqual([])
+  })
 })

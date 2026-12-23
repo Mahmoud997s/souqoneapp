@@ -229,7 +229,6 @@ export default function JobsBrowseScreen() {
               )}
               {displayData && displayData.length > 0 && (
                 <SectionFooterAction
-                  isLanding
                   title="تبحث عن سائق أو فرصة عمل؟"
                   subtitle="انشر إعلانك الآن وتواصل مع أصحاب العمل والسائقين مباشرة"
                   buttonText="انشر وظيفة"

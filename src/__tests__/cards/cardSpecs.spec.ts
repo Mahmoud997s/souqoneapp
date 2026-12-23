@@ -1,13 +1,13 @@
+import { formatCardMileage } from '../../components/cards/model/cardMileage'
 import { TRANSMISSION_LABELS } from '../../constants/cars'
 import { EQUIPMENT_CARD_CONDITION_LABELS } from '../../constants/equipment'
 import { PART_CONDITION_LABELS } from '../../constants/parts'
-import { formatCardMileage, formatCardYear, labelOrValue } from '../../utils/cardSpecs'
+import { labelOrValue } from '../../utils/labelOrValue'
 
 /** The inline expressions the vehicle cards used before stage 3.5, copied as they were. */
 const legacy = {
   trans: (transRaw: unknown) =>
     transRaw === 'AUTOMATIC' ? 'أوتوماتيك' : transRaw === 'MANUAL' ? 'عادي' : transRaw,
-  year: (yearData: unknown) => (yearData ? String(yearData) : 'N/A'),
   equipmentCondition: (eqCondition: unknown) =>
     eqCondition === 'NEW'
       ? 'جديدة'
@@ -37,14 +37,6 @@ describe('labelOrValue matches the old inline lookups', () => {
   })
 })
 
-describe('formatCardYear matches the old inline expression', () => {
-  const values: unknown[] = [2021, '2019', 0, '', undefined, null, 120000, '85000', 'abc']
-
-  it.each(values)('year %p', (value) => {
-    expect(formatCardYear(value)).toBe(legacy.year(value))
-  })
-})
-
 describe('formatCardMileage: short words on the card (his pick, Dec 11)', () => {
   it.each([
     [15000, '15 ألف كم'],
@@ -71,7 +63,7 @@ describe('shared label maps keep the values the cards and mappers used', () => {
     expect(TRANSMISSION_LABELS).toEqual({ AUTOMATIC: 'أوتوماتيك', MANUAL: 'عادي' })
   })
 
-  it('part condition labels (PartCard and mapPartToCard)', () => {
+  it('part condition labels (mapPartToCard)', () => {
     expect(PART_CONDITION_LABELS).toEqual({
       NEW: 'جديد',
       LIKE_NEW: 'شبه جديد',

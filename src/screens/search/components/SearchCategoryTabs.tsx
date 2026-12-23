@@ -16,7 +16,7 @@ import {
   ALL_SEARCH_TAB_LABEL,
   SEARCH_ENTITY_TYPES,
   SEARCH_TYPES,
-} from '../searchTypes'
+} from '../../../utils/search/searchTypes'
 import { Shadows } from '../../../constants/shadows'
 
 interface CategoryTabItem {

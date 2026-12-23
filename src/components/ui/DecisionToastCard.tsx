@@ -22,7 +22,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { useToastStore } from '../../store/toastStore'
-import { useBottomBarLayoutStore } from '../../store/bottomBarLayoutStore'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
@@ -43,7 +42,6 @@ export function DecisionToastCard() {
   const resolveDecision = useToastStore((s) => s.resolveDecision)
   const insets = useSafeAreaInsets()
   const pathname = usePathname()
-  const measuredBottomBarTop = useBottomBarLayoutStore((s) => s.measuredBottomBarTop)
   const shouldReduceMotion = useAppReducedMotion()
   const [keyboardHeight, setKeyboardHeight] = useState(0)
 
@@ -146,7 +144,6 @@ export function DecisionToastCard() {
     pathname,
     bottomInset: insets.bottom,
     keyboardHeight,
-    measuredBottomBarTop,
   })
   const combinedLabel = decision.message
     ? `${decision.title}: ${decision.message}`

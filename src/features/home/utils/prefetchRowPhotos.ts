@@ -1,24 +1,20 @@
 import { Image } from 'expo-image'
 import type { HomeRow } from './buildHomeRows'
-import type { HomeFeedEntityType, HomeFeedCard } from '../api/homeFeedTypes'
-import { homeCardPhoto } from './homeCardMapping'
+import type { HomeFeedListing } from '../api/homeFeedTypes'
+import { homeCardPhotoUrl } from './homeCardMapping'
 
 /** Rows whose photos were already asked for; a row the list keeps is never asked again. */
 const asked = new WeakSet<HomeRow>()
 
-type CardRef = { entityType: HomeFeedEntityType; card: HomeFeedCard }
-
-function cardsOf(row: HomeRow): readonly CardRef[] {
+function listingsOf(row: HomeRow): readonly HomeFeedListing[] {
   switch (row.type) {
-    case 'own':
     case 'large':
     case 'operator':
       return [row.item]
     case 'operators':
     case 'pair':
-      return row.items
     case 'strip':
-      return row.strip.items
+      return row.items
     default:
       return []
   }
@@ -36,8 +32,9 @@ export function prefetchRowPhotos(rows: readonly HomeRow[]): void {
   for (const row of rows) {
     if (asked.has(row)) continue
     asked.add(row)
-    for (const { entityType, card } of cardsOf(row)) {
-      const url = homeCardPhoto(entityType, card)
+    const size = row.type === 'large' ? 'large' : 'small'
+    for (const listing of listingsOf(row)) {
+      const url = homeCardPhotoUrl(listing, size)
       if (url) urls.push(url)
     }
   }

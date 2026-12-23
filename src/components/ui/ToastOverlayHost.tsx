@@ -23,7 +23,6 @@ import {
   type ToastItem,
   type ToastKind,
 } from '../../store/toastStore'
-import { useBottomBarLayoutStore } from '../../store/bottomBarLayoutStore'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
@@ -141,7 +140,6 @@ function resolveToastVisualTheme(toast: ToastItem): ToastVisualTheme {
 export function ToastNoticeBanner() {
   const insets = useSafeAreaInsets()
   const current = useToastStore((s) => s.current)
-  const measuredBottomBarTop = useBottomBarLayoutStore((s) => s.measuredBottomBarTop)
   const pathname = usePathname()
   const shouldReduceMotion = useAppReducedMotion()
   const [keyboardHeight, setKeyboardHeight] = useState(0)
@@ -306,7 +304,6 @@ export function ToastNoticeBanner() {
     pathname,
     bottomInset: insets.bottom,
     keyboardHeight,
-    measuredBottomBarTop,
   })
 
   return (

@@ -74,16 +74,11 @@ describe('D-196: Architectural Gate — 3D Category PNG Removal (Except Bottom B
       'src/constants/categoryIcons.ts',
       'src/components/ui/ActionBanner.tsx',
       'src/components/ui/SectionFooterAction.tsx',
-      'app/cars/index.tsx',
       'app/cars/browse.tsx',
-      'app/buses/index.tsx',
       'app/buses/browse.tsx',
-      'app/equipment/index.tsx',
       'app/equipment/browse.tsx',
       'app/equipment/operators/browse.tsx',
-      'app/parts/index.tsx',
       'app/parts/browse.tsx',
-      'app/services/index.tsx',
       'app/services/browse.tsx',
     ].map((f) => path.normalize(path.resolve(rootDir, f))))
 

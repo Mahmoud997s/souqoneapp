@@ -32,7 +32,7 @@ import { FEATURES } from '../../src/constants/features'
 import { groupNotificationsByDate } from '../../src/utils/notificationDates'
 import { itemsOfPages } from '../../src/utils/pagedItems'
 
-export const NOTIFICATIONS_EMPTY_CTA_ROUTE = '/(tabs)/search' as const
+const NOTIFICATIONS_EMPTY_CTA_ROUTE = '/(tabs)/search' as const
 
 export function cleanNotificationTitle(title?: string | null): string {
   if (!title) return ''

@@ -1,9 +1,10 @@
 /**
- * Smart home contract v1, as the server sends it (backend
+ * The home's contract, as the server sends it (backend
  * apps/api/src/home-feed/api/home-feed.contract.ts). Field names match the
  * server exactly; the card itself is the section's own list row, so the
  * section's existing card mapper draws it.
  */
+export const HOME_FEED_CONTRACT_VERSION = 2
 
 export const HOME_FEED_SECTIONS = ['all', 'cars', 'buses', 'equipment', 'parts', 'services', 'operators'] as const
 export type HomeFeedSection = (typeof HOME_FEED_SECTIONS)[number]
@@ -13,35 +14,31 @@ export type HomeFeedEntityType = (typeof HOME_FEED_ENTITY_TYPES)[number]
 
 export type HomeFeedCard = Record<string, unknown>
 
-export interface HomeFeedCardItem {
+/** One listing, ready to draw. The same in the list and in the modules. */
+export interface HomeFeedListing {
+  /** The type and the id, e.g. CAR:123. */
   key: string
+  entityType: HomeFeedEntityType
+  id: string
+  card: HomeFeedCard
+}
+
+export interface HomeFeedCardItem extends HomeFeedListing {
   kind: 'card'
   layout: 'large' | 'small'
-  entityType: HomeFeedEntityType
-  id: string
-  card: HomeFeedCard
 }
 
-export interface HomeFeedStripEntry {
-  entityType: HomeFeedEntityType
-  id: string
-  card: HomeFeedCard
+/** The parts of the home above the list. Their listings never come in the list as well. */
+export interface HomeFeedModules {
+  nearbyServices: HomeFeedListing[]
+  quickPicks: HomeFeedListing[]
+  operators: HomeFeedListing[]
+  /** How many of the best operators available for work are connected now. */
+  operatorsOnline: number
 }
 
-export interface HomeFeedStripItem {
-  key: string
-  kind: 'strip'
-  strip: {
-    type: 'nearby_services' | 'quick_picks'
-    title: string
-    items: HomeFeedStripEntry[]
-    seeAll?: Record<string, unknown>
-  }
-}
-
-export type HomeFeedItem = HomeFeedCardItem | HomeFeedStripItem
-
-export type HomeFeedLocationSource = 'manual' | 'gps' | 'profile' | 'none'
+export const HOME_FEED_LOCATION_SOURCES = ['manual', 'gps', 'profile', 'none'] as const
+export type HomeFeedLocationSource = (typeof HOME_FEED_LOCATION_SOURCES)[number]
 
 export interface HomeFeedLocation {
   source: HomeFeedLocationSource
@@ -49,28 +46,28 @@ export interface HomeFeedLocation {
   governorateName: string | null
   wilayaId: number | null
   wilayaName: string | null
+  /** The phone is too far from every wilaya. Missing when it is not, and from a server that can't tell. */
+  outsideServiceArea?: true
 }
 
 export interface HomeFeedPage {
-  contractVersion: number
+  contractVersion: typeof HOME_FEED_CONTRACT_VERSION
   sessionId: string | null
   generatedAt: string
   section: HomeFeedSection
   personalized: boolean
   location: HomeFeedLocation
-  items: HomeFeedItem[]
+  /** On page one of "all". Null on every other page, or when the server could not read them. */
+  modules: HomeFeedModules | null
+  items: HomeFeedCardItem[]
   nextCursor: string | null
   hasMore: boolean
 }
 
 export interface HomeFeedNewCount {
   count: number
+  /** The server stopped counting at its cap ("99+"). */
   capped: boolean
-  checkedAt: string
-}
-
-export interface HomeFeedConfig {
-  enabled: boolean
 }
 
 /** Where to rank "near you" from. Leave empty to let the server use the profile. */

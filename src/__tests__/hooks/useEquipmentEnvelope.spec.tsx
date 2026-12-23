@@ -3,7 +3,6 @@ import { act, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import {
-  useEquipment,
   useEquipmentInfinite,
   useOperatorsInfinite,
   useMyOperators,
@@ -61,97 +60,6 @@ describe('Equipment Hooks with S1 parseListEnvelope Contract (D-264)', () => {
 
   afterEach(() => {
     queryClient?.clear()
-  })
-
-  describe('useEquipment (single query hook)', () => {
-    it('returns mapped cards on valid { items, meta } response', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [{ id: 'eq-1', title: 'حفارة كاتربيلر 320D' }],
-          meta: { total: 1, page: 1, limit: 8, totalPages: 1 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useEquipment({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toHaveLength(1)
-      expect(result.current.data?.[0].id).toBe('eq-1')
-      expect(result.current.data?.[0].title).toBe('حفارة كاتربيلر 320D')
-    })
-
-    it('returns mapped cards on direct array response', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: [{ id: 'eq-arr-1', title: 'رافعة شوكية' }],
-      } as never)
-
-      const { result } = await renderHook(() => useEquipment({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toHaveLength(1)
-      expect(result.current.data?.[0].id).toBe('eq-arr-1')
-    })
-
-    it('returns empty array [] on valid empty { items: [] } response', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [],
-          meta: { total: 0, page: 1, limit: 8, totalPages: 0 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useEquipment({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data).toEqual([])
-    })
-
-    it('enters isError with ListContractError when response is null', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: null,
-      } as never)
-
-      const { result } = await renderHook(() => useEquipment({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-      expect(result.current.data).toBeUndefined()
-    })
-
-    it('enters isError with ListContractError when response is empty object {} without items', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {},
-      } as never)
-
-      const { result } = await renderHook(() => useEquipment({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-      expect(result.current.data).toBeUndefined()
-    })
-
-    it('enters isError with ListContractError when items is not an array', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: { items: { id: 'not-an-array' } },
-      } as never)
-
-      const { result } = await renderHook(() => useEquipment({ limit: 8 }), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-    })
   })
 
   describe('useEquipmentInfinite (infinite query hook)', () => {
