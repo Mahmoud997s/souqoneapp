@@ -60,7 +60,7 @@ export function useListingContact(
   const { busyAction, contactInfo } = saved?.listing === listing ? saved : { busyAction: null, contactInfo: null }
 
   const { requireAuth } = useRequireAuth()
-  const { startChat } = useStartChat(entityType, id, { toastErrors: true })
+  const { startChat } = useStartChat(entityType, id)
 
   /** Drops an answer that comes back after the card moved on to another listing. */
   const update = useCallback(
@@ -80,10 +80,6 @@ export function useListingContact(
     [busyAction, contactInfo, listing, redirectPath, requireAuth, update]
   )
 
-  const openChat = useCallback(async () => {
-    await startChat()
-  }, [startChat])
-
   const readContact = useCallback(async (): Promise<ContactInfo | null> => {
     if (contactInfo) return contactInfo
     const res = await contactApi.getContact(entityType, id)
@@ -102,7 +98,7 @@ export function useListingContact(
         return
       }
       if (!url) {
-        await openChat()
+        await startChat()
         return
       }
       try {
@@ -111,10 +107,10 @@ export function useListingContact(
         toastService.show({ kind: 'error', title: openFailedToast })
       }
     },
-    [openChat, readContact]
+    [startChat, readContact]
   )
 
-  const chat = useCallback(async () => run('chat', openChat), [run, openChat])
+  const chat = useCallback(async () => run('chat', startChat), [run, startChat])
 
   const reveal = useCallback(
     async () =>

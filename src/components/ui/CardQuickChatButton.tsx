@@ -29,7 +29,7 @@ export interface CardQuickChatButtonProps {
  */
 export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButtonProps) {
   const { requireAuth } = useRequireAuth()
-  const { startChat } = useStartChat(entityType, entityId, { toastErrors: true })
+  const { startChat } = useStartChat(entityType, entityId)
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
 
