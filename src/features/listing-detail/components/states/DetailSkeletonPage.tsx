@@ -57,7 +57,14 @@ function ProfileCard({ preview }: { preview: CardPreview | null }) {
     <ProfileFrame testID="detail-loading-profile" picture={<ProfilePicture imageUrl={preview?.imageUrl ?? null} />}>
       {preview ? <Text style={detailText.title}>{preview.title}</Text> : <Bar width="50%" height={18} />}
       <Bar width="35%" />
-      <Bar width="100%" height={44} />
+      <View style={s.stats}>
+        {[0, 1, 2].map((stat) => (
+          <View key={stat} style={s.stat}>
+            <Bar width={34} height={17} />
+            <Bar width={52} height={10} />
+          </View>
+        ))}
+      </View>
       <Bar width="40%" />
     </ProfileFrame>
   )
@@ -115,6 +122,8 @@ const s = StyleSheet.create({
   shape: { backgroundColor: Colors.homeLoading, borderRadius: 6 },
   cards: { gap: DETAIL.cardGap, paddingVertical: DETAIL.cardGap },
   price: { ...detailText.title, color: Colors.primaryStrong },
+  stats: { alignSelf: 'stretch', flexDirection: 'row' },
+  stat: { flex: 1, alignItems: 'center', gap: 4 },
   foot: { position: 'absolute', start: 0, end: 0, bottom: 0, backgroundColor: Colors.page },
   button: { flex: 1, height: DETAIL_BAR.button, borderRadius: 17 },
 })

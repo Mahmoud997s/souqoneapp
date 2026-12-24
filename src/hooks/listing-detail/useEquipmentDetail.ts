@@ -4,9 +4,9 @@ import { useAuthStore } from '../../store/authStore'
 import type { EquipmentDetailApi } from '../../types/equipmentDetailApi.types'
 import { equipmentQueryKeys } from '../../utils/listing-detail/equipmentQueryKeys'
 import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
-import { useDetailRead, type DetailSource } from './useDetailRead'
+import { useDetailRead, type DetailLoad } from './useDetailRead'
 
-const load: DetailSource<EquipmentDetailApi, unknown>['load'] = async (id, request) =>
+const load: DetailLoad<EquipmentDetailApi> = async (id, request) =>
   (await equipmentApi.getById(id, request)).data as unknown as EquipmentDetailApi
 
 export function useEquipmentDetail(id: string | undefined | null, options?: { now?: Date }) {

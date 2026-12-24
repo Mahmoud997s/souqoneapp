@@ -16,9 +16,12 @@ export interface DetailRead<Raw, Vm> {
   refetch: () => Promise<unknown>
 }
 
+/** Asks the server for one ad. */
+export type DetailLoad<Raw> = (id: string, request: { timeout: number; signal: AbortSignal }) => Promise<Raw>
+
 export interface DetailSource<Raw, Vm> {
   queryKey: readonly unknown[]
-  load: (id: string, request: { timeout: number; signal: AbortSignal }) => Promise<Raw>
+  load: DetailLoad<Raw>
   /** Keep it stable: the ad is mapped again whenever it changes. */
   map: (raw: Raw) => Vm
 }
