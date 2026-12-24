@@ -13,7 +13,7 @@ describe('the sizes of the home', () => {
 
   it('the banners', () => {
     expect(HOME.banner.widthShare * 430).toBeCloseTo(384)
-    expect(HOME.banner).toMatchObject({ height: 116, radius: 20, title: 18, titleLine: 28, text: 12.5, textLine: 20, action: 40 })
+    expect(HOME.banner).toMatchObject({ height: 116, radius: 20, title: 19, titleLine: 28, text: 12, textLine: 18, action: 32 })
     expect(HOME.banner).toMatchObject({ dot: 6, dotShown: 20, after: 20 })
   })
 

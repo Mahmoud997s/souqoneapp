@@ -158,7 +158,7 @@ export function HomeList({
       <View style={s.fill} testID="home-list">
         <HomeImpressionsContext.Provider value={impressions}>
           <HomeRowContext.Provider value={rowState}>
-            <HomeMotion picksShown={scroll.picksShown} tilesShown={scroll.tilesShown} isPageOpen={focused}>
+            <HomeMotion picksShown={scroll.picksShown} bannersShown={scroll.bannersShown} tilesShown={scroll.tilesShown} isPageOpen={focused}>
               <AnimatedFlashList
                 ref={listRef}
                 data={rows}
