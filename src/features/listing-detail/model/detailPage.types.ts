@@ -168,7 +168,7 @@ export type DetailBlock =
   | { kind: 'website'; website: Website }
   | { kind: 'location'; place: Place }
   | { kind: 'seller'; seller: SellerView; canReveal: boolean }
-  | { kind: 'rating'; sellerId: string; canRate: boolean; who: string; reviewsRoute: string }
+  | { kind: 'rating'; userId: string; canRate: boolean; who: string; reviewsRoute: string }
   | { kind: 'similar'; section: SimilarSection; browseRoute: string }
   | { kind: 'safety'; noun: string; title: string; tips: readonly string[]; reportModel: ReportableListingModel | null }
 

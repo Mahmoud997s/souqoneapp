@@ -11,6 +11,7 @@ import { BlockCard } from '../parts/BlockCard'
 import { RatingBadge } from '../parts/RatingBadge'
 import { TextButton } from '../parts/TextButton'
 import { detailText } from '../parts/detailTokens'
+import { reviewsRouteOf } from '../../model/reviewsRoute'
 
 const SHOWN = 3
 
@@ -41,7 +42,7 @@ export function ReviewsBlock({ operatorId, rating }: { operatorId: string; ratin
     )
   }
   if (reviews.length === 0) return null
-  const all = `/reviews/${operatorId}?type=OPERATOR_LISTING`
+  const all = reviewsRouteOf(operatorId, 'OPERATOR_LISTING')
   return (
     <BlockCard
       testID="detail-reviews"

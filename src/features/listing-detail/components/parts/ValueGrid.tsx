@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import type { LabelValue } from '../../model/detailPage.types'
-import { detailText } from './detailTokens'
+import { detailText, softBox } from './detailTokens'
 
 export interface ValueGridProps {
   items: readonly LabelValue[]
@@ -31,12 +31,9 @@ export function ValueGrid({ items }: ValueGridProps) {
 const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   box: {
+    ...softBox,
     flexGrow: 1,
     flexBasis: '45%',
     padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.cardDivider,
-    backgroundColor: Colors.cardSoftSurface,
   },
 })

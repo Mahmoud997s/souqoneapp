@@ -6,7 +6,7 @@ import type { ContractCard, IconName } from '../../model/detailPage.types'
 import { monthsText } from '../../model/months'
 import { BlockCard } from '../parts/BlockCard'
 import { Chip } from '../parts/Chip'
-import { detailText } from '../parts/detailTokens'
+import { detailText, softBox } from '../parts/detailTokens'
 import { ContractRemaining, ContractTimeline } from './ContractIncome'
 import { ContractLocked } from './ContractLocked'
 
@@ -56,14 +56,11 @@ export function ContractBlock({ contract, route }: { contract: ContractCard; rou
 const s = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 8 },
   stat: {
+    ...softBox,
     flex: 1,
     alignItems: 'center',
     gap: 2,
     padding: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.cardDivider,
-    backgroundColor: Colors.cardSoftSurface,
   },
   value: { ...detailText.title, textAlign: 'center' },
   label: { ...detailText.muted, textAlign: 'center' },

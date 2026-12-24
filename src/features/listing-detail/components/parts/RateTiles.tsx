@@ -4,7 +4,7 @@ import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { Typography } from '../../../../constants/typography'
 import type { LabelValue } from '../../model/detailPage.types'
-import { detailText } from './detailTokens'
+import { detailText, mintBox } from './detailTokens'
 
 /** What it costs by the hour, the day or the month, side by side. */
 export function RateTiles({ rates }: { rates: readonly LabelValue[] }) {
@@ -25,13 +25,10 @@ export function RateTiles({ rates }: { rates: readonly LabelValue[] }) {
 const s = StyleSheet.create({
   rates: { flexDirection: 'row', gap: 8 },
   rate: {
+    ...mintBox,
     flex: 1,
     alignItems: 'center',
     padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.cardDivider,
-    backgroundColor: Colors.cardMintSurface,
   },
   label: { ...detailText.muted, textAlign: 'center' },
   amount: { ...Typography.lead.heavy, color: Colors.primaryStrong, textAlign: 'center' },

@@ -9,8 +9,8 @@ import type { OperatorDetailViewModel } from '../../../../types/operatorDetailVi
 import { currencySymbol, formatNumberWestern, normalizeArabicIndicDigits } from '../../../../utils/numberFormat'
 import { PROFILE_SUBJECT, type DetailSection } from '../detailSection'
 import type { LabelValue, Rating } from '../detailPage.types'
-import type { OperatorContent, SectionContent } from '../sectionContent.types'
-import { sharedContent } from './shared'
+import type { OperatorDetails, OperatorPageContent } from '../sectionContent.types'
+import { sharedContent, presentRows } from './shared'
 
 export const OPERATOR_SECTION: DetailSection = {
   section: 'operator',
@@ -35,14 +35,14 @@ function statsOf(vm: OperatorDetailViewModel, rating: Rating | null): LabelValue
 /** The wage by the hour and by the day, for those the operator gave. */
 function ratesOf({ rates }: OperatorDetailViewModel): LabelValue[] {
   const symbol = currencySymbol(rates.currency)
-  const given: readonly (readonly [string, number | undefined])[] = [
-    ['بالساعة', rates.hourlyRate],
-    ['باليوم', rates.dailyRate],
-  ]
-  return given.flatMap(([label, amount]) => (amount === undefined ? [] : [{ label, value: `${formatNumberWestern(amount)} ${symbol}` }]))
+  const written = (amount: number | undefined) => (amount === undefined ? undefined : `${formatNumberWestern(amount)} ${symbol}`)
+  return presentRows([
+    ['بالساعة', written(rates.hourlyRate)],
+    ['باليوم', written(rates.dailyRate)],
+  ])
 }
 
-function operatorOf(vm: OperatorDetailViewModel): OperatorContent {
+function operatorOf(vm: OperatorDetailViewModel): OperatorDetails {
   const rating = ratingOf(vm)
   return {
     rating,
@@ -62,7 +62,7 @@ function operatorOf(vm: OperatorDetailViewModel): OperatorContent {
   }
 }
 
-export function operatorContent(vm: OperatorDetailViewModel, raw: OperatorDetailApi): SectionContent {
+export function operatorContent(vm: OperatorDetailViewModel, raw: OperatorDetailApi): OperatorPageContent {
   const price = { caption: '', text: vm.rates.primaryLabel }
   const source = { ...vm, images: [], price: { isNegotiable: vm.rates.isNegotiable } }
   const skills = [...vm.equipmentTypes.map(({ label }) => label), ...vm.specializations]
@@ -75,15 +75,7 @@ export function operatorContent(vm: OperatorDetailViewModel, raw: OperatorDetail
     browseRoute: OPERATOR_SECTION.browseRoute,
     category: 'operators',
     requestLabel: null,
-    facts: [],
-    specsTitle: '',
-    specs: [],
-    rental: null,
-    wanted: [],
-    contract: null,
     features: { title: 'المعدات والتخصصات', unit: null, items: [...new Set(skills)] },
-    schedule: null,
-    website: null,
     operator: operatorOf(vm),
     reportModel: 'operatorListing',
     safety: {
