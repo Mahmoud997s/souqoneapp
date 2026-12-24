@@ -186,7 +186,14 @@ describe('the banners of the home', () => {
   it('and on every service while the place is not known', async () => {
     const ui = await renderScreen()
     await fireEvent.press(ui.getByTestId('home-banner-services'))
-    expect(mockPush).toHaveBeenLastCalledWith('/services/browse')
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/services/browse', params: {} })
+  })
+
+  it('the equipment opens on what is for rent, wherever the home is', async () => {
+    useHomeLocationStore.setState(SEEB)
+    const ui = await renderScreen()
+    await fireEvent.press(ui.getByTestId('home-banner-equipment'))
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/equipment/browse', params: { dealType: 'RENTAL' } })
   })
 })
 

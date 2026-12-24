@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Profiler } from 'react'
 import { AppState, Text } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
@@ -8,8 +8,9 @@ import { getCardModel } from '../../../components/cards/model/cardModel'
 import { useAuthStore } from '../../../store/authStore'
 import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { homeFeedApi } from '../api/homeFeed'
+import { BannerCarousel } from '../components/blocks/BannerCarousel'
 import { HomeList } from '../components/list/HomeList'
-import { useEdgeTurn, useTilesGlow } from '../hooks/useHomeMotion'
+import { useCardGlow, useEdgeTurn, useTilesGlow } from '../hooks/useHomeMotion'
 import { card, HERE, listing, modules, page } from './fixtures'
 import { reachEnd, scrollTo } from './homeListMocks'
 
@@ -32,7 +33,7 @@ jest.mock('../../../components/cards/model/cardModel', () => {
 // The real movement, watched: the page says when its moving parts are on the screen.
 jest.mock('../hooks/useHomeMotion', () => {
   const actual = jest.requireActual('../hooks/useHomeMotion')
-  return { ...actual, useEdgeTurn: jest.fn(actual.useEdgeTurn), useTilesGlow: jest.fn(actual.useTilesGlow) }
+  return { ...actual, useEdgeTurn: jest.fn(actual.useEdgeTurn), useCardGlow: jest.fn(actual.useCardGlow), useTilesGlow: jest.fn(actual.useTilesGlow) }
 })
 
 Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
@@ -58,11 +59,14 @@ const PROPS = {
   onAddListing: jest.fn(),
   onSignIn: jest.fn(),
   header: <Text>header</Text>,
-  top: <Text>top</Text>,
+  top: <BannerCarousel onOpen={jest.fn()} />,
 }
+const onDraw = jest.fn()
 const home = (section: HomeFeedSection) => (
   <QueryClientProvider client={client}>
-    <HomeList section={section} {...PROPS} />
+    <Profiler id="home" onRender={onDraw}>
+      <HomeList section={section} {...PROPS} />
+    </Profiler>
   </QueryClientProvider>
 )
 
@@ -95,6 +99,17 @@ it('draws no card on a scroll, with the bars that stick coming and going', async
   expect(drawnCards()).toEqual([])
 })
 
+it('draws nothing at all while the banners go from one to the next', async () => {
+  await openHome()
+  onDraw.mockClear()
+  for (const x of [120, 700, 0]) {
+    await fireEvent.scroll(screen.getByTestId('home-banners-row'), {
+      nativeEvent: { contentOffset: { x, y: 0 }, contentSize: { width: 1500 }, layoutMeasurement: { width: 400 } },
+    })
+  }
+  expect(onDraw).not.toHaveBeenCalled()
+})
+
 it('moves the quick picks only until they are scrolled away, and draws no card for it', async () => {
   await openHome()
   const areShown = () => jest.mocked(useEdgeTurn).mock.lastCall?.[0].areShown.value
@@ -121,6 +136,24 @@ it("moves the light over the sections' pictures only until they are scrolled awa
   }
   expect(seen).toEqual([true, true, false, false, true])
   expect(drawnCards()).toEqual([])
+})
+
+it.each([
+  // The first row, 200 high under a top of 700, and the bar over it is 54.
+  ['the quick picks', FIRST, [0, 845, 846, 0], [true, true, false, true]],
+  // With no quick picks the banners are the last to have it. They end 289 over the end of the page's top.
+  ['the banners', SECOND, [0, 356, 357, 0], [true, true, false, true]],
+])('moves the light over the cards and the banners until %s are scrolled away', async (_last, feed, places, shown) => {
+  jest.mocked(homeFeedApi.getFeed).mockResolvedValue(feed)
+  await render(home('all'))
+  await waitFor(() => expect(drawnCards().length).toBeGreaterThan(0))
+  await fireEvent(screen.getByTestId('home-list-top'), 'layout', { nativeEvent: { layout: { height: 700 } } })
+  const seen = []
+  for (const y of places) {
+    await scrollTo(screen.getAllByTestId('flash-list')[0], y)
+    seen.push(jest.mocked(useCardGlow).mock.lastCall?.[0].areShown.value)
+  }
+  expect(seen).toEqual(shown)
 })
 
 it('draws no card when its heart is pressed: the heart draws itself', async () => {

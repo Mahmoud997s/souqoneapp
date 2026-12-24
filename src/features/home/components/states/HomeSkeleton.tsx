@@ -63,10 +63,8 @@ function BannerShape() {
   const { width } = useWindowDimensions()
   return (
     <View style={[s.fill, s.banner, { width: width * HOME.banner.widthShare }]}>
-      <View style={s.bannerWords}>
-        <View style={[s.bannerLine, { width: 150, height: 14 }]} />
-        <View style={[s.bannerLine, { width: 110, height: 10 }]} />
-      </View>
+      <View style={[s.bannerLine, { width: 150, height: 14 }]} />
+      <View style={[s.bannerLine, { width: 110, height: 10 }]} />
       <View style={[s.bannerLine, s.bannerButton]} />
     </View>
   )
@@ -120,14 +118,12 @@ const s = StyleSheet.create({
     height: HOME.banner.height,
     marginHorizontal: HOME.side,
     borderRadius: HOME.banner.radius,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    justifyContent: 'center',
+    gap: 10,
+    paddingHorizontal: HOME.banner.side,
   },
-  bannerWords: { gap: 10 },
   bannerLine: { borderRadius: 6, backgroundColor: Colors.whiteAlpha70 },
-  bannerButton: { width: 84, height: 36, borderRadius: 18 },
+  bannerButton: { width: 110, height: HOME.banner.action, borderRadius: HOME.banner.action / 2 },
   // The banner's dots stand in this room when the page comes.
   largeTiles: {
     flexDirection: 'row',

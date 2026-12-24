@@ -24,7 +24,8 @@ const PHASES = {
   momentumEnd: 'onMomentumEnd',
 } as const
 
-type ScrollHandlers = Partial<Record<(typeof PHASES)[keyof typeof PHASES] | 'onScroll', (event: NativeScrollEvent) => void>>
+type ScrollHandler = (event: NativeScrollEvent) => void
+type ScrollHandlers = Partial<Record<(typeof PHASES)[keyof typeof PHASES] | 'onScroll', ScrollHandler>>
 
 /**
  * Reanimated with its values and reactions on the test's own thread. The scroll handler runs
@@ -45,9 +46,11 @@ export function reanimatedOnTestEvents() {
     useAnimatedReaction: (read: () => unknown, react: (now: unknown, before: unknown) => void) => react(read(), null),
     useReducedMotion: jest.fn(() => false),
     useAnimatedScrollHandler:
-      (handlers: ScrollHandlers) =>
-      ({ nativeEvent }: { nativeEvent: Scrolled }) =>
-        handlers[nativeEvent.phase ? PHASES[nativeEvent.phase] : 'onScroll']?.(nativeEvent),
+      (given: ScrollHandlers | ScrollHandler) =>
+      ({ nativeEvent }: { nativeEvent: Scrolled }) => {
+        const handlers = typeof given === 'function' ? { onScroll: given } : given
+        handlers[nativeEvent.phase ? PHASES[nativeEvent.phase] : 'onScroll']?.(nativeEvent)
+      },
   }
 }
 

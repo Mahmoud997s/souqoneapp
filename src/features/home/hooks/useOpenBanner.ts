@@ -13,14 +13,13 @@ function areaParams({ governorateId, governorateName, wilayaId }: HomeArea) {
   }
 }
 
-/** Opens a banner's page: near the home's place, or after a guest has signed in, as the banner says. */
+/** Opens a banner's page: filtered as the banner says, near the home's place, or after a guest has signed in, as the banner says. */
 export function useOpenBanner(area: HomeArea | null) {
   const { requireAuth } = useRequireAuth()
   return useCallback(
-    ({ route, needsAccount, nearby }: HomeBanner) => {
+    ({ route, filters, needsAccount, nearby }: HomeBanner) => {
       if (needsAccount) requireAuth(route, () => router.push(route))
-      else if (nearby && area) router.push({ pathname: route, params: areaParams(area) })
-      else router.push(route)
+      else router.push({ pathname: route, params: { ...filters, ...(nearby && area ? areaParams(area) : null) } })
     },
     [area, requireAuth],
   )

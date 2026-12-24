@@ -39,14 +39,28 @@ export const HOME = {
     height: 116,
     radius: 20,
     gap: 10,
-    title: 18,
+    side: 18,
+    title: 19,
     titleLine: 28,
-    text: 12.5,
-    textLine: 20,
-    action: 40,
+    text: 12,
+    textLine: 18,
+    textTop: 2,
+    action: 32,
+    actionTop: 8,
+    actionText: 13,
+    actionIcon: 16,
+    /** The picture behind the words, as it is drawn. */
+    scene: { width: 384, height: 116 },
+    /** The person stands on the card's lower edge, taller than the card, in the middle of the picture's rings. */
+    person: { height: 128, middle: 77 },
+    /** Room under the card for its shadow, which the row would cut. */
+    shadowRoom: 18,
     dot: 6,
     dotShown: 20,
     dotsTop: 10,
+    /** The row turns to the next banner by itself, and later than that once a finger has left it. */
+    turnEveryMs: 4500,
+    turnAfterTouchMs: 6000,
     after: 20,
   },
 

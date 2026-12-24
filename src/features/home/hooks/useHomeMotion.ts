@@ -4,13 +4,16 @@ import {
   Easing,
   runOnJS,
   useAnimatedReaction,
+  useDerivedValue,
   useSharedValue,
   withRepeat,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated'
+import { useAppActive } from '../../../hooks/useAppActive'
 import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
 import { HOME } from '../homeTokens'
+import { useRepeat } from './useRepeat'
 
 const { turnMs, glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
 const TURN = { duration: turnMs, easing: Easing.linear }
@@ -22,12 +25,16 @@ interface PartOnScreen {
   isPageOpen: boolean
 }
 
-/** Runs one movement, on the UI thread, only while its part may move. */
-function useWhileOnScreen({ areShown, isPageOpen }: PartOnScreen, start: () => void, stop: () => void) {
+function useMayMove({ areShown, isPageOpen }: PartOnScreen): SharedValue<boolean> {
   const isStill = useAppReducedMotion()
   const mayMove = isPageOpen && !isStill
+  return useDerivedValue(() => mayMove && areShown.value)
+}
+
+/** Runs one movement only while it may move. Both functions are called on the UI thread. */
+export function useWhile(mayMove: SharedValue<boolean> | null, start: () => void, stop: () => void) {
   useAnimatedReaction(
-    () => mayMove && areShown.value,
+    () => mayMove?.value ?? false,
     (moves, movedBefore) => {
       if (moves === movedBefore) return
       if (moves) start()
@@ -39,8 +46,8 @@ function useWhileOnScreen({ areShown, isPageOpen }: PartOnScreen, start: () => v
 /** One turn for the light on the edges of all the quick picks. It stops where it is, and goes on from there. */
 export function useEdgeTurn(onScreen: PartOnScreen): SharedValue<number> {
   const turn = useSharedValue(0)
-  useWhileOnScreen(
-    onScreen,
+  useWhile(
+    useMayMove(onScreen),
     () => {
       'worklet'
       turn.value = withRepeat(withTiming(turn.value + 1, TURN), -1)
@@ -67,28 +74,27 @@ interface GlowTimes {
  */
 function usePhotosGlow(onScreen: PartOnScreen, { everyMs, keepsTime }: GlowTimes): SharedValue<number> {
   const progress = useSharedValue(0)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const firstDue = useRef<number | null>(null)
 
+  const pass = useCallback(() => {
+    progress.value = 0
+    progress.value = withTiming(1, PASS)
+  }, [progress])
+  const passes = useRepeat(pass, everyMs)
   const start = useCallback(() => {
-    const pass = () => {
-      timer.current = setTimeout(pass, everyMs)
-      progress.value = 0
-      progress.value = withTiming(1, PASS)
-    }
     const now = Date.now()
     if (!keepsTime || firstDue.current === null) firstDue.current = now + glowRestMs
     const untilDue = (firstDue.current - now) % everyMs
-    timer.current = setTimeout(pass, untilDue < 0 ? untilDue + everyMs : untilDue)
-  }, [progress, everyMs, keepsTime])
+    passes.startIn(untilDue < 0 ? untilDue + everyMs : untilDue)
+  }, [passes, everyMs, keepsTime])
   const stop = useCallback(() => {
-    clearTimeout(timer.current)
+    passes.stop()
     // Setting the value ends the movement, and leaves no light standing on a photo.
     progress.value = 0
-  }, [progress])
+  }, [passes, progress])
 
-  useWhileOnScreen(
-    onScreen,
+  useWhile(
+    useMayMove(onScreen),
     () => {
       'worklet'
       runOnJS(start)()
@@ -98,21 +104,18 @@ function usePhotosGlow(onScreen: PartOnScreen, { everyMs, keepsTime }: GlowTimes
       runOnJS(stop)()
     },
   )
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current)
-      cancelAnimation(progress)
-    },
-    [progress],
-  )
+  useEffect(() => () => cancelAnimation(progress), [progress])
   return progress
 }
 
 const CARDS: GlowTimes = { everyMs: glowRestMs + glowMs, keepsTime: false }
 const TILES: GlowTimes = { everyMs: tilesGlowEveryMs, keepsTime: true }
 
-/** The light over the quick picks' photos. */
+/** The light over the quick picks' photos and over the banners. */
 export const useCardGlow = (onScreen: PartOnScreen) => usePhotosGlow(onScreen, CARDS)
 
 /** The light over the sections' pictures. */
 export const useTilesGlow = (onScreen: PartOnScreen) => usePhotosGlow(onScreen, TILES)
+
+/** Whether the banners may turn by themselves. A turn is a scroll and no animation, so another app in front has to stop it too. */
+export const useMayTurn = ({ areShown, isPageOpen }: PartOnScreen) => useMayMove({ areShown, isPageOpen: useAppActive() && isPageOpen })
