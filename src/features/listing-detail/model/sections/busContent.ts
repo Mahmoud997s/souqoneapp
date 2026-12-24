@@ -10,7 +10,7 @@ import { formatNumberWestern } from '../../../../utils/numberFormat'
 import type { Fact, IconName, Rental } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
 import { busContract } from './busContract'
-import { dealTags, labelValues, priceCaption, sharedContent } from './shared'
+import { dealTags, extraFeatures, labelValues, priceCaption, sharedContent, SPECS_TITLE } from './shared'
 
 export const BUS_BROWSE_ROUTE = '/buses/browse'
 
@@ -52,11 +52,14 @@ export function busContent(vm: BusDetailViewModel, raw: BusDetailApi, now: Date)
     requestLabel: vm.dealType === 'WANTED' ? 'طلب بدون صور' : null,
     facts: factsOf(vm),
     // The features are the items that carry no value of their own.
+    specsTitle: SPECS_TITLE,
     specs: labelValues(items.filter(({ key, value }) => value && !elsewhere.includes(key))),
     rental,
     wanted: [],
     contract: busContract(vm.contract, vm.price, now),
-    features: items.filter(({ value }) => !value).map(({ label }) => label),
+    features: extraFeatures(items.filter(({ value }) => !value).map(({ label }) => label)),
+    schedule: null,
+    website: null,
     reportModel: 'busListing',
     safety: {
       buyer: { title: BUYER_SAFETY_TIPS_TITLE, tips: BUS_BUYER_SAFETY_TIPS },

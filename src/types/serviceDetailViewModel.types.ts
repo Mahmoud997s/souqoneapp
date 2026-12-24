@@ -1,25 +1,10 @@
-import type { ListingStatus } from '../utils/listing-detail/listingStatus'
-import type { LocationView } from './listingDetail.types'
+import type { BaseDetailViewModel, LocationView, PriceRange } from './listingDetail.types'
 
 export interface ServicePriceViewModel {
-  amountLabel: string
-  typeLabel?: string
-  isRange: boolean
-  formattedRange?: string
-  fromLabel?: string
-  toLabel?: string
-}
-
-export interface ServiceScheduleViewModel {
-  hasSchedule: boolean
-  workingDays: string[]
-  workingDaysSummary: string
-  workingHoursLabel?: string
-  isOpenHoursProvided: boolean
-}
-
-export interface ServiceLocationViewModel extends LocationView {
-  address?: string
+  text: string
+  /** What the number is: a range, a starting price, a fixed one. */
+  caption: string
+  range?: PriceRange
 }
 
 export interface ServiceWebsiteViewModel {
@@ -27,37 +12,30 @@ export interface ServiceWebsiteViewModel {
   displayUrl: string
 }
 
-export interface ServiceSellerViewModel {
-  id: string
-  name: string
-  username: string
-  avatarUrl?: string
-  isVerified: boolean
-  memberSinceLabel?: string
-  governorate?: string
-}
-
-export interface ServiceDetailViewModel {
-  id: string
-  version: number
-  status: ListingStatus
-  title: string
-  serviceType: string
+export interface ServiceDetailViewModel
+  extends Pick<
+    BaseDetailViewModel,
+    | 'id'
+    | 'version'
+    | 'status'
+    | 'title'
+    | 'description'
+    | 'images'
+    | 'seller'
+    | 'whatsappEnabled'
+    | 'postedAtLabel'
+    | 'viewCount'
+  > {
   serviceTypeLabel: string
-  providerType?: string
   providerTypeLabel?: string
   providerName?: string
   isHomeService: boolean
-  homeServiceLabel?: string
+  /** By name. */
   specializations: string[]
-  description: string
-  price: ServicePriceViewModel
-  workingSchedule: ServiceScheduleViewModel
-  images: string[]
-  location: ServiceLocationViewModel
+  /** A service's price is never marked negotiable. */
+  price: ServicePriceViewModel & { isNegotiable: false }
+  /** The days by name and the hours as «HH:mm», the same on every working day. */
+  workingHours: { days: string[]; open: string | null; close: string | null }
+  location: LocationView & { address?: string }
   website?: ServiceWebsiteViewModel
-  seller: ServiceSellerViewModel
-  whatsappEnabled: boolean
-  postedAtLabel: string
-  viewCount: number
 }

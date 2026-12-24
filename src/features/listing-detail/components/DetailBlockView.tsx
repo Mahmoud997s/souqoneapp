@@ -9,11 +9,13 @@ import { HiddenBlock, NoticeBlock, OwnerStripBlock } from './blocks/NoticeBlocks
 import { RatingBlock } from './blocks/RatingBlock'
 import { RentalBlock } from './blocks/RentalBlock'
 import { SafetyBlock } from './blocks/SafetyBlock'
+import { ScheduleBlock } from './blocks/ScheduleBlock'
 import { SellerBlock, type PhoneReveal } from './blocks/SellerBlock'
 import { SimilarBlock } from './blocks/SimilarBlock'
 import { SpecsBlock } from './blocks/SpecsBlock'
 import { SummaryBlock } from './blocks/SummaryBlock'
 import { WantedBlock } from './blocks/WantedBlock'
+import { WebsiteBlock } from './blocks/WebsiteBlock'
 
 export interface DetailBlockViewProps {
   block: DetailBlock
@@ -41,7 +43,7 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
     case 'description':
       return <DescriptionBlock text={block.text} />
     case 'specs':
-      return <SpecsBlock items={block.items} />
+      return <SpecsBlock title={block.title} items={block.items} />
     case 'rental':
       return <RentalBlock rental={block.rental} />
     case 'wanted':
@@ -50,6 +52,10 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
       return <ContractBlock contract={block.contract} route={route} />
     case 'features':
       return <FeaturesBlock features={block.features} />
+    case 'schedule':
+      return <ScheduleBlock schedule={block.schedule} />
+    case 'website':
+      return <WebsiteBlock website={block.website} />
     case 'location':
       return <LocationBlock place={block.place} />
     case 'seller':

@@ -52,7 +52,7 @@ export function CardPhoto({ uri, count, placeholderIcon, size, isFaded }: CardPh
   )
 }
 
-const PLACEHOLDER_ICON_SIZE: Record<CardSize, number> = { large: 64, row: 48, featured: 48, small: 40 }
+const PLACEHOLDER_ICON_SIZE: Record<CardSize, number> = { large: 64, row: 48, featured: 48 }
 
 const s = StyleSheet.create({
   faded: {

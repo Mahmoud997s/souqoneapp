@@ -21,14 +21,9 @@ export interface DetailGalleryProps {
   aspectRatio?: number
   category?: GalleryCategory
   fallbackIcon?: keyof typeof Ionicons.glyphMap
-  compactEmptyState?: boolean
   /** Shades the top and foot of the photo, where the page's buttons stand over it. */
   hasScrims?: boolean
 }
-
-/** An advert with no photos: an icon over one line of text, not the tall box of a photo. */
-export const COMPACT_EMPTY_GALLERY_HEIGHT =
-  Spacing.space4 + 32 + Spacing.space2 + Typography.label.regular.lineHeight + Spacing.space4
 
 /**
  * DetailGallery
@@ -47,7 +42,6 @@ export function DetailGallery({
   aspectRatio = 16 / 11,
   category,
   fallbackIcon,
-  compactEmptyState = false,
   hasScrims = false,
 }: DetailGalleryProps) {
   const { width: windowWidth } = useWindowDimensions()
@@ -86,15 +80,6 @@ export function DetailGallery({
   }, [panGesture, tapGesture])
 
   if (count === 0) {
-    if (compactEmptyState) {
-      return (
-        <View style={[s.container, s.compactEmptyContainer]} testID="gallery-empty-placeholder">
-          <Ionicons name={resolvedFallbackIcon} size={32} color={Colors.borderStrong} testID="gallery-empty-icon" />
-          <Text style={s.compactPlaceholderText}>لا توجد صور متاحة لهذا الإعلان</Text>
-        </View>
-      )
-    }
-
     return (
       <View style={[s.container, { aspectRatio }, s.placeholderContainer]} testID="gallery-empty-placeholder">
         <Ionicons name={resolvedFallbackIcon} size={64} color={Colors.borderStrong} testID="gallery-empty-icon" />
@@ -163,24 +148,6 @@ const s = StyleSheet.create({
   image: { width: '100%', height: '100%' },
   imagePlaceholder: { backgroundColor: Colors.inputBg },
   placeholderContainer: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.page },
-  compactEmptyContainer: {
-    height: COMPACT_EMPTY_GALLERY_HEIGHT,
-    paddingTop: Spacing.space4,
-    paddingBottom: Spacing.space4,
-    paddingHorizontal: Spacing.space4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.page,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    gap: Spacing.space2,
-  },
-  compactPlaceholderText: {
-    ...Typography.label.regular,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
   placeholderText: {
     ...Typography.body.regular,
     color: Colors.textMuted,

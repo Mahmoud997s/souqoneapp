@@ -124,7 +124,8 @@ describe('the page of a bus', () => {
     expect(contract.getByText('الدخل المتبقي في العقد')).toBeTruthy()
     expect(contract.getByLabelText('الدخل الشهري: 600 ر.ع')).toBeTruthy()
     expect(contract.getByLabelText('استرداد السعر: 28 شهراً')).toBeTruthy()
-    expect(contract.getByText('ينتهي في 2027/12/20')).toBeTruthy()
+    expect(contract.getByText('ينتهي في ديسمبر 2027')).toBeTruthy()
+    expect(contract.getByText(/^مضى /)).toBeTruthy()
     expect(contract.getByText('المدة الكاملة 24 شهراً')).toBeTruthy()
   })
 
@@ -205,7 +206,7 @@ describe('the page of equipment', () => {
   it('shows a request with its budget, dates and site, and no photo to wait for', async () => {
     await openEquipment()
     expect(await screen.findByTestId('detail-request-hero')).toBeTruthy()
-    expect(within(screen.getByTestId('detail-summary')).getByText('من 1,400 إلى 1,800 ر.ع')).toBeTruthy()
+    expect(within(screen.getByTestId('detail-summary')).getByLabelText('من 1,400 إلى 1,800 ر.ع')).toBeTruthy()
     const wanted = within(screen.getByTestId('detail-wanted'))
     expect(wanted.getByLabelText('الكمية: 2 عدد')).toBeTruthy()
     expect(wanted.getByLabelText('تاريخ البدء: 2027/01/10')).toBeTruthy()

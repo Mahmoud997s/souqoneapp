@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import * as detailFormatters from '../../utils/listing-detail/formatters'
-import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailViewModel'
+import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
 import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
 import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
 import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'

@@ -6,7 +6,7 @@ import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
 import type { BusListing } from '../../types/bus.types'
 import type { EquipmentListing } from '../../types/equipment.types'
-import type { Listing } from '../../types/listing.types'
+import type { Listing, Part, Service } from '../../types/listing.types'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { busQueryKeys } from '../../utils/listing-detail/busQueryKeys'
 import { equipmentQueryKeys } from '../../utils/listing-detail/equipmentQueryKeys'
@@ -52,12 +52,15 @@ const SOURCES: Record<SimilarSection, SimilarSource> = {
 }
 
 /** The newest ads of a section, offered where the asked one is gone. */
-const LATEST: Partial<Record<SimilarSection, () => Promise<UnifiedCardItem[]>>> = {
+const LATEST: Record<SimilarSection, () => Promise<UnifiedCardItem[]>> = {
   car: async () =>
     parseListEnvelope<Listing>((await listingsApi.getAll({ limit: 8 })).data).items.map(mapListingToCard),
   bus: async () => parseListEnvelope<BusListing>((await busesApi.getAll({ limit: 8 })).data).items.map(mapBusToCard),
   equipment: async () =>
     parseListEnvelope<EquipmentListing>((await equipmentApi.getAll({ limit: 8 })).data).items.map(mapEquipmentToCard),
+  part: async () => parseListEnvelope<Part>((await partsApi.getAll({ limit: 8 })).data).items.map(mapPartToCard),
+  service: async () =>
+    parseListEnvelope<Service>((await servicesApi.getAll({ limit: 8 })).data).items.map(mapServiceToCard),
 }
 
 /** As long as the server keeps its own answer. */
@@ -88,7 +91,6 @@ export function useSectionSuggestions(section: SimilarSection) {
   return useQuery({
     queryKey: ['section-suggestions', section],
     queryFn: load,
-    enabled: load !== undefined,
     staleTime: STALE_AFTER_MS,
   })
 }

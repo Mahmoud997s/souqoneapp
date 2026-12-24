@@ -26,7 +26,6 @@ import { OwnerHiddenReason, type CardOwner } from './parts/OwnerCardFooter'
 import { OwnerStatusMark } from './parts/OwnerStatusMark'
 import { QuickPickMark } from './parts/QuickPickMark'
 import { rowCardLayout } from './rowCardLayout'
-import { smallCardLayout } from './smallCardLayout'
 
 interface ListingCardBasics {
   item: UnifiedCardItem
@@ -58,21 +57,14 @@ interface FeaturedCardProps extends ListingCardBasics {
   owner?: undefined
 }
 
-/** One of two beside each other. It has no room for the seller either. */
-interface SmallCardProps extends ListingCardBasics {
-  size: 'small'
-  seller?: undefined
-  owner?: undefined
-}
-
-type PlainCardProps = (LargeCardProps | RowCardProps | SmallCardProps) & { isQuickPick?: undefined }
+type PlainCardProps = (LargeCardProps | RowCardProps) & { isQuickPick?: undefined }
 
 export type ListingCardProps = PlainCardProps | FeaturedCardProps
 
-const LAYOUTS = { large: largeCardLayout, row: rowCardLayout, featured: featuredCardLayout, small: smallCardLayout } as const
-const HEARTS = { large: 'photo', row: 'rowPhoto', featured: 'featuredPhoto', small: 'smallPhoto' } as const
+const LAYOUTS = { large: largeCardLayout, row: rowCardLayout, featured: featuredCardLayout } as const
+const HEARTS = { large: 'photo', row: 'rowPhoto', featured: 'featuredPhoto' } as const
 /** The wider the card, the less of itself it gives up under the finger. */
-const PRESSED_SCALE = { large: 0.995, row: 0.99, featured: 0.99, small: 0.99 } as const
+const PRESSED_SCALE = { large: 0.995, row: 0.99, featured: 0.99 } as const
 
 /**
  * The listing card of every section. The sections differ in what

@@ -161,19 +161,23 @@ describe('D-411 Moderation UI Placements, Hidden Badges, Chat Blocked Banner & R
     })
   })
 
-  it('2. Every one of the old per-section detail screens wires the exact backend ReportableListingModel', () => {
+  it('2. The operator screen and each section of the shared page wire the exact backend ReportableListingModel', () => {
     const repoRoot = path.resolve(__dirname, '..', '..', '..')
-    const expectedModels: Array<[string, string]> = [
-      ['src/screens/operators/OperatorDetailScreen.tsx', 'targetModel="operatorListing"'],
-      ['src/screens/parts/PartDetailScreen.tsx', 'targetModel="sparePart"'],
-      ['src/screens/services/ServiceDetailScreen.tsx', 'targetModel="carService"'],
-    ]
+    const read = (relPath: string) => fs.readFileSync(path.join(repoRoot, relPath), 'utf8')
+    const operator = read('src/screens/operators/OperatorDetailScreen.tsx')
+    expect(operator).toContain('<ReportListingRow')
+    expect(operator).toContain('targetModel="operatorListing"')
+    expect(operator).toContain('<ModerationHiddenBanner')
 
-    for (const [relPath, expectedAttr] of expectedModels) {
-      const content = fs.readFileSync(path.join(repoRoot, relPath), 'utf8')
-      expect(content).toContain('<ReportListingRow')
-      expect(content).toContain(expectedAttr)
-      expect(content).toContain('<ModerationHiddenBanner')
+    const sections: Array<[string, string]> = [
+      ['car', 'listing'],
+      ['bus', 'busListing'],
+      ['equipment', 'equipmentListing'],
+      ['part', 'sparePart'],
+      ['service', 'carService'],
+    ]
+    for (const [section, model] of sections) {
+      expect(read(`src/features/listing-detail/model/sections/${section}Content.ts`)).toContain(`reportModel: '${model}'`)
     }
   })
 

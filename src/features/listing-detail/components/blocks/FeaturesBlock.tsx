@@ -1,18 +1,19 @@
 import React, { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
+import type { FeatureList } from '../../model/detailPage.types'
 import { BlockCard } from '../parts/BlockCard'
 import { Chip } from '../parts/Chip'
 import { TextButton } from '../parts/TextButton'
 
 const SHOWN_FIRST = 8
 
-export function FeaturesBlock({ features }: { features: readonly string[] }) {
+export function FeaturesBlock({ features: { title, unit, items } }: { features: FeatureList }) {
   const [isOpen, setIsOpen] = useState(false)
-  const hidden = features.length - SHOWN_FIRST
+  const hidden = items.length - SHOWN_FIRST
   return (
-    <BlockCard testID="detail-features" title="الميزات الإضافية" aside={`${features.length} ميزة`}>
+    <BlockCard testID="detail-features" title={title} aside={unit ? `${items.length} ${unit}` : undefined}>
       <View style={s.chips}>
-        {(isOpen ? features : features.slice(0, SHOWN_FIRST)).map((label) => (
+        {(isOpen ? items : items.slice(0, SHOWN_FIRST)).map((label) => (
           <Chip key={label} label={label} icon="checkmark" />
         ))}
         {hidden > 0 ? (

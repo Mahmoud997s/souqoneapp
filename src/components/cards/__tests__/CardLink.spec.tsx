@@ -93,13 +93,6 @@ describe('CardLink', () => {
     expect(screen.getByRole('button', { name: 'محادثة' })).toBeTruthy()
   })
 
-  it('half as wide, says the place and leaves the seller and the buttons out', async () => {
-    await show({ item: mapListingToCard(row), size: 'small' })
-    expect(screen.getByText('مسقط، السيب', HIDDEN)).toBeTruthy()
-    expect(screen.queryByText('أحمد الهنائي', HIDDEN)).toBeNull()
-    expect(screen.queryByRole('button', { name: 'مشاركة الإعلان' })).toBeNull()
-  })
-
   it('stays as it is when its list draws again with the same ad', async () => {
     const item = mapListingToCard(row)
     const view = await show({ item, seller: 'hidden' })

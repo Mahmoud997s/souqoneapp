@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { PART_CONDITIONS } from '../../constants/parts'
-import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailViewModel'
+import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
 
 const base = {
   id: 'p1',
@@ -31,7 +31,7 @@ describe('part detail condition label comes from the part form options', () => {
 
   it('the part detail mapper keeps no condition table of its own', () => {
     const source = fs.readFileSync(
-      path.join(__dirname, '../../screens/parts/mappers/partDetailViewModel.ts'),
+      path.join(__dirname, '../../utils/listing-detail/mapPartDetail.ts'),
       'utf8',
     )
     expect(source).not.toMatch(/COND_LABELS/)

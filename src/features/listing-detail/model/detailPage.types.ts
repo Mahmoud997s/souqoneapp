@@ -2,7 +2,7 @@ import type { Ionicons } from '@expo/vector-icons'
 import type { ReportableListingModel } from '../../../types/moderation.types'
 import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCards'
 import type { ContactEntityType } from '../../../types/contact.types'
-import type { GalleryImage, SellerView } from '../../../types/listingDetail.types'
+import type { GalleryImage, PriceRange, SellerView } from '../../../types/listingDetail.types'
 import type { GalleryCategory } from '../../../constants/listing-detail/galleryCategory'
 import type { OwnerCardStatus } from '../../../utils/listing-status/ownerCardState'
 
@@ -28,6 +28,8 @@ export interface SummaryPrice {
   caption: string
   text: string
   isNegotiable: boolean
+  /** Set where the price is a range, which the summary shows as its two ends. */
+  range?: PriceRange
 }
 
 export interface Summary {
@@ -66,6 +68,38 @@ export type ContractCard =
       endsOn: string | null
     }
 
+/** A list of short words about the ad, under its own heading. */
+export interface FeatureList {
+  title: string
+  /** What one of them is called in the count beside the heading. Null when they are not counted. */
+  unit: string | null
+  items: readonly string[]
+}
+
+/** The days a service works and its hours, the same on every working day. */
+export interface WorkingHours {
+  days: readonly string[]
+  open: string | null
+  close: string | null
+}
+
+export interface ScheduleRow {
+  day: string
+  hours: string
+  isToday: boolean
+}
+
+export interface Schedule {
+  rows: readonly ScheduleRow[]
+  /** Null when the days or the hours are not fully known. */
+  isOpenNow: boolean | null
+}
+
+export interface Website {
+  url: string
+  displayUrl: string
+}
+
 export interface Place {
   text: string
   /** Absent when the ad has no point on the map. */
@@ -88,11 +122,13 @@ export type DetailBlock =
   | { kind: 'summary'; summary: Summary }
   | { kind: 'facts'; facts: readonly Fact[] }
   | { kind: 'description'; text: string }
-  | { kind: 'specs'; items: readonly LabelValue[] }
+  | { kind: 'specs'; title: string; items: readonly LabelValue[] }
   | { kind: 'rental'; rental: Rental }
   | { kind: 'wanted'; rows: readonly LabelValue[] }
   | { kind: 'contract'; contract: ContractCard }
-  | { kind: 'features'; features: readonly string[] }
+  | { kind: 'features'; features: FeatureList }
+  | { kind: 'schedule'; schedule: Schedule }
+  | { kind: 'website'; website: Website }
   | { kind: 'location'; place: Place }
   | { kind: 'seller'; seller: SellerView; canReveal: boolean }
   | { kind: 'rating'; sellerId: string; canRate: boolean }

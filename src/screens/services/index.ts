@@ -1,1 +1,0 @@
-export { ServiceDetailScreen } from './ServiceDetailScreen'

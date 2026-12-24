@@ -75,6 +75,7 @@ jest.mock('expo-router', () => {
     push: jest.fn(),
     replace: jest.fn(),
     back: jest.fn(),
+    canGoBack: () => true,
   }
   return require('../helpers/mockExpoRouter').createExpoRouterMock({
     router: sharedRouter,
@@ -162,7 +163,7 @@ describe('Services Edit Flow (Phase 5)', () => {
     it('renders Edit button for the owner and populates serviceWizardStore on press', async () => {
       await renderWithQueryClient(<ServiceDetailScreen />)
 
-      const editBtn = screen.getByText('تعديل')
+      const editBtn = screen.getByTestId('btn-owner-edit')
       expect(editBtn).toBeTruthy()
 
       await act(async () => {
@@ -215,7 +216,7 @@ describe('Services Edit Flow (Phase 5)', () => {
     it('shows confirmation dialog and deletes service on confirm', async () => {
       await renderWithQueryClient(<ServiceDetailScreen />)
 
-      const deleteBtn = screen.getByText('حذف')
+      const deleteBtn = screen.getByTestId('btn-owner-delete')
       expect(deleteBtn).toBeTruthy()
 
       await act(async () => {
@@ -244,7 +245,7 @@ describe('Services Edit Flow (Phase 5)', () => {
 
       await renderWithQueryClient(<ServiceDetailScreen />)
 
-      const deleteBtn = screen.getByText('حذف')
+      const deleteBtn = screen.getByTestId('btn-owner-delete')
       await act(async () => {
         fireEvent.press(deleteBtn)
       })

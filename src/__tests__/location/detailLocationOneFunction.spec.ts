@@ -5,8 +5,8 @@ import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
 import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
 import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
 import { mapOperatorDetail } from '../../utils/listing-detail/mapOperatorDetail'
-import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailViewModel'
-import { mapServiceDetailViewModel } from '../../screens/services/mappers/serviceDetailViewModel'
+import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
+import { mapServiceDetailViewModel } from '../../utils/listing-detail/mapServiceDetail'
 
 const NOW = new Date('2026-12-11T00:00:00Z')
 
@@ -141,8 +141,8 @@ describe('mapDetailLocation: one location function for detail pages', () => {
       'utils/listing-detail/mapBusDetail.ts',
       'utils/listing-detail/mapEquipmentDetail.ts',
       'utils/listing-detail/mapOperatorDetail.ts',
-      'screens/parts/mappers/partDetailViewModel.ts',
-      'screens/services/mappers/serviceDetailViewModel.ts',
+      'utils/listing-detail/mapPartDetail.ts',
+      'utils/listing-detail/mapServiceDetail.ts',
     ]
     for (const rel of files) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8')

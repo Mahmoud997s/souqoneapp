@@ -1,6 +1,18 @@
 import type { ReportableListingModel } from '../../../types/moderation.types'
 import type { BaseDetailViewModel, SellerView } from '../../../types/listingDetail.types'
-import type { ContractCard, DetailIdentity, DetailPageModel, Fact, LabelValue, Place, Rental, Summary } from './detailPage.types'
+import type {
+  ContractCard,
+  DetailIdentity,
+  DetailPageModel,
+  Fact,
+  FeatureList,
+  LabelValue,
+  Place,
+  Rental,
+  Summary,
+  Website,
+  WorkingHours,
+} from './detailPage.types'
 
 export interface SafetyAdvice {
   title: string
@@ -19,12 +31,16 @@ export interface SectionContent extends DetailIdentity, Pick<DetailPageModel, 'i
   summary: Summary
   facts: readonly Fact[]
   description: string
+  specsTitle: string
   specs: readonly LabelValue[]
   rental: Rental | null
   /** What someone asking for equipment needs: budget, length, dates. */
   wanted: readonly LabelValue[]
   contract: ContractCard | null
-  features: readonly string[]
+  features: FeatureList
+  /** Null on an ad that keeps no working hours. */
+  schedule: WorkingHours | null
+  website: Website | null
   place: Place | null
   seller: SellerView
   reportModel: ReportableListingModel

@@ -80,8 +80,6 @@ export const TopBarTokens = {
 export const DetailLayoutTokens = {
   /** Base clearance above safe-area bottom inset for sticky action / owner manage bars. */
   stickyBarContentPadding: 104,
-  /** Default bottom padding when no sticky bottom bar is rendered. */
-  noBarContentPadding: 40,
 } as const
 
 /** The one glass face of the brand header's controls. Liquid glass goes under it where the phone has it. */

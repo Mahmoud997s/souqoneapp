@@ -5,7 +5,7 @@ import { validateStep3 as validateBusStep3, validateStep2 as validateBusStep2 } 
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { formatListingPrice } from '../utils/listingPrice'
 import { homeFeedSnapshotKey, readHomeFeedSnapshot } from '../features/home/utils/homeFeedSnapshot'
-import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
+import { mapPartDetailViewModel } from '../utils/listing-detail/mapPartDetail'
 import { defaultPartFormData } from '../store/partWizardStore'
 import { BusWizardData } from '../store/busWizardStore'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'

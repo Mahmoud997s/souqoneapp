@@ -2,11 +2,9 @@ import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
 import { ServiceStep4Schedule } from '../../components/services/wizard/ServiceStep4Schedule'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
-import { ServiceScheduleCard } from '../../screens/services/components/ServiceScheduleCard'
 import { getCardModel } from '../../components/cards/model/cardModel'
 import { defaultServiceFormData } from '../../store/serviceWizardStore'
 import { WORKING_DAYS_AR } from '../../constants/services'
-import type { ServiceScheduleViewModel } from '../../types/serviceDetailViewModel.types'
 import { mapServiceToCard } from '../../utils/mappers'
 
 // Mocks
@@ -143,69 +141,6 @@ describe('Services Schedule Unspecified Behavior (Decision d6, D-233)', () => {
       expect(daysValue.props.children).toBe('غير محدد')
       expect(hoursValue.props.children).toContain('08:00 ص')
       expect(hoursValue.props.children).toContain('05:00 م')
-    })
-  })
-
-  describe('ServiceScheduleCard', () => {
-    it('renders "ساعات العمل: غير محدد" when schedule has no days and no hours', async () => {
-      const unspecifiedSchedule: ServiceScheduleViewModel = {
-        workingDays: [],
-        workingDaysSummary: '',
-        workingHoursLabel: '',
-        hasSchedule: false,
-        isOpenHoursProvided: false,
-      }
-
-      const { getByTestId, getByText } = await render(
-        <ServiceScheduleCard schedule={unspecifiedSchedule} />
-      )
-
-      const card = getByTestId('service-schedule-card')
-      expect(card).toBeTruthy()
-
-      const unspecifiedText = getByTestId('schedule-unspecified')
-      expect(unspecifiedText).toBeTruthy()
-      expect(unspecifiedText.props.children).toBe('غير محدد')
-      expect(getByText('ساعات العمل:')).toBeTruthy()
-    })
-
-    it('renders schedule sections when schedule has days and hours', async () => {
-      const specifiedSchedule: ServiceScheduleViewModel = {
-        workingDays: ['السبت', 'الأحد'],
-        workingDaysSummary: 'السبت، الأحد',
-        workingHoursLabel: '08:00 - 17:00',
-        hasSchedule: true,
-        isOpenHoursProvided: true,
-      }
-
-      const { getByTestId, queryByTestId, getByText } = await render(
-        <ServiceScheduleCard schedule={specifiedSchedule} />
-      )
-
-      expect(getByTestId('service-schedule-card')).toBeTruthy()
-      expect(queryByTestId('schedule-unspecified')).toBeNull()
-      expect(getByText('السبت، الأحد')).toBeTruthy()
-      expect(getByText('08:00 - 17:00')).toBeTruthy()
-    })
-
-    it('renders hours row and "أيام العمل: غير محدد" when schedule has hours but no days (D-233)', async () => {
-      const hoursOnlySchedule: ServiceScheduleViewModel = {
-        workingDays: [],
-        workingDaysSummary: '',
-        workingHoursLabel: 'من 08:00 ص إلى 05:00 م',
-        hasSchedule: true,
-        isOpenHoursProvided: true,
-      }
-
-      const { getByTestId, queryByTestId, getByText } = await render(
-        <ServiceScheduleCard schedule={hoursOnlySchedule} />
-      )
-
-      expect(getByTestId('service-schedule-card')).toBeTruthy()
-      expect(queryByTestId('schedule-unspecified')).toBeNull()
-      expect(getByTestId('days-unspecified')).toBeTruthy()
-      expect(getByTestId('days-unspecified').props.children).toBe('غير محدد')
-      expect(getByText('من 08:00 ص إلى 05:00 م')).toBeTruthy()
     })
   })
 

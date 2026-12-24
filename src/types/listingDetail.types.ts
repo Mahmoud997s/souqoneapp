@@ -1,3 +1,10 @@
+/** The two ends of a price given as a range, the currency standing beside the higher one. */
+export interface PriceRange {
+  from: string
+  to: string
+  unit: string
+}
+
 export interface PriceView {
   amount: number
   formattedAmount: string

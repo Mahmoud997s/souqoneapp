@@ -1,14 +1,14 @@
 import React from 'react'
 import { useLocalSearchParams } from 'expo-router'
-import { PartDetailScreen } from '../../src/screens/parts/PartDetailScreen'
+import { PartDetailPage } from '../../src/features/listing-detail/pages/PartDetailPage'
 import { useListingViewEvents } from '../../src/features/home/events/useListingViewEvents'
 
 /**
  * Route: /parts/[id]
- * Real-data spare part detail screen route connecting to PartDetailScreen.
+ * The ad's detail route connecting to the shared detail page.
  */
 export default function PartDetailRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
   useListingViewEvents('PART', id)
-  return <PartDetailScreen id={id ?? ''} />
+  return <PartDetailPage id={id ?? ''} />
 }
