@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, type DimensionValue } from 'react-native'
 import { Image } from 'expo-image'
 import { useSharedValue } from 'react-native-reanimated'
 import { Shine } from '../../../../components/states/Shine'
+import { DETAIL_BAR } from '../../../../constants/bottomBarTokens'
 import { Colors } from '../../../../constants/colors'
 import type { CardPreview } from '../../../../store/cardPreviewStore'
 import { BottomBar } from '../bars/BottomBar'
@@ -76,5 +77,5 @@ const s = StyleSheet.create({
   cards: { gap: DETAIL.cardGap, paddingVertical: DETAIL.cardGap },
   price: { ...detailText.title, color: Colors.primaryStrong },
   foot: { position: 'absolute', start: 0, end: 0, bottom: 0, backgroundColor: Colors.page },
-  button: { flex: 1, height: 48, borderRadius: 17 },
+  button: { flex: 1, height: DETAIL_BAR.button, borderRadius: 17 },
 })

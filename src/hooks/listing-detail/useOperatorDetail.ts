@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import type { OperatorDetailApi } from '../../types/operatorDetailApi.types'
@@ -50,6 +51,8 @@ export function useOperatorDetail(
     retry: disableRetry ? false : 1,
   })
 
+  // Mapped once per answer: the page's cards are drawn again only when the profile changes.
+  const mapped = useMemo(() => (query.data ? mapOperatorDetail(query.data) : undefined), [query.data])
   const errorKind = getDetailErrorKind(query.error)
   const isRefetchError = Boolean(query.data) && Boolean(query.isRefetchError)
 
@@ -62,7 +65,7 @@ export function useOperatorDetail(
   } else if (query.data) {
     state = 'ready'
     raw = query.data
-    vm = mapOperatorDetail(query.data)
+    vm = mapped
   } else if (query.isLoading) {
     state = 'loading'
   } else if (query.isError) {

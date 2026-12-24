@@ -2,7 +2,7 @@ import type { DetailBar, DetailBlock, DetailPageModel } from './detailPage.types
 import { ownerStatusOf } from '../../../utils/listing-status/ownerCardState'
 import { closedLabelOf, detailAvailability, detailNotice, type DetailAvailability } from './detailStatus'
 import { scheduleOf } from './schedule'
-import type { SectionContent } from './sectionContent.types'
+import type { OperatorContent, SectionContent } from './sectionContent.types'
 
 interface Reading {
   isOwner: boolean
@@ -10,12 +10,22 @@ interface Reading {
   now: Date
 }
 
-function topBlocks(content: SectionContent, { isOwner, now }: Reading): DetailBlock[] {
+/** What is said about where the ad stands, before anything about it. */
+function noticeBlocks(content: SectionContent, { isOwner, now }: Reading): DetailBlock[] {
   const blocks: DetailBlock[] = []
   const notice = detailNotice(content.status, content.createdAt, isOwner, now)
   if (notice) blocks.push({ kind: 'notice', notice })
   if (isOwner && content.hiddenByModeration) blocks.push({ kind: 'hidden', reason: content.moderationReason })
-  if (isOwner) blocks.push({ kind: 'ownerStrip', status: ownerStatusOf(content.status, content.hiddenByModeration) })
+  return blocks
+}
+
+function ownerStrip(content: SectionContent, noun: string): DetailBlock {
+  return { kind: 'ownerStrip', noun, status: ownerStatusOf(content.status, content.hiddenByModeration) }
+}
+
+function topBlocks(content: SectionContent, reading: Reading): DetailBlock[] {
+  const blocks = noticeBlocks(content, reading)
+  if (reading.isOwner) blocks.push(ownerStrip(content, 'إعلانك'))
   blocks.push({ kind: 'summary', summary: content.summary })
   return blocks
 }
@@ -24,7 +34,7 @@ function adBlocks(content: SectionContent, { now }: Reading): DetailBlock[] {
   const { facts, description, specsTitle, specs, rental, wanted, contract, features, website, place } = content
   const blocks: DetailBlock[] = []
   if (facts.length > 0) blocks.push({ kind: 'facts', facts })
-  if (description.trim()) blocks.push({ kind: 'description', text: description })
+  if (description.trim()) blocks.push({ kind: 'description', title: 'الوصف', text: description })
   if (specs.length > 0) blocks.push({ kind: 'specs', title: specsTitle, items: specs })
   if (rental) blocks.push({ kind: 'rental', rental })
   if (wanted.length > 0) blocks.push({ kind: 'wanted', rows: wanted })
@@ -37,15 +47,59 @@ function adBlocks(content: SectionContent, { now }: Reading): DetailBlock[] {
   return blocks
 }
 
-function peopleBlocks(content: SectionContent, { isOwner, availability }: Reading): DetailBlock[] {
+function closingBlocks(content: SectionContent, { isOwner }: Reading): DetailBlock[] {
+  const advice = isOwner ? content.safety.owner : content.safety.buyer
+  return [
+    { kind: 'similar', section: content.section, browseRoute: content.browseRoute },
+    { kind: 'safety', ...advice, reportModel: isOwner ? null : content.reportModel },
+  ]
+}
+
+function peopleBlocks(content: SectionContent, reading: Reading): DetailBlock[] {
+  const { isOwner, availability } = reading
   const blocks: DetailBlock[] = []
   const sellerId = content.seller.id
   if (!isOwner) blocks.push({ kind: 'seller', seller: content.seller, canReveal: availability === 'open' })
-  if (sellerId) blocks.push({ kind: 'rating', sellerId, canRate: !isOwner })
-  blocks.push({ kind: 'similar', section: content.section, browseRoute: content.browseRoute })
-  const advice = isOwner ? content.safety.owner : content.safety.buyer
-  blocks.push({ kind: 'safety', ...advice, reportModel: isOwner ? null : content.reportModel })
+  if (sellerId) {
+    const reviewsRoute = `/reviews/${sellerId}?type=USER`
+    blocks.push({ kind: 'rating', sellerId, canRate: !isOwner, who: 'البائع', reviewsRoute })
+  }
+  return [...blocks, ...closingBlocks(content, reading)]
+}
+
+/** The operator's own cards, under who they are. A visitor is asked for a rating under the written ones. */
+function operatorCards(content: SectionContent, operator: OperatorContent, { isOwner }: Reading): DetailBlock[] {
+  const { id, description, features, place, seller } = content
+  const { isAvailable, certificates, rates, rating } = operator
+  const blocks: DetailBlock[] = [{ kind: 'availability', isAvailable }]
+  if (description.trim()) blocks.push({ kind: 'description', title: 'نبذة', text: description })
+  if (features.items.length > 0) blocks.push({ kind: 'features', features })
+  if (certificates.length > 0) blocks.push({ kind: 'certificates', certificates })
+  if (rates.rates.length > 0) blocks.push({ kind: 'rates', rates })
+  blocks.push({ kind: 'reviews', operatorId: id, rating })
+  if (!isOwner && seller.id) {
+    const reviewsRoute = `/reviews/${id}?type=OPERATOR_LISTING`
+    blocks.push({ kind: 'rating', sellerId: seller.id, canRate: true, who: 'المشغّل', reviewsRoute })
+  }
+  if (place) blocks.push({ kind: 'location', place })
   return blocks
+}
+
+/** An operator's page is about a person: who they are comes first, and reviews of their work before the map. */
+function operatorBlocks(content: SectionContent, operator: OperatorContent, reading: Reading): DetailBlock[] {
+  const blocks: DetailBlock[] = [{ kind: 'profile', profile: operator.profile }, ...noticeBlocks(content, reading)]
+  if (reading.isOwner) {
+    if (operator.deletionRequestedLabel !== null) {
+      blocks.push({ kind: 'pendingDeletion', requestedAtLabel: operator.deletionRequestedLabel })
+    }
+    blocks.push(ownerStrip(content, 'ملفك'))
+  }
+  return [...blocks, ...operatorCards(content, operator, reading), ...closingBlocks(content, reading)]
+}
+
+function blocksOf(content: SectionContent, reading: Reading): DetailBlock[] {
+  if (content.operator) return operatorBlocks(content, content.operator, reading)
+  return [...topBlocks(content, reading), ...adBlocks(content, reading), ...peopleBlocks(content, reading)]
 }
 
 function barOf(availability: DetailAvailability, isOwner: boolean): DetailBar {
@@ -72,10 +126,11 @@ export function buildDetailPage(content: SectionContent, viewerId: string | unde
     priceLabel: content.summary.price.text,
     images: content.images,
     category: content.category,
+    cover: content.operator ? 'profile' : 'photos',
     whatsappEnabled: content.whatsappEnabled,
     requestLabel: content.requestLabel,
     closedLabel: closedLabelOf(content.status),
-    blocks: [...topBlocks(content, reading), ...adBlocks(content, reading), ...peopleBlocks(content, reading)],
+    blocks: blocksOf(content, reading),
     bar: barOf(availability, isOwner),
     isOwner,
     isHidden: content.hiddenByModeration,

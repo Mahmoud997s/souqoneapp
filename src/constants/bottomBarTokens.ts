@@ -16,10 +16,10 @@ export const CHAT_INPUT_BAR_HEIGHT =
   CHAT_INPUT_MARGIN_BOTTOM +
   CHAT_INPUT_PADDING_BOTTOM
 
-/** The contact bar under a listing (`ContactActions`), above the safe area. */
-export const CONTACT_ACTIONS_BAR_HEIGHT = 64.4
-/** The owner's bar in the same place (`OwnerManageBar`). */
-export const OWNER_MANAGE_BAR_HEIGHT = 60.4
+/** The pieces of the bar under an ad's page. The bar is drawn from them, so what floats over it can clear it. */
+export const DETAIL_BAR = { dockTop: 8, padding: 7, border: 1, button: 48 } as const
+/** Its height above the safe area. */
+export const DETAIL_BAR_HEIGHT = DETAIL_BAR.dockTop + (DETAIL_BAR.padding + DETAIL_BAR.border) * 2 + DETAIL_BAR.button
 
 export const WIZARD_FOOTER_PADDING_VERTICAL = Spacing.space2 + 2
 /** `AppButton` at `size="sm"`. */
@@ -39,7 +39,6 @@ export const BottomBarTokens = {
   // Translucent white literals strictly itemized per report 409 & 415 (D-176b)
   whiteWashBg: 'rgba(255, 255, 255, 0.78)',
   lightWashOpacity: 0.08,
-  stickyCardWashBg: 'rgba(255, 255, 255, 0.80)',
   borderColor: 'rgba(255, 255, 255, 0.60)',
   borderWidth: 1,
 

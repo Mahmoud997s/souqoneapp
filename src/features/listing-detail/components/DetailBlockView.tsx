@@ -5,7 +5,12 @@ import { FactsBlock } from './blocks/FactsBlock'
 import { FeaturesBlock } from './blocks/FeaturesBlock'
 import { LocationBlock } from './blocks/LocationBlock'
 import { ContractBlock } from './blocks/ContractBlock'
-import { HiddenBlock, NoticeBlock, OwnerStripBlock } from './blocks/NoticeBlocks'
+import { AvailabilityBlock } from './blocks/AvailabilityBlock'
+import { CertificatesBlock } from './blocks/CertificatesBlock'
+import { HiddenBlock, NoticeBlock, OwnerStripBlock, PendingDeletionBlock } from './blocks/NoticeBlocks'
+import { ProfileBlock } from './blocks/ProfileBlock'
+import { RatesBlock } from './blocks/RatesBlock'
+import { ReviewsBlock } from './blocks/ReviewsBlock'
 import { RatingBlock } from './blocks/RatingBlock'
 import { RentalBlock } from './blocks/RentalBlock'
 import { SafetyBlock } from './blocks/SafetyBlock'
@@ -25,23 +30,37 @@ export interface DetailBlockViewProps {
   phone: PhoneReveal | null
   /** Only the owner's strip is given it. */
   onManageStatus: (() => void) | null
+  /** Only the pending deletion card is given it. */
+  onCancelDeletion: (() => void) | null
 }
 
 /** Draws one card of the page. A card is drawn again only when what it says changes. */
-export const DetailBlockView = React.memo(function DetailBlockView({ block, id, route, phone, onManageStatus }: DetailBlockViewProps) {
+export const DetailBlockView = React.memo(function DetailBlockView({ block, id, route, phone, onManageStatus, onCancelDeletion }: DetailBlockViewProps) {
   switch (block.kind) {
     case 'notice':
       return <NoticeBlock notice={block.notice} />
     case 'hidden':
       return <HiddenBlock reason={block.reason} />
     case 'ownerStrip':
-      return <OwnerStripBlock status={block.status} onManage={onManageStatus} />
+      return <OwnerStripBlock noun={block.noun} status={block.status} onManage={onManageStatus} />
     case 'summary':
       return <SummaryBlock summary={block.summary} />
     case 'facts':
       return <FactsBlock facts={block.facts} />
     case 'description':
-      return <DescriptionBlock text={block.text} />
+      return <DescriptionBlock title={block.title} text={block.text} />
+    case 'profile':
+      return <ProfileBlock profile={block.profile} />
+    case 'pendingDeletion':
+      return <PendingDeletionBlock requestedAtLabel={block.requestedAtLabel} onCancel={onCancelDeletion} />
+    case 'availability':
+      return <AvailabilityBlock isAvailable={block.isAvailable} />
+    case 'certificates':
+      return <CertificatesBlock certificates={block.certificates} />
+    case 'rates':
+      return <RatesBlock rates={block.rates} />
+    case 'reviews':
+      return <ReviewsBlock operatorId={block.operatorId} rating={block.rating} />
     case 'specs':
       return <SpecsBlock title={block.title} items={block.items} />
     case 'rental':
@@ -61,7 +80,7 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
     case 'seller':
       return <SellerBlock seller={block.seller} phone={phone} />
     case 'rating':
-      return <RatingBlock sellerId={block.sellerId} canRate={block.canRate} />
+      return <RatingBlock sellerId={block.sellerId} canRate={block.canRate} who={block.who} reviewsRoute={block.reviewsRoute} />
     case 'similar':
       return <SimilarBlock section={block.section} id={id} browseRoute={block.browseRoute} />
     case 'safety':

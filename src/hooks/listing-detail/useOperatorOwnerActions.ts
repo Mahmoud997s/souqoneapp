@@ -2,62 +2,39 @@ import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.types'
 import type { OperatorDetailViewModel } from '../../types/operatorDetailViewModel.types'
-import { useAuthStore } from '../../store/authStore'
-import { promptProfilePhoneRequired } from '../../utils/profilePhoneGuard'
 import { buildOperatorOwnerActions } from '../../utils/listing-detail/ownerActionMatrix'
 import { sendOperatorOwnerCommand } from '../../utils/listing-status/operatorOwnerCommands'
-
-export type { OwnerAction }
 
 export interface UseOperatorOwnerActionsResult {
   actions: OwnerAction[]
   run: (id: OwnerActionId) => Promise<void>
-  busy: boolean
   busyAction: OwnerBusyAction
-  viewCount: number
 }
 
-export function useOperatorOwnerActions(
-  vm: OperatorDetailViewModel | null | undefined
-): UseOperatorOwnerActionsResult {
+/** What the owner of an operator profile can do with it. Given nothing for anyone else. */
+export function useOperatorOwnerActions(vm: OperatorDetailViewModel | undefined): UseOperatorOwnerActionsResult {
   const queryClient = useQueryClient()
   const [busyAction, setBusyAction] = useState<OwnerBusyAction>(null)
   const pendingRef = useRef<OwnerBusyAction>(null)
-  const busy = busyAction !== null
-  const user = useAuthStore((s) => s.user)
-
-  const isOwner = Boolean(user?.id && vm?.seller.id && user.id === vm.seller.id)
 
   const actions = useMemo<OwnerAction[]>(
     () =>
-      vm && isOwner
+      vm
         ? buildOperatorOwnerActions({
             isAvailableForWork: vm.isAvailableForWork,
             deletionRequestedAt: vm.pendingDeletion?.requestedAt,
           })
         : [],
-    [vm, isOwner]
+    [vm],
   )
 
   const run = async (id: OwnerActionId): Promise<void> => {
-    if (!vm || !isOwner) {
-      throw new Error('غير مصرح لك بتنفيذ هذا الإجراء')
-    }
-
+    if (!vm) throw new Error('غير مصرح لك بتنفيذ هذا الإجراء')
+    // One command at a time: a second press while the first is being sent does nothing.
     if (pendingRef.current !== null) return
-
     pendingRef.current = id
     setBusyAction(id)
     try {
-      if (id === 'edit') {
-        const user = useAuthStore.getState().user
-        if (!user?.phone) {
-          promptProfilePhoneRequired()
-          return
-        }
-        return
-      }
-
       await sendOperatorOwnerCommand(queryClient, {
         id: vm.id,
         actionId: id,
@@ -70,11 +47,5 @@ export function useOperatorOwnerActions(
     }
   }
 
-  return {
-    actions,
-    run,
-    busy,
-    busyAction,
-    viewCount: vm?.viewCount ?? 0,
-  }
+  return { actions, run, busyAction }
 }

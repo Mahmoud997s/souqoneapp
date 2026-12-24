@@ -17,7 +17,7 @@ const LOOK_OF = { primary: 'main', neutral: 'soft', danger: 'danger' } as const 
   BarButtonProps['look']
 >
 
-/** The owner's buttons: edit, the changes of status behind one button, delete. */
+/** The owner's buttons, delete last. The changes of a listing's status stand behind one button. */
 export function OwnerBar({ actions, busyAction, onAction, onManageStatus, onSupport }: OwnerBarProps) {
   const isDisabled = Boolean(busyAction)
 
@@ -37,7 +37,7 @@ export function OwnerBar({ actions, busyAction, onAction, onManageStatus, onSupp
 
   return (
     <BottomBar testID="detail-owner-bar">
-      {actions.filter(({ id }) => id === 'edit').map(button)}
+      {actions.filter(({ id }) => id !== 'delete').map(button)}
       {onManageStatus ? (
         <BarButton
           testID="btn-owner-manage-status"

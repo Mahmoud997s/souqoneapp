@@ -57,13 +57,10 @@ export const Colors = {
   primarySoft30: 'rgba(0, 156, 181, 0.30)',
   primarySoft32: 'rgba(0, 156, 181, 0.32)', // the edge of a mint pill
   separatorDot:  '#CBD2D9', // the "·" between facts on a card line
-  primaryHex14:  '#009CB514',
-  primaryHex30:  '#009CB530',
   errorSoft06:   'rgba(220, 38, 38, 0.06)',
   errorSoft10:   'rgba(220, 38, 38, 0.10)',
   errorSoft12:   'rgba(220, 38, 38, 0.12)',
   errorBorder40: 'rgba(220, 38, 38, 0.40)',
-  errorHex40:    '#dc262640',
   scrimDark45:   'rgba(0, 0, 0, 0.45)',
   scrimDark60:   'rgba(0, 0, 0, 0.60)',
   scrimDark65:   'rgba(0, 0, 0, 0.65)',
@@ -85,13 +82,11 @@ export const Colors = {
   whiteAlpha72:  'rgba(255, 255, 255, 0.72)',
   whiteAlpha75:  'rgba(255, 255, 255, 0.75)',
   whiteAlpha80:  'rgba(255,255,255,0.8)',
-  whiteAlpha82:  'rgba(255, 255, 255, 0.82)',
   whiteAlpha88:  'rgba(255, 255, 255, 0.88)',
   whiteAlpha90:  'rgba(255, 255, 255, 0.90)',
   whiteAlpha95:  'rgba(255, 255, 255, 0.95)',
   scrimDark05:   'rgba(0, 0, 0, 0.05)',
   scrimDark06:   'rgba(0, 0, 0, 0.06)',
-  scrimDark08:   'rgba(0, 0, 0, 0.08)',
   scrimDark10:   'rgba(0, 0, 0, 0.10)',
   scrimDark15:   'rgba(0, 0, 0, 0.15)',
   scrimDark20:   'rgba(0, 0, 0, 0.20)',
@@ -236,7 +231,6 @@ export const BrandColors = {
   googleGreen:  '#34A853',
   googleYellow: '#FBBC05',
   googleRed:    '#EA4335',
-  whatsapp:     '#25D366',
 } as const
 
 /**

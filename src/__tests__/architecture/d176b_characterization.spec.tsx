@@ -2,7 +2,7 @@ import React from 'react'
 import { StyleSheet, View, Text } from 'react-native'
 import { render, cleanup } from '@testing-library/react-native'
 import { Colors } from '../../constants/colors'
-import { BottomBarTokens, CONTACT_ACTIONS_BAR_HEIGHT } from '../../constants/bottomBarTokens'
+import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import { WizardStickyFooter } from '../../components/ui/WizardStickyFooter'
@@ -11,13 +11,6 @@ import { Stepper } from '../../components/ui/Stepper'
 import { WizardCard } from '../../components/ui/WizardCard'
 import { ProfilePhoneGuardView } from '../../components/profile/ProfilePhoneGuardView'
 import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
-import {
-  ContactActions,
-  CONTACT_ACTIONS_HIDDEN_TRANSLATE_Y,
-} from '../../components/listing-detail/ContactActions'
-import {
-  OwnerManageBar,
-} from '../../components/listing-detail/OwnerManageBar'
 import { SearchHeaderBar } from '../../screens/search/components/SearchHeaderBar'
 import type { SellerView } from '../../types/carDetailViewModel.types'
 import type { SharedValue } from 'react-native-reanimated'
@@ -245,76 +238,6 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       expect(footerStyle.opacity).toBe(0)
     })
 
-    it('(h) ContactActions & OwnerManageBar use intensity=70 and stickyCardWashBg (0.80)', async () => {
-      const { getByTestId } = await render(
-        <ContactActions
-          variant="sticky"
-          availability={{ mode: 'full' }}
-          busyAction={null}
-          onCall={jest.fn()}
-          onWhatsApp={jest.fn()}
-          onChat={jest.fn()}
-          scrollY={{ value: 400 } as unknown as SharedValue<number>}
-          support={fallbackSupport}
-        />
-      )
-
-      const blurView = getByTestId('mock-blur-view')
-      expect(blurView.props.intensity).toBe(70)
-
-      const washOverlay = getByTestId('contact-actions-wash-overlay')
-      const flatStyle = StyleSheet.flatten(washOverlay.props.style)
-      expect(flatStyle.backgroundColor).toBe(BottomBarTokens.stickyCardWashBg) // rgba(255, 255, 255, 0.80)
-    })
-
-  })
-
-  const defaultOwnerActions = [
-    { id: 'edit' as const, label: 'تعديل', tone: 'neutral' as const, icon: 'create-outline' },
-    { id: 'pause' as const, label: 'إيقاف مؤقت', tone: 'neutral' as const, icon: 'pause-outline' },
-    { id: 'delete' as const, label: 'حذف', tone: 'danger' as const, icon: 'trash-outline' },
-  ]
-
-  describe('2. Finding 2: Sticky Reveal Animation Bounds & Interpolation', () => {
-    it('(a) ContactActions: hidden translateY (100) >= measured bar height (64.4) + max inset (34)', () => {
-      const maxBottomInset = 34
-      const requiredOffScreenDistance = CONTACT_ACTIONS_BAR_HEIGHT + maxBottomInset
-      expect(requiredOffScreenDistance).toBe(98.4)
-      expect(CONTACT_ACTIONS_HIDDEN_TRANSLATE_Y).toBeGreaterThanOrEqual(requiredOffScreenDistance)
-      expect(CONTACT_ACTIONS_HIDDEN_TRANSLATE_Y).toBe(100)
-    })
-
-    it('(c1) ContactActions sticky reveal at progress 0 (scrollY <= threshold - 50)', async () => {
-      const { getByTestId } = await render(
-        <ContactActions
-          variant="sticky"
-          availability={{ mode: 'full' }}
-          busyAction={null}
-          onCall={jest.fn()}
-          onWhatsApp={jest.fn()}
-          onChat={jest.fn()}
-          scrollY={{ value: 200 } as unknown as SharedValue<number>}
-          threshold={300}
-        />
-      )
-      expect(getByTestId('btn-contact-call')).toBeTruthy()
-    })
-
-    it('(c2) ContactActions sticky reveal at progress 1 (scrollY >= threshold)', async () => {
-      const { getByTestId } = await render(
-        <ContactActions
-          variant="sticky"
-          availability={{ mode: 'full' }}
-          busyAction={null}
-          onCall={jest.fn()}
-          onWhatsApp={jest.fn()}
-          onChat={jest.fn()}
-          scrollY={{ value: 350 } as unknown as SharedValue<number>}
-          threshold={300}
-        />
-      )
-      expect(getByTestId('btn-contact-call')).toBeTruthy()
-    })
   })
 
   describe('3. Teeth Proofs', () => {
@@ -338,14 +261,5 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       }).toThrow()
     })
 
-    it('teeth proof: off-screen distance assertion fails if translate is less than bar height + bottom inset', () => {
-      const simulatedInadequateTranslate = 80 // old value from D-175b before safe inset analysis
-      const maxBottomInset = 34
-      const requiredOffScreenDistance = CONTACT_ACTIONS_BAR_HEIGHT + maxBottomInset // 98.4
-
-      expect(() => {
-        expect(simulatedInadequateTranslate).toBeGreaterThanOrEqual(requiredOffScreenDistance)
-      }).toThrow()
-    })
   })
 })

@@ -9,7 +9,7 @@ import { Radius } from '../../constants/radius'
 import { ReviewsTokens } from '../../constants/reviewsTokens'
 import { Shadows } from '../../constants/shadows'
 import { Spacing } from '../../constants/spacing'
-import { BrandHeaderTokens, DetailLayoutTokens, GlassFaceTokens, TopBarTokens } from '../../constants/topBarTokens'
+import { BrandHeaderTokens, GlassFaceTokens, TopBarTokens } from '../../constants/topBarTokens'
 import { Typography } from '../../constants/typography'
 import { WHITE_BAR } from '../../constants/whiteBar'
 import { HOME } from '../../features/home/homeTokens'
@@ -63,7 +63,6 @@ describe('every token is used', () => {
       BrandFillTokens,
       BrandHeaderTokens,
       Colors,
-      DetailLayoutTokens,
       GlassFaceTokens,
       Gradients,
       PublicProfileTokens,

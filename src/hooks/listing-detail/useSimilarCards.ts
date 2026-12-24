@@ -5,23 +5,25 @@ import { listingsApi } from '../../api/listings'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
 import type { BusListing } from '../../types/bus.types'
-import type { EquipmentListing } from '../../types/equipment.types'
+import type { EquipmentListing, OperatorListing } from '../../types/equipment.types'
 import type { Listing, Part, Service } from '../../types/listing.types'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { busQueryKeys } from '../../utils/listing-detail/busQueryKeys'
 import { equipmentQueryKeys } from '../../utils/listing-detail/equipmentQueryKeys'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
+import { operatorQueryKeys } from '../../utils/listing-detail/operatorQueryKeys'
 import {
   mapBusToCard,
   mapEquipmentToCard,
   mapListingToCard,
+  mapOperatorToCard,
   mapPartToCard,
   mapServiceToCard,
 } from '../../utils/mappers'
 import { parseListEnvelope } from '../../utils/parseListEnvelope'
 
-/** The sections whose ads have similar ones. The server has none for operators. */
-export type SimilarSection = 'car' | 'bus' | 'equipment' | 'part' | 'service'
+/** The sections whose ads have similar ones. */
+export type SimilarSection = 'car' | 'bus' | 'equipment' | 'part' | 'service' | 'operator'
 
 interface SimilarSource {
   queryKey: (id: string) => readonly unknown[]
@@ -49,6 +51,10 @@ const SOURCES: Record<SimilarSection, SimilarSource> = {
     queryKey: (id) => ['service-similar', id],
     load: async (id) => (await servicesApi.getSimilar(id)).data.map(mapServiceToCard),
   },
+  operator: {
+    queryKey: operatorQueryKeys.similar,
+    load: async (id) => (await equipmentApi.getSimilarOperators(id)).data.map(mapOperatorToCard),
+  },
 }
 
 /** The newest ads of a section, offered where the asked one is gone. */
@@ -61,6 +67,8 @@ const LATEST: Record<SimilarSection, () => Promise<UnifiedCardItem[]>> = {
   part: async () => parseListEnvelope<Part>((await partsApi.getAll({ limit: 8 })).data).items.map(mapPartToCard),
   service: async () =>
     parseListEnvelope<Service>((await servicesApi.getAll({ limit: 8 })).data).items.map(mapServiceToCard),
+  operator: async () =>
+    parseListEnvelope<OperatorListing>((await equipmentApi.getOperators({ limit: 8 })).data).items.map(mapOperatorToCard),
 }
 
 /** As long as the server keeps its own answer. */

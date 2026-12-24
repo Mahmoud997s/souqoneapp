@@ -1,11 +1,11 @@
 import type { SellerView, LocationView, SpecItemView } from './listingDetail.types'
-import type { OperatorType, EquipmentType } from './equipment.types'
+import type { ListingStatus } from '../utils/listing-detail/listingStatus'
+import type { EquipmentType } from './equipment.types'
 
 export interface OperatorCertificationItem {
   key: string
   label: string
   imageUrl?: string
-  isDocument?: boolean
 }
 
 export interface OperatorEquipmentTypeChip {
@@ -15,13 +15,10 @@ export interface OperatorEquipmentTypeChip {
 
 export interface OperatorRatesView {
   dailyRate?: number
-  dailyRateFormatted?: string
   hourlyRate?: number
-  hourlyRateFormatted?: string
   currency: string
   isNegotiable: boolean
   primaryLabel: string
-  hasAnyRate: boolean
 }
 
 export interface OperatorPendingDeletionView {
@@ -36,12 +33,10 @@ export interface OperatorDetailViewModel {
   title: string
   description: string
 
-  operatorType: OperatorType
   operatorTypeLabel: string
 
   specializations: string[]
   experienceYears?: number
-  experienceYearsLabel?: string
 
   equipmentTypes: OperatorEquipmentTypeChip[]
   certifications: OperatorCertificationItem[]
@@ -58,8 +53,11 @@ export interface OperatorDetailViewModel {
   viewCount: number
   postedAtLabel: string
 
-  status: string
-  hiddenByOwnerStatus: boolean
+  status: ListingStatus
+  isOnline: boolean
+  /** The owner's rating as the server sums it up. Null when nobody rated them. */
+  averageRating: number | null
+  reviewCount: number
 
   pendingDeletion: OperatorPendingDeletionView | null
 }

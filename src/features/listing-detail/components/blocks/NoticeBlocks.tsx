@@ -44,18 +44,29 @@ export function HiddenBlock({ reason }: { reason: string | null }) {
   )
 }
 
+/** The owner asked the admins to delete their profile, and may still take that back. */
+export function PendingDeletionBlock({ requestedAtLabel, onCancel }: { requestedAtLabel: string; onCancel: (() => void) | null }) {
+  const notice: Notice = {
+    tone: 'warning',
+    title: 'طلب حذف الملف قيد المراجعة',
+    text: `قدمته ${requestedAtLabel}. يبقى ملفك ظاهراً وقابلاً للتعديل حتى المراجعة.`,
+  }
+  return <NoticeBlock notice={notice} action={onCancel ? <TextButton testID="btn-cancel-deletion" label="إلغاء الطلب" onPress={onCancel} /> : null} />
+}
+
 export interface OwnerStripProps {
+  noun: string
   status: OwnerCardStatus
   /** Null when there is no other status to choose. */
   onManage: (() => void) | null
 }
 
 /** Tells the owner that this is the page of their own ad, and where the ad stands. */
-export function OwnerStripBlock({ status, onManage }: OwnerStripProps) {
+export function OwnerStripBlock({ noun, status, onManage }: OwnerStripProps) {
   return (
     <View testID="detail-owner-strip" style={[s.card, s.strip]}>
       <OwnerStatusDot tone={status.tone} />
-      <Text style={detailText.strong}>إعلانك</Text>
+      <Text style={detailText.strong}>{noun}</Text>
       <View style={s.status}>
         <Text style={detailText.muted}>{status.label}</Text>
       </View>

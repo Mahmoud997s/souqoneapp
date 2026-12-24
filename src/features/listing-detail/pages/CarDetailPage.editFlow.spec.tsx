@@ -108,8 +108,8 @@ jest.mock('../../../hooks/listing-detail/useListingContact', () => ({
 }))
 
 const mockRunOwnerAction = jest.fn()
-jest.mock('../../../hooks/listing-detail/useOwnerActions', () => ({
-  useOwnerActions: () => ({
+jest.mock('../../../hooks/listing-detail/useListingOwnerStatusActions', () => ({
+  useListingOwnerStatusActions: () => ({
     actions: [
       { id: 'edit', label: 'تعديل', tone: 'primary', icon: 'create-outline' },
       { id: 'delete', label: 'حذف', tone: 'danger', icon: 'trash-outline' },

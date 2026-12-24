@@ -18,63 +18,18 @@ export interface OperatorReviewItem {
   createdAt: string
 }
 
-export interface OperatorReviewsSummary {
-  averageRating: number
-  reviewCount: number
-}
-
-export interface UseOperatorReviewsResult {
-  summary: OperatorReviewsSummary
-  reviews: OperatorReviewItem[]
-  isLoading: boolean
-  isError: boolean
-  isRefetchError: boolean
-  isRefetching: boolean
-  error: unknown
-  refetch: () => Promise<unknown>
-}
-
 /**
- * useOperatorReviews
- * Fetches reviews and calculates rating summary for an operator.
- * Designed with fault-tolerance: if reviews endpoint fails, the screen continues
- * gracefully with an empty summary (0 reviews, 0 rating) and an isError flag.
+ * The reviews written about an operator. A failed read leaves the page as it is and says so
+ * on its own card.
  */
-export function useOperatorReviews(operatorId?: string | null): UseOperatorReviewsResult {
+export function useOperatorReviews(operatorId: string) {
   const query = useQuery({
-    queryKey: operatorQueryKeys.reviews(operatorId ?? ''),
+    queryKey: operatorQueryKeys.reviews(operatorId),
     queryFn: async (): Promise<OperatorReviewItem[]> => {
-      if (!operatorId) return []
       const res = await reviewsApi.getByEntity(operatorId, 'OPERATOR_LISTING')
-      const { items } = parseListEnvelope<OperatorReviewItem>(res.data)
-      return items
+      return parseListEnvelope<OperatorReviewItem>(res.data).items
     },
-    enabled: Boolean(operatorId),
     staleTime: 2 * 60 * 1000,
   })
-
-  const reviews = query.data ?? []
-  const reviewCount = reviews.length
-  const averageRating =
-    reviewCount > 0
-      ? Math.round(
-          (reviews.reduce((acc, r) => acc + (typeof r.rating === 'number' ? r.rating : 0), 0) /
-            reviewCount) *
-            10
-        ) / 10
-      : 0
-
-  return {
-    summary: {
-      averageRating,
-      reviewCount,
-    },
-    reviews,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    isRefetchError: query.isRefetchError,
-    isRefetching: query.isRefetching,
-    error: query.error,
-    refetch: query.refetch,
-  }
+  return { reviews: query.data ?? [], isError: query.isError, refetch: query.refetch }
 }

@@ -7,7 +7,6 @@ import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetai
 import { mapOperatorDetail } from '../../utils/listing-detail/mapOperatorDetail'
 import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
 import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
-import { OperatorRatesCard } from '../../components/operators/detail/OperatorRatesCard'
 import { makeEquipmentDetail } from '../helpers/typedFixtures'
 
 /**
@@ -43,15 +42,6 @@ describe('one no-price text on detail pages (F2b)', () => {
   it('operator with no rates shows the card text', () => {
     const vm = mapOperatorDetail({ id: 'o1', dailyRate: 0, hourlyRate: null } as never)
     expect(vm.rates.primaryLabel).toBe(PRICE_ON_REQUEST)
-  })
-
-  it('operator rates box with no rates shows the card text', async () => {
-    await render(
-      <OperatorRatesCard
-        rates={{ currency: 'ر.ع', isNegotiable: false, primaryLabel: PRICE_ON_REQUEST, hasAnyRate: false }}
-      />
-    )
-    expect(screen.getByText(PRICE_ON_REQUEST)).toBeTruthy()
   })
 
   it('service with no price shows the card text', () => {

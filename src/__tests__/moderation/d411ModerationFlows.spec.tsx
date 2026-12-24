@@ -4,7 +4,6 @@ import path from 'path'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReportListingRow } from '../../components/moderation/ReportListingRow'
-import { ModerationHiddenBanner } from '../../components/moderation/ModerationHiddenBanner'
 import { ChatBlockedBanner } from '../../components/chat/ChatBlockedBanner'
 import { normalizeAndMerge } from '../../utils/normalizeAndMerge'
 import { BLOCK_CONFIRM_MESSAGE_AR } from '../../utils/moderationErrors'
@@ -161,44 +160,23 @@ describe('D-411 Moderation UI Placements, Hidden Badges, Chat Blocked Banner & R
     })
   })
 
-  it('2. The operator screen and each section of the shared page wire the exact backend ReportableListingModel', () => {
+  it('2. Each section of the shared page wires the exact backend ReportableListingModel', () => {
     const repoRoot = path.resolve(__dirname, '..', '..', '..')
     const read = (relPath: string) => fs.readFileSync(path.join(repoRoot, relPath), 'utf8')
-    const operator = read('src/screens/operators/OperatorDetailScreen.tsx')
-    expect(operator).toContain('<ReportListingRow')
-    expect(operator).toContain('targetModel="operatorListing"')
-    expect(operator).toContain('<ModerationHiddenBanner')
-
     const sections: Array<[string, string]> = [
       ['car', 'listing'],
       ['bus', 'busListing'],
       ['equipment', 'equipmentListing'],
       ['part', 'sparePart'],
       ['service', 'carService'],
+      ['operator', 'operatorListing'],
     ]
     for (const [section, model] of sections) {
       expect(read(`src/features/listing-detail/model/sections/${section}Content.ts`)).toContain(`reportModel: '${model}'`)
     }
   })
 
-  it('3. ModerationHiddenBanner renders owner-only hidden label and reason, and normalizeAndMerge preserves moderation fields', async () => {
-    const hiddenView = await render(
-      <ModerationHiddenBanner
-        hiddenByModeration={true}
-        moderationReason="صور مخالفة للسياسة"
-      />
-    )
-    expect(hiddenView.getByTestId('moderation-hidden-banner')).toBeTruthy()
-    expect(hiddenView.getByText('مخفي بواسطة الإدارة')).toBeTruthy()
-    expect(hiddenView.getByText('السبب: صور مخالفة للسياسة')).toBeTruthy()
-    await cleanup()
-
-    const visibleView = await render(
-      <ModerationHiddenBanner hiddenByModeration={false} moderationReason="ignored" />
-    )
-    expect(visibleView.queryByTestId('moderation-hidden-banner')).toBeNull()
-    await cleanup()
-
+  it('3. normalizeAndMerge preserves moderation fields', () => {
     const merged = normalizeAndMerge({
       cars: [
         {

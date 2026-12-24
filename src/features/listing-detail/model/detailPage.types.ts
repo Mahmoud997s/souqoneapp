@@ -100,6 +100,36 @@ export interface Website {
   displayUrl: string
 }
 
+/** Who the operator is, at the top of their page. */
+export interface OperatorProfile {
+  name: string
+  imageUrl: string | null
+  isVerified: boolean
+  isOnline: boolean
+  role: string
+  /** A big number over what it counts. */
+  stats: readonly LabelValue[]
+  place: string
+}
+
+/** The average the server keeps, and how many gave it. */
+export interface Rating {
+  average: number
+  count: number
+}
+
+export interface Certificate {
+  key: string
+  label: string
+  /** The document itself, when the operator uploaded one. */
+  imageUrl: string | null
+}
+
+export interface Rates {
+  rates: readonly LabelValue[]
+  isNegotiable: boolean
+}
+
 export interface Place {
   text: string
   /** Absent when the ad has no point on the map. */
@@ -118,10 +148,16 @@ export interface Notice {
 export type DetailBlock =
   | { kind: 'notice'; notice: Notice }
   | { kind: 'hidden'; reason: string | null }
-  | { kind: 'ownerStrip'; status: OwnerCardStatus }
+  | { kind: 'ownerStrip'; noun: string; status: OwnerCardStatus }
   | { kind: 'summary'; summary: Summary }
   | { kind: 'facts'; facts: readonly Fact[] }
-  | { kind: 'description'; text: string }
+  | { kind: 'profile'; profile: OperatorProfile }
+  | { kind: 'pendingDeletion'; requestedAtLabel: string }
+  | { kind: 'availability'; isAvailable: boolean }
+  | { kind: 'certificates'; certificates: readonly Certificate[] }
+  | { kind: 'rates'; rates: Rates }
+  | { kind: 'reviews'; operatorId: string; rating: Rating | null }
+  | { kind: 'description'; title: string; text: string }
   | { kind: 'specs'; title: string; items: readonly LabelValue[] }
   | { kind: 'rental'; rental: Rental }
   | { kind: 'wanted'; rows: readonly LabelValue[] }
@@ -131,7 +167,7 @@ export type DetailBlock =
   | { kind: 'website'; website: Website }
   | { kind: 'location'; place: Place }
   | { kind: 'seller'; seller: SellerView; canReveal: boolean }
-  | { kind: 'rating'; sellerId: string; canRate: boolean }
+  | { kind: 'rating'; sellerId: string; canRate: boolean; who: string; reviewsRoute: string }
   | { kind: 'similar'; section: SimilarSection; browseRoute: string }
   | { kind: 'safety'; title: string; tips: readonly string[]; reportModel: ReportableListingModel | null }
 
@@ -152,6 +188,8 @@ export interface DetailPageModel extends DetailIdentity {
   priceLabel: string
   images: GalleryImage[]
   category: GalleryCategory
+  /** What stands behind the header: the ad's photos, or the operator's plain cover. */
+  cover: 'photos' | 'profile'
   whatsappEnabled: boolean
   /** Said in place of the photos by someone asking to buy or rent. Null on an offer. */
   requestLabel: string | null

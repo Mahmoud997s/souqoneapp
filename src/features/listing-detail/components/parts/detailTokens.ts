@@ -4,6 +4,9 @@ import { Colors } from '../../../../constants/colors'
 /** The sizes of the page, from the approved drawing. */
 export const DETAIL = {
   heroHeight: 300,
+  /** An operator's cover, and how far their card stands over it. */
+  coverHeight: 176,
+  coverOverlap: 64,
   /** The folded header appears this far before the photo leaves the screen. */
   compactHeaderLead: 85,
   pageSide: 14,

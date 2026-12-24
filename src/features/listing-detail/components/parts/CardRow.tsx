@@ -14,7 +14,15 @@ export interface CardRowProps {
 }
 
 const keyOf = (item: UnifiedCardItem) => item.id
-const renderCard = (item: UnifiedCardItem) => <CardLink item={item} size="row" />
+// An operator's card is drawn one way everywhere and fills what it is given, so a row gives it a width.
+const renderCard = (item: UnifiedCardItem) =>
+  item.contactEntityType === 'OPERATOR_LISTING' ? (
+    <View style={s.operator}>
+      <CardLink item={item} />
+    </View>
+  ) : (
+    <CardLink item={item} size="row" />
+  )
 
 /** A titled row of other ads with a way to all of them. */
 export function CardRow({ testID, title, items, onSeeAll }: CardRowProps) {
@@ -33,5 +41,6 @@ export function CardRow({ testID, title, items, onSeeAll }: CardRowProps) {
 
 const s = StyleSheet.create({
   block: { gap: 4 },
+  operator: { width: 320, flexGrow: 1 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: DETAIL.pageSide },
 })

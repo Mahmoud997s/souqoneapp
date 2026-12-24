@@ -4,12 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useOperatorOwnerActions } from './useOperatorOwnerActions'
 import { equipmentApi } from '../../api/equipment'
 import type { OperatorDetailViewModel } from '../../types/operatorDetailViewModel.types'
-import * as phoneGuard from '../../utils/profilePhoneGuard'
-import { useAuthStore } from '../../store/authStore'
 import type { OperatorDetailApi } from '../../types/operatorDetailApi.types'
 import type { OperatorListing } from '../../types/equipment.types'
-
-let mockAuthUser: { id: string; phone?: string | null } | null = { id: 'owner-1', phone: '96891234567' }
 
 jest.mock('../../api/equipment', () => ({
   equipmentApi: {
@@ -19,20 +15,10 @@ jest.mock('../../api/equipment', () => ({
   },
 }))
 
-jest.mock('../../store/authStore', () => ({
-  useAuthStore: Object.assign(
-    jest.fn((selector) => selector({ user: mockAuthUser })),
-    {
-      getState: jest.fn(() => ({ user: mockAuthUser })),
-    }
-  ),
-}))
-
 const sampleOperatorVm: OperatorDetailViewModel = {
   id: 'op-10',
   title: 'مشغل رافعة محترف',
   description: 'وصف المشغل',
-  operatorType: 'OPERATOR',
   operatorTypeLabel: 'مشغل معدات',
   specializations: [],
   equipmentTypes: [],
@@ -41,7 +27,6 @@ const sampleOperatorVm: OperatorDetailViewModel = {
     currency: 'ر.ع',
     isNegotiable: false,
     primaryLabel: 'السعر عند التواصل',
-    hasAnyRate: false,
   },
   seller: {
     id: 'owner-1',
@@ -59,7 +44,9 @@ const sampleOperatorVm: OperatorDetailViewModel = {
   viewCount: 150,
   postedAtLabel: 'منذ يومين',
   status: 'ACTIVE',
-  hiddenByOwnerStatus: false,
+  isOnline: false,
+  averageRating: null,
+  reviewCount: 0,
   pendingDeletion: null,
 }
 
@@ -78,7 +65,6 @@ describe('useOperatorOwnerActions', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    mockAuthUser = { id: 'owner-1' }
     queryClient = new QueryClient()
   })
 
@@ -94,7 +80,6 @@ describe('useOperatorOwnerActions', () => {
     expect(result.current.actions.map((a) => a.id)).toEqual(['edit', 'toggleAvailability', 'delete'])
     expect(result.current.actions[2].label).toBe('طلب حذف')
     expect(result.current.actions[2].requiresConfirm).toBe(true)
-    expect(result.current.viewCount).toBe(150)
   })
 
   it('provides edit and cancel deletion while the request can still be taken back', async () => {
@@ -114,14 +99,11 @@ describe('useOperatorOwnerActions', () => {
     expect(result.current.actions.map((a) => a.id)).toEqual(['edit', 'toggleAvailability'])
   })
 
-  it('hides all owner actions when user is not the owner', async () => {
-    mockAuthUser = { id: 'visitor-2' }
-
-    const { result } = await renderHook(() => useOperatorOwnerActions(sampleOperatorVm), {
-      wrapper,
-    })
-
+  it('offers nothing when it is given no profile, which is what the page gives anyone but the owner', async () => {
+    const { result } = await renderHook(() => useOperatorOwnerActions(undefined), { wrapper })
     expect(result.current.actions).toEqual([])
+    await expect(result.current.run('delete')).rejects.toThrow()
+    expect(equipmentApi.deleteOperator).not.toHaveBeenCalled()
   })
 
   it('executes delete action and invokes equipmentApi.deleteOperator', async () => {
@@ -154,23 +136,6 @@ describe('useOperatorOwnerActions', () => {
     })
 
     expect(equipmentApi.cancelOperatorDeletionRequest).toHaveBeenCalledWith('del-req-5')
-  })
-
-  it('guards edit action with promptProfilePhoneRequired when phone missing', async () => {
-    (useAuthStore.getState as jest.Mock).mockReturnValue({
-      user: { id: 'user-1', phone: null },
-    })
-    const phoneSpy = jest.spyOn(phoneGuard, 'promptProfilePhoneRequired').mockImplementation(() => {})
-
-    const { result } = await renderHook(() => useOperatorOwnerActions(sampleOperatorVm), {
-      wrapper,
-    })
-
-    await act(async () => {
-      await result.current.run('edit')
-    })
-
-    expect(phoneSpy).toHaveBeenCalled()
   })
 
   describe('availability switch', () => {

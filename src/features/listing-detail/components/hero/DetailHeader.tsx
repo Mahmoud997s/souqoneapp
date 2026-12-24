@@ -15,7 +15,6 @@ import { DETAIL, detailText } from '../parts/detailTokens'
 import { HeaderButton } from './HeaderButton'
 import { HeaderStatusBar } from './HeaderStatusBar'
 
-const SHOWN_AT = DETAIL.heroHeight - DETAIL.compactHeaderLead
 const FADE = 24
 
 export interface DetailHeaderProps {
@@ -23,6 +22,8 @@ export interface DetailHeaderProps {
   subtitle?: string
   /** The page's scroll, when the header starts over a photo. Without it the white bar is always up. */
   scrollY?: SharedValue<number>
+  /** How tall the photo or cover is that the page starts with. */
+  heroHeight?: number
   onBack: () => void
   onShare?: () => void
   /** Null on the owner's own ad. */
@@ -33,10 +34,11 @@ export interface DetailHeaderProps {
  * Dark glass buttons over the photo. Once the photo leaves the screen they turn into a white bar with
  * the ad's title and price, on the UI thread: scrolling draws nothing again.
  */
-export function DetailHeader({ title, subtitle, scrollY, onBack, onShare, favorite }: DetailHeaderProps) {
+export function DetailHeader({ title, subtitle, scrollY, heroHeight = DETAIL.heroHeight, onBack, onShare, favorite }: DetailHeaderProps) {
   const insets = useSafeAreaInsets()
+  const shownAt = heroHeight - DETAIL.compactHeaderLead
   const fold = useDerivedValue(() =>
-    scrollY ? interpolate(scrollY.value, [SHOWN_AT - FADE, SHOWN_AT], [0, 1], Extrapolation.CLAMP) : 1,
+    scrollY ? interpolate(scrollY.value, [shownAt - FADE, shownAt], [0, 1], Extrapolation.CLAMP) : 1,
   )
   const shown = useAnimatedStyle(() => ({ opacity: fold.value }))
   return (
