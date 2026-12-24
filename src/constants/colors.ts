@@ -24,6 +24,7 @@ export const Colors = {
   // Surfaces & Backgrounds
   page:         PAGE,
   pageClear:    `${PAGE}00`, // where the page's colour under the bottom bar lets the page through
+  pageLight:    `${PAGE}A6`, // a light that shows on what stands on the page, and not on the page itself
   surface:      '#FFFFFF', // الأبيض: لبطاقات الإعلانات والشريط السفلي
   surfaceAlt:   '#F7F8FA', // الرمادي الفاتح جدًا: لخلفيات بطاقات الأقسام
   white:        '#FFFFFF', // الأبيض

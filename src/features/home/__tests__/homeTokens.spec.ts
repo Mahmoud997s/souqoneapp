@@ -5,11 +5,11 @@ import { HOME } from '../homeTokens'
 describe('the sizes of the home', () => {
   it('the header', () => {
     expect(HOME.side).toBe(16)
-    expect(HOME.header).toMatchObject({ top: 6, bottom: 7, nameWidth: 103, nameHeight: 29, placeText: Typography.label.bold, button: 48 })
+    expect(HOME.header).toMatchObject({ top: 6, bottom: 7, nameWidth: 89, nameHeight: 25, nameGap: 10, placeText: Typography.label.bold, button: 48 })
   })
 
   it('the rings', () => {
-    expect(HOME.rings).toMatchObject({ size: 66, edge: 3, white: 2.5, icon: 27, label: Typography.small.bold, gap: 10, after: 16 })
+    expect(HOME.rings).toMatchObject({ size: 66, edge: 2, white: 2.5, icon: 27, label: Typography.small.bold, gap: 10, after: 16 })
   })
 
   it('the banners', () => {

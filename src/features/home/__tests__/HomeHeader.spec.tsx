@@ -1,6 +1,6 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
-import { render } from '@testing-library/react-native'
+import { render, within } from '@testing-library/react-native'
 import { HomeHeader } from '../components/header/HomeHeader'
 
 const draw = (over: Partial<React.ComponentProps<typeof HomeHeader>> = {}) =>
@@ -27,9 +27,19 @@ describe('the home header', () => {
     const name = ui.getByRole('header')
     expect(name.props.source).toEqual([require('../../../../assets/images/home/app-name.png')])
     expect(name.props.contentFit).toBe('contain')
-    expect(StyleSheet.flatten(name.props.style)).toEqual({ width: 103, height: 29 })
+    expect(StyleSheet.flatten(name.props.style)).toEqual({ width: 89, height: 25 })
     expect(ui.getAllByRole('header')).toHaveLength(1)
     expect(JSON.stringify(ui.toJSON())).not.toContain('auth-logo-ring')
+  })
+
+  it('stands the place on one line beside the name, 3 points under the middle, and cuts a long one before the buttons', async () => {
+    const ui = await draw()
+    const place = ui.getByTestId('home-place')
+    const row = place.parent
+    expect(StyleSheet.flatten(place.props.style)).toMatchObject({ top: 3, flexShrink: 1 })
+    expect(StyleSheet.flatten(row?.props.style)).toMatchObject({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' })
+    expect(within(place).getByText('السيب، مسقط').props.numberOfLines).toBe(1)
+    expect(row?.children).toEqual([ui.getByRole('header').parent, place])
   })
 
   it('has no number on the bell without notifications', async () => {

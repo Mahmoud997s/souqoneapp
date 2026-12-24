@@ -1,10 +1,11 @@
 import React, { Profiler } from 'react'
-import { Dimensions, StyleSheet } from 'react-native'
+import { Dimensions, processColor, StyleSheet } from 'react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { makeMutable, useReducedMotion, type SharedValue } from 'react-native-reanimated'
 import { favoritesApi } from '../../../api/favorites'
 import { FEATURED_CARD_WIDTH, FEATURED_PHOTO_HEIGHT } from '../../../components/cards/featuredCardLayout'
+import { Colors } from '../../../constants/colors'
 import { HOME_BANNERS } from '../../../constants/homeBanners'
 import { ListingCard } from '../../../components/cards/ListingCard'
 import { getCardModel } from '../../../components/cards/model/cardModel'
@@ -12,6 +13,7 @@ import { mapListingToCard } from '../../../utils/mappers'
 import { BannerCarousel } from '../components/blocks/BannerCarousel'
 import { CategoryGrid } from '../components/blocks/CategoryGrid'
 import { HomeMotion } from '../components/blocks/HomeMotion'
+import { HomeWordmark } from '../components/header/HomeWordmark'
 import { HOME } from '../homeTokens'
 
 // The library itself, so the picks really move with the test's clock.
@@ -350,5 +352,63 @@ describe("the light over the sections' pictures", () => {
     expect(placeOf(cars)).toBeCloseTo(-CARS_WIDTH)
     await fireEvent.press(screen.getByTestId('home-tile-cars'))
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'cars' }))
+  })
+})
+
+describe("the light over the app's name", () => {
+  const { glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
+  const Top = ({ shown }: { shown: SharedValue<boolean> }) => (
+    <HomeMotion picksShown={NEVER} bannersShown={NEVER} tilesShown={shown} isPageOpen>
+      <Profiler id="name" onRender={() => (namesDrawn += 1)}>
+        <HomeWordmark />
+      </Profiler>
+      <CategoryGrid onOpen={open} />
+    </HomeMotion>
+  )
+  let namesDrawn: number
+  const light = () => screen.getByTestId('home-name-glow', HIDDEN)
+  const nameAt = () => movedBy('home-name-glow').translateX / HOME.header.nameWidth
+
+  beforeEach(() => {
+    namesDrawn = 0
+  })
+
+  it("comes with the one over the sections' pictures, every 30 seconds, and never draws the name again", async () => {
+    await render(<Top shown={makeMutable(true)} />)
+    const [tile] = screen.getAllByTestId('home-tile-glow', HIDDEN)
+    const tilePlace = (): number => tile.props.jestAnimatedStyle.value.transform[0].translateX
+    const tileWidth = -tilePlace()
+    expect(nameAt()).toBe(-1)
+    const drawn = namesDrawn
+    await pass(glowRestMs + glowMs / 2)
+    expect(Math.abs(nameAt())).toBeLessThan(0.25)
+    expect(nameAt()).toBeCloseTo(tilePlace() / tileWidth)
+
+    await pass(glowMs)
+    expect(Math.abs(nameAt())).toBeCloseTo(1)
+    await pass(tilesGlowEveryMs - glowMs)
+    expect(Math.abs(nameAt())).toBeLessThan(0.25)
+    expect(namesDrawn).toBe(drawn)
+  })
+
+  it("is the page's own colour all through, so it shows on the letters and not on the page round them", async () => {
+    await render(<Top shown={makeMutable(true)} />)
+    const [drawn] = light().children
+    const colors: number[] = typeof drawn === 'string' ? [] : drawn.props.colors
+    /** A color as the phone gets it: how much it covers, then red, green and blue. */
+    const [covers, paint] = [(color: number) => color >>> 24, (color: number) => color & 0xffffff]
+    const page = paint(Number(processColor(Colors.page)))
+    expect(colors.map(paint)).toEqual([page, page, page])
+    expect(colors.map((color) => covers(color) > 0)).toEqual([false, true, false])
+  })
+
+  it('stays inside the box of the name, and is not there without the page that moves it', async () => {
+    const top = await render(<Top shown={makeMutable(true)} />)
+    expect(StyleSheet.flatten(light().parent?.props.style).overflow).toBe('hidden')
+    expect(light().props.pointerEvents).toBe('none')
+    await top.unmount()
+    await render(<HomeWordmark />)
+    expect(screen.getByRole('header', { name: 'سوق ون' })).toBeTruthy()
+    expect(screen.queryByTestId('home-name-glow', HIDDEN)).toBeNull()
   })
 })
