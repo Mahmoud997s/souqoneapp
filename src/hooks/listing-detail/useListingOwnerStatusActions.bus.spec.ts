@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, waitFor, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useBusOwnerActions, UseBusOwnerActionsResult } from './useBusOwnerActions'
+import { useListingOwnerStatusActions, type UseListingOwnerStatusActionsResult } from './useListingOwnerStatusActions'
 import { isOptimisticLockError } from '../../utils/apiError'
 import type { BusDetailViewModel } from '../../types/busDetailViewModel.types'
 import { busesApi } from '../../api/buses'
@@ -73,10 +73,10 @@ function makeBusVm(
 
 function renderOwnerActions(vm: BusDetailViewModel) {
   const queryClient = createTestQueryClient()
-  let hookResult: UseBusOwnerActionsResult | undefined
+  let hookResult: UseListingOwnerStatusActionsResult | undefined
 
   function Consumer() {
-    hookResult = useBusOwnerActions(vm)
+    hookResult = useListingOwnerStatusActions('bus', vm)
     return null
   }
 
@@ -89,7 +89,7 @@ function renderOwnerActions(vm: BusDetailViewModel) {
   )
 
   return {
-    get current(): UseBusOwnerActionsResult {
+    get current(): UseListingOwnerStatusActionsResult {
       return hookResult!
     },
     queryClient,
@@ -97,9 +97,9 @@ function renderOwnerActions(vm: BusDetailViewModel) {
   }
 }
 
-const ids = (result: UseBusOwnerActionsResult) => result.actions.map((a) => a.id)
+const ids = (result: UseListingOwnerStatusActionsResult) => result.actions.map((a) => a.id)
 
-describe('useBusOwnerActions', () => {
+describe('useListingOwnerStatusActions for a bus', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     useAuthStore.setState({

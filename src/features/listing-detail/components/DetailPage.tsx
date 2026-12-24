@@ -9,6 +9,7 @@ import { Colors } from '../../../constants/colors'
 import { useDetailRefresh } from '../../../hooks/listing-detail/useDetailRefresh'
 import { toExpoHref } from '../../../navigation/authRedirect'
 import { useAuthStore } from '../../../store/authStore'
+import { openSupportMail } from '../../../utils/openSupportMail'
 import { useDetailActions, usePhotoViewer, type OwnerControls } from '../hooks/useDetailActions'
 import type { DetailPageModel } from '../model/detailPage.types'
 import { ClosedBar } from './bars/ClosedBar'
@@ -32,7 +33,7 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const isGuest = useAuthStore((s) => !s.user)
-  const { favorite, share, contact, goBack, runOwnerAction } = useDetailActions({ page, owner, refetch })
+  const { favorite, share, contact, goBack, runOwnerAction, manageStatus } = useDetailActions({ page, owner, refetch })
   const { refreshing, onRefresh } = useDetailRefresh(refetch)
   const viewer = usePhotoViewer()
   const scrollY = useSharedValue(0)
@@ -64,7 +65,13 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
           />
         }
       >
-        <DetailHero images={page.images} category={page.category} isRequest={page.isRequest} onOpen={viewer.open} />
+        <DetailHero
+          images={page.images}
+          category={page.category}
+          requestLabel={page.requestLabel}
+          closedLabel={page.closedLabel}
+          onOpen={viewer.open}
+        />
         <View style={s.cards}>
           {page.blocks.map((block) => (
             <DetailBlockView
@@ -73,6 +80,7 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
               id={page.id}
               route={page.route}
               phone={block.kind === 'seller' && block.canReveal ? phoneReveal : null}
+              onManageStatus={block.kind === 'ownerStrip' ? manageStatus : null}
             />
           ))}
         </View>
@@ -88,13 +96,20 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
           onCall={call}
         />
       ) : page.bar === 'owner' ? (
-        <OwnerBar actions={owner.actions} busyAction={owner.busyAction} onAction={runOwnerAction} />
+        <OwnerBar
+          actions={owner.actions}
+          busyAction={owner.busyAction}
+          onAction={runOwnerAction}
+          onManageStatus={manageStatus}
+          onSupport={page.isHidden ? openSupportMail : null}
+        />
       ) : (
         <ClosedBar onBrowse={browse} />
       )}
 
       <DetailHeader
         title={page.title}
+        subtitle={page.priceLabel}
         scrollY={scrollY}
         onBack={goBack}
         onShare={share}

@@ -11,20 +11,20 @@ export interface ContactBarProps {
   onCall: () => void
 }
 
-/** How to reach the seller. A guest is asked to sign in before a call. */
+/** How to reach the seller. A guest is asked to sign in on the way. */
 export function ContactBar({ isGuest, hasWhatsapp, busyAction, onChat, onWhatsApp, onCall }: ContactBarProps) {
   const isDisabled = Boolean(busyAction)
   return (
     <BottomBar testID="detail-contact-bar">
       <BarButton
         testID="btn-contact-chat"
-        label="محادثة"
+        label={isGuest ? 'محادثة' : 'محادثة فورية'}
         icon="chatbubble-ellipses-outline"
         isBusy={busyAction === 'chat'}
         isDisabled={isDisabled}
         onPress={onChat}
       />
-      {hasWhatsapp && !isGuest ? (
+      {hasWhatsapp ? (
         <BarButton
           testID="btn-contact-whatsapp"
           label="واتساب"

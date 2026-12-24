@@ -1,9 +1,12 @@
 import React from 'react'
 import { StyleSheet, Text, View, type DimensionValue } from 'react-native'
 import { Image } from 'expo-image'
+import { useSharedValue } from 'react-native-reanimated'
 import { Shine } from '../../../../components/states/Shine'
 import { Colors } from '../../../../constants/colors'
 import type { CardPreview } from '../../../../store/cardPreviewStore'
+import { BottomBar } from '../bars/BottomBar'
+import { DetailHeader } from '../hero/DetailHeader'
 import { BlockCard } from '../parts/BlockCard'
 import { DETAIL, detailText } from '../parts/detailTokens'
 
@@ -15,7 +18,8 @@ function Bar({ width, height = 12 }: { width: DimensionValue; height?: number })
  * The page while it loads, in the order of its cards. What the pressed card already showed is shown
  * at once: its photo, title and price.
  */
-export function DetailSkeletonPage({ preview }: { preview: CardPreview | null }) {
+export function DetailSkeletonPage({ preview, onBack }: { preview: CardPreview | null; onBack: () => void }) {
+  const still = useSharedValue(0)
   return (
     <View style={s.page} testID="detail-loading" accessibilityLabel="جار تحميل الإعلان">
       <Shine>
@@ -47,8 +51,20 @@ export function DetailSkeletonPage({ preview }: { preview: CardPreview | null })
             <Bar width="95%" />
             <Bar width="80%" />
           </BlockCard>
+          <BlockCard testID="detail-loading-specs">
+            <Bar width="35%" height={16} />
+            <Bar width="100%" height={52} />
+            <Bar width="100%" height={52} />
+          </BlockCard>
         </View>
       </Shine>
+      <View style={s.foot}>
+        <BottomBar testID="detail-loading-bar">
+          <View style={[s.button, s.shape]} />
+          <View style={[s.button, s.shape]} />
+        </BottomBar>
+      </View>
+      <DetailHeader title="" scrollY={still} onBack={onBack} />
     </View>
   )
 }
@@ -59,4 +75,6 @@ const s = StyleSheet.create({
   shape: { backgroundColor: Colors.homeLoading, borderRadius: 6 },
   cards: { gap: DETAIL.cardGap, paddingVertical: DETAIL.cardGap },
   price: { ...detailText.title, color: Colors.primaryStrong },
+  foot: { position: 'absolute', start: 0, end: 0, bottom: 0, backgroundColor: Colors.page },
+  button: { flex: 1, height: 48, borderRadius: 17 },
 })

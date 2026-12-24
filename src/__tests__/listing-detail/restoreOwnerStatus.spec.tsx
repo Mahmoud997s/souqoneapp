@@ -1,8 +1,8 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { EquipmentDetailScreen } from '../../screens/equipment/EquipmentDetailScreen'
-import { BusDetailScreen } from '../../screens/buses/BusDetailScreen'
+import { BusDetailPage } from '../../features/listing-detail/pages/BusDetailPage'
+import { EquipmentDetailPage } from '../../features/listing-detail/pages/EquipmentDetailPage'
 import { CarDetailPage } from '../../features/listing-detail/pages/CarDetailPage'
 import { equipmentApi } from '../../api/equipment'
 import { busesApi } from '../../api/buses'
@@ -207,7 +207,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
       const showOptionsSpy = jest.spyOn(toastService, 'showActionSheet')
 
       const { findByTestId, queryByTestId } = await renderWithClient(
-        <EquipmentDetailScreen id="eq-archived-1" />
+        <EquipmentDetailPage id="eq-archived-1" />
       )
 
       // 1. Initial screen loads with ARCHIVED status and displays "إدارة الحالة" in sticky bar
@@ -280,7 +280,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
       const confirmSpy = jest.spyOn(toastService, 'confirm')
 
       const { findByTestId } = await renderWithClient(
-        <EquipmentDetailScreen id="eq-archived-1" />
+        <EquipmentDetailPage id="eq-archived-1" />
       )
 
       const manageStatusBtn = await findByTestId('btn-owner-manage-status')
@@ -313,7 +313,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
       const confirmSpy = jest.spyOn(toastService, 'confirm')
 
       const { findByTestId } = await renderWithClient(
-        <EquipmentDetailScreen id="eq-archived-1" />
+        <EquipmentDetailPage id="eq-archived-1" />
       )
 
       const manageStatusBtn = await findByTestId('btn-owner-manage-status')
@@ -359,7 +359,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
       const confirmSpy = jest.spyOn(toastService, 'confirm')
 
       const { findByTestId } = await renderWithClient(
-        <EquipmentDetailScreen id="eq-archived-1" />
+        <EquipmentDetailPage id="eq-archived-1" />
       )
 
       const manageStatusBtn = await findByTestId('btn-owner-manage-status')
@@ -404,7 +404,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
       const confirmSpy = jest.spyOn(toastService, 'confirm')
 
       const { findByTestId } = await renderWithClient(
-        <BusDetailScreen id="bus-archived-1" />
+        <BusDetailPage id="bus-archived-1" />
       )
 
       const manageStatusBtn = await findByTestId('btn-owner-manage-status')

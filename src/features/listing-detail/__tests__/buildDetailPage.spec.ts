@@ -2,7 +2,7 @@ import { mapCarDetail } from '../../../utils/listing-detail/mapCarDetail'
 import type { CarDetailApi } from '../../../types/carDetailApi.types'
 import { buildDetailPage } from '../model/buildDetailPage'
 import type { DetailBlock, DetailPageModel } from '../model/detailPage.types'
-import { detailFailureOf, isStale } from '../model/detailStatus'
+import { detailFailureOf, monthsSince } from '../model/detailStatus'
 import { carContent } from '../model/sections/carContent'
 import { carRow, SELLER_ID } from './carFixture'
 
@@ -42,19 +42,30 @@ describe('buildDetailPage', () => {
   })
 
   it.each([
-    ['SOLD', 'تم بيع هذا الإعلان'],
-    ['RENTED', 'تم تأجير هذا الإعلان'],
-  ] as const)('says that a %s ad is closed and offers no number or contact', (status, text) => {
+    ['SOLD', 'تم البيع'],
+    ['RENTED', 'تم التأجير'],
+  ] as const)('says that a %s ad is closed and offers no number or contact', (status, label) => {
     const page = pageOf({ status })
-    expect(blockOf(page, 'notice')?.notice).toEqual({ tone: 'closed', text })
+    expect(blockOf(page, 'notice')?.notice).toEqual({
+      tone: 'warning',
+      title: 'هذا الإعلان لم يعد متاحاً',
+      text: `${label}. يمكنك تصفح إعلانات مشابهة بالأسفل.`,
+    })
+    expect(page?.closedLabel).toBe(label)
     expect(page?.bar).toBe('closed')
     expect(blockOf(page, 'seller')?.canReveal).toBe(false)
+  })
+
+  it('tells the owner of a sold ad its status in their strip, not in a warning', () => {
+    const page = pageOf({ status: 'SOLD' }, SELLER_ID)
+    expect(blockOf(page, 'notice')).toBeUndefined()
+    expect(blockOf(page, 'ownerStrip')?.status.label).toBe('مباع')
   })
 
   it.each(['DRAFT', 'ARCHIVED', 'SUSPENDED'] as const)('has no page of a %s ad for anyone but its owner', (status) => {
     expect(pageOf({ status })).toBeNull()
     const own = pageOf({ status }, SELLER_ID)
-    expect(blockOf(own, 'notice')?.notice.tone).toBe('warning')
+    expect(blockOf(own, 'notice')?.notice.title).toBe('إعلانك لا يظهر للآخرين')
     expect(own?.bar).toBe('owner')
   })
 
@@ -64,12 +75,13 @@ describe('buildDetailPage', () => {
     expect(blockOf(pageOf(hidden, SELLER_ID), 'hidden')?.reason).toBe('صور مخالفة')
   })
 
-  it('warns that an ad posted more than six months ago may be gone', () => {
-    const createdAt = '2026-06-01T00:00:00.000Z'
-    expect(blockOf(pageOf({ createdAt }), 'notice')?.notice.text).toContain('تأكد من توفره')
-    expect(blockOf(pageOf({ createdAt }, SELLER_ID), 'notice')?.notice.text).toContain('راجع بياناته')
-    expect(isStale('2026-07-01T00:00:00.000Z', NOW)).toBe(false)
-    expect(isStale(null, NOW)).toBe(false)
+  it('warns that an ad posted six months ago or more may be gone, and counts its months', () => {
+    const createdAt = '2026-05-01T00:00:00.000Z'
+    expect(blockOf(pageOf({ createdAt }), 'notice')?.notice.title).toBe('إعلان منشور منذ 7 أشهر')
+    expect(blockOf(pageOf({ createdAt }, SELLER_ID), 'notice')?.notice.title).toBe('إعلانك منشور منذ 7 أشهر')
+    expect(blockOf(pageOf({ createdAt: '2026-07-01T00:00:00.000Z' }), 'notice')).toBeUndefined()
+    expect(monthsSince('2025-12-31T00:00:00.000Z', NOW)).toBe(11)
+    expect(monthsSince(null, NOW)).toBe(0)
   })
 
   it('builds no card for what the ad does not say', () => {
@@ -93,7 +105,7 @@ describe('buildDetailPage', () => {
 
   it('names a request to buy as one', () => {
     const page = pageOf({ dealType: 'WANTED' } as Partial<CarDetailApi>)
-    expect(page?.isRequest).toBe(true)
+    expect(page?.requestLabel).toBe('طلب شراء بدون صور')
     expect(blockOf(page, 'summary')?.summary.price.caption).toBe('الميزانية المتوقعة')
   })
 })

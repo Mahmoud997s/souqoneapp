@@ -29,8 +29,6 @@ export interface UseOwnerActionsResult {
   busy: boolean
   /** Specific action currently in flight, or null */
   busyAction: OwnerBusyAction
-  /** Passthrough from vm.viewCount for the OwnerManageBar */
-  viewCount: number
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -102,6 +100,5 @@ export function useOwnerActions(vm: CarDetailViewModel | null | undefined): UseO
     run,
     busy,
     busyAction,
-    viewCount: vm?.viewCount ?? 0,
   }
 }

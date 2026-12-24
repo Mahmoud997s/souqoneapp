@@ -5,19 +5,17 @@ import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { Typography } from '../../../../constants/typography'
 import { formatNumberWestern } from '../../../../utils/numberFormat'
-import type { Summary } from '../../model/detailPage.types'
+import type { IconName, Summary } from '../../model/detailPage.types'
 import { BlockCard } from '../parts/BlockCard'
 import { Chip } from '../parts/Chip'
 import { detailText } from '../parts/detailTokens'
 
-type IconName = React.ComponentProps<typeof Ionicons>['name']
-
-function Meta({ icon, text }: { icon: IconName; text: string }) {
+function Meta({ icon, text, isPlace = false }: { icon: IconName; text: string; isPlace?: boolean }) {
   if (!text) return null
   return (
     <View style={s.meta}>
-      <Ionicons name={icon} size={13} color={Colors.cardSecondary} />
-      <Text style={s.metaText} maxFontSizeMultiplier={CardSystem.maxFontScale} numberOfLines={1}>
+      <Ionicons name={icon} size={13} color={isPlace ? Colors.primary : Colors.cardSecondary} />
+      <Text style={isPlace ? s.placeText : s.metaText} maxFontSizeMultiplier={CardSystem.maxFontScale} numberOfLines={1}>
         {text}
       </Text>
     </View>
@@ -30,8 +28,8 @@ export function SummaryBlock({ summary }: { summary: Summary }) {
     <BlockCard testID="detail-summary">
       {tags.length > 0 ? (
         <View style={s.wrap}>
-          {tags.map((tag) => (
-            <Chip key={tag} label={tag} />
+          {tags.map(({ label, icon }) => (
+            <Chip key={label} label={label} icon={icon} isStrong={icon !== undefined} />
           ))}
         </View>
       ) : null}
@@ -48,7 +46,7 @@ export function SummaryBlock({ summary }: { summary: Summary }) {
         </View>
       </View>
       <View style={s.footer}>
-        <Meta icon="location-outline" text={place} />
+        <Meta icon="location-outline" text={place} isPlace />
         <View style={s.wrap}>
           <Meta icon="time-outline" text={postedAt} />
           <Meta icon="eye-outline" text={`${formatNumberWestern(views)} مشاهدة`} />
@@ -74,4 +72,5 @@ const s = StyleSheet.create({
   },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
   metaText: { ...detailText.muted, flexShrink: 1 },
+  placeText: { ...detailText.strong, flexShrink: 1 },
 })

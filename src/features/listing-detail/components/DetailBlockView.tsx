@@ -1,11 +1,11 @@
 import React from 'react'
 import type { DetailBlock } from '../model/detailPage.types'
-import { ModerationHiddenBanner } from '../../../components/moderation/ModerationHiddenBanner'
 import { DescriptionBlock } from './blocks/DescriptionBlock'
 import { FactsBlock } from './blocks/FactsBlock'
 import { FeaturesBlock } from './blocks/FeaturesBlock'
 import { LocationBlock } from './blocks/LocationBlock'
-import { NoticeBlock, OwnerStripBlock } from './blocks/NoticeBlocks'
+import { ContractBlock } from './blocks/ContractBlock'
+import { HiddenBlock, NoticeBlock, OwnerStripBlock } from './blocks/NoticeBlocks'
 import { RatingBlock } from './blocks/RatingBlock'
 import { RentalBlock } from './blocks/RentalBlock'
 import { SafetyBlock } from './blocks/SafetyBlock'
@@ -13,6 +13,7 @@ import { SellerBlock, type PhoneReveal } from './blocks/SellerBlock'
 import { SimilarBlock } from './blocks/SimilarBlock'
 import { SpecsBlock } from './blocks/SpecsBlock'
 import { SummaryBlock } from './blocks/SummaryBlock'
+import { WantedBlock } from './blocks/WantedBlock'
 
 export interface DetailBlockViewProps {
   block: DetailBlock
@@ -20,17 +21,19 @@ export interface DetailBlockViewProps {
   route: string
   /** Only the seller's card is given it, so no other card is drawn again when a number is read. */
   phone: PhoneReveal | null
+  /** Only the owner's strip is given it. */
+  onManageStatus: (() => void) | null
 }
 
 /** Draws one card of the page. A card is drawn again only when what it says changes. */
-export const DetailBlockView = React.memo(function DetailBlockView({ block, id, route, phone }: DetailBlockViewProps) {
+export const DetailBlockView = React.memo(function DetailBlockView({ block, id, route, phone, onManageStatus }: DetailBlockViewProps) {
   switch (block.kind) {
     case 'notice':
       return <NoticeBlock notice={block.notice} />
     case 'hidden':
-      return <ModerationHiddenBanner hiddenByModeration moderationReason={block.reason} />
+      return <HiddenBlock reason={block.reason} />
     case 'ownerStrip':
-      return <OwnerStripBlock />
+      return <OwnerStripBlock status={block.status} onManage={onManageStatus} />
     case 'summary':
       return <SummaryBlock summary={block.summary} />
     case 'facts':
@@ -41,6 +44,10 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
       return <SpecsBlock items={block.items} />
     case 'rental':
       return <RentalBlock rental={block.rental} />
+    case 'wanted':
+      return <WantedBlock rows={block.rows} />
+    case 'contract':
+      return <ContractBlock contract={block.contract} route={route} />
     case 'features':
       return <FeaturesBlock features={block.features} />
     case 'location':

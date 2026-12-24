@@ -245,7 +245,7 @@ describe('OwnerManageBar', () => {
     expect(src).not.toContain('rgba(220, 38, 38, 0.08)')
   })
 
-  it('(j) D-333c: all 6 detail screens render OwnerManageBar variant="sticky" from scrollY=0 with DetailLayoutTokens.stickyBarContentPadding + insets.bottom padding', () => {
+  it('(j) D-333c: the old detail screens render OwnerManageBar variant="sticky" from scrollY=0 with DetailLayoutTokens.stickyBarContentPadding + insets.bottom padding', () => {
     const fs = require('fs')
     const path = require('path')
     const { DetailLayoutTokens } = require('../../constants/topBarTokens')
@@ -253,8 +253,6 @@ describe('OwnerManageBar', () => {
     expect(DetailLayoutTokens.noBarContentPadding).toBe(40)
 
     const screens = [
-      '../../screens/buses/BusDetailScreen.tsx',
-      '../../screens/equipment/EquipmentDetailScreen.tsx',
       '../../screens/parts/PartDetailScreen.tsx',
       '../../screens/services/ServiceDetailScreen.tsx',
       '../../screens/operators/OperatorDetailScreen.tsx',

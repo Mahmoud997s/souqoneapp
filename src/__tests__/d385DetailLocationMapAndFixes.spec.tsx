@@ -7,7 +7,6 @@ import { DetailLocationMap } from '../components/listing-detail/DetailLocationMa
 import { OwnerManageBar } from '../components/listing-detail/OwnerManageBar'
 import type { OwnerActionId } from '../types/ownerActions.types'
 import { ListingHeaderBlock } from '../components/listing-detail/ListingHeaderBlock'
-import { EquipmentHeaderBlock } from '../components/equipment/detail/EquipmentHeaderBlock'
 import { ServicePriceHeader } from '../screens/services/components/ServicePriceHeader'
 import { ServiceSpecializations } from '../screens/services/components/ServiceSpecializations'
 import { normalizeArabicIndicDigits } from '../utils/numberFormat'
@@ -105,10 +104,8 @@ describe('D-385: DetailLocationMap unification & detail-page fixes', () => {
       expect(view.queryByTestId('detail-location-map')).toBeNull()
     })
 
-    it('wires DetailLocationMap into the 4 main detail screens, removes BusLocationMapSection, and leaves Operators untouched', () => {
+    it('wires DetailLocationMap into the old detail screens, removes BusLocationMapSection, and leaves Operators untouched', () => {
       const mainScreens = [
-        'src/screens/buses/BusDetailScreen.tsx',
-        'src/screens/equipment/EquipmentDetailScreen.tsx',
         'src/screens/parts/PartDetailScreen.tsx',
         'src/screens/services/ServiceDetailScreen.tsx',
       ]
@@ -225,22 +222,6 @@ describe('D-385: DetailLocationMap unification & detail-page fixes', () => {
         />,
       )
       expect(view.getByText('شارع 8، المعبيلة 12')).toBeTruthy()
-    })
-
-    it('normalizes location text in EquipmentHeaderBlock', async () => {
-      const view = await render(
-        <EquipmentHeaderBlock
-          title="حفارة كاتربيلر"
-          kindLabel="للبيع"
-          price={samplePrice}
-          isWanted={false}
-          isRental={false}
-          operatorBadge={null}
-          locationText="المنطقة الصناعية ٣، صحار ٩"
-          postedAtLabel="اليوم"
-        />,
-      )
-      expect(view.getByText('المنطقة الصناعية 3، صحار 9')).toBeTruthy()
     })
 
     it('normalizes location text in ServicePriceHeader', async () => {

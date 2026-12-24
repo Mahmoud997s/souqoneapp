@@ -417,24 +417,3 @@ describe('useOwnerActions — 409 conflict surfacing', () => {
     expect(isOptimisticLockError(caught)).toBe(false)
   })
 })
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tests: viewCount passthrough
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe('useOwnerActions — viewCount', () => {
-  it('passes through vm.viewCount', async () => {
-    const hook = renderOwnerActions(makeVm({ viewCount: 123 }))
-    await waitFor(() => expect(hook.current).toBeDefined())
-    expect(hook.current.viewCount).toBe(123)
-  })
-
-  it('returns 0 when viewCount is undefined', async () => {
-    const vm = makeVm({})
-    // @ts-expect-error — intentionally testing undefined fallback
-    vm.viewCount = undefined
-    const hook = renderOwnerActions(vm)
-    await waitFor(() => expect(hook.current).toBeDefined())
-    expect(hook.current.viewCount).toBe(0)
-  })
-})

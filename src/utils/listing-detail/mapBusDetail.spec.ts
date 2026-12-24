@@ -240,13 +240,7 @@ describe('mapBusDetail', () => {
     it('returns locked for guest (isAuthenticated = false) without exposing contract numbers', () => {
       const vm = mapBusDetail(contractBusBase, { isAuthenticated: false, now: mockNow })
 
-      expect(vm.contract.access).toBe('locked')
-      if (vm.contract.access === 'locked') {
-        expect(vm.contract.typeLabel).toBe('نقل مدرسي / جامعي')
-        expect('monthlyIncome' in vm.contract).toBe(false)
-        expect('durationMonths' in vm.contract).toBe(false)
-        expect('clientName' in vm.contract).toBe(false)
-      }
+      expect(vm.contract).toEqual({ access: 'locked' })
     })
 
     it('returns visible for authenticated user with full contract details', () => {
@@ -254,9 +248,7 @@ describe('mapBusDetail', () => {
 
       expect(vm.contract).toEqual({
         access: 'visible',
-        typeLabel: 'نقل مدرسي / جامعي',
         clientName: 'وزارة التربية والتعليم',
-        withDriver: true,
         monthlyIncome: 650,
         durationMonths: 24,
         expiryIso: '2027-06-30T00:00:00.000Z',

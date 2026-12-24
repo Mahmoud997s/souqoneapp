@@ -1,14 +1,14 @@
 import React from 'react'
 import { useLocalSearchParams } from 'expo-router'
-import { BusDetailScreen } from '../../src/screens/buses/BusDetailScreen'
+import { BusDetailPage } from '../../src/features/listing-detail/pages/BusDetailPage'
 import { useListingViewEvents } from '../../src/features/home/events/useListingViewEvents'
 
 /**
  * Route: /buses/[id]
- * Real-data bus detail screen route connecting to BusDetailScreen.
+ * The ad's detail route connecting to the shared detail page.
  */
 export default function BusDetailRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
   useListingViewEvents('BUS', id)
-  return <BusDetailScreen id={id ?? ''} />
+  return <BusDetailPage id={id ?? ''} />
 }

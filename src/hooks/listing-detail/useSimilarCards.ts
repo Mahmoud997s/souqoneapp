@@ -4,6 +4,8 @@ import { equipmentApi } from '../../api/equipment'
 import { listingsApi } from '../../api/listings'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
+import type { BusListing } from '../../types/bus.types'
+import type { EquipmentListing } from '../../types/equipment.types'
 import type { Listing } from '../../types/listing.types'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { busQueryKeys } from '../../utils/listing-detail/busQueryKeys'
@@ -53,6 +55,9 @@ const SOURCES: Record<SimilarSection, SimilarSource> = {
 const LATEST: Partial<Record<SimilarSection, () => Promise<UnifiedCardItem[]>>> = {
   car: async () =>
     parseListEnvelope<Listing>((await listingsApi.getAll({ limit: 8 })).data).items.map(mapListingToCard),
+  bus: async () => parseListEnvelope<BusListing>((await busesApi.getAll({ limit: 8 })).data).items.map(mapBusToCard),
+  equipment: async () =>
+    parseListEnvelope<EquipmentListing>((await equipmentApi.getAll({ limit: 8 })).data).items.map(mapEquipmentToCard),
 }
 
 /** As long as the server keeps its own answer. */

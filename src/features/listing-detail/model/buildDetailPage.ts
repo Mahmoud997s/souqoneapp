@@ -1,5 +1,6 @@
 import type { DetailBar, DetailBlock, DetailPageModel } from './detailPage.types'
-import { detailAvailability, detailNotice, type DetailAvailability } from './detailStatus'
+import { ownerStatusOf } from '../../../utils/listing-status/ownerCardState'
+import { closedLabelOf, detailAvailability, detailNotice, type DetailAvailability } from './detailStatus'
 import type { SectionContent } from './sectionContent.types'
 
 interface Reading {
@@ -13,18 +14,20 @@ function topBlocks(content: SectionContent, { isOwner, now }: Reading): DetailBl
   const notice = detailNotice(content.status, content.createdAt, isOwner, now)
   if (notice) blocks.push({ kind: 'notice', notice })
   if (isOwner && content.hiddenByModeration) blocks.push({ kind: 'hidden', reason: content.moderationReason })
-  if (isOwner) blocks.push({ kind: 'ownerStrip' })
+  if (isOwner) blocks.push({ kind: 'ownerStrip', status: ownerStatusOf(content.status, content.hiddenByModeration) })
   blocks.push({ kind: 'summary', summary: content.summary })
   return blocks
 }
 
 function adBlocks(content: SectionContent): DetailBlock[] {
-  const { facts, description, specs, rental, features, place } = content
+  const { facts, description, specs, rental, wanted, contract, features, place } = content
   const blocks: DetailBlock[] = []
   if (facts.length > 0) blocks.push({ kind: 'facts', facts })
   if (description.trim()) blocks.push({ kind: 'description', text: description })
   if (specs.length > 0) blocks.push({ kind: 'specs', items: specs })
   if (rental) blocks.push({ kind: 'rental', rental })
+  if (wanted.length > 0) blocks.push({ kind: 'wanted', rows: wanted })
+  if (contract) blocks.push({ kind: 'contract', contract })
   if (features.length > 0) blocks.push({ kind: 'features', features })
   if (place) blocks.push({ kind: 'location', place })
   return blocks
@@ -62,12 +65,15 @@ export function buildDetailPage(content: SectionContent, viewerId: string | unde
     route: content.route,
     browseRoute: content.browseRoute,
     title: content.summary.title,
+    priceLabel: content.summary.price.text,
     images: content.images,
     category: content.category,
     whatsappEnabled: content.whatsappEnabled,
-    isRequest: content.isRequest,
+    requestLabel: content.requestLabel,
+    closedLabel: closedLabelOf(content.status),
     blocks: [...topBlocks(content, reading), ...adBlocks(content), ...peopleBlocks(content, reading)],
     bar: barOf(availability, isOwner),
     isOwner,
+    isHidden: content.hiddenByModeration,
   }
 }

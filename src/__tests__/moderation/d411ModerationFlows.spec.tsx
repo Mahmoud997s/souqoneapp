@@ -161,11 +161,9 @@ describe('D-411 Moderation UI Placements, Hidden Badges, Chat Blocked Banner & R
     })
   })
 
-  it('2. Every one of the 5 per-section detail screens wires the exact backend ReportableListingModel', () => {
+  it('2. Every one of the old per-section detail screens wires the exact backend ReportableListingModel', () => {
     const repoRoot = path.resolve(__dirname, '..', '..', '..')
     const expectedModels: Array<[string, string]> = [
-      ['src/screens/buses/BusDetailScreen.tsx', 'targetModel="busListing"'],
-      ['src/screens/equipment/EquipmentDetailScreen.tsx', 'targetModel="equipmentListing"'],
       ['src/screens/operators/OperatorDetailScreen.tsx', 'targetModel="operatorListing"'],
       ['src/screens/parts/PartDetailScreen.tsx', 'targetModel="sparePart"'],
       ['src/screens/services/ServiceDetailScreen.tsx', 'targetModel="carService"'],

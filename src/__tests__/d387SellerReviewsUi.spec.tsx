@@ -244,10 +244,8 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
       )
     })
 
-    it('wires SellerRatingBlock into the 4 main detail screens and leaves window-1 files untouched', () => {
+    it('wires SellerRatingBlock into the old detail screens and leaves window-1 files untouched', () => {
       const screens = [
-        'src/screens/buses/BusDetailScreen.tsx',
-        'src/screens/equipment/EquipmentDetailScreen.tsx',
         'src/screens/parts/PartDetailScreen.tsx',
         'src/screens/services/ServiceDetailScreen.tsx',
       ]
