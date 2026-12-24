@@ -5,9 +5,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { makeMutable, useReducedMotion, type SharedValue } from 'react-native-reanimated'
 import { favoritesApi } from '../../../api/favorites'
 import { FEATURED_CARD_WIDTH, FEATURED_PHOTO_HEIGHT } from '../../../components/cards/featuredCardLayout'
+import { HOME_BANNERS } from '../../../constants/homeBanners'
 import { ListingCard } from '../../../components/cards/ListingCard'
 import { getCardModel } from '../../../components/cards/model/cardModel'
 import { mapListingToCard } from '../../../utils/mappers'
+import { BannerCarousel } from '../components/blocks/BannerCarousel'
 import { CategoryGrid } from '../components/blocks/CategoryGrid'
 import { HomeMotion } from '../components/blocks/HomeMotion'
 import { HOME } from '../homeTokens'
@@ -42,7 +44,7 @@ let client: QueryClient
 function Pick({ shown, isPageOpen = true, isQuickPick = true }: PickProps) {
   return (
     <QueryClientProvider client={client}>
-      <HomeMotion picksShown={shown} tilesShown={NEVER} isPageOpen={isPageOpen}>
+      <HomeMotion picksShown={shown} bannersShown={shown} tilesShown={NEVER} isPageOpen={isPageOpen}>
         <ListingCard item={car} onPress={open} size="featured" isQuickPick={isQuickPick} />
       </HomeMotion>
     </QueryClientProvider>
@@ -195,6 +197,49 @@ it('gives a card of the same size that is no quick pick its edge alone: no light
   expect(screen.queryByTestId('card-featured-glow', HIDDEN)).toBeNull()
 })
 
+describe('the light over the banners', () => {
+  const { glowMs, glowRestMs } = HOME.motion
+  let rowsDrawn: number
+
+  it('is the one of the quick picks: it passes over all of them together, and never draws them again', async () => {
+    rowsDrawn = 0
+    const shown = makeMutable(true)
+    await render(
+      <QueryClientProvider client={client}>
+        <HomeMotion picksShown={shown} bannersShown={shown} tilesShown={NEVER} isPageOpen>
+          <Profiler id="banners" onRender={() => (rowsDrawn += 1)}>
+            <BannerCarousel onOpen={open} />
+          </Profiler>
+          <ListingCard item={car} onPress={open} size="featured" isQuickPick />
+        </HomeMotion>
+      </QueryClientProvider>,
+    )
+    const glows = () => screen.getAllByTestId('home-banner-glow', HIDDEN)
+    const width = StyleSheet.flatten(screen.getByTestId('home-banner-post').props.style).width as number
+    /** How far each light has gone through its own box, from -1 to 1. */
+    const shares = () => glows().map((glow) => glow.props.jestAnimatedStyle.value.transform[0].translateX / width)
+
+    expect(shares()).toEqual(HOME_BANNERS.map(() => -1))
+    const drawn = rowsDrawn
+    await pass(glowRestMs + glowMs / 2)
+    for (const share of shares()) expect(share).toBeCloseTo(glowAt() / FEATURED_CARD_WIDTH)
+    expect(Math.abs(shares()[0])).toBeLessThan(0.25)
+    expect(rowsDrawn).toBe(drawn)
+  })
+
+  it('stays inside the card, under the head that rises over it, and lets a finger through', async () => {
+    await render(
+      <HomeMotion picksShown={NEVER} bannersShown={makeMutable(true)} tilesShown={NEVER} isPageOpen>
+        <BannerCarousel onOpen={open} />
+      </HomeMotion>,
+    )
+    const box = screen.getAllByTestId('home-banner-glow', HIDDEN)[0].parent
+    expect(box?.props.pointerEvents).toBe('none')
+    expect(StyleSheet.flatten(box?.props.style)).toMatchObject({ top: 0, bottom: 0, borderRadius: 20, overflow: 'hidden' })
+    expect(StyleSheet.flatten(box?.parent?.props.style).height).toBe(HOME.banner.height)
+  })
+})
+
 describe("the light over the sections' pictures", () => {
   const { glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
   const SIX = 6
@@ -210,7 +255,7 @@ describe("the light over the sections' pictures", () => {
 
   let gridsDrawn: number
   const Tiles = ({ shown, isPageOpen = true }: { shown: SharedValue<boolean>; isPageOpen?: boolean }) => (
-    <HomeMotion picksShown={NEVER} tilesShown={shown} isPageOpen={isPageOpen}>
+    <HomeMotion picksShown={NEVER} bannersShown={NEVER} tilesShown={shown} isPageOpen={isPageOpen}>
       <Profiler id="grid" onRender={() => (gridsDrawn += 1)}>
         <CategoryGrid onOpen={open} />
       </Profiler>

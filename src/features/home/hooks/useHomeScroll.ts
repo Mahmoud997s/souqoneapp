@@ -12,6 +12,16 @@ const LOAD_PREVIOUS_SCREENS = 2
 /** This close to the top counts as the top. */
 const TOP = 4
 const NO_ROW = -1
+const gridRowHeight = ({ height, labelLine }: { height: number; labelLine: number }) => height + HOME.grid.labelTop + labelLine
+/** From the banners to the end of the header. Larger letters make it longer, and the banners then only stop later. */
+const BELOW_BANNERS =
+  HOME.banner.dotsTop +
+  HOME.banner.dot +
+  HOME.banner.after +
+  gridRowHeight(HOME.grid.large) +
+  HOME.grid.rowGap +
+  gridRowHeight(HOME.grid.small) +
+  HOME.grid.after
 
 /** The reader is near the pages let go at the top. */
 export function isNearGap(y: number, viewHeight: number, gapEnd: number): boolean {
@@ -90,8 +100,9 @@ export function useHomeScroll({ listRef, rows, bottomSpace, loadPrevious, onMove
   const picksShown = useDerivedValue(
     () => picksEnd.value !== NO_ROW && isPartShown(scrollY.value, headerHeight.value + picksEnd.value),
   )
-  // The sections' pictures are the last thing in the header.
+  // The sections' pictures are the last thing in the header, and the banners stand on them.
   const tilesShown = useDerivedValue(() => isPartShown(scrollY.value, headerHeight.value - HOME.grid.after))
+  const bannersShown = useDerivedValue(() => isPartShown(scrollY.value, headerHeight.value - BELOW_BANNERS))
 
   const onScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -128,6 +139,7 @@ export function useHomeScroll({ listRef, rows, bottomSpace, loadPrevious, onMove
     footerRoom,
     categoriesShown,
     picksShown,
+    bannersShown,
     tilesShown,
     onScroll,
     onHeaderLayout,

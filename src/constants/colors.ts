@@ -216,11 +216,10 @@ export const Colors = {
   homeTile:          '#D9EDEA', // behind a category's picture while it loads: the picture's own backdrop
   homeDot:           '#D0DFE4', // a banner that is not the one shown
   homeSky:           '#54CCE4', // where the ring's edge starts
-  homeSky20:         'rgba(84, 204, 228, 0.20)', // the circle on a banner
-  homeBannerStart:   '#0089A2',
-  homeBannerMid:     '#007389',
-  homeBannerEnd:     '#005A6E',
-  homeBannerAction:  '#006C7F', // the words on a banner's white button
+  homeBanner:        '#006679', // a banner's picture where the words stand, and the banner while the picture loads
+  homeBannerText:    '#CFEAF0',
+  homeBannerAction:  '#F09237', // the orange of «ون» in the app's name
+  homeBannerActionText: '#10303A',
   homeEdge:          '#DFEAEE', // around a brand, the loading cards and a white button
   homeLoading:       '#DEEAEE', // the loading shapes
   homeLoadingIcon:   '#B3CDD5',

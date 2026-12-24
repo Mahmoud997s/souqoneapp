@@ -1,36 +1,58 @@
-import React, { useCallback, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { CardSystem } from '../../../../constants/cardSystem'
+import React, { useCallback, useContext, useMemo, useRef } from 'react'
+import { I18nManager, StyleSheet, useWindowDimensions, View } from 'react-native'
+import Animated, {
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated'
 import { Colors } from '../../../../constants/colors'
 import { HOME_BANNERS, type HomeBanner } from '../../../../constants/homeBanners'
-import { gradientPoints } from '../../../../utils/gradientPoints'
 import { HOME } from '../../homeTokens'
-import { swipedFromStart } from '../../utils/horizontalScroll'
+import { useBannerTurns } from '../../hooks/useBannerTurns'
+import { bannerLayout } from '../../utils/bannerLayout'
+import { offsetOfSwipe, swipedFromStart } from '../../utils/horizontalScroll'
+import { Banner } from './Banner'
+import { BannersTurnContext } from './HomeMotion'
 
-const FILL = [Colors.homeBannerStart, Colors.homeBannerMid, Colors.homeBannerEnd] as const
+/** The people stand this much higher than their cards. */
+const HEADROOM = HOME.banner.person.height - HOME.banner.height
 
 interface BannerCarouselProps {
   onOpen: (banner: HomeBanner) => void
 }
 
-/** The app's own banners in one row that swipes, with a dot for each under it. */
+/**
+ * The app's own banners in one row that swipes and turns by itself, with a dot for each under it.
+ * A turn is a scroll of the phone's own, and moves the dots alone: nothing is drawn again.
+ */
 export const BannerCarousel = React.memo(function BannerCarousel({ onOpen }: BannerCarouselProps) {
   const { width: screenWidth } = useWindowDimensions()
   const width = Math.round(screenWidth * HOME.banner.widthShare)
+  const layout = useMemo(() => bannerLayout(width), [width])
   const step = width + HOME.banner.gap
-  const [shown, setShown] = useState(0)
+  const rowWidth = HOME_BANNERS.length * step - HOME.banner.gap + 2 * HOME.side
+  const hidden = rowWidth - screenWidth
+  const { isRTL } = I18nManager
 
-  const onScroll = useCallback(
-    ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
-      setShown(Math.max(0, Math.round(swipedFromStart(nativeEvent) / step)))
-    },
-    [step],
-  )
+  const row = useRef<Animated.ScrollView>(null)
+  const swiped = useSharedValue(0)
+  const shown = useDerivedValue(() => Math.max(0, Math.round(swiped.value / step)))
+  const onScroll = useAnimatedScrollHandler((event) => {
+    swiped.value = swipedFromStart(event, isRTL)
+  })
+
+  const turn = useCallback(() => {
+    const next = (shown.value + 1) % HOME_BANNERS.length
+    row.current?.scrollTo({ x: offsetOfSwipe(next * step, hidden, isRTL), animated: true })
+  }, [shown, step, hidden, isRTL])
+  const underFinger = useBannerTurns(useContext(BannersTurnContext), turn)
 
   return (
     <View style={s.block} testID="home-banners">
-      <ScrollView
+      <Animated.ScrollView
+        ref={row}
         testID="home-banners-row"
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -38,117 +60,48 @@ export const BannerCarousel = React.memo(function BannerCarousel({ onOpen }: Ban
         decelerationRate="fast"
         onScroll={onScroll}
         scrollEventThrottle={32}
+        style={s.scroll}
         contentContainerStyle={s.row}
+        {...underFinger}
       >
         {HOME_BANNERS.map((banner) => (
-          <Banner key={banner.id} banner={banner} width={width} onOpen={onOpen} />
+          <Banner key={banner.id} banner={banner} layout={layout} onOpen={onOpen} />
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
       <View style={s.dots}>
         {HOME_BANNERS.map(({ id }, index) => (
-          <View key={id} testID={`home-banner-dot-${id}`} style={[s.dot, index === shown && s.dotShown]} />
+          <Dot key={id} id={id} index={index} shown={shown} />
         ))}
       </View>
     </View>
   )
 })
 
-interface BannerProps extends BannerCarouselProps {
-  banner: HomeBanner
-  width: number
+interface DotProps {
+  id: HomeBanner['id']
+  index: number
+  shown: SharedValue<number>
 }
 
-const Banner = React.memo(function Banner({ banner, width, onOpen }: BannerProps) {
-  const { start, end } = gradientPoints(250, width, HOME.banner.height)
-  return (
-    <Pressable
-      testID={`home-banner-${banner.id}`}
-      onPress={() => onOpen(banner)}
-      accessibilityRole="button"
-      accessibilityLabel={`${banner.title}، ${banner.text}`}
-    >
-      <LinearGradient colors={FILL} start={start} end={end} style={[s.card, { width }]}>
-        <View style={s.circle} />
-        <View style={s.words}>
-          <Text style={s.title} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-            {banner.title}
-          </Text>
-          <Text style={s.text} numberOfLines={2} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-            {banner.text}
-          </Text>
-        </View>
-        <View style={s.action}>
-          <Text style={s.actionText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-            {banner.action}
-          </Text>
-        </View>
-      </LinearGradient>
-    </Pressable>
+function Dot({ id, index, shown }: DotProps) {
+  const style = useAnimatedStyle(() =>
+    index === shown.value
+      ? { width: HOME.banner.dotShown, backgroundColor: Colors.primaryStrong }
+      : { width: HOME.banner.dot, backgroundColor: Colors.homeDot },
   )
-})
+  return <Animated.View testID={`home-banner-dot-${id}`} style={[s.dot, style]} />
+}
 
 const s = StyleSheet.create({
   block: { marginBottom: HOME.banner.after },
-  row: { flexDirection: 'row', gap: HOME.banner.gap, paddingHorizontal: HOME.side },
-  card: {
-    height: HOME.banner.height,
-    borderRadius: HOME.banner.radius,
-    overflow: 'hidden',
+  // The row cuts what is outside it, so it takes the room of the heads and of the shadow from the space around it.
+  scroll: { marginTop: -HEADROOM, marginBottom: -HOME.banner.shadowRoom },
+  row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingStart: 20,
-    paddingEnd: 16,
-  },
-  circle: {
-    position: 'absolute',
-    end: -52,
-    top: -74,
-    width: 210,
-    height: 210,
-    borderRadius: 105,
-    borderWidth: 28,
-    borderColor: Colors.homeSky20,
-  },
-  words: { flex: 1, minWidth: 0 },
-  title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: HOME.banner.title,
-    lineHeight: HOME.banner.titleLine,
-    color: Colors.white,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  text: {
-    marginTop: 4,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: HOME.banner.text,
-    lineHeight: HOME.banner.textLine,
-    color: Colors.whiteAlpha90,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  action: {
-    height: HOME.banner.action,
-    paddingHorizontal: 20,
-    borderRadius: HOME.banner.action / 2,
-    justifyContent: 'center',
-    backgroundColor: Colors.white,
-  },
-  actionText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13,
-    lineHeight: 20,
-    color: Colors.homeBannerAction,
-    writingDirection: 'rtl',
+    gap: HOME.banner.gap,
+    paddingHorizontal: HOME.side,
+    paddingBottom: HOME.banner.shadowRoom,
   },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: HOME.banner.dot, marginTop: HOME.banner.dotsTop },
-  dot: {
-    width: HOME.banner.dot,
-    height: HOME.banner.dot,
-    borderRadius: HOME.banner.dot / 2,
-    backgroundColor: Colors.homeDot,
-  },
-  dotShown: { width: HOME.banner.dotShown, backgroundColor: Colors.primaryStrong },
+  dot: { height: HOME.banner.dot, borderRadius: HOME.banner.dot / 2 },
 })
