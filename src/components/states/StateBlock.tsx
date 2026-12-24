@@ -1,8 +1,8 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { CardSystem } from '../../../../constants/cardSystem'
-import { Colors } from '../../../../constants/colors'
-import { HOME } from '../../homeTokens'
+import { CardSystem } from '../../constants/cardSystem'
+import { Colors } from '../../constants/colors'
+import { STATE } from './stateTokens'
 import { FloatingArt, type StateIcon } from './FloatingArt'
 import type { StateArtKind } from './StateArt'
 
@@ -35,17 +35,17 @@ export function StateBlock({ testID, art, icon, title, text, children, isAlert =
 }
 
 const s = StyleSheet.create({
-  block: { width: HOME.state.width, alignSelf: 'center', alignItems: 'center' },
+  block: { width: STATE.width, alignSelf: 'center', alignItems: 'center' },
   title: {
     marginTop: 24,
-    ...HOME.state.title,
+    ...STATE.title,
     color: Colors.cardTitle,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   text: {
     marginTop: 4,
-    ...HOME.state.text,
+    ...STATE.text,
     color: Colors.cardSecondary,
     textAlign: 'center',
     writingDirection: 'rtl',

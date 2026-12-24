@@ -105,9 +105,8 @@ describe('D-385: DetailLocationMap unification & detail-page fixes', () => {
       expect(view.queryByTestId('detail-location-map')).toBeNull()
     })
 
-    it('wires DetailLocationMap into all 5 main detail screens, removes BusLocationMapSection, and leaves Operators untouched', () => {
+    it('wires DetailLocationMap into the 4 main detail screens, removes BusLocationMapSection, and leaves Operators untouched', () => {
       const mainScreens = [
-        'src/screens/cars/CarDetailScreen.tsx',
         'src/screens/buses/BusDetailScreen.tsx',
         'src/screens/equipment/EquipmentDetailScreen.tsx',
         'src/screens/parts/PartDetailScreen.tsx',

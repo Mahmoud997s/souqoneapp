@@ -1,4 +1,4 @@
-/** The lint step checks the home's and the cards' own files. Here, made-up files prove that the rules still bite. */
+/** The lint step checks the files of the home, the detail page, the cards and the states. Here, made-up files prove that the rules still bite. */
 import path from 'node:path'
 import { Linter } from 'eslint'
 import eslintConfig from '../../../eslint.config.js'
@@ -9,11 +9,13 @@ const problems = (file: string, code: string) => linter.verify(code, eslintConfi
 const linesOfCode = (count: number) => Array.from({ length: count }, (_, i) => `export const n${i} = ${i}`).join('\n')
 const functionOf = (lines: number) => `export function f() {\n${'  f()\n'.repeat(lines - 2)}}`
 
-describe('the size of the files of the home and the cards', () => {
+describe('the size of the files of the home, the detail page and the cards', () => {
   it.each([
     ['src/features/home/components/HomeScreen.tsx', 250],
     ['src/components/cards/ListingCard.tsx', 250],
     ['src/features/home/hooks/useHomeFeed.ts', 200],
+    ['src/features/listing-detail/components/DetailPage.tsx', 250],
+    ['src/components/states/StateBlock.tsx', 250],
   ])('%s has at most %s lines', (file, max) => {
     expect(problems(file, linesOfCode(max))).toEqual([])
     expect(problems(file, linesOfCode(max + 1))).toEqual(['max-lines'])

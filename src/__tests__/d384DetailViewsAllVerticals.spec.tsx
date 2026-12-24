@@ -194,9 +194,8 @@ describe('D-384: Public view count on all 6 detail pages via shared DetailViewCo
     expect(screen.getByText('0 مشاهدة')).toBeTruthy()
   })
 
-  it('all 5 non-service detail screens wire vm.viewCount into their public header', () => {
+  it('all non-service detail screens wire vm.viewCount into their public header', () => {
     const screenFiles = [
-      'src/screens/cars/CarDetailScreen.tsx',
       'src/screens/buses/BusDetailScreen.tsx',
       'src/screens/parts/PartDetailScreen.tsx',
       'src/screens/equipment/EquipmentDetailScreen.tsx',

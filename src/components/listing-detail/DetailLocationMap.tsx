@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import MapView, { Marker } from '../ui/Map'
 import { Colors } from '../../constants/colors'
@@ -9,7 +9,7 @@ import { Shadows } from '../../constants/shadows'
 import { RTLText } from '../../constants/rtl'
 import { Typography } from '../../constants/typography'
 import { scheduleIdleTask } from '../../utils/scheduleIdleTask'
-import { toastService } from '../../store/toastStore'
+import { openDirections } from '../../utils/openDirections'
 
 export interface DetailLocationMapProps {
   latitude?: number
@@ -21,7 +21,7 @@ export interface DetailLocationMapProps {
 
 /**
  * DetailLocationMap
- * Unified detail-page location map card matching Cars (`CarDetailScreen`) 1-to-1:
+ * Unified detail-page location map card:
  * - Renders ONLY when valid finite non-zero coordinates exist.
  * - Deferred MapView + Marker (delta 0.05) with touch-shield overlay.
  * - Directions CTA opening Google Maps (`https://www.google.com/maps/dir/?api=1&destination=lat,lng`).
@@ -95,13 +95,7 @@ export function DetailLocationMap({
         testID={`${testID}-directions-btn`}
         accessibilityRole="button"
         accessibilityLabel="الحصول على الاتجاهات"
-        onPress={() => {
-          Linking.openURL(
-            `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
-          ).catch(() => {
-            toastService.show({ kind: 'error', title: 'تعذر فتح تطبيق الخرائط' })
-          })
-        }}
+        onPress={() => openDirections(latitude as number, longitude as number)}
       >
         <Ionicons name="navigate-circle-outline" size={24} color={Colors.primary} />
         <Text style={s.directionsTxt}>الحصول على الاتجاهات</Text>

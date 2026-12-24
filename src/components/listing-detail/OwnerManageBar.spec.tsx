@@ -253,7 +253,6 @@ describe('OwnerManageBar', () => {
     expect(DetailLayoutTokens.noBarContentPadding).toBe(40)
 
     const screens = [
-      '../../screens/cars/CarDetailScreen.tsx',
       '../../screens/buses/BusDetailScreen.tsx',
       '../../screens/equipment/EquipmentDetailScreen.tsx',
       '../../screens/parts/PartDetailScreen.tsx',

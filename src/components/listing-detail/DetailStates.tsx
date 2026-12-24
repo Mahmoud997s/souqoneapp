@@ -5,6 +5,7 @@ import { router } from 'expo-router'
 import { QueryClientContext } from '@tanstack/react-query'
 import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 import { Colors } from '../../constants/colors'
+import { DETAIL_STATE_TEXTS } from '../../constants/listing-detail/stateTexts'
 import { Spacing } from '../../constants/spacing'
 import { EmptyState } from '../ui/EmptyState'
 import { DetailSkeleton } from './DetailSkeleton'
@@ -104,8 +105,8 @@ export function DetailStates({
           icon="cloud-offline-outline"
           iconType="ionicons"
           iconColor={Colors.warning}
-          title={title ?? 'لا يوجد اتصال بالإنترنت'}
-          subtitle={subtitle ?? 'يرجى التأكد من اتصال هاتفك بالإنترنت ثم إعادة المحاولة.'}
+          title={title ?? DETAIL_STATE_TEXTS.offline.title}
+          subtitle={subtitle ?? DETAIL_STATE_TEXTS.offline.text}
           actionLabel={onRetry ? (actionLabel ?? 'إعادة المحاولة') : undefined}
           onAction={onRetry}
           secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}
@@ -122,8 +123,8 @@ export function DetailStates({
           icon="time-outline"
           iconType="ionicons"
           iconColor={Colors.warning}
-          title={title ?? 'انتهت مهلة الاتصال'}
-          subtitle={subtitle ?? 'استغرق الخادم وقتاً أطول من المعتاد للاستجابة. يرجى إعادة المحاولة.'}
+          title={title ?? DETAIL_STATE_TEXTS.timeout.title}
+          subtitle={subtitle ?? DETAIL_STATE_TEXTS.timeout.text}
           actionLabel={onRetry ? (actionLabel ?? 'إعادة المحاولة') : undefined}
           onAction={onRetry}
           secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}
@@ -140,8 +141,8 @@ export function DetailStates({
           icon="server-outline"
           iconType="ionicons"
           iconColor={Colors.error}
-          title={title ?? 'خطأ في الخادم'}
-          subtitle={subtitle ?? 'حدث خطأ غير متوقع في استجابة الخادم. نعمل على حل المشكلة، يرجى المحاولة مرة أخرى.'}
+          title={title ?? DETAIL_STATE_TEXTS.serverError.title}
+          subtitle={subtitle ?? DETAIL_STATE_TEXTS.serverError.text}
           actionLabel={onRetry ? (actionLabel ?? 'إعادة المحاولة') : undefined}
           onAction={onRetry}
           secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}
@@ -157,8 +158,8 @@ export function DetailStates({
         icon="alert-circle-outline"
         iconType="ionicons"
         iconColor={Colors.error}
-        title={title ?? 'تعذر تحميل الإعلان'}
-        subtitle={subtitle ?? 'حدث خطأ غير متوقع أثناء جلب بيانات الإعلان. يرجى المحاولة مرة أخرى.'}
+        title={title ?? DETAIL_STATE_TEXTS.error.title}
+        subtitle={subtitle ?? DETAIL_STATE_TEXTS.error.text}
         actionLabel={onRetry ? (actionLabel ?? 'إعادة المحاولة') : undefined}
         onAction={onRetry}
         secondaryActionLabel={secondaryActionLabel ?? 'الرجوع'}

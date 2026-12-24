@@ -48,7 +48,7 @@ const NO_OWN_FONT = [
   },
 ]
 
-const SHORT_FOLDERS = ['src/features/home', 'src/components/cards']
+const SHORT_FOLDERS = ['src/features/home', 'src/features/listing-detail', 'src/components/cards', 'src/components/states']
 
 /**
  * Holds the files a pattern names, tests aside, to a number of lines.

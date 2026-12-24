@@ -1,6 +1,6 @@
 import React from 'react'
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg'
-import { Colors } from '../../../../constants/colors'
+import { Colors } from '../../constants/colors'
 
 export type StateArtKind = 'server' | 'offline' | 'busy' | 'empty' | 'end' | 'guest'
 

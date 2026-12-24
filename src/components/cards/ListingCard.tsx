@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useCallback } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useAuthStore } from '../../store/authStore'
+import { rememberCardPreview } from '../../store/cardPreviewStore'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
 import { formatDate } from '../../utils/format'
@@ -98,6 +99,11 @@ export const ListingCard = React.memo(function ListingCard({
   const isMarkedAsPick = isQuickPick && model.mark !== WANTED_MARK
   const layout = LAYOUTS[size]
   const press = usePressShrink(PRESSED_SCALE[size])
+  // The ad's page shows these at once, while it reads the rest.
+  const open = useCallback(() => {
+    rememberCardPreview({ id: item.id, title: model.title, priceLabel: model.priceLabel, imageUrl: images[0] })
+    onPress()
+  }, [item.id, model.title, model.priceLabel, images, onPress])
 
   return (
     <CardFrame size={size} isQuickPick={isQuickPick} pressStyle={press.style}>
@@ -111,7 +117,7 @@ export const ListingCard = React.memo(function ListingCard({
           place,
           status: owner ? owner.state.status.label : endedLabel,
         })}
-        onPress={onPress}
+        onPress={open}
         {...press.handlers}
         style={StyleSheet.absoluteFill}
       />

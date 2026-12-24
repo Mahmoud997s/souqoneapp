@@ -9,9 +9,9 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated'
-import { Colors } from '../../../../constants/colors'
-import { useAppReducedMotion } from '../../../../utils/listing-detail/useAppReducedMotion'
-import { HOME } from '../../homeTokens'
+import { Colors } from '../../constants/colors'
+import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { STATE } from './stateTokens'
 import { ART_BOX, StateArt, type StateArtKind } from './StateArt'
 
 const RISE = -5
@@ -39,7 +39,7 @@ export function FloatingArt({ kind, icon }: FloatingArtProps) {
   }, [isStill, rise])
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: rise.value }] }))
   return (
-    <View style={s.art} testID={`home-art-${kind}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={s.art} testID={`state-art-${kind}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={s.oval} />
       <Animated.View style={style}>
         <StateArt kind={kind} width={WIDTH} />
@@ -53,7 +53,7 @@ export function FloatingArt({ kind, icon }: FloatingArtProps) {
   )
 }
 
-const WIDTH = HOME.state.art
+const WIDTH = STATE.art
 const SCALE = WIDTH / ART_BOX.width
 const HEIGHT = ART_BOX.height * SCALE
 const ICON = 32 * SCALE

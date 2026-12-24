@@ -1,0 +1,25 @@
+import { Typography } from '../../../../constants/typography'
+import { Colors } from '../../../../constants/colors'
+
+/** The sizes of the page, from the approved drawing. */
+export const DETAIL = {
+  heroHeight: 300,
+  /** The folded header appears this far before the photo leaves the screen. */
+  compactHeaderLead: 85,
+  pageSide: 14,
+  cardGap: 12,
+  cardRadius: 16,
+  cardPadding: 16,
+  inner: 12,
+} as const
+
+const rtl = { textAlign: 'left', writingDirection: 'rtl' } as const
+
+/** The words of the page's cards. */
+export const detailText = {
+  title: { ...Typography.lead.heavy, color: Colors.cardTitle, ...rtl },
+  body: { ...Typography.label.regular, color: Colors.cardBody, ...rtl },
+  strong: { ...Typography.label.bold, color: Colors.cardTitle, ...rtl },
+  muted: { ...Typography.small.regular, color: Colors.cardSecondary, ...rtl },
+  link: { ...Typography.label.bold, color: Colors.primaryStrong, ...rtl },
+} as const

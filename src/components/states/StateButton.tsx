@@ -1,11 +1,11 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { CardSystem } from '../../../../constants/cardSystem'
-import { Colors } from '../../../../constants/colors'
-import { createShadow } from '../../../../constants/shadows'
-import { Typography } from '../../../../constants/typography'
-import { HOME } from '../../homeTokens'
+import { CardSystem } from '../../constants/cardSystem'
+import { Colors } from '../../constants/colors'
+import { createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
+import { STATE } from './stateTokens'
 
 interface StateButtonProps {
   label: string
@@ -39,7 +39,7 @@ const s = StyleSheet.create({
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 0,
-    minHeight: HOME.state.button,
+    minHeight: STATE.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

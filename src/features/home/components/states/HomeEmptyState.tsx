@@ -2,8 +2,8 @@ import React from 'react'
 import { HOME_CATEGORIES } from '../../../../constants/homeCategories'
 import type { HomeFeedSection } from '../../api/homeFeedTypes'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
-import { StateBlock } from './StateBlock'
-import { StateButton } from './StateButton'
+import { StateBlock } from '../../../../components/states/StateBlock'
+import { StateButton } from '../../../../components/states/StateButton'
 
 /** No ads at all, or none in the chosen section. */
 export function HomeEmptyState({ section, onAddListing }: { section: HomeFeedSection; onAddListing: () => void }) {

@@ -1,0 +1,61 @@
+import { useCallback, useState } from 'react'
+import { useRouter } from 'expo-router'
+import { useFavoriteToggle } from '../../../hooks/listing-detail/useFavoriteToggle'
+import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
+import { useShareListing } from '../../../hooks/listing-detail/useShareListing'
+import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../../types/ownerActions.types'
+import { confirmAndRunOwnerAction } from '../../../utils/listing-status/confirmAndRunOwnerAction'
+import type { DetailPageModel } from '../model/detailPage.types'
+
+/** What a section lets the owner of its ad do. */
+export interface OwnerControls {
+  actions: readonly OwnerAction[]
+  busyAction: OwnerBusyAction
+  run: (id: OwnerActionId) => Promise<void>
+  /** Opens the edit flow, on the photos step when asked. */
+  edit: (step?: 'images') => void
+}
+
+interface DetailActionsInput {
+  page: DetailPageModel
+  owner: OwnerControls
+  refetch: () => Promise<unknown>
+}
+
+/** Everything the page's buttons do. */
+export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
+  const router = useRouter()
+  const favorite = useFavoriteToggle(page.entityType, page.id, false, { redirectPath: page.route })
+  const { share } = useShareListing(page, { shareTitle: page.title, entityType: page.entityType })
+  const contact = useListingContact(page.entityType, page.id, page.route, page.title, { toastErrors: true })
+
+  const goBack = useCallback(() => {
+    if (router.canGoBack()) router.back()
+    else router.push('/')
+  }, [router])
+
+  const runOwnerAction = (actionId: OwnerActionId) => {
+    if (actionId === 'edit') {
+      owner.edit()
+      return
+    }
+    const action = owner.actions.find((item) => item.id === actionId)
+    if (!action) return
+    confirmAndRunOwnerAction({
+      action,
+      run: () => owner.run(actionId),
+      onDeleted: goBack,
+      onStatusChanged: refetch,
+      onAddImages: () => owner.edit('images'),
+    })
+  }
+
+  return { favorite, share, contact, goBack, runOwnerAction }
+}
+
+/** The photo viewer over the page. */
+export function usePhotoViewer() {
+  const [openAt, setOpenAt] = useState<number | null>(null)
+  const close = useCallback(() => setOpenAt(null), [])
+  return { openAt, open: setOpenAt, close }
+}

@@ -3,10 +3,9 @@ import { StyleSheet } from 'react-native'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
 import {
   ImageGallery,
-  GALLERY_CATEGORY_ICONS,
   COMPACT_EMPTY_GALLERY_HEIGHT,
-  type GalleryCategory,
 } from '../ImageGallery'
+import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from '../../../constants/listing-detail/galleryCategory'
 import type { GalleryImage } from '../../../types/carDetailViewModel.types'
 
 jest.mock('expo-image', () => {
@@ -203,7 +202,7 @@ describe('ImageGallery', () => {
       expect(screen.getByText('1 / 2')).toBeTruthy()
     })
 
-    it('verifies compactEmptyState call sites: Parts and Services pass it, Cars/Buses/Equipment do not (Req d)', () => {
+    it('verifies compactEmptyState call sites: Parts and Services pass it, Buses/Equipment do not (Req d)', () => {
       const fs = require('fs')
       const path = require('path')
 
@@ -212,13 +211,11 @@ describe('ImageGallery', () => {
 
       const parts = readScreen('src/screens/parts/PartDetailScreen.tsx')
       const services = readScreen('src/screens/services/ServiceDetailScreen.tsx')
-      const cars = readScreen('src/screens/cars/CarDetailScreen.tsx')
       const buses = readScreen('src/screens/buses/BusDetailScreen.tsx')
       const equip = readScreen('src/screens/equipment/EquipmentDetailScreen.tsx')
 
       expect(parts).toMatch(/<ImageGallery[\s\S]*?compactEmptyState={?true}?/)
       expect(services).toMatch(/<ImageGallery[\s\S]*?compactEmptyState={?true}?/)
-      expect(cars).not.toMatch(/compactEmptyState/)
       expect(buses).not.toMatch(/compactEmptyState/)
       expect(equip).not.toMatch(/compactEmptyState/)
     })

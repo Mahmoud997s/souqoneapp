@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { Colors } from '../../constants/colors'
@@ -17,6 +17,9 @@ export interface ReportListingRowProps {
   targetModel: ReportableListingModel
   redirectPath: string
   isOwner: boolean
+  /** Places the row inside another card. */
+  style?: StyleProp<ViewStyle>
+  label?: string
 }
 
 export function ReportListingRow({
@@ -24,6 +27,8 @@ export function ReportListingRow({
   targetModel,
   redirectPath,
   isOwner,
+  style,
+  label = 'الإبلاغ عن هذا الإعلان',
 }: ReportListingRowProps) {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   const router = useRouter()
@@ -42,7 +47,7 @@ export function ReportListingRow({
   }
 
   return (
-    <View style={s.container}>
+    <View style={[s.container, style]}>
       <TouchableOpacity
         style={s.button}
         onPress={handlePress}
@@ -52,7 +57,7 @@ export function ReportListingRow({
         testID="listing-report-btn"
       >
         <Ionicons name="flag-outline" size={18} color={Colors.error} />
-        <Text style={s.buttonText}>الإبلاغ عن هذا الإعلان</Text>
+        <Text style={s.buttonText}>{label}</Text>
       </TouchableOpacity>
 
       <ReportSheet

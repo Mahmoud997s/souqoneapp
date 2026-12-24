@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { cancelAnimation, Easing, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
-import { LightSweep, type Light } from '../../../../components/ui/motion/LightSweep'
-import { Colors } from '../../../../constants/colors'
-import { useAppReducedMotion } from '../../../../utils/listing-detail/useAppReducedMotion'
+import { LightSweep, type Light } from '../ui/motion/LightSweep'
+import { Colors } from '../../constants/colors'
+import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 
 const SWEEP = { duration: 1500, easing: Easing.inOut(Easing.ease) }
 const LIGHT: Light = {
@@ -31,7 +31,7 @@ function MovingLight() {
     progress.value = withRepeat(withTiming(1, SWEEP), -1)
     return () => cancelAnimation(progress)
   }, [progress])
-  return <LightSweep testID="home-shine" light={LIGHT} progress={progress} towards="left" width={width} />
+  return <LightSweep testID="state-shine" light={LIGHT} progress={progress} towards="left" width={width} />
 }
 
 const s = StyleSheet.create({ box: { overflow: 'hidden' } })
