@@ -12,7 +12,7 @@ export const HOME = {
     nameWidth: 89,
     nameHeight: 25,
     /** Between the name and the place beside it. */
-    nameGap: 12,
+    nameGap: 10,
     placeText: Typography.label.bold,
     /** The place stands this much lower than the middle of the row, on the line of the name's letters. */
     placeDrop: 3,
