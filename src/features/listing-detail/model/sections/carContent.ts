@@ -45,7 +45,9 @@ function factsOf(vm: CarDetailViewModel): Fact[] {
   })
 }
 
+/** A car for rent: its rates and terms. A rate left on a car that is now sold outright is not said. */
 function rentalOf(vm: CarDetailViewModel, raw: CarDetailApi): Rental | null {
+  if (vm.dealType !== 'RENTAL') return null
   const { dailyRate, monthlyRate } = vm.price
   const rates = presentRows([
     ['يومي', dailyRate?.formatted],

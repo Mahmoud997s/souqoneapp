@@ -250,6 +250,23 @@ describe('carListingToFormData', () => {
       expect(formData.deliveryAvailable).toBe(true)
       expect(formData.insuranceIncluded).toBe(true)
     })
+
+    it('keeps the place and the chosen make, model and trim', () => {
+      expect(carListingToFormData(mockRentalListing)).toMatchObject({
+        governorateId: 1,
+        wilayaId: 101,
+        latitude: 23.588,
+        longitude: 58.3829,
+        governorateName: 'مسقط',
+        wilayaName: 'السيب',
+        brandId: 'brand-toyota',
+        carModelId: 'model-lc',
+        carTrimId: 'trim-vxr',
+        make: 'تويوتا',
+        model: 'لاندكروزر',
+        trim: 'VXR',
+      })
+    })
   })
 
   describe('2. Listing Type Conditionals (RENTAL vs SALE vs WANTED)', () => {

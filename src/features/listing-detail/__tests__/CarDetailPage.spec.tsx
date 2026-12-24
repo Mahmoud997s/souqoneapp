@@ -9,6 +9,7 @@ import { listingsApi } from '../../../api/listings'
 import { reviewsApi } from '../../../api/reviews'
 import { brandHeaderHeight } from '../../../components/navigation/BrandHeader'
 import { useAuthStore } from '../../../store/authStore'
+import { useCarWizardStore } from '../../../store/carWizardStore'
 import { rememberCardPreview } from '../../../store/cardPreviewStore'
 import { useToastStore } from '../../../store/toastStore'
 import { CarDetailPage } from '../pages/CarDetailPage'
@@ -250,5 +251,18 @@ describe('the page of a car: its owner', () => {
     }
     expect(screen.getByTestId('btn-owner-edit')).toBeTruthy()
     expect(screen.getByTestId('btn-owner-delete')).toBeTruthy()
+  })
+
+  it('fills the wizard from the row and opens it when the owner presses edit', async () => {
+    signIn(SELLER_ID)
+    await open()
+    await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
+    expect(useCarWizardStore.getState().formData).toMatchObject({
+      editMode: true,
+      editListingId: 'car-1',
+      title: 'تويوتا لاندكروزر 2024',
+      dailyPrice: '45',
+    })
+    expect(mockPush).toHaveBeenCalledWith('/cars/new')
   })
 })

@@ -12,8 +12,8 @@ import { usePartWizardStore } from '../../../store/partWizardStore'
 import { useToastStore } from '../../../store/toastStore'
 import { PartDetailPage } from '../pages/PartDetailPage'
 import { ServiceDetailPage } from '../pages/ServiceDetailPage'
-import type { Part } from '../../../types/listing.types'
 import type { ServiceDetailResponse } from '../../../types/serviceDetailResponse.types'
+import { PART, SERVICE, WORKSHOP } from './sectionFixtures'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({
@@ -30,58 +30,8 @@ jest.mock('../../../api/cars', () => ({ carsApi: { getBrands: jest.fn() } }))
 const answer = (data: unknown) => Promise.resolve({ data }) as never
 const gone = () =>
   Promise.reject(Object.assign(new Error('gone'), { isAxiosError: true, response: { status: 404, data: {} } })) as never
-const SELLER = { id: 'seller-1', username: 'workshop', displayName: 'ورشة الميزان', createdAt: '2022-01-01T00:00:00.000Z' }
 
-const PART = {
-  id: 'part-1',
-  title: 'طقم فرامل أمامي للاندكروزر',
-  description: 'طقم كامل جديد في الكرتون.',
-  partCategory: 'BRAKES',
-  condition: 'NEW',
-  partNumber: '43512-60180',
-  isOriginal: true,
-  compatibleVehicleTypes: ['CAR'],
-  compatibleMakes: ['toyota', 'lexus'],
-  compatibleModels: ['Land Cruiser', 'Prado', 'Hilux', 'Fortuner', 'LX570', 'GX460', 'FJ'],
-  yearFrom: 2016,
-  yearTo: 2021,
-  dealType: 'SALE',
-  price: 68,
-  currency: 'OMR',
-  status: 'ACTIVE',
-  sellerId: SELLER.id,
-  seller: SELLER,
-  images: [],
-  createdAt: new Date().toISOString(),
-  version: 1,
-  viewCount: 74,
-} as unknown as Part
 
-const SERVICE: ServiceDetailResponse = {
-  id: 'srv-1',
-  title: 'صيانة ميكانيكا وفحص كمبيوتر',
-  description: 'ورشة متخصصة في السيارات اليابانية.',
-  serviceType: 'MAINTENANCE',
-  providerType: 'WORKSHOP',
-  providerName: 'كراج الميزان',
-  specializations: ['فحص كمبيوتر', 'تكييف'],
-  priceFrom: 8,
-  priceTo: 35,
-  currency: 'OMR',
-  isHomeService: true,
-  workingDays: ['SAT', 'SUN', 'MON'],
-  workingHoursOpen: '08:00',
-  workingHoursClose: '20:00',
-  address: 'شارع ٨، المعبيلة',
-  website: 'almizan-garage.om',
-  governorateRef: { id: 1, nameAr: 'مسقط', nameEn: 'Muscat', isActive: true },
-  status: 'ACTIVE',
-  userId: SELLER.id,
-  user: SELLER,
-  images: [],
-  createdAt: new Date().toISOString(),
-  viewCount: 612,
-} as ServiceDetailResponse
 
 function signIn(id: string | null, phone: string | null = '+96890000000') {
   useAuthStore.setState({ user: id ? ({ id, phone } as never) : null, isLoggedIn: id !== null })
@@ -147,7 +97,7 @@ describe('the page of a spare part', () => {
   })
 
   it('opens the part wizard filled with the ad when its owner edits it', async () => {
-    signIn(SELLER.id)
+    signIn(WORKSHOP.id)
     await openPart()
     await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
     expect(mockPush).toHaveBeenCalledWith('/parts/new')
@@ -186,7 +136,7 @@ describe('the page of a service', () => {
   })
 
   it('counts its views once, for its owner too', async () => {
-    signIn(SELLER.id)
+    signIn(WORKSHOP.id)
     await openService()
     expect(await screen.findAllByText('612 مشاهدة')).toHaveLength(1)
     expect(screen.getAllByText(/مشاهدة/)).toHaveLength(1)
@@ -219,7 +169,7 @@ describe('the page of a service', () => {
   })
 
   it('asks an owner with no phone on the profile or the ad for one before editing', async () => {
-    signIn(SELLER.id, null)
+    signIn(WORKSHOP.id, null)
     await openService()
     await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
     expect(useToastStore.getState().activeDecision?.title).toBe('إضافة رقم الهاتف مطلوبة')
@@ -227,7 +177,7 @@ describe('the page of a service', () => {
   })
 
   it('lets an owner edit when the ad carries its own phone', async () => {
-    signIn(SELLER.id, null)
+    signIn(WORKSHOP.id, null)
     await openService({ contactPhone: '91234567' })
     await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
     expect(useToastStore.getState().activeDecision).toBeNull()
