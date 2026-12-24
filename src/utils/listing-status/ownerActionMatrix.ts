@@ -149,6 +149,34 @@ export function buildCarOwnerActions(
   return actions
 }
 
+/** What a bus or a piece of equipment for rent asks before it is marked rented. */
+function markRentedAction(thing: string): OwnerAction {
+  return {
+    id: 'markRented',
+    label: 'تعليم كمؤجر',
+    tone: 'primary',
+    icon: 'checkmark-circle-outline',
+    requiresConfirm: true,
+    confirmTitle: 'تأكيد الإيجار',
+    confirmMessage: `هل أنت متأكد من تعليم ${thing} كمؤجرة؟ يمكنك إعادة تفعيلها لاحقاً.`,
+    confirmLabel: GENERIC_CONFIRM_LABEL,
+  }
+}
+
+/** Offering a rented one for rent again. */
+function relistRentalAction(thing: string): OwnerAction {
+  return {
+    id: 'restore',
+    label: 'إعادة إتاحة للإيجار',
+    tone: 'primary',
+    icon: 'refresh-outline',
+    requiresConfirm: true,
+    confirmTitle: GENERIC_CONFIRM_TITLE,
+    confirmMessage: `هل أنت متأكد من إعادة إتاحة ${thing} للإيجار؟`,
+    confirmLabel: GENERIC_CONFIRM_LABEL,
+  }
+}
+
 export function buildBusOwnerActions(
   status: ListingStatus,
   dealType: DealType
@@ -157,17 +185,7 @@ export function buildBusOwnerActions(
 
   if (status === 'ACTIVE') {
     if (dealType === 'RENTAL') {
-      actions.push({
-        id: 'markRented',
-        label: 'تعليم كمؤجر',
-        tone: 'primary',
-        icon: 'checkmark-circle-outline',
-        requiresConfirm: true,
-        confirmTitle: 'تأكيد الإيجار',
-        confirmMessage:
-          'هل أنت متأكد من تعليم هذه الحافلة كمؤجرة؟ يمكنك إعادة تفعيلها لاحقاً.',
-        confirmLabel: GENERIC_CONFIRM_LABEL,
-      })
+      actions.push(markRentedAction('هذه الحافلة'))
       actions.push({ ...PAUSE_ACTION })
     } else {
       actions.push({ ...MARK_SOLD_ACTION })
@@ -176,16 +194,7 @@ export function buildBusOwnerActions(
   } else if (status === 'ARCHIVED') {
     actions.push({ ...RESTORE_ARCHIVED_ACTION })
   } else if (status === 'RENTED' && dealType === 'RENTAL') {
-    actions.push({
-      id: 'restore',
-      label: 'إعادة إتاحة للإيجار',
-      tone: 'primary',
-      icon: 'refresh-outline',
-      requiresConfirm: true,
-      confirmTitle: GENERIC_CONFIRM_TITLE,
-      confirmMessage: 'هل أنت متأكد من إعادة إتاحة هذه الحافلة للإيجار؟',
-      confirmLabel: GENERIC_CONFIRM_LABEL,
-    })
+    actions.push(relistRentalAction('هذه الحافلة'))
   } else if (status === 'DRAFT') {
     actions.push({ ...SUBMIT_DRAFT_ACTION })
   }
@@ -203,17 +212,7 @@ export function buildEquipmentOwnerActions(
 
   if (status === 'ACTIVE') {
     if (dealType === 'RENTAL') {
-      actions.push({
-        id: 'markRented',
-        label: 'تعليم كمؤجر',
-        tone: 'primary',
-        icon: 'checkmark-circle-outline',
-        requiresConfirm: true,
-        confirmTitle: 'تأكيد الإيجار',
-        confirmMessage:
-          'هل أنت متأكد من تعليم هذه المعدة كمؤجرة؟ يمكنك إعادة تفعيلها لاحقاً.',
-        confirmLabel: GENERIC_CONFIRM_LABEL,
-      })
+      actions.push(markRentedAction('هذه المعدة'))
       actions.push({ ...PAUSE_ACTION })
     } else if (dealType === 'WANTED') {
       actions.push({ ...STOP_SEARCH_ACTION })
@@ -229,16 +228,7 @@ export function buildEquipmentOwnerActions(
   } else if (status === 'ARCHIVED') {
     actions.push({ ...RESTORE_ARCHIVED_ACTION })
   } else if (status === 'RENTED' && dealType === 'RENTAL') {
-    actions.push({
-      id: 'restore',
-      label: 'إعادة إتاحة للإيجار',
-      tone: 'primary',
-      icon: 'refresh-outline',
-      requiresConfirm: true,
-      confirmTitle: GENERIC_CONFIRM_TITLE,
-      confirmMessage: 'هل أنت متأكد من إعادة إتاحة هذه المعدة للإيجار؟',
-      confirmLabel: GENERIC_CONFIRM_LABEL,
-    })
+    actions.push(relistRentalAction('هذه المعدة'))
   } else if (status === 'DRAFT') {
     actions.push({ ...SUBMIT_DRAFT_ACTION })
   }
