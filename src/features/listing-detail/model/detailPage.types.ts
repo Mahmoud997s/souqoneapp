@@ -4,6 +4,7 @@ import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCar
 import type { ContactEntityType } from '../../../types/contact.types'
 import type { GalleryImage, SellerView } from '../../../types/listingDetail.types'
 import type { GalleryCategory } from '../../../constants/listing-detail/galleryCategory'
+import type { OwnerCardStatus } from '../../../utils/listing-status/ownerCardState'
 
 export type IconName = keyof typeof Ionicons.glyphMap
 
@@ -16,9 +17,10 @@ export interface Fact extends LabelValue {
   icon: IconName
 }
 
-export interface Feature {
+export interface Tag {
   label: string
-  icon: IconName
+  /** The kind of deal stands out; the others are quiet. */
+  icon?: IconName
 }
 
 export interface SummaryPrice {
@@ -29,7 +31,7 @@ export interface SummaryPrice {
 }
 
 export interface Summary {
-  tags: readonly string[]
+  tags: readonly Tag[]
   title: string
   price: SummaryPrice
   place: string
@@ -40,7 +42,29 @@ export interface Summary {
 export interface Rental {
   rates: readonly LabelValue[]
   terms: readonly LabelValue[]
+  /** Said beside the card's title: whether an operator comes with it. */
+  badge: string | null
+  /** Which of CANCELLATION_POLICIES, or null when the ad names none. */
+  cancellation: number | null
 }
+
+/** A working contract sold with the ad. Its numbers are for members only. */
+export type ContractCard =
+  | { isLocked: true }
+  | {
+      isLocked: false
+      client: string | null
+      monthlyIncome: string
+      remainingIncome: string | null
+      /** The remaining income as a share of the asked price. */
+      recoveryPercent: number | null
+      annualYieldPercent: number | null
+      paybackMonths: number | null
+      /** Null when neither an end date nor a length was given. */
+      monthsLeft: number | null
+      durationMonths: number | null
+      endsOn: string | null
+    }
 
 export interface Place {
   text: string
@@ -48,10 +72,11 @@ export interface Place {
   point?: { latitude: number; longitude: number }
 }
 
-export type NoticeTone = 'closed' | 'warning'
+export type NoticeTone = 'warning' | 'danger'
 
 export interface Notice {
   tone: NoticeTone
+  title: string
   text: string
 }
 
@@ -59,13 +84,15 @@ export interface Notice {
 export type DetailBlock =
   | { kind: 'notice'; notice: Notice }
   | { kind: 'hidden'; reason: string | null }
-  | { kind: 'ownerStrip' }
+  | { kind: 'ownerStrip'; status: OwnerCardStatus }
   | { kind: 'summary'; summary: Summary }
   | { kind: 'facts'; facts: readonly Fact[] }
   | { kind: 'description'; text: string }
   | { kind: 'specs'; items: readonly LabelValue[] }
   | { kind: 'rental'; rental: Rental }
-  | { kind: 'features'; features: readonly Feature[] }
+  | { kind: 'wanted'; rows: readonly LabelValue[] }
+  | { kind: 'contract'; contract: ContractCard }
+  | { kind: 'features'; features: readonly string[] }
   | { kind: 'location'; place: Place }
   | { kind: 'seller'; seller: SellerView; canReveal: boolean }
   | { kind: 'rating'; sellerId: string; canRate: boolean }
@@ -86,12 +113,17 @@ export interface DetailIdentity {
 
 export interface DetailPageModel extends DetailIdentity {
   title: string
+  priceLabel: string
   images: GalleryImage[]
   category: GalleryCategory
   whatsappEnabled: boolean
-  /** Someone asking to buy or rent, not offering. */
-  isRequest: boolean
+  /** Said in place of the photos by someone asking to buy or rent. Null on an offer. */
+  requestLabel: string | null
+  /** Said over the photos of an ad that is done with. */
+  closedLabel: string | null
   blocks: readonly DetailBlock[]
   bar: DetailBar
   isOwner: boolean
+  /** The admins hid it: the owner can edit, delete or ask support, not move it between states. */
+  isHidden: boolean
 }

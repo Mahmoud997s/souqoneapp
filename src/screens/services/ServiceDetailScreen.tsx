@@ -42,7 +42,7 @@ import {
   DetailStaleBanner,
 } from '../../components/listing-detail'
 import { getDetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
-import { ImageGallery } from '../../components/listing-detail/ImageGallery'
+import { DetailGallery } from '../../features/listing-detail/components/hero/DetailGallery'
 import { ImageViewerModal } from '../../components/listing-detail/ImageViewerModal'
 import { ListingDescription } from '../../components/listing-detail/ListingDescription'
 import { SellerCard } from '../../components/listing-detail/SellerCard'
@@ -324,7 +324,7 @@ export function ServiceDetailScreen({ id }: ServiceDetailScreenProps) {
       >
         {/* 1. Image Gallery */}
         <Animated.View style={heroParallaxStyle}>
-          <ImageGallery
+          <DetailGallery
             images={galleryImages}
             index={galleryIndex}
             onIndexChange={setGalleryIndex}

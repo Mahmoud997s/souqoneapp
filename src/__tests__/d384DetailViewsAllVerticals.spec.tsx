@@ -6,7 +6,6 @@ import path from 'path'
 
 import { DetailViewCountItem } from '../components/listing-detail/DetailViewCountItem'
 import { ListingHeaderBlock } from '../components/listing-detail/ListingHeaderBlock'
-import { EquipmentHeaderBlock } from '../components/equipment/detail/EquipmentHeaderBlock'
 import { OperatorHeroHeader } from '../components/operators/detail/OperatorHeroHeader'
 import { ServicePriceHeader } from '../screens/services/components/ServicePriceHeader'
 import { Colors } from '../constants/colors'
@@ -150,40 +149,6 @@ describe('D-384: Public view count on all 6 detail pages via shared DetailViewCo
     expect(screen.getByText('0 مشاهدة')).toBeTruthy()
   })
 
-  it('EquipmentHeaderBlock (Equipment) displays view count for non-owners including 0', async () => {
-    await render(
-      <EquipmentHeaderBlock
-        title="حفار كاتربيلر"
-        kindLabel="للبيع"
-        price={mockPrice}
-        isWanted={false}
-        isRental={false}
-        operatorBadge={null}
-        locationText="صحار"
-        postedAtLabel="منذ 3 أيام"
-        viewCount={180}
-      />
-    )
-    expect(screen.getByTestId('detail-view-count')).toBeTruthy()
-    expect(screen.getByText('180 مشاهدة')).toBeTruthy()
-
-    await cleanup()
-    await render(
-      <EquipmentHeaderBlock
-        title="حفار كاتربيلر"
-        kindLabel="للبيع"
-        price={mockPrice}
-        isWanted={false}
-        isRental={false}
-        operatorBadge={null}
-        locationText="صحار"
-        postedAtLabel="منذ 3 أيام"
-        viewCount={0}
-      />
-    )
-    expect(screen.getByText('0 مشاهدة')).toBeTruthy()
-  })
-
   it('OperatorHeroHeader (Operators) displays view count for non-owners including 0', async () => {
     await render(<OperatorHeroHeader vm={mockOperatorVm} />)
     expect(screen.getByTestId('detail-view-count')).toBeTruthy()
@@ -194,11 +159,9 @@ describe('D-384: Public view count on all 6 detail pages via shared DetailViewCo
     expect(screen.getByText('0 مشاهدة')).toBeTruthy()
   })
 
-  it('all non-service detail screens wire vm.viewCount into their public header', () => {
+  it('the old non-service detail screens wire vm.viewCount into their public header', () => {
     const screenFiles = [
-      'src/screens/buses/BusDetailScreen.tsx',
       'src/screens/parts/PartDetailScreen.tsx',
-      'src/screens/equipment/EquipmentDetailScreen.tsx',
     ]
     for (const file of screenFiles) {
       expect(readRepoFile(file)).toMatch(/viewCount=\{vm\.viewCount\}/)

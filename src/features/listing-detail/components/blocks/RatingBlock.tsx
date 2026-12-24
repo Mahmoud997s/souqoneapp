@@ -30,21 +30,23 @@ export function RatingBlock({ sellerId, canRate }: RatingBlockProps) {
     requireAuth(target, () => router.push(toExpoHref(target)))
   }
 
+  const badge = hasReviews ? (
+    <Pressable
+      testID="btn-rating-summary"
+      style={s.summary}
+      onPress={() => router.push(toExpoHref(reviews))}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={`التقييم ${averageRating.toFixed(1)} من 5، ${formatNumberWestern(reviewCount)} تقييم`}
+    >
+      <Ionicons name="star" size={14} color={Colors.amberGold} />
+      <Text style={detailText.strong}>{averageRating.toFixed(1)}</Text>
+      <Text style={detailText.muted}>({formatNumberWestern(reviewCount)} تقييم)</Text>
+    </Pressable>
+  ) : null
+
   return (
-    <BlockCard testID="detail-rating" title="تقييم البائع">
-      {hasReviews ? (
-        <Pressable
-          testID="btn-rating-summary"
-          style={s.summary}
-          onPress={() => router.push(toExpoHref(reviews))}
-          accessibilityRole="button"
-          accessibilityLabel={`التقييم ${averageRating.toFixed(1)} من 5، ${formatNumberWestern(reviewCount)} تقييم`}
-        >
-          <Ionicons name="star" size={16} color={Colors.amberGold} />
-          <Text style={detailText.strong}>{averageRating.toFixed(1)}</Text>
-          <Text style={detailText.muted}>({formatNumberWestern(reviewCount)} تقييم)</Text>
-        </Pressable>
-      ) : null}
+    <BlockCard testID="detail-rating" title="تقييم البائع" aside={badge}>
       {canRate ? (
         <Pressable
           testID="btn-rate-seller"
@@ -62,7 +64,16 @@ export function RatingBlock({ sellerId, canRate }: RatingBlockProps) {
 }
 
 const s = StyleSheet.create({
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    borderRadius: 100,
+    borderWidth: 1,
+    borderColor: Colors.warningBorder,
+    backgroundColor: Colors.cardNoteSurface,
+  },
   rate: {
     alignItems: 'center',
     gap: 8,

@@ -1,7 +1,5 @@
 import React from 'react'
-import { render, fireEvent, screen } from '@testing-library/react-native'
-import { View, StyleSheet, TouchableOpacity } from 'react-native'
-import { BusContractSection } from '../../components/buses/detail/BusContractSection'
+import { render, screen } from '@testing-library/react-native'
 import { ChatItemCard } from '../../components/chat/ChatItemCard'
 import { ChatListHeader } from '../../components/chat/ChatListHeader'
 import { ChatRoomNavTitle } from '../../components/chat/ChatRoomNavTitle'
@@ -13,8 +11,6 @@ import { useChatMessagesStore } from '../../store/chatMessagesStore'
 import { ChatRoom, ChatMessage } from '../../types/listing.types'
 import { UserSummary } from '../../types/auth.types'
 import { QueryClient } from '@tanstack/react-query'
-import { BusContractView } from '../../types/busDetailViewModel.types'
-import { PriceView } from '../../types/listingDetail.types'
 
 jest.mock('expo-audio', () => ({
   useAudioPlayer: () => ({ play: jest.fn(), pause: jest.fn(), replace: jest.fn() }),
@@ -96,66 +92,7 @@ jest.mock('../../store/authStore', () => ({
   ),
 }))
 
-const defaultPrice: PriceView = {
-  amount: 20000,
-  formattedAmount: '20,000',
-  currency: 'ر.ع',
-  fullPriceLabel: '20,000 ر.ع',
-  isNegotiable: false,
-  dealType: 'SALE',
-}
-
-const visibleContract: BusContractView = {
-  access: 'visible',
-  typeLabel: 'نقل مدرسي / جامعي',
-  clientName: 'وزارة التربية والتعليم',
-  withDriver: true,
-  monthlyIncome: 600,
-  durationMonths: 24,
-  expiryIso: '2027-10-20T12:00:00.000Z',
-}
-
-describe('Phase 6 Chat Type Safety & Bus Accordion Accessibility (D-289)', () => {
-  describe('Part B: BusContractSection Accordion Accessibility (A-023 OBS-3)', () => {
-    it('exposes accessibilityRole="button", accessibilityLabel, and toggles accessibilityState.expanded', async () => {
-      const onRequireLogin = jest.fn()
-      await render(
-        <BusContractSection
-          contract={visibleContract}
-          price={defaultPrice}
-          dealType="SALE"
-          onRequireLogin={onRequireLogin}
-          now={new Date('2026-10-20T00:00:00.000Z')}
-        />
-      )
-
-      const accordionBtn = screen.getByTestId('btn-toggle-contract-accordion')
-      expect(accordionBtn).toBeTruthy()
-
-      // 1. Verify accessibilityRole is "button"
-      expect(accordionBtn.props.accessibilityRole).toBe('button')
-
-      // 2. Verify accessibilityLabel
-      expect(accordionBtn.props.accessibilityLabel).toBe('عرض التفاصيل المالية وحسابات السداد')
-
-      // 3. Verify initially collapsed: accessibilityState.expanded === false
-      expect(accordionBtn.props.accessibilityState).toEqual({ expanded: false })
-      expect(screen.queryByTestId('contract-accordion-body')).toBeNull()
-
-      // 4. Press to expand
-      await fireEvent.press(accordionBtn)
-
-      // 5. Verify expanded: accessibilityState.expanded === true and body is shown
-      expect(accordionBtn.props.accessibilityState).toEqual({ expanded: true })
-      expect(screen.getByTestId('contract-accordion-body')).toBeTruthy()
-
-      // 6. Press to collapse again
-      await fireEvent.press(accordionBtn)
-      expect(accordionBtn.props.accessibilityState).toEqual({ expanded: false })
-      expect(screen.queryByTestId('contract-accordion-body')).toBeNull()
-    })
-  })
-
+describe('Phase 6 Chat Type Safety (D-289)', () => {
   describe('Part A: Chat Components Strict Typing (A-029 F8)', () => {
     it('renders ChatItemCard cleanly with strictly typed ChatRoom and UserSummary', async () => {
       const mockOtherUser: UserSummary = {

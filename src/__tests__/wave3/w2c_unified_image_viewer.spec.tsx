@@ -5,8 +5,6 @@ describe('W2c Unified ImageViewerModal verification', () => {
   it('all active section detail screens use ImageViewerModal', () => {
     const screens = [
       'src/features/listing-detail/components/DetailPage.tsx',
-      'src/screens/buses/BusDetailScreen.tsx',
-      'src/screens/equipment/EquipmentDetailScreen.tsx',
       'src/screens/operators/OperatorDetailScreen.tsx',
       'src/screens/parts/PartDetailScreen.tsx',
       'src/screens/services/ServiceDetailScreen.tsx',

@@ -12,8 +12,8 @@ interface StateBlockProps {
   icon?: StateIcon
   title: string
   text: string
-  /** One button, or two beside each other. */
-  children: React.ReactNode
+  /** One button, or two beside each other. None where the page's own foot holds them. */
+  children?: React.ReactNode
   /** Read out at once: something went wrong. */
   isAlert?: boolean
 }
@@ -29,7 +29,7 @@ export function StateBlock({ testID, art, icon, title, text, children, isAlert =
       <Text style={s.text} maxFontSizeMultiplier={CardSystem.maxFontScale}>
         {text}
       </Text>
-      <View style={s.buttons}>{children}</View>
+      {children ? <View style={s.buttons}>{children}</View> : null}
     </View>
   )
 }

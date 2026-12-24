@@ -1,24 +1,19 @@
 import React, { useMemo, useState, useEffect } from 'react'
-import {
-  View,
-  Text,
-  StyleSheet,
-  useWindowDimensions,
-} from 'react-native'
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { GestureDetector, Gesture } from 'react-native-gesture-handler'
 import Animated from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
-import { Colors } from '../../constants/colors'
-import { Spacing } from '../../constants/spacing'
-import { Radius } from '../../constants/radius'
-import { physicalRightStyle, physicalRowDirection } from '../../utils/physicalDirection'
-import { useGestureSwiper } from '../../hooks/useGestureSwiper'
-import type { GalleryImage } from '../../types/carDetailViewModel.types'
-import { Typography } from '../../constants/typography'
-import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from '../../constants/listing-detail/galleryCategory'
+import { Colors } from '../../../../constants/colors'
+import { Spacing } from '../../../../constants/spacing'
+import { physicalRightStyle } from '../../../../utils/physicalDirection'
+import { useGestureSwiper } from '../../../../hooks/useGestureSwiper'
+import type { GalleryImage } from '../../../../types/listingDetail.types'
+import { Typography } from '../../../../constants/typography'
+import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from '../../../../constants/listing-detail/galleryCategory'
+import { GalleryControls, GalleryScrims } from './GalleryChrome'
 
-export interface ImageGalleryProps {
+export interface DetailGalleryProps {
   images: GalleryImage[]
   index: number
   onIndexChange: (i: number) => void
@@ -27,6 +22,8 @@ export interface ImageGalleryProps {
   category?: GalleryCategory
   fallbackIcon?: keyof typeof Ionicons.glyphMap
   compactEmptyState?: boolean
+  /** Shades the top and foot of the photo, where the page's buttons stand over it. */
+  hasScrims?: boolean
 }
 
 /** An advert with no photos: an icon over one line of text, not the tall box of a photo. */
@@ -34,15 +31,15 @@ export const COMPACT_EMPTY_GALLERY_HEIGHT =
   Spacing.space4 + 32 + Spacing.space2 + Typography.label.regular.lineHeight + Spacing.space4
 
 /**
- * ImageGallery
- * High-performance image swiper for listing detail image showcase.
+ * DetailGallery
+ * The photos at the top of an ad.
  * - Supports category-aware empty state and graceful image error fallback.
  * - Uses the repository's standard useGestureSwiper and physicalRightStyle.
  * - Provides real physical touch tracking with continuous multi-image sliding track.
  * - Displays active dot indicators and current image counter.
  * - Composes pan and tap gestures seamlessly so tapping opens fullscreen viewer.
  */
-export function ImageGallery({
+export function DetailGallery({
   images,
   index,
   onIndexChange,
@@ -51,7 +48,8 @@ export function ImageGallery({
   category,
   fallbackIcon,
   compactEmptyState = false,
-}: ImageGalleryProps) {
+  hasScrims = false,
+}: DetailGalleryProps) {
   const { width: windowWidth } = useWindowDimensions()
   const count = images.length
   const galleryWidth = windowWidth
@@ -62,12 +60,9 @@ export function ImageGallery({
     setFailedIndices({})
   }, [images])
 
-  const resolvedFallbackIcon =
-    fallbackIcon ||
-    (category && GALLERY_CATEGORY_ICONS[category]) ||
-    'car-sport-outline'
+  const resolvedFallbackIcon = fallbackIcon || (category && GALLERY_CATEGORY_ICONS[category]) || 'car-sport-outline'
 
-  const { panGesture, animatedTrackStyle, activeIndex } = useGestureSwiper({
+  const { panGesture, animatedTrackStyle, activeIndex, snapTo } = useGestureSwiper({
     count,
     step: galleryWidth,
     initialIndex: index,
@@ -93,32 +88,16 @@ export function ImageGallery({
   if (count === 0) {
     if (compactEmptyState) {
       return (
-        <View
-          style={[s.container, s.compactEmptyContainer]}
-          testID="gallery-empty-placeholder"
-        >
-          <Ionicons
-            name={resolvedFallbackIcon}
-            size={32}
-            color={Colors.borderStrong}
-            testID="gallery-empty-icon"
-          />
+        <View style={[s.container, s.compactEmptyContainer]} testID="gallery-empty-placeholder">
+          <Ionicons name={resolvedFallbackIcon} size={32} color={Colors.borderStrong} testID="gallery-empty-icon" />
           <Text style={s.compactPlaceholderText}>لا توجد صور متاحة لهذا الإعلان</Text>
         </View>
       )
     }
 
     return (
-      <View
-        style={[s.container, { aspectRatio }, s.placeholderContainer]}
-        testID="gallery-empty-placeholder"
-      >
-        <Ionicons
-          name={resolvedFallbackIcon}
-          size={64}
-          color={Colors.borderStrong}
-          testID="gallery-empty-icon"
-        />
+      <View style={[s.container, { aspectRatio }, s.placeholderContainer]} testID="gallery-empty-placeholder">
+        <Ionicons name={resolvedFallbackIcon} size={64} color={Colors.borderStrong} testID="gallery-empty-icon" />
         <Text style={s.placeholderText}>لا توجد صور متاحة لهذا الإعلان</Text>
       </View>
     )
@@ -138,21 +117,9 @@ export function ImageGallery({
               const hasError = Boolean(failedIndices[i])
 
               return (
-                <View
-                  key={img.id || i}
-                  style={[
-                    s.imageSlide,
-                    {
-                      width: galleryWidth,
-                      ...physicalRightStyle(i * galleryWidth),
-                    },
-                  ]}
-                >
+                <View key={img.id || i} style={[s.imageSlide, { width: galleryWidth, ...physicalRightStyle(i * galleryWidth) }]}>
                   {hasError ? (
-                    <View
-                      style={[s.image, s.placeholderContainer]}
-                      testID={`gallery-image-fallback-${i}`}
-                    >
+                    <View style={[s.image, s.placeholderContainer]} testID={`gallery-image-fallback-${i}`}>
                       <Ionicons
                         name={resolvedFallbackIcon}
                         size={56}
@@ -182,69 +149,20 @@ export function ImageGallery({
         </View>
       </GestureDetector>
 
-      {/* Counter Badge */}
-      <View style={s.counterBadge} pointerEvents="none">
-        <Ionicons name="images-outline" size={13} color={Colors.white} />
-        <Text style={s.counterText}>
-          {activeIndex + 1} / {count}
-        </Text>
-      </View>
-
-      {/* Dots Indicator */}
-      {count > 1 ? (
-        <View
-          style={[s.dotsContainer, { flexDirection: physicalRowDirection() }]}
-          pointerEvents="none"
-        >
-          {images.map((_, i) => (
-            <View
-              key={i}
-              style={[
-                s.dot,
-                i === activeIndex ? s.dotActive : s.dotInactive,
-              ]}
-            />
-          ))}
-        </View>
-      ) : null}
+      {hasScrims ? <GalleryScrims /> : null}
+      <GalleryControls count={count} active={activeIndex} onMove={snapTo} onOpen={() => onPressImage(activeIndex)} />
     </View>
   )
 }
 
 const s = StyleSheet.create({
-  container: {
-    width: '100%',
-    backgroundColor: Colors.inputBg,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  trackContainer: {
-    width: '100%',
-    height: '100%',
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  track: {
-    ...StyleSheet.absoluteFill,
-  },
-  imageSlide: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    height: '100%',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  imagePlaceholder: {
-    backgroundColor: Colors.inputBg,
-  },
-  placeholderContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.page,
-  },
+  container: { width: '100%', backgroundColor: Colors.inputBg, position: 'relative', overflow: 'hidden' },
+  trackContainer: { width: '100%', height: '100%', overflow: 'hidden', position: 'relative' },
+  track: { ...StyleSheet.absoluteFill },
+  imageSlide: { position: 'absolute', top: 0, bottom: 0, height: '100%' },
+  image: { width: '100%', height: '100%' },
+  imagePlaceholder: { backgroundColor: Colors.inputBg },
+  placeholderContainer: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.page },
   compactEmptyContainer: {
     height: COMPACT_EMPTY_GALLERY_HEIGHT,
     paddingTop: Spacing.space4,
@@ -272,44 +190,5 @@ const s = StyleSheet.create({
     ...Typography.small.regular,
     color: Colors.textMuted,
     marginTop: Spacing.space2,
-  },
-  counterBadge: {
-    position: 'absolute',
-    bottom: Spacing.space3,
-    left: Spacing.space4,
-    backgroundColor: Colors.scrimDark65,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: Radius.pill,
-    gap: 4,
-  },
-  counterText: {
-    ...Typography.tiny.bold,
-    color: Colors.white,
-  },
-  dotsContainer: {
-    position: 'absolute',
-    bottom: Spacing.space3,
-    alignSelf: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.scrimDark35,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: Radius.pill,
-    gap: 5,
-  },
-  dot: {
-    height: 5,
-    borderRadius: 2.5,
-  },
-  dotActive: {
-    width: 14,
-    backgroundColor: Colors.white,
-  },
-  dotInactive: {
-    width: 5,
-    backgroundColor: Colors.whiteAlpha50,
   },
 })

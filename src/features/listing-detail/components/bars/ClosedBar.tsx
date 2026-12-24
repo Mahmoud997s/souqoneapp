@@ -5,7 +5,7 @@ import { BarButton, BottomBar } from './BottomBar'
 export function ClosedBar({ onBrowse }: { onBrowse: () => void }) {
   return (
     <BottomBar testID="detail-closed-bar">
-      <BarButton testID="btn-closed-browse" label="الإعلان مغلق — تصفح إعلانات مشابهة" icon="search" look="soft" onPress={onBrowse} />
+      <BarButton testID="btn-closed-browse" label="الإعلان مغلق — تصفح إعلانات مشابهة" icon="compass-outline" look="dark" onPress={onBrowse} />
     </BottomBar>
   )
 }

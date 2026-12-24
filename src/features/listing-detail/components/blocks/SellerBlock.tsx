@@ -1,8 +1,7 @@
 import React from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
-import { Image } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
+import { CardAvatar } from '../../../../components/ui/CardAvatar'
 import { VerifiedBadge } from '../../../../components/ui/VerifiedBadge'
 import { Colors } from '../../../../constants/colors'
 import { Spacing } from '../../../../constants/spacing'
@@ -57,13 +56,7 @@ export function SellerBlock({ seller, phone }: SellerBlockProps) {
         accessibilityRole="button"
         accessibilityLabel={`ملف البائع ${seller.name}${seller.isVerified ? '، موثق' : ''}`}
       >
-        {seller.avatarUrl ? (
-          <Image source={{ uri: seller.avatarUrl }} style={s.avatar} contentFit="cover" />
-        ) : (
-          <View style={[s.avatar, s.noAvatar]}>
-            <Ionicons name="person" size={22} color={Colors.primaryStrong} />
-          </View>
-        )}
+        <CardAvatar name={seller.name} uri={seller.avatarUrl} size={44} testIDPrefix="detail-seller-avatar" />
         <View style={s.who}>
           <View style={s.nameRow}>
             <Text style={s.name} numberOfLines={1}>
@@ -73,7 +66,9 @@ export function SellerBlock({ seller, phone }: SellerBlockProps) {
           </View>
           {seller.memberSinceLabel ? <Text style={detailText.muted}>{seller.memberSinceLabel}</Text> : null}
         </View>
-        <Text style={detailText.link}>الإعلانات</Text>
+        <View style={s.ads}>
+          <Text style={detailText.strong}>الإعلانات</Text>
+        </View>
       </Pressable>
       {phone ? <PhoneRow {...phone} /> : null}
     </BlockCard>
@@ -83,11 +78,10 @@ export function SellerBlock({ seller, phone }: SellerBlockProps) {
 const s = StyleSheet.create({
   seller: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: Spacing.touch },
   pressed: { opacity: 0.7 },
-  avatar: { width: 44, height: 44, borderRadius: 22 },
-  noAvatar: { backgroundColor: Colors.cardMintSurface, alignItems: 'center', justifyContent: 'center' },
   who: { flex: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   name: { flexShrink: 1, ...detailText.title },
+  ads: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: 100, backgroundColor: Colors.cardSoftSurface },
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',

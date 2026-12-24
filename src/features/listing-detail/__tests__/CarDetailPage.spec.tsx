@@ -1,12 +1,13 @@
 import React from 'react'
-import { Linking } from 'react-native'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { Linking, StyleSheet } from 'react-native'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { chatApi } from '../../../api/chat'
 import { contactApi } from '../../../api/contact'
 import { favoritesApi } from '../../../api/favorites'
 import { listingsApi } from '../../../api/listings'
 import { reviewsApi } from '../../../api/reviews'
+import { brandHeaderHeight } from '../../../components/navigation/BrandHeader'
 import { useAuthStore } from '../../../store/authStore'
 import { rememberCardPreview } from '../../../store/cardPreviewStore'
 import { useToastStore } from '../../../store/toastStore'
@@ -141,8 +142,11 @@ describe('the page of a car: states', () => {
     await act(async () => {
       await client.refetchQueries({ queryKey: ['listing', 'car-1'] })
     })
-    expect(await screen.findByTestId('detail-stale-banner-wrapper')).toBeTruthy()
+    const banner = await screen.findByTestId('detail-stale-banner-wrapper')
     expect(screen.getByTestId('detail-summary')).toBeTruthy()
+    // It stays under the header while the page scrolls below it.
+    expect(within(screen.getByTestId('detail-scroll')).queryByTestId('stale-data-banner')).toBeNull()
+    expect(StyleSheet.flatten(banner.props.style)).toMatchObject({ position: 'absolute', top: brandHeaderHeight(0) })
   })
 
   it('shows a request without photos or description with its own top and no empty card', async () => {
@@ -194,10 +198,12 @@ describe('the page of a car: a visitor', () => {
     await open()
     expect(await screen.findByText('سجّل الدخول لعرض الرقم')).toBeTruthy()
     expect(screen.getByText('سجّل الدخول للاتصال')).toBeTruthy()
-    expect(screen.queryByTestId('btn-contact-whatsapp')).toBeNull()
-    await fireEvent.press(screen.getByTestId('btn-reveal-phone'))
+    for (const button of ['btn-reveal-phone', 'btn-contact-whatsapp', 'btn-contact-call']) {
+      mockPush.mockClear()
+      await fireEvent.press(screen.getByTestId(button))
+      expect(mockPush).toHaveBeenCalledWith('/(auth)/login?redirect=%2Fcars%2Fcar-1')
+    }
     expect(contactApi.getContact).not.toHaveBeenCalled()
-    expect(mockPush).toHaveBeenCalledWith('/(auth)/login?redirect=%2Fcars%2Fcar-1')
   })
 
   it('offers only other ads on a sold car', async () => {

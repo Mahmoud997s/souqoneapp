@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { OwnerManageBar } from '../OwnerManageBar'
 import { OperatorPendingDeletionBanner } from '../../operators/detail/OperatorPendingDeletionBanner'
 import { buildCarOwnerActions } from '../../../utils/listing-detail/ownerActionMatrix'
-import { useBusOwnerActions } from '../../../hooks/listing-detail/useBusOwnerActions'
+import { useListingOwnerStatusActions } from '../../../hooks/listing-detail/useListingOwnerStatusActions'
 import { useOperatorOwnerActions } from '../../../hooks/listing-detail/useOperatorOwnerActions'
 import { busesApi } from '../../../api/buses'
 import { equipmentApi } from '../../../api/equipment'
@@ -143,7 +143,7 @@ describe('D-346 per-button busyAction pattern', () => {
       )
     }
 
-    it('useBusOwnerActions blocks concurrent double-tap and resets busyAction in finally on rejection', async () => {
+    it('the bus owner actions block concurrent double-tap and resets busyAction in finally on rejection', async () => {
       let rejectDelete!: (err: Error) => void
       ;(busesApi.remove as jest.Mock).mockImplementationOnce(
         () =>
@@ -164,7 +164,7 @@ describe('D-346 per-button busyAction pattern', () => {
         { isAuthenticated: true }
       )
 
-      const { result } = await renderHook(() => useBusOwnerActions(vm), {
+      const { result } = await renderHook(() => useListingOwnerStatusActions('bus', vm), {
         wrapper: createWrapper(),
       })
 

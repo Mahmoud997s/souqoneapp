@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { busesApi } from '../../api/buses'
 import { BusDetailApi } from '../../types/busDetailApi.types'
@@ -53,6 +54,11 @@ export function useBusDetail(
     retry: disableRetry ? false : 1,
   })
 
+  // Mapped once per answer: the page's cards are drawn again only when the ad changes.
+  const mapped = useMemo(
+    () => (query.data ? mapBusDetail(query.data, { isAuthenticated: Boolean(isLoggedIn), now: options?.now }) : undefined),
+    [query.data, isLoggedIn, options?.now],
+  )
   const errorKind = getDetailErrorKind(query.error)
   const isRefetchError = Boolean(query.data) && Boolean(query.isRefetchError)
 
@@ -65,10 +71,7 @@ export function useBusDetail(
   } else if (query.data) {
     state = 'ready'
     raw = query.data
-    vm = mapBusDetail(query.data, {
-      isAuthenticated: Boolean(isLoggedIn),
-      now: options?.now,
-    })
+    vm = mapped
   } else if (query.isLoading) {
     state = 'loading'
   } else if (query.isError) {

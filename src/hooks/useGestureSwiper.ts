@@ -50,6 +50,8 @@ export interface UseGestureSwiperOptions {
   trackPendingIndex?: boolean
 }
 
+const SNAP_SPRING = { damping: 26, stiffness: 150, mass: 0.8, overshootClamping: false } as const
+
 /**
  * useGestureSwiper
  *
@@ -227,13 +229,7 @@ export function useGestureSwiper({
         }
         translateX.value = withSpring(
           targetX,
-          {
-            velocity: vx,
-            damping: 26,
-            stiffness: 150,
-            mass: 0.8,
-            overshootClamping: false,
-          },
+          { ...SNAP_SPRING, velocity: vx },
           (finished) => {
             if (finished) {
               currentIndex.value = targetIndex
@@ -258,6 +254,18 @@ export function useGestureSwiper({
     trackPendingIndex,
   ])
 
+  /** Goes to a card without a drag, for a button that moves through them. */
+  const snapTo = useCallback(
+    (index: number) => {
+      const target = Math.max(0, Math.min(count - 1, index))
+      currentIndex.value = target
+      lastPublishedIndex.value = target
+      translateX.value = withSpring(target * step, SNAP_SPRING)
+      handleSnapComplete(target)
+    },
+    [count, step, handleSnapComplete, currentIndex, lastPublishedIndex, translateX]
+  )
+
   const animatedTrackStyle = useAnimatedStyle(() => {
     return {
       transform: [{ translateX: translateX.value }],
@@ -271,5 +279,6 @@ export function useGestureSwiper({
     activeIndex,
     setActiveIndex,
     directionMultiplier,
+    snapTo,
   }
 }

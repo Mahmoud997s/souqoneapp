@@ -67,6 +67,11 @@ function actionsOf({ entityType, rawStatus, mapped, pendingDeletionRequest }: My
   })
 }
 
+/** Where an ad stands, in the words its owner reads on their card and on its page. */
+export function ownerStatusOf(status: ListingStatus, isHiddenByAdmins: boolean): OwnerCardStatus {
+  return (isHiddenByAdmins ? HIDDEN_BY_ADMINS : LISTING_LOOKS[status]).status
+}
+
 /** `isAccountLeaving`: the owner's account is scheduled for deletion, so the server hides what it sells. */
 export function ownerCardState(item: MyListingItem, isAccountLeaving: boolean): OwnerCardState {
   const actions = actionsOf(item)

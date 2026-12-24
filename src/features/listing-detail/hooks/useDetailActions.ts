@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { useFavoriteToggle } from '../../../hooks/listing-detail/useFavoriteToggle'
 import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
+import { toastService } from '../../../store/toastStore'
 import { useShareListing } from '../../../hooks/listing-detail/useShareListing'
 import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../../types/ownerActions.types'
 import { confirmAndRunOwnerAction } from '../../../utils/listing-status/confirmAndRunOwnerAction'
@@ -55,7 +56,15 @@ export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
     })
   }
 
-  return { favorite, share, contact, goBack, runOwnerAction }
+  const statuses = owner.actions.filter(({ id }) => id !== 'edit' && id !== 'delete')
+  const chooseStatus = () =>
+    toastService.showActionSheet({
+      title: 'إدارة حالة الإعلان',
+      options: statuses.map((action) => ({ text: action.label, icon: action.icon, onPress: () => runOwnerAction(action.id) })),
+    })
+  const manageStatus = statuses.length > 0 && !page.isHidden ? chooseStatus : null
+
+  return { favorite, share, contact, goBack, runOwnerAction, manageStatus }
 }
 
 /** The photo viewer over the page. */

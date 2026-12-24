@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import { EquipmentDetailApi } from '../../types/equipmentDetailApi.types'
@@ -53,6 +54,11 @@ export function useEquipmentDetail(
     retry: disableRetry ? false : 1,
   })
 
+  // Mapped once per answer: the page's cards are drawn again only when the ad changes.
+  const mapped = useMemo(
+    () => (query.data ? mapEquipmentDetail(query.data, { now: options?.now }) : undefined),
+    [query.data, options?.now],
+  )
   const errorKind = getDetailErrorKind(query.error)
   const isRefetchError = Boolean(query.data) && Boolean(query.isRefetchError)
 
@@ -65,9 +71,7 @@ export function useEquipmentDetail(
   } else if (query.data) {
     state = 'ready'
     raw = query.data
-    vm = mapEquipmentDetail(query.data, {
-      now: options?.now,
-    })
+    vm = mapped
   } else if (query.isLoading) {
     state = 'loading'
   } else if (query.isError) {

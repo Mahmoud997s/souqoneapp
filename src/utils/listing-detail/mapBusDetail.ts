@@ -176,8 +176,6 @@ function mapContract(
     }
   }
 
-  const typeLabel = translateFromConstants(BUS_CONTRACT_TYPES, api.contractType)
-
   if (!opts.isAuthenticated) {
     // If contractMonthly is explicitly present and <= 0, it is not a valid contract
     if (api.contractMonthly !== undefined && api.contractMonthly !== null) {
@@ -186,10 +184,7 @@ function mapContract(
         return { access: 'hidden' }
       }
     }
-    return {
-      access: 'locked',
-      typeLabel,
-    }
+    return { access: 'locked' }
   }
 
   // Authenticated user
@@ -200,9 +195,7 @@ function mapContract(
 
   return {
     access: 'visible',
-    typeLabel,
     clientName: api.contractClient?.trim() || undefined,
-    withDriver: Boolean(api.withDriver),
     monthlyIncome,
     durationMonths: api.contractDuration ?? undefined,
     expiryIso: api.contractExpiry || undefined,

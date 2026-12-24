@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
-import { useEquipmentOwnerActions } from './useEquipmentOwnerActions'
+import { useListingOwnerStatusActions } from './useListingOwnerStatusActions'
 import { equipmentApi } from '../../api/equipment'
 import { useAuthStore } from '../../store/authStore'
 import * as phoneGuard from '../../utils/profilePhoneGuard'
@@ -51,7 +51,7 @@ const createMockEquipmentVm = (
     ...overrides,
   } as EquipmentDetailViewModel)
 
-describe('useEquipmentOwnerActions', () => {
+describe('useListingOwnerStatusActions for equipment', () => {
   let queryClient: QueryClient
 
   beforeEach(() => {
@@ -74,7 +74,7 @@ describe('useEquipmentOwnerActions', () => {
   describe('Action Matrix Derivation', () => {
     it('derives correct actions for ACTIVE + SALE: edit, markSold, archive, delete', async () => {
       const vm = createMockEquipmentVm({ status: 'ACTIVE', dealType: 'SALE' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
       expect(actionIds).toEqual(['edit', 'markSold', 'archive', 'delete'])
@@ -82,7 +82,7 @@ describe('useEquipmentOwnerActions', () => {
 
     it('derives correct actions for ACTIVE + RENT: edit, markRented, pause, delete', async () => {
       const vm = createMockEquipmentVm({ status: 'ACTIVE', dealType: 'RENTAL' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
       expect(actionIds).toEqual(['edit', 'markRented', 'pause', 'delete'])
@@ -90,7 +90,7 @@ describe('useEquipmentOwnerActions', () => {
 
     it('derives correct actions for ACTIVE + WANTED: edit, stopSearch, delete', async () => {
       const vm = createMockEquipmentVm({ status: 'ACTIVE', dealType: 'WANTED' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
       expect(actionIds).toEqual(['edit', 'stopSearch', 'delete'])
@@ -98,7 +98,7 @@ describe('useEquipmentOwnerActions', () => {
 
     it('derives correct actions for ARCHIVED: edit, restore, delete', async () => {
       const vm = createMockEquipmentVm({ status: 'ARCHIVED' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
       expect(actionIds).toEqual(['edit', 'restore', 'delete'])
@@ -106,7 +106,7 @@ describe('useEquipmentOwnerActions', () => {
 
     it('derives correct actions for RENTED: edit, restore, delete', async () => {
       const vm = createMockEquipmentVm({ status: 'RENTED', dealType: 'RENTAL' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
       expect(actionIds).toEqual(['edit', 'restore', 'delete'])
@@ -114,7 +114,7 @@ describe('useEquipmentOwnerActions', () => {
 
     it('derives correct actions for DRAFT: edit, submit, delete', async () => {
       const vm = createMockEquipmentVm({ status: 'DRAFT' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       const actionIds = result.current.actions.map((a) => a.id)
       expect(actionIds).toEqual(['edit', 'submit', 'delete'])
@@ -122,11 +122,11 @@ describe('useEquipmentOwnerActions', () => {
 
     it('derives delete only for SOLD and SUSPENDED (no edit)', async () => {
       const soldVm = createMockEquipmentVm({ status: 'SOLD' })
-      const { result: soldResult } = await renderHook(() => useEquipmentOwnerActions(soldVm), { wrapper })
+      const { result: soldResult } = await renderHook(() => useListingOwnerStatusActions('equipment', soldVm), { wrapper })
       expect(soldResult.current.actions.map((a) => a.id)).toEqual(['delete'])
 
       const suspendedVm = createMockEquipmentVm({ status: 'SUSPENDED' })
-      const { result: suspResult } = await renderHook(() => useEquipmentOwnerActions(suspendedVm), { wrapper })
+      const { result: suspResult } = await renderHook(() => useListingOwnerStatusActions('equipment', suspendedVm), { wrapper })
       expect(suspResult.current.actions.map((a) => a.id)).toEqual(['delete'])
     })
   })
@@ -137,7 +137,7 @@ describe('useEquipmentOwnerActions', () => {
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries')
 
       const vm = createMockEquipmentVm({ id: 'eq-1', version: 3, status: 'ACTIVE', dealType: 'SALE' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       await act(async () => {
         await result.current.run('markSold')
@@ -154,7 +154,7 @@ describe('useEquipmentOwnerActions', () => {
       ;(equipmentApi.update as jest.Mock).mockResolvedValueOnce({ data: {} })
 
       const vm = createMockEquipmentVm({ id: 'eq-2', version: 1, status: 'ACTIVE', dealType: 'RENTAL' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       await act(async () => {
         await result.current.run('markRented')
@@ -171,7 +171,7 @@ describe('useEquipmentOwnerActions', () => {
       const removeSpy = jest.spyOn(queryClient, 'removeQueries')
 
       const vm = createMockEquipmentVm({ id: 'eq-del-1' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       await act(async () => {
         await result.current.run('delete')
@@ -187,7 +187,7 @@ describe('useEquipmentOwnerActions', () => {
       const refetchSpy = jest.spyOn(queryClient, 'refetchQueries')
 
       const vm = createMockEquipmentVm({ id: 'eq-lock-1', version: 2 })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       let caught: unknown
       await act(async () => {
@@ -208,7 +208,7 @@ describe('useEquipmentOwnerActions', () => {
       })
 
       const vm = createMockEquipmentVm({ status: 'ARCHIVED' })
-      const { result } = await renderHook(() => useEquipmentOwnerActions(vm), { wrapper })
+      const { result } = await renderHook(() => useListingOwnerStatusActions('equipment', vm), { wrapper })
 
       await act(async () => {
         await result.current.run('restore')

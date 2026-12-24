@@ -23,6 +23,7 @@ const LOOKS = {
   main: { ground: Colors.primaryStrong, edge: Colors.primaryStrong, ink: Colors.white },
   soft: { ground: Colors.cardSoftSurface, edge: Colors.homeEdge, ink: Colors.cardTitle },
   mint: { ground: Colors.cardMintSurface, edge: Colors.cardDivider, ink: Colors.primaryStrong },
+  dark: { ground: Colors.cardTitle, edge: Colors.cardTitle, ink: Colors.white },
   danger: { ground: Colors.dangerBg, edge: Colors.dangerBorder, ink: Colors.error },
 } as const
 

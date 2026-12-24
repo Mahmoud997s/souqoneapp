@@ -37,7 +37,7 @@ import { useShareListing } from '../../hooks/listing-detail/useShareListing'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 
 // Presentational Components
-import { ImageGallery } from '../../components/listing-detail/ImageGallery'
+import { DetailGallery } from '../../features/listing-detail/components/hero/DetailGallery'
 import { ImageViewerModal } from '../../components/listing-detail/ImageViewerModal'
 import { ListingHeaderBlock } from '../../components/listing-detail/ListingHeaderBlock'
 import { SellerCard } from '../../components/listing-detail/SellerCard'
@@ -245,7 +245,7 @@ export function PartDetailScreen({ id }: PartDetailScreenProps) {
       >
         {/* 1. Image Gallery */}
         <Animated.View style={heroParallaxStyle}>
-          <ImageGallery
+          <DetailGallery
             images={vm.images}
             index={galleryIndex}
             onIndexChange={setGalleryIndex}
