@@ -39,7 +39,7 @@ export function useGoBack(): () => void {
 export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
   const favorite = useFavoriteToggle(page.entityType, page.id, false, { redirectPath: page.route })
   const { share } = useShareListing(page, { shareTitle: page.title, entityType: page.entityType })
-  const contact = useListingContact(page.entityType, page.id, page.route, page.title, { toastErrors: true })
+  const contact = useListingContact(page.entityType, page.id, page.route, page.title)
 
   const goBack = useGoBack()
 

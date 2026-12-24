@@ -215,7 +215,6 @@ describe('D-412 Req 5 & 6: Central 403 TERMS_NOT_ACCEPTED + CONTENT_BLOCKED acro
         expect(chatApi.createRoom).toHaveBeenCalledTimes(1)
         expect(useTermsGateStore.getState().visible).toBe(true)
       })
-      expect(contactResult.current.error).toBe(TERMS_NOT_ACCEPTED_MESSAGE_AR)
 
       useTermsGateStore.getState().reset()
       ;(chatApi.sendMessage as jest.Mock).mockRejectedValueOnce(makeTermsNotAcceptedError())

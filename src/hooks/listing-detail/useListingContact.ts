@@ -3,24 +3,13 @@ import { Linking } from 'react-native'
 import { contactApi, ContactInfo } from '../../api/contact'
 import { toastService } from '../../store/toastStore'
 import { useRequireAuth } from './useRequireAuth'
-import { isUserBlockedError } from '../../utils/moderationErrors'
 import { contactErrorMessage } from '../../utils/contactErrorMessage'
 import { useStartChat } from '../useStartChat'
 import type { ContactActionType, ContactEntityType } from '../../types/contact.types'
 
-export interface UseListingContactOptions {
-  /**
-   * Show every failure as a toast (own listing, removed listing, network, chat errors).
-   * A card has no place to draw `error`, so without this a failed tap looks like a dead button.
-   * Detail screens draw `error` themselves and leave this off.
-   */
-  toastErrors?: boolean
-}
-
 export interface UseListingContactReturn {
   busy: boolean
   busyAction: ContactActionType | null
-  error: string | null
   /** The seller's number once it was read: undefined before that, null when the ad carries none. */
   phone: string | null | undefined
   /** Reads the number to show it, without calling it. */
@@ -34,7 +23,6 @@ interface ContactState {
   /** The listing this state is about. A list reuses the card for another listing, so state of an older one counts as none. */
   listing: string
   busyAction: ContactActionType | null
-  error: string | null
   contactInfo: ContactInfo | null
 }
 
@@ -59,24 +47,21 @@ const digitsOf = (phone: string) => phone.replace(/[^0-9+]/g, '')
  * - call(): opens tel: URL, or falls back to chat if phone is null.
  * - whatsApp(): opens whatsapp://send URL, or falls back to chat if whatsappNumber is null.
  * - chat(): creates/opens a chat room via useStartChat.
- * - Surfaces backend Arabic error messages in reactive error state.
+ * - Every failure is a toast, with the server's Arabic words when it has them.
  * - Strictly zero PII logging (never logs phone or WhatsApp numbers).
  */
 export function useListingContact(
   entityType: ContactEntityType,
   id: string,
   redirectPath: string,
-  listingTitle?: string,
-  options: UseListingContactOptions = {}
+  listingTitle?: string
 ): UseListingContactReturn {
-  const { toastErrors = false } = options
   const listing = `${entityType}:${id}`
   const [saved, setSaved] = useState<ContactState | null>(null)
-  const { busyAction, error, contactInfo } =
-    saved?.listing === listing ? saved : { busyAction: null, error: null, contactInfo: null }
+  const { busyAction, contactInfo } = saved?.listing === listing ? saved : { busyAction: null, contactInfo: null }
 
   const { requireAuth } = useRequireAuth()
-  const { startChat } = useStartChat(entityType, id, { toastErrors })
+  const { startChat } = useStartChat(entityType, id, { toastErrors: true })
 
   /** Drops an answer that comes back after the card moved on to another listing. */
   const update = useCallback(
@@ -89,7 +74,7 @@ export function useListingContact(
     (action: ContactActionType, work: () => Promise<void>) => {
       if (busyAction !== null) return
       requireAuth(redirectPath, () => {
-        setSaved({ listing, busyAction: action, error: null, contactInfo })
+        setSaved({ listing, busyAction: action, contactInfo })
         void work().finally(() => update({ busyAction: null }))
       })
     },
@@ -97,9 +82,8 @@ export function useListingContact(
   )
 
   const openChat = useCallback(async () => {
-    const message = await startChat()
-    if (message) update({ error: message })
-  }, [startChat, update])
+    await startChat()
+  }, [startChat])
 
   const readContact = useCallback(async (): Promise<ContactInfo | null> => {
     if (contactInfo) return contactInfo
@@ -115,9 +99,7 @@ export function useListingContact(
       try {
         url = urlFor(await readContact())
       } catch (err: unknown) {
-        const message = contactErrorMessage(err, readFailed)
-        update({ error: message })
-        if (toastErrors || isUserBlockedError(err)) toastService.show({ kind: 'error', title: message })
+        toastService.show({ kind: 'error', title: contactErrorMessage(err, readFailed) })
         return
       }
       if (!url) {
@@ -127,11 +109,10 @@ export function useListingContact(
       try {
         await Linking.openURL(url)
       } catch {
-        update({ error: openFailed })
         toastService.show({ kind: 'error', title: openFailedToast })
       }
     },
-    [openChat, readContact, toastErrors, update]
+    [openChat, readContact]
   )
 
   const chat = useCallback(async () => run('chat', openChat), [run, openChat])
@@ -142,12 +123,10 @@ export function useListingContact(
         try {
           await readContact()
         } catch (err: unknown) {
-          const message = contactErrorMessage(err, 'تعذر جلب بيانات الاتصال')
-          update({ error: message })
-          toastService.show({ kind: 'error', title: message })
+          toastService.show({ kind: 'error', title: contactErrorMessage(err, 'تعذر جلب بيانات الاتصال') })
         }
       }),
-    [run, readContact, update]
+    [run, readContact]
   )
 
   const call = useCallback(
@@ -177,5 +156,5 @@ export function useListingContact(
 
   const phone = contactInfo ? contactInfo.phone ?? null : undefined
 
-  return { busy: busyAction !== null, busyAction, error, phone, reveal, call, whatsApp, chat }
+  return { busy: busyAction !== null, busyAction, phone, reveal, call, whatsApp, chat }
 }

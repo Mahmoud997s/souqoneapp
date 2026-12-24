@@ -31,21 +31,13 @@ function TestContactHarness({
   id = 'car-123',
   redirectPath = '/listings/car-123',
   listingTitle,
-  toastErrors,
 }: {
   entityType?: string
   id?: string
   redirectPath?: string
   listingTitle?: string
-  toastErrors?: boolean
 }) {
-  const { busy, busyAction, error, call, whatsApp, chat } = useListingContact(
-    entityType,
-    id,
-    redirectPath,
-    listingTitle,
-    { toastErrors }
-  )
+  const { busy, busyAction, call, whatsApp, chat } = useListingContact(entityType, id, redirectPath, listingTitle)
 
   return React.createElement(
     View,
@@ -66,16 +58,17 @@ function TestContactHarness({
       React.createElement(Text, null, 'Chat')
     ),
     React.createElement(Text, { testID: 'busy-status' }, busy ? 'BUSY' : 'IDLE'),
-    React.createElement(Text, { testID: 'busy-action-status' }, busyAction ?? 'NONE'),
-    React.createElement(Text, { testID: 'error-status' }, error || 'NO_ERROR')
+    React.createElement(Text, { testID: 'busy-action-status' }, busyAction ?? 'NONE')
   )
 }
 
 describe('useListingContact', () => {
   let openUrlSpy: jest.SpyInstance
+  let toastSpy: jest.SpyInstance
 
   beforeEach(() => {
     jest.clearAllMocks()
+    toastSpy = jest.spyOn(toastService, 'show').mockImplementation(() => undefined as any)
     openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as any)
     useAuthStore.setState({ isLoggedIn: true, user: { id: 'u1' } as any })
   })
@@ -83,6 +76,7 @@ describe('useListingContact', () => {
   afterEach(() => {
     cleanup()
     openUrlSpy.mockRestore()
+    toastSpy.mockRestore()
   })
 
   describe('Guest user flow (useRequireAuth gating)', () => {
@@ -146,7 +140,7 @@ describe('useListingContact', () => {
       expect(contactApi.getContact).toHaveBeenCalledWith('LISTING', 'car-123')
       expect(openUrlSpy).toHaveBeenCalledWith('tel:+96891234567')
       expect(screen.getByTestId('busy-status')).toHaveTextContent('IDLE')
-      expect(screen.getByTestId('error-status')).toHaveTextContent('NO_ERROR')
+      expect(toastSpy).not.toHaveBeenCalled()
     })
 
     it('whatsApp() opens whatsapp://send URL with normalized number and pre-filled message', async () => {
@@ -277,7 +271,7 @@ describe('useListingContact', () => {
   })
 
   describe('Error handling & Busy state', () => {
-    it('surfaces backend Arabic error message and resets busy on failure', async () => {
+    it('shows the server’s Arabic message and resets busy on failure', async () => {
       ;(contactApi.getContact as jest.Mock).mockRejectedValueOnce({
         response: {
           status: 404,
@@ -294,33 +288,18 @@ describe('useListingContact', () => {
         fireEvent.press(screen.getByTestId('btn-call'))
       })
 
-      expect(screen.getByTestId('error-status')).toHaveTextContent('الإعلان غير موجود أو تم حذفه')
+      expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title: 'الإعلان غير موجود أو تم حذفه' })
       expect(screen.getByTestId('busy-status')).toHaveTextContent('IDLE')
     })
 
-    describe('toastErrors (cards, which have no place to draw the error)', () => {
+    describe('a failure the server explains', () => {
       const ownAdError = {
         response: { status: 400, data: { statusCode: 400, message: 'لا يمكنك عرض بيانات التواصل لإعلانك الخاص' } },
       }
-      let toastSpy: jest.SpyInstance
-      beforeEach(() => {
-        toastSpy = jest.spyOn(toastService, 'show').mockImplementation(() => undefined as any)
-      })
-      afterEach(() => toastSpy.mockRestore())
-
-      it('is silent by default: a detail screen draws the error itself', async () => {
-        ;(contactApi.getContact as jest.Mock).mockRejectedValueOnce(ownAdError)
-        await render(React.createElement(TestContactHarness))
-        await act(async () => {
-          fireEvent.press(screen.getByTestId('btn-call'))
-        })
-        expect(screen.getByTestId('error-status')).toHaveTextContent('لا يمكنك عرض بيانات التواصل لإعلانك الخاص')
-        expect(toastSpy).not.toHaveBeenCalled()
-      })
 
       it.each([['btn-call'], ['btn-whatsapp']])('%s failure shows the server message as a toast', async (btn) => {
         ;(contactApi.getContact as jest.Mock).mockRejectedValueOnce(ownAdError)
-        await render(React.createElement(TestContactHarness, { toastErrors: true }))
+        await render(React.createElement(TestContactHarness))
         await act(async () => {
           fireEvent.press(screen.getByTestId(btn))
         })
@@ -331,7 +310,7 @@ describe('useListingContact', () => {
         ;(chatApi.createRoom as jest.Mock).mockRejectedValueOnce({
           response: { status: 400, data: { statusCode: 400, message: 'تعذر فتح المحادثة الآن' } },
         })
-        await render(React.createElement(TestContactHarness, { toastErrors: true }))
+        await render(React.createElement(TestContactHarness))
         await act(async () => {
           fireEvent.press(screen.getByTestId('btn-chat'))
         })
@@ -356,7 +335,7 @@ describe('useListingContact', () => {
         expect(openUrlSpy).toHaveBeenLastCalledWith('tel:+96822222222')
       })
 
-      it('shows neither the busy button nor the late error of the listing before it', async () => {
+      it('shows neither the busy button of the listing before it nor lets its late failure end this one’s', async () => {
         let refuse: (error: Error) => void = () => {}
         ;(contactApi.getContact as jest.Mock)
           .mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)))
@@ -369,7 +348,6 @@ describe('useListingContact', () => {
 
         await act(async () => fireEvent.press(screen.getByTestId('btn-call')))
         await act(async () => refuse(new Error('network')))
-        expect(screen.getByTestId('error-status')).toHaveTextContent('NO_ERROR')
         expect(screen.getByTestId('busy-status')).toHaveTextContent('BUSY')
       })
     })
