@@ -15,7 +15,8 @@ import type { SectionContent } from '../model/sectionContent.types'
 import { carRow } from './carFixture'
 import { BUS, EQUIPMENT, OPERATOR, PART, SERVICE } from './sectionFixtures'
 
-const NOW = new Date()
+/** Before the bus's contract ends, so the fixtures read the same in any year. */
+const NOW = new Date('2026-12-24T12:00:00.000Z')
 const PLACE = { governorateRef: { id: 1, nameAr: 'مسقط', nameEn: 'Muscat', isActive: true } }
 
 type Status = 'ACTIVE' | 'SOLD' | 'ARCHIVED'

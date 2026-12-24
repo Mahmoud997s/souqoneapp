@@ -28,6 +28,16 @@ const answer = (data: unknown) => Promise.resolve({ data }) as never
 
 
 
+// The bus's contract ends in December 2027: the clock is held so that it still runs in any year. Only the
+// date is faked, so that waiting for the page works as it does.
+beforeAll(() =>
+  jest.useFakeTimers({
+    now: new Date('2026-12-24T12:00:00.000Z'),
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'performance', 'hrtime'],
+  }),
+)
+afterAll(() => jest.useRealTimers())
+
 function signIn(id: string | null, phone: string | null = '+96890000000') {
   useAuthStore.setState({ user: id ? ({ id, phone } as never) : null, isLoggedIn: id !== null })
 }
