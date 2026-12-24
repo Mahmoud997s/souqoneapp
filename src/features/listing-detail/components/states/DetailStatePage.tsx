@@ -3,12 +3,14 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { brandHeaderHeight } from '../../../../components/navigation/BrandHeader'
+import type { StateArtKind } from '../../../../components/states/StateArt'
 import { StateBlock } from '../../../../components/states/StateBlock'
 import { Colors } from '../../../../constants/colors'
 import { DETAIL_STATE_TEXTS } from '../../../../constants/listing-detail/stateTexts'
-import { useSectionSuggestions, type SimilarSection } from '../../../../hooks/listing-detail/useSimilarCards'
+import { useSectionSuggestions } from '../../../../hooks/listing-detail/useSimilarCards'
 import { toExpoHref } from '../../../../navigation/authRedirect'
 import { openSupportMail } from '../../../../utils/openSupportMail'
+import type { DetailSection, DetailSubject } from '../../model/detailSection'
 import type { DetailFailure } from '../../model/detailStatus'
 import { BarButton, BottomBar } from '../bars/BottomBar'
 import { DetailHeader } from '../hero/DetailHeader'
@@ -16,22 +18,40 @@ import { CardRow } from '../parts/CardRow'
 
 export interface DetailStatePageProps {
   failure: DetailFailure
-  section: SimilarSection
-  browseRoute: string
-  /** Names the section's list on the button that opens it. */
-  browseLabel: string
+  kind: DetailSection
   onRetry: () => void
   onBack: () => void
 }
 
-/** What a gone ad offers instead: other ads of its section. */
-function Suggestions({ section, onBrowse }: { section: SimilarSection; onBrowse: () => void }) {
-  const { data } = useSectionSuggestions(section)
-  if (!data || data.length === 0) return null
-  return <CardRow testID="detail-suggestions" title="قد يهمك أيضاً" items={data} onSeeAll={onBrowse} />
+interface StateLook {
+  art: StateArtKind
+  title: string
+  text: string
+  isAlert: boolean
 }
 
-function Actions({ failure, browseLabel, onRetry, onBrowse }: Pick<DetailStatePageProps, 'failure' | 'browseLabel' | 'onRetry'> & { onBrowse: () => void }) {
+/** What happened, drawn and said in the words of what the page is about. */
+function lookOf(failure: DetailFailure, subject: DetailSubject): StateLook {
+  if (failure === 'notFound') {
+    return { art: 'empty', title: `${subject.noun} غير متاح حالياً`, text: subject.goneText, isAlert: false }
+  }
+  const words = failure === 'error' ? subject.loadError : DETAIL_STATE_TEXTS[failure]
+  return { art: failure === 'offline' ? 'offline' : 'server', ...words, isAlert: true }
+}
+
+/** What a gone ad offers instead: others of its section. */
+function Suggestions({ kind, onBrowse }: { kind: DetailSection; onBrowse: () => void }) {
+  const { data } = useSectionSuggestions(kind.section)
+  if (!data || data.length === 0) return null
+  return <CardRow testID="detail-suggestions" title={kind.subject.suggestionsTitle} items={data} onSeeAll={onBrowse} />
+}
+
+interface ActionsProps extends Pick<DetailStatePageProps, 'failure' | 'onRetry'> {
+  browseLabel: string
+  onBrowse: () => void
+}
+
+function Actions({ failure, browseLabel, onRetry, onBrowse }: ActionsProps) {
   if (failure === 'notFound') {
     return (
       <BottomBar testID="detail-state-actions">
@@ -50,7 +70,8 @@ function Actions({ failure, browseLabel, onRetry, onBrowse }: Pick<DetailStatePa
 }
 
 /** Stands in place of an ad that cannot be shown: what happened, and what to do. */
-export function DetailStatePage({ failure, section, browseRoute, browseLabel, onRetry, onBack }: DetailStatePageProps) {
+export function DetailStatePage({ failure, kind, onRetry, onBack }: DetailStatePageProps) {
+  const { subject, browseRoute, browseLabel } = kind
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const browse = () => router.push(toExpoHref(browseRoute))
@@ -61,25 +82,11 @@ export function DetailStatePage({ failure, section, browseRoute, browseLabel, on
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.content, { paddingTop: brandHeaderHeight(insets.top) + 40 }]}
       >
-        {isGone ? (
-          <StateBlock
-            testID="detail-state-notFound"
-            art="empty"
-            title="الإعلان غير متاح حالياً"
-            text="ربما أُغلق الإعلان أو حذفه صاحبه."
-          />
-        ) : (
-          <StateBlock
-            testID={`detail-state-${failure}`}
-            art={failure === 'offline' ? 'offline' : 'server'}
-            {...DETAIL_STATE_TEXTS[failure]}
-            isAlert
-          />
-        )}
-        {isGone ? <Suggestions section={section} onBrowse={browse} /> : null}
+        <StateBlock testID={`detail-state-${failure}`} {...lookOf(failure, subject)} />
+        {isGone ? <Suggestions kind={kind} onBrowse={browse} /> : null}
       </ScrollView>
       <Actions failure={failure} browseLabel={browseLabel} onRetry={onRetry} onBrowse={browse} />
-      <DetailHeader title="تفاصيل الإعلان" onBack={onBack} />
+      <DetailHeader title={subject.header} onBack={onBack} />
     </View>
   )
 }

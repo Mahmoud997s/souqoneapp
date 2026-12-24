@@ -11,17 +11,30 @@ import { DETAIL, detailText } from '../parts/detailTokens'
 
 const AVATAR = 96
 
-function Avatar({ imageUrl, isOnline }: Pick<OperatorProfile, 'imageUrl' | 'isOnline'>) {
+/** The person's photo, or a figure in its place. */
+export function ProfilePicture({ imageUrl }: Pick<OperatorProfile, 'imageUrl'>) {
+  if (imageUrl) {
+    return <Image source={{ uri: imageUrl }} style={s.photo} contentFit="cover" testID="detail-profile-photo" accessibilityLabel="الصورة الشخصية" />
+  }
   return (
-    <View style={s.avatar}>
-      {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={s.photo} contentFit="cover" testID="detail-profile-photo" accessibilityLabel="الصورة الشخصية" />
-      ) : (
-        <View style={[s.photo, s.noPhoto]}>
-          <Ionicons name="person" size={40} color={Colors.primaryStrong} />
-        </View>
-      )}
-      {isOnline ? <View style={s.online} testID="detail-profile-online" /> : null}
+    <View style={[s.photo, s.noPhoto]}>
+      <Ionicons name="person" size={40} color={Colors.primaryStrong} />
+    </View>
+  )
+}
+
+export interface ProfileFrameProps {
+  testID: string
+  picture: React.ReactNode
+  children: React.ReactNode
+}
+
+/** The card that stands over the cover, with a picture on its top edge. */
+export function ProfileFrame({ testID, picture, children }: ProfileFrameProps) {
+  return (
+    <View style={s.card} testID={testID}>
+      <View style={s.avatar}>{picture}</View>
+      {children}
     </View>
   )
 }
@@ -29,9 +42,14 @@ function Avatar({ imageUrl, isOnline }: Pick<OperatorProfile, 'imageUrl' | 'isOn
 /** Who the page is about, standing over its cover. */
 export function ProfileBlock({ profile }: { profile: OperatorProfile }) {
   const { name, imageUrl, isVerified, isOnline, role, stats, place } = profile
+  const picture = (
+    <>
+      <ProfilePicture imageUrl={imageUrl} />
+      {isOnline ? <View style={s.online} testID="detail-profile-online" /> : null}
+    </>
+  )
   return (
-    <View style={s.card} testID="detail-profile">
-      <Avatar imageUrl={imageUrl} isOnline={isOnline} />
+    <ProfileFrame testID="detail-profile" picture={picture}>
       <View style={s.nameRow}>
         <Text style={s.name} accessibilityRole="header" maxFontSizeMultiplier={CardSystem.maxFontScale}>
           {name}
@@ -60,7 +78,7 @@ export function ProfileBlock({ profile }: { profile: OperatorProfile }) {
           <Text style={detailText.strong}>{place}</Text>
         </View>
       ) : null}
-    </View>
+    </ProfileFrame>
   )
 }
 

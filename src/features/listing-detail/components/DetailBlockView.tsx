@@ -40,7 +40,7 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
     case 'notice':
       return <NoticeBlock notice={block.notice} />
     case 'hidden':
-      return <HiddenBlock reason={block.reason} />
+      return <HiddenBlock ownNoun={block.ownNoun} reason={block.reason} />
     case 'ownerStrip':
       return <OwnerStripBlock noun={block.noun} status={block.status} onManage={onManageStatus} />
     case 'summary':
@@ -84,6 +84,6 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
     case 'similar':
       return <SimilarBlock section={block.section} id={id} browseRoute={block.browseRoute} />
     case 'safety':
-      return <SafetyBlock title={block.title} tips={block.tips} reportModel={block.reportModel} listingId={id} redirectPath={route} />
+      return <SafetyBlock noun={block.noun} title={block.title} tips={block.tips} reportModel={block.reportModel} listingId={id} redirectPath={route} />
   }
 })

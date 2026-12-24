@@ -11,11 +11,18 @@ import type { EquipmentDetailApi } from '../../../../types/equipmentDetailApi.ty
 import type { EquipmentDetailViewModel, EquipmentWantedView } from '../../../../types/equipmentDetailViewModel.types'
 import { rangePrice } from '../../../../utils/listing-detail/formatters'
 import { formatNumberWestern, PRICE_ON_REQUEST } from '../../../../utils/numberFormat'
+import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { Fact, IconName, LabelValue, Rental, SummaryPrice } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
 import { calendarDate, dealSafety, dealTags, extraFeatures, labelValues, priceCaption, sharedContent, SPECS_TITLE } from './shared'
 
-export const EQUIPMENT_BROWSE_ROUTE = '/equipment/browse'
+export const EQUIPMENT_SECTION: DetailSection = {
+  section: 'equipment',
+  subject: AD_SUBJECT,
+  browseRoute: '/equipment/browse',
+  browseLabel: 'تصفح المعدات',
+  loading: ['summary', 'facts', 'description', 'specs'],
+}
 
 /** Said elsewhere on the page: the summary, the rental card and the location card. */
 const ELSEWHERE = ['dealType', 'withOperator', 'deliveryAvailable', 'governorate', 'wilaya']
@@ -77,10 +84,11 @@ export function equipmentContent(vm: EquipmentDetailViewModel, raw: EquipmentDet
   const items = vm.specsSections.flatMap((section) => section.items)
   return {
     ...sharedContent(vm, raw, dealTags(vm.dealType, vm.conditionLabel), price),
-    section: 'equipment',
+    section: EQUIPMENT_SECTION.section,
+    subject: EQUIPMENT_SECTION.subject,
     entityType: 'EQUIPMENT_LISTING',
     route: `/equipment/${vm.id}`,
-    browseRoute: EQUIPMENT_BROWSE_ROUTE,
+    browseRoute: EQUIPMENT_SECTION.browseRoute,
     category: 'equipment',
     requestLabel: isWanted ? 'طلب بدون صور' : null,
     facts: factsOf(vm),

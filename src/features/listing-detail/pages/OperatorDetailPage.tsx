@@ -11,7 +11,7 @@ import { translateOperatorOwnerError } from '../../../utils/listing-detail/opera
 import { confirmOwnerAction } from '../../../utils/listing-status/confirmOwnerAction'
 import { operatorActionDoneTitle } from '../../../utils/listing-status/operatorOwnerCommands'
 import { DetailScreen } from '../components/DetailScreen'
-import { OPERATOR_BROWSE_ROUTE, operatorContent } from '../model/sections/operatorContent'
+import { OPERATOR_SECTION, operatorContent } from '../model/sections/operatorContent'
 
 export function OperatorDetailPage({ id }: { id: string }) {
   const router = useRouter()
@@ -41,9 +41,7 @@ export function OperatorDetailPage({ id }: { id: string }) {
       read={read}
       content={content}
       owner={{ actions, busyAction, run, edit, perform: (action) => confirmOwnerAction(action, () => send(action)) }}
-      section="operator"
-      browseRoute={OPERATOR_BROWSE_ROUTE}
-      browseLabel="تصفح المشغّلين"
+      kind={OPERATOR_SECTION}
     />
   )
 }

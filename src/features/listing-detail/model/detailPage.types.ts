@@ -4,6 +4,7 @@ import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCar
 import type { ContactEntityType } from '../../../types/contact.types'
 import type { GalleryImage, PriceRange, SellerView } from '../../../types/listingDetail.types'
 import type { GalleryCategory } from '../../../constants/listing-detail/galleryCategory'
+import type { DetailSubject } from './detailSection'
 import type { OwnerCardStatus } from '../../../utils/listing-status/ownerCardState'
 
 export type IconName = keyof typeof Ionicons.glyphMap
@@ -147,7 +148,7 @@ export interface Notice {
 /** One card of the page. A card with nothing to say is never built. */
 export type DetailBlock =
   | { kind: 'notice'; notice: Notice }
-  | { kind: 'hidden'; reason: string | null }
+  | { kind: 'hidden'; ownNoun: string; reason: string | null }
   | { kind: 'ownerStrip'; noun: string; status: OwnerCardStatus }
   | { kind: 'summary'; summary: Summary }
   | { kind: 'facts'; facts: readonly Fact[] }
@@ -169,7 +170,7 @@ export type DetailBlock =
   | { kind: 'seller'; seller: SellerView; canReveal: boolean }
   | { kind: 'rating'; sellerId: string; canRate: boolean; who: string; reviewsRoute: string }
   | { kind: 'similar'; section: SimilarSection; browseRoute: string }
-  | { kind: 'safety'; title: string; tips: readonly string[]; reportModel: ReportableListingModel | null }
+  | { kind: 'safety'; noun: string; title: string; tips: readonly string[]; reportModel: ReportableListingModel | null }
 
 export type DetailBar = 'contact' | 'owner' | 'closed'
 
@@ -188,8 +189,7 @@ export interface DetailPageModel extends DetailIdentity {
   priceLabel: string
   images: GalleryImage[]
   category: GalleryCategory
-  /** What stands behind the header: the ad's photos, or the operator's plain cover. */
-  cover: 'photos' | 'profile'
+  cover: DetailSubject['cover']
   whatsappEnabled: boolean
   /** Said in place of the photos by someone asking to buy or rent. Null on an offer. */
   requestLabel: string | null

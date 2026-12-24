@@ -4,7 +4,7 @@ import { useBusDetail } from '../../../hooks/listing-detail/useBusDetail'
 import { useListingOwnerStatusActions } from '../../../hooks/listing-detail/useListingOwnerStatusActions'
 import { editRoute } from '../../../navigation/listingRoutes'
 import { DetailScreen } from '../components/DetailScreen'
-import { BUS_BROWSE_ROUTE, busContent } from '../model/sections/busContent'
+import { BUS_SECTION, busContent } from '../model/sections/busContent'
 
 export function BusDetailPage({ id }: { id: string }) {
   const router = useRouter()
@@ -19,9 +19,7 @@ export function BusDetailPage({ id }: { id: string }) {
       read={read}
       content={content}
       owner={{ actions, busyAction, run, edit }}
-      section="bus"
-      browseRoute={BUS_BROWSE_ROUTE}
-      browseLabel="تصفح الحافلات"
+      kind={BUS_SECTION}
     />
   )
 }

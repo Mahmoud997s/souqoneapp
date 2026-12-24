@@ -7,12 +7,19 @@ import {
 import type { BusDetailApi } from '../../../../types/busDetailApi.types'
 import type { BusDetailViewModel } from '../../../../types/busDetailViewModel.types'
 import { formatNumberWestern } from '../../../../utils/numberFormat'
+import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { Fact, IconName, Rental } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
 import { busContract } from './busContract'
 import { dealTags, extraFeatures, labelValues, priceCaption, sharedContent, SPECS_TITLE } from './shared'
 
-export const BUS_BROWSE_ROUTE = '/buses/browse'
+export const BUS_SECTION: DetailSection = {
+  section: 'bus',
+  subject: AD_SUBJECT,
+  browseRoute: '/buses/browse',
+  browseLabel: 'تصفح الحافلات',
+  loading: ['summary', 'facts', 'description', 'specs'],
+}
 
 function factsOf(vm: BusDetailViewModel): Fact[] {
   const facts: readonly (readonly [IconName, string, string | undefined])[] = [
@@ -44,10 +51,11 @@ export function busContent(vm: BusDetailViewModel, raw: BusDetailApi, now: Date)
   const items = vm.specsSections.flatMap((section) => section.items)
   return {
     ...sharedContent(vm, raw, dealTags(vm.dealType, vm.conditionLabel, vm.hasContract), price),
-    section: 'bus',
+    section: BUS_SECTION.section,
+    subject: BUS_SECTION.subject,
     entityType: 'BUS_LISTING',
     route: `/buses/${vm.id}`,
-    browseRoute: BUS_BROWSE_ROUTE,
+    browseRoute: BUS_SECTION.browseRoute,
     category: 'buses',
     requestLabel: vm.dealType === 'WANTED' ? 'طلب بدون صور' : null,
     facts: factsOf(vm),

@@ -2,6 +2,7 @@ import { LISTING_STATUS_LABELS } from '../../../constants/listingStatus'
 import type { BaseDetailViewModel } from '../../../types/listingDetail.types'
 import type { DetailErrorKind } from '../../../utils/listing-detail/getDetailErrorKind'
 import type { Notice } from './detailPage.types'
+import type { DetailSubject } from './detailSection'
 import { monthsText } from './months'
 
 type Status = BaseDetailViewModel['status']
@@ -22,7 +23,13 @@ export function detailAvailability(status: Status, hiddenByModeration: boolean):
   return CLOSED_LABEL[status] ? 'closed' : 'unavailable'
 }
 
-export function closedLabelOf(status: Status): string | null {
+/** A request that was answered: the server calls it sold, the reader does not. */
+export function isMetRequest(status: Status, isRequest: boolean): boolean {
+  return isRequest && status === 'SOLD'
+}
+
+export function closedLabelOf(status: Status, isRequest: boolean): string | null {
+  if (isMetRequest(status, isRequest)) return 'تم إغلاق الإعلان'
   return CLOSED_LABEL[status] ?? null
 }
 
@@ -40,20 +47,33 @@ function staleNotice(months: number, isOwner: boolean): Notice {
     : { tone: 'warning', title: `إعلان منشور منذ ${monthsText(months)}`, text: 'قد يكون السعر أو التوفر تغيّر، تأكد من المعلن أولاً.' }
 }
 
+/** What a notice is written from. */
+export interface NoticeSource {
+  status: Status
+  createdAt: string | null
+  isRequest: boolean
+  subject: DetailSubject
+}
+
+function closedNotice({ status, isRequest }: NoticeSource): Notice | null {
+  const closed = closedLabelOf(status, isRequest)
+  if (!closed) return null
+  const how = isMetRequest(status, isRequest) ? 'تم إغلاق الطلب من قِبل المعلن' : closed
+  return { tone: 'warning', title: 'هذا الإعلان لم يعد متاحاً', text: `${how}. يمكنك تصفح إعلانات مشابهة بالأسفل.` }
+}
+
 /**
  * What the top of the page says about where the ad stands, if anything. The owner reads the status in
  * their own strip, so they are only told when others cannot see the ad at all.
  */
-export function detailNotice(status: Status, createdAt: string | null, isOwner: boolean, now: Date): Notice | null {
-  const closed = closedLabelOf(status)
-  if (closed) {
-    if (isOwner) return null
-    return { tone: 'warning', title: 'هذا الإعلان لم يعد متاحاً', text: `${closed}. يمكنك تصفح إعلانات مشابهة بالأسفل.` }
-  }
+export function detailNotice(source: NoticeSource, isOwner: boolean, now: Date): Notice | null {
+  const { status, createdAt, subject } = source
+  if (CLOSED_LABEL[status]) return isOwner ? null : closedNotice(source)
   if (status !== 'ACTIVE') {
     if (!isOwner) return null
-    return { tone: 'warning', title: 'إعلانك لا يظهر للآخرين', text: `حالته الآن: ${LISTING_STATUS_LABELS[status]}.` }
+    return { tone: 'warning', title: `${subject.ownNoun} لا يظهر للآخرين`, text: `حالته الآن: ${LISTING_STATUS_LABELS[status]}.` }
   }
+  if (!subject.agesOut) return null
   const months = monthsSince(createdAt, now)
   return months >= STALE_AFTER_MONTHS ? staleNotice(months, isOwner) : null
 }

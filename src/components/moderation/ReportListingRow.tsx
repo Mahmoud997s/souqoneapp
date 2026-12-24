@@ -53,7 +53,7 @@ export function ReportListingRow({
         onPress={handlePress}
         activeOpacity={0.75}
         accessibilityRole="button"
-        accessibilityLabel="الإبلاغ عن هذا الإعلان"
+        accessibilityLabel={label}
         testID="listing-report-btn"
       >
         <Ionicons name="flag-outline" size={18} color={Colors.error} />

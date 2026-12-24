@@ -45,10 +45,11 @@ export interface ReportSheetProps {
 
 type SheetStatus = 'idle' | 'submitting' | 'success' | 'alreadyReported' | 'error'
 
-function resolveSheetTitle(targetType: ReportTargetType): string {
+function resolveSheetTitle(targetType: ReportTargetType, targetModel?: ReportableListingModel): string {
   switch (targetType) {
     case 'LISTING':
-      return 'الإبلاغ عن الإعلان'
+      // An operator's listing is their profile.
+      return targetModel === 'operatorListing' ? 'الإبلاغ عن الملف' : 'الإبلاغ عن الإعلان'
     case 'USER':
       return 'الإبلاغ عن المستخدم'
     case 'MESSAGE':
@@ -161,7 +162,7 @@ export function ReportSheet({
 
           <View style={s.headerRow}>
             <Text style={s.title} testID="report-sheet-title">
-              {resolveSheetTitle(targetType)}
+              {resolveSheetTitle(targetType, targetModel)}
             </Text>
             <TouchableOpacity
               style={s.closeBtn}

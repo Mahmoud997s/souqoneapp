@@ -1,6 +1,6 @@
 import type { DetailBar, DetailBlock, DetailPageModel } from './detailPage.types'
 import { ownerStatusOf } from '../../../utils/listing-status/ownerCardState'
-import { closedLabelOf, detailAvailability, detailNotice, type DetailAvailability } from './detailStatus'
+import { closedLabelOf, detailAvailability, detailNotice, isMetRequest, type DetailAvailability } from './detailStatus'
 import { scheduleOf } from './schedule'
 import type { OperatorContent, SectionContent } from './sectionContent.types'
 
@@ -13,19 +13,29 @@ interface Reading {
 /** What is said about where the ad stands, before anything about it. */
 function noticeBlocks(content: SectionContent, { isOwner, now }: Reading): DetailBlock[] {
   const blocks: DetailBlock[] = []
-  const notice = detailNotice(content.status, content.createdAt, isOwner, now)
+  const notice = detailNotice({ ...content, isRequest: isRequest(content) }, isOwner, now)
   if (notice) blocks.push({ kind: 'notice', notice })
-  if (isOwner && content.hiddenByModeration) blocks.push({ kind: 'hidden', reason: content.moderationReason })
+  if (isOwner && content.hiddenByModeration) {
+    blocks.push({ kind: 'hidden', ownNoun: content.subject.ownNoun, reason: content.moderationReason })
+  }
   return blocks
 }
 
-function ownerStrip(content: SectionContent, noun: string): DetailBlock {
-  return { kind: 'ownerStrip', noun, status: ownerStatusOf(content.status, content.hiddenByModeration) }
+/** Someone asking to buy or rent, not offering. */
+function isRequest({ requestLabel }: SectionContent): boolean {
+  return requestLabel !== null
+}
+
+function ownerStrip(content: SectionContent): DetailBlock {
+  const status = ownerStatusOf(content.status, content.hiddenByModeration)
+  // A request that is met reads «مغلق», where an offer reads «مباع».
+  const isMet = !content.hiddenByModeration && isMetRequest(content.status, isRequest(content))
+  return { kind: 'ownerStrip', noun: content.subject.ownNoun, status: isMet ? { ...status, label: 'مغلق' } : status }
 }
 
 function topBlocks(content: SectionContent, reading: Reading): DetailBlock[] {
   const blocks = noticeBlocks(content, reading)
-  if (reading.isOwner) blocks.push(ownerStrip(content, 'إعلانك'))
+  if (reading.isOwner) blocks.push(ownerStrip(content))
   blocks.push({ kind: 'summary', summary: content.summary })
   return blocks
 }
@@ -51,7 +61,7 @@ function closingBlocks(content: SectionContent, { isOwner }: Reading): DetailBlo
   const advice = isOwner ? content.safety.owner : content.safety.buyer
   return [
     { kind: 'similar', section: content.section, browseRoute: content.browseRoute },
-    { kind: 'safety', ...advice, reportModel: isOwner ? null : content.reportModel },
+    { kind: 'safety', noun: content.subject.noun, ...advice, reportModel: isOwner ? null : content.reportModel },
   ]
 }
 
@@ -92,7 +102,7 @@ function operatorBlocks(content: SectionContent, operator: OperatorContent, read
     if (operator.deletionRequestedLabel !== null) {
       blocks.push({ kind: 'pendingDeletion', requestedAtLabel: operator.deletionRequestedLabel })
     }
-    blocks.push(ownerStrip(content, 'ملفك'))
+    blocks.push(ownerStrip(content))
   }
   return [...blocks, ...operatorCards(content, operator, reading), ...closingBlocks(content, reading)]
 }
@@ -126,10 +136,10 @@ export function buildDetailPage(content: SectionContent, viewerId: string | unde
     priceLabel: content.summary.price.text,
     images: content.images,
     category: content.category,
-    cover: content.operator ? 'profile' : 'photos',
+    cover: content.subject.cover,
     whatsappEnabled: content.whatsappEnabled,
     requestLabel: content.requestLabel,
-    closedLabel: closedLabelOf(content.status),
+    closedLabel: closedLabelOf(content.status, isRequest(content)),
     blocks: blocksOf(content, reading),
     bar: barOf(availability, isOwner),
     isOwner,

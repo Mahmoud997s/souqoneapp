@@ -5,7 +5,7 @@ import { usePartDetail } from '../../../hooks/listing-detail/usePartDetail'
 import { startEdit } from '../../../navigation/listingRoutes'
 import { assertOwnerHasPhoneForEdit } from '../../../utils/assertOwnerHasPhoneForEdit'
 import { DetailScreen } from '../components/DetailScreen'
-import { PART_BROWSE_ROUTE, partContent } from '../model/sections/partContent'
+import { PART_SECTION, partContent } from '../model/sections/partContent'
 
 export function PartDetailPage({ id }: { id: string }) {
   const router = useRouter()
@@ -24,9 +24,7 @@ export function PartDetailPage({ id }: { id: string }) {
       read={read}
       content={content}
       owner={{ actions, busyAction, run, edit }}
-      section="part"
-      browseRoute={PART_BROWSE_ROUTE}
-      browseLabel="تصفح قطع الغيار"
+      kind={PART_SECTION}
     />
   )
 }

@@ -9,6 +9,8 @@ import { BlockCard } from '../parts/BlockCard'
 import { detailText } from '../parts/detailTokens'
 
 export interface SafetyBlockProps {
+  /** What a report is about, as in «الإبلاغ عن الملف». */
+  noun: string
   title: string
   tips: readonly string[]
   /** Null on the owner's own ad: they have nothing to report. */
@@ -18,7 +20,7 @@ export interface SafetyBlockProps {
 }
 
 /** How to stay safe, and where to turn: report the ad or write to support. */
-export function SafetyBlock({ title, tips, reportModel, listingId, redirectPath }: SafetyBlockProps) {
+export function SafetyBlock({ noun, title, tips, reportModel, listingId, redirectPath }: SafetyBlockProps) {
   return (
     <BlockCard testID="detail-safety" title={title} icon="shield-checkmark-outline">
       <View style={s.tips}>
@@ -38,7 +40,7 @@ export function SafetyBlock({ title, tips, reportModel, listingId, redirectPath 
             targetModel={reportModel}
             redirectPath={redirectPath}
             isOwner={false}
-            label="الإبلاغ عن الإعلان"
+            label={`الإبلاغ عن ${noun}`}
             style={s.action}
           />
         ) : null}
