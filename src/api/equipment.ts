@@ -43,6 +43,8 @@ export const equipmentApi = {
     apiClient.get<PaginatedResponse<OperatorListing>>('/operators', { params }),
   getOperatorById: (id: string, config?: AxiosRequestConfig) =>
     apiClient.get<OperatorListing>(`/operators/${id}`, config),
+  getSimilarOperators: (id: string, limit = 8) =>
+    apiClient.get<OperatorListing[]>(`/operators/${id}/similar`, { params: { limit } }),
   getMyOperators: () => apiClient.get<OperatorListing[]>('/operators/my'),
   createOperator: (data: Partial<OperatorListing>) => apiClient.post<OperatorListing>('/operators', data),
   updateOperator: (id: string, data: Partial<OperatorListing>) =>

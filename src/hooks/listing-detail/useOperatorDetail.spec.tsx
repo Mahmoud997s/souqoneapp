@@ -74,7 +74,7 @@ describe('useOperatorDetail', () => {
     expect(result.current.vm).toBeDefined()
     expect(result.current.vm?.id).toBe('op-1')
     expect(result.current.vm?.title).toBe('مشغل رافعة معتمد')
-    expect(result.current.vm?.rates.dailyRateFormatted).toBe('70 ر.ع / يوم')
+    expect(result.current.vm?.rates.primaryLabel).toBe('70 ر.ع / يوم • 12 ر.ع / ساعة')
     expect(result.current.error).toBeNull()
   })
 

@@ -11,6 +11,7 @@ export const operatorQueryKeys = {
       : (['operator-detail', id] as const),
   detailPrefix: (id: string) => ['operator-detail', id] as const,
   reviews: (id: string) => ['reviews', id] as const,
+  similar: (id: string) => ['operator-similar', id] as const,
   operators: (params?: unknown) => ['operators', params] as const,
   operatorsInfinite: (params?: unknown) => ['operators-infinite', params] as const,
   operatorItem: (id: string) => ['operator-item', id] as const,

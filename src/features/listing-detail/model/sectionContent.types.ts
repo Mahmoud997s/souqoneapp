@@ -4,15 +4,31 @@ import type {
   ContractCard,
   DetailIdentity,
   DetailPageModel,
+  Certificate,
   Fact,
   FeatureList,
   LabelValue,
+  OperatorProfile,
   Place,
+  Rates,
+  Rating,
   Rental,
   Summary,
   Website,
   WorkingHours,
 } from './detailPage.types'
+
+/** What only an operator's page says. */
+export interface OperatorContent {
+  profile: OperatorProfile
+  isAvailable: boolean
+  certificates: readonly Certificate[]
+  rates: Rates
+  /** Null when nobody rated them. */
+  rating: Rating | null
+  /** When the owner's request to delete was made, as words. Null when there is none. */
+  deletionRequestedLabel: string | null
+}
 
 export interface SafetyAdvice {
   title: string
@@ -43,6 +59,8 @@ export interface SectionContent extends DetailIdentity, Pick<DetailPageModel, 'i
   website: Website | null
   place: Place | null
   seller: SellerView
+  /** Set on an operator, whose page has its own cards. */
+  operator?: OperatorContent
   reportModel: ReportableListingModel
   safety: { buyer: SafetyAdvice; owner: SafetyAdvice }
 }

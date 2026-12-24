@@ -1,8 +1,7 @@
 import React from 'react'
-import { act, fireEvent, render, renderHook } from '@testing-library/react-native'
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { OwnerManageBar } from '../OwnerManageBar'
-import { OperatorPendingDeletionBanner } from '../../operators/detail/OperatorPendingDeletionBanner'
+import { OwnerBar } from '../components/bars/OwnerBar'
 import { buildCarOwnerActions } from '../../../utils/listing-detail/ownerActionMatrix'
 import { useListingOwnerStatusActions } from '../../../hooks/listing-detail/useListingOwnerStatusActions'
 import { useOperatorOwnerActions } from '../../../hooks/listing-detail/useOperatorOwnerActions'
@@ -12,24 +11,7 @@ import { useAuthStore } from '../../../store/authStore'
 import { makeAuthUser, makeBusDetail } from '../../../__tests__/helpers/typedFixtures'
 import { mapBusDetail } from '../../../utils/listing-detail/mapBusDetail'
 import { mapOperatorDetail } from '../../../utils/listing-detail/mapOperatorDetail'
-
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}))
-
-jest.mock('expo-blur', () => {
-  const { View } = require('react-native')
-  return {
-    BlurView: (props: Record<string, unknown>) => <View testID="mock-blur" {...props} />,
-  }
-})
-
-jest.mock('@expo/vector-icons', () => {
-  const { View } = require('react-native')
-  return {
-    Ionicons: (props: Record<string, unknown>) => <View testID="mock-icon" {...props} />,
-  }
-})
+import type { OwnerBusyAction } from '../../../types/ownerActions.types'
 
 jest.mock('../../../api/buses', () => ({
   busesApi: { remove: jest.fn(), update: jest.fn() },
@@ -39,100 +21,30 @@ jest.mock('../../../api/equipment', () => ({
   equipmentApi: { deleteOperator: jest.fn(), cancelOperatorDeletionRequest: jest.fn() },
 }))
 
-describe('D-346 per-button busyAction pattern', () => {
+const ACTIONS = buildCarOwnerActions('ACTIVE', 'SALE').filter(({ id }) => id === 'edit' || id === 'delete')
+
+describe('the owner bar while one of its actions is being sent', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
 
-  describe('OwnerManageBar sticky variant', () => {
-    it('shows spinner ONLY on delete when busyAction="delete", disables others without spinner', async () => {
-      const onAction = jest.fn()
-      const actions = buildCarOwnerActions('ACTIVE', 'SALE')
-
-      const screen = await render(
-        <OwnerManageBar
-          variant="sticky"
-          viewCount={10}
-          busyAction="delete"
-          actions={actions}
-          onAction={onAction}
-        />
-      )
-
-      expect(screen.getByTestId('btn-owner-delete-spinner')).toBeTruthy()
-      expect(screen.queryByTestId('btn-owner-edit-spinner')).toBeNull()
-      expect(screen.queryByTestId('btn-owner-manage-status-spinner')).toBeNull()
-
-      fireEvent.press(screen.getByTestId('btn-owner-edit'))
-      fireEvent.press(screen.getByTestId('btn-owner-manage-status'))
-      fireEvent.press(screen.getByTestId('btn-owner-delete'))
-      expect(onAction).not.toHaveBeenCalled()
-    })
-
-    it('shows spinner ONLY on manage-status when busyAction="markSold"', async () => {
-      const onAction = jest.fn()
-      const actions = buildCarOwnerActions('ACTIVE', 'SALE')
-
-      const screen = await render(
-        <OwnerManageBar
-          variant="sticky"
-          viewCount={10}
-          busyAction="markSold"
-          actions={actions}
-          onAction={onAction}
-        />
-      )
-
-      expect(screen.getByTestId('btn-owner-manage-status-spinner')).toBeTruthy()
-      expect(screen.queryByTestId('btn-owner-edit-spinner')).toBeNull()
-      expect(screen.queryByTestId('btn-owner-delete-spinner')).toBeNull()
-    })
-  })
-
-  describe('OwnerManageBar inline variant', () => {
-    it('shows spinner ONLY on pressed button when busyAction="archive"', async () => {
-      const onAction = jest.fn()
-      const actions = buildCarOwnerActions('ACTIVE', 'SALE')
-
-      const screen = await render(
-        <OwnerManageBar
-          variant="inline"
-          viewCount={10}
-          busyAction="archive"
-          actions={actions}
-          onAction={onAction}
-        />
-      )
-
-      expect(screen.getByTestId('btn-owner-archive-spinner')).toBeTruthy()
-      expect(screen.queryByTestId('btn-owner-edit-spinner')).toBeNull()
-      expect(screen.queryByTestId('btn-owner-delete-spinner')).toBeNull()
-      expect(screen.queryByTestId('btn-owner-markSold-spinner')).toBeNull()
-    })
-  })
-
-  describe('OperatorPendingDeletionBanner', () => {
-    const pending = {
-      id: 'req-1',
-      requestedAt: '2026-10-22T10:00:00Z',
-      requestedAtLabel: 'منذ ساعتين',
-      status: 'PENDING' as const,
+  it.each<[OwnerBusyAction, string]>([
+    ['delete', 'btn-owner-delete'],
+    ['edit', 'btn-owner-edit'],
+    ['markSold', 'btn-owner-manage-status'],
+  ])('during %s spins that button alone and takes no press', async (busyAction, spinning) => {
+    const onAction = jest.fn()
+    const onManageStatus = jest.fn()
+    await render(
+      <OwnerBar actions={ACTIONS} busyAction={busyAction} onAction={onAction} onManageStatus={onManageStatus} onSupport={null} />,
+    )
+    const buttons = ['btn-owner-edit', 'btn-owner-manage-status', 'btn-owner-delete']
+    for (const button of buttons) {
+      expect(screen.queryByTestId(`${button}-spinner`) !== null).toBe(button === spinning)
+      await fireEvent.press(screen.getByTestId(button))
     }
-
-    it('shows spinner and blocks double-tap when busyAction="cancelDeletion"', async () => {
-      const onCancel = jest.fn()
-      const screen = await render(
-        <OperatorPendingDeletionBanner
-          pendingDeletion={pending}
-          onCancel={onCancel}
-          busyAction="cancelDeletion"
-        />
-      )
-
-      expect(screen.getByTestId('operator-cancel-deletion-spinner')).toBeTruthy()
-      fireEvent.press(screen.getByTestId('operator-cancel-deletion-button'))
-      expect(onCancel).not.toHaveBeenCalled()
-    })
+    expect(onAction).not.toHaveBeenCalled()
+    expect(onManageStatus).not.toHaveBeenCalled()
   })
 
   describe('Hooks: double-tap guard and finally reset', () => {

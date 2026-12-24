@@ -140,18 +140,6 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
       fireEvent.press(btn4)
       expect(onChange).toHaveBeenCalledWith(4)
     })
-
-    it('deletes OperatorStarsRow.tsx and wires RatingStars into OperatorReviewsCard without changing testID', () => {
-      expect(
-        fs.existsSync(path.join(ROOT, 'src/components/operators/detail/OperatorStarsRow.tsx')),
-      ).toBe(false)
-      const opCardSrc = fs.readFileSync(
-        path.join(ROOT, 'src/components/operators/detail/OperatorReviewsCard.tsx'),
-        'utf8',
-      )
-      expect(opCardSrc).toContain('RatingStars')
-      expect(opCardSrc).toContain('testID="operator-stars-row"')
-    })
   })
 
   describe('2. USER review payload & whitelisted API queries', () => {
@@ -190,7 +178,7 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
       const Wrapper = makeWrapper()
       return render(
         <Wrapper>
-          <RatingBlock sellerId="seller-99" canRate={canRate} />
+          <RatingBlock sellerId="seller-99" canRate={canRate} who="البائع" reviewsRoute="/reviews/seller-99?type=USER" />
         </Wrapper>,
       )
     }

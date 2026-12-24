@@ -27,6 +27,7 @@ import {
 } from './formatters'
 import { stripMarkdown } from './stripMarkdown'
 import { mapDetailLocation } from './mapDetailLocation'
+import { parseListingStatus } from './listingStatus'
 
 /**
  * Maps seller info into a safe UI view model.
@@ -51,6 +52,12 @@ function mapSeller(user?: OperatorDetailApiSeller | null): SellerView {
   }
 }
 
+/** A rate the operator gave: nothing and zero are both no rate. */
+function positiveRate(value: unknown): number | undefined {
+  const amount = parseDecimal(value)
+  return amount !== undefined && amount > 0 ? amount : undefined
+}
+
 /**
  * Maps rates view:
  * - daily rate is primary
@@ -61,35 +68,14 @@ function mapRates(raw: OperatorDetailApi): OperatorRatesView {
   const currency = currencySymbol(raw.currency)
   const isNegotiable = Boolean(raw.isPriceNegotiable)
 
-  const parsedDaily = parseDecimal(raw.dailyRate)
-  const dailyRate = parsedDaily !== undefined && parsedDaily > 0 ? parsedDaily : undefined
-  const dailyRateFormatted = dailyRate !== undefined ? `${formatNumberWestern(dailyRate)} ${currency} / يوم` : undefined
+  const dailyRate = positiveRate(raw.dailyRate)
+  const hourlyRate = positiveRate(raw.hourlyRate)
+  const written = [
+    dailyRate === undefined ? '' : `${formatNumberWestern(dailyRate)} ${currency} / يوم`,
+    hourlyRate === undefined ? '' : `${formatNumberWestern(hourlyRate)} ${currency} / ساعة`,
+  ].filter(Boolean)
 
-  const parsedHourly = parseDecimal(raw.hourlyRate)
-  const hourlyRate = parsedHourly !== undefined && parsedHourly > 0 ? parsedHourly : undefined
-  const hourlyRateFormatted = hourlyRate !== undefined ? `${formatNumberWestern(hourlyRate)} ${currency} / ساعة` : undefined
-
-  const hasAnyRate = Boolean(dailyRate !== undefined || hourlyRate !== undefined)
-
-  let primaryLabel = PRICE_ON_REQUEST
-  if (dailyRateFormatted && hourlyRateFormatted) {
-    primaryLabel = `${dailyRateFormatted} • ${hourlyRateFormatted}`
-  } else if (dailyRateFormatted) {
-    primaryLabel = dailyRateFormatted
-  } else if (hourlyRateFormatted) {
-    primaryLabel = hourlyRateFormatted
-  }
-
-  return {
-    dailyRate,
-    dailyRateFormatted,
-    hourlyRate,
-    hourlyRateFormatted,
-    currency,
-    isNegotiable,
-    primaryLabel,
-    hasAnyRate,
-  }
+  return { dailyRate, hourlyRate, currency, isNegotiable, primaryLabel: written.join(' • ') || PRICE_ON_REQUEST }
 }
 
 /**
@@ -106,19 +92,9 @@ function mapCertifications(certs?: string[] | null): OperatorCertificationItem[]
     .map((item, idx) => {
       const isUrl = item.startsWith('http://') || item.startsWith('https://') || item.startsWith('/')
       if (isUrl) {
-        return {
-          key: `cert-doc-${idx}`,
-          label: `شهادة مهنية ${idx + 1}`,
-          imageUrl: item,
-          isDocument: true,
-        }
+        return { key: `cert-doc-${idx}`, label: `شهادة مهنية ${idx + 1}`, imageUrl: item }
       }
-      return {
-        key: `cert-text-${idx}`,
-        label: item,
-        imageUrl: undefined,
-        isDocument: false,
-      }
+      return { key: `cert-text-${idx}`, label: item }
     })
 }
 
@@ -186,19 +162,6 @@ function mapPendingDeletion(request?: OperatorPendingDeletionApi | null): Operat
 }
 
 /**
- * Format experience years with Arabic plural/noun formatting.
- * 0 is valid (e.g. حديث التخرج / أقل من سنة).
- */
-export function formatExperienceYears(years?: number | null): string | undefined {
-  if (years === null || years === undefined || isNaN(years)) return undefined
-  if (years === 0) return 'أقل من سنة خبرة'
-  if (years === 1) return 'سنة خبرة واحدة'
-  if (years === 2) return 'سنتان خبرة'
-  if (years >= 3 && years <= 10) return `${formatNumberWestern(years)} سنوات خبرة`
-  return `${formatNumberWestern(years)} سنة خبرة`
-}
-
-/**
  * Pure mapper from backend OperatorDetailApi payload to OperatorDetailViewModel.
  */
 export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewModel {
@@ -209,7 +172,6 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
   const experienceYears = typeof raw.experienceYears === 'number' && !isNaN(raw.experienceYears)
     ? raw.experienceYears
     : undefined
-  const experienceYearsLabel = formatExperienceYears(experienceYears)
 
   const specializations = Array.isArray(raw.specializations)
     ? raw.specializations.map((s) => (typeof s === 'string' ? s.trim() : '')).filter((s) => s.length > 0)
@@ -228,11 +190,9 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
     id: String(raw.id),
     title: cleanTitle,
     description: cleanDescription,
-    operatorType: raw.operatorType,
     operatorTypeLabel,
     specializations,
     experienceYears,
-    experienceYearsLabel,
     equipmentTypes,
     certifications,
     rates,
@@ -243,8 +203,10 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
     isAvailableForWork: raw.isAvailableForWork,
     viewCount: typeof raw.viewCount === 'number' && !isNaN(raw.viewCount) ? raw.viewCount : 0,
     postedAtLabel,
-    status: raw.status || 'ACTIVE',
-    hiddenByOwnerStatus: Boolean(raw.hiddenByOwnerStatus),
+    status: parseListingStatus(raw.status),
+    isOnline: Boolean(raw.isOnline),
+    averageRating: raw.averageRating ?? null,
+    reviewCount: raw.reviewCount ?? 0,
     pendingDeletion,
   }
 }

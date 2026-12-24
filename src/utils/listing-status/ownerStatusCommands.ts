@@ -17,7 +17,7 @@ import {
   OWNER_STATUS_TARGET,
   type ListingStatus,
 } from '../listing-detail/ownerActionMatrix'
-import { invalidateCarListingQueries } from '../listing-detail/queryKeys'
+import { invalidateCarListingQueries, listingKeys } from '../listing-detail/queryKeys'
 import { busQueryKeys, invalidateBusListingQueries } from '../listing-detail/busQueryKeys'
 import { equipmentQueryKeys, invalidateEquipmentListingQueries } from '../listing-detail/equipmentQueryKeys'
 import { invalidatePartListingQueries, partQueryKeys } from '../listing-detail/partQueryKeys'
@@ -151,12 +151,11 @@ export async function sendOwnerStatusCommand(
   await invalidateSectionListing(queryClient, section, id)
 }
 
-/** The sections whose detail screen runs owner actions through useListingOwnerStatusActions. */
-export type DetailOwnerSection = Exclude<OwnerStatusSection, 'car'>
-
 /** The cache key prefix of a listing's detail query (both the signed-in and the guest entry). */
-export function ownerListingDetailQueryPrefix(section: DetailOwnerSection, id: string): readonly string[] {
+export function ownerListingDetailQueryPrefix(section: OwnerStatusSection, id: string): readonly string[] {
   switch (section) {
+    case 'car':
+      return listingKeys.detail(id)
     case 'bus':
       return busQueryKeys.detailPrefix(id)
     case 'equipment':

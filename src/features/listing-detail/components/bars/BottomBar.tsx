@@ -2,6 +2,7 @@ import React from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
+import { DETAIL_BAR } from '../../../../constants/bottomBarTokens'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { createShadow } from '../../../../constants/shadows'
@@ -74,20 +75,20 @@ export function BarButton(props: BarButtonProps) {
 }
 
 const s = StyleSheet.create({
-  dock: { paddingHorizontal: DETAIL.pageSide, paddingTop: 8 },
+  dock: { paddingHorizontal: DETAIL.pageSide, paddingTop: DETAIL_BAR.dockTop },
   // The same floating white bar as the app's own bottom bar.
   bar: {
     flexDirection: 'row',
     gap: 8,
-    padding: 7,
+    padding: DETAIL_BAR.padding,
     borderRadius: WHITE_BAR.radius,
-    borderWidth: 1,
+    borderWidth: DETAIL_BAR.border,
     borderColor: Colors.barEdge,
     backgroundColor: Colors.white,
     ...createShadow({ color: Colors.barShadow, offsetY: 6, opacity: 0.1, radius: 12, elevation: 6 }),
   },
   button: {
-    minHeight: 48,
+    minHeight: DETAIL_BAR.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -96,7 +97,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
   },
   wide: { flex: 1, paddingHorizontal: 8 },
-  square: { width: 48 },
+  square: { width: DETAIL_BAR.button },
   faded: { opacity: 0.6 },
   words: { flexShrink: 1, ...Typography.label.bold, writingDirection: 'rtl' },
 })

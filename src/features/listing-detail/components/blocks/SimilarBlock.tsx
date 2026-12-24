@@ -11,11 +11,13 @@ export interface SimilarBlockProps {
   browseRoute: string
 }
 
+const TITLES: Partial<Record<SimilarSection, string>> = { service: 'خدمات مشابهة', operator: 'مشغّلون مشابهون' }
+
 /** The ads like this one. It reads its own data and takes no room when there are none to show. */
 export function SimilarBlock({ section, id, browseRoute }: SimilarBlockProps) {
   const router = useRouter()
   const { data: items } = useSimilarCards(section, id)
   const seeAll = useCallback(() => router.push(toExpoHref(browseRoute)), [router, browseRoute])
   if (!items || items.length === 0) return null
-  return <CardRow testID="detail-similar" title="إعلانات مشابهة" items={items} onSeeAll={seeAll} />
+  return <CardRow testID="detail-similar" title={TITLES[section] ?? 'إعلانات مشابهة'} items={items} onSeeAll={seeAll} />
 }

@@ -63,7 +63,6 @@ export const NoShadow: ViewStyle = Platform.OS === 'android' ? { elevation: 0 } 
 export const ShadowSpecs = {
   card: { color: Colors.primaryDark, offsetY: 4, opacity: 0.05, radius: 10, elevation: 2, tintAndroid: true },
   card2: { color: Colors.primaryDark, offsetY: 6, opacity: 0.08, radius: 16, elevation: 4, tintAndroid: true },
-  floating: { color: Colors.primary, offsetY: 8, opacity: 0.15, radius: 20, elevation: 8, tintAndroid: true },
   popover: { color: Colors.primaryDark, offsetY: 10, opacity: 0.22, radius: 24, elevation: 10, tintAndroid: true },
 
   /** Profile, settings and admin cards. */
@@ -98,7 +97,6 @@ export const ShadowSpecs = {
 export const Shadows = {
   card: createShadow(ShadowSpecs.card),
   card2: createShadow(ShadowSpecs.card2),
-  floating: createShadow(ShadowSpecs.floating),
   popover: createShadow(ShadowSpecs.popover),
   softCard: createShadow(ShadowSpecs.softCard),
   wizardCard: createShadow(ShadowSpecs.wizardCard),

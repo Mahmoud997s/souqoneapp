@@ -24,7 +24,6 @@ export const CardSystem = {
     capsuleTint: 'rgba(238, 242, 245, 0.55)',
     capsuleBlurWashBg: 'rgba(238, 242, 245, 0.82)',
     capsuleBorderColor: 'rgba(229, 231, 235, 0.90)',
-    negotiableBorderColor: 'rgba(0, 156, 181, 0.30)',
     verifiedBadgeDarkBorderColor: 'rgba(0, 156, 181, 0.35)',
   },
 
@@ -50,6 +49,5 @@ export const CardSystem = {
     pillGreen:   { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.border },
     pillOrange:  { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
     /** Pale mint with a soft teal edge, for teal text. */
-    pillMint:    { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.primarySoft32 },
   },
 }

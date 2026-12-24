@@ -71,17 +71,6 @@ export const TopBarTokens = {
   subTitleText: Typography.small.regular,
 } as const
 
-/**
- * DetailLayoutTokens
- * Shared layout constants for listing detail screens (cars, buses, equipment,
- * parts, services, operators) to keep bottom scroll clearance aligned with
- * sticky action / owner manage bars.
- */
-export const DetailLayoutTokens = {
-  /** Base clearance above safe-area bottom inset for sticky action / owner manage bars. */
-  stickyBarContentPadding: 104,
-} as const
-
 /** The one glass face of the brand header's controls. Liquid glass goes under it where the phone has it. */
 export const GlassFaceTokens = {
   backing: 'rgba(249, 252, 254, 0.88)',

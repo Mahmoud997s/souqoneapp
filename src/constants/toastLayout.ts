@@ -1,8 +1,7 @@
 import { Platform } from 'react-native'
 import {
   CHAT_INPUT_BAR_HEIGHT,
-  CONTACT_ACTIONS_BAR_HEIGHT,
-  OWNER_MANAGE_BAR_HEIGHT,
+  DETAIL_BAR_HEIGHT,
   WIZARD_STICKY_FOOTER_CONTENT_HEIGHT,
 } from './bottomBarTokens'
 import { Spacing } from './spacing'
@@ -43,7 +42,7 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/parts/browse', kind: 'section' },
   { pattern: '/services/browse', kind: 'section' },
 
-  // 6 Listing detail screens (ContactActions 64.4 vs OwnerManageBar 60.4 -> max)
+  // The ad pages, all with the same bar
   { pattern: '/cars/[id]', kind: 'detail' },
   { pattern: '/buses/[id]', kind: 'detail' },
   { pattern: '/equipment/[id]', kind: 'detail' },
@@ -101,9 +100,6 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
 ]
 
 const BAR_MIN_BOTTOM_PAD = 12
-const DETAIL_STICKY_BAR_HEIGHT = Math.ceil(
-  Math.max(CONTACT_ACTIONS_BAR_HEIGHT, OWNER_MANAGE_BAR_HEIGHT)
-)
 
 function normalizePathname(pathname?: string | null): string {
   if (!pathname) return '/'
@@ -170,7 +166,7 @@ export function computeGlobalToastBottomOffset({
       return whiteBarSpace(safeBottom, platformOS)
     case 'detail': {
       const detailPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)
-      return detailPad + DETAIL_STICKY_BAR_HEIGHT + Spacing.space3
+      return detailPad + DETAIL_BAR_HEIGHT + Spacing.space3
     }
     case 'wizard': {
       const wizardPad = Math.max(safeBottom, BAR_MIN_BOTTOM_PAD)

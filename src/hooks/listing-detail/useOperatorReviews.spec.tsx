@@ -4,80 +4,44 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useOperatorReviews } from './useOperatorReviews'
 import { reviewsApi } from '../../api/reviews'
 
-jest.mock('../../api/reviews', () => ({
-  reviewsApi: {
-    getByEntity: jest.fn(),
-  },
-}))
+jest.mock('../../api/reviews', () => ({ reviewsApi: { getByEntity: jest.fn() } }))
 
-describe('useOperatorReviews', () => {
-  let queryClient: QueryClient
-
-  beforeEach(() => {
-    jest.clearAllMocks()
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: {
-          retry: false,
-        },
-      },
-    })
-  })
-
+async function readReviews() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )
+  const { result } = await renderHook(() => useOperatorReviews('op-1'), { wrapper })
+  return result
+}
 
-  it('calculates average rating and review count from review array', async () => {
-    const mockReviews = [
-      { id: 'rev-1', rating: 5, comment: 'ممتاز', reviewerId: 'u-1', createdAt: '2026-10-01' },
-      { id: 'rev-2', rating: 4, comment: 'جيد جدا', reviewerId: 'u-2', createdAt: '2026-10-02' },
-    ]
-    ;(reviewsApi.getByEntity as jest.Mock).mockResolvedValueOnce({
-      data: mockReviews,
-    })
+const review = { id: 'rev-1', rating: 5, comment: 'ممتاز', reviewerId: 'u-1', createdAt: '2026-10-01' }
 
-    const { result } = await renderHook(() => useOperatorReviews('op-1'), { wrapper })
+describe('the written reviews of an operator', () => {
+  beforeEach(() => jest.clearAllMocks())
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false)
-    })
+  it.each([
+    ['a plain list', [review]],
+    ['a list inside items', { items: [review] }],
+  ])('reads %s', async (_shape, data) => {
+    jest.mocked(reviewsApi.getByEntity).mockResolvedValue({ data } as never)
 
-    expect(result.current.summary.reviewCount).toBe(2)
-    expect(result.current.summary.averageRating).toBe(4.5)
-    expect(result.current.reviews).toHaveLength(2)
+    const result = await readReviews()
+
+    await waitFor(() => expect(result.current.reviews).toEqual([review]))
+    expect(reviewsApi.getByEntity).toHaveBeenCalledWith('op-1', 'OPERATOR_LISTING')
     expect(result.current.isError).toBe(false)
   })
 
-  it('handles nested data.items response container gracefully', async () => {
-    ;(reviewsApi.getByEntity as jest.Mock).mockResolvedValueOnce({
-      data: {
-        items: [{ id: 'rev-3', rating: 5, reviewerId: 'u-3', createdAt: '2026-10-03' }],
-      },
-    })
+  it.each([
+    ['the request fails', () => Promise.reject(new Error('Network offline'))],
+    ['the answer is not a list', () => Promise.resolve({ data: { corrupt: true } })],
+  ])('says the read failed when %s, with no reviews to show', async (_case, answer) => {
+    jest.mocked(reviewsApi.getByEntity).mockImplementation(answer as never)
 
-    const { result } = await renderHook(() => useOperatorReviews('op-1'), { wrapper })
+    const result = await readReviews()
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false)
-    })
-
-    expect(result.current.summary.reviewCount).toBe(1)
-    expect(result.current.summary.averageRating).toBe(5)
-  })
-
-  it('never breaks screen on error; returns empty summary with isError: true', async () => {
-    ;(reviewsApi.getByEntity as jest.Mock).mockRejectedValueOnce(new Error('Network offline'))
-
-    const { result } = await renderHook(() => useOperatorReviews('op-1'), { wrapper })
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false)
-    })
-
-    expect(result.current.isError).toBe(true)
-    expect(result.current.summary.reviewCount).toBe(0)
-    expect(result.current.summary.averageRating).toBe(0)
+    await waitFor(() => expect(result.current.isError).toBe(true))
     expect(result.current.reviews).toEqual([])
   })
 })

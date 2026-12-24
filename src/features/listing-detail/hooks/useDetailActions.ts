@@ -5,6 +5,7 @@ import { useListingContact } from '../../../hooks/listing-detail/useListingConta
 import { toastService } from '../../../store/toastStore'
 import { useShareListing } from '../../../hooks/listing-detail/useShareListing'
 import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../../types/ownerActions.types'
+import { OWNER_STATUS_TARGET } from '../../../utils/listing-detail/ownerActionMatrix'
 import { confirmAndRunOwnerAction } from '../../../utils/listing-status/confirmAndRunOwnerAction'
 import type { DetailPageModel } from '../model/detailPage.types'
 
@@ -13,6 +14,8 @@ export interface OwnerControls {
   actions: readonly OwnerAction[]
   busyAction: OwnerBusyAction
   run: (id: OwnerActionId) => Promise<void>
+  /** Given by a section that asks and reports in its own words, in place of the listing flow. */
+  perform?: (action: OwnerAction) => void
   /** Opens the edit flow, on the photos step when asked. */
   edit: (step?: 'images') => void
 }
@@ -47,6 +50,10 @@ export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
     }
     const action = owner.actions.find((item) => item.id === actionId)
     if (!action) return
+    if (owner.perform) {
+      owner.perform(action)
+      return
+    }
     confirmAndRunOwnerAction({
       action,
       run: () => owner.run(actionId),
@@ -56,7 +63,10 @@ export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
     })
   }
 
-  const statuses = owner.actions.filter(({ id }) => id !== 'edit' && id !== 'delete')
+  // The changes of a listing's status stand behind one button, and a deletion request is taken back
+  // on its own card. Every other action stands in the bar.
+  const statuses = owner.actions.filter(({ id }) => OWNER_STATUS_TARGET[id] !== undefined)
+  const barActions = owner.actions.filter((action) => !statuses.includes(action) && action.id !== 'cancelDeletion')
   const chooseStatus = () =>
     toastService.showActionSheet({
       title: 'إدارة حالة الإعلان',
@@ -64,7 +74,10 @@ export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
     })
   const manageStatus = statuses.length > 0 && !page.isHidden ? chooseStatus : null
 
-  return { favorite, share, contact, goBack, runOwnerAction, manageStatus }
+  const canCancelDeletion = !owner.busyAction && owner.actions.some(({ id }) => id === 'cancelDeletion')
+  const cancelDeletion = canCancelDeletion ? () => runOwnerAction('cancelDeletion') : null
+
+  return { favorite, share, contact, goBack, runOwnerAction, barActions, manageStatus, cancelDeletion }
 }
 
 /** The photo viewer over the page. */

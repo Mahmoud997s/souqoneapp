@@ -10,12 +10,12 @@ const COLLAPSED_LINES = 4
 /** Longer than this, or with more lines, the words are folded. */
 const COLLAPSED_LENGTH = 160
 
-export function DescriptionBlock({ text }: { text: string }) {
+export function DescriptionBlock({ title, text }: { title: string; text: string }) {
   const [isOpen, setIsOpen] = useState(false)
   const words = stripMarkdown(text)
   const isLong = words.length > COLLAPSED_LENGTH || words.split('\n').length > COLLAPSED_LINES
   return (
-    <BlockCard testID="detail-description" title="الوصف">
+    <BlockCard testID="detail-description" title={title}>
       <Text
         style={detailText.body}
         numberOfLines={isLong && !isOpen ? COLLAPSED_LINES : undefined}

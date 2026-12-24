@@ -5,7 +5,7 @@ describe('W2c Unified ImageViewerModal verification', () => {
   it('all active section detail screens use ImageViewerModal', () => {
     const screens = [
       'src/features/listing-detail/components/DetailPage.tsx',
-      'src/screens/operators/OperatorDetailScreen.tsx',
+      'src/features/listing-detail/components/blocks/CertificatesBlock.tsx',
     ]
     for (const screenPath of screens) {
       const content = readFileSync(resolve(__dirname, '../../../', screenPath), 'utf8')

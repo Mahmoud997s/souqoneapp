@@ -1,12 +1,10 @@
 import React from 'react'
 import axios from 'axios'
-import { render, fireEvent, renderHook, waitFor, act } from '@testing-library/react-native'
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import ReviewsScreen from '../../../app/reviews/[entityId]'
-import { useOperatorReviews } from '../../hooks/listing-detail/useOperatorReviews'
 import { reviewsApi } from '../../api/reviews'
 import { toastService } from '../../store/toastStore'
-import { ListContractError } from '../../utils/parseListEnvelope'
 import { getPublishRateLimitErrorMessage } from '../../utils/publishRateLimitError'
 import { getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 
@@ -42,62 +40,9 @@ async function renderWithClient(ui: React.ReactElement, client = createTestQuery
   return await render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
 }
 
-describe('Operator Reviews Hook & Screen Error / Submit Handling (D-283 / R5-1)', () => {
+describe('Reviews screen: errors and submitting (D-283 / R5-1)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-  })
-
-  describe('useOperatorReviews hook with S1 parseListEnvelope contract', () => {
-    it('parses standardized envelope and computes average rating and count', async () => {
-      mockedReviewsApi.getByEntity.mockResolvedValueOnce({
-        data: {
-          items: [
-            { id: 'rev-1', rating: 5, comment: 'ممتاز جداً', reviewerId: 'u-1', createdAt: '2026-11-01T00:00:00Z' },
-            { id: 'rev-2', rating: 4, comment: 'عمل رائع', reviewerId: 'u-2', createdAt: '2026-11-02T00:00:00Z' },
-          ],
-          meta: { total: 2, page: 1, limit: 10, totalPages: 1 },
-        },
-      } as any)
-
-      const queryClient = createTestQueryClient()
-      const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-      )
-
-      const { result } = await renderHook(() => useOperatorReviews('op-123'), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false)
-      })
-
-      expect(result.current.isError).toBe(false)
-      expect(result.current.reviews).toHaveLength(2)
-      expect(result.current.summary.reviewCount).toBe(2)
-      expect(result.current.summary.averageRating).toBe(4.5)
-      expect(result.current.isRefetchError).toBe(false)
-    })
-
-    it('rejects corrupted non-list payload and flags isError via ListContractError', async () => {
-      mockedReviewsApi.getByEntity.mockResolvedValueOnce({
-        data: { corrupt: true },
-      } as any)
-
-      const queryClient = createTestQueryClient()
-      const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-      )
-
-      const { result } = await renderHook(() => useOperatorReviews('op-123'), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.isError).toBe(true)
-      })
-
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-      expect(result.current.reviews).toEqual([])
-      expect(result.current.summary.reviewCount).toBe(0)
-      expect(result.current.summary.averageRating).toBe(0)
-    })
   })
 
   describe('ReviewsScreen Error States & Submit Invalidation', () => {

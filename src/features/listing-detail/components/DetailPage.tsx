@@ -18,6 +18,7 @@ import { OwnerBar } from './bars/OwnerBar'
 import { DetailBlockView } from './DetailBlockView'
 import { DetailHeader } from './hero/DetailHeader'
 import { DetailHero } from './hero/DetailHero'
+import { ProfileCover } from './hero/ProfileCover'
 import { DETAIL } from './parts/detailTokens'
 
 export interface DetailPageProps {
@@ -33,7 +34,11 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const isGuest = useAuthStore((s) => !s.user)
-  const { favorite, share, contact, goBack, runOwnerAction, manageStatus } = useDetailActions({ page, owner, refetch })
+  const { favorite, share, contact, goBack, runOwnerAction, barActions, manageStatus, cancelDeletion } = useDetailActions({
+    page,
+    owner,
+    refetch,
+  })
   const { refreshing, onRefresh } = useDetailRefresh(refetch)
   const viewer = usePhotoViewer()
   const scrollY = useSharedValue(0)
@@ -65,13 +70,17 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
           />
         }
       >
-        <DetailHero
-          images={page.images}
-          category={page.category}
-          requestLabel={page.requestLabel}
-          closedLabel={page.closedLabel}
-          onOpen={viewer.open}
-        />
+        {page.cover === 'profile' ? (
+          <ProfileCover />
+        ) : (
+          <DetailHero
+            images={page.images}
+            category={page.category}
+            requestLabel={page.requestLabel}
+            closedLabel={page.closedLabel}
+            onOpen={viewer.open}
+          />
+        )}
         <View style={s.cards}>
           {page.blocks.map((block) => (
             <DetailBlockView
@@ -81,6 +90,7 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
               route={page.route}
               phone={block.kind === 'seller' && block.canReveal ? phoneReveal : null}
               onManageStatus={block.kind === 'ownerStrip' ? manageStatus : null}
+              onCancelDeletion={block.kind === 'pendingDeletion' ? cancelDeletion : null}
             />
           ))}
         </View>
@@ -97,7 +107,7 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
         />
       ) : page.bar === 'owner' ? (
         <OwnerBar
-          actions={owner.actions}
+          actions={barActions}
           busyAction={owner.busyAction}
           onAction={runOwnerAction}
           onManageStatus={manageStatus}
@@ -111,6 +121,7 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
         title={page.title}
         subtitle={page.priceLabel}
         scrollY={scrollY}
+        heroHeight={page.cover === 'profile' ? DETAIL.coverHeight : DETAIL.heroHeight}
         onBack={goBack}
         onShare={share}
         favorite={page.isOwner ? null : favorite}

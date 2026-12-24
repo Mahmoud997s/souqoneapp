@@ -9,7 +9,7 @@ import {
   deleteOwnedListing,
   ownerListingDetailQueryPrefix,
   sendOwnerStatusCommand,
-  type DetailOwnerSection,
+  type OwnerStatusSection,
 } from '../../utils/listing-status/ownerStatusCommands'
 import { isOptimisticLockError } from '../../utils/apiError'
 
@@ -29,14 +29,14 @@ export interface UseListingOwnerStatusActionsResult {
 }
 
 /**
- * The owner actions of a bus, equipment, part or service detail screen, from the shared matrix
+ * The owner actions of a listing's page, from the shared matrix
  * that mirrors the server's status rules. `run` sends the status change or the delete and
  * refreshes the section's caches; `edit` stays with the screen. Activating needs a profile
  * phone, as the server's contact gate does. A stale version reloads the detail, then rethrows
  * so the screen shows the shared status error.
  */
 export function useListingOwnerStatusActions(
-  section: DetailOwnerSection,
+  section: OwnerStatusSection,
   listing: OwnerStatusListing | null | undefined
 ): UseListingOwnerStatusActionsResult {
   const queryClient = useQueryClient()
