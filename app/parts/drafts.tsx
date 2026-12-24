@@ -1,5 +1,6 @@
 import React from 'react'
 import { router } from 'expo-router'
+import { SECTION_NAMES } from '../../src/constants/sectionNames'
 import { usePartWizardStore } from '../../src/store/partWizardStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { DraftResumeScreen } from '../../src/components/post/DraftResumeScreen'
@@ -32,7 +33,7 @@ export default function PartDraftsScreen() {
 
   return (
     <DraftResumeScreen
-      categoryName="قطع غيار"
+      categoryName={SECTION_NAMES.parts}
       draftTitle={title}
       images={draftImages}
       completionPercentage={completionPercentage}

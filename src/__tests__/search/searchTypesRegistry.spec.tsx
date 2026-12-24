@@ -1,5 +1,4 @@
 import {
-  SEARCH_TYPES,
   SEARCH_ENTITY_TYPES,
   parseSearchTabParam,
   entityTypeForTab,
@@ -20,9 +19,5 @@ describe('Search type registry (D-451 §2)', () => {
     expect(parseSearchTabParam('operators')).toBe('operators')
     expect(entityTypeForTab('cars')).toBe('listings')
     expect(entityTypeForTab('all')).toBeUndefined()
-  })
-
-  it('labels heavy equipment «معدات ثقيلة»', () => {
-    expect(SEARCH_TYPES.equipment.label).toBe('معدات ثقيلة')
   })
 })

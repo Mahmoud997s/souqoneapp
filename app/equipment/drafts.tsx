@@ -1,5 +1,6 @@
 import React from 'react'
 import { router } from 'expo-router'
+import { SECTION_NAMES } from '../../src/constants/sectionNames'
 import { useEquipmentWizardStore } from '../../src/store/equipmentWizardStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { DraftResumeScreen } from '../../src/components/post/DraftResumeScreen'
@@ -36,7 +37,7 @@ export default function EquipmentDraftsScreen() {
 
   return (
     <DraftResumeScreen
-      categoryName="معدات ثقيلة"
+      categoryName={SECTION_NAMES.equipment}
       draftTitle={title}
       images={draftImages}
       completionPercentage={completionPercentage}

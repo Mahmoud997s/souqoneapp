@@ -23,7 +23,7 @@ describe('MyListingsVisualFilters - Characterization Tests (Existing Behaviour)'
     expect(getByText('الكل')).toBeTruthy();
     expect(getByText('سيارات')).toBeTruthy();
     expect(getByText('حافلات')).toBeTruthy();
-    expect(getByText('معدات ثقيلة')).toBeTruthy();
+    expect(getByText('معدات')).toBeTruthy();
     expect(getByText('قطع غيار')).toBeTruthy();
     expect(getByText('خدمات')).toBeTruthy();
   });

@@ -1,4 +1,6 @@
-export type FavoritesTabId = 'all' | 'cars' | 'services' | 'parts' | 'buses' | 'equipment'
+import { SECTION_NAMES, type SectionId } from '../constants/sectionNames'
+
+export type FavoritesTabId = 'all' | Exclude<SectionId, 'operators'>
 
 export interface FavoritesCategoryFilter {
   id: FavoritesTabId
@@ -7,27 +9,12 @@ export interface FavoritesCategoryFilter {
 
 export const FAVORITES_CATEGORY_FILTERS: readonly FavoritesCategoryFilter[] = [
   { id: 'all', label: 'الكل' },
-  { id: 'cars', label: 'سيارات' },
-  { id: 'services', label: 'خدمات' },
-  { id: 'parts', label: 'قطع غيار' },
-  { id: 'buses', label: 'حافلات' },
-  { id: 'equipment', label: 'معدات' },
-] as const
-
-const TAB_ALIAS_MAP: Record<string, FavoritesTabId> = {
-  all: 'all',
-  الكل: 'all',
-  cars: 'cars',
-  سيارات: 'cars',
-  services: 'services',
-  خدمات: 'services',
-  parts: 'parts',
-  'قطع غيار': 'parts',
-  buses: 'buses',
-  حافلات: 'buses',
-  equipment: 'equipment',
-  معدات: 'equipment',
-}
+  { id: 'cars', label: SECTION_NAMES.cars },
+  { id: 'services', label: SECTION_NAMES.services },
+  { id: 'parts', label: SECTION_NAMES.parts },
+  { id: 'buses', label: SECTION_NAMES.buses },
+  { id: 'equipment', label: SECTION_NAMES.equipment },
+]
 
 /**
  * Normalizes a route `?tab=` param (canonical ID or legacy Arabic label) into a safe FavoritesTabId.
@@ -35,9 +22,8 @@ const TAB_ALIAS_MAP: Record<string, FavoritesTabId> = {
 export function normalizeFavoritesTabParam(rawTab?: string | string[] | null): FavoritesTabId {
   const candidate = Array.isArray(rawTab) ? rawTab[0] : rawTab
   if (typeof candidate !== 'string') return 'all'
-  const trimmed = candidate.trim()
-  if (!trimmed) return 'all'
-  return TAB_ALIAS_MAP[trimmed] ?? 'all'
+  const tab = candidate.trim()
+  return FAVORITES_CATEGORY_FILTERS.find(({ id, label }) => tab === id || tab === label)?.id ?? 'all'
 }
 
 /**

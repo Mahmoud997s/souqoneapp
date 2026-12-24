@@ -16,6 +16,7 @@ import Animated from 'react-native-reanimated'
 
 import { Colors } from '../../../src/constants/colors'
 import { Radius } from '../../../src/constants/radius'
+import { SECTION_NAMES } from '../../../src/constants/sectionNames'
 import { Spacing } from '../../../src/constants/spacing'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../../src/constants/listVirtualization'
 import { OperatorCard } from '../../../src/components/cards/OperatorCard'
@@ -68,7 +69,7 @@ import { UnifiedCardItem } from '../../../src/types/unified-card.types'
 export { buildOperatorQueryParams } from '../../../src/utils/browse-filters/operatorsBrowseFilters'
 
 const EQUIPMENT_TAB = 'equipment'
-const OPERATORS_BROWSE_TABS = [...OPERATOR_ROLE_TABS, { id: EQUIPMENT_TAB, label: 'المعدات' }]
+const OPERATORS_BROWSE_TABS = [...OPERATOR_ROLE_TABS, { id: EQUIPMENT_TAB, label: SECTION_NAMES.equipment }]
 
 /** One more than a screen holds. */
 const SKELETON_CARDS = [1, 2, 3, 4, 5]

@@ -36,12 +36,12 @@ describe('SearchCategoryTabs — MyListings VisualFilters Parity (D-163d) + D-45
     expect(SEARCH_CATEGORY_TABS[0].label).toBe('الكل')
   })
 
-  it('labels the heavy-equipment tab «معدات ثقيلة» and the operators tab «مشغّلين»', async () => {
+  it('names the sections as the home does', async () => {
     const { getByTestId } = await render(
       <SearchCategoryTabs selectedCategory="all" onSelectCategory={jest.fn()} />
     )
-    expect(getByTestId('category-tab-text-equipment').props.children).toBe('معدات ثقيلة')
-    expect(getByTestId('category-tab-text-operators').props.children).toBe('مشغّلين')
+    expect(getByTestId('category-tab-text-equipment').props.children).toBe('معدات')
+    expect(getByTestId('category-tab-text-operators').props.children).toBe('المشغلين')
   })
 
   it('scrolls on PhysicalHorizontalTrack (opens at the start, «الكل» selected) instead of a horizontal ScrollView', async () => {
