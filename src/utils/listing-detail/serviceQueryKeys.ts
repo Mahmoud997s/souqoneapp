@@ -1,13 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
-/**
- * Standard query keys for Car Service listing data fetching & cache invalidation.
- */
+/** The one key a service's page is read and dropped under. */
 export const serviceQueryKeys = {
-  detail: (id: string, auth: boolean) =>
-    [...serviceQueryKeys.detailPrefix(id), auth ? 'auth' : 'guest'] as const,
-  detailPrefix: (id: string) => ['services-detail', id] as const,
+  detail: (id: string) => ['service', id] as const,
 }
 
 export interface InvalidateServiceListingQueriesOptions {
@@ -34,16 +30,9 @@ export async function invalidateServiceListingQueries(
   ]
 
   if (id) {
-    const detailKeys = [['service', id], serviceQueryKeys.detailPrefix(id)] as const
-    if (options?.removeDetail) {
-      for (const queryKey of detailKeys) {
-        queryClient.removeQueries({ queryKey })
-      }
-    } else {
-      for (const queryKey of detailKeys) {
-        promises.push(queryClient.invalidateQueries({ queryKey }))
-      }
-    }
+    const queryKey = serviceQueryKeys.detail(id)
+    if (options?.removeDetail) queryClient.removeQueries({ queryKey })
+    else promises.push(queryClient.invalidateQueries({ queryKey }))
   }
 
   await Promise.all(promises)

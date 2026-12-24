@@ -1,23 +1,7 @@
-import {
-  serviceQueryKeys,
-  invalidateServiceListingQueries,
-} from './serviceQueryKeys'
+import { invalidateServiceListingQueries } from './serviceQueryKeys'
 import type { QueryClient } from '@tanstack/react-query'
 
 describe('serviceQueryKeys', () => {
-  it('generates consistent keys for service queries', () => {
-    expect(serviceQueryKeys.detail('srv-123', true)).toEqual([
-      'services-detail',
-      'srv-123',
-      'auth',
-    ])
-    expect(serviceQueryKeys.detail('srv-123', false)).toEqual([
-      'services-detail',
-      'srv-123',
-      'guest',
-    ])
-  })
-
   describe('invalidateServiceListingQueries', () => {
     let mockQueryClient: {
       invalidateQueries: jest.Mock
@@ -57,9 +41,6 @@ describe('serviceQueryKeys', () => {
       expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({
         queryKey: ['service', 'srv-99'],
       })
-      expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({
-        queryKey: ['services-detail', 'srv-99'],
-      })
       expect(mockQueryClient.removeQueries).not.toHaveBeenCalled()
     })
 
@@ -72,9 +53,6 @@ describe('serviceQueryKeys', () => {
 
       expect(mockQueryClient.removeQueries).toHaveBeenCalledWith({
         queryKey: ['service', 'srv-99'],
-      })
-      expect(mockQueryClient.removeQueries).toHaveBeenCalledWith({
-        queryKey: ['services-detail', 'srv-99'],
       })
     })
   })

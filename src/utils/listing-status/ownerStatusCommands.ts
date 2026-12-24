@@ -163,7 +163,7 @@ export function ownerListingDetailQueryPrefix(section: OwnerStatusSection, id: s
     case 'part':
       return partQueryKeys.detailPrefix(id)
     case 'service':
-      return serviceQueryKeys.detailPrefix(id)
+      return serviceQueryKeys.detail(id)
   }
 }
 

@@ -26,7 +26,7 @@ const SECTIONS = [
   { section: 'bus', rows: 'buses', mine: 'my-buses', remove: jest.mocked(busesApi.remove), browse: 'buses_infinite', detail: 'bus-detail' },
   { section: 'equipment', rows: 'equipment', mine: 'my-equipment', remove: jest.mocked(equipmentApi.remove), browse: 'equipment-infinite', detail: 'equipment-detail' },
   { section: 'part', rows: 'parts', mine: 'my-parts', remove: jest.mocked(partsApi.remove), browse: 'parts-infinite', detail: 'parts-detail' },
-  { section: 'service', rows: 'services', mine: 'my-services', remove: jest.mocked(servicesApi.remove), browse: 'services-infinite', detail: 'services-detail' },
+  { section: 'service', rows: 'services', mine: 'my-services', remove: jest.mocked(servicesApi.remove), browse: 'services-infinite', detail: 'service' },
 ] as const
 
 describe('my listings: deleting a listing', () => {

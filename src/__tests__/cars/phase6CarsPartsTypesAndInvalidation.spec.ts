@@ -187,7 +187,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
       await invalidateServiceListingQueries(queryClient, 'service-789')
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['services-infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-services'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['services-detail', 'service-789'] })
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['service', 'service-789'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['service', 'service-789'] })
     })
 
