@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { mapEquipmentToCard, mapPartToCard, mapServiceToCard } from '../../utils/mappers'
-import { formatServicePrice } from '../../screens/services/utils/serviceFormatters'
+import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
 
 const ROOT = path.resolve(__dirname, '../../..')
 const OMR = 'ر.ع'
@@ -46,6 +46,6 @@ describe('Omani rial is written "ر.ع" everywhere in the live app', () => {
   })
 
   it('service detail price', () => {
-    expect(formatServicePrice(undefined, undefined, 20, 'OMR').amountLabel).toBe(`20 ${OMR}`)
+    expect(formatServicePrice(20, undefined, 'OMR').text).toBe(`من 20 ${OMR}`)
   })
 })

@@ -31,11 +31,6 @@ const s = StyleSheet.create({
     top: 10,
     start: 10,
   },
-  markOnSmall: {
-    top: 8,
-    start: 8,
-    paddingHorizontal: 8,
-  },
   label: {
     color: Colors.white,
   },
@@ -45,14 +40,10 @@ const s = StyleSheet.create({
   labelOnRow: {
     ...Typography.micro.heavy,
   },
-  labelOnSmall: {
-    ...Typography.tiny.heavy,
-  },
 })
 
 const LOOKS = {
   large: { mark: s.markOnLarge, label: s.labelOnLarge },
   row: { mark: s.markOnRow, label: s.labelOnRow },
   featured: { mark: s.markOnRow, label: s.labelOnRow },
-  small: { mark: s.markOnSmall, label: s.labelOnSmall },
 } as const

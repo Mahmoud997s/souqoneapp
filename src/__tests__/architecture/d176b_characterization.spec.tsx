@@ -18,7 +18,6 @@ import {
 import {
   OwnerManageBar,
 } from '../../components/listing-detail/OwnerManageBar'
-import { SellerCard } from '../../components/listing-detail/SellerCard'
 import { SearchHeaderBar } from '../../screens/search/components/SearchHeaderBar'
 import type { SellerView } from '../../types/carDetailViewModel.types'
 import type { SharedValue } from 'react-native-reanimated'
@@ -268,32 +267,6 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       expect(flatStyle.backgroundColor).toBe(BottomBarTokens.stickyCardWashBg) // rgba(255, 255, 255, 0.80)
     })
 
-    it('(i) SellerCard uses intensity=70 and Colors.white wash', async () => {
-      const mockSeller: SellerView = {
-        id: 'seller-123',
-        name: 'سالم',
-        username: 'salim',
-        avatarUrl: undefined,
-        isVerified: true,
-        memberSinceLabel: 'عضو جديد',
-        accountType: 'فرد',
-      }
-
-      const { getByTestId } = await render(
-        <SellerCard
-          seller={mockSeller}
-          onPressProfile={jest.fn()}
-          support={fallbackSupport}
-        />
-      )
-
-      const blurView = getByTestId('mock-blur-view')
-      expect(blurView.props.intensity).toBe(70)
-
-      const washOverlay = getByTestId('seller-card-wash-overlay')
-      const flatStyle = StyleSheet.flatten(washOverlay.props.style)
-      expect(flatStyle.backgroundColor).toBe(Colors.white)
-    })
   })
 
   const defaultOwnerActions = [

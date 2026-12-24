@@ -1,7 +1,6 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { render, screen, fireEvent } from '@testing-library/react-native'
-import { SellerCard } from '../../components/listing-detail/SellerCard'
 import { ContactActions } from '../../components/listing-detail/ContactActions'
 import { OwnerManageBar } from '../../components/listing-detail/OwnerManageBar'
 import { Colors } from '../../constants/colors'
@@ -67,31 +66,7 @@ describe('D-175b Pre-Change Characterization Tests (Geometry & Behavior Baseline
     accountType: 'تاجر موثوق',
   }
 
-  describe('1. SellerCard baseline geometry & handlers', () => {
-    it('(a) wrapper and avatar geometry match tokens', async () => {
-      const onPressProfile = jest.fn()
-      await render(<SellerCard seller={mockSeller} onPressProfile={onPressProfile} />)
-
-      const touchable = screen.getByTestId('seller-card-touchable')
-      const touchStyle = StyleSheet.flatten(touchable.props.style)
-      expect(touchStyle.marginHorizontal).toBe(Spacing.space4) // 16
-      expect(touchStyle.marginVertical).toBe(Spacing.space2) // 6
-      expect(touchStyle.borderRadius).toBe(Radius.lg) // 16
-      expect(touchStyle.overflow).toBe('hidden')
-
-      fireEvent.press(touchable)
-      expect(onPressProfile).toHaveBeenCalledWith('seller-456')
-    })
-
-    it('(b) renders verified badge and member since label', async () => {
-      await render(<SellerCard seller={mockSeller} onPressProfile={jest.fn()} />)
-      expect(screen.getByText('سالم المعمري')).toBeTruthy()
-      expect(screen.getByText('عضو منذ يناير 2021')).toBeTruthy()
-      expect(screen.getByText('تاجر موثوق')).toBeTruthy()
-    })
-  })
-
-  describe('2. ContactActions baseline geometry & handlers', () => {
+  describe('1. ContactActions baseline geometry & handlers', () => {
     it('(a) inline variant buttons have height 44, radius md, and brand colors', async () => {
       const onCall = jest.fn()
       const onWhatsApp = jest.fn()
@@ -147,7 +122,7 @@ describe('D-175b Pre-Change Characterization Tests (Geometry & Behavior Baseline
     })
   })
 
-  describe('3. OwnerManageBar baseline geometry & handlers', () => {
+  describe('2. OwnerManageBar baseline geometry & handlers', () => {
     const defaultActions = [
       { id: 'edit' as const, label: 'تعديل', tone: 'neutral' as const, icon: 'create-outline' },
       { id: 'pause' as const, label: 'إيقاف مؤقت', tone: 'neutral' as const, icon: 'pause-outline' },

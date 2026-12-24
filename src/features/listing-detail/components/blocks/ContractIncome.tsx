@@ -52,7 +52,17 @@ export function ContractTimeline({ monthsLeft, durationMonths, endsOn }: Terms) 
           ))}
         </View>
       ) : null}
-      {durationMonths ? <Text style={detailText.muted}>{`المدة الكاملة ${monthsText(durationMonths)}`}</Text> : null}
+      {durationMonths ? (
+        <View style={s.between}>
+          {passed > 0 ? (
+            <View style={s.legend}>
+              <View style={[s.key, s.passed]} />
+              <Text style={detailText.muted}>{`مضى ${monthsText(passed)}`}</Text>
+            </View>
+          ) : null}
+          <Text style={detailText.muted}>{`المدة الكاملة ${monthsText(durationMonths)}`}</Text>
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -74,4 +84,6 @@ const s = StyleSheet.create({
   segments: { flexDirection: 'row', gap: 2 },
   segment: { flex: 1, height: 12, borderRadius: 3, backgroundColor: Colors.primaryStrong },
   passed: { backgroundColor: Colors.slateBorderStrong },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  key: { width: 8, height: 8, borderRadius: 2 },
 })

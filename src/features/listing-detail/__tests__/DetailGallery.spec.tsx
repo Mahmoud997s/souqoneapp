@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
 import {
   DetailGallery,
-  COMPACT_EMPTY_GALLERY_HEIGHT,
 } from '../components/hero/DetailGallery'
 import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from '../../../constants/listing-detail/galleryCategory'
 import type { GalleryImage } from '../../../types/listingDetail.types'
@@ -143,29 +142,8 @@ describe('DetailGallery', () => {
     })
   })
 
-  describe('Compact empty gallery strip (D-170c)', () => {
-    it('renders compact strip with COMPACT_EMPTY_GALLERY_HEIGHT and no aspectRatio when compactEmptyState is true (Req a)', async () => {
-      await render(
-        <DetailGallery
-          images={[]}
-          index={0}
-          onIndexChange={mockOnIndexChange}
-          onPressImage={mockOnPressImage}
-          category="services"
-          compactEmptyState={true}
-        />
-      )
-
-      const placeholder = screen.getByTestId('gallery-empty-placeholder')
-      const flatStyle = StyleSheet.flatten(placeholder.props.style)
-      expect(flatStyle.height).toBe(COMPACT_EMPTY_GALLERY_HEIGHT)
-      expect(flatStyle.aspectRatio).toBeUndefined()
-      const icon = screen.getByTestId('gallery-empty-icon')
-      expect(icon.props.size).toBe(32)
-      expect(icon.props.name).toBe('build-outline')
-    })
-
-    it('renders standard 16/11 placeholder when compactEmptyState is false or omitted (Req b)', async () => {
+  describe('Empty and filled gallery', () => {
+    it('renders standard 16/11 placeholder', async () => {
       await render(
         <DetailGallery
           images={[]}
@@ -184,7 +162,7 @@ describe('DetailGallery', () => {
       expect(icon.props.size).toBe(64)
     })
 
-    it('renders normal swiper with aspectRatio when images are present regardless of compactEmptyState (Req c)', async () => {
+    it('renders normal swiper with aspectRatio when images are present', async () => {
       await render(
         <DetailGallery
           images={sampleImages}
@@ -192,7 +170,6 @@ describe('DetailGallery', () => {
           onIndexChange={mockOnIndexChange}
           onPressImage={mockOnPressImage}
           category="parts"
-          compactEmptyState={true}
         />
       )
 
@@ -200,17 +177,6 @@ describe('DetailGallery', () => {
       const flatStyle = StyleSheet.flatten(gallery.props.style)
       expect(flatStyle.aspectRatio).toBeCloseTo(16 / 11)
       expect(screen.getByText('1 / 2')).toBeTruthy()
-    })
-
-    it('verifies compactEmptyState call sites: the old Parts and Services screens pass it (Req d)', () => {
-      const fs = require('fs')
-      const path = require('path')
-
-      const readScreen = (relPath: string) =>
-        fs.readFileSync(path.resolve(__dirname, '../../../..', relPath), 'utf8')
-
-      expect(readScreen('src/screens/parts/PartDetailScreen.tsx')).toMatch(/<DetailGallery[\s\S]*?compactEmptyState={?true}?/)
-      expect(readScreen('src/screens/services/ServiceDetailScreen.tsx')).toMatch(/<DetailGallery[\s\S]*?compactEmptyState={?true}?/)
     })
   })
 

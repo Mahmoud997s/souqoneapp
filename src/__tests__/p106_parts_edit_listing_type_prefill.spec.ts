@@ -6,11 +6,11 @@ import { partsApi } from '../api/parts'
 import { useAuthStore } from '../store/authStore'
 import { usePartWizardStore } from '../store/partWizardStore'
 import { validateStep } from '../hooks/usePartValidation'
-import { usePartDetail } from '../screens/parts/hooks/usePartDetail'
-import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
+import { usePartDetail } from '../hooks/listing-detail/usePartDetail'
+import { mapPartDetailViewModel } from '../utils/listing-detail/mapPartDetail'
 import { useLocalSearchParams } from 'expo-router'
 
-jest.mock('../../src/screens/parts/hooks/usePartDetail')
+jest.mock('../hooks/listing-detail/usePartDetail')
 jest.mock('../utils/listing-detail/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),

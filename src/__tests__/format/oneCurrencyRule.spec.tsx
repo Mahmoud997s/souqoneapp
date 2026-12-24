@@ -6,7 +6,7 @@ import * as numberFormat from '../../utils/numberFormat'
 import { formatPriceAmount } from '../../utils/numberFormat'
 import { getPartPriceLabel, getVehiclePriceLabel } from '../../utils/cardItemHelpers'
 import { mapListingToCard, mapPartToCard } from '../../utils/mappers'
-import { formatServicePrice } from '../../screens/services/utils/serviceFormatters'
+import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
 import { ListingBanner } from '../../components/chat/ListingBanner'
 import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
@@ -66,7 +66,7 @@ describe('one currency rule (F4a)', () => {
   })
 
   it('the service page shows $ for USD, like the card', () => {
-    expect(formatServicePrice(10, null, null, 'USD').amountLabel).toBe('10 $')
+    expect(formatServicePrice(10, null, 'USD').text).toBe('من 10 $')
   })
 
   it('the chat banner shows $ for USD, like the card', async () => {
@@ -84,7 +84,7 @@ describe('one currency rule (F4a)', () => {
       'src/utils/listing-detail/mapEquipmentDetail.ts',
       'src/utils/listing-detail/mapOperatorDetail.ts',
       'src/components/chat/ListingBanner.tsx',
-      'src/screens/services/utils/serviceFormatters.ts',
+      'src/utils/listing-detail/serviceFormatters.ts',
       'src/utils/cardItemHelpers.ts',
       'src/utils/format.ts',
     ]

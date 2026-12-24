@@ -10,7 +10,7 @@ import type { CarDetailViewModel } from '../../../../types/carDetailViewModel.ty
 import { SPEC_SECTION_TITLES } from '../../../../utils/listing-detail/mapCarDetail'
 import type { Fact, IconName, Rental } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
-import { dealTags, itemsOf, labelValues, priceCaption, sharedContent } from './shared'
+import { dealTags, extraFeatures, itemsOf, labelValues, priceCaption, sharedContent, SPECS_TITLE } from './shared'
 
 export const CAR_BROWSE_ROUTE = '/cars/browse'
 
@@ -52,11 +52,14 @@ export function carContent(vm: CarDetailViewModel, raw: CarDetailApi): SectionCo
     category: 'cars',
     requestLabel: vm.dealType === 'WANTED' ? 'طلب شراء بدون صور' : null,
     facts: factsOf(vm),
+    specsTitle: SPECS_TITLE,
     specs: labelValues(itemsOf(vm.specsSections, SPEC_SECTION_TITLES.basic, SPEC_SECTION_TITLES.specs)),
     rental: rentalOf(vm, raw),
     wanted: [],
     contract: null,
-    features: itemsOf(vm.specsSections, SPEC_SECTION_TITLES.features).map(({ label }) => label),
+    features: extraFeatures(itemsOf(vm.specsSections, SPEC_SECTION_TITLES.features).map(({ label }) => label)),
+    schedule: null,
+    website: null,
     reportModel: 'listing',
     safety: {
       buyer: { title: BUYER_SAFETY_TIPS_TITLE, tips: BUYER_SAFETY_TIPS },

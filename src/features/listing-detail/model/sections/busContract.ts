@@ -1,9 +1,9 @@
 import type { BusContractView } from '../../../../types/busDetailViewModel.types'
 import type { PriceView } from '../../../../types/listingDetail.types'
 import { computeBusContractEstimate } from '../../../../utils/listing-detail/computeBusContractEstimate'
+import { formatMonthYear } from '../../../../utils/listing-detail/formatters'
 import { formatPriceAmount } from '../../../../utils/numberFormat'
 import type { ContractCard } from '../detailPage.types'
-import { calendarDate } from './shared'
 
 /** The working contract of a bus on sale, as its card says it. Null when there is none to speak of. */
 export function busContract(contract: BusContractView, price: PriceView, now: Date): ContractCard | null {
@@ -25,6 +25,6 @@ export function busContract(contract: BusContractView, price: PriceView, now: Da
     paybackMonths: estimate.paybackMonths,
     monthsLeft: estimate.remainingMonths,
     durationMonths: durationMonths ?? null,
-    endsOn: calendarDate(expiryIso),
+    endsOn: formatMonthYear(expiryIso),
   }
 }

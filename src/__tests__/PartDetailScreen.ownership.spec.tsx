@@ -3,14 +3,14 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import PartDetailScreen from '../../app/parts/[id]'
 import { useAuthStore } from '../store/authStore'
 import { usePartWizardStore } from '../store/partWizardStore'
-import { usePartDetail } from '../screens/parts/hooks/usePartDetail'
-import { mapPartDetailViewModel } from '../screens/parts/mappers/partDetailViewModel'
+import { usePartDetail } from '../hooks/listing-detail/usePartDetail'
+import { mapPartDetailViewModel } from '../utils/listing-detail/mapPartDetail'
 import { partsApi } from '../api/parts'
 import { toastService } from '../store/toastStore'
 import { router } from 'expo-router'
 import { makeAuthUser } from './helpers/typedFixtures'
 
-jest.mock('../../src/screens/parts/hooks/usePartDetail')
+jest.mock('../hooks/listing-detail/usePartDetail')
 jest.mock('../utils/listing-detail/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),
@@ -153,9 +153,9 @@ describe('PartDetailScreen Ownership & Actions', () => {
 
     await render(<PartDetailScreen />)
 
-    expect(screen.getByText('حذف')).toBeTruthy()
-    expect(screen.getByText('تعديل')).toBeTruthy()
-    expect(screen.queryByText('محادثة')).toBeNull()
+    expect(screen.getByTestId('btn-owner-delete')).toBeTruthy()
+    expect(screen.getByTestId('btn-owner-edit')).toBeTruthy()
+    expect(screen.queryByTestId('btn-contact-chat')).toBeNull()
   })
 
   it('renders buyer actions (Call / WhatsApp / Chat) when user is not the seller', async () => {
@@ -165,11 +165,11 @@ describe('PartDetailScreen Ownership & Actions', () => {
 
     await render(<PartDetailScreen />)
 
-    expect(screen.queryByText('حذف')).toBeNull()
-    expect(screen.queryByText('تعديل')).toBeNull()
-    expect(screen.getAllByText('محادثة').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('اتصال').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('واتساب').length).toBeGreaterThan(0)
+    expect(screen.queryByTestId('btn-owner-delete')).toBeNull()
+    expect(screen.queryByTestId('btn-owner-edit')).toBeNull()
+    expect(screen.getByTestId('btn-contact-chat')).toBeTruthy()
+    expect(screen.getByTestId('btn-contact-call')).toBeTruthy()
+    expect(screen.getByTestId('btn-contact-whatsapp')).toBeTruthy()
   })
 
   it('renders buyer actions when user is logged out (null)', async () => {
@@ -177,9 +177,9 @@ describe('PartDetailScreen Ownership & Actions', () => {
 
     await render(<PartDetailScreen />)
 
-    expect(screen.queryByText('حذف')).toBeNull()
-    expect(screen.queryByText('تعديل')).toBeNull()
-    expect(screen.getAllByText('محادثة').length).toBeGreaterThan(0)
+    expect(screen.queryByTestId('btn-owner-delete')).toBeNull()
+    expect(screen.queryByTestId('btn-owner-edit')).toBeNull()
+    expect(screen.getByTestId('btn-contact-chat')).toBeTruthy()
   })
 
   it('handleEditPart populates partWizardStore with editMode and navigates to /parts/new', async () => {
@@ -189,7 +189,7 @@ describe('PartDetailScreen Ownership & Actions', () => {
 
     await render(<PartDetailScreen />)
 
-    const editBtn = screen.getByText('تعديل')
+    const editBtn = screen.getByTestId('btn-owner-edit')
     await fireEvent.press(editBtn)
 
     const storeState = usePartWizardStore.getState()
@@ -218,7 +218,7 @@ describe('PartDetailScreen Ownership & Actions', () => {
 
     await render(<PartDetailScreen />)
 
-    const deleteBtn = screen.getByText('حذف')
+    const deleteBtn = screen.getByTestId('btn-owner-delete')
     await fireEvent.press(deleteBtn)
 
     expect(toastService.confirm).toHaveBeenCalledWith(expect.objectContaining({

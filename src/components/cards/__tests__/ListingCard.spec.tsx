@@ -67,7 +67,7 @@ async function showQuickPick(changes: object = {}) {
   await act(async () => undefined)
 }
 
-async function showSized(size: 'row' | 'featured' | 'small', changes: object = {}) {
+async function showSized(size: 'row' | 'featured', changes: object = {}) {
   await render(
     <QueryClientProvider client={client}>
       <ListingCard item={item(changes)} onPress={() => undefined} size={size} />
@@ -122,20 +122,6 @@ describe('ListingCard', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('small: a lighter photo, the price, the name, two facts and the place alone', async () => {
-    await showSized('small')
-
-    expect(screen.getByTestId('card-photo', HIDDEN).props.source.uri).toContain('/w_600,f_auto,q_auto/')
-    for (const text of ['مستعمل', '8,500 ر.ع', 'تويوتا كامري', '2021 · 64 ألف كم', 'مسقط، السيب']) {
-      expect(screen.getByText(text, HIDDEN)).toBeTruthy()
-    }
-    expect(screen.queryByTestId('card-photo-count', HIDDEN)).toBeNull()
-    expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual([
-      'تويوتا كامري، 8,500 ر.ع، قابل للتفاوض، مسقط، السيب',
-      'إضافة إلى المفضلة',
-    ])
-  })
-
   it('large: share stands beside the heart, and neither takes the other’s touches', async () => {
     await show(item())
     const reach = (id: string) => {
@@ -148,7 +134,6 @@ describe('ListingCard', () => {
   })
 
   it.each([
-    ['small', 32],
     ['row', 32],
     ['featured', 36],
   ] as const)('%s: a heart %i wide, still pressed 44 wide', async (size, width) => {

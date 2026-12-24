@@ -49,13 +49,6 @@ export function CardFavoriteButton({ entityType, id, title, isFavorite: listed, 
 }
 
 const s = StyleSheet.create({
-  onSmallPhoto: {
-    top: 8,
-    end: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
   onRowPhoto: {
     top: 10,
     end: 10,
@@ -85,6 +78,5 @@ const LOOKS = {
   photo: { button: photoButton.circle, iconSize: 20, emptyColor: Colors.cardBody, hitSlop: PHOTO_BUTTON_HIT_SLOP },
   rowPhoto: { button: [photoButton.circle, s.onRowPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
   featuredPhoto: { button: [photoButton.circle, s.onFeaturedPhoto], iconSize: 20, emptyColor: Colors.cardBody, hitSlop: 4 },
-  smallPhoto: { button: [photoButton.circle, s.onSmallPhoto], iconSize: 18, emptyColor: Colors.cardBody, hitSlop: 6 },
   row: { button: s.inRow, iconSize: 16, emptyColor: Colors.cardBody, hitSlop: 7 },
 } as const

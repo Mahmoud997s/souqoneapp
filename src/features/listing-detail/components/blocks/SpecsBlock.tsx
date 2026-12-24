@@ -6,11 +6,11 @@ import { ValueGrid } from '../parts/ValueGrid'
 
 const SHOWN_FIRST = 6
 
-export function SpecsBlock({ items }: { items: readonly LabelValue[] }) {
+export function SpecsBlock({ title, items }: { title: string; items: readonly LabelValue[] }) {
   const [isOpen, setIsOpen] = useState(false)
   const count = `${items.length} ${items.length > 10 ? 'تفصيلة' : 'تفاصيل'}`
   return (
-    <BlockCard testID="detail-specs" title="المواصفات الفنية" aside={count}>
+    <BlockCard testID="detail-specs" title={title} aside={count}>
       <ValueGrid items={isOpen ? items : items.slice(0, SHOWN_FIRST)} />
       {items.length > SHOWN_FIRST ? (
         <TextButton

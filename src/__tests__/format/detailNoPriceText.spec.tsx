@@ -5,8 +5,8 @@ import { render, screen } from '@testing-library/react-native'
 import { PRICE_ON_REQUEST } from '../../utils/numberFormat'
 import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
 import { mapOperatorDetail } from '../../utils/listing-detail/mapOperatorDetail'
-import { mapPartDetailViewModel } from '../../screens/parts/mappers/partDetailViewModel'
-import { formatServicePrice } from '../../screens/services/utils/serviceFormatters'
+import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
+import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
 import { OperatorRatesCard } from '../../components/operators/detail/OperatorRatesCard'
 import { makeEquipmentDetail } from '../helpers/typedFixtures'
 
@@ -55,7 +55,7 @@ describe('one no-price text on detail pages (F2b)', () => {
   })
 
   it('service with no price shows the card text', () => {
-    expect(formatServicePrice(null, null, null).amountLabel).toBe(PRICE_ON_REQUEST)
+    expect(formatServicePrice(null, null).text).toBe(PRICE_ON_REQUEST)
   })
 
   it('part with no price shows the card text', () => {

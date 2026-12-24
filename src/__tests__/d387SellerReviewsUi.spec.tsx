@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native'
 import { render, fireEvent, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RatingStars } from '../components/ui/RatingStars'
-import { SellerRatingBlock } from '../components/listing-detail/SellerRatingBlock'
+import { RatingBlock } from '../features/listing-detail/components/blocks/RatingBlock'
 import { PublicProfileHero } from '../components/profile/public-profile/PublicProfileHero'
 import { buildCreateReviewPayload, reviewsApi } from '../api/reviews'
 import { apiClient } from '../api/client'
@@ -60,7 +60,10 @@ jest.mock('../components/ui/AppHeader', () => {
 })
 
 jest.mock('../store/authStore', () => ({
-  useAuthStore: () => ({ user: mockAuthUser }),
+  useAuthStore: (select?: (state: { user: typeof mockAuthUser; isLoggedIn: boolean }) => unknown) => {
+    const state = { user: mockAuthUser, isLoggedIn: mockAuthUser !== null }
+    return select ? select(state) : state
+  },
 }))
 
 jest.mock('../store/toastStore', () => ({
@@ -181,78 +184,46 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
     })
   })
 
-  describe('3. Shared SellerRatingBlock on all 5 detail screens', () => {
-    it('hides SellerRatingBlock when isOwner is true', async () => {
+  describe('3. The rating card of the detail page', () => {
+    const open = async (canRate: boolean, summary = { averageRating: 4.5, reviewCount: 3 }) => {
+      ;(apiClient.get as jest.Mock).mockResolvedValueOnce({ data: summary })
       const Wrapper = makeWrapper()
-      const view = await render(
+      return render(
         <Wrapper>
-          <SellerRatingBlock sellerId="seller-99" isOwner={true} />
+          <RatingBlock sellerId="seller-99" canRate={canRate} />
         </Wrapper>,
       )
-      expect(view.queryByTestId('seller-rating-block')).toBeNull()
+    }
+
+    it('takes no room on the owner’s page while nobody has rated them', async () => {
+      const view = await open(false, { averageRating: 0, reviewCount: 0 })
+      await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/reviews/summary/seller-99'))
+      expect(view.queryByTestId('detail-rating')).toBeNull()
     })
 
-    it('hides SellerRatingBlock when sellerId is missing', async () => {
-      const Wrapper = makeWrapper()
-      const view = await render(
-        <Wrapper>
-          <SellerRatingBlock sellerId="" isOwner={false} />
-        </Wrapper>,
-      )
-      expect(view.queryByTestId('seller-rating-block')).toBeNull()
+    it('shows the owner their rating with nothing to rate', async () => {
+      const view = await open(false)
+      await waitFor(() => expect(view.getByText('4.5')).toBeTruthy())
+      expect(view.queryByTestId('btn-rate-seller')).toBeNull()
     })
 
     it('shows average + count and navigates to /reviews/:sellerId?type=USER when visitor presses rate', async () => {
-      ;(apiClient.get as jest.Mock).mockResolvedValueOnce({
-        data: { averageRating: 4.5, reviewCount: 3 },
-      })
-      const Wrapper = makeWrapper()
-      const view = await render(
-        <Wrapper>
-          <SellerRatingBlock sellerId="seller-99" isOwner={false} />
-        </Wrapper>,
-      )
-
+      const view = await open(true)
       await waitFor(() => {
         expect(view.getByText('4.5')).toBeTruthy()
-        expect(view.getByText('(3)')).toBeTruthy()
+        expect(view.getByText('(3 تقييم)')).toBeTruthy()
       })
 
-      fireEvent.press(view.getByTestId('seller-rating-block-rate-btn'))
+      await fireEvent.press(view.getByTestId('btn-rate-seller'))
       expect(mockRouterPush).toHaveBeenCalledWith('/reviews/seller-99?type=USER&write=true')
     })
 
     it('redirects logged-out visitor to loginRoute with review target when pressing rate', async () => {
       mockAuthUser = null
-      ;(apiClient.get as jest.Mock).mockResolvedValueOnce({
-        data: { averageRating: 4.5, reviewCount: 3 },
-      })
-      const Wrapper = makeWrapper()
-      const view = await render(
-        <Wrapper>
-          <SellerRatingBlock sellerId="seller-99" isOwner={false} />
-        </Wrapper>,
-      )
+      const view = await open(true)
 
-      await waitFor(() => {
-        expect(view.getByTestId('seller-rating-block-rate-btn')).toBeTruthy()
-      })
-
-      fireEvent.press(view.getByTestId('seller-rating-block-rate-btn'))
-      expect(mockRouterPush).toHaveBeenCalledWith(
-        loginRoute('/reviews/seller-99?type=USER&write=true'),
-      )
-    })
-
-    it('wires SellerRatingBlock into the old detail screens and leaves window-1 files untouched', () => {
-      const screens = [
-        'src/screens/parts/PartDetailScreen.tsx',
-        'src/screens/services/ServiceDetailScreen.tsx',
-      ]
-      for (const rel of screens) {
-        const src = fs.readFileSync(path.join(ROOT, rel), 'utf8')
-        expect(src).toContain('SellerRatingBlock')
-      }
+      await fireEvent.press(await view.findByTestId('btn-rate-seller'))
+      expect(mockRouterPush).toHaveBeenCalledWith(loginRoute('/reviews/seller-99?type=USER&write=true'))
     })
   })
 

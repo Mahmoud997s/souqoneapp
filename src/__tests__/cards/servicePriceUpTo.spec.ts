@@ -1,7 +1,7 @@
 import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { mapServiceToCard } from '../../utils/mappers'
 import { PRICE_ON_REQUEST } from '../../utils/numberFormat'
-import { formatServicePrice } from '../../screens/services/utils/serviceFormatters'
+import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
 
 /**
  * A service whose lowest price is 0 but whose highest price is positive (the API allows
@@ -45,25 +45,22 @@ describe('service price "حتى Y" when only the highest price is set', () => {
   })
 
   describe('detail page (formatServicePrice)', () => {
-    it('priceFrom 0 and priceTo 20 shows a single "حتى 20 ر.ع" badge', () => {
-      const price = formatServicePrice(0, 20, undefined, 'OMR')
-      expect(price.amountLabel).toBe('حتى 20 ر.ع')
-      expect(price.isRange).toBe(false)
-      expect(price.typeLabel).toBeUndefined()
+    it('priceFrom 0 and priceTo 20 shows "حتى 20 ر.ع"', () => {
+      expect(formatServicePrice(0, 20, 'OMR')).toEqual({ text: 'حتى 20 ر.ع', caption: 'سعر الخدمة' })
     })
 
     it('reads decimal strings and a missing priceFrom', () => {
-      expect(formatServicePrice(null, '20.5', undefined, 'OMR').amountLabel).toBe('حتى 20.5 ر.ع')
+      expect(formatServicePrice(null, '20.5', 'OMR').text).toBe('حتى 20.5 ر.ع')
     })
 
     it('keeps the contact-for-price text when there is no positive price at all', () => {
-      expect(formatServicePrice(0, 0, undefined, 'OMR').amountLabel).toBe(PRICE_ON_REQUEST)
-      expect(formatServicePrice(null, null, undefined).amountLabel).toBe(PRICE_ON_REQUEST)
+      expect(formatServicePrice(0, 0, 'OMR').text).toBe(PRICE_ON_REQUEST)
+      expect(formatServicePrice(null, null).text).toBe(PRICE_ON_REQUEST)
     })
 
-    it('leaves a positive priceFrom exactly as before', () => {
-      expect(formatServicePrice(10, 20, undefined, 'OMR').amountLabel).toBe('10 - 20 ر.ع')
-      expect(formatServicePrice(10, null, undefined, 'OMR').amountLabel).toBe('10 ر.ع')
+    it('writes a range and a starting price from a positive priceFrom', () => {
+      expect(formatServicePrice(10, 20, 'OMR').text).toBe('من 10 إلى 20 ر.ع')
+      expect(formatServicePrice(10, null, 'OMR').text).toBe('من 10 ر.ع')
     })
   })
 })

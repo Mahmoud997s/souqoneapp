@@ -1,9 +1,26 @@
 import { getDealTypeLabel } from '../../../../constants/options/dealType'
-import type { BaseDetailViewModel, SpecItemView, SpecSectionView } from '../../../../types/listingDetail.types'
+import type { BaseDetailViewModel, PriceView, SpecItemView, SpecSectionView } from '../../../../types/listingDetail.types'
 import { extractModerationHiddenInfo } from '../../../../utils/moderationErrors'
 import { normalizeArabicIndicDigits } from '../../../../utils/numberFormat'
-import type { IconName, LabelValue, Place, SummaryPrice, Tag } from '../detailPage.types'
-import type { SectionContent } from '../sectionContent.types'
+import type { FeatureList, IconName, LabelValue, Place, SummaryPrice, Tag } from '../detailPage.types'
+import type { SafetyAdvice, SectionContent } from '../sectionContent.types'
+
+export const SPECS_TITLE = 'المواصفات الفنية'
+
+export function extraFeatures(items: readonly string[]): FeatureList {
+  return { title: 'الميزات الإضافية', unit: 'ميزة', items }
+}
+
+/** On a request the reader is the one who supplies, and its owner the one who buys. */
+export function dealSafety(dealType: string | undefined, buyer: SafetyAdvice, seller: SafetyAdvice): SectionContent['safety'] {
+  return dealType === 'WANTED' ? { buyer: seller, owner: buyer } : { buyer, owner: seller }
+}
+
+/** What is read off a mapped ad to fill the parts every section shares. */
+type SharedSource = Pick<
+  BaseDetailViewModel,
+  'id' | 'images' | 'whatsappEnabled' | 'status' | 'title' | 'description' | 'location' | 'seller' | 'postedAtLabel' | 'viewCount'
+> & { price: Pick<PriceView, 'isNegotiable'> }
 
 /** What every section reads from its ad the same way. */
 export type SharedContent = Pick<
@@ -63,7 +80,7 @@ export function calendarDate(isoDate: string | undefined): string | null {
   return `${date.getUTCFullYear()}/${String(date.getUTCMonth() + 1).padStart(2, '0')}/${String(date.getUTCDate()).padStart(2, '0')}`
 }
 
-function placeOf({ location }: BaseDetailViewModel): Place | null {
+function placeOf({ location }: SharedSource): Place | null {
   const { governorateName, wilayaName, fullLocationText, latitude, longitude } = location
   const text = normalizeArabicIndicDigits(fullLocationText)
   const point = latitude !== undefined && longitude !== undefined ? { latitude, longitude } : undefined
@@ -72,10 +89,10 @@ function placeOf({ location }: BaseDetailViewModel): Place | null {
 }
 
 export function sharedContent(
-  vm: BaseDetailViewModel,
+  vm: SharedSource,
   raw: { createdAt?: string | null },
   tags: readonly Tag[],
-  price: Pick<SummaryPrice, 'caption' | 'text'>,
+  price: Pick<SummaryPrice, 'caption' | 'text' | 'range'>,
 ): SharedContent {
   const moderation = extractModerationHiddenInfo(raw)
   return {

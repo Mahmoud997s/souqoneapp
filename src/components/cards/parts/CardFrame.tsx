@@ -5,10 +5,9 @@ import type { CardSize } from '../cardSize'
 import { featuredCardLayout } from '../featuredCardLayout'
 import { largeCardLayout } from '../largeCardLayout'
 import { rowCardLayout } from '../rowCardLayout'
-import { smallCardLayout } from '../smallCardLayout'
 import { EdgeLight, FeaturedEdge } from './FeaturedEdge'
 
-const BOXES = { large: largeCardLayout.card, row: rowCardLayout.card, small: smallCardLayout.card } as const
+const BOXES = { large: largeCardLayout.card, row: rowCardLayout.card } as const
 
 interface CardFrameProps {
   size: CardSize

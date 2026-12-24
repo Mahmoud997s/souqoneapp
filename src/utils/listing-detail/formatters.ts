@@ -1,5 +1,6 @@
 import { logWarn } from '../safeLog'
-import { formatNumberWestern } from '../numberFormat'
+import type { PriceRange } from '../../types/listingDetail.types'
+import { currencySymbol, formatNumberWestern } from '../numberFormat'
 
 export { formatNumberWestern }
 
@@ -17,6 +18,19 @@ const ARABIC_MONTHS = [
   'نوفمبر',
   'ديسمبر',
 ]
+
+/** A price between two amounts: written out, and as its two ends. */
+export function rangePrice(from: number, to: number, currency: unknown): { text: string; range: PriceRange } {
+  const range = { from: formatNumberWestern(from), to: formatNumberWestern(to), unit: currencySymbol(currency) }
+  return { text: `من ${range.from} إلى ${range.to} ${range.unit}`, range }
+}
+
+/** The month and year of a day, as «مايو 2028». Null when there is no day to read. */
+export function formatMonthYear(isoDate: string | undefined): string | null {
+  if (!isoDate) return null
+  const date = new Date(isoDate.trim())
+  return isNaN(date.getTime()) ? null : `${ARABIC_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`
+}
 
 /**
  * Formats mileage with Western digits and the Arabic kilometer unit.
@@ -84,12 +98,8 @@ export function formatRelativeTimeAr(
  * Uses UTC month and year for consistent timezone-independent formatting.
  */
 export function formatMemberSince(isoDate: string): string {
-  const date = new Date(isoDate)
-  if (isNaN(date.getTime())) return 'عضو في سوق ون'
-
-  const monthName = ARABIC_MONTHS[date.getUTCMonth()]
-  const year = date.getUTCFullYear()
-  return `عضو منذ ${monthName} ${year}`
+  const monthYear = formatMonthYear(isoDate)
+  return monthYear ? `عضو منذ ${monthYear}` : 'عضو في سوق ون'
 }
 
 /**

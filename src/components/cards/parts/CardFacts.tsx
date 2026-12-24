@@ -3,7 +3,6 @@ import type { CardSize } from '../cardSize'
 import type { ListingCardModel } from '../model/cardModel'
 import { LargeCardFacts } from './LargeCardFacts'
 import { RowCardFacts } from './RowCardFacts'
-import { SmallCardFacts } from './SmallCardFacts'
 
 interface CardFactsProps {
   size: CardSize
@@ -20,7 +19,5 @@ export function CardFacts({ size, model, timeLabel }: CardFactsProps) {
     case 'row':
     case 'featured':
       return <RowCardFacts model={model} />
-    case 'small':
-      return <SmallCardFacts model={model} />
   }
 }

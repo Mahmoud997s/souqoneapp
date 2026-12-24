@@ -58,12 +58,10 @@ export const Colors = {
   primarySoft32: 'rgba(0, 156, 181, 0.32)', // the edge of a mint pill
   separatorDot:  '#CBD2D9', // the "·" between facts on a card line
   primaryHex14:  '#009CB514',
-  primaryHex25:  '#009CB525',
   primaryHex30:  '#009CB530',
   errorSoft06:   'rgba(220, 38, 38, 0.06)',
   errorSoft10:   'rgba(220, 38, 38, 0.10)',
   errorSoft12:   'rgba(220, 38, 38, 0.12)',
-  errorSoft25:   'rgba(220, 38, 38, 0.25)',
   errorBorder40: 'rgba(220, 38, 38, 0.40)',
   errorHex40:    '#dc262640',
   scrimDark45:   'rgba(0, 0, 0, 0.45)',
@@ -102,8 +100,6 @@ export const Colors = {
   navyDarkSoft85:'rgba(25, 36, 53, 0.85)',
   emeraldBrightSoft10: 'rgba(22, 163, 74, 0.10)',
   emeraldBrightSoft25: 'rgba(22, 163, 74, 0.25)',
-  amberTextSoft10:     'rgba(217, 119, 6, 0.10)',
-  amberTextSoft25:     'rgba(217, 119, 6, 0.25)',
   scrimSlate06:  'rgba(15, 23, 42, 0.06)',
   scrimSlate08:  'rgba(15, 23, 42, 0.08)',
   scrimSlate55:  'rgba(15, 23, 42, 0.55)',

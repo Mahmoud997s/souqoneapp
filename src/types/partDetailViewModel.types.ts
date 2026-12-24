@@ -1,30 +1,11 @@
-import type {
-  BaseDetailViewModel,
-  SpecItemView,
-  SpecSectionView,
-} from './listingDetail.types'
+import type { BaseDetailViewModel, SpecItemView } from './listingDetail.types'
 
 export interface PartDetailViewModel extends BaseDetailViewModel {
-  partCategory: string
   partCategoryLabel: string
-  condition?: string
-  conditionLabel?: string
-  partNumber?: string
-  isOriginal: boolean
   originalityLabel: string
-  compatibleMakes: string[]
+  /** The makes and models the part fits, by name. */
   compatibleMakesLabels: string[]
   compatibleModels: string[]
-  yearFrom?: number
-  yearTo?: number
-  yearRangeLabel?: string
-  hasWarranty: boolean
-  warrantyDuration?: string
-  warrantyDurationLabel?: string
-  quantity?: string
-  quantityLabel?: string
-  compatibleVehicleTypes: string[]
   compatibleVehicleTypesLabels: string[]
-  keySpecs: SpecItemView[]
-  specsSections: SpecSectionView[]
+  specItems: SpecItemView[]
 }

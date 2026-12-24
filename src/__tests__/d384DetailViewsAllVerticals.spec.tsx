@@ -5,9 +5,7 @@ import fs from 'fs'
 import path from 'path'
 
 import { DetailViewCountItem } from '../components/listing-detail/DetailViewCountItem'
-import { ListingHeaderBlock } from '../components/listing-detail/ListingHeaderBlock'
 import { OperatorHeroHeader } from '../components/operators/detail/OperatorHeroHeader'
-import { ServicePriceHeader } from '../screens/services/components/ServicePriceHeader'
 import { Colors } from '../constants/colors'
 import type { OperatorDetailViewModel } from '../types/operatorDetailViewModel.types'
 import { Fonts } from '../constants/typography'
@@ -101,54 +99,6 @@ describe('D-384: Public view count on all 6 detail pages via shared DetailViewCo
     expect(screen.getByText('0 مشاهدة')).toBeTruthy()
   })
 
-  it('ServicePriceHeader reuses DetailViewCountItem and preserves Services output', async () => {
-    await render(
-      <ServicePriceHeader
-        title="ورشة الخليج"
-        serviceTypeLabel="صيانة وميكانيكا"
-        providerTypeLabel="ورشة"
-        isHomeService={false}
-        price={{
-          typeLabel: 'السعر',
-          amountLabel: '25 ر.ع',
-          isRange: false,
-        }}
-        postedAtLabel="منذ ساعة"
-        viewCount={1540}
-        locationLabel="مسقط"
-      />
-    )
-    expect(screen.getByTestId('detail-view-count')).toBeTruthy()
-    expect(screen.getByText('1,540 مشاهدة')).toBeTruthy()
-  })
-
-  it('ListingHeaderBlock (Cars, Buses, Parts) displays view count for non-owners including 0', async () => {
-    await render(
-      <ListingHeaderBlock
-        title="تويوتا كامري 2022"
-        kindLabel="للبيع"
-        price={mockPrice}
-        locationText="مسقط - السيب"
-        postedAtLabel="منذ يومين"
-        viewCount={342}
-      />
-    )
-    expect(screen.getByTestId('detail-view-count')).toBeTruthy()
-    expect(screen.getByText('342 مشاهدة')).toBeTruthy()
-
-    await cleanup()
-    await render(
-      <ListingHeaderBlock
-        title="قطعة غيار"
-        kindLabel="قطعة غيار"
-        price={mockPrice}
-        postedAtLabel="اليوم"
-        viewCount={0}
-      />
-    )
-    expect(screen.getByText('0 مشاهدة')).toBeTruthy()
-  })
-
   it('OperatorHeroHeader (Operators) displays view count for non-owners including 0', async () => {
     await render(<OperatorHeroHeader vm={mockOperatorVm} />)
     expect(screen.getByTestId('detail-view-count')).toBeTruthy()
@@ -159,15 +109,7 @@ describe('D-384: Public view count on all 6 detail pages via shared DetailViewCo
     expect(screen.getByText('0 مشاهدة')).toBeTruthy()
   })
 
-  it('the old non-service detail screens wire vm.viewCount into their public header', () => {
-    const screenFiles = [
-      'src/screens/parts/PartDetailScreen.tsx',
-    ]
-    for (const file of screenFiles) {
-      expect(readRepoFile(file)).toMatch(/viewCount=\{vm\.viewCount\}/)
-    }
-    expect(readRepoFile('src/components/operators/detail/OperatorHeroHeader.tsx')).toContain(
-      'DetailViewCountItem'
-    )
+  it('OperatorHeroHeader counts views with the shared item', () => {
+    expect(readRepoFile('src/components/operators/detail/OperatorHeroHeader.tsx')).toContain('DetailViewCountItem')
   })
 })

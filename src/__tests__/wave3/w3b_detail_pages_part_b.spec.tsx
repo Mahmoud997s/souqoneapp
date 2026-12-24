@@ -1,32 +1,9 @@
-import React from 'react'
-import { render, screen } from '@testing-library/react-native'
-import { ServicePriceHeader } from '../../screens/services/components/ServicePriceHeader'
 import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
 import { stripMarkdown } from '../../utils/listing-detail/stripMarkdown'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 
 describe('D-332 (PR-W3b): Detail Pages Part B Bug Batch', () => {
-  it('1. renders "خدمة متنقلة" badge at most once when providerTypeLabel is "خدمة متنقلة" and isHomeService is true', async () => {
-    await render(
-      <ServicePriceHeader
-        title="تغيير زيت متنقل"
-        price={{
-          amountLabel: '15 ر.ع',
-          typeLabel: 'يبدأ من',
-          isRange: false,
-        }}
-        serviceTypeLabel="صيانة دورية"
-        providerTypeLabel="خدمة متنقلة"
-        isHomeService={true}
-        postedAtLabel="منذ ساعة"
-        viewCount={42}
-      />
-    )
-
-    expect(screen.getAllByText('خدمة متنقلة')).toHaveLength(1)
-  })
-
-  it('2. removes duplicate "الموقع" section from mapBusDetail().specsSections while keeping vm.location', () => {
+  it('1. removes duplicate "الموقع" section from mapBusDetail().specsSections while keeping vm.location', () => {
     const rawBus: BusDetailApi = {
       id: 'bus-1',
       title: 'حافلة تويوتا كوستر',
@@ -67,26 +44,7 @@ describe('D-332 (PR-W3b): Detail Pages Part B Bug Batch', () => {
     expect(vm.specsSections.some((sec) => sec.title === 'الموقع')).toBe(false)
   })
 
-  it('3. renders locationLabel in ServicePriceHeader metaRow when provided', async () => {
-    await render(
-      <ServicePriceHeader
-        title="كهربائي سيارات"
-        price={{
-          amountLabel: '10 ر.ع',
-          typeLabel: 'سعر ثابت',
-          isRange: false,
-        }}
-        serviceTypeLabel="كهرباء"
-        postedAtLabel="منذ يوم"
-        viewCount={12}
-        locationLabel="مسقط، السيب"
-      />
-    )
-
-    expect(screen.getByText('مسقط، السيب')).toBeTruthy()
-  })
-
-  it('4. converts unordered list bullets (- item / * item / + item) to clean bullet "• item" in stripMarkdown', () => {
+  it('2. converts unordered list bullets (- item / * item / + item) to clean bullet "• item" in stripMarkdown', () => {
     const input = '- فحص المحرك\n  * تغيير الفلاتر\n+ وزن الأذرعة'
     expect(stripMarkdown(input)).toBe('• فحص المحرك\n• تغيير الفلاتر\n• وزن الأذرعة')
   })

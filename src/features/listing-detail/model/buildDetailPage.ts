@@ -1,6 +1,7 @@
 import type { DetailBar, DetailBlock, DetailPageModel } from './detailPage.types'
 import { ownerStatusOf } from '../../../utils/listing-status/ownerCardState'
 import { closedLabelOf, detailAvailability, detailNotice, type DetailAvailability } from './detailStatus'
+import { scheduleOf } from './schedule'
 import type { SectionContent } from './sectionContent.types'
 
 interface Reading {
@@ -19,16 +20,19 @@ function topBlocks(content: SectionContent, { isOwner, now }: Reading): DetailBl
   return blocks
 }
 
-function adBlocks(content: SectionContent): DetailBlock[] {
-  const { facts, description, specs, rental, wanted, contract, features, place } = content
+function adBlocks(content: SectionContent, { now }: Reading): DetailBlock[] {
+  const { facts, description, specsTitle, specs, rental, wanted, contract, features, website, place } = content
   const blocks: DetailBlock[] = []
   if (facts.length > 0) blocks.push({ kind: 'facts', facts })
   if (description.trim()) blocks.push({ kind: 'description', text: description })
-  if (specs.length > 0) blocks.push({ kind: 'specs', items: specs })
+  if (specs.length > 0) blocks.push({ kind: 'specs', title: specsTitle, items: specs })
   if (rental) blocks.push({ kind: 'rental', rental })
   if (wanted.length > 0) blocks.push({ kind: 'wanted', rows: wanted })
   if (contract) blocks.push({ kind: 'contract', contract })
-  if (features.length > 0) blocks.push({ kind: 'features', features })
+  if (features.items.length > 0) blocks.push({ kind: 'features', features })
+  const schedule = content.schedule ? scheduleOf(content.schedule, now) : null
+  if (schedule) blocks.push({ kind: 'schedule', schedule })
+  if (website) blocks.push({ kind: 'website', website })
   if (place) blocks.push({ kind: 'location', place })
   return blocks
 }
@@ -71,7 +75,7 @@ export function buildDetailPage(content: SectionContent, viewerId: string | unde
     whatsappEnabled: content.whatsappEnabled,
     requestLabel: content.requestLabel,
     closedLabel: closedLabelOf(content.status),
-    blocks: [...topBlocks(content, reading), ...adBlocks(content), ...peopleBlocks(content, reading)],
+    blocks: [...topBlocks(content, reading), ...adBlocks(content, reading), ...peopleBlocks(content, reading)],
     bar: barOf(availability, isOwner),
     isOwner,
     isHidden: content.hiddenByModeration,
