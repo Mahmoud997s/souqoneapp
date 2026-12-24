@@ -5,7 +5,7 @@ import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from './bottomBarTokens'
 
 /**
  * Shared visual tokens for the Reviews screen and all review cards
- * (ReviewsSummaryCard, ReviewCard, ReviewWriteForm, SellerRatingBlock, OperatorReviewsCard).
+ * (ReviewsSummaryCard, ReviewCard, ReviewWriteForm).
  */
 export const ReviewsTokens = {
   pagePadding: Spacing.space4,

@@ -1,8 +1,8 @@
 import React from 'react'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react-native'
-import { DetailStates } from '../DetailStates'
+import { ListingStates } from '../ListingStates'
 
-describe('DetailStates', () => {
+describe('ListingStates', () => {
   const onRetry = jest.fn()
   const onBack = jest.fn()
 
@@ -11,8 +11,8 @@ describe('DetailStates', () => {
     jest.clearAllMocks()
   })
 
-  it('renders loading state with detail skeleton and busy accessibility state', async () => {
-    await render(<DetailStates kind="loading" onRetry={onRetry} onBack={onBack} />)
+  it('renders loading state with the listing skeleton and busy accessibility state', async () => {
+    await render(<ListingStates kind="loading" onRetry={onRetry} onBack={onBack} />)
     const loadingState = screen.getByTestId('detail-state-loading')
     expect(loadingState).toBeTruthy()
     expect(loadingState.props.accessibilityLabel).toBe('جاري التحميل')
@@ -22,7 +22,7 @@ describe('DetailStates', () => {
   })
 
   it('renders notFound state with back action', async () => {
-    await render(<DetailStates kind="notFound" onRetry={onRetry} onBack={onBack} />)
+    await render(<ListingStates kind="notFound" onRetry={onRetry} onBack={onBack} />)
     expect(screen.getByTestId('detail-state-not-found')).toBeTruthy()
     expect(screen.getByText('الإعلان غير موجود')).toBeTruthy()
 
@@ -32,7 +32,7 @@ describe('DetailStates', () => {
   })
 
   it('renders offline state and calls onRetry when retry pressed', async () => {
-    await render(<DetailStates kind="offline" onRetry={onRetry} onBack={onBack} />)
+    await render(<ListingStates kind="offline" onRetry={onRetry} onBack={onBack} />)
     expect(screen.getByTestId('detail-state-offline')).toBeTruthy()
     expect(screen.getByText('لا يوجد اتصال بالإنترنت')).toBeTruthy()
 
@@ -46,7 +46,7 @@ describe('DetailStates', () => {
   })
 
   it('renders timeout state and calls onRetry when retry pressed', async () => {
-    await render(<DetailStates kind="timeout" onRetry={onRetry} onBack={onBack} />)
+    await render(<ListingStates kind="timeout" onRetry={onRetry} onBack={onBack} />)
     expect(screen.getByTestId('detail-state-timeout')).toBeTruthy()
     expect(screen.getByText('انتهت مهلة الاتصال')).toBeTruthy()
 
@@ -60,7 +60,7 @@ describe('DetailStates', () => {
   })
 
   it('renders serverError state and calls onRetry when retry pressed', async () => {
-    await render(<DetailStates kind="serverError" onRetry={onRetry} onBack={onBack} />)
+    await render(<ListingStates kind="serverError" onRetry={onRetry} onBack={onBack} />)
     expect(screen.getByTestId('detail-state-server-error')).toBeTruthy()
     expect(screen.getByText('خطأ في الخادم')).toBeTruthy()
 
@@ -74,7 +74,7 @@ describe('DetailStates', () => {
   })
 
   it('renders fallback error state and calls onRetry when retry pressed', async () => {
-    await render(<DetailStates kind="error" onRetry={onRetry} onBack={onBack} />)
+    await render(<ListingStates kind="error" onRetry={onRetry} onBack={onBack} />)
     expect(screen.getByTestId('detail-state-error')).toBeTruthy()
     expect(screen.getByText('تعذر تحميل الإعلان')).toBeTruthy()
 

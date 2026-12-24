@@ -22,11 +22,11 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
 }))
 
-jest.mock('../../components/listing-detail/DetailStates', () => {
+jest.mock('../../components/states/ListingStates', () => {
   const React = require('react')
   const { View, Text, TouchableOpacity } = require('react-native')
   return {
-    DetailStates: ({
+    ListingStates: ({
       kind,
       onRetry,
       onBack,

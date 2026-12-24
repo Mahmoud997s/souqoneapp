@@ -8,7 +8,7 @@ import { invalidateEquipmentListingQueries } from '../../utils/listing-detail/eq
 import { invalidateOperatorListingQueries } from '../../utils/listing-detail/operatorQueryKeys'
 import { invalidatePartListingQueries } from '../../utils/listing-detail/partQueryKeys'
 import { invalidateServiceListingQueries } from '../../utils/listing-detail/serviceQueryKeys'
-import { DetailStates } from '../../components/listing-detail/DetailStates'
+import { ListingStates } from '../../components/states/ListingStates'
 import { useMyListingOwnerActions } from '../../hooks/useMyListingOwnerActions'
 import { listingsApi } from '../../api/listings'
 import { toastService, type DecisionConfig } from '../../store/toastStore'
@@ -55,7 +55,7 @@ describe('Search cache helper (D-451 §7)', () => {
     const { queryClient, invalidate } = spyClient()
     await render(
       <QueryClientProvider client={queryClient}>
-        <DetailStates kind="notFound" onBack={jest.fn()} />
+        <ListingStates kind="notFound" onBack={jest.fn()} />
       </QueryClientProvider>
     )
     await act(async () => {})
@@ -67,7 +67,7 @@ describe('Search cache helper (D-451 §7)', () => {
     const { queryClient, invalidate } = spyClient()
     await render(
       <QueryClientProvider client={queryClient}>
-        <DetailStates kind="offline" onRetry={jest.fn()} onBack={jest.fn()} />
+        <ListingStates kind="offline" onRetry={jest.fn()} onBack={jest.fn()} />
       </QueryClientProvider>
     )
     await act(async () => {})

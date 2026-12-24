@@ -20,7 +20,7 @@ export interface StaleDataBannerProps {
 /**
  * StaleDataBanner
  *
- * Pinned banner directly below DetailTopBar indicating that cached data
+ * Pinned banner directly below the screen header indicating that cached data
  * is being displayed because the latest background refetch failed.
  * Fixed height container guarantees zero layout jump.
  */

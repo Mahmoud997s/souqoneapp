@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { busesApi } from '../../../src/api/buses'
-import { DetailStates, type DetailStateKind } from '../../../src/components/listing-detail/DetailStates'
+import { ListingStates, type ListingStateKind } from '../../../src/components/states/ListingStates'
 import { BUS_WIZARD_IMAGES_STEP, useBusWizardStore } from '../../../src/store/busWizardStore'
 import { busListingToFormData } from '../../../src/utils/listing-detail/busListingToFormData'
 import { parseEditStartStep } from '../../../src/navigation/listingRoutes'
 import { getDetailErrorKind } from '../../../src/utils/listing-detail/getDetailErrorKind'
 
-const RETRYABLE_STATE_KINDS = new Set<DetailStateKind>(['offline', 'timeout', 'serverError'])
+const RETRYABLE_STATE_KINDS = new Set<ListingStateKind>(['offline', 'timeout', 'serverError'])
 
 export default function EditBusScreen() {
   const { id, step } = useLocalSearchParams<{ id?: string | string[]; step?: string | string[] }>()
@@ -92,22 +92,22 @@ export default function EditBusScreen() {
 
   const renderState = () => {
     if (loading) {
-      return <DetailStates kind="loading" onBack={handleBack} />
+      return <ListingStates kind="loading" onBack={handleBack} />
     }
 
     if (missingId) {
-      return <DetailStates kind="notFound" onBack={handleBack} />
+      return <ListingStates kind="notFound" onBack={handleBack} />
     }
 
     const errorKind = getDetailErrorKind(error)
 
     if (errorKind === 'notFound') {
-      return <DetailStates kind="notFound" onBack={handleBack} />
+      return <ListingStates kind="notFound" onBack={handleBack} />
     }
 
     if (errorKind === 'forbidden') {
       return (
-        <DetailStates
+        <ListingStates
           kind="error"
           title="غير مصرح بالتعديل"
           subtitle="لا تملك صلاحية تعديل هذا الإعلان."
@@ -118,7 +118,7 @@ export default function EditBusScreen() {
 
     if (errorKind === 'unauthorized') {
       return (
-        <DetailStates
+        <ListingStates
           kind="error"
           title="يلزم تسجيل الدخول"
           subtitle="يرجى تسجيل الدخول للمتابعة في تعديل الإعلان."
@@ -128,11 +128,11 @@ export default function EditBusScreen() {
       )
     }
 
-    const stateKind: DetailStateKind = RETRYABLE_STATE_KINDS.has(errorKind as DetailStateKind)
-      ? (errorKind as DetailStateKind)
+    const stateKind: ListingStateKind = RETRYABLE_STATE_KINDS.has(errorKind as ListingStateKind)
+      ? (errorKind as ListingStateKind)
       : 'error'
 
-    return <DetailStates kind={stateKind} onRetry={load} onBack={handleBack} />
+    return <ListingStates kind={stateKind} onRetry={load} onBack={handleBack} />
   }
 
   return (

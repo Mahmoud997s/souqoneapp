@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useLocalSearchParams, router } from 'expo-router'
-import { DetailStates } from '../../../src/components/listing-detail/DetailStates'
+import { ListingStates } from '../../../src/components/states/ListingStates'
 import {
   resolveLegacyEditRoute,
   type LegacyRedirectErrorKind,
@@ -66,14 +66,14 @@ export default function LegacyPostEditRedirect() {
   if (errorKind) {
     return (
       <View style={{ flex: 1 }} testID="legacy-edit-redirect-error">
-        <DetailStates kind={errorKind} onRetry={() => void resolve()} onBack={handleBack} />
+        <ListingStates kind={errorKind} onRetry={() => void resolve()} onBack={handleBack} />
       </View>
     )
   }
 
   return (
     <View style={{ flex: 1 }} testID="legacy-edit-redirect-loading">
-      <DetailStates kind="loading" onBack={handleBack} />
+      <ListingStates kind="loading" onBack={handleBack} />
     </View>
   )
 }

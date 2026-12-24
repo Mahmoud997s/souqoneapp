@@ -12,7 +12,7 @@ export interface ListErrorProps {
 
 /**
  * Maps any error thrown during list screen fetching (Favorites, My Listings)
- * into unified, user-friendly copy and icons matching the DetailStates design tokens.
+ * into unified, user-friendly copy and icons matching the ListingStates design tokens.
  */
 export function getListErrorProps(
   error: unknown,

@@ -1,8 +1,13 @@
 import React from 'react'
+import { StyleSheet } from 'react-native'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react-native'
-import { DetailSkeleton } from '../DetailSkeleton'
+import { ListingSkeleton } from '../ListingSkeleton'
 
-describe('DetailSkeleton', () => {
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
+}))
+
+describe('ListingSkeleton', () => {
   const onBack = jest.fn()
 
   afterEach(() => {
@@ -11,7 +16,7 @@ describe('DetailSkeleton', () => {
   })
 
   it('renders all skeleton placeholder sections correctly', async () => {
-    await render(<DetailSkeleton onBack={onBack} />)
+    await render(<ListingSkeleton onBack={onBack} />)
 
     expect(screen.getByTestId('detail-skeleton')).toBeTruthy()
     expect(screen.getByTestId('detail-skeleton-top-bar')).toBeTruthy()
@@ -23,7 +28,7 @@ describe('DetailSkeleton', () => {
   })
 
   it('triggers onBack when top bar back button is pressed', async () => {
-    await render(<DetailSkeleton onBack={onBack} />)
+    await render(<ListingSkeleton onBack={onBack} />)
 
     const backButton = screen.getByTestId('nav-back-button')
     await fireEvent.press(backButton)
@@ -31,25 +36,17 @@ describe('DetailSkeleton', () => {
   })
 
   it('does not render top bar when onBack is not provided', async () => {
-    await render(<DetailSkeleton />)
+    await render(<ListingSkeleton />)
 
     expect(screen.queryByTestId('detail-skeleton-top-bar')).toBeNull()
     expect(screen.getByTestId('skeleton-gallery-block')).toBeTruthy()
   })
 
-  it('honors reduced motion with static fallback', async () => {
-    await render(<DetailSkeleton fallbackReducedMotion={true} />)
-    const animatedBody = screen.getByTestId('detail-skeleton-animated-body')
-    expect(animatedBody).toBeTruthy()
-    expect(animatedBody.props.style).toEqual(
-      expect.objectContaining({
-        opacity: expect.anything(),
-      })
-    )
-  })
+  it('breathes its shapes while it waits, under the brand bar', async () => {
+    await render(<ListingSkeleton onBack={onBack} />)
 
-  it('allows custom testID prop', async () => {
-    await render(<DetailSkeleton testID="custom-skeleton-id" />)
-    expect(screen.getByTestId('custom-skeleton-id')).toBeTruthy()
+    expect(screen.getByTestId('skeleton-pulse')).toBeTruthy()
+    const bar = StyleSheet.flatten(screen.getByTestId('detail-skeleton-top-bar').props.style)
+    expect(bar).toEqual(expect.objectContaining({ position: 'absolute', zIndex: 50 }))
   })
 })

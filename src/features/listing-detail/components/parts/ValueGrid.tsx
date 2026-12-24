@@ -8,11 +8,10 @@ import { detailText } from './detailTokens'
 export interface ValueGridProps {
   items: readonly LabelValue[]
   /** The values stand out: prices. */
-  isStrong?: boolean
 }
 
 /** Named values two to a row, each in its own soft box. */
-export function ValueGrid({ items, isStrong = false }: ValueGridProps) {
+export function ValueGrid({ items }: ValueGridProps) {
   return (
     <View style={s.grid}>
       {items.map(({ label, value }) => (
@@ -20,7 +19,7 @@ export function ValueGrid({ items, isStrong = false }: ValueGridProps) {
           <Text style={detailText.muted} maxFontSizeMultiplier={CardSystem.maxFontScale}>
             {label}
           </Text>
-          <Text style={isStrong ? s.price : detailText.strong} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+          <Text style={detailText.strong} maxFontSizeMultiplier={CardSystem.maxFontScale}>
             {value}
           </Text>
         </View>
@@ -40,5 +39,4 @@ const s = StyleSheet.create({
     borderColor: Colors.cardDivider,
     backgroundColor: Colors.cardSoftSurface,
   },
-  price: { ...detailText.title, color: Colors.primaryStrong },
 })

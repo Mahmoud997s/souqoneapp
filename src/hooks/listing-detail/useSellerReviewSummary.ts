@@ -14,7 +14,7 @@ export interface UseSellerReviewSummaryResult {
 
 /**
  * Fetches aggregate seller rating summary via GET /reviews/summary/:userId.
- * Shared between SellerRatingBlock (5 detail screens) and PublicProfile fallback.
+ * Shared by the detail page's rating card and the public profile's fallback.
  */
 export function useSellerReviewSummary(sellerId?: string): UseSellerReviewSummaryResult {
   const query = useQuery<SellerReviewSummary, unknown>({

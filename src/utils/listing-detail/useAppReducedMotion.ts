@@ -1,14 +1,9 @@
 import { useReducedMotion } from 'react-native-reanimated'
 
 /**
- * useAppReducedMotion
- * Safe wrapper around Reanimated's useReducedMotion hook.
- * Gracefully defaults to false in Jest test environments where
- * react-native-reanimated/mock does not provide the hook.
+ * Safe wrapper around Reanimated's useReducedMotion hook: false in Jest environments where
+ * react-native-reanimated/mock does not provide it.
  */
-export function useAppReducedMotion(
-  fallbackOrGetter?: () => boolean
-): boolean {
-  const reducedMotion = useReducedMotion()
-  return fallbackOrGetter ? fallbackOrGetter() : Boolean(reducedMotion)
+export function useAppReducedMotion(): boolean {
+  return Boolean(useReducedMotion())
 }

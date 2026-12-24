@@ -1,78 +1,39 @@
-import React, { useEffect, useRef } from 'react'
-import { View, StyleSheet, Animated, ScrollView } from 'react-native'
+import React from 'react'
+import { View, StyleSheet, ScrollView } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
-import { useBrandBarHeight } from '../navigation/BrandBar'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
-import { DetailTopBar } from './DetailTopBar'
+import { BrandBar, useBrandBarHeight } from '../navigation/BrandBar'
+import { BrandHeaderButton } from '../navigation/BrandHeader'
+import { useGlassSupport } from '../navigation/glassSupport'
+import { SkeletonPulse } from '../ui/SkeletonPulse'
 
-export interface DetailSkeletonProps {
-  onBack?: () => void
-  testID?: string
-  fallbackReducedMotion?: boolean
+/** The brand bar with its way back, over a listing that is still loading. */
+function BackBar({ onBack }: { onBack: () => void }) {
+  const glassSupport = useGlassSupport()
+  return (
+    <BrandBar
+      testID="detail-skeleton-top-bar"
+      start={<BrandHeaderButton testID="nav-back-button" label="الرجوع" icon="arrow-forward-outline" glassSupport={glassSupport} onPress={onBack} />}
+    />
+  )
 }
 
 /**
- * DetailSkeleton
- * Shared skeleton screen imitating the listing detail layout:
- * - Gallery hero block
- * - Title, price, and location metadata lines
- * - Seller profile card placeholder
- * - Description and specifications block
- * - Bottom contact action bar placeholder
- *
- * Honors useAppReducedMotion: loops opacity shimmer when false, static when true.
- * Uses 100% Colors design tokens without raw hex values.
+ * The shape of a listing while a screen opens it (the edit forms, a shared link): photo, title,
+ * price, seller, text and the bar at the foot.
  */
-export function DetailSkeleton({
-  onBack,
-  testID = 'detail-skeleton',
-  fallbackReducedMotion,
-}: DetailSkeletonProps) {
+export function ListingSkeleton({ onBack }: { onBack?: () => void }) {
   const barHeight = useBrandBarHeight()
-  const isReducedMotion = useAppReducedMotion(
-    fallbackReducedMotion !== undefined ? () => fallbackReducedMotion : undefined
-  )
-  const opacity = useRef(new Animated.Value(isReducedMotion ? 0.7 : 0.45)).current
-
-  useEffect(() => {
-    if (isReducedMotion) {
-      opacity.setValue(0.7)
-      return
-    }
-
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 0.9,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0.45,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    )
-    animation.start()
-    return () => animation.stop()
-  }, [opacity, isReducedMotion])
-
   return (
-    <View style={s.container} testID={testID}>
-      {/* Main Skeleton Content */}
+    <View style={s.container} testID="detail-skeleton">
       <ScrollView
         style={s.scroll}
-        contentContainerStyle={[
-          s.scrollContent,
-          onBack ? { paddingTop: barHeight } : null,
-        ]}
+        contentContainerStyle={[s.scrollContent, onBack ? { paddingTop: barHeight } : null]}
         showsVerticalScrollIndicator={false}
         scrollEnabled={false}
       >
-        <Animated.View style={{ opacity }} testID="detail-skeleton-animated-body">
+        <SkeletonPulse>
           {/* 1. Hero Gallery Block */}
           <View style={[s.galleryBlock, s.placeholder]} testID="skeleton-gallery-block" />
 
@@ -106,7 +67,7 @@ export function DetailSkeleton({
               <View style={[s.descLineShort, s.placeholder]} />
             </View>
           </View>
-        </Animated.View>
+        </SkeletonPulse>
       </ScrollView>
 
       {/* 5. Bottom Contact Bar Placeholder */}
@@ -116,8 +77,7 @@ export function DetailSkeleton({
         <View style={[s.bottomButton, s.placeholder]} />
       </View>
 
-      {/* Top Bar with back action (Overlay) */}
-      {onBack && <DetailTopBar onBack={onBack} testID="detail-skeleton-top-bar" />}
+      {onBack && <BackBar onBack={onBack} />}
     </View>
   )
 }
