@@ -10,7 +10,8 @@ import type { HomeFeedSection } from '../api/homeFeedTypes'
 import { homeFeedApi } from '../api/homeFeed'
 import { BannerCarousel } from '../components/blocks/BannerCarousel'
 import { HomeList } from '../components/list/HomeList'
-import { useCardGlow, useEdgeTurn, useTilesGlow } from '../hooks/useHomeMotion'
+import { homeFeedKeys, homeViewerKey } from '../hooks/homeFeedKeys'
+import { useCardGlow, useEdgeTurn, useMayTurn, useTilesGlow } from '../hooks/useHomeMotion'
 import { card, HERE, listing, modules, page } from './fixtures'
 import { reachEnd, scrollTo } from './homeListMocks'
 
@@ -33,7 +34,13 @@ jest.mock('../../../components/cards/model/cardModel', () => {
 // The real movement, watched: the page says when its moving parts are on the screen.
 jest.mock('../hooks/useHomeMotion', () => {
   const actual = jest.requireActual('../hooks/useHomeMotion')
-  return { ...actual, useEdgeTurn: jest.fn(actual.useEdgeTurn), useCardGlow: jest.fn(actual.useCardGlow), useTilesGlow: jest.fn(actual.useTilesGlow) }
+  return {
+    ...actual,
+    useEdgeTurn: jest.fn(actual.useEdgeTurn),
+    useMayTurn: jest.fn(actual.useMayTurn),
+    useCardGlow: jest.fn(actual.useCardGlow),
+    useTilesGlow: jest.fn(actual.useTilesGlow),
+  }
 })
 
 Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true })
@@ -73,8 +80,13 @@ const home = (section: HomeFeedSection) => (
 async function openHome() {
   const view = await render(home('all'))
   await waitFor(() => expect(drawnCards()).toHaveLength(5))
-  // The favourites and the count of new ads arrive after the cards.
-  await act(async () => undefined)
+  // The favourites and the count of new ads arrive after the cards and draw the page too, however late they are.
+  await waitFor(() => {
+    expect(favoritesApi.ids).toHaveBeenCalled()
+    expect(homeFeedApi.getNewCount).toHaveBeenCalled()
+    expect(client.isFetching()).toBe(0)
+  })
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
   forgetDraws()
   return view
 }
@@ -123,7 +135,7 @@ it('moves the quick picks only until they are scrolled away, and draws no card f
   expect(drawnCards()).toEqual([])
 })
 
-it("moves the light over the sections' pictures only until they are scrolled away, and not before the page is laid out", async () => {
+it("moves the light over the banners and the sections' pictures only until the last of them is scrolled away, and not before the page is laid out", async () => {
   await openHome()
   const areShown = () => jest.mocked(useTilesGlow).mock.lastCall?.[0].areShown.value
   expect(areShown()).toBe(false)
@@ -140,20 +152,18 @@ it("moves the light over the sections' pictures only until they are scrolled awa
 
 it.each([
   // The first row, 200 high under a top of 700, and the bar over it is 54.
-  ['the quick picks', FIRST, [0, 845, 846, 0], [true, true, false, true]],
-  // With no quick picks the banners are the last to have it. They end 289 over the end of the page's top.
-  ['the banners', SECOND, [0, 356, 357, 0], [true, true, false, true]],
-])('moves the light over the cards and the banners until %s are scrolled away', async (_last, feed, places, shown) => {
-  jest.mocked(homeFeedApi.getFeed).mockResolvedValue(feed)
-  await render(home('all'))
-  await waitFor(() => expect(drawnCards().length).toBeGreaterThan(0))
+  ["the light over the quick picks' photos", useCardGlow, 845],
+  // The banners end 289 over the end of the page's top.
+  ['the turn of the banners', useMayTurn, 356],
+] as const)('keeps %s going only until they are scrolled away', async (_part, movement, last) => {
+  await openHome()
   await fireEvent(screen.getByTestId('home-list-top'), 'layout', { nativeEvent: { layout: { height: 700 } } })
   const seen = []
-  for (const y of places) {
+  for (const y of [0, last, last + 1, 0]) {
     await scrollTo(screen.getAllByTestId('flash-list')[0], y)
-    seen.push(jest.mocked(useCardGlow).mock.lastCall?.[0].areShown.value)
+    seen.push(jest.mocked(movement).mock.lastCall?.[0].areShown.value)
   }
-  expect(seen).toEqual(shown)
+  expect(seen).toEqual([true, true, false, true])
 })
 
 it('draws no card when its heart is pressed: the heart draws itself', async () => {
@@ -181,12 +191,9 @@ it('draws only the ads of the feed when a filter is picked, and leaves the parts
 })
 
 it('draws no card when new ads are counted', async () => {
-  let answer = () => {}
-  jest.mocked(homeFeedApi.getNewCount).mockImplementation(
-    () => new Promise((resolve) => (answer = () => resolve({ count: 3, capped: false }))),
-  )
   await openHome()
-  await act(async () => answer())
+  jest.mocked(homeFeedApi.getNewCount).mockResolvedValue({ count: 3, capped: false })
+  await act(async () => client.refetchQueries({ queryKey: homeFeedKeys.newCount(homeViewerKey('me'), 'all', FIRST.generatedAt) }))
   await waitFor(() => expect(screen.getByTestId('home-new-ads-pill')).toBeTruthy())
   expect(drawnCards()).toEqual([])
 })

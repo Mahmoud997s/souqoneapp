@@ -200,32 +200,43 @@ it('gives a card of the same size that is no quick pick its edge alone: no light
 })
 
 describe('the light over the banners', () => {
-  const { glowMs, glowRestMs } = HOME.motion
+  const { glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
   let rowsDrawn: number
 
-  it('is the one of the quick picks: it passes over all of them together, and never draws them again', async () => {
+  it("is the one of the sections' pictures: it passes over all of them together, and never draws them again", async () => {
     rowsDrawn = 0
     const shown = makeMutable(true)
     await render(
       <QueryClientProvider client={client}>
-        <HomeMotion picksShown={shown} bannersShown={shown} tilesShown={NEVER} isPageOpen>
+        <HomeMotion picksShown={shown} bannersShown={shown} tilesShown={shown} isPageOpen>
           <Profiler id="banners" onRender={() => (rowsDrawn += 1)}>
             <BannerCarousel onOpen={open} />
           </Profiler>
+          <CategoryGrid onOpen={open} />
           <ListingCard item={car} onPress={open} size="featured" isQuickPick />
         </HomeMotion>
       </QueryClientProvider>,
     )
-    const glows = () => screen.getAllByTestId('home-banner-glow', HIDDEN)
+    const placesOf = (testID: string): number[] =>
+      screen.getAllByTestId(testID, HIDDEN).map(({ props }) => props.jestAnimatedStyle.value.transform[0].translateX)
     const width = StyleSheet.flatten(screen.getByTestId('home-banner-post').props.style).width as number
+    const carsWidth = -placesOf('home-tile-glow')[0]
     /** How far each light has gone through its own box, from -1 to 1. */
-    const shares = () => glows().map((glow) => glow.props.jestAnimatedStyle.value.transform[0].translateX / width)
+    const banners = () => placesOf('home-banner-glow').map((place) => place / width)
 
-    expect(shares()).toEqual(HOME_BANNERS.map(() => -1))
+    expect(banners()).toEqual(HOME_BANNERS.map(() => -1))
     const drawn = rowsDrawn
     await pass(glowRestMs + glowMs / 2)
-    for (const share of shares()) expect(share).toBeCloseTo(glowAt() / FEATURED_CARD_WIDTH)
-    expect(Math.abs(shares()[0])).toBeLessThan(0.25)
+    const tile = placesOf('home-tile-glow')[0] / carsWidth
+    for (const share of banners()) expect(share).toBeCloseTo(tile)
+    expect(Math.abs(tile)).toBeLessThan(0.25)
+
+    // The quick pick has its next light, and the banners wait for the next one of the pictures.
+    await pass(glowRestMs + glowMs)
+    expect(Math.abs(glowAt())).toBeLessThan(FEATURED_CARD_WIDTH / 4)
+    for (const share of banners()) expect(Math.abs(share)).toBeCloseTo(1)
+    await pass(tilesGlowEveryMs - glowRestMs - glowMs)
+    for (const share of banners()) expect(Math.abs(share)).toBeLessThan(0.25)
     expect(rowsDrawn).toBe(drawn)
   })
 
