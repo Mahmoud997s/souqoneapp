@@ -6,11 +6,18 @@ import {
 } from '../../../../constants/listing-detail/safetyTips'
 import type { Part } from '../../../../types/listing.types'
 import type { PartDetailViewModel } from '../../../../types/partDetailViewModel.types'
+import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { Fact, IconName } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
 import { dealSafety, dealTags, labelValues, priceCaption, sharedContent } from './shared'
 
-export const PART_BROWSE_ROUTE = '/parts/browse'
+export const PART_SECTION: DetailSection = {
+  section: 'part',
+  subject: AD_SUBJECT,
+  browseRoute: '/parts/browse',
+  browseLabel: 'تصفح قطع الغيار',
+  loading: ['summary', 'facts', 'description', 'specs'],
+}
 
 function factsOf(vm: PartDetailViewModel): Fact[] {
   const facts: readonly (readonly [IconName, string, string | undefined])[] = [
@@ -26,10 +33,11 @@ export function partContent(vm: PartDetailViewModel, raw: Part): SectionContent 
   const price = { caption: priceCaption(vm.dealType), text: vm.price.fullPriceLabel }
   return {
     ...sharedContent(vm, raw, dealTags(vm.dealType, vm.conditionLabel), price),
-    section: 'part',
+    section: PART_SECTION.section,
+    subject: PART_SECTION.subject,
     entityType: 'SPARE_PART',
     route: `/parts/${vm.id}`,
-    browseRoute: PART_BROWSE_ROUTE,
+    browseRoute: PART_SECTION.browseRoute,
     category: 'parts',
     requestLabel: vm.dealType === 'WANTED' ? 'طلب بدون صور' : null,
     facts: factsOf(vm),

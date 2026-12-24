@@ -60,6 +60,8 @@ export interface OperatorDetailApi {
 
   status: string
   hiddenByOwnerStatus?: boolean | null
+  /** Sent to the owner and the staff only. */
+  hiddenByModeration?: boolean
   viewCount?: number | null
 
   userId: string

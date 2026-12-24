@@ -7,11 +7,18 @@ import {
 import type { OperatorDetailApi } from '../../../../types/operatorDetailApi.types'
 import type { OperatorDetailViewModel } from '../../../../types/operatorDetailViewModel.types'
 import { currencySymbol, formatNumberWestern, normalizeArabicIndicDigits } from '../../../../utils/numberFormat'
+import { PROFILE_SUBJECT, type DetailSection } from '../detailSection'
 import type { LabelValue, Rating } from '../detailPage.types'
 import type { OperatorContent, SectionContent } from '../sectionContent.types'
 import { sharedContent } from './shared'
 
-export const OPERATOR_BROWSE_ROUTE = '/equipment/operators/browse'
+export const OPERATOR_SECTION: DetailSection = {
+  section: 'operator',
+  subject: PROFILE_SUBJECT,
+  browseRoute: '/equipment/operators/browse',
+  browseLabel: 'تصفح المشغّلين',
+  loading: ['profile', 'availability', 'description', 'certificates'],
+}
 
 function ratingOf({ averageRating, reviewCount }: OperatorDetailViewModel): Rating | null {
   return averageRating !== null && reviewCount > 0 ? { average: averageRating, count: reviewCount } : null
@@ -61,10 +68,11 @@ export function operatorContent(vm: OperatorDetailViewModel, raw: OperatorDetail
   const skills = [...vm.equipmentTypes.map(({ label }) => label), ...vm.specializations]
   return {
     ...sharedContent(source, raw, [], price),
-    section: 'operator',
+    section: OPERATOR_SECTION.section,
+    subject: OPERATOR_SECTION.subject,
     entityType: 'OPERATOR_LISTING',
     route: `/equipment/operators/${vm.id}`,
-    browseRoute: OPERATOR_BROWSE_ROUTE,
+    browseRoute: OPERATOR_SECTION.browseRoute,
     category: 'operators',
     requestLabel: null,
     facts: [],

@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen, within } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { busesApi } from '../../../api/buses'
 import { equipmentApi } from '../../../api/equipment'
@@ -231,5 +231,39 @@ describe('the page of equipment', () => {
     await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
     expect(prompt).toHaveBeenCalledWith(expect.objectContaining({ title: 'إضافة رقم الهاتف مطلوبة' }))
     expect(mockPush).not.toHaveBeenCalled()
+  })
+})
+
+describe('a request that was met', () => {
+  it('reads as closed, not as sold, over the top and in the notice', async () => {
+    signIn('visitor-1')
+    await openEquipment({ status: 'SOLD' })
+    const overlay = within(await screen.findByTestId('detail-closed-overlay'))
+    expect(overlay.getByText('تم إغلاق الإعلان')).toBeTruthy()
+    expect(screen.getByText('تم إغلاق الطلب من قِبل المعلن. يمكنك تصفح إعلانات مشابهة بالأسفل.')).toBeTruthy()
+    expect(screen.queryByText('تم البيع', { exact: false })).toBeNull()
+  })
+
+  it('reads «مغلق» in its owner’s strip', async () => {
+    signIn(SELLER.id)
+    await openEquipment({ status: 'SOLD' })
+    const strip = within(await screen.findByTestId('detail-owner-strip'))
+    expect(strip.getByText('مغلق')).toBeTruthy()
+  })
+})
+
+describe('an ad deleted after it was read', () => {
+  it('gives way to «غير متاح» when the page is read again', async () => {
+    signIn('visitor-1')
+    await openBus()
+    await screen.findByTestId('detail-summary')
+    jest.mocked(busesApi.getById).mockImplementation(() =>
+      Promise.reject(Object.assign(new Error('gone'), { isAxiosError: true, response: { status: 404 } })) as never,
+    )
+    await act(async () => {
+      await screen.getByTestId('detail-scroll').props.refreshControl.props.onRefresh()
+    })
+    expect(await screen.findByTestId('detail-state-notFound')).toBeTruthy()
+    expect(screen.queryByTestId('detail-summary')).toBeNull()
   })
 })

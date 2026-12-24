@@ -4,7 +4,7 @@ import { useCarDetail } from '../../../hooks/listing-detail/useCarDetail'
 import { useListingOwnerStatusActions } from '../../../hooks/listing-detail/useListingOwnerStatusActions'
 import { startEdit } from '../../../navigation/listingRoutes'
 import { DetailScreen } from '../components/DetailScreen'
-import { CAR_BROWSE_ROUTE, carContent } from '../model/sections/carContent'
+import { CAR_SECTION, carContent } from '../model/sections/carContent'
 
 export function CarDetailPage({ id }: { id: string }) {
   const router = useRouter()
@@ -21,9 +21,7 @@ export function CarDetailPage({ id }: { id: string }) {
       read={read}
       content={content}
       owner={{ actions, busyAction, run, edit }}
-      section="car"
-      browseRoute={CAR_BROWSE_ROUTE}
-      browseLabel="تصفح السيارات"
+      kind={CAR_SECTION}
     />
   )
 }

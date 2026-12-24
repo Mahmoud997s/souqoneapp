@@ -5,7 +5,7 @@ import { useServiceDetail } from '../../../hooks/listing-detail/useServiceDetail
 import { startEdit } from '../../../navigation/listingRoutes'
 import { assertOwnerHasPhoneForEdit } from '../../../utils/assertOwnerHasPhoneForEdit'
 import { DetailScreen } from '../components/DetailScreen'
-import { SERVICE_BROWSE_ROUTE, serviceContent } from '../model/sections/serviceContent'
+import { SERVICE_SECTION, serviceContent } from '../model/sections/serviceContent'
 
 export function ServiceDetailPage({ id }: { id: string }) {
   const router = useRouter()
@@ -25,9 +25,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
       read={read}
       content={content}
       owner={{ actions, busyAction, run, edit }}
-      section="service"
-      browseRoute={SERVICE_BROWSE_ROUTE}
-      browseLabel="تصفح الخدمات"
+      kind={SERVICE_SECTION}
     />
   )
 }

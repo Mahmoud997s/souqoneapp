@@ -7,11 +7,18 @@ import {
 import type { ServiceDetailResponse } from '../../../../types/serviceDetailResponse.types'
 import type { ServiceDetailViewModel } from '../../../../types/serviceDetailViewModel.types'
 import { normalizeArabicIndicDigits } from '../../../../utils/numberFormat'
+import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { LabelValue, Tag } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
 import { sharedContent } from './shared'
 
-export const SERVICE_BROWSE_ROUTE = '/services/browse'
+export const SERVICE_SECTION: DetailSection = {
+  section: 'service',
+  subject: AD_SUBJECT,
+  browseRoute: '/services/browse',
+  browseLabel: 'تصفح الخدمات',
+  loading: ['summary', 'description', 'specs'],
+}
 
 /** A service that comes to the customer. */
 const MOBILE = 'خدمة متنقلة'
@@ -41,10 +48,11 @@ export function serviceContent(vm: ServiceDetailViewModel, raw: ServiceDetailRes
       shared.place && address
         ? { ...shared.place, text: normalizeArabicIndicDigits(`${fullLocationText} - ${address}`) }
         : shared.place,
-    section: 'service',
+    section: SERVICE_SECTION.section,
+    subject: SERVICE_SECTION.subject,
     entityType: 'CAR_SERVICE',
     route: `/services/${vm.id}`,
-    browseRoute: SERVICE_BROWSE_ROUTE,
+    browseRoute: SERVICE_SECTION.browseRoute,
     category: 'services',
     requestLabel: null,
     facts: [],

@@ -6,57 +6,96 @@ import { Shine } from '../../../../components/states/Shine'
 import { DETAIL_BAR } from '../../../../constants/bottomBarTokens'
 import { Colors } from '../../../../constants/colors'
 import type { CardPreview } from '../../../../store/cardPreviewStore'
+import type { DetailSection, DetailSubject, LoadingCard } from '../../model/detailSection'
 import { BottomBar } from '../bars/BottomBar'
+import { ProfileFrame, ProfilePicture } from '../blocks/ProfileBlock'
 import { DetailHeader } from '../hero/DetailHeader'
+import { ProfileCover } from '../hero/ProfileCover'
 import { BlockCard } from '../parts/BlockCard'
 import { DETAIL, detailText } from '../parts/detailTokens'
 
+/** The bars that stand for a card's words, as widths and heights. */
+const BARS: Record<Exclude<LoadingCard, 'summary' | 'profile'>, readonly (readonly [DimensionValue, number])[]> = {
+  facts: [['100%', 40]],
+  availability: [['45%', 16], ['60%', 12]],
+  description: [['30%', 16], ['95%', 12], ['80%', 12]],
+  specs: [['35%', 16], ['100%', 52], ['100%', 52]],
+  certificates: [['40%', 16], ['100%', 40], ['100%', 40]],
+}
+
 function Bar({ width, height = 12 }: { width: DimensionValue; height?: number }) {
   return <View style={[s.shape, { width, height }]} />
+}
+
+function Cover({ cover, imageUrl }: { cover: DetailSubject['cover']; imageUrl?: string }) {
+  if (cover === 'profile') return <ProfileCover />
+  if (!imageUrl) return <View style={[s.hero, s.shape]} testID="detail-loading-photo" />
+  return <Image source={{ uri: imageUrl }} style={s.hero} contentFit="cover" cachePolicy="memory-disk" />
+}
+
+function SummaryCard({ preview }: { preview: CardPreview | null }) {
+  return (
+    <BlockCard testID="detail-loading-summary">
+      {preview ? (
+        <>
+          <Text style={detailText.title}>{preview.title}</Text>
+          <Text style={s.price}>{preview.priceLabel}</Text>
+        </>
+      ) : (
+        <>
+          <Bar width="70%" height={18} />
+          <Bar width="40%" height={24} />
+        </>
+      )}
+      <Bar width="55%" />
+    </BlockCard>
+  )
+}
+
+function ProfileCard({ preview }: { preview: CardPreview | null }) {
+  return (
+    <ProfileFrame testID="detail-loading-profile" picture={<ProfilePicture imageUrl={preview?.imageUrl ?? null} />}>
+      {preview ? <Text style={detailText.title}>{preview.title}</Text> : <Bar width="50%" height={18} />}
+      <Bar width="35%" />
+      <Bar width="100%" height={44} />
+      <Bar width="40%" />
+    </ProfileFrame>
+  )
+}
+
+function LoadingCardView({ card, preview }: { card: LoadingCard; preview: CardPreview | null }) {
+  if (card === 'summary') return <SummaryCard preview={preview} />
+  if (card === 'profile') return <ProfileCard preview={preview} />
+  return (
+    <BlockCard testID={`detail-loading-${card}`}>
+      {BARS[card].map(([width, height], index) => (
+        <Bar key={index} width={width} height={height} />
+      ))}
+    </BlockCard>
+  )
+}
+
+export interface DetailSkeletonPageProps {
+  kind: DetailSection
+  preview: CardPreview | null
+  onBack: () => void
 }
 
 /**
  * The page while it loads, in the order of its cards. What the pressed card already showed is shown
  * at once: its photo, title and price.
  */
-export function DetailSkeletonPage({ preview, onBack }: { preview: CardPreview | null; onBack: () => void }) {
+export function DetailSkeletonPage({ kind, preview, onBack }: DetailSkeletonPageProps) {
   const still = useSharedValue(0)
+  const { cover, noun } = kind.subject
   return (
-    <View style={s.page} testID="detail-loading" accessibilityLabel="جار تحميل الإعلان">
+    <View style={s.page} testID="detail-loading" accessibilityLabel={`جار تحميل ${noun}`}>
       <Shine>
-        {preview?.imageUrl ? (
-          <Image source={{ uri: preview.imageUrl }} style={s.hero} contentFit="cover" cachePolicy="memory-disk" />
-        ) : (
-          <View style={[s.hero, s.shape]} />
-        )}
+        <Cover cover={cover} imageUrl={preview?.imageUrl} />
         <View style={s.cards}>
-          <BlockCard testID="detail-loading-summary">
-            {preview ? (
-              <>
-                <Text style={detailText.title}>{preview.title}</Text>
-                <Text style={s.price}>{preview.priceLabel}</Text>
-              </>
-            ) : (
-              <>
-                <Bar width="70%" height={18} />
-                <Bar width="40%" height={24} />
-              </>
-            )}
-            <Bar width="55%" />
-          </BlockCard>
-          <BlockCard testID="detail-loading-facts">
-            <Bar width="100%" height={40} />
-          </BlockCard>
-          <BlockCard testID="detail-loading-description">
-            <Bar width="30%" height={16} />
-            <Bar width="95%" />
-            <Bar width="80%" />
-          </BlockCard>
-          <BlockCard testID="detail-loading-specs">
-            <Bar width="35%" height={16} />
-            <Bar width="100%" height={52} />
-            <Bar width="100%" height={52} />
-          </BlockCard>
+          {kind.loading.map((card) => (
+            <LoadingCardView key={card} card={card} preview={preview} />
+          ))}
         </View>
       </Shine>
       <View style={s.foot}>
@@ -65,7 +104,7 @@ export function DetailSkeletonPage({ preview, onBack }: { preview: CardPreview |
           <View style={[s.button, s.shape]} />
         </BottomBar>
       </View>
-      <DetailHeader title="" scrollY={still} onBack={onBack} />
+      <DetailHeader title="" scrollY={still} heroHeight={cover === 'profile' ? DETAIL.coverHeight : DETAIL.heroHeight} onBack={onBack} />
     </View>
   )
 }

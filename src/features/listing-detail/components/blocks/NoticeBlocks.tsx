@@ -33,12 +33,12 @@ export function NoticeBlock({ notice, action }: { notice: Notice; action?: React
   )
 }
 
-/** Tells the owner that the admins hid their ad, why, and where to turn. */
-export function HiddenBlock({ reason }: { reason: string | null }) {
+/** Tells the owner that the admins hid it, why, and where to turn. */
+export function HiddenBlock({ ownNoun, reason }: { ownNoun: string; reason: string | null }) {
   const why = reason?.trim() ? `السبب: ${reason.trim()}. ` : ''
   return (
     <NoticeBlock
-      notice={{ tone: 'danger', title: 'إعلانك مخفي من إدارة سوق ون', text: `${why}لا يظهر لأي مستخدم آخر.` }}
+      notice={{ tone: 'danger', title: `${ownNoun} مخفي من إدارة سوق ون`, text: `${why}لا يظهر لأي مستخدم آخر.` }}
       action={<TextButton testID="btn-hidden-support" label="الدعم" onPress={openSupportMail} />}
     />
   )

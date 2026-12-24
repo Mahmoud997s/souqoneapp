@@ -66,7 +66,7 @@ const mockServiceData: ServiceDetailResponse = {
 }
 
 function renderWithQueryClient(element: React.ReactElement) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   return render(<QueryClientProvider client={queryClient}>{element}</QueryClientProvider>)
 }
 
@@ -90,14 +90,6 @@ jest.mock('react-native-safe-area-context', () => ({
 
 jest.mock('expo-image', () => ({
   Image: ({ source, ...props }: any) => <>{props.children}</>,
-}))
-
-jest.mock('../../hooks/useServices', () => ({
-  useService: () => ({
-    data: mockServiceData,
-    isLoading: false,
-    isError: false,
-  }),
 }))
 
 jest.mock('../../api/services', () => ({
@@ -216,7 +208,7 @@ describe('Services Edit Flow (Phase 5)', () => {
     it('shows confirmation dialog and deletes service on confirm', async () => {
       await renderWithQueryClient(<ServiceDetailScreen />)
 
-      const deleteBtn = screen.getByTestId('btn-owner-delete')
+      const deleteBtn = await screen.findByTestId('btn-owner-delete')
       expect(deleteBtn).toBeTruthy()
 
       await act(async () => {
@@ -245,7 +237,7 @@ describe('Services Edit Flow (Phase 5)', () => {
 
       await renderWithQueryClient(<ServiceDetailScreen />)
 
-      const deleteBtn = screen.getByTestId('btn-owner-delete')
+      const deleteBtn = await screen.findByTestId('btn-owner-delete')
       await act(async () => {
         fireEvent.press(deleteBtn)
       })

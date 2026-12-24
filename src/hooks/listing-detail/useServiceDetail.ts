@@ -1,73 +1,14 @@
-import { useMemo } from 'react'
-import { useService } from '../useServices'
+import { useCallback } from 'react'
+import { servicesApi } from '../../api/services'
 import type { ServiceDetailResponse } from '../../types/serviceDetailResponse.types'
-import type { ServiceDetailViewModel } from '../../types/serviceDetailViewModel.types'
 import { mapServiceDetailViewModel } from '../../utils/listing-detail/mapServiceDetail'
-import { getDetailErrorKind, DetailErrorKind } from '../../utils/listing-detail/getDetailErrorKind'
+import { useDetailRead, type DetailSource } from './useDetailRead'
 
-export type ServiceDetailState =
-  | 'loading'
-  | 'ready'
-  | 'notFound'
-  | 'offline'
-  | 'error'
+const load: DetailSource<ServiceDetailResponse, unknown>['load'] = async (id, request) =>
+  (await servicesApi.getById(id, request)).data
 
-export interface UseServiceDetailResult {
-  state: ServiceDetailState
-  vm?: ServiceDetailViewModel
-  raw?: ServiceDetailResponse
-  error: unknown | null
-  errorKind: DetailErrorKind
-  isRefetchError: boolean
-  refetch: () => Promise<unknown>
-}
-
-/**
- * Custom hook managing fetch, error classification, and ViewModel transformation
- * for the Car Service Detail screen.
- */
-export function useServiceDetail(
-  id: string | undefined | null,
-  options?: { now?: Date }
-): UseServiceDetailResult {
-  const query = useService(id ?? '')
-  // Mapped once per answer: the page's cards are drawn again only when the ad changes.
-  const mapped = useMemo(
-    () => (query.data ? mapServiceDetailViewModel(query.data, options?.now) : undefined),
-    [query.data, options?.now],
-  )
-  const errorKind = getDetailErrorKind(query.error)
-  const isRefetchError = Boolean(query.data) && Boolean(query.isRefetchError)
-
-  let state: ServiceDetailState = 'loading'
-  let vm: ServiceDetailViewModel | undefined
-  let raw: ServiceDetailResponse | undefined
-
-  if (!id) {
-    state = 'error'
-  } else if (query.data) {
-    state = 'ready'
-    raw = query.data
-    vm = mapped
-  } else if (query.isLoading) {
-    state = 'loading'
-  } else if (query.isError) {
-    if (errorKind === 'notFound') {
-      state = 'notFound'
-    } else if (errorKind === 'offline') {
-      state = 'offline'
-    } else {
-      state = 'error'
-    }
-  }
-
-  return {
-    state,
-    vm,
-    raw,
-    error: query.error ?? null,
-    errorKind,
-    isRefetchError,
-    refetch: query.refetch,
-  }
+export function useServiceDetail(id: string | undefined | null, options?: { now?: Date }) {
+  const now = options?.now
+  const map = useCallback((raw: ServiceDetailResponse) => mapServiceDetailViewModel(raw, now), [now])
+  return useDetailRead(id, { queryKey: ['service', id], load, map })
 }

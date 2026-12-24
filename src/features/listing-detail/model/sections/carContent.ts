@@ -8,11 +8,18 @@ import {
 import type { CarDetailApi } from '../../../../types/carDetailApi.types'
 import type { CarDetailViewModel } from '../../../../types/carDetailViewModel.types'
 import { SPEC_SECTION_TITLES } from '../../../../utils/listing-detail/mapCarDetail'
+import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { Fact, IconName, Rental } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
 import { dealTags, extraFeatures, itemsOf, labelValues, priceCaption, sharedContent, SPECS_TITLE } from './shared'
 
-export const CAR_BROWSE_ROUTE = '/cars/browse'
+export const CAR_SECTION: DetailSection = {
+  section: 'car',
+  subject: AD_SUBJECT,
+  browseRoute: '/cars/browse',
+  browseLabel: 'تصفح السيارات',
+  loading: ['summary', 'facts', 'description', 'specs'],
+}
 
 /** The quick facts of a car, in the order they are read. */
 const FACT_ICONS: readonly (readonly [string, IconName])[] = [
@@ -45,10 +52,11 @@ export function carContent(vm: CarDetailViewModel, raw: CarDetailApi): SectionCo
   const price = { caption: priceCaption(vm.dealType), text: vm.price.fullPriceLabel }
   return {
     ...sharedContent(vm, raw, dealTags(vm.dealType, vm.conditionLabel), price),
-    section: 'car',
+    section: CAR_SECTION.section,
+    subject: CAR_SECTION.subject,
     entityType: 'LISTING',
     route: `/cars/${vm.id}`,
-    browseRoute: CAR_BROWSE_ROUTE,
+    browseRoute: CAR_SECTION.browseRoute,
     category: 'cars',
     requestLabel: vm.dealType === 'WANTED' ? 'طلب شراء بدون صور' : null,
     facts: factsOf(vm),

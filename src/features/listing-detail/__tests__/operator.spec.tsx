@@ -30,6 +30,8 @@ jest.mock('../../../api/favorites', () => ({ favoritesApi: { ids: jest.fn(), add
 jest.mock('../../../api/reviews', () => ({ reviewsApi: { getSummary: jest.fn(), getByEntity: jest.fn() } }))
 
 const answer = (data: unknown) => Promise.resolve({ data }) as never
+const failWith = (status: number) =>
+  Promise.reject(Object.assign(new Error('failed'), { isAxiosError: true, response: { status } })) as never
 const OWNER = 'owner-1'
 
 const OPERATOR = {
@@ -73,14 +75,18 @@ function signIn(id: string | null, phone: string | null = '+96890000000') {
   useAuthStore.setState({ user: id ? ({ id, phone } as never) : null, isLoggedIn: id !== null })
 }
 
-async function open(overrides: Partial<OperatorDetailApi> = {}) {
-  jest.mocked(equipmentApi.getOperatorById).mockImplementation(() => answer({ ...OPERATOR, ...overrides }))
+function openPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-  await render(
+  return render(
     <QueryClientProvider client={client}>
       <OperatorDetailPage id="op-1" />
     </QueryClientProvider>,
   )
+}
+
+async function open(overrides: Partial<OperatorDetailApi> = {}) {
+  jest.mocked(equipmentApi.getOperatorById).mockImplementation(() => answer({ ...OPERATOR, ...overrides }))
+  await openPage()
   return within(await screen.findByTestId('detail-profile'))
 }
 
@@ -162,6 +168,36 @@ describe('the page of an operator', () => {
     expect(similar.getByText('يوسف الكعبي', { includeHiddenElements: true })).toBeTruthy()
   })
 
+  it('warns of nothing on a profile made long ago: a person does not go out of date', async () => {
+    await open({ createdAt: '2025-01-01T00:00:00.000Z' })
+    expect(screen.queryByTestId('detail-notice-warning')).toBeNull()
+  })
+
+  it('reports the profile as a profile, on the button and on the sheet', async () => {
+    await open()
+    await fireEvent.press(screen.getByLabelText('الإبلاغ عن الملف'))
+    expect(screen.getAllByText('الإبلاغ عن الملف')).toHaveLength(2)
+    expect(screen.queryByText('الإبلاغ عن الإعلان')).toBeNull()
+  })
+
+  it('holds a cover and a profile card in place while it is read, not an ad’s photo', async () => {
+    jest.mocked(equipmentApi.getOperatorById).mockReturnValue(new Promise(() => {}) as never)
+    await openPage()
+    expect(screen.getByTestId('detail-profile-cover')).toBeTruthy()
+    expect(screen.getByTestId('detail-loading-profile')).toBeTruthy()
+    expect(screen.queryByTestId('detail-loading-photo')).toBeNull()
+  })
+
+  it('says that a profile that is gone is gone, and offers other operators', async () => {
+    jest.mocked(equipmentApi.getOperatorById).mockImplementation(() => failWith(404))
+    jest.mocked(equipmentApi.getOperators).mockImplementation(() => answer([{ ...OPERATOR, id: 'op-2' }]))
+    await openPage()
+    await screen.findByTestId('detail-state-notFound')
+    expect(screen.getByText('ملف المشغّل')).toBeTruthy()
+    expect(screen.getByText('الملف غير متاح حالياً')).toBeTruthy()
+    expect(await screen.findByText('مشغّلون قد يناسبونك')).toBeTruthy()
+  })
+
   it('shares the operator’s own link', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined })
     await open()
@@ -172,6 +208,11 @@ describe('the page of an operator', () => {
 
 describe('the owner on their operator page', () => {
   beforeEach(() => signIn(OWNER))
+
+  it('tells them that the admins hid their profile, and calls it a profile', async () => {
+    await open({ hiddenByModeration: true })
+    expect(screen.getByText('ملفك مخفي من إدارة سوق ون')).toBeTruthy()
+  })
 
   it('reads «ملفك», changes availability and asks for deletion from the bar, and rates nothing', async () => {
     await open()

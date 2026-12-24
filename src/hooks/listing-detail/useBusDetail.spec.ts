@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useBusDetail, UseBusDetailResult } from './useBusDetail'
+import { useBusDetail } from './useBusDetail'
 import { busesApi } from '../../api/buses'
 import { BusDetailApi } from '../../types/busDetailApi.types'
 import { useAuthStore } from '../../store/authStore'
@@ -29,7 +29,7 @@ function renderBusDetailHook(
   queryClient: QueryClient,
   options?: { now?: Date }
 ) {
-  let hookValue: UseBusDetailResult | undefined
+  let hookValue: ReturnType<typeof useBusDetail> | undefined
 
   function Consumer() {
     hookValue = useBusDetail(id, options)
@@ -45,7 +45,7 @@ function renderBusDetailHook(
   )
 
   return {
-    get current(): UseBusDetailResult {
+    get current(): ReturnType<typeof useBusDetail> {
       if (!hookValue) {
         throw new Error('Hook value not yet populated')
       }

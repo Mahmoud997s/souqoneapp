@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, waitFor, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useCarDetail, UseCarDetailResult } from './useCarDetail'
+import { useCarDetail } from './useCarDetail'
 import { listingsApi } from '../../api/listings'
 import { CarDetailApi } from '../../types/carDetailApi.types'
 
@@ -23,7 +23,7 @@ function createTestQueryClient() {
 }
 
 function renderCarDetailHook(id: string | null | undefined, queryClient: QueryClient) {
-  let hookValue: UseCarDetailResult | undefined
+  let hookValue: ReturnType<typeof useCarDetail> | undefined
 
   function Consumer() {
     hookValue = useCarDetail(id)
@@ -39,7 +39,7 @@ function renderCarDetailHook(id: string | null | undefined, queryClient: QueryCl
   )
 
   return {
-    get current(): UseCarDetailResult {
+    get current(): ReturnType<typeof useCarDetail> {
       if (!hookValue) {
         throw new Error('Hook value not yet populated')
       }

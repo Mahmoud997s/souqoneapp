@@ -1,5 +1,6 @@
 import type { ReportableListingModel } from '../../../types/moderation.types'
 import type { BaseDetailViewModel, SellerView } from '../../../types/listingDetail.types'
+import type { DetailSubject } from './detailSection'
 import type {
   ContractCard,
   DetailIdentity,
@@ -40,6 +41,7 @@ export interface SafetyAdvice {
  * what order and to whom is buildDetailPage's.
  */
 export interface SectionContent extends DetailIdentity, Pick<DetailPageModel, 'images' | 'category' | 'whatsappEnabled' | 'requestLabel'> {
+  subject: DetailSubject
   status: BaseDetailViewModel['status']
   hiddenByModeration: boolean
   moderationReason: string | null

@@ -5,7 +5,7 @@ import { useListingOwnerStatusActions } from '../../../hooks/listing-detail/useL
 import { editRoute } from '../../../navigation/listingRoutes'
 import { assertOwnerHasPhoneForEdit } from '../../../utils/assertOwnerHasPhoneForEdit'
 import { DetailScreen } from '../components/DetailScreen'
-import { EQUIPMENT_BROWSE_ROUTE, equipmentContent } from '../model/sections/equipmentContent'
+import { EQUIPMENT_SECTION, equipmentContent } from '../model/sections/equipmentContent'
 
 export function EquipmentDetailPage({ id }: { id: string }) {
   const router = useRouter()
@@ -24,9 +24,7 @@ export function EquipmentDetailPage({ id }: { id: string }) {
       read={read}
       content={content}
       owner={{ actions, busyAction, run, edit }}
-      section="equipment"
-      browseRoute={EQUIPMENT_BROWSE_ROUTE}
-      browseLabel="تصفح المعدات"
+      kind={EQUIPMENT_SECTION}
     />
   )
 }
