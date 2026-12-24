@@ -106,7 +106,6 @@ describe('mapServiceDetailViewModel', () => {
     // Location & Website
     expect(vm.location.fullLocationText).toBe('مسقط، السيب')
     expect(vm.location.address).toBe('شارع المعارض، بجانب محطة شل')
-    expect(vm.location.hasCoordinates).toBe(true)
     expect(vm.website).toEqual({
       url: 'https://al-ofuq-garage.om',
       displayUrl: 'al-ofuq-garage.om',
@@ -149,7 +148,6 @@ describe('mapServiceDetailViewModel', () => {
     expect(vm.price.text).toBe('تواصل للسعر')
     expect(vm.workingHours).toEqual({ days: [], open: null, close: null })
     expect(vm.location.fullLocationText).toBe('سلطنة عُمان')
-    expect(vm.location.hasCoordinates).toBe(false)
     expect(vm.website).toBeUndefined()
     expect(vm.seller.name).toBe('مقدم الخدمة')
     expect(vm.seller.memberSinceLabel).toBe('عضو في سوق ون')

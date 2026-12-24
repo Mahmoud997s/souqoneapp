@@ -45,7 +45,6 @@ export function mapDetailLocation(raw: DetailLocationInput): LocationView {
     governorateName,
     wilayaName,
     fullLocationText,
-    hasCoordinates,
     latitude: hasCoordinates ? lat : undefined,
     longitude: hasCoordinates ? lng : undefined,
   }

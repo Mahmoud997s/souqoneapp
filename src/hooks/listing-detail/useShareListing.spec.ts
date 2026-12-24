@@ -14,23 +14,19 @@ const mockVm: BaseDetailViewModel = {
   dealType: 'SALE',
   price: {
     amount: 48000,
-    formattedAmount: '48,000',
     currency: 'OMR',
     fullPriceLabel: '48,000 ر.ع',
     isNegotiable: true,
-    dealType: 'SALE',
   },
   images: [],
   location: {
     governorateName: 'مسقط',
     wilayaName: 'بوشر',
     fullLocationText: 'مسقط، بوشر',
-    hasCoordinates: false,
   },
   seller: {
     id: 'seller-1',
     name: 'مستخدم سوق ون',
-    username: 'vip_user',
     isVerified: true,
     memberSinceLabel: 'عضو في سوق ون',
   },

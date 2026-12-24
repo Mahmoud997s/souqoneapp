@@ -133,9 +133,7 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
       currency: 'OMR',
     })
     expect(vm.dealType).toBe('WANTED')
-    expect(vm.price.dealType).toBe('WANTED')
     expect(vm.price.fullPriceLabel).toBe('50 - 120 ر.ع')
-    expect(vm.condition).toBeUndefined()
     expect(vm.conditionLabel).toBeUndefined()
   })
 

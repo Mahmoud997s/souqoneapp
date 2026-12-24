@@ -3,7 +3,7 @@ import { stripMarkdown } from '../../utils/listing-detail/stripMarkdown'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 
 describe('D-332 (PR-W3b): Detail Pages Part B Bug Batch', () => {
-  it('1. removes duplicate "الموقع" section from mapBusDetail().specsSections while keeping vm.location', () => {
+  it('1. keeps the location out of the bus specs and in vm.location', () => {
     const rawBus: BusDetailApi = {
       id: 'bus-1',
       title: 'حافلة تويوتا كوستر',
@@ -41,7 +41,8 @@ describe('D-332 (PR-W3b): Detail Pages Part B Bug Batch', () => {
 
     const vm = mapBusDetail(rawBus, { isAuthenticated: false, now: new Date('2026-11-15T12:00:00Z') })
     expect(vm.location.fullLocationText).toContain('مسقط')
-    expect(vm.specsSections.some((sec) => sec.title === 'الموقع')).toBe(false)
+    expect(vm.specItems.map((item) => item.key)).not.toEqual(expect.arrayContaining(['governorate']))
+    expect(vm.specItems.map((item) => item.key)).not.toEqual(expect.arrayContaining(['wilaya']))
   })
 
   it('2. converts unordered list bullets (- item / * item / + item) to clean bullet "• item" in stripMarkdown', () => {

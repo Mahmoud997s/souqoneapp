@@ -1,4 +1,4 @@
-import type { BaseDetailViewModel, SpecItemView, SpecSectionView } from './listingDetail.types'
+import type { BaseDetailViewModel, SpecItemView } from './listingDetail.types'
 import type { DealType } from '../constants/options/dealType'
 
 export type BusContractView =
@@ -15,15 +15,10 @@ export type BusContractView =
 export interface BusDetailViewModel extends BaseDetailViewModel {
   dealType: DealType
   hasContract: boolean
-  busTypeLabel: string
-  make: string
-  model: string
   year?: number
   capacity?: number
-  mileage?: number
   mileageLabel?: string
-  keySpecs: SpecItemView[]
-  specsSections: SpecSectionView[]
-  features: string[]
+  specItems: SpecItemView[]
+  featureLabels: string[]
   contract: BusContractView
 }

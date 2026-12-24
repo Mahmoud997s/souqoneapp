@@ -1,433 +1,93 @@
-import type {
-  EquipmentDetailApi,
-  EquipmentDetailApiImage,
-  EquipmentDetailApiSeller,
-} from '../../types/equipmentDetailApi.types'
-import type {
-  EquipmentDetailViewModel,
-  EquipmentOperatorBadge,
-  EquipmentRentalView,
-  EquipmentWantedView,
-} from '../../types/equipmentDetailViewModel.types'
-import type {
-  GalleryImage,
-  PriceView,
-  SellerView,
-  SpecItemView,
-  SpecSectionView,
-} from '../../types/listingDetail.types'
-import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
 import {
   EQUIPMENT_CATEGORIES,
   EQUIPMENT_CONDITIONS,
-  EQUIPMENT_DEAL_TYPES,
   POPULAR_EQUIPMENT_FEATURES,
   RENTAL_DURATIONS,
 } from '../../constants/equipment'
 import { getEquipmentMakeLabel } from '../../constants/equipmentMakes'
-import {
-  formatMemberSince,
-  formatNumberWestern,
-  formatRelativeTimeAr,
-  parseDecimal,
-} from './formatters'
-import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
+import type { EquipmentDetailApi } from '../../types/equipmentDetailApi.types'
+import type { EquipmentDetailViewModel, EquipmentRentalView, EquipmentWantedView } from '../../types/equipmentDetailViewModel.types'
+import type { PriceView, SpecItemView } from '../../types/listingDetail.types'
+import { currencySymbol, formatPriceAmount } from '../numberFormat'
+import { formatNumberWestern, formatRelativeTimeAr, parseDecimal } from './formatters'
 import { mapDetailLocation } from './mapDetailLocation'
+import { imagesOf, labelOf, numberOf, priceOf, sellerOf, specItemsOf, stringsOf, textOf } from './mapShared'
 import { stripMarkdown } from './stripMarkdown'
 
-/**
- * Translates an enum or code against a constant list of { id | key, label }.
- * If not found, falls back safely to the raw value.
- */
-function translateFromConstants(
-  list: readonly { id?: string; key?: string; label: string }[],
-  val?: string | null
-): string | undefined {
-  if (!val || typeof val !== 'string') return undefined
-  const trimmed = val.trim()
-  if (!trimmed) return undefined
-  const upper = trimmed.toUpperCase()
-  const found = list.find((item) => {
-    const candidate = item.id ?? item.key
-    return candidate ? candidate.toUpperCase() === upper : false
-  })
-  return found?.label ?? trimmed
-}
-
-/**
- * Sorts and normalizes gallery images.
- * Places primary image first, then sorts by order ascending.
- */
-function mapImages(rawImages?: EquipmentDetailApiImage[] | null): GalleryImage[] {
-  if (!Array.isArray(rawImages) || rawImages.length === 0) {
-    return []
-  }
-
-  return [...rawImages]
-    .sort((a, b) => {
-      if (a.isPrimary && !b.isPrimary) return -1
-      if (!a.isPrimary && b.isPrimary) return 1
-      const aOrder = a.order ?? a.sortOrder ?? 0
-      const bOrder = b.order ?? b.sortOrder ?? 0
-      return aOrder - bOrder
-    })
-    .map((img) => ({
-      id: String(img.id),
-      url: img.url,
-      order: img.order ?? img.sortOrder ?? 0,
-      isPrimary: Boolean(img.isPrimary),
-    }))
-}
-
-/**
- * Maps seller info into a safe UI view model.
- */
-function mapSeller(user?: EquipmentDetailApiSeller | null): SellerView {
-  const id = user?.id ? String(user.id) : ''
-  const username = user?.username || 'مستخدم سوق ون'
-  const name = user?.displayName?.trim() || username
-  const isVerified = Boolean(user?.isVerified)
-  const memberSinceLabel = user?.createdAt
-    ? formatMemberSince(user.createdAt)
-    : 'عضو في سوق ون'
-
-  return {
-    id,
-    name,
-    username,
-    avatarUrl: user?.avatarUrl || undefined,
-    isVerified,
-    memberSinceLabel,
-    accountType: undefined,
-  }
-}
-
-/**
- * Formats hours used with Arabic grouping and unit.
- * Example: 2500 -> "2,500 ساعة"
- */
+/** 2500 reads «2,500 ساعة». */
 export function formatHoursUsed(hours: number | null | undefined): string | undefined {
   if (hours === null || hours === undefined || isNaN(hours)) return undefined
   return `${formatNumberWestern(hours)} ساعة`
 }
 
-/**
- * Maps price and rental rates based on equipment listing type.
- */
+/** A rental is asked by its rates and a sale by its price. A request has a budget instead. */
 function mapPrice(raw: EquipmentDetailApi): PriceView {
-  const currency = currencySymbol(raw.currency)
-  const isNegotiable = Boolean(raw.isPriceNegotiable)
-
-  let amount = 0
-  let caption: string | undefined
-  let fullPriceLabel = ''
-
-  const dailyAmount = parseDecimal(raw.dailyPrice)
-  let dailyRate: PriceView['dailyRate']
-  if (dailyAmount !== undefined) {
-    dailyRate = {
-      amount: dailyAmount,
-      formatted: formatPriceAmount(dailyAmount, currency),
-      label: `${formatPriceAmount(dailyAmount, currency)} / يوم`,
-    }
-  }
-
-  const monthlyAmount = parseDecimal(raw.monthlyPrice)
-  let monthlyRate: PriceView['monthlyRate']
-  if (monthlyAmount !== undefined) {
-    monthlyRate = {
-      amount: monthlyAmount,
-      formatted: formatPriceAmount(monthlyAmount, currency),
-      label: `${formatPriceAmount(monthlyAmount, currency)} / شهر`,
-    }
-  }
-
-  if (raw.dealType === 'RENTAL') {
-    caption = DEAL_TYPE_LABELS.RENTAL
-    if (dailyRate) {
-      amount = dailyRate.amount
-      fullPriceLabel = dailyRate.label
-    } else if (monthlyRate) {
-      amount = monthlyRate.amount
-      fullPriceLabel = monthlyRate.label
-    } else {
-      fullPriceLabel = PRICE_ON_REQUEST
-    }
-  } else if (raw.dealType === 'WANTED') {
-    caption = 'مطلوب معدة'
-    amount = 0
-    fullPriceLabel = 'طلب استئجار / شراء'
-  } else {
-    // SALE or default
-    caption = DEAL_TYPE_LABELS.SALE
-    const parsedPrice = parseDecimal(raw.price)
-    if (parsedPrice !== undefined && parsedPrice > 0) {
-      amount = parsedPrice
-      fullPriceLabel = formatPriceAmount(amount, currency)
-    } else {
-      amount = 0
-      fullPriceLabel = PRICE_ON_REQUEST
-    }
-  }
-
-  return {
-    amount,
-    formattedAmount: formatNumberWestern(amount),
-    currency,
-    fullPriceLabel,
-    isNegotiable,
-    dealType: raw.dealType,
-    caption,
-    dailyRate,
-    monthlyRate,
-  }
+  const isRental = raw.dealType === 'RENTAL'
+  return priceOf({
+    currency: currencySymbol(raw.currency),
+    isNegotiable: Boolean(raw.isPriceNegotiable),
+    isRental,
+    price: isRental || raw.dealType === 'WANTED' ? undefined : raw.price,
+    dailyPrice: raw.dailyPrice,
+    monthlyPrice: raw.monthlyPrice,
+  })
 }
 
-/**
- * Maps rental view details for RENTAL.
- */
-function mapRental(raw: EquipmentDetailApi): EquipmentRentalView | null {
-  if (raw.dealType !== 'RENTAL') {
-    return null
-  }
-
-  const currency = currencySymbol(raw.currency)
-  const dailyPrice = parseDecimal(raw.dailyPrice)
-  const monthlyPrice = parseDecimal(raw.monthlyPrice)
-
+function mapRental(raw: EquipmentDetailApi, { dailyRate, monthlyRate }: PriceView): EquipmentRentalView | null {
+  if (raw.dealType !== 'RENTAL') return null
   return {
-    dailyPrice,
-    dailyPriceFormatted: dailyPrice !== undefined ? formatPriceAmount(dailyPrice, currency) : undefined,
-    monthlyPrice,
-    monthlyPriceFormatted: monthlyPrice !== undefined ? formatPriceAmount(monthlyPrice, currency) : undefined,
-    withOperator: Boolean(raw.withOperator),
+    dailyPriceFormatted: dailyRate?.formatted,
+    monthlyPriceFormatted: monthlyRate?.formatted,
+    operatorLabel: raw.withOperator ? 'مع مشغّل' : 'بدون مشغّل',
     deliveryAvailable: Boolean(raw.deliveryAvailable),
   }
 }
 
-/**
- * Maps wanted view details for WANTED.
- */
-function mapWanted(raw: EquipmentDetailApi): EquipmentWantedView | null {
-  if (raw.dealType !== 'WANTED') {
-    return null
-  }
+function budgetRangeOf(min: number | undefined, max: number | undefined, currency: string): string | undefined {
+  const written = (amount: number) => formatPriceAmount(amount, currency)
+  if (min !== undefined && max !== undefined) return `${written(min)} - ${written(max)}`
+  if (min !== undefined) return `من ${written(min)}`
+  return max === undefined ? undefined : `حتى ${written(max)}`
+}
 
-  const currency = currencySymbol(raw.currency)
+function mapWanted(raw: EquipmentDetailApi): EquipmentWantedView | null {
+  if (raw.dealType !== 'WANTED') return null
   const budgetMin = parseDecimal(raw.budgetMin)
   const budgetMax = parseDecimal(raw.budgetMax)
-
-  let budgetRangeFormatted: string | undefined
-  if (budgetMin !== undefined && budgetMax !== undefined) {
-    budgetRangeFormatted = `${formatPriceAmount(budgetMin, currency)} - ${formatPriceAmount(budgetMax, currency)}`
-  } else if (budgetMin !== undefined) {
-    budgetRangeFormatted = `من ${formatPriceAmount(budgetMin, currency)}`
-  } else if (budgetMax !== undefined) {
-    budgetRangeFormatted = `حتى ${formatPriceAmount(budgetMax, currency)}`
-  }
-
-  const rentalDurationLabel = translateFromConstants(RENTAL_DURATIONS, raw.rentalDuration)
-
+  const quantity = numberOf(raw.quantity)
   return {
     budgetMin,
-    budgetMinFormatted: budgetMin !== undefined ? formatPriceAmount(budgetMin, currency) : undefined,
     budgetMax,
-    budgetMaxFormatted: budgetMax !== undefined ? formatPriceAmount(budgetMax, currency) : undefined,
-    budgetRangeFormatted,
-    rentalDuration: raw.rentalDuration || undefined,
-    rentalDurationLabel,
+    budgetRangeFormatted: budgetRangeOf(budgetMin, budgetMax, currencySymbol(raw.currency)),
+    rentalDurationLabel: labelOf(RENTAL_DURATIONS, raw.rentalDuration),
     startDate: raw.startDate || undefined,
     endDate: raw.endDate || undefined,
-    quantity: typeof raw.quantity === 'number' && !isNaN(raw.quantity) ? raw.quantity : undefined,
-    quantityFormatted:
-      typeof raw.quantity === 'number' && !isNaN(raw.quantity)
-        ? `${formatNumberWestern(raw.quantity)} عدد`
-        : undefined,
-    siteDetails: raw.siteDetails?.trim() || undefined,
+    quantityFormatted: quantity === undefined ? undefined : `${formatNumberWestern(quantity)} عدد`,
+    siteDetails: textOf(raw.siteDetails),
   }
 }
 
-/**
- * Maps operator badge (Rent only).
- */
-function mapOperatorBadge(raw: EquipmentDetailApi): EquipmentOperatorBadge | null {
-  if (raw.dealType !== 'RENTAL') {
-    return null
-  }
-
-  return raw.withOperator
-    ? { kind: 'with', label: 'مع مشغّل' }
-    : { kind: 'without', label: 'بدون مشغّل' }
+function specItems(raw: EquipmentDetailApi): SpecItemView[] {
+  return specItemsOf([
+    ['equipmentType', 'نوع المعدة', labelOf(EQUIPMENT_CATEGORIES, raw.equipmentType)],
+    ['make', 'الشركة المصنعة', getEquipmentMakeLabel(raw.make)],
+    ['model', 'الموديل', textOf(raw.model)],
+    ['year', 'سنة الصنع', raw.year ? String(raw.year) : undefined],
+    ['condition', 'الحالة', labelOf(EQUIPMENT_CONDITIONS, raw.condition)],
+    ['hoursUsed', 'ساعات العمل', formatHoursUsed(numberOf(raw.hoursUsed))],
+    ['capacity', 'السعة / الحمولة', textOf(raw.capacity)],
+    ['power', 'القوة', textOf(raw.power)],
+    ['weight', 'الوزن', textOf(raw.weight)],
+  ])
 }
 
-/**
- * Pure mapper converting raw equipment detail API response into strongly-typed UI ViewModel.
- */
-export function mapEquipmentDetail(
-  api: EquipmentDetailApi,
-  opts?: { now?: Date }
-): EquipmentDetailViewModel {
+function featureLabel(feature: string): string {
+  return POPULAR_EQUIPMENT_FEATURES.find((known) => known.toLowerCase() === feature.toLowerCase()) ?? feature
+}
+
+/** The equipment's answer as its page reads it. */
+export function mapEquipmentDetail(api: EquipmentDetailApi, opts?: { now?: Date }): EquipmentDetailViewModel {
   const price = mapPrice(api)
-  const images = mapImages(api.images)
-  const location = mapDetailLocation(api)
-  const seller = mapSeller(api.user)
-  const rental = mapRental(api)
-  const wanted = mapWanted(api)
-  const operatorBadge = mapOperatorBadge(api)
-
-  const equipmentTypeLabel =
-    translateFromConstants(EQUIPMENT_CATEGORIES, api.equipmentType) ?? api.equipmentType
-  const dealTypeLabel =
-    translateFromConstants(EQUIPMENT_DEAL_TYPES, api.dealType) ?? api.dealType
-  const conditionLabel = translateFromConstants(EQUIPMENT_CONDITIONS, api.condition)
-
-  const hoursUsed =
-    typeof api.hoursUsed === 'number' && !isNaN(api.hoursUsed) ? api.hoursUsed : undefined
-  const hoursUsedLabel = formatHoursUsed(hoursUsed)
-
-  // 1. Key Specs (high-level highlights for top cards)
-  const keySpecs: SpecItemView[] = []
-
-  // Main primary metric for equipment is hoursUsed
-  if (hoursUsedLabel) {
-    keySpecs.push({
-      key: 'hoursUsed',
-      label: 'ساعات العمل',
-      value: hoursUsedLabel,
-      icon: 'clock',
-    })
-  }
-
-  if (api.year) {
-    keySpecs.push({
-      key: 'year',
-      label: 'سنة الصنع',
-      value: String(api.year),
-      icon: 'calendar',
-    })
-  }
-
-  if (api.capacity?.trim()) {
-    keySpecs.push({
-      key: 'capacity',
-      label: 'السعة / الحمولة',
-      value: api.capacity.trim(),
-      icon: 'box',
-    })
-  }
-
-  if (api.power?.trim()) {
-    keySpecs.push({
-      key: 'power',
-      label: 'القوة',
-      value: api.power.trim(),
-      icon: 'zap',
-    })
-  }
-
-  if (api.weight?.trim()) {
-    keySpecs.push({
-      key: 'weight',
-      label: 'الوزن',
-      value: api.weight.trim(),
-      icon: 'shield',
-    })
-  }
-
-  // 2. Structured Spec Sections
-  const specsSections: SpecSectionView[] = []
-
-  // Basic specs
-  const basicItems: SpecItemView[] = []
-  if (dealTypeLabel) {
-    basicItems.push({ key: 'dealType', label: 'نوع الإعلان', value: dealTypeLabel })
-  }
-  if (equipmentTypeLabel) {
-    basicItems.push({ key: 'equipmentType', label: 'نوع المعدة', value: equipmentTypeLabel })
-  }
-  const makeLabel = getEquipmentMakeLabel(api.make)
-  if (makeLabel) {
-    basicItems.push({ key: 'make', label: 'الشركة المصنعة', value: makeLabel })
-  }
-  if (api.model?.trim()) {
-    basicItems.push({ key: 'model', label: 'الموديل', value: api.model.trim() })
-  }
-  if (api.year) {
-    basicItems.push({ key: 'year', label: 'سنة الصنع', value: String(api.year) })
-  }
-  if (conditionLabel) {
-    basicItems.push({ key: 'condition', label: 'الحالة', value: conditionLabel })
-  }
-  if (basicItems.length > 0) {
-    specsSections.push({ title: 'المواصفات الأساسية', items: basicItems })
-  }
-
-  // Technical specs
-  const techItems: SpecItemView[] = []
-  if (hoursUsedLabel) {
-    techItems.push({ key: 'hoursUsed', label: 'ساعات العمل', value: hoursUsedLabel })
-  }
-  if (api.capacity?.trim()) {
-    techItems.push({ key: 'capacity', label: 'السعة / الحمولة', value: api.capacity.trim() })
-  }
-  if (api.power?.trim()) {
-    techItems.push({ key: 'power', label: 'القوة', value: api.power.trim() })
-  }
-  if (api.weight?.trim()) {
-    techItems.push({ key: 'weight', label: 'الوزن', value: api.weight.trim() })
-  }
-  if (
-    api.dealType === 'RENTAL' &&
-    api.withOperator !== undefined &&
-    api.withOperator !== null
-  ) {
-    techItems.push({
-      key: 'withOperator',
-      label: 'مشغّل المعدة',
-      value: api.withOperator ? 'مع مشغّل' : 'بدون مشغّل',
-    })
-  }
-  if (api.deliveryAvailable !== undefined && api.deliveryAvailable !== null) {
-    techItems.push({
-      key: 'deliveryAvailable',
-      label: 'خدمة التوصيل',
-      value: api.deliveryAvailable ? 'متوفر' : 'غير متوفر',
-    })
-  }
-  if (techItems.length > 0) {
-    specsSections.push({ title: 'المواصفات الفنية', items: techItems })
-  }
-
-  // Features chips
-  const rawFeatures = Array.isArray(api.features)
-    ? api.features.filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
-    : []
-  if (rawFeatures.length > 0) {
-    const featureItems: SpecItemView[] = rawFeatures.map((fId) => {
-      const known = POPULAR_EQUIPMENT_FEATURES.find(
-        (item) => item.toLowerCase() === fId.toLowerCase()
-      )
-      return {
-        key: fId,
-        label: known ?? fId,
-        value: '',
-      }
-    })
-    specsSections.push({ title: 'المميزات الإضافية', items: featureItems })
-  }
-
-  // Location section
-  const locationItems: SpecItemView[] = []
-  if (location.governorateName) {
-    locationItems.push({ key: 'governorate', label: 'المحافظة', value: location.governorateName })
-  }
-  if (location.wilayaName) {
-    locationItems.push({ key: 'wilaya', label: 'الولاية', value: location.wilayaName })
-  }
-  if (locationItems.length > 0) {
-    specsSections.push({ title: 'الموقع', items: locationItems })
-  }
-
   return {
     id: String(api.id),
     version: api.version ?? 1,
@@ -435,28 +95,21 @@ export function mapEquipmentDetail(
     title: api.title || '',
     description: stripMarkdown(api.description || ''),
     dealType: api.dealType,
-    condition: api.condition || undefined,
-    conditionLabel,
+    conditionLabel: labelOf(EQUIPMENT_CONDITIONS, api.condition),
     price,
-    images,
-    location,
-    seller,
+    images: imagesOf(api.images),
+    location: mapDetailLocation(api),
+    seller: sellerOf(api.user),
     whatsappEnabled: api.whatsappEnabled === true,
     postedAtLabel: formatRelativeTimeAr(api.createdAt, opts?.now),
     viewCount: api.viewCount ?? 0,
-
-    equipmentType: api.equipmentType,
-    equipmentTypeLabel,
+    equipmentTypeLabel: labelOf(EQUIPMENT_CATEGORIES, api.equipmentType) ?? api.equipmentType,
     make: api.make || undefined,
-    model: api.model || undefined,
     year: api.year ?? undefined,
-    hoursUsed,
-    hoursUsedLabel,
-    keySpecs,
-    specsSections,
-    features: rawFeatures,
-    operatorBadge,
-    rental,
-    wanted,
+    hoursUsed: numberOf(api.hoursUsed),
+    specItems: specItems(api),
+    featureLabels: stringsOf(api.features).map(featureLabel),
+    rental: mapRental(api, price),
+    wanted: mapWanted(api),
   }
 }

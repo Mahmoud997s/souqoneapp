@@ -46,9 +46,8 @@ function rentalOf(vm: BusDetailViewModel, raw: BusDetailApi): Rental | null {
 export function busContent(vm: BusDetailViewModel, raw: BusDetailApi, now: Date): SectionContent {
   const price = { caption: priceCaption(vm.dealType), text: vm.price.fullPriceLabel }
   const rental = rentalOf(vm, raw)
-  // The deal is the summary's tag, and a rental's driver is in its own card.
-  const elsewhere = rental ? ['dealType', 'withDriver'] : ['dealType']
-  const items = vm.specsSections.flatMap((section) => section.items)
+  // A rental's driver is said in its own card.
+  const specs = rental ? vm.specItems.filter(({ key }) => key !== 'withDriver') : vm.specItems
   return {
     ...sharedContent(vm, raw, dealTags(vm.dealType, vm.conditionLabel, vm.hasContract), price),
     section: BUS_SECTION.section,
@@ -59,13 +58,12 @@ export function busContent(vm: BusDetailViewModel, raw: BusDetailApi, now: Date)
     category: 'buses',
     requestLabel: vm.dealType === 'WANTED' ? 'طلب بدون صور' : null,
     facts: factsOf(vm),
-    // The features are the items that carry no value of their own.
     specsTitle: SPECS_TITLE,
-    specs: labelValues(items.filter(({ key, value }) => value && !elsewhere.includes(key))),
+    specs: labelValues(specs),
     rental,
     wanted: [],
     contract: busContract(vm.contract, vm.price, now),
-    features: extraFeatures(items.filter(({ value }) => !value).map(({ label }) => label)),
+    features: extraFeatures(vm.featureLabels),
     schedule: null,
     website: null,
     reportModel: 'busListing',

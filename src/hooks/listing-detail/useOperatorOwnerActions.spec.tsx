@@ -31,13 +31,11 @@ const sampleOperatorVm: OperatorDetailViewModel = {
   seller: {
     id: 'owner-1',
     name: 'سالم الشامسي',
-    username: 'salem',
     isVerified: true,
     memberSinceLabel: 'عضو منذ 2024',
   },
   location: {
     fullLocationText: 'مسقط، السيب',
-    hasCoordinates: false,
   },
   whatsappEnabled: true,
   isAvailableForWork: true,
@@ -56,7 +54,6 @@ const askedToDelete = (requestedAt: Date): OperatorDetailViewModel => ({
     id: 'del-req-5',
     requestedAt: requestedAt.toISOString(),
     requestedAtLabel: 'منذ قليل',
-    status: 'PENDING',
   },
 })
 

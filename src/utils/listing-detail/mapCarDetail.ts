@@ -1,175 +1,16 @@
-import { DEAL_TYPE_LABELS } from '../../constants/options/dealType'
-import { CarDetailApi, CarDetailApiImage, CarDetailApiSeller } from '../../types/carDetailApi.types'
-import { carFieldRegistry, FieldDef } from '../../config/listing-detail/carFieldRegistry'
-import {
-  CAR_FEATURE_KEYS,
-  FUEL_TYPE_LABELS,
-  TRANSMISSION_LABELS,
-  getCarConditionLabel,
-} from '../../constants/cars'
-import {
-  CarDetailViewModel,
-  GalleryImage,
-  PriceView,
-  RentalTermsView,
-  SellerView,
-  SpecItemView,
-  SpecSectionView,
-} from '../../types/carDetailViewModel.types'
-import {
-  formatMemberSince,
-  formatMileage,
-  formatNumberWestern,
-  formatRelativeTimeAr,
-  parseDecimal,
-} from './formatters'
-import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
+import { carFieldRegistry, type FieldDef } from '../../config/listing-detail/carFieldRegistry'
+import { CAR_FEATURE_KEYS, FUEL_TYPE_LABELS, TRANSMISSION_LABELS, getCarConditionLabel } from '../../constants/cars'
+import type { CarDetailApi } from '../../types/carDetailApi.types'
+import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
+import type { SpecItemView, SpecSectionView } from '../../types/listingDetail.types'
+import { currencySymbol } from '../numberFormat'
+import { formatMileage, formatRelativeTimeAr } from './formatters'
 import { mapDetailLocation } from './mapDetailLocation'
+import { imagesOf, labelOf, priceOf, sellerOf, specItemsOf, stringsOf } from './mapShared'
 
-function translateEnum(map: Record<string, string>, val?: string | null): string | undefined {
-  if (!val || typeof val !== 'string') return undefined
-  const trimmed = val.trim()
-  if (!trimmed) return undefined
-  return map[trimmed.toUpperCase()] ?? trimmed
-}
-
-/**
- * Sorts and normalizes gallery images.
- * Always places primary image first, then sorts by order ascending.
- */
-function mapImages(rawImages?: CarDetailApiImage[] | null): GalleryImage[] {
-  if (!Array.isArray(rawImages) || rawImages.length === 0) {
-    return []
-  }
-
-  return [...rawImages]
-    .sort((a, b) => {
-      if (a.isPrimary && !b.isPrimary) return -1
-      if (!a.isPrimary && b.isPrimary) return 1
-      return (a.order ?? 0) - (b.order ?? 0)
-    })
-    .map((img) => ({
-      id: String(img.id),
-      url: img.url,
-      order: img.order ?? 0,
-      isPrimary: Boolean(img.isPrimary),
-    }))
-}
-
-/**
- * Maps seller info into a safe UI view model.
- */
-function mapSeller(seller: CarDetailApiSeller): SellerView {
-  const id = seller.id ? String(seller.id) : ''
-  const username = seller.username || 'مستخدم سوق ون'
-  const name = seller.displayName?.trim() || username
-  const isVerified = Boolean(seller.isVerified)
-  const memberSinceLabel = seller.createdAt
-    ? formatMemberSince(seller.createdAt)
-    : 'عضو في سوق ون'
-
-  return {
-    id,
-    name,
-    username,
-    avatarUrl: seller.avatarUrl || undefined,
-    isVerified,
-    memberSinceLabel,
-    accountType: seller.accountType || undefined,
-  }
-}
-
-/**
- * Maps price and rental rates based on listing type.
- */
-function mapPrice(raw: CarDetailApi): PriceView {
-  const currency = currencySymbol(raw.currency)
-  const dealType = raw.dealType
-  const isNegotiable = Boolean(raw.isPriceNegotiable)
-
-  let amount = parseDecimal(raw.price) ?? 0
-  let caption: string | undefined
-
-  const dailyAmount = parseDecimal(raw.dailyPrice)
-  let dailyRate: PriceView['dailyRate']
-  if (dailyAmount !== undefined) {
-    dailyRate = {
-      amount: dailyAmount,
-      formatted: formatPriceAmount(dailyAmount, currency),
-      label: `${formatPriceAmount(dailyAmount, currency)} / يوم`,
-    }
-  }
-
-  const monthlyAmount = parseDecimal(raw.monthlyPrice)
-  let monthlyRate: PriceView['monthlyRate']
-  if (monthlyAmount !== undefined) {
-    monthlyRate = {
-      amount: monthlyAmount,
-      formatted: formatPriceAmount(monthlyAmount, currency),
-      label: `${formatPriceAmount(monthlyAmount, currency)} / شهر`,
-    }
-  }
-
-  let fullPriceLabel = formatPriceAmount(amount, currency)
-
-  if (dealType === 'RENTAL') {
-    caption = DEAL_TYPE_LABELS.RENTAL
-    if (dailyRate) {
-      amount = dailyRate.amount
-      fullPriceLabel = dailyRate.label
-    } else if (monthlyRate) {
-      amount = monthlyRate.amount
-      fullPriceLabel = monthlyRate.label
-    }
-  } else if (dealType === 'WANTED') {
-    caption = 'الميزانية المتوقعة'
-  }
-
-  if (amount <= 0) {
-    fullPriceLabel = PRICE_ON_REQUEST
-  }
-
-  return {
-    amount,
-    formattedAmount: formatNumberWestern(amount),
-    currency,
-    fullPriceLabel,
-    isNegotiable,
-    dealType,
-    caption,
-    dailyRate,
-    monthlyRate,
-  }
-}
-
-/**
- * Maps rental terms if listing is RENTAL or rental rates exist.
- */
-function mapRentalTerms(raw: CarDetailApi, currency: string): RentalTermsView | undefined {
-  const isRental =
-    raw.dealType === 'RENTAL' ||
-    parseDecimal(raw.dailyPrice) !== undefined ||
-    parseDecimal(raw.monthlyPrice) !== undefined
-
-  if (!isRental) return undefined
-
-  const depositAmount = parseDecimal(raw.depositAmount)
-  const kmLimitPerDay = parseDecimal(raw.kmLimitPerDay)
-
-  return {
-    minRentalDays: raw.minRentalDays ?? undefined,
-    depositAmount,
-    depositLabel:
-      depositAmount !== undefined ? formatPriceAmount(depositAmount, currency) : undefined,
-    kmLimitPerDay,
-    kmLimitLabel:
-      kmLimitPerDay !== undefined ? `${formatNumberWestern(kmLimitPerDay)} كم / يوم` : undefined,
-    cancellationPolicy: raw.cancellationPolicy ?? undefined,
-    withDriver: raw.withDriver != null ? Boolean(raw.withDriver) : undefined,
-    deliveryAvailable: raw.deliveryAvailable != null ? Boolean(raw.deliveryAvailable) : undefined,
-    insuranceIncluded: raw.insuranceIncluded != null ? Boolean(raw.insuranceIncluded) : undefined,
-  }
-}
+const idLabels = (map: Record<string, string>) => Object.entries(map).map(([id, label]) => ({ id, label }))
+const TRANSMISSIONS = idLabels(TRANSMISSION_LABELS)
+const FUEL_TYPES = idLabels(FUEL_TYPE_LABELS)
 
 const SPEC_SECTION_ORDER: FieldDef['group'][] = ['basic', 'specs', 'features', 'rental', 'location']
 
@@ -181,91 +22,37 @@ export const SPEC_SECTION_TITLES: Record<FieldDef['group'], string> = {
   location: 'الموقع',
 }
 
-/**
- * Builds the grouped spec sections from carFieldRegistry (the single source of truth for
- * labels/translations). Fields whose format() returns null and rental-only fields on
- * non-rental listings are skipped. The features group becomes icon chips: items with an
- * empty `value`, carrying the feature's Arabic label and icon.
- */
-function buildSpecsSections(raw: CarDetailApi): SpecSectionView[] {
-  const itemsByGroup = new Map<FieldDef['group'], SpecItemView[]>()
-
-  for (const field of carFieldRegistry) {
-    if (field.visibleWhen && !field.visibleWhen(raw)) continue
-    const value = field.format(raw)
-    if (!value) continue
-
-    const items = itemsByGroup.get(field.group) ?? []
-    if (field.group === 'features') {
-      const featureIds = (raw.features ?? []).filter(
-        (f): f is string => typeof f === 'string' && f.trim().length > 0
-      )
-      for (const featureId of featureIds) {
-        const known = CAR_FEATURE_KEYS.find((f) => f.id === featureId)
-        items.push({
-          key: featureId,
-          label: known?.label ?? featureId,
-          value: '',
-          icon: known?.icon,
-        })
-      }
-    } else {
-      items.push({ key: field.id, label: field.label, value })
-    }
-    itemsByGroup.set(field.group, items)
-  }
-
-  return SPEC_SECTION_ORDER.filter((group) => (itemsByGroup.get(group)?.length ?? 0) > 0).map(
-    (group) => ({ title: SPEC_SECTION_TITLES[group], items: itemsByGroup.get(group)! })
-  )
+/** The items of one field of the registry: a chip for each feature, one row for anything else. */
+function itemsOfField(field: FieldDef, raw: CarDetailApi): SpecItemView[] {
+  const value = (field.visibleWhen?.(raw) ?? true) ? field.format(raw) : null
+  if (!value) return []
+  if (field.group !== 'features') return [{ key: field.id, label: field.label, value }]
+  return stringsOf(raw.features).map((id) => ({ key: id, label: CAR_FEATURE_KEYS.find((f) => f.id === id)?.label ?? id, value: '' }))
 }
 
 /**
- * Pure mapper converting raw car detail API response into strongly-typed UI ViewModel.
- * Guarantees zero null/undefined field pollution in specifications and sections.
+ * The grouped specs, from carFieldRegistry (the single source of truth for labels and translations).
+ * A group with nothing to say is left out.
  */
+function specsSectionsOf(raw: CarDetailApi): SpecSectionView[] {
+  return SPEC_SECTION_ORDER.flatMap((group) => {
+    const items = carFieldRegistry.filter((field) => field.group === group).flatMap((field) => itemsOfField(field, raw))
+    return items.length > 0 ? [{ title: SPEC_SECTION_TITLES[group], items }] : []
+  })
+}
+
+/** The quick facts shown at the top of the page. */
+function keySpecsOf(raw: CarDetailApi): SpecItemView[] {
+  return specItemsOf([
+    ['year', 'سنة الصنع', raw.year ? String(raw.year) : undefined],
+    ['mileage', 'الممشى', formatMileage(raw.mileage) || undefined],
+    ['transmission', 'ناقل الحركة', labelOf(TRANSMISSIONS, raw.transmission)],
+    ['fuelType', 'الوقود', labelOf(FUEL_TYPES, raw.fuelType)],
+  ])
+}
+
+/** The car's answer as its page reads it. */
 export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
-  const currency = currencySymbol(raw.currency)
-  const price = mapPrice(raw)
-  const images = mapImages(raw.images)
-  const location = mapDetailLocation(raw)
-  const seller = mapSeller(raw.seller)
-  const rentalTerms = mapRentalTerms(raw, currency)
-
-  const conditionLabel = getCarConditionLabel(raw.condition)
-  const transmissionLabel = translateEnum(TRANSMISSION_LABELS, raw.transmission)
-  const fuelTypeLabel = translateEnum(FUEL_TYPE_LABELS, raw.fuelType)
-
-  const mileageLabel = formatMileage(raw.mileage) || undefined
-
-  // 1. Key Specs (high-level highlights for top cards)
-  const keySpecs: SpecItemView[] = []
-  if (raw.year) {
-    keySpecs.push({ key: 'year', label: 'سنة الصنع', value: String(raw.year), icon: 'calendar' })
-  }
-  if (mileageLabel) {
-    keySpecs.push({ key: 'mileage', label: 'الممشى', value: mileageLabel, icon: 'speedometer' })
-  }
-  if (transmissionLabel) {
-    keySpecs.push({
-      key: 'transmission',
-      label: 'ناقل الحركة',
-      value: transmissionLabel,
-      icon: 'git-commit',
-    })
-  }
-  if (fuelTypeLabel) {
-    keySpecs.push({ key: 'fuelType', label: 'الوقود', value: fuelTypeLabel, icon: 'droplet' })
-  }
-
-  // 2. Structured Spec Sections (driven by carFieldRegistry)
-  const specsSections = buildSpecsSections(raw)
-
-  // Features list
-  const features = Array.isArray(raw.features)
-    ? raw.features.filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
-    : []
-
   return {
     id: String(raw.id),
     version: raw.version ?? 1,
@@ -273,25 +60,22 @@ export function mapCarDetail(raw: CarDetailApi): CarDetailViewModel {
     title: raw.title || '',
     description: raw.description || '',
     dealType: raw.dealType,
-    condition: raw.condition || undefined,
-    conditionLabel,
-    price,
-    images,
-    location,
-    seller,
+    conditionLabel: getCarConditionLabel(raw.condition),
+    price: priceOf({
+      currency: currencySymbol(raw.currency),
+      isNegotiable: Boolean(raw.isPriceNegotiable),
+      isRental: raw.dealType === 'RENTAL',
+      price: raw.price,
+      dailyPrice: raw.dailyPrice,
+      monthlyPrice: raw.monthlyPrice,
+    }),
+    images: imagesOf(raw.images),
+    location: mapDetailLocation(raw),
+    seller: sellerOf(raw.seller),
     whatsappEnabled: raw.whatsappEnabled === true,
     postedAtLabel: formatRelativeTimeAr(raw.createdAt),
     viewCount: raw.viewCount,
-
-    make: raw.make || '',
-    model: raw.model || '',
-    trim: raw.trim || undefined,
-    year: raw.year ?? undefined,
-    mileage: raw.mileage ?? undefined,
-    mileageLabel,
-    keySpecs,
-    specsSections,
-    features,
-    rentalTerms,
+    keySpecs: keySpecsOf(raw),
+    specsSections: specsSectionsOf(raw),
   }
 }

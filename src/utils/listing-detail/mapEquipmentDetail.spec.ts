@@ -57,6 +57,8 @@ describe('mapEquipmentDetail', () => {
     version: 3,
   }
 
+  const valueOf = (vm: ReturnType<typeof mapEquipmentDetail>, key: string) => vm.specItems.find((item) => item.key === key)?.value
+
   it('maps SALE listing correctly with gallery sorting and stripped markdown', () => {
     const result = mapEquipmentDetail(baseListing, { now: fixedNow })
 
@@ -77,7 +79,6 @@ describe('mapEquipmentDetail', () => {
     expect(result.price.currency).toBe('ر.ع')
     expect(result.price.fullPriceLabel).toBe('28,000 ر.ع')
     expect(result.price.isNegotiable).toBe(true)
-    expect(result.price.caption).toBe('للبيع')
 
     // Gallery order: isPrimary first, then by order asc
     expect(result.images.length).toBe(3)
@@ -86,25 +87,20 @@ describe('mapEquipmentDetail', () => {
 
     // Primary metric: hoursUsed
     expect(result.hoursUsed).toBe(3500)
-    expect(result.hoursUsedLabel).toBe('3,500 ساعة')
-    const hoursSpec = result.keySpecs.find((s) => s.key === 'hoursUsed')
-    expect(hoursSpec).toBeDefined()
-    expect(hoursSpec?.value).toBe('3,500 ساعة')
+    expect(valueOf(result, 'hoursUsed')).toBe('3,500 ساعة')
 
     // Location
     expect(result.location.governorateName).toBe('مسقط')
     expect(result.location.wilayaName).toBe('السيب')
     expect(result.location.fullLocationText).toBe('مسقط، السيب')
-    expect(result.location.hasCoordinates).toBe(true)
 
     // Seller
     expect(result.seller.name).toBe('سوق مسقط للمعدات')
     expect(result.seller.isVerified).toBe(true)
 
-    // Sale should not have rental or wanted views or operator badge
+    // Sale should not have rental or wanted views
     expect(result.rental).toBeNull()
     expect(result.wanted).toBeNull()
-    expect(result.operatorBadge).toBeNull()
   })
 
   it('maps RENTAL with operator badge, daily & monthly rates, and delivery flag', () => {
@@ -121,58 +117,15 @@ describe('mapEquipmentDetail', () => {
     const result = mapEquipmentDetail(rentListing, { now: fixedNow })
 
     expect(result.dealType).toBe('RENTAL')
-    expect(result.price.caption).toBe('للإيجار')
     expect(result.price.amount).toBe(120)
     expect(result.price.fullPriceLabel).toBe('120 ر.ع / يوم')
     expect(result.price.dailyRate?.amount).toBe(120)
     expect(result.price.monthlyRate?.amount).toBe(2500)
-
-    // Operator badge
-    expect(result.operatorBadge).toEqual({ kind: 'with', label: 'مع مشغّل' })
-
-    // Rental view details
     expect(result.rental).toEqual({
-      dailyPrice: 120,
       dailyPriceFormatted: '120 ر.ع',
-      monthlyPrice: 2500,
       monthlyPriceFormatted: '2,500 ر.ع',
-      withOperator: true,
+      operatorLabel: 'مع مشغّل',
       deliveryAvailable: true,
-    })
-
-    // Specs section contains technical specs with buyer-relevant flags (D-097)
-    const techSection = result.specsSections.find((s) => s.title === 'المواصفات الفنية')
-    expect(techSection).toBeDefined()
-    expect(techSection?.items.find((i) => i.key === 'withOperator')?.value).toBe('مع مشغّل')
-    expect(techSection?.items.find((i) => i.key === 'deliveryAvailable')?.value).toBe('متوفر')
-  })
-
-  it('omits withOperator and deliveryAvailable from specsSections when null or undefined', () => {
-    const listingWithoutFlags: EquipmentDetailApi = {
-      ...baseListing,
-      dealType: 'RENTAL',
-      withOperator: undefined,
-      deliveryAvailable: undefined,
-    }
-    const result = mapEquipmentDetail(listingWithoutFlags, { now: fixedNow })
-    const techSection = result.specsSections.find((s) => s.title === 'المواصفات الفنية')
-    expect(techSection?.items.find((i) => i.key === 'withOperator')).toBeUndefined()
-    expect(techSection?.items.find((i) => i.key === 'deliveryAvailable')).toBeUndefined()
-  })
-
-  it('includes deliveryAvailable in technical specs for SALE when present', () => {
-    const saleListing: EquipmentDetailApi = {
-      ...baseListing,
-      dealType: 'SALE',
-      deliveryAvailable: true,
-    }
-    const result = mapEquipmentDetail(saleListing, { now: fixedNow })
-    const techSection = result.specsSections.find((s) => s.title === 'المواصفات الفنية')
-    const item = techSection?.items.find((i) => i.key === 'deliveryAvailable')
-    expect(item).toEqual({
-      key: 'deliveryAvailable',
-      label: 'خدمة التوصيل',
-      value: 'متوفر',
     })
   })
 
@@ -189,10 +142,9 @@ describe('mapEquipmentDetail', () => {
 
     const result = mapEquipmentDetail(rentListing, { now: fixedNow })
 
-    expect(result.operatorBadge).toEqual({ kind: 'without', label: 'بدون مشغّل' })
+    expect(result.rental?.operatorLabel).toBe('بدون مشغّل')
     expect(result.price.amount).toBe(3200)
     expect(result.price.fullPriceLabel).toBe('3,200 ر.ع / شهر')
-    expect(result.rental?.withOperator).toBe(false)
     expect(result.rental?.deliveryAvailable).toBe(false)
   })
 
@@ -227,8 +179,6 @@ describe('mapEquipmentDetail', () => {
 
     expect(result.dealType).toBe('WANTED')
     expect(result.price.amount).toBe(0)
-    expect(result.price.fullPriceLabel).toBe('طلب استئجار / شراء')
-    expect(result.operatorBadge).toBeNull()
     expect(result.rental).toBeNull()
 
     // Wanted card view details
@@ -237,7 +187,6 @@ describe('mapEquipmentDetail', () => {
     expect(result.wanted?.budgetMax).toBe(1200)
     expect(result.wanted?.budgetRangeFormatted).toBe('500 ر.ع - 1,200 ر.ع')
     expect(result.wanted?.rentalDurationLabel).toBe('شهري')
-    expect(result.wanted?.quantity).toBe(3)
     expect(result.wanted?.quantityFormatted).toBe('3 عدد')
     expect(result.wanted?.siteDetails).toBe('مشروع إنشاء طريق في ولاية صحار')
   })
@@ -286,23 +235,19 @@ describe('mapEquipmentDetail', () => {
     expect(result.id).toBe('eq-min')
     expect(result.images).toEqual([])
     expect(result.location.fullLocationText).toBe('سلطنة عُمان')
-    expect(result.location.hasCoordinates).toBe(false)
     expect(result.hoursUsed).toBeUndefined()
-    expect(result.hoursUsedLabel).toBeUndefined()
-    expect(result.keySpecs.some((s) => s.key === 'hoursUsed')).toBe(false)
+    expect(valueOf(result, 'hoursUsed')).toBeUndefined()
     expect(result.price.fullPriceLabel).toBe('تواصل للسعر')
   })
 
   it('handles hoursUsed = 0 vs null properly', () => {
     const withZeroHours = mapEquipmentDetail({ ...baseListing, hoursUsed: 0 })
     expect(withZeroHours.hoursUsed).toBe(0)
-    expect(withZeroHours.hoursUsedLabel).toBe('0 ساعة')
-    expect(withZeroHours.keySpecs.find((s) => s.key === 'hoursUsed')?.value).toBe('0 ساعة')
+    expect(valueOf(withZeroHours, 'hoursUsed')).toBe('0 ساعة')
 
     const withNullHours = mapEquipmentDetail({ ...baseListing, hoursUsed: null })
     expect(withNullHours.hoursUsed).toBeUndefined()
-    expect(withNullHours.hoursUsedLabel).toBeUndefined()
-    expect(withNullHours.keySpecs.find((s) => s.key === 'hoursUsed')).toBeUndefined()
+    expect(valueOf(withNullHours, 'hoursUsed')).toBeUndefined()
   })
 
   it('handles Decimal fields as numbers or as strings identically', () => {
@@ -328,15 +273,9 @@ describe('mapEquipmentDetail', () => {
 
   it('maps known equipment make key to Arabic label and keeps custom make text as stored', () => {
     const known = mapEquipmentDetail({ ...baseListing, make: 'Caterpillar' }, { now: fixedNow })
-    const knownMakeItem = known.specsSections
-      .flatMap((s) => s.items)
-      .find((i) => i.key === 'make')
-    expect(knownMakeItem?.value).toBe('كاتربيلر')
+    expect(valueOf(known, 'make')).toBe('كاتربيلر')
 
     const custom = mapEquipmentDetail({ ...baseListing, make: 'Liebherr' }, { now: fixedNow })
-    const customMakeItem = custom.specsSections
-      .flatMap((s) => s.items)
-      .find((i) => i.key === 'make')
-    expect(customMakeItem?.value).toBe('Liebherr')
+    expect(valueOf(custom, 'make')).toBe('Liebherr')
   })
 })

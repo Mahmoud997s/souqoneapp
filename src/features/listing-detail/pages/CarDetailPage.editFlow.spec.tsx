@@ -280,11 +280,9 @@ const mockRentalViewModel: CarDetailViewModel = {
   conditionLabel: 'مستعمل',
   price: {
     amount: 0,
-    formattedAmount: '0',
     currency: 'ر.ع',
     fullPriceLabel: '0 ر.ع',
     isNegotiable: false,
-    dealType: 'RENTAL',
   },
   images: [
     { id: 'img-1', url: 'https://cdn.souqone.om/lc1.jpg', order: 0, isPrimary: true },
@@ -292,7 +290,6 @@ const mockRentalViewModel: CarDetailViewModel = {
   ],
   location: {
     fullLocationText: 'مسقط، السيب',
-    hasCoordinates: true,
     latitude: 23.588,
     longitude: 58.3829,
     governorateName: 'مسقط',
@@ -301,20 +298,14 @@ const mockRentalViewModel: CarDetailViewModel = {
   seller: {
     id: 'user-77',
     name: 'مكتب مسقط لتأجير السيارات',
-    username: 'oman_rentals',
     isVerified: false,
     memberSinceLabel: 'عضو منذ 2022',
   },
   whatsappEnabled: true,
   postedAtLabel: 'منذ أسبوع',
   viewCount: 342,
-  make: 'تويوتا',
-  model: 'لاندكروزر',
-  trim: 'VXR',
-  year: 2023,
   keySpecs: [],
   specsSections: [],
-  features: ['فتحة سقف', 'نظام ملاحة', 'مقاعد جلدية', 'كاميرات 360', 'حساسات أمامية وخلفية'],
 }
 
 // ── TEST SUITE ─────────────────────────────────────────────────────────────

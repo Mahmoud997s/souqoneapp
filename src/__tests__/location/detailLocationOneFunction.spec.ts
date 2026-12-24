@@ -45,7 +45,6 @@ describe('mapDetailLocation: one location function for detail pages', () => {
       governorateName: 'مسقط',
       wilayaName: 'السيب',
       fullLocationText: 'مسقط، السيب',
-      hasCoordinates: true,
       latitude: 23.61,
       longitude: 58.54,
     })
@@ -76,17 +75,16 @@ describe('mapDetailLocation: one location function for detail pages', () => {
       governorateName: undefined,
       wilayaName: undefined,
       fullLocationText: 'سلطنة عُمان',
-      hasCoordinates: false,
       latitude: undefined,
       longitude: undefined,
     })
   })
 
   it('treats missing, NaN or 0,0 coordinates as no map', () => {
-    expect(mapDetailLocation({ latitude: 23.6 }).hasCoordinates).toBe(false)
-    expect(mapDetailLocation({ latitude: NaN, longitude: 58.5 }).hasCoordinates).toBe(false)
+    expect(mapDetailLocation({ latitude: 23.6 }).latitude).toBeUndefined()
+    expect(mapDetailLocation({ latitude: NaN, longitude: 58.5 }).longitude).toBeUndefined()
     const zero = mapDetailLocation({ latitude: 0, longitude: 0 })
-    expect(zero.hasCoordinates).toBe(false)
+    expect(zero).toEqual(expect.objectContaining({ latitude: undefined, longitude: undefined }))
   })
 
   describe.each(detailMappers)('%s detail page', (_name, map) => {
@@ -103,7 +101,7 @@ describe('mapDetailLocation: one location function for detail pages', () => {
     it('shows no map for a listing stored at 0,0', () => {
       const vm = map({ governorateRef: { nameAr: 'مسقط' }, latitude: 0, longitude: 0 })
       expect(vm.location).toEqual(
-        expect.objectContaining({ hasCoordinates: false, fullLocationText: 'مسقط' }),
+        expect.objectContaining({ latitude: undefined, longitude: undefined, fullLocationText: 'مسقط' }),
       )
     })
   })
@@ -124,7 +122,6 @@ describe('mapDetailLocation: one location function for detail pages', () => {
 
     it('shows no map when a coordinate is NaN', () => {
       const vm = service({ latitude: NaN, longitude: 58.5 })
-      expect(vm.location.hasCoordinates).toBe(false)
       expect(vm.location.latitude).toBeUndefined()
     })
 

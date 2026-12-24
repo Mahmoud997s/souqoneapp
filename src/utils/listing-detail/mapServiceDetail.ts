@@ -2,26 +2,10 @@ import type { ServiceDetailResponse } from '../../types/serviceDetailResponse.ty
 import type { ServiceDetailViewModel } from '../../types/serviceDetailViewModel.types'
 import { getServiceSpecializationLabel, PROVIDER_TYPES, SERVICE_TYPES } from '../../constants/services'
 import { formatServicePrice, formatWorkingDays, sanitizeWebsiteUrl } from './serviceFormatters'
-import { formatMemberSince, formatRelativeTimeAr } from './formatters'
+import { formatRelativeTimeAr } from './formatters'
 import { mapDetailLocation } from './mapDetailLocation'
 import { parseListingStatus } from './listingStatus'
-
-/** A trimmed string, or undefined when there is nothing in it. */
-function textOf(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined
-}
-
-function sellerOf(raw: ServiceDetailResponse): ServiceDetailViewModel['seller'] {
-  const seller = raw.user
-  return {
-    id: seller?.id ?? raw.userId ?? '',
-    name: textOf(seller?.displayName) ?? textOf(seller?.username) ?? textOf(raw.providerName) ?? 'مقدم الخدمة',
-    username: seller?.username ?? '',
-    avatarUrl: seller?.avatarUrl ?? undefined,
-    isVerified: Boolean(seller?.isVerified),
-    memberSinceLabel: seller?.createdAt ? formatMemberSince(seller.createdAt) : 'عضو في سوق ون',
-  }
-}
+import { sellerOf, textOf } from './mapShared'
 
 /** The service's answer as its page reads it. */
 export function mapServiceDetailViewModel(raw: ServiceDetailResponse, now?: Date): ServiceDetailViewModel {
@@ -53,7 +37,7 @@ export function mapServiceDetailViewModel(raw: ServiceDetailResponse, now?: Date
     images,
     location: { ...mapDetailLocation(raw), address: textOf(raw.address) },
     website: sanitizeWebsiteUrl(raw.website ?? undefined),
-    seller: sellerOf(raw),
+    seller: sellerOf({ ...raw.user, id: raw.user?.id ?? raw.userId }, textOf(raw.providerName) ?? 'مقدم الخدمة'),
     whatsappEnabled: Boolean(raw.whatsappEnabled),
     postedAtLabel: formatRelativeTimeAr(raw.createdAt, now),
     viewCount: raw.viewCount ?? 0,

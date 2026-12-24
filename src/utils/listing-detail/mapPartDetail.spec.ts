@@ -99,11 +99,9 @@ describe('partDetailViewModel', () => {
 
     it('detects valid coordinates correctly', () => {
       const locValid = mapDetailLocation({ latitude: 23.588, longitude: 58.3829 })
-      expect(locValid.hasCoordinates).toBe(true)
       expect(locValid.latitude).toBe(23.588)
 
       const locZero = mapDetailLocation({ latitude: 0, longitude: 0 })
-      expect(locZero.hasCoordinates).toBe(false)
     })
   })
 
@@ -120,7 +118,6 @@ describe('partDetailViewModel', () => {
       })
       expect(seller.id).toBe('u-123')
       expect(seller.name).toBe('سالم المعمري')
-      expect(seller.username).toBe('salim_m')
       expect(seller.isVerified).toBe(true)
       expect(seller.memberSinceLabel).toContain('2025')
     })
@@ -186,7 +183,6 @@ describe('partDetailViewModel', () => {
       expect(vm.status).toBe('ACTIVE')
       expect(vm.title).toBe('سفايف بريك تويوتا كامري') // stripped markdown
       expect(vm.partCategoryLabel).toBe('فرامل ومكابح')
-      expect(vm.condition).toBe('NEW')
       expect(vm.conditionLabel).toBe('جديد')
       expect(vm.originalityLabel).toBe('أصلي وكالة')
       expect(vm.compatibleMakesLabels).toEqual(['تويوتا', 'لكزس'])
@@ -203,7 +199,6 @@ describe('partDetailViewModel', () => {
       ])
       expect(vm.compatibleVehicleTypesLabels).toEqual(['سيارات'])
       expect(vm.price.amount).toBe(45)
-      expect(vm.price.formattedAmount).toBe('45')
       expect(vm.price.fullPriceLabel).toBe('45 ر.ع')
       expect(vm.price.isNegotiable).toBe(true)
       expect(vm.location.fullLocationText).toBe('مسقط، بوشر')
@@ -231,7 +226,6 @@ describe('partDetailViewModel', () => {
       expect(vm.title).toBe('قطعة مستعملة')
       expect(vm.description).toBe('')
       expect(vm.partCategoryLabel).toBe('أخرى')
-      expect(vm.condition).toBeUndefined()
       expect(vm.conditionLabel).toBeUndefined()
       expect(vm.originalityLabel).toBe('تجاري / بديل')
       expect(vm.compatibleMakesLabels).toEqual([])

@@ -1,343 +1,74 @@
-import { BusDetailApi, BusDetailApiImage, BusDetailApiSeller } from '../../types/busDetailApi.types'
-import {
-  BUS_CONDITIONS,
-  BUS_CONTRACT_TYPES,
-  BUS_DEAL_TYPES,
-  BUS_FEATURES,
-  BUS_FUEL_TYPES,
-  BUS_TRANSMISSIONS,
-  BUS_TYPES,
-} from '../../constants/buses'
-import { BUS_CONTRACT_LABELS, DEAL_TYPE_LABELS } from '../../constants/options/dealType'
-import {
-  GalleryImage,
-  PriceView,
-  SellerView,
-  SpecItemView,
-  SpecSectionView,
-} from '../../types/listingDetail.types'
-import {
-  BusContractView,
-  BusDetailViewModel,
-} from '../../types/busDetailViewModel.types'
-import {
-  formatMemberSince,
-  formatMileage,
-  formatNumberWestern,
-  formatRelativeTimeAr,
-  parseDecimal,
-} from './formatters'
-import { PRICE_ON_REQUEST, currencySymbol, formatPriceAmount } from '../numberFormat'
+import { BUS_CONDITIONS, BUS_CONTRACT_TYPES, BUS_FEATURES, BUS_FUEL_TYPES, BUS_TRANSMISSIONS, BUS_TYPES } from '../../constants/buses'
+import type { BusDetailApi } from '../../types/busDetailApi.types'
+import type { BusContractView, BusDetailViewModel } from '../../types/busDetailViewModel.types'
+import type { SpecItemView } from '../../types/listingDetail.types'
+import { currencySymbol } from '../numberFormat'
+import { formatMileage, formatNumberWestern, formatRelativeTimeAr, parseDecimal } from './formatters'
 import { mapDetailLocation } from './mapDetailLocation'
+import { imagesOf, labelOf, priceOf, sellerOf, specItemsOf, stringsOf, textOf } from './mapShared'
 
-/**
- * Translates an enum or code against a constant list of { id, label }.
- * If not found, falls back safely to the raw value.
- */
-function translateFromConstants(
-  list: readonly { id: string; label: string }[],
-  val?: string | null
-): string | undefined {
-  if (!val || typeof val !== 'string') return undefined
-  const trimmed = val.trim()
-  if (!trimmed) return undefined
-  const upper = trimmed.toUpperCase()
-  const found = list.find((item) => item.id.toUpperCase() === upper)
-  return found?.label ?? trimmed
+/** A contract that stands: sold with the bus, and not past its end. */
+function isContractOpen(api: BusDetailApi, now: Date): boolean {
+  if (api.dealType !== 'SALE' || !api.hasContract) return false
+  if (!api.contractExpiry) return true
+  const ends = new Date(api.contractExpiry).getTime()
+  return isNaN(ends) || ends >= now.getTime()
+}
+
+/** A guest is told that there is a contract, never its figures. */
+function guestContract(monthly: BusDetailApi['contractMonthly']): BusContractView {
+  if (monthly === undefined || monthly === null) return { access: 'locked' }
+  return (parseDecimal(monthly) ?? 0) > 0 ? { access: 'locked' } : { access: 'hidden' }
 }
 
 /**
- * Sorts and normalizes gallery images.
- * Always places primary image first, then sorts by order ascending.
+ * The contract sold with a bus: hidden without one, with an ended one or with no income, locked for a
+ * guest, and written out for a member.
  */
-function mapImages(rawImages?: BusDetailApiImage[] | null): GalleryImage[] {
-  if (!Array.isArray(rawImages) || rawImages.length === 0) {
-    return []
-  }
-
-  return [...rawImages]
-    .sort((a, b) => {
-      if (a.isPrimary && !b.isPrimary) return -1
-      if (!a.isPrimary && b.isPrimary) return 1
-      return (a.order ?? 0) - (b.order ?? 0)
-    })
-    .map((img) => ({
-      id: String(img.id),
-      url: img.url,
-      order: img.order ?? 0,
-      isPrimary: Boolean(img.isPrimary),
-    }))
-}
-
-/**
- * Maps seller info into a safe UI view model.
- */
-function mapSeller(user?: BusDetailApiSeller | null): SellerView {
-  const id = user?.id ? String(user.id) : ''
-  const username = user?.username || 'مستخدم سوق ون'
-  const name = user?.displayName?.trim() || username
-  const isVerified = Boolean(user?.isVerified)
-  const memberSinceLabel = user?.createdAt
-    ? formatMemberSince(user.createdAt)
-    : 'عضو في سوق ون'
-
-  return {
-    id,
-    name,
-    username,
-    avatarUrl: user?.avatarUrl || undefined,
-    isVerified,
-    memberSinceLabel,
-    accountType: undefined,
-  }
-}
-
-/**
- * Maps price and rental rates based on bus listing type.
- */
-function mapPrice(raw: BusDetailApi): PriceView {
-  const currency = currencySymbol(raw.currency)
-  const isNegotiable = Boolean(raw.isPriceNegotiable)
-
-  let amount = parseDecimal(raw.price) ?? 0
-  let caption: string | undefined
-
-  const dailyAmount = parseDecimal(raw.dailyPrice)
-  let dailyRate: PriceView['dailyRate']
-  if (dailyAmount !== undefined) {
-    dailyRate = {
-      amount: dailyAmount,
-      formatted: formatPriceAmount(dailyAmount, currency),
-      label: `${formatPriceAmount(dailyAmount, currency)} / يوم`,
-    }
-  }
-
-  const monthlyAmount = parseDecimal(raw.monthlyPrice)
-  let monthlyRate: PriceView['monthlyRate']
-  if (monthlyAmount !== undefined) {
-    monthlyRate = {
-      amount: monthlyAmount,
-      formatted: formatPriceAmount(monthlyAmount, currency),
-      label: `${formatPriceAmount(monthlyAmount, currency)} / شهر`,
-    }
-  }
-
-  let fullPriceLabel = formatPriceAmount(amount, currency)
-
-  if (raw.dealType === 'RENTAL') {
-    caption = DEAL_TYPE_LABELS.RENTAL
-    if (dailyRate) {
-      amount = dailyRate.amount
-      fullPriceLabel = dailyRate.label
-    } else if (monthlyRate) {
-      amount = monthlyRate.amount
-      fullPriceLabel = monthlyRate.label
-    }
-  } else if (raw.dealType === 'SALE' && raw.hasContract) {
-    caption = BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT
-  }
-
-  if (amount <= 0) {
-    fullPriceLabel = PRICE_ON_REQUEST
-  }
-
-  return {
-    amount,
-    formattedAmount: formatNumberWestern(amount),
-    currency,
-    fullPriceLabel,
-    isNegotiable,
-    dealType: raw.dealType,
-    caption,
-    dailyRate,
-    monthlyRate,
-  }
-}
-
-/**
- * Maps commercial contract data according to authentication and validity rules.
- * - hidden: if not SALE with hasContract=true, monthlyIncome <= 0, or contractExpiry < now.
- * - locked: if contract is valid but user is not authenticated (strips numbers from VM).
- * - visible: authenticated user with active valid contract.
- */
-function mapContract(
-  api: BusDetailApi,
-  opts: { isAuthenticated: boolean; now?: Date }
-): BusContractView {
-  if (api.dealType !== 'SALE' || !api.hasContract) {
-    return { access: 'hidden' }
-  }
-
-  const now = opts.now ?? new Date()
-  if (api.contractExpiry) {
-    const expiryDate = new Date(api.contractExpiry)
-    if (!isNaN(expiryDate.getTime()) && expiryDate.getTime() < now.getTime()) {
-      return { access: 'hidden' }
-    }
-  }
-
-  if (!opts.isAuthenticated) {
-    // If contractMonthly is explicitly present and <= 0, it is not a valid contract
-    if (api.contractMonthly !== undefined && api.contractMonthly !== null) {
-      const parsed = parseDecimal(api.contractMonthly)
-      if (parsed === undefined || parsed <= 0) {
-        return { access: 'hidden' }
-      }
-    }
-    return { access: 'locked' }
-  }
-
-  // Authenticated user
+function mapContract(api: BusDetailApi, opts: { isAuthenticated: boolean; now?: Date }): BusContractView {
+  if (!isContractOpen(api, opts.now ?? new Date())) return { access: 'hidden' }
+  if (!opts.isAuthenticated) return guestContract(api.contractMonthly)
   const monthlyIncome = parseDecimal(api.contractMonthly)
-  if (monthlyIncome === undefined || monthlyIncome <= 0) {
-    return { access: 'hidden' }
-  }
-
+  if (monthlyIncome === undefined || monthlyIncome <= 0) return { access: 'hidden' }
   return {
     access: 'visible',
-    clientName: api.contractClient?.trim() || undefined,
+    clientName: textOf(api.contractClient),
     monthlyIncome,
     durationMonths: api.contractDuration ?? undefined,
     expiryIso: api.contractExpiry || undefined,
   }
 }
 
-/**
- * Pure mapper converting raw bus detail API response into strongly-typed UI ViewModel.
- * Guarantees zero null/undefined/empty field pollution in specifications and sections.
- */
-export function mapBusDetail(
-  api: BusDetailApi,
-  opts: { isAuthenticated: boolean; now?: Date }
-): BusDetailViewModel {
-  const price = mapPrice(api)
-  const images = mapImages(api.images)
-  const location = mapDetailLocation(api)
-  const seller = mapSeller(api.user)
-  const contract = mapContract(api, opts)
+/** Whether a driver comes with it is said of a bus that is rented or sold with a contract. */
+function driverOf(api: BusDetailApi): string | undefined {
+  const isDriven = api.dealType === 'RENTAL' || (api.dealType === 'SALE' && api.hasContract)
+  if (!isDriven || api.withDriver === undefined || api.withDriver === null) return undefined
+  return api.withDriver ? 'مع سائق' : 'بدون سائق'
+}
 
-  const conditionLabel = translateFromConstants(BUS_CONDITIONS, api.condition)
-  const transmissionLabel = translateFromConstants(BUS_TRANSMISSIONS, api.transmission)
-  const fuelTypeLabel = translateFromConstants(BUS_FUEL_TYPES, api.fuelType)
-  const busTypeLabel = translateFromConstants(BUS_TYPES, api.busType) ?? api.busType
-  const dealTypeLabel =
-    api.dealType === 'SALE' && api.hasContract
-      ? BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT
-      : translateFromConstants(BUS_DEAL_TYPES, api.dealType)
-  const contractTypeLabel = translateFromConstants(BUS_CONTRACT_TYPES, api.contractType)
+function specItems(api: BusDetailApi): SpecItemView[] {
+  return specItemsOf([
+    ['busType', 'نوع الحافلة', labelOf(BUS_TYPES, api.busType)],
+    ['make', 'الشركة المصنعة', textOf(api.make)],
+    ['model', 'الموديل', textOf(api.model)],
+    ['year', 'سنة الصنع', api.year ? String(api.year) : undefined],
+    ['capacity', 'سعة الركاب', api.capacity ? `${formatNumberWestern(api.capacity)} راكب` : undefined],
+    ['condition', 'الحالة', labelOf(BUS_CONDITIONS, api.condition)],
+    ['contractType', 'نوع العقد', labelOf(BUS_CONTRACT_TYPES, api.contractType)],
+    ['transmission', 'ناقل الحركة', labelOf(BUS_TRANSMISSIONS, api.transmission)],
+    ['fuelType', 'نوع الوقود', labelOf(BUS_FUEL_TYPES, api.fuelType)],
+    ['mileage', 'الممشى', formatMileage(api.mileage) || undefined],
+    ['plateNumber', 'رقم اللوحة', textOf(api.plateNumber)],
+    ['withDriver', 'سائق', driverOf(api)],
+  ])
+}
 
-  const mileageLabel = formatMileage(api.mileage) || undefined
+function featureLabel(id: string): string {
+  return BUS_FEATURES.find((item) => item.id.toLowerCase() === id.toLowerCase())?.label ?? id
+}
 
-  // 1. Key Specs (high-level highlights for top cards)
-  const keySpecs: SpecItemView[] = []
-  if (api.year) {
-    keySpecs.push({ key: 'year', label: 'سنة الصنع', value: String(api.year), icon: 'calendar' })
-  }
-  if (api.capacity) {
-    keySpecs.push({
-      key: 'capacity',
-      label: 'سعة الركاب',
-      value: `${formatNumberWestern(api.capacity)} راكب`,
-      icon: 'people',
-    })
-  }
-  if (mileageLabel) {
-    keySpecs.push({ key: 'mileage', label: 'الممشى', value: mileageLabel, icon: 'speedometer' })
-  }
-  if (transmissionLabel) {
-    keySpecs.push({
-      key: 'transmission',
-      label: 'ناقل الحركة',
-      value: transmissionLabel,
-      icon: 'git-commit',
-    })
-  }
-  if (fuelTypeLabel) {
-    keySpecs.push({ key: 'fuelType', label: 'الوقود', value: fuelTypeLabel, icon: 'droplet' })
-  }
-
-  // 2. Structured Spec Sections
-  const specsSections: SpecSectionView[] = []
-
-  // Basic specs
-  const basicItems: SpecItemView[] = []
-  if (dealTypeLabel) {
-    basicItems.push({ key: 'dealType', label: 'نوع الإعلان', value: dealTypeLabel })
-  }
-  if (busTypeLabel) {
-    basicItems.push({ key: 'busType', label: 'نوع الحافلة', value: busTypeLabel })
-  }
-  if (api.make?.trim()) {
-    basicItems.push({ key: 'make', label: 'الشركة المصنعة', value: api.make.trim() })
-  }
-  if (api.model?.trim()) {
-    basicItems.push({ key: 'model', label: 'الموديل', value: api.model.trim() })
-  }
-  if (api.year) {
-    basicItems.push({ key: 'year', label: 'سنة الصنع', value: String(api.year) })
-  }
-  if (api.capacity) {
-    basicItems.push({
-      key: 'capacity',
-      label: 'سعة الركاب',
-      value: `${formatNumberWestern(api.capacity)} راكب`,
-    })
-  }
-  if (conditionLabel) {
-    basicItems.push({ key: 'condition', label: 'الحالة', value: conditionLabel })
-  }
-  if (contractTypeLabel) {
-    basicItems.push({ key: 'contractType', label: 'نوع العقد', value: contractTypeLabel })
-  }
-  if (basicItems.length > 0) {
-    specsSections.push({ title: 'المواصفات الأساسية', items: basicItems })
-  }
-
-  // Technical specs
-  const techItems: SpecItemView[] = []
-  if (transmissionLabel) {
-    techItems.push({ key: 'transmission', label: 'ناقل الحركة', value: transmissionLabel })
-  }
-  if (fuelTypeLabel) {
-    techItems.push({ key: 'fuelType', label: 'نوع الوقود', value: fuelTypeLabel })
-  }
-  if (mileageLabel) {
-    techItems.push({ key: 'mileage', label: 'الممشى', value: mileageLabel })
-  }
-  if (api.plateNumber?.trim()) {
-    techItems.push({ key: 'plateNumber', label: 'رقم اللوحة', value: api.plateNumber.trim() })
-  }
-  if (
-    (api.dealType === 'RENTAL' || (api.dealType === 'SALE' && api.hasContract)) &&
-    api.withDriver !== undefined &&
-    api.withDriver !== null
-  ) {
-    techItems.push({
-      key: 'withDriver',
-      label: 'سائق',
-      value: api.withDriver ? 'مع سائق' : 'بدون سائق',
-    })
-  }
-  if (techItems.length > 0) {
-    specsSections.push({ title: 'المواصفات الفنية', items: techItems })
-  }
-
-  // Features chips
-  const rawFeatures = Array.isArray(api.features)
-    ? api.features.filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
-    : []
-  if (rawFeatures.length > 0) {
-    const featureItems: SpecItemView[] = rawFeatures.map((fId) => {
-      const known = BUS_FEATURES.find((item) => item.id.toLowerCase() === fId.toLowerCase())
-      return {
-        key: fId,
-        label: known?.label ?? fId,
-        value: '',
-      }
-    })
-    specsSections.push({ title: 'الميزات الإضافية', items: featureItems })
-  }
-
+/** The bus's answer as its page reads it. */
+export function mapBusDetail(api: BusDetailApi, opts: { isAuthenticated: boolean; now?: Date }): BusDetailViewModel {
   return {
     id: String(api.id),
     version: api.version ?? 1,
@@ -346,26 +77,26 @@ export function mapBusDetail(
     description: api.description || '',
     dealType: api.dealType,
     hasContract: Boolean(api.hasContract),
-    condition: api.condition || undefined,
-    conditionLabel,
-    price,
-    images,
-    location,
-    seller,
+    conditionLabel: labelOf(BUS_CONDITIONS, api.condition),
+    price: priceOf({
+      currency: currencySymbol(api.currency),
+      isNegotiable: Boolean(api.isPriceNegotiable),
+      isRental: api.dealType === 'RENTAL',
+      price: api.price,
+      dailyPrice: api.dailyPrice,
+      monthlyPrice: api.monthlyPrice,
+    }),
+    images: imagesOf(api.images),
+    location: mapDetailLocation(api),
+    seller: sellerOf(api.user),
     whatsappEnabled: api.whatsappEnabled === true,
     postedAtLabel: formatRelativeTimeAr(api.createdAt, opts.now),
     viewCount: api.viewCount ?? 0,
-
-    busTypeLabel,
-    make: api.make || '',
-    model: api.model || '',
     year: api.year ?? undefined,
     capacity: api.capacity ?? undefined,
-    mileage: api.mileage ?? undefined,
-    mileageLabel,
-    keySpecs,
-    specsSections,
-    features: rawFeatures,
-    contract,
+    mileageLabel: formatMileage(api.mileage) || undefined,
+    specItems: specItems(api),
+    featureLabels: stringsOf(api.features).map(featureLabel),
+    contract: mapContract(api, opts),
   }
 }

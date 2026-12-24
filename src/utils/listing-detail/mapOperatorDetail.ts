@@ -1,6 +1,5 @@
 import type {
   OperatorDetailApi,
-  OperatorDetailApiSeller,
   OperatorPendingDeletionApi,
 } from '../../types/operatorDetailApi.types'
 import type {
@@ -10,7 +9,6 @@ import type {
   OperatorPendingDeletionView,
   OperatorRatesView,
 } from '../../types/operatorDetailViewModel.types'
-import type { SellerView } from '../../types/listingDetail.types'
 import type { EquipmentType } from '../../types/equipment.types'
 import {
   getOperatorTypeLabel,
@@ -20,37 +18,14 @@ import {
 import { normalizeOperatorEquipmentType } from '../../constants/operators'
 import { PRICE_ON_REQUEST, currencySymbol } from '../numberFormat'
 import {
-  formatMemberSince,
   formatNumberWestern,
   formatRelativeTimeAr,
   parseDecimal,
 } from './formatters'
 import { stripMarkdown } from './stripMarkdown'
 import { mapDetailLocation } from './mapDetailLocation'
+import { sellerOf, stringsOf } from './mapShared'
 import { parseListingStatus } from './listingStatus'
-
-/**
- * Maps seller info into a safe UI view model.
- */
-function mapSeller(user?: OperatorDetailApiSeller | null): SellerView {
-  const id = user?.id ? String(user.id) : ''
-  const username = user?.username || 'مشغل معتمد'
-  const name = user?.displayName?.trim() || username
-  const isVerified = Boolean(user?.isVerified)
-  const memberSinceLabel = user?.createdAt
-    ? formatMemberSince(user.createdAt)
-    : 'عضو في سوق ون'
-
-  return {
-    id,
-    name,
-    username,
-    avatarUrl: user?.avatarUrl || undefined,
-    isVerified,
-    memberSinceLabel,
-    accountType: undefined,
-  }
-}
 
 /** A rate the operator gave: nothing and zero are both no rate. */
 function positiveRate(value: unknown): number | undefined {
@@ -84,67 +59,28 @@ function mapRates(raw: OperatorDetailApi): OperatorRatesView {
  * other strings are text certificate titles.
  */
 function mapCertifications(certs?: string[] | null): OperatorCertificationItem[] {
-  if (!Array.isArray(certs) || certs.length === 0) return []
-
-  return certs
-    .map((item) => (typeof item === 'string' ? item.trim() : ''))
-    .filter((item) => item.length > 0)
-    .map((item, idx) => {
-      const isUrl = item.startsWith('http://') || item.startsWith('https://') || item.startsWith('/')
-      if (isUrl) {
-        return { key: `cert-doc-${idx}`, label: `شهادة مهنية ${idx + 1}`, imageUrl: item }
-      }
-      return { key: `cert-text-${idx}`, label: item }
-    })
+  return stringsOf(certs).map((item, idx) => {
+    const isUrl = item.startsWith('http://') || item.startsWith('https://') || item.startsWith('/')
+    if (isUrl) return { key: `cert-doc-${idx}`, label: `شهادة مهنية ${idx + 1}`, imageUrl: item }
+    return { key: `cert-text-${idx}`, label: item }
+  })
 }
 
 export function isKnownEquipmentType(type: string): type is EquipmentType {
   return Object.prototype.hasOwnProperty.call(EQUIPMENT_TYPES, type)
 }
 
-/**
- * Maps equipment types into chip items with Arabic labels.
- * Normalizes legacy Arabic labels to canonical EquipmentType codes,
- * and preserves any non-empty unrecognized backend string for display rather than dropping it silently.
- */
+/** A canonical type, a legacy Arabic label of one, or words we don't know, which are shown as they came. */
+function chipOf(type: string): OperatorEquipmentTypeChip {
+  const code = isKnownEquipmentType(type) ? type : normalizeOperatorEquipmentType(type)
+  return code
+    ? { value: code, label: getEquipmentTypeLabel(code) }
+    : { value: 'OTHER_EQUIPMENT', label: getEquipmentTypeLabel(type) }
+}
+
 function mapEquipmentTypes(types?: unknown[] | null): OperatorEquipmentTypeChip[] {
-  if (!Array.isArray(types) || types.length === 0) return []
-
-  const result: OperatorEquipmentTypeChip[] = []
-  const seen = new Set<string>()
-  for (const t of types) {
-    if (typeof t !== 'string') continue
-    const trimmed = t.trim()
-    if (!trimmed) continue
-
-    let chip: OperatorEquipmentTypeChip
-    if (isKnownEquipmentType(trimmed)) {
-      chip = {
-        value: trimmed,
-        label: getEquipmentTypeLabel(trimmed),
-      }
-    } else {
-      const normalizedCode = normalizeOperatorEquipmentType(trimmed)
-      if (normalizedCode) {
-        chip = {
-          value: normalizedCode,
-          label: getEquipmentTypeLabel(normalizedCode),
-        }
-      } else {
-        chip = {
-          value: 'OTHER_EQUIPMENT',
-          label: getEquipmentTypeLabel(trimmed),
-        }
-      }
-    }
-
-    const dedupeKey = `${chip.value}::${chip.label}`
-    if (!seen.has(dedupeKey)) {
-      seen.add(dedupeKey)
-      result.push(chip)
-    }
-  }
-  return result
+  const chips = stringsOf(types).map(chipOf)
+  return [...new Map(chips.map((chip) => [`${chip.value}::${chip.label}`, chip])).values()]
 }
 
 /**
@@ -157,7 +93,6 @@ function mapPendingDeletion(request?: OperatorPendingDeletionApi | null): Operat
     id: String(request.id),
     requestedAt: request.createdAt,
     requestedAtLabel: formatRelativeTimeAr(request.createdAt),
-    status: request.status || 'PENDING',
   }
 }
 
@@ -173,14 +108,12 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
     ? raw.experienceYears
     : undefined
 
-  const specializations = Array.isArray(raw.specializations)
-    ? raw.specializations.map((s) => (typeof s === 'string' ? s.trim() : '')).filter((s) => s.length > 0)
-    : []
+  const specializations = stringsOf(raw.specializations)
 
   const equipmentTypes = mapEquipmentTypes(raw.equipmentTypes)
   const certifications = mapCertifications(raw.certifications)
   const rates = mapRates(raw)
-  const seller = mapSeller(raw.user)
+  const seller = sellerOf(raw.user, 'مشغل معتمد')
   const location = mapDetailLocation(raw)
   const pendingDeletion = mapPendingDeletion(raw.pendingDeletionRequest)
 

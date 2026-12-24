@@ -86,7 +86,6 @@ describe('mapOperatorDetail', () => {
       expect(vm.seller.name).toBe('أحمد البلوشي')
       expect(vm.seller.isVerified).toBe(true)
       expect(vm.location.fullLocationText).toBe('مسقط، السيب')
-      expect(vm.location.hasCoordinates).toBe(true)
 
       // Pending deletion absent
       expect(vm.pendingDeletion).toBeNull()
@@ -153,7 +152,6 @@ describe('mapOperatorDetail', () => {
 
       expect(vm.pendingDeletion).not.toBeNull()
       expect(vm.pendingDeletion?.id).toBe('del-req-99')
-      expect(vm.pendingDeletion?.status).toBe('PENDING')
       expect(vm.pendingDeletion?.requestedAtLabel).toBeTruthy()
     })
 

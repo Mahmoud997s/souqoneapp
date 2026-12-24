@@ -54,6 +54,7 @@ const baseMockBus: BusDetailApi = {
 
 describe('mapBusDetail', () => {
   const mockNow = new Date('2026-10-20T12:00:00.000Z')
+  const valueOf = (vm: ReturnType<typeof mapBusDetail>, key: string) => vm.specItems.find((item) => item.key === key)?.value
 
   describe('Basic Mapping & Passthrough', () => {
     it('maps id, status, version, and basic fields correctly', () => {
@@ -64,11 +65,10 @@ describe('mapBusDetail', () => {
       expect(vm.version).toBe(3)
       expect(vm.title).toBe('تويوتا كوستر 2022 بحالة ممتازة')
       expect(vm.dealType).toBe('SALE')
-      expect(vm.make).toBe('Toyota')
-      expect(vm.model).toBe('Coaster')
+      expect(valueOf(vm, 'make')).toBe('Toyota')
+      expect(valueOf(vm, 'model')).toBe('Coaster')
       expect(vm.year).toBe(2022)
       expect(vm.capacity).toBe(30)
-      expect(vm.mileage).toBe(45000)
       expect(vm.mileageLabel).toBe('45,000 كم')
       expect(vm.whatsappEnabled).toBe(true)
       expect(vm.viewCount).toBe(150)
@@ -77,20 +77,10 @@ describe('mapBusDetail', () => {
     it('translates bus enums accurately using constants', () => {
       const vm = mapBusDetail(baseMockBus, { isAuthenticated: true, now: mockNow })
 
-      expect(vm.busTypeLabel).toBe('كوستر')
       expect(vm.conditionLabel).toBe('مستعمل')
-
-      const basicSection = vm.specsSections.find((s) => s.title === 'المواصفات الأساسية')
-      expect(basicSection).toBeDefined()
-      const typeItem = basicSection?.items.find((i) => i.key === 'dealType')
-      expect(typeItem?.value).toBe('للبيع')
-
-      const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
-      expect(techSection).toBeDefined()
-      const transItem = techSection?.items.find((i) => i.key === 'transmission')
-      expect(transItem?.value).toBe('عادي / يدوي')
-      const fuelItem = techSection?.items.find((i) => i.key === 'fuelType')
-      expect(fuelItem?.value).toBe('ديزل')
+      expect(valueOf(vm, 'busType')).toBe('كوستر')
+      expect(valueOf(vm, 'transmission')).toBe('عادي / يدوي')
+      expect(valueOf(vm, 'fuelType')).toBe('ديزل')
     })
 
     it('falls back to the raw value for fuel type and transmission it has no label for', () => {
@@ -102,9 +92,8 @@ describe('mapBusDetail', () => {
       }
       const vm = mapBusDetail(unknownBus, { isAuthenticated: true, now: mockNow })
 
-      const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
-      expect(techSection?.items.find((i) => i.key === 'transmission')?.value).toBe('QUANTUM')
-      expect(techSection?.items.find((i) => i.key === 'fuelType')?.value).toBe('HYDROGEN')
+      expect(valueOf(vm, 'transmission')).toBe('QUANTUM')
+      expect(valueOf(vm, 'fuelType')).toBe('HYDROGEN')
     })
   })
 
@@ -134,7 +123,6 @@ describe('mapBusDetail', () => {
       expect(vm.location.governorateName).toBe('مسقط')
       expect(vm.location.wilayaName).toBe('السيب')
       expect(vm.location.fullLocationText).toBe('مسقط، السيب')
-      expect(vm.location.hasCoordinates).toBe(true)
       expect(vm.location.latitude).toBe(23.61)
       expect(vm.location.longitude).toBe(58.54)
     })
@@ -144,7 +132,6 @@ describe('mapBusDetail', () => {
 
       expect(vm.seller.id).toBe('user-456')
       expect(vm.seller.name).toBe('سالم للنقل')
-      expect(vm.seller.username).toBe('salim_transport')
       expect(vm.seller.isVerified).toBe(true)
       expect(vm.seller.memberSinceLabel).toContain('عضو منذ يناير 2023')
     })
@@ -155,7 +142,6 @@ describe('mapBusDetail', () => {
       const vm = mapBusDetail(baseMockBus, { isAuthenticated: true, now: mockNow })
 
       expect(vm.price.amount).toBe(18500)
-      expect(vm.price.formattedAmount).toBe('18,500')
       expect(vm.price.currency).toBe('ر.ع')
       expect(vm.price.fullPriceLabel).toBe('18,500 ر.ع')
       expect(vm.price.isNegotiable).toBe(true)
@@ -172,26 +158,13 @@ describe('mapBusDetail', () => {
       }
       const vm = mapBusDetail(rentalBus, { isAuthenticated: true, now: mockNow })
 
-      expect(vm.price.caption).toBe('للإيجار')
       expect(vm.price.dailyRate?.amount).toBe(35)
       expect(vm.price.dailyRate?.label).toBe('35 ر.ع / يوم')
       expect(vm.price.monthlyRate?.amount).toBe(650)
       expect(vm.price.monthlyRate?.label).toBe('650 ر.ع / شهر')
       expect(vm.price.fullPriceLabel).toBe('35 ر.ع / يوم')
 
-      const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
-      const withDriverItem = techSection?.items.find((i) => i.key === 'withDriver')
-      expect(withDriverItem?.value).toBe('مع سائق')
-    })
-  })
-
-  describe('Sale with operating contract label', () => {
-    it('uses the same Arabic label for the price caption and the listing type spec', () => {
-      const vm = mapBusDetail({ ...baseMockBus, hasContract: true }, { isAuthenticated: true, now: mockNow })
-      const basicSection = vm.specsSections.find((s) => s.title === 'المواصفات الأساسية')
-
-      expect(vm.price.caption).toBe('بيع مع عقد تشغيل')
-      expect(basicSection?.items.find((i) => i.key === 'dealType')?.value).toBe('بيع مع عقد تشغيل')
+      expect(valueOf(vm, 'withDriver')).toBe('مع سائق')
     })
   })
 
@@ -255,26 +228,12 @@ describe('mapBusDetail', () => {
       })
     })
 
-    it('maps contractType to basicItems in specsSections so it is visible and searchable', () => {
+    it.each([
+      ['contractType', 'نوع العقد', 'نقل مدرسي / جامعي'],
+      ['withDriver', 'سائق', 'مع سائق'],
+    ])('writes %s among the specs of a sale with a contract', (key, label, value) => {
       const vm = mapBusDetail(contractBusBase, { isAuthenticated: true, now: mockNow })
-      const basicSection = vm.specsSections.find((s) => s.title === 'المواصفات الأساسية')
-      const contractItem = basicSection?.items.find((i) => i.key === 'contractType')
-      expect(contractItem).toEqual({
-        key: 'contractType',
-        label: 'نوع العقد',
-        value: 'نقل مدرسي / جامعي',
-      })
-    })
-
-    it('maps withDriver to technical specs when dealType is SALE with contract', () => {
-      const vm = mapBusDetail(contractBusBase, { isAuthenticated: true, now: mockNow })
-      const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
-      const driverItem = techSection?.items.find((i) => i.key === 'withDriver')
-      expect(driverItem).toEqual({
-        key: 'withDriver',
-        label: 'سائق',
-        value: 'مع سائق',
-      })
+      expect(vm.specItems).toContainEqual({ key, label, value })
     })
   })
 
@@ -295,24 +254,10 @@ describe('mapBusDetail', () => {
       }
       const vm = mapBusDetail(sparseBus, { isAuthenticated: true, now: mockNow })
 
-      expect(vm.mileage).toBeUndefined()
       expect(vm.mileageLabel).toBeUndefined()
       expect(vm.conditionLabel).toBeUndefined()
-
-      // keySpecs should only have year and capacity
-      expect(vm.keySpecs.map((s) => s.key)).toEqual(['year', 'capacity'])
-
-      // Technical specs section should not exist since all its fields are null
-      const techSection = vm.specsSections.find((s) => s.title === 'المواصفات الفنية')
-      expect(techSection).toBeUndefined()
-
-      // Features section should not exist
-      const featuresSection = vm.specsSections.find((s) => s.title === 'الميزات الإضافية')
-      expect(featuresSection).toBeUndefined()
-
-      // Location section should not exist
-      const locationSection = vm.specsSections.find((s) => s.title === 'الموقع')
-      expect(locationSection).toBeUndefined()
+      expect(vm.specItems.map((item) => item.key)).toEqual(['busType', 'make', 'model', 'year', 'capacity'])
+      expect(vm.featureLabels).toEqual([])
     })
   })
 })

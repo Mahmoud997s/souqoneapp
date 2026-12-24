@@ -62,11 +62,9 @@ describe('mapCarDetail', () => {
 
     // Price
     expect(vm.price.amount).toBe(24500)
-    expect(vm.price.formattedAmount).toBe('24,500')
     expect(vm.price.currency).toBe('ر.ع')
     expect(vm.price.fullPriceLabel).toBe('24,500 ر.ع')
     expect(vm.price.isNegotiable).toBe(true)
-    expect(vm.price.caption).toBeUndefined()
 
     // Images (primary first, order ascending)
     expect(vm.images).toHaveLength(3)
@@ -79,23 +77,21 @@ describe('mapCarDetail', () => {
     expect(vm.location.governorateName).toBe('مسقط')
     expect(vm.location.wilayaName).toBe('السيب')
     expect(vm.location.fullLocationText).toBe('مسقط، السيب')
-    expect(vm.location.hasCoordinates).toBe(true)
     expect(vm.location.latitude).toBe(23.6138)
     expect(vm.location.longitude).toBe(58.1928)
 
     // Seller
     expect(vm.seller.id).toBe('seller-99')
     expect(vm.seller.name).toBe('أحمد الحارثي')
-    expect(vm.seller.username).toBe('ahmed_cars')
     expect(vm.seller.isVerified).toBe(true)
     expect(vm.seller.memberSinceLabel).toBe('عضو منذ مايو 2022')
 
     // Key Specs
     expect(vm.keySpecs).toEqual([
-      { key: 'year', label: 'سنة الصنع', value: '2022', icon: 'calendar' },
-      { key: 'mileage', label: 'الممشى', value: '45,000 كم', icon: 'speedometer' },
-      { key: 'transmission', label: 'ناقل الحركة', value: 'أوتوماتيك', icon: 'git-commit' },
-      { key: 'fuelType', label: 'الوقود', value: 'بترول', icon: 'droplet' },
+      { key: 'year', label: 'سنة الصنع', value: '2022' },
+      { key: 'mileage', label: 'الممشى', value: '45,000 كم' },
+      { key: 'transmission', label: 'ناقل الحركة', value: 'أوتوماتيك' },
+      { key: 'fuelType', label: 'الوقود', value: 'بترول' },
     ])
 
     // Structured Sections
@@ -104,20 +100,9 @@ describe('mapCarDetail', () => {
       'المواصفات الفنية',
       'الميزات الإضافية',
     ])
-
-    // Features
-    expect(vm.features).toEqual([
-      'فتحة سقف',
-      'كاميرا 360',
-      'حساسات أمامية وخلفية',
-      'نظام ملاحة',
-    ])
-
-    // Rental terms should be undefined for SALE
-    expect(vm.rentalTerms).toBeUndefined()
   })
 
-  it('maps a RENTAL listing with daily and monthly rates and rental terms', () => {
+  it('maps a RENTAL listing with daily and monthly rates', () => {
     const rentalMock: CarDetailApi = {
       ...baseMockCar,
       id: 'car-rental-456',
@@ -137,7 +122,6 @@ describe('mapCarDetail', () => {
     const vm = mapCarDetail(rentalMock)
 
     expect(vm.dealType).toBe('RENTAL')
-    expect(vm.price.caption).toBe('للإيجار')
     expect(vm.price.amount).toBe(25)
     expect(vm.price.fullPriceLabel).toBe('25 ر.ع / يوم')
     expect(vm.price.dailyRate).toEqual({
@@ -150,20 +134,9 @@ describe('mapCarDetail', () => {
       formatted: '500 ر.ع',
       label: '500 ر.ع / شهر',
     })
-
-    expect(vm.rentalTerms).toBeDefined()
-    expect(vm.rentalTerms?.minRentalDays).toBe(2)
-    expect(vm.rentalTerms?.depositAmount).toBe(100)
-    expect(vm.rentalTerms?.depositLabel).toBe('100 ر.ع')
-    expect(vm.rentalTerms?.kmLimitPerDay).toBe(300)
-    expect(vm.rentalTerms?.kmLimitLabel).toBe('300 كم / يوم')
-    expect(vm.rentalTerms?.cancellationPolicy).toBe('إلغاء مجاني قبل 24 ساعة')
-    expect(vm.rentalTerms?.withDriver).toBe(false)
-    expect(vm.rentalTerms?.deliveryAvailable).toBe(true)
-    expect(vm.rentalTerms?.insuranceIncluded).toBe(true)
   })
 
-  it('maps a WANTED listing with expected budget caption', () => {
+  it('maps a WANTED listing with its expected budget', () => {
     const wantedMock: CarDetailApi = {
       ...baseMockCar,
       id: 'car-wanted-789',
@@ -175,7 +148,6 @@ describe('mapCarDetail', () => {
     const vm = mapCarDetail(wantedMock)
 
     expect(vm.dealType).toBe('WANTED')
-    expect(vm.price.caption).toBe('الميزانية المتوقعة')
     expect(vm.price.fullPriceLabel).toBe('18,000 ر.ع')
     expect(vm.price.isNegotiable).toBe(false)
   })
@@ -203,7 +175,6 @@ describe('mapCarDetail', () => {
     const vm = mapCarDetail(minimalCar)
 
     expect(vm.images).toEqual([])
-    expect(vm.location.hasCoordinates).toBe(false)
     expect(vm.location.latitude).toBeUndefined()
     expect(vm.location.longitude).toBeUndefined()
     expect(vm.location.fullLocationText).toBe('سلطنة عُمان')
@@ -215,8 +186,6 @@ describe('mapCarDetail', () => {
 
     expect(vm.keySpecs).toEqual([])
     expect(vm.specsSections).toEqual([])
-    expect(vm.features).toEqual([])
-    expect(vm.rentalTerms).toBeUndefined()
   })
 
   describe('registry-driven specs sections', () => {
@@ -244,7 +213,7 @@ describe('mapCarDetail', () => {
       expect(findValue(vm, 'condition')).toBe('جديد')
     })
 
-    it('builds a features section of icon chips (empty value) from feature ids', () => {
+    it('builds a features section of chips (empty value) from feature ids', () => {
       const vm = mapCarDetail({
         ...baseMockCar,
         features: ['lfFeatureTouchscreen', 'lfFeatureSunroof', 'custom typed feature'],
@@ -252,9 +221,9 @@ describe('mapCarDetail', () => {
       const section = vm.specsSections.find((sec) => sec.title === 'الميزات الإضافية')
       expect(section).toBeDefined()
       expect(section!.items).toEqual([
-        { key: 'lfFeatureTouchscreen', label: 'شاشة لمس', value: '', icon: 'tablet-portrait-outline' },
-        { key: 'lfFeatureSunroof', label: 'فتحة سقف', value: '', icon: 'sunny-outline' },
-        { key: 'custom typed feature', label: 'custom typed feature', value: '', icon: undefined },
+        { key: 'lfFeatureTouchscreen', label: 'شاشة لمس', value: '' },
+        { key: 'lfFeatureSunroof', label: 'فتحة سقف', value: '' },
+        { key: 'custom typed feature', label: 'custom typed feature', value: '' },
       ])
     })
 
@@ -283,11 +252,13 @@ describe('mapCarDetail', () => {
         dealType: 'RENTAL',
         dailyPrice: '45',
         depositAmount: 100,
+        kmLimitPerDay: '250',
         withDriver: false,
       })
       const rentalSection = rental.specsSections.find((sec) => sec.title === 'شروط الإيجار')
       expect(rentalSection).toBeDefined()
       expect(rentalSection!.items.find((i) => i.key === 'depositAmount')?.value).toBe('100 ر.ع')
+      expect(rentalSection!.items.find((i) => i.key === 'kmLimitPerDay')?.value).toContain('250')
       expect(rentalSection!.items.find((i) => i.key === 'withDriver')?.value).toBe('بدون سائق')
     })
   })
@@ -296,34 +267,26 @@ describe('mapCarDetail', () => {
     it('maps a string price ("1800") to amount 1800, not 0', () => {
       const vm = mapCarDetail({ ...baseMockCar, price: '1800' })
       expect(vm.price.amount).toBe(1800)
-      expect(vm.price.formattedAmount).toBe('1,800')
       expect(vm.price.fullPriceLabel).toBe('1,800 ر.ع')
     })
 
     it('still maps a numeric price (regression)', () => {
       const vm = mapCarDetail({ ...baseMockCar, price: 1800 })
       expect(vm.price.amount).toBe(1800)
-      expect(vm.price.formattedAmount).toBe('1,800')
     })
 
-    it('populates rental rates and terms from string dailyPrice/monthlyPrice/deposit/km', () => {
+    it('populates rental rates from string dailyPrice/monthlyPrice', () => {
       const vm = mapCarDetail({
         ...baseMockCar,
         dealType: 'RENTAL',
         price: '0',
         dailyPrice: '45.5',
         monthlyPrice: '1200',
-        depositAmount: '100',
-        kmLimitPerDay: '250',
       })
       expect(vm.price.dailyRate?.amount).toBe(45.5)
       expect(vm.price.monthlyRate?.amount).toBe(1200)
       expect(vm.price.amount).toBe(45.5)
       expect(vm.price.fullPriceLabel).toBe('45.5 ر.ع / يوم')
-      expect(vm.rentalTerms?.depositAmount).toBe(100)
-      expect(vm.rentalTerms?.depositLabel).toBe('100 ر.ع')
-      expect(vm.rentalTerms?.kmLimitPerDay).toBe(250)
-      expect(vm.rentalTerms?.kmLimitLabel).toBe('250 كم / يوم')
     })
 
     it('treats null and unparseable prices as 0 without throwing', () => {
@@ -333,7 +296,6 @@ describe('mapCarDetail', () => {
 
       const badVm = mapCarDetail({ ...baseMockCar, price: 'not-a-number' })
       expect(badVm.price.amount).toBe(0)
-      expect(badVm.price.formattedAmount).toBe('0')
       warn.mockRestore()
     })
   })
