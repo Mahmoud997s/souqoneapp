@@ -179,7 +179,7 @@ export const HOME = {
     /** The light over a photo: how long it takes to pass, and how long until the next on the quick picks. */
     glowMs: 1300,
     glowRestMs: 2000,
-    /** From one light over the sections' pictures to the next. */
+    /** From one light over the sections' pictures to the next. The banners' comes with it. */
     tilesGlowEveryMs: 30_000,
   },
 

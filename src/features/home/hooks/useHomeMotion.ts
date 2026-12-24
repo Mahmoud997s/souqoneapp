@@ -111,10 +111,10 @@ function usePhotosGlow(onScreen: PartOnScreen, { everyMs, keepsTime }: GlowTimes
 const CARDS: GlowTimes = { everyMs: glowRestMs + glowMs, keepsTime: false }
 const TILES: GlowTimes = { everyMs: tilesGlowEveryMs, keepsTime: true }
 
-/** The light over the quick picks' photos and over the banners. */
+/** The light over the quick picks' photos. */
 export const useCardGlow = (onScreen: PartOnScreen) => usePhotosGlow(onScreen, CARDS)
 
-/** The light over the sections' pictures. */
+/** The light over the sections' pictures and over the banners, which stand right above them. */
 export const useTilesGlow = (onScreen: PartOnScreen) => usePhotosGlow(onScreen, TILES)
 
 /** Whether the banners may turn by themselves. A turn is a scroll and no animation, so another app in front has to stop it too. */

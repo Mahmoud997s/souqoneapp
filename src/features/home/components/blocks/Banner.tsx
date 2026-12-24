@@ -2,7 +2,6 @@ import React, { useContext } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
-import { FeaturedGlowContext } from '../../../../components/cards/parts/FeaturedGlow'
 import { PhotoGlow } from '../../../../components/ui/motion/PhotoGlow'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
@@ -10,6 +9,7 @@ import type { HomeBanner } from '../../../../constants/homeBanners'
 import { createShadow } from '../../../../constants/shadows'
 import { HOME } from '../../homeTokens'
 import type { BannerLayout } from '../../utils/bannerLayout'
+import { TilesGlowContext } from './HomeMotion'
 
 const { height, person: PERSON } = HOME.banner
 /** On a narrow phone, or with large letters, a line gets smaller before it is cut. */
@@ -23,7 +23,7 @@ interface BannerProps {
 
 /** One of the app's own banners. The person's head rises over the card's upper edge. */
 export function Banner({ banner, layout, onOpen }: BannerProps) {
-  const glow = useContext(FeaturedGlowContext)
+  const glow = useContext(TilesGlowContext)
   const personWidth = PERSON.height * banner.person.ratio
   return (
     <Pressable
