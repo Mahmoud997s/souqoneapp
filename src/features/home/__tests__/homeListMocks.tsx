@@ -1,5 +1,5 @@
 import React, { useImperativeHandle, useLayoutEffect, useState } from 'react'
-import { ScrollView, StyleSheet, View, type NativeScrollEvent } from 'react-native'
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type ViewProps } from 'react-native'
 import { act, fireEvent, type screen } from '@testing-library/react-native'
 import type { FlashListProps } from '@shopify/flash-list'
 import type { HomeRow } from '../utils/buildHomeRows'
@@ -11,9 +11,10 @@ const WINDOW = { width: 400, height: 1000 }
 type ListProps = FlashListProps<HomeRow>
 type Scrolled = NativeScrollEvent & { phase?: keyof typeof PHASES }
 
-/** What the home gave its list last, and where it asked it to scroll. */
-export const listSpy: { props: ListProps; scrollToOffset: jest.Mock } = {
+/** What the home gave its list last, how long the page under its top was in each draw, and where it was asked to scroll. */
+export const listSpy: { props: ListProps; drawnLengths: number[]; scrollToOffset: jest.Mock } = {
   props: { data: [], renderItem: () => null },
+  drawnLengths: [],
   scrollToOffset: jest.fn(),
 }
 
@@ -54,6 +55,14 @@ export function reanimatedOnTestEvents() {
   }
 }
 
+/** The rows, the room the home asked for in its footer, and the space under it. */
+function lengthUnderTop(props: ListProps): number {
+  const footer = props.ListFooterComponent
+  const room = React.isValidElement<ViewProps>(footer) ? Number(StyleSheet.flatten(footer.props.style)?.minHeight) : 0
+  const under = Number(StyleSheet.flatten(props.contentContainerStyle)?.paddingBottom)
+  return (props.data?.length ?? 0) * ROW_HEIGHT + room + under
+}
+
 /** A list that draws all of its rows, plainly, and tells `listSpy` about the page's own one. */
 export function flashListOfViews() {
   function FlashList({ ref, ...props }: ListProps & { ref?: React.Ref<object> }) {
@@ -69,6 +78,9 @@ export function flashListOfViews() {
     useLayoutEffect(() => props.onCommitLayoutEffect?.())
     // The rows that swipe are lists too.
     if (props.ListHeaderComponent) listSpy.props = props
+    useLayoutEffect(() => {
+      if (props.ListHeaderComponent) listSpy.drawnLengths.push(lengthUnderTop(props))
+    })
     const { data, renderItem, ListHeaderComponent, ListFooterComponent, onScroll, horizontal } = props
     const { showsVerticalScrollIndicator, showsHorizontalScrollIndicator } = props
     return (
@@ -90,9 +102,6 @@ export function flashListOfViews() {
 
 /** The rows of the page, in order. */
 export const pageRows = () => listSpy.props.data ?? []
-
-/** The space the list leaves under its last row. */
-export const spaceUnder = () => Number(StyleSheet.flatten(listSpy.props.contentContainerStyle)?.paddingBottom)
 
 /** The list asks for more when the reader is near its end. */
 export const reachEnd = () => act(async () => listSpy.props.onEndReached?.())
