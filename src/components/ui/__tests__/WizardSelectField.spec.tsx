@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { WizardSelectField, WizardSelectGroup, WizardSelectOption } from '../WizardSelectField'
-import * as reducedMotionModule from '../../../utils/listing-detail/useAppReducedMotion'
+import * as reducedMotionModule from '../../../hooks/useAppReducedMotion'
 
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',

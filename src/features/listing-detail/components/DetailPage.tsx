@@ -3,10 +3,10 @@ import { RefreshControl, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { DetailStaleBanner } from '../../../components/listing-detail/DetailStaleBanner'
-import { ImageViewerModal } from '../../../components/listing-detail/ImageViewerModal'
+import { DetailStaleBanner } from './DetailStaleBanner'
+import { ImageViewerModal } from '../../../components/media/ImageViewerModal'
 import { Colors } from '../../../constants/colors'
-import { useDetailRefresh } from '../../../hooks/listing-detail/useDetailRefresh'
+import { usePullToRefresh } from '../../../hooks/usePullToRefresh'
 import { toExpoHref } from '../../../navigation/authRedirect'
 import { useAuthStore } from '../../../store/authStore'
 import { openSupportMail } from '../../../utils/openSupportMail'
@@ -39,7 +39,7 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
     owner,
     refetch,
   })
-  const { refreshing, onRefresh } = useDetailRefresh(refetch)
+  const { refreshing, onRefresh } = usePullToRefresh(refetch)
   const viewer = usePhotoViewer()
   const scrollY = useSharedValue(0)
   const onScroll = useAnimatedScrollHandler((event) => {

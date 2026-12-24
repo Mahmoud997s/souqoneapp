@@ -59,7 +59,7 @@ describe('Parts Edit Detail Retry & State Handling (D-236)', () => {
     cleanup()
   })
 
-  it('shows DetailSkeleton while loading parts edit', async () => {
+  it('shows ListingSkeleton while loading parts edit', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({
       id: 'part-123',
       type: 'parts',

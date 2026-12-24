@@ -2,7 +2,7 @@ import { act } from '@testing-library/react-native'
 import { useAuthStore } from '../../store/authStore'
 import { useToastStore } from '../../store/toastStore'
 import { confirmClearDraft } from '../../utils/confirmClearDraft'
-import { resolveOwnerActionSuccessToastTitle } from '../../utils/listing-detail/ownerActionToast'
+import { resolveOwnerActionSuccessToastTitle } from '../../utils/listing-status/ownerActionToast'
 
 jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(() => Promise.resolve()),

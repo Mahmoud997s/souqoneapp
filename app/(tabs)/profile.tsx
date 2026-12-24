@@ -11,7 +11,7 @@ import { ProfilePremiumBanner } from '../../src/components/profile/ProfilePremiu
 import { ProfileSectionCard } from '../../src/components/profile/ProfileSectionCard'
 import { ProfileLogoutSection } from '../../src/components/profile/ProfileLogoutSection'
 import { AdminEntrySection } from '../../src/components/admin'
-import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner'
+import { StaleDataBanner } from '../../src/components/ui/StaleDataBanner'
 import { FEATURES } from '../../src/constants/features'
 
 export default function ProfileScreen() {

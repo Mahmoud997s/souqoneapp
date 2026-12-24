@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { View, StyleSheet, Animated } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 
 export const ChatListSkeleton: React.FC = () => {
   const isReducedMotion = useAppReducedMotion()

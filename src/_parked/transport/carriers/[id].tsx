@@ -14,7 +14,7 @@ import { Typography } from '../../../constants/typography';
 import { VerifiedBadge } from '../../../src/components/ui/VerifiedBadge';
 import { getInitials, getAvatarColor } from '../../../src/utils/format';
 import { useAuthStore } from '../../../src/store/authStore';
-import { useListingContact } from '../../../src/hooks/listing-detail/useListingContact';
+import { useListingContact } from '../../../src/hooks/useListingContact';
 
 export default function CarrierProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

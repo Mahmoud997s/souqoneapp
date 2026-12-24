@@ -25,7 +25,7 @@ import { chatApi } from '../../../src/api/chat'
 import { useAuthStore } from '../../../src/store/authStore'
 import { dialogService } from '../../../src/store/dialogStore'
 import { logError } from '../../../src/utils/safeLog'
-import { useListingContact } from '../../../src/hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../../src/hooks/useListingContact'
 
 const SW = Dimensions.get('window').width
 

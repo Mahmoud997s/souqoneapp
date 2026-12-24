@@ -1,5 +1,5 @@
 import type { Href } from 'expo-router'
-import { isSafeInternalPath } from '../utils/listing-detail/safeRedirect'
+import { isSafeInternalPath } from './safeRedirect'
 
 /**
  * Smart home plan 6.6: a listing opened from the home feed rises from the bottom

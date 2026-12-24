@@ -11,6 +11,7 @@ import { BusDetailPage } from '../pages/BusDetailPage'
 import { EquipmentDetailPage } from '../pages/EquipmentDetailPage'
 import type { BusDetailApi } from '../../../types/busDetailApi.types'
 import type { EquipmentDetailApi } from '../../../types/equipmentDetailApi.types'
+import { BUS, EQUIPMENT, FLEET } from './sectionFixtures'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({
@@ -24,68 +25,18 @@ jest.mock('../../../api/favorites', () => ({ favoritesApi: { ids: jest.fn(), add
 jest.mock('../../../api/reviews', () => ({ reviewsApi: { getSummary: jest.fn() } }))
 
 const answer = (data: unknown) => Promise.resolve({ data }) as never
-const SELLER = { id: 'seller-1', username: 'fleet', displayName: 'مؤسسة النقل', createdAt: '2022-01-01T00:00:00.000Z' }
 
-const BUS: BusDetailApi = {
-  id: 'bus-1',
-  title: 'هيونداي كاونتي 2020 مع عقد نقل مدرسي',
-  slug: 'county',
-  description: 'الحافلة تعمل في نقل طلاب مدرسة.',
-  dealType: 'SALE',
-  hasContract: true,
-  contractType: 'SCHOOL',
-  contractClient: 'مدرسة بركاء الخاصة',
-  contractMonthly: 600,
-  contractDuration: 24,
-  contractExpiry: '2027-12-20T00:00:00.000Z',
-  busType: 'COASTER',
-  make: 'Hyundai',
-  model: 'County',
-  year: 2020,
-  capacity: 29,
-  mileage: 121000,
-  features: ['ac', 'wifi'],
-  price: 16800,
-  currency: 'OMR',
-  isPriceNegotiable: false,
-  withDriver: true,
-  whatsappEnabled: true,
-  hiddenByOwnerStatus: false,
-  isPremium: false,
-  status: 'ACTIVE',
-  userId: SELLER.id,
-  user: SELLER,
-  images: [],
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-  version: 1,
-  viewCount: 402,
-}
 
-const EQUIPMENT: EquipmentDetailApi = {
-  id: 'eq-1',
-  title: 'مطلوب حفار 20 طنًا لمشروع طريق',
-  slug: 'wanted-excavator',
-  description: 'مطلوب حفار بحالة جيدة.',
-  equipmentType: 'EXCAVATOR',
-  dealType: 'WANTED',
-  currency: 'OMR',
-  budgetMin: 1400,
-  budgetMax: 1800,
-  quantity: 2,
-  startDate: '2027-01-10T00:00:00.000Z',
-  endDate: '2027-03-10T00:00:00.000Z',
-  siteDetails: 'طريق قرب ثمريت',
-  features: [],
-  status: 'ACTIVE',
-  userId: SELLER.id,
-  user: SELLER,
-  images: [],
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-  version: 1,
-  viewCount: 58,
-}
+
+// The bus's contract ends in December 2027: the clock is held so that it still runs in any year. Only the
+// date is faked, so that waiting for the page works as it does.
+beforeAll(() =>
+  jest.useFakeTimers({
+    now: new Date('2026-12-24T12:00:00.000Z'),
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'performance', 'hrtime'],
+  }),
+)
+afterAll(() => jest.useRealTimers())
 
 function signIn(id: string | null, phone: string | null = '+96890000000') {
   useAuthStore.setState({ user: id ? ({ id, phone } as never) : null, isLoggedIn: id !== null })
@@ -161,7 +112,7 @@ describe('the page of a bus', () => {
   })
 
   it('covers a sold bus and tells the owner its state with no way to change it from the strip', async () => {
-    signIn(SELLER.id)
+    signIn(FLEET.id)
     await openBus({ status: 'SOLD' })
     expect(await screen.findByTestId('detail-closed-overlay')).toBeTruthy()
     expect(within(screen.getByTestId('detail-owner-strip')).getByText('مباع')).toBeTruthy()
@@ -169,7 +120,7 @@ describe('the page of a bus', () => {
   })
 
   it('lets the owner of a live bus change its state from the strip, by the same sheet as the bar', async () => {
-    signIn(SELLER.id)
+    signIn(FLEET.id)
     const sheet = jest.spyOn(useToastStore.getState(), 'showActionSheet')
     await openBus()
     await fireEvent.press(await screen.findByTestId('btn-strip-manage'))
@@ -181,7 +132,7 @@ describe('the page of a bus', () => {
   })
 
   it('gives the owner of a hidden bus support in place of its states', async () => {
-    signIn(SELLER.id)
+    signIn(FLEET.id)
     await openBus({ hiddenByModeration: true, moderationReason: 'صور مخالفة' } as Partial<BusDetailApi>)
     expect(await screen.findByText('السبب: صور مخالفة. لا يظهر لأي مستخدم آخر.')).toBeTruthy()
     expect(screen.getByTestId('btn-owner-support')).toBeTruthy()
@@ -225,7 +176,7 @@ describe('the page of equipment', () => {
   })
 
   it('asks an owner without a phone for one before editing', async () => {
-    signIn(SELLER.id, null)
+    signIn(FLEET.id, null)
     const prompt = jest.spyOn(useToastStore.getState(), 'confirm')
     await openEquipment()
     await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
@@ -245,7 +196,7 @@ describe('a request that was met', () => {
   })
 
   it('reads «مغلق» in its owner’s strip', async () => {
-    signIn(SELLER.id)
+    signIn(FLEET.id)
     await openEquipment({ status: 'SOLD' })
     const strip = within(await screen.findByTestId('detail-owner-strip'))
     expect(strip.getByText('مغلق')).toBeTruthy()

@@ -1,5 +1,5 @@
 import { buildSectionOwnerActions, type OwnerStatusSection } from '../ownerStatusCommands'
-import { OWNER_STATUS_TARGET } from '../../listing-detail/ownerActionMatrix'
+import { OWNER_STATUS_TARGET } from '../ownerActionMatrix'
 import type { ListingStatus } from '../../listing-detail/listingStatus'
 import { DEAL_TYPE_BY_SECTION } from '../../../constants/options/dealType'
 

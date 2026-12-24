@@ -4,12 +4,12 @@ import {
   validateAllCarStepsBeforeSubmit,
   extractImageUrlsFromCarFormData,
 } from '../../utils/cars/carWizardSubmitHelpers'
-import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKeys'
-import { invalidateBusListingQueries } from '../../utils/listing-detail/busQueryKeys'
-import { invalidateEquipmentListingQueries } from '../../utils/listing-detail/equipmentQueryKeys'
-import { invalidateOperatorListingQueries } from '../../utils/listing-detail/operatorQueryKeys'
-import { invalidatePartListingQueries } from '../../utils/listing-detail/partQueryKeys'
-import { invalidateServiceListingQueries } from '../../utils/listing-detail/serviceQueryKeys'
+import { invalidateCarListingQueries } from '../../utils/query-keys/carQueryKeys'
+import { invalidateBusListingQueries } from '../../utils/query-keys/busQueryKeys'
+import { invalidateEquipmentListingQueries } from '../../utils/query-keys/equipmentQueryKeys'
+import { invalidateOperatorListingQueries } from '../../utils/query-keys/operatorQueryKeys'
+import { invalidatePartListingQueries } from '../../utils/query-keys/partQueryKeys'
+import { invalidateServiceListingQueries } from '../../utils/query-keys/serviceQueryKeys'
 import { CarFormData } from '../../types/carForm.types'
 
 describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () => {
@@ -187,7 +187,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
       await invalidateServiceListingQueries(queryClient, 'service-789')
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['services-infinite'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['my-services'] })
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['services-detail', 'service-789'] })
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['service', 'service-789'] })
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['service', 'service-789'] })
     })
 

@@ -6,7 +6,7 @@ import { Colors } from '../../../../constants/colors'
 import type { OwnerCardStatus } from '../../../../utils/listing-status/ownerCardState'
 import { openSupportMail } from '../../../../utils/openSupportMail'
 import type { Notice, NoticeTone } from '../../model/detailPage.types'
-import { DETAIL, detailText } from '../parts/detailTokens'
+import { detailFrame, DETAIL, detailText } from '../parts/detailTokens'
 import { TextButton } from '../parts/TextButton'
 
 const TONES = {
@@ -78,16 +78,13 @@ export function OwnerStripBlock({ noun, status, onManage }: OwnerStripProps) {
 
 const s = StyleSheet.create({
   card: {
-    marginHorizontal: DETAIL.pageSide,
-    paddingHorizontal: DETAIL.cardPadding,
+    ...detailFrame,
     paddingVertical: DETAIL.inner,
-    borderRadius: DETAIL.cardRadius,
-    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
   words: { flex: 1 },
-  strip: { borderColor: Colors.homeEdge, backgroundColor: Colors.white, paddingVertical: 4 },
+  strip: { paddingVertical: 4 },
   status: { paddingHorizontal: 10, borderRadius: 100, borderWidth: 1, borderColor: Colors.cardDivider, backgroundColor: Colors.cardSoftSurface },
 })

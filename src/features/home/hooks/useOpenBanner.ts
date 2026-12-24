@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { router } from 'expo-router'
 import type { HomeBanner } from '../../../constants/homeBanners'
-import { useRequireAuth } from '../../../hooks/listing-detail/useRequireAuth'
+import { useRequireAuth } from '../../../hooks/useRequireAuth'
 import type { HomeArea } from '../location/homeLocationLabel'
 
 /** What the services page filters by, when the home's place is known. */

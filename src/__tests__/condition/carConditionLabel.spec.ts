@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { CONDITION_TYPES, getCarConditionLabel } from '../../constants/cars'
-import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
+import { mapCarDetail } from '../../features/listing-detail/data/mappers/mapCarDetail'
 import { carFieldRegistry } from '../../config/listing-detail/carFieldRegistry'
 import type { CarDetailApi } from '../../types/carDetailApi.types'
 
@@ -47,7 +47,7 @@ describe('car condition label: one table for the wizard, the header badge and th
 
   it('the car detail code keeps no condition table of its own', () => {
     const root = path.resolve(__dirname, '../..')
-    for (const rel of ['utils/listing-detail/mapCarDetail.ts', 'config/listing-detail/carFieldRegistry.ts']) {
+    for (const rel of ['features/listing-detail/data/mappers/mapCarDetail.ts', 'config/listing-detail/carFieldRegistry.ts']) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8')
       expect({ rel, ownTable: /CONDITION_MAP|'جديد'|'مستعمل'/.test(src) }).toEqual({ rel, ownTable: false })
     }

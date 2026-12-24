@@ -11,7 +11,7 @@ import { Radius } from '../constants/radius'
 
 let mockReducedMotion = false
 
-jest.mock('../utils/listing-detail/useAppReducedMotion', () => ({
+jest.mock('../hooks/useAppReducedMotion', () => ({
   useAppReducedMotion: () => mockReducedMotion,
 }))
 

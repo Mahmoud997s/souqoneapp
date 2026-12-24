@@ -53,7 +53,7 @@ import { QuickFilterModal } from '../../src/components/filters/QuickFilterModal'
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
 import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
 import { itemsOfPages } from '../../src/utils/pagedItems';
-import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
+import { StaleDataBanner } from '../../src/components/ui/StaleDataBanner';
 import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar';
 import { whiteBarSpace } from '../../src/constants/whiteBar';
 import { useGlassSupport } from '../../src/components/navigation/glassSupport';

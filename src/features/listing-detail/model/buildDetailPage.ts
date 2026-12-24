@@ -2,7 +2,8 @@ import type { DetailBar, DetailBlock, DetailPageModel } from './detailPage.types
 import { ownerStatusOf } from '../../../utils/listing-status/ownerCardState'
 import { closedLabelOf, detailAvailability, detailNotice, isMetRequest, type DetailAvailability } from './detailStatus'
 import { scheduleOf } from './schedule'
-import type { OperatorContent, SectionContent } from './sectionContent.types'
+import { reviewsRouteOf } from './reviewsRoute'
+import type { AdContent, OperatorDetails, OperatorPageContent, SectionContent } from './sectionContent.types'
 
 interface Reading {
   isOwner: boolean
@@ -40,7 +41,7 @@ function topBlocks(content: SectionContent, reading: Reading): DetailBlock[] {
   return blocks
 }
 
-function adBlocks(content: SectionContent, { now }: Reading): DetailBlock[] {
+function adBlocks(content: AdContent, { now }: Reading): DetailBlock[] {
   const { facts, description, specsTitle, specs, rental, wanted, contract, features, website, place } = content
   const blocks: DetailBlock[] = []
   if (facts.length > 0) blocks.push({ kind: 'facts', facts })
@@ -71,15 +72,15 @@ function peopleBlocks(content: SectionContent, reading: Reading): DetailBlock[] 
   const sellerId = content.seller.id
   if (!isOwner) blocks.push({ kind: 'seller', seller: content.seller, canReveal: availability === 'open' })
   if (sellerId) {
-    const reviewsRoute = `/reviews/${sellerId}?type=USER`
-    blocks.push({ kind: 'rating', sellerId, canRate: !isOwner, who: 'البائع', reviewsRoute })
+    const reviewsRoute = reviewsRouteOf(sellerId, 'USER')
+    blocks.push({ kind: 'rating', userId: sellerId, canRate: !isOwner, who: 'البائع', reviewsRoute })
   }
   return [...blocks, ...closingBlocks(content, reading)]
 }
 
 /** The operator's own cards, under who they are. A visitor is asked for a rating under the written ones. */
-function operatorCards(content: SectionContent, operator: OperatorContent, { isOwner }: Reading): DetailBlock[] {
-  const { id, description, features, place, seller } = content
+function operatorCards(content: OperatorPageContent, { isOwner }: Reading): DetailBlock[] {
+  const { id, description, features, place, seller, operator } = content
   const { isAvailable, certificates, rates, rating } = operator
   const blocks: DetailBlock[] = [{ kind: 'availability', isAvailable }]
   if (description.trim()) blocks.push({ kind: 'description', title: 'نبذة', text: description })
@@ -88,15 +89,16 @@ function operatorCards(content: SectionContent, operator: OperatorContent, { isO
   if (rates.rates.length > 0) blocks.push({ kind: 'rates', rates })
   blocks.push({ kind: 'reviews', operatorId: id, rating })
   if (!isOwner && seller.id) {
-    const reviewsRoute = `/reviews/${id}?type=OPERATOR_LISTING`
-    blocks.push({ kind: 'rating', sellerId: seller.id, canRate: true, who: 'المشغّل', reviewsRoute })
+    const reviewsRoute = reviewsRouteOf(id, 'OPERATOR_LISTING')
+    blocks.push({ kind: 'rating', userId: seller.id, canRate: true, who: 'المشغّل', reviewsRoute })
   }
   if (place) blocks.push({ kind: 'location', place })
   return blocks
 }
 
 /** An operator's page is about a person: who they are comes first, and reviews of their work before the map. */
-function operatorBlocks(content: SectionContent, operator: OperatorContent, reading: Reading): DetailBlock[] {
+function operatorBlocks(content: OperatorPageContent, reading: Reading): DetailBlock[] {
+  const { operator } = content
   const blocks: DetailBlock[] = [{ kind: 'profile', profile: operator.profile }, ...noticeBlocks(content, reading)]
   if (reading.isOwner) {
     if (operator.deletionRequestedLabel !== null) {
@@ -104,11 +106,11 @@ function operatorBlocks(content: SectionContent, operator: OperatorContent, read
     }
     blocks.push(ownerStrip(content))
   }
-  return [...blocks, ...operatorCards(content, operator, reading), ...closingBlocks(content, reading)]
+  return [...blocks, ...operatorCards(content, reading), ...closingBlocks(content, reading)]
 }
 
 function blocksOf(content: SectionContent, reading: Reading): DetailBlock[] {
-  if (content.operator) return operatorBlocks(content, content.operator, reading)
+  if (content.operator) return operatorBlocks(content, reading)
   return [...topBlocks(content, reading), ...adBlocks(content, reading), ...peopleBlocks(content, reading)]
 }
 

@@ -3,7 +3,7 @@ import { StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Typography } from '../../../constants/typography'
-import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../../hooks/useListingContact'
 import { operatorCardLayout } from '../operatorCardLayout'
 import { CardText } from './CardText'
 
@@ -17,7 +17,7 @@ const HIT_SLOP = { top: 6, bottom: 6 }
 
 /** Call and chat. The number is asked for on the tap, never while the list is drawn. */
 export function OperatorContactButtons({ id, name }: OperatorContactButtonsProps) {
-  const contact = useListingContact('OPERATOR_LISTING', id, `/equipment/operators/${id}`, name, { toastErrors: true })
+  const contact = useListingContact('OPERATOR_LISTING', id, `/equipment/operators/${id}`, name)
   const button = { accessibilityRole: 'button', activeOpacity: 0.8, hitSlop: HIT_SLOP } as const
   return (
     <>

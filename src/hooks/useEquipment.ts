@@ -6,7 +6,7 @@ import { EquipmentListing, OperatorListing } from '../types/equipment.types'
 import { EquipmentCreatePayload, EquipmentUpdatePayload, EquipmentStatusUpdatePayload } from '../api/equipment'
 import type { EquipmentQueryContract } from '../types/contracts/equipmentQuery'
 import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
-import { invalidateOperatorListingQueries } from '../utils/listing-detail/operatorQueryKeys'
+import { invalidateOperatorListingQueries } from '../utils/query-keys/operatorQueryKeys'
 
 // Equipment Queries
 export function useEquipmentInfinite(params?: EquipmentQueryContract) {

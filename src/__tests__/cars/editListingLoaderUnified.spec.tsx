@@ -44,12 +44,12 @@ jest.mock('../../store/dialogStore', () => ({
   },
 }))
 
-describe('EditListingLoader S3 Unified DetailStates & Retry', () => {
+describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
 
-  it('renders classified DetailStates for cars failure and triggers retry on press', async () => {
+  it('renders classified ListingStates for cars failure and triggers retry on press', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({
       id: 'car-123',
       type: 'cars',

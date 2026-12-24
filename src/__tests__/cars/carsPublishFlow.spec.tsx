@@ -13,7 +13,7 @@ import { router } from 'expo-router'
 import { useCarWizardStore } from '../../store/carWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import * as listingKeysModule from '../../utils/listing-detail/queryKeys'
+import * as listingKeysModule from '../../utils/query-keys/carQueryKeys'
 
 jest.setTimeout(30000)
 

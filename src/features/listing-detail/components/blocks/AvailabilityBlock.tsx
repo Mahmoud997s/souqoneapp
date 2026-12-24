@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { OwnerStatusDot } from '../../../../components/cards/parts/OwnerStatusMark'
 import { Colors } from '../../../../constants/colors'
 import { operatorAvailabilityLabel } from '../../../../constants/operators'
-import { DETAIL, detailText } from '../parts/detailTokens'
+import { detailFrame, DETAIL, detailText } from '../parts/detailTokens'
 
 /** Whether the operator takes work now. */
 export function AvailabilityBlock({ isAvailable }: { isAvailable: boolean }) {
@@ -20,16 +20,11 @@ export function AvailabilityBlock({ isAvailable }: { isAvailable: boolean }) {
 
 const s = StyleSheet.create({
   card: {
+    ...detailFrame,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginHorizontal: DETAIL.pageSide,
-    paddingHorizontal: DETAIL.cardPadding,
     paddingVertical: DETAIL.inner,
-    borderRadius: DETAIL.cardRadius,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-    backgroundColor: Colors.white,
   },
   words: { flex: 1 },
 })

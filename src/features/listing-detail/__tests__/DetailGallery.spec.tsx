@@ -36,7 +36,7 @@ describe('DetailGallery', () => {
   })
 
   describe('Category-aware empty state (no images)', () => {
-    it('defaults to car-sport-outline when no category or fallbackIcon is provided', async () => {
+    it('defaults to car-sport-outline when no category is provided', async () => {
       await render(
         <DetailGallery
           images={[]}
@@ -78,22 +78,6 @@ describe('DetailGallery', () => {
         expect(icon.props.name).toBe(expectedIcon)
       }
     )
-
-    it('honors custom fallbackIcon override when passed', async () => {
-      await render(
-        <DetailGallery
-          images={[]}
-          index={0}
-          onIndexChange={mockOnIndexChange}
-          onPressImage={mockOnPressImage}
-          category="cars"
-          fallbackIcon="images-outline"
-        />
-      )
-
-      const icon = screen.getByTestId('gallery-empty-icon')
-      expect(icon.props.name).toBe('images-outline')
-    })
   })
 
   describe('Normal and error rendering with images', () => {

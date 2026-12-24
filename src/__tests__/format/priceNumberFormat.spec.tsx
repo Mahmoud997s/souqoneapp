@@ -3,7 +3,7 @@ import path from 'path'
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { ListingBanner } from '../../components/chat/ListingBanner'
-import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
+import { formatServicePrice } from '../../features/listing-detail/data/mappers/serviceFormatters'
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
@@ -18,7 +18,7 @@ jest.mock('expo-haptics', () => ({
 const ROOT = path.resolve(__dirname, '../../..')
 const FILES = [
   'src/components/chat/ListingBanner.tsx',
-  'src/utils/listing-detail/serviceFormatters.ts',
+  'src/features/listing-detail/data/mappers/serviceFormatters.ts',
 ]
 
 describe('price numbers use the one price function (F2b)', () => {

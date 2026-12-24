@@ -5,7 +5,7 @@ import { validateStep3 as validateBusStep3, validateStep2 as validateBusStep2 } 
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { formatListingPrice } from '../utils/listingPrice'
 import { homeFeedSnapshotKey, readHomeFeedSnapshot } from '../features/home/utils/homeFeedSnapshot'
-import { mapPartDetailViewModel } from '../utils/listing-detail/mapPartDetail'
+import { mapPartDetailViewModel } from '../features/listing-detail/data/mappers/mapPartDetail'
 import { defaultPartFormData } from '../store/partWizardStore'
 import { BusWizardData } from '../store/busWizardStore'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
@@ -133,9 +133,7 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
       currency: 'OMR',
     })
     expect(vm.dealType).toBe('WANTED')
-    expect(vm.price.dealType).toBe('WANTED')
     expect(vm.price.fullPriceLabel).toBe('50 - 120 ر.ع')
-    expect(vm.condition).toBeUndefined()
     expect(vm.conditionLabel).toBeUndefined()
   })
 

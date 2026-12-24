@@ -6,9 +6,9 @@ import * as numberFormat from '../../utils/numberFormat'
 import { formatPriceAmount } from '../../utils/numberFormat'
 import { getPartPriceLabel, getVehiclePriceLabel } from '../../utils/cardItemHelpers'
 import { mapListingToCard, mapPartToCard } from '../../utils/mappers'
-import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
+import { formatServicePrice } from '../../features/listing-detail/data/mappers/serviceFormatters'
 import { ListingBanner } from '../../components/chat/ListingBanner'
-import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
+import { mapCarDetail } from '../../features/listing-detail/data/mappers/mapCarDetail'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 
 jest.mock('expo-haptics', () => ({
@@ -79,12 +79,12 @@ describe('one currency rule (F4a)', () => {
 
   it('no other file keeps its own currency rule', () => {
     const files = [
-      'src/utils/listing-detail/mapBusDetail.ts',
-      'src/utils/listing-detail/mapCarDetail.ts',
-      'src/utils/listing-detail/mapEquipmentDetail.ts',
-      'src/utils/listing-detail/mapOperatorDetail.ts',
+      'src/features/listing-detail/data/mappers/mapBusDetail.ts',
+      'src/features/listing-detail/data/mappers/mapCarDetail.ts',
+      'src/features/listing-detail/data/mappers/mapEquipmentDetail.ts',
+      'src/features/listing-detail/data/mappers/mapOperatorDetail.ts',
       'src/components/chat/ListingBanner.tsx',
-      'src/utils/listing-detail/serviceFormatters.ts',
+      'src/features/listing-detail/data/mappers/serviceFormatters.ts',
       'src/utils/cardItemHelpers.ts',
       'src/utils/format.ts',
     ]

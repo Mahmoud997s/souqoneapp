@@ -1,12 +1,12 @@
 import * as fs from 'fs'
 import * as path from 'path'
-import { mapDetailLocation } from '../../utils/listing-detail/mapDetailLocation'
-import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
-import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
-import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
-import { mapOperatorDetail } from '../../utils/listing-detail/mapOperatorDetail'
-import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
-import { mapServiceDetailViewModel } from '../../utils/listing-detail/mapServiceDetail'
+import { mapDetailLocation } from '../../features/listing-detail/data/mappers/mapDetailLocation'
+import { mapCarDetail } from '../../features/listing-detail/data/mappers/mapCarDetail'
+import { mapBusDetail } from '../../features/listing-detail/data/mappers/mapBusDetail'
+import { mapEquipmentDetail } from '../../features/listing-detail/data/mappers/mapEquipmentDetail'
+import { mapOperatorDetail } from '../../features/listing-detail/data/mappers/mapOperatorDetail'
+import { mapPartDetailViewModel } from '../../features/listing-detail/data/mappers/mapPartDetail'
+import { mapServiceDetailViewModel } from '../../features/listing-detail/data/mappers/mapServiceDetail'
 
 const NOW = new Date('2026-12-11T00:00:00Z')
 
@@ -45,7 +45,6 @@ describe('mapDetailLocation: one location function for detail pages', () => {
       governorateName: 'مسقط',
       wilayaName: 'السيب',
       fullLocationText: 'مسقط، السيب',
-      hasCoordinates: true,
       latitude: 23.61,
       longitude: 58.54,
     })
@@ -76,17 +75,16 @@ describe('mapDetailLocation: one location function for detail pages', () => {
       governorateName: undefined,
       wilayaName: undefined,
       fullLocationText: 'سلطنة عُمان',
-      hasCoordinates: false,
       latitude: undefined,
       longitude: undefined,
     })
   })
 
   it('treats missing, NaN or 0,0 coordinates as no map', () => {
-    expect(mapDetailLocation({ latitude: 23.6 }).hasCoordinates).toBe(false)
-    expect(mapDetailLocation({ latitude: NaN, longitude: 58.5 }).hasCoordinates).toBe(false)
+    expect(mapDetailLocation({ latitude: 23.6 }).latitude).toBeUndefined()
+    expect(mapDetailLocation({ latitude: NaN, longitude: 58.5 }).longitude).toBeUndefined()
     const zero = mapDetailLocation({ latitude: 0, longitude: 0 })
-    expect(zero.hasCoordinates).toBe(false)
+    expect(zero).toEqual(expect.objectContaining({ latitude: undefined, longitude: undefined }))
   })
 
   describe.each(detailMappers)('%s detail page', (_name, map) => {
@@ -103,7 +101,7 @@ describe('mapDetailLocation: one location function for detail pages', () => {
     it('shows no map for a listing stored at 0,0', () => {
       const vm = map({ governorateRef: { nameAr: 'مسقط' }, latitude: 0, longitude: 0 })
       expect(vm.location).toEqual(
-        expect.objectContaining({ hasCoordinates: false, fullLocationText: 'مسقط' }),
+        expect.objectContaining({ latitude: undefined, longitude: undefined, fullLocationText: 'مسقط' }),
       )
     })
   })
@@ -124,7 +122,6 @@ describe('mapDetailLocation: one location function for detail pages', () => {
 
     it('shows no map when a coordinate is NaN', () => {
       const vm = service({ latitude: NaN, longitude: 58.5 })
-      expect(vm.location.hasCoordinates).toBe(false)
       expect(vm.location.latitude).toBeUndefined()
     })
 
@@ -137,12 +134,12 @@ describe('mapDetailLocation: one location function for detail pages', () => {
   it('no detail mapper keeps its own copy of the location code', () => {
     const root = path.resolve(__dirname, '../..')
     const files = [
-      'utils/listing-detail/mapCarDetail.ts',
-      'utils/listing-detail/mapBusDetail.ts',
-      'utils/listing-detail/mapEquipmentDetail.ts',
-      'utils/listing-detail/mapOperatorDetail.ts',
-      'utils/listing-detail/mapPartDetail.ts',
-      'utils/listing-detail/mapServiceDetail.ts',
+      'features/listing-detail/data/mappers/mapCarDetail.ts',
+      'features/listing-detail/data/mappers/mapBusDetail.ts',
+      'features/listing-detail/data/mappers/mapEquipmentDetail.ts',
+      'features/listing-detail/data/mappers/mapOperatorDetail.ts',
+      'features/listing-detail/data/mappers/mapPartDetail.ts',
+      'features/listing-detail/data/mappers/mapServiceDetail.ts',
     ]
     for (const rel of files) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8')

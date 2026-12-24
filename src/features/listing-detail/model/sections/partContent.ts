@@ -7,9 +7,9 @@ import {
 import type { Part } from '../../../../types/listing.types'
 import type { PartDetailViewModel } from '../../../../types/partDetailViewModel.types'
 import { AD_SUBJECT, type DetailSection } from '../detailSection'
-import type { Fact, IconName } from '../detailPage.types'
-import type { SectionContent } from '../sectionContent.types'
-import { dealSafety, dealTags, labelValues, priceCaption, sharedContent } from './shared'
+import type { Fact } from '../detailPage.types'
+import type { AdContent } from '../sectionContent.types'
+import { dealSafety, dealTags, labelValues, priceCaption, sharedContent, presentFacts } from './shared'
 
 export const PART_SECTION: DetailSection = {
   section: 'part',
@@ -20,16 +20,15 @@ export const PART_SECTION: DetailSection = {
 }
 
 function factsOf(vm: PartDetailViewModel): Fact[] {
-  const facts: readonly (readonly [IconName, string, string | undefined])[] = [
+  return presentFacts([
     ['shield-checkmark-outline', 'النوع', vm.originalityLabel],
     ['grid-outline', 'الفئة', vm.partCategoryLabel],
     ['car-outline', 'المركبة', vm.compatibleVehicleTypesLabels.join('، ')],
     ['construct-outline', 'الحالة', vm.conditionLabel],
-  ]
-  return facts.flatMap(([icon, label, value]) => (value ? [{ icon, label, value }] : []))
+  ])
 }
 
-export function partContent(vm: PartDetailViewModel, raw: Part): SectionContent {
+export function partContent(vm: PartDetailViewModel, raw: Part): AdContent {
   const price = { caption: priceCaption(vm.dealType), text: vm.price.fullPriceLabel }
   return {
     ...sharedContent(vm, raw, dealTags(vm.dealType, vm.conditionLabel), price),

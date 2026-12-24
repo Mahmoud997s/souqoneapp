@@ -2,8 +2,8 @@ import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
-import { useRequireAuth } from '../../../../hooks/listing-detail/useRequireAuth'
-import { detailText } from '../parts/detailTokens'
+import { useRequireAuth } from '../../../../hooks/useRequireAuth'
+import { detailText, softBox } from '../parts/detailTokens'
 import { TextButton } from '../parts/TextButton'
 
 /** What a guest sees of a working contract: that there is one, and how to read it. */
@@ -23,13 +23,10 @@ export function ContractLocked({ route }: { route: string }) {
 
 const s = StyleSheet.create({
   box: {
+    ...softBox,
     alignItems: 'center',
     gap: 4,
     padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.cardDivider,
-    backgroundColor: Colors.cardSoftSurface,
   },
   tile: {
     width: 44,

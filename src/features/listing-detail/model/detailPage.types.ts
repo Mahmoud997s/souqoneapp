@@ -1,6 +1,6 @@
 import type { Ionicons } from '@expo/vector-icons'
 import type { ReportableListingModel } from '../../../types/moderation.types'
-import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCards'
+import type { SimilarSection } from '../data/useSimilarCards'
 import type { ContactEntityType } from '../../../types/contact.types'
 import type { GalleryImage, PriceRange, SellerView } from '../../../types/listingDetail.types'
 import type { GalleryCategory } from '../../../constants/listing-detail/galleryCategory'
@@ -168,7 +168,7 @@ export type DetailBlock =
   | { kind: 'website'; website: Website }
   | { kind: 'location'; place: Place }
   | { kind: 'seller'; seller: SellerView; canReveal: boolean }
-  | { kind: 'rating'; sellerId: string; canRate: boolean; who: string; reviewsRoute: string }
+  | { kind: 'rating'; userId: string; canRate: boolean; who: string; reviewsRoute: string }
   | { kind: 'similar'; section: SimilarSection; browseRoute: string }
   | { kind: 'safety'; noun: string; title: string; tips: readonly string[]; reportModel: ReportableListingModel | null }
 

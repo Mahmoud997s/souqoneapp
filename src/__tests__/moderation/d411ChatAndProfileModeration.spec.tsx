@@ -180,7 +180,7 @@ jest.mock('../../hooks/useProfile', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
+jest.mock('../../hooks/reviews/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({ averageRating: null, reviewCount: 0, isLoading: false, isError: false, refetch: jest.fn() }),
 }))
 
@@ -203,8 +203,8 @@ jest.mock('../../components/ui/popoverPlacement', () => ({
 
 import ChatRoomScreen from '../../../app/chat/[id]'
 import PublicProfileScreen from '../../../app/profile/[userId]'
-import { useListingContact } from '../../hooks/listing-detail/useListingContact'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { useListingContact } from '../../hooks/useListingContact'
+import { TouchableOpacity, View } from 'react-native'
 
 function ContactHarness() {
   const contact = useListingContact('LISTING', 'car-1', '/cars/car-1', 'كامري')
@@ -212,7 +212,6 @@ function ContactHarness() {
     <View>
       <TouchableOpacity testID="harness-call" onPress={() => { void contact.call() }} />
       <TouchableOpacity testID="harness-chat" onPress={() => { void contact.chat() }} />
-      {contact.error ? <Text testID="harness-error">{contact.error}</Text> : null}
     </View>
   )
 }
@@ -365,11 +364,7 @@ describe('D-411 Chat Room, Public Profile & Contact Moderation Integration', () 
     await fireEvent.press(view.getByTestId('harness-call'))
 
     await waitFor(() => {
-      expect(view.getByTestId('harness-error').props.children).toBe(USER_BLOCKED_MESSAGE_AR)
-    })
-    expect(mockToastShow).toHaveBeenCalledWith({
-      kind: 'error',
-      title: USER_BLOCKED_MESSAGE_AR,
+      expect(mockToastShow).toHaveBeenCalledWith({ kind: 'error', title: USER_BLOCKED_MESSAGE_AR })
     })
 
     mockToastShow.mockClear()

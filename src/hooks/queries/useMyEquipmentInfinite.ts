@@ -2,7 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import { EquipmentListing } from '../../types/equipment.types'
 import { PaginatedResult } from '../../types/my-listings.types'
-import { equipmentQueryKeys } from '../../utils/listing-detail/equipmentQueryKeys'
+import { equipmentQueryKeys } from '../../utils/query-keys/equipmentQueryKeys'
 
 export function useMyEquipmentInfinite() {
   return useInfiniteQuery({

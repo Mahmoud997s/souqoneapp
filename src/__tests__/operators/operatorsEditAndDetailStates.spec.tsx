@@ -47,7 +47,7 @@ const createWrapper = () => {
   )
 }
 
-describe('Operators EditScreen: DetailStates, Retry, PublishSuccessView & 429 (D-281)', () => {
+describe('Operators EditScreen: ListingStates, Retry, PublishSuccessView & 429 (D-281)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
@@ -56,7 +56,7 @@ describe('Operators EditScreen: DetailStates, Retry, PublishSuccessView & 429 (D
     cleanup()
   })
 
-  it('renders DetailStates loading skeleton when operator data is loading', async () => {
+  it('renders ListingStates loading skeleton when operator data is loading', async () => {
     jest.spyOn(equipmentHooks, 'useOperatorItem').mockReturnValue({
       data: null,
       isLoading: true,
@@ -69,7 +69,7 @@ describe('Operators EditScreen: DetailStates, Retry, PublishSuccessView & 429 (D
     expect(await screen.findByTestId('detail-state-loading')).toBeTruthy()
   })
 
-  it('renders DetailStates classified error with retry button and calls refetch when pressed', async () => {
+  it('renders ListingStates classified error with retry button and calls refetch when pressed', async () => {
     const mockRefetch = jest.fn()
     jest.spyOn(equipmentHooks, 'useOperatorItem').mockReturnValue({
       data: null,

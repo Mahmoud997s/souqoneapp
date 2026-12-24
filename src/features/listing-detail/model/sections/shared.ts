@@ -2,7 +2,7 @@ import { getDealTypeLabel } from '../../../../constants/options/dealType'
 import type { BaseDetailViewModel, PriceView, SpecItemView, SpecSectionView } from '../../../../types/listingDetail.types'
 import { extractModerationHiddenInfo } from '../../../../utils/moderationErrors'
 import { normalizeArabicIndicDigits } from '../../../../utils/numberFormat'
-import type { FeatureList, IconName, LabelValue, Place, SummaryPrice, Tag } from '../detailPage.types'
+import type { Fact, FeatureList, IconName, LabelValue, Place, SummaryPrice, Tag } from '../detailPage.types'
 import type { SafetyAdvice, SectionContent } from '../sectionContent.types'
 
 export const SPECS_TITLE = 'المواصفات الفنية'
@@ -66,6 +66,16 @@ export function dealTags(dealType: string | undefined, condition: string | undef
 /** The items of the named sections of a mapped ad, in their order. */
 export function itemsOf(sections: readonly SpecSectionView[], ...titles: string[]): SpecItemView[] {
   return sections.filter((section) => titles.includes(section.title)).flatMap((section) => section.items)
+}
+
+/** The rows that have something to say. */
+export function presentRows(rows: readonly (readonly [string, string | null | undefined])[]): LabelValue[] {
+  return rows.flatMap(([label, value]) => (value ? [{ label, value }] : []))
+}
+
+/** The quick facts that have something to say, each under its sign. */
+export function presentFacts(facts: readonly (readonly [IconName, string, string | null | undefined])[]): Fact[] {
+  return facts.flatMap(([icon, label, value]) => (value ? [{ icon, label, value }] : []))
 }
 
 export function labelValues(items: readonly SpecItemView[]): LabelValue[] {

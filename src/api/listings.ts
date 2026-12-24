@@ -9,8 +9,9 @@ import { PaginationMeta } from '../types/my-listings.types'
 export const listingsApi = {
   getAll:    (params?: CarsQuery) =>
                apiClient.get<PaginatedResponse<Listing>>('/listings', { params }),
-  getById:   (id: string, config?: AxiosRequestConfig) =>
-               apiClient.get<Listing>(`/listings/${id}`, config),
+  /** A detail page reads the same answer with its fuller shape. */
+  getById:   <T = Listing>(id: string, config?: AxiosRequestConfig) =>
+               apiClient.get<T>(`/listings/${id}`, config),
   getSimilar: (id: string, limit = 8)          => apiClient.get<Listing[]>(`/listings/${id}/similar`, { params: { limit } }),
   getMy:     (params?: { page?: number; limit?: number; status?: string }) =>
                apiClient.get<{ items: Listing[]; meta: PaginationMeta }>('/listings/my', { params }),

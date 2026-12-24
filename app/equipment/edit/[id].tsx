@@ -4,11 +4,11 @@ import { useLocalSearchParams, router } from 'expo-router'
 import { equipmentApi } from '../../../src/api/equipment'
 import { EquipmentDetailApi } from '../../../src/types/equipmentDetailApi.types'
 import { EQUIPMENT_WIZARD_IMAGES_STEP, useEquipmentWizardStore } from '../../../src/store/equipmentWizardStore'
-import { DetailStates, type DetailStateKind } from '../../../src/components/listing-detail/DetailStates'
+import { ListingStates, type ListingStateKind } from '../../../src/components/states/ListingStates'
 import { parseEditStartStep } from '../../../src/navigation/listingRoutes'
 import { getDetailErrorKind } from '../../../src/utils/listing-detail/getDetailErrorKind'
 
-function mapErrorToDetailStateKind(error: unknown): Exclude<DetailStateKind, 'loading'> {
+function mapErrorToListingStateKind(error: unknown): Exclude<ListingStateKind, 'loading'> {
   const kind = getDetailErrorKind(error)
   if (kind === 'offline' || kind === 'timeout' || kind === 'serverError' || kind === 'notFound') {
     return kind
@@ -74,7 +74,7 @@ export default function EditEquipmentLoaderScreen() {
 
   if (!id) {
     return (
-      <DetailStates
+      <ListingStates
         kind="notFound"
         title="الإعلان غير موجود"
         subtitle="تعذر العثور على معرّف إعلان المعدة المطلوب تعديله."
@@ -84,9 +84,9 @@ export default function EditEquipmentLoaderScreen() {
   }
 
   if (errorState) {
-    const detailKind = mapErrorToDetailStateKind(errorState.raw)
+    const detailKind = mapErrorToListingStateKind(errorState.raw)
     return (
-      <DetailStates
+      <ListingStates
         kind={detailKind}
         title={detailKind === 'error' ? 'تعذر تحميل بيانات المعدة' : undefined}
         subtitle={
@@ -101,7 +101,7 @@ export default function EditEquipmentLoaderScreen() {
   }
 
   return (
-    <DetailStates
+    <ListingStates
       kind="loading"
       onBack={handleBack}
     />

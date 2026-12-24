@@ -5,24 +5,20 @@ export interface PriceRange {
   unit: string
 }
 
+/** One rate of a rental, as a number and as it is written. */
+export interface RateView {
+  amount: number
+  formatted: string
+  label: string
+}
+
 export interface PriceView {
   amount: number
-  formattedAmount: string
   currency: string
   fullPriceLabel: string
   isNegotiable: boolean
-  dealType?: 'SALE' | 'RENTAL' | 'WANTED' | string
-  caption?: string
-  dailyRate?: {
-    amount: number
-    formatted: string
-    label: string
-  }
-  monthlyRate?: {
-    amount: number
-    formatted: string
-    label: string
-  }
+  dailyRate?: RateView
+  monthlyRate?: RateView
 }
 
 export interface GalleryImage {
@@ -36,7 +32,6 @@ export interface LocationView {
   governorateName?: string
   wilayaName?: string
   fullLocationText: string
-  hasCoordinates: boolean
   latitude?: number
   longitude?: number
 }
@@ -44,18 +39,15 @@ export interface LocationView {
 export interface SellerView {
   id: string
   name: string
-  username: string
   avatarUrl?: string
   isVerified: boolean
   memberSinceLabel: string
-  accountType?: string
 }
 
 export interface SpecItemView {
   key: string
   label: string
   value: string
-  icon?: string
 }
 
 export interface SpecSectionView {
@@ -70,7 +62,6 @@ export interface BaseDetailViewModel {
   title: string
   description: string
   dealType?: 'SALE' | 'RENTAL' | 'WANTED' | string
-  condition?: string
   conditionLabel?: string
   price: PriceView
   images: GalleryImage[]

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { AppState, AppStateStatus, Platform, StatusBar, Text, TextInput } from 'react-native'
 import { Stack, ThemeProvider, useRouter, useSegments, usePathname, useGlobalSearchParams } from 'expo-router'
-import { resolveRedirect } from '../src/utils/listing-detail/safeRedirect'
+import { resolveRedirect } from '../src/navigation/safeRedirect'
 import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
 import * as Notifications from 'expo-notifications'

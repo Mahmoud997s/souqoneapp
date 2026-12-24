@@ -1,0 +1,104 @@
+import { useQuery } from '@tanstack/react-query'
+import { busesApi } from '../../../api/buses'
+import { equipmentApi } from '../../../api/equipment'
+import { listingsApi } from '../../../api/listings'
+import { partsApi } from '../../../api/parts'
+import { servicesApi } from '../../../api/services'
+import type { BusListing } from '../../../types/bus.types'
+import type { EquipmentListing, OperatorListing } from '../../../types/equipment.types'
+import type { Listing, Part, Service } from '../../../types/listing.types'
+import type { UnifiedCardItem } from '../../../types/unified-card.types'
+import { busQueryKeys } from '../../../utils/query-keys/busQueryKeys'
+import { equipmentQueryKeys } from '../../../utils/query-keys/equipmentQueryKeys'
+import { getDetailErrorKind } from '../../../utils/listing-detail/getDetailErrorKind'
+import { operatorQueryKeys } from '../../../utils/query-keys/operatorQueryKeys'
+import {
+  mapBusToCard,
+  mapEquipmentToCard,
+  mapListingToCard,
+  mapOperatorToCard,
+  mapPartToCard,
+  mapServiceToCard,
+} from '../../../utils/mappers'
+import { parseListEnvelope } from '../../../utils/parseListEnvelope'
+
+/** The sections whose ads have similar ones. */
+export type SimilarSection = 'car' | 'bus' | 'equipment' | 'part' | 'service' | 'operator'
+
+interface SimilarSource {
+  queryKey: (id: string) => readonly unknown[]
+  load: (id: string) => Promise<UnifiedCardItem[]>
+}
+
+const SOURCES: Record<SimilarSection, SimilarSource> = {
+  car: {
+    queryKey: (id) => ['listing-similar', id],
+    load: async (id) => (await listingsApi.getSimilar(id)).data.map(mapListingToCard),
+  },
+  bus: {
+    queryKey: busQueryKeys.similar,
+    load: async (id) => (await busesApi.getSimilar(id)).data.map(mapBusToCard),
+  },
+  equipment: {
+    queryKey: equipmentQueryKeys.similar,
+    load: async (id) => (await equipmentApi.getSimilar(id)).data.map(mapEquipmentToCard),
+  },
+  part: {
+    queryKey: (id) => ['part-similar', id],
+    load: async (id) => (await partsApi.getSimilar(id)).data.map(mapPartToCard),
+  },
+  service: {
+    queryKey: (id) => ['service-similar', id],
+    load: async (id) => (await servicesApi.getSimilar(id)).data.map(mapServiceToCard),
+  },
+  operator: {
+    queryKey: operatorQueryKeys.similar,
+    load: async (id) => (await equipmentApi.getSimilarOperators(id)).data.map(mapOperatorToCard),
+  },
+}
+
+/** The newest ads of a section, offered where the asked one is gone. */
+const LATEST: Record<SimilarSection, () => Promise<UnifiedCardItem[]>> = {
+  car: async () =>
+    parseListEnvelope<Listing>((await listingsApi.getAll({ limit: 8 })).data).items.map(mapListingToCard),
+  bus: async () => parseListEnvelope<BusListing>((await busesApi.getAll({ limit: 8 })).data).items.map(mapBusToCard),
+  equipment: async () =>
+    parseListEnvelope<EquipmentListing>((await equipmentApi.getAll({ limit: 8 })).data).items.map(mapEquipmentToCard),
+  part: async () => parseListEnvelope<Part>((await partsApi.getAll({ limit: 8 })).data).items.map(mapPartToCard),
+  service: async () =>
+    parseListEnvelope<Service>((await servicesApi.getAll({ limit: 8 })).data).items.map(mapServiceToCard),
+  operator: async () =>
+    parseListEnvelope<OperatorListing>((await equipmentApi.getOperators({ limit: 8 })).data).items.map(mapOperatorToCard),
+}
+
+/** As long as the server keeps its own answer. */
+const STALE_AFTER_MS = 5 * 60 * 1000
+
+/** The ads like this one, as cards. They become cards once, when they arrive, so a card is not drawn again with its page. */
+export function useSimilarCards(section: SimilarSection, id: string) {
+  const { queryKey, load } = SOURCES[section]
+  return useQuery({
+    queryKey: queryKey(id),
+    queryFn: async () => {
+      try {
+        return await load(id)
+      } catch (error) {
+        // The ad itself is hidden or deleted: its owner still sees the page, with nothing similar under it.
+        if (getDetailErrorKind(error) === 'notFound') return []
+        throw error
+      }
+    },
+    enabled: id !== '',
+    staleTime: STALE_AFTER_MS,
+  })
+}
+
+/** Nothing while they load or when they cannot be read: they are only an offer. */
+export function useSectionSuggestions(section: SimilarSection) {
+  const load = LATEST[section]
+  return useQuery({
+    queryKey: ['section-suggestions', section],
+    queryFn: load,
+    staleTime: STALE_AFTER_MS,
+  })
+}

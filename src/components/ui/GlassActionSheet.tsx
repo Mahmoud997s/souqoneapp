@@ -27,7 +27,7 @@ import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { RTLText } from '../../constants/rtl'
 import { Typography } from '../../constants/typography'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 import {
   computePopoverPlacement,
   POPOVER_VERTICAL_PADDING,

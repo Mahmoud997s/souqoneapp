@@ -20,7 +20,7 @@ import type {
 } from './detailPage.types'
 
 /** What only an operator's page says. */
-export interface OperatorContent {
+export interface OperatorDetails {
   profile: OperatorProfile
   isAvailable: boolean
   certificates: readonly Certificate[]
@@ -37,32 +37,42 @@ export interface SafetyAdvice {
 }
 
 /**
- * What a section says about one of its ads. It decides nothing about the page: which cards are shown, in
+ * What every section says about one of its ads. It decides nothing about the page: which cards are shown, in
  * what order and to whom is buildDetailPage's.
  */
-export interface SectionContent extends DetailIdentity, Pick<DetailPageModel, 'images' | 'category' | 'whatsappEnabled' | 'requestLabel'> {
+interface CommonContent extends DetailIdentity, Pick<DetailPageModel, 'images' | 'category' | 'whatsappEnabled' | 'requestLabel'> {
   subject: DetailSubject
   status: BaseDetailViewModel['status']
   hiddenByModeration: boolean
   moderationReason: string | null
   createdAt: string | null
   summary: Summary
-  facts: readonly Fact[]
   description: string
+  features: FeatureList
+  place: Place | null
+  seller: SellerView
+  reportModel: ReportableListingModel
+  safety: { buyer: SafetyAdvice; owner: SafetyAdvice }
+}
+
+/** A thing offered or asked for. */
+export interface AdContent extends CommonContent {
+  operator?: undefined
+  facts: readonly Fact[]
   specsTitle: string
   specs: readonly LabelValue[]
   rental: Rental | null
   /** What someone asking for equipment needs: budget, length, dates. */
   wanted: readonly LabelValue[]
   contract: ContractCard | null
-  features: FeatureList
   /** Null on an ad that keeps no working hours. */
   schedule: WorkingHours | null
   website: Website | null
-  place: Place | null
-  seller: SellerView
-  /** Set on an operator, whose page has its own cards. */
-  operator?: OperatorContent
-  reportModel: ReportableListingModel
-  safety: { buyer: SafetyAdvice; owner: SafetyAdvice }
 }
+
+/** A person, whose page has its own cards. */
+export interface OperatorPageContent extends CommonContent {
+  operator: OperatorDetails
+}
+
+export type SectionContent = AdContent | OperatorPageContent
