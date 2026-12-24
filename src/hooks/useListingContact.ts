@@ -29,7 +29,6 @@ interface ContactState {
 interface OutsideApp {
   urlFor: (info: ContactInfo | null) => string | null
   readFailed: string
-  openFailed: string
   openFailedToast: string
 }
 
@@ -94,7 +93,7 @@ export function useListingContact(
   }, [contactInfo, entityType, id, update])
 
   const openOutsideApp = useCallback(
-    async ({ urlFor, readFailed, openFailed, openFailedToast }: OutsideApp) => {
+    async ({ urlFor, readFailed, openFailedToast }: OutsideApp) => {
       let url: string | null
       try {
         url = urlFor(await readContact())
@@ -135,7 +134,6 @@ export function useListingContact(
         openOutsideApp({
           urlFor: (info) => (info?.phone ? `tel:${digitsOf(info.phone)}` : null),
           readFailed: 'تعذر جلب بيانات الاتصال',
-          openFailed: 'تعذر فتح تطبيق الهاتف',
           openFailedToast: 'تعذر إجراء المكالمة',
         })
       ),
@@ -148,7 +146,6 @@ export function useListingContact(
       openOutsideApp({
         urlFor: (info) => (info?.whatsappNumber ? `whatsapp://send?phone=${digitsOf(info.whatsappNumber)}&text=${text}` : null),
         readFailed: 'تعذر جلب بيانات التواصل',
-        openFailed: 'تعذر فتح تطبيق واتساب',
         openFailedToast: 'تعذر فتح واتساب',
       })
     )

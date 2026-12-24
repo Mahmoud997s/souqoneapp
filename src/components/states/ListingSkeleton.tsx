@@ -34,11 +34,9 @@ export function ListingSkeleton({ onBack }: { onBack?: () => void }) {
         scrollEnabled={false}
       >
         <SkeletonPulse>
-          {/* 1. Hero Gallery Block */}
           <View style={[s.galleryBlock, s.placeholder]} testID="skeleton-gallery-block" />
 
           <View style={s.bodyPadding}>
-            {/* 2. Header Info Block */}
             <View style={s.headerBlock}>
               <View style={[s.titleLine, s.placeholder]} testID="skeleton-title-line" />
               <View style={[s.subTitleLine, s.placeholder]} />
@@ -47,8 +45,6 @@ export function ListingSkeleton({ onBack }: { onBack?: () => void }) {
             </View>
 
             <View style={s.divider} />
-
-            {/* 3. Seller Card Block */}
             <View style={s.sellerCard} testID="skeleton-seller-card">
               <View style={[s.avatarCircle, s.placeholder]} />
               <View style={s.sellerInfoCol}>
@@ -58,8 +54,6 @@ export function ListingSkeleton({ onBack }: { onBack?: () => void }) {
             </View>
 
             <View style={s.divider} />
-
-            {/* 4. Specifications & Description Block */}
             <View style={s.specsBlock}>
               <View style={[s.sectionTitleLine, s.placeholder]} />
               <View style={[s.descLineFull, s.placeholder]} />
@@ -69,8 +63,6 @@ export function ListingSkeleton({ onBack }: { onBack?: () => void }) {
           </View>
         </SkeletonPulse>
       </ScrollView>
-
-      {/* 5. Bottom Contact Bar Placeholder */}
       <View style={s.bottomBar} testID="skeleton-bottom-bar">
         <View style={[s.bottomButton, s.placeholder]} />
         <View style={[s.bottomButton, s.placeholder]} />
