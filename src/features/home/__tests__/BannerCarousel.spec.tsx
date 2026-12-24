@@ -132,10 +132,10 @@ describe('the turn of the banners', () => {
   it.each([
     ['right to left', true, [HIDDEN_PART - STEP, HIDDEN_PART - 2 * STEP, 0, HIDDEN_PART]],
     ['left to right', false, [STEP, 2 * STEP, HIDDEN_PART, 0]],
-  ])('goes one on every 4.5 seconds and starts over after the last, %s, with nothing drawn again', async (_direction, isRTL, places) => {
+  ])('goes one on every 5.5 seconds and starts over after the last, %s, with nothing drawn again', async (_direction, isRTL, places) => {
     setRtl(isRTL)
     await render(<Row />)
-    expect(turnEveryMs).toBe(4500)
+    expect(turnEveryMs).toBe(5500)
     const drawn = timesDrawn
     await pass(turnEveryMs - 50)
     expect(scrollTo).not.toHaveBeenCalled()

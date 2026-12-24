@@ -10,7 +10,7 @@ import { HOME } from '../../homeTokens'
 import { HOME_LOCATION_TEXTS } from '../../location/homeLocationTexts'
 import { HomeWordmark } from './HomeWordmark'
 
-/** The place's line is 20 high; a finger needs 44. */
+/** The place's line is 23 high; a finger needs 44. */
 const PLACE_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 8 }
 
 interface HomeHeaderProps {
@@ -22,7 +22,7 @@ interface HomeHeaderProps {
   onBellPress: () => void
 }
 
-/** The top of the home's page: the app's name over the place, then search and the bell. It scrolls away with the page. */
+/** The top of the home's page: the app's name and the place beside it, then search and the bell. It scrolls away with the page. */
 export const HomeHeader = React.memo(function HomeHeader({
   place,
   unread,
@@ -111,8 +111,8 @@ const s = StyleSheet.create({
     paddingTop: HOME.header.top,
     paddingBottom: HOME.header.bottom,
   },
-  names: { flex: 1, minWidth: 0, alignItems: 'flex-start' },
-  place: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: HOME.header.placeGap },
+  names: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: HOME.header.nameGap },
+  place: { top: HOME.header.placeDrop, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: HOME.header.placeGap },
   placeText: {
     flexShrink: 1,
     ...HOME.header.placeText,

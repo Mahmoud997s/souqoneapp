@@ -9,9 +9,13 @@ export const HOME = {
     top: 6,
     bottom: 7,
     gap: 12,
-    nameWidth: 103,
-    nameHeight: 29,
+    nameWidth: 89,
+    nameHeight: 25,
+    /** Between the name and the place beside it. */
+    nameGap: 12,
     placeText: Typography.label.bold,
+    /** The place stands this much lower than the middle of the row, on the line of the name's letters. */
+    placeDrop: 3,
     placeGap: 4,
     pin: 14,
     chevron: 12,
@@ -26,7 +30,7 @@ export const HOME = {
     after: 16,
     gap: 10,
     size: 66,
-    edge: 3,
+    edge: 2,
     white: 2.5,
     icon: 27,
     labelGap: 7,
@@ -56,7 +60,7 @@ export const HOME = {
     dotShown: 20,
     dotsTop: 10,
     /** The row turns to the next banner by itself, and later than that once a finger has left it. */
-    turnEveryMs: 4500,
+    turnEveryMs: 5500,
     turnAfterTouchMs: 6000,
     after: 20,
   },

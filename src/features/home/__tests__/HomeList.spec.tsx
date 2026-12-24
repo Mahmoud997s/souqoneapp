@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-libra
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { homeFeedApi } from '../api/homeFeed'
 import { Colors } from '../../../constants/colors'
+import { whiteBarSpace } from '../../../constants/whiteBar'
 import { BannerCarousel } from '../components/blocks/BannerCarousel'
 import { CategoryRings } from '../components/blocks/CategoryRings'
 import { HomeList, type HomeListHandle } from '../components/list/HomeList'
@@ -430,6 +431,16 @@ it('shows no scroll bar, down the page or along any of its rows', async () => {
   expect(down.map((view) => view.props.showsVerticalScrollIndicator)).toEqual([false])
   // The rings, the banners and the three rows of cards.
   expect(along.map((view) => view.props.showsHorizontalScrollIndicator)).toEqual(Array(5).fill(false))
+})
+
+it('a first open that fails puts its message in the middle of what the header and the bottom bar leave', async () => {
+  getFeed.mockRejectedValue(httpError(400, 'VALIDATION_FAILED'))
+  const ui = await renderList()
+  await waitFor(() => expect(ui.getByTestId('home-feed-error-server')).toBeTruthy())
+  const room = StyleSheet.flatten(ui.getByTestId('home-feed-error-server').parent?.props.style)
+  // The header is as tall as its round buttons, 48, with 6 over them and 7 under.
+  expect(room.minHeight).toBe(Dimensions.get('window').height - 61 - whiteBarSpace(0))
+  expect(room.justifyContent).toBe('center')
 })
 
 describe('the bar that sticks to the top', () => {
