@@ -24,17 +24,12 @@ import {
   PART_CONDITIONS,
   PART_ORIGINALITY_OPTIONS,
   QUANTITY_OPTIONS,
+  VEHICLE_TYPE_LABELS,
   WARRANTY_DURATION_OPTIONS,
 } from '../../../constants/parts'
 import { resolveMakes } from '../../../utils/partMakes'
 
 import { getDealTypeLabel } from '../../../constants/options/dealType'
-
-const VEHICLE_TYPE_LABELS: Record<string, string> = {
-  CAR: 'سيارات',
-  BUS: 'باصات',
-  EQUIPMENT: 'معدات',
-}
 
 export function PartStep6Review({ formData, onEditStep, brands = [] }: PartStep6Props) {
   const isSale = formData.dealType === 'SALE'

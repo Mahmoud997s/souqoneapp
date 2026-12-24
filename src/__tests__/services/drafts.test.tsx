@@ -54,10 +54,10 @@ describe('ServiceDraftsScreen', () => {
     cleanup()
   })
 
-  it('renders DraftResumeScreen with category "خدمات السيارات" and title', async () => {
+  it('renders DraftResumeScreen with category "خدمات" and title', async () => {
     await render(<ServiceDraftsScreen />)
 
-    expect(screen.getByText('خدمات السيارات')).toBeTruthy()
+    expect(screen.getByText('خدمات')).toBeTruthy()
     expect(screen.getByText('مسودة خدمة ميكانيكا')).toBeTruthy()
   })
 

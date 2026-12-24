@@ -55,9 +55,9 @@ describe('the equipment page and the operators page lead to each other', () => {
     expect(router.push).not.toHaveBeenCalled()
   })
 
-  it('«المعدات» goes back to the equipment and leaves the operators as they were', async () => {
+  it('«معدات» goes back to the equipment and leaves the operators as they were', async () => {
     await open(<OperatorsBrowseScreen />)
-    await fireEvent.press(tab('المعدات'))
+    await fireEvent.press(tab('معدات'))
     expect(router.dismissTo).toHaveBeenCalledWith('/equipment/browse')
     expect(tab('الكل')).toHaveStyle(selected)
   })

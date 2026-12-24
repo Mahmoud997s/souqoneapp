@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { PART_CATEGORIES } from '../../constants/parts'
+import { SECTION_NAMES } from '../../constants/sectionNames'
 import { SERVICE_TYPES } from '../../constants/services'
 import {
   OPERATOR_AVAILABILITY_LABELS,
@@ -68,7 +69,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
   },
   {
     id: 'cars',
-    label: 'سيارات',
+    label: SECTION_NAMES.cars,
     icon: 'car-sport-outline',
     items: [
       { id: 'all_cars', label: 'كل السيارات', icon: 'car-sport-outline' },
@@ -80,7 +81,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
   },
   {
     id: 'buses',
-    label: 'حافلات',
+    label: SECTION_NAMES.buses,
     icon: 'bus-outline',
     items: [
       { id: 'all_buses', label: 'كل الحافلات', icon: 'bus-outline' },
@@ -94,7 +95,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
   },
   {
     id: 'equipment',
-    label: 'معدات ثقيلة',
+    label: SECTION_NAMES.equipment,
     icon: 'construct-outline',
     items: [
       { id: 'all_equipment', label: 'كل المعدات', icon: 'construct-outline' },
@@ -106,7 +107,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
   },
   {
     id: 'parts',
-    label: 'قطع غيار',
+    label: SECTION_NAMES.parts,
     icon: 'settings-outline',
     items: [
       { id: 'all_parts', label: 'كل قطع الغيار', icon: 'settings-outline' },
@@ -120,7 +121,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
   },
   {
     id: 'services',
-    label: 'خدمات',
+    label: SECTION_NAMES.services,
     icon: 'build-outline',
     items: [
       { id: 'all_services', label: 'كل الخدمات', icon: 'build-outline' },
@@ -134,7 +135,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
   },
   {
     id: 'operators',
-    label: 'مشغلين',
+    label: SECTION_NAMES.operators,
     icon: 'person-outline',
     items: [
       { id: 'all_operators', label: 'كل المشغلين', icon: 'person-outline' },

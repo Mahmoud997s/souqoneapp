@@ -9,6 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../../constants/colors'
+import { VEHICLE_TYPE_LABELS } from '../../../constants/parts'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { WizardCard } from '../../ui/WizardCard'
@@ -25,9 +26,9 @@ import { carsApi, CarBrand, CarModelItem } from '../../../api/cars'
 import { logError } from '../../../utils/safeLog'
 
 const VEHICLE_TYPE_OPTIONS: { id: CompatibleVehicleType; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { id: 'CAR', label: 'سيارات', icon: 'car-outline' },
-  { id: 'BUS', label: 'باصات', icon: 'bus-outline' },
-  { id: 'EQUIPMENT', label: 'معدات', icon: 'construct-outline' },
+  { id: 'CAR', label: VEHICLE_TYPE_LABELS.CAR, icon: 'car-outline' },
+  { id: 'BUS', label: VEHICLE_TYPE_LABELS.BUS, icon: 'bus-outline' },
+  { id: 'EQUIPMENT', label: VEHICLE_TYPE_LABELS.EQUIPMENT, icon: 'construct-outline' },
 ]
 
 export function PartStep4Compatibility({

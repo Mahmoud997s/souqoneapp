@@ -31,13 +31,13 @@ describe('PR-A: Hide Jobs & Transport Entry Points', () => {
     expect(routeForNotification({ entityType: 'TRANSPORT_REQUEST', entityId: '789' } as any)).toBeNull()
   })
 
-  it('SearchInitialState quick categories contains no jobs or transport and bus label is باصات', () => {
+  it('SearchInitialState quick categories contains no jobs or transport and the buses are «حافلات» like everywhere', () => {
     const ids = QUICK_CATEGORIES.map(c => c.id)
     expect(ids).not.toContain('jobs')
     expect(ids).not.toContain('transport')
     const busItem = QUICK_CATEGORIES.find(c => c.id === 'buses')
     expect(busItem).toBeDefined()
-    expect(busItem?.label).toBe('باصات')
+    expect(busItem?.label).toBe('حافلات')
   })
 
   it('SearchInitialState trending keywords contain no jobs or transport words', () => {

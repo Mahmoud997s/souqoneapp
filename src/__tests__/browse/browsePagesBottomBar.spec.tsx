@@ -116,10 +116,10 @@ describe('the bottom bar of the browse pages', () => {
 describe('moving between the equipment and its operators', () => {
   const equipmentRequests = () => jest.mocked(apiClient.get).mock.calls.filter(([path]) => path === '/equipment')
 
-  it('operators opened straight from the home: «المعدات» opens the equipment, and going back from it reaches the home', async () => {
+  it('operators opened straight from the home: «معدات» opens the equipment, and going back from it reaches the home', async () => {
     await openFromHome('/equipment/operators/browse')
 
-    await fireEvent.press(screen.getByText('المعدات'))
+    await fireEvent.press(screen.getByText('معدات'))
     expect(app.getPathname()).toBe('/equipment/browse')
 
     await act(async () => router.back())
@@ -127,12 +127,12 @@ describe('moving between the equipment and its operators', () => {
     expect(homeOpened).toHaveBeenCalledTimes(1)
   })
 
-  it('operators opened from the equipment: «المعدات» returns to the page still open under them, without loading it again', async () => {
+  it('operators opened from the equipment: «معدات» returns to the page still open under them, without loading it again', async () => {
     await openFromHome('/equipment/browse')
     await fireEvent.press(screen.getByText('المشغلين'))
     expect(app.getPathname()).toBe('/equipment/operators/browse')
 
-    await fireEvent.press(screen.getByText('المعدات'))
+    await fireEvent.press(screen.getByText('معدات'))
     expect(app.getPathname()).toBe('/equipment/browse')
     expect(equipmentRequests()).toHaveLength(1)
 

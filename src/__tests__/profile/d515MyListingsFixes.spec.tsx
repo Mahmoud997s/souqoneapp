@@ -27,7 +27,7 @@ describe('D-515 G5 My Listings fixes (N17)', () => {
     expect(StyleSheet.flatten(tabs[0].props.style).flex).toBe(0.8)
     expect(StyleSheet.flatten(tabs[1].props.style).flex).toBe(1)
 
-    const label = screen.getByText('معدات ثقيلة')
+    const label = screen.getByText('معدات')
     expect(StyleSheet.flatten(label.props.style).fontSize).toBe(12)
     expect(label.props.adjustsFontSizeToFit).toBe(true)
 
@@ -51,7 +51,7 @@ describe('D-515 G5 My Listings fixes (N17)', () => {
     )
     expect(screen.getByTestId('public-profile-tabs')).toBeTruthy()
     expect(screen.getAllByRole('tab')).toHaveLength(5)
-    expect(StyleSheet.flatten(screen.getByText('قطع الغيار').props.style).fontSize).toBe(11)
+    expect(StyleSheet.flatten(screen.getByText('قطع غيار').props.style).fontSize).toBe(11)
     expect(StyleSheet.flatten(screen.getByText('4').props.style).fontSize).toBe(11)
   })
 })

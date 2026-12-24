@@ -1,5 +1,6 @@
 import React from 'react'
 import { router } from 'expo-router'
+import { SECTION_NAMES } from '../../src/constants/sectionNames'
 import { useBusWizardStore } from '../../src/store/busWizardStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { DraftResumeScreen } from '../../src/components/post/DraftResumeScreen'
@@ -32,7 +33,7 @@ export default function BusDraftsScreen() {
 
   return (
     <DraftResumeScreen
-      categoryName="حافلات"
+      categoryName={SECTION_NAMES.buses}
       draftTitle={title}
       images={draftImages}
       completionPercentage={completionPercentage}

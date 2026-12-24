@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { AppState, Dimensions, StyleSheet, Text } from 'react-native'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react-native'
@@ -17,7 +17,7 @@ import { openSupportMail } from '../../../utils/openSupportMail'
 import { rememberOwnNewListing, useOwnNewListingStore } from '../store/ownNewListingStore'
 import { NavVisibilityProvider, useNavVisibility, type NavVisibility } from '../../../context/NavVisibilityContext'
 import { card, HERE, httpError, listing, modules, page, PLACE_UNKNOWN } from './fixtures'
-import { listSpy, pageRows, pullToRefresh, reachEnd, scrollTo, spaceUnder } from './homeListMocks'
+import { listSpy, pageRows, pullToRefresh, reachEnd, scrollTo } from './homeListMocks'
 
 jest.mock('../api/homeFeed', () => {
   const actual = jest.requireActual('../api/homeFeed')
@@ -62,7 +62,15 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   </QueryClientProvider>
 )
 
-async function renderList(over: Partial<React.ComponentProps<typeof HomeList>> = {}, ref?: React.Ref<HomeListHandle>) {
+type HomeListProps = React.ComponentProps<typeof HomeList>
+
+/** The list with its open section kept above it, as the home's screen keeps it. */
+function HomeWithSection({ section: first, ...props }: HomeListProps) {
+  const [section, setSection] = useState(first)
+  return <HomeList {...props} section={section} onSelectSection={setSection} />
+}
+
+async function renderList(over: Partial<HomeListProps> = {}, ref?: React.Ref<HomeListHandle>, Home: React.ComponentType<HomeListProps> = HomeList) {
   const props = {
     section: 'all' as const,
     place: HERE,
@@ -76,9 +84,9 @@ async function renderList(over: Partial<React.ComponentProps<typeof HomeList>> =
     top: <Text>top</Text>,
     ...over,
   }
-  const utils = await render(<HomeList ref={ref} {...props} />, { wrapper })
+  const utils = await render(<Home ref={ref} {...props} />, { wrapper })
   /** The same list with another tab or place, as the home gives it. */
-  const show = (next: Partial<typeof props>) => utils.rerender(<HomeList ref={ref} {...props} {...next} />)
+  const show = (next: Partial<typeof props>) => utils.rerender(<Home ref={ref} {...props} {...next} />)
   return { ...utils, props, show }
 }
 
@@ -429,15 +437,13 @@ describe('the bar that sticks to the top', () => {
   const HEADER = 700
   const FIRST_AD = HEADER + 200 - 54 - 14
 
-  async function readyHome(over?: Parameters<typeof renderList>[0]) {
+  async function readyHome(Home?: typeof HomeWithSection) {
     getFeed.mockResolvedValue(p1)
-    const ui = await renderList(over)
+    const ui = await renderList({}, undefined, Home)
     await waitFor(() => expect(ui.getByTestId('card-CAR:1')).toBeTruthy())
     await fireEvent(ui.getByTestId('home-list-top'), 'layout', { nativeEvent: { layout: { height: HEADER } } })
     return ui
   }
-  const footerRoom = (ui: Awaited<ReturnType<typeof renderList>>) =>
-    StyleSheet.flatten(ui.getByTestId('home-list-footer').props.style).minHeight
   const barAt = async (ui: Awaited<ReturnType<typeof renderList>>, y: number) => {
     await scrollTo(ui.getByTestId('flash-list'), y)
     // The shared values are read again when the page is drawn.
@@ -466,26 +472,30 @@ describe('the bar that sticks to the top', () => {
     expect(within(ui.getByTestId('home-sticky-categories')).queryByTestId(/^home-filter/)).toBeNull()
   })
 
-  it('a filter picked in the page leaves the page where it is', async () => {
+  it('asks for a section when its filter is picked, and not for the one already open', async () => {
     const ui = await readyHome()
-    const inPage = within(ui.getByTestId('home-filters'))
-    await fireEvent.press(inPage.getByTestId('home-filter-all'))
+    await fireEvent.press(ui.getByTestId('home-filter-all'))
     expect(ui.props.onSelectSection).not.toHaveBeenCalled()
-    await fireEvent.press(inPage.getByTestId('home-filter-cars'))
+    await fireEvent.press(ui.getByTestId('home-filter-cars'))
     expect(ui.props.onSelectSection).toHaveBeenCalledWith('cars')
-    // The ads of "all" go before the cars come, and the page must not get shorter meanwhile.
-    await ui.show({ onSelectSection: jest.fn() })
-    expect(footerRoom(ui)).toBe(1000)
-    await ui.show({ section: 'cars' })
+  })
+
+  // The ads of "all" go before the cars come, and the reader's place must not go with them.
+  it('a filter picked in the page leaves the page where it is, in every draw until the cars come', async () => {
+    const ui = await readyHome(HomeWithSection)
+    getFeed.mockReturnValue(new Promise(() => {}))
+    listSpy.drawnLengths = []
+    await fireEvent.press(ui.getByTestId('home-filter-cars'))
     await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)))
+    expect(ui.queryByTestId('card-CAR:1')).toBeNull()
+    expect(HEADER + Math.min(...listSpy.drawnLengths)).toBeGreaterThanOrEqual(FIRST_AD + 1000)
     expect(listSpy.scrollToOffset).not.toHaveBeenCalled()
   })
 
   it('keeps room under a short section, so its first ad can still reach the bar', async () => {
     const ui = await readyHome()
     await ui.show({})
-    const page = HEADER + pageRows().length * 200 + footerRoom(ui) + spaceUnder()
-    expect(page).toBe(FIRST_AD + 1000)
+    expect(HEADER + (listSpy.drawnLengths.at(-1) ?? 0)).toBe(FIRST_AD + 1000)
   })
 
   it('opens a section from the bar, which takes no touch while it is away', async () => {

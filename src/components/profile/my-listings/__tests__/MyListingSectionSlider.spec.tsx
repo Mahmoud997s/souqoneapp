@@ -24,7 +24,7 @@ describe('MyListingSectionSlider', () => {
   it('names the section, counts it, and opens its tab', async () => {
     const onSelectCategory = jest.fn()
     await render(section('car', [myListing('cars')], onSelectCategory))
-    expect(screen.getByText('إعلانات السيارات')).toBeTruthy()
+    expect(screen.getByText('سيارات')).toBeTruthy()
     expect(screen.getByText('1')).toBeTruthy()
 
     await fireEvent.press(screen.getByText('عرض الكل'))

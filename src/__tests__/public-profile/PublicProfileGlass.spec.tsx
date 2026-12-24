@@ -57,8 +57,8 @@ describe('PublicProfileTabs glass and top bar', () => {
 
     expect(StyleSheet.flatten(screen.getByTestId('public-profile-tabs-surface-wash-overlay').props.style).opacity).toBe(PublicProfileTokens.tabsWashOpacity)
     expect(screen.getAllByRole('tab')).toHaveLength(5)
-    expect(screen.getByRole('tab', { name: 'السيارات، 0' })).toBeTruthy()
-    expect(screen.getByRole('tab', { name: 'الخدمات، 0' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'سيارات، 0' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'خدمات، 0' })).toBeTruthy()
   })
 
   it('renders the centered title, accessible back target, and fallback wash', async () => {

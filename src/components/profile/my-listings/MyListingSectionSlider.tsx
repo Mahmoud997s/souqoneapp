@@ -4,6 +4,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import type { ListingSectionConfig } from '../../../constants/myListingsSections'
 import { Radius } from '../../../constants/radius'
+import { SECTION_NAMES } from '../../../constants/sectionNames'
 import { Spacing } from '../../../constants/spacing'
 import type { MyListingCardHandlers, MyListingItem } from '../../../types/my-listings.types'
 import { myListingKey } from '../../../utils/myListingKey'
@@ -43,7 +44,7 @@ export function MyListingSectionSlider({ config, items, onSelectCategory, cards 
           <View style={s.iconWrap} testID="my-listing-section-icon-box">
             <MaterialCommunityIcons name={config.icon} size={16} color={Colors.primary} />
           </View>
-          <Text style={s.sectionTitle}>{config.title}</Text>
+          <Text style={s.sectionTitle}>{SECTION_NAMES[config.categoryId]}</Text>
 
           {/* Count Badge */}
           <View style={s.countBadge}>
