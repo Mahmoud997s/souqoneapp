@@ -5,6 +5,7 @@ import { AuthLogoDisc } from '../src/components/auth/AuthLogoDisc'
 import { AUTH_COPY } from '../src/constants/authMessages'
 import { Colors } from '../src/constants/colors'
 import { Spacing } from '../src/constants/spacing'
+import { Typography } from '../src/constants/typography'
 import { useAuthStore } from '../src/store/authStore'
 
 /** D-421 Part A approved design constants (artifact-splash.dc.html). */
@@ -219,9 +220,7 @@ const s = StyleSheet.create({
   },
   brandTitle: {
     marginTop: 10,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 20,
-    lineHeight: 30,
+    ...Typography.large.bold,
     letterSpacing: 0,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -234,9 +233,7 @@ const s = StyleSheet.create({
   },
   tagline: {
     marginTop: Spacing.space1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, TextInput,
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { Radius } from '../../constants/radius';
+import { InputTypography, Typography } from '../../../constants/typography';
 import { CarrierProfile } from '../../types/transport.types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { transportApi } from '../../api/transport';
@@ -164,19 +165,19 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#f1f5f9',
   },
-  title: { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: '#0f172a' },
+  title: { ...Typography.heading.heavy, color: '#0f172a' },
   closeBtn: { padding: 4 },
   
   scroll: { paddingHorizontal: 24, paddingVertical: 20 },
   field: { marginBottom: 16 },
-  label: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: '#475569', marginBottom: 8, textAlign: 'left', writingDirection: 'rtl' },
+  label: { ...Typography.body.bold, color: '#475569', marginBottom: 8, textAlign: 'left', writingDirection: 'rtl' },
   input: {
     backgroundColor: '#f8fafc',
     borderWidth: 1, borderColor: '#e2e8f0',
     borderRadius: Radius.md,
     minHeight: 48,
     paddingHorizontal: 12,
-    fontFamily: 'Almarai_400Regular', fontSize: 15, color: '#0f172a',
+    ...InputTypography.lead.regular, color: '#0f172a',
     textAlign: 'right',
     writingDirection: 'rtl',
   },
@@ -199,5 +200,5 @@ const s = StyleSheet.create({
   saveBtnDisabled: {
     opacity: 0.7,
   },
-  saveTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: '#fff' },
+  saveTxt: { ...Typography.title.heavy, color: '#fff' },
 });

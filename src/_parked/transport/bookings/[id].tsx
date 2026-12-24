@@ -11,6 +11,7 @@ import { Radius } from '../../../src/constants/radius';
 import { useAuthStore } from '../../../src/store/authStore';
 import { chatApi } from '../../../src/api/chat';
 import { getBookingStatusLabel } from '../../../src/constants/transport';
+import { Typography } from '../../../constants/typography';
 import { dialogService } from '../../../src/store/dialogStore'
 
 const STATUS_ORDER = ['ACCEPTED', 'IN_PROGRESS', 'COMPLETED'];
@@ -249,14 +250,14 @@ export default function BookingDetailsScreen() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#f8fafc' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  loadingTxt: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: '#64748b' },
-  errorTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: '#0f172a' },
+  loadingTxt: { ...Typography.title.bold, color: '#64748b' },
+  errorTxt: { ...Typography.heading.heavy, color: '#0f172a' },
   backBtn: { backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.md },
-  backBtnTxt: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: '#fff' },
+  backBtnTxt: { ...Typography.title.bold, color: '#fff' },
 
   content: { padding: 16, paddingBottom: 100 },
   card: { backgroundColor: '#fff', borderRadius: Radius.lg, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: '#e2e8f0' },
-  cardTitle: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: '#0f172a', marginBottom: 16, writingDirection: 'rtl', textAlign: 'right' },
+  cardTitle: { ...Typography.title.heavy, color: '#0f172a', marginBottom: 16, writingDirection: 'rtl', textAlign: 'right' },
 
   timeline: { paddingRight: 8 },
   timelineStep: { flexDirection: 'row', minHeight: 60 },
@@ -267,36 +268,36 @@ const s = StyleSheet.create({
   timelineLine: { width: 2, flex: 1, backgroundColor: '#cbd5e1', position: 'absolute', top: 20, bottom: -10 },
   timelineLineActive: { backgroundColor: Colors.primary },
   timelineContent: { flex: 1, paddingRight: 16, paddingTop: 2 },
-  timelineTxt: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: '#64748b', textAlign: 'right' },
+  timelineTxt: { ...Typography.body.bold, color: '#64748b', textAlign: 'right' },
   timelineTxtActive: { color: '#0f172a' },
 
   cancelledBox: { alignItems: 'center', padding: 16, gap: 8, backgroundColor: '#fef2f2', borderRadius: Radius.md },
-  cancelledTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: Colors.error },
-  cancelledReason: { fontFamily: 'Almarai_400Regular', fontSize: 14, color: '#b91c1c', textAlign: 'center' },
+  cancelledTxt: { ...Typography.title.heavy, color: Colors.error },
+  cancelledReason: { ...Typography.body.regular, color: '#b91c1c', textAlign: 'center' },
 
   routeWrap: { backgroundColor: '#f8fafc', padding: 16, borderRadius: Radius.md, gap: 12 },
   routeItem: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   routeInfo: { flex: 1 },
-  routeLabel: { fontFamily: 'Almarai_400Regular', fontSize: 12, color: '#64748b', textAlign: 'left' },
-  routeGov: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: '#0f172a', textAlign: 'left' },
+  routeLabel: { ...Typography.small.regular, color: '#64748b', textAlign: 'left' },
+  routeGov: { ...Typography.title.heavy, color: '#0f172a', textAlign: 'left' },
   routeLine: { width: 2, height: 24, backgroundColor: '#e2e8f0', marginLeft: 11, marginVertical: -8 },
 
   priceBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#f0f9ff', padding: 16, borderRadius: Radius.md, marginBottom: 16, justifyContent: 'center' },
-  priceTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 24, color: Colors.primary },
+  priceTxt: { ...Typography.headline.heavy, color: Colors.primary },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#f1f5f9' },
-  detailLabel: { fontFamily: 'Almarai_400Regular', fontSize: 14, color: '#64748b' },
-  detailValue: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: '#0f172a' },
+  detailLabel: { ...Typography.body.regular, color: '#64748b' },
+  detailValue: { ...Typography.body.bold, color: '#0f172a' },
 
   partyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
   partyAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#f1f5f9', alignItems: 'center', justifyContent: 'center' },
   partyInfo: { flex: 1 },
-  partyName: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: '#0f172a', textAlign: 'left' },
-  partyPhone: { fontFamily: 'Almarai_400Regular', fontSize: 14, color: '#64748b', marginTop: 4, textAlign: 'left' },
+  partyName: { ...Typography.title.heavy, color: '#0f172a', textAlign: 'left' },
+  partyPhone: { ...Typography.body.regular, color: '#64748b', marginTop: 4, textAlign: 'left' },
   partyActions: { flexDirection: 'row', gap: 12 },
   partyBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10, borderRadius: Radius.md, backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0' },
-  partyBtnTxt: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.primary },
+  partyBtnTxt: { ...Typography.body.bold, color: Colors.primary },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', padding: 16, borderTopWidth: 1, borderTopColor: '#e2e8f0' },
   actionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: Radius.md, backgroundColor: Colors.primary },
-  actionBtnTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: '#fff' },
+  actionBtnTxt: { ...Typography.title.heavy, color: '#fff' },
 });

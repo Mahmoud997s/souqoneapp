@@ -97,13 +97,9 @@ const s = StyleSheet.create({
     writingDirection: 'rtl',
   },
   largeLabel: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: HOME.grid.large.label,
-    lineHeight: HOME.grid.large.labelLine,
+    ...HOME.grid.large.label,
   },
   smallLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: HOME.grid.small.label,
-    lineHeight: HOME.grid.small.labelLine,
+    ...HOME.grid.small.label,
   },
 })

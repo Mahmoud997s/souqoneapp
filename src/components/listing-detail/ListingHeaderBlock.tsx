@@ -10,7 +10,7 @@ import { DetailViewCountItem } from './DetailViewCountItem'
 import { PRICE_ON_REQUEST, normalizeArabicIndicDigits } from '../../utils/numberFormat'
 import type { PriceView } from '../../types/carDetailViewModel.types'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 export interface ListingHeaderBlockProps {
   title: string
@@ -192,9 +192,7 @@ const s = StyleSheet.create({
   },
   kindBadgeText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   conditionBadge: {
@@ -207,9 +205,7 @@ const s = StyleSheet.create({
   },
   conditionBadgeText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.text2,
   },
   statusBadge: {
@@ -220,16 +216,12 @@ const s = StyleSheet.create({
   },
   statusBadgeText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
   },
 
   // ── Title ────────────────────────────────────────────────────────────────────
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
-    lineHeight: lineHeightFor(20),
+    ...Typography.large.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -265,16 +257,12 @@ const s = StyleSheet.create({
   },
   negotiableText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   contactPriceText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 18,
-    lineHeight: lineHeightFor(18),
+    ...Typography.heading.bold,
     color: Colors.primary,
   },
   ratesRow: {
@@ -298,9 +286,7 @@ const s = StyleSheet.create({
   rateValue: {
     ...RTLText,
     flexShrink: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.heavy,
     color: Colors.primary,
   },
 
@@ -325,16 +311,12 @@ const s = StyleSheet.create({
   },
   metaText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.text2,
   },
   metaTextMuted: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
   },
   metaDot: {

@@ -10,7 +10,7 @@ import type { HomeBrand } from '../../utils/homeBrands'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
 import { HomeBlock } from './HomeBlock'
 
-const { box, radius, gap, labelGap, label, labelLine, titleAfter, after } = HOME.brands
+const { box, radius, gap, labelGap, label, titleAfter, after } = HOME.brands
 const CARS = '/cars/browse'
 
 const openCars = () => router.push(CARS)
@@ -74,9 +74,7 @@ const s = StyleSheet.create({
   // A long name may pass its box's edges, as in the drawing: the gap has the room.
   label: {
     marginHorizontal: -gap / 2 + 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: label,
-    lineHeight: labelLine,
+    ...label,
     color: Colors.cardTitle,
     textAlign: 'center',
     writingDirection: 'rtl',

@@ -13,12 +13,7 @@ let mockSearchParams: Record<string, string> = {
   url: 'https://example.com/photo.jpg',
 }
 
-jest.mock('@expo-google-fonts/almarai', () => ({
-  useFonts: () => [true],
-  Almarai_400Regular: 'Almarai_400Regular',
-  Almarai_700Bold: 'Almarai_700Bold',
-  Almarai_800ExtraBold: 'Almarai_800ExtraBold',
-}))
+jest.mock('expo-font', () => ({ ...jest.requireActual<typeof import('expo-font')>('expo-font'), useFonts: () => [true] }))
 
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(),

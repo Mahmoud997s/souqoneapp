@@ -11,10 +11,10 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
 import { BusContractView } from '../../../types/busDetailViewModel.types'
 import { PriceView } from '../../../types/listingDetail.types'
 import { DealType } from '../../../constants/options/dealType'
+import { Typography } from '../../../constants/typography'
 import { formatNumberWestern } from '../../../utils/listing-detail/formatters'
 import { computeBusContractEstimate } from '../../../utils/listing-detail/computeBusContractEstimate'
 import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
@@ -383,16 +383,12 @@ const s = StyleSheet.create({
   },
   cardTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
   },
   cardSub: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
     marginTop: 2,
   },
@@ -410,16 +406,12 @@ const s = StyleSheet.create({
   },
   termLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
   },
   termValue: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.text,
   },
   metricsGrid: {
@@ -457,34 +449,26 @@ const s = StyleSheet.create({
   },
   metricLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 4,
   },
   metricValue: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.primary,
     textAlign: 'center',
   },
   metricUnit: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.primary,
     textAlign: 'center',
   },
   metricSub: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     marginTop: 4,
@@ -507,16 +491,12 @@ const s = StyleSheet.create({
   },
   progressDateText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
   },
   progressPercentText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.primary,
   },
   progressTrack: {
@@ -532,9 +512,7 @@ const s = StyleSheet.create({
   },
   disclaimerText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     marginTop: Spacing.space3,
@@ -554,9 +532,7 @@ const s = StyleSheet.create({
   },
   accordionHeaderText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
   },
   accordionBody: {
@@ -582,9 +558,7 @@ const s = StyleSheet.create({
   },
   extraMetricLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     marginTop: 2,
     marginBottom: 2,
@@ -592,26 +566,20 @@ const s = StyleSheet.create({
   },
   extraMetricValue: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.bold,
     color: Colors.text,
     textAlign: 'center',
   },
   extraMetricCalc: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     marginTop: 2,
     textAlign: 'center',
   },
   footnoteText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     marginTop: Spacing.space2,

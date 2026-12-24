@@ -153,9 +153,7 @@ const s = StyleSheet.create({
   pressed: { opacity: 0.8 },
   name: {
     flexShrink: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: TILE.text,
-    lineHeight: TILE.textLine,
+    ...TILE.text,
     color: Colors.cardTitle,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -163,9 +161,7 @@ const s = StyleSheet.create({
   namePicked: { color: Colors.primaryStrong },
   failed: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TILE.height },
   failedText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: TILE.text,
-    lineHeight: TILE.textLine,
+    ...TILE.text,
     color: Colors.cardSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',

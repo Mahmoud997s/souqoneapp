@@ -8,6 +8,7 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
+import { InputTypography, Typography } from '../../constants/typography'
 import { normalizeDigits } from '../../utils/digits'
 
 export interface ProfilePhoneInputProps {
@@ -138,9 +139,7 @@ const s = StyleSheet.create({
     marginBottom: 2,
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateDark,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -154,9 +153,7 @@ const s = StyleSheet.create({
     borderColor: Colors.dangerBorder,
   },
   badgeRequiredText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 13,
+    ...Typography.micro.bold,
     color: Colors.error,
     writingDirection: 'rtl',
   },
@@ -201,9 +198,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   prefixText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateBody,
     writingDirection: 'ltr',
     textAlignVertical: 'center',
@@ -216,8 +211,7 @@ const s = StyleSheet.create({
   textInput: {
     flex: 1,
     height: '100%',
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
+    ...InputTypography.body.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'ltr',
@@ -239,9 +233,7 @@ const s = StyleSheet.create({
   errorText: {
     width: '100%',
     alignSelf: 'stretch',
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.error,
     textAlign: 'left',
     marginTop: 2,
@@ -250,9 +242,7 @@ const s = StyleSheet.create({
   fieldHint: {
     width: '100%',
     alignSelf: 'stretch',
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     marginTop: 3,

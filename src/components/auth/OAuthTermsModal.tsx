@@ -5,7 +5,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { Typography, lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { TermsConsentCheckbox } from '../moderation'
 import {
   FLOATING_TOP_BAR_OCCUPIED_HEIGHT,
@@ -176,18 +176,14 @@ const s = StyleSheet.create({
   },
   brandName: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 22,
-    lineHeight: lineHeightFor(22),
+    ...Typography.headline.heavy,
     color: Colors.text,
     textAlign: 'center',
     marginTop: Spacing.space1,
   },
   desc: {
     ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
@@ -217,9 +213,7 @@ const s = StyleSheet.create({
   },
   cancelText: {
     ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'center',
   },

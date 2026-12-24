@@ -13,6 +13,7 @@ import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { useJobPostStore } from '../../src/store/jobPostStore'
 import { JOB_POST_TYPES, Role } from '../../src/constants/jobs'
+import { EMOJI_TEXT, InputTypography, Typography } from '../../constants/typography'
 import { useJobProfileStore } from '../../src/store/jobProfileStore'
 import { Stepper } from '../../src/components/ui/Stepper'
 import { InlineError } from '../../src/components/ui/InlineError'
@@ -170,22 +171,22 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F8F9FA' },
   content: { padding: Spacing.space4, paddingBottom: 120 },
   stepLabel: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted, writingDirection: 'rtl',
     marginBottom: Spacing.space1,
   },
   pageTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 22,
+    ...Typography.headline.heavy,
     color: Colors.text, writingDirection: 'rtl',
     marginBottom: 6,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2, writingDirection: 'rtl', textAlign: 'center',
-    marginBottom: Spacing.space5, lineHeight: 22,
+    marginBottom: Spacing.space5,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text, writingDirection: 'rtl',
     marginBottom: 10,
   },
@@ -200,15 +201,15 @@ const s = StyleSheet.create({
     alignItems: 'center', position: 'relative',
   },
   typeCardActive: { borderColor: Colors.primary, backgroundColor: '#EFF6FF' },
-  typeEmoji: { fontSize: 28, marginBottom: Spacing.space2 },
+  typeEmoji: { ...EMOJI_TEXT, marginBottom: Spacing.space2 },
   typeLabel: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text, marginBottom: Spacing.space1, textAlign: 'center',
   },
   typeLabelActive: { color: Colors.primary },
   typeDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 12,
-    color: Colors.text2, textAlign: 'center', lineHeight: 18,
+    ...Typography.small.regular,
+    color: Colors.text2, textAlign: 'center',
   },
   typeDescActive: { color: Colors.primaryLight },
   typeCheck: { position: 'absolute', top: 8, end: 8 },
@@ -216,12 +217,12 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: Radius.sm, borderWidth: 1, borderColor: Colors.border,
     paddingHorizontal: Spacing.space4, minHeight: 56, paddingVertical: 14,
-    fontFamily: 'Almarai_400Regular',  fontSize: 15, color: Colors.text,
+    ...InputTypography.lead.regular,  color: Colors.text,
     marginBottom: Spacing.space1, textAlign: 'right', writingDirection: 'rtl',
   },
   textArea: { height: 130, paddingTop: 16, paddingBottom: 16, textAlignVertical: 'top' },
   charCount: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted, alignSelf: 'flex-start',
   },
   draftBanner: {
@@ -230,7 +231,7 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space2, paddingHorizontal: Spacing.space3,
   },
   draftText: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 12,
+    ...Typography.small.regular,
     color: '#92400e',
   },
   footer: {

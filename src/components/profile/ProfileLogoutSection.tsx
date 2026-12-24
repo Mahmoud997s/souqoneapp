@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
 import { Colors } from '../../constants/colors'
 import { Shadows } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 interface ProfileLogoutSectionProps {
   onLogout: () => void
@@ -44,9 +45,7 @@ const s = StyleSheet.create({
     ...Shadows.danger,
   },
   logoutTxt: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.heavy,
     color: Colors.error,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -54,9 +53,7 @@ const s = StyleSheet.create({
 
   /* Version */
   version: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateMuted,
     textAlign: 'center',
     marginBottom: 4,

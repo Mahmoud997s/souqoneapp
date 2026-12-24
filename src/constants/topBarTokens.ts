@@ -2,6 +2,7 @@ import { Colors } from './colors'
 import { Spacing } from './spacing'
 import { Radius } from './radius'
 import { Shadows } from './shadows'
+import { InputTypography, Typography } from './typography'
 
 /**
  * TopBarTokens
@@ -59,21 +60,15 @@ export const TopBarTokens = {
   searchIconOpacity: 0.8,
   searchTextColor: Colors.textMuted,
   searchPlaceholderColor: Colors.placeholder,
-  searchFontFamily: 'Almarai_400Regular',
-  searchFontSize: 12,
-  searchLineHeight: 16,
+  searchText: InputTypography.small.regular,
 
   // Clear Button
   clearIconSize: 16,
   clearIconColor: Colors.placeholder,
 
   // Typography
-  titleFontFamily: 'Almarai_800ExtraBold',
-  titleFontSize: 16,
-  titleLineHeight: 22,
-  subTitleFontFamily: 'Almarai_400Regular',
-  subTitleFontSize: 12,
-  subTitleLineHeight: 16,
+  titleText: Typography.title.heavy,
+  subTitleText: Typography.small.regular,
 } as const
 
 /**

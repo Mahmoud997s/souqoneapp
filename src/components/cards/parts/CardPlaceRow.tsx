@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { CardText } from './CardText'
 
 export function CardPlaceRow({ place }: { place: string }) {
@@ -21,9 +22,7 @@ const s = StyleSheet.create({
   },
   place: {
     flexShrink: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 19,
+    ...Typography.small.regular,
     color: Colors.cardSecondary,
   },
 })

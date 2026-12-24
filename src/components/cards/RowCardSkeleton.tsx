@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { rowCardLayout } from './rowCardLayout'
 
 /** The card of a swiping row while it loads: the card's own box and rows, empty. */
@@ -12,7 +13,7 @@ export function RowCardSkeleton() {
         <View style={s.priceRow}>
           <View style={[s.fill, s.price]} />
         </View>
-        <View style={[s.titleRow, rowCardLayout.title]}>
+        <View style={s.titleRow}>
           <View style={[s.fill, s.title]} />
         </View>
         <View style={[rowCardLayout.lastRowLine, s.lastRow]}>
@@ -30,7 +31,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.slateBorder,
   },
   priceRow: {
-    height: 24,
+    height: Typography.heading.heavy.lineHeight,
     justifyContent: 'center',
   },
   price: {
@@ -39,7 +40,7 @@ const s = StyleSheet.create({
     borderRadius: 7.5,
   },
   titleRow: {
-    height: 20,
+    height: Typography.body.bold.lineHeight,
     justifyContent: 'center',
   },
   title: {

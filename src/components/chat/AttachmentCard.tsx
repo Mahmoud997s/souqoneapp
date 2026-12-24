@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking, ActivityIndicator, P
 import { Directory, File, Paths } from 'expo-file-system'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 
 interface Props {
@@ -169,18 +170,14 @@ const s = StyleSheet.create({
   },
   info: { flex: 1, alignItems: 'flex-start' },
   name: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.primaryDeep,
     writingDirection: 'rtl',
     textAlign: 'left',
     marginBottom: 2,
   },
   size: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',

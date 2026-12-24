@@ -69,7 +69,7 @@ const s = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
+    paddingVertical: 3,
     borderRadius: 6,
     backgroundColor: FilterGlassTokens.tab.inactiveBg,
   },
@@ -78,15 +78,13 @@ const s = StyleSheet.create({
     ...FilterGlassTokens.tab.activeShadow,
   },
   typeTabTxt: {
-    fontFamily: FilterGlassTokens.tab.inactiveFontFamily, 
-    fontSize: FilterGlassTokens.tab.fontSize,
-    lineHeight: FilterGlassTokens.tab.lineHeight,
+    ...FilterGlassTokens.tab.inactiveText,
     color: FilterGlassTokens.tab.inactiveTextColor,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   typeTabTxtActive: {
     color: FilterGlassTokens.tab.activeTextColor,
-    fontFamily: FilterGlassTokens.tab.activeFontFamily,
+    ...FilterGlassTokens.tab.activeText,
   }
 });

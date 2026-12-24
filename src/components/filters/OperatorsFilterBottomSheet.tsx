@@ -12,6 +12,7 @@ import { Colors } from '../../constants/colors';
 import { Radius } from '../../constants/radius';
 import { useFilterLocations } from '../../hooks/useFilterLocations';
 import { AVAILABLE_EQUIPMENT, AVAILABLE_NOW_FILTER_LABEL, normalizeOperatorEquipmentType } from '../../constants/operators';
+import { Typography } from '../../constants/typography';
 import { formatNumberWestern } from '../../utils/numberFormat';
 
 interface OperatorsFilterBottomSheetProps {
@@ -382,9 +383,7 @@ const s = StyleSheet.create({
     marginTop: 4,
   },
   showMoreTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.primary,
   },
   toggleCard: {
@@ -407,17 +406,13 @@ const s = StyleSheet.create({
     flex: 1,
   },
   toggleTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   toggleSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

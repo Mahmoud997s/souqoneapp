@@ -10,6 +10,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { detailRoute } from '../../src/navigation/listingRoutes'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
+import { Typography } from '../../src/constants/typography'
 import { BrandBar, useBrandBarHeight } from '../../src/components/navigation/BrandBar'
 import { BrandHeaderButton } from '../../src/components/navigation/BrandHeader'
 import { useGlassSupport } from '../../src/components/navigation/glassSupport'
@@ -600,8 +601,8 @@ const s = StyleSheet.create({
   content: { paddingVertical: 16 },
   emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   emptyIconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: Colors.primarySoft12, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  emptyTitle: { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, lineHeight: 26, color: Colors.primaryDeep, marginBottom: 6 },
-  emptySub: { fontFamily: 'Almarai_400Regular', fontSize: 14, lineHeight: 20, color: Colors.textMuted, textAlign: 'center', marginBottom: 16 },
+  emptyTitle: { ...Typography.heading.heavy, color: Colors.primaryDeep, marginBottom: 6 },
+  emptySub: { ...Typography.body.regular, color: Colors.textMuted, textAlign: 'center', marginBottom: 16 },
   quickRepliesRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   quickReplyChip: {
     minHeight: 36,
@@ -615,15 +616,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   quickReplyText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
   },
   dateDivider: { alignItems: 'center', marginVertical: 20 },
   dateDividerTxt: {
     backgroundColor: Colors.scrimDark05, color: Colors.textMuted,
-    fontFamily: 'Almarai_700Bold',  fontSize: 11,
+    ...Typography.tiny.bold,
     paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden',
   },
   inputContainer: {
@@ -645,9 +644,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   retryBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.white,
   },
 })

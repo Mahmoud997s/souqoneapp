@@ -1,16 +1,13 @@
 import React from 'react'
 import ReactTestRenderer from 'react-test-renderer'
 import { StatusBar } from 'react-native'
+import { useFonts } from 'expo-font'
 import RootLayout from '../../app/_layout'
 import { AppHeader } from '../../src/components/ui/AppHeader'
 import { useAuthStore } from '../../src/store/authStore'
+import { APP_FONTS } from '../../src/constants/typography'
 
-jest.mock('@expo-google-fonts/almarai', () => ({
-  useFonts: () => [true],
-  Almarai_400Regular: 'Almarai_400Regular',
-  Almarai_700Bold: 'Almarai_700Bold',
-  Almarai_800ExtraBold: 'Almarai_800ExtraBold',
-}))
+jest.mock('expo-font', () => ({ ...jest.requireActual<typeof import('expo-font')>('expo-font'), useFonts: jest.fn(() => [true]) }))
 
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(),
@@ -72,7 +69,7 @@ jest.mock('react-native-svg', () => {
   }
 })
 
-describe('Status Bar Always Dark Policy (D-132 / D-132b)', () => {
+describe('the root layout and the status bar (D-132 / D-132b)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     ReactTestRenderer.act(() => {
@@ -89,6 +86,13 @@ describe('Status Bar Always Dark Policy (D-132 / D-132b)', () => {
     const statusBar = testRenderer.root.findByType(StatusBar)
     expect(statusBar).toBeTruthy()
     expect(statusBar.props.barStyle).toBe('dark-content')
+  })
+
+  it('loads the font of the app before the first page', () => {
+    ReactTestRenderer.act(() => {
+      ReactTestRenderer.create(<RootLayout />)
+    })
+    expect(useFonts).toHaveBeenCalledWith(APP_FONTS)
   })
 
   it('renders AppHeader with default theme and enforces barStyle="dark-content"', () => {

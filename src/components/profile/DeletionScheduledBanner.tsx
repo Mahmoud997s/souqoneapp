@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useAccountDeletion } from '../../hooks/useAccountDeletion'
 import { formatDeletionDate } from '../../utils/formatDeletionDate'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 
 interface DeletionScheduledBannerProps {
   style?: StyleProp<ViewStyle>
@@ -84,18 +85,14 @@ const s = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.orangeDarkText,
     writingDirection: 'rtl',
     textAlign: 'left',
     marginBottom: 4,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 17,
+    ...Typography.small.regular,
     color: Colors.orangeDeep,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -114,9 +111,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.orangeDarkText,
     writingDirection: 'rtl',
   },

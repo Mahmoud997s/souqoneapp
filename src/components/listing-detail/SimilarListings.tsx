@@ -6,7 +6,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { useSimilarCards, type SimilarSection } from '../../hooks/listing-detail/useSimilarCards'
 import { SmallCardGrid, SmallCardGridSkeleton } from '../cards/SmallCardGrid'
 
@@ -56,9 +56,7 @@ const s = StyleSheet.create({
     marginVertical: Spacing.space2,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -75,9 +73,7 @@ const s = StyleSheet.create({
   },
   errorText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.error,
   },
   retry: {
@@ -94,9 +90,7 @@ const s = StyleSheet.create({
   },
   retryText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
   },
 })

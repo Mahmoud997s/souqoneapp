@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { Typography } from '../../../constants/typography'
 import type { SearchActiveChip, SearchChipKey } from '../../../utils/search/searchActiveChips'
 
 interface SearchActiveFiltersBarProps {
@@ -88,9 +89,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   pillText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primaryText,
   },
   removeBtn: {
@@ -101,9 +100,7 @@ const s = StyleSheet.create({
     paddingVertical: 4,
   },
   clearAllText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
   },
 })

@@ -6,7 +6,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { ReviewsTokens } from '../../constants/reviewsTokens'
 import { Shadows } from '../../constants/shadows'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { RatingStars } from '../ui/RatingStars'
 import { useSellerReviewSummary } from '../../hooks/listing-detail/useSellerReviewSummary'
 import { useAuthStore } from '../../store/authStore'
@@ -121,9 +121,7 @@ const s = StyleSheet.create({
     gap: Spacing.space1,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -135,17 +133,13 @@ const s = StyleSheet.create({
     minHeight: Spacing.touch,
   },
   ratingNumber: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   ratingCount: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -163,9 +157,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primarySoft12,
   },
   rateBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',

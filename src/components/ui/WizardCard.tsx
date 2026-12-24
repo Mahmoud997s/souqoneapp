@@ -4,6 +4,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { Shadows } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 interface WizardCardProps {
   title: string
@@ -35,17 +36,13 @@ const s = StyleSheet.create({
     ...Shadows.wizardCard,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 14.5,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

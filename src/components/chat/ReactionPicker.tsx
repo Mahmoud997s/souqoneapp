@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Text, StyleSheet } from 'react-native'
 import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet'
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet'
 import { Colors } from '../../constants/colors'
+import { EMOJI_TEXT, Typography } from '../../constants/typography'
 
 const EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏', '🎉', '😍']
 
@@ -79,8 +80,7 @@ const s = StyleSheet.create({
     padding: 16,
   },
   title: {
-    fontSize: 16,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.title.bold,
     color: Colors.text,
     marginBottom: 16,
     textAlign: 'center',
@@ -97,7 +97,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  emoji: {
-    fontSize: 32,
-  },
+  emoji: EMOJI_TEXT,
 })

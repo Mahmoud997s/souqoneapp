@@ -6,6 +6,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
 import { getServiceSpecializationLabel } from '../../../constants/services'
+import { Typography } from '../../../constants/typography'
 
 export interface ServiceSpecializationsProps {
   specializations: string[]
@@ -73,9 +74,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -97,9 +96,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   specText: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',

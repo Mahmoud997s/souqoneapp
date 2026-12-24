@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
+import { Typography } from '../../constants/typography'
 
 import { StyleProp, ViewStyle } from 'react-native'
 
@@ -37,9 +38,8 @@ const s = StyleSheet.create({
     gap: 6,
   },
   text: {
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.small.regular,
     
-    fontSize: 12,
     color: Colors.error,
     writingDirection: 'rtl',
   },

@@ -12,6 +12,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { TopBarTokens } from '../../constants/topBarTokens'
+import { Typography } from '../../constants/typography'
 import { GlassSurface } from '../navigation/glassSupport'
 import { WizardCard } from '../ui/WizardCard'
 
@@ -253,9 +254,7 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
   },
   uploadBoxTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -267,15 +266,11 @@ const s = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   requiredBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 14,
+    ...Typography.micro.bold,
     color: Colors.error,
   },
   uploadBoxSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -293,9 +288,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   uploadAddPillTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primary,
   },
   makePrimaryBtn: {
@@ -309,14 +302,10 @@ const s = StyleSheet.create({
   },
   makePrimaryTxt: {
     color: Colors.white,
-    fontSize: 10,
-    lineHeight: 14,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.micro.bold,
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -350,9 +339,7 @@ const s = StyleSheet.create({
     borderRadius: 3,
   },
   primaryBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 8.5,
-    lineHeight: 12,
+    ...Typography.micro.bold,
     color: Colors.white,
   },
   removeImgBtn: {

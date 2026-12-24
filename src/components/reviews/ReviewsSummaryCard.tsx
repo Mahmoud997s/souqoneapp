@@ -3,7 +3,7 @@ import { RatingStars } from '../ui/RatingStars'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { ReviewsTokens } from '../../constants/reviewsTokens'
 
 export interface ReviewsSummaryCardProps {
@@ -57,17 +57,13 @@ const s = StyleSheet.create({
   },
   score: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: ReviewsTokens.scoreFontSize,
-    lineHeight: ReviewsTokens.scoreLineHeight,
+    ...Typography.display.heavy,
     color: Colors.primary,
     textAlign: 'left',
   },
   outOf: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: ReviewsTokens.captionFontSize,
-    lineHeight: lineHeightFor(ReviewsTokens.captionFontSize),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
   },
@@ -79,17 +75,13 @@ const s = StyleSheet.create({
   },
   count: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: ReviewsTokens.countFontSize,
-    lineHeight: ReviewsTokens.countLineHeight,
+    ...Typography.heading.bold,
     color: Colors.text,
     textAlign: 'center',
   },
   countLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: ReviewsTokens.captionFontSize,
-    lineHeight: lineHeightFor(ReviewsTokens.captionFontSize),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },

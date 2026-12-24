@@ -5,8 +5,8 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
 import { ReviewsTokens } from '../../constants/reviewsTokens'
+import { Typography } from '../../constants/typography'
 import { type ReviewItem } from '../../types/reviews.types'
 import { formatReviewTime } from '../../utils/reviews/reviewHelpers'
 
@@ -90,24 +90,18 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarInitial: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
   },
   name: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: ReviewsTokens.reviewerNameFontSize,
-    lineHeight: lineHeightFor(ReviewsTokens.reviewerNameFontSize),
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'left',
   },
   time: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: ReviewsTokens.captionFontSize,
-    lineHeight: lineHeightFor(ReviewsTokens.captionFontSize),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
   },
@@ -125,9 +119,7 @@ const s = StyleSheet.create({
   comment: {
     ...RTLText,
     marginTop: Spacing.space2 + 2,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: ReviewsTokens.commentFontSize,
-    lineHeight: ReviewsTokens.commentLineHeight,
+    ...Typography.label.regular,
     color: Colors.text,
     textAlign: 'left',
   },

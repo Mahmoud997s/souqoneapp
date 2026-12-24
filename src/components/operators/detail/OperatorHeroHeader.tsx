@@ -4,11 +4,11 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
-import { lineHeightFor } from '../../../constants/typography'
 import { PublicProfileTokens } from '../../../constants/publicProfileTokens'
 import { BottomBarTokens } from '../../../constants/bottomBarTokens'
 import { CardSystem } from '../../../constants/cardSystem'
 import { operatorAvailabilityLabel } from '../../../constants/operators'
+import { Typography } from '../../../constants/typography'
 import type { OperatorDetailViewModel } from '../../../types/operatorDetailViewModel.types'
 import { GlassSurface } from '../../navigation/GlassSurface'
 import type { GlassSupport } from '../../navigation/glassCapability'
@@ -24,7 +24,7 @@ export interface OperatorHeroHeaderProps {
  * OperatorHeroHeader
  * Profile-style hero header for operator detail page.
  * - Circular avatar with verified badge
- * - Strong operator name (Almarai)
+ * - Strong operator name
  * - Role / specialty line
  * - Location (city/region)
  * - Availability pill, then 2-3 real stat chips in ONE row (experience, rate, equipment)
@@ -161,9 +161,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   name: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 22,
-    lineHeight: lineHeightFor(22),
+    ...Typography.headline.bold,
     color: Colors.text,
     textAlign: 'center',
     marginBottom: Spacing.space1,
@@ -172,9 +170,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space2,
   },
   roleText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
@@ -187,15 +183,12 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space4,
   },
   metaDot: {
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.small.regular,
     color: Colors.textMuted,
     marginHorizontal: Spacing.space1,
-    fontSize: 12,
-  },
+    },
   metaText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
   },
   statChipsRow: {
@@ -217,9 +210,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   statChipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
   },
   availableText: {
@@ -240,9 +231,7 @@ const s = StyleSheet.create({
     borderColor: CardSystem.glass.negotiableBorderColor,
   },
   rateStatChipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
   },
   negotiableBadge: {
@@ -254,9 +243,7 @@ const s = StyleSheet.create({
     borderColor: Colors.primaryLight,
   },
   negotiableText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
 })

@@ -7,6 +7,7 @@ import { VerificationBadge } from '../jobs/VerificationBadge'
 import { LicenseChips } from '../jobs/LicenseChips'
 import { getInitials, getAvatarColor } from '../../utils/format'
 import { getPostGovLabel, getPostCityLabel } from '../../constants/locations'
+import { Typography } from '../../../constants/typography'
 
 interface DriverCardProps {
   driver: DriverProfile
@@ -121,9 +122,7 @@ const s = StyleSheet.create({
   },
   initialsText: {
     color: '#ffffff',
-    fontSize: 20,
-    fontFamily: 'Almarai_800ExtraBold',
-    lineHeight: 28,
+    ...Typography.large.heavy,
   },
   statusDot: {
     position: 'absolute',
@@ -149,23 +148,19 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   nameText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
+    ...Typography.title.heavy,
     color: '#0f172a',
     textAlign: 'left',
-    lineHeight: 24,
-  },
+    },
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
   locationText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: '#64748b',
     textAlign: 'left',
-    lineHeight: 20,
     flexShrink: 1,
   },
   
@@ -179,11 +174,9 @@ const s = StyleSheet.create({
     gap: 4,
   },
   ratingText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12,
+    ...Typography.small.heavy,
     color: '#d97706',
-    lineHeight: 18,
-  },
+    },
 
   servicesWrap: {
     marginBottom: 16,
@@ -205,21 +198,17 @@ const s = StyleSheet.create({
     gap: 6,
   },
   statsText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
+    ...Typography.small.bold,
     color: '#64748b',
-    lineHeight: 18,
-  },
+    },
   ctaWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
   ctaText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13,
+    ...Typography.label.heavy,
     color: Colors.primary,
-    lineHeight: 18,
-  },
+    },
 })
 

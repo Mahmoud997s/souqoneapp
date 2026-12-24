@@ -6,6 +6,7 @@ import { CardSystem } from '../../constants/cardSystem';
 import { TransportRequest } from '../../types/transport.types';
 import { TransportStatusBadge } from './TransportStatusBadge';
 import { getServiceLabel } from '../../constants/transport';
+import { Fonts, Typography } from '../../../constants/typography';
 import { format, formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
@@ -293,7 +294,7 @@ export function TransportRequestCard({
         {request.quotesCount != null && request.quotesCount > 0 && (
           <View style={[styles.detailPill, styles.pillOrange]}>
             <Ionicons name="chatbubbles" size={13} color="#ea580c" />
-            <Text style={[styles.detailText, { color: '#ea580c', fontFamily: 'Almarai_700Bold' }]} numberOfLines={1}>
+            <Text style={[styles.detailText, { color: '#ea580c', fontFamily: Fonts.bold }]} numberOfLines={1}>
               {request.quotesCount} {request.quotesCount === 1 ? 'عرض' : 'عروض'}
             </Text>
           </View>
@@ -356,14 +357,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   serviceTitle: {
-    ...CardSystem.typography.title,
-    fontSize: 13.5,
+    ...Typography.body.heavy,
     color: Colors.text,
     writingDirection: 'rtl',
-    lineHeight: 19,
   },
   timeText: {
-    ...CardSystem.typography.subtitle,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     marginTop: 1,
     writingDirection: 'rtl',
@@ -414,21 +413,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   locationLabel: {
-    fontSize: 9.5,
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.micro.regular,
     color: Colors.textMuted,
     marginTop: 2,
     marginBottom: 1,
     textAlign: 'center',
-    lineHeight: 13,
-  },
+    },
   locationTextHorizontal: {
-    fontSize: 11.5,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'center',
-    lineHeight: 16,
-  },
+    },
   connectingLineContainer: {
     flex: 1,
     height: 16,
@@ -461,10 +456,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   cargoText: {
-    fontSize: 11,
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.tiny.regular,
     color: Colors.text,
-    lineHeight: 16,
     writingDirection: 'rtl',
   },
   divider: {
@@ -501,15 +494,13 @@ const styles = StyleSheet.create({
   pillGreen: CardSystem.styles.pillGreen,
   pillOrange: CardSystem.styles.pillOrange,
   detailText: {
-    ...CardSystem.typography.pillText,
+    ...Typography.tiny.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
   budgetValText: {
-    fontSize: 11.5,
-    fontFamily: 'Almarai_800ExtraBold',
+    ...Typography.small.heavy,
     color: Colors.text,
-    lineHeight: 16,
     writingDirection: 'rtl',
   },
 });

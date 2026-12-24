@@ -12,6 +12,7 @@ import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
 import type { ContactEntityType } from '../../types/contact.types'
 import { detailRoute, hrefToPath } from '../../navigation/listingRoutes'
 import { CardSystem } from '../../constants/cardSystem'
+import { Typography } from '../../constants/typography'
 
 export const CARD_QUICK_CHAT_LABEL = 'محادثة'
 
@@ -80,9 +81,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.cardMintSurface,
   },
   label: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 20,
+    ...Typography.label.heavy,
     color: Colors.primaryStrong,
     writingDirection: 'rtl',
   },

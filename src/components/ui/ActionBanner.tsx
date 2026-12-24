@@ -8,6 +8,7 @@ import { Gradients } from '../../constants/gradients';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { createShadow } from '../../constants/shadows';
+import { Typography } from '../../constants/typography';
 
 export interface ActionBannerProps {
   title: string;
@@ -137,9 +138,7 @@ const styles = StyleSheet.create({
     paddingEnd: 10,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13,
-    lineHeight: 18.5,
+    ...Typography.label.heavy,
     color: Colors.white,
     marginBottom: 4,
     textAlign: 'left',
@@ -148,9 +147,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.whiteAlpha88,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -168,9 +165,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
   },
   ctaTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16.5,
+    ...Typography.small.bold,
     color: Colors.primaryDark,
     textAlign: 'center',
     writingDirection: 'rtl',

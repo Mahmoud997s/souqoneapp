@@ -6,6 +6,7 @@ import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { HOME_CATEGORIES, type HomeCategory } from '../../../../constants/homeCategories'
 import { createShadow } from '../../../../constants/shadows'
+import { Typography } from '../../../../constants/typography'
 import { PressHaptics } from '../../../../utils/pressHaptics'
 import { HOME } from '../../homeTokens'
 
@@ -70,9 +71,7 @@ const s = StyleSheet.create({
   },
   item: { minWidth: 44, height: 52, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 15,
+    ...Typography.micro.bold,
     color: Colors.cardBody,
     writingDirection: 'rtl',
   },

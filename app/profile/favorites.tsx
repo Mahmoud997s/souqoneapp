@@ -12,6 +12,7 @@ import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { FilterGlassTokens } from '../../src/constants/filterGlassTokens'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../src/constants/listVirtualization'
+import { Typography } from '../../src/constants/typography'
 import { CardLink } from '../../src/components/cards/CardLink'
 import { CardSkeletonList } from '../../src/components/cards/CardSkeletonList'
 import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout'
@@ -222,15 +223,13 @@ const s = StyleSheet.create({
     ...(FilterGlassTokens.tab.activeShadow ?? {}),
   },
   segmentTabText: {
-    fontFamily: FilterGlassTokens.tab.inactiveFontFamily,
-    fontSize: FilterGlassTokens.tab.fontSize,
-    lineHeight: FilterGlassTokens.tab.lineHeight,
+    ...FilterGlassTokens.tab.inactiveText,
     color: FilterGlassTokens.tab.inactiveTextColor,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   segmentTabTextActive: {
-    fontFamily: FilterGlassTokens.tab.activeFontFamily,
+    ...FilterGlassTokens.tab.activeText,
     color: FilterGlassTokens.tab.activeTextColor,
   },
   list: { paddingHorizontal: Spacing.space4, gap: LARGE_CARD_GAP },
@@ -238,8 +237,8 @@ const s = StyleSheet.create({
   // Empty State
   emptyState: { alignItems: 'center', justifyContent: 'center', marginTop: 60, paddingHorizontal: 30 },
   emptyIconCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: Colors.skySoft10, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  emptyTitle: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 18, color: Colors.text, marginBottom: 8, textAlign: 'center' },
-  emptySub: { fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.text2, textAlign: 'center', marginBottom: 24, lineHeight: 22 },
+  emptyTitle: { ...Typography.heading.heavy,  color: Colors.text, marginBottom: 8, textAlign: 'center' },
+  emptySub: { ...Typography.label.regular,  color: Colors.text2, textAlign: 'center', marginBottom: 24 },
   emptyBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.pill, gap: 8 },
-  emptyBtnTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: Colors.white },
+  emptyBtnTxt: { ...Typography.body.bold,  color: Colors.white },
 })

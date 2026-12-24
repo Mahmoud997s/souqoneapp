@@ -18,7 +18,7 @@ import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '../../constants/legal'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { useAuthStore } from '../../store/authStore'
 import { useTermsGateStore } from '../../store/termsGateStore'
 import { toastService } from '../../store/toastStore'
@@ -291,9 +291,7 @@ const s = StyleSheet.create({
   },
   title: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 22,
-    lineHeight: lineHeightFor(22),
+    ...Typography.headline.heavy,
     color: Colors.text,
     textAlign: 'center',
   },
@@ -307,17 +305,13 @@ const s = StyleSheet.create({
   },
   versionText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.textMuted,
     textAlign: 'center',
   },
   description: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.text2,
     textAlign: 'center',
     paddingHorizontal: Spacing.space2,
@@ -341,9 +335,7 @@ const s = StyleSheet.create({
   linkRowText: {
     ...RTLText,
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.primaryStrong,
     textAlign: 'left',
   },
@@ -365,9 +357,7 @@ const s = StyleSheet.create({
   errorText: {
     ...RTLText,
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.dangerDarkText,
     textAlign: 'left',
   },
@@ -387,9 +377,7 @@ const s = StyleSheet.create({
   },
   acceptBtnText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.bold,
     color: Colors.white,
     textAlign: 'center',
   },
@@ -404,9 +392,7 @@ const s = StyleSheet.create({
   },
   browseBtnText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'center',
   },
@@ -417,9 +403,7 @@ const s = StyleSheet.create({
   },
   logoutBtnText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.error,
     textAlign: 'center',
   },

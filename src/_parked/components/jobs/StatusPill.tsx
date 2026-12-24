@@ -9,6 +9,7 @@ import {
   APPLICATION_STATUS_LABELS,
   APPLICATION_STATUS_COLORS
 } from '../../constants/jobs'
+import { Typography } from '../../../constants/typography'
 import { JobStatus, ApplicationStatus } from '../../types/jobs.types'
 
 interface StatusPillProps {
@@ -52,6 +53,6 @@ const s = StyleSheet.create({
   },
   text: {
     color: Colors.text, // #111827
-    fontSize: 11,
-    fontFamily: 'Almarai_700Bold',  },
+    ...Typography.tiny.bold,
+  },
 })

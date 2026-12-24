@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
+import { Fonts, Typography } from '../../constants/typography'
 import { ModalToastHost } from './ModalToastHost'
 
 interface YearSelectProps {
@@ -156,9 +157,7 @@ const s = StyleSheet.create({
     gap: 5,
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -183,9 +182,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.dangerBg,
   },
   errorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -207,17 +204,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   inputText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 18,
+    ...Typography.body.regular,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   placeholder: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: 18,
+    ...Typography.body.regular,
     color: Colors.slateMuted,
   },
 
@@ -252,17 +245,13 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.slateSubtleBg,
   },
   modalTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: 21,
+    ...Typography.lead.heavy,
     color: Colors.slateHeading,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   modalSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateText,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -296,15 +285,13 @@ const s = StyleSheet.create({
     marginStart: 8,
   },
   listItemText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.regular,
     color: Colors.slateDark,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   listItemTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   radioCircle: {

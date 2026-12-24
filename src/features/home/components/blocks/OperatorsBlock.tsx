@@ -79,9 +79,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryStrong,
   },
   onlineText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: HOME.operators.online,
-    lineHeight: HOME.operators.onlineLine,
+    ...HOME.operators.online,
     color: Colors.primaryText,
     writingDirection: 'rtl',
   },

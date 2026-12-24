@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, Platform } from 'react-native';
 import { useCarrierWizardStore } from '../../../store/carrierWizardStore';
 import { Colors } from '../../../constants/colors';
 import { Radius } from '../../../constants/radius';
+import { InputTypography, Typography } from '../../../../constants/typography';
 import { InlineError } from '../../ui/InlineError';
 import { WhatsappToggle } from '../../ui/WhatsappToggle';
 
@@ -68,18 +69,15 @@ const s = StyleSheet.create({
     marginTop: 8,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 18,
+    ...Typography.heading.heavy,
     color: Colors.text,
     marginBottom: 4,
     textAlign: 'left',
     paddingVertical: 4,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.textMuted,
-    lineHeight: 22,
     textAlign: 'center',
     paddingVertical: 4,
   },
@@ -87,8 +85,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'left',
     paddingVertical: 4,
@@ -100,8 +97,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.md,
     height: 52,
     paddingHorizontal: 16,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 15,
+    ...InputTypography.lead.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',

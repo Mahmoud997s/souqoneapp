@@ -19,8 +19,8 @@ import type { ContactActionType } from '../../types/contact.types'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
-import { lineHeightFor } from '../../constants/typography'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
+import { Typography } from '../../constants/typography'
 import { GlassSurface } from '../navigation/GlassSurface'
 import type { GlassSupport } from '../navigation/glassCapability'
 
@@ -254,18 +254,14 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryStrong,
   },
   callButtonText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.white,
   },
   whatsappButton: {
     backgroundColor: BrandColors.whatsapp,
   },
   whatsappButtonText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.white,
   },
   chatButton: {
@@ -274,9 +270,7 @@ const s = StyleSheet.create({
     borderColor: Colors.scrimDark08,
   },
   chatButtonText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
   },
 })

@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { CardAvatar } from '../../ui/CardAvatar'
 import { VerifiedBadge } from '../../ui/VerifiedBadge'
 import type { OperatorCardModel } from '../model/operatorCardModel'
@@ -78,9 +79,7 @@ const s = StyleSheet.create({
   },
   name: {
     flexShrink: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14.5,
-    lineHeight: 20,
+    ...Typography.lead.heavy,
     color: Colors.cardTitle,
   },
   under: {
@@ -89,9 +88,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   small: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 18,
+    ...Typography.tiny.regular,
     color: Colors.cardSecondary,
   },
   dot: {

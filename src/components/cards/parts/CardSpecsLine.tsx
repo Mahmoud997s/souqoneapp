@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
+import { Fonts, Typography } from '../../../constants/typography'
 import type { CardSpec } from '../model/cardModel'
 import { CardText } from './CardText'
 
@@ -35,13 +36,11 @@ const s = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 20,
+    ...Typography.label.regular,
     color: Colors.cardBody,
   },
   warning: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.cardNoteText,
   },
 })

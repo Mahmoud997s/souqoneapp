@@ -14,6 +14,7 @@ import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
 import { getListErrorProps } from '../../../utils/getListErrorProps'
 import { createShadow } from '../../../constants/shadows'
+import { Typography } from '../../../constants/typography'
 
 export const AUTOCOMPLETE_LOADING_LABEL = 'جاري البحث عن اقتراحات...'
 /** Minimum height of a suggestion row and of the loading row (D-451 §3). */
@@ -154,9 +155,7 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space4,
   },
   loadingText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.slateSecondary,
     flex: 1,
     ...RTLText,
@@ -171,9 +170,7 @@ const s = StyleSheet.create({
     marginRight: 4,
   },
   text: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.text,
     ...RTLText,
     flex: 1,
@@ -190,17 +187,13 @@ const s = StyleSheet.create({
     gap: 2,
   },
   errorTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   errorSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -216,9 +209,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   retryBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.bold,
     color: Colors.white,
   },
 })

@@ -43,9 +43,7 @@ const s = StyleSheet.create({
   },
   text: {
     flexShrink: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: HOME.offline.text,
-    lineHeight: HOME.offline.textLine,
+    ...HOME.offline.text,
     color: Colors.homeOfflineText,
     textAlign: 'left',
     writingDirection: 'rtl',

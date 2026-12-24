@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
+import { Typography } from '../../constants/typography'
 import { cardImageUrl } from '../../utils/cardImageUrl'
 
 /** The first letter of a name, kept whole when it is a surrogate pair. */
@@ -67,15 +68,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   initialSm: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.primary,
   },
   initialLg: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.heavy,
     color: Colors.primary,
   },
 })

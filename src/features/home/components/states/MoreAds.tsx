@@ -2,6 +2,7 @@ import React from 'react'
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
+import { Typography } from '../../../../constants/typography'
 import { HOME } from '../../homeTokens'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
 import { NoticeWords } from './NoticeWords'
@@ -44,9 +45,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   loadingText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.bold,
     color: Colors.cardSecondary,
     writingDirection: 'rtl',
   },

@@ -15,6 +15,7 @@ import * as SecureStore from 'expo-secure-store'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { Spacing } from '../../src/constants/spacing'
+import { Typography } from '../../src/constants/typography'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { AppInput } from '../../src/components/ui/AppInput'
 import { GoogleIcon } from '../../src/components/ui/GoogleIcon'
@@ -720,18 +721,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   errorTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
     marginBottom: Spacing.space1,
   },
   errorSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 19,
+    ...Typography.small.regular,
     color: Colors.slateSecondary,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -764,41 +761,31 @@ const s = StyleSheet.create({
     gap: 2,
   },
   warningTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.bold,
     color: Colors.dangerDeep,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   warningSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 19,
+    ...Typography.small.regular,
     color: Colors.slateSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   scheduledTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.bold,
     color: Colors.orangeDarkText,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   scheduledDate: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 19,
+    ...Typography.label.bold,
     color: Colors.orangeDarkText,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   scheduledSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 19,
+    ...Typography.small.regular,
     color: Colors.orangeDeep,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -806,9 +793,7 @@ const s = StyleSheet.create({
 
   /* Sections & Flat Hairline List */
   sectionHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.bold,
     color: Colors.text,
     marginTop: 26,
     marginBottom: Spacing.space1,
@@ -831,9 +816,7 @@ const s = StyleSheet.create({
   },
   rowText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 19,
+    ...Typography.label.regular,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -854,17 +837,13 @@ const s = StyleSheet.create({
     borderColor: Colors.error,
   },
   helpText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.slateSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   errorText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -875,9 +854,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   reauthLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 19,
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -897,9 +874,7 @@ const s = StyleSheet.create({
     opacity: 0.5,
   },
   googleBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -913,9 +888,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   confirmedText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.bold,
     color: Colors.greenDarkText,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -930,9 +903,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   appleConfirmBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },
@@ -947,9 +918,7 @@ const s = StyleSheet.create({
   },
   unsupportedText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 19,
+    ...Typography.label.regular,
     color: Colors.warningText,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -975,9 +944,7 @@ const s = StyleSheet.create({
     opacity: 0.45,
   },
   deleteBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14.5,
-    lineHeight: 20,
+    ...Typography.lead.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },

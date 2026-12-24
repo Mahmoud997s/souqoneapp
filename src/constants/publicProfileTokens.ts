@@ -23,8 +23,6 @@ export const PublicProfileTokens = {
   statsDividerHeight: 24,
   avatarSize: 56,
   avatarRingWidth: 2,
-  avatarFallbackFontSize: 22,
-  avatarFallbackLineHeight: 30,
   actionHeight: 44,
   actionRadius: 22,
   tabsMinHeight: 34,

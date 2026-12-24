@@ -15,6 +15,7 @@ import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { matchesArabicQuery } from '../../utils/arabicNormalize';
 import { createShadow } from '../../constants/shadows';
+import { Fonts, InputTypography, Typography } from '../../constants/typography';
 
 export interface SelectOption {
   id: string;
@@ -135,9 +136,7 @@ const s = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...InputTypography.body.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -171,16 +170,14 @@ const s = StyleSheet.create({
     marginLeft: Spacing.space3,
   },
   itemText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 15,
-    lineHeight: 24,
+    ...Typography.lead.regular,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
     includeFontPadding: false,
   },
   itemTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   emptyContainer: {
@@ -190,9 +187,7 @@ const s = StyleSheet.create({
     gap: Spacing.space3,
   },
   emptyText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },

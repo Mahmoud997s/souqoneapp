@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
+import { Fonts, Typography } from '../../constants/typography'
 
 interface PasswordRequirementsProps {
   newPassword: string
@@ -54,9 +55,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   header: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateText,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -72,15 +71,13 @@ const s = StyleSheet.create({
     marginEnd: 8,
   },
   label: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.slateText,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   labelMet: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.emeraldBright,
   },
 })

@@ -10,7 +10,6 @@ import {
   computeFocusedInputScrollDelta,
   useWizardKeyboardScroll,
 } from '../components/wizard/WizardKeyboardScrollView'
-import { NOTCHED_INPUT_LINE_HEIGHT, getNotchedInputLineHeight } from '../constants/notchedField'
 
 jest.mock('@expo/vector-icons', () => {
   const ReactMock = require('react')
@@ -35,20 +34,12 @@ const IPHONE_SIZES = [
   { name: '16 Pro Max (440x956)', h: 956, top: 59, bottom: 34, kb: 346 },
 ]
 
-describe('D-440: notched input text centering on iOS', () => {
+describe('D-440: input text centering on iOS', () => {
   afterEach(async () => {
     await cleanup()
   })
 
-  it('getNotchedInputLineHeight omits lineHeight only for single-line iOS and keeps 32 elsewhere', () => {
-    expect(getNotchedInputLineHeight(false, 'ios')).toBeUndefined()
-    expect(getNotchedInputLineHeight(false, 'android')).toBe(NOTCHED_INPUT_LINE_HEIGHT)
-    expect(getNotchedInputLineHeight(true, 'ios')).toBe(NOTCHED_INPUT_LINE_HEIGHT)
-    expect(getNotchedInputLineHeight(true, 'android')).toBe(NOTCHED_INPUT_LINE_HEIGHT)
-    expect(NOTCHED_INPUT_LINE_HEIGHT).toBe(32)
-  })
-
-  it('AppInput notched single-line has no lineHeight on iOS while multiline keeps 32 and default mode keeps 19', async () => {
+  it('AppInput sets no line height in any mode, so the phone keeps what is typed in the middle', async () => {
     const screen = await render(
       <>
         <AppInput testID="single" labelStyle="notched" label="البريد" value="" onChangeText={jest.fn()} />
@@ -57,11 +48,11 @@ describe('D-440: notched input text centering on iOS', () => {
       </>
     )
     const single = StyleSheet.flatten(screen.getByTestId('single').props.style)
-    expect(single.lineHeight).toBeUndefined()
     expect(single.fontSize).toBe(14)
     expect(single.minHeight).toBe(46)
-    expect(StyleSheet.flatten(screen.getByTestId('multi').props.style).lineHeight).toBe(32)
-    expect(StyleSheet.flatten(screen.getByTestId('classic').props.style).lineHeight).toBe(19)
+    for (const id of ['single', 'multi', 'classic']) {
+      expect(StyleSheet.flatten(screen.getByTestId(id).props.style).lineHeight).toBeUndefined()
+    }
   })
 })
 

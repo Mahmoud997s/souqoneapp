@@ -7,6 +7,7 @@ import { transportApi } from '../../../../src/api/transport';
 import { AppHeader } from '../../../../src/components/ui/AppHeader';
 import { Colors } from '../../../../src/constants/colors';
 import { Radius } from '../../../../src/constants/radius';
+import { InputTypography, Typography } from '../../../../constants/typography';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../../../src/store/authStore';
 import { dialogService } from '../../../../src/store/dialogStore'
@@ -205,22 +206,22 @@ export default function EditTransportRequestScreen() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#f8fafc' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  loadingTxt: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: '#64748b' },
-  errorTxt: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: '#0f172a', textAlign: 'center' },
+  loadingTxt: { ...Typography.title.bold, color: '#64748b' },
+  errorTxt: { ...Typography.title.bold, color: '#0f172a', textAlign: 'center' },
   backBtn: { backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.md, marginTop: 12 },
-  backBtnTxt: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: '#fff' },
+  backBtnTxt: { ...Typography.title.bold, color: '#fff' },
 
   content: { padding: 16 },
   field: { marginBottom: 16 },
   row: { flexDirection: 'row', gap: 12 },
-  label: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: '#475569', marginBottom: 8, textAlign: 'right' },
+  label: { ...Typography.body.bold, color: '#475569', marginBottom: 8, textAlign: 'right' },
   input: {
     backgroundColor: '#fff',
     borderWidth: 1, borderColor: '#e2e8f0',
     borderRadius: Radius.md,
     minHeight: 48,
     paddingHorizontal: 12,
-    fontFamily: 'Almarai_400Regular', fontSize: 15, color: '#0f172a',
+    ...InputTypography.lead.regular, color: '#0f172a',
   },
   textArea: {
     minHeight: 100,
@@ -240,5 +241,5 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   disabledBtn: { opacity: 0.7 },
-  saveTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: '#fff' },
+  saveTxt: { ...Typography.title.heavy, color: '#fff' },
 });

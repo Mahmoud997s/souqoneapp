@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
+import { Typography } from '../../constants/typography'
 import { useSocketStore } from '../../store/socketStore'
 
 export interface ChatConnectionBannerProps {
@@ -64,9 +65,7 @@ const s = StyleSheet.create({
   },
   messageText: {
     flexShrink: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.warningText,
     textAlign: 'center',
     writingDirection: 'rtl',

@@ -41,6 +41,7 @@ import type {
   UserWithContactVisibility,
 } from '../../src/types/profile.types'
 import { Shadows } from '../../src/constants/shadows'
+import { Typography } from '../../src/constants/typography'
 
 export function resolveHasPassword(user: User | null | undefined): boolean {
   if (!user) return false
@@ -646,9 +647,7 @@ const s = StyleSheet.create({
     marginBottom: 14,
   },
   sectionHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateText,
     marginBottom: 7,
     paddingHorizontal: 4,
@@ -678,9 +677,7 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   optionSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     marginTop: 2,
     textAlign: 'left',
@@ -695,9 +692,7 @@ const s = StyleSheet.create({
   },
   noPhoneHintText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -723,9 +718,7 @@ const s = StyleSheet.create({
     borderColor: Colors.dangerBorder,
   },
   optionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.slateDark,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -755,9 +748,7 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   badgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.slateBody,
     writingDirection: 'rtl',
   },
@@ -766,9 +757,7 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   oauthSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     marginTop: 2,
     textAlign: 'left',
@@ -783,9 +772,7 @@ const s = StyleSheet.create({
     paddingVertical: 2,
   },
   oauthBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.primary,
     writingDirection: 'rtl',
   },
@@ -809,9 +796,7 @@ const s = StyleSheet.create({
   },
   osBannerText: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -825,9 +810,7 @@ const s = StyleSheet.create({
     paddingVertical: 5,
   },
   osBannerBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primary,
     writingDirection: 'rtl',
   },
@@ -849,9 +832,7 @@ const s = StyleSheet.create({
     ...Shadows.danger,
   },
   logoutTxt: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.heavy,
     color: Colors.error,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -859,9 +840,7 @@ const s = StyleSheet.create({
 
   /* Version */
   version: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateMuted,
     textAlign: 'center',
     marginBottom: 4,

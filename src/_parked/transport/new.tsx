@@ -18,6 +18,7 @@ import { TransportStep4Budget } from '../../src/components/transport/wizard/Tran
 import { TransportStep5Review } from '../../src/components/transport/wizard/TransportStep5Review';
 import { Ionicons } from '@expo/vector-icons';
 import { Radius } from '../../src/constants/radius';
+import { Typography } from '../../constants/typography';
 import { dialogService } from '../../src/store/dialogStore'
 import { logError } from '../../src/utils/safeLog';
 
@@ -33,9 +34,9 @@ export default function NewTransportRequest() {
     return (
       <View style={[styles.root, { paddingTop: insets.top, alignItems: 'center', justifyContent: 'center' }]}>
         <Ionicons name="lock-closed-outline" size={48} color={Colors.textMuted} />
-        <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 16, color: Colors.text, marginTop: 12 }}>يجب تسجيل الدخول</Text>
+        <Text style={{ ...Typography.title.bold, color: Colors.text, marginTop: 12 }}>يجب تسجيل الدخول</Text>
         <TouchableOpacity style={{ backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.md, marginTop: 16 }} onPress={() => router.push('/(auth)/login')}>
-          <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 14, color: '#fff' }}>تسجيل الدخول</Text>
+          <Text style={{ ...Typography.body.bold, color: '#fff' }}>تسجيل الدخول</Text>
         </TouchableOpacity>
       </View>
     );

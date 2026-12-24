@@ -30,7 +30,7 @@ import { BrandColors, Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
 import { Spacing } from '../../src/constants/spacing'
-import { Typography, lineHeightFor } from '../../src/constants/typography'
+import { Fonts, Typography } from '../../src/constants/typography'
 import {
   AppleAuthenticationButton,
   AppleAuthenticationButtonStyle,
@@ -632,25 +632,19 @@ const s = StyleSheet.create({
   },
   title: {
     ...RTLText,
-    fontFamily: Typography.headlineMd.fontFamily,
-    fontSize: Typography.headlineMd.fontSize,
-    lineHeight: lineHeightFor(Typography.headlineMd.fontSize),
+    ...Typography.headline.bold,
     color: Colors.text,
     textAlign: 'center',
   },
   subtitle: {
     ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
   generalError: {
     ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'center',
   },
@@ -662,9 +656,7 @@ const s = StyleSheet.create({
   },
   forgotTxt: {
     ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.bold,
     color: Colors.orangeDeep,
     textAlign: 'left',
   },
@@ -684,9 +676,7 @@ const s = StyleSheet.create({
   },
   dividerTxt: {
     ...RTLText,
-    fontFamily: Typography.caption.fontFamily,
-    fontSize: Typography.caption.fontSize,
-    lineHeight: lineHeightFor(Typography.caption.fontSize),
+    ...Typography.small.regular,
     color: Colors.textMuted,
   },
   appleBtn: {
@@ -715,9 +705,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   googleBtnTxt: {
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.bold,
     color: BrandColors.googleText,
     writingDirection: 'ltr',
     textAlign: 'center',
@@ -729,11 +717,9 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space3,
   },
   guestBtnTxt: {
-    fontFamily: Typography.labelMd.fontFamily,
+    ...Typography.body.bold,
     color: Colors.primaryStrong,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
-  },
+    },
   footerBtn: {
     minHeight: Spacing.touch,
     alignItems: 'center',
@@ -741,14 +727,12 @@ const s = StyleSheet.create({
   },
   footerTxt: {
     ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
   footerLink: {
-    fontFamily: Typography.labelMd.fontFamily,
+    fontFamily: Fonts.bold,
     color: Colors.orangeDeep,
   },
 })

@@ -21,7 +21,7 @@ import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
 import { Shadows } from '../../src/constants/shadows'
 import { Spacing } from '../../src/constants/spacing'
-import { lineHeightFor } from '../../src/constants/typography'
+import { Typography } from '../../src/constants/typography'
 import { useBlockedUsersInfinite, useUnblockUserMutation } from '../../src/hooks/useModeration'
 import { toastService } from '../../src/store/toastStore'
 import type { BlockedUserItem } from '../../src/types/moderation.types'
@@ -272,18 +272,14 @@ const s = StyleSheet.create({
   },
   avatarInitial: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.heavy,
     color: Colors.primaryStrong,
     textAlign: 'center',
   },
   displayName: {
     ...RTLText,
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'left',
   },
@@ -303,9 +299,7 @@ const s = StyleSheet.create({
   },
   unblockBtnText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
     textAlign: 'center',
   },

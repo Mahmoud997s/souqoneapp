@@ -25,6 +25,7 @@ import {
 } from '../../src/utils/changePasswordErrors'
 import { Colors } from '../../src/constants/colors'
 import { Shadows, createShadow } from '../../src/constants/shadows'
+import { Typography } from '../../src/constants/typography'
 
 export default function ChangePasswordScreen() {
   const insets = useSafeAreaInsets()
@@ -207,9 +208,7 @@ const s = StyleSheet.create({
     marginBottom: 14,
   },
   sectionHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateText,
     marginBottom: 7,
     paddingHorizontal: 4,

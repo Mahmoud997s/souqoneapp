@@ -4,6 +4,7 @@ import { GlassSurface, type GlassSupport } from '../navigation/glassSupport'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { PublicProfileTokens } from '../../constants/publicProfileTokens'
+import { Typography, type TextTypography } from '../../constants/typography'
 
 export interface SegmentedTabItem {
   key: string
@@ -21,8 +22,8 @@ export interface GlassSegmentedTabsProps {
   testID?: string
   surfaceTestID?: string
   rowTestID?: string
-  labelFontSize?: number
-  countFontSize?: number
+  labelText?: TextTypography
+  countText?: TextTypography
   minimumFontScale?: number
   style?: StyleProp<ViewStyle>
 }
@@ -35,8 +36,8 @@ export function GlassSegmentedTabs({
   testID = 'glass-segmented-tabs',
   surfaceTestID = 'glass-segmented-tabs-surface',
   rowTestID = 'glass-segmented-tabs-row',
-  labelFontSize = 11,
-  countFontSize = 11,
+  labelText = Typography.tiny.bold,
+  countText = Typography.tiny.bold,
   minimumFontScale = 0.72,
   style,
 }: GlassSegmentedTabsProps) {
@@ -67,11 +68,7 @@ export function GlassSegmentedTabs({
               <Text
                 style={[
                   s.label,
-                  {
-                    fontFamily: 'Almarai_700Bold',
-                    fontSize: labelFontSize,
-                    lineHeight: Math.round(labelFontSize * 1.35),
-                  },
+                  labelText,
                   isSelected && s.labelSelected,
                 ]}
                 numberOfLines={1}
@@ -83,11 +80,7 @@ export function GlassSegmentedTabs({
               <Text
                 style={[
                   s.count,
-                  {
-                    fontFamily: 'Almarai_700Bold',
-                    fontSize: countFontSize,
-                    lineHeight: Math.round(countFontSize * 1.3),
-                  },
+                  countText,
                   isSelected && s.countSelected,
                 ]}
                 numberOfLines={1}
@@ -124,7 +117,6 @@ const s = StyleSheet.create({
   },
   tabSelected: { backgroundColor: Colors.primary },
   label: {
-    fontFamily: 'Almarai_700Bold',
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -132,7 +124,6 @@ const s = StyleSheet.create({
   },
   labelSelected: { color: Colors.white },
   count: {
-    fontFamily: 'Almarai_700Bold',
     textAlign: 'center',
     color: Colors.textMuted,
     includeFontPadding: false,

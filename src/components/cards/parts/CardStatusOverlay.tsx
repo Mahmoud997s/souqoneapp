@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { CardText } from './CardText'
 
 /** Fades the photo of a listing that is over, and says why. */
@@ -27,9 +28,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   label: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 22,
+    ...Typography.body.heavy,
     color: Colors.cardBody,
   },
 })

@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { EquipmentHeaderBlock } from './EquipmentHeaderBlock'
 import type { PriceView } from '../../../types/listingDetail.types'
+import { Typography } from '../../../constants/typography'
 
 describe('EquipmentHeaderBlock', () => {
   const defaultPrice: PriceView = {
@@ -194,7 +195,6 @@ describe('EquipmentHeaderBlock', () => {
     expect(flatPriceSectionStyle.borderRadius).toBe(Radius.lg)
 
     const flatDailyStyle = StyleSheet.flatten(dailyText.props.style)
-    expect(flatDailyStyle.fontSize).toBe(15)
-    expect(flatDailyStyle.fontFamily).toBe('Almarai_800ExtraBold')
+    expect(flatDailyStyle).toMatchObject(Typography.lead.heavy)
   })
 })

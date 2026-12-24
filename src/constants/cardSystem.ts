@@ -52,29 +52,4 @@ export const CardSystem = {
     /** Pale mint with a soft teal edge, for teal text. */
     pillMint:    { backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.primarySoft32 },
   },
-
-  // Common Typography configurations
-  typography: {
-    title: {
-      fontFamily: 'Almarai_800ExtraBold',
-      fontSize: 14,
-      lineHeight: 20,
-    },
-    subtitle: {
-      fontFamily: 'Almarai_400Regular',
-      fontSize: 11,
-      lineHeight: 15,
-    },
-    pillText: {
-      fontFamily: 'Almarai_700Bold',
-      fontSize: 11,
-      lineHeight: 16,
-    },
-    badgeText: {
-      fontFamily: 'Almarai_800ExtraBold',
-      fontSize: 11,
-      lineHeight: 16,
-      letterSpacing: 0.2,
-    }
-  }
 }

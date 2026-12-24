@@ -8,6 +8,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { AppInput } from '../../ui/AppInput'
 import { SERVICE_TYPE_GROUPS, PROVIDER_TYPES } from '../../../constants/services'
+import { Typography } from '../../../constants/typography'
 import { ServiceFormData } from '../../../store/serviceWizardStore'
 
 export interface ServiceStep1Props {
@@ -120,17 +121,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   introTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   introSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

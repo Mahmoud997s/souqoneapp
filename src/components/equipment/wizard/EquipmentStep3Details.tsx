@@ -15,6 +15,7 @@ import {
   EQUIPMENT_MAKE_SELECT_OPTIONS,
   KNOWN_EQUIPMENT_MAKE_KEYS,
 } from '../../../constants/equipmentMakes'
+import { Typography } from '../../../constants/typography'
 import { EquipmentStep3Props } from '../../../types/equipmentForm.types'
 import { formatRtlPlaceholder } from '../../../utils/wizardHelpers'
 
@@ -280,9 +281,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   tagsHeading: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.slateSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -304,9 +303,7 @@ const s = StyleSheet.create({
     borderRadius: CardSystem.radius.inner,
   },
   featureTagTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.infoText,
   },
 })

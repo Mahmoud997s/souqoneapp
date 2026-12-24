@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
 import { createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 /** Between two large cards in a list. */
 export const LARGE_CARD_GAP = 14
@@ -9,8 +10,8 @@ export const LARGE_CARD_GAP = 14
 export const SELLER_PHOTO_SIZE = 30
 
 /** A name over a place. A card without the name, or with its owner's buttons, keeps the height. */
-export const LAST_ROW_HEIGHT = 39
-const LAST_ROW_TOP = { line: 1, space: 12 }
+export const LAST_ROW_HEIGHT = Typography.label.bold.lineHeight + Typography.small.regular.lineHeight
+const LAST_ROW_TOP = { line: 1, space: 9 }
 
 /**
  * The large card's box and rows, drawn on a screen 430 wide. The card and its loading shape are both
@@ -30,19 +31,16 @@ export const largeCardLayout = StyleSheet.create({
     backgroundColor: Colors.gray100Surface,
   },
   body: {
-    paddingTop: 14,
+    paddingTop: 11,
     paddingHorizontal: 16,
-    paddingBottom: 12,
-  },
-  title: {
-    marginTop: 2,
+    paddingBottom: 9,
   },
   specs: {
-    marginTop: 8,
+    marginTop: 4,
   },
   lastRow: {
     minHeight: LAST_ROW_TOP.line + LAST_ROW_TOP.space + LAST_ROW_HEIGHT,
-    marginTop: 12,
+    marginTop: 9,
     paddingTop: LAST_ROW_TOP.space,
     borderTopWidth: LAST_ROW_TOP.line,
     borderTopColor: Colors.cardDivider,

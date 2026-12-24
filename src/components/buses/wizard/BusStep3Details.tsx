@@ -28,6 +28,7 @@ import {
   BUS_TRANSMISSIONS,
   BUS_FUEL_TYPES,
 } from '../../../constants/buses'
+import { Fonts, InputTypography, Typography } from '../../../constants/typography'
 
 export interface BusStep3Props {
   data: BusWizardData
@@ -536,18 +537,14 @@ const s = StyleSheet.create({
     gap: Spacing.space3,
   },
   fieldLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginBottom: 6,
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -559,14 +556,13 @@ const s = StyleSheet.create({
     marginEnd: 8,
   },
   selectorText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   placeholder: {
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
     color: Colors.textMuted,
   },
   manualBrandBtn: {
@@ -576,9 +572,7 @@ const s = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   manualBrandBtnTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.regular,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
@@ -594,8 +588,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.transparent,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
+    ...InputTypography.label.bold,
     color: Colors.slateHeading,
     minHeight: 48,
   },
@@ -606,8 +599,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   switchModeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.primary,
     textAlign: 'center',
   },
@@ -619,13 +611,11 @@ const s = StyleSheet.create({
     paddingHorizontal: 4,
   },
   apiErrorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
+    ...Typography.tiny.regular,
     color: Colors.error,
   },
   retryTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10.5,
+    ...Typography.tiny.bold,
     color: Colors.primary,
     textDecorationLine: 'underline',
   },

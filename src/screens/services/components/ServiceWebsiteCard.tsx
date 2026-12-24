@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
+import { Typography } from '../../../constants/typography'
 import type { ServiceWebsiteViewModel } from '../../../types/serviceDetailViewModel.types'
 import { toastService } from '../../../store/toastStore'
 
@@ -86,9 +87,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -106,9 +105,7 @@ const s = StyleSheet.create({
   },
   linkText: {
     flex: 1,
-    fontSize: 14,
-    lineHeight: 20,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.body.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'ltr', // URLs read LTR

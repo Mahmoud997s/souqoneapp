@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { Typography, lineHeightFor } from '../../constants/typography'
+import { InputTypography, Typography } from '../../constants/typography'
 import { AUTH_FIELD_LIMITS } from '../../utils/authValidation'
 import { normalizeDigits } from '../../utils/digits'
 import { AUTH_LAYOUT_THRESHOLDS } from './authLayoutMetrics'
@@ -11,7 +11,6 @@ import { AUTH_LAYOUT_THRESHOLDS } from './authLayoutMetrics'
 export const OTP_BOX_WIDTH = 46
 export const OTP_BOX_HEIGHT = 56
 export const OTP_BOX_RADIUS = 10
-export const OTP_DIGIT_FONT_SIZE = 22
 export const OTP_ROW_EXTRA_BOTTOM_GAP = 6
 
 export interface OtpCodeInputProps {
@@ -142,8 +141,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 0,
     includeFontPadding: false,
     writingDirection: 'ltr',
-    fontFamily: Typography.headlineSm.fontFamily,
-    fontSize: OTP_DIGIT_FONT_SIZE,
+    ...InputTypography.headline.bold,
     color: Colors.text,
   },
   otpFilled: {
@@ -156,9 +154,7 @@ const s = StyleSheet.create({
   },
   errorTxt: {
     ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'center',
   },

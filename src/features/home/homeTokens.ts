@@ -1,3 +1,5 @@
+import { Typography } from '../../constants/typography'
+
 /** The home's sizes, in points, drawn on a screen 430 wide. */
 export const HOME = {
   /** From the screen's edge to everything on the page. */
@@ -5,12 +7,11 @@ export const HOME = {
 
   header: {
     top: 6,
-    bottom: 10,
+    bottom: 7,
     gap: 12,
     nameWidth: 103,
     nameHeight: 29,
-    placeText: 12.5,
-    placeLine: 20,
+    placeText: Typography.label.bold,
     placeGap: 4,
     pin: 14,
     chevron: 12,
@@ -21,16 +22,15 @@ export const HOME = {
 
   rings: {
     top: 6,
-    bottom: 14,
+    bottom: 12,
     after: 16,
     gap: 10,
     size: 66,
     edge: 3,
     white: 2.5,
     icon: 27,
-    labelGap: 8,
-    label: 12,
-    labelLine: 18,
+    labelGap: 7,
+    label: Typography.small.bold,
   },
 
   banner: {
@@ -40,14 +40,11 @@ export const HOME = {
     radius: 20,
     gap: 10,
     side: 18,
-    title: 19,
-    titleLine: 28,
-    text: 12,
-    textLine: 18,
-    textTop: 2,
+    title: Typography.heading.heavy,
+    text: Typography.small.regular,
     action: 32,
-    actionTop: 8,
-    actionText: 13,
+    actionTop: 4,
+    actionText: Typography.label.heavy,
     actionIcon: 16,
     /** The picture behind the words, as it is drawn. */
     scene: { width: 384, height: 116 },
@@ -65,68 +62,61 @@ export const HOME = {
   },
 
   grid: {
-    after: 24,
-    large: { height: 90, radius: 20, gap: 10, label: 15, labelLine: 22 },
-    small: { height: 70, radius: 16, gap: 8, label: 12.5, labelLine: 19 },
-    rowGap: 14,
-    labelTop: 7,
+    after: 22,
+    large: { height: 90, radius: 20, gap: 10, label: Typography.lead.heavy },
+    small: { height: 70, radius: 16, gap: 8, label: Typography.label.bold },
+    rowGap: 12,
+    labelTop: 5,
   },
 
   /** A titled part of the page. */
   block: {
-    title: 18,
-    titleLine: 28,
+    title: Typography.heading.heavy,
     titleIcon: 20,
-    titleAfter: 10,
-    seeAll: 12.5,
-    seeAllLine: 20,
+    titleAfter: 7,
+    seeAll: Typography.label.bold,
     seeAllIcon: 14,
   },
 
   quickPicks: { gap: 14, after: 26, glow: { top: 16, bottom: 26 } },
   nearby: { gap: 14, after: 22 },
-  operators: { gap: 10, after: 22, shadow: { top: 10, bottom: 20 }, online: 10.5, onlineLine: 16, onlineDot: 6 },
+  operators: { gap: 10, after: 22, shadow: { top: 10, bottom: 20 }, online: Typography.tiny.bold, onlineDot: 6 },
 
   brands: {
     box: 62,
     radius: 18,
     gap: 20,
-    labelGap: 8,
-    label: 12,
-    labelLine: 18,
-    titleAfter: 12,
-    after: 26,
+    labelGap: 7,
+    label: Typography.small.bold,
+    titleAfter: 9,
+    after: 24,
   },
 
   ownListing: {
     radius: 14,
     padding: 12,
     icon: 36,
-    title: 12.5,
-    titleLine: 19,
-    text: 11,
-    textLine: 17,
+    title: Typography.label.heavy,
+    text: Typography.tiny.regular,
     after: 20,
   },
 
   feed: {
     /** From the title to the filters. Their own row adds the rest. */
-    titleAfter: 8,
+    titleAfter: 5,
     rowGap: 14,
   },
 
   /** The offline bar over the page. */
-  offline: { height: 44, radius: 14, icon: 28, text: 12.5, textLine: 19, after: 10 },
+  offline: { height: 44, radius: 14, icon: 28, text: Typography.label.bold, after: 10 },
 
   /** Loading, an error, nothing to show and the end of the feed. */
   state: {
     width: 288,
     art: 208,
     smallArt: 88,
-    title: 18,
-    titleLine: 28,
-    text: 13,
-    textLine: 22,
+    title: Typography.heading.heavy,
+    text: Typography.label.regular,
     button: 48,
     panelRadius: 20,
     panelPadding: 32,
@@ -140,10 +130,9 @@ export const HOME = {
 
   filters: {
     paddingX: 16,
-    paddingY: 6,
+    paddingY: 4,
     gap: 8,
-    text: 12.5,
-    textLine: 19,
+    text: Typography.label.bold,
     after: 7,
   },
 
@@ -158,8 +147,7 @@ export const HOME = {
   },
 
   newAds: {
-    text: 12,
-    textLine: 18,
+    text: Typography.small.heavy,
     /** Under the sticky bar. */
     top: 14,
     /** The room it takes under the header while the page is at its top. */
@@ -172,15 +160,14 @@ export const HOME = {
     padding: 20,
     bottom: 32,
     handle: { width: 40, height: 4, after: 16 },
-    title: 18,
-    titleLine: 28,
-    titleAfter: 16,
+    title: Typography.heading.heavy,
+    titleAfter: 13,
     close: 36,
     closeIcon: 16,
-    row: { height: 68, radius: 16, paddingX: 12, gap: 12, circle: 44, icon: 20, title: 14, text: 12, line: 20, end: 16 },
-    action: { height: 40, paddingX: 16, radius: 12, text: 12.5, textLine: 19 },
-    or: { around: 16, gap: 12, text: 12, textLine: 18 },
-    tile: { height: 48, paddingX: 14, radius: 12, gap: 8, text: 13, textLine: 20, check: 16 },
+    row: { height: 68, radius: 16, paddingX: 12, gap: 12, circle: 44, icon: 20, title: Typography.body.heavy, text: Typography.small.regular, end: 16 },
+    action: { height: 40, paddingX: 16, radius: 12, text: Typography.label.bold },
+    or: { around: 16, gap: 12, text: Typography.small.bold },
+    tile: { height: 48, paddingX: 14, radius: 12, gap: 8, text: Typography.label.bold, check: 16 },
     fadeMs: 200,
     slideMs: 250,
   },

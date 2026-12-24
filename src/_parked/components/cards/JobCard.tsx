@@ -8,6 +8,7 @@ import {
 } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
+import { Typography } from '../../../constants/typography'
 import { JobCardProps } from './job/jobCard.types'
 import { parseJobCardData } from './job/jobCardMapper'
 import { JobCardHeader } from './job/JobCardHeader'
@@ -92,19 +93,15 @@ const s = StyleSheet.create({
     gap: 8,
   },
   jobTitle: {
-    ...CardSystem.typography.title,
-    fontSize: 13.5,
+    ...Typography.body.heavy,
     color: '#0f172a',
-    lineHeight: 18,
     flex: 1,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   timeText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: '#94a3b8',
-    lineHeight: 16,
     writingDirection: 'rtl',
   },
   descBox: {
@@ -117,10 +114,8 @@ const s = StyleSheet.create({
     borderColor: '#f1f5f9',
   },
   descText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: '#475569',
-    lineHeight: 16.5,
     minHeight: 33,
     textAlign: 'left',
     writingDirection: 'rtl',

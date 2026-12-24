@@ -29,6 +29,7 @@ import {
   CAR_COLORS,
   CAR_FEATURE_KEYS,
 } from '../../../constants/cars'
+import { Fonts, InputTypography, Typography } from '../../../constants/typography'
 import { carsApi, CarBrand, CarModelItem, CarTrimItem } from '../../../api/cars'
 import { logError } from '../../../utils/safeLog'
 import { buildListingYears, MIN_LISTING_YEAR_BY_SECTION } from '../../../utils/listingYear'
@@ -572,18 +573,14 @@ const s = StyleSheet.create({
   stepWrap: { gap: Spacing.space3 },
   inputWrapper: { gap: 6 },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginBottom: 1,
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -608,30 +605,26 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   chipTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateSecondary,
   },
   chipTxtActive: {
     color: Colors.primary,
-    fontFamily: 'Almarai_800ExtraBold',
+    fontFamily: Fonts.heavy,
   },
   selectorContent: {
     flex: 1,
     paddingEnd: 8,
   },
   selectorText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 21,
+    ...Typography.body.regular,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   placeholder: {
     color: Colors.textMuted,
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
   },
   selectorIconWrap: {
     width: 24,
@@ -646,9 +639,7 @@ const s = StyleSheet.create({
   },
   featureInput: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...InputTypography.label.regular,
     color: Colors.slateHeading,
     paddingHorizontal: 14,
     height: '100%',
@@ -676,9 +667,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   customFeaturePillTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.bold,
     color: Colors.dangerDarkText,
   },
 })

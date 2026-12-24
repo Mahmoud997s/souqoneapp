@@ -8,6 +8,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { PART_CATEGORY_GROUPS, PART_CONDITIONS, PART_ORIGINALITY_OPTIONS } from '../../../constants/parts'
 import { getDealTypeOptions } from '../../../constants/options/dealType'
+import { Typography } from '../../../constants/typography'
 import { PartStep1Props } from '../../../types/partForm.types'
 
 const PART_DEAL_TYPES = getDealTypeOptions('parts')
@@ -141,17 +142,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   introTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   introSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

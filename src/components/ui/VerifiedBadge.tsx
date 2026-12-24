@@ -5,6 +5,7 @@ import Svg, { Polygon, Path } from 'react-native-svg';
 import { Colors } from '../../constants/colors';
 import { CardSystem } from '../../constants/cardSystem';
 import { createShadow } from '../../constants/shadows';
+import { Typography } from '../../constants/typography';
 
 export const VERIFIED_BADGE_3D = require('../../../assets/images/verified-badge-3d.png');
 
@@ -136,9 +137,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   text: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 9.5,
-    lineHeight: 13.5,
+    ...Typography.micro.bold,
     writingDirection: 'rtl',
     includeFontPadding: false,
     letterSpacing: 0.2,

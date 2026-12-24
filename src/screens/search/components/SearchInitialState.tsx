@@ -15,6 +15,7 @@ import { SECTION_NAMES } from '../../../constants/sectionNames'
 import { whiteBarSpace } from '../../../constants/whiteBar'
 import { CategoryFilterType } from '../../../hooks/useSearchLogic'
 import { createShadow } from '../../../constants/shadows'
+import { Typography } from '../../../constants/typography'
 
 export const TRENDING_KEYWORDS = [
   'تويوتا لاندكروزر',
@@ -186,15 +187,11 @@ const s = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: 20,
+    ...Typography.lead.bold,
     color: Colors.text,
   },
   clearBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.textMuted,
   },
   chipsRow: {
@@ -215,9 +212,7 @@ const s = StyleSheet.create({
     maxWidth: 180,
   },
   historyChipText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.regular,
     color: Colors.text,
   },
   chipRemoveBtn: {
@@ -235,9 +230,7 @@ const s = StyleSheet.create({
     paddingVertical: 7,
   },
   trendingChipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.bold,
     color: Colors.primaryText,
   },
   categoriesGrid: {
@@ -266,9 +259,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   categoryLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'center',
   },

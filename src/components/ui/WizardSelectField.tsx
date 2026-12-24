@@ -20,6 +20,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { TopBarTokens } from '../../constants/topBarTokens'
+import { Fonts, Typography } from '../../constants/typography'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 
@@ -327,9 +328,7 @@ const s = StyleSheet.create({
     width: '100%',
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.bold,
     color: Colors.text,
     marginBottom: Spacing.space2,
     textAlign: 'left',
@@ -365,18 +364,16 @@ const s = StyleSheet.create({
   },
   headerText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   selectedHeaderText: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.text,
   },
   placeholderText: {
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
     color: Colors.placeholder,
   },
   groupHeader: {
@@ -388,9 +385,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   groupHeaderText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -415,21 +410,17 @@ const s = StyleSheet.create({
   },
   optionText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   optionTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   errorText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.error,
     marginTop: Spacing.space1 + 2,
     textAlign: 'left',

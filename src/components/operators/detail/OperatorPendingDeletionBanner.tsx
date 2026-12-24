@@ -5,7 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import type { OperatorPendingDeletionView } from '../../../types/operatorDetailViewModel.types'
 
 export type OperatorPendingDeletionBusyAction = 'cancelDeletion' | null
@@ -100,20 +100,16 @@ const s = StyleSheet.create({
     flex: 1,
   },
   headline: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.text,
     writingDirection: RTLText.writingDirection,
-    lineHeight: lineHeightFor(15),
-  },
+    },
   dateLabel: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     marginTop: 2,
     writingDirection: RTLText.writingDirection,
-    lineHeight: lineHeightFor(12),
-  },
+    },
   cancelBtn: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -130,9 +126,7 @@ const s = StyleSheet.create({
     opacity: 0.6,
   },
   cancelBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.primary,
-    lineHeight: lineHeightFor(13),
-  },
+    },
 })

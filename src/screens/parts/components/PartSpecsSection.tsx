@@ -6,7 +6,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import { normalizeArabic } from '../../../utils/arabicNormalize'
 import type { PartDetailViewModel } from '../../../types/partDetailViewModel.types'
 
@@ -15,14 +15,8 @@ export interface PartSpecsSectionProps {
   searchQuery?: string
 }
 
-/**
- * Minimum height for spec rows across technical and compatibility tables:
- * - Top padding: Spacing.space2 (8)
- * - Text line height: lineHeightFor(13) (21, Math.ceil(13 * 1.6))
- * - Bottom padding: Spacing.space2 (8)
- * Total minHeight = 8 + 21 + 8 = 37pt.
- */
-export const SPEC_ROW_MIN_HEIGHT = Spacing.space2 * 2 + lineHeightFor(13)
+/** One line of text and the space on both its sides, in both tables. */
+export const SPEC_ROW_MIN_HEIGHT = Spacing.space2 * 2 + Typography.label.regular.lineHeight
 
 export function hasMatchingPartSpecs(
   vm: PartDetailViewModel,
@@ -342,9 +336,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space3,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -366,17 +358,13 @@ const s = StyleSheet.create({
   },
   specLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
     flexShrink: 0,
   },
   specValue: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
     flexShrink: 1,
   },
@@ -393,9 +381,7 @@ const s = StyleSheet.create({
   },
   toggleBtnText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
 })

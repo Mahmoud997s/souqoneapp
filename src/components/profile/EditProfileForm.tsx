@@ -12,6 +12,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { ProfilePhoneInput } from './ProfilePhoneInput'
 import { Shadows } from '../../constants/shadows'
+import { Fonts, InputTypography, Typography } from '../../constants/typography'
 
 interface EditProfileFormProps {
   displayName: string
@@ -312,9 +313,7 @@ const s = StyleSheet.create({
     marginBottom: 14,
   },
   sectionHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateText,
     marginBottom: 7,
     paddingHorizontal: 4,
@@ -348,17 +347,13 @@ const s = StyleSheet.create({
     gap: 8,
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateDark,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   charCounter: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateMuted,
     writingDirection: 'ltr',
   },
@@ -371,9 +366,7 @@ const s = StyleSheet.create({
     borderColor: Colors.dangerBorder,
   },
   badgeRequiredText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 13,
+    ...Typography.micro.bold,
     color: Colors.error,
     writingDirection: 'rtl',
   },
@@ -384,9 +377,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   badgeOptionalText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10,
-    lineHeight: 13,
+    ...Typography.micro.regular,
     color: Colors.slateText,
     writingDirection: 'rtl',
   },
@@ -399,9 +390,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   badgeLockedText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 13,
+    ...Typography.micro.bold,
     color: Colors.slateText,
     writingDirection: 'rtl',
   },
@@ -478,9 +467,7 @@ const s = StyleSheet.create({
   textInputRtl: {
     flex: 1,
     height: '100%',
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...InputTypography.body.bold,
     color: Colors.slateHeading,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -494,9 +481,7 @@ const s = StyleSheet.create({
   textInputLtr: {
     flex: 1,
     height: '100%',
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...InputTypography.body.bold,
     color: Colors.slateText,
     textAlign: 'left',
     writingDirection: 'ltr',
@@ -510,9 +495,7 @@ const s = StyleSheet.create({
   textInputMultiline: {
     flex: 1,
     minHeight: 68,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 19,
+    ...InputTypography.label.regular,
     color: Colors.slateHeading,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -522,9 +505,7 @@ const s = StyleSheet.create({
   },
   inputTextDisplay: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -535,7 +516,7 @@ const s = StyleSheet.create({
     }),
   },
   placeholderText: {
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
     color: Colors.slateMuted,
   },
 
@@ -543,9 +524,7 @@ const s = StyleSheet.create({
   errorText: {
     width: '100%',
     alignSelf: 'stretch',
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.error,
     textAlign: 'right',
     writingDirection: 'rtl',

@@ -23,12 +23,12 @@ import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { NoShadow, Shadows, createShadow } from '../../src/constants/shadows'
-import { Typography } from '../../src/constants/typography'
 import { useNotifications, useMarkAllRead, useMarkNotificationRead, useDeleteNotification } from '../../src/hooks/useProfile'
 import { navigateFromNotification } from '../../src/utils/notificationRouter'
 import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner'
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import { FEATURES } from '../../src/constants/features'
+import { Typography } from '../../src/constants/typography'
 import { groupNotificationsByDate } from '../../src/utils/notificationDates'
 import { itemsOfPages } from '../../src/utils/pagedItems'
 
@@ -586,10 +586,8 @@ const s = StyleSheet.create({
     ...createShadow({ color: Colors.primary, offsetY: 2, opacity: 0.15, radius: 4, elevation: 2 }),
   },
   tabTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.text,
-    lineHeight: 16,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
@@ -613,9 +611,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   sectionHeader: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.bold,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -649,20 +645,16 @@ const s = StyleSheet.create({
     ...Shadows.card,
   },
   emptyTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: Typography.titleMd.fontSize,
-    lineHeight: 28,
+    ...Typography.heading.heavy,
     color: Colors.text,
     marginBottom: Spacing.space2,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   emptySub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2,
     textAlign: 'center',
-    lineHeight: 22,
     marginBottom: Spacing.space6,
     writingDirection: 'rtl',
   },
@@ -675,9 +667,7 @@ const s = StyleSheet.create({
     ...Shadows.card,
   },
   ctaText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },
@@ -737,29 +727,23 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   cardTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
+    ...Typography.body.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
-    lineHeight: 20,
     flexShrink: 1,
   },
   timeText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     alignSelf: 'center',
     includeFontPadding: false,
     writingDirection: 'rtl',
   },
   bodyText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'left',
-    lineHeight: 20,
     writingDirection: 'rtl',
   },
 })

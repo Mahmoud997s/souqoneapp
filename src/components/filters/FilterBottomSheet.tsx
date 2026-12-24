@@ -23,6 +23,7 @@ import { getMaxListingYear } from '../../utils/listingYear';
 import { getBrandLogo } from '../../constants/brandLogos';
 import { FilterState } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
+import { Typography } from '../../constants/typography';
 import { useFilterLocations } from '../../hooks/useFilterLocations';
 import { formatNumberWestern } from '../../utils/numberFormat';
 
@@ -483,8 +484,7 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   moreBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
   }
 });

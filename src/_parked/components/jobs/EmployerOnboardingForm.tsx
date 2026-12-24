@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
+import { InputTypography, Typography } from '../../../constants/typography'
 import { GovernorateWilayaSelect } from '../ui/GovernorateWilayaSelect'
 import { AppButton } from '../ui/AppButton'
 import { WhatsappToggle } from '../ui/WhatsappToggle'
@@ -137,14 +138,14 @@ const s = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: Spacing.space4, paddingBottom: 40 },
   pageTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 26,
+    ...Typography.display.heavy,
     color: Colors.text, writingDirection: 'rtl',
     marginBottom: 6,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 15,
+    ...Typography.lead.regular,
     color: Colors.textMuted, writingDirection: 'rtl',
-    lineHeight: 22, marginBottom: Spacing.space6,
+    marginBottom: Spacing.space6,
   },
   cardGroup: {
     backgroundColor: Colors.white,
@@ -160,22 +161,22 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space5,
   },
   cardTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  
-    fontSize: 16, color: Colors.text, writingDirection: 'rtl',
+    ...Typography.title.heavy,
+    color: Colors.text, writingDirection: 'rtl',
   },
   inputGroup: {
     marginBottom: Spacing.space4,
   },
   inputLabel: {
-    fontFamily: 'Almarai_700Bold',  
-    fontSize: 13, color: Colors.text, writingDirection: 'rtl',
+    ...Typography.label.bold,
+    color: Colors.text, writingDirection: 'rtl',
     marginBottom: 10,
   },
   input: {
     height: 56, backgroundColor: '#F4F6F8',
     borderRadius: Radius.xl,
     paddingHorizontal: Spacing.space4,
-    fontFamily: 'Almarai_400Regular',   fontSize: 15, color: Colors.text,
+    ...InputTypography.lead.regular,   color: Colors.text,
     textAlign: 'right', writingDirection: 'rtl',
   },
   textArea: { height: 110, paddingTop: 16, paddingBottom: 16 },

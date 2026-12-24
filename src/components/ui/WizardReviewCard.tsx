@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { Shadows } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 export interface WizardReviewCardProps {
   children: React.ReactNode
@@ -60,18 +61,14 @@ export const WIZARD_REVIEW_ROW_STYLES = {
     gap: Spacing.space3,
   },
   label: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.slateText,
     textAlign: 'left' as const,
     writingDirection: 'rtl' as const,
     flexShrink: 0,
   },
   value: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateDark,
     textAlign: 'left' as const,
     writingDirection: 'rtl' as const,

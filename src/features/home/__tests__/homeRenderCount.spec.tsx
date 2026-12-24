@@ -129,8 +129,8 @@ it("moves the light over the sections' pictures only until they are scrolled awa
   expect(areShown()).toBe(false)
   await fireEvent(screen.getByTestId('home-list-top'), 'layout', { nativeEvent: { layout: { height: 700 } } })
   const seen = []
-  // The pictures end 24 over the end of the page's top, and the bar over them is 54.
-  for (const y of [0, 621, 622, 3000, 0]) {
+  // The pictures end 22 over the end of the page's top, and the bar over them is 54.
+  for (const y of [0, 623, 624, 3000, 0]) {
     await scrollTo(screen.getAllByTestId('flash-list')[0], y)
     seen.push(areShown())
   }

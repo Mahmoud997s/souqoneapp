@@ -6,6 +6,7 @@ import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { Colors } from '../../constants/colors'
 import { PublicProfileTokens } from '../../constants/publicProfileTokens'
 import { Spacing } from '../../constants/spacing'
+import { Typography } from '../../constants/typography'
 import { PressHaptics } from '../../utils/pressHaptics'
 
 type IoniconName = ComponentProps<typeof Ionicons>['name']
@@ -185,9 +186,7 @@ const s = StyleSheet.create({
     start: 0,
     end: 0,
     textAlign: 'center',
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: 22,
+    ...Typography.lead.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },

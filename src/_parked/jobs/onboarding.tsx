@@ -11,6 +11,7 @@ import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { Role } from '../../src/constants/jobs'
+import { EMOJI_TEXT, Typography } from '../../constants/typography'
 import { useJobProfileStore } from '../../src/store/jobProfileStore'
 import { DriverOnboardingForm } from '../../src/components/jobs/DriverOnboardingForm'
 import { EmployerOnboardingForm } from '../../src/components/jobs/EmployerOnboardingForm'
@@ -146,18 +147,18 @@ const s = StyleSheet.create({
   dotLineActive: { backgroundColor: Colors.primary },
   dotLineInactive: { backgroundColor: '#E2E8F0' },
   progressTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 13, color: Colors.text, writingDirection: 'rtl',
+    ...Typography.label.bold,  color: Colors.text, writingDirection: 'rtl',
   },
   content: { padding: Spacing.space4, paddingBottom: 40 },
   pageTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 26,
+    ...Typography.display.heavy,
     color: Colors.text, writingDirection: 'rtl',
     marginBottom: 6,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 15,
+    ...Typography.lead.regular,
     color: Colors.textMuted, writingDirection: 'rtl',
-    lineHeight: 22, marginBottom: Spacing.space6,
+    marginBottom: Spacing.space6,
   },
   rolesCol: { gap: Spacing.space4 },
   proCard: {
@@ -184,14 +185,14 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 6, elevation: 1,
   },
-  proEmoji: { fontSize: 26 },
+  proEmoji: EMOJI_TEXT,
   proTextWrap: { flex: 1, paddingEnd: Spacing.space3 },
   proTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 17, color: Colors.text, writingDirection: 'rtl', marginBottom: 4,
+    ...Typography.heading.bold,  color: Colors.text, writingDirection: 'rtl', marginBottom: 4,
   },
   proTitleActive: { color: Colors.primary },
   proDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.textMuted, writingDirection: 'rtl', lineHeight: 20,
+    ...Typography.label.regular,  color: Colors.textMuted, writingDirection: 'rtl',
   },
   proDescActive: { color: Colors.text },
   proRadio: {

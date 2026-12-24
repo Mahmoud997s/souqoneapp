@@ -7,6 +7,7 @@ import { Gradients } from '../../constants/gradients'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { Spacing } from '../../constants/spacing'
+import { Typography } from '../../constants/typography'
 import { OperatorListing } from '../../types/equipment.types'
 
 interface OperatorSmartBannerProps {
@@ -68,10 +69,10 @@ export function OperatorSmartBanner({
       </View>
 
       <View style={s.bannerTextWrap}>
-        <Text style={s.bannerTitle} numberOfLines={1}>
+        <Text style={s.bannerTitle}>
           دليل مشغلي وسائقي المعدات
         </Text>
-        <Text style={s.bannerSubtitle} numberOfLines={1}>
+        <Text style={s.bannerSubtitle}>
           أبرز خبراتك ورخصك وانضم لنخبة الكفاءات
         </Text>
       </View>
@@ -144,23 +145,17 @@ const s = StyleSheet.create({
     backgroundColor: Colors.success,
   },
   activeStatusTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 9.5,
-    lineHeight: 13,
+    ...Typography.micro.bold,
     color: Colors.success,
   },
   bannerTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   bannerSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -179,9 +174,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.md,
   },
   bannerCtaText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.white,
   },
 })

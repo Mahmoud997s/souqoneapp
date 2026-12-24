@@ -71,9 +71,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: HOME.rings.label,
-    lineHeight: HOME.rings.labelLine,
+    ...HOME.rings.label,
     color: Colors.cardTitle,
     textAlign: 'center',
     writingDirection: 'rtl',

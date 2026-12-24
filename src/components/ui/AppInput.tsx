@@ -15,14 +15,13 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
-import { Typography, lineHeightFor } from '../../constants/typography'
 import {
   NOTCHED_FIELD_HEIGHT,
   NOTCHED_HORIZONTAL_PADDING,
   NOTCHED_LABEL_TOP_OFFSET,
-  getNotchedInputLineHeight,
 } from '../../constants/notchedField'
 import { TopBarTokens } from '../../constants/topBarTokens'
+import { Fonts, InputTypography, Typography } from '../../constants/typography'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { useWizardKeyboardScroll } from '../wizard/WizardKeyboardScrollView'
 
@@ -156,9 +155,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
             s.input,
             isNotched
               ? {
-                  fontFamily: Typography.bodyMd.fontFamily,
-                  fontSize: Typography.bodyMd.fontSize,
-                  lineHeight: getNotchedInputLineHeight(Boolean(rest.multiline)),
+                  ...InputTypography.body.regular,
                   minHeight: rest.multiline ? 76 : inputHeight - 4,
                   paddingVertical: rest.multiline
                     ? Platform.OS === 'ios'
@@ -171,9 +168,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
                   textAlignVertical: rest.multiline ? 'top' : 'center',
                 }
               : {
-                  fontFamily: 'Almarai_400Regular',
-                  fontSize: isSm ? 12.5 : 13.5,
-                  lineHeight: isSm ? 17 : 19,
+                  ...(isSm ? InputTypography.label.regular : InputTypography.body.regular),
                   minHeight: rest.multiline ? 76 : inputHeight - 4,
                   paddingVertical: rest.multiline
                     ? Platform.OS === 'ios'
@@ -301,9 +296,7 @@ const s = StyleSheet.create({
     width: '100%',
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.bold,
     color: Colors.text,
     alignSelf: 'stretch',
     writingDirection: 'rtl',
@@ -317,9 +310,7 @@ const s = StyleSheet.create({
     zIndex: 2,
     paddingHorizontal: Spacing.space1,
     backgroundColor: Colors.page,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
     textAlign: 'left',
   },
@@ -381,15 +372,13 @@ const s = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
   },
   errorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
     writingDirection: 'rtl',
     marginTop: 2,
@@ -397,9 +386,7 @@ const s = StyleSheet.create({
   },
   errorTxtNotched: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     marginTop: 2,

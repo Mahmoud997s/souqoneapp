@@ -9,6 +9,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { CarStep1Props } from '../../../types/carForm.types'
 import { CAR_DEAL_TYPES } from '../../../constants/cars'
+import { Typography } from '../../../constants/typography'
 
 export function CarStep1Type({ formData, errors, onUpdateField }: CarStep1Props) {
   const dealTypeOptions = useMemo(
@@ -99,17 +100,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   introTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   introSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

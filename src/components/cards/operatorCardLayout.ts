@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { largeCardLayout } from './largeCardLayout'
 
 /** How much of the screen one card takes in a row that swipes: the edge of the next one shows. */
@@ -13,24 +14,24 @@ export const OPERATOR_AVATAR_SIZE = 40
 export const operatorCardLayout = StyleSheet.create({
   card: {
     ...largeCardLayout.card,
-    paddingTop: 12,
+    paddingTop: 9,
     paddingHorizontal: 14,
   },
   top: {
-    minHeight: OPERATOR_AVATAR_SIZE,
+    minHeight: Typography.lead.heavy.lineHeight + Typography.tiny.regular.lineHeight,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
   facts: {
     // Kept when there is no fact, so cards in a row are as tall as each other.
-    minHeight: 20,
-    marginTop: 10,
+    minHeight: Typography.label.regular.lineHeight,
+    marginTop: 7,
   },
   /** Down to the card's edge. Its height is its own, so a card is as tall with its buttons, its owner's or none. */
   lastRow: {
     minHeight: 54,
-    marginTop: 10,
+    marginTop: 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

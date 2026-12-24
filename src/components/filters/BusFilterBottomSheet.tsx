@@ -15,6 +15,7 @@ import {
   BUS_FUEL_TYPES,
 } from '../../constants/buses'
 import { getBusDealFilterOptions } from '../../constants/options/dealType'
+import { Typography } from '../../constants/typography'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
 import type { BusSort } from '../../types/contracts/busesQuery'
@@ -669,8 +670,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   moreBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
   },
 })

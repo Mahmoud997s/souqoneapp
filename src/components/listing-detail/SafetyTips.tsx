@@ -5,7 +5,7 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 export interface SafetyTipsProps {
   role: 'buyer' | 'seller'
@@ -64,9 +64,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space2,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -81,16 +79,12 @@ const s = StyleSheet.create({
   },
   bulletPoint: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.primary,
   },
   tipText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.text2,
     textAlign: 'left',
     writingDirection: 'rtl',

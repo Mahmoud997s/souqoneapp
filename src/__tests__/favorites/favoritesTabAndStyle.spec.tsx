@@ -149,7 +149,7 @@ describe('D-338: Favorites ?tab normalization, canonical bottom bar routes, and 
       const carsLabelStyle = StyleSheet.flatten(carsLabel.props.style)
       expect(carsLabelStyle.color).toBe(FilterGlassTokens.tab.activeTextColor)
       expect(carsLabelStyle.color).toBe(Colors.white)
-      expect(carsLabelStyle.fontFamily).toBe(FilterGlassTokens.tab.activeFontFamily)
+      expect(carsLabelStyle).toMatchObject(FilterGlassTokens.tab.activeText)
 
       const allTab = getByTestId('favorites-tab-all')
       const allTabStyle = StyleSheet.flatten(allTab.props.style)

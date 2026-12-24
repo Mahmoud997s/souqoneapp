@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
+import { Fonts, InputTypography, Typography } from '../../constants/typography'
 import { ModalToastHost } from './ModalToastHost'
 import { locationsApi } from '../../api/locations'
 import { GovernorateRef, WilayaRef } from '../../types/location.types'
@@ -412,9 +413,7 @@ const s = StyleSheet.create({
     minWidth: 0,
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -427,9 +426,7 @@ const s = StyleSheet.create({
     opacity: 0.6,
   },
   errorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -451,17 +448,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   inputText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   placeholder: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.regular,
     color: Colors.slateMuted,
   },
 
@@ -496,17 +489,13 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.slateSubtleBg,
   },
   modalTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: 21,
+    ...Typography.lead.heavy,
     color: Colors.slateHeading,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   modalSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateText,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -530,9 +519,7 @@ const s = StyleSheet.create({
   searchInput: {
     flex: 1,
     height: '100%',
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...InputTypography.label.regular,
     color: Colors.slateHeading,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -562,21 +549,17 @@ const s = StyleSheet.create({
     marginStart: 8,
   },
   listItemText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.regular,
     color: Colors.slateDark,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   listItemTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   listItemSubText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 14,
+    ...Typography.tiny.regular,
     color: Colors.slateMuted,
     writingDirection: 'ltr',
     textAlign: 'left',
@@ -603,9 +586,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   emptyText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateMuted,
     writingDirection: 'rtl',
   },

@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native'
 import { render } from '@testing-library/react-native'
 import { Stepper } from '../components/ui/Stepper'
 import { Colors } from '../constants/colors'
+import { Typography } from '../constants/typography'
 
 describe('D-363: Premium Wizard Stepper', () => {
   it('renders checkmark on done steps, outer ring + number on current step, hollow upcoming, 2px connectors, caption, and a11y label', async () => {
@@ -16,8 +17,7 @@ describe('D-363: Premium Wizard Stepper', () => {
     // Title + caption
     const title = getByText('بيانات الإعلان')
     const titleStyle = StyleSheet.flatten(title.props.style)
-    expect(titleStyle.fontFamily).toBe('Almarai_700Bold')
-    expect(titleStyle.fontSize).toBe(16)
+    expect(titleStyle).toMatchObject(Typography.title.bold)
     expect(titleStyle.color).toBe(Colors.text)
     expect(getByText('الخطوة 3 من 5')).toBeTruthy()
 

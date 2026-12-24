@@ -12,6 +12,7 @@ import { Colors } from '../../../constants/colors'
 import { VEHICLE_TYPE_LABELS } from '../../../constants/parts'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
+import { Fonts, InputTypography, Typography } from '../../../constants/typography'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField, formatWizardMultiSummary } from '../../ui/WizardSelectField'
 import { GlassInputShell } from '../../ui/GlassInputShell'
@@ -450,9 +451,7 @@ const s = StyleSheet.create({
   },
   infoBannerTxt: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.infoText,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -470,9 +469,7 @@ const s = StyleSheet.create({
   },
   modelInput: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...InputTypography.label.regular,
     color: Colors.slateHeading,
     paddingHorizontal: 12,
     height: '100%',
@@ -505,9 +502,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   pillItemTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primary,
   },
   rowFields: {
@@ -519,9 +514,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -531,16 +524,14 @@ const s = StyleSheet.create({
     paddingEnd: 8,
   },
   selectorText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.regular,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   placeholder: {
     color: Colors.textMuted,
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
   },
   selectorIconWrap: {
     width: 20,
@@ -549,9 +540,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',

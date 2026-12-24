@@ -17,6 +17,7 @@ import { ServicesFilterState } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
+import { Fonts, Typography } from '../../constants/typography';
 import { FilterChip } from '../ui/FilterChip';
 import { AppButton } from '../ui/AppButton';
 import { useFilterLocations } from '../../hooks/useFilterLocations';
@@ -239,7 +240,7 @@ export function ServicesFilterBottomSheet({
           
           {currentSpecializations.length > 0 && (
             <View style={{ marginBottom: 4 }}>
-              <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.textMuted, marginBottom: Spacing.space2, textAlign: 'left', writingDirection: 'rtl' }}>
+              <Text style={{ ...Typography.body.bold, color: Colors.textMuted, marginBottom: Spacing.space2, textAlign: 'left', writingDirection: 'rtl' }}>
                 التخصصات المطلوبة
               </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -270,7 +271,7 @@ export function ServicesFilterBottomSheet({
         {filters.latitude && filters.longitude ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.infoSoftBg, padding: Spacing.space3, borderRadius: Radius.md, marginBottom: 8 }}>
             <Ionicons name="location" size={20} color={Colors.primary} style={{ marginRight: 8 }} />
-            <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.primary, flex: 1, textAlign: 'left', writingDirection: 'rtl' }}>
+            <Text style={{ ...Typography.body.bold, color: Colors.primary, flex: 1, textAlign: 'left', writingDirection: 'rtl' }}>
               بحث في الأقرب لي (نطاق {filters.radiusKm || 10} كم)
             </Text>
             <AppButton 
@@ -298,7 +299,7 @@ export function ServicesFilterBottomSheet({
             
             <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 4 }}>
               <View style={{ flex: 1, height: 1, backgroundColor: Colors.border }} />
-              <Text style={{ fontFamily: 'Almarai_400Regular', color: Colors.textMuted, paddingHorizontal: 8 }}>أو</Text>
+              <Text style={{ fontFamily: Fonts.regular, color: Colors.textMuted, paddingHorizontal: 8 }}>أو</Text>
               <View style={{ flex: 1, height: 1, backgroundColor: Colors.border }} />
             </View>
 
@@ -331,7 +332,7 @@ export function ServicesFilterBottomSheet({
       <FilterSection title="خيارات إضافية">
         <View style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.space2 }}>
-            <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.textMuted }}>مفتوح الآن</Text>
+            <Text style={{ ...Typography.body.bold, color: Colors.textMuted }}>مفتوح الآن</Text>
             <Switch
               value={filters.isOpenNow || false}
               onValueChange={(val) => updateFilter('isOpenNow', val ? true : undefined)}
@@ -340,7 +341,7 @@ export function ServicesFilterBottomSheet({
             />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.space2 }}>
-            <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.textMuted }}>خدمة متنقلة فقط</Text>
+            <Text style={{ ...Typography.body.bold, color: Colors.textMuted }}>خدمة متنقلة فقط</Text>
             <Switch
               value={filters.isHomeService || false}
               onValueChange={(val) => updateFilter('isHomeService', val ? true : undefined)}

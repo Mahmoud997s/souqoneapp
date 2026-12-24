@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCarrierWizardStore } from '../../../store/carrierWizardStore';
 import { Colors } from '../../../constants/colors';
 import { Radius } from '../../../constants/radius';
+import { Typography } from '../../../../constants/typography';
 import { InlineError } from '../../ui/InlineError';
 import { GovernorateWilayaSelect } from '../../ui/GovernorateWilayaSelect';
 import { MapLocationPicker } from '../../ui/MapLocationPicker';
@@ -82,18 +83,15 @@ const s = StyleSheet.create({
     marginBottom: 24,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 18,
+    ...Typography.heading.heavy,
     color: Colors.text,
     marginBottom: 4,
     textAlign: 'left',
     paddingVertical: 4,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.textMuted,
-    lineHeight: 22,
     textAlign: 'center',
     paddingVertical: 4,
   },
@@ -117,8 +115,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   mapButtonText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
   },
   coordBox: {
@@ -134,8 +131,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   coordText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
   },
   infoBox: {
@@ -150,10 +146,8 @@ const s = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.primaryDark,
-    lineHeight: 22,
     textAlign: 'left',
     paddingVertical: 4,
   },

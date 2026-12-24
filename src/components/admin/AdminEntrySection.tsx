@@ -6,10 +6,10 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
 import { useAdminOpenReportCount } from '../../hooks/useAdminModeration'
 import { isAdmin, isStaff } from '../../utils/adminRole'
 import { Shadows } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 interface AdminEntrySectionProps {
   userRole?: string | null
@@ -103,9 +103,7 @@ const s = StyleSheet.create({
   },
   sectionHeaderTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.slateText,
     marginBottom: 7,
     paddingHorizontal: Spacing.space1,
@@ -148,16 +146,12 @@ const s = StyleSheet.create({
   },
   optionTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: lineHeightFor(13.5),
+    ...Typography.body.bold,
     color: Colors.slateDark,
   },
   optionSubTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.slateMuted,
     marginTop: 1,
   },
@@ -178,9 +172,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
   },
   optionDivider: {

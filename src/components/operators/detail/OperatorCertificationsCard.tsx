@@ -5,7 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import type {
   OperatorCertificationItem,
   OperatorEquipmentTypeChip,
@@ -109,26 +109,22 @@ const s = StyleSheet.create({
     padding: Spacing.space4,
   },
   cardTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text,
     marginBottom: Spacing.space3,
     writingDirection: RTLText.writingDirection,
-    lineHeight: lineHeightFor(16),
-  },
+    },
   section: {
     marginTop: Spacing.space2,
     marginBottom: Spacing.space2,
   },
   sectionHeader: {
-    fontSize: 13,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.textMuted,
     marginBottom: Spacing.space2,
     writingDirection: RTLText.writingDirection,
     textAlign: 'left',
-    lineHeight: lineHeightFor(13),
-  },
+    },
   chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -146,9 +142,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   chipText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.text,
     writingDirection: RTLText.writingDirection,
     textAlign: 'left',
@@ -162,9 +156,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   specChipText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: RTLText.writingDirection,
     textAlign: 'left',

@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import type { CardSize } from '../cardSize'
 import { CardText } from './CardText'
 
@@ -39,19 +40,13 @@ const s = StyleSheet.create({
     color: Colors.white,
   },
   labelOnLarge: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11,
-    lineHeight: 17,
+    ...Typography.tiny.heavy,
   },
   labelOnRow: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 10,
-    lineHeight: 15,
+    ...Typography.micro.heavy,
   },
   labelOnSmall: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 10.5,
-    lineHeight: 16,
+    ...Typography.tiny.heavy,
   },
 })
 

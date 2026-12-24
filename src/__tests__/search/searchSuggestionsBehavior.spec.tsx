@@ -8,6 +8,7 @@ import {
   AUTOCOMPLETE_ROW_MIN_HEIGHT,
 } from '../../screens/search/components/SearchAutocompleteList'
 import { toastService, type DecisionConfig } from '../../store/toastStore'
+import { Typography } from '../../constants/typography'
 
 /**
  * D-451 §3 (replaces D-448 a-h) + keyboard + loading row, and §5 reset confirmation.
@@ -311,14 +312,10 @@ describe('SearchAutocompleteList styles (D-451 §3)', () => {
       node.children?.forEach(walk)
     }
     walk(toJSON() as JsonNode)
-    const titleAndSubtitle = texts
-      .map((t) => StyleSheet.flatten(t.props.style as object) as { fontSize?: number; textAlign?: string; writingDirection?: string })
-      .filter((st) => st.fontSize === 13 || st.fontSize === 11.5)
-    expect(titleAndSubtitle).toHaveLength(2)
-    titleAndSubtitle.forEach((st) => {
-      expect(st.textAlign).toBe('left')
-      expect(st.writingDirection).toBe('rtl')
-    })
+    const styles = texts.map((t) => StyleSheet.flatten(t.props.style as object))
+    const reading = { textAlign: 'left', writingDirection: 'rtl' }
+    expect(styles).toContainEqual(expect.objectContaining({ ...Typography.label.bold, ...reading }))
+    expect(styles).toContainEqual(expect.objectContaining({ ...Typography.small.regular, ...reading }))
   })
 })
 

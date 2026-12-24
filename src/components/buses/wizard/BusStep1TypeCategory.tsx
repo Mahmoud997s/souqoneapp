@@ -9,6 +9,7 @@ import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { BUS_DEAL_TYPES } from '../../../constants/buses'
 import { BUS_CONTRACT_LABELS, DEAL_TYPE_LOCKED_HINT } from '../../../constants/options/dealType'
+import { Typography } from '../../../constants/typography'
 
 export interface BusStep1Props {
   data: BusWizardData
@@ -168,17 +169,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   introTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   introSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

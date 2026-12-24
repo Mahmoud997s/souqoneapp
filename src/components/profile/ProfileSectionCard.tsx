@@ -5,6 +5,7 @@ import { router } from 'expo-router'
 import { MenuItem } from '../../types/profile.types'
 import { Colors } from '../../constants/colors'
 import { Shadows } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 interface ProfileSectionCardProps {
   title: string
@@ -90,9 +91,7 @@ const s = StyleSheet.create({
     marginBottom: 14,
   },
   sectionHeaderTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateText,
     marginBottom: 7,
     paddingHorizontal: 4,
@@ -135,17 +134,13 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   optionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.slateDark,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   optionSubTitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateMuted,
     marginTop: 1,
     textAlign: 'left',
@@ -167,9 +162,7 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   badgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.slateBody,
   },
   optionDivider: {

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../../constants/colors';
 import { Spacing } from '../../../constants/spacing';
 import { Radius } from '../../../constants/radius';
+import { Typography } from '../../../../constants/typography';
 
 export function TransportHowItWorks() {
   return (
@@ -61,18 +62,14 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionTitleHeader: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
+    ...Typography.lead.heavy,
     color: Colors.text,
-    lineHeight: 24,
     paddingTop: 4,
     writingDirection: 'rtl',
   },
   sectionSubHeader: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted,
-    lineHeight: 20,
     paddingTop: 2,
     writingDirection: 'rtl',
   },
@@ -114,31 +111,25 @@ const s = StyleSheet.create({
     borderColor: Colors.white,
   },
   stepNumberTxt: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 10,
+    ...Typography.micro.heavy,
     color: Colors.white,
-    lineHeight: 14,
     paddingTop: 1.5,
   },
   stepTextContent: {
     flex: 1,
   },
   stepTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
+    ...Typography.body.heavy,
     color: Colors.text,
     textAlign: 'left',
-    lineHeight: 20,
     paddingTop: 2,
     marginBottom: 2,
     writingDirection: 'rtl',
   },
   stepDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
-    lineHeight: 18,
     writingDirection: 'rtl',
   },
 });

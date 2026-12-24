@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { CARD_NEGOTIABLE_LABEL } from '../../../utils/cardAccessibility'
 import type { ListingCardModel } from '../model/cardModel'
 import { rowCardLayout } from '../rowCardLayout'
@@ -14,7 +15,7 @@ export function RowCardFacts({ model }: { model: ListingCardModel }) {
         <CardText testID="card-price" style={s.price}>{model.priceLabel}</CardText>
         {model.isNegotiable && <CardText style={s.note}>{CARD_NEGOTIABLE_LABEL}</CardText>}
       </View>
-      <CardText testID="card-title" style={[s.title, rowCardLayout.title]}>{model.title}</CardText>
+      <CardText testID="card-title" style={s.title}>{model.title}</CardText>
     </>
   )
 }
@@ -28,22 +29,16 @@ const s = StyleSheet.create({
   },
   price: {
     flexShrink: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 17,
-    lineHeight: 24,
+    ...Typography.heading.heavy,
     color: Colors.primaryStrong,
   },
   note: {
     flexShrink: 0,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 17,
+    ...Typography.tiny.regular,
     color: Colors.cardSecondary,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.cardTitle,
   },
 })

@@ -4,10 +4,9 @@ import { render, fireEvent, cleanup } from '@testing-library/react-native'
 import {
   SearchHeaderBar,
   SEARCH_HEADER_PLACEHOLDER,
-  SEARCH_INPUT_FONT_SIZE,
 } from '../../screens/search/components/SearchHeaderBar'
 import { TopBarTokens } from '../../constants/topBarTokens'
-import { lineHeightFor } from '../../constants/typography'
+import { InputTypography } from '../../constants/typography'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
@@ -59,14 +58,12 @@ describe('SearchHeaderBar = BrowseHeader (D-451 §1)', () => {
     expect(getByTestId('browse-header-no-back')).toBeTruthy()
   })
 
-  it('uses 14pt input text with lineHeightFor(14) and the muted placeholder token', async () => {
+  it('uses the shared input text with no line height and the muted placeholder token', async () => {
     const { getByPlaceholderText } = await renderHeader()
     const input = getByPlaceholderText(SEARCH_HEADER_PLACEHOLDER)
     const inputStyle = StyleSheet.flatten(input.props.style)
-    expect(SEARCH_INPUT_FONT_SIZE).toBe(14)
-    expect(inputStyle.fontSize).toBe(14)
-    expect(inputStyle.lineHeight).toBe(lineHeightFor(14))
-    expect(inputStyle.fontFamily).toBe(TopBarTokens.searchFontFamily)
+    expect(inputStyle).toMatchObject(InputTypography.body.regular)
+    expect(inputStyle.lineHeight).toBeUndefined()
     expect(input.props.placeholderTextColor).toBe(TopBarTokens.searchPlaceholderColor)
     expect(input.props.autoCorrect).toBe(false)
   })

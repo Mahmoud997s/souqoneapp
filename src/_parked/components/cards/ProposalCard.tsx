@@ -10,6 +10,7 @@ import { VerificationBadge } from '../jobs/VerificationBadge'
 import RatingBadges from '../jobs/RatingBadges'
 import { formatDate, getInitials, getAvatarColor } from '../../utils/format'
 import { STRINGS } from '../../constants/jobs'
+import { Typography } from '../../../constants/typography'
 import { useUpdateApplicationStatus, useWithdrawApplication } from '../../hooks/useJobActions'
 
 interface ProposalCardProps {
@@ -218,8 +219,8 @@ const s = StyleSheet.create({
   },
   avatarText: {
     color: '#ffffff',
-    fontSize: 14,
-    fontFamily: 'Almarai_700Bold', paddingTop: 4, paddingBottom: 4,  },
+    ...Typography.body.bold,
+    paddingTop: 4, paddingBottom: 4,  },
   nameBox: {
     alignItems: 'flex-start',
     flex: 1,
@@ -231,21 +232,20 @@ const s = StyleSheet.create({
     marginBottom: 2,
   },
   nameText: {
-    fontFamily: 'Almarai_700Bold', paddingTop: 4, paddingBottom: 4,  fontSize: 14,
+    ...Typography.body.bold, paddingTop: 4, paddingBottom: 4,
     color: Colors.text, textAlign: 'left', writingDirection: 'rtl',
   },
   timeText: {
-    fontFamily: 'Almarai_400Regular', paddingTop: 4, paddingBottom: 4,  fontSize: 11,
+    ...Typography.tiny.regular, paddingTop: 4, paddingBottom: 4,
     color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl',
   },
   body: {
     marginBottom: Spacing.space3,
   },
   messageText: {
-    fontFamily: 'Almarai_400Regular', paddingTop: 4, paddingBottom: 4,  fontSize: 13,
+    ...Typography.label.regular, paddingTop: 4, paddingBottom: 4,
     color: Colors.text, textAlign: 'left', writingDirection: 'rtl',
-    lineHeight: 18,
-  },
+    },
   expandBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -254,7 +254,7 @@ const s = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   expandText: {
-    fontFamily: 'Almarai_700Bold', paddingTop: 4, paddingBottom: 4,  fontSize: 12,
+    ...Typography.small.bold, paddingTop: 4, paddingBottom: 4,
     color: Colors.primary, textAlign: 'left', writingDirection: 'rtl',
   },
   lockedBox: {
@@ -269,7 +269,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   lockedText: {
-    fontFamily: 'Almarai_400Regular', paddingTop: 4, paddingBottom: 4,  fontSize: 12,
+    ...Typography.small.regular, paddingTop: 4, paddingBottom: 4,
     color: Colors.text2, textAlign: 'left', writingDirection: 'rtl',
   },
   footer: {
@@ -296,20 +296,20 @@ const s = StyleSheet.create({
   },
   txtAccept: {
     color: '#15803D',
-    fontFamily: 'Almarai_700Bold', paddingTop: 4, paddingBottom: 4,  fontSize: 11,
+    ...Typography.tiny.bold, paddingTop: 4, paddingBottom: 4,
   },
   btnReject: {
     backgroundColor: '#FEF2F2', // bg-red-50
   },
   txtReject: {
     color: Colors.error,
-    fontFamily: 'Almarai_700Bold', paddingTop: 4, paddingBottom: 4,  fontSize: 11,
+    ...Typography.tiny.bold, paddingTop: 4, paddingBottom: 4,
   },
   btnWithdraw: {
     backgroundColor: Colors.surface,
   },
   txtWithdraw: {
     color: Colors.text2,
-    fontFamily: 'Almarai_700Bold', paddingTop: 4, paddingBottom: 4,  fontSize: 11,
+    ...Typography.tiny.bold, paddingTop: 4, paddingBottom: 4,
   },
 })

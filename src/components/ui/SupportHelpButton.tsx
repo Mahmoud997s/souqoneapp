@@ -14,6 +14,7 @@ import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { openSupportMail } from '../../utils/openSupportMail';
 import { NoShadow, Shadows, createShadow } from '../../constants/shadows';
+import { Typography } from '../../constants/typography';
 
 export interface SupportHelpButtonProps {
   title?: string;
@@ -93,9 +94,7 @@ const styles = StyleSheet.create({
     ...NoShadow,
   },
   text: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateDark,
     textAlign: 'center',
     writingDirection: 'rtl',

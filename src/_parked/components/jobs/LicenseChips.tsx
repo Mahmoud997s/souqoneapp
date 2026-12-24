@@ -4,6 +4,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { LICENSE_TYPE_LABELS, EMPLOYMENT_TYPE_LABELS, NATIONALITY_LABELS } from '../../constants/jobs'
+import { Typography } from '../../../constants/typography'
 import { LicenseType, EmploymentType } from '../../types/jobs.types'
 import { Ionicons } from '@expo/vector-icons'
 
@@ -66,8 +67,8 @@ const s = StyleSheet.create({
   },
   licenseText: {
     color: Colors.primary, // Colors.primary
-    fontSize: 11,
-    fontFamily: 'Almarai_700Bold',  },
+    ...Typography.tiny.bold,
+  },
   employmentChip: {
     backgroundColor: Colors.surface, // #F5F7FA
     borderRadius: Radius.pill,
@@ -80,6 +81,6 @@ const s = StyleSheet.create({
   },
   employmentText: {
     color: Colors.text2, // #4B5563
-    fontSize: 11,
-    fontFamily: 'Almarai_700Bold',  },
+    ...Typography.tiny.bold,
+  },
 })

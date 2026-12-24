@@ -11,6 +11,7 @@ import { TransportRequestCard } from '../../src/components/transport/TransportRe
 import { EditCarrierProfileModal } from '../../src/components/transport/EditCarrierProfileModal';
 import { Colors } from '../../src/constants/colors';
 import { Radius } from '../../src/constants/radius';
+import { Typography } from '../../constants/typography';
 
 export default function CarrierDashboardScreen() {
   const insets = useSafeAreaInsets();
@@ -162,10 +163,10 @@ export default function CarrierDashboardScreen() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.surfaceAlt },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontFamily: 'Almarai_800ExtraBold', fontSize: 20, color: Colors.text, textAlign: 'center' },
-  subtitle: { fontFamily: 'Almarai_400Regular', fontSize: 15, color: Colors.textMuted, textAlign: 'center', lineHeight: 22 },
+  title: { ...Typography.large.heavy, color: Colors.text, textAlign: 'center' },
+  subtitle: { ...Typography.lead.regular, color: Colors.textMuted, textAlign: 'center' },
   btn: { backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.md, marginTop: 12 },
-  btnText: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: '#fff' },
+  btnText: { ...Typography.title.bold, color: '#fff' },
   
   content: { padding: 16 },
 
@@ -183,8 +184,8 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statusInfo: { flex: 1, alignItems: 'flex-start' },
-  statusTitle: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: Colors.text, marginBottom: 4, textAlign: 'left', writingDirection: 'rtl' },
-  statusSub: { fontFamily: 'Almarai_400Regular', fontSize: 13, color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl' },
+  statusTitle: { ...Typography.title.heavy, color: Colors.text, marginBottom: 4, textAlign: 'left', writingDirection: 'rtl' },
+  statusSub: { ...Typography.label.regular, color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl' },
 
   statsGrid: {
     flexDirection: 'row',
@@ -208,8 +209,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 12,
   },
-  statValue: { fontFamily: 'Almarai_800ExtraBold', fontSize: 24, color: Colors.text, marginBottom: 4 },
-  statLabel: { fontFamily: 'Almarai_700Bold', fontSize: 13, color: Colors.textMuted },
+  statValue: { ...Typography.headline.heavy, color: Colors.text, marginBottom: 4 },
+  statLabel: { ...Typography.label.bold, color: Colors.textMuted },
 
   actionsRow: {
     flexDirection: 'row',
@@ -228,7 +229,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  actionBtnTxt: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.primary },
+  actionBtnTxt: { ...Typography.body.bold, color: Colors.primary },
 
   sectionHeader: {
     flexDirection: 'row',
@@ -236,8 +237,8 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12,
   },
-  sectionTitle: { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: Colors.text },
-  seeAll: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.primary },
+  sectionTitle: { ...Typography.heading.heavy, color: Colors.text },
+  seeAll: { ...Typography.body.bold, color: Colors.primary },
 
   emptyBox: {
     backgroundColor: Colors.white,
@@ -250,7 +251,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
     borderStyle: 'dashed',
   },
-  emptyText: { fontFamily: 'Almarai_400Regular', fontSize: 14, color: Colors.textMuted },
+  emptyText: { ...Typography.body.regular, color: Colors.textMuted },
 
   list: { gap: 12 },
 });

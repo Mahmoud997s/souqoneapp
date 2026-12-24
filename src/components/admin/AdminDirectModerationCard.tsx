@@ -14,7 +14,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { InputTypography, Typography } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 import {
   ADMIN_REASON_MAX_LENGTH,
@@ -216,16 +216,12 @@ const s = StyleSheet.create({
   },
   sectionTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.heavy,
     color: Colors.text,
   },
   sectionHint: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.regular,
     color: Colors.textMuted,
   },
   inputWrap: {
@@ -238,15 +234,11 @@ const s = StyleSheet.create({
   },
   inputLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.text,
   },
   counter: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.regular,
     color: Colors.textMuted,
   },
   input: {
@@ -257,9 +249,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surfaceAlt,
     paddingHorizontal: Spacing.space3,
     paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: lineHeightFor(13.5),
+    ...InputTypography.body.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -271,9 +261,7 @@ const s = StyleSheet.create({
   },
   errorText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
   },
   btnRow: {
@@ -292,9 +280,7 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space3,
   },
   hideBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },
@@ -312,9 +298,7 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space3,
   },
   restoreBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primaryStrong,
     writingDirection: 'rtl',
   },

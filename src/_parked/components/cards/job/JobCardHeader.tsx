@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet, Image } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../constants/cardSystem'
+import { Typography } from '../../../../constants/typography'
 import { VerificationBadge } from '../../jobs/VerificationBadge'
 import { ParsedJobCardData } from './jobCard.types'
 
@@ -87,9 +88,7 @@ const s = StyleSheet.create({
   },
   initialsText: {
     color: '#ffffff',
-    fontSize: 15,
-    fontFamily: 'Almarai_800ExtraBold',
-    lineHeight: 20,
+    ...Typography.lead.heavy,
   },
   statusDot: {
     position: 'absolute',
@@ -115,11 +114,9 @@ const s = StyleSheet.create({
     marginBottom: 2,
   },
   nameText: {
-    ...CardSystem.typography.title,
-    fontSize: 13.5,
+    ...Typography.body.heavy,
     color: '#0f172a',
     textAlign: 'left',
-    lineHeight: 18,
     writingDirection: 'rtl',
   },
   locationRow: {
@@ -128,11 +125,9 @@ const s = StyleSheet.create({
     gap: 3,
   },
   locationText: {
-    ...CardSystem.typography.subtitle,
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: '#64748b',
     textAlign: 'left',
-    lineHeight: 16,
     writingDirection: 'rtl',
   },
 
@@ -156,10 +151,8 @@ const s = StyleSheet.create({
     borderColor: '#fef3c7',
   },
   ratingText: {
-    ...CardSystem.typography.badgeText,
-    fontSize: 11,
+    ...Typography.tiny.heavy,
     color: '#d97706',
-    lineHeight: 16,
   },
   typeTag: {
     backgroundColor: '#eff6ff',
@@ -170,9 +163,7 @@ const s = StyleSheet.create({
     borderColor: '#dbeafe',
   },
   typeTagText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: '#2563eb',
-    lineHeight: 16,
-  },
+    },
 })

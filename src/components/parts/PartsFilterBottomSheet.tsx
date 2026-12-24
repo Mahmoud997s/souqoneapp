@@ -20,6 +20,7 @@ import { FilterBottomSheetLayout, FILTER_SHEET_DEFAULT_TITLE } from '../ui/Filte
 import { getBrandLogo } from '../../constants/brandLogos';
 import { PartsFilterState } from '../../types/filters.types';
 import { Colors } from '../../constants/colors';
+import { InputTypography, Typography } from '../../constants/typography';
 import { formatRtlPlaceholder } from '../../utils/wizardHelpers';
 import { formatNumberWestern } from '../../utils/numberFormat';
 
@@ -441,8 +442,7 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   moreBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
   },
   inputContainer: {
@@ -458,9 +458,7 @@ const s = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...InputTypography.small.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',

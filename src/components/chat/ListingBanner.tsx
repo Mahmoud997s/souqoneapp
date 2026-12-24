@@ -16,6 +16,7 @@ import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { GALLERY_CATEGORY_ICONS } from '../listing-detail/ImageGallery'
 import { conditionSectionForEntityType } from '../../utils/contactEntityType'
 import { createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -316,9 +317,7 @@ const s = StyleSheet.create({
     gap: 2,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.heavy,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -330,9 +329,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   priceText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: 21,
+    ...Typography.lead.heavy,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -349,15 +346,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   typePillText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     includeFontPadding: false,
   },
   metaText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.regular,
     color: Colors.slateText,
     textAlign: 'left',
     writingDirection: 'rtl',

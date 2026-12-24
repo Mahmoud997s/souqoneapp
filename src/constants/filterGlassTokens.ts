@@ -3,6 +3,7 @@ import { Colors } from './colors';
 import { Spacing } from './spacing';
 import { TopBarTokens } from './topBarTokens';
 import { Shadows } from './shadows';
+import { Typography } from './typography';
 
 /**
  * Master modal backdrop overlay color ('rgba(0,0,0,0.5)').
@@ -30,9 +31,7 @@ export const FilterGlassTokens = {
   // QuickFilters chips tokens
   chip: {
     borderRadius: 20,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11, // Restored to master 7353e69 value per M-034 (was 11.5)
-    lineHeight: 15, // Restored to master 7353e69 value per M-034 (was 15.5)
+    text: Typography.tiny.bold,
   },
 
   // ListingTabs & VisualFilters segmented tabs tokens
@@ -43,13 +42,11 @@ export const FilterGlassTokens = {
     trackRadius: 8,
     inactiveBg: 'transparent',
     inactiveTextColor: Colors.textMuted,
-    inactiveFontFamily: 'Almarai_700Bold',
+    inactiveText: Typography.small.bold,
     activeBg: Colors.primaryStrong,
     activeTextColor: Colors.white,
-    activeFontFamily: 'Almarai_800ExtraBold',
+    activeText: Typography.small.heavy,
     activeShadow: Shadows.activeTab,
-    fontSize: 11.5,
-    lineHeight: 15.5,
   },
 
   // Visual filter items and cards tokens
@@ -63,9 +60,7 @@ export const FilterGlassTokens = {
     iconTileBg: '#F0F5FF',
     // #FEF2F2 moved verbatim from master 7353e69 app/cars/browse.tsx:125, app/parts/browse.tsx:142
     emptyErrorIconBg: '#FEF2F2',
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    text: Typography.tiny.bold,
   },
 
   // Results bar count chip & clear button tokens
@@ -84,9 +79,7 @@ export const FilterGlassTokens = {
     clearShadow: TopBarTokens.buttonShadow,
     clearTextColor: Colors.error,
     clearIconColor: Colors.error,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    text: Typography.tiny.bold,
   },
 
   // QuickFilterModal sheet tokens
@@ -101,12 +94,8 @@ export const FilterGlassTokens = {
     titleColor: Colors.text,
     closeIconColor: Colors.textMuted,
     optionTextColor: Colors.text2,
-    titleFontFamily: 'Almarai_800ExtraBold',
-    titleFontSize: 16,
-    titleLineHeight: 22,
-    optionFontFamily: 'Almarai_700Bold',
-    optionFontSize: 15,
-    optionLineHeight: 21,
+    titleText: Typography.title.heavy,
+    optionText: Typography.lead.bold,
   },
 } as const;
 

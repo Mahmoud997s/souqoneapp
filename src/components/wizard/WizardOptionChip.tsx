@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
+import { Fonts, Typography } from '../../constants/typography'
 import { TopBarGlassSurface } from '../ui/TopBarGlassSurface'
 
 export interface WizardOptionChipProps {
@@ -113,18 +114,16 @@ const s = StyleSheet.create({
     opacity: 0.5,
   },
   label: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.regular,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   labelUnselected: {
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
     color: Colors.text,
   },
   labelSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.surface,
   },
 })

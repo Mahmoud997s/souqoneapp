@@ -17,6 +17,7 @@ import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { GOVERNORATE_OPTIONS, WILAYAT_BY_GOVERNORATE } from '../../constants/filters';
 import { SORT_OPTIONS } from '../../constants/jobs';
+import { Fonts, InputTypography, Typography } from '../../../constants/typography';
 
 export interface JobFilterState {
   jobType?: string
@@ -375,7 +376,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 18,
+    ...Typography.heading.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'center',
@@ -384,7 +385,7 @@ const s = StyleSheet.create({
     padding: Spacing.space1,
   },
   clearText: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.error || '#d9534f',
     writingDirection: 'rtl',
   },
@@ -399,7 +400,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space4,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
     marginBottom: Spacing.space2,
     textAlign: 'left',
@@ -430,7 +431,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary + '08',
   },
   dropdownEmpty: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     paddingVertical: Spacing.space3,
@@ -438,7 +439,7 @@ const s = StyleSheet.create({
   },
   locationDropdownText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -458,12 +459,12 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   chipText: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.text2,
     writingDirection: 'rtl',
   },
   activeChipText: {
-    fontFamily: 'Almarai_700Bold',  color: Colors.primary,
+    fontFamily: Fonts.bold,  color: Colors.primary,
     writingDirection: 'rtl',
   },
   dropdownPlaceholder: {
@@ -493,13 +494,13 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
   },
   dropdownItemText: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   activeDropdownItemText: {
-    fontFamily: 'Almarai_700Bold',  color: Colors.primary,
+    fontFamily: Fonts.bold,  color: Colors.primary,
     writingDirection: 'rtl',
   },
   inputRow: {
@@ -518,14 +519,14 @@ const s = StyleSheet.create({
     height: 48,
   },
   inputLabel: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     marginEnd: Spacing.space2,
     writingDirection: 'rtl',
   },
   input: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
+    ...InputTypography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -550,7 +551,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   applyBtnText: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.white,
   },
 });

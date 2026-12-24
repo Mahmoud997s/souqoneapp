@@ -27,6 +27,7 @@ import { SkeletonCard } from '../../src/components/ui/SkeletonCard';
 import { TransportRequest, CarrierProfile } from '../../src/types/transport.types';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { whiteBarSpace } from '../../src/constants/whiteBar';
+import { Typography } from '../../constants/typography';
 import { HorizontalScrollCard } from '../../src/components/ui/HorizontalScrollCard';
 
 const { width: SW } = Dimensions.get('window');
@@ -313,20 +314,16 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space3,
   },
   sectionTitleHeader: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
+    ...Typography.title.heavy,
     color: Colors.text,
     textAlign: 'left',
-    lineHeight: 23,
     writingDirection: 'rtl',
     marginBottom: 2,
   },
   sectionSubHeader: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
-    lineHeight: 18,
     writingDirection: 'rtl',
   },
   seeAllBtn: {
@@ -341,10 +338,8 @@ const s = StyleSheet.create({
     borderRadius: 100,
   },
   seeAllTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.primary,
-    lineHeight: 16,
     paddingTop: 1,
   },
   scrollContent: {

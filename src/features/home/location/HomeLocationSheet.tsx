@@ -130,9 +130,7 @@ const s = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: SHEET.title,
-    lineHeight: SHEET.titleLine,
+    ...SHEET.title,
     color: Colors.cardTitle,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -149,5 +147,5 @@ const s = StyleSheet.create({
   chooser: { flexShrink: 1 },
   or: { flexDirection: 'row', alignItems: 'center', gap: SHEET.or.gap, marginVertical: SHEET.or.around },
   orLine: { flex: 1, height: 1, backgroundColor: Colors.homeEdge },
-  orText: { fontFamily: 'Almarai_700Bold', fontSize: SHEET.or.text, lineHeight: SHEET.or.textLine, color: Colors.cardSecondary },
+  orText: { ...SHEET.or.text,color: Colors.cardSecondary },
 })

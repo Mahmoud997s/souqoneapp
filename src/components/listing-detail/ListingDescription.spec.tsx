@@ -43,7 +43,7 @@ describe('ListingDescription', () => {
     expect(screen.getByText('قراءة المزيد')).toBeTruthy()
   })
 
-  it('enforces >= 44pt touch target on toggle button and distinct heading/body Almarai scale (F-03)', async () => {
+  it('enforces >= 44pt touch target on toggle button and distinct heading/body scale (F-03)', async () => {
     const longText = 'هذا وصف طويل جداً يتجاوز مائة وعشرين حرفاً لغرض اختبار ظهور زر قراءة المزيد وإمكانية توسيع الوصف وقراءته كاملاً بدون أي مشاكل في العرض أو التنسيق.'
     await render(<ListingDescription text={longText} />)
 

@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
 import { createShadow } from '../../../constants/shadows'
+import { Typography } from '../../../constants/typography'
 import type { OwnerCardStatus } from '../../../utils/listing-status/ownerCardState'
 import type { OwnerCardSize } from '../cardSize'
 import { CardText } from './CardText'
@@ -56,13 +57,9 @@ const s = StyleSheet.create({
     color: Colors.cardBody,
   },
   labelOnLarge: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11,
-    lineHeight: 17,
+    ...Typography.tiny.heavy,
   },
   labelOnRow: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 10,
-    lineHeight: 15,
+    ...Typography.micro.heavy,
   },
 })

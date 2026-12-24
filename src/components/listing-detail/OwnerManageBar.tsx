@@ -12,9 +12,9 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
-import { lineHeightFor } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
+import { Typography } from '../../constants/typography'
 import type { OwnerActionId, OwnerBusyAction } from '../../types/ownerActions.types'
 import { GlassSurface } from '../navigation/GlassSurface'
 import type { GlassSupport } from '../navigation/glassCapability'
@@ -132,7 +132,7 @@ export function OwnerManageBar({
               size={15}
               color={styles.iconColor}
             />
-            <Text style={[s.buttonText, styles.text]} numberOfLines={1}>
+            <Text style={[s.buttonText, styles.text]} numberOfLines={1} adjustsFontSizeToFit>
               {action.label}
             </Text>
           </>
@@ -195,6 +195,7 @@ export function OwnerManageBar({
                     <Text
                       style={[s.buttonText, neutralStyles.text]}
                       numberOfLines={1}
+                      adjustsFontSizeToFit
                     >
                       إدارة الحالة
                     </Text>
@@ -279,9 +280,7 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   ownerNotice: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
   },
   actionsRow: {
@@ -302,9 +301,7 @@ const s = StyleSheet.create({
     opacity: 0.5,
   },
   buttonText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
   },
   primaryButton: {
     backgroundColor: Colors.primaryStrong,
@@ -360,9 +357,7 @@ const s = StyleSheet.create({
     flexShrink: 0,
   },
   stickyOwnerText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   stickyActionsRow: {

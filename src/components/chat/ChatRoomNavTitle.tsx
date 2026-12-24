@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Image } from 'expo-image'
 import { Colors } from '../../constants/colors'
 import { BrandHeaderTokens, TopBarTokens } from '../../constants/topBarTokens'
+import { Typography } from '../../constants/typography'
 import { BrandHeaderTitle } from '../navigation/BrandHeader'
 import { PressHaptics } from '../../utils/pressHaptics'
 
@@ -84,9 +85,7 @@ const s = StyleSheet.create({
     height: AVATAR,
   },
   avatarInitial: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: 20,
+    ...Typography.lead.bold,
     color: Colors.slateDark,
     writingDirection: 'rtl',
   },

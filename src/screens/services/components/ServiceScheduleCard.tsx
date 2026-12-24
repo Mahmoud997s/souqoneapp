@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
+import { Typography } from '../../../constants/typography'
 import type { ServiceScheduleViewModel } from '../../../types/serviceDetailViewModel.types'
 
 export interface ServiceScheduleCardProps {
@@ -120,9 +121,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -137,17 +136,13 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
   },
   sectionLabel: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   summaryText: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -170,9 +165,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   dayChipText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -187,25 +180,19 @@ const s = StyleSheet.create({
     borderRadius: Radius.md,
   },
   hoursLabel: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   hoursVal: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   hoursValUnspecified: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

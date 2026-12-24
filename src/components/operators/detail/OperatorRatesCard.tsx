@@ -5,7 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import { PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { OperatorRatesView } from '../../../types/operatorDetailViewModel.types'
 
@@ -98,13 +98,11 @@ const s = StyleSheet.create({
     padding: Spacing.space4,
   },
   cardTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text,
     marginBottom: Spacing.space3,
     writingDirection: RTLText.writingDirection,
-    lineHeight: lineHeightFor(16),
-  },
+    },
   ratesContainer: {
     gap: Spacing.space3,
   },
@@ -122,12 +120,10 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   rateTypeLabel: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.textMuted,
     writingDirection: RTLText.writingDirection,
-    lineHeight: lineHeightFor(14),
-  },
+    },
   rateBadge: {
     backgroundColor: Colors.paleMint,
     borderWidth: 1,
@@ -137,17 +133,13 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space1 + 2,
   },
   rateValuePrimary: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.primary,
-    lineHeight: lineHeightFor(15),
-  },
+    },
   rateValueSecondary: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.primary,
-    lineHeight: lineHeightFor(15),
-  },
+    },
   negotiableNoteRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -155,13 +147,11 @@ const s = StyleSheet.create({
     marginTop: Spacing.space1,
   },
   negotiableNoteText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     flex: 1,
     writingDirection: RTLText.writingDirection,
-    lineHeight: lineHeightFor(12),
-  },
+    },
   noRateRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -169,10 +159,8 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space2,
   },
   noRateText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.textMuted,
     writingDirection: RTLText.writingDirection,
-    lineHeight: lineHeightFor(14),
-  },
+    },
 })

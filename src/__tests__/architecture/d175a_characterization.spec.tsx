@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react-native'
 import { SearchHeaderBar } from '../../screens/search/components/SearchHeaderBar'
 import { TopBarTokens } from '../../constants/topBarTokens'
-import { lineHeightFor } from '../../constants/typography'
+import { InputTypography } from '../../constants/typography'
 
 // Mock react-native-safe-area-context
 jest.mock('react-native-safe-area-context', () => ({
@@ -44,7 +44,7 @@ describe('D-175a Pre-Change Characterization Tests (Geometry & Behavior Baseline
       expect(screen.queryByTestId('browse-header-back')).toBeNull()
     })
 
-    it('(b) search pill follows TopBarTokens, input 14 with lineHeightFor(14), badge shows count', async () => {
+    it('(b) search pill follows TopBarTokens, input 14 with no line height, badge shows count', async () => {
       await render(
         <SearchHeaderBar
           query="نيسان"
@@ -63,8 +63,8 @@ describe('D-175a Pre-Change Characterization Tests (Geometry & Behavior Baseline
 
       const input = screen.getByTestId('browse-header-search-input')
       const inputStyle = StyleSheet.flatten(input.props.style)
-      expect(inputStyle.fontSize).toBe(14)
-      expect(inputStyle.lineHeight).toBe(lineHeightFor(14))
+      expect(inputStyle).toMatchObject(InputTypography.body.regular)
+      expect(inputStyle.lineHeight).toBeUndefined()
 
       const filterBtn = screen.getByTestId('browse-header-filter')
       const btnStyle = StyleSheet.flatten(filterBtn.props.style)

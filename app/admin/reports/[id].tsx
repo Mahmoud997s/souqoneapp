@@ -27,7 +27,7 @@ import { Colors } from '../../../src/constants/colors'
 import { Radius } from '../../../src/constants/radius'
 import { RTLText } from '../../../src/constants/rtl'
 import { Spacing } from '../../../src/constants/spacing'
-import { lineHeightFor } from '../../../src/constants/typography'
+import { InputTypography, Typography } from '../../../src/constants/typography'
 import {
   invalidateAdminReportQueries,
   useAdminReportDetail,
@@ -498,9 +498,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryTintBg,
   },
   typeBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
     writingDirection: 'rtl',
   },
@@ -511,9 +509,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.slateSurface,
   },
   statusBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.bold,
     color: Colors.slateText,
     writingDirection: 'rtl',
   },
@@ -526,9 +522,7 @@ const s = StyleSheet.create({
     borderColor: Colors.warningBorder,
   },
   hiddenBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.bold,
     color: Colors.warningText,
     writingDirection: 'rtl',
   },
@@ -540,30 +534,22 @@ const s = StyleSheet.create({
   },
   previewTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.heavy,
     color: Colors.text,
   },
   sectionTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.heavy,
     color: Colors.text,
   },
   metaSubText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
   },
   ownerName: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14.5,
-    lineHeight: lineHeightFor(14.5),
+    ...Typography.lead.bold,
     color: Colors.text,
   },
   reportEntry: {
@@ -582,23 +568,17 @@ const s = StyleSheet.create({
   },
   reportReason: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
   },
   reportTime: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.regular,
     color: Colors.slateMuted,
     writingDirection: 'rtl',
   },
   reportDetails: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
   },
   auditRow: {
@@ -609,16 +589,12 @@ const s = StyleSheet.create({
   },
   auditAction: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.text,
   },
   auditReason: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.regular,
     color: Colors.textMuted,
   },
   resolvedCard: {
@@ -637,9 +613,7 @@ const s = StyleSheet.create({
   },
   resolvedTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.primaryStrong,
   },
   actionsGrid: {
@@ -667,9 +641,7 @@ const s = StyleSheet.create({
     borderColor: Colors.error,
   },
   actionChipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -686,15 +658,11 @@ const s = StyleSheet.create({
   },
   inputLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.text,
   },
   counter: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.regular,
     color: Colors.textMuted,
   },
   daysInput: {
@@ -705,9 +673,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surfaceAlt,
     paddingHorizontal: Spacing.space3,
     paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...InputTypography.body.bold,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -720,9 +686,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surfaceAlt,
     paddingHorizontal: Spacing.space3,
     paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: lineHeightFor(13.5),
+    ...InputTypography.body.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -734,9 +698,7 @@ const s = StyleSheet.create({
   },
   errorText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
   },
   submitBtn: {
@@ -751,9 +713,7 @@ const s = StyleSheet.create({
     opacity: 0.6,
   },
   submitBtnText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14.5,
-    lineHeight: lineHeightFor(14.5),
+    ...Typography.lead.heavy,
     color: Colors.white,
     writingDirection: 'rtl',
   },

@@ -6,7 +6,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { loginRoute } from '../../navigation/listingRoutes'
 import { useAuthStore } from '../../store/authStore'
 import type { ReportableListingModel } from '../../types/moderation.types'
@@ -87,9 +87,7 @@ const s = StyleSheet.create({
   },
   buttonText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.error,
     textAlign: 'left',
   },

@@ -7,7 +7,7 @@ import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import type { SpecSectionView } from '../../types/carDetailViewModel.types'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 export interface SpecsSectionsProps {
   sections: SpecSectionView[]
@@ -86,9 +86,7 @@ const s = StyleSheet.create({
     ...Shadows.card,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -115,9 +113,7 @@ const s = StyleSheet.create({
   },
   chipText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.text,
   },
   specRow: {
@@ -132,16 +128,12 @@ const s = StyleSheet.create({
   },
   specLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
   },
   specValue: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
   },

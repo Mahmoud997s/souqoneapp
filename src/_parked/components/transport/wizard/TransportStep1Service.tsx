@@ -10,6 +10,7 @@ import { TransportServiceType } from '../../../types/transport.types';
 import { InlineError } from '../../ui/InlineError';
 
 import { getServiceLabel } from '../../../constants/transport';
+import { Typography } from '../../../../constants/typography';
 
 const SERVICE_TYPES: { key: TransportServiceType; label: string; icon: any; desc: string }[] = [
   { key: 'GOODS', label: getServiceLabel('GOODS'), desc: 'نقل البضائع والمواد التجارية', icon: 'package-variant-closed' },
@@ -78,17 +79,14 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2,
     writingDirection: 'rtl',
     textAlign: 'center',
     marginBottom: Spacing.space5,
-    lineHeight: 26,
-  },
+    },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     marginBottom: 10,
@@ -130,8 +128,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   cardLabel: {
-    fontSize: 14,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'center',
   },
@@ -139,12 +136,10 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
   cardDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'center',
-    lineHeight: 16,
-  },
+    },
   cardDescActive: {
     color: Colors.text,
   },

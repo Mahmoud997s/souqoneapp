@@ -18,7 +18,6 @@ import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText, RTLTextInput } from '../../src/constants/rtl'
 import { Spacing } from '../../src/constants/spacing'
-import { Typography, lineHeightFor } from '../../src/constants/typography'
 import { useAuthStore } from '../../src/store/authStore'
 import { usePendingVerificationStore } from '../../src/store/pendingVerificationStore'
 import {
@@ -28,7 +27,7 @@ import {
 } from '../../src/utils/authPayloads'
 import { AUTH_FIELD_LIMITS, normalizeEmail, validateRegister } from '../../src/utils/authValidation'
 import { logError } from '../../src/utils/safeLog'
-import { getNotchedInputLineHeight } from '../../src/constants/notchedField'
+import { InputTypography, Typography } from '../../src/constants/typography'
 import {
   AGE_CONFIRMATION_REQUIRED_MESSAGE_AR,
   CONTENT_BLOCKED_FIELD_MESSAGE_AR,
@@ -492,9 +491,7 @@ export default function RegisterScreen() {
 const s = StyleSheet.create({
   generalError: {
     ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'center',
   },
@@ -538,9 +535,7 @@ const s = StyleSheet.create({
     paddingStart: PHONE_ICON_START_PADDING,
     paddingEnd: 80,
     paddingVertical: Platform.OS === 'ios' ? 6 : 2,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: getNotchedInputLineHeight(false),
+    ...InputTypography.body.regular,
     color: Colors.text,
     textAlignVertical: 'center',
   },
@@ -557,9 +552,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   phonePrefixTxt: {
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.bold,
     color: Colors.textMuted,
   },
   phoneNotchedLabel: {
@@ -570,9 +563,7 @@ const s = StyleSheet.create({
     zIndex: 2,
     paddingHorizontal: Spacing.space1,
     backgroundColor: Colors.page,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
     textAlign: 'left',
   },
@@ -581,9 +572,7 @@ const s = StyleSheet.create({
   },
   fieldErrorTxt: {
     ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     marginTop: 2,

@@ -22,6 +22,7 @@ import { useVerificationStatus } from '../../src/hooks/useVerification'
 import { useJobProfileStore } from '../../src/store/jobProfileStore'
 
 import { DASHBOARD_TABS } from '../../src/constants/jobs'
+import { Typography } from '../../constants/typography'
 
 type TabId = 'overview' | 'listings' | 'applications'
 
@@ -254,7 +255,7 @@ export default function DashboardScreen() {
                   onPress={() => router.push('/jobs/create')}
                   variant="outline"
                   style={{ marginTop: Spacing.space5, paddingHorizontal: 30, borderRadius: 100 }}
-                  textStyle={{ fontSize: 14 }}
+                  textStyle={Typography.body.bold}
                 />
               </View>
             ) : myJobs?.items?.map((job: any) => (
@@ -284,7 +285,7 @@ export default function DashboardScreen() {
                   onPress={() => router.push('/jobs')}
                   variant="outline"
                   style={{ marginTop: Spacing.space5, paddingHorizontal: 30, borderRadius: 100 }}
-                  textStyle={{ fontSize: 14 }}
+                  textStyle={Typography.body.bold}
                 />
               </View>
             ) : myApplications?.map((app: any) => (
@@ -316,11 +317,11 @@ const stat = StyleSheet.create({
     marginBottom: Spacing.space3,
   },
   value: {
-    fontFamily: 'Almarai_800ExtraBold', fontSize: 22,
+    ...Typography.headline.heavy,
     color: Colors.text, textAlign: 'left', writingDirection: 'rtl',
   },
   label: {
-    fontFamily: 'Almarai_400Regular', fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl', marginTop: 4,
   },
 })
@@ -338,12 +339,12 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space4,
   },
   emptyTitle: {
-    fontFamily: 'Almarai_800ExtraBold', fontSize: 20,
+    ...Typography.large.heavy,
     color: Colors.text, textAlign: 'center', marginBottom: Spacing.space2,
   },
   emptyDesc: {
-    fontFamily: 'Almarai_400Regular', fontSize: 14,
-    color: Colors.textMuted, textAlign: 'center', lineHeight: 22,
+    ...Typography.body.regular,
+    color: Colors.textMuted, textAlign: 'center',
     marginBottom: Spacing.space5,
   },
 
@@ -365,7 +366,7 @@ const s = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
   segmentText: {
-    fontFamily: 'Almarai_700Bold', fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.textMuted,
   },
   segmentTextActive: { color: Colors.primary },
@@ -383,11 +384,11 @@ const s = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   greetingText: {
-    fontFamily: 'Almarai_400Regular', fontSize: 14,
+    ...Typography.body.regular,
     color: 'rgba(255,255,255,0.8)', textAlign: 'left', writingDirection: 'rtl', marginBottom: 4,
   },
   userNameText: {
-    fontFamily: 'Almarai_800ExtraBold', fontSize: 20,
+    ...Typography.large.heavy,
     color: Colors.white, textAlign: 'left', writingDirection: 'rtl',
   },
   avatarPlaceholder: {
@@ -396,7 +397,7 @@ const s = StyleSheet.create({
   },
 
   sectionTitle: {
-    fontFamily: 'Almarai_800ExtraBold', fontSize: 16,
+    ...Typography.title.heavy,
     color: Colors.text, textAlign: 'left', writingDirection: 'rtl',
     marginBottom: Spacing.space4,
   },
@@ -416,7 +417,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space3,
   },
   gridActionText: {
-    fontFamily: 'Almarai_700Bold', fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.text, textAlign: 'center',
   },
 
@@ -436,7 +437,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   addBtnText: {
-    fontFamily: 'Almarai_700Bold', fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.white,
   },
   emptyState: {
@@ -448,7 +449,7 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.space4,
   },
   emptyStateText: {
-    fontFamily: 'Almarai_700Bold', fontSize: 15,
-    color: Colors.textMuted, textAlign: 'center', lineHeight: 24, paddingTop: 4,
+    ...Typography.lead.bold,
+    color: Colors.textMuted, textAlign: 'center', paddingTop: 4,
   },
 })

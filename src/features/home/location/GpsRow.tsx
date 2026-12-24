@@ -118,17 +118,13 @@ const s = StyleSheet.create({
   circleWrong: { backgroundColor: Colors.dangerBg },
   words: { flex: 1, minWidth: 0 },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: ROW.title,
-    lineHeight: ROW.line,
+    ...ROW.title,
     color: Colors.cardTitle,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   text: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: ROW.text,
-    lineHeight: ROW.line,
+    ...ROW.text,
     color: Colors.cardSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -142,5 +138,5 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryStrong,
   },
   actionPressed: { opacity: 0.8 },
-  actionText: { fontFamily: 'Almarai_700Bold', fontSize: ACTION.text, lineHeight: ACTION.textLine, color: Colors.white },
+  actionText: { ...ACTION.text,color: Colors.white },
 })

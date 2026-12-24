@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
+import { Fonts, InputTypography, Typography } from '../../constants/typography'
 import { GovernorateRef, WilayaRef } from '../../types/location.types'
 import { ModalToastHost } from '../ui/ModalToastHost'
 
@@ -190,17 +191,13 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.slateSubtleBg,
   },
   modalTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15.5,
-    lineHeight: 21,
+    ...Typography.title.heavy,
     color: Colors.slateDark,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   modalSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.slateMuted,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -224,9 +221,7 @@ const s = StyleSheet.create({
   searchInput: {
     flex: 1,
     height: '100%',
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...InputTypography.label.regular,
     color: Colors.slateDark,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -256,21 +251,17 @@ const s = StyleSheet.create({
     marginStart: 8,
   },
   listItemText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.slateDark,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   listItemTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   listItemSubText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateMuted,
     writingDirection: 'ltr',
     textAlign: 'left',
@@ -296,9 +287,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   loadingText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.slateText,
   },
   emptyBox: {
@@ -308,9 +297,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   emptyText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateMuted,
     writingDirection: 'rtl',
   },

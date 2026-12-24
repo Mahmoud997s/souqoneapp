@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
+import { Fonts, Typography } from '../../constants/typography'
 import { transportApi } from '../../src/api/transport'
 import { TransportRequestCard } from '../../src/components/transport/TransportRequestCard'
 import { useAuthStore } from '../../src/store/authStore'
@@ -150,8 +151,8 @@ const s = StyleSheet.create({
   tabsScroll: { paddingHorizontal: 16, paddingVertical: 12, gap: 8, alignItems: 'center' },
   tab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0' },
   tabActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  tabText: { fontFamily: 'Almarai_700Bold',  fontSize: 12, color: '#64748b' },
-  tabTextActive: { fontFamily: 'Almarai_700Bold',  color: '#fff' },
+  tabText: { ...Typography.small.bold,  color: '#64748b' },
+  tabTextActive: { fontFamily: Fonts.bold,  color: '#fff' },
 
   // List
   list: { paddingVertical: 12 },
@@ -161,12 +162,12 @@ const s = StyleSheet.create({
 
   // Empty
   emptyState: { alignItems: 'center', paddingTop: 80, gap: 10 },
-  emptyTitle: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.text },
-  emptySubtitle: { fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.textMuted },
+  emptyTitle: { ...Typography.title.bold,  color: Colors.text },
+  emptySubtitle: { ...Typography.label.regular,  color: Colors.textMuted },
   newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: Colors.primary, paddingHorizontal: 20, paddingVertical: 12, borderRadius: Radius.md },
-  newBtnText: { fontFamily: 'Almarai_700Bold',  fontSize: 13, color: '#fff' },
+  newBtnText: { ...Typography.label.bold,  color: '#fff' },
 
   // Login
   loginBtn: { backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.md },
-  loginBtnText: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: '#fff' },
+  loginBtnText: { ...Typography.body.bold,  color: '#fff' },
 })

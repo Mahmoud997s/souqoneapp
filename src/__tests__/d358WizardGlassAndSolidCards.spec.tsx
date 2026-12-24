@@ -11,6 +11,7 @@ import { useBusWizardStore } from '../store/busWizardStore'
 import { Colors } from '../constants/colors'
 import { Radius } from '../constants/radius'
 import { Spacing } from '../constants/spacing'
+import { Fonts } from '../constants/typography'
 
 jest.mock('../api/buses', () => ({
   busesApi: {
@@ -102,6 +103,6 @@ describe('D-358: Wizard solid cards, glass controls, and floating bottom bar', (
 
     const label = getByText('الماركة غير موجودة؟ اكتبها يدوياً')
     const labelStyle = StyleSheet.flatten(label.props.style)
-    expect(labelStyle.fontFamily).toBe('Almarai_400Regular')
+    expect(labelStyle.fontFamily).toBe(Fonts.regular)
   })
 })

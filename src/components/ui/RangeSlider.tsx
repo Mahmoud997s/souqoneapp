@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { createShadow } from '../../constants/shadows';
+import { Fonts, InputTypography, Typography } from '../../constants/typography';
 
 export const RANGE_SLIDER_MARKER_SIZE = 26;
 export const RANGE_SLIDER_EDGE_INSET = 4;
@@ -229,28 +230,25 @@ const s = StyleSheet.create({
     height: 40,
   },
   inputLabel: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.slateText,
     marginEnd: 8,
   },
   input: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...InputTypography.label.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     paddingVertical: 0,
   },
   suffixText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.textMuted,
     marginStart: 4,
   },
   dash: {
     color: Colors.slateText,
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
   },
   marker: {
     width: RANGE_SLIDER_MARKER_SIZE,

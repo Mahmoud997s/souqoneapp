@@ -11,6 +11,7 @@ import { OperatorHeroHeader } from '../components/operators/detail/OperatorHeroH
 import { ServicePriceHeader } from '../screens/services/components/ServicePriceHeader'
 import { Colors } from '../constants/colors'
 import type { OperatorDetailViewModel } from '../types/operatorDetailViewModel.types'
+import { Fonts } from '../constants/typography'
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: any) => <>{children}</>,
@@ -92,7 +93,7 @@ describe('D-384: Public view count on all 6 detail pages via shared DetailViewCo
     expect(textNode).toBeTruthy()
     const flat = StyleSheet.flatten(textNode.props.style)
     expect(flat.color).toBe(Colors.textMuted)
-    expect(flat.fontFamily).toBe('Almarai_400Regular')
+    expect(flat.fontFamily).toBe(Fonts.regular)
     expect(flat.textAlign).toBe('left')
     expect(flat.writingDirection).toBe('rtl')
 

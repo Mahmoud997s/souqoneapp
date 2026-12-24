@@ -21,10 +21,8 @@ export const rowCardLayout = StyleSheet.create({
   },
   body: {
     flexGrow: 1,
-    padding: 12,
-  },
-  title: {
-    marginTop: 3,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
   },
   // On the bottom of the card, so the buttons of a row are level.
   lastRow: {
@@ -32,8 +30,8 @@ export const rowCardLayout = StyleSheet.create({
   },
   /** The line over the last row, and the space on both its sides. */
   lastRowLine: {
-    marginTop: 9,
-    paddingTop: 9,
+    marginTop: 6,
+    paddingTop: 6,
     borderTopWidth: 1,
     borderTopColor: Colors.cardDivider,
   },

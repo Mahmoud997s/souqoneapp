@@ -1,6 +1,7 @@
 import React from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { useAuthStore } from '../../store/authStore'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
@@ -103,9 +104,7 @@ const s = StyleSheet.create({
   },
   statusWords: {
     flexShrink: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 19,
+    ...Typography.small.bold,
     color: Colors.cardBody,
   },
 })

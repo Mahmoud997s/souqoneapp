@@ -15,7 +15,7 @@ import { Radius } from '../../constants/radius'
 import { physicalRightStyle, physicalRowDirection } from '../../utils/physicalDirection'
 import { useGestureSwiper } from '../../hooks/useGestureSwiper'
 import type { GalleryImage } from '../../types/carDetailViewModel.types'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 export type GalleryCategory =
   | 'cars'
@@ -45,18 +45,9 @@ export interface ImageGalleryProps {
   compactEmptyState?: boolean
 }
 
-/**
- * Compact empty gallery strip height calculation (static tokens arithmetic):
- * - Top padding: Spacing.space4 (16)
- * - Icon height: 32 (category glyph)
- * - Content gap: Spacing.space2 (8)
- * - Text line height: lineHeightFor(13) (21, Math.ceil(13 * 1.6))
- * - Bottom padding: Spacing.space4 (16)
- * Total height = 16 + 32 + 8 + 21 + 16 = 93pt.
- * (Saves ~175pt on 390w screen compared to standard 16/11 aspect ratio of ~268pt).
- */
+/** An advert with no photos: an icon over one line of text, not the tall box of a photo. */
 export const COMPACT_EMPTY_GALLERY_HEIGHT =
-  Spacing.space4 + 32 + Spacing.space2 + lineHeightFor(13) + Spacing.space4
+  Spacing.space4 + 32 + Spacing.space2 + Typography.label.regular.lineHeight + Spacing.space4
 
 /**
  * ImageGallery
@@ -283,24 +274,18 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   compactPlaceholderText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   placeholderText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     marginTop: Spacing.space2,
   },
   placeholderSubtext: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     marginTop: Spacing.space2,
   },
@@ -317,9 +302,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   counterText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.white,
   },
   dotsContainer: {

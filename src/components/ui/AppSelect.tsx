@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
+import { Fonts, Typography } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 import { ModalToastHost } from './ModalToastHost'
 
@@ -113,7 +114,7 @@ export function AppSelect({ label, value, onValueChange, items, placeholder, ico
 const s = StyleSheet.create({
   container: { gap: Spacing.space2, width: '100%' },
   label: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
     textAlign: 'left',
   },
@@ -146,7 +147,7 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   inputText: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -175,7 +176,7 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   modalTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 18,
+    ...Typography.heading.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -195,12 +196,12 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
   },
   listItemText: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 16,
+    ...Typography.title.regular,
     color: Colors.text,
     writingDirection: 'rtl',
   },
   listItemTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
 })

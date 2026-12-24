@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
+import { Typography } from '../../../../constants/typography'
 import { PressHaptics } from '../../../../utils/pressHaptics'
 import { unreadNumber } from '../../../../utils/unreadNumber'
 import { HOME } from '../../homeTokens'
@@ -114,9 +115,7 @@ const s = StyleSheet.create({
   place: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: HOME.header.placeGap },
   placeText: {
     flexShrink: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: HOME.header.placeText,
-    lineHeight: HOME.header.placeLine,
+    ...HOME.header.placeText,
     color: Colors.cardBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -147,9 +146,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   numberText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 14,
+    ...Typography.micro.bold,
     color: Colors.white,
     textAlign: 'center',
     writingDirection: 'ltr',

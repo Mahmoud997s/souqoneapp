@@ -8,6 +8,7 @@ import { useTransportWizardStore } from '../../../store/transportWizardStore';
 import { TransportServiceType } from '../../../types/transport.types';
 
 import { getServiceLabel } from '../../../constants/transport';
+import { Typography } from '../../../../constants/typography';
 
 export function TransportStep5Review() {
   const { data } = useTransportWizardStore();
@@ -77,14 +78,12 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2,
     writingDirection: 'rtl',
     textAlign: 'center',
     marginBottom: Spacing.space5,
-    lineHeight: 26,
-  },
+    },
   card: {
     backgroundColor: Colors.white,
     padding: Spacing.space4,
@@ -94,8 +93,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.space4,
   },
   cardTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
+    ...Typography.title.heavy,
     color: Colors.text,
     writingDirection: 'rtl',
     marginBottom: 20,
@@ -119,16 +117,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',
     marginBottom: 4,
   },
   value: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -150,11 +146,9 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.primaryDark,
     writingDirection: 'rtl',
     textAlign: 'left',
-    lineHeight: 24,
-  },
+    },
 });

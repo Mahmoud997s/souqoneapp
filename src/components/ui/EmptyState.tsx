@@ -12,6 +12,7 @@ import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { Shadows } from '../../constants/shadows';
+import { Typography } from '../../constants/typography';
 
 export interface EmptyStateProps {
   icon?: string;
@@ -168,30 +169,24 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.space2,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'center',
     marginBottom: Spacing.space1,
     writingDirection: 'rtl',
   },
   compactTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'center',
-    lineHeight: 20,
     maxWidth: 290,
     writingDirection: 'rtl',
   },
   compactSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     maxWidth: 240,
   },
   actionsRow: {
@@ -215,8 +210,7 @@ const styles = StyleSheet.create({
     ...Shadows.primaryButton,
   },
   primaryBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },
@@ -236,8 +230,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   secondaryBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },

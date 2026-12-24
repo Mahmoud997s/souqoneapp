@@ -15,6 +15,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { GlassPickerButton } from '../../ui/GlassPickerButton'
 import { WizardOptionChip } from '../../wizard/WizardOptionChip'
 import { WORKING_DAYS_AR } from '../../../constants/services'
+import { Fonts, Typography } from '../../../constants/typography'
 import { ServiceStep4Props } from '../../../types/serviceForm.types'
 
 const ALL_DAYS = [...WORKING_DAYS_AR]
@@ -278,9 +279,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   hourLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -298,15 +297,13 @@ const s = StyleSheet.create({
     height: 48,
   },
   timeBtnTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   timeBtnTxtPlaceholder: {
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
     color: Colors.textMuted,
   },
   clearBtn: {
@@ -315,9 +312,7 @@ const s = StyleSheet.create({
     top: 14,
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -332,9 +327,7 @@ const s = StyleSheet.create({
     paddingVertical: 6,
   },
   clearDaysBtnTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.slateText,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -350,9 +343,7 @@ const s = StyleSheet.create({
     marginTop: 10,
   },
   unspecifiedNoticeTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.slateSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',

@@ -7,7 +7,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { scheduleIdleTask } from '../../utils/scheduleIdleTask'
 import { toastService } from '../../store/toastStore'
 
@@ -122,9 +122,7 @@ const s = StyleSheet.create({
     ...Shadows.card,
   },
   mapSectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -162,9 +160,7 @@ const s = StyleSheet.create({
   },
   directionsTxt: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.body.bold,
     color: Colors.primary,
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
-  },
+    },
 })

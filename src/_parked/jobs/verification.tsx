@@ -16,6 +16,7 @@ import { useMyDriverProfile } from '../../src/hooks/useDriverProfile'
 import { uploadsApi } from '../../src/api/uploads'
 import { router } from 'expo-router'
 import { STRINGS } from '../../src/constants/jobs'
+import { Typography } from '../../constants/typography'
 import { dialogService } from '../../src/store/dialogStore'
 import { logWarn } from '../../src/utils/safeLog'
 
@@ -327,16 +328,16 @@ const s = StyleSheet.create({
   statusPending: { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' },
   statusContent: { flex: 1, alignItems: 'flex-end' },
   statusTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.text, writingDirection: 'rtl', marginBottom: Spacing.space1,
   },
   statusDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
-    color: Colors.text2, writingDirection: 'rtl', lineHeight: 18,
+    ...Typography.label.regular,
+    color: Colors.text2, writingDirection: 'rtl',
   },
   rejectionReason: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
-    color: Colors.error, writingDirection: 'rtl', lineHeight: 18,
+    ...Typography.label.regular,
+    color: Colors.error, writingDirection: 'rtl',
   },
 
   infoCard: {
@@ -353,16 +354,16 @@ const s = StyleSheet.create({
   },
   infoContent: { flex: 1, alignItems: 'flex-start' },
   infoTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.primary, writingDirection: 'rtl', marginBottom: 2, textAlign: 'left',
   },
   infoDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
-    color: Colors.primary + 'CC', writingDirection: 'rtl', lineHeight: 20, textAlign: 'left',
+    ...Typography.label.regular,
+    color: Colors.primary + 'CC', writingDirection: 'rtl', textAlign: 'left',
   },
 
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text, writingDirection: 'rtl', textAlign: 'left',
     marginBottom: 10, marginTop: Spacing.space2,
   },
@@ -375,7 +376,7 @@ const s = StyleSheet.create({
   uploadBoxFilled: { borderStyle: 'solid', borderColor: Colors.primary },
   uploadBoxError: { borderColor: Colors.error, backgroundColor: '#FEF2F2' },
   errorText: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.error, marginTop: 4, textAlign: 'left', writingDirection: 'rtl',
   },
   uploadPlaceholder: {
@@ -386,11 +387,11 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.space3,
   },
   uploadText: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.text, textAlign: 'center',
   },
   uploadSubText: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted, marginTop: 4, textAlign: 'center',
   },
   uploadSuccessContainer: {
@@ -409,19 +410,18 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   uploadSuccessText: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.white, marginTop: Spacing.space2,
   },
 
   emptyTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 18,
+    ...Typography.heading.bold,
     color: Colors.text, marginTop: Spacing.space4, textAlign: 'center',
   },
   emptyDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2, marginTop: Spacing.space2, textAlign: 'center',
-    lineHeight: 22,
-  },
+    },
   mainBtn: {
     height: 56,
     borderRadius: Radius.xl,
@@ -437,7 +437,7 @@ const s = StyleSheet.create({
     padding: Spacing.space4, paddingTop: Spacing.space5,
   },
   sheetTitle: {
-    fontFamily: 'Almarai_700Bold', fontSize: 16, color: Colors.text, textAlign: 'center',
+    ...Typography.title.bold, color: Colors.text, textAlign: 'center',
     marginBottom: Spacing.space4, writingDirection: 'rtl',
   },
   sheetBtn: {
@@ -446,12 +446,12 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space3, gap: Spacing.space3,
   },
   sheetBtnText: {
-    fontFamily: 'Almarai_700Bold', fontSize: 15, color: Colors.text, writingDirection: 'rtl',
+    ...Typography.lead.bold, color: Colors.text, writingDirection: 'rtl',
   },
   sheetCancelBtn: {
     padding: Spacing.space4, alignItems: 'center', marginTop: Spacing.space2,
   },
   sheetCancelText: {
-    fontFamily: 'Almarai_700Bold', fontSize: 15, color: Colors.error,
+    ...Typography.lead.bold, color: Colors.error,
   },
 })

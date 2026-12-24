@@ -5,8 +5,8 @@ import { AppInput } from '../ui/AppInput'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
 import { ReviewsTokens } from '../../constants/reviewsTokens'
+import { Typography } from '../../constants/typography'
 
 export interface ReviewWriteFormProps {
   rating: number
@@ -96,9 +96,7 @@ const s = StyleSheet.create({
   },
   title: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
   },
@@ -125,9 +123,7 @@ const s = StyleSheet.create({
   submitErrorText: {
     ...RTLText,
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.error,
     textAlign: 'left',
   },

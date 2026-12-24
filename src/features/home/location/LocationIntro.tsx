@@ -2,6 +2,7 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { StateButton } from '../components/states/StateButton'
 import { HOME } from '../homeTokens'
 import { HOME_LOCATION_TEXTS as T } from './homeLocationTexts'
@@ -34,14 +35,12 @@ export function LocationIntro({ onLocate, onPick, onLater }: LocationIntroProps)
 
 const s = StyleSheet.create({
   why: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: HOME.state.text,
-    lineHeight: HOME.state.textLine,
+    ...HOME.state.text,
     color: Colors.cardSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   ways: { flexDirection: 'row', gap: 8, marginTop: 20 },
   later: { minHeight: 44, marginTop: 4, alignItems: 'center', justifyContent: 'center' },
-  laterText: { fontFamily: 'Almarai_700Bold', fontSize: 13, lineHeight: 20, color: Colors.cardSecondary },
+  laterText: { ...Typography.label.bold, color: Colors.cardSecondary },
 })

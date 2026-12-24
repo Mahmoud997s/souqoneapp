@@ -32,6 +32,7 @@ import { DecisionToastCard } from './DecisionToastCard'
 import { GlassActionSheetHost } from './GlassActionSheet'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import { computeGlobalToastBottomOffset } from '../../constants/toastLayout'
+import { Typography } from '../../constants/typography'
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window')
 const MAX_TOAST_WIDTH = Math.min(SCREEN_WIDTH - Spacing.space4 * 2, 360)
@@ -442,17 +443,13 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   title: {
-    fontSize: 13,
-    fontFamily: 'Almarai_700Bold',
-    lineHeight: 19,
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   message: {
-    fontSize: 11,
-    fontFamily: 'Almarai_400Regular',
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -466,9 +463,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeAffordanceTxt: {
-    fontSize: 16,
-    lineHeight: 20,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.title.bold,
     textAlign: 'center',
   },
 })

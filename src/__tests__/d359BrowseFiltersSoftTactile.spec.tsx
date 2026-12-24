@@ -46,8 +46,7 @@ describe('D-359/D-377/D-379: Plain flat QuickFilters & soft tactile VisualFilter
     expect(queryByTestId('quick-filter-inset-loc')).toBeNull();
 
     // Size tokens unchanged
-    expect(FilterGlassTokens.chip.fontSize).toBe(11);
-    expect(FilterGlassTokens.chip.lineHeight).toBe(15);
+    expect(FilterGlassTokens.chip.text.fontSize).toBe(11);
     expect(FilterGlassTokens.chip.borderRadius).toBe(20);
   });
 
@@ -108,8 +107,7 @@ describe('D-359/D-377/D-379: Plain flat QuickFilters & soft tactile VisualFilter
 
     // Size tokens unchanged
     expect(FilterGlassTokens.card.borderRadius).toBe(8);
-    expect(FilterGlassTokens.card.fontSize).toBe(11);
-    expect(FilterGlassTokens.card.lineHeight).toBe(15);
+    expect(FilterGlassTokens.card.text.fontSize).toBe(11);
 
     layoutSpy.mockRestore();
   });
