@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { SECTION_NAMES } from '../../../constants/sectionNames'
 import { whiteBarSpace } from '../../../constants/whiteBar'
 import { CategoryFilterType } from '../../../hooks/useSearchLogic'
 import { createShadow } from '../../../constants/shadows'
@@ -31,11 +32,11 @@ export interface QuickCategoryItem {
 }
 
 export const QUICK_CATEGORIES: QuickCategoryItem[] = [
-  { id: 'cars', label: 'سيارات', icon: 'car-sport' },
-  { id: 'parts', label: 'قطع غيار', icon: 'construct' },
-  { id: 'buses', label: 'باصات', icon: 'bus' },
-  { id: 'equipment', label: 'معدات ثقيلة', icon: 'hardware-chip' },
-  { id: 'services', label: 'خدمات', icon: 'hammer' },
+  { id: 'cars', label: SECTION_NAMES.cars, icon: 'car-sport' },
+  { id: 'parts', label: SECTION_NAMES.parts, icon: 'construct' },
+  { id: 'buses', label: SECTION_NAMES.buses, icon: 'bus' },
+  { id: 'equipment', label: SECTION_NAMES.equipment, icon: 'hardware-chip' },
+  { id: 'services', label: SECTION_NAMES.services, icon: 'hammer' },
 ]
 
 interface SearchInitialStateProps {

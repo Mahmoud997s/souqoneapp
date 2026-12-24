@@ -13,6 +13,7 @@ import { AppButton } from '../../src/components/ui/AppButton'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
+import { SECTION_NAMES } from '../../src/constants/sectionNames'
 import { Shadows } from '../../src/constants/shadows'
 import { Spacing } from '../../src/constants/spacing'
 import { useAuthStore } from '../../src/store/authStore'
@@ -33,7 +34,7 @@ const SLIDES = [
     key: '1',
     icon: 'car-sport' as const,
     title: 'سوق المركبات المتكامل في عُمان',
-    subtitle: 'سيارات، باصات، ومعدات ثقيلة في مكان واحد',
+    subtitle: `${SECTION_NAMES.cars}، ${SECTION_NAMES.buses}، و${SECTION_NAMES.equipment} في مكان واحد`,
   },
   {
     key: '2',

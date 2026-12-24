@@ -1,4 +1,5 @@
 import type { Ionicons } from '@expo/vector-icons'
+import { SECTION_NAMES } from '../../constants/sectionNames'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -37,7 +38,7 @@ export interface SearchTypeConfig {
 export const SEARCH_TYPES = {
   listings: {
     tabId: 'cars',
-    label: 'سيارات',
+    label: SECTION_NAMES.cars,
     icon: 'car-sport-outline',
     aliases: ['car', 'cars', 'listing', 'listings'],
     mapHit: mapListingToCard,
@@ -47,7 +48,7 @@ export const SEARCH_TYPES = {
   },
   parts: {
     tabId: 'parts',
-    label: 'قطع غيار',
+    label: SECTION_NAMES.parts,
     icon: 'construct-outline',
     aliases: ['part', 'parts', 'spare_part'],
     mapHit: mapPartToCard,
@@ -57,7 +58,7 @@ export const SEARCH_TYPES = {
   },
   buses: {
     tabId: 'buses',
-    label: 'باصات',
+    label: SECTION_NAMES.buses,
     icon: 'bus-outline',
     aliases: ['bus', 'buses', 'bus_listing'],
     mapHit: mapBusToCard,
@@ -67,7 +68,7 @@ export const SEARCH_TYPES = {
   },
   equipment: {
     tabId: 'equipment',
-    label: 'معدات ثقيلة',
+    label: SECTION_NAMES.equipment,
     icon: 'hardware-chip-outline',
     aliases: ['equipment', 'equipment_listing'],
     mapHit: mapEquipmentToCard,
@@ -77,7 +78,7 @@ export const SEARCH_TYPES = {
   },
   services: {
     tabId: 'services',
-    label: 'خدمات',
+    label: SECTION_NAMES.services,
     icon: 'hammer-outline',
     aliases: ['service', 'services', 'car_service'],
     mapHit: mapServiceToCard,
@@ -87,7 +88,7 @@ export const SEARCH_TYPES = {
   },
   operators: {
     tabId: 'operators',
-    label: 'مشغّلين',
+    label: SECTION_NAMES.operators,
     icon: 'person-outline',
     aliases: ['operator', 'operators'],
     mapHit: mapOperatorToCard,

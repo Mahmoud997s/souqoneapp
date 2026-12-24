@@ -66,13 +66,14 @@ import { navigateToEquipmentForm } from '../../src/components/ui/DraftResumeProm
 import { Colors } from '../../src/constants/colors';
 import { Spacing } from '../../src/constants/spacing';
 import { Radius } from '../../src/constants/radius';
+import { SECTION_NAMES } from '../../src/constants/sectionNames';
 
 type FilterState = EquipmentFilterState;
 
 const OPERATORS_TAB = 'operators';
 const EQUIPMENT_BROWSE_TABS = [
   ...EQUIPMENT_DEAL_TYPES.map((t) => ({ id: t.key, label: t.label })),
-  { id: OPERATORS_TAB, label: 'المشغلين' },
+  { id: OPERATORS_TAB, label: SECTION_NAMES.operators },
 ];
 
 const DROPDOWN_FILTERS: Array<{

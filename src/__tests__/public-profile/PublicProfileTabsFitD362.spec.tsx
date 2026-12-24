@@ -46,16 +46,16 @@ describe('D-362: PublicProfileTabs equal-width 5 tabs, no horizontal scroll, low
     }
 
     // Label props
-    const partsLabel = getByText('قطع الغيار')
+    const partsLabel = getByText('قطع غيار')
     const labelStyle = StyleSheet.flatten(partsLabel.props.style)
     expect(labelStyle.fontSize).toBe(11)
     expect(partsLabel.props.numberOfLines).toBe(1)
     expect(partsLabel.props.adjustsFontSizeToFit).toBe(true)
 
     // Selected state & a11y preserved
-    const selectedTab = getByRole('tab', { name: 'السيارات، 5' })
+    const selectedTab = getByRole('tab', { name: 'سيارات، 5' })
     expect(StyleSheet.flatten(selectedTab.props.style).backgroundColor).toBe(Colors.primary)
-    fireEvent.press(getByRole('tab', { name: 'الخدمات، 4' }))
+    fireEvent.press(getByRole('tab', { name: 'خدمات، 4' }))
     expect(onSelect).toHaveBeenCalledWith('service')
   })
 })

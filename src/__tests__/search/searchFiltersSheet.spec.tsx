@@ -236,7 +236,7 @@ describe('«متاح الآن» belongs to the operators search tab alone (TASK 
 
   it('the active chip shows on the operators tab only', () => {
     expect(buildSearchActiveChips({ category: 'operators', availableNow: true }).map((chip) => chip.label)).toEqual([
-      'مشغّلين',
+      'المشغلين',
       'متاح الآن',
     ])
     expect(buildSearchActiveChips({ category: 'all', availableNow: true })).toEqual([])

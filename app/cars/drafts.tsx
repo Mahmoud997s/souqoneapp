@@ -1,5 +1,6 @@
 import React from 'react'
 import { router } from 'expo-router'
+import { SECTION_NAMES } from '../../src/constants/sectionNames'
 import { useCarWizardStore } from '../../src/store/carWizardStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
 import { DraftResumeScreen } from '../../src/components/post/DraftResumeScreen'
@@ -33,7 +34,7 @@ export default function CarDraftsScreen() {
 
   return (
     <DraftResumeScreen
-      categoryName="سيارات"
+      categoryName={SECTION_NAMES.cars}
       draftTitle={title}
       images={draftImages}
       completionPercentage={completionPercentage}

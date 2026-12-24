@@ -281,7 +281,7 @@ describe('D-453: Sections for «الكل», Mapper Reuse & Filters', () => {
 
     await waitFor(() => expect(getByTestId('search-sections-list')).toBeTruthy())
     expect(getByText('سيارات (12)')).toBeTruthy()
-    expect(getByText('باصات (5)')).toBeTruthy()
+    expect(getByText('حافلات (5)')).toBeTruthy()
     // Empty section and jobs section are not rendered
     expect(queryByTestId('search-section-header-parts')).toBeNull()
     expect(queryByTestId('search-section-header-jobs')).toBeNull()
