@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { CardSystem } from '../../constants/cardSystem'
 import { TopBarTokens } from '../../constants/topBarTokens'
+import { InputTypography } from '../../constants/typography'
 import { GlassFace } from './GlassFace'
 import type { GlassSupport } from './glassSupport'
 import { PressHaptics } from '../../utils/pressHaptics'
@@ -85,8 +86,7 @@ const s = StyleSheet.create({
     flex: 1,
     height: H,
     paddingVertical: 0,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...InputTypography.small.regular,
     color: Colors.slateDark,
     writingDirection: 'rtl',
   },

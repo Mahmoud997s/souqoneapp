@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { largeCardLayout, SELLER_PHOTO_SIZE } from './largeCardLayout'
 
 const SPECS = [1, 2, 3]
@@ -14,7 +15,7 @@ export function CardSkeleton() {
         <View style={s.priceRow}>
           <View style={[s.fill, s.price]} />
         </View>
-        <View style={[s.titleRow, largeCardLayout.title]}>
+        <View style={s.titleRow}>
           <View style={[s.fill, s.title]} />
         </View>
         <View style={[s.specs, largeCardLayout.specs]}>
@@ -36,7 +37,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.slateBorder,
   },
   priceRow: {
-    height: 28,
+    height: Typography.large.heavy.lineHeight,
     justifyContent: 'center',
   },
   price: {
@@ -45,7 +46,7 @@ const s = StyleSheet.create({
     borderRadius: 9,
   },
   titleRow: {
-    height: 24,
+    height: Typography.title.heavy.lineHeight,
     justifyContent: 'center',
   },
   title: {
@@ -54,7 +55,7 @@ const s = StyleSheet.create({
     borderRadius: 7,
   },
   specs: {
-    height: 20,
+    height: Typography.label.regular.lineHeight,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 18,

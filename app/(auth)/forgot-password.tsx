@@ -15,7 +15,7 @@ import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
 import { Spacing } from '../../src/constants/spacing'
-import { Typography, lineHeightFor } from '../../src/constants/typography'
+import { Fonts, Typography } from '../../src/constants/typography'
 import { buildForgotPasswordEmail, resolveSafeAuthErrorMessage } from '../../src/utils/authPayloads'
 import { AUTH_FIELD_LIMITS, validateForgotPassword } from '../../src/utils/authValidation'
 
@@ -211,8 +211,6 @@ export default function ForgotPasswordScreen() {
   )
 }
 
-/** Addendum F1: subtitle line-height ~1.7x (14 * 1.7 = 24) and ~14pt optical top gap above title. */
-const SUBTITLE_LINE_HEIGHT = Math.round(Typography.bodyMd.fontSize * 1.7)
 const HERO_TITLE_EXTRA_TOP_MARGIN = 6
 
 const s = StyleSheet.create({
@@ -222,23 +220,19 @@ const s = StyleSheet.create({
   title: {
     ...RTLText,
     marginTop: HERO_TITLE_EXTRA_TOP_MARGIN,
-    fontFamily: Typography.headlineMd.fontFamily,
-    fontSize: Typography.headlineMd.fontSize,
-    lineHeight: lineHeightFor(Typography.headlineMd.fontSize),
+    ...Typography.headline.bold,
     color: Colors.text,
     textAlign: 'center',
   },
   subtitle: {
     ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: SUBTITLE_LINE_HEIGHT,
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     paddingHorizontal: Spacing.space2,
   },
   emailHighlight: {
-    fontFamily: Typography.labelMd.fontFamily,
+    fontFamily: Fonts.bold,
     color: Colors.primaryStrong,
   },
   infoBox: {
@@ -254,9 +248,7 @@ const s = StyleSheet.create({
   infoText: {
     ...RTLText,
     flex: 1,
-    fontFamily: Typography.caption.fontFamily,
-    fontSize: Typography.caption.fontSize,
-    lineHeight: lineHeightFor(Typography.caption.fontSize),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
   },
@@ -268,14 +260,12 @@ const s = StyleSheet.create({
   },
   footerText: {
     ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
   footerLink: {
-    fontFamily: Typography.labelMd.fontFamily,
+    fontFamily: Fonts.bold,
     color: Colors.orangeDeep,
   },
 })

@@ -2,12 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { AppState, AppStateStatus, Platform, StatusBar, Text, TextInput } from 'react-native'
 import { Stack, ThemeProvider, useRouter, useSegments, usePathname, useGlobalSearchParams } from 'expo-router'
 import { resolveRedirect } from '../src/utils/listing-detail/safeRedirect'
-import {
-  useFonts,
-  Almarai_400Regular,
-  Almarai_700Bold,
-  Almarai_800ExtraBold,
-} from '@expo-google-fonts/almarai'
+import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
 import * as Notifications from 'expo-notifications'
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated'
@@ -23,6 +18,7 @@ import { navigateFromNotification } from '../src/utils/notificationRouter'
 import { installNavigationGuard } from '../src/navigation/navigationGuard'
 import { listingSheetScreenOptions } from '../src/navigation/listingSheetTransition'
 import { PageTheme } from '../src/navigation/pageTheme'
+import { APP_FONTS } from '../src/constants/typography'
 import { usersApi } from '../src/api/users'
 import { NavVisibilityProvider } from '../src/context/NavVisibilityContext'
 import { GlobalSocketHandler } from '../src/components/GlobalSocketHandler'
@@ -50,11 +46,7 @@ installNavigationGuard()
 SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
-    Almarai_400Regular,
-    Almarai_700Bold,
-    Almarai_800ExtraBold,
-  })
+  const [fontsLoaded] = useFonts(APP_FONTS)
 
   const { user, isLoggedIn, isGuest, isLoading, initialize } = useAuthStore()
   const isBlocked = useBlockedStore((s) => s.isBlocked)

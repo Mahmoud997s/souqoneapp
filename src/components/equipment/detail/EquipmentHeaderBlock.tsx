@@ -5,7 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import { PriceBadge } from '../../ui/PriceBadge'
 import { DetailViewCountItem } from '../../listing-detail/DetailViewCountItem'
 import { PRICE_ON_REQUEST, normalizeArabicIndicDigits } from '../../../utils/numberFormat'
@@ -210,9 +210,7 @@ const s = StyleSheet.create({
   },
   kindBadgeText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   conditionBadge: {
@@ -225,9 +223,7 @@ const s = StyleSheet.create({
   },
   conditionBadgeText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.text2,
   },
   statusBadge: {
@@ -250,9 +246,7 @@ const s = StyleSheet.create({
   },
   statusBadgeText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
   },
   statusTextDanger: {
     color: Colors.error,
@@ -265,9 +259,7 @@ const s = StyleSheet.create({
   },
   title: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
-    lineHeight: lineHeightFor(20),
+    ...Typography.large.heavy,
     color: Colors.text,
     textAlign: 'left',
     marginBottom: Spacing.space3,
@@ -300,16 +292,12 @@ const s = StyleSheet.create({
   },
   negotiableText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   contactPriceText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 18,
-    lineHeight: lineHeightFor(18),
+    ...Typography.heading.bold,
     color: Colors.primary,
   },
   ratesRow: {
@@ -333,9 +321,7 @@ const s = StyleSheet.create({
   rateValue: {
     ...RTLText,
     flexShrink: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.heavy,
     color: Colors.primary,
   },
   operatorBadgeWrap: {
@@ -362,9 +348,7 @@ const s = StyleSheet.create({
   },
   metaText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.text2,
   },
   metaDot: {
@@ -375,9 +359,7 @@ const s = StyleSheet.create({
   },
   metaTextMuted: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.text2,
   },
 })

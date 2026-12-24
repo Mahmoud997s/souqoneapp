@@ -9,6 +9,7 @@ import { AppInput } from '../../ui/AppInput'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { EQUIPMENT_DEAL_TYPES, EQUIPMENT_CATEGORY_GROUPS } from '../../../constants/equipment'
 import { DEAL_TYPE_LOCKED_HINT } from '../../../constants/options/dealType'
+import { Typography } from '../../../constants/typography'
 import { EquipmentStep1Props } from '../../../types/equipmentForm.types'
 import { EquipmentType } from '../../../types/equipment.types'
 
@@ -141,17 +142,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   introTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   introSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

@@ -101,9 +101,7 @@ const s = StyleSheet.create({
   },
   pressed: { transform: [{ scale: 0.95 }] },
   text: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: HOME.newAds.text,
-    lineHeight: HOME.newAds.textLine,
+    ...HOME.newAds.text,
     color: Colors.white,
     writingDirection: 'rtl',
   },

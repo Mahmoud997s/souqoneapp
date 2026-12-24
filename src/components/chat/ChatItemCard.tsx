@@ -13,6 +13,7 @@ import * as Haptics from 'expo-haptics'
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { Colors } from '../../constants/colors'
 import { Config } from '../../constants/config'
+import { Fonts, Typography } from '../../constants/typography'
 import { ChatRoom } from '../../types/listing.types'
 import { UserSummary } from '../../types/auth.types'
 import { formatNumberWestern } from '../../utils/numberFormat'
@@ -373,9 +374,7 @@ const styles = StyleSheet.create({
     borderRadius: 23,
   },
   avatarInitial: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.bold,
     color: Colors.slateDark,
     writingDirection: 'rtl',
   },
@@ -393,31 +392,25 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.slateDark,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   nameUnread: {
-    fontFamily: 'Almarai_800ExtraBold',
+    fontFamily: Fonts.heavy,
   },
   time: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },
   timeUnread: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primaryStrong,
   },
   metaLine: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',
@@ -436,15 +429,13 @@ const styles = StyleSheet.create({
   },
   previewText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   previewTextUnread: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.slateDark,
   },
   trailing: {
@@ -462,9 +453,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   unreadBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 14,
+    ...Typography.tiny.bold,
     color: Colors.white,
   },
   divider: {
@@ -504,9 +493,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   actionLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateDark,
     writingDirection: 'rtl',
     textAlign: 'center',

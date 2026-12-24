@@ -8,6 +8,7 @@ import { Colors } from '../../constants/colors';
 import { Radius } from '../../constants/radius';
 import { Spacing } from '../../constants/spacing';
 import { getWilayatsForGovernorate } from '../../constants/locations';
+import { InputTypography, Typography } from '../../../constants/typography';
 import { AppSelect } from '../ui/AppSelect';
 
 interface FilterState {
@@ -322,7 +323,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 24,
     marginBottom: 20,
   },
-  title: { fontFamily: 'Almarai_800ExtraBold', fontSize: 20, color: '#0f172a' },
+  title: { ...Typography.large.heavy, color: '#0f172a' },
   closeBtn: { 
     padding: 4, 
     backgroundColor: '#f1f5f9', 
@@ -334,8 +335,7 @@ const s = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: { 
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 15, 
+    ...Typography.lead.bold,
     color: '#334155', 
     marginBottom: 12, 
     textAlign: 'left',
@@ -358,12 +358,12 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(59, 130, 246, 0.08)',
     borderColor: Colors.primary,
   },
-  chipTxt: { fontFamily: 'Almarai_700Bold', fontSize: 13, color: '#64748b' },
+  chipTxt: { ...Typography.label.bold, color: '#64748b' },
   chipTxtActive: { color: Colors.primary },
 
   row: { flexDirection: 'row', gap: 16 },
   inputWrap: { flex: 1 },
-  inputLabel: { fontFamily: 'Almarai_700Bold', fontSize: 13, color: '#64748b', marginBottom: 8, textAlign: 'left' },
+  inputLabel: { ...Typography.label.bold, color: '#64748b', marginBottom: 8, textAlign: 'left' },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -375,15 +375,13 @@ const s = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 16, 
+    ...InputTypography.title.bold,
     color: '#0f172a',
     textAlign: 'right',
     writingDirection: 'rtl',
   },
   currency: {
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 14, 
+    ...Typography.body.bold,
     color: '#94a3b8',
     marginLeft: 8,
   },
@@ -404,7 +402,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.lg,
     backgroundColor: '#f1f5f9',
   },
-  resetTxt: { fontFamily: 'Almarai_700Bold', fontSize: 15, color: '#64748b' },
+  resetTxt: { ...Typography.lead.bold, color: '#64748b' },
   applyBtn: {
     flex: 2,
     height: 52,
@@ -415,5 +413,5 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary,
     gap: 8,
   },
-  applyTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 15, color: '#fff' },
+  applyTxt: { ...Typography.lead.heavy, color: '#fff' },
 });

@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { StyleSheet } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
+import { ListingTabs } from '../ListingTabs';
 import { QuickFilters, QuickFilterItem } from '../QuickFilters';
 import { FilterGlassTokens, QuickChipTokens } from '../../../constants/filterGlassTokens';
 import { Colors } from '../../../constants/colors';
@@ -107,12 +108,12 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
 
     // Chip pressable area covers padding and maintains exact pixel parity with master
     expect(activeChip.props.style).toEqual(
-      expect.objectContaining({ paddingVertical: 6, paddingStart: 10, paddingEnd: 5 })
+      expect.objectContaining({ paddingVertical: 4, paddingStart: 10, paddingEnd: 5 })
     );
 
     // Clear control has paddingStart: 0, paddingEnd: 10
     expect(clearBtn.props.style).toEqual(
-      expect.objectContaining({ paddingVertical: 6, paddingStart: 0, paddingEnd: 10 })
+      expect.objectContaining({ paddingVertical: 4, paddingStart: 0, paddingEnd: 10 })
     );
 
     // Press clear control: onClearFilter is called, onFilterPress is NOT triggered
@@ -198,12 +199,15 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
   });
 
   it('fits cleanly inside CollapsibleSubHeader (85pt, 84pt inner) with equal top/bottom margins and zero bottom clipping across all 6 browse pages (D-380 Part 2)', async () => {
-    const { getByTestId } = await render(
-      <QuickFilters
-        filters={dummyFilters}
-        onFilterPress={jest.fn()}
-        onClearFilter={jest.fn()}
-      />
+    const { getByTestId, getByLabelText, getByText } = await render(
+      <>
+        <ListingTabs tabs={[{ id: 'sale', label: 'للبيع' }]} onChangeTab={jest.fn()} />
+        <QuickFilters
+          filters={dummyFilters}
+          onFilterPress={jest.fn()}
+          onClearFilter={jest.fn()}
+        />
+      </>
     );
 
     const container = getByTestId('quick-filters-container');
@@ -215,12 +219,15 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
     expect(containerStyle.marginTop).toBe(containerStyle.marginBottom);
     expect(containerStyle.marginTop).toBeLessThanOrEqual(4);
 
-    // Track minHeight (34) >= computed chip height (paddingVertical 6*2 + lineHeight 15 + 2*hairline <= 29)
-    const computedChipHeight = 6 * 2 + FilterGlassTokens.chip.lineHeight + QuickChipTokens.borderWidth * 2;
+    const chipPadding = StyleSheet.flatten(getByLabelText('الماركة').props.style).paddingVertical as number;
+    const computedChipHeight = chipPadding * 2 + FilterGlassTokens.chip.text.lineHeight + QuickChipTokens.borderWidth * 2;
     expect(QuickChipTokens.row.trackMinHeight).toBeGreaterThanOrEqual(computedChipHeight + QuickChipTokens.row.contentPaddingVertical * 2);
 
-    // Full CollapsibleSubHeader stack math: ListingTabs (45.5pt) + QuickFilters (marginTop + trackMinHeight + marginBottom) <= 84pt inner height
-    const listingTabsHeight = 8 + 6 + 2 + (6 * 2 + 15.5) + 2; // 45.5pt
+    // Full CollapsibleSubHeader stack math: ListingTabs + QuickFilters (marginTop + trackMinHeight + marginBottom) <= 84pt inner height
+    const tab = getByText('للبيع').parent;
+    const tabHeight = StyleSheet.flatten(tab?.props.style).paddingVertical * 2 + FilterGlassTokens.tab.activeText.lineHeight;
+    const track = StyleSheet.flatten(tab?.parent?.props.style);
+    const listingTabsHeight = track.marginTop + track.marginBottom + (track.borderWidth + track.padding) * 2 + tabHeight;
     const quickFiltersTotal =
       (containerStyle.marginTop as number) +
       QuickChipTokens.row.trackMinHeight +

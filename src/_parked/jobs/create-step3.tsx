@@ -15,6 +15,7 @@ import { useJobPostStore } from '../../src/store/jobPostStore'
 import { Stepper } from '../../src/components/ui/Stepper'
 import { InlineError } from '../../src/components/ui/InlineError'
 import { OMAN_GOVERNORATES, OMAN_WILAYAT_BY_GOVERNORATE } from '../../src/constants/jobs'
+import { Typography } from '../../constants/typography'
 import { GovernorateWilayaSelect } from '../../src/components/ui/GovernorateWilayaSelect'
 
 const TOTAL_STEPS = 4
@@ -106,20 +107,20 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F8F9FA' },
   content: { padding: Spacing.space4, paddingBottom: 120 },
   stepLabel: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted, writingDirection: 'rtl', marginBottom: Spacing.space1,
   },
   pageTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 22,
+    ...Typography.headline.heavy,
     color: Colors.text, writingDirection: 'rtl', marginBottom: 6,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2, writingDirection: 'rtl', textAlign: 'center',
-    marginBottom: Spacing.space5, lineHeight: 22,
+    marginBottom: Spacing.space5,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text, writingDirection: 'rtl',
     marginBottom: 10,
   },
@@ -134,7 +135,7 @@ const s = StyleSheet.create({
     borderWidth: 1.5, borderColor: Colors.border,
   },
   govCardActive: { borderColor: Colors.primary, backgroundColor: '#EFF6FF' },
-  govText: { fontFamily: 'Almarai_700Bold',  fontSize: 13, color: Colors.text2 },
+  govText: { ...Typography.label.bold,  color: Colors.text2 },
   govTextActive: { color: Colors.primary },
   wilayatRow: {
     flexDirection: 'row', gap: Spacing.space2, paddingVertical: Spacing.space1,
@@ -146,7 +147,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   chipActive: { borderColor: Colors.primary, backgroundColor: '#EFF6FF' },
-  chipText: { fontFamily: 'Almarai_700Bold',  fontSize: 13, color: Colors.text2 },
+  chipText: { ...Typography.label.bold,  color: Colors.text2 },
   chipTextActive: { color: Colors.primary },
   summaryCard: {
     flexDirection: 'row', gap: Spacing.space3, alignItems: 'center',
@@ -155,11 +156,11 @@ const s = StyleSheet.create({
   },
   summaryContent: { flex: 1, alignItems: 'flex-start' },
   summaryTitle: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.primaryLight, marginBottom: 2,
   },
   summaryValue: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.primary,
   },
   footer: {

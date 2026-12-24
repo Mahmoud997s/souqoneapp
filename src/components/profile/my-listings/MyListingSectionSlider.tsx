@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors'
 import type { ListingSectionConfig } from '../../../constants/myListingsSections'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
+import { Typography } from '../../../constants/typography'
 import type { MyListingCardHandlers, MyListingItem } from '../../../types/my-listings.types'
 import { myListingKey } from '../../../utils/myListingKey'
 import { LARGE_CARD_GAP } from '../../cards/largeCardLayout'
@@ -107,9 +108,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -123,9 +122,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   countText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 14,
+    ...Typography.tiny.bold,
     color: Colors.textMuted,
   },
   seeAllBtn: {
@@ -140,9 +137,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   seeAllText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primary,
     textAlign: 'center',
     writingDirection: 'rtl',

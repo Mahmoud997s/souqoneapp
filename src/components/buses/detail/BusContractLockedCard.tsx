@@ -6,7 +6,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import { BusContractView } from '../../../types/busDetailViewModel.types'
 
 export type BusContractLockedView = Extract<BusContractView, { access: 'locked' }>
@@ -90,16 +90,12 @@ const s = StyleSheet.create({
   },
   cardTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
   },
   cardSub: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
     marginTop: 2,
   },
@@ -110,9 +106,7 @@ const s = StyleSheet.create({
   },
   lockedNotice: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
@@ -129,9 +123,7 @@ const s = StyleSheet.create({
   },
   loginButtonText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.white,
   },
 })

@@ -8,6 +8,7 @@ import {
 } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
+import { Fonts, Typography } from '../../constants/typography'
 import { pressHaptic } from '../../utils/pressHaptics'
 
 /** Height of the filter tabs row (each tab is at least this tall). */
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: CHAT_FILTER_TABS_HEIGHT,
-    paddingVertical: 8,
+    paddingVertical: 6,
     borderBottomWidth: 2,
     borderBottomColor: Colors.transparent,
     gap: 4,
@@ -122,27 +123,23 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.primaryStrong,
   },
   tabText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   tabTextActive: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primaryStrong,
   },
   countText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',
   },
   countTextActive: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primaryStrong,
   },
 })

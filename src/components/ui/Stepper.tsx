@@ -17,6 +17,7 @@ import { Radius } from '../../constants/radius'
 import { Gradients } from '../../constants/gradients'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import { Shadows, createShadow } from '../../constants/shadows'
+import { Fonts, Typography } from '../../constants/typography'
 
 interface StepperProps {
   currentStep: number
@@ -237,9 +238,7 @@ const s = StyleSheet.create({
     gap: 2,
   },
   bannerTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.bold,
     color: Colors.white,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -248,9 +247,7 @@ const s = StyleSheet.create({
     color: Colors.text,
   },
   captionText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.whiteAlpha85,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -309,9 +306,7 @@ const s = StyleSheet.create({
     borderColor: Colors.primaryStrong,
   },
   stepText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 17,
+    ...Typography.label.bold,
     color: Colors.whiteAlpha45,
     textAlign: 'center',
   },
@@ -319,7 +314,7 @@ const s = StyleSheet.create({
     color: Colors.textMuted,
   },
   stepTextActive: {
-    fontFamily: 'Almarai_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.white,
   },
   line: {

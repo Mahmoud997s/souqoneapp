@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors';
 import { Spacing } from '../../../constants/spacing';
 import { Radius } from '../../../constants/radius';
 import { CardSystem } from '../../../constants/cardSystem';
+import { Typography } from '../../../../constants/typography';
 import { TransportRequest } from '../../../types/transport.types';
 import { TransportRequestCard } from '../TransportRequestCard';
 import { SkeletonCard } from '../../ui/SkeletonCard';
@@ -112,20 +113,16 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space3,
   },
   sectionTitleHeader: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
+    ...Typography.title.heavy,
     color: Colors.text,
     textAlign: 'left',
-    lineHeight: 23,
     writingDirection: 'rtl',
     marginBottom: 2,
   },
   sectionSubHeader: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
-    lineHeight: 18,
     writingDirection: 'rtl',
   },
   seeAllBtn: {
@@ -140,10 +137,8 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   seeAllTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.primary,
-    lineHeight: 16,
     paddingTop: 1,
   },
   scrollContent: {

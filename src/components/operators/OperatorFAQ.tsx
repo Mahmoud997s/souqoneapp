@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { OPERATOR_FAQ_ITEMS } from '../../constants/operators'
+import { Typography } from '../../constants/typography'
 
 export function OperatorFAQ() {
   return (
@@ -59,17 +60,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   faqTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13.5,
-    lineHeight: 18,
+    ...Typography.body.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   faqSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -97,17 +94,13 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   faqQText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   faqAText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

@@ -88,9 +88,7 @@ const s = StyleSheet.create({
     ...FilterGlassTokens.resultsBar.countShadow,
   },
   countTxt: {
-    fontFamily: FilterGlassTokens.resultsBar.fontFamily,
-    fontSize: FilterGlassTokens.resultsBar.fontSize,
-    lineHeight: FilterGlassTokens.resultsBar.lineHeight,
+    ...FilterGlassTokens.resultsBar.text,
     color: FilterGlassTokens.resultsBar.countTextColor,
     textAlign: 'left',
     writingDirection: 'rtl',

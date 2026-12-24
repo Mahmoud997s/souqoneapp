@@ -4,13 +4,14 @@ import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
+import { Typography } from '../../../../constants/typography'
 import { detailRoute } from '../../../../navigation/listingRoutes'
 import type { HomeFeedListing } from '../../api/homeFeedTypes'
 import { HOME } from '../../homeTokens'
 import { mapHomeCard } from '../../utils/homeCardMapping'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
 
-const { radius, padding, icon, title, titleLine, text, textLine, after } = HOME.ownListing
+const { radius, padding, icon, title, text, after } = HOME.ownListing
 const HIT_SLOP = 8
 
 /** "إعلانك اتنشر": the listing the user has just published, to them alone, over the parts of the page. */
@@ -71,17 +72,13 @@ const s = StyleSheet.create({
   },
   words: { flex: 1 },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: title,
-    lineHeight: titleLine,
+    ...title,
     color: Colors.primaryStrong,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   text: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: text,
-    lineHeight: textLine,
+    ...text,
     color: Colors.cardBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -95,9 +92,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   openText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11.5,
-    lineHeight: 17,
+    ...Typography.small.heavy,
     color: Colors.primaryStrong,
     writingDirection: 'rtl',
   },

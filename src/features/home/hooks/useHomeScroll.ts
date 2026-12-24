@@ -4,6 +4,7 @@ import type { FlashListRef } from '@shopify/flash-list'
 import { runOnJS, useAnimatedScrollHandler, useDerivedValue, useSharedValue } from 'react-native-reanimated'
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { restoreNavAtTop, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
+import type { TextTypography } from '../../../constants/typography'
 import { HOME } from '../homeTokens'
 import type { HomeRow } from '../utils/buildHomeRows'
 
@@ -12,7 +13,7 @@ const LOAD_PREVIOUS_SCREENS = 2
 /** This close to the top counts as the top. */
 const TOP = 4
 const NO_ROW = -1
-const gridRowHeight = ({ height, labelLine }: { height: number; labelLine: number }) => height + HOME.grid.labelTop + labelLine
+const gridRowHeight = ({ height, label }: { height: number; label: TextTypography }) => height + HOME.grid.labelTop + label.lineHeight
 /** From the banners to the end of the header. Larger letters make it longer, and the banners then only stop later. */
 const BELOW_BANNERS =
   HOME.banner.dotsTop +

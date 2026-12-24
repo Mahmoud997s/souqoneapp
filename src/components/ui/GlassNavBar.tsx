@@ -8,6 +8,7 @@ import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { PressHaptics } from '../../utils/pressHaptics'
 import { NoShadow, ShadowSpecs, createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 const NAV_BUTTON_SIZE = 38
 const NAV_BUTTON_RADIUS = 12
@@ -260,9 +261,7 @@ const s = StyleSheet.create({
     ...TopBarTokens.buttonShadow,
   },
   navTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 19,
+    ...Typography.body.heavy,
     color: Colors.slateDark,
     textAlign: 'center',
     writingDirection: 'rtl',

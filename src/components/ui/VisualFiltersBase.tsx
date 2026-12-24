@@ -295,7 +295,7 @@ export function VisualFiltersBase<TTabId extends string = string>({
         accessibilityRole="tab"
         accessibilityLabel={tab.label}
         accessibilityState={{ selected: isActive }}
-        // Effective tab target: visible height is 27.5pt (paddingVertical 6*2 + lineHeight 15.5).
+        // Effective tab target: visible height is 27pt.
         // hitSlop 9 top/bottom is bounded by parent segmentedWrapper (minHeight ~34pt), giving effective height ~34pt.
         hitSlop={{ top: 9, bottom: 9, left: 4, right: 4 }}
         style={[
@@ -437,7 +437,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
+    paddingVertical: 3,
     paddingHorizontal: 12,
     borderRadius: 6,
     gap: 5,
@@ -454,16 +454,14 @@ const s = StyleSheet.create({
     marginEnd: 2,
   },
   segmentTabText: {
-    fontFamily: FilterGlassTokens.tab.inactiveFontFamily,
-    fontSize: FilterGlassTokens.tab.fontSize,
-    lineHeight: FilterGlassTokens.tab.lineHeight,
+    ...FilterGlassTokens.tab.inactiveText,
     color: FilterGlassTokens.tab.inactiveTextColor,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   segmentTabTextActive: {
     color: FilterGlassTokens.tab.activeTextColor,
-    fontFamily: FilterGlassTokens.tab.activeFontFamily,
+    ...FilterGlassTokens.tab.activeText,
   },
   contentArea: {
     backgroundColor: Colors.transparent,
@@ -514,9 +512,7 @@ const s = StyleSheet.create({
     backgroundColor: QuickChipTokens.selectedPressed.overlayBg,
   },
   itemLabel: {
-    fontFamily: FilterGlassTokens.card.fontFamily,
-    fontSize: FilterGlassTokens.card.fontSize,
-    lineHeight: FilterGlassTokens.card.lineHeight,
+    ...FilterGlassTokens.card.text,
     color: QuickChipTokens.normal.textColor,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -548,9 +544,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   viewAllText: {
-    fontFamily: FilterGlassTokens.card.fontFamily,
-    fontSize: FilterGlassTokens.card.fontSize,
-    lineHeight: FilterGlassTokens.card.lineHeight,
+    ...FilterGlassTokens.card.text,
     color: FilterGlassTokens.card.viewAllTextColor,
     textAlign: 'left',
     writingDirection: 'rtl',

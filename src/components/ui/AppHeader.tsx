@@ -8,11 +8,11 @@ import { router } from 'expo-router'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Typography } from '../../constants/typography'
 import { Gradients } from '../../constants/gradients'
 import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { TopBarTokens } from '../../constants/topBarTokens'
+import { Typography } from '../../constants/typography'
 import { type GlassSupport } from '../navigation/glassSupport'
 
 const APP_HEADER_BUTTON_SIZE = 32
@@ -209,9 +209,7 @@ const s = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold',  
-    fontSize: 16,
-    lineHeight: 21,
+    ...Typography.title.bold,
     color: Colors.white,
     textAlign: 'center',
     writingDirection: 'rtl',

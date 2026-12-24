@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
+import { Fonts, InputTypography, Typography } from '../../constants/typography';
 import { ResetFilterButton } from './ResetFilterButton';
 import { AppButton } from './AppButton';
 import { ModalToastHost } from './ModalToastHost';
@@ -213,9 +214,7 @@ const s = StyleSheet.create({
     marginLeft: -Spacing.space2,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 24,
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -234,9 +233,7 @@ const s = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 15,
-    lineHeight: 22,
+    ...InputTypography.lead.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -270,16 +267,14 @@ const s = StyleSheet.create({
     marginLeft: Spacing.space3,
   },
   itemText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 15,
-    lineHeight: 24,
+    ...Typography.lead.regular,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
     includeFontPadding: false,
   },
   itemTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   emptyContainer: {
@@ -289,9 +284,7 @@ const s = StyleSheet.create({
     gap: Spacing.space3,
   },
   emptyText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, Switch, TouchableOpacity } from 'rea
 import { Colors } from '../../../constants/colors';
 import { Radius } from '../../../constants/radius';
 import { Spacing } from '../../../constants/spacing';
+import { Fonts, InputTypography, Typography } from '../../../../constants/typography';
 import { useTransportWizardStore } from '../../../store/transportWizardStore';
 import { Ionicons } from '@expo/vector-icons';
 import { InlineError } from '../../ui/InlineError';
@@ -101,14 +102,12 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2,
     writingDirection: 'rtl',
     textAlign: 'center',
     marginBottom: Spacing.space5,
-    lineHeight: 26,
-  },
+    },
   section: {
     backgroundColor: Colors.white,
     padding: Spacing.space4,
@@ -118,8 +117,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     marginBottom: 8,
@@ -128,8 +126,7 @@ const styles = StyleSheet.create({
     color: Colors.error,
   },
   hint: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     marginTop: 4,
@@ -142,8 +139,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...InputTypography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'right',
@@ -156,8 +152,7 @@ const styles = StyleSheet.create({
     minHeight: 100,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...InputTypography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'right',
@@ -180,8 +175,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...InputTypography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'right',
@@ -203,7 +197,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   unitText: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.textMuted,
   },
   switchRow: {

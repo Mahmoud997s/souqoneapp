@@ -11,6 +11,7 @@ import { GlassNavBar } from '../ui/GlassNavBar';
 import { AppButton } from '../ui/AppButton';
 import { PROFILE_PHONE_REQUIRED_MESSAGE } from '../../utils/profilePhoneGuard';
 import { Shadows } from '../../constants/shadows';
+import { Typography } from '../../constants/typography';
 
 /**
  * Header style of the form that renders the guard:
@@ -177,26 +178,20 @@ const s = StyleSheet.create({
     marginTop: Spacing.space2,
   },
   cardTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 26,
+    ...Typography.title.heavy,
     paddingVertical: 2,
     color: Colors.slateHeading,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   cardMessage: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 22,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   cardHint: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -212,9 +207,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   secondaryBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 22,
+    ...Typography.body.bold,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },

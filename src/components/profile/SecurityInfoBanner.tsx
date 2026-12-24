@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 
 export function SecurityInfoBanner() {
   return (
@@ -46,18 +47,14 @@ const s = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.bold,
     color: Colors.blueDeepText,
     writingDirection: 'rtl',
     textAlign: 'left',
     marginBottom: 4,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 17,
+    ...Typography.small.regular,
     color: Colors.blueBright,
     writingDirection: 'rtl',
     textAlign: 'left',

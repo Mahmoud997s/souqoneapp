@@ -14,7 +14,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 
 export interface LocationCardProps {
@@ -135,9 +135,7 @@ const s = StyleSheet.create({
   },
   cardTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     marginBottom: Spacing.space3,
@@ -173,9 +171,7 @@ const s = StyleSheet.create({
   locationText: {
     ...RTLText,
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.text,
     textAlign: 'left',
   },
@@ -194,9 +190,7 @@ const s = StyleSheet.create({
   },
   directionsTxt: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.primary,
     textAlign: 'left',
   },

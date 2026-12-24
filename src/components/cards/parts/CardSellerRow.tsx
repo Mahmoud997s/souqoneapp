@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { CardAvatar } from '../../ui/CardAvatar'
 import { CardQuickChatButton } from '../../ui/CardQuickChatButton'
@@ -67,9 +68,7 @@ const s = StyleSheet.create({
   },
   name: {
     flexShrink: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.bold,
     color: Colors.cardTitle,
   },
 })

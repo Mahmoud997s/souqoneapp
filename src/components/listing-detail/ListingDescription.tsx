@@ -6,7 +6,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { stripMarkdown } from '../../utils/listing-detail/stripMarkdown'
 
 export interface ListingDescriptionProps {
@@ -80,18 +80,14 @@ const s = StyleSheet.create({
     ...Shadows.card,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginBottom: Spacing.space2,
   },
   bodyText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.text2,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -107,9 +103,7 @@ const s = StyleSheet.create({
   },
   toggleText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
   },
 })

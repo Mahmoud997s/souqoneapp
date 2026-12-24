@@ -26,6 +26,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { RTLText } from '../../constants/rtl'
+import { Typography } from '../../constants/typography'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import {
   computePopoverPlacement,
@@ -343,9 +344,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space3,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: 22,
+    ...Typography.lead.heavy,
     color: Colors.text,
     textAlign: 'left',
     ...RTLText,
@@ -353,9 +352,7 @@ const s = StyleSheet.create({
   },
   // Sits close to the title: takes back most of the title's own space under it.
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 19,
+    ...Typography.label.regular,
     color: Colors.cardSecondary,
     textAlign: 'left',
     ...RTLText,
@@ -391,9 +388,7 @@ const s = StyleSheet.create({
   },
   rowTxt: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: 21,
+    ...Typography.lead.bold,
     textAlign: 'left',
     ...RTLText,
   },
@@ -416,9 +411,7 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space3,
   },
   cancelTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.primaryDeep,
     textAlign: 'center',
     ...RTLText,

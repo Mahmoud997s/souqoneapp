@@ -1,7 +1,7 @@
-// Lint is limited on purpose to four things: the rules of hooks, because a hook called after an
+// Lint is limited on purpose to five things: the rules of hooks, because a hook called after an
 // early return crashes a screen when its data changes, the direction of imports between folders,
-// no scroll bar anywhere, because the phone draws one unless each list says not to, and the size
-// of the files of the home and the cards, so that they stay short.
+// no scroll bar anywhere, because the phone draws one unless each list says not to, no font written
+// outside its one file, and the size of the files of the home and the cards, so that they stay short.
 // Add other rules only together with the fixes they require.
 const tsParser = require('@typescript-eslint/parser')
 const reactHooks = require('eslint-plugin-react-hooks')
@@ -26,6 +26,27 @@ const SCROLLS = '/^(Animated)?(ScrollView|FlatList|SectionList|FlashList)$/'
 const OPENS_SCROLL = `JSXOpeningElement:matches([name.name=${SCROLLS}], [name.property.name=${SCROLLS}])`
 const HORIZONTAL = ':has(> JSXAttribute[name.name="horizontal"])'
 const without = (/** @type {string} */ prop) => `:not(:has(> JSXAttribute[name.name="${prop}"][value.expression.value=false]))`
+
+const NO_SCROLL_BAR = [
+  {
+    selector: `${OPENS_SCROLL}${HORIZONTAL}${without('showsHorizontalScrollIndicator')}`,
+    message: 'The app shows no scroll bar: add showsHorizontalScrollIndicator={false}',
+  },
+  {
+    selector: `${OPENS_SCROLL}:not(${HORIZONTAL})${without('showsVerticalScrollIndicator')}`,
+    message: 'The app shows no scroll bar: add showsVerticalScrollIndicator={false}',
+  },
+]
+
+const styleOf = (/** @type {string} */ names) => `ObjectExpression > Property:matches([key.name=${names}], [key.value=${names}])`
+
+/** A size, a line height or a weight of its own, and a font by its name. `fontFamily: Fonts.bold` changes only the weight. */
+const NO_OWN_FONT = [
+  {
+    selector: `${styleOf('/^(fontSize|lineHeight|fontWeight)$/')}, ${styleOf('"fontFamily"')}:not([value.object.name="Fonts"])`,
+    message: 'Fonts and their sizes stand in src/constants/typography.ts: spread one of its styles, as in ...Typography.body.bold',
+  },
+]
 
 const SHORT_FOLDERS = ['src/features/home', 'src/components/cards']
 
@@ -59,21 +80,14 @@ const config = [
     },
   },
   {
+    files: ['app/**/*.ts', 'src/**/*.ts'],
+    ignores: ['**/__tests__/**', '**/*.{spec,test}.ts', 'src/constants/typography.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...NO_OWN_FONT] },
+  },
+  {
     files: ['app/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['**/__tests__/**', '**/*.{spec,test}.tsx'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: `${OPENS_SCROLL}${HORIZONTAL}${without('showsHorizontalScrollIndicator')}`,
-          message: 'The app shows no scroll bar: add showsHorizontalScrollIndicator={false}',
-        },
-        {
-          selector: `${OPENS_SCROLL}:not(${HORIZONTAL})${without('showsVerticalScrollIndicator')}`,
-          message: 'The app shows no scroll bar: add showsVerticalScrollIndicator={false}',
-        },
-      ],
-    },
+    rules: { 'no-restricted-syntax': ['error', ...NO_SCROLL_BAR, ...NO_OWN_FONT] },
   },
   shortFiles('*.{ts,tsx}', 250),
   shortFiles('use*.ts', 200),

@@ -5,7 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import type { EquipmentOperatorBadge as EquipmentOperatorBadgeType } from '../../../types/equipmentDetailViewModel.types'
 
 export interface EquipmentOperatorBadgeProps {
@@ -76,9 +76,7 @@ const s = StyleSheet.create({
   },
   label: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     textAlign: 'left',
   },
   labelPositive: {

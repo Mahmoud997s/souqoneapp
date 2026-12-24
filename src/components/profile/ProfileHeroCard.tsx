@@ -8,6 +8,7 @@ import { Colors } from '../../constants/colors'
 import { Gradients } from '../../constants/gradients'
 import { VerifiedBadge } from '../ui/VerifiedBadge'
 import { Shadows } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 interface ProfileHeroCardProps {
   displayName: string
@@ -137,9 +138,7 @@ const s = StyleSheet.create({
     borderTopEndRadius: 28,
   },
   avatarLetter: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 22,
-    lineHeight: 32,
+    ...Typography.headline.heavy,
     color: Colors.white,
     includeFontPadding: false,
     letterSpacing: 0.5,
@@ -169,17 +168,13 @@ const s = StyleSheet.create({
     marginBottom: 2,
   },
   userName: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.heavy,
     color: Colors.slateDark,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   userHandle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.regular,
     color: Colors.slateText,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -202,17 +197,13 @@ const s = StyleSheet.create({
     gap: 2,
   },
   statVal: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 15,
-    lineHeight: 20,
+    ...Typography.lead.heavy,
     color: Colors.slateDark,
     textAlign: 'center',
     includeFontPadding: false,
   },
   statLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10.5,
-    lineHeight: 14,
+    ...Typography.tiny.bold,
     color: Colors.slateText,
     textAlign: 'center',
     includeFontPadding: false,

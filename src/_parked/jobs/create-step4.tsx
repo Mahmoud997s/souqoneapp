@@ -22,6 +22,7 @@ import {
   SALARY_PERIOD_LABELS,
   STRINGS,
 } from '../../src/constants/jobs'
+import { InputTypography, Typography } from '../../constants/typography'
 import { jobsApi } from '../../src/api/jobs'
 import { formatSalary } from '../../src/utils/format'
 import { normalizeJobType } from '../../src/utils/normalizeJobType'
@@ -251,11 +252,11 @@ const r = StyleSheet.create({
   },
   rowContent: { flex: 1, alignItems: 'flex-start' },
   rowLabel: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 11,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
   },
   rowValue: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
   },
 })
@@ -264,17 +265,17 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F8F9FA' },
   content: { padding: Spacing.space4, paddingBottom: 120 },
   stepLabel: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted, writingDirection: 'rtl', marginBottom: Spacing.space1,
   },
   pageTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 22,
+    ...Typography.headline.heavy,
     color: Colors.text, writingDirection: 'rtl', marginBottom: 6,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.text2, writingDirection: 'rtl', textAlign: 'center',
-    marginBottom: Spacing.space5, lineHeight: 22,
+    marginBottom: Spacing.space5,
   },
   summaryCard: {
     backgroundColor: Colors.white, borderRadius: Radius.xl,
@@ -296,7 +297,7 @@ const s = StyleSheet.create({
   typeBadgeHiring: { backgroundColor: Colors.primary + '15' },
   typeBadgeOffering: { backgroundColor: Colors.accent + '15' },
   typeBadgeText: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 13,
+    ...Typography.label.bold,
   },
   typeTextHiring: { color: Colors.primary },
   typeTextOffering: { color: Colors.accent },
@@ -306,15 +307,14 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   summaryTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 18,
+    ...Typography.heading.heavy,
     color: Colors.text, writingDirection: 'rtl',
     marginBottom: 8,
   },
   summaryDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2, writingDirection: 'rtl',
-    lineHeight: 22,
-  },
+    },
   divider: { height: 1, backgroundColor: Colors.border, marginVertical: 12 },
   editHint: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -323,22 +323,22 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary + '12', borderRadius: Radius.pill,
   },
   editHintText: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.primary,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text, writingDirection: 'rtl', marginBottom: 8,
   },
   sectionDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
-    color: Colors.text2, writingDirection: 'rtl', marginBottom: Spacing.space4, lineHeight: 20,
+    ...Typography.label.regular,
+    color: Colors.text2, writingDirection: 'rtl', marginBottom: Spacing.space4,
   },
   input: {
     backgroundColor: Colors.white, borderRadius: Radius.sm,
     borderWidth: 1, borderColor: Colors.border,
     paddingHorizontal: Spacing.space4, minHeight: 56, paddingVertical: 14,
-    fontFamily: 'Almarai_400Regular',  fontSize: 15, color: Colors.text,
+    ...Typography.lead.regular,  color: Colors.text,
     textAlign: 'right', writingDirection: 'rtl',
   },
   contactCard: {
@@ -359,7 +359,7 @@ const s = StyleSheet.create({
   },
   contactInputInner: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',  fontSize: 14, color: Colors.text,
+    ...InputTypography.body.regular,  color: Colors.text,
     textAlign: 'right', writingDirection: 'rtl',
     minHeight: 56, paddingVertical: 14,
   },
@@ -370,8 +370,8 @@ const s = StyleSheet.create({
     padding: Spacing.space3, marginTop: Spacing.space1,
   },
   termsText: {
-    flex: 1, fontFamily: 'Almarai_400Regular',  fontSize: 12,
-    color: Colors.textMuted, writingDirection: 'rtl', lineHeight: 18,
+    flex: 1, ...Typography.small.regular,
+    color: Colors.textMuted, writingDirection: 'rtl',
   },
   footer: {
     position: 'absolute', bottom: 0, start: 0, end: 0,

@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { AppHeader } from './AppHeader';
 import { TopBarTokens } from '../../constants/topBarTokens';
 import { RTLTextInput } from '../../constants/rtl';
+import { Typography } from '../../constants/typography';
 import { TopBarGlassSurface } from './TopBarGlassSurface';
 import { type GlassSupport } from '../navigation/glassSupport';
 
@@ -151,9 +152,7 @@ const s = StyleSheet.create({
   },
   compactInput: {
     flex: 1,
-    fontFamily: TopBarTokens.searchFontFamily,
-    fontSize: TopBarTokens.searchFontSize,
-    lineHeight: TopBarTokens.searchLineHeight,
+    ...TopBarTokens.searchText,
     color: TopBarTokens.searchTextColor,
   },
   iconBtn: {
@@ -176,9 +175,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   filterBadgeText: {
-    fontFamily: TopBarTokens.titleFontFamily,
-    fontSize: 9,
-    lineHeight: 12,
+    ...Typography.micro.heavy,
     color: TopBarTokens.iceGlass,
     textAlign: 'center',
   },

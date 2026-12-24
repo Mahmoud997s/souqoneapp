@@ -1,13 +1,14 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
 import { fireEvent, render, within } from '@testing-library/react-native'
-import { OtpCodeInput, OTP_BOX_HEIGHT, OTP_BOX_RADIUS, OTP_BOX_WIDTH, OTP_DIGIT_FONT_SIZE } from '../../components/auth/OtpCodeInput'
+import { OtpCodeInput, OTP_BOX_HEIGHT, OTP_BOX_RADIUS, OTP_BOX_WIDTH } from '../../components/auth/OtpCodeInput'
 import LoginScreen from '../../../app/(auth)/login'
 import ForgotPasswordScreen from '../../../app/(auth)/forgot-password'
 import ResetPasswordScreen from '../../../app/(auth)/reset-password'
 import VerifyEmailScreen from '../../../app/(auth)/verify-email'
 import RegisterScreen from '../../../app/(auth)/register'
 import { usePendingVerificationStore } from '../../store/pendingVerificationStore'
+import { InputTypography } from '../../constants/typography'
 
 const mockParams: { email?: string; redirect?: string } = { email: 'test%40souqone.om' }
 
@@ -42,7 +43,7 @@ describe('D-515 G7 — Auth screens fixes (N18, N19, N20)', () => {
       maxWidth: OTP_BOX_WIDTH,
       height: OTP_BOX_HEIGHT,
       borderRadius: OTP_BOX_RADIUS,
-      fontSize: OTP_DIGIT_FONT_SIZE,
+      ...InputTypography.headline.bold,
       textAlign: 'center',
       textAlignVertical: 'center',
       paddingVertical: 0,

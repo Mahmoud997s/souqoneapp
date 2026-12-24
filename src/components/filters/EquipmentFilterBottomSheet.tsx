@@ -8,6 +8,7 @@ import { DropdownSelector } from '../ui/DropdownSelector'
 import { RangeSlider } from '../ui/RangeSlider'
 import { NestedSearchableList, SelectOption } from '../ui/NestedSearchableList'
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../constants/equipment'
+import { Typography } from '../../constants/typography'
 import { useFilterLocations } from '../../hooks/useFilterLocations'
 import { formatNumberWestern } from '../../utils/numberFormat'
 import type { EquipmentSort } from '../../types/contracts/equipmentQuery'
@@ -456,8 +457,7 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   moreBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
   },
 })

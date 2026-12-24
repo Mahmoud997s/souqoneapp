@@ -18,6 +18,7 @@ import {
   SEARCH_TYPES,
 } from '../../../utils/search/searchTypes'
 import { Shadows } from '../../../constants/shadows'
+import { Fonts, Typography } from '../../../constants/typography'
 
 interface CategoryTabItem {
   id: CategoryFilterType
@@ -135,18 +136,16 @@ const s = StyleSheet.create({
     marginEnd: 2,
   },
   tabText: {
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     textAlign: 'center',
     writingDirection: 'rtl',
-    fontSize: 11.5,
-    lineHeight: 16,
-  },
+    },
   tabTextInactive: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.slateSecondary,
   },
   tabTextActive: {
-    fontFamily: 'Almarai_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.primaryText,
   },
 })

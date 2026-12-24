@@ -5,7 +5,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 export interface ChatBlockedBannerProps {
   blockedByMe: boolean
@@ -82,9 +82,7 @@ const s = StyleSheet.create({
   },
   messageText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.dangerDarkText,
     textAlign: 'center',
   },
@@ -104,9 +102,7 @@ const s = StyleSheet.create({
   },
   unblockBtnText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primaryStrong,
     textAlign: 'center',
   },

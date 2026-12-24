@@ -5,6 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { Shadows } from '../../../constants/shadows'
+import { Typography } from '../../../constants/typography'
 
 interface SearchEmptyStateProps {
   onClearFilters: () => void
@@ -53,17 +54,13 @@ const s = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.regular,
     color: Colors.text2,
     textAlign: 'center',
     marginBottom: 24,
@@ -79,9 +76,7 @@ const s = StyleSheet.create({
     ...Shadows.primaryButton,
   },
   btnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.white,
   },
 })

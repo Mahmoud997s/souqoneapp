@@ -35,8 +35,6 @@ export function PublicProfileTabs({ counts, selected, onSelect, support }: Publi
       selectedKey={selected}
       onSelect={(key) => onSelect(key as PublicProfileListingVertical)}
       support={support}
-      labelFontSize={11}
-      countFontSize={11}
       minimumFontScale={0.85}
     />
   )

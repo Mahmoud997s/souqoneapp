@@ -23,13 +23,11 @@ export const smallCardLayout = StyleSheet.create({
   },
   body: {
     flexGrow: 1,
-    padding: 12,
-  },
-  title: {
-    marginTop: 2,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
   },
   specs: {
-    marginTop: 4,
+    marginTop: 2,
   },
   // On the bottom of the card, so the places of two cards are level.
   lastRow: {
@@ -37,8 +35,8 @@ export const smallCardLayout = StyleSheet.create({
   },
   /** The line over the place, and the space on both its sides. */
   lastRowLine: {
-    marginTop: 8,
-    paddingTop: 8,
+    marginTop: 7,
+    paddingTop: 7,
     borderTopWidth: 1,
     borderTopColor: Colors.cardDivider,
   },

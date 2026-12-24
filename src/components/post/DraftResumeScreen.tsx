@@ -10,6 +10,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { GlassNavBar } from '../ui/GlassNavBar'
 import { Shadows, createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 interface DraftResumeScreenProps {
   categoryName: string
@@ -205,18 +206,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   eyebrow: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.slateText,
     letterSpacing: 0.2,
   },
   heroTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
+    ...Typography.large.heavy,
     color: Colors.slateHeading,
     textAlign: 'center',
-    lineHeight: 28,
-  },
+    },
 
   /* Glass Draft Card */
   cardOuter: {
@@ -263,14 +261,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.scrimSlate06,
   },
   remainingImagesText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12,
+    ...Typography.small.heavy,
     color: Colors.slateText,
   },
   photoCaption: {
     marginStart: 'auto',
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
+    ...Typography.small.regular,
     color: Colors.slateMutedCool,
   },
 
@@ -285,13 +281,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   cardTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
+    ...Typography.title.heavy,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
-    lineHeight: 24,
-  },
+    },
   categoryPill: {
     marginTop: 6,
     backgroundColor: Colors.navySoft08,
@@ -300,8 +294,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   categoryPillText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
+    ...Typography.small.bold,
     color: Colors.primary,
   },
 
@@ -313,8 +306,7 @@ const styles = StyleSheet.create({
   },
   progressRingText: {
     position: 'absolute',
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12,
+    ...Typography.small.heavy,
     color: Colors.primary,
   },
 
@@ -330,8 +322,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metaText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.slateText,
   },
 
@@ -360,9 +351,7 @@ const styles = StyleSheet.create({
     ...createShadow({ color: Colors.primary, offsetY: 6, opacity: 0.25, radius: 12, elevation: 4, tintAndroid: true }),
   },
   primaryBtnText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.heavy,
     color: Colors.white,
     paddingTop: Platform.OS === 'android' ? 2 : 0,
   },
@@ -381,9 +370,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   secondaryBtnText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.error,
     paddingTop: Platform.OS === 'android' ? 2 : 0,
   },

@@ -19,6 +19,7 @@ import { ALL_SEARCH_TAB_ID, entityTypeForTab, supportsSearchFilter, type SearchT
 import { searchConditionFor, searchConditionOptions } from '../../../utils/search/searchConditions'
 import { DEAL_TYPE_LABELS } from '../../../constants/options/dealType'
 import { AVAILABLE_NOW_FILTER_LABEL } from '../../../constants/operators'
+import { InputTypography, Typography } from '../../../constants/typography'
 
 export const PRICE_RANGE_ERROR = 'الحد الأدنى لا يمكن أن يكون أكبر من الحد الأعلى'
 
@@ -394,9 +395,7 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
     borderRadius: Radius.lg,
     paddingHorizontal: 14,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...InputTypography.body.regular,
     color: Colors.text,
     backgroundColor: Colors.slateSurface,
   },
@@ -405,15 +404,11 @@ const s = StyleSheet.create({
     backgroundColor: Colors.dangerBg,
   },
   dash: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 18,
-    lineHeight: 24,
+    ...Typography.heading.bold,
     color: Colors.slateSecondary,
   },
   errorText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
     ...RTLText,
   },
@@ -423,9 +418,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   wilayaHint: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     ...RTLText,
   },

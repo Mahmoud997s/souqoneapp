@@ -5,6 +5,7 @@ import TestRenderer, { act } from 'react-test-renderer'
 import fs from 'fs'
 import path from 'path'
 import { GlassNavBar, type GlassNavBarAction } from '../../components/ui/GlassNavBar'
+import { Typography } from '../../constants/typography'
 import type { GlassViewProps } from 'expo-glass-effect'
 
 // Mock expo-blur
@@ -151,7 +152,7 @@ describe('D-175d Characterization Tests: GlassNavBar Geometry & Props API', () =
       expect(style.borderColor).toBe('rgba(255,255,255,0.8)')
     })
 
-    it('(b) title badge has flex: 1, height 38, radius 12, and exact Almarai typography', async () => {
+    it('(b) title badge has flex: 1, height 38, radius 12, and exact typography', async () => {
       const { getByText } = await render(
         <GlassNavBar
           title="إضافة بطاقة مهنية"
@@ -163,9 +164,7 @@ describe('D-175d Characterization Tests: GlassNavBar Geometry & Props API', () =
 
       const title = getByText('إضافة بطاقة مهنية')
       const titleStyle = StyleSheet.flatten(title.props.style)
-      expect(titleStyle.fontFamily).toBe('Almarai_800ExtraBold')
-      expect(titleStyle.fontSize).toBe(14)
-      expect(titleStyle.lineHeight).toBe(19)
+      expect(titleStyle).toMatchObject(Typography.body.heavy)
       expect(titleStyle.color).toBe('#1E293B')
       expect(titleStyle.textAlign).toBe('center')
       expect(titleStyle.writingDirection).toBe('rtl')

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { createShadow } from '../../../../constants/shadows'
+import { Typography } from '../../../../constants/typography'
 import { HOME } from '../../homeTokens'
 
 interface StateButtonProps {
@@ -52,7 +53,7 @@ const s = StyleSheet.create({
   },
   soft: { borderWidth: 1, borderColor: Colors.homeEdge, backgroundColor: Colors.white },
   pressed: { opacity: 0.8 },
-  words: { flexShrink: 1, fontFamily: 'Almarai_700Bold', fontSize: 13, lineHeight: 20, writingDirection: 'rtl' },
+  words: { flexShrink: 1, ...Typography.label.bold, writingDirection: 'rtl' },
   mainWords: { color: Colors.white },
   softWords: { color: Colors.cardTitle },
 })

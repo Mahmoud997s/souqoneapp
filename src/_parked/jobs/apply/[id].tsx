@@ -9,6 +9,7 @@ import { AppHeader } from '../../../src/components/ui/AppHeader'
 import { Colors } from '../../../src/constants/colors'
 import { Spacing } from '../../../src/constants/spacing'
 import { Radius } from '../../../src/constants/radius'
+import { Fonts, Typography } from '../../../constants/typography'
 import { useAuthStore } from '../../../src/store/authStore'
 import { useAuthGuard } from '../../../src/hooks/useAuthGuard'
 import { dialogService } from '../../../src/store/dialogStore'
@@ -191,11 +192,11 @@ const s = StyleSheet.create({
     marginLeft: Spacing.space3 
   },
   jobInfo: { flex: 1, justifyContent: 'center' },
-  jobTitle: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.text, textAlign: 'left' },
-  jobCompany: { fontFamily: 'Almarai_400Regular',  fontSize: 14, color: Colors.text2, marginTop: 2, textAlign: 'left' },
+  jobTitle: { ...Typography.title.bold,  color: Colors.text, textAlign: 'left' },
+  jobCompany: { ...Typography.body.regular,  color: Colors.text2, marginTop: 2, textAlign: 'left' },
   
   form: { gap: Spacing.space2 },
-  label: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: Colors.text2, marginTop: Spacing.space3, textAlign: 'left' },
+  label: { ...Typography.body.bold,  color: Colors.text2, marginTop: Spacing.space3, textAlign: 'left' },
   req: { color: Colors.error },
   
   inputRow: { 
@@ -221,7 +222,7 @@ const s = StyleSheet.create({
     flex: 1, 
     height: '100%', 
     paddingHorizontal: Spacing.space3, 
-    fontFamily: 'Almarai_400Regular', 
+    fontFamily: Fonts.regular,
      
     color: Colors.text, 
     textAlign: 'left',
@@ -232,7 +233,7 @@ const s = StyleSheet.create({
     flex: 1, 
     height: '100%', 
     paddingHorizontal: Spacing.space3, 
-    fontFamily: 'Almarai_400Regular', 
+    fontFamily: Fonts.regular,
      
     color: Colors.text, 
     textAlign: 'right',
@@ -247,7 +248,7 @@ const s = StyleSheet.create({
     justifyContent: 'center', 
     alignItems: 'center' 
   },
-  codeTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: Colors.textMuted },
+  codeTxt: { ...Typography.body.bold,  color: Colors.textMuted },
   
   uploadBox: { 
     height: 120, 
@@ -261,8 +262,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 16 
   },
   uploadBoxSuccess: { borderColor: Colors.success, backgroundColor: '#f0fdf4', borderStyle: 'solid' },
-  uploadTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: Colors.text, marginTop: 8, textAlign: 'center' },
-  uploadSub: { fontFamily: 'Almarai_400Regular',  fontSize: 12, color: Colors.textMuted, marginTop: 4, textAlign: 'center' },
+  uploadTxt: { ...Typography.body.bold,  color: Colors.text, marginTop: 8, textAlign: 'center' },
+  uploadSub: { ...Typography.small.regular,  color: Colors.textMuted, marginTop: 4, textAlign: 'center' },
   
   textArea: { 
     backgroundColor: Colors.white, 
@@ -270,7 +271,7 @@ const s = StyleSheet.create({
     borderWidth: 1, 
     borderColor: Colors.border, 
     padding: Spacing.space3, 
-    fontFamily: 'Almarai_400Regular', 
+    fontFamily: Fonts.regular,
      
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -294,5 +295,5 @@ const s = StyleSheet.create({
     elevation: 4,
   },
   submitBtn: { backgroundColor: Colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 48, borderRadius: Radius.lg, gap: 8 },
-  submitTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.white }
+  submitTxt: { ...Typography.title.bold,  color: Colors.white }
 })

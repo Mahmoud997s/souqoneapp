@@ -144,8 +144,7 @@ describe('QuickFilterModal - Pure Controlled Component', () => {
     expect(titleText.props.style).toEqual(
       expect.objectContaining({
         color: FilterGlassTokens.sheet.titleColor,
-        fontFamily: FilterGlassTokens.sheet.titleFontFamily,
-        fontSize: FilterGlassTokens.sheet.titleFontSize,
+        ...FilterGlassTokens.sheet.titleText,
       })
     );
 
@@ -154,8 +153,7 @@ describe('QuickFilterModal - Pure Controlled Component', () => {
       expect.arrayContaining([
         expect.objectContaining({
           color: FilterGlassTokens.sheet.optionTextColor,
-          fontFamily: FilterGlassTokens.sheet.optionFontFamily,
-          fontSize: FilterGlassTokens.sheet.optionFontSize,
+          ...FilterGlassTokens.sheet.optionText,
         }),
       ])
     );

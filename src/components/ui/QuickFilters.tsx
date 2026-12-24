@@ -60,7 +60,7 @@ function QuickFilterChip<TId extends string = string>({ item, onFilterPress, onC
         accessibilityRole="button"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: isActive }}
-        // Effective touch height: visible height is ~28pt (paddingVertical 6*2 + lineHeight 15 + hairline border).
+        // Effective touch height: visible height is ~28pt.
         // hitSlop 8 top/bottom extends up to parent PhysicalHorizontalTrack bounds (minHeight 34pt),
         // yielding effective touch height of ~34pt (clipped by track bounds, keeping visible layout unchanged).
         hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
@@ -83,7 +83,7 @@ function QuickFilterChip<TId extends string = string>({ item, onFilterPress, onC
       {isActive && (
         <Pressable
           style={s.clearButton}
-          // Effective clear target: 12.5pt icon with paddingVertical 6 + paddingEnd 10.
+          // Effective clear target: 12.5pt icon with paddingEnd 10.
           // hitSlop 16 is bounded by the chip container, giving accessible sibling hit area without parent nesting clipping.
           hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
           accessibilityRole="button"
@@ -166,7 +166,7 @@ const s = StyleSheet.create({
   chipPressableArea: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: 4,
     paddingStart: 10,
     paddingEnd: 5,
     gap: 5,
@@ -174,22 +174,20 @@ const s = StyleSheet.create({
   chipPressableAreaInactive: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: 4,
     paddingStart: 10,
     paddingEnd: 10,
     gap: 5,
   },
   clearButton: {
-    paddingVertical: 6,
+    paddingVertical: 4,
     paddingEnd: 10,
     paddingStart: 0,
     justifyContent: 'center',
     alignItems: 'center',
   },
   quickFilterTxt: {
-    fontFamily: FilterGlassTokens.chip.fontFamily,
-    fontSize: FilterGlassTokens.chip.fontSize,
-    lineHeight: FilterGlassTokens.chip.lineHeight,
+    ...FilterGlassTokens.chip.text,
     color: QuickChipTokens.normal.textColor,
     textAlign: 'left',
     writingDirection: 'rtl',

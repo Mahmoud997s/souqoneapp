@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
+import { Typography } from '../../../constants/typography'
 import { router } from 'expo-router'
 import { VerificationStatus } from '../../types/jobs.types'
 
@@ -94,13 +95,12 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold', fontSize: 15,
+    ...Typography.lead.heavy,
     marginBottom: 4,
     textAlign: 'left', writingDirection: 'rtl',
   },
   desc: {
-    fontFamily: 'Almarai_400Regular', fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.regular,
     textAlign: 'left', writingDirection: 'rtl',
     marginBottom: Spacing.space2,
   },
@@ -116,6 +116,6 @@ const s = StyleSheet.create({
   },
   buttonText: {
     color: '#ffffff',
-    fontFamily: 'Almarai_700Bold', fontSize: 12,
+    ...Typography.small.bold,
   },
 })

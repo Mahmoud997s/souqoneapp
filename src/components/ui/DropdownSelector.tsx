@@ -3,6 +3,7 @@ import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { createShadow } from '../../constants/shadows';
+import { Fonts, Typography } from '../../constants/typography';
 
 interface DropdownSelectorProps {
   value?: string;
@@ -48,15 +49,13 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   selectorText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   placeholderText: {
     color: Colors.textMuted,
-    fontFamily: 'Almarai_400Regular',
+    fontFamily: Fonts.regular,
   },
 });

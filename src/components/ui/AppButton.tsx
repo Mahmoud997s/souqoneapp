@@ -17,6 +17,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Gradients } from '../../constants/gradients'
 import { TopBarTokens } from '../../constants/topBarTokens'
+import { Typography } from '../../constants/typography'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 
 type Variant = 'primary' | 'outline' | 'ghost' | 'glass'
@@ -180,9 +181,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
   },
   primaryTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14.5,
-    lineHeight: 20,
+    ...Typography.lead.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },
@@ -206,9 +205,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   primaryDimmedTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14.5,
-    lineHeight: 20,
+    ...Typography.lead.bold,
     color: Colors.slateText,
     writingDirection: 'rtl',
   },
@@ -223,9 +220,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   outlineTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14.5,
-    lineHeight: 20,
+    ...Typography.lead.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -242,9 +237,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   glassTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -256,7 +249,7 @@ const s = StyleSheet.create({
     gap: Spacing.space1,
   },
   ghostTxt: {
-    fontFamily: 'Almarai_700Bold', fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
     writingDirection: 'rtl',
   },

@@ -43,6 +43,7 @@ import { TransportVisualFilters } from '../../src/components/transport/Transport
 import { Colors } from '../../src/constants/colors';
 import { Spacing } from '../../src/constants/spacing';
 import { Radius } from '../../src/constants/radius';
+import { Typography } from '../../constants/typography';
 
 interface FilterState {
   serviceType?: string;
@@ -648,9 +649,7 @@ const s = StyleSheet.create({
     backgroundColor: '#FEF2F2',
   },
   clearFiltersText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -667,9 +666,7 @@ const s = StyleSheet.create({
     borderColor: '#f1f5f9',
   },
   countBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: '#64748b',
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -708,15 +705,14 @@ const s = StyleSheet.create({
     marginBottom: 24,
   },
   emptyTitle: {
-    fontFamily: 'Almarai_800ExtraBold', 
-    fontSize: 22, color: '#0f172a',
+    ...Typography.headline.heavy,
+    color: '#0f172a',
     marginBottom: 12,
   },
   emptySub: {
-    fontFamily: 'Almarai_400Regular', 
-    fontSize: 15, color: '#64748b',
+    ...Typography.lead.regular,
+    color: '#64748b',
     textAlign: 'center',
-    lineHeight: 24,
     marginBottom: 32,
   },
   retryBtn: {
@@ -730,10 +726,9 @@ const s = StyleSheet.create({
     elevation: 4,
   },
   retryBtnTxt: {
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 15, color: '#fff',
-    lineHeight: 20,
-  },
+    ...Typography.lead.bold,
+    color: '#fff',
+    },
 
   // Modal Styles
   modalOverlay: {
@@ -763,8 +758,8 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   modalTitle: {
-    fontFamily: 'Almarai_800ExtraBold', 
-    fontSize: 16, color: Colors.text,
+    ...Typography.title.heavy,
+    color: Colors.text,
   },
   modalOptionRow: {
     flexDirection: 'row',
@@ -775,8 +770,8 @@ const s = StyleSheet.create({
     borderBottomColor: 'rgba(0,0,0,0.03)',
   },
   modalOptionTxt: {
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 15, color: Colors.text2,
+    ...Typography.lead.bold,
+    color: Colors.text2,
   },
   modalOptionTxtActive: {
     color: Colors.primary,

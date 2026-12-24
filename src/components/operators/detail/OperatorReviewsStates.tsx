@@ -5,7 +5,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { ReviewsTokens } from '../../../constants/reviewsTokens'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 
 export interface OperatorReviewsStatesProps {
   isLoading?: boolean
@@ -75,18 +75,14 @@ const s = StyleSheet.create({
   },
   loadingText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
     marginTop: Spacing.space2,
     textAlign: 'center',
   },
   errorText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.error,
     marginVertical: Spacing.space2,
     textAlign: 'center',
@@ -104,9 +100,7 @@ const s = StyleSheet.create({
   },
   retryText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
   },
 })

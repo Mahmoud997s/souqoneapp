@@ -3,6 +3,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleProp, StyleSheet, T
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
+import { Typography } from '../../../constants/typography'
 import { UnifiedCardItem } from '../../../types/unified-card.types'
 import { cardKey } from '../../../utils/cardItemHelpers'
 import { CardLink } from '../../cards/CardLink'
@@ -76,7 +77,7 @@ const s = StyleSheet.create({
   content: { gap: Spacing.space4, paddingBottom: Spacing.space6 },
   list: { gap: LARGE_CARD_GAP },
   state: { minHeight: 180, alignItems: 'center', justifyContent: 'center', gap: Spacing.space3 },
-  stateText: { fontFamily: 'Almarai_700Bold', fontSize: 15, lineHeight: 24, color: Colors.textMuted, textAlign: 'center' },
+  stateText: { ...Typography.lead.bold, color: Colors.textMuted, textAlign: 'center' },
   action: { minHeight: Spacing.touch, alignSelf: 'center', minWidth: 150, paddingHorizontal: Spacing.space4, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: Colors.primary },
-  actionText: { fontFamily: 'Almarai_700Bold', fontSize: 14, lineHeight: 20, color: Colors.white },
+  actionText: { ...Typography.body.bold, color: Colors.white },
 })

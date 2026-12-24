@@ -4,7 +4,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { RTLText } from '../../constants/rtl'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { getListErrorProps } from '../../utils/getListErrorProps'
 
 export interface ReviewsListStateProps {
@@ -46,17 +46,13 @@ const s = StyleSheet.create({
   },
   emptyTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 18,
-    lineHeight: lineHeightFor(18),
+    ...Typography.heading.bold,
     color: Colors.text,
     textAlign: 'center',
   },
   emptySub: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },

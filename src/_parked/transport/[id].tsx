@@ -16,6 +16,7 @@ import { transportApi } from '../../src/api/transport'
 import { useAuthStore } from '../../src/store/authStore'
 import { resolveLocationGov } from '../../src/utils/mappers'
 import { getServiceLabel, getRequestStatusLabel, getQuoteStatusLabel } from '../../src/constants/transport'
+import { Fonts, InputTypography, Typography } from '../../constants/typography';
 import { useListingContact } from '../../src/hooks/listing-detail/useListingContact'
 import MapView, { Marker } from '../../src/components/ui/Map';
 
@@ -270,7 +271,7 @@ export default function TransportDetailScreen() {
               onPress={() => router.push(`/transport/requests/${id}/edit` as any)}
             >
               <Ionicons name="create-outline" size={20} color={Colors.primary} />
-              <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.primary }}>تعديل الطلب</Text>
+              <Text style={{ ...Typography.body.bold, color: Colors.primary }}>تعديل الطلب</Text>
             </TouchableOpacity>
           )}
 
@@ -336,7 +337,7 @@ export default function TransportDetailScreen() {
             </Text>
             {raw.notes && (
               <Text style={s.descText}>
-                {'\n'}<Text style={{fontFamily: 'Almarai_700Bold'}}>ملاحظات إضافية:</Text> {raw.notes}
+                {'\n'}<Text style={{fontFamily: Fonts.bold}}>ملاحظات إضافية:</Text> {raw.notes}
               </Text>
             )}
           </View>
@@ -459,9 +460,9 @@ export default function TransportDetailScreen() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.white },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surfaceAlt },
-  errorTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.text, marginTop: 12 },
+  errorTxt: { ...Typography.title.bold,  color: Colors.text, marginTop: 12 },
   retryBtn: { marginTop: 16, backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 100 },
-  retryTxt: { fontFamily: 'Almarai_700Bold',  color: '#fff', fontSize: 14 },
+  retryTxt: { ...Typography.body.bold,  color: '#fff' },
   
   backBtn: {
     position: 'absolute', left: 16, zIndex: 100,
@@ -475,27 +476,27 @@ const s = StyleSheet.create({
   mainImg: { width: SW, height: '100%' },
   imgGradientTop: { position: 'absolute', top: 0, width: '100%', height: 80 },
   imgFallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  imgFallbackTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.textMuted, marginTop: 12 },
+  imgFallbackTxt: { ...Typography.title.bold,  color: Colors.textMuted, marginTop: 12 },
   imgCounter: {
     position: 'absolute', bottom: 16, right: 16,
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: 'rgba(0,0,0,0.6)',
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: 100,
   },
-  imgCounterTxt: { fontFamily: 'Almarai_700Bold',  color: '#fff', fontSize: 12 },
+  imgCounterTxt: { ...Typography.small.bold,  color: '#fff' },
 
   body: { flex: 1, backgroundColor: Colors.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, marginTop: -20, padding: 20 },
   
   headerArea: { marginBottom: 20 },
-  title: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 20, color: Colors.text, writingDirection: 'rtl', lineHeight: 28 },
+  title: { ...Typography.large.heavy,  color: Colors.text, writingDirection: 'rtl' },
   
   metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   typeBadgeInline: { backgroundColor: Colors.paleMint, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100 },
-  typeBadgeTxtInline: { fontFamily: 'Almarai_700Bold',  fontSize: 11, color: Colors.primary },
+  typeBadgeTxtInline: { ...Typography.tiny.bold,  color: Colors.primary },
   condBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100 },
-  condTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 11 },
+  condTxt: { ...Typography.tiny.bold },
   locationWrap: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  locationTxtMeta: { fontFamily: 'Almarai_400Regular',  fontSize: 12, color: Colors.textMuted },
+  locationTxtMeta: { ...Typography.small.regular,  color: Colors.textMuted },
 
   priceCard: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -505,11 +506,11 @@ const s = StyleSheet.create({
   priceRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconBgWrap: { width: 44, height: 44, borderRadius: 12, backgroundColor: Colors.paleMint, alignItems: 'center', justifyContent: 'center' },
   priceLabelWrap: { gap: 2 },
-  priceLabelTxt: { fontFamily: 'Almarai_400Regular',  fontSize: 12, color: Colors.textMuted, writingDirection: 'rtl' },
-  negotiable: { fontFamily: 'Almarai_700Bold',  fontSize: 10, color: Colors.primary },
+  priceLabelTxt: { ...Typography.small.regular,  color: Colors.textMuted, writingDirection: 'rtl' },
+  negotiable: { ...Typography.micro.bold,  color: Colors.primary },
   priceLeft: { alignItems: 'flex-end' },
-  price: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 18, color: Colors.primary },
-  currency: { fontFamily: 'Almarai_400Regular',  fontSize: 14, color: Colors.textMuted },
+  price: { ...Typography.heading.heavy,  color: Colors.primary },
+  currency: { ...Typography.body.regular,  color: Colors.textMuted },
 
   specsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24 },
   specItem: {
@@ -518,46 +519,46 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: Colors.border,
   },
-  specLabel: { fontFamily: 'Almarai_400Regular',  fontSize: 11, color: Colors.textMuted, marginBottom: 2 },
-  specValue: { fontFamily: 'Almarai_700Bold',  fontSize: 13, color: Colors.text, textAlign: 'center' },
+  specLabel: { ...Typography.tiny.regular,  color: Colors.textMuted, marginBottom: 2 },
+  specValue: { ...Typography.label.bold,  color: Colors.text, textAlign: 'center' },
 
   divider: { height: 1, backgroundColor: Colors.border, marginVertical: 24 },
 
   section: { marginBottom: 8 },
-  sectionTitle: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 16, color: Colors.text, marginBottom: 16, writingDirection: 'rtl' },
+  sectionTitle: { ...Typography.title.heavy,  color: Colors.text, marginBottom: 16, writingDirection: 'rtl' },
   
   table: { backgroundColor: Colors.surfaceAlt, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
   tableRow: { flexDirection: 'row', justifyContent: 'space-between', padding: 14 },
   tableRowAlt: { backgroundColor: Colors.white },
-  tableLabel: { fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.textMuted },
-  tableValue: { fontFamily: 'Almarai_700Bold',  fontSize: 13, color: Colors.text, writingDirection: 'rtl', flex: 1, textAlign: 'left', marginStart: 16 },
+  tableLabel: { ...Typography.label.regular,  color: Colors.textMuted },
+  tableValue: { ...Typography.label.bold,  color: Colors.text, writingDirection: 'rtl', flex: 1, textAlign: 'left', marginStart: 16 },
 
-  descText: { fontFamily: 'Almarai_400Regular',  fontSize: 14, color: Colors.text, lineHeight: 26, writingDirection: 'rtl' },
+  descText: { ...Typography.body.regular,  color: Colors.text, writingDirection: 'rtl' },
 
-  noQuotes: { fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.textMuted, textAlign: 'center', paddingVertical: 12 },
+  noQuotes: { ...Typography.label.regular,  color: Colors.textMuted, textAlign: 'center', paddingVertical: 12 },
   quotesList: { gap: 10 },
   quoteCard: { backgroundColor: Colors.surfaceAlt, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: Colors.border, gap: 8 },
   quoteCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   quoteCarrier: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   quoteAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.paleMint, alignItems: 'center', justifyContent: 'center' },
-  quoteAvatarText: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: Colors.primary },
-  quoteCarrierName: { fontFamily: 'Almarai_700Bold',  fontSize: 12, color: Colors.text },
+  quoteAvatarText: { ...Typography.body.bold,  color: Colors.primary },
+  quoteCarrierName: { ...Typography.small.bold,  color: Colors.text },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
-  ratingText: { fontFamily: 'Almarai_700Bold',  fontSize: 10, color: '#d97706' },
-  quotePrice: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 15, color: Colors.primary },
+  ratingText: { ...Typography.micro.bold,  color: '#d97706' },
+  quotePrice: { ...Typography.lead.heavy,  color: Colors.primary },
   quoteStatusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 100, marginTop: 4 },
-  quoteStatusText: { fontFamily: 'Almarai_700Bold',  fontSize: 10 },
-  quoteHours: { fontFamily: 'Almarai_400Regular',  fontSize: 11, color: Colors.textMuted },
-  quoteMessage: { fontFamily: 'Almarai_400Regular',  fontSize: 12, color: Colors.text, writingDirection: 'rtl' },
+  quoteStatusText: { ...Typography.micro.bold },
+  quoteHours: { ...Typography.tiny.regular,  color: Colors.textMuted },
+  quoteMessage: { ...Typography.small.regular,  color: Colors.text, writingDirection: 'rtl' },
   acceptBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: 8, backgroundColor: Colors.paleMint, borderWidth: 1, borderColor: Colors.primary },
-  acceptBtnText: { fontFamily: 'Almarai_700Bold',  fontSize: 12, color: Colors.primary },
+  acceptBtnText: { ...Typography.small.bold,  color: Colors.primary },
 
   quoteFormCard: { borderWidth: 1.5, borderColor: Colors.primary + '40', padding: 16, borderRadius: 16, backgroundColor: Colors.surfaceAlt, marginTop: 16 },
   quoteFormHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  quoteFormTitle: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 15, color: Colors.text },
-  quoteInput: { backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, height: 44, paddingHorizontal: 14, fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.text, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10 },
+  quoteFormTitle: { ...Typography.lead.heavy,  color: Colors.text },
+  quoteInput: { backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, height: 44, paddingHorizontal: 14, ...InputTypography.label.regular,  color: Colors.text, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10 },
   submitQuoteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12, backgroundColor: Colors.primary, marginTop: 4 },
-  submitQuoteTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: '#fff' },
+  submitQuoteTxt: { ...Typography.body.bold,  color: '#fff' },
 
   bottomBar: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -571,7 +572,7 @@ const s = StyleSheet.create({
     flex: 1, height: 50, borderRadius: 100, backgroundColor: Colors.primary,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  chatTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 15, color: '#fff' },
+  chatTxt: { ...Typography.lead.bold,  color: '#fff' },
   callBtn: {
     width: 50, height: 50, borderRadius: 25, backgroundColor: Colors.paleMint,
     alignItems: 'center', justifyContent: 'center',

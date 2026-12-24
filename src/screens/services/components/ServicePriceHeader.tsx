@@ -6,6 +6,7 @@ import { DetailViewCountItem } from '../../../components/listing-detail/DetailVi
 import { normalizeArabicIndicDigits } from '../../../utils/numberFormat'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
+import { Typography } from '../../../constants/typography'
 import type { ServicePriceViewModel } from '../../../types/serviceDetailViewModel.types'
 
 export interface ServicePriceHeaderProps {
@@ -183,9 +184,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   badgePrimaryText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -202,9 +201,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   badgeNeutralText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -221,17 +218,13 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   badgeHomeText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.success,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   title: {
-    fontSize: 20,
-    lineHeight: 28,
-    fontFamily: 'Almarai_800ExtraBold',
+    ...Typography.large.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -248,17 +241,13 @@ const s = StyleSheet.create({
     borderRadius: Radius.md,
   },
   providerLabel: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   providerName: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -272,9 +261,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   priceTypeLabel: {
-    fontSize: 12,
-    lineHeight: 17,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -298,17 +285,13 @@ const s = StyleSheet.create({
     borderRadius: Radius.md,
   },
   priceBadgeLabel: {
-    fontSize: 12,
-    lineHeight: 17,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   priceBadgeValue: {
-    fontSize: 16,
-    lineHeight: 23,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.title.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -325,9 +308,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   metaText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

@@ -42,6 +42,7 @@ import { showPublishErrorDialog } from '../../../src/utils/publishErrorDialog'
 import { useWizardExitGuard } from '../../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulOperatorData } from '../../../src/components/ui/DraftResumePrompt'
 import { Shadows } from '../../../src/constants/shadows'
+import { Typography } from '../../../src/constants/typography'
 
 const TOTAL_STEPS = 3
 
@@ -390,9 +391,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   draftBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -404,9 +403,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.dangerSoftBg,
   },
   clearDraftTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',

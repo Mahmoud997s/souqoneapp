@@ -7,6 +7,7 @@ import { Colors } from '../../constants/colors'
 import { Gradients } from '../../constants/gradients'
 import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg'
 import { createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 export function ProfilePremiumBanner() {
   return (
@@ -107,18 +108,14 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   premiumTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.heavy,
     color: Colors.white,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginBottom: 2,
   },
   premiumSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.slateBorderStrong,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -135,9 +132,7 @@ const s = StyleSheet.create({
     borderColor: Colors.warningBorder45,
   },
   premiumActionText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.heavy,
     color: Colors.amberGold,
     writingDirection: 'rtl',
   },

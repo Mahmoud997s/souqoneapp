@@ -12,12 +12,12 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { RTLText } from '../../constants/rtl'
-import { Typography, lineHeightFor } from '../../constants/typography'
 import {
   NOTCHED_FIELD_HEIGHT,
   NOTCHED_HORIZONTAL_PADDING,
   NOTCHED_LABEL_TOP_OFFSET,
 } from '../../constants/notchedField'
+import { Typography } from '../../constants/typography'
 
 const NOTCHED_CHEVRON_SIZE = 16
 const NOTCHED_MAX_FONT_MULTIPLIER = 1.3
@@ -147,9 +147,7 @@ const s = StyleSheet.create({
     zIndex: 2,
     paddingHorizontal: Spacing.space1,
     backgroundColor: Colors.page,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
     textAlign: 'left',
   },
@@ -163,9 +161,7 @@ const s = StyleSheet.create({
     ...RTLText,
     flex: 1,
     minWidth: 0,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.regular,
     color: Colors.text,
     textAlign: 'left',
   },
@@ -179,9 +175,7 @@ const s = StyleSheet.create({
   },
   notchedErrorTxt: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     marginTop: 2,

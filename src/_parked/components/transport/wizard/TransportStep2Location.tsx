@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '../../../constants/colors';
 import { Radius } from '../../../constants/radius';
 import { Spacing } from '../../../constants/spacing';
+import { Typography } from '../../../../constants/typography';
 import { useTransportWizardStore } from '../../../store/transportWizardStore';
 import { GovernorateWilayaSelect } from '../../ui/GovernorateWilayaSelect';
 import { MapLocationPicker } from '../../ui/MapLocationPicker';
@@ -115,14 +116,12 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2,
     writingDirection: 'rtl',
     textAlign: 'center',
     marginBottom: Spacing.space5,
-    lineHeight: 26,
-  },
+    },
   section: {
     backgroundColor: Colors.white,
     padding: Spacing.space4,
@@ -132,8 +131,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     marginBottom: 16,
@@ -151,8 +149,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   mapButtonText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
   },
   coordBox: {
@@ -168,8 +165,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   coordText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
   }
 });

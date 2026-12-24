@@ -10,8 +10,8 @@ import { BottomBarTokens } from '../../../constants/bottomBarTokens'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
-import { lineHeightFor } from '../../../constants/typography'
 import { PublicProfileTokens } from '../../../constants/publicProfileTokens'
+import { Typography } from '../../../constants/typography'
 import { PublicProfile } from '../../../types/profile.types'
 import { formatNumberWestern } from '../../../utils/numberFormat'
 
@@ -293,27 +293,21 @@ const s = StyleSheet.create({
   avatar: { width: PublicProfileTokens.avatarSize, height: PublicProfileTokens.avatarSize, borderRadius: Radius.pill },
   avatarFallback: { backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center' },
   avatarLetter: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: PublicProfileTokens.avatarFallbackFontSize,
-    lineHeight: PublicProfileTokens.avatarFallbackLineHeight,
+    ...Typography.headline.heavy,
     color: Colors.primaryDark,
   },
   identityText: { flex: 1, minWidth: 0, gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space1 + 2 },
   name: {
     flexShrink: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 17,
-    lineHeight: 24,
+    ...Typography.heading.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   username: {
     alignSelf: 'flex-start',
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'ltr',
@@ -321,17 +315,13 @@ const s = StyleSheet.create({
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space1 },
   location: {
     flexShrink: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   bio: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.regular,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -349,17 +339,13 @@ const s = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: Spacing.space1 + 2 },
   divider: { width: 1, height: PublicProfileTokens.statsDividerHeight, backgroundColor: Colors.border },
   statValue: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.heavy,
     color: Colors.primaryDark,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   statLabel: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -375,9 +361,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   actionText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.white,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -408,9 +392,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   contactBtnLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.bold,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
@@ -427,17 +409,13 @@ const s = StyleSheet.create({
     marginTop: Spacing.space1,
   },
   ratingAvg: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   ratingCount: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -454,9 +432,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primarySoft12,
   },
   rateSellerText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',

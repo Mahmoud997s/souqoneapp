@@ -15,6 +15,7 @@ import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
 import { TopBarTokens } from '../../constants/topBarTokens';
+import { Typography } from '../../../constants/typography';
 import { NotificationBellBadge } from './NotificationBellBadge';
 import { clampUnreadCount, useUnreadNotificationsCount } from '../../hooks/useProfile';
 
@@ -556,9 +557,7 @@ const s = StyleSheet.create({
     gap: 5,
   },
   mainTitle: {
-    fontFamily: TopBarTokens.titleFontFamily,
-    fontSize: TopBarTokens.titleFontSize,
-    lineHeight: TopBarTokens.titleLineHeight,
+    ...TopBarTokens.titleText,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -567,9 +566,7 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   subTitle: {
-    fontFamily: TopBarTokens.subTitleFontFamily,
-    fontSize: TopBarTokens.subTitleFontSize,
-    lineHeight: TopBarTokens.subTitleLineHeight,
+    ...TopBarTokens.subTitleText,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -589,9 +586,7 @@ const s = StyleSheet.create({
   },
   compactSearchTxt: {
     flex: 1,
-    fontFamily: TopBarTokens.searchFontFamily,
-    fontSize: TopBarTokens.searchFontSize,
-    lineHeight: TopBarTokens.searchLineHeight,
+    ...TopBarTokens.searchText,
     color: TopBarTokens.searchTextColor,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -652,9 +647,7 @@ const s = StyleSheet.create({
   },
   searchPlaceholder: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

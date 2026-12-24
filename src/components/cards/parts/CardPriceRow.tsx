@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { CARD_NEGOTIABLE_LABEL } from '../../../utils/cardAccessibility'
 import { CardText } from './CardText'
 
@@ -38,16 +39,12 @@ const s = StyleSheet.create({
   },
   price: {
     flexShrink: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
-    lineHeight: 28,
+    ...Typography.large.heavy,
     color: Colors.primaryStrong,
   },
   note: {
     flexShrink: 0,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.cardSecondary,
   },
 })

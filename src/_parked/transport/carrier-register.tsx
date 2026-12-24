@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '../../src/components/ui/AppHeader';
 import { Colors } from '../../src/constants/colors';
 import { Radius } from '../../src/constants/radius';
+import { Typography } from '../../constants/typography';
 
 export default function CarrierRegisterIntroScreen() {
   const insets = useSafeAreaInsets();
@@ -160,19 +161,16 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 22,
+    ...Typography.headline.heavy,
     color: Colors.text,
     textAlign: 'left',
     marginBottom: 12,
     paddingVertical: 4,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 15,
+    ...Typography.lead.regular,
     color: Colors.textMuted,
     textAlign: 'center',
-    lineHeight: 24,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
@@ -198,18 +196,15 @@ const s = StyleSheet.create({
     flex: 1,
   },
   featureTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text,
     marginBottom: 4,
     textAlign: 'left',
     paddingVertical: 4,
   },
   featureDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.textMuted,
-    lineHeight: 22,
     textAlign: 'left',
     paddingVertical: 4,
   },
@@ -234,8 +229,7 @@ const s = StyleSheet.create({
     opacity: 0.5,
   },
   startBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: '#fff',
     paddingVertical: 4,
   },
@@ -248,14 +242,12 @@ const s = StyleSheet.create({
     marginBottom: 0,
   },
   termsText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: '#64748b',
     textAlign: 'center',
   },
   termsLinkText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.primary,
     textAlign: 'center',
     textDecorationLine: 'underline',
@@ -279,8 +271,7 @@ const s = StyleSheet.create({
     marginBottom: 20,
   },
   sheetTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
+    ...Typography.large.heavy,
     color: Colors.text,
   },
   sheetCloseBtn: {
@@ -292,18 +283,15 @@ const s = StyleSheet.create({
     paddingBottom: 24,
   },
   termsHeading: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text,
     marginTop: 16,
     marginBottom: 8,
     textAlign: 'left',
   },
   termsParagraph: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.textMuted,
-    lineHeight: 24,
     textAlign: 'left',
     marginBottom: 6,
   },
@@ -316,8 +304,7 @@ const s = StyleSheet.create({
     marginTop: 16,
   },
   acceptTermsBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: '#fff',
   },
 });

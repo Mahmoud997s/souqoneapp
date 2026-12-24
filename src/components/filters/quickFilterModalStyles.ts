@@ -34,9 +34,7 @@ export const quickFilterModalStyles = StyleSheet.create({
     borderBottomColor: FilterGlassTokens.sheet.dividerColor,
   },
   modalTitle: {
-    fontFamily: FilterGlassTokens.sheet.titleFontFamily,
-    fontSize: FilterGlassTokens.sheet.titleFontSize,
-    lineHeight: FilterGlassTokens.sheet.titleLineHeight,
+    ...FilterGlassTokens.sheet.titleText,
     color: FilterGlassTokens.sheet.titleColor,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -50,9 +48,7 @@ export const quickFilterModalStyles = StyleSheet.create({
     borderBottomColor: FilterGlassTokens.sheet.dividerColor,
   },
   modalOptionTxt: {
-    fontFamily: FilterGlassTokens.sheet.optionFontFamily,
-    fontSize: FilterGlassTokens.sheet.optionFontSize,
-    lineHeight: FilterGlassTokens.sheet.optionLineHeight,
+    ...FilterGlassTokens.sheet.optionText,
     color: FilterGlassTokens.sheet.optionTextColor,
     textAlign: 'left',
     writingDirection: 'rtl',

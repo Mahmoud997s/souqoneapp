@@ -13,6 +13,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { CardSystem } from '../../constants/cardSystem'
 import { createShadow } from '../../constants/shadows'
+import { Typography } from '../../../constants/typography'
 
 export interface SeeAllHorizontalCardProps {
   /** Callback fired when tapping the card */
@@ -124,20 +125,16 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.space3,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
+    ...Typography.title.heavy,
     color: Colors.text,
     textAlign: 'center',
-    lineHeight: 23,
     writingDirection: 'rtl',
     marginBottom: 4,
   },
   subTitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'center',
-    lineHeight: 18,
     writingDirection: 'rtl',
     paddingHorizontal: Spacing.space2,
     marginBottom: Spacing.space3,
@@ -155,10 +152,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   actionTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.primary,
-    lineHeight: 16,
     writingDirection: 'rtl',
     paddingTop: 1,
   },

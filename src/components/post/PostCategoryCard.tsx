@@ -47,9 +47,7 @@ const s = StyleSheet.create({
   label: {
     paddingVertical: T.labelPadding,
     paddingHorizontal: 4,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: T.label,
-    lineHeight: T.labelLine,
+    ...T.label,
     color: Colors.cardTitle,
     textAlign: 'center',
     writingDirection: 'rtl',

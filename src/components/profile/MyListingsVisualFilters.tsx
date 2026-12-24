@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
+import { Typography } from '../../constants/typography'
 import { PART_CATEGORIES } from '../../constants/parts'
 import { SERVICE_TYPES } from '../../constants/services'
 import {
@@ -232,9 +233,8 @@ export function MyListingsVisualFilters({
           tabs={segmentedTabs}
           selectedKey={activeCategory}
           onSelect={onSelectCategory}
-          labelFontSize={12}
-          countFontSize={13}
-          minimumFontScale={0.72}
+          labelText={Typography.small.bold}
+          countText={Typography.label.bold}
         />
       )}
     />

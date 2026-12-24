@@ -56,6 +56,7 @@ import { OperatorListing } from '../../../src/types/equipment.types'
 import { useFilterLocations } from '../../../src/hooks/useFilterLocations'
 import { SectionBottomBar } from '../../../src/components/navigation/SectionBottomBar'
 import { whiteBarSpace } from '../../../src/constants/whiteBar'
+import { Typography } from '../../../src/constants/typography'
 import { useGlassSupport } from '../../../src/components/navigation/glassSupport'
 import {
   buildOperatorQueryParams,
@@ -538,18 +539,14 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space2,
   },
   emptyTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14.5,
-    lineHeight: 20,
+    ...Typography.lead.heavy,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
     marginBottom: 4,
   },
   emptySubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -567,9 +564,7 @@ const s = StyleSheet.create({
     borderColor: Colors.blueSoftBg,
   },
   resetBtnTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',

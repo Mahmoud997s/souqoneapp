@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { createShadow } from '../../constants/shadows'
 import { WHITE_BAR } from '../../constants/whiteBar'
+import { Typography } from '../../constants/typography'
 import { PressHaptics } from '../../utils/pressHaptics'
 import { unreadNumber } from '../../utils/unreadNumber'
 
@@ -104,9 +105,7 @@ const s = StyleSheet.create({
   label: {
     position: 'absolute',
     bottom: 11,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.heavy,
     color: Colors.primaryStrong,
     writingDirection: 'rtl',
   },
@@ -138,9 +137,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10,
-    lineHeight: 13,
+    ...Typography.micro.bold,
     color: Colors.white,
     textAlign: 'center',
   },

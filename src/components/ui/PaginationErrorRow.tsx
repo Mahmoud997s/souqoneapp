@@ -4,6 +4,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../../constants/colors';
 import { Radius } from '../../constants/radius';
 import { Spacing } from '../../constants/spacing';
+import { Typography } from '../../constants/typography';
 
 interface PaginationErrorRowProps {
   message: string;
@@ -40,9 +41,7 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
   },
   message: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.bold,
     color: Colors.error,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -60,9 +59,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   retryText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.primary,
     writingDirection: 'rtl',
   },

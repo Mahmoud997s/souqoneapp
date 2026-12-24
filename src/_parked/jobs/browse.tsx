@@ -21,6 +21,7 @@ import { QuickFilters } from '../../src/components/ui/QuickFilters'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction'
 import { OMAN_LOCATIONS } from '../../src/constants/locations';
+import { Typography } from '../../constants/typography';
 
 const GOVERNORATE_OPTIONS = OMAN_LOCATIONS.map(g => ({
   labelAr: g.labelAr,
@@ -242,7 +243,7 @@ export default function JobsBrowseScreen() {
             <View style={{ paddingBottom: Spacing.space3, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               {activeFilters > 0 ? (
                 <TouchableOpacity onPress={() => setFilters({})}>
-                  <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 13, color: Colors.error }}>
+                  <Text style={{ ...Typography.label.bold, color: Colors.error }}>
                     مسح الفلاتر
                   </Text>
                 </TouchableOpacity>
@@ -250,7 +251,7 @@ export default function JobsBrowseScreen() {
 
               <View style={{ backgroundColor: '#f8fafc', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: '#f1f5f9' }}>
                 <Ionicons name="briefcase-outline" size={14} color="#64748b" />
-                <Text style={{ fontFamily: 'Almarai_700Bold', fontSize: 12, color: '#64748b' }}>
+                <Text style={{ ...Typography.small.bold, color: '#64748b' }}>
                   {displayData.length} وظيفة متاحة
                 </Text>
               </View>
@@ -421,7 +422,7 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space3, marginHorizontal: Spacing.space3
   },
   compactInput: {
-    flex: 1, fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.white, writingDirection: 'rtl'
+    flex: 1, ...Typography.label.regular,  color: Colors.white, writingDirection: 'rtl'
   },
   iconBtn: {
     width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center'
@@ -432,7 +433,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center'
   },
   filterBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 9, color: Colors.white
+    ...Typography.micro.bold,  color: Colors.white
   },
 
   // Tabs
@@ -461,7 +462,7 @@ const s = StyleSheet.create({
     }),
   },
   tabTxt: {
-    fontFamily: 'Almarai_700Bold', fontSize: 13,
+    ...Typography.label.bold,
     color: '#64748B',
   },
   tabTxtActive: {
@@ -480,17 +481,17 @@ const s = StyleSheet.create({
     marginBottom: Spacing.space1,
   },
   filterTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 15, color: Colors.text, writingDirection: 'rtl',
+    ...Typography.lead.heavy,  color: Colors.text, writingDirection: 'rtl',
   },
   filterSectionTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 12, color: Colors.text2, writingDirection: 'rtl',
+    ...Typography.small.bold,  color: Colors.text2, writingDirection: 'rtl',
     marginTop: Spacing.space1,
   },
   filterRow: { flexDirection: 'row', gap: Spacing.space3, alignItems: 'flex-start' },
   filterInput: {
     flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1,
     borderColor: Colors.border, paddingHorizontal: Spacing.space3,
-    fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.text,
+    ...Typography.label.regular,  color: Colors.text,
     backgroundColor: Colors.surface, writingDirection: 'rtl',
   },
   expChips: { flexDirection: 'row', gap: Spacing.space2, flexWrap: 'wrap' },
@@ -499,19 +500,19 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space1, paddingHorizontal: Spacing.space3,
     borderRadius: Radius.pill, backgroundColor: Colors.error + '10',
   },
-  clearBtnTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 11, color: Colors.error },
+  clearBtnTxt: { ...Typography.tiny.bold,  color: Colors.error },
 
   // Results
   countWrap: { paddingHorizontal: Spacing.space5, marginBottom: Spacing.space3, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
-  countText: { fontFamily: 'Almarai_700Bold',  fontSize: 12, color: Colors.primary, backgroundColor: Colors.primary + '15', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden', writingDirection: 'rtl' },
+  countText: { ...Typography.small.bold,  color: Colors.primary, backgroundColor: Colors.primary + '15', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden', writingDirection: 'rtl' },
 
   // States
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.space6, gap: Spacing.space3 },
-  errorTxt:     { fontFamily: 'Almarai_700Bold',  color: Colors.error, fontSize: 15, textAlign: 'center', writingDirection: 'rtl' },
+  errorTxt:     { ...Typography.lead.bold,  color: Colors.error, textAlign: 'center', writingDirection: 'rtl' },
   retryBtn:     { backgroundColor: Colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.space2, paddingHorizontal: Spacing.space5 },
-  retryTxt:     { fontFamily: 'Almarai_700Bold',  color: Colors.white, fontSize: 14, textAlign: 'center', writingDirection: 'rtl' },
-  emptyTitle:   { fontFamily: 'Almarai_700Bold',  fontSize: 17, color: Colors.text, textAlign: 'center', writingDirection: 'rtl' },
-  emptySubtitle:{ fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.text2, textAlign: 'center', writingDirection: 'rtl' },
+  retryTxt:     { ...Typography.body.bold,  color: Colors.white, textAlign: 'center', writingDirection: 'rtl' },
+  emptyTitle:   { ...Typography.heading.bold,  color: Colors.text, textAlign: 'center', writingDirection: 'rtl' },
+  emptySubtitle:{ ...Typography.label.regular,  color: Colors.text2, textAlign: 'center', writingDirection: 'rtl' },
 
   // Modal Styles
   modalOverlay: {
@@ -541,8 +542,8 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   modalTitle: {
-    fontFamily: 'Almarai_800ExtraBold', 
-    fontSize: 16, color: Colors.text,
+    ...Typography.title.heavy,
+    color: Colors.text,
   },
   modalOptionRow: {
     flexDirection: 'row',
@@ -553,8 +554,8 @@ const s = StyleSheet.create({
     borderBottomColor: 'rgba(0,0,0,0.03)',
   },
   modalOptionTxt: {
-    fontFamily: 'Almarai_700Bold', 
-    fontSize: 15, color: Colors.text2,
+    ...Typography.lead.bold,
+    color: Colors.text2,
   },
   modalOptionTxtActive: {
     color: Colors.primary,

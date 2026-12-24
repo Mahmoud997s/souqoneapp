@@ -9,6 +9,7 @@ import { AppInput } from '../../ui/AppInput'
 import { GlassPickerButton } from '../../ui/GlassPickerButton'
 import { SearchableSelectModal, SelectOption } from '../../ui/SearchableSelectModal'
 import { QUANTITY_OPTIONS, WARRANTY_DURATION_OPTIONS } from '../../../constants/parts'
+import { Typography } from '../../../constants/typography'
 import { PartStep3Props } from '../../../types/partForm.types'
 
 export function PartStep3Details({ formData, errors, onUpdateField }: PartStep3Props) {
@@ -150,18 +151,14 @@ const s = StyleSheet.create({
   stepWrap: { gap: Spacing.space3 },
   inputWrapper: { gap: 6 },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginBottom: 1,
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -171,15 +168,13 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
   },
   dropdownPlaceholder: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.slateMuted,
     textAlign: 'right',
     writingDirection: 'rtl',
   },
   dropdownVal: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -195,16 +190,14 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   switchTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginBottom: 2,
   },
   switchSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

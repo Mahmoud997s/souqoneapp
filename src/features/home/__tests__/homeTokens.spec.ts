@@ -1,34 +1,35 @@
+import { Typography } from '../../../constants/typography'
 import { HOME } from '../homeTokens'
 
 /** The numbers of the home's drawing. */
 describe('the sizes of the home', () => {
   it('the header', () => {
     expect(HOME.side).toBe(16)
-    expect(HOME.header).toMatchObject({ top: 6, bottom: 10, nameWidth: 103, nameHeight: 29, placeText: 12.5, placeLine: 20, button: 48 })
+    expect(HOME.header).toMatchObject({ top: 6, bottom: 7, nameWidth: 103, nameHeight: 29, placeText: Typography.label.bold, button: 48 })
   })
 
   it('the rings', () => {
-    expect(HOME.rings).toMatchObject({ size: 66, edge: 3, white: 2.5, icon: 27, label: 12, gap: 10, after: 16 })
+    expect(HOME.rings).toMatchObject({ size: 66, edge: 3, white: 2.5, icon: 27, label: Typography.small.bold, gap: 10, after: 16 })
   })
 
   it('the banners', () => {
     expect(HOME.banner.widthShare * 430).toBeCloseTo(384)
-    expect(HOME.banner).toMatchObject({ height: 116, radius: 20, title: 19, titleLine: 28, text: 12, textLine: 18, action: 32 })
+    expect(HOME.banner).toMatchObject({ height: 116, radius: 20, title: Typography.heading.heavy, text: Typography.small.regular, action: 32 })
     expect(HOME.banner).toMatchObject({ dot: 6, dotShown: 20, after: 20 })
   })
 
   it('the grid', () => {
-    expect(HOME.grid.large).toMatchObject({ height: 90, radius: 20, gap: 10, label: 15 })
-    expect(HOME.grid.small).toMatchObject({ height: 70, radius: 16, gap: 8, label: 12.5 })
-    expect(HOME.grid.after).toBe(24)
+    expect(HOME.grid.large).toMatchObject({ height: 90, radius: 20, gap: 10, label: Typography.lead.heavy })
+    expect(HOME.grid.small).toMatchObject({ height: 70, radius: 16, gap: 8, label: Typography.label.bold })
+    expect(HOME.grid.after).toBe(22)
   })
 
   it('the parts above the feed', () => {
-    expect(HOME.block).toMatchObject({ title: 18, titleLine: 28, seeAll: 12.5 })
+    expect(HOME.block).toMatchObject({ title: Typography.heading.heavy, seeAll: Typography.label.bold })
     expect(HOME.quickPicks).toMatchObject({ gap: 14, after: 26 })
     expect(HOME.nearby).toEqual({ gap: 14, after: 22 })
     expect(HOME.operators).toMatchObject({ gap: 10, after: 22 })
-    expect(HOME.brands).toMatchObject({ box: 62, radius: 18, gap: 20, label: 12, after: 26 })
+    expect(HOME.brands).toMatchObject({ box: 62, radius: 18, gap: 20, label: Typography.small.bold, after: 24 })
   })
 
   it('the feed', () => {
@@ -36,9 +37,9 @@ describe('the sizes of the home', () => {
   })
 
   it('the filters, the bars and the new ads', () => {
-    expect(HOME.filters).toMatchObject({ paddingX: 16, paddingY: 6, text: 12.5, gap: 8 })
+    expect(HOME.filters).toMatchObject({ paddingX: 16, paddingY: 4, text: Typography.label.bold, gap: 8 })
     expect(HOME.stickyBar).toMatchObject({ height: 54, categoriesFrom: 160, slideMs: 220 })
-    expect(HOME.newAds).toMatchObject({ top: 14, text: 12 })
+    expect(HOME.newAds).toMatchObject({ top: 14, text: Typography.small.heavy })
     expect(HOME.loadMoreAt).toBe(500)
   })
 })

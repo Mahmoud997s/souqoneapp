@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import type { ListingCardModel } from '../model/cardModel'
 import { smallCardLayout } from '../smallCardLayout'
 import { CardText } from './CardText'
@@ -14,7 +15,7 @@ export function SmallCardFacts({ model }: { model: ListingCardModel }) {
   return (
     <>
       <CardText testID="card-price" style={s.price}>{model.priceLabel}</CardText>
-      <CardText testID="card-title" style={[s.title, smallCardLayout.title]}>{model.title}</CardText>
+      <CardText testID="card-title" style={s.title}>{model.title}</CardText>
       {specs.length > 0 && (
         <CardText testID="card-specs" style={[s.specs, smallCardLayout.specs]}>{specs.join(' · ')}</CardText>
       )}
@@ -24,21 +25,15 @@ export function SmallCardFacts({ model }: { model: ListingCardModel }) {
 
 const s = StyleSheet.create({
   price: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 24,
+    ...Typography.title.heavy,
     color: Colors.primaryStrong,
   },
   title: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.cardTitle,
   },
   specs: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 20,
+    ...Typography.small.regular,
     color: Colors.cardSecondary,
   },
 })

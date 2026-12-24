@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import type { OperatorCardModel } from '../model/operatorCardModel'
 import { CardText } from './CardText'
 
@@ -17,20 +18,15 @@ export function OperatorPrice({ price, priceLabel }: Pick<OperatorCardModel, 'pr
 
 const s = StyleSheet.create({
   price: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 17,
-    lineHeight: 24,
+    ...Typography.heading.heavy,
     color: Colors.primaryStrong,
   },
   period: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: Colors.cardSecondary,
   },
   askForPrice: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 24,
+    ...Typography.label.bold,
     color: Colors.cardSecondary,
   },
 })

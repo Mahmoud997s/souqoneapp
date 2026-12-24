@@ -57,14 +57,14 @@ describe('D-426: Reviews redesign reusable components, RatingStars & screen wiri
     jest.clearAllMocks()
   })
 
-  it('(1) ReviewsSummaryCard renders score 26pt, /5, count 18pt, caption, and shared card tokens', async () => {
+  it('(1) ReviewsSummaryCard renders score 28pt, /5, count 18pt, caption, and shared card tokens', async () => {
     const view = await render(<ReviewsSummaryCard averageRating={4.3} reviewCount={3} />)
     const cardStyle = StyleSheet.flatten(view.getByTestId('reviews-summary-card').props.style)
     expect(cardStyle.borderRadius).toBe(Radius.lg)
     expect(cardStyle.padding).toBe(Spacing.space4)
     expect(cardStyle.borderColor).toBe(Colors.border)
 
-    expect(StyleSheet.flatten(view.getByText('4.3').props.style).fontSize).toBe(26)
+    expect(StyleSheet.flatten(view.getByText('4.3').props.style).fontSize).toBe(28)
     expect(view.getByText('/ 5')).toBeTruthy()
     expect(StyleSheet.flatten(view.getByText('3').props.style).fontSize).toBe(18)
     expect(view.getByText('تقييم معتمد')).toBeTruthy()

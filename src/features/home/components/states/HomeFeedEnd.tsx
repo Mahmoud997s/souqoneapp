@@ -59,7 +59,7 @@ export function HomeFeedEnd(props: HomeFeedEndProps) {
 function WholePage({ children }: { children: React.ReactNode }) {
   const { height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const headerHeight = HOME.header.top + HOME.header.nameHeight + HOME.header.placeLine + HOME.header.bottom
+  const headerHeight = HOME.header.top + HOME.header.nameHeight + HOME.header.placeText.lineHeight + HOME.header.bottom
   return (
     <View style={[s.wholePage, { minHeight: height - insets.top - headerHeight - whiteBarSpace(insets.bottom) }]}>
       {children}

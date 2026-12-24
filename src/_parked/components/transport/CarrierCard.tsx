@@ -11,6 +11,7 @@ import { getInitials, getAvatarColor } from '../../utils/format'
 import { formatLocation } from '../../utils/mappers'
 import { getServiceLabel } from '../../constants/transport'
 import { CardSystem } from '../../constants/cardSystem'
+import { Typography } from '../../../constants/typography'
 
 interface CarrierCardProps {
   carrier: CarrierProfile & { user?: any } 
@@ -132,9 +133,7 @@ const s = StyleSheet.create({
   },
   initialsText: {
     color: '#ffffff',
-    fontSize: 16,
-    fontFamily: 'Almarai_800ExtraBold',
-    lineHeight: 22,
+    ...Typography.title.heavy,
   },
   statusDot: {
     position: 'absolute',
@@ -160,11 +159,9 @@ const s = StyleSheet.create({
     marginBottom: 2,
   },
   nameText: {
-    ...CardSystem.typography.title,
-    fontSize: 13.5,
+    ...Typography.body.heavy,
     color: Colors.text,
     textAlign: 'left',
-    lineHeight: 19,
   },
   locationRow: {
     flexDirection: 'row',
@@ -172,11 +169,9 @@ const s = StyleSheet.create({
     gap: 3,
   },
   locationText: {
-    ...CardSystem.typography.subtitle,
-    fontSize: 10.5,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
-    lineHeight: 15,
   },
   
   ratingBadge: {
@@ -189,10 +184,8 @@ const s = StyleSheet.create({
     gap: 3,
   },
   ratingText: {
-    ...CardSystem.typography.badgeText,
-    fontSize: 10.5,
+    ...Typography.tiny.heavy,
     color: '#d97706',
-    lineHeight: 14,
   },
 
   servicesWrap: {
@@ -212,10 +205,8 @@ const s = StyleSheet.create({
     borderRadius: CardSystem.radius.inner,
   },
   chipText: {
-    ...CardSystem.typography.pillText,
-    fontSize: 10,
+    ...Typography.tiny.bold,
     color: Colors.text,
-    lineHeight: 14,
   },
   chipExtra: {
     paddingVertical: 3.5,
@@ -224,10 +215,8 @@ const s = StyleSheet.create({
     borderRadius: CardSystem.radius.inner,
   },
   chipExtraText: {
-    ...CardSystem.typography.pillText,
-    fontSize: 10,
+    ...Typography.tiny.bold,
     color: Colors.text,
-    lineHeight: 14,
   },
 
   footerDivider: {
@@ -246,10 +235,8 @@ const s = StyleSheet.create({
     gap: 4,
   },
   statsText: {
-    ...CardSystem.typography.subtitle,
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
-    lineHeight: 16,
   },
   ctaWrap: {
     flexDirection: 'row',
@@ -257,10 +244,8 @@ const s = StyleSheet.create({
     gap: 3,
   },
   ctaText: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11.5,
+    ...Typography.small.heavy,
     color: Colors.primary,
-    lineHeight: 16,
-  },
+    },
 });
 

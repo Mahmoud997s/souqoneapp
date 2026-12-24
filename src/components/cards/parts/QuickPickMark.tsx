@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { CardText } from './CardText'
 
 /** A quick pick says that it is one, in the place of the listing's own mark. */
@@ -29,9 +30,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryStrong,
   },
   label: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11.5,
-    lineHeight: 17,
+    ...Typography.small.heavy,
     color: Colors.white,
   },
 })

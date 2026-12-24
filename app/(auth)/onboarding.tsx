@@ -15,6 +15,7 @@ import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
 import { Shadows } from '../../src/constants/shadows'
 import { Spacing } from '../../src/constants/spacing'
+import { Fonts, Typography } from '../../src/constants/typography'
 import { useAuthStore } from '../../src/store/authStore'
 
 /** D-421 Part B approved design constants (artifact-onb1/2/3.dc.html). */
@@ -180,9 +181,7 @@ const s = StyleSheet.create({
   },
   guestPillTxt: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.primaryStrong,
   },
   skipBtn: {
@@ -191,9 +190,7 @@ const s = StyleSheet.create({
   },
   skipTxt: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.textMuted,
   },
   slide: {
@@ -210,17 +207,13 @@ const s = StyleSheet.create({
   },
   slideTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
-    lineHeight: 28,
+    ...Typography.large.heavy,
     color: Colors.text,
     textAlign: 'center',
   },
   slideSubtitle: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 22,
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     maxWidth: ONBOARDING_SUBTITLE_MAX_WIDTH,
@@ -264,14 +257,12 @@ const s = StyleSheet.create({
   },
   loginTxt: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
   loginLink: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.orangeDeep,
   },
 })

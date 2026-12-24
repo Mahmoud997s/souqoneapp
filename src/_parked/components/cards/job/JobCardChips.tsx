@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { JobCardChipItem } from './jobCard.types'
+import { Typography } from '../../../../constants/typography'
 
 export interface JobCardChipsProps {
   chips: JobCardChipItem[]
@@ -79,10 +80,8 @@ const s = StyleSheet.create({
     backgroundColor: '#ecfdf5',
   },
   pillText: {
-    fontSize: 11,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.tiny.bold,
     color: '#475569',
-    lineHeight: 16,
     writingDirection: 'rtl',
     flexShrink: 1,
   },
@@ -92,9 +91,7 @@ const s = StyleSheet.create({
     backgroundColor: '#f1f5f9',
   },
   extraPillText: {
-    fontSize: 11,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.tiny.bold,
     color: '#64748b',
-    lineHeight: 16,
-  },
+    },
 })

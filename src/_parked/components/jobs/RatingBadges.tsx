@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { STRINGS } from '../../constants/jobs'
+import { Typography } from '../../../constants/typography'
 
 interface RatingBadgesProps {
   rating?: number
@@ -70,6 +71,6 @@ const s = StyleSheet.create({
   },
   text: {
     color: Colors.text2, // #4B5563
-    fontSize: 11,
-    fontFamily: 'Almarai_700Bold',  },
+    ...Typography.tiny.bold,
+  },
 })

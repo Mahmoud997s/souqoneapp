@@ -14,6 +14,7 @@ import { Spacing } from '../../constants/spacing'
 import { CardSystem } from '../../constants/cardSystem'
 import { AppInput } from '../ui/AppInput'
 import { EQUIPMENT_CATEGORY_GROUPS } from '../../constants/equipment'
+import { Typography } from '../../constants/typography'
 import { OperatorWizardFormData } from '../../store/operatorWizardStore'
 import { WizardCard } from '../ui/WizardCard'
 import { WizardSelectField, formatWizardMultiSummary } from '../ui/WizardSelectField'
@@ -239,9 +240,7 @@ const s = StyleSheet.create({
     gap: Spacing.space3,
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -279,17 +278,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   uploadBoxTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 17,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   uploadBoxSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 14,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -306,9 +301,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   uploadAddPillTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   certImagesGrid: {
@@ -372,9 +365,7 @@ const s = StyleSheet.create({
     paddingVertical: 5,
   },
   certTagTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.warningText,
     marginEnd: 4,
   },
@@ -390,9 +381,7 @@ const s = StyleSheet.create({
     paddingVertical: 5,
   },
   specTagTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.text,
     marginEnd: 4,
   },

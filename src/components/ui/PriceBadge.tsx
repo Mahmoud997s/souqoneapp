@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, ViewStyle } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
 interface PriceBadgeProps {
@@ -34,35 +35,29 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'baseline' },
   // size=lg → display-lg-mobile
   priceLg: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 28,
-    lineHeight: 36,
+    ...Typography.display.heavy,
     color: Colors.primary,
   },
   currLg: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 16,
-    lineHeight: 24,
+    ...Typography.title.regular,
     color: Colors.text2,
   },
   // size=md → headline-sm
   priceMd: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 20,
-    lineHeight: 28,
+    ...Typography.large.bold,
     color: Colors.primary,
   },
   currMd: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.text2,
   },
   // size=sm → title-md
   priceSm: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 18,
-    lineHeight: 26,
+    ...Typography.heading.bold,
     color: Colors.primary,
   },
   currSm: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.text2,
   },
 })

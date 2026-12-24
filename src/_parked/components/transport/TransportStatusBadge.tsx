@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { TransportRequestStatus } from '../../types/transport.types';
 import { getRequestStatusLabel } from '../../constants/transport';
+import { Typography } from '../../../constants/typography';
 
 interface BadgeProps {
   status: TransportRequestStatus;
@@ -41,8 +42,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   label: {
-    fontSize: 12,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     paddingTop: 4,
     paddingBottom: 4,
   },

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
+import { Typography } from '../../../constants/typography'
 import { AppInput } from '../../ui/AppInput'
 import { WizardCard } from '../../ui/WizardCard'
 import { GovernorateWilayaSelect } from '../../ui/GovernorateWilayaSelect'
@@ -219,17 +220,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   mapTriggerTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateDark,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   mapTriggerSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10,
-    lineHeight: 14,
+    ...Typography.micro.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -257,17 +254,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   coordsTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   coordsSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 14,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -287,8 +280,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   coordsEditBtnTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10.5,
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   coordsClearBtn: {
@@ -301,8 +293,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   coordsClearBtnTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10.5,
+    ...Typography.tiny.bold,
     color: Colors.error,
   },
 })

@@ -3,6 +3,7 @@ import { TouchableOpacity, Text, StyleSheet, StyleProp, ViewStyle, TextStyle } f
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { createShadow } from '../../constants/shadows';
+import { Typography } from '../../constants/typography';
 
 interface FilterChipProps {
   label: string;
@@ -49,9 +50,7 @@ const s = StyleSheet.create({
     ...createShadow({ color: Colors.primary, offsetY: 1, opacity: 0.15, radius: 3, elevation: 1 }),
   },
   chipTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text2,
     textAlign: 'center',
     writingDirection: 'rtl',

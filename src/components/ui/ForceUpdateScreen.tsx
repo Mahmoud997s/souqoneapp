@@ -10,6 +10,7 @@ import {
   APP_UPDATE_URLS,
   CLIENT_CONTRACT_UPGRADE_MESSAGE,
 } from '../../constants/options/clientContract'
+import { Typography } from '../../constants/typography'
 
 export interface ForceUpdateScreenProps {
   message?: string
@@ -75,17 +76,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 22,
-    lineHeight: 32,
+    ...Typography.headline.heavy,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   body: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 15,
-    lineHeight: 24,
+    ...Typography.lead.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',

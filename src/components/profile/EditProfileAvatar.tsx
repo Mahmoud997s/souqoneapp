@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Gradients } from '../../constants/gradients'
+import { Typography } from '../../constants/typography'
 
 interface EditProfileAvatarProps {
   displayAvatar: string | null
@@ -82,9 +83,7 @@ const s = StyleSheet.create({
     zIndex: 5,
   },
   avatarHint: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateText,
     marginTop: 8,
   },

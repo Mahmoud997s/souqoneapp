@@ -23,6 +23,7 @@ import {
   LANGUAGE_OPTIONS,
   NATIONALITY_LABELS,
 } from '../../src/constants/jobs'
+import { InputTypography, Typography } from '../../constants/typography'
 import { EmploymentType, SalaryPeriod, LicenseType } from '../../src/types/jobs.types'
 
 const TOTAL_STEPS = 4
@@ -293,20 +294,20 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F8F9FA' },
   content: { padding: Spacing.space4, paddingBottom: 120 },
   stepLabel: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.textMuted, writingDirection: 'rtl', marginBottom: Spacing.space1,
   },
   pageTitle: {
-    fontFamily: 'Almarai_800ExtraBold',  fontSize: 22,
+    ...Typography.headline.heavy,
     color: Colors.text, writingDirection: 'rtl', marginBottom: 6,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',  fontSize: 13,
+    ...Typography.label.regular,
     color: Colors.text2, writingDirection: 'rtl', textAlign: 'center',
-    marginBottom: Spacing.space5, lineHeight: 22,
+    marginBottom: Spacing.space5,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 16,
+    ...Typography.title.bold,
     color: Colors.text, writingDirection: 'rtl',
     marginBottom: 10,
   },
@@ -317,7 +318,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   chipActive: { borderColor: Colors.primary, backgroundColor: '#EFF6FF' },
-  chipText: { fontFamily: 'Almarai_700Bold',  fontSize: 13, color: Colors.text2 },
+  chipText: { ...Typography.label.bold,  color: Colors.text2 },
   chipTextActive: { color: Colors.primary },
   salaryContainer: {
     marginBottom: Spacing.space5,
@@ -347,7 +348,7 @@ const s = StyleSheet.create({
   },
   checkboxSmallActive: { borderColor: Colors.primary, backgroundColor: Colors.primary },
   periodText: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.text2, writingDirection: 'rtl',
   },
   periodTextActive: { color: Colors.primary },
@@ -355,7 +356,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: Radius.sm, borderWidth: 1, borderColor: Colors.border,
     paddingHorizontal: Spacing.space4, minHeight: 56, paddingVertical: 14,
-    fontFamily: 'Almarai_400Regular',  fontSize: 15, color: Colors.text,
+    ...InputTypography.lead.regular,  color: Colors.text,
     marginBottom: Spacing.space4, textAlign: 'right', writingDirection: 'rtl',
   },
   inputDisabled: { backgroundColor: Colors.surface, color: Colors.textMuted },
@@ -370,7 +371,7 @@ const s = StyleSheet.create({
   },
   checkboxActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   checkLabel: {
-    fontFamily: 'Almarai_700Bold',  fontSize: 14, color: Colors.text,
+    ...Typography.body.bold,  color: Colors.text,
   },
   footer: {
     position: 'absolute', bottom: 0, start: 0, end: 0,

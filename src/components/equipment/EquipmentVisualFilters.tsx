@@ -5,6 +5,7 @@ import { Colors } from '../../constants/colors';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
 import { EQUIPMENT_MAKES, type EquipmentMakeItem } from '../../constants/equipmentMakes';
 import { type ResolvedTopCity } from '../../constants/topCities';
+import { Typography } from '../../constants/typography';
 import { useTopCities } from '../../hooks/useTopCities';
 import {
   VisualFiltersBase,
@@ -159,8 +160,7 @@ export function EquipmentVisualFilters({
                   >
                     <Text
                       style={{
-                        fontFamily: 'Almarai_800ExtraBold',
-                        fontSize: 9.5,
+                        ...Typography.micro.heavy,
                         color: isSelected ? Colors.white : Colors.primary,
                         textAlign: 'center',
                       }}

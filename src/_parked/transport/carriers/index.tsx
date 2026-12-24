@@ -16,6 +16,7 @@ import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg';
 import { Colors } from '../../../src/constants/colors';
 import { Gradients } from '../../../src/constants/gradients';
 import { Radius } from '../../../src/constants/radius';
+import { InputTypography, Typography } from '../../../constants/typography';
 import { transportApi } from '../../../src/api/transport';
 import { CarrierCard } from '../../../src/components/transport/CarrierCard';
 import { CarrierProfile } from '../../../src/types/transport.types';
@@ -393,8 +394,7 @@ const s = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...InputTypography.body.regular,
     color: '#ffffff',
     writingDirection: 'rtl',
   },
@@ -432,18 +432,14 @@ const s = StyleSheet.create({
     flex: 1,
   },
   bannerTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 18,
+    ...Typography.heading.heavy,
     color: '#0f172a',
     textAlign: 'left',
-    lineHeight: 26,
-  },
+    },
   bannerSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: '#64748b',
     textAlign: 'left',
-    lineHeight: 20,
     marginTop: 2,
   },
   bannerCtaWrap: {
@@ -459,8 +455,7 @@ const s = StyleSheet.create({
     paddingVertical: 12,
   },
   bannerCtaText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: '#ffffff',
   },
   
@@ -484,8 +479,7 @@ const s = StyleSheet.create({
     marginBottom: 20,
   },
   sheetTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
+    ...Typography.large.heavy,
     color: '#0f172a',
   },
   sheetCloseBtn: {
@@ -500,8 +494,7 @@ const s = StyleSheet.create({
     marginBottom: 24,
   },
   filterGroupTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
+    ...Typography.lead.bold,
     color: '#334155',
     marginBottom: 12,
     textAlign: 'left',
@@ -527,8 +520,7 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   groupChipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: '#64748b',
   },
   groupChipTextActive: {
@@ -541,8 +533,7 @@ const s = StyleSheet.create({
     alignItems: 'flex-end', // Aligns to physical left in RTL
   },
   resultsCount: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: '#64748b',
     textAlign: 'right', // Forces physical left text alignment
   },
@@ -558,8 +549,7 @@ const s = StyleSheet.create({
     padding: 32,
   },
   stateText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
+    ...Typography.lead.bold,
     color: '#64748b',
     marginTop: 16,
   },
@@ -571,8 +561,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.lg,
   },
   retryText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: '#3b82f6',
   },
   emptyIconWrap: {
@@ -585,18 +574,15 @@ const s = StyleSheet.create({
     marginBottom: 16,
   },
   stateTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 18,
+    ...Typography.heading.heavy,
     color: '#0f172a',
     marginBottom: 8,
   },
   stateDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: '#64748b',
     textAlign: 'center',
-    lineHeight: 22,
-  },
+    },
 
   // FAQ Styles
   faqContainer: {
@@ -621,14 +607,12 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   faqTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 18,
+    ...Typography.heading.heavy,
     color: '#0f172a',
     textAlign: 'left',
   },
   faqSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: '#64748b',
     marginTop: 2,
     textAlign: 'left',
@@ -656,17 +640,14 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   faqQText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: '#1e293b',
     flex: 1,
     textAlign: 'left',
   },
   faqAText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
+    ...Typography.label.regular,
     color: '#64748b',
-    lineHeight: 20,
     textAlign: 'left',
     paddingLeft: 14, // align with text, not dot
   },
@@ -681,8 +662,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   supportText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: '#ffffff',
     paddingTop: 2,
   },

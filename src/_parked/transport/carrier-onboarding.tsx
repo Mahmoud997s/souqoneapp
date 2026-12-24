@@ -10,6 +10,7 @@ import { AppHeader } from '../../src/components/ui/AppHeader';
 import { Stepper } from '../../src/components/ui/Stepper';
 import { Colors } from '../../src/constants/colors';
 import { Radius } from '../../src/constants/radius';
+import { Typography } from '../../constants/typography';
 
 // Steps
 import CarrierStep1Info from '../../src/components/transport/carrier/CarrierStep1Info';
@@ -206,8 +207,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   nextBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
+    ...Typography.title.bold,
     color: '#fff',
   },
 });

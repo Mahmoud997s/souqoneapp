@@ -22,7 +22,6 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { DetailLayoutTokens } from '../../constants/topBarTokens'
-import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
@@ -76,6 +75,7 @@ import {
   SERVICE_PROVIDER_SAFETY_TIPS_TITLE,
   SERVICE_PROVIDER_SAFETY_TIPS,
 } from './constants/serviceSafetyTips'
+import { Typography } from '../../constants/typography'
 import type { SellerView, GalleryImage } from '../../types/listingDetail.types'
 
 export interface ServiceDetailScreenProps {
@@ -541,9 +541,7 @@ const s = StyleSheet.create({
     ...Shadows.card,
   },
   noMatchText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',

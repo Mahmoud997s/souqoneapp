@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
 import { operatorCardLayout } from '../operatorCardLayout'
 import { CardText } from './CardText'
@@ -58,9 +59,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.cardMintSurface,
   },
   words: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12,
-    lineHeight: 20,
+    ...Typography.small.heavy,
     color: Colors.primaryStrong,
   },
   callWords: {

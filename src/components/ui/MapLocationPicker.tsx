@@ -21,6 +21,7 @@ import { ModalToastHost } from './ModalToastHost'
 import { logWarn } from '../../utils/safeLog'
 import { getLocationCenterCoords } from '../../constants/locations'
 import { createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 interface MapLocationPickerProps {
   isVisible: boolean
@@ -264,16 +265,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: 19,
+    ...Typography.body.heavy,
     color: Colors.slateHeading,
     textAlign: 'center',
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10,
-    lineHeight: 14,
+    ...Typography.micro.regular,
     color: Colors.slateText,
     textAlign: 'center',
     marginTop: 1,
@@ -302,9 +299,7 @@ const styles = StyleSheet.create({
     ...createShadow({ color: Colors.shadowBlack, offsetY: 2, opacity: 0.08, radius: 3, elevation: 2, fillOpacity: 0.95 }),
   },
   floatingHintTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 10.5,
-    lineHeight: 14,
+    ...Typography.tiny.bold,
     color: Colors.infoText,
   },
   myLocationBtn: {
@@ -371,15 +366,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.emeraldSoft,
   },
   coordLabel: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 14,
+    ...Typography.tiny.regular,
     color: Colors.slateText,
   },
   helpText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.slateText,
     textAlign: 'center',
   },

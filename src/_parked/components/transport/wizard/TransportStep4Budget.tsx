@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, Switch, TouchableOpacity } from 'rea
 import { Colors } from '../../../constants/colors';
 import { Radius } from '../../../constants/radius';
 import { Spacing } from '../../../constants/spacing';
+import { Fonts, InputTypography, Typography } from '../../../../constants/typography';
 import { useTransportWizardStore } from '../../../store/transportWizardStore';
 import { InlineError } from '../../ui/InlineError';
 import { Ionicons } from '@expo/vector-icons';
@@ -84,7 +85,7 @@ export function TransportStep4Budget() {
               <View style={styles.flex1}>
                 <Text style={styles.subLabel}>التاريخ المفضل <Text style={styles.required}>*</Text></Text>
                 <TouchableOpacity style={styles.dateInputWrapper} onPress={() => setDatePickerVisibility(true)} activeOpacity={0.7}>
-                  <Text style={[styles.dateInput, { lineHeight: 26 }, !data.scheduledDate && { color: Colors.textMuted }]}>
+                  <Text style={[styles.dateInput, !data.scheduledDate && { color: Colors.textMuted }]}>
                     {data.scheduledDate || "اختر التاريخ"}
                   </Text>
                   <View style={styles.dateIconBox}>
@@ -99,7 +100,7 @@ export function TransportStep4Budget() {
               <View style={styles.flex1}>
                 <Text style={styles.subLabel}>الوقت المفضل <Text style={styles.required}>*</Text></Text>
                 <TouchableOpacity style={styles.dateInputWrapper} onPress={() => setTimePickerVisibility(true)} activeOpacity={0.7}>
-                  <Text style={[styles.dateInput, { lineHeight: 26 }, !data.scheduledTime && { color: Colors.textMuted }]}>
+                  <Text style={[styles.dateInput, !data.scheduledTime && { color: Colors.textMuted }]}>
                     {data.scheduledTime || "اختر الوقت"}
                   </Text>
                   <View style={styles.dateIconBox}>
@@ -215,14 +216,12 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   pageDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text2,
     writingDirection: 'rtl',
     textAlign: 'center',
     marginBottom: Spacing.space5,
-    lineHeight: 26,
-  },
+    },
   section: {
     backgroundColor: Colors.white,
     padding: Spacing.space4,
@@ -232,8 +231,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     marginBottom: 8,
@@ -257,8 +255,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.paleMint,
   },
   timingBtnTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
+    ...Typography.body.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     marginTop: 8,
@@ -268,8 +265,7 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
   timingBtnDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },
@@ -277,16 +273,14 @@ const styles = StyleSheet.create({
     color: Colors.error,
   },
   hint: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     marginTop: 4,
     marginBottom: 8,
   },
   subLabel: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
+    ...Typography.small.regular,
     color: Colors.text2,
     writingDirection: 'rtl',
     marginBottom: 6,
@@ -300,8 +294,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'right',
@@ -328,7 +321,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   dash: {
-    fontSize: 18,
+    ...Typography.heading.regular,
     color: Colors.textMuted,
   },
   dateInputWrapper: {
@@ -344,8 +337,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'right',
@@ -371,8 +363,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...InputTypography.body.regular,
     color: Colors.text,
     writingDirection: 'rtl',
     textAlign: 'right',
@@ -394,7 +385,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   unitText: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.textMuted,
   },
 });

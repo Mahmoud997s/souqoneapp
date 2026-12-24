@@ -67,9 +67,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
   },
   text: {
-    fontFamily: FilterGlassTokens.resultsBar.fontFamily, 
-    fontSize: FilterGlassTokens.resultsBar.fontSize, 
-    lineHeight: FilterGlassTokens.resultsBar.lineHeight, 
+    ...FilterGlassTokens.resultsBar.text,
     color: FilterGlassTokens.resultsBar.clearTextColor, 
     textAlign: 'left', 
     writingDirection: 'rtl',

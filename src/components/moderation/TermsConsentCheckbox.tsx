@@ -6,7 +6,7 @@ import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '../../constants/legal'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Fonts, Typography } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 
 export interface TermsConsentCheckboxProps {
@@ -155,22 +155,18 @@ const s = StyleSheet.create({
   },
   labelText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.text,
     textAlign: 'left',
   },
   linkText: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primaryStrong,
     textDecorationLine: 'underline',
   },
   errorText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     paddingHorizontal: Spacing.space1,

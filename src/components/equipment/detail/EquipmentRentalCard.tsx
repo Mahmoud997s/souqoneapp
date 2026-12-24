@@ -5,7 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import type { EquipmentRentalView } from '../../../types/equipmentDetailViewModel.types'
 
 export interface EquipmentRentalCardProps {
@@ -139,9 +139,7 @@ const s = StyleSheet.create({
   },
   cardTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.bold,
     color: Colors.text,
     textAlign: 'left',
   },
@@ -165,17 +163,13 @@ const s = StyleSheet.create({
   },
   rowLabel: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'left',
   },
   rowValue: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primaryDeep,
     textAlign: 'left',
   },
@@ -189,9 +183,7 @@ const s = StyleSheet.create({
   },
   priceBadgeValue: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.primary,
     textAlign: 'left',
   },

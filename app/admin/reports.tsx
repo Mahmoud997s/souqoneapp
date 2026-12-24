@@ -23,7 +23,7 @@ import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
 import { Spacing } from '../../src/constants/spacing'
-import { lineHeightFor } from '../../src/constants/typography'
+import { Fonts, Typography } from '../../src/constants/typography'
 import { useAdminReportsList } from '../../src/hooks/useAdminModeration'
 import { useAuthStore } from '../../src/store/authStore'
 import type {
@@ -341,9 +341,7 @@ const s = StyleSheet.create({
     borderColor: Colors.primaryStrong,
   },
   chipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -365,14 +363,12 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   subChipText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },
   subChipTextActive: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primaryStrong,
   },
   skeletonList: {
@@ -427,9 +423,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryTintBg,
   },
   typeBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primaryStrong,
     writingDirection: 'rtl',
   },
@@ -440,9 +434,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.dangerBg,
   },
   countBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.error,
     writingDirection: 'rtl',
   },
@@ -455,9 +447,7 @@ const s = StyleSheet.create({
     borderColor: Colors.warningBorder,
   },
   hiddenBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.warningText,
     writingDirection: 'rtl',
   },
@@ -468,17 +458,13 @@ const s = StyleSheet.create({
     backgroundColor: Colors.slateSurface,
   },
   autoBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.slateText,
     writingDirection: 'rtl',
   },
   cardTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.text,
   },
   metaRow: {
@@ -490,15 +476,11 @@ const s = StyleSheet.create({
   reasonText: {
     ...RTLText,
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
   },
   timeText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.regular,
     color: Colors.slateMuted,
     writingDirection: 'rtl',
   },
@@ -523,16 +505,12 @@ const s = StyleSheet.create({
     opacity: 0.45,
   },
   pageBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
   pageLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },

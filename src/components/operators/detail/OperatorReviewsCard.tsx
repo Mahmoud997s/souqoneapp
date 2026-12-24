@@ -5,7 +5,7 @@ import { Spacing } from '../../../constants/spacing'
 import { ReviewsTokens } from '../../../constants/reviewsTokens'
 import { Shadows } from '../../../constants/shadows'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import { RatingStars } from '../../ui/RatingStars'
 import { OperatorReviewsStates } from './OperatorReviewsStates'
 
@@ -144,17 +144,13 @@ const s = StyleSheet.create({
   },
   cardTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: lineHeightFor(16),
+    ...Typography.title.bold,
     color: Colors.text,
     textAlign: 'left',
   },
   countBadge: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'left',
   },
@@ -166,9 +162,7 @@ const s = StyleSheet.create({
   },
   emptyText: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'left',
   },
@@ -180,9 +174,7 @@ const s = StyleSheet.create({
   },
   ratingNumber: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 24,
-    lineHeight: lineHeightFor(24),
+    ...Typography.headline.bold,
     color: Colors.text,
     textAlign: 'left',
   },
@@ -203,9 +195,7 @@ const s = StyleSheet.create({
   },
   viewAllText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
     textAlign: 'left',
   },
@@ -218,9 +208,7 @@ const s = StyleSheet.create({
   },
   writeText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.primary,
     textAlign: 'left',
   },

@@ -10,6 +10,7 @@ import { transportApi } from '../../src/api/transport'
 import { useAuthStore } from '../../src/store/authStore'
 import { AppHeader } from '../../src/components/ui/AppHeader'
 import { getQuoteStatusLabel } from '../../src/constants/transport'
+import { Fonts, Typography } from '../../constants/typography'
 import { dialogService } from '../../src/store/dialogStore'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -173,8 +174,8 @@ const s = StyleSheet.create({
   tabsScroll: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, backgroundColor: '#fff' },
   tab: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 100, backgroundColor: '#f3f4f6', borderWidth: 1, borderColor: 'transparent' },
   tabActive: { backgroundColor: Colors.primary + '12', borderColor: Colors.primary },
-  tabText: { fontFamily: 'Almarai_400Regular',  fontSize: 12, color: Colors.text2 },
-  tabTextActive: { fontFamily: 'Almarai_700Bold',  color: Colors.primary },
+  tabText: { ...Typography.small.regular,  color: Colors.text2 },
+  tabTextActive: { fontFamily: Fonts.bold,  color: Colors.primary },
 
   list: { paddingVertical: 12, paddingHorizontal: 16, gap: 12 },
 
@@ -184,24 +185,24 @@ const s = StyleSheet.create({
   },
   quoteTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   quoteInfo: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  quotePrice: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 18, color: Colors.primary },
-  quoteHours: { fontFamily: 'Almarai_400Regular',  fontSize: 12, color: Colors.text2 },
+  quotePrice: { ...Typography.heading.heavy,  color: Colors.primary },
+  quoteHours: { ...Typography.small.regular,  color: Colors.text2 },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100 },
-  statusText: { fontFamily: 'Almarai_700Bold',  fontSize: 11 },
-  quoteMsg: { fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.text2, writingDirection: 'rtl', lineHeight: 20 },
+  statusText: { ...Typography.tiny.bold },
+  quoteMsg: { ...Typography.label.regular,  color: Colors.text2, writingDirection: 'rtl' },
   requestSnippet: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f9fafb', paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm },
-  snippetText: { fontFamily: 'Almarai_700Bold',  fontSize: 12, color: Colors.text, flex: 1 },
+  snippetText: { ...Typography.small.bold,  color: Colors.text, flex: 1 },
   quoteBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  quoteDate: { fontFamily: 'Almarai_400Regular',  fontSize: 11, color: Colors.textMuted },
+  quoteDate: { ...Typography.tiny.regular,  color: Colors.textMuted },
   withdrawBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 100, backgroundColor: '#fee2e2' },
-  withdrawText: { fontFamily: 'Almarai_700Bold',  fontSize: 11, color: Colors.error },
+  withdrawText: { ...Typography.tiny.bold,  color: Colors.error },
 
   emptyState: { alignItems: 'center', paddingTop: 80, gap: 10 },
-  emptyTitle: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.text },
-  emptySubtitle: { fontFamily: 'Almarai_400Regular',  fontSize: 13, color: Colors.textMuted },
+  emptyTitle: { ...Typography.title.bold,  color: Colors.text },
+  emptySubtitle: { ...Typography.label.regular,  color: Colors.textMuted },
   browseBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: Colors.primary, paddingHorizontal: 20, paddingVertical: 12, borderRadius: Radius.md },
-  browseBtnText: { fontFamily: 'Almarai_700Bold',  fontSize: 13, color: '#fff' },
+  browseBtnText: { ...Typography.label.bold,  color: '#fff' },
 
   loginBtn: { backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.md },
-  loginBtnText: { fontFamily: 'Almarai_700Bold',  fontSize: 14, color: '#fff' },
+  loginBtnText: { ...Typography.body.bold,  color: '#fff' },
 })

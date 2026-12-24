@@ -6,6 +6,7 @@ import {
   SEARCH_CATEGORY_TABS,
 } from '../../screens/search/components/SearchCategoryTabs'
 import { Colors } from '../../constants/colors'
+import { Fonts } from '../../constants/typography'
 
 // The real track is gesture/reanimated based; the mock records what it is given.
 jest.mock('../../components/ui/PhysicalHorizontalTrack', () => {
@@ -66,7 +67,7 @@ describe('SearchCategoryTabs — MyListings VisualFilters Parity (D-163d) + D-45
 
     const activeTextStyle = StyleSheet.flatten(getByTestId('category-tab-text-cars').props.style)
     expect(activeTextStyle.color).toBe(Colors.primaryText)
-    expect(activeTextStyle.fontFamily).toBe('Almarai_800ExtraBold')
+    expect(activeTextStyle.fontFamily).toBe(Fonts.heavy)
 
     const inactiveStyle = StyleSheet.flatten(getByTestId('category-tab-parts').props.style)
     expect(inactiveStyle.borderRadius).toBe(6)

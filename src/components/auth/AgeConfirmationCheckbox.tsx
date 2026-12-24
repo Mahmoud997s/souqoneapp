@@ -5,7 +5,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { Typography, lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { AUTH_LAYOUT_THRESHOLDS } from './authLayoutMetrics'
 
 export interface AgeConfirmationCheckboxProps {
@@ -157,17 +157,13 @@ const s = StyleSheet.create({
   },
   labelText: {
     ...RTLText,
-    fontFamily: Typography.bodyMd.fontFamily,
-    fontSize: Typography.bodyMd.fontSize,
-    lineHeight: lineHeightFor(Typography.bodyMd.fontSize),
+    ...Typography.body.regular,
     color: Colors.text,
     textAlign: 'left',
   },
   errorText: {
     ...RTLText,
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: Typography.labelMd.fontSize,
-    lineHeight: lineHeightFor(Typography.labelMd.fontSize),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     paddingHorizontal: Spacing.space1,

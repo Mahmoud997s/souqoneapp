@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../../src/constants/support'
+import { Typography } from '../../src/constants/typography'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { AuthLogoDisc } from '../../src/components/auth/AuthLogoDisc'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
@@ -197,18 +198,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   heroTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 19,
-    lineHeight: 28,
+    ...Typography.large.bold,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
     marginTop: 18,
   },
   heroSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 20,
+    ...Typography.label.regular,
     color: Colors.slateSecondary,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -226,9 +223,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   datePillText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.warningText,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -241,17 +236,13 @@ const s = StyleSheet.create({
     gap: 2,
   },
   supportSentence: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 19,
+    ...Typography.small.regular,
     color: Colors.slateSecondary,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   supportEmail: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 20,
+    ...Typography.label.bold,
     color: Colors.primary,
     textAlign: 'center',
     writingDirection: 'ltr',

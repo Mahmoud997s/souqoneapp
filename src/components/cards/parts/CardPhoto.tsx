@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import { cardImageUrl } from '../../../utils/cardImageUrl'
 import type { CardSize } from '../cardSize'
 import type { ListingCardModel } from '../model/cardModel'
@@ -75,9 +76,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.scrimDark60,
   },
   countText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 17,
+    ...Typography.tiny.bold,
     color: Colors.white,
   },
 })

@@ -7,7 +7,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import type { SellerView } from '../../types/carDetailViewModel.types'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { VerifiedBadge } from '../ui/VerifiedBadge'
 import { GlassSurface } from '../navigation/GlassSurface'
 import type { GlassSupport } from '../navigation/glassCapability'
@@ -153,9 +153,7 @@ const s = StyleSheet.create({
     gap: Spacing.space1,
   },
   nameText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -164,9 +162,7 @@ const s = StyleSheet.create({
     marginTop: 1,
   },
   membershipText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -182,9 +178,7 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   accountBadgeText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',

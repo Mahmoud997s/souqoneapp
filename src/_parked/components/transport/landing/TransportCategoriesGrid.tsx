@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors } from '../../../constants/colors';
 import { Radius } from '../../../constants/radius';
+import { Typography } from '../../../../constants/typography';
 
 const CATEGORIES_ROW_1 = [
   { id: 'GOODS', icon: 'package-variant-closed', label: 'بضائع عامة' },
@@ -87,9 +88,7 @@ const s = StyleSheet.create({
     marginBottom: 6,
   },
   catLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',

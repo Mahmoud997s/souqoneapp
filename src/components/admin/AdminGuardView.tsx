@@ -7,7 +7,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 interface AdminGuardViewProps {
   title?: string
@@ -69,17 +69,13 @@ const s = StyleSheet.create({
   },
   title: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
-    lineHeight: lineHeightFor(20),
+    ...Typography.large.heavy,
     color: Colors.text,
     textAlign: 'center',
   },
   subtitle: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
   },
@@ -94,9 +90,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   backBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },

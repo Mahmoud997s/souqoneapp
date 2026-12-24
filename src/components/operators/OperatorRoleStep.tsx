@@ -21,6 +21,7 @@ import { buildUploadFilePayload } from '../../utils/fileUploadHelper'
 import { appendFilePart } from '../../utils/upload/appendFilePart'
 import { prepareImageForUpload } from '../../utils/imageUpload'
 import { Shadows } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 export interface OperatorRoleStepProps {
   formData: OperatorWizardFormData
@@ -93,7 +94,7 @@ export function OperatorRoleStep({ formData, errors, onUpdateField }: OperatorRo
           <EditProfileAvatar displayAvatar={displayAvatar} onPress={handlePickAvatar} />
           {displayAvatar && (
             <TouchableOpacity onPress={() => onUpdateField('profileImageUrl', null)}>
-              <Text style={{ textAlign: 'center', color: Colors.error, marginTop: 4, fontFamily: 'Almarai_700Bold', fontSize: 12 }}>إزالة الصورة</Text>
+              <Text style={{ textAlign: 'center', color: Colors.error, marginTop: 4, ...Typography.small.bold }}>إزالة الصورة</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -122,10 +123,10 @@ export function OperatorRoleStep({ formData, errors, onUpdateField }: OperatorRo
                 />
               </View>
               <View style={s.roleTextWrap}>
-                <Text style={[s.roleTitle, isSel && s.roleTitleActive]} numberOfLines={1}>
+                <Text style={[s.roleTitle, isSel && s.roleTitleActive]}>
                   {r.title}
                 </Text>
-                <Text style={s.roleDesc} numberOfLines={1}>
+                <Text style={s.roleDesc}>
                   {r.desc}
                 </Text>
               </View>
@@ -197,26 +198,20 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   introTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   introSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginTop: 1,
   },
   inlineErrorTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -261,9 +256,7 @@ const s = StyleSheet.create({
     flex: 1,
   },
   roleTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.heavy,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -273,9 +266,7 @@ const s = StyleSheet.create({
     color: Colors.primary,
   },
   roleDesc: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

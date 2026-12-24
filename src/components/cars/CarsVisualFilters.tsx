@@ -16,6 +16,7 @@ import { useTopCities } from '../../hooks/useTopCities';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { FilterGlassTokens } from '../../constants/filterGlassTokens';
+import { Typography } from '../../constants/typography';
 import {
   VisualFiltersBase,
   VisualFilterTab,
@@ -322,21 +323,18 @@ const s = StyleSheet.create({
     flex: 1,
   },
   inlineEmptyTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
+    ...Typography.small.bold,
     color: Colors.text,
     writingDirection: 'rtl',
     marginBottom: 4,
     textAlign: 'left',
   },
   inlineEmptySub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',
-    lineHeight: 14,
-  },
+    },
   inlineEmptyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -349,8 +347,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   inlineEmptyBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.primary,
     writingDirection: 'rtl',
   },

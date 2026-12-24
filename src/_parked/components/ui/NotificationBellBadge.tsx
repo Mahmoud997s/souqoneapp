@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { Colors } from '../../constants/colors'
-import { Typography } from '../../constants/typography'
+import { Typography } from '../../../constants/typography'
 
 export interface NotificationBellBadgeProps {
   count: number
@@ -49,9 +49,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: {
-    fontFamily: Typography.labelMd.fontFamily,
-    fontSize: 10,
-    lineHeight: 14,
+    ...Typography.micro.bold,
     color: Colors.white,
     textAlign: 'center',
   },

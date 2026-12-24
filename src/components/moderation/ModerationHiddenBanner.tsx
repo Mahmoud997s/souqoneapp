@@ -5,7 +5,7 @@ import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 export interface ModerationHiddenBannerProps {
   hiddenByModeration?: boolean
@@ -63,25 +63,19 @@ const s = StyleSheet.create({
   },
   bannerTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.heavy,
     color: Colors.dangerDarkText,
     textAlign: 'left',
   },
   bannerSubtitle: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.dangerDarkText,
     textAlign: 'left',
   },
   bannerReason: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
     textAlign: 'left',
     marginTop: 2,

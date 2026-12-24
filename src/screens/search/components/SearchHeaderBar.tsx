@@ -2,12 +2,9 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import { BrowseHeader } from '../../../components/ui/BrowseHeader'
 import { type GlassSupport } from '../../../components/navigation/glassSupport'
-import { lineHeightFor } from '../../../constants/typography'
-import { TopBarTokens } from '../../../constants/topBarTokens'
+import { InputTypography } from '../../../constants/typography'
 
 export const SEARCH_HEADER_PLACEHOLDER = 'ابحث عن سيارات، معدات، قطع غيار...'
-/** Search tab input text size (D-451 §1); the browse pages keep TopBarTokens.searchFontSize. */
-export const SEARCH_INPUT_FONT_SIZE = 14
 
 interface SearchHeaderBarProps {
   query: string
@@ -24,7 +21,7 @@ interface SearchHeaderBarProps {
  * The search tab header IS the browse pages' header (BrowseHeader, D-451 §1): same glass,
  * same search pill and same filter button + badge. Differences, all passed as props:
  * - no back button (the search tab is a root tab),
- * - input text 14 with lineHeightFor(14),
+ * - larger input text,
  * - clear (x) runs the screen's clearQuery, autocorrect off for product names.
  */
 export const SearchHeaderBar = React.memo(function SearchHeaderBar({
@@ -55,8 +52,6 @@ export const SearchHeaderBar = React.memo(function SearchHeaderBar({
 
 const s = StyleSheet.create({
   input: {
-    fontFamily: TopBarTokens.searchFontFamily,
-    fontSize: SEARCH_INPUT_FONT_SIZE,
-    lineHeight: lineHeightFor(SEARCH_INPUT_FONT_SIZE),
+    ...InputTypography.body.regular,
   },
 })

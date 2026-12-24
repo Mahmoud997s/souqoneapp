@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useCarrierWizardStore } from '../../../store/carrierWizardStore';
 import { Colors } from '../../../constants/colors';
+import { Typography } from '../../../../constants/typography';
 import { InlineError } from '../../ui/InlineError';
 
 const VEHICLE_TYPES = [
@@ -105,24 +106,20 @@ const s = StyleSheet.create({
     marginBottom: 24,
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 18,
+    ...Typography.heading.heavy,
     color: Colors.text,
     marginBottom: 4,
     textAlign: 'left',
     paddingVertical: 4,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
+    ...Typography.body.regular,
     color: Colors.textMuted,
-    lineHeight: 22,
     textAlign: 'center',
     paddingVertical: 4,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
+    ...Typography.lead.bold,
     color: Colors.text,
     marginBottom: 12,
     textAlign: 'left',
@@ -160,8 +157,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   cardLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.text,
     textAlign: 'center',
     paddingVertical: 4,

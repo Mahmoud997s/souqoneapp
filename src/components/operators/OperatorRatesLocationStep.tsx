@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet, Switch } from 'react-native'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
+import { Typography } from '../../constants/typography'
 import { AppInput } from '../ui/AppInput'
 import { GovernorateWilayaSelect } from '../ui/GovernorateWilayaSelect'
 import { OperatorWizardFormData } from '../../store/operatorWizardStore'
@@ -106,17 +107,13 @@ const s = StyleSheet.create({
     borderTopColor: Colors.slateSubtleBg,
   },
   switchTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   switchSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

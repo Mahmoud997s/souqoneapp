@@ -27,7 +27,7 @@ import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
 import { Spacing } from '../../src/constants/spacing'
-import { lineHeightFor } from '../../src/constants/typography'
+import { InputTypography, Typography } from '../../src/constants/typography'
 import {
   ADMIN_BANNED_TERMS_KEY,
   useAdminBannedTermsList,
@@ -375,9 +375,7 @@ const s = StyleSheet.create({
   },
   addTitle: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: lineHeightFor(13.5),
+    ...Typography.body.bold,
     color: Colors.text,
   },
   input: {
@@ -388,9 +386,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surfaceAlt,
     paddingHorizontal: Spacing.space3,
     paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13.5,
-    lineHeight: lineHeightFor(13.5),
+    ...InputTypography.body.regular,
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -402,9 +398,7 @@ const s = StyleSheet.create({
   },
   errorText: {
     ...RTLText,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.error,
   },
   addFooterRow: {
@@ -433,9 +427,7 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   sevChoiceText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },
@@ -452,9 +444,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   addBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13.5,
-    lineHeight: lineHeightFor(13.5),
+    ...Typography.body.bold,
     color: Colors.white,
     writingDirection: 'rtl',
   },
@@ -482,9 +472,7 @@ const s = StyleSheet.create({
     borderColor: Colors.primaryStrong,
   },
   filterChipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
@@ -522,9 +510,7 @@ const s = StyleSheet.create({
   termText: {
     ...RTLText,
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.bold,
     color: Colors.text,
   },
   severityPill: {
@@ -539,9 +525,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.warningBg,
   },
   severityText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.bold,
     writingDirection: 'rtl',
   },
   severityBlockText: {
@@ -552,9 +536,7 @@ const s = StyleSheet.create({
   },
   termMeta: {
     ...RTLText,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: lineHeightFor(11.5),
+    ...Typography.small.regular,
     color: Colors.textMuted,
   },
   deleteBtn: {
@@ -583,16 +565,12 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   pageBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
     writingDirection: 'rtl',
   },
   pageLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: lineHeightFor(12.5),
+    ...Typography.label.bold,
     color: Colors.textMuted,
     writingDirection: 'rtl',
   },

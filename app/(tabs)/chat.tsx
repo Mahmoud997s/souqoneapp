@@ -15,6 +15,7 @@ import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { TopBarTokens } from '../../src/constants/topBarTokens'
 import { whiteBarSpace } from '../../src/constants/whiteBar'
+import { Typography } from '../../src/constants/typography'
 import { useBrandBarHeight } from '../../src/components/navigation/BrandBar'
 import { useChatRooms, useArchiveRoom, useMarkRoomRead } from '../../src/hooks/useChat'
 import { useAuthStore } from '../../src/store/authStore'
@@ -457,18 +458,14 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.space4,
   },
   emptyTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.bold,
     color: Colors.slateDark,
     marginBottom: Spacing.space2,
     textAlign: 'center',
     writingDirection: 'rtl',
   },
   emptySub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 19,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',

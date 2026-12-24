@@ -27,14 +27,6 @@ export const ReviewsTokens = {
   avatarBackground: Colors.slateTintBg,
   touchTarget: Spacing.touch,
 
-  scoreFontSize: 26,
-  scoreLineHeight: 34,
-  countFontSize: 18,
-  countLineHeight: 26,
-  captionFontSize: 12,
-  reviewerNameFontSize: 14,
-  commentFontSize: 13,
-  commentLineHeight: 21,
   errorIconSize: 15,
   disabledSubmitOpacity: 0.5,
 } as const

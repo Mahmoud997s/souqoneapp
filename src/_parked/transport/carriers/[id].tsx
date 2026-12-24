@@ -10,6 +10,7 @@ import { Colors } from '../../../src/constants/colors';
 import { Radius } from '../../../src/constants/radius';
 import { formatLocation, resolveLocationGov } from '../../../src/utils/mappers';
 import { getServiceLabel, getVehicleTypeLabel } from '../../../src/constants/transport';
+import { Typography } from '../../../constants/typography';
 import { VerifiedBadge } from '../../../src/components/ui/VerifiedBadge';
 import { getInitials, getAvatarColor } from '../../../src/utils/format';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -208,10 +209,10 @@ export default function CarrierProfileScreen() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.surfaceAlt },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  loadingText: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: Colors.textMuted },
-  errorText: { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: Colors.text },
+  loadingText: { ...Typography.title.bold, color: Colors.textMuted },
+  errorText: { ...Typography.heading.heavy, color: Colors.text },
   btn: { backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: Radius.md },
-  btnText: { fontFamily: 'Almarai_700Bold', fontSize: 16, color: '#fff' },
+  btnText: { ...Typography.title.bold, color: '#fff' },
 
   content: { padding: 16 },
 
@@ -234,26 +235,25 @@ const s = StyleSheet.create({
   },
   avatarImage: { width: '100%', height: '100%', resizeMode: 'cover' },
   avatarFallback: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
-  avatarInitials: { fontFamily: 'Almarai_800ExtraBold', fontSize: 24, color: '#fff', paddingTop: 6 },
+  avatarInitials: { ...Typography.headline.heavy, color: '#fff', paddingTop: 6 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  name: { fontFamily: 'Almarai_800ExtraBold', fontSize: 20, color: Colors.text },
+  name: { ...Typography.large.heavy, color: Colors.text },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 12 },
-  rating: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: Colors.text },
-  trips: { fontFamily: 'Almarai_400Regular', fontSize: 14, color: Colors.textMuted },
-  memberSince: { fontFamily: 'Almarai_400Regular', fontSize: 14, color: Colors.textMuted },
+  rating: { ...Typography.title.heavy, color: Colors.text },
+  trips: { ...Typography.body.regular, color: Colors.textMuted },
+  memberSince: { ...Typography.body.regular, color: Colors.textMuted },
 
   tagsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: Colors.inputBg, borderRadius: 100, borderWidth: 1, borderColor: Colors.border },
   tagAvailable: { backgroundColor: Colors.paleMint, borderColor: Colors.primary + '40' },
   tagBusy: { backgroundColor: '#fef2f2', borderColor: '#fecaca' },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  tagText: { fontFamily: 'Almarai_700Bold', fontSize: 12, color: Colors.text },
+  tagText: { ...Typography.small.bold, color: Colors.text },
 
   bio: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14, color: Colors.text,
+    ...Typography.body.regular,
+    color: Colors.text,
     textAlign: 'center',
-    lineHeight: 22,
     marginTop: 8,
     paddingTop: 16,
     borderTopWidth: 1,
@@ -261,11 +261,11 @@ const s = StyleSheet.create({
     width: '100%',
   },
 
-  sectionTitle: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: Colors.text, marginBottom: 12, textAlign: 'left', width: '100%' },
+  sectionTitle: { ...Typography.title.heavy, color: Colors.text, marginBottom: 12, textAlign: 'left', width: '100%' },
   
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%', justifyContent: 'flex-start' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: Colors.inputBg, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border },
-  chipText: { fontFamily: 'Almarai_700Bold', fontSize: 13, color: Colors.text },
+  chipText: { ...Typography.label.bold, color: Colors.text },
 
   footer: {
     paddingHorizontal: 16,
@@ -285,6 +285,6 @@ const s = StyleSheet.create({
   callBtn: { backgroundColor: Colors.primaryDark },
   waBtn: { backgroundColor: '#25D366' },
   editBtn: { backgroundColor: Colors.primary },
-  actionBtnTxt: { fontFamily: 'Almarai_800ExtraBold', fontSize: 16, color: '#fff' },
-  actionBtnTxtSmall: { fontFamily: 'Almarai_700Bold', fontSize: 13, color: '#fff' },
+  actionBtnTxt: { ...Typography.title.heavy, color: '#fff' },
+  actionBtnTxtSmall: { ...Typography.label.bold, color: '#fff' },
 });

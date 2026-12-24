@@ -19,6 +19,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { RTLText } from '../../constants/rtl'
 import { whiteBarSpace } from '../../constants/whiteBar'
+import { Fonts, Typography } from '../../constants/typography'
 import { CardLink } from '../../components/cards/CardLink'
 import { CardSkeletonList } from '../../components/cards/CardSkeletonList'
 import { LARGE_CARD_GAP } from '../../components/cards/largeCardLayout'
@@ -459,9 +460,7 @@ const s = StyleSheet.create({
     marginBottom: 6,
   },
   resultsCountText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.text,
   },
   sortBtn: {
@@ -476,9 +475,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   sortBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primaryText,
   },
   listContent: {
@@ -497,9 +494,7 @@ const s = StyleSheet.create({
     paddingBottom: Spacing.space2,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.heavy,
     color: Colors.text,
     ...RTLText,
   },
@@ -511,9 +506,7 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.space2,
   },
   sectionViewAllText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.primaryText,
   },
   loadingContainer: {
@@ -527,16 +520,12 @@ const s = StyleSheet.create({
     gap: 10,
   },
   errorTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: 20,
+    ...Typography.lead.bold,
     color: Colors.text,
     textAlign: 'center',
   },
   errorSubtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 10,
@@ -548,9 +537,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.lg,
   },
   retryBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.white,
   },
   staleWrap: {
@@ -577,9 +564,7 @@ const s = StyleSheet.create({
     gap: 12,
   },
   sortModalTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 22,
+    ...Typography.title.heavy,
     color: Colors.text,
     textAlign: 'right',
     marginBottom: 4,
@@ -600,13 +585,11 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   sortOptionText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.text,
   },
   sortOptionTextSelected: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primaryText,
   },
 })

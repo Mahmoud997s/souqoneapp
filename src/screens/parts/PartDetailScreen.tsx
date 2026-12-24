@@ -23,7 +23,6 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { DetailLayoutTokens } from '../../constants/topBarTokens'
-import { lineHeightFor } from '../../constants/typography'
 import { SUPPORT_MAILTO } from '../../constants/support'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
@@ -69,6 +68,7 @@ import {
   SELLER_SAFETY_TIPS_TITLE,
   SELLER_SAFETY_TIPS,
 } from '../../constants/listing-detail/safetyTips'
+import { Typography } from '../../constants/typography'
 
 // Parts-specific components
 import { PartSpecsSection, hasMatchingPartSpecs } from './components/PartSpecsSection'
@@ -437,9 +437,7 @@ const s = StyleSheet.create({
     ...Shadows.card,
   },
   noMatchText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',

@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { smallCardLayout } from './smallCardLayout'
 
 /** A small card while it loads: the card's own box and rows, empty. */
@@ -12,10 +13,10 @@ export function SmallCardSkeleton() {
         <View style={s.priceRow}>
           <View style={[s.fill, s.price]} />
         </View>
-        <View style={[s.textRow, smallCardLayout.title]}>
+        <View style={s.titleRow}>
           <View style={[s.fill, s.title]} />
         </View>
-        <View style={[s.textRow, smallCardLayout.specs]}>
+        <View style={[s.specsRow, smallCardLayout.specs]}>
           <View style={[s.fill, s.specs]} />
         </View>
         <View style={smallCardLayout.lastRowLine}>
@@ -34,7 +35,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.slateBorder,
   },
   priceRow: {
-    height: 24,
+    height: Typography.title.heavy.lineHeight,
     justifyContent: 'center',
   },
   price: {
@@ -42,8 +43,12 @@ const s = StyleSheet.create({
     height: 14,
     borderRadius: 7,
   },
-  textRow: {
-    height: 20,
+  titleRow: {
+    height: Typography.body.bold.lineHeight,
+    justifyContent: 'center',
+  },
+  specsRow: {
+    height: Typography.small.regular.lineHeight,
     justifyContent: 'center',
   },
   title: {
@@ -57,7 +62,7 @@ const s = StyleSheet.create({
     borderRadius: 5,
   },
   placeRow: {
-    height: 19,
+    height: Typography.small.regular.lineHeight,
     justifyContent: 'center',
   },
 })

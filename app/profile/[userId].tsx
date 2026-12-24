@@ -9,6 +9,7 @@ import { chatApi } from '../../src/api/chat'
 import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { PublicProfileTokens } from '../../src/constants/publicProfileTokens'
+import { Typography } from '../../src/constants/typography'
 import { PublicProfileHero } from '../../src/components/profile/public-profile/PublicProfileHero'
 import { PublicProfileTabs } from '../../src/components/profile/public-profile/PublicProfileTabs'
 import { PublicProfileSectionList } from '../../src/components/profile/public-profile/PublicProfileSectionList'
@@ -389,13 +390,13 @@ const s = StyleSheet.create({
   topGlow: { position: 'absolute', top: 0, start: 0, end: 0, height: PublicProfileTokens.pageTopGlowHeight },
   loadingContent: { flex: 1, paddingHorizontal: Spacing.space4 },
   loadingCard: { minHeight: 140, backgroundColor: Colors.white, borderRadius: PublicProfileTokens.heroRadius, borderWidth: 1, borderColor: Colors.border, justifyContent: 'center', gap: Spacing.space3, padding: Spacing.space3 },
-  loadingText: { fontFamily: 'Almarai_400Regular', fontSize: 14, lineHeight: 20, color: Colors.textMuted },
+  loadingText: { ...Typography.body.regular, color: Colors.textMuted },
   stateContent: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.space3, paddingHorizontal: Spacing.space4 },
-  stateText: { fontFamily: 'Almarai_700Bold', color: Colors.text, fontSize: 16, lineHeight: 24, textAlign: 'center', writingDirection: 'rtl' },
+  stateText: { ...Typography.title.bold, color: Colors.text, textAlign: 'center', writingDirection: 'rtl' },
   retryButton: { minHeight: Spacing.touch, minWidth: 120, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.space4, borderRadius: PublicProfileTokens.actionRadius, backgroundColor: Colors.primary },
-  retryText: { fontFamily: 'Almarai_700Bold', fontSize: 14, lineHeight: 20, color: Colors.white },
+  retryText: { ...Typography.body.bold, color: Colors.white },
   refreshError: { marginBottom: Spacing.space3, padding: Spacing.space3, borderRadius: PublicProfileTokens.statsRadius, backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.border, gap: Spacing.space2 },
-  refreshErrorText: { fontFamily: 'Almarai_400Regular', fontSize: 13, lineHeight: 20, color: Colors.textMuted, textAlign: 'center', writingDirection: 'rtl' },
-  refreshRetryText: { fontFamily: 'Almarai_700Bold', fontSize: 14, lineHeight: 20, color: Colors.primary, textAlign: 'center', writingDirection: 'rtl' },
+  refreshErrorText: { ...Typography.label.regular, color: Colors.textMuted, textAlign: 'center', writingDirection: 'rtl' },
+  refreshRetryText: { ...Typography.body.bold, color: Colors.primary, textAlign: 'center', writingDirection: 'rtl' },
   supportButton: { marginHorizontal: 0, marginTop: Spacing.space2 },
 })

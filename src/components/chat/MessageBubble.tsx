@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { LocalMessage } from '../../hooks/useChatRoomLogic'
 import { fromWireType } from '../../utils/chatMessageType'
 import { parseMessageText } from '../../utils/chatReplyText'
@@ -445,9 +446,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
   },
   imageOnlyTimeText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 14,
+    ...Typography.tiny.regular,
     color: Colors.white,
   },
   uploadOverlay: {
@@ -464,9 +463,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   uploadPct: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.white,
   },
   uploadTrack: {
@@ -492,9 +489,7 @@ const s = StyleSheet.create({
     marginBottom: 6,
   },
   msgTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.regular,
     color: Colors.primaryDeep,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -507,9 +502,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   msgTime: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
   },
   failedBar: {
@@ -522,9 +515,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   failedText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -543,9 +534,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   retryCapsuleText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
   },
   deleteCapsule: {
@@ -557,9 +546,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteCapsuleText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.error,
   },
   reactionsBadge: {
@@ -578,11 +565,9 @@ const s = StyleSheet.create({
   reactionsBadgeOwn: { start: 16 },
   reactionsBadgeOther: { end: 16 },
   reactionsBadgeTxt: {
-    fontSize: 12,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.primaryDeep,
-    lineHeight: 16,
-  },
+    },
   fullScreenContainer: {
     flex: 1,
     backgroundColor: Colors.shadowBlack,
@@ -641,18 +626,14 @@ const s = StyleSheet.create({
     flex: 1,
   },
   replySender: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primaryStrong,
     marginBottom: 2,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   replySnippet: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

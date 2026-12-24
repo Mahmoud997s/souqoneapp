@@ -301,7 +301,7 @@ describe('BusContractSection (Variant C)', () => {
     })
   })
 
-  describe('Typography & LineHeight Regression (Almarai + >=11pt floor + lineHeight >= 1.5x fontSize)', () => {
+  describe('Typography & LineHeight Regression (Cairo + >=11pt floor + lineHeight >= 1.7x fontSize)', () => {
     interface TextCheckTarget {
       node: JsonNode
       isNestedInText: boolean
@@ -334,7 +334,7 @@ describe('BusContractSection (Variant C)', () => {
       return result
     }
 
-    const assertAllTextsUseAlmaraiAndSafeLineHeight = (tree: JsonNode | JsonNode[] | null) => {
+    const assertAllTextsUseCairoAndSafeLineHeight = (tree: JsonNode | JsonNode[] | null) => {
       const targets = collectTextTargets(tree)
       expect(targets.length).toBeGreaterThan(0)
 
@@ -348,25 +348,25 @@ describe('BusContractSection (Variant C)', () => {
             expect(flat.fontSize).toBeDefined()
             expect(typeof flat.fontSize).toBe('number')
             expect(flat.fontSize as number).toBeGreaterThanOrEqual(11)
-            expect(String(flat.fontFamily ?? '')).toMatch(/^Almarai_/)
+            expect(String(flat.fontFamily ?? '')).toMatch(/^Cairo_/)
             expect(typeof flat.lineHeight).toBe('number')
-            expect(flat.lineHeight as number).toBeGreaterThanOrEqual((flat.fontSize as number) * 1.5)
+            expect(flat.lineHeight as number).toBeGreaterThanOrEqual((flat.fontSize as number) * 1.7)
           }
           continue
         }
 
-        // Top-level Text: must have style, explicit numeric fontSize >= 11, Almarai fontFamily, and lineHeight >= 1.5x fontSize.
+        // Top-level Text: must have style, explicit numeric fontSize >= 11, Cairo fontFamily, and lineHeight >= 1.7x fontSize.
         expect(node.props?.style).toBeDefined()
         expect(flat).toBeDefined()
         expect(typeof flat?.fontSize).toBe('number')
         expect(flat!.fontSize as number).toBeGreaterThanOrEqual(11)
-        expect(String(flat?.fontFamily ?? '')).toMatch(/^Almarai_/)
+        expect(String(flat?.fontFamily ?? '')).toMatch(/^Cairo_/)
         expect(typeof flat?.lineHeight).toBe('number')
-        expect(flat!.lineHeight as number).toBeGreaterThanOrEqual(flat!.fontSize! * 1.5)
+        expect(flat!.lineHeight as number).toBeGreaterThanOrEqual(flat!.fontSize! * 1.7)
       }
     }
 
-    it('enforces Almarai fontFamily, >= 11pt floor, and lineHeight >= 1.5x fontSize on all Texts in visible BusContractSection (including expanded accordion)', async () => {
+    it('enforces Cairo fontFamily, >= 11pt floor, and lineHeight >= 1.7x fontSize on all Texts in visible BusContractSection (including expanded accordion)', async () => {
       const visibleContract: BusContractView = {
         access: 'visible',
         typeLabel: 'نقل مدرسي / جامعي',
@@ -386,10 +386,10 @@ describe('BusContractSection (Variant C)', () => {
         />
       )
       await fireEvent.press(screen.getByTestId('btn-toggle-contract-accordion'))
-      assertAllTextsUseAlmaraiAndSafeLineHeight(view.toJSON() as JsonNode | null)
+      assertAllTextsUseCairoAndSafeLineHeight(view.toJSON() as JsonNode | null)
     })
 
-    it('enforces Almarai fontFamily, >= 11pt floor, and lineHeight >= 1.5x fontSize on all Texts in locked BusContractSection', async () => {
+    it('enforces Cairo fontFamily, >= 11pt floor, and lineHeight >= 1.7x fontSize on all Texts in locked BusContractSection', async () => {
       const lockedContract: BusContractView = {
         access: 'locked',
         typeLabel: 'نقل مدرسي / جامعي',
@@ -403,10 +403,10 @@ describe('BusContractSection (Variant C)', () => {
           now={refNow}
         />
       )
-      assertAllTextsUseAlmaraiAndSafeLineHeight(view.toJSON() as JsonNode | null)
+      assertAllTextsUseCairoAndSafeLineHeight(view.toJSON() as JsonNode | null)
     })
 
-    it('enforces Almarai fontFamily, >= 11pt floor, and lineHeight >= 1.5x fontSize on all Texts in DetailLocationMap', async () => {
+    it('enforces Cairo fontFamily, >= 11pt floor, and lineHeight >= 1.7x fontSize on all Texts in DetailLocationMap', async () => {
       const view = await render(
         <DetailLocationMap
           latitude={23.588}
@@ -414,10 +414,10 @@ describe('BusContractSection (Variant C)', () => {
           isMapMounted={false}
         />
       )
-      assertAllTextsUseAlmaraiAndSafeLineHeight(view.toJSON() as JsonNode | null)
+      assertAllTextsUseCairoAndSafeLineHeight(view.toJSON() as JsonNode | null)
     })
 
-    it('enforces Almarai, >= 11pt floor, and Impeccable polish rules on ListingHeaderBlock, SpecsSections, SafetyTips, and SupportButton', async () => {
+    it('enforces Cairo, >= 11pt floor, and Impeccable polish rules on ListingHeaderBlock, SpecsSections, SafetyTips, and SupportButton', async () => {
       const headerView = await render(
         <ListingHeaderBlock
           title="تويوتا كوستر 2024 للبيع"
@@ -438,7 +438,7 @@ describe('BusContractSection (Variant C)', () => {
           statusBadge={{ label: 'تم التأجير', tone: 'warning' }}
         />
       )
-      assertAllTextsUseAlmaraiAndSafeLineHeight(headerView.toJSON() as JsonNode | null)
+      assertAllTextsUseCairoAndSafeLineHeight(headerView.toJSON() as JsonNode | null)
 
       const saleHeaderView = await render(
         <ListingHeaderBlock
@@ -461,7 +461,7 @@ describe('BusContractSection (Variant C)', () => {
       const negotiableNode = screen.getByText('قابل للتفاوض')
       const negotiableStyle = StyleSheet.flatten(negotiableNode.props.style)
       expect(negotiableStyle?.fontSize).toBeGreaterThanOrEqual(11)
-      expect(negotiableStyle?.lineHeight).toBeGreaterThanOrEqual(negotiableStyle!.fontSize! * 1.5)
+      expect(negotiableStyle?.lineHeight).toBeGreaterThanOrEqual(negotiableStyle!.fontSize! * 1.7)
       expect(negotiableStyle?.writingDirection).toBe('rtl')
 
       const specsView = await render(
@@ -478,7 +478,7 @@ describe('BusContractSection (Variant C)', () => {
           ]}
         />
       )
-      assertAllTextsUseAlmaraiAndSafeLineHeight(specsView.toJSON() as JsonNode | null)
+      assertAllTextsUseCairoAndSafeLineHeight(specsView.toJSON() as JsonNode | null)
       expect(JSON.stringify(specsView.toJSON())).not.toMatch(/#059669|#F0FDF4|#BBF7D0|#166534/i)
 
       const safetyView = await render(
@@ -488,11 +488,11 @@ describe('BusContractSection (Variant C)', () => {
           tips={['عاين المركبة شخصياً قبل الدفع']}
         />
       )
-      assertAllTextsUseAlmaraiAndSafeLineHeight(safetyView.toJSON() as JsonNode | null)
+      assertAllTextsUseCairoAndSafeLineHeight(safetyView.toJSON() as JsonNode | null)
       expect(JSON.stringify(safetyView.toJSON())).not.toMatch(/#FEFCE8|#FEF08A/i)
 
       const supportView = await render(<SupportButton onPress={jest.fn()} />)
-      assertAllTextsUseAlmaraiAndSafeLineHeight(supportView.toJSON() as JsonNode | null)
+      assertAllTextsUseCairoAndSafeLineHeight(supportView.toJSON() as JsonNode | null)
     })
   })
 })

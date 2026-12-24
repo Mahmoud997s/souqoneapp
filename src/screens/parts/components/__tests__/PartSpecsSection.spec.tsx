@@ -8,7 +8,7 @@ import {
 } from '../PartSpecsSection'
 import { mapPartDetailViewModel } from '../../mappers/partDetailViewModel'
 import { Colors } from '../../../../constants/colors'
-import { lineHeightFor } from '../../../../constants/typography'
+import { Typography } from '../../../../constants/typography'
 
 jest.mock('@expo/vector-icons', () => {
   const { View } = require('react-native')
@@ -177,16 +177,12 @@ describe('PartSpecsSection', () => {
 
         const label = screen.getByTestId(`spec-label-${key}`)
         const flatLabelStyle = StyleSheet.flatten(label.props.style)
-        expect(flatLabelStyle.fontFamily).toBe('Almarai_400Regular')
-        expect(flatLabelStyle.fontSize).toBe(13)
-        expect(flatLabelStyle.lineHeight).toBe(lineHeightFor(13))
+        expect(flatLabelStyle).toMatchObject(Typography.label.regular)
         expect(flatLabelStyle.color).toBe(Colors.textMuted)
 
         const val = screen.getByTestId(`spec-value-${key}`)
         const flatValStyle = StyleSheet.flatten(val.props.style)
-        expect(flatValStyle.fontFamily).toBe('Almarai_700Bold')
-        expect(flatValStyle.fontSize).toBe(13)
-        expect(flatValStyle.lineHeight).toBe(lineHeightFor(13))
+        expect(flatValStyle).toMatchObject(Typography.label.bold)
         expect(flatValStyle.color).toBe(Colors.text)
       }
     })

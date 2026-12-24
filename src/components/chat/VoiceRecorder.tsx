@@ -9,6 +9,7 @@ import {
   setAudioModeAsync,
 } from 'expo-audio'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 import { requestPermission } from '../../utils/requestPermission'
 import { logError } from '../../utils/safeLog'
@@ -216,15 +217,11 @@ const s = StyleSheet.create({
     backgroundColor: Colors.error,
   },
   timeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 14,
-    lineHeight: 20,
+    ...Typography.body.bold,
     color: Colors.primaryDeep,
   },
   hintTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     color: Colors.textMuted,
     writingDirection: 'rtl',
     textAlign: 'left',

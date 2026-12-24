@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { toastService } from '../../store/toastStore'
 import { logError } from '../../utils/safeLog'
 
@@ -108,9 +109,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryStrong,
   },
   time: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.regular,
     marginTop: 4,
     writingDirection: 'ltr',
     textAlign: 'left',

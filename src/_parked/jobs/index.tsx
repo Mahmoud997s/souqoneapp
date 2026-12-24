@@ -33,6 +33,7 @@ import { useScrollAwareNav } from '../../src/hooks/useScrollAwareNav'
 import { SectionBottomBar } from '../../src/components/navigation/SectionBottomBar'
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction'
 import { whiteBarSpace } from '../../src/constants/whiteBar'
+import { Typography } from '../../constants/typography'
 import { HorizontalScrollCard } from '../../src/components/ui/HorizontalScrollCard'
 
 const { width: SW } = Dimensions.get('window')
@@ -203,8 +204,7 @@ function DriversSwiper({ drivers, isLoading = false }: DriversSwiperProps) {
                   >
                     <Text
                       style={{
-                        fontFamily: 'Almarai_700Bold',
-                        fontSize: 24,
+                        ...Typography.headline.bold,
                         color: Colors.primary,
                       }}
                     >
@@ -488,14 +488,14 @@ const act = StyleSheet.create({
   },
   iconBox: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   textBox: { flex: 1, alignItems: 'flex-start', justifyContent: 'center', gap: 4 },
-  label:   { fontFamily: 'Almarai_700Bold', fontSize: 15, color: Colors.text, textAlign: 'left', writingDirection: 'rtl' },
-  desc:    { fontFamily: 'Almarai_400Regular', fontSize: 13, color: Colors.text2, textAlign: 'left', writingDirection: 'rtl' },
+  label:   { ...Typography.lead.bold, color: Colors.text, textAlign: 'left', writingDirection: 'rtl' },
+  desc:    { ...Typography.label.regular, color: Colors.text2, textAlign: 'left', writingDirection: 'rtl' },
 })
 
 const st = StyleSheet.create({
   pill:   { alignItems: 'center', flex: 1, gap: 2 },
-  value:  { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: Colors.white },
-  label:  { fontFamily: 'Almarai_400Regular', fontSize: 11, color: 'rgba(255,255,255,0.75)' },
+  value:  { ...Typography.heading.heavy, color: Colors.white },
+  label:  { ...Typography.tiny.regular, color: 'rgba(255,255,255,0.75)' },
 })
 
 const s = StyleSheet.create({
@@ -508,17 +508,17 @@ const s = StyleSheet.create({
     paddingHorizontal: 10, marginTop: Spacing.space5, marginBottom: Spacing.space3,
   },
   sectionTitle: {
-    fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: Colors.text,
+    ...Typography.heading.heavy, color: Colors.text,
     paddingHorizontal: 10,
     marginTop: Spacing.space5, marginBottom: Spacing.space3,
     alignSelf: 'flex-start',
   },
   sectionTitleHeader: {
-    fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: Colors.text,
+    ...Typography.heading.heavy, color: Colors.text,
     textAlign: 'left', writingDirection: 'rtl',
   },
   sectionSubHeader: {
-    fontFamily: 'Almarai_400Regular', fontSize: 13, color: Colors.textMuted,
+    ...Typography.label.regular, color: Colors.textMuted,
     marginTop: 2, textAlign: 'left', writingDirection: 'rtl',
   },
   seeAllBtn: {
@@ -526,7 +526,7 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space1, paddingHorizontal: Spacing.space3,
     backgroundColor: Colors.primary + '10', borderRadius: Radius.pill,
   },
-  seeAllTxt: { fontFamily: 'Almarai_700Bold', fontSize: 13, color: Colors.primary },
+  seeAllTxt: { ...Typography.label.bold, color: Colors.primary },
 
   // ─── Actions grid ───
   actionsGrid: {
@@ -538,20 +538,20 @@ const s = StyleSheet.create({
 
   // ─── Job cards container ───
   emptyBox: { alignItems: 'center', paddingVertical: Spacing.space6, gap: Spacing.space2 },
-  emptyTxt: { fontFamily: 'Almarai_400Regular', fontSize: 14, color: Colors.textMuted },
+  emptyTxt: { ...Typography.body.regular, color: Colors.textMuted },
 
   // ─── Driver banner ───
   driverBannerGrad: { padding: Spacing.space5, flexDirection: 'row', overflow: 'hidden', minHeight: 110, borderRadius: Radius.lg },
   driverBannerContent: { flex: 1, gap: Spacing.space1, alignItems: 'flex-start' },
-  driverBannerTitle: { fontFamily: 'Almarai_800ExtraBold', fontSize: 18, color: Colors.white },
-  driverBannerSub:   { fontFamily: 'Almarai_400Regular', fontSize: 13, color: 'rgba(255,255,255,0.85)' },
+  driverBannerTitle: { ...Typography.heading.heavy, color: Colors.white },
+  driverBannerSub:   { ...Typography.label.regular, color: 'rgba(255,255,255,0.85)' },
   driverBannerBtn: {
     marginTop: Spacing.space3, flexDirection: 'row', alignItems: 'center', gap: Spacing.space1,
     backgroundColor: Colors.white, alignSelf: 'flex-start',
     paddingVertical: Spacing.space1, paddingHorizontal: Spacing.space3,
     borderRadius: Radius.pill,
   },
-  driverBannerBtnTxt: { fontFamily: 'Almarai_700Bold', fontSize: 12, color: '#059669' },
+  driverBannerBtnTxt: { ...Typography.small.bold, color: '#059669' },
   driverBannerIcon:   { position: 'absolute', end: -16, bottom: -12 },
 
   // ─── Profile CTA ───
@@ -566,13 +566,13 @@ const s = StyleSheet.create({
       android: { elevation: 2 },
     }),
   },
-  profileCtaTitle: { fontFamily: 'Almarai_700Bold', fontSize: 14, color: Colors.text },
-  profileCtaDesc:  { fontFamily: 'Almarai_400Regular', fontSize: 12, color: Colors.text2, marginTop: 2 },
+  profileCtaTitle: { ...Typography.body.bold, color: Colors.text },
+  profileCtaDesc:  { ...Typography.small.regular, color: Colors.text2, marginTop: 2 },
   profileCtaBtn: {
     backgroundColor: Colors.primary, borderRadius: Radius.md,
     paddingVertical: Spacing.space2, paddingHorizontal: Spacing.space3,
   },
-  profileCtaBtnTxt: { fontFamily: 'Almarai_700Bold', fontSize: 13, color: Colors.white },
+  profileCtaBtnTxt: { ...Typography.label.bold, color: Colors.white },
 
   // ─── DRIVER SWIPER ───
   driverCircleCard: {
@@ -594,9 +594,8 @@ const s = StyleSheet.create({
     borderRadius: 32,
   },
   driverCircleName: {
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     
-    fontSize: 12,
     color: Colors.text,
     textAlign: 'center',
     marginBottom: 2,
@@ -612,9 +611,8 @@ const s = StyleSheet.create({
     borderRadius: 10,
   },
   driverCircleRatingTxt: {
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.micro.bold,
     
-    fontSize: 10,
     color: '#D97706',
   },
 })

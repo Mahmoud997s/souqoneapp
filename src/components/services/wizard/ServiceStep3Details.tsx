@@ -11,6 +11,7 @@ import {
   COMMON_SPECIALIZATIONS,
   getServiceSpecializationLabel,
 } from '../../../constants/services'
+import { Typography } from '../../../constants/typography'
 import { ServiceStep3Props } from '../../../types/serviceForm.types'
 
 export function ServiceStep3Details({ formData, errors, onUpdateField }: ServiceStep3Props) {
@@ -124,9 +125,7 @@ const s = StyleSheet.create({
   },
   infoBannerTxt: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.infoText,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -142,16 +141,14 @@ const s = StyleSheet.create({
     borderColor: Colors.slateBorder,
   },
   switchTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
+    ...Typography.label.bold,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginBottom: 2,
   },
   switchSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

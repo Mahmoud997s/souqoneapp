@@ -70,6 +70,7 @@ import {
 } from '../../src/utils/services/serviceWizardSubmitHelpers'
 import { Service } from '../../src/types/listing.types'
 import { Shadows } from '../../src/constants/shadows'
+import { Typography } from '../../src/constants/typography'
 
 const TOTAL_STEPS = 6
 
@@ -685,9 +686,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   draftBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -699,9 +698,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.errorSoft06,
   },
   clearDraftTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.error,
   },
   footerBtnGroup: {
@@ -713,9 +710,7 @@ const s = StyleSheet.create({
     minWidth: 80,
   },
   uploadProgressTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.primary,
     textAlign: 'center',
     writingDirection: 'rtl',

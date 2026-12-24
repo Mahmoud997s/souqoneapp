@@ -2,6 +2,7 @@ import React from 'react'
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
+import { Typography } from '../../../constants/typography'
 import type { OwnerCardState } from '../../../utils/listing-status/ownerCardState'
 import type { OwnerCardSize } from '../cardSize'
 import { rowCardLayout } from '../rowCardLayout'
@@ -120,14 +121,10 @@ const s = StyleSheet.create({
     color: Colors.primaryStrong,
   },
   editWordOnLarge: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12.5,
-    lineHeight: 20,
+    ...Typography.label.heavy,
   },
   editWordOnRow: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12,
-    lineHeight: 19,
+    ...Typography.small.heavy,
   },
   menu: {
     alignItems: 'center',
@@ -162,15 +159,11 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
   },
   reasonWordsOnLarge: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
+    ...Typography.small.regular,
     color: Colors.cardNoteText,
   },
   reasonWordsOnRow: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.cardNoteText,
   },
 })

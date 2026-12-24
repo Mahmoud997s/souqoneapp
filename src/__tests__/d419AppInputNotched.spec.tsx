@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native'
 import { cleanup, fireEvent, render } from '@testing-library/react-native'
 import { AppInput } from '../components/ui/AppInput'
 import { Colors } from '../constants/colors'
+import { Typography } from '../constants/typography'
 
 jest.mock('@expo/vector-icons', () => {
   const ReactMock = require('react')
@@ -101,7 +102,7 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
     expect(errFlat.textAlign).toBe('left')
   })
 
-  it('(D-419f Finding 1) preserves default iconRight color (Colors.textMuted) on focus/error and default errorTxt style (11.5 / 16 / no textAlign)', async () => {
+  it('(D-419f Finding 1) preserves default iconRight color (Colors.textMuted) on focus/error and default errorTxt style (small / no textAlign)', async () => {
     const focusedScreen = await render(
       <AppInput
         testID="classic-focus"
@@ -130,8 +131,7 @@ describe('D-419 Item 1: AppInput opt-in notched label mode', () => {
     expect(errorScreen.getByTestId('ionicon-mail-outline').props.color).toBe(Colors.textMuted)
 
     const errFlat = StyleSheet.flatten(errorScreen.getByTestId('classic-error-error').props.style)
-    expect(errFlat.fontSize).toBe(11.5)
-    expect(errFlat.lineHeight).toBe(16)
+    expect(errFlat).toMatchObject(Typography.small.bold)
     expect(errFlat.writingDirection).toBe('rtl')
     expect(errFlat.textAlign).toBeUndefined()
   })

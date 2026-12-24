@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
+import { Fonts, Typography } from '../constants/typography'
 import { useState } from 'react'
 
 export default function JobFiltersModal() {
@@ -114,22 +115,22 @@ const styles = StyleSheet.create({
     borderRadius: 2, marginBottom: 20,
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', alignItems: 'center', marginBottom: 24 },
-  title: { fontFamily: 'Almarai_700Bold',  fontSize: 18, color: '#111827' },
+  title: { ...Typography.heading.bold,  color: '#111827' },
 })
 
 const s = StyleSheet.create({
-  label: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.text, writingDirection: 'rtl', marginBottom: 12, marginTop: 24 },
+  label: { ...Typography.title.bold,  color: Colors.text, writingDirection: 'rtl', marginBottom: 12, marginTop: 24 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  input: { flex: 1, height: 50, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.lg, paddingHorizontal: 16, fontFamily: 'Almarai_400Regular' },
-  dash: { fontFamily: 'Almarai_700Bold',  fontSize: 20, color: Colors.textMuted },
+  input: { flex: 1, height: 50, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.lg, paddingHorizontal: 16, fontFamily: Fonts.regular },
+  dash: { ...Typography.large.bold,  color: Colors.textMuted },
   chipRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: { height: 44, paddingHorizontal: 16, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
   chipActive: { borderColor: Colors.primary, backgroundColor: '#eff6ff' },
-  chipTxt: { fontFamily: 'Almarai_400Regular',  fontSize: 14, color: Colors.text2 },
-  chipTxtActive: { fontFamily: 'Almarai_700Bold',  color: Colors.primary },
+  chipTxt: { ...Typography.body.regular,  color: Colors.text2 },
+  chipTxtActive: { fontFamily: Fonts.bold,  color: Colors.primary },
   footer: { flexDirection: 'row', width: '100%', gap: 12, paddingVertical: 20, borderTopWidth: 1, borderTopColor: Colors.border },
   resetBtn: { flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border },
-  resetTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.text2 },
+  resetTxt: { ...Typography.title.bold,  color: Colors.text2 },
   applyBtn: { flex: 2, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.lg, backgroundColor: Colors.primary },
-  applyTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 16, color: Colors.white },
+  applyTxt: { ...Typography.title.bold,  color: Colors.white },
 })

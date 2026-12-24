@@ -14,7 +14,7 @@ const FILTERS: readonly { id: HomeFeedSection; label: string }[] = [{ id: 'all',
 const ROOM = 7
 const HIT_SLOP = { top: ROOM, bottom: ROOM }
 const PILL_EDGE = 1
-const ROW_HEIGHT = HOME.filters.textLine + 2 * (HOME.filters.paddingY + PILL_EDGE + ROOM)
+const ROW_HEIGHT = HOME.filters.text.lineHeight + 2 * (HOME.filters.paddingY + PILL_EDGE + ROOM)
 
 interface FeedFiltersProps {
   selected: HomeFeedSection
@@ -70,9 +70,7 @@ const s = StyleSheet.create({
     ...createShadow({ color: Colors.shadowBlack, offsetY: 1, opacity: 0.05, radius: 1, elevation: 1 }),
   },
   label: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: HOME.filters.text,
-    lineHeight: HOME.filters.textLine,
+    ...HOME.filters.text,
     color: Colors.cardBody,
     writingDirection: 'rtl',
   },

@@ -9,7 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 
 export interface StaleDataBannerProps {
   onRetry?: () => void | Promise<unknown>
@@ -38,7 +38,7 @@ export function StaleDataBanner({
           color={Colors.warning}
           style={s.icon}
         />
-        <Text style={s.messageText} numberOfLines={1}>
+        <Text style={s.messageText} numberOfLines={2}>
           {message}
         </Text>
       </View>
@@ -89,9 +89,7 @@ const s = StyleSheet.create({
   },
   messageText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.regular,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -104,9 +102,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   retryText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: lineHeightFor(12),
+    ...Typography.small.bold,
     color: Colors.primary,
     writingDirection: 'rtl',
   },

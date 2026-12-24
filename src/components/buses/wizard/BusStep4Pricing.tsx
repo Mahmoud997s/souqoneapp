@@ -18,6 +18,7 @@ import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
 import { BUS_CONDITIONS, BUS_CONTRACT_TYPES } from '../../../constants/buses'
+import { Fonts, Typography } from '../../../constants/typography'
 
 export interface BusStep4Props {
   data: BusWizardData
@@ -372,17 +373,13 @@ const s = StyleSheet.create({
     borderTopColor: Colors.slateSubtleBg,
   },
   switchTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.heavy,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   switchSub: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 10.5,
-    lineHeight: 14,
+    ...Typography.tiny.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -394,9 +391,7 @@ const s = StyleSheet.create({
     marginVertical: 4,
   },
   innerLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12.5,
-    lineHeight: 18,
+    ...Typography.label.bold,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -419,14 +414,12 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   chipText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.slateText,
   },
   chipTextActive: {
     color: Colors.primary,
-    fontFamily: 'Almarai_800ExtraBold',
+    fontFamily: Fonts.heavy,
   },
   hintBox: {
     flexDirection: 'row',
@@ -440,9 +433,7 @@ const s = StyleSheet.create({
   },
   hintText: {
     flex: 1,
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 16,
+    ...Typography.tiny.regular,
     color: Colors.infoText,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -472,15 +463,13 @@ const s = StyleSheet.create({
     borderColor: Colors.primary,
   },
   dateBtnText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 12.5,
-    lineHeight: 17,
+    ...Typography.label.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   dateBtnTextActive: {
-    fontFamily: 'Almarai_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   dateClearBtn: {
@@ -489,9 +478,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.dangerSoftBg,
   },
   errorTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.regular,
     color: Colors.error,
     textAlign: 'left',
     writingDirection: 'rtl',

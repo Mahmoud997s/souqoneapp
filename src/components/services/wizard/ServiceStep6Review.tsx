@@ -18,6 +18,7 @@ import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { SERVICE_TYPES, PROVIDER_TYPES } from '../../../constants/services'
+import { Typography } from '../../../constants/typography'
 import { formatTimeDisplay } from './ServiceStep4Schedule'
 import { ServiceStep6Props } from '../../../types/serviceForm.types'
 
@@ -347,9 +348,7 @@ const s = StyleSheet.create({
   },
   noticeTxt: {
     flex: 1,
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16.5,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -376,14 +375,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   stepNumTxt: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 11.5,
+    ...Typography.small.heavy,
     color: Colors.primary,
   },
   cardTitle: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 13.5,
-    lineHeight: 19,
+    ...Typography.body.heavy,
     color: Colors.slateHeading,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -400,8 +396,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   editBtnTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   rowsList: {
@@ -414,10 +409,9 @@ const s = StyleSheet.create({
     gap: 8,
   },
   valueBold: {
-    fontFamily: 'Almarai_800ExtraBold',
+    ...Typography.label.heavy,
     color: Colors.slateHeading,
-    fontSize: 13,
-  },
+    },
   badge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -425,8 +419,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.paleMint,
   },
   badgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.primary,
   },
   homeServiceBadge: {
@@ -439,8 +432,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   homeServiceBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.emeraldDark,
   },
   descBox: {
@@ -453,17 +445,13 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   descLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
-    lineHeight: 15,
+    ...Typography.tiny.bold,
     color: Colors.slateSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   descTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
-    lineHeight: 17.5,
+    ...Typography.small.regular,
     color: Colors.slateBody,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -496,13 +484,11 @@ const s = StyleSheet.create({
     borderRadius: 4,
   },
   primaryBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 8.5,
+    ...Typography.micro.bold,
     color: Colors.white,
   },
   emptyTxt: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11.5,
+    ...Typography.small.regular,
     color: Colors.slateMuted,
     textAlign: 'center',
     paddingVertical: 10,
@@ -516,17 +502,13 @@ const s = StyleSheet.create({
     gap: 6,
   },
   priceBoxTitle: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11.5,
-    lineHeight: 16,
+    ...Typography.small.bold,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   priceBigNumber: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 18,
-    lineHeight: 24,
+    ...Typography.heading.heavy,
     color: Colors.primary,
     textAlign: 'left',
     writingDirection: 'rtl',
@@ -543,8 +525,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   gpsBadgeTxt: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 11,
+    ...Typography.tiny.bold,
     color: Colors.text,
     writingDirection: 'ltr',
   },

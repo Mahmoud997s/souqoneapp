@@ -93,9 +93,7 @@ const s = StyleSheet.create({
   title: {
     marginHorizontal: T.side,
     marginBottom: T.titleAfter,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: T.title,
-    lineHeight: T.titleLine,
+    ...T.title,
     color: Colors.cardTitle,
     textAlign: 'left',
     writingDirection: 'rtl',

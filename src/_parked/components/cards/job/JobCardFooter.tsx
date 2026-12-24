@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../constants/cardSystem'
+import { Fonts, Typography } from '../../../../constants/typography'
 
 export interface JobCardFooterProps {
   formattedSalary: string
@@ -36,7 +37,7 @@ export function JobCardFooter({
           <Text
             style={[
               s.detailText,
-              hasApplications && { color: '#ea580c', fontFamily: 'Almarai_700Bold' },
+              hasApplications && { color: '#ea580c', fontFamily: Fonts.bold },
             ]}
             numberOfLines={1}
           >
@@ -74,15 +75,13 @@ const s = StyleSheet.create({
   pillOrange: CardSystem.styles.pillOrange,
   pillGreen: CardSystem.styles.pillGreen,
   budgetValText: {
-    fontSize: 11.5,
-    fontFamily: 'Almarai_800ExtraBold',
+    ...Typography.small.heavy,
     color: '#64748b',
-    lineHeight: 15,
     writingDirection: 'rtl',
     flexShrink: 1,
   },
   detailText: {
-    ...CardSystem.typography.pillText,
+    ...Typography.tiny.bold,
     color: '#475569',
     writingDirection: 'rtl',
     flexShrink: 1,

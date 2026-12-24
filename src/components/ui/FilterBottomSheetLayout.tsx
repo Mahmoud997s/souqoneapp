@@ -21,6 +21,7 @@ import { ModalToastHost } from './ModalToastHost';
 import { ResetFilterButton } from './ResetFilterButton';
 import { formatNumberWestern } from '../../utils/numberFormat';
 import { NoShadow, createShadow } from '../../constants/shadows';
+import { Typography } from '../../constants/typography';
 
 export const FILTER_SHEET_DEFAULT_TITLE = 'تصفية النتائج';
 
@@ -243,9 +244,7 @@ const s = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 16,
-    lineHeight: 24,
+    ...Typography.title.heavy,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
@@ -278,9 +277,7 @@ const s = StyleSheet.create({
     ...NoShadow,
   },
   applyBtnText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: 22,
+    ...Typography.lead.bold,
     color: Colors.white,
     includeFontPadding: false,
     writingDirection: 'rtl',

@@ -25,7 +25,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { getGestureDirectionMultiplier } from '../../utils/physicalDirection'
 import type { GalleryImage } from '../../types/carDetailViewModel.types'
-import { Typography, lineHeightFor } from '../../constants/typography'
+import { Typography } from '../../constants/typography'
 import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from './ImageGallery'
 import { ModalToastHost } from '../ui/ModalToastHost'
 
@@ -293,9 +293,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   counterText: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 15,
-    lineHeight: lineHeightFor(15),
+    ...Typography.lead.bold,
     color: Colors.white,
   },
   placeholderRight: {
@@ -320,9 +318,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   modalFallbackText: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: lineHeightFor(14),
+    ...Typography.body.regular,
     color: Colors.textMuted,
     marginTop: Spacing.space3,
   },
@@ -331,9 +327,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   tipText: {
-    fontFamily: Typography.caption.fontFamily,
-    fontSize: Typography.caption.fontSize,
-    lineHeight: lineHeightFor(Typography.caption.fontSize),
+    ...Typography.small.regular,
     color: Colors.whiteAlpha85,
   },
 })

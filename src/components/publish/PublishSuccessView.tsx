@@ -14,6 +14,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { AppButton } from '../ui/AppButton'
 import { createShadow } from '../../constants/shadows'
+import { Typography } from '../../constants/typography'
 
 export interface PublishSuccessAction {
   label: string
@@ -156,18 +157,14 @@ const styles = StyleSheet.create({
     ...createShadow({ color: Colors.primary, offsetY: 8, opacity: 0.15, radius: 16, elevation: 4, tintAndroid: true }),
   },
   title: {
-    fontFamily: 'Almarai_800ExtraBold',
-    fontSize: 20,
-    lineHeight: 28,
+    ...Typography.large.heavy,
     color: Colors.text,
     textAlign: 'center',
     writingDirection: 'rtl',
     marginBottom: Spacing.space2,
   },
   subtitle: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 14,
-    lineHeight: 22,
+    ...Typography.body.regular,
     color: Colors.textMuted,
     textAlign: 'center',
     writingDirection: 'rtl',

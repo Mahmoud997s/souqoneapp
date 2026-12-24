@@ -5,7 +5,7 @@ import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
 import { RTLText } from '../../../constants/rtl'
-import { lineHeightFor } from '../../../constants/typography'
+import { Typography } from '../../../constants/typography'
 import type { OperatorCertificationItem } from '../../../types/operatorDetailViewModel.types'
 
 export interface OperatorCertificationsListProps {
@@ -92,17 +92,13 @@ const s = StyleSheet.create({
     flex: 1,
   },
   docLabel: {
-    fontFamily: 'Almarai_700Bold',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.bold,
     color: Colors.text,
     writingDirection: RTLText.writingDirection,
     textAlign: 'left',
   },
   docHint: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 11,
-    lineHeight: lineHeightFor(11),
+    ...Typography.tiny.regular,
     color: Colors.primary,
     writingDirection: RTLText.writingDirection,
     textAlign: 'left',
@@ -120,9 +116,7 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
   },
   textCertLabel: {
-    fontFamily: 'Almarai_400Regular',
-    fontSize: 13,
-    lineHeight: lineHeightFor(13),
+    ...Typography.label.regular,
     color: Colors.text,
     writingDirection: RTLText.writingDirection,
     textAlign: 'left',

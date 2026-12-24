@@ -1,6 +1,7 @@
 import { FilterGlassTokens, QuickChipTokens, MODAL_BACKDROP_OVERLAY, BOTTOM_SHEET_BACKDROP_OVERLAY } from '../filterGlassTokens';
 import { TopBarTokens } from '../topBarTokens';
 import { Colors } from '../colors';
+import { Typography } from '../typography';
 
 describe('FilterGlassTokens', () => {
   it('correctly maps all shared tokens to TopBarTokens and Colors', () => {
@@ -8,41 +9,35 @@ describe('FilterGlassTokens', () => {
     expect(FilterGlassTokens.borderColor).toBe(TopBarTokens.buttonBorderColor);
   });
 
-  it('guarantees geometry parity with master 7353e69 (no size/radius drift)', () => {
-    // QuickFilters chip typography & radius strictly equal to master 7353e69
+  it('keeps the shapes of master 7353e69 and the shared text styles', () => {
+    // QuickFilters chip radius strictly equal to master 7353e69
     expect(FilterGlassTokens.chip.borderRadius).toBe(20);
     expect(QuickChipTokens.borderWidth).toBeLessThanOrEqual(1);
-    expect(FilterGlassTokens.chip.fontFamily).toBe('Almarai_700Bold');
-    expect(FilterGlassTokens.chip.fontSize).toBe(11); // per M-034
-    expect(FilterGlassTokens.chip.lineHeight).toBe(15); // per M-034
+    expect(FilterGlassTokens.chip.text).toBe(Typography.tiny.bold);
 
-    // ListingTabs segmented track & tab typography equal to master 7353e69
+    // ListingTabs segmented track equal to master 7353e69
     expect(FilterGlassTokens.tab.trackRadius).toBe(8);
     expect(FilterGlassTokens.tab.trackBorderWidth).toBe(1);
-    expect(FilterGlassTokens.tab.fontSize).toBe(11.5);
-    expect(FilterGlassTokens.tab.lineHeight).toBe(15.5);
+    expect(FilterGlassTokens.tab.inactiveText).toBe(Typography.small.bold);
+    expect(FilterGlassTokens.tab.activeText).toBe(Typography.small.heavy);
     expect(FilterGlassTokens.tab.activeBg).toBe(Colors.primaryStrong);
     expect(FilterGlassTokens.tab.activeTextColor).toBe(Colors.white);
 
     // VisualFiltersBase item cards equal to master 7353e69
     expect(FilterGlassTokens.card.borderRadius).toBe(8);
     expect(QuickChipTokens.borderWidth).toBeLessThanOrEqual(1);
-    expect(FilterGlassTokens.card.fontSize).toBe(11);
-    expect(FilterGlassTokens.card.lineHeight).toBe(15);
+    expect(FilterGlassTokens.card.text).toBe(Typography.tiny.bold);
 
     // BrowseResultsBar count & clear pills
     expect(FilterGlassTokens.resultsBar.countRadius).toBe(6);
     expect(FilterGlassTokens.resultsBar.clearRadius).toBe(6);
-    expect(FilterGlassTokens.resultsBar.fontSize).toBe(11);
-    expect(FilterGlassTokens.resultsBar.lineHeight).toBe(15);
+    expect(FilterGlassTokens.resultsBar.text).toBe(Typography.tiny.bold);
 
     // QuickFilterModal sheet strictly matching master 7353e69 QuickFilterModal.tsx
     expect(FilterGlassTokens.sheet.cardRadius).toBe(16);
     expect(FilterGlassTokens.sheet.dividerWidth).toBe(1); // master borderBottomWidth: 1 per M-036
-    expect(FilterGlassTokens.sheet.titleFontSize).toBe(16);
-    expect(FilterGlassTokens.sheet.titleLineHeight).toBe(22);
-    expect(FilterGlassTokens.sheet.optionFontSize).toBe(15);
-    expect(FilterGlassTokens.sheet.optionLineHeight).toBe(21);
+    expect(FilterGlassTokens.sheet.titleText).toBe(Typography.title.heavy);
+    expect(FilterGlassTokens.sheet.optionText).toBe(Typography.lead.bold);
     expect(FilterGlassTokens.sheet.overlayBg).toBe('rgba(0,0,0,0.5)');
     expect(FilterGlassTokens.sheet.bottomSheetOverlayBg).toBe('rgba(0,0,0,0.4)');
     expect(MODAL_BACKDROP_OVERLAY).toBe('rgba(0,0,0,0.5)');

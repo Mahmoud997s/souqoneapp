@@ -8,7 +8,7 @@ import { Colors } from '../constants/colors'
 import { Radius } from '../constants/radius'
 import { Spacing } from '../constants/spacing'
 
-describe('D-370: WizardReviewCard solid Colors.surface & BusStep6Review fontFamily', () => {
+describe('D-370: WizardReviewCard solid Colors.surface', () => {
   it('renders solid Colors.surface with Colors.border, no GlassSurface/BlurView, preserving padding/gap/radius', async () => {
     const { getByTestId, queryByTestId } = await render(
       <WizardReviewCard testID="review-card">
@@ -37,13 +37,5 @@ describe('D-370: WizardReviewCard solid Colors.surface & BusStep6Review fontFami
     )
     expect(src).not.toContain('GlassSurface')
     expect(src).not.toContain('BottomBarTokens')
-  })
-
-  it('BusStep6Review valueHighlight style defines Almarai fontFamily alongside fontSize', () => {
-    const src = fs.readFileSync(
-      path.resolve(__dirname, '..', 'components', 'buses', 'wizard', 'BusStep6Review.tsx'),
-      'utf8'
-    )
-    expect(src).toMatch(/valueHighlight:\s*\{[^}]*fontFamily:\s*'Almarai_/)
   })
 })

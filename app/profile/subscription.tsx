@@ -7,6 +7,7 @@ import { Colors } from '../../src/constants/colors'
 import { Spacing } from '../../src/constants/spacing'
 import { Radius } from '../../src/constants/radius'
 import { FEATURES } from '../../src/constants/features'
+import { Typography } from '../../src/constants/typography'
 import { paymentsApi } from '../../src/api/payments'
 import { toastService } from '../../src/store/toastStore'
 
@@ -148,18 +149,18 @@ const s = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: Spacing.space4, paddingBottom: 60, alignItems: 'center' },
   headerBox: { alignItems: 'center', marginBottom: Spacing.space6 },
-  title: { fontFamily: 'Almarai_700Bold',  fontSize: 24, color: Colors.primary, marginBottom: 8, writingDirection: 'rtl' },
-  subtitle: { fontFamily: 'Almarai_400Regular',  fontSize: 14, color: Colors.text2, textAlign: 'center', writingDirection: 'rtl' },
+  title: { ...Typography.headline.bold,  color: Colors.primary, marginBottom: 8, writingDirection: 'rtl' },
+  subtitle: { ...Typography.body.regular,  color: Colors.text2, textAlign: 'center', writingDirection: 'rtl' },
   card: { maxWidth: 400, width: '100%', borderRadius: Radius.xl, borderWidth: 1, padding: Spacing.space4, marginBottom: Spacing.space4, position: 'relative' },
   badge: { position: 'absolute', top: -12, alignSelf: 'center', backgroundColor: Colors.warning, paddingHorizontal: 12, paddingVertical: 4, borderRadius: Radius.pill },
-  badgeTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 12, color: Colors.white },
+  badgeTxt: { ...Typography.small.bold,  color: Colors.white },
   cardHeader: { alignItems: 'center', marginBottom: Spacing.space4 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontFamily: 'Almarai_700Bold',  fontSize: 20 },
-  price: { fontFamily: 'Almarai_800ExtraBold',  fontSize: 28, marginTop: 4 },
+  cardTitle: { ...Typography.large.bold },
+  price: { ...Typography.display.heavy,  marginTop: 4 },
   features: { gap: Spacing.space3, marginBottom: Spacing.space6 },
   featureRow: { flexDirection: 'row', alignItems: 'center', gap: 8, writingDirection: 'rtl' },
-  featureTxt: { flex: 1, fontFamily: 'Almarai_400Regular',  fontSize: 14, writingDirection: 'rtl' },
+  featureTxt: { flex: 1, ...Typography.body.regular,  writingDirection: 'rtl' },
   btn: { paddingVertical: 12, borderRadius: Radius.lg, alignItems: 'center' },
-  btnTxt: { fontFamily: 'Almarai_700Bold',  fontSize: 16 }
+  btnTxt: { ...Typography.title.bold }
 })

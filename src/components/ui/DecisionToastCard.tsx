@@ -29,6 +29,7 @@ import { Shadows } from '../../constants/shadows'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
 import { computeGlobalToastBottomOffset } from '../../constants/toastLayout'
+import { Typography } from '../../constants/typography'
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window')
 const MAX_DECISION_WIDTH = Math.min(SCREEN_WIDTH - Spacing.space4 * 2, 380)
@@ -335,16 +336,12 @@ const s = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.label.bold,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   message: {
-    fontSize: 11,
-    lineHeight: 15,
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.tiny.regular,
     textAlign: 'left',
     writingDirection: 'rtl',
     marginTop: 1,
@@ -368,17 +365,13 @@ const s = StyleSheet.create({
     borderColor: Colors.primarySoft30,
   },
   confirmTxt: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.white,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   cancelTxt: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.small.bold,
     color: Colors.primaryDeep,
     textAlign: 'left',
     writingDirection: 'rtl',

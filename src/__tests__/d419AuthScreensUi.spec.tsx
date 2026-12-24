@@ -268,12 +268,12 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(verify.getByText(AUTH_COPY.verify.subtitle)).toBeTruthy()
     expect(within(verify.getByTestId('verify-submit-bar')).getByTestId('verify-submit-btn')).toBeTruthy()
     expect(verify.getByTestId('verify-resend-timer')).toBeTruthy()
-    // Addendum F7: OTP boxes 46x56, radius 10, 22pt bold digit
+    // Addendum F7: OTP boxes 46x56, radius 10, 24pt bold digit
     const otpBoxStyle = StyleSheet.flatten(verify.getByTestId('verify-otp-box-0').props.style)
     expect(otpBoxStyle.maxWidth).toBe(46)
     expect(otpBoxStyle.height).toBe(56)
     expect(otpBoxStyle.borderRadius).toBe(10)
-    expect(otpBoxStyle.fontSize).toBe(22)
+    expect(otpBoxStyle.fontSize).toBe(24)
     assertNoFontBelowFloor(verify)
   })
 

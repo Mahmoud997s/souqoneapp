@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
 import { formatNumberWestern } from '../../utils/numberFormat'
 
 export interface DetailViewCountItemProps {
@@ -41,9 +42,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   metaText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.small.regular,
     color: Colors.textMuted,
     textAlign: 'left',
     writingDirection: 'rtl',

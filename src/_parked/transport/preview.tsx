@@ -4,6 +4,7 @@ import { TransportRequestCard } from '../../src/components/transport/TransportRe
 import { TransportRequestStatus, TransportServiceType } from '../../src/types/transport.types';
 import { Colors } from '../../src/constants/colors';
 import { Spacing } from '../../src/constants/spacing';
+import { Typography } from '../../constants/typography';
 import { Stack } from 'expo-router';
 import { logInfo } from '../../src/utils/safeLog';
 
@@ -172,25 +173,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 20,
-    fontFamily: 'Almarai_800ExtraBold',
+    ...Typography.large.heavy,
     color: Colors.primary,
     marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 14,
-    fontFamily: 'Almarai_400Regular',
+    ...Typography.body.regular,
     color: Colors.text2,
     textAlign: 'center',
-    lineHeight: 22,
-  },
+    },
   cardWrapper: {
     marginBottom: Spacing.space3,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontFamily: 'Almarai_700Bold',
+    ...Typography.body.bold,
     color: Colors.textMuted,
     marginBottom: 8,
     writingDirection: 'rtl',
