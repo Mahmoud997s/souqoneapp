@@ -4,7 +4,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { busesApi } from '../../../src/api/buses'
 import { ListingStates, type ListingStateKind } from '../../../src/components/states/ListingStates'
 import { BUS_WIZARD_IMAGES_STEP, useBusWizardStore } from '../../../src/store/busWizardStore'
-import { busListingToFormData } from '../../../src/utils/listing-detail/busListingToFormData'
+import { busListingToFormData } from '../../../src/utils/listing-forms/busListingToFormData'
 import { parseEditStartStep } from '../../../src/navigation/listingRoutes'
 import { getDetailErrorKind } from '../../../src/utils/listing-detail/getDetailErrorKind'
 

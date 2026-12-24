@@ -42,7 +42,7 @@ import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
 import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'
 import { useWizardExitGuard, useEditDirtyBaseline } from '../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulEquipmentData } from '../../src/components/ui/DraftResumePrompt'
-import { invalidateEquipmentListingQueries } from '../../src/utils/listing-detail/equipmentQueryKeys'
+import { invalidateEquipmentListingQueries } from '../../src/utils/query-keys/equipmentQueryKeys'
 import {
   uploadAndReconcileEquipmentImages,
   buildEquipmentListingPayload,

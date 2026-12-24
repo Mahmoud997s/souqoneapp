@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { router, usePathname } from 'expo-router'
 import { useAuthStore } from '../store/authStore'
-import { resolveRedirect } from '../utils/listing-detail/safeRedirect'
+import { resolveRedirect } from '../navigation/safeRedirect'
 import { loginRoute } from '../navigation/listingRoutes'
 
 export function useAuthGuard() {

@@ -1,5 +1,5 @@
 import { DETAIL_STATE_TEXTS } from '../../../constants/listing-detail/stateTexts'
-import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCards'
+import type { SimilarSection } from '../data/useSimilarCards'
 
 /** What a page is about, something offered or asked for, or a person: its words follow from that. */
 export interface DetailSubject {

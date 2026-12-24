@@ -17,7 +17,7 @@ import type { MyListingCardHandlers } from '../../../types/my-listings.types'
 import type { GroupedSectionData } from '../../../constants/myListingsSections'
 import { MyListingSectionSlider } from './MyListingSectionSlider'
 import { MyListingsRowsSkeleton } from './MyListingsRowsSkeleton'
-import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
+import { StaleDataBanner } from '../../ui/StaleDataBanner'
 
 interface MyListingsAllViewProps {
   groupedSections: GroupedSectionData[]

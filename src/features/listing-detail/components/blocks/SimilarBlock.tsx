@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react'
 import { useRouter } from 'expo-router'
-import { useSimilarCards, type SimilarSection } from '../../../../hooks/listing-detail/useSimilarCards'
+import { useSimilarCards, type SimilarSection } from '../../data/useSimilarCards'
 import { toExpoHref } from '../../../../navigation/authRedirect'
 import { CardRow } from '../parts/CardRow'
 

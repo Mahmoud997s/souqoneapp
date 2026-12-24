@@ -1,12 +1,12 @@
 import * as fs from 'fs'
 import * as path from 'path'
-import { mapDetailLocation } from '../../utils/listing-detail/mapDetailLocation'
-import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
-import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
-import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
-import { mapOperatorDetail } from '../../utils/listing-detail/mapOperatorDetail'
-import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
-import { mapServiceDetailViewModel } from '../../utils/listing-detail/mapServiceDetail'
+import { mapDetailLocation } from '../../features/listing-detail/data/mappers/mapDetailLocation'
+import { mapCarDetail } from '../../features/listing-detail/data/mappers/mapCarDetail'
+import { mapBusDetail } from '../../features/listing-detail/data/mappers/mapBusDetail'
+import { mapEquipmentDetail } from '../../features/listing-detail/data/mappers/mapEquipmentDetail'
+import { mapOperatorDetail } from '../../features/listing-detail/data/mappers/mapOperatorDetail'
+import { mapPartDetailViewModel } from '../../features/listing-detail/data/mappers/mapPartDetail'
+import { mapServiceDetailViewModel } from '../../features/listing-detail/data/mappers/mapServiceDetail'
 
 const NOW = new Date('2026-12-11T00:00:00Z')
 
@@ -134,12 +134,12 @@ describe('mapDetailLocation: one location function for detail pages', () => {
   it('no detail mapper keeps its own copy of the location code', () => {
     const root = path.resolve(__dirname, '../..')
     const files = [
-      'utils/listing-detail/mapCarDetail.ts',
-      'utils/listing-detail/mapBusDetail.ts',
-      'utils/listing-detail/mapEquipmentDetail.ts',
-      'utils/listing-detail/mapOperatorDetail.ts',
-      'utils/listing-detail/mapPartDetail.ts',
-      'utils/listing-detail/mapServiceDetail.ts',
+      'features/listing-detail/data/mappers/mapCarDetail.ts',
+      'features/listing-detail/data/mappers/mapBusDetail.ts',
+      'features/listing-detail/data/mappers/mapEquipmentDetail.ts',
+      'features/listing-detail/data/mappers/mapOperatorDetail.ts',
+      'features/listing-detail/data/mappers/mapPartDetail.ts',
+      'features/listing-detail/data/mappers/mapServiceDetail.ts',
     ]
     for (const rel of files) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8')

@@ -9,7 +9,7 @@ import {
   physicalRowDirection,
 } from '../../utils/physicalDirection'
 import { useGestureSwiper } from '../../hooks/useGestureSwiper'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 import { SeeAllHorizontalCard } from './SeeAllHorizontalCard'
 
 export const SIDE_SCALE = 0.88

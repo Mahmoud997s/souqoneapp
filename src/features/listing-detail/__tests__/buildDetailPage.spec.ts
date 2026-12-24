@@ -1,4 +1,4 @@
-import { mapCarDetail } from '../../../utils/listing-detail/mapCarDetail'
+import { mapCarDetail } from '../data/mappers/mapCarDetail'
 import type { CarDetailApi } from '../../../types/carDetailApi.types'
 import { buildDetailPage } from '../model/buildDetailPage'
 import type { DetailBlock, DetailPageModel } from '../model/detailPage.types'

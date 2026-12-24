@@ -7,7 +7,7 @@ import {
 } from '../../../../constants/listing-detail/safetyTips'
 import type { CarDetailApi } from '../../../../types/carDetailApi.types'
 import type { CarDetailViewModel } from '../../../../types/carDetailViewModel.types'
-import { SPEC_SECTION_TITLES } from '../../../../utils/listing-detail/mapCarDetail'
+import { SPEC_SECTION_TITLES } from '../../data/mappers/mapCarDetail'
 import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { Fact, IconName, Rental } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'

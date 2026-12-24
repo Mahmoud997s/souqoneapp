@@ -1,20 +1,4 @@
-import type {
-  PriceView,
-  GalleryImage,
-  SellerView,
-  SpecItemView,
-  SpecSectionView,
-  BaseDetailViewModel,
-} from './listingDetail.types'
-
-export type {
-  PriceView,
-  GalleryImage,
-  SellerView,
-  SpecItemView,
-  SpecSectionView,
-  BaseDetailViewModel,
-}
+import type { BaseDetailViewModel, SpecItemView, SpecSectionView } from './listingDetail.types'
 
 export interface CarDetailViewModel extends BaseDetailViewModel {
   keySpecs: SpecItemView[]

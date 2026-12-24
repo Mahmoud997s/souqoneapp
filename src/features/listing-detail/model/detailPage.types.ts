@@ -1,6 +1,6 @@
 import type { Ionicons } from '@expo/vector-icons'
 import type { ReportableListingModel } from '../../../types/moderation.types'
-import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCards'
+import type { SimilarSection } from '../data/useSimilarCards'
 import type { ContactEntityType } from '../../../types/contact.types'
 import type { GalleryImage, PriceRange, SellerView } from '../../../types/listingDetail.types'
 import type { GalleryCategory } from '../../../constants/listing-detail/galleryCategory'

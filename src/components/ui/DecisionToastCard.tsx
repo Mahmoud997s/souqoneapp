@@ -27,7 +27,7 @@ import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 import { computeGlobalToastBottomOffset } from '../../constants/toastLayout'
 import { Typography } from '../../constants/typography'
 

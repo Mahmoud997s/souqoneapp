@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { reviewsApi } from '../../api/reviews'
-import { sellerReviewSummaryKey } from '../listing-detail/useSellerReviewSummary'
+import { sellerReviewSummaryKey } from './useSellerReviewSummary'
 import { parseListEnvelope } from '../../utils/parseListEnvelope'
 import { toastService } from '../../store/toastStore'
 import { useTermsGateStore } from '../../store/termsGateStore'

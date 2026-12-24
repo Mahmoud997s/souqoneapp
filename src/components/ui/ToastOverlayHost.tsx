@@ -30,7 +30,7 @@ import { Shadows } from '../../constants/shadows'
 import { GlassSurface } from '../navigation/GlassSurface'
 import { DecisionToastCard } from './DecisionToastCard'
 import { GlassActionSheetHost } from './GlassActionSheet'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 import { computeGlobalToastBottomOffset } from '../../constants/toastLayout'
 import { Typography } from '../../constants/typography'
 

@@ -2,7 +2,7 @@ import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
-import { useRequireAuth } from '../../../../hooks/listing-detail/useRequireAuth'
+import { useRequireAuth } from '../../../../hooks/useRequireAuth'
 import { detailText } from '../parts/detailTokens'
 import { TextButton } from '../parts/TextButton'
 

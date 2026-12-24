@@ -17,7 +17,7 @@ import { useAuthStore } from '../../src/store/authStore'
 import { resolveLocationGov } from '../../src/utils/mappers'
 import { getServiceLabel, getRequestStatusLabel, getQuoteStatusLabel } from '../../src/constants/transport'
 import { Fonts, InputTypography, Typography } from '../../constants/typography';
-import { useListingContact } from '../../src/hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../src/hooks/useListingContact'
 import MapView, { Marker } from '../../src/components/ui/Map';
 
 const { width: SW } = Dimensions.get('window')

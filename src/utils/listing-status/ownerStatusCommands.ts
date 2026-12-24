@@ -16,12 +16,12 @@ import {
   CAR_STATUS_ACTION,
   OWNER_STATUS_TARGET,
   type ListingStatus,
-} from '../listing-detail/ownerActionMatrix'
-import { invalidateCarListingQueries, listingKeys } from '../listing-detail/queryKeys'
-import { busQueryKeys, invalidateBusListingQueries } from '../listing-detail/busQueryKeys'
-import { equipmentQueryKeys, invalidateEquipmentListingQueries } from '../listing-detail/equipmentQueryKeys'
-import { invalidatePartListingQueries, partQueryKeys } from '../listing-detail/partQueryKeys'
-import { invalidateServiceListingQueries, serviceQueryKeys } from '../listing-detail/serviceQueryKeys'
+} from './ownerActionMatrix'
+import { invalidateCarListingQueries, listingKeys } from '../query-keys/carQueryKeys'
+import { busQueryKeys, invalidateBusListingQueries } from '../query-keys/busQueryKeys'
+import { equipmentQueryKeys, invalidateEquipmentListingQueries } from '../query-keys/equipmentQueryKeys'
+import { invalidatePartListingQueries, partQueryKeys } from '../query-keys/partQueryKeys'
+import { invalidateServiceListingQueries, serviceQueryKeys } from '../query-keys/serviceQueryKeys'
 
 /** The sections whose owner can change a listing's status. Operators use the availability switch. */
 export type OwnerStatusSection = 'car' | 'bus' | 'equipment' | 'part' | 'service'

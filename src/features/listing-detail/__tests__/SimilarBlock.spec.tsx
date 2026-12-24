@@ -10,7 +10,7 @@ import { favoritesApi } from '../../../api/favorites'
 import { listingsApi } from '../../../api/listings'
 import { partsApi } from '../../../api/parts'
 import { servicesApi } from '../../../api/services'
-import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCards'
+import type { SimilarSection } from '../data/useSimilarCards'
 import { getCardModel } from '../../../components/cards/model/cardModel'
 import { SimilarBlock } from '../components/blocks/SimilarBlock'
 

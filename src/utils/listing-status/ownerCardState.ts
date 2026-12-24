@@ -3,7 +3,7 @@ import { operatorAvailabilityLabel } from '../../constants/operators'
 import type { MyListingItem } from '../../types/my-listings.types'
 import type { OwnerAction } from '../../types/ownerActions.types'
 import { parseListingStatus, type ListingStatus } from '../listing-detail/listingStatus'
-import { buildOperatorOwnerActions } from '../listing-detail/ownerActionMatrix'
+import { buildOperatorOwnerActions } from './ownerActionMatrix'
 import { buildSectionOwnerActions, isOwnerStatusSection } from './ownerStatusCommands'
 
 export interface OwnerCardStatus {

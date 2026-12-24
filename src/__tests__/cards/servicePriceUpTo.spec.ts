@@ -1,7 +1,7 @@
 import { getServicePriceLabel } from '../../utils/cardItemHelpers'
 import { mapServiceToCard } from '../../utils/mappers'
 import { PRICE_ON_REQUEST } from '../../utils/numberFormat'
-import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
+import { formatServicePrice } from '../../features/listing-detail/data/mappers/serviceFormatters'
 
 /**
  * A service whose lowest price is 0 but whose highest price is positive (the API allows

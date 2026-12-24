@@ -79,11 +79,11 @@ let mockCarDetailResult: {
   error: null,
 }
 
-jest.mock('../../../hooks/listing-detail/useCarDetail', () => ({
+jest.mock('../data/useCarDetail', () => ({
   useCarDetail: () => mockCarDetailResult,
 }))
 
-jest.mock('../../../hooks/listing-detail/useFavoriteToggle', () => ({
+jest.mock('../../favorites/useFavoriteToggle', () => ({
   useFavoriteToggle: () => ({
     isFavorite: false,
     isBusy: false,
@@ -91,14 +91,14 @@ jest.mock('../../../hooks/listing-detail/useFavoriteToggle', () => ({
   }),
 }))
 
-jest.mock('../../../hooks/listing-detail/useShareListing', () => ({
+jest.mock('../hooks/useShareListing', () => ({
   useShareListing: () => ({
     share: jest.fn(),
     isSharing: false,
   }),
 }))
 
-jest.mock('../../../hooks/listing-detail/useListingContact', () => ({
+jest.mock('../../../hooks/useListingContact', () => ({
   useListingContact: () => ({
     busy: false,
     call: jest.fn(),
@@ -108,7 +108,7 @@ jest.mock('../../../hooks/listing-detail/useListingContact', () => ({
 }))
 
 const mockRunOwnerAction = jest.fn()
-jest.mock('../../../hooks/listing-detail/useListingOwnerStatusActions', () => ({
+jest.mock('../hooks/useListingOwnerStatusActions', () => ({
   useListingOwnerStatusActions: () => ({
     actions: [
       { id: 'edit', label: 'تعديل', tone: 'primary', icon: 'create-outline' },
@@ -121,8 +121,8 @@ jest.mock('../../../hooks/listing-detail/useListingOwnerStatusActions', () => ({
   isOptimisticLockError: jest.fn(() => false),
 }))
 
-jest.mock('../../../hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
-jest.mock('../../../hooks/listing-detail/useSellerReviewSummary', () => ({
+jest.mock('../data/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
+jest.mock('../../../hooks/reviews/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,
     reviewCount: 0,

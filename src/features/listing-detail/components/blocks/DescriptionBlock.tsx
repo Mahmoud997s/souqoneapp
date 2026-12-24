@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Text } from 'react-native'
 import { CardSystem } from '../../../../constants/cardSystem'
-import { stripMarkdown } from '../../../../utils/listing-detail/stripMarkdown'
+import { stripMarkdown } from '../../data/mappers/stripMarkdown'
 import { BlockCard } from '../parts/BlockCard'
 import { TextButton } from '../parts/TextButton'
 import { detailText } from '../parts/detailTokens'

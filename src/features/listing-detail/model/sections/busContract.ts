@@ -1,6 +1,6 @@
 import type { BusContractView } from '../../../../types/busDetailViewModel.types'
 import type { PriceView } from '../../../../types/listingDetail.types'
-import { computeBusContractEstimate } from '../../../../utils/listing-detail/computeBusContractEstimate'
+import { computeBusContractEstimate } from '../busContractEstimate'
 import { formatMonthYear } from '../../../../utils/listing-detail/formatters'
 import { formatPriceAmount } from '../../../../utils/numberFormat'
 import type { ContractCard } from '../detailPage.types'
@@ -11,7 +11,7 @@ export function busContract(contract: BusContractView, price: PriceView, now: Da
   if (contract.access === 'locked') return { isLocked: true }
   const { clientName, monthlyIncome, durationMonths, expiryIso } = contract
   const estimate = computeBusContractEstimate(
-    { dealType: 'SALE', price: price.amount, monthlyIncome, durationMonths, expiryIso },
+    { price: price.amount, monthlyIncome, durationMonths, expiryIso },
     now,
   )
   const { remainingIncome } = estimate

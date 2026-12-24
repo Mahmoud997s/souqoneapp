@@ -1,5 +1,5 @@
 import { WORKING_DAYS_AR } from '../../../constants/services'
-import { formatServiceWorkingHours, formatSingleTimeDisplay } from '../../../utils/listing-detail/serviceFormatters'
+import { formatServiceWorkingHours, formatSingleTimeDisplay } from '../data/mappers/serviceFormatters'
 import type { Schedule, WorkingHours } from './detailPage.types'
 
 /** Oman keeps one clock all year. */

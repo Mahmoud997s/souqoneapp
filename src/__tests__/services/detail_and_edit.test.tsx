@@ -99,8 +99,8 @@ jest.mock('../../api/services', () => ({
   },
 }))
 
-jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
-jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
+jest.mock('../../features/listing-detail/data/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
+jest.mock('../../hooks/reviews/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,
     reviewCount: 0,
@@ -110,7 +110,7 @@ jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useFavoriteToggle', () => ({
+jest.mock('../../features/favorites/useFavoriteToggle', () => ({
   useFavoriteToggle: () => ({
     isFavorite: false,
     isBusy: false,
@@ -118,7 +118,7 @@ jest.mock('../../hooks/listing-detail/useFavoriteToggle', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useListingContact', () => ({
+jest.mock('../../hooks/useListingContact', () => ({
   useListingContact: () => ({
     busy: false,
     call: jest.fn(),

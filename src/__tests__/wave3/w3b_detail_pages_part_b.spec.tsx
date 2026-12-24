@@ -1,5 +1,5 @@
-import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
-import { stripMarkdown } from '../../utils/listing-detail/stripMarkdown'
+import { mapBusDetail } from '../../features/listing-detail/data/mappers/mapBusDetail'
+import { stripMarkdown } from '../../features/listing-detail/data/mappers/stripMarkdown'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 
 describe('D-332 (PR-W3b): Detail Pages Part B Bug Batch', () => {

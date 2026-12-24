@@ -7,7 +7,7 @@ import { ChatSkeleton } from '../../components/chat/ChatSkeleton'
 import { ChatListSkeleton } from '../../components/chat/ChatListSkeleton'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import * as reducedMotionMod from '../../utils/listing-detail/useAppReducedMotion'
+import * as reducedMotionMod from '../../hooks/useAppReducedMotion'
 
 function flattenStyle(style: unknown): Record<string, unknown> {
   if (!style) return {}

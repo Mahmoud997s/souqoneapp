@@ -3,7 +3,7 @@ import { StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Typography } from '../../../constants/typography'
-import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../../hooks/useListingContact'
 import { operatorCardLayout } from '../operatorCardLayout'
 import { CardText } from './CardText'
 

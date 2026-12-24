@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { mapEquipmentToCard, mapPartToCard, mapServiceToCard } from '../../utils/mappers'
-import { formatServicePrice } from '../../utils/listing-detail/serviceFormatters'
+import { formatServicePrice } from '../../features/listing-detail/data/mappers/serviceFormatters'
 
 const ROOT = path.resolve(__dirname, '../../..')
 const OMR = 'ر.ع'

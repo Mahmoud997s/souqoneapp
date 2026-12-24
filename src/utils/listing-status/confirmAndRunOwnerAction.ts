@@ -1,6 +1,6 @@
 import type { OwnerAction } from '../../types/ownerActions.types'
 import { toastService } from '../../store/toastStore'
-import { resolveOwnerActionSuccessToastTitle } from '../listing-detail/ownerActionToast'
+import { resolveOwnerActionSuccessToastTitle } from './ownerActionToast'
 import { confirmOwnerAction } from './confirmOwnerAction'
 import { showOwnerStatusError } from './ownerStatusErrors'
 

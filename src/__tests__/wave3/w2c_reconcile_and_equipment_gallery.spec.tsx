@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react-native'
 import { useWizardImageReconciliation } from '../../hooks/useWizardImageReconciliation'
 import { reconcileEditSectionImages } from '../../utils/reconcileEditSectionImages'
-import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
+import { mapEquipmentDetail } from '../../features/listing-detail/data/mappers/mapEquipmentDetail'
 import {
   extractImageUrlsFromServiceFormData,
   buildServiceListingPayload,

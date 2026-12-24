@@ -15,7 +15,7 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Gradients } from '../../constants/gradients'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 import { Shadows, createShadow } from '../../constants/shadows'
 import { Fonts, Typography } from '../../constants/typography'
 

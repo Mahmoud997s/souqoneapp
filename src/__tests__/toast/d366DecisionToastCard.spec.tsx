@@ -33,7 +33,7 @@ jest.mock('expo-haptics', () => ({
   },
 }))
 
-jest.mock('../../utils/listing-detail/useAppReducedMotion', () => ({
+jest.mock('../../hooks/useAppReducedMotion', () => ({
   useAppReducedMotion: () => true,
 }))
 

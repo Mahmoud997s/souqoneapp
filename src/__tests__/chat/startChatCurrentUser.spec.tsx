@@ -7,7 +7,7 @@
 import React from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
-import { useListingContact } from '../../hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../hooks/useListingContact'
 import { chatApi } from '../../api/chat'
 import { useAuthStore } from '../../store/authStore'
 import type { User } from '../../types/auth.types'

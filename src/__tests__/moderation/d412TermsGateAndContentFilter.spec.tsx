@@ -15,7 +15,7 @@ import {
 import { mapOperatorBackendErrors } from '../../hooks/useOperatorValidation'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
 import { mapProfileBackendErrors } from '../../utils/profileValidation'
-import { useListingContact } from '../../hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../hooks/useListingContact'
 import { useChatRoomLogic } from '../../hooks/useChatRoomLogic'
 import { useChatMessagesStore } from '../../store/chatMessagesStore'
 import { chatApi } from '../../api/chat'
@@ -88,7 +88,7 @@ jest.mock('../../hooks/useChat', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useRequireAuth', () => ({
+jest.mock('../../hooks/useRequireAuth', () => ({
   useRequireAuth: () => ({
     requireAuth: (_redirect: string, cb: () => void) => cb(),
   }),

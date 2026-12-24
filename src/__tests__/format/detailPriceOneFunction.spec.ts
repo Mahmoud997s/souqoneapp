@@ -1,10 +1,10 @@
 import fs from 'fs'
 import path from 'path'
 import * as detailFormatters from '../../utils/listing-detail/formatters'
-import { mapPartDetailViewModel } from '../../utils/listing-detail/mapPartDetail'
-import { mapCarDetail } from '../../utils/listing-detail/mapCarDetail'
-import { mapBusDetail } from '../../utils/listing-detail/mapBusDetail'
-import { mapEquipmentDetail } from '../../utils/listing-detail/mapEquipmentDetail'
+import { mapPartDetailViewModel } from '../../features/listing-detail/data/mappers/mapPartDetail'
+import { mapCarDetail } from '../../features/listing-detail/data/mappers/mapCarDetail'
+import { mapBusDetail } from '../../features/listing-detail/data/mappers/mapBusDetail'
+import { mapEquipmentDetail } from '../../features/listing-detail/data/mappers/mapEquipmentDetail'
 import { makeCarDetail, makeBusDetail, makeEquipmentDetail } from '../helpers/typedFixtures'
 
 /**

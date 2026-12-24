@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router'
 import { resolveContactEntityType } from '../utils/contactEntityType'
-import { carListingToFormData } from '../utils/listing-detail/carListingToFormData'
+import { carListingToFormData } from '../utils/listing-forms/carListingToFormData'
 import { CAR_WIZARD_IMAGES_STEP, useCarWizardStore } from '../store/carWizardStore'
 import {
   usePartWizardStore,

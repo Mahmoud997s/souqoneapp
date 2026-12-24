@@ -180,7 +180,7 @@ jest.mock('../../hooks/useProfile', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
+jest.mock('../../hooks/reviews/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({ averageRating: null, reviewCount: 0, isLoading: false, isError: false, refetch: jest.fn() }),
 }))
 
@@ -203,7 +203,7 @@ jest.mock('../../components/ui/popoverPlacement', () => ({
 
 import ChatRoomScreen from '../../../app/chat/[id]'
 import PublicProfileScreen from '../../../app/profile/[userId]'
-import { useListingContact } from '../../hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../hooks/useListingContact'
 import { TouchableOpacity, View } from 'react-native'
 
 function ContactHarness() {
