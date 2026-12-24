@@ -9,14 +9,14 @@ import { getDetailErrorKind } from '../../../utils/listing-detail/getDetailError
 import { DetailPage } from '../components/DetailPage'
 import { DetailSkeletonPage } from '../components/states/DetailSkeletonPage'
 import { DetailStatePage } from '../components/states/DetailStatePage'
+import { useGoBack } from '../hooks/useDetailActions'
 import { buildDetailPage } from '../model/buildDetailPage'
 import { detailFailureOf } from '../model/detailStatus'
-import { carContent } from '../model/sections/carContent'
-
-const BROWSE = '/cars/browse'
+import { CAR_BROWSE_ROUTE, carContent } from '../model/sections/carContent'
 
 export function CarDetailPage({ id }: { id: string }) {
   const router = useRouter()
+  const goBack = useGoBack()
   const viewerId = useAuthStore((s) => s.user?.id)
   const { state, vm, raw, refetch, isRefetchError, error } = useCarDetail(id)
   const { actions, busyAction, run } = useOwnerActions(vm)
@@ -35,9 +35,9 @@ export function CarDetailPage({ id }: { id: string }) {
       // An ad that was read but is not for this reader is as good as gone.
       failure={content ? 'notFound' : detailFailureOf(state === 'notFound' ? 'notFound' : getDetailErrorKind(error))}
       section="car"
-      browseRoute={BROWSE}
+      browseRoute={CAR_BROWSE_ROUTE}
       onRetry={refetch}
-      onBack={() => (router.canGoBack() ? router.back() : router.push('/'))}
+      onBack={goBack}
     />
   )
 }

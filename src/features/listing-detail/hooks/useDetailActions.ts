@@ -22,17 +22,22 @@ interface DetailActionsInput {
   refetch: () => Promise<unknown>
 }
 
+/** Back to where the reader came from, or home when the page was opened from a link. */
+export function useGoBack(): () => void {
+  const router = useRouter()
+  return useCallback(() => {
+    if (router.canGoBack()) router.back()
+    else router.push('/')
+  }, [router])
+}
+
 /** Everything the page's buttons do. */
 export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
-  const router = useRouter()
   const favorite = useFavoriteToggle(page.entityType, page.id, false, { redirectPath: page.route })
   const { share } = useShareListing(page, { shareTitle: page.title, entityType: page.entityType })
   const contact = useListingContact(page.entityType, page.id, page.route, page.title, { toastErrors: true })
 
-  const goBack = useCallback(() => {
-    if (router.canGoBack()) router.back()
-    else router.push('/')
-  }, [router])
+  const goBack = useGoBack()
 
   const runOwnerAction = (actionId: OwnerActionId) => {
     if (actionId === 'edit') {

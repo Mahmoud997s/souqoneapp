@@ -24,7 +24,7 @@ export const DetailHero = React.memo(function DetailHero({ images, category, isR
     return (
       <View style={s.request} testID="detail-request-hero">
         <Ionicons name={GALLERY_CATEGORY_ICONS[category]} size={56} color={Colors.primaryStrong} />
-        <Text style={detailText.muted}>طلب بدون صور</Text>
+        <Text style={detailText.muted}>طلب شراء بدون صور</Text>
       </View>
     )
   }

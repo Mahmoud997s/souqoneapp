@@ -2,6 +2,7 @@ import React from 'react'
 import { Linking } from 'react-native'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { chatApi } from '../../../api/chat'
 import { contactApi } from '../../../api/contact'
 import { favoritesApi } from '../../../api/favorites'
 import { listingsApi } from '../../../api/listings'
@@ -25,6 +26,7 @@ jest.mock('../../../api/listings', () => ({
   listingsApi: { getById: jest.fn(), getSimilar: jest.fn(), getAll: jest.fn(), updateStatus: jest.fn(), remove: jest.fn() },
 }))
 jest.mock('../../../api/contact', () => ({ contactApi: { getContact: jest.fn() } }))
+jest.mock('../../../api/chat', () => ({ chatApi: { createRoom: jest.fn() } }))
 jest.mock('../../../api/favorites', () => ({ favoritesApi: { ids: jest.fn(), add: jest.fn(), getAll: jest.fn() } }))
 jest.mock('../../../api/reviews', () => ({ reviewsApi: { getSummary: jest.fn() } }))
 
@@ -88,6 +90,19 @@ describe('the page of a car: states', () => {
     expect(screen.getByText('45 ر.ع')).toBeTruthy()
   })
 
+  it('shows the loading page alone when no card was pressed', async () => {
+    rememberCardPreview({ id: 'another-ad', title: 'إعلان آخر', priceLabel: '9 ر.ع' })
+    jest.mocked(listingsApi.getById).mockImplementation(() => new Promise(() => undefined) as never)
+    await open(null)
+    expect(screen.getByTestId('detail-loading')).toBeTruthy()
+    expect(screen.queryByText('إعلان آخر')).toBeNull()
+  })
+
+  it('warns on the page about an ad posted long ago', async () => {
+    await open(carRow({ createdAt: '2025-01-01T00:00:00.000Z' }))
+    expect(await screen.findByTestId('detail-notice-warning')).toBeTruthy()
+  })
+
   it('offers other ads and the section when the ad is gone', async () => {
     jest.mocked(listingsApi.getById).mockImplementation(() => failWith(404))
     await open(null)
@@ -130,7 +145,7 @@ describe('the page of a car: states', () => {
     expect(screen.getByTestId('detail-summary')).toBeTruthy()
   })
 
-  it('has no card and no photo place for what a request to rent does not have', async () => {
+  it('shows a request without photos or description with its own top and no empty card', async () => {
     await open(carRow({ dealType: 'WANTED', images: [], description: '', dailyPrice: null, monthlyPrice: null } as Partial<CarDetailApi>))
     expect(await screen.findByTestId('detail-request-hero')).toBeTruthy()
     expect(screen.queryByTestId('detail-description')).toBeNull()
@@ -147,6 +162,23 @@ describe('the page of a car: a visitor', () => {
     expect(contactApi.getContact).toHaveBeenCalledTimes(1)
     expect(contactApi.getContact).toHaveBeenCalledWith('LISTING', 'car-1')
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('tel:+96891234567'))
+  })
+
+  it.each([
+    ['btn-contact-call', 'tel:+96891234567'],
+    ['btn-contact-whatsapp', `whatsapp://send?phone=+96899887766&text=${encodeURIComponent('مرحباً، بخصوص إعلانك: تويوتا لاندكروزر 2024')}`],
+  ])('%s opens the outside app with the seller number', async (button, url) => {
+    jest.mocked(contactApi.getContact).mockImplementation(() => answer({ phone: '+968 9123 4567', whatsappNumber: '+968 9988 7766' }))
+    await open()
+    await fireEvent.press(await screen.findByTestId(button))
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(url))
+  })
+
+  it('starts a chat about this ad', async () => {
+    jest.mocked(chatApi.createRoom).mockImplementation(() => answer({ id: 'room-1' }))
+    await open()
+    await fireEvent.press(await screen.findByTestId('btn-contact-chat'))
+    await waitFor(() => expect(chatApi.createRoom).toHaveBeenCalledWith({ entityType: 'LISTING', entityId: 'car-1' }))
   })
 
   it('says why the number could not be read', async () => {

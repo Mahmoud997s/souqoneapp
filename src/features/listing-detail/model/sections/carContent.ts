@@ -13,6 +13,8 @@ import { SPEC_SECTION_TITLES } from '../../../../utils/listing-detail/mapCarDeta
 import type { Fact, IconName, Rental, SummaryPrice } from '../detailPage.types'
 import type { SectionContent } from '../sectionContent.types'
 
+export const CAR_BROWSE_ROUTE = '/cars/browse'
+
 /** The quick facts of a car, in the order they are read. */
 const FACT_ICONS: readonly (readonly [string, IconName])[] = [
   ['mileage', 'speedometer-outline'],
@@ -97,7 +99,7 @@ export function carContent(vm: CarDetailViewModel, raw: CarDetailApi): SectionCo
     features: itemsOf(vm, SPEC_SECTION_TITLES.features).map(({ key, label }) => ({ label, icon: featureIcon(key) })),
     place: placeOf(vm),
     seller: vm.seller,
-    browseRoute: '/cars/browse',
+    browseRoute: CAR_BROWSE_ROUTE,
     reportModel: 'listing',
     safety: {
       buyer: { title: BUYER_SAFETY_TIPS_TITLE, tips: BUYER_SAFETY_TIPS },

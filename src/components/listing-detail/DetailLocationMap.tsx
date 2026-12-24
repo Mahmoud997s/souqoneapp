@@ -95,7 +95,7 @@ export function DetailLocationMap({
         testID={`${testID}-directions-btn`}
         accessibilityRole="button"
         accessibilityLabel="الحصول على الاتجاهات"
-        onPress={() => openDirections(latitude as number, longitude as number)}
+        onPress={() => openDirections(latitude, longitude)}
       >
         <Ionicons name="navigate-circle-outline" size={24} color={Colors.primary} />
         <Text style={s.directionsTxt}>الحصول على الاتجاهات</Text>
