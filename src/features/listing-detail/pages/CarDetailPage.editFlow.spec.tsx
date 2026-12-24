@@ -1,9 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react-native'
-import type { CarFormData } from '../../types/carForm.types'
-import type { CarDetailApi } from '../../types/carDetailApi.types'
-import type { CarDetailViewModel } from '../../types/carDetailViewModel.types'
-import { CarDetailScreen } from './CarDetailScreen'
+import type { CarFormData } from '../../../types/carForm.types'
+import type { CarDetailApi } from '../../../types/carDetailApi.types'
+import type { CarDetailViewModel } from '../../../types/carDetailViewModel.types'
+import { CarDetailPage } from './CarDetailPage'
 
 // ── MOCKS ───────────────────────────────────────────────────────────────────
 
@@ -35,7 +35,7 @@ jest.mock('@expo/vector-icons', () => {
 })
 
 const mockSetEditMode = jest.fn()
-jest.mock('../../store/carWizardStore', () => ({
+jest.mock('../../../store/carWizardStore', () => ({
   useCarWizardStore: {
     getState: () => ({
       setEditMode: mockSetEditMode,
@@ -43,7 +43,7 @@ jest.mock('../../store/carWizardStore', () => ({
   },
 }))
 
-jest.mock('../../store/dialogStore', () => ({
+jest.mock('../../../store/dialogStore', () => ({
   dialogService: {
     alert: jest.fn(),
     confirm: jest.fn(),
@@ -55,7 +55,7 @@ let mockCurrentUser: { id: string; username?: string } | null = {
   username: 'oman_rentals',
 }
 
-jest.mock('../../store/authStore', () => ({
+jest.mock('../../../store/authStore', () => ({
   useAuthStore: (selector?: (s: { user: { id: string; username?: string } | null; isLoggedIn: boolean }) => unknown) => {
     const state = {
       user: mockCurrentUser,
@@ -79,11 +79,11 @@ let mockCarDetailResult: {
   error: null,
 }
 
-jest.mock('../../hooks/listing-detail/useCarDetail', () => ({
+jest.mock('../../../hooks/listing-detail/useCarDetail', () => ({
   useCarDetail: () => mockCarDetailResult,
 }))
 
-jest.mock('../../hooks/listing-detail/useFavoriteToggle', () => ({
+jest.mock('../../../hooks/listing-detail/useFavoriteToggle', () => ({
   useFavoriteToggle: () => ({
     isFavorite: false,
     isBusy: false,
@@ -91,14 +91,14 @@ jest.mock('../../hooks/listing-detail/useFavoriteToggle', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useShareListing', () => ({
+jest.mock('../../../hooks/listing-detail/useShareListing', () => ({
   useShareListing: () => ({
     share: jest.fn(),
     isSharing: false,
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useListingContact', () => ({
+jest.mock('../../../hooks/listing-detail/useListingContact', () => ({
   useListingContact: () => ({
     busy: false,
     call: jest.fn(),
@@ -108,7 +108,7 @@ jest.mock('../../hooks/listing-detail/useListingContact', () => ({
 }))
 
 const mockRunOwnerAction = jest.fn()
-jest.mock('../../hooks/listing-detail/useOwnerActions', () => ({
+jest.mock('../../../hooks/listing-detail/useOwnerActions', () => ({
   useOwnerActions: () => ({
     actions: [
       { id: 'edit', label: 'تعديل', tone: 'primary', icon: 'create-outline' },
@@ -121,8 +121,8 @@ jest.mock('../../hooks/listing-detail/useOwnerActions', () => ({
   isOptimisticLockError: jest.fn(() => false),
 }))
 
-jest.mock('../../hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
-jest.mock('../../hooks/listing-detail/useSellerReviewSummary', () => ({
+jest.mock('../../../hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
+jest.mock('../../../hooks/listing-detail/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,
     reviewCount: 0,
@@ -319,7 +319,7 @@ const mockRentalViewModel: CarDetailViewModel = {
 
 // ── TEST SUITE ─────────────────────────────────────────────────────────────
 
-describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
+describe('CarDetailPage Edit Flow & 50-Field Parity Regression', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockCurrentUser = { id: 'user-77', username: 'oman_rentals' }
@@ -339,7 +339,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
   })
 
   it('2. Core Integration: pressing edit button triggers carListingToFormData, populates setEditMode and navigates to /cars/new', async () => {
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     const editBtn = screen.getByTestId('btn-owner-edit')
     expect(editBtn).toBeTruthy()
@@ -353,7 +353,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
   })
 
   it('3. Complete 50-Field Parity: every single CarFormData key exists and is non-undefined in setEditMode payload', async () => {
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     fireEvent.press(screen.getByTestId('btn-owner-edit'))
 
@@ -371,7 +371,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
   })
 
   it('4. Historical Bug (P-05) Prevention: all 7 specification fields survive into edit formData without loss', async () => {
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     fireEvent.press(screen.getByTestId('btn-owner-edit'))
 
@@ -394,7 +394,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
   })
 
   it('5. Historical Bug (P-05) Prevention: all 9 rental fields survive into edit formData without loss', async () => {
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     fireEvent.press(screen.getByTestId('btn-owner-edit'))
 
@@ -413,7 +413,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
   })
 
   it('6. Location & Master Data Integrity: governorate, wilaya, coordinates, and brand/model IDs are preserved', async () => {
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     fireEvent.press(screen.getByTestId('btn-owner-edit'))
 
@@ -442,7 +442,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
   })
 
   it('7. Image Preservation: existingImages are mapped with primary flag and order preserved', async () => {
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     fireEvent.press(screen.getByTestId('btn-owner-edit'))
 
@@ -459,7 +459,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
   it('8. Security / Non-Owner Guard: edit button is not rendered when viewer is not listing seller', async () => {
     mockCurrentUser = { id: 'user-different', username: 'buyer_user' }
 
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     expect(screen.queryByTestId('btn-owner-edit')).toBeNull()
     expect(mockSetEditMode).not.toHaveBeenCalled()
@@ -475,7 +475,7 @@ describe('CarDetailScreen Edit Flow & 50-Field Parity Regression', () => {
       error: null,
     }
 
-    await render(<CarDetailScreen id="car-rental-101" />)
+    await render(<CarDetailPage id="car-rental-101" />)
 
     expect(screen.queryByTestId('btn-owner-edit')).toBeNull()
     expect(mockSetEditMode).not.toHaveBeenCalled()

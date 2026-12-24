@@ -16,23 +16,7 @@ import { physicalRightStyle, physicalRowDirection } from '../../utils/physicalDi
 import { useGestureSwiper } from '../../hooks/useGestureSwiper'
 import type { GalleryImage } from '../../types/carDetailViewModel.types'
 import { Typography } from '../../constants/typography'
-
-export type GalleryCategory =
-  | 'cars'
-  | 'buses'
-  | 'equipment'
-  | 'operators'
-  | 'parts'
-  | 'services'
-
-export const GALLERY_CATEGORY_ICONS: Record<GalleryCategory, keyof typeof Ionicons.glyphMap> = {
-  cars: 'car-sport-outline',
-  buses: 'bus-outline',
-  equipment: 'construct-outline',
-  operators: 'person-circle-outline',
-  parts: 'hardware-chip-outline',
-  services: 'build-outline',
-}
+import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from '../../constants/listing-detail/galleryCategory'
 
 export interface ImageGalleryProps {
   images: GalleryImage[]

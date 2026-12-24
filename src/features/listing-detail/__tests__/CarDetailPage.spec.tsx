@@ -1,0 +1,216 @@
+import React from 'react'
+import { Linking } from 'react-native'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { contactApi } from '../../../api/contact'
+import { favoritesApi } from '../../../api/favorites'
+import { listingsApi } from '../../../api/listings'
+import { reviewsApi } from '../../../api/reviews'
+import { useAuthStore } from '../../../store/authStore'
+import { rememberCardPreview } from '../../../store/cardPreviewStore'
+import { useToastStore } from '../../../store/toastStore'
+import { CarDetailPage } from '../pages/CarDetailPage'
+import { carRow, SELLER_ID } from './carFixture'
+import type { CarDetailApi } from '../../../types/carDetailApi.types'
+
+const mockPush = jest.fn()
+const mockBack = jest.fn()
+jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
+  useRouter: () => ({ push: mockPush, back: mockBack, canGoBack: () => true }),
+  router: { push: jest.fn() },
+}))
+
+jest.mock('../../../api/listings', () => ({
+  listingsApi: { getById: jest.fn(), getSimilar: jest.fn(), getAll: jest.fn(), updateStatus: jest.fn(), remove: jest.fn() },
+}))
+jest.mock('../../../api/contact', () => ({ contactApi: { getContact: jest.fn() } }))
+jest.mock('../../../api/favorites', () => ({ favoritesApi: { ids: jest.fn(), add: jest.fn(), getAll: jest.fn() } }))
+jest.mock('../../../api/reviews', () => ({ reviewsApi: { getSummary: jest.fn() } }))
+
+/** The real cards, counted each time they are drawn. */
+const mockDrawn = jest.fn()
+jest.mock('../components/blocks/SummaryBlock', () => {
+  const actual = jest.requireActual('../components/blocks/SummaryBlock')
+  return { SummaryBlock: (props: object) => (mockDrawn('summary'), actual.SummaryBlock(props)) }
+})
+jest.mock('../components/blocks/SpecsBlock', () => {
+  const actual = jest.requireActual('../components/blocks/SpecsBlock')
+  return { SpecsBlock: (props: object) => (mockDrawn('specs'), actual.SpecsBlock(props)) }
+})
+
+const answer = (data: unknown) => Promise.resolve({ data }) as never
+const failWith = (status?: number) =>
+  Promise.reject(
+    Object.assign(new Error(status ? 'failed' : 'Network Error'), {
+      isAxiosError: true,
+      code: status ? 'ERR_BAD_RESPONSE' : 'ERR_NETWORK',
+      response: status ? { status, data: {} } : undefined,
+    }),
+  ) as never
+
+function signIn(id: string | null) {
+  useAuthStore.setState({ user: id ? ({ id, phone: '+96890000000' } as never) : null, isLoggedIn: id !== null })
+}
+
+let client: QueryClient
+async function open(row: CarDetailApi | null = carRow()) {
+  if (row) jest.mocked(listingsApi.getById).mockImplementation(() => answer(row))
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <CarDetailPage id="car-1" />
+    </QueryClientProvider>,
+  )
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  signIn('buyer-1')
+  jest.mocked(listingsApi.getSimilar).mockImplementation(() => answer([]))
+  jest.mocked(listingsApi.getAll).mockImplementation(() => answer({ items: [{ id: 'car-9', title: 'سيارة أخرى' }] }))
+  jest.mocked(favoritesApi.ids).mockImplementation(() => answer([]))
+  jest.mocked(favoritesApi.add).mockImplementation(() => answer({ favorited: true }))
+  jest.mocked(reviewsApi.getSummary).mockImplementation(() => answer({ averageRating: 4.8, reviewCount: 24 }))
+  jest.mocked(contactApi.getContact).mockImplementation(() => answer({ phone: '+968 9123 4567', whatsappNumber: null }))
+  jest.spyOn(Linking, 'openURL').mockImplementation(() => Promise.resolve())
+})
+
+afterEach(() => client.clear())
+
+describe('the page of a car: states', () => {
+  it('shows what the pressed card showed while the ad is read', async () => {
+    rememberCardPreview({ id: 'car-1', title: 'من الكارت', priceLabel: '45 ر.ع' })
+    jest.mocked(listingsApi.getById).mockImplementation(() => new Promise(() => undefined) as never)
+    await open(null)
+    expect(screen.getByTestId('detail-loading')).toBeTruthy()
+    expect(screen.getByText('من الكارت')).toBeTruthy()
+    expect(screen.getByText('45 ر.ع')).toBeTruthy()
+  })
+
+  it('offers other ads and the section when the ad is gone', async () => {
+    jest.mocked(listingsApi.getById).mockImplementation(() => failWith(404))
+    await open(null)
+    expect(await screen.findByText('الإعلان غير متاح حالياً')).toBeTruthy()
+    expect(await screen.findByText('قد يهمك أيضاً')).toBeTruthy()
+    await fireEvent.press(screen.getByTestId('detail-browse'))
+    expect(mockPush).toHaveBeenCalledWith('/cars/browse')
+  })
+
+  it('treats an ad that is not for this reader as gone', async () => {
+    await open(carRow({ status: 'ARCHIVED' }))
+    expect(await screen.findByTestId('detail-state-notFound')).toBeTruthy()
+  })
+
+  it('reads the ad again after the network was lost', async () => {
+    jest.mocked(listingsApi.getById).mockImplementationOnce(() => failWith())
+    await open(null)
+    expect(await screen.findByTestId('detail-state-offline')).toBeTruthy()
+    expect(screen.queryByTestId('detail-support')).toBeNull()
+    jest.mocked(listingsApi.getById).mockImplementation(() => answer(carRow()))
+    await fireEvent.press(screen.getByTestId('detail-retry'))
+    expect(await screen.findByTestId('detail-summary')).toBeTruthy()
+  })
+
+  it('offers support too when the server failed', async () => {
+    jest.mocked(listingsApi.getById).mockImplementation(() => failWith(500))
+    await open(null)
+    expect(await screen.findByTestId('detail-state-serverError')).toBeTruthy()
+    expect(screen.getByTestId('detail-support')).toBeTruthy()
+  })
+
+  it('keeps the ad on screen with a banner when reading it again fails', async () => {
+    await open()
+    await screen.findByTestId('detail-summary')
+    jest.mocked(listingsApi.getById).mockImplementation(() => failWith(500))
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ['listing', 'car-1'] })
+    })
+    expect(await screen.findByTestId('detail-stale-banner-wrapper')).toBeTruthy()
+    expect(screen.getByTestId('detail-summary')).toBeTruthy()
+  })
+
+  it('has no card and no photo place for what a request to rent does not have', async () => {
+    await open(carRow({ dealType: 'WANTED', images: [], description: '', dailyPrice: null, monthlyPrice: null } as Partial<CarDetailApi>))
+    expect(await screen.findByTestId('detail-request-hero')).toBeTruthy()
+    expect(screen.queryByTestId('detail-description')).toBeNull()
+  })
+})
+
+describe('the page of a car: a visitor', () => {
+  it('reads the number only when asked, then calls it', async () => {
+    await open()
+    await screen.findByTestId('detail-seller')
+    expect(contactApi.getContact).not.toHaveBeenCalled()
+    await fireEvent.press(screen.getByTestId('btn-reveal-phone'))
+    await fireEvent.press(await screen.findByTestId('btn-call-revealed'))
+    expect(contactApi.getContact).toHaveBeenCalledTimes(1)
+    expect(contactApi.getContact).toHaveBeenCalledWith('LISTING', 'car-1')
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('tel:+96891234567'))
+  })
+
+  it('says why the number could not be read', async () => {
+    jest.mocked(contactApi.getContact).mockImplementation(() => failWith(500))
+    await open()
+    await fireEvent.press(await screen.findByTestId('btn-reveal-phone'))
+    await waitFor(() => expect(useToastStore.getState().current?.kind).toBe('error'))
+    expect(screen.getByTestId('btn-reveal-phone')).toBeTruthy()
+  })
+
+  it('asks a guest to sign in before a number or a call', async () => {
+    signIn(null)
+    await open()
+    expect(await screen.findByText('سجّل الدخول لعرض الرقم')).toBeTruthy()
+    expect(screen.getByText('سجّل الدخول للاتصال')).toBeTruthy()
+    expect(screen.queryByTestId('btn-contact-whatsapp')).toBeNull()
+    await fireEvent.press(screen.getByTestId('btn-reveal-phone'))
+    expect(contactApi.getContact).not.toHaveBeenCalled()
+    expect(mockPush).toHaveBeenCalledWith('/(auth)/login?redirect=%2Fcars%2Fcar-1')
+  })
+
+  it('offers only other ads on a sold car', async () => {
+    await open(carRow({ status: 'SOLD' }))
+    expect(await screen.findByTestId('detail-closed-bar')).toBeTruthy()
+    expect(screen.queryByTestId('btn-contact-chat')).toBeNull()
+    expect(screen.queryByTestId('btn-reveal-phone')).toBeNull()
+    await fireEvent.press(screen.getByTestId('btn-closed-browse'))
+    expect(mockPush).toHaveBeenCalledWith('/cars/browse')
+  })
+
+  it('opens the seller and the reviews from their cards', async () => {
+    await open()
+    await fireEvent.press(await screen.findByTestId('btn-seller-profile'))
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/profile/[userId]', params: { userId: SELLER_ID } })
+    await fireEvent.press(await screen.findByTestId('btn-rating-summary'))
+    expect(mockPush).toHaveBeenCalledWith(`/reviews/${SELLER_ID}?type=USER`)
+    await fireEvent.press(screen.getByTestId('btn-rate-seller'))
+    expect(mockPush).toHaveBeenCalledWith(`/reviews/${SELLER_ID}?type=USER&write=true`)
+    expect(screen.getByTestId('listing-report-btn')).toBeTruthy()
+  })
+
+  it('does not draw the ad again when it scrolls, is saved or shows the number', async () => {
+    await open()
+    await screen.findByTestId('detail-summary')
+    await screen.findByTestId('btn-rating-summary')
+    const drawn = mockDrawn.mock.calls.length
+    await fireEvent.scroll(screen.getByTestId('detail-scroll'), { nativeEvent: { contentOffset: { y: 500 } } })
+    await fireEvent.press(screen.getByTestId('nav-favorite-button'))
+    await waitFor(() => expect(favoritesApi.add).toHaveBeenCalledWith('LISTING', 'car-1'))
+    await fireEvent.press(screen.getByTestId('btn-reveal-phone'))
+    await screen.findByTestId('btn-call-revealed')
+    expect(mockDrawn).toHaveBeenCalledTimes(drawn)
+  })
+})
+
+describe('the page of a car: its owner', () => {
+  it('has the owner buttons and nothing meant for a visitor', async () => {
+    signIn(SELLER_ID)
+    await open()
+    expect(await screen.findByTestId('detail-owner-bar')).toBeTruthy()
+    for (const hidden of ['detail-seller', 'btn-contact-chat', 'listing-report-btn', 'nav-favorite-button', 'btn-rate-seller']) {
+      expect(screen.queryByTestId(hidden)).toBeNull()
+    }
+    expect(screen.getByTestId('btn-owner-edit')).toBeTruthy()
+    expect(screen.getByTestId('btn-owner-delete')).toBeTruthy()
+  })
+})

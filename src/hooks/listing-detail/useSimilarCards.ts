@@ -4,6 +4,7 @@ import { equipmentApi } from '../../api/equipment'
 import { listingsApi } from '../../api/listings'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
+import type { Listing } from '../../types/listing.types'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { busQueryKeys } from '../../utils/listing-detail/busQueryKeys'
 import { equipmentQueryKeys } from '../../utils/listing-detail/equipmentQueryKeys'
@@ -15,6 +16,7 @@ import {
   mapPartToCard,
   mapServiceToCard,
 } from '../../utils/mappers'
+import { parseListEnvelope } from '../../utils/parseListEnvelope'
 
 /** The sections whose ads have similar ones. The server has none for operators. */
 export type SimilarSection = 'car' | 'bus' | 'equipment' | 'part' | 'service'
@@ -47,6 +49,12 @@ const SOURCES: Record<SimilarSection, SimilarSource> = {
   },
 }
 
+/** The newest ads of a section, offered where the asked one is gone. */
+const LATEST: Partial<Record<SimilarSection, () => Promise<UnifiedCardItem[]>>> = {
+  car: async () =>
+    parseListEnvelope<Listing>((await listingsApi.getAll({ limit: 8 })).data).items.map(mapListingToCard),
+}
+
 /** As long as the server keeps its own answer. */
 const STALE_AFTER_MS = 5 * 60 * 1000
 
@@ -65,6 +73,17 @@ export function useSimilarCards(section: SimilarSection, id: string) {
       }
     },
     enabled: id !== '',
+    staleTime: STALE_AFTER_MS,
+  })
+}
+
+/** Nothing while they load or when they cannot be read: they are only an offer. */
+export function useSectionSuggestions(section: SimilarSection) {
+  const load = LATEST[section]
+  return useQuery({
+    queryKey: ['section-suggestions', section],
+    queryFn: load,
+    enabled: load !== undefined,
     staleTime: STALE_AFTER_MS,
   })
 }

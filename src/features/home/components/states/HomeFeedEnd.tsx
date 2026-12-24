@@ -15,8 +15,8 @@ import { HomeErrorState } from './HomeErrorState'
 import { HomeSkeleton } from './HomeSkeleton'
 import { MoreAdsError, MoreAdsLoading } from './MoreAds'
 import { SlowNotice } from './SlowNotice'
-import { StateBlock } from './StateBlock'
-import { StateButton } from './StateButton'
+import { StateBlock } from '../../../../components/states/StateBlock'
+import { StateButton } from '../../../../components/states/StateButton'
 
 interface HomeFeedEndProps {
   feed: ReturnType<typeof useHomeFeed>

@@ -52,6 +52,11 @@ jobs:
       - name: Dead code outside tests (knip)
         run: npx knip@6.57.0 --tsConfig tsconfig.knip.json --treat-config-hints-as-errors --production
 
+      - name: Copied code (jscpd)
+        run: >
+          npx jscpd@4.0.5 --min-tokens 70 --threshold 0 --ignore "**/__tests__/**,**/*.spec.ts,**/*.spec.tsx"
+          src/features/home src/features/listing-detail src/components/cards src/components/states
+
       - name: Fetch backend contract fixtures (read-only)
         uses: actions/checkout@v4
         with:

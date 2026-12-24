@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { EquipmentDetailScreen } from '../../screens/equipment/EquipmentDetailScreen'
 import { BusDetailScreen } from '../../screens/buses/BusDetailScreen'
-import { CarDetailScreen } from '../../screens/cars/CarDetailScreen'
+import { CarDetailPage } from '../../features/listing-detail/pages/CarDetailPage'
 import { equipmentApi } from '../../api/equipment'
 import { busesApi } from '../../api/buses'
 import { listingsApi } from '../../api/listings'
@@ -456,7 +456,7 @@ describe('Owner Restore Flow & Status Changes Integration', () => {
       const confirmSpy = jest.spyOn(toastService, 'confirm')
 
       const { findByTestId } = await renderWithClient(
-        <CarDetailScreen id="car-archived-1" />
+        <CarDetailPage id="car-archived-1" />
       )
 
       const manageStatusBtn = await findByTestId('btn-owner-manage-status')

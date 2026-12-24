@@ -21,6 +21,10 @@ export interface UseListingContactReturn {
   busy: boolean
   busyAction: ContactActionType | null
   error: string | null
+  /** The seller's number once it was read: undefined before that, null when the ad carries none. */
+  phone: string | null | undefined
+  /** Reads the number to show it, without calling it. */
+  reveal: () => Promise<void>
   call: () => Promise<void>
   whatsApp: () => Promise<void>
   chat: () => Promise<void>
@@ -132,6 +136,20 @@ export function useListingContact(
 
   const chat = useCallback(async () => run('chat', openChat), [run, openChat])
 
+  const reveal = useCallback(
+    async () =>
+      run('reveal', async () => {
+        try {
+          await readContact()
+        } catch (err: unknown) {
+          const message = contactErrorMessage(err, 'تعذر جلب بيانات الاتصال')
+          update({ error: message })
+          toastService.show({ kind: 'error', title: message })
+        }
+      }),
+    [run, readContact, update]
+  )
+
   const call = useCallback(
     async () =>
       run('call', () =>
@@ -157,5 +175,7 @@ export function useListingContact(
     )
   }, [run, openOutsideApp, listingTitle])
 
-  return { busy: busyAction !== null, busyAction, error, call, whatsApp, chat }
+  const phone = contactInfo ? contactInfo.phone ?? null : undefined
+
+  return { busy: busyAction !== null, busyAction, error, phone, reveal, call, whatsApp, chat }
 }

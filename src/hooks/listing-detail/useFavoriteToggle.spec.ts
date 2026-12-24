@@ -280,7 +280,7 @@ describe('useFavoriteToggle', () => {
     expect(mockPush).toHaveBeenCalledWith('/(auth)/login?redirect=%2Fcars%2Fcar-123')
   })
 
-  it('guest with explicit redirectPath (/cars/${id}) is routed to that path — CarDetailScreen use case', async () => {
+  it('guest with explicit redirectPath (/cars/${id}) is routed to that path — car page use case', async () => {
     useAuthStore.setState({ isLoggedIn: false, user: null })
 
     await render(

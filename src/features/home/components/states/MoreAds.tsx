@@ -6,8 +6,8 @@ import { Typography } from '../../../../constants/typography'
 import { HOME } from '../../homeTokens'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
 import { NoticeWords } from './NoticeWords'
-import { StateArt } from './StateArt'
-import { StateButton } from './StateButton'
+import { StateArt } from '../../../../components/states/StateArt'
+import { StateButton } from '../../../../components/states/StateButton'
 
 /** A page of ads is on its way: at the end of the feed, or in the place of pages let go above. */
 export function MoreAdsLoading({ testID }: { testID: string }) {

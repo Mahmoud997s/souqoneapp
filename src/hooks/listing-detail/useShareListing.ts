@@ -5,6 +5,8 @@ import { APP_NAME, SHARE_LINK_ENABLED, buildListingShareUrl } from '../../consta
 
 export interface ShareListingConfig {
   shareTitle: string
+  /** Which section's link is shared. Cars when omitted. */
+  entityType?: string
 }
 
 export interface UseShareListingReturn {
@@ -33,19 +35,19 @@ export function buildShareMessage(
  * Hook for sharing a listing via React Native's native Share API.
  */
 export function useShareListing(
-  vm: BaseDetailViewModel | null | undefined,
+  vm: Pick<BaseDetailViewModel, 'id'> | null | undefined,
   cfg: ShareListingConfig
 ): UseShareListingReturn {
   const vmId = vm?.id
   const share = useCallback(async () => {
     if (!vmId) return
     try {
-      const message = buildShareMessage(cfg.shareTitle, vmId, SHARE_LINK_ENABLED)
+      const message = buildShareMessage(cfg.shareTitle, vmId, SHARE_LINK_ENABLED, cfg.entityType)
       await Share.share({ message })
     } catch {
       // User dismissed share sheet or platform error
     }
-  }, [vmId, cfg.shareTitle])
+  }, [vmId, cfg.shareTitle, cfg.entityType])
 
   return { share }
 }

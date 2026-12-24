@@ -1,3 +1,4 @@
+import type { Ionicons } from '@expo/vector-icons'
 import contract from './options/options-contract.json'
 import { getDealTypeOptions } from './options/dealType'
 
@@ -57,7 +58,7 @@ export const CAR_FEATURE_KEYS = [
   { id: 'lfFeatureCruiseControl', label: 'مثبت سرعة', icon: 'speedometer-outline' },
   { id: 'lfFeatureSmartKey', label: 'دخول ذكي', icon: 'key-outline' },
   { id: 'lfFeatureRemoteStart', label: 'تشغيل عن بعد', icon: 'power-outline' },
-]
+] satisfies readonly { id: string; label: string; icon: keyof typeof Ionicons.glyphMap }[]
 
 export const BODY_TYPES = contract.bodyType.map((value) => ({
   value,

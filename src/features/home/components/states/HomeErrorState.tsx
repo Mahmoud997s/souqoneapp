@@ -2,9 +2,9 @@ import React from 'react'
 import { openSupportMail } from '../../../../utils/openSupportMail'
 import type { HomeFeedErrorKind } from '../../api/homeFeed'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
-import type { StateArtKind } from './StateArt'
-import { StateBlock } from './StateBlock'
-import { StateButton } from './StateButton'
+import type { StateArtKind } from '../../../../components/states/StateArt'
+import { StateBlock } from '../../../../components/states/StateBlock'
+import { StateButton } from '../../../../components/states/StateButton'
 
 const ARTS: Record<HomeFeedErrorKind, StateArtKind> = { network: 'offline', server: 'server', rate_limited: 'busy' }
 

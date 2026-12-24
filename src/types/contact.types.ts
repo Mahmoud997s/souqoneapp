@@ -1,4 +1,4 @@
-export type ContactActionType = 'call' | 'whatsapp' | 'chat'
+export type ContactActionType = 'call' | 'whatsapp' | 'chat' | 'reveal'
 
 export type ContactEntityType =
   | 'LISTING'

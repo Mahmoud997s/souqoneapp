@@ -173,7 +173,7 @@ function mapRentalTerms(raw: CarDetailApi, currency: string): RentalTermsView | 
 
 const SPEC_SECTION_ORDER: FieldDef['group'][] = ['basic', 'specs', 'features', 'rental', 'location']
 
-const SPEC_SECTION_TITLES: Record<FieldDef['group'], string> = {
+export const SPEC_SECTION_TITLES: Record<FieldDef['group'], string> = {
   basic: 'المواصفات الأساسية',
   specs: 'المواصفات الفنية',
   features: 'الميزات الإضافية',

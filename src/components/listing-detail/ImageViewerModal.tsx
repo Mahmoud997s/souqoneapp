@@ -26,7 +26,7 @@ import { Radius } from '../../constants/radius'
 import { getGestureDirectionMultiplier } from '../../utils/physicalDirection'
 import type { GalleryImage } from '../../types/carDetailViewModel.types'
 import { Typography } from '../../constants/typography'
-import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from './ImageGallery'
+import { GALLERY_CATEGORY_ICONS, type GalleryCategory } from '../../constants/listing-detail/galleryCategory'
 import { ModalToastHost } from '../ui/ModalToastHost'
 
 export const TOP_BAR_SAFE_MARGIN = Spacing.space3

@@ -5,7 +5,7 @@ import { FEATURED_CARD_RADIUS, FEATURED_CARD_WIDTH, FEATURED_PHOTO_HEIGHT } from
 import { Colors } from '../../../../constants/colors'
 import { HOME } from '../../homeTokens'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
-import { Shine } from './Shine'
+import { Shine } from '../../../../components/states/Shine'
 
 const RINGS = [1, 2, 3, 4, 5, 6]
 const TILES = [1, 2, 3, 4]

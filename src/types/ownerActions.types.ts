@@ -1,3 +1,5 @@
+import type { Ionicons } from '@expo/vector-icons'
+
 // Canonical owner action IDs across Cars, Buses, Equipment, and Operators
 export type OwnerActionId =
   | 'edit'
@@ -16,7 +18,7 @@ export interface OwnerAction {
   id: OwnerActionId
   label: string
   tone: 'primary' | 'danger' | 'neutral'
-  icon: string
+  icon: keyof typeof Ionicons.glyphMap
   requiresConfirm: boolean
   confirmTitle?: string
   confirmMessage?: string

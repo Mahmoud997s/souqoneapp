@@ -1,7 +1,7 @@
 import React from 'react'
 import { render } from '@testing-library/react-native'
 import { ListingBanner, listingBannerFallbackIcon } from '../../components/chat/ListingBanner'
-import { GALLERY_CATEGORY_ICONS } from '../../components/listing-detail/ImageGallery'
+import { GALLERY_CATEGORY_ICONS } from '../../constants/listing-detail/galleryCategory'
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),

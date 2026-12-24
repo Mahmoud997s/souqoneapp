@@ -116,12 +116,7 @@ export const HOME = {
 
   /** Loading, an error, nothing to show and the end of the feed. */
   state: {
-    width: 288,
-    art: 208,
     smallArt: 88,
-    title: Typography.heading.heavy,
-    text: Typography.label.regular,
-    button: 48,
     panelRadius: 20,
     panelPadding: 32,
     /** Tall enough to stand in the middle of the screen under the filters. */

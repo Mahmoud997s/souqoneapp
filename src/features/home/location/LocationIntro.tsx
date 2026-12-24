@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
 import { Typography } from '../../../constants/typography'
-import { StateButton } from '../components/states/StateButton'
+import { StateButton } from '../../../components/states/StateButton'
+import { STATE } from '../../../components/states/stateTokens'
 import { HOME } from '../homeTokens'
 import { HOME_LOCATION_TEXTS as T } from './homeLocationTexts'
 
@@ -35,7 +36,7 @@ export function LocationIntro({ onLocate, onPick, onLater }: LocationIntroProps)
 
 const s = StyleSheet.create({
   why: {
-    ...HOME.state.text,
+    ...STATE.text,
     color: Colors.cardSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',

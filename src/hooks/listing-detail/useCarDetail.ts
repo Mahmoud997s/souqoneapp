@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { listingsApi } from '../../api/listings'
 import { CarDetailApi } from '../../types/carDetailApi.types'
@@ -47,6 +48,8 @@ export function useCarDetail(id: string | undefined | null): UseCarDetailResult 
     retry: disableRetry ? false : 1,
   })
 
+  // Mapped once per answer: the page's cards are drawn again only when the ad changes.
+  const mapped = useMemo(() => (query.data ? mapCarDetail(query.data) : undefined), [query.data])
   const errorKind = getDetailErrorKind(query.error)
   const isRefetchError = Boolean(query.data) && Boolean(query.isRefetchError)
 
@@ -61,7 +64,7 @@ export function useCarDetail(id: string | undefined | null): UseCarDetailResult 
   } else if (query.data) {
     state = 'ready'
     raw = query.data
-    vm = mapCarDetail(query.data)
+    vm = mapped
   } else if (query.isLoading) {
     state = 'loading'
   } else if (query.isError) {
