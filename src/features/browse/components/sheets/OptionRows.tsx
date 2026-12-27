@@ -48,7 +48,7 @@ export function OptionRows({ name, rows, all, isLoading = false, retry }: Option
     <>
       {isLong && (
         <View style={s.search}>
-          <SearchField testID="browse-option-search" look="pill" text={typed} placeholder={T.findIn(name)} onChange={setTyped} />
+          <SearchField testID="browse-option-search" look="list" text={typed} placeholder={T.findIn(name)} onChange={setTyped} />
         </View>
       )}
       <FlatList

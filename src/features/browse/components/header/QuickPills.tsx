@@ -10,7 +10,7 @@ import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
 import type { Pill } from '../../model/pills'
 
-const { quick: QUICK, pinned: PINNED } = BROWSE
+const { quick: QUICK, pinned: PINNED, touch: TOUCH } = BROWSE
 
 interface QuickPillsProps {
   pills: readonly Pill[]
@@ -47,7 +47,7 @@ function QuickPill({ pill, onOpen, onClear }: { pill: Pill } & Pick<QuickPillsPr
         testID={`browse-pill-${key}`}
         style={[s.open, isOn && s.openOn]}
         onPress={() => onOpen(key)}
-        hitSlop={HIT}
+        hitSlop={TOUCH.quick}
         accessibilityRole="button"
         accessibilityLabel={isOn ? `${name}، ${value}` : name}
         accessibilityState={{ selected: isOn }}
@@ -62,7 +62,7 @@ function QuickPill({ pill, onOpen, onClear }: { pill: Pill } & Pick<QuickPillsPr
           testID={`browse-pill-${key}-clear`}
           style={s.clear}
           onPress={() => onClear(key)}
-          hitSlop={HIT}
+          hitSlop={TOUCH.quick}
           accessibilityRole="button"
           accessibilityLabel={T.takeOff(name)}
         >
@@ -72,8 +72,6 @@ function QuickPill({ pill, onOpen, onClear }: { pill: Pill } & Pick<QuickPillsPr
     </View>
   )
 }
-
-const HIT = { top: 4, bottom: 4 }
 
 const s = StyleSheet.create({
   bar: {
@@ -96,7 +94,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   pillOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong },
-  open: { height: '100%', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16 },
+  open: { height: '100%', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: QUICK.side },
   openOn: { paddingEnd: 4 },
   clear: { height: '100%', justifyContent: 'center', paddingStart: 6, paddingEnd: 12 },
   text: { ...QUICK.text, color: Colors.cardBody, writingDirection: 'rtl' },

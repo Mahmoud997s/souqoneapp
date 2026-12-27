@@ -6,7 +6,8 @@ import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
 import { FilterIcon } from './FilterIcon'
 
-const { button: SIZE, badge: BADGE, badgeText } = BROWSE.search
+const { search: SEARCH, pinned: PINNED, touch: TOUCH } = BROWSE
+const { badge: BADGE, badgeText } = SEARCH
 
 interface FilterButtonProps {
   testID: string
@@ -19,16 +20,17 @@ interface FilterButtonProps {
 
 /** Opens the filters' sheet, and says how many are on. */
 export function FilterButton({ testID, count, look, onPress }: FilterButtonProps) {
-  const { color, button, badge } = LOOKS[look]
+  const { color, icon, button, badge } = LOOKS[look]
   return (
     <Pressable
       testID={testID}
       style={({ pressed }) => [s.button, button, pressed && s.pressed]}
       onPress={onPress}
+      hitSlop={TOUCH.pinned}
       accessibilityRole="button"
       accessibilityLabel={count > 0 ? T.filtersOn(count) : T.filters}
     >
-      <FilterIcon color={color} />
+      <FilterIcon color={color} size={icon} />
       {count > 0 && (
         <View style={[s.badge, badge]}>
           <Text style={s.count} maxFontSizeMultiplier={CardSystem.maxFontScale}>
@@ -41,7 +43,7 @@ export function FilterButton({ testID, count, look, onPress }: FilterButtonProps
 }
 
 const s = StyleSheet.create({
-  button: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
+  button: { alignItems: 'center', justifyContent: 'center' },
   pressed: { transform: [{ scale: 0.95 }] },
   badge: {
     position: 'absolute',
@@ -54,13 +56,14 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.primaryStrong,
   },
-  inBox: { top: 4, start: 4, borderColor: Colors.browseField },
-  round: { borderRadius: SIZE / 2, backgroundColor: Colors.browseField },
-  onRound: { top: -2, start: -2, borderColor: Colors.white },
+  inBox: { width: SEARCH.button, height: SEARCH.button },
+  onBox: { top: 4, start: 4, borderColor: Colors.white },
+  round: { width: PINNED.button, height: PINNED.button, borderRadius: PINNED.button / 2, backgroundColor: Colors.cardMintSurface },
+  onRound: { top: -5, start: -5, borderColor: Colors.white },
   count: { ...badgeText, color: Colors.white },
 })
 
 const LOOKS = {
-  inBox: { color: Colors.primaryStrong, button: null, badge: s.inBox },
-  round: { color: Colors.cardTitle, button: s.round, badge: s.onRound },
+  inBox: { color: Colors.primaryStrong, icon: SEARCH.buttonIcon, button: s.inBox, badge: s.onBox },
+  round: { color: Colors.cardTitle, icon: PINNED.icon, button: s.round, badge: s.onRound },
 } as const

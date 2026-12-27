@@ -1,4 +1,4 @@
-import { Typography } from '../../constants/typography'
+import { InputTypography, Typography } from '../../constants/typography'
 
 /**
  * The browse pages' sizes, in points, drawn on a screen 430 wide. The app's lines are taller than the drawing's, so
@@ -18,17 +18,25 @@ export const BROWSE = {
     searchAfter: 10,
   },
   search: {
-    box: { height: 52, radius: 16, icon: 22 },
-    pill: { height: 48, radius: 24, icon: 20 },
+    box: { height: 52, radius: 16, icon: 22, text: InputTypography.lead.regular },
+    /** Over a list in a sheet. */
+    list: { height: 48, radius: 24, icon: 20, text: InputTypography.lead.regular },
+    /** In the pinned header. */
+    pill: { height: 40, radius: 20, icon: 18, text: InputTypography.body.regular },
     clear: 44,
     button: 48,
     buttonIcon: 22,
     badge: 20,
     badgeText: Typography.micro.heavy,
   },
-  /** The header that stands over the page once the search has scrolled away, and the filters under it. */
-  pinned: { height: 64, top: 4, gap: 8, rise: 10 },
-  quick: { height: 54, pill: 36, gap: 8, text: Typography.label.bold, slideMs: 320, fadeMs: 250 },
+  /**
+   * The header that stands over the page once the search has scrolled away, and the filters under it. Both are smaller
+   * than they were drawn: on a phone the drawn ones took too much of the page.
+   */
+  pinned: { height: 56, top: 4, gap: 8, rise: 10, button: 40, icon: 20 },
+  quick: { height: 46, pill: 32, side: 14, gap: 8, text: Typography.small.bold, slideMs: 320, fadeMs: 250 },
+  /** What is smaller than a finger answers this far round itself. */
+  touch: { quick: { top: 7, bottom: 7 }, pinned: 4 },
   circles: {
     top: 6,
     after: 15,

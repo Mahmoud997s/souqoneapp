@@ -1,4 +1,4 @@
-import { AppState } from 'react-native'
+import { AppState, StyleSheet } from 'react-native'
 import { router } from 'expo-router'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 import { onlineManager } from '@tanstack/react-query'
@@ -40,6 +40,14 @@ const pass = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms))
 const A_MOMENT = 200
 /** Long enough for the typing, the count and a stopped scroll to settle. */
 const rest = () => pass(1000)
+/** What Apple and Google ask of anything that is tapped, in points; Apple's is the smaller. */
+const LEAST_TOUCH = 44
+/** Its own height, or that of the box it fills. */
+const heightOf = (part: ReturnType<typeof screen.getByTestId> | null): number => {
+  if (!part) return 0
+  const { height } = StyleSheet.flatten(part.props.style) ?? {}
+  return typeof height === 'number' ? height : heightOf(part.parent)
+}
 const toasts = jest.spyOn(toastService, 'show')
 
 beforeEach(() => {
@@ -162,6 +170,16 @@ describe('the quick bar', () => {
     await tap('browse-pill-year')
     expect(screen.queryByTestId('browse-picker-sheet')).toBeNull()
   })
+
+  it.each(['browse-pinned-back', 'browse-pinned-filters', 'browse-pinned-search', 'browse-pill-brand'])(
+    '«%s» is small to the eye, and as large as a finger to the touch',
+    (testID) => {
+      const touched = screen.getByTestId(testID, { includeHiddenElements: true })
+      const { hitSlop } = touched.props
+      const { top, bottom } = typeof hitSlop === 'number' ? { top: hitSlop, bottom: hitSlop } : hitSlop
+      expect(top + heightOf(touched) + bottom).toBeGreaterThanOrEqual(LEAST_TOUCH)
+    },
+  )
 
   it('a price range, said on its pill, and taken off by the pill’s own cross', async () => {
     await tap('browse-pill-price')

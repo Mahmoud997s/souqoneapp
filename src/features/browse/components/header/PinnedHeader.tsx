@@ -6,7 +6,7 @@ import { Colors } from '../../../../constants/colors'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
 
-const { pinned: PINNED, search: SEARCH } = BROWSE
+const { pinned: PINNED, touch: TOUCH } = BROWSE
 /** Enough of it shows to be touched. */
 const IN_REACH = 0.5
 
@@ -46,10 +46,11 @@ export function PinnedHeader({ share, onBack, children }: PinnedHeaderProps) {
         testID="browse-pinned-back"
         style={({ pressed }) => [s.back, pressed && s.pressed]}
         onPress={onBack}
+        hitSlop={TOUCH.pinned}
         accessibilityRole="button"
         accessibilityLabel={T.back}
       >
-        <Ionicons name="chevron-forward" size={SEARCH.buttonIcon} color={Colors.cardTitle} />
+        <Ionicons name="chevron-forward" size={PINNED.icon} color={Colors.cardTitle} />
       </Pressable>
       {children}
     </Animated.View>
@@ -78,12 +79,12 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   back: {
-    width: SEARCH.button,
-    height: SEARCH.button,
-    borderRadius: SEARCH.button / 2,
+    width: PINNED.button,
+    height: PINNED.button,
+    borderRadius: PINNED.button / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.browseField,
+    backgroundColor: Colors.cardMintSurface,
   },
   pressed: { transform: [{ scale: 0.95 }] },
 })

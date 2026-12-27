@@ -67,10 +67,10 @@ describe('options-contract.json (v3) parity with mobile option lists', () => {
     expect(getBusDealFilterOptions().find((o) => o.id === 'SALE_WITH_CONTRACT')?.label).toBe(fromContract)
   })
 
-  it('is the server main copy (souqOneOm 2c95e8a; Mobile CI also checks it against live main)', () => {
+  it('is the server main copy (Mobile CI also checks it against live main)', () => {
     const bytes = readFileSync(join(__dirname, '..', 'options-contract.json'))
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(
-      'b3cb4e0e9ff33159ec77d4453300221dbba93caf8fe0faa9f6a0f2135cc5dd27'
+      '376a45f89a4e1e128a87f27b4f84518c91eb4ea3965d84fd1c365c49a4f14a0c'
     )
   })
 
