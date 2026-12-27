@@ -20,6 +20,8 @@ const sampleOperatorVm: OperatorDetailViewModel = {
   title: 'مشغل رافعة محترف',
   description: 'وصف المشغل',
   operatorTypeLabel: 'مشغل معدات',
+  equipment: [],
+  specializations: [],
   certifications: [],
   rates: {
     currency: 'ر.ع',

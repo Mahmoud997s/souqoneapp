@@ -42,6 +42,13 @@ function ratesOf({ rates }: OperatorDetailViewModel): LabelValue[] {
   ])
 }
 
+function skillsOf({ equipment, specializations }: OperatorDetailViewModel): LabelValue[] {
+  return presentRows([
+    ['أنواع المعدات', equipment.join('، ')],
+    ['التخصصات', specializations.join('، ')],
+  ])
+}
+
 function operatorOf(vm: OperatorDetailViewModel): OperatorDetails {
   const rating = ratingOf(vm)
   return {
@@ -56,6 +63,7 @@ function operatorOf(vm: OperatorDetailViewModel): OperatorDetails {
       place: normalizeArabicIndicDigits(vm.location.fullLocationText),
     },
     isAvailable: vm.isAvailableForWork,
+    skills: skillsOf(vm),
     certificates: vm.certifications.map(({ key, label, imageUrl }) => ({ key, label, imageUrl: imageUrl ?? null })),
     rates: { rates: ratesOf(vm), isNegotiable: vm.rates.isNegotiable },
     deletionRequestedLabel: vm.pendingDeletion?.requestedAtLabel ?? null,

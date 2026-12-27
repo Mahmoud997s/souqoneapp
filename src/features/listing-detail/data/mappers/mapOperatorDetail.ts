@@ -8,7 +8,7 @@ import type {
   OperatorPendingDeletionView,
   OperatorRatesView,
 } from '../../../../types/operatorDetailViewModel.types'
-import { getOperatorTypeLabel } from '../../../../utils/equipment-mappers'
+import { equipmentTypeLabels, getOperatorTypeLabel } from '../../../../utils/equipment-mappers'
 import { PRICE_ON_REQUEST, currencySymbol } from '../../../../utils/numberFormat'
 import { formatNumberWestern, parseDecimal } from '../../../../utils/listing-detail/formatters'
 import { formatRelativeTimeAr } from '../../../../utils/timeAgo'
@@ -94,6 +94,8 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
     title: cleanTitle,
     description: cleanDescription,
     operatorTypeLabel,
+    equipment: equipmentTypeLabels(stringsOf(raw.equipmentTypes)),
+    specializations: stringsOf(raw.specializations),
     experienceYears,
     certifications,
     rates,

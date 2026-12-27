@@ -158,7 +158,7 @@ export type DetailBlock =
   | { kind: 'certificates'; certificates: readonly Certificate[] }
   | { kind: 'rates'; rates: Rates }
   | { kind: 'reviews'; operatorId: string; rating: Rating | null }
-  | { kind: 'description'; title: string; text: string }
+  | { kind: 'description'; title: string; text: string; rows?: readonly LabelValue[] }
   | { kind: 'specs'; title: string; items: readonly LabelValue[] }
   | { kind: 'rental'; rental: Rental }
   | { kind: 'wanted'; rows: readonly LabelValue[] }

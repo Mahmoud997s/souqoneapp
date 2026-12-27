@@ -35,6 +35,9 @@ export const getEquipmentTypeLabel = (type?: string | null): string => {
   return EQUIPMENT_TYPES[type as EquipmentType]?.label || type
 }
 
+/** The names of the machines a profile lists, each once. */
+export const equipmentTypeLabels = (types: readonly string[]): string[] => [...new Set(types.map(getEquipmentTypeLabel))]
+
 export const getOperatorTypeLabel = (type?: string | null): string => {
   if (!type) return 'غير محدد'
   return OPERATOR_TYPES[type as OperatorType]?.label || type

@@ -58,8 +58,15 @@ const s = StyleSheet.create({
   },
   inBox: { width: SEARCH.button, height: SEARCH.button },
   onBox: { top: 4, start: 4, borderColor: Colors.white },
-  round: { width: PINNED.button, height: PINNED.button, borderRadius: PINNED.button / 2, backgroundColor: Colors.cardMintSurface },
-  onRound: { top: -5, start: -5, borderColor: Colors.white },
+  round: {
+    width: PINNED.button,
+    height: PINNED.button,
+    borderRadius: PINNED.button / 2,
+    borderWidth: 1,
+    borderColor: Colors.homeEdge,
+    backgroundColor: Colors.white,
+  },
+  onRound: { top: -6, start: -6, borderColor: Colors.cardMintSurface },
   count: { ...badgeText, color: Colors.white },
 })
 

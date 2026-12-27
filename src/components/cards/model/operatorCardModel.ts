@@ -1,7 +1,7 @@
 import { CARD_OPERATOR_TYPE_SHORT } from '../../../constants/cardShortLabels'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { countAr, type CountWords } from '../../../utils/countAr'
-import { getEquipmentTypeLabel } from '../../../utils/equipment-mappers'
+import { equipmentTypeLabels } from '../../../utils/equipment-mappers'
 import { labelOrValue } from '../../../utils/labelOrValue'
 import { formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { CardSpec, SpecCandidate } from './cardModel'
@@ -48,8 +48,7 @@ function factsOf({ operatorType, experienceYears, certificationCount, equipmentT
     { icon: 'construct-outline', label: operatorType && labelOrValue(CARD_OPERATOR_TYPE_SHORT, operatorType) },
     { icon: 'time-outline', label: experienceYears ? countAr(experienceYears, EXPERIENCE_WORDS) : null },
     { icon: 'ribbon-outline', label: certificationCount ? 'معتمد' : null },
-    // A profile can hold one machine twice, by its code and by its old Arabic name.
-    ...[...new Set(equipmentTypes.map(getEquipmentTypeLabel))].map((label) => ({ icon: 'pricetag-outline', label }) as const),
+    ...equipmentTypeLabels(equipmentTypes).map((label) => ({ icon: 'pricetag-outline', label }) as const),
   ]
   return candidates.flatMap(({ icon, label }) => (label ? [{ icon, label }] : [])).slice(0, FACT_LIMIT)
 }

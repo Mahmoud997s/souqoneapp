@@ -2,6 +2,7 @@ import { AppState, StyleSheet } from 'react-native'
 import { router } from 'expo-router'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 import { onlineManager } from '@tanstack/react-query'
+import { Colors } from '../../../constants/colors'
 import { toastService } from '../../../store/toastStore'
 import { listSpy, measureTop, pullToRefresh, reachEnd, scrollTo } from './browseList'
 import { browseServer, countQuestions, failures, listQuestions, resetServer, type ListQuery } from './browseServer'
@@ -47,6 +48,12 @@ const heightOf = (part: ReturnType<typeof screen.getByTestId> | null): number =>
   if (!part) return 0
   const { height } = StyleSheet.flatten(part.props.style) ?? {}
   return typeof height === 'number' ? height : heightOf(part.parent)
+}
+/** The colour behind it: its own, or that of the box it stands in. */
+const groundOf = (testID: string): unknown => {
+  let part: ReturnType<typeof screen.getByTestId> | null = screen.getByTestId(testID, { includeHiddenElements: true })
+  while (part && !StyleSheet.flatten(part.props.style)?.backgroundColor) part = part.parent
+  return StyleSheet.flatten(part?.props.style)?.backgroundColor
 }
 const toasts = jest.spyOn(toastService, 'show')
 
@@ -180,6 +187,18 @@ describe('the quick bar', () => {
       expect(top + heightOf(touched) + bottom).toBeGreaterThanOrEqual(LEAST_TOUCH)
     },
   )
+
+  it('scrolls in a strip that lets a finger’s whole height through', () => {
+    expect(heightOf(screen.getByTestId('browse-quick-strip'))).toBeGreaterThanOrEqual(LEAST_TOUCH)
+  })
+
+  it.each(['browse-pinned-header', 'browse-quick-filters'])('stands on the light turquoise with the pinned header (%s)', (testID) => {
+    expect(groundOf(testID)).toBe(Colors.cardMintSurface)
+  })
+
+  it.each(['browse-pinned-back', 'browse-pinned-filters', 'browse-pinned-search'])('«%s» is white on it', (testID) => {
+    expect(groundOf(testID)).toBe(Colors.white)
+  })
 
   it('a price range, said on its pill, and taken off by the pill’s own cross', async () => {
     await tap('browse-pill-price')

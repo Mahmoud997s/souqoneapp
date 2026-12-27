@@ -109,6 +109,20 @@ describe('the page of an operator', () => {
     expect(mockPush).toHaveBeenCalledWith('/reviews/op-1?type=OPERATOR_LISTING')
   })
 
+  it('says under their words which machines they work on, each once, and what else they do', async () => {
+    await open({ equipmentTypes: ['EXCAVATOR', 'CRANE', 'EXCAVATOR'], specializations: ['حفر أساسات', 'تسوية أراضي'] })
+    const about = within(screen.getByTestId('detail-description'))
+    expect(about.getByLabelText('أنواع المعدات: حفار، رافعة')).toBeTruthy()
+    expect(about.getByLabelText('التخصصات: حفر أساسات، تسوية أراضي')).toBeTruthy()
+  })
+
+  it('says them under «نبذة» when they wrote nothing about themselves', async () => {
+    await open({ description: '' })
+    const about = within(screen.getByTestId('detail-description'))
+    expect(about.getByText('نبذة')).toBeTruthy()
+    expect(about.getByLabelText('أنواع المعدات: حفار')).toBeTruthy()
+  })
+
   it('takes a rating of the operator, on the operator’s own reviews', async () => {
     await open()
     const rating = within(await screen.findByTestId('detail-rating'))
@@ -126,7 +140,7 @@ describe('the page of an operator', () => {
 
   it('builds no card for what the operator did not give', async () => {
     jest.mocked(reviewsApi.getByEntity).mockImplementation(() => answer([]))
-    await open({ certifications: [], dailyRate: null, hourlyRate: null, description: '' })
+    await open({ equipmentTypes: [], specializations: [], certifications: [], dailyRate: null, hourlyRate: null, description: '' })
     for (const card of ['detail-certificates', 'detail-rates', 'detail-description', 'detail-reviews']) {
       expect(screen.queryByTestId(card)).toBeNull()
     }

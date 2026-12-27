@@ -28,6 +28,10 @@ export interface OperatorDetailViewModel {
 
   operatorTypeLabel: string
 
+  /** The machines they work on, by name, and what they add to them in their own words. */
+  equipment: string[]
+  specializations: string[]
+
   experienceYears?: number
 
   certifications: OperatorCertificationItem[]

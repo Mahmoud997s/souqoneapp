@@ -48,7 +48,7 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
     case 'facts':
       return <FactsBlock facts={block.facts} />
     case 'description':
-      return <DescriptionBlock title={block.title} text={block.text} />
+      return <DescriptionBlock title={block.title} text={block.text} rows={block.rows} />
     case 'profile':
       return <ProfileBlock profile={block.profile} />
     case 'pendingDeletion':
