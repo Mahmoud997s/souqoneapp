@@ -68,7 +68,7 @@ describe('BusStep1TypeCategory', () => {
 
   it('renders intro banner and section titles correctly', async () => {
     await render(<BusStep1TypeCategory {...defaultProps} />);
-    expect(screen.getByText('سوق الحافلات')).toBeTruthy();
+    expect(screen.getByText('سوق الباصات')).toBeTruthy();
     expect(screen.getByText('نوع الإعلان *')).toBeTruthy();
     expect(screen.getByText('فئة الحافلة *')).toBeTruthy();
   });

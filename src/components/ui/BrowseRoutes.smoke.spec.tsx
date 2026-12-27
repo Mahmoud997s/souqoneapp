@@ -17,8 +17,6 @@ jest.mock('./AppHeader', () => ({
 jest.mock('./TopBarGlassSurface', () => ({ TopBarGlassSurface: 'TopBarGlassSurface' }))
 
 const routes = [
-  '../../../app/buses/browse.tsx',
-  '../../../app/equipment/browse.tsx',
   '../../../app/equipment/operators/browse.tsx',
   '../../../app/parts/browse.tsx',
   '../../../app/services/browse.tsx',

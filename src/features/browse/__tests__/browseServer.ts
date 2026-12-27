@@ -1,7 +1,9 @@
 import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 import { axiosOk } from '../../../__tests__/helpers/typedFixtures'
 import type { CarBrand, CarModelItem, CarTrimItem } from '../../../api/cars'
-import type { CarsQuery } from '../../../types/contracts/carsQuery'
+import type { BusManufacturer } from '../../../types/bus.types'
+/** A question to the list of any section. */
+export type ListQuery = { [name: string]: unknown; page?: number; limit?: number }
 
 const brand = (slug: string, name: string, nameAr: string): CarBrand => ({
   id: `brand-${slug}`,
@@ -42,51 +44,70 @@ const MODELS: Record<string, CarModelItem[]> = {
 }
 const TRIMS: Record<string, CarTrimItem[]> = { camry: [trim('glx', 'GLX', 'جي إل إكس')] }
 
-/** One row of GET /listings: Prisma's decimals come as strings. */
-const carRow = (number: number) => ({
-  id: `car-${number}`,
-  title: `سيارة ${number}`,
+/** The makers people look for most, and one they do not. */
+const BUS_MAKERS: BusManufacturer[] = [
+  ['Ankai', 'أنكاي'],
+  ['Ashok Leyland', 'أشوك ليلاند'],
+  ['Higer', 'هايجر'],
+  ['Hyundai', 'هيونداي'],
+  ['King Long', 'كينج لونج'],
+  ['Mercedes-Benz', 'مرسيدس'],
+  ['Nissan', 'نيسان'],
+  ['Tata', 'تاتا'],
+  ['Toyota', 'تويوتا'],
+  ['Volvo', 'فولفو'],
+  ['Yutong', 'يوتونج'],
+].map(([name, nameAr]) => ({ id: `maker-${name}`, name, nameAr }))
+
+/** What every row holds, whatever the section. Prisma's decimals come as strings. */
+const row = (id: string, title: string) => ({
+  id,
+  title,
   price: '4500',
   currency: 'OMR',
   dealType: 'SALE',
   status: 'ACTIVE',
-  make: 'Toyota',
-  model: 'Camry',
   year: 2022,
   images: [],
-  sellerId: 'seller-1',
   governorateRef: { id: 1, nameAr: 'مسقط' },
 })
+/** One row of each section's list. */
+const ROWS: Record<string, (number: number) => object> = {
+  '/listings': (number) => ({ ...row(`car-${number}`, `سيارة ${number}`), make: 'Toyota', model: 'Camry', sellerId: 'seller-1' }),
+  '/buses': (number) => ({ ...row(`bus-${number}`, `باص ${number}`), make: 'يوتونج', busType: 'LARGE_BUS', capacity: 45 }),
+  '/equipment': (number) => ({ ...row(`machine-${number}`, `معدة ${number}`), equipmentType: 'EXCAVATOR', hoursUsed: 900 }),
+}
 
-/** How a request to the list goes: how many cars it finds, or why it fails. */
+/** How a request to the list goes: how many ads it finds, or why it fails. */
 type ListAnswer = number | Error
 
 /** Stands in for the server at `apiClient.get`. */
-export const carsServer = {
+export const browseServer = {
   /** What a question to the list finds. */
-  answerTo: (_query: CarsQuery): ListAnswer | Promise<ListAnswer> => 3,
+  answerTo: (_query: ListQuery): ListAnswer | Promise<ListAnswer> => 3,
   brandsFail: false,
   /** Every question asked, in order. */
-  asked: [] as { path: string; params: CarsQuery }[],
+  asked: [] as { path: string; params: ListQuery }[],
 }
-const FACTORY = { ...carsServer }
+const FACTORY = { ...browseServer }
 
-export function resetCarsServer(changes: Partial<typeof carsServer> = {}) {
-  Object.assign(carsServer, FACTORY, { asked: [] }, changes)
+export function resetServer(changes: Partial<typeof browseServer> = {}) {
+  Object.assign(browseServer, FACTORY, { asked: [] }, changes)
 }
 
 /** The questions to the list, without the counts that the filters' button asks for. */
 export const listQuestions = () => questions(({ limit }) => limit !== 1)
 export const countQuestions = () => questions(({ limit }) => limit === 1)
-const questions = (isWanted: (query: CarsQuery) => boolean) =>
-  carsServer.asked.filter(({ path, params }) => path === '/listings' && isWanted(params)).map(({ params }) => params)
+const questions = (isWanted: (query: ListQuery) => boolean) =>
+  browseServer.asked.filter(({ path, params }) => path in ROWS && isWanted(params)).map(({ params }) => params)
 
 export async function answerGet(path: string, config?: AxiosRequestConfig): Promise<AxiosResponse> {
   const params = { ...config?.params }
-  carsServer.asked.push({ path, params })
-  if (path === '/listings') return axiosOk(await listPage(params))
+  browseServer.asked.push({ path, params })
+  if (ROWS[path]) return axiosOk(await listPage(ROWS[path], params))
+  if (path === '/buses/manufacturers') return axiosOk(BUS_MAKERS)
   if (path === '/cars/brands') {
-    if (carsServer.brandsFail) throw new Error('no brands')
+    if (browseServer.brandsFail) throw new Error('no brands')
     return axiosOk(BRANDS)
   }
   const [, brandId] = path.match(/^\/cars\/brands\/(.+)\/models$/) ?? []
@@ -105,14 +126,14 @@ export async function answerGet(path: string, config?: AxiosRequestConfig): Prom
   return axiosOk([])
 }
 
-async function listPage(query: CarsQuery) {
-  const total = await carsServer.answerTo(query)
+async function listPage(rowOf: (number: number) => object, query: ListQuery) {
+  const total = await browseServer.answerTo(query)
   if (total instanceof Error) throw total
   const { page = 1, limit = 20 } = query
   const before = (page - 1) * limit
   const count = Math.max(0, Math.min(limit, total - before))
   return {
-    items: Array.from({ length: count }, (_, index) => carRow(before + index + 1)),
+    items: Array.from({ length: count }, (_, index) => rowOf(before + index + 1)),
     meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
   }
 }

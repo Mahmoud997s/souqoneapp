@@ -1,5 +1,6 @@
 import React, { memo } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import Animated, { useAnimatedStyle, withTiming, type SharedValue } from 'react-native-reanimated'
 import { PhotoGlow } from '../../../../components/ui/motion/PhotoGlow'
@@ -26,9 +27,22 @@ export interface PictureTileProps {
   onPress: (value: string) => void
 }
 
-/** A brand's logo in a white box. A brand with no logo shows its first letters. */
+/** The brand's logo, or its first letters when the app has none. */
+function LogoMark({ option: { label, picture, icon } }: Pick<PictureTileProps, 'option'>) {
+  if (picture) {
+    return <Image source={picture.image} style={{ width: picture.width, height: picture.height }} contentFit="contain" accessible={false} />
+  }
+  if (icon) return <MaterialCommunityIcons name={icon} size={LOGO.icon} color={Colors.primaryStrong} />
+  return (
+    <Text style={s.letters} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+      {label.slice(0, 2)}
+    </Text>
+  )
+}
+
+/** A brand in a white box. */
 export const LogoTile = memo(function LogoTile({ option, isOn, glow, onPress }: PictureTileProps) {
-  const { value, label, picture } = option
+  const { value, label } = option
   return (
     <Pressable
       testID={`browse-tile-${value}`}
@@ -39,13 +53,7 @@ export const LogoTile = memo(function LogoTile({ option, isOn, glow, onPress }: 
       accessibilityState={{ selected: isOn }}
     >
       <View style={[s.box, isOn && s.boxOn]}>
-        {picture ? (
-          <Image source={picture.image} style={{ width: picture.width, height: picture.height }} contentFit="contain" accessible={false} />
-        ) : (
-          <Text style={s.letters} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-            {label.slice(0, 2)}
-          </Text>
-        )}
+        <LogoMark option={option} />
         <PhotoGlow testID="browse-tile-glow" progress={glow} width={LOGO.box} height={LOGO.box} />
       </View>
       <Text style={[s.label, isOn && s.labelOn]} numberOfLines={2} maxFontSizeMultiplier={CardSystem.maxFontScale}>

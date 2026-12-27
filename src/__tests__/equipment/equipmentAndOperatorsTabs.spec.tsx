@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react-nativ
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { apiClient } from '../../api/client'
-import EquipmentBrowseScreen from '../../../app/equipment/browse'
 import OperatorsBrowseScreen from '../../../app/equipment/operators/browse'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
@@ -29,7 +28,7 @@ const selected = { color: FilterGlassTokens.tab.activeTextColor }
 /** The bar under the page has the same words, so the tab is the first of the two. */
 const tab = (label: string) => screen.getAllByText(label)[0]
 
-describe('the equipment page and the operators page lead to each other', () => {
+describe('the tabs of the operators page', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.mocked(apiClient.get).mockResolvedValue({ data: { items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } } })
@@ -39,20 +38,6 @@ describe('the equipment page and the operators page lead to each other', () => {
   afterEach(async () => {
     await cleanup()
     queryClient.clear()
-  })
-
-  it('«المشغلين» opens the operators over the equipment and filters nothing', async () => {
-    await open(<EquipmentBrowseScreen />)
-    await fireEvent.press(tab('المشغلين'))
-    expect(router.push).toHaveBeenCalledWith('/equipment/operators/browse')
-    expect(tab('المشغلين')).not.toHaveStyle(selected)
-  })
-
-  it('a deal tab still filters the equipment', async () => {
-    await open(<EquipmentBrowseScreen />)
-    await fireEvent.press(tab('للإيجار'))
-    expect(tab('للإيجار')).toHaveStyle(selected)
-    expect(router.push).not.toHaveBeenCalled()
   })
 
   it('«معدات» goes back to the equipment and leaves the operators as they were', async () => {

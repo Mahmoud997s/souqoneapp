@@ -41,7 +41,7 @@ describe('the filters of the feed', () => {
       'خدمات',
       'قطع غيار',
       'معدات',
-      'حافلات',
+      'باصات',
       'المشغلين',
     ])
     expect(filters.filter((filter) => filter.props.accessibilityState.selected)).toEqual([ui.getByTestId('home-filter-parts')])
@@ -50,7 +50,7 @@ describe('the filters of the feed', () => {
   it('tells which one was pressed', async () => {
     const onSelect = jest.fn()
     const ui = await render(<FeedFilters selected="all" onSelect={onSelect} />)
-    await fireEvent.press(ui.getByText('حافلات'))
+    await fireEvent.press(ui.getByText('باصات'))
     expect(onSelect).toHaveBeenCalledWith('buses')
   })
 

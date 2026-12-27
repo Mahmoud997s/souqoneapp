@@ -18,7 +18,7 @@ describe('PublicProfileTabs', () => {
     await render(<PublicProfileTabs counts={counts} selected="car" onSelect={jest.fn()} />)
     expect(screen.getAllByRole('tab')).toHaveLength(5)
     expect(screen.getByRole('tab', { name: 'سيارات، 0' })).toBeTruthy()
-    expect(screen.getByRole('tab', { name: 'حافلات، 2' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'باصات، 2' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'معدات، 0' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'قطع غيار، 0' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'خدمات، 3' })).toBeTruthy()
@@ -27,7 +27,7 @@ describe('PublicProfileTabs', () => {
   it('lets every tab be selected and exposes selected state', async () => {
     const onSelect = jest.fn()
     await render(<PublicProfileTabs counts={counts} selected="car" onSelect={onSelect} />)
-    fireEvent.press(screen.getByRole('tab', { name: 'حافلات، 2' }))
+    fireEvent.press(screen.getByRole('tab', { name: 'باصات، 2' }))
     expect(onSelect).toHaveBeenCalledWith('bus')
     expect(screen.getByRole('tab', { name: 'سيارات، 0' }).props.accessibilityState.selected).toBe(true)
   })

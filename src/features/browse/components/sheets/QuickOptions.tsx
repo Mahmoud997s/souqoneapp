@@ -67,7 +67,7 @@ export function ChoiceOptions({ section, lists, of: key, filters, hasAll = false
   const rows = options.map(({ value, label, picture }): OptionRow => ({
     id: value,
     label,
-    picture: key === 'brand' ? picture : undefined,
+    picture: key === 'brand' ? (picture ?? null) : undefined,
     isOn: isSameValue(chosen, value),
     onPress: () => onPick(value),
   }))

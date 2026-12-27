@@ -6,9 +6,9 @@ import { Colors } from '../../../../constants/colors'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
 import { isLeftOut, isSameValue, withFilter, withToggled } from '../../model/filterRules'
-import type { ChoiceKey, Filters, PlaceKey, RangeKey } from '../../model/filters'
+import type { ChoiceKey, Filters, PlaceKey } from '../../model/filters'
 import { filterName, listOf, valueLabel, waitsFor } from '../../model/filterWords'
-import type { BrowseSection, OptionLists, SheetRow, SliderScale } from '../../model/section'
+import type { BrowseSection, OptionLists, SheetRow } from '../../model/section'
 import { ChipsRow } from './ChipsRow'
 import { PickRow } from './PickRow'
 import { SliderRow } from './SliderRow'
@@ -59,10 +59,6 @@ export function FiltersForm(props: FiltersFormProps) {
 
 const rowKey = (row: SheetRow) => (row.kind === 'sort' ? row.kind : row.key)
 
-function scaleOf(section: BrowseSection, key: RangeKey, filters: Filters): SliderScale {
-  return key === 'price' ? { min: 0, ...section.priceScale(filters) } : section.sliders[key]
-}
-
 function FormRow({ row, section, lists, draft, onChange, onPick }: FiltersFormProps & { row: SheetRow }) {
   const { filters, sort } = draft
   const change = (next: Filters) => onChange({ ...draft, filters: next })
@@ -107,7 +103,7 @@ function FormRow({ row, section, lists, draft, onChange, onPick }: FiltersFormPr
         <SliderRow
           name={name}
           measure={row.key}
-          scale={scaleOf(section, row.key, filters)}
+          scale={row.key === 'price' ? { min: 0, ...section.priceScale(filters) } : row.scale}
           value={filters[row.key]}
           onChange={(value) => change(withFilter(filters, row.key, value))}
         />

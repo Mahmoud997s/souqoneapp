@@ -17,8 +17,8 @@ export type BusUpdatePayload = Partial<BusListing> & {
 }
 
 export const busesApi = {
-  getAll: (params?: BusesQueryContract) =>
-    apiClient.get<PaginatedResponse<BusListing>>('/buses', { params }),
+  getAll: (params?: BusesQueryContract, config?: AxiosRequestConfig) =>
+    apiClient.get<PaginatedResponse<BusListing>>('/buses', { ...config, params }),
   /** A detail page reads the same answer with its fuller shape. */
   getById: <T = BusListing>(id: string, config?: AxiosRequestConfig) =>
     apiClient.get<T>(`/buses/${id}`, config),

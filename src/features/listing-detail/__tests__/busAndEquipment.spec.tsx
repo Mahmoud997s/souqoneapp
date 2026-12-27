@@ -147,7 +147,7 @@ describe('the page of a bus', () => {
     jest.mocked(busesApi.getAll).mockImplementation(() => answer({ items: [{ id: 'bus-9', title: 'حافلة أخرى' }] }))
     await open(<BusDetailPage id="bus-1" />)
     expect(await screen.findByTestId('detail-suggestions')).toBeTruthy()
-    expect(screen.getByText('تصفح الحافلات')).toBeTruthy()
+    expect(screen.getByText('تصفح الباصات')).toBeTruthy()
     await fireEvent.press(screen.getByTestId('detail-browse'))
     expect(mockPush).toHaveBeenCalledWith('/buses/browse')
   })

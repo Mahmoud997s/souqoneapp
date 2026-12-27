@@ -1,33 +1,11 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { equipmentApi } from '../api/equipment'
-import { mapEquipmentToCard, mapOperatorToCard } from '../utils/mappers'
+import { mapOperatorToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
-import { EquipmentListing, OperatorListing } from '../types/equipment.types'
+import { OperatorListing } from '../types/equipment.types'
 import { EquipmentCreatePayload, EquipmentUpdatePayload, EquipmentStatusUpdatePayload } from '../api/equipment'
-import type { EquipmentQueryContract } from '../types/contracts/equipmentQuery'
 import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
 import { invalidateOperatorListingQueries } from '../utils/query-keys/operatorQueryKeys'
-
-// Equipment Queries
-export function useEquipmentInfinite(params?: EquipmentQueryContract) {
-  const limit = params?.limit ?? 30
-
-  return useInfiniteQuery({
-    queryKey: ['equipment-infinite', params],
-    queryFn: async ({ pageParam = 1 }) => {
-      const pageNum = pageParam as number
-      const res = await equipmentApi.getAll({ ...params, page: pageNum, limit })
-      const { items, meta, hasNextPage } = parseListEnvelope<EquipmentListing>(res.data)
-      return {
-        items: items.map(mapEquipmentToCard),
-        meta,
-        nextPage: hasNextPage ? pageNum + 1 : undefined,
-      }
-    },
-    getNextPageParam: (lastPage) => lastPage.nextPage,
-    initialPageParam: 1,
-  })
-}
 
 // Operators Queries
 export function useOperatorsInfinite(params?: OperatorsQueryContract) {

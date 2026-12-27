@@ -7,17 +7,25 @@ export interface PlaceRef {
   name: string
 }
 
-/** Everything a section can be filtered by. What a choice holds is the server's own word for it. */
+/** Everything a section can be filtered by. What a choice holds is the server's own word or number for it. */
 export interface Filters {
   deal?: string
   brand?: string
   model?: string
   trim?: string
   bodyType?: string
+  busType?: string
+  equipmentType?: string
   condition?: string
   transmission?: string
   fuel?: string
   drive?: string
+  /** At least this many seats. */
+  capacity?: string
+  /** Worked fewer hours than this. */
+  hours?: string
+  /** Only a link asks for it. */
+  premium?: true
   governorate?: PlaceRef
   wilaya?: PlaceRef
   price?: Range
@@ -29,13 +37,17 @@ export type FilterKey = keyof Filters
 
 const RANGE_KEYS = ['price', 'year', 'mileage'] as const satisfies readonly FilterKey[]
 const PLACE_KEYS = ['governorate', 'wilaya'] as const satisfies readonly FilterKey[]
+const SWITCH_KEYS = ['premium'] as const satisfies readonly FilterKey[]
 export type RangeKey = (typeof RANGE_KEYS)[number]
 export type PlaceKey = (typeof PLACE_KEYS)[number]
+/** The filters that are only on or off. */
+export type SwitchKey = (typeof SWITCH_KEYS)[number]
 /** The filters set to one of the section's own words. */
-export type ChoiceKey = Exclude<FilterKey, RangeKey | PlaceKey>
+export type ChoiceKey = Exclude<FilterKey, RangeKey | PlaceKey | SwitchKey>
 
 export const isRangeKey = (key: FilterKey): key is RangeKey => RANGE_KEYS.some((range) => range === key)
 export const isPlaceKey = (key: FilterKey): key is PlaceKey => PLACE_KEYS.some((place) => place === key)
+export const isSwitchKey = (key: FilterKey): key is SwitchKey => SWITCH_KEYS.some((one) => one === key)
 
 /** What the reader asked the page for. */
 export interface BrowseState {

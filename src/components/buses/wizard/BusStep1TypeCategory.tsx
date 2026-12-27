@@ -86,7 +86,7 @@ export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Pr
           <Ionicons name="bus" size={16} color={Colors.infoPrimary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={s.introTitle}>سوق الحافلات</Text>
+          <Text style={s.introTitle}>سوق الباصات</Text>
           <Text style={s.introSub}>حدد نوع الإعلان وفئة الحافلة لتخصيص الخيارات اللاحقة</Text>
         </View>
       </View>

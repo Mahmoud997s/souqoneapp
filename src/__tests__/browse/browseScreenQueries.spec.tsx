@@ -3,8 +3,6 @@ import { AxiosHeaders, type AxiosResponse } from 'axios'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { apiClient } from '../../api/client'
-import BusesBrowseScreen from '../../../app/buses/browse'
-import EquipmentBrowseScreen from '../../../app/equipment/browse'
 import OperatorsBrowseScreen from '../../../app/equipment/operators/browse'
 import PartsBrowseScreen from '../../../app/parts/browse'
 import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
@@ -29,7 +27,7 @@ jest.mock('../../api/client', () => ({ apiClient: { get: jest.fn() } }))
 
 const mockedGet = jest.mocked(apiClient.get)
 
-const LIST_PATHS = ['/buses', '/equipment', '/operators', '/parts']
+const LIST_PATHS = ['/operators', '/parts']
 
 function emptyResponseFor(path: string): AxiosResponse {
   const emptyPage = { items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } }
@@ -67,22 +65,6 @@ describe('Browse screens: what each one asks the server for', () => {
   afterEach(async () => {
     await cleanup()
     queryClient.clear()
-  })
-
-  it('buses: never sends a deal type the section does not have', async () => {
-    await openScreen(<BusesBrowseScreen />, { dealType: 'WANTED', condition: 'USED' })
-
-    await waitFor(() => expect(listRequests('/buses')).toEqual([{ condition: 'USED', page: 1, limit: 10 }]))
-  })
-
-  it.each([
-    ['buses', <BusesBrowseScreen key="buses" />, '/buses', { page: 1, limit: 10 }],
-    ['equipment', <EquipmentBrowseScreen key="equipment" />, '/equipment', { page: 1, limit: 30 }],
-  ])('%s: searches for the text sent by the detail screen header', async (_section, browseScreen, path, paging) => {
-    await openScreen(browseScreen, { search: 'كوماتسو' })
-
-    await waitFor(() => expect(listRequests(path)).toEqual([{ search: 'كوماتسو', ...paging }]))
-    expect(screen.getByDisplayValue('كوماتسو')).toBeTruthy()
   })
 
   it('operators: sends one request for the whole word, not one per letter', async () => {

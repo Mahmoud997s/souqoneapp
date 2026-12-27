@@ -1,6 +1,6 @@
 import { BROWSE_TEXTS } from '../browseTexts'
 import { isRental, isSameValue, isWanted, OWNER_OF } from './filterRules'
-import { isPlaceKey, isRangeKey, type ChoiceKey, type FilterKey, type Filters } from './filters'
+import { isPlaceKey, isRangeKey, isSwitchKey, type ChoiceKey, type FilterKey, type Filters } from './filters'
 import { rangeLabel } from './ranges'
 import type { BrowseSection, OptionList, OptionLists } from './section'
 
@@ -10,6 +10,8 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   model: 'الموديل',
   trim: 'الفئة',
   bodyType: 'الهيكل',
+  busType: 'الفئة',
+  equipmentType: 'نوع المعدة',
   condition: 'الحالة',
   transmission: 'ناقل الحركة',
   fuel: 'الوقود',
@@ -18,6 +20,9 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   wilaya: 'الولاية',
   year: 'سنة الصنع',
   mileage: 'الممشى (كم)',
+  hours: 'ساعات العمل',
+  capacity: 'السعة',
+  premium: 'مميز',
 }
 
 /** What a filter is called. The price of a rental, and of what someone looks for, have names of their own. */
@@ -44,6 +49,7 @@ export function listOf(section: BrowseSection, lists: OptionLists, key: ChoiceKe
 export function valueLabel(section: BrowseSection, lists: OptionLists, filters: Filters, key: FilterKey): string {
   if (isRangeKey(key)) return rangeLabel(filters[key] ?? [null, null], key)
   if (isPlaceKey(key)) return filters[key]?.name ?? ''
+  if (isSwitchKey(key)) return NAMES[key]
   const value = filters[key] ?? ''
   return listOf(section, lists, key).options.find((option) => isSameValue(option.value, value))?.label ?? value
 }

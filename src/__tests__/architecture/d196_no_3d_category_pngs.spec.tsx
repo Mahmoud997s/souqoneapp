@@ -39,8 +39,6 @@ describe('D-196: Architectural Gate — 3D Category PNG Removal (Except Bottom B
     expect(fs.existsSync(categoriesDir)).toBe(true)
     const existing = fs.readdirSync(categoriesDir).sort()
     expect(existing).toEqual([
-      'cat-buses.png',
-      'cat-equipment.png',
       'cat-operators.png',
       'cat-parts.png',
       'cat-services.png',
@@ -73,8 +71,6 @@ describe('D-196: Architectural Gate — 3D Category PNG Removal (Except Bottom B
       'src/constants/categoryIcons.ts',
       'src/components/ui/ActionBanner.tsx',
       'src/components/ui/SectionFooterAction.tsx',
-      'app/buses/browse.tsx',
-      'app/equipment/browse.tsx',
       'app/equipment/operators/browse.tsx',
       'app/parts/browse.tsx',
       'app/services/browse.tsx',

@@ -35,7 +35,7 @@ jest.mock('../components/ui/DraftResumePrompt', () => ({
 
 const categoryHandlers = [
   ['سيارات', navigateToCarForm],
-  ['حافلات', navigateToBusForm],
+  ['باصات', navigateToBusForm],
   ['معدات', navigateToEquipmentForm],
   ['قطع غيار', navigateToPartForm],
   ['خدمات', navigateToServiceForm],

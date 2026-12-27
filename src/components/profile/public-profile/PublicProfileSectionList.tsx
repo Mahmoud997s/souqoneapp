@@ -13,7 +13,7 @@ import { PublicProfileListingVertical } from '../../../hooks/public-profile/publ
 
 const EMPTY_LABELS: Record<PublicProfileListingVertical, string> = {
   car: 'لا توجد سيارات حالياً',
-  bus: 'لا توجد حافلات حالياً',
+  bus: 'لا توجد باصات حالياً',
   equipment: 'لا توجد معدات حالياً',
   part: 'لا توجد قطع غيار حالياً',
   service: 'لا توجد خدمات حالياً',

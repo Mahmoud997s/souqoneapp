@@ -85,7 +85,7 @@ export const MAIN_CATEGORY_TABS: CategoryTabItem[] = [
     label: SECTION_NAMES.buses,
     icon: 'bus-outline',
     items: [
-      { id: 'all_buses', label: 'كل الحافلات', icon: 'bus-outline' },
+      { id: 'all_buses', label: 'كل الباصات', icon: 'bus-outline' },
       ...MY_LISTINGS_STATUS_FILTERS,
       ...getBusDealFilterOptions().map((opt) => ({
         id: opt.id,

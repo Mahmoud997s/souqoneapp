@@ -10,13 +10,16 @@ import { Fonts } from '../../../../constants/typography'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
 import { circleFit } from '../../model/circleFit'
-import type { Circle } from '../../model/section'
+import type { Circle, CircleLink } from '../../model/section'
+import { LinkBadge } from './LinkBadge'
 
 const { circles: CIRCLES } = BROWSE
 const ALL_ICON = 'view-grid'
 
 interface TypeCirclesProps {
   options: readonly Circle[]
+  /** Stands last, and leads to another section. */
+  link?: CircleLink
   /** The chosen one, or none for all of them. */
   chosen: string | undefined
   /** How far the light over the circles has gone. */
@@ -25,9 +28,9 @@ interface TypeCirclesProps {
 }
 
 /** The section's main choice, as circles. The chosen one, tapped again, gives them all back. */
-export const TypeCircles = memo(function TypeCircles({ options, chosen, glow, onChoose }: TypeCirclesProps) {
-  const { size, gap } = circleFit(options.length + 1, useWindowDimensions().width)
-  const shape = { size, glow }
+export const TypeCircles = memo(function TypeCircles({ options, link, chosen, glow, onChoose }: TypeCirclesProps) {
+  const { gap, size, icon: iconSize } = circleFit(options.length + (link ? 2 : 1), useWindowDimensions().width)
+  const shape = { size, iconSize, glow }
   return (
     <View style={[s.row, { gap }]} testID="browse-circles">
       <RoundChoice {...shape} id="all" label={T.all} icon={ALL_ICON} isOn={chosen === undefined} onPress={() => onChoose(undefined)} />
@@ -42,6 +45,7 @@ export const TypeCircles = memo(function TypeCircles({ options, chosen, glow, on
           onPress={() => onChoose(chosen === value ? undefined : value)}
         />
       ))}
+      {link && <RoundChoice {...shape} id={link.value} label={link.label} icon={link.icon} isLink onPress={link.open} />}
     </View>
   )
 })
@@ -49,27 +53,30 @@ export const TypeCircles = memo(function TypeCircles({ options, chosen, glow, on
 interface RoundChoiceProps extends Pick<Circle, 'label' | 'icon'> {
   id: string
   size: number
+  iconSize: number
   glow: SharedValue<number>
-  isOn: boolean
+  isOn?: boolean
+  isLink?: boolean
   onPress: () => void
 }
 
-function RoundChoice({ id, label, icon, size, glow, isOn, onPress }: RoundChoiceProps) {
+function RoundChoice({ id, label, icon, size, iconSize, glow, isOn = false, isLink = false, onPress }: RoundChoiceProps) {
   const round = { width: size, height: size, borderRadius: size / 2 }
   return (
     <Pressable
       testID={`browse-circle-${id}`}
       style={({ pressed }) => [s.choice, { width: size }, pressed && s.pressed]}
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={isLink ? 'link' : 'button'}
       accessibilityLabel={label}
-      accessibilityState={{ selected: isOn }}
+      accessibilityState={isLink ? undefined : { selected: isOn }}
     >
       <View style={[round, isOn && s.raised]}>
         <View style={[round, s.clip]}>
-          <IconRing icon={icon} size={size} iconSize={CIRCLES.icon} edge={CIRCLES.edge} isSelected={isOn} />
+          <IconRing icon={icon} size={size} iconSize={iconSize} edge={CIRCLES.edge} isSelected={isOn} />
           <PhotoGlow testID="browse-circle-glow" progress={glow} width={size} height={size} />
         </View>
+        {isLink && <LinkBadge />}
       </View>
       <Text style={[s.label, isOn && s.labelOn]} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
         {label}

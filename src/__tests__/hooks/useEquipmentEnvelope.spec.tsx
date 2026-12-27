@@ -1,9 +1,8 @@
 import React from 'react'
-import { act, renderHook, waitFor } from '@testing-library/react-native'
+import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import {
-  useEquipmentInfinite,
   useOperatorsInfinite,
   useMyOperators,
 } from '../../hooks/useEquipment'
@@ -11,20 +10,12 @@ import { ListContractError } from '../../utils/parseListEnvelope'
 
 jest.mock('../../api/equipment', () => ({
   equipmentApi: {
-    getAll: jest.fn(),
-    getById: jest.fn(),
     getOperators: jest.fn(),
     getMyOperators: jest.fn(),
   },
 }))
 
 jest.mock('../../utils/mappers', () => ({
-  mapEquipmentToCard: (item: any) => ({
-    id: item.id,
-    title: item.title || item.id,
-    category: 'equipment',
-    raw: item,
-  }),
   mapOperatorToCard: (item: any) => ({
     id: item.id,
     title: item.title || item.id,
@@ -33,7 +24,6 @@ jest.mock('../../utils/mappers', () => ({
   }),
 }))
 
-const mockedGetAll = jest.mocked(equipmentApi.getAll)
 const mockedGetOperators = jest.mocked(equipmentApi.getOperators)
 const mockedGetMyOperators = jest.mocked(equipmentApi.getMyOperators)
 
@@ -60,93 +50,6 @@ describe('Equipment Hooks with S1 parseListEnvelope Contract (D-264)', () => {
 
   afterEach(() => {
     queryClient?.clear()
-  })
-
-  describe('useEquipmentInfinite (infinite query hook)', () => {
-    it('extracts items, meta, and computes nextPage when page < totalPages', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [{ id: 'eq-p1', title: 'شيول كوماتسو' }],
-          meta: { total: 25, page: 1, limit: 10, totalPages: 3 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useEquipmentInfinite(), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      const firstPage = result.current.data?.pages[0]
-      expect(firstPage?.items).toHaveLength(1)
-      expect(firstPage?.meta).toEqual({ total: 25, page: 1, limit: 10, totalPages: 3 })
-      expect(firstPage?.nextPage).toBe(2)
-      expect(result.current.hasNextPage).toBe(true)
-    })
-
-    it('computes nextPage undefined and hasNextPage false on final page', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: {
-          items: [{ id: 'eq-p3', title: 'مولد كهرباء' }],
-          meta: { total: 25, page: 3, limit: 10, totalPages: 3 },
-        },
-      } as never)
-
-      const { result } = await renderHook(() => useEquipmentInfinite(), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      const lastPage = result.current.data?.pages[0]
-      expect(lastPage?.meta).toEqual({ total: 25, page: 3, limit: 10, totalPages: 3 })
-      expect(lastPage?.nextPage).toBeUndefined()
-      expect(result.current.hasNextPage).toBe(false)
-    })
-
-    it('asks for each page with the page size of the screen', async () => {
-      const page = (id: string, number: number) =>
-        ({ data: { items: [{ id }], meta: { total: 31, page: number, limit: 30, totalPages: 2 } } }) as never
-      mockedGetAll.mockResolvedValueOnce(page('eq-1', 1)).mockResolvedValueOnce(page('eq-31', 2))
-      const { result } = await renderHook(() => useEquipmentInfinite({ limit: 30, make: 'Komatsu' }), {
-        wrapper: createWrapper(),
-      })
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-
-      const loaded = await act(() => result.current.fetchNextPage())
-
-      expect(mockedGetAll.mock.calls.map(([params]) => params)).toEqual([
-        { limit: 30, make: 'Komatsu', page: 1 },
-        { limit: 30, make: 'Komatsu', page: 2 },
-      ])
-      expect(loaded.data?.pages.flatMap(({ items }) => items.map(({ id }) => id))).toEqual(['eq-1', 'eq-31'])
-    })
-
-    it('supports direct array response without meta (hasNextPage: false)', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: [{ id: 'eq-direct', title: 'كمبريسر هواء' }],
-      } as never)
-
-      const { result } = await renderHook(() => useEquipmentInfinite(), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true))
-      expect(result.current.data?.pages[0].items).toHaveLength(1)
-      expect(result.current.data?.pages[0].nextPage).toBeUndefined()
-      expect(result.current.hasNextPage).toBe(false)
-    })
-
-    it('enters isError with ListContractError on malformed infinite response', async () => {
-      mockedGetAll.mockResolvedValueOnce({
-        data: { ok: false },
-      } as never)
-
-      const { result } = await renderHook(() => useEquipmentInfinite(), {
-        wrapper: createWrapper(),
-      })
-
-      await waitFor(() => expect(result.current.isError).toBe(true))
-      expect(result.current.error).toBeInstanceOf(ListContractError)
-    })
   })
 
   describe('useOperatorsInfinite & useMyOperators contract', () => {

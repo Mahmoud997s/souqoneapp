@@ -20,15 +20,20 @@ const ORDER = [
   'model',
   'trim',
   'bodyType',
+  'busType',
+  'equipmentType',
   'condition',
   'price',
   'year',
   'mileage',
+  'hours',
+  'capacity',
   'governorate',
   'wilaya',
   'transmission',
   'fuel',
   'drive',
+  'premium',
 ] as const satisfies readonly FilterKey[]
 
 export const isRental = ({ deal }: Filters) => deal === RENTAL
@@ -68,7 +73,7 @@ export function isSameValue(a: Filters[FilterKey], b: Filters[FilterKey]): boole
 }
 
 function valueKey(value: NonNullable<Filters[FilterKey]>): string {
-  if (typeof value === 'string') return value.toLowerCase()
+  if (typeof value !== 'object') return String(value).toLowerCase()
   return 'id' in value ? String(value.id) : value.join('-')
 }
 

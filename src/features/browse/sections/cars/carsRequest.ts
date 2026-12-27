@@ -7,8 +7,9 @@ import { mapListingToCard } from '../../../../utils/mappers'
 import { listingKeys } from '../../../../utils/query-keys/carQueryKeys'
 import { readListPage, type ListRequest } from '../../api/listRequest'
 import { OFFERED_CONDITIONS } from './carsOptions'
-import type { BrowseState, Filters, Range } from '../../model/filters'
+import type { BrowseState, Filters } from '../../model/filters'
 import type { RouteParams } from '../../model/section'
+import { limitsOf } from '../shared/queryParts'
 
 interface CarSort {
   sortBy: CarSortField
@@ -25,8 +26,6 @@ export const CAR_SORTS = {
 } as const satisfies Record<string, CarSort>
 
 const isCarSort = (sort: string | null): sort is keyof typeof CAR_SORTS => sort !== null && sort in CAR_SORTS
-
-const limitsOf = (range: Range | undefined) => ({ min: range?.[0] ?? undefined, max: range?.[1] ?? undefined })
 
 /** What the server is asked for. A filter that is off is left out of the question. */
 export function toCarsQuery({ text, filters, sort }: BrowseState): CarsQuery {

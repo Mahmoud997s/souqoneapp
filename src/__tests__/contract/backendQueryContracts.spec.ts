@@ -14,21 +14,11 @@ import { OPERATORS_QUERY_ALLOW_LIST } from '../../types/contracts/operatorsQuery
 import { PARTS_QUERY_ALLOW_LIST } from '../../types/contracts/partsQuery'
 import { SERVICES_QUERY_ALLOWED_KEYS } from '../../types/contracts/servicesQuery'
 import { AVAILABLE_EQUIPMENT, OPERATOR_ROLE_TABS } from '../../constants/operators'
-import { EQUIPMENT_CATEGORIES } from '../../constants/equipment'
 import * as partOptions from '../../constants/parts'
 import { COMMON_SPECIALIZATIONS, PROVIDER_TYPES, SERVICE_TYPES } from '../../constants/services'
 import { getDealTypeOptions } from '../../constants/options/dealType'
-import * as busOptions from '../../components/filters/BusFilterBottomSheet'
-import * as equipmentOptions from '../../components/filters/EquipmentFilterBottomSheet'
 import { OPERATOR_SORT_OPTIONS } from '../../components/filters/OperatorsFilterBottomSheet'
 import { FEATURED_SPECIALIZATIONS } from '../../components/services/ServicesVisualFilters'
-import { buildBusesQueryParams } from '../../utils/browse-filters/busesBrowseFilters'
-import {
-  buildEquipmentQueryParams,
-  EQUIPMENT_HOURS_RANGES,
-  EQUIPMENT_PRICE_RANGES,
-  EQUIPMENT_YEAR_RANGES,
-} from '../../utils/browse-filters/equipmentBrowseFilters'
 import { buildOperatorQueryParams } from '../../utils/browse-filters/operatorsBrowseFilters'
 import { buildPartsQueryParams } from '../../utils/browse-filters/partsBrowseFilters'
 import { buildServicesQueryParams } from '../../utils/browse-filters/servicesBrowseFilters'
@@ -41,28 +31,8 @@ const LOCATION = { governorateId: 1, wilayaId: 10 }
 const values = <Value,>(options: ReadonlyArray<{ value: Value }>) => options.map(({ value }) => value)
 const ids = <Id,>(options: ReadonlyArray<{ id: Id }>) => options.map(({ id }) => id)
 
-/** One query per option of every filter the section's screen offers. The cars' own is in the browse page's tests. */
+/** One query per option of every filter the section's screen offers. Those of the new browse page are in its own tests. */
 const QUERIES: [ContractSection, object[]][] = [
-  ['buses', [
-    ...busOptions.BUS_DEAL_FILTER_OPTIONS.map(({ dealType, hasContract }) => buildBusesQueryParams({ dealType, hasContract })),
-    ...values(busOptions.BUS_TYPE_OPTIONS).map((busType) => buildBusesQueryParams({ busType })),
-    ...values(busOptions.BUS_CONDITION_OPTIONS).map((condition) => buildBusesQueryParams({ condition })),
-    ...values(busOptions.BUS_TRANSMISSION_OPTIONS).map((transmission) => buildBusesQueryParams({ transmission })),
-    ...values(busOptions.BUS_FUEL_OPTIONS).map((fuelType) => buildBusesQueryParams({ fuelType })),
-    ...values(busOptions.BUS_SORT_OPTIONS).map((sort) => buildBusesQueryParams({ sort })),
-    ...busOptions.BUS_CAPACITY_OPTIONS.map(({ min }) => buildBusesQueryParams({ minCapacity: min })),
-    buildBusesQueryParams({ ...LOCATION, make: 'Toyota', isPremium: true, minPrice: '0', maxPrice: '100000', yearMin: '1990', yearMax: '2027', maxCapacity: 100 }, 'كوستر'),
-  ]],
-  ['equipment', [
-    ...values(equipmentOptions.EQUIPMENT_DEAL_FILTER_OPTIONS).map((dealType) => buildEquipmentQueryParams({ dealType })),
-    ...values(equipmentOptions.CONDITION_OPTIONS).map((condition) => buildEquipmentQueryParams({ condition })),
-    ...values(equipmentOptions.EQUIPMENT_SORT_OPTIONS).map((sortBy) => buildEquipmentQueryParams({ sortBy })),
-    ...EQUIPMENT_CATEGORIES.map(({ key }) => buildEquipmentQueryParams({ equipmentType: key })),
-    ...EQUIPMENT_PRICE_RANGES.map(({ min, max }) => buildEquipmentQueryParams({ priceMin: min, priceMax: max })),
-    ...EQUIPMENT_YEAR_RANGES.map(({ min, max }) => buildEquipmentQueryParams({ yearMin: min, yearMax: max })),
-    ...EQUIPMENT_HOURS_RANGES.map(({ min, max }) => buildEquipmentQueryParams({ hoursMin: min, hoursMax: max })),
-    buildEquipmentQueryParams({ ...LOCATION, make: 'Komatsu', model: 'PC200' }, 'حفار'),
-  ]],
   ['operators', [
     ...ids(OPERATOR_ROLE_TABS).map((operatorType) => buildOperatorQueryParams('', { operatorType })),
     ...ids(AVAILABLE_EQUIPMENT).map((equipmentType) => buildOperatorQueryParams('', { equipmentType })),
