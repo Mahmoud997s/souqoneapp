@@ -31,12 +31,13 @@ export const BROWSE = {
   },
   /**
    * The header that stands over the page once the search has scrolled away, and the filters under it. Both are smaller
-   * than they were drawn: on a phone the drawn ones took too much of the page.
+   * than they were drawn: on a phone the drawn ones took too much of the page. The `strip` the filters scroll in is as
+   * tall as a finger, a point more than the bar it stands on.
    */
   pinned: { height: 56, top: 4, gap: 8, rise: 10, button: 40, icon: 20 },
-  quick: { height: 46, pill: 32, side: 14, gap: 8, text: Typography.small.bold, slideMs: 320, fadeMs: 250 },
+  quick: { height: 43, strip: 44, pill: 29, side: 14, gap: 8, text: Typography.small.bold, slideMs: 320, fadeMs: 250 },
   /** What is smaller than a finger answers this far round itself. */
-  touch: { quick: { top: 7, bottom: 7 }, pinned: 4 },
+  touch: { quick: { top: 8, bottom: 9 }, pinned: 4 },
   circles: {
     top: 6,
     after: 15,

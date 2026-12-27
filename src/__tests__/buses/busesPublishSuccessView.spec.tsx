@@ -313,7 +313,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     const expectedTime = formatCairoResetsTime(resetsAt)
     expect(alertSpy).toHaveBeenCalledWith(expect.objectContaining({
       kind: 'error',
-      title: `وصلت للحد اليومي لنشر الإعلانات (2 إعلانات في اليوم). يُعاد تعيين الحد في ${expectedTime}.`,
+      title: `وصلت للحد اليومي لنشر الإعلانات (إعلانين في اليوم). يُعاد تعيين الحد في ${expectedTime}.`,
     }))
     expect(screen.queryByTestId('publish-success-view')).toBeNull()
   })

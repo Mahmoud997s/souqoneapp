@@ -1,6 +1,8 @@
 import { ServiceFormData } from '../store/serviceWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors';
+import { countAr } from '../utils/countAr';
+import { COUNT_WORDS } from '../utils/countWords';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -30,7 +32,7 @@ export function validateStep2(data: ServiceFormData): ValidationResult {
   if (totalImages < 1) {
     errors.images = 'أضف صورة واحدة على الأقل';
   } else if (totalImages > MAX_IMAGES_BY_SECTION.services) {
-    errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.services} صور`;
+    errors.images = `لا يمكن تجاوز ${countAr(MAX_IMAGES_BY_SECTION.services, COUNT_WORDS.photo)}`;
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };

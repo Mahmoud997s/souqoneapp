@@ -31,6 +31,8 @@ const LOOKS = {
 export interface BarButtonProps {
   testID: string
   label: string
+  /** What a screen reader says, where the button has no room for all of it. */
+  spoken?: string
   icon: React.ComponentProps<typeof Ionicons>['name']
   onPress: () => void
   look?: keyof typeof LOOKS
@@ -41,7 +43,7 @@ export interface BarButtonProps {
 }
 
 export function BarButton(props: BarButtonProps) {
-  const { testID, label, icon, onPress, look = 'main', isBusy = false, isDisabled = false, isIconOnly = false } = props
+  const { testID, label, spoken = label, icon, onPress, look = 'main', isBusy = false, isDisabled = false, isIconOnly = false } = props
   const { ground, edge, ink } = LOOKS[look]
   return (
     <Pressable
@@ -55,7 +57,7 @@ export function BarButton(props: BarButtonProps) {
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={spoken}
       accessibilityState={{ disabled: isDisabled, busy: isBusy }}
     >
       {isBusy ? (

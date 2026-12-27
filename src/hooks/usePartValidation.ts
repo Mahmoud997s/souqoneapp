@@ -1,6 +1,8 @@
 import { PartFormData } from '../store/partWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
 import { getMaxListingYear, isListingYearInRange, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
+import { countAr } from '../utils/countAr';
+import { COUNT_WORDS } from '../utils/countWords';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -25,7 +27,7 @@ function validateStep2(data: PartFormData): ValidationResult {
   if (data.dealType !== 'WANTED' && totalImages < 1) {
     errors.images = 'يجب إضافة صورة واحدة على الأقل';
   } else if (totalImages > MAX_IMAGES_BY_SECTION.parts) {
-    errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.parts} صور`;
+    errors.images = `لا يمكن تجاوز ${countAr(MAX_IMAGES_BY_SECTION.parts, COUNT_WORDS.photo)}`;
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };

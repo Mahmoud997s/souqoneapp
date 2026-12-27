@@ -45,8 +45,8 @@ export function ContractTimeline({ monthsLeft, durationMonths, endsOn }: Terms) 
         <Text style={detailText.strong}>{monthsLeft > 0 ? `باقٍ ${monthsText(monthsLeft)}` : 'انتهت المدة'}</Text>
         {endsOn ? <Text style={detailText.muted}>{`ينتهي في ${endsOn}`}</Text> : null}
       </View>
-      {segments > 0 ? (
-        <View style={s.segments} accessible accessibilityLabel={`مضى ${passed} من ${durationMonths} شهراً`}>
+      {durationMonths ? (
+        <View style={s.segments} accessible accessibilityLabel={`مضى ${passed} من ${monthsText(durationMonths)}`}>
           {Array.from({ length: segments }, (_, i) => (
             <View key={i} style={[s.segment, i < passedSegments && s.passed]} />
           ))}

@@ -15,6 +15,8 @@ import { TopBarTokens } from '../../constants/topBarTokens'
 import { Typography } from '../../constants/typography'
 import { GlassSurface } from '../navigation/glassSupport'
 import { WizardCard } from '../ui/WizardCard'
+import { countAr } from '../../utils/countAr'
+import { COUNT_WORDS } from '../../utils/countWords'
 
 export interface WizardImagesStepProps {
   images: any[]
@@ -100,8 +102,8 @@ export function WizardImagesStep({
               </View>
               <Text style={s.uploadBoxSub}>
                 {totalCount > 0
-                  ? `تم اختيار ${totalCount} من ${maxImages} صور مسموحة`
-                  : `يمكنك اختيار حتى ${maxImages} صورة (الصورة الأولى ستكون الرئيسية)`}
+                  ? `تم اختيار ${totalCount} من ${countAr(maxImages, COUNT_WORDS.photo)} مسموحة`
+                  : `يمكنك اختيار حتى ${countAr(maxImages, COUNT_WORDS.photo)} (الصورة الأولى ستكون الرئيسية)`}
               </Text>
             </View>
             <View style={s.uploadAddPill}>

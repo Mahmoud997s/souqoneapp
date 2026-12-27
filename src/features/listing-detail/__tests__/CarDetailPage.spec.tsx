@@ -198,7 +198,7 @@ describe('the page of a car: a visitor', () => {
     signIn(null)
     await open()
     expect(await screen.findByText('سجّل الدخول لعرض الرقم')).toBeTruthy()
-    expect(screen.getByText('سجّل الدخول للاتصال')).toBeTruthy()
+    expect(within(screen.getByLabelText('سجّل الدخول للاتصال')).getByText('اتصال')).toBeTruthy()
     for (const button of ['btn-reveal-phone', 'btn-contact-whatsapp', 'btn-contact-call']) {
       mockPush.mockClear()
       await fireEvent.press(screen.getByTestId(button))

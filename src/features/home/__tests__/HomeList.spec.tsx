@@ -563,5 +563,5 @@ describe('the bottom bar, hidden by a scroll', () => {
 
 it('says how many new ads there are, in words that fit the number', () => {
   expect([1, 4].map((count) => HOME_FEED_TEXTS.newAds(count, false))).toEqual(['إعلان جديد', '4 إعلانات جديدة'])
-  expect(HOME_FEED_TEXTS.newAds(99, true)).toBe('+99 إعلانات جديدة')
+  expect(HOME_FEED_TEXTS.newAds(99, true)).toBe('+99 إعلان جديد')
 })

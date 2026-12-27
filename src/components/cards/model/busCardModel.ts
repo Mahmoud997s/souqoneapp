@@ -4,6 +4,8 @@ import { labelOrValue } from '../../../utils/labelOrValue'
 import { conditionMarks, dealMarks } from './cardMark'
 import type { CardContent } from './cardModel'
 import { mileageSpec, rentalDriverSpec, vehicleBasics, WITH_DRIVER, yearSpec } from './vehicleCardContent'
+import { countAr } from '../../../utils/countAr'
+import { COUNT_WORDS } from '../../../utils/countWords'
 
 export function busCardContent(item: UnifiedCardItem): CardContent {
   return {
@@ -15,7 +17,7 @@ export function busCardContent(item: UnifiedCardItem): CardContent {
       DRIVER: item.withDriver ? WITH_DRIVER : undefined,
     },
     specs: [
-      { icon: 'people-outline', label: item.capacity ? `${item.capacity} مقعد` : null },
+      { icon: 'people-outline', label: item.capacity ? countAr(item.capacity, COUNT_WORDS.seat) : null },
       yearSpec(item),
       rentalDriverSpec(item, WITH_DRIVER),
       mileageSpec(item),

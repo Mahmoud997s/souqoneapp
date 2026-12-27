@@ -29,7 +29,7 @@ describe('the new ads pill', () => {
   it.each([
     [1, false, 'إعلان جديد'],
     [5, false, '5 إعلانات جديدة'],
-    [99, true, '+99 إعلانات جديدة'],
+    [99, true, '+99 إعلان جديد'],
   ])('%s new ads, capped %s: %s', async (count, capped, text) => {
     const onPress = jest.fn()
     const ui = await render(<NewAdsPill count={count} capped={capped} onPress={onPress} />)

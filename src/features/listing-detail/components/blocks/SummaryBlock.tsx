@@ -4,11 +4,13 @@ import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { Typography } from '../../../../constants/typography'
-import { formatNumberWestern, PRICE_ON_REQUEST } from '../../../../utils/numberFormat'
+import { PRICE_ON_REQUEST } from '../../../../utils/numberFormat'
 import type { IconName, Summary, SummaryPrice } from '../../model/detailPage.types'
 import { BlockCard } from '../parts/BlockCard'
 import { Chip } from '../parts/Chip'
 import { detailText } from '../parts/detailTokens'
+import { countAr } from '../../../../utils/countAr'
+import { COUNT_WORDS } from '../../../../utils/countWords'
 
 function Meta({ icon, text, isPlace = false }: { icon: IconName; text: string; isPlace?: boolean }) {
   if (!text) return null
@@ -88,7 +90,7 @@ export function SummaryBlock({ summary }: { summary: Summary }) {
         <Meta icon="location-outline" text={place} isPlace />
         <View style={s.wrap}>
           <Meta icon="time-outline" text={postedAt} />
-          <Meta icon="eye-outline" text={`${formatNumberWestern(views)} مشاهدة`} />
+          <Meta icon="eye-outline" text={countAr(views, COUNT_WORDS.view)} />
         </View>
       </View>
     </BlockCard>

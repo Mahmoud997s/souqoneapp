@@ -31,6 +31,13 @@ describe('getCardModel', () => {
     expect(labels(getCardModel(item))).toEqual(specs)
   })
 
+  it.each([
+    ['seats', mapBusToCard({ ...bus, capacity: 7 }), '7 مقاعد'],
+    ['hours', mapEquipmentToCard({ ...digger, hoursUsed: 5 }), '5 ساعات'],
+  ])('counts a few %s as Arabic counts them', (_what, item, fact) => {
+    expect(labels(getCardModel(item))).toContain(fact)
+  })
+
   it('shows no facts, no mark and "اسأل عن السعر" when the listing has only a name', () => {
     const model = getCardModel(mapListingToCard({ id: 'car-2', title: 'سيارة' }))
     expect(model).toMatchObject({ title: 'سيارة', priceLabel: 'اسأل عن السعر', isNegotiable: false, mark: null, specs: [] })

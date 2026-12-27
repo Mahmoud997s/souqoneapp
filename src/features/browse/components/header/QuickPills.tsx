@@ -26,6 +26,8 @@ export const QuickPills = React.memo(function QuickPills({ pills, isShown, onOpe
     <Animated.View style={[s.bar, style]} testID="browse-quick-filters">
       <ScrollView
         horizontal
+        testID="browse-quick-strip"
+        style={s.strip}
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.row}
@@ -81,10 +83,11 @@ const s = StyleSheet.create({
     start: 0,
     end: 0,
     height: QUICK.height,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.cardMintSurface,
     ...createShadow({ color: Colors.barShadow, offsetY: 6, opacity: 0.08, radius: 6, elevation: 3 }),
   },
-  row: { gap: QUICK.gap, paddingHorizontal: BROWSE.side, paddingVertical: (QUICK.height - QUICK.pill) / 2 },
+  strip: { height: QUICK.strip, flexGrow: 0, flexShrink: 0 },
+  row: { gap: QUICK.gap, paddingHorizontal: BROWSE.side, paddingTop: (QUICK.height - QUICK.pill) / 2 },
   pill: {
     height: QUICK.pill,
     flexDirection: 'row',

@@ -26,7 +26,7 @@ export function SearchField({ testID, look, text, placeholder, onChange, hint, c
   const { height, radius, icon, text: size } = BROWSE.search[look]
   const showsHint = Boolean(hint) && !text && !isFocused
   return (
-    <View style={[s.field, { height, borderRadius: radius }, look === 'pill' ? s.onWhite : isFocused && s.focused]}>
+    <View style={[s.field, { height, borderRadius: radius }, isFocused && s.focused]}>
       <Ionicons name="search-outline" size={icon} color={Colors.cardSecondary} />
       <View style={s.words}>
         <TextInput
@@ -76,7 +76,6 @@ const s = StyleSheet.create({
     borderColor: Colors.homeEdge,
     backgroundColor: Colors.white,
   },
-  onWhite: { borderColor: Colors.cardMintSurface, backgroundColor: Colors.cardMintSurface },
   focused: { borderColor: Colors.primaryStrong },
   words: { flex: 1, alignSelf: 'stretch', justifyContent: 'center' },
   input: {

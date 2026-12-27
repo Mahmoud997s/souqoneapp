@@ -5,6 +5,8 @@ import { BusWizardData, useBusWizardStore } from '../store/busWizardStore'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
 import { requestPermission, type PermissionAdapter } from '../utils/requestPermission'
 import { showErrorDialog } from '../utils/showErrorDialog'
+import { countAr } from '../utils/countAr'
+import { COUNT_WORDS } from '../utils/countWords'
 
 const busMediaAdapter: PermissionAdapter = {
   kind: 'mediaLibrary',
@@ -33,7 +35,7 @@ export function useBusFormLogic(
       const currentCount = (data.images?.length || 0) + (data.existingImages?.length || 0)
 
       if (currentCount >= MAX_IMAGES_BY_SECTION.buses) {
-        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_IMAGES_BY_SECTION.buses} صور` })
+        toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(MAX_IMAGES_BY_SECTION.buses, COUNT_WORDS.photo)}` })
         setIsUploading(false)
         return
       }

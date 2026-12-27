@@ -19,7 +19,7 @@ interface PinnedHeaderProps {
 }
 
 /**
- * The white header that comes in as the page's own search scrolls away. Until it is there, neither a finger nor
+ * The header that comes in as the page's own search scrolls away. Until it is there, neither a finger nor
  * a screen reader finds it.
  */
 export function PinnedHeader({ share, onBack, children }: PinnedHeaderProps) {
@@ -57,14 +57,14 @@ export function PinnedHeader({ share, onBack, children }: PinnedHeaderProps) {
   )
 }
 
-/** The phone's own bar over the page, as white as the header under it. */
+/** The phone's own bar over the page, of one colour with the header under it. */
 export function StatusBarGround({ share, height }: { share: SharedValue<number>; height: number }) {
   const style = useAnimatedStyle(() => ({ opacity: share.value }))
   return <Animated.View style={[s.statusBar, { height }, style]} pointerEvents="none" />
 }
 
 const s = StyleSheet.create({
-  statusBar: { position: 'absolute', top: 0, start: 0, end: 0, backgroundColor: Colors.white },
+  statusBar: { position: 'absolute', top: 0, start: 0, end: 0, backgroundColor: Colors.cardMintSurface },
   header: {
     position: 'absolute',
     top: 0,
@@ -76,7 +76,7 @@ const s = StyleSheet.create({
     gap: PINNED.gap,
     paddingTop: PINNED.top,
     paddingHorizontal: BROWSE.side,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.cardMintSurface,
   },
   back: {
     width: PINNED.button,
@@ -84,7 +84,9 @@ const s = StyleSheet.create({
     borderRadius: PINNED.button / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.cardMintSurface,
+    borderWidth: 1,
+    borderColor: Colors.homeEdge,
+    backgroundColor: Colors.white,
   },
   pressed: { transform: [{ scale: 0.95 }] },
 })

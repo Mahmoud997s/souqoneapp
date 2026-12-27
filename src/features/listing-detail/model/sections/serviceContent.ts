@@ -11,6 +11,7 @@ import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { LabelValue, Tag } from '../detailPage.types'
 import type { AdContent } from '../sectionContent.types'
 import { sharedContent, presentRows } from './shared'
+import { COUNT_WORDS } from '../../../../utils/countWords'
 
 export const SERVICE_SECTION: DetailSection = {
   section: 'service',
@@ -60,7 +61,7 @@ export function serviceContent(vm: ServiceDetailViewModel, raw: ServiceDetailRes
     rental: null,
     wanted: [],
     contract: null,
-    features: { title: 'التخصصات', unit: 'تخصصات', items: vm.specializations },
+    features: { title: 'التخصصات', unit: COUNT_WORDS.specialty, items: vm.specializations },
     schedule: vm.workingHours,
     website: vm.website ?? null,
     reportModel: 'carService',

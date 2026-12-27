@@ -94,6 +94,13 @@ describe('the page of an operator', () => {
     expect(screen.queryByTestId('detail-seller')).toBeNull()
   })
 
+  it('counts their years, ratings and views as Arabic counts them', async () => {
+    const who = await open({ experienceYears: 8, averageRating: 4.9, reviewCount: 5, viewCount: 7 })
+    expect(who.getByLabelText('8 سنوات خبرة')).toBeTruthy()
+    expect(who.getByLabelText('4.9 5 تقييمات')).toBeTruthy()
+    expect(who.getByLabelText('7 مشاهدات')).toBeTruthy()
+  })
+
   it('shows what they do, their papers, their wages and three of the reviews', async () => {
     await open()
     expect(within(screen.getByTestId('detail-availability')).getByText('متاح للعمل الآن')).toBeTruthy()
@@ -107,6 +114,20 @@ describe('the page of an operator', () => {
     expect(reviews.queryByText('تعليق 4')).toBeNull()
     await fireEvent.press(reviews.getByTestId('btn-reviews-all'))
     expect(mockPush).toHaveBeenCalledWith('/reviews/op-1?type=OPERATOR_LISTING')
+  })
+
+  it('says under their words which machines they work on, each once, and what else they do', async () => {
+    await open({ equipmentTypes: ['EXCAVATOR', 'CRANE', 'EXCAVATOR'], specializations: ['حفر أساسات', 'تسوية أراضي'] })
+    const about = within(screen.getByTestId('detail-description'))
+    expect(about.getByLabelText('أنواع المعدات: حفار، رافعة')).toBeTruthy()
+    expect(about.getByLabelText('التخصصات: حفر أساسات، تسوية أراضي')).toBeTruthy()
+  })
+
+  it('says them under «نبذة» when they wrote nothing about themselves', async () => {
+    await open({ description: '' })
+    const about = within(screen.getByTestId('detail-description'))
+    expect(about.getByText('نبذة')).toBeTruthy()
+    expect(about.getByLabelText('أنواع المعدات: حفار')).toBeTruthy()
   })
 
   it('takes a rating of the operator, on the operator’s own reviews', async () => {
@@ -126,7 +147,7 @@ describe('the page of an operator', () => {
 
   it('builds no card for what the operator did not give', async () => {
     jest.mocked(reviewsApi.getByEntity).mockImplementation(() => answer([]))
-    await open({ certifications: [], dailyRate: null, hourlyRate: null, description: '' })
+    await open({ equipmentTypes: [], specializations: [], certifications: [], dailyRate: null, hourlyRate: null, description: '' })
     for (const card of ['detail-certificates', 'detail-rates', 'detail-description', 'detail-reviews']) {
       expect(screen.queryByTestId(card)).toBeNull()
     }

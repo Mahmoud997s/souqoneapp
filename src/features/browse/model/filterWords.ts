@@ -4,6 +4,7 @@ import { isChosen, isRental, isWanted, OWNER_OF } from './filterRules'
 import { isManyKey, isPlaceKey, isRangeKey, isSwitchKey, isTextKey, type FilterKey, type Filters, type ListKey, type ManyKey } from './filters'
 import { rangeLabel } from './ranges'
 import type { BrowseSection, OptionList, OptionLists } from './section'
+import { COUNT_WORDS } from '../../../utils/countWords'
 
 const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   deal: 'نوع الإعلان',
@@ -44,7 +45,7 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
 /** What the quick bar and the chips say, where the whole name has no room. */
 const SHORT_NAMES: Partial<typeof NAMES> = { rate: 'الأجر', experience: 'الخبرة', negotiable: 'قابل للتفاوض' }
 /** Of each filter with many answers, how several of them are said. */
-const COUNTS: Record<ManyKey, CountWords> = { specialties: ['تخصص واحد', 'تخصصين', 'تخصصات', 'تخصص'] }
+const COUNTS: Record<ManyKey, CountWords> = { specialties: COUNT_WORDS.specialty }
 
 /** What a filter is called. The price of a rental, and of what someone looks for, have names of their own. */
 export function filterName(key: FilterKey, filters: Filters): string {

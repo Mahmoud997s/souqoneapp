@@ -23,6 +23,8 @@ import type {
 export interface OperatorDetails {
   profile: OperatorProfile
   isAvailable: boolean
+  /** The machines they work on and what else they do, for those they gave. */
+  skills: readonly LabelValue[]
   certificates: readonly Certificate[]
   rates: Rates
   /** Null when nobody rated them. */

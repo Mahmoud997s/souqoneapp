@@ -37,7 +37,8 @@ export function ContactBar({ isGuest, hasWhatsapp, busyAction, onChat, onWhatsAp
       ) : null}
       <BarButton
         testID="btn-contact-call"
-        label={isGuest ? 'سجّل الدخول للاتصال' : 'اتصال'}
+        label="اتصال"
+        spoken={isGuest ? 'سجّل الدخول للاتصال' : undefined}
         icon="call-outline"
         look="soft"
         isIconOnly={!isGuest}

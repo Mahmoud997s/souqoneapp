@@ -1,4 +1,6 @@
 import type { HomeFeedErrorKind } from '../api/homeFeed'
+import { countAr } from '../../../utils/countAr'
+import { COUNT_WORDS } from '../../../utils/countWords'
 
 /**
  * Every text the home shows in its parts and states, in one table.
@@ -57,5 +59,5 @@ export const HOME_FEED_TEXTS = {
   guestLimit: { title: 'سجّل دخولك لتكمل تصفح الإعلانات', text: 'ادخل إلى حسابك لتشاهد المزيد.' },
   signIn: 'تسجيل الدخول',
 
-  newAds: (count: number, capped: boolean) => (capped ? `+${count} إعلانات جديدة` : count === 1 ? 'إعلان جديد' : `${count} إعلانات جديدة`),
+  newAds: (count: number, capped: boolean) => `${capped ? '+' : ''}${countAr(count, COUNT_WORDS.newAd)}`,
 } as const

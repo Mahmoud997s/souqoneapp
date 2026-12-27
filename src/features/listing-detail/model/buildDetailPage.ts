@@ -81,9 +81,9 @@ function peopleBlocks(content: SectionContent, reading: Reading): DetailBlock[] 
 /** The operator's own cards, under who they are. A visitor is asked for a rating under the written ones. */
 function operatorCards(content: OperatorPageContent, { isOwner }: Reading): DetailBlock[] {
   const { id, description, place, seller, operator } = content
-  const { isAvailable, certificates, rates, rating } = operator
+  const { isAvailable, skills, certificates, rates, rating } = operator
   const blocks: DetailBlock[] = [{ kind: 'availability', isAvailable }]
-  if (description.trim()) blocks.push({ kind: 'description', title: 'نبذة', text: description })
+  if (description.trim() || skills.length > 0) blocks.push({ kind: 'description', title: 'نبذة', text: description, rows: skills })
   if (certificates.length > 0) blocks.push({ kind: 'certificates', certificates })
   if (rates.rates.length > 0) blocks.push({ kind: 'rates', rates })
   blocks.push({ kind: 'reviews', operatorId: id, rating })

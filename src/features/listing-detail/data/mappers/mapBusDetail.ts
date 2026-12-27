@@ -7,6 +7,8 @@ import { formatMileage, formatNumberWestern, parseDecimal } from '../../../../ut
 import { formatRelativeTimeAr } from '../../../../utils/timeAgo'
 import { mapDetailLocation } from './mapDetailLocation'
 import { imagesOf, labelOf, priceOf, sellerOf, specItemsOf, stringsOf, textOf } from './mapShared'
+import { countAr } from '../../../../utils/countAr'
+import { COUNT_WORDS } from '../../../../utils/countWords'
 
 /** A contract that stands: sold with the bus, and not past its end. */
 function isContractOpen(api: BusDetailApi, now: Date): boolean {
@@ -53,7 +55,7 @@ function specItems(api: BusDetailApi): SpecItemView[] {
     ['make', 'الشركة المصنعة', textOf(api.make)],
     ['model', 'الموديل', textOf(api.model)],
     ['year', 'سنة الصنع', api.year ? String(api.year) : undefined],
-    ['capacity', 'سعة الركاب', api.capacity ? `${formatNumberWestern(api.capacity)} راكب` : undefined],
+    ['capacity', 'سعة الركاب', api.capacity ? countAr(api.capacity, COUNT_WORDS.passenger) : undefined],
     ['condition', 'الحالة', labelOf(BUS_CONDITIONS, api.condition)],
     ['contractType', 'نوع العقد', labelOf(BUS_CONTRACT_TYPES, api.contractType)],
     ['transmission', 'ناقل الحركة', labelOf(BUS_TRANSMISSIONS, api.transmission)],

@@ -13,6 +13,8 @@ import {
 } from '../types/adminModeration.types'
 import { REPORT_REASON_OPTIONS, type ReportReason, type ReportTargetType } from '../types/moderation.types'
 import { isAdmin } from './adminRole'
+import { countAr } from './countAr'
+import { COUNT_WORDS } from './countWords'
 
 interface HttpLikeError {
   response?: {
@@ -154,7 +156,7 @@ export function formatAdminTimestamp(iso?: string | null): string {
   const hours = Math.floor(mins / 60)
   if (hours < 24) return `منذ ${hours} س`
   const days = Math.floor(hours / 24)
-  if (days < 30) return `منذ ${days} يوم`
+  if (days < 30) return `منذ ${countAr(days, COUNT_WORDS.day)}`
   return date.toISOString().slice(0, 10)
 }
 

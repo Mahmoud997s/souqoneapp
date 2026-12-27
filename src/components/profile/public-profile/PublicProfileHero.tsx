@@ -14,6 +14,8 @@ import { PublicProfileTokens } from '../../../constants/publicProfileTokens'
 import { Typography } from '../../../constants/typography'
 import { PublicProfile } from '../../../types/profile.types'
 import { formatNumberWestern } from '../../../utils/numberFormat'
+import { countAr } from '../../../utils/countAr'
+import { COUNT_WORDS } from '../../../utils/countWords'
 
 export type PublicProfileWithOptionalContact = PublicProfile & {
   whatsapp?: string | null
@@ -114,7 +116,7 @@ export function PublicProfileHero({
               style={s.ratingRow}
               onPress={onOpenReviews}
               accessibilityRole="button"
-              accessibilityLabel={`التقييم ${resolvedAvgRating.toFixed(1)} من 5 بناءً على ${formatNumberWestern(resolvedReviewCount)} تقييم`}
+              accessibilityLabel={`التقييم ${resolvedAvgRating.toFixed(1)} من 5 بناءً على ${countAr(resolvedReviewCount, COUNT_WORDS.review)}`}
             >
               <RatingStars rating={resolvedAvgRating} size={14} />
               <Text style={s.ratingAvg}>{resolvedAvgRating.toFixed(1)}</Text>
