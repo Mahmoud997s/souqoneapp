@@ -4,7 +4,7 @@ import { useAuthStore } from '../../store/authStore'
 import { rememberCardPreview } from '../../store/cardPreviewStore'
 import type { UnifiedCardItem } from '../../types/unified-card.types'
 import { listingCardAccessibilityLabel } from '../../utils/cardAccessibility'
-import { formatDate } from '../../utils/format'
+import { cardTimeAgo } from '../../utils/timeAgo'
 import { isOwnListing } from '../../utils/isOwnListing'
 import { usePressShrink } from '../ui/motion/usePressShrink'
 import { featuredCardLayout } from './featuredCardLayout'
@@ -128,7 +128,7 @@ export const ListingCard = React.memo(function ListingCard({
       </View>
       <View style={layout.body} pointerEvents="box-none">
         <View {...DRAWN_ONLY}>
-          <CardFacts size={size} model={model} timeLabel={item.createdAt ? formatDate(item.createdAt) : ''} />
+          <CardFacts size={size} model={model} timeLabel={item.createdAt ? cardTimeAgo(item.createdAt) : ''} />
         </View>
         {owned?.hiddenReason && <OwnerHiddenReason reason={owned.hiddenReason} size={owned.size} />}
         <View style={layout.lastRow} pointerEvents="box-none">

@@ -98,8 +98,8 @@ describe('serviceFormatters', () => {
       [20, 20, '20 ر.ع', 'سعر ثابت'],
       [30, 15, 'من 30 ر.ع', 'السعر يبدأ من'],
       [null, 50, 'حتى 50 ر.ع', 'سعر الخدمة'],
-      [0, 0, 'تواصل للسعر', 'سعر الخدمة'],
-      [null, null, 'تواصل للسعر', 'سعر الخدمة'],
+      [0, 0, 'اسأل عن السعر', 'سعر الخدمة'],
+      [null, null, 'اسأل عن السعر', 'سعر الخدمة'],
     ])('writes from %p to %p as «%s», %s', (from, to, text, caption) => {
       expect(formatServicePrice(from, to, 'OMR')).toEqual({ text, caption })
     })

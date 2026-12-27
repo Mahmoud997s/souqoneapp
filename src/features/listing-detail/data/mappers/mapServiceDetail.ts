@@ -2,7 +2,7 @@ import type { ServiceDetailResponse } from '../../../../types/serviceDetailRespo
 import type { ServiceDetailViewModel } from '../../../../types/serviceDetailViewModel.types'
 import { getServiceSpecializationLabel, PROVIDER_TYPES, SERVICE_TYPES } from '../../../../constants/services'
 import { formatServicePrice, formatWorkingDays, sanitizeWebsiteUrl } from './serviceFormatters'
-import { formatRelativeTimeAr } from '../../../../utils/listing-detail/formatters'
+import { formatRelativeTimeAr } from '../../../../utils/timeAgo'
 import { mapDetailLocation } from './mapDetailLocation'
 import { parseListingStatus } from '../../../../utils/listing-detail/listingStatus'
 import { sellerOf, textOf } from './mapShared'

@@ -31,18 +31,18 @@ describe('getCardModel', () => {
     expect(labels(getCardModel(item))).toEqual(specs)
   })
 
-  it('shows no facts, no mark and "تواصل للسعر" when the listing has only a name', () => {
+  it('shows no facts, no mark and "اسأل عن السعر" when the listing has only a name', () => {
     const model = getCardModel(mapListingToCard({ id: 'car-2', title: 'سيارة' }))
-    expect(model).toMatchObject({ title: 'سيارة', priceLabel: 'تواصل للسعر', isNegotiable: false, mark: null, specs: [] })
+    expect(model).toMatchObject({ title: 'سيارة', priceLabel: 'اسأل عن السعر', isNegotiable: false, mark: null, specs: [] })
   })
 
   describe('a rental', () => {
     const rent = { dealType: 'RENTAL', dailyPrice: 45 }
 
     it.each([
-      ['car with a driver', mapListingToCard({ ...car, ...rent, withDriver: true }), ['2021', '64 ألف كم', 'مع سائق']],
+      ['car with a driver', mapListingToCard({ ...car, ...rent, withDriver: true }), ['2021', '64 ألف كم', 'مع سايق']],
       ['car alone', mapListingToCard({ ...car, ...rent }), ['2021', '64 ألف كم', 'أوتوماتيك']],
-      ['bus with a driver', mapBusToCard({ ...bus, ...rent, withDriver: true }), ['30 مقعد', '2020', 'مع سائق']],
+      ['bus with a driver', mapBusToCard({ ...bus, ...rent, withDriver: true }), ['30 مقعد', '2020', 'مع سايق']],
       ['bus alone', mapBusToCard({ ...bus, ...rent }), ['30 مقعد', '2020', '120 ألف كم']],
       ['digger with its operator', mapEquipmentToCard({ ...digger, ...rent, withOperator: true }), ['حفار', '2019', 'مع مشغّل']],
       ['digger alone', mapEquipmentToCard({ ...digger, ...rent }), ['حفار', '2019', '3,500 ساعة']],
@@ -54,7 +54,7 @@ describe('getCardModel', () => {
 
     it('brings back the fact the driver replaced when another one is missing', () => {
       const noMileage = mapListingToCard({ ...car, ...rent, withDriver: true, mileage: null })
-      expect(labels(getCardModel(noMileage))).toEqual(['2021', 'مع سائق', 'أوتوماتيك'])
+      expect(labels(getCardModel(noMileage))).toEqual(['2021', 'مع سايق', 'أوتوماتيك'])
     })
   })
 
@@ -66,8 +66,8 @@ describe('getCardModel', () => {
 
   it('marks a sale with a contract or a driver before its condition', () => {
     expect(getCardModel(mapBusToCard({ ...bus, hasContract: true })).mark).toBe('بيع بعقد')
-    expect(getCardModel(mapBusToCard({ ...bus, withDriver: true })).mark).toBe('مع سائق')
-    expect(getCardModel(mapListingToCard({ ...car, withDriver: true })).mark).toBe('مع سائق')
+    expect(getCardModel(mapBusToCard({ ...bus, withDriver: true })).mark).toBe('مع سايق')
+    expect(getCardModel(mapListingToCard({ ...car, withDriver: true })).mark).toBe('مع سايق')
   })
 
   it('marks a wanted listing before its condition, and keeps the condition as a fact of a part', () => {
@@ -105,7 +105,7 @@ describe('getCardModel', () => {
     afterEach(() => jest.useRealTimers())
 
     it.each([
-      ['open at noon in Oman', '2026-12-23T08:00:00Z', 'مفتوح الآن'],
+      ['open at noon in Oman', '2026-12-23T08:00:00Z', 'فاتح الحين'],
       ['unmarked at night', '2026-12-23T20:00:00Z', null],
     ])('is %s', (_case, now, mark) => {
       jest.useFakeTimers({ now: new Date(now) })
@@ -134,8 +134,8 @@ describe('getCardModel', () => {
 describe('pickMark', () => {
   it('takes the most important mark whatever order they were found in', () => {
     const found = {
-      USED: 'مستعمل', REFURBISHED: 'مجدد', LIKE_NEW: 'شبه جديد', NEW: 'جديد', OPEN: 'مفتوح الآن', ORIGINAL: 'أصلي',
-      MOBILE: 'خدمة متنقلة', DRIVER: 'مع سائق', CONTRACT: 'بيع بعقد', RENTAL: 'إيجار', WANTED: 'مطلوب',
+      USED: 'مستعمل', REFURBISHED: 'مجدد', LIKE_NEW: 'شبه جديد', NEW: 'جديد', OPEN: 'فاتح الحين', ORIGINAL: 'أصلي',
+      MOBILE: 'خدمة متنقلة', DRIVER: 'مع سايق', CONTRACT: 'بيع بعقد', RENTAL: 'إيجار', WANTED: 'مطلوب',
     }
     const order: string[] = []
     const left: Parameters<typeof pickMark>[0] = { ...found }
@@ -144,7 +144,7 @@ describe('pickMark', () => {
       for (const [kind, label] of Object.entries(found)) if (label === mark) Object.assign(left, { [kind]: undefined })
     }
     expect(order).toEqual([
-      'مطلوب', 'إيجار', 'بيع بعقد', 'مع سائق', 'خدمة متنقلة', 'أصلي', 'مفتوح الآن', 'جديد', 'شبه جديد', 'مجدد', 'مستعمل',
+      'مطلوب', 'إيجار', 'بيع بعقد', 'مع سايق', 'خدمة متنقلة', 'أصلي', 'فاتح الحين', 'جديد', 'شبه جديد', 'مجدد', 'مستعمل',
     ])
   })
 })

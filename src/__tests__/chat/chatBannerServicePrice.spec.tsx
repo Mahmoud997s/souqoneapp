@@ -55,7 +55,7 @@ describe('the chat banner shows a service price like the service card', () => {
     [{ priceFrom: 0, priceTo: '100.00' }, 'حتى 100 ر.ع'],
     [{ priceFrom: null, priceTo: 1500 }, 'حتى 1,500 ر.ع'],
     [{ priceFrom: 80, priceTo: 60 }, 'من 80 ر.ع'],
-    [{ priceFrom: null, priceTo: null }, 'تواصل للسعر'],
+    [{ priceFrom: null, priceTo: null }, 'اسأل عن السعر'],
   ])('%j shows %s', async (row, expected) => {
     expect(await bannerText('CAR_SERVICE', row)).toContain(expected)
   })
@@ -82,7 +82,7 @@ describe('other sections keep their banner price', () => {
   it.each([
     ['LISTING', { price: 5000, dealType: 'SALE' }, '5,000 ر.ع'],
     ['LISTING', { price: 25, dealType: 'RENTAL' }, '25 ر.ع / يوم'],
-    ['BUS_LISTING', { price: 0, dealType: 'SALE' }, 'تواصل للسعر'],
+    ['BUS_LISTING', { price: 0, dealType: 'SALE' }, 'اسأل عن السعر'],
     ['SPARE_PART', { price: 40, priceTo: 90 }, '40 ر.ع'],
   ])('%s %j shows %s', async (entityType, row, expected) => {
     expect(await bannerText(entityType, row)).toContain(expected)

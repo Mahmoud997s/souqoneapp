@@ -55,10 +55,10 @@ describe('ListingBanner price', () => {
   })
   it('shows the contact label only when there is truly no price', async () => {
     const { getByText } = await render(<ListingBanner listing={base} onPress={jest.fn()} />)
-    expect(getByText('تواصل للسعر')).toBeTruthy()
+    expect(getByText('اسأل عن السعر')).toBeTruthy()
   })
   it('shows no wrong label while the price is loading', async () => {
     const { queryByText } = await render(<ListingBanner listing={base} priceLoading onPress={jest.fn()} />)
-    expect(queryByText('تواصل للسعر')).toBeNull()
+    expect(queryByText('اسأل عن السعر')).toBeNull()
   })
 })

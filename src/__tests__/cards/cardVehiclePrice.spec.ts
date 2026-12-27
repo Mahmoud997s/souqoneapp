@@ -9,8 +9,8 @@ interface Case {
 
 /** Prices as the mappers hand them over; vehiclePriceReadsMappedItem.spec.ts starts from the server rows. */
 const cases: Case[] = [
-  { description: 'priceText wins', input: { priceText: 'تواصل للسعر', price: 50 }, isRental: false, expected: 'تواصل للسعر' },
-  { description: 'no price anywhere', input: {}, isRental: false, expected: 'تواصل للسعر' },
+  { description: 'priceText wins', input: { priceText: 'اسأل عن السعر', price: 50 }, isRental: false, expected: 'اسأل عن السعر' },
+  { description: 'no price anywhere', input: {}, isRental: false, expected: 'اسأل عن السعر' },
   { description: 'sale price on item', input: { price: 4500 }, isRental: false, expected: '4,500 ر.ع' },
   { description: 'sale price in USD', input: { price: 12000, currency: 'USD' }, isRental: false, expected: '12,000 $' },
   { description: 'rental with priceLabel', input: { price: 25, priceLabel: 'يوم' }, isRental: true, expected: '25 ر.ع / يوم' },

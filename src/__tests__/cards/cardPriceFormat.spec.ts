@@ -59,9 +59,9 @@ describe('one card price format (F2a)', () => {
       'src/utils/cardItemHelpers.ts',
       'src/components/cards/OperatorCard.tsx',
     ]) {
-      expect(read(rel)).not.toMatch(/تواصل للسعر|السعر عند التواصل/)
+      expect(read(rel)).not.toMatch(/اسأل عن السعر|السعر عند التواصل/)
     }
-    expect(read('src/utils/numberFormat.ts')).toMatch(/export const PRICE_ON_REQUEST = 'تواصل للسعر'/)
+    expect(read('src/utils/numberFormat.ts')).toMatch(/export const PRICE_ON_REQUEST = 'اسأل عن السعر'/)
   })
 
   it('the old card price helpers are gone', () => {

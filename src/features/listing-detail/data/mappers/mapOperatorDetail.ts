@@ -17,11 +17,8 @@ import {
 } from '../../../../utils/equipment-mappers'
 import { normalizeOperatorEquipmentType } from '../../../../constants/operators'
 import { PRICE_ON_REQUEST, currencySymbol } from '../../../../utils/numberFormat'
-import {
-  formatNumberWestern,
-  formatRelativeTimeAr,
-  parseDecimal,
-} from '../../../../utils/listing-detail/formatters'
+import { formatNumberWestern, parseDecimal } from '../../../../utils/listing-detail/formatters'
+import { formatRelativeTimeAr } from '../../../../utils/timeAgo'
 import { stripMarkdown } from './stripMarkdown'
 import { mapDetailLocation } from './mapDetailLocation'
 import { sellerOf, stringsOf } from './mapShared'

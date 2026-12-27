@@ -139,7 +139,7 @@ describe('D-515 G1 Chat room fixes (N2, N12)', () => {
         onPress={jest.fn()}
       />
     )
-    expect(sold.getByText('تواصل للسعر')).toBeTruthy()
+    expect(sold.getByText('اسأل عن السعر')).toBeTruthy()
     expect(sold.getByText('تم البيع')).toBeTruthy()
     expect(StyleSheet.flatten(sold.getByTestId('chat-slim-listing-card').props.style).opacity).toBeLessThan(1)
   })

@@ -3,9 +3,7 @@ import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { labelOrValue } from '../../../utils/labelOrValue'
 import { conditionMarks, dealMarks } from './cardMark'
 import type { CardContent } from './cardModel'
-import { mileageSpec, rentalDriverSpec, vehicleBasics, yearSpec } from './vehicleCardContent'
-
-const WITH_DRIVER = 'مع سائق'
+import { mileageSpec, rentalDriverSpec, vehicleBasics, WITH_DRIVER, yearSpec } from './vehicleCardContent'
 
 export function busCardContent(item: UnifiedCardItem): CardContent {
   return {

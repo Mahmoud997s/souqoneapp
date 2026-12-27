@@ -103,7 +103,7 @@ describe('ListingCard', () => {
 
     expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual([
       'تويوتا كامري، 8,500 ر.ع، قابل للتفاوض، مسقط، السيب',
-      'محادثة',
+      'راسله',
       'مشاركة الإعلان',
       'إضافة إلى المفضلة',
     ])
@@ -211,12 +211,19 @@ describe('ListingCard', () => {
   })
 
   it.each([
-    ['SOLD', 'مباع'],
+    ['SOLD', 'انباعت'],
+    ['RENTED', 'تأجّرت'],
     ['ARCHIVED', 'مؤرشف'],
   ])('says so on the photo and to a screen reader when the listing is %s', async (status, label) => {
     await show(item({ status }))
     expect(screen.getByTestId('card-status', HIDDEN)).toHaveTextContent(label)
     expect(screen.getByRole('button', { name: new RegExp(`${label}$`) })).toBeTruthy()
+  })
+
+  it('says when it was posted in the words of a card', async () => {
+    const anHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+    await show(item({ createdAt: anHourAgo }))
+    expect(screen.getByTestId('card-time', HIDDEN)).toHaveTextContent('قبل ساعة')
   })
 
   it('has no heart and no chat on the viewer’s own listing', async () => {

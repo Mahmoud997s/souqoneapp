@@ -43,5 +43,5 @@ describe('car rows are mapped with mapListingToCard', () => {
 })
 
 it('a car with no price asks the buyer to get in touch, and never says it costs 0', () => {
-  expect(getCardModel(mapListingToCard(apiRows[1])).priceLabel).toBe('تواصل للسعر')
+  expect(getCardModel(mapListingToCard(apiRows[1])).priceLabel).toBe('اسأل عن السعر')
 })

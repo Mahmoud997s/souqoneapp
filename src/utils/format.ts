@@ -1,31 +1,5 @@
 import { currencySymbol } from './numberFormat'
 
-export const formatDate = (iso: string): string => {
-  const date = new Date(iso)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffSecs = Math.floor(diffMs / 1000)
-  const diffMins = Math.floor(diffSecs / 60)
-  const diffHours = Math.floor(diffMins / 60)
-  const diffDays = Math.floor(diffHours / 24)
-  const diffWeeks = Math.floor(diffDays / 7)
-  const diffMonths = Math.floor(diffDays / 30)
-
-  if (diffSecs < 60) return 'الآن'
-  if (diffMins < 60) return `منذ ${diffMins} دقيقة`
-  if (diffHours < 24) return `منذ ${diffHours} ساعة`
-  if (diffDays === 1) return 'منذ يوم'
-  if (diffDays < 7) return `منذ ${diffDays} أيام`
-  if (diffWeeks === 1) return 'منذ أسبوع'
-  if (diffWeeks < 4) return `منذ ${diffWeeks} أسابيع`
-  if (diffMonths === 1) return 'منذ شهر'
-  if (diffMonths < 12) return `منذ ${diffMonths} أشهر`
-
-  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
-                   'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
-  return `${date.getDate()} ${months[date.getMonth()]}`
-}
-
 const SALARY_PERIOD_AR: Record<string, string> = {
   DAILY: 'يومي',
   MONTHLY: 'شهري',

@@ -95,12 +95,12 @@ describe('OperatorCard', () => {
     expect(screen.getByTestId('operator-place', HIDDEN)).toHaveTextContent('مسقط، مطرح')
     expect(screen.getByTestId('operator-price', HIDDEN)).toHaveTextContent('28 ر.ع / يوم')
     expect(screen.getByTestId('operator-online', HIDDEN)).toBeTruthy()
-    expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'معتمد'])
+    expect(facts()).toEqual(['مشغّل معدات', '8 سنوات', 'معتمد'])
   })
 
   it.each([
     ['their hourly wage when there is no daily one', { dailyRate: null }, '5 ر.ع / ساعة'],
-    ['"ask for the wage" when there is none', { dailyRate: null, hourlyRate: null }, 'تواصل للسعر'],
+    ['"ask for the wage" when there is none', { dailyRate: null, hourlyRate: null }, 'اسأل عن السعر'],
   ])('shows %s', async (_case, changes, price) => {
     await show(item(changes))
     expect(screen.getByTestId('operator-price', HIDDEN)).toHaveTextContent(price)
@@ -128,12 +128,12 @@ describe('OperatorCard', () => {
 
   it('fills the facts with the equipment they drive when they have no certificate', async () => {
     await show(item({ certifications: [] }))
-    expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'حفار'])
+    expect(facts()).toEqual(['مشغّل معدات', '8 سنوات', 'حفار'])
   })
 
   it('says a machine once when the profile holds it by its code and by its old name', async () => {
     await show(item({ certifications: [], experienceYears: 0, equipmentTypes: ['EXCAVATOR', 'حفار', 'CRANE'] }))
-    expect(facts()).toEqual(['مشغل معدات ثقيلة', 'حفار', 'رافعة'])
+    expect(facts()).toEqual(['مشغّل معدات', 'حفار', 'رافعة'])
   })
 
   it.each([
@@ -148,21 +148,21 @@ describe('OperatorCard', () => {
 
   it('marks only an operator who stopped taking work, first and for a screen reader too', async () => {
     const view = await show(item({ isAvailableForWork: false }))
-    expect(facts()).toEqual(['غير متاح حالياً', 'مشغل معدات ثقيلة'])
-    expect(screen.getByRole('button', { name: /غير متاح حالياً$/ })).toBeTruthy()
+    expect(facts()).toEqual(['ما متفرّغ للشغل', 'مشغّل معدات'])
+    expect(screen.getByRole('button', { name: /ما متفرّغ للشغل$/ })).toBeTruthy()
 
     for (const isAvailableForWork of [true, undefined]) {
       await view.rerender(card(item({ isAvailableForWork })))
-      expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'معتمد'])
+      expect(facts()).toEqual(['مشغّل معدات', '8 سنوات', 'معتمد'])
     }
   })
 
   it('is one button for a screen reader, with the contact buttons and the heart beside it', async () => {
     await show(item())
     expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual([
-      'سالم البلوشي، 28 ر.ع / يوم، مسقط، مطرح، متصل الآن',
+      'سالم البلوشي، 28 ر.ع / يوم، مسقط، مطرح، متصل الحين',
       'اتصال بالمشغل',
-      'محادثة المشغل',
+      'راسل المشغل',
       'إضافة إلى المفضلة',
     ])
   })
@@ -183,7 +183,7 @@ describe('OperatorCard', () => {
   it('opens a chat and never WhatsApp, even with an operator who has one', async () => {
     jest.mocked(chatApi.createRoom).mockResolvedValue({ data: null } as never)
     await show(item({ whatsappEnabled: true }))
-    await fireEvent.press(screen.getByRole('button', { name: 'محادثة المشغل' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'راسل المشغل' }))
     expect(chatApi.createRoom).toHaveBeenCalledWith({ entityType: 'OPERATOR_LISTING', entityId: 'op-1' })
     expect(contactApi.getContact).not.toHaveBeenCalled()
   })
@@ -234,7 +234,7 @@ describe('OperatorCard', () => {
     expect(lastRow.queryByTestId('operator-price', HIDDEN)).toBeNull()
     expect(screen.getAllByTestId('operator-price', HIDDEN)).toHaveLength(1)
     // The status says it, so the facts do not say it again.
-    expect(facts()).toEqual(['مشغل معدات ثقيلة', '8 سنوات', 'معتمد'])
+    expect(facts()).toEqual(['مشغّل معدات', '8 سنوات', 'معتمد'])
     await fireEvent.press(lastRow.getByTestId('owner-edit'))
     await fireEvent.press(lastRow.getByTestId('owner-menu'))
     expect(owner.onEdit).toHaveBeenCalledTimes(1)

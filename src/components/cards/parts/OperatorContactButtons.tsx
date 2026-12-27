@@ -3,6 +3,7 @@ import { StyleSheet, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Typography } from '../../../constants/typography'
+import { CARD_CHAT_LABEL } from '../../../utils/cardAccessibility'
 import { useListingContact } from '../../../hooks/useListingContact'
 import { operatorCardLayout } from '../operatorCardLayout'
 import { CardText } from './CardText'
@@ -34,12 +35,12 @@ export function OperatorContactButtons({ id, name }: OperatorContactButtonsProps
       <TouchableOpacity
         {...button}
         testID="operator-chat"
-        accessibilityLabel="محادثة المشغل"
+        accessibilityLabel="راسل المشغل"
         onPress={contact.chat}
         style={[operatorCardLayout.contactButton, s.button, s.chat]}
       >
         <Ionicons name="chatbubble-ellipses-outline" size={13} color={Colors.primaryStrong} />
-        <CardText style={s.words}>محادثة</CardText>
+        <CardText style={s.words}>{CARD_CHAT_LABEL}</CardText>
       </TouchableOpacity>
     </>
   )

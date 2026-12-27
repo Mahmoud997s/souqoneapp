@@ -1,7 +1,6 @@
 import {
   formatNumberWestern,
   formatMileage,
-  formatRelativeTimeAr,
   formatMemberSince,
   parseDecimal,
 } from './formatters'
@@ -50,58 +49,6 @@ describe('formatters', () => {
       expect(formatMileage(0)).toBe('0 كم')
       expect(formatMileage(50000)).toBe('50,000 كم')
       expect(formatMileage(125000)).toBe('125,000 كم')
-    })
-  })
-
-  describe('formatRelativeTimeAr', () => {
-    const fixedNow = new Date('2026-09-22T15:00:00.000Z')
-
-    it('returns empty string for invalid dates', () => {
-      expect(formatRelativeTimeAr('invalid-date', fixedNow)).toBe('')
-    })
-
-    it('returns "الآن" for dates in the future or under 60 seconds ago', () => {
-      expect(formatRelativeTimeAr('2026-09-22T15:00:10.000Z', fixedNow)).toBe('الآن')
-      expect(formatRelativeTimeAr('2026-09-22T14:59:40.000Z', fixedNow)).toBe('الآن')
-    })
-
-    it('formats minutes correctly', () => {
-      expect(formatRelativeTimeAr('2026-09-22T14:59:00.000Z', fixedNow)).toBe('منذ دقيقة')
-      expect(formatRelativeTimeAr('2026-09-22T14:58:00.000Z', fixedNow)).toBe('منذ دقيقتين')
-      expect(formatRelativeTimeAr('2026-09-22T14:55:00.000Z', fixedNow)).toBe('منذ 5 دقائق')
-      expect(formatRelativeTimeAr('2026-09-22T14:40:00.000Z', fixedNow)).toBe('منذ 20 دقيقة')
-    })
-
-    it('formats hours correctly', () => {
-      expect(formatRelativeTimeAr('2026-09-22T14:00:00.000Z', fixedNow)).toBe('منذ ساعة')
-      expect(formatRelativeTimeAr('2026-09-22T13:00:00.000Z', fixedNow)).toBe('منذ ساعتين')
-      expect(formatRelativeTimeAr('2026-09-22T11:00:00.000Z', fixedNow)).toBe('منذ 4 ساعات')
-      expect(formatRelativeTimeAr('2026-09-22T03:00:00.000Z', fixedNow)).toBe('منذ 12 ساعة')
-    })
-
-    it('formats days correctly', () => {
-      expect(formatRelativeTimeAr('2026-09-21T15:00:00.000Z', fixedNow)).toBe('منذ يوم')
-      expect(formatRelativeTimeAr('2026-09-20T15:00:00.000Z', fixedNow)).toBe('منذ يومين')
-      expect(formatRelativeTimeAr('2026-09-18T15:00:00.000Z', fixedNow)).toBe('منذ 4 أيام')
-      expect(formatRelativeTimeAr('2026-09-16T15:00:00.000Z', fixedNow)).toBe('منذ 6 أيام')
-    })
-
-    it('formats weeks correctly', () => {
-      expect(formatRelativeTimeAr('2026-09-15T15:00:00.000Z', fixedNow)).toBe('منذ أسبوع')
-      expect(formatRelativeTimeAr('2026-09-08T15:00:00.000Z', fixedNow)).toBe('منذ أسبوعين')
-      expect(formatRelativeTimeAr('2026-09-01T15:00:00.000Z', fixedNow)).toBe('منذ 3 أسابيع')
-    })
-
-    it('formats months correctly', () => {
-      expect(formatRelativeTimeAr('2026-08-22T15:00:00.000Z', fixedNow)).toBe('منذ شهر')
-      expect(formatRelativeTimeAr('2026-07-22T15:00:00.000Z', fixedNow)).toBe('منذ شهرين')
-      expect(formatRelativeTimeAr('2026-04-22T15:00:00.000Z', fixedNow)).toBe('منذ 5 أشهر')
-    })
-
-    it('formats years correctly', () => {
-      expect(formatRelativeTimeAr('2025-09-22T15:00:00.000Z', fixedNow)).toBe('منذ سنة')
-      expect(formatRelativeTimeAr('2024-09-22T15:00:00.000Z', fixedNow)).toBe('منذ سنتين')
-      expect(formatRelativeTimeAr('2023-09-22T15:00:00.000Z', fixedNow)).toBe('منذ 3 سنوات')
     })
   })
 

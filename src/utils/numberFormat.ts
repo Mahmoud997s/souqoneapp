@@ -23,8 +23,8 @@ export function formatNumberWestern(num: number | null | undefined): string {
   return num.toLocaleString('en-US')
 }
 
-/** The one text every card shows when a listing has no usable price. */
-export const PRICE_ON_REQUEST = 'تواصل للسعر'
+/** The one text a card and the listing's page show when there is no usable price. */
+export const PRICE_ON_REQUEST = 'اسأل عن السعر'
 
 /**
  * Reads a price the API may send as a number or a Prisma Decimal string ("4500.5").

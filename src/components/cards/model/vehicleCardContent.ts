@@ -4,6 +4,8 @@ import { RENTAL, SALE } from './cardMark'
 import { formatCardMileage } from './cardMileage'
 import type { CardContent, SpecCandidate } from './cardModel'
 
+export const WITH_DRIVER = 'مع سايق'
+
 /** The title, price and "negotiable" that cars, buses and equipment work out the same way. */
 export function vehicleBasics(
   item: UnifiedCardItem,

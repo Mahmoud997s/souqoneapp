@@ -84,9 +84,9 @@ describe('the page of a spare part', () => {
     expect(screen.getByTestId('detail-seller')).toBeTruthy()
   })
 
-  it('writes «تواصل للسعر» and no number for a part with no price', async () => {
+  it('writes «اسأل عن السعر» and no number for a part with no price', async () => {
     await openPart({ price: 0 })
-    expect((await screen.findByTestId('detail-price')).props.children).toBe('تواصل للسعر')
+    expect((await screen.findByTestId('detail-price')).props.children).toBe('اسأل عن السعر')
     expect(screen.queryByText('السعر المطلوب')).toBeNull()
   })
 

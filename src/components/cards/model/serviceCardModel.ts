@@ -16,7 +16,7 @@ export function serviceCardContent(item: UnifiedCardItem): CardContent {
     isNegotiable: false,
     marks: {
       MOBILE: isHomeService ? MOBILE : undefined,
-      OPEN: getServiceOpenState(item) === 'open' ? 'مفتوح الآن' : undefined,
+      OPEN: getServiceOpenState(item) === 'open' ? 'فاتح الحين' : undefined,
     },
     specs: [
       {

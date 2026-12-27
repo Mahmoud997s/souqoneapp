@@ -18,6 +18,14 @@ export const CARD_PART_CATEGORY_SHORT: Record<string, string> = {
   OTHER: 'أخرى',
 }
 
+/** What an operator is, in the words people call them by. */
+export const CARD_OPERATOR_TYPE_SHORT: Record<string, string> = {
+  DRIVER: 'سايق',
+  OPERATOR: 'مشغّل معدات',
+  TECHNICIAN: 'فني',
+  MAINTENANCE: 'فني صيانة',
+}
+
 export const CARD_SERVICE_TYPE_SHORT: Record<string, string> = {
   MAINTENANCE: 'صيانة',
   CLEANING: 'غسيل وتلميع',

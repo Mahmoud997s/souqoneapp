@@ -11,7 +11,7 @@ import { makeEquipmentDetail } from '../helpers/typedFixtures'
 
 /**
  * Cleanup plan F2b (no-price text): a listing with no usable price shows the same text on
- * every detail page as on the cards: PRICE_ON_REQUEST ("تواصل للسعر").
+ * every detail page as on the cards: PRICE_ON_REQUEST ("اسأل عن السعر").
  * Before this, equipment and operator pages said "السعر عند التواصل" and the service page
  * said "تواصل لمعرفة السعر".
  */
