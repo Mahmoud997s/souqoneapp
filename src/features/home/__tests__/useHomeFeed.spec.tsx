@@ -46,9 +46,12 @@ const page2 = page([card('4')], { hasMore: false, nextCursor: null })
 
 describe('useHomeFeed', () => {
   it('shows the skeleton, then rows from page one', async () => {
-    getFeed.mockResolvedValueOnce(page1)
+    let answer!: () => void
+    getFeed.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(page1))))
     const { result } = await renderHook(() => useHomeFeed({ section: 'all', place: HERE }), { wrapper })
+    await waitFor(() => expect(getFeed).toHaveBeenCalled())
     expect(result.current.isInitialLoading).toBe(true)
+    await act(async () => answer())
     await waitFor(() => expect(result.current.rows).toHaveLength(3))
     expect(result.current.isInitialLoading).toBe(false)
     expect(result.current.since).toBe('2026-12-13T10:00:00.000Z')

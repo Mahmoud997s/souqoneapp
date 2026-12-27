@@ -1,4 +1,5 @@
-import { countAr } from './countAr'
+import { countAr, countedWordAr } from './countAr'
+import { COUNT_WORDS } from './countWords'
 
 it.each([
   [1, 'سيارة واحدة'],
@@ -12,4 +13,16 @@ it.each([
   [1240, '1,240 سيارة'],
 ])('counts %i as «%s»', (count, said) => {
   expect(countAr(count, ['سيارة واحدة', 'سيارتين', 'سيارات', 'سيارة'])).toBe(said)
+})
+
+it.each([
+  [0, 'سنة'],
+  [1, 'سنة'],
+  [2, 'سنوات'],
+  [8, 'سنوات'],
+  [10, 'سنوات'],
+  [11, 'سنة'],
+  [103, 'سنوات'],
+])('writes «%i» over «%s»', (count, word) => {
+  expect(countedWordAr(count, COUNT_WORDS.year)).toBe(word)
 })

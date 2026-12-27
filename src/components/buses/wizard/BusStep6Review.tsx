@@ -29,6 +29,8 @@ import {
 } from '../../../constants/buses'
 import { getDealTypeLabel } from '../../../constants/options/dealType'
 import { Typography } from '../../../constants/typography'
+import { countAr } from '../../../utils/countAr'
+import { COUNT_WORDS } from '../../../utils/countWords'
 
 export interface BusStep6Props {
   data: BusWizardData
@@ -227,7 +229,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
           <View style={s.gridItemBox}>
             <Text style={s.gridLabel}>سعة الركاب</Text>
             <Text style={s.gridVal} numberOfLines={1}>
-              {data.capacity ? `${data.capacity} راكب` : '—'}
+              {data.capacity ? countAr(Number(data.capacity), COUNT_WORDS.passenger) : '—'}
             </Text>
           </View>
 
@@ -404,7 +406,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
                 <View style={s.gridItemBox}>
                   <Text style={s.gridLabel}>المدة المتبقية</Text>
                   <Text style={s.gridVal} numberOfLines={1}>
-                    {data.contractDuration ? `${data.contractDuration} شهر` : '—'}
+                    {data.contractDuration ? countAr(Number(data.contractDuration), COUNT_WORDS.month) : '—'}
                   </Text>
                 </View>
 

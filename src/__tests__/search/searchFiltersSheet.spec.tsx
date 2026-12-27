@@ -137,7 +137,7 @@ describe('SearchFiltersSheet (D-451 §4)', () => {
 
   it('a single vertical shows «عرض N نتيجة» from a limit=1 probe (meta.total)', async () => {
     await renderSheet('cars', { ...EMPTY_SEARCH_FILTER_DRAFT, condition: 'USED' })
-    await waitFor(() => expect(screen.getByText('عرض 7 نتيجة')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('عرض 7 نتائج')).toBeTruthy())
     expect(searchApi.search).toHaveBeenCalledWith(
       expect.objectContaining({ entityType: 'listings', limit: 1, page: 1, condition: 'USED', q: 'كامري' })
     )

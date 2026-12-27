@@ -1,3 +1,6 @@
+import { countAr } from './countAr'
+import { COUNT_WORDS } from './countWords'
+
 /**
  * Formats a timestamp or ISO string into Cairo local time representation in Arabic.
  */
@@ -53,22 +56,22 @@ export function getPublishRateLimitErrorMessage(err: unknown): string {
     if (isDaily) {
       if (resetsAt) {
         return limit
-          ? `وصلت للحد اليومي لنشر الإعلانات (${limit} إعلانات في اليوم). يُعاد تعيين الحد في ${formatCairoResetsTime(resetsAt)}.`
+          ? `وصلت للحد اليومي لنشر الإعلانات (${countAr(limit, COUNT_WORDS.ad)} في اليوم). يُعاد تعيين الحد في ${formatCairoResetsTime(resetsAt)}.`
           : `وصلت للحد اليومي للنشر، يُعاد تعيين الحد في ${formatCairoResetsTime(resetsAt)}.`
       }
       return limit
-        ? `وصلت للحد اليومي لنشر الإعلانات (${limit} إعلانات في اليوم)، جرّب غداً.`
+        ? `وصلت للحد اليومي لنشر الإعلانات (${countAr(limit, COUNT_WORDS.ad)} في اليوم)، جرّب غداً.`
         : 'وصلت للحد اليومي للنشر، جرّب غداً.'
     }
 
     if (isMonthly) {
       if (resetsAt) {
         return limit
-          ? `وصلت للحد الشهري لنشر الإعلانات (${limit} إعلاناً في الشهر). يُعاد تعيين الحد في ${formatCairoResetsTime(resetsAt)}.`
+          ? `وصلت للحد الشهري لنشر الإعلانات (${countAr(limit, COUNT_WORDS.ad)} في الشهر). يُعاد تعيين الحد في ${formatCairoResetsTime(resetsAt)}.`
           : `وصلت للحد الشهري للنشر، يُعاد تعيين الحد في ${formatCairoResetsTime(resetsAt)}.`
       }
       return limit
-        ? `وصلت للحد الشهري لنشر الإعلانات (${limit} إعلاناً في الشهر)، جرّب الشهر القادم.`
+        ? `وصلت للحد الشهري لنشر الإعلانات (${countAr(limit, COUNT_WORDS.ad)} في الشهر)، جرّب الشهر القادم.`
         : 'وصلت للحد الشهري للنشر، جرّب الشهر القادم.'
     }
   }

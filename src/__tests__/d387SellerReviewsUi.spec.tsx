@@ -199,7 +199,7 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
       const view = await open(true)
       await waitFor(() => {
         expect(view.getByText('4.5')).toBeTruthy()
-        expect(view.getByText('(3 تقييم)')).toBeTruthy()
+        expect(view.getByText('(3 تقييمات)')).toBeTruthy()
       })
 
       await fireEvent.press(view.getByTestId('btn-rate-seller'))

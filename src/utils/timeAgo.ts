@@ -1,19 +1,11 @@
-import { countAr, type CountWords } from './countAr'
+import { countAr } from './countAr'
+import { COUNT_WORDS } from './countWords'
 
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
 
-const UNIT_WORDS = {
-  minute: ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'],
-  hour: ['ساعة', 'ساعتين', 'ساعات', 'ساعة'],
-  day: ['يوم', 'يومين', 'أيام', 'يوم'],
-  week: ['أسبوع', 'أسبوعين', 'أسابيع', 'أسبوع'],
-  month: ['شهر', 'شهرين', 'أشهر', 'شهر'],
-  year: ['سنة', 'سنتين', 'سنوات', 'سنة'],
-} as const satisfies Record<string, CountWords>
-
-type Unit = keyof typeof UNIT_WORDS
+type Unit = 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
 /** 'now' under a minute, and for a clock that runs ahead of the phone's. */
 type Elapsed = 'now' | { unit: Unit; count: number }
 
@@ -30,7 +22,7 @@ function elapsedSince(isoDate: string, now: Date): Elapsed | null {
   return { unit: 'year', count: Math.floor(days / 365) }
 }
 
-const countedAr = ({ unit, count }: { unit: Unit; count: number }) => countAr(count, UNIT_WORDS[unit])
+const countedAr = ({ unit, count }: { unit: Unit; count: number }) => countAr(count, COUNT_WORDS[unit])
 
 /** "منذ 4 ساعات" on a listing's page, or '' for a date that can't be read. */
 export function formatRelativeTimeAr(isoDate: string, now: Date = new Date()): string {

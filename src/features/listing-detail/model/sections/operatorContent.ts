@@ -11,6 +11,8 @@ import { PROFILE_SUBJECT, type DetailSection } from '../detailSection'
 import type { LabelValue, Rating } from '../detailPage.types'
 import type { OperatorDetails, OperatorPageContent } from '../sectionContent.types'
 import { sharedContent, presentRows } from './shared'
+import { countAr, countedWordAr } from '../../../../utils/countAr'
+import { COUNT_WORDS } from '../../../../utils/countWords'
 
 export const OPERATOR_SECTION: DetailSection = {
   section: 'operator',
@@ -26,9 +28,12 @@ function ratingOf({ averageRating, reviewCount }: OperatorDetailViewModel): Rati
 
 function statsOf(vm: OperatorDetailViewModel, rating: Rating | null): LabelValue[] {
   const stats: LabelValue[] = []
-  if (vm.experienceYears !== undefined) stats.push({ label: 'سنة خبرة', value: formatNumberWestern(vm.experienceYears) })
-  if (rating) stats.push({ label: `${formatNumberWestern(rating.count)} تقييم`, value: rating.average.toFixed(1) })
-  stats.push({ label: 'مشاهدة', value: formatNumberWestern(vm.viewCount) })
+  if (vm.experienceYears !== undefined) {
+    const years = countedWordAr(vm.experienceYears, COUNT_WORDS.year)
+    stats.push({ label: `${years} خبرة`, value: formatNumberWestern(vm.experienceYears) })
+  }
+  if (rating) stats.push({ label: countAr(rating.count, COUNT_WORDS.review), value: rating.average.toFixed(1) })
+  stats.push({ label: countedWordAr(vm.viewCount, COUNT_WORDS.view), value: formatNumberWestern(vm.viewCount) })
   return stats
 }
 

@@ -4,6 +4,7 @@ import type { FeatureList } from '../../model/detailPage.types'
 import { BlockCard } from '../parts/BlockCard'
 import { Chip } from '../parts/Chip'
 import { TextButton } from '../parts/TextButton'
+import { countAr } from '../../../../utils/countAr'
 
 const SHOWN_FIRST = 8
 
@@ -11,7 +12,7 @@ export function FeaturesBlock({ features: { title, unit, items } }: { features: 
   const [isOpen, setIsOpen] = useState(false)
   const hidden = items.length - SHOWN_FIRST
   return (
-    <BlockCard testID="detail-features" title={title} aside={unit ? `${items.length} ${unit}` : undefined}>
+    <BlockCard testID="detail-features" title={title} aside={unit ? countAr(items.length, unit) : undefined}>
       <View style={s.chips}>
         {(isOpen ? items : items.slice(0, SHOWN_FIRST)).map((label) => (
           <Chip key={label} label={label} icon="checkmark" />

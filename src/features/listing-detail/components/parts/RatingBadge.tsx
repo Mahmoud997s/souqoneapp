@@ -2,8 +2,9 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../../constants/colors'
-import { formatNumberWestern } from '../../../../utils/numberFormat'
 import { detailText } from './detailTokens'
+import { countAr } from '../../../../utils/countAr'
+import { COUNT_WORDS } from '../../../../utils/countWords'
 
 export interface RatingBadgeProps {
   rating: number
@@ -14,12 +15,13 @@ export interface RatingBadgeProps {
 
 /** A star, the average and how many gave it. */
 export function RatingBadge({ rating, count, onPress }: RatingBadgeProps) {
-  const label = `التقييم ${rating.toFixed(1)} من 5، ${formatNumberWestern(count)} تقييم`
+  const reviews = countAr(count, COUNT_WORDS.review)
+  const label = `التقييم ${rating.toFixed(1)} من 5، ${reviews}`
   const content = (
     <>
       <Ionicons name="star" size={14} color={Colors.amberGold} />
       <Text style={detailText.strong}>{rating.toFixed(1)}</Text>
-      <Text style={detailText.muted}>({formatNumberWestern(count)} تقييم)</Text>
+      <Text style={detailText.muted}>({reviews})</Text>
     </>
   )
   if (!onPress) {

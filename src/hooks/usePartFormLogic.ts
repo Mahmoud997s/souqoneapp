@@ -5,6 +5,8 @@ import { PartFormData, PartImageItem, PartExistingImage } from '../store/partWiz
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
 import { router } from 'expo-router'
 import { requestPermission, mediaLibraryAdapter } from '../utils/requestPermission'
+import { countAr } from '../utils/countAr'
+import { COUNT_WORDS } from '../utils/countWords'
 
 /**
  * Shared form logic hook for parts form (image picking, removal, primary reordering, location changes)
@@ -27,7 +29,7 @@ export function usePartFormLogic(
       const currentImagesCount = (formData.images?.length || 0) + (formData.existingImages?.length || 0)
 
       if (currentImagesCount >= MAX_IMAGES_BY_SECTION.parts) {
-        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_IMAGES_BY_SECTION.parts} صور` })
+        toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(MAX_IMAGES_BY_SECTION.parts, COUNT_WORDS.photo)}` })
         setIsUploading(false)
         return
       }

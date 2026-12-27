@@ -7,6 +7,8 @@ import { router } from 'expo-router'
 import { requestPermission, mediaLibraryAdapter } from '../utils/requestPermission'
 import { showErrorDialog } from '../utils/showErrorDialog'
 import { useCarWizardStore } from '../store/carWizardStore'
+import { countAr } from '../utils/countAr'
+import { COUNT_WORDS } from '../utils/countWords'
 
 /**
  * Shared form logic hook for car forms (custom features, image handling helpers)
@@ -35,7 +37,7 @@ export function useCarFormLogic(
       const currentImagesCount = (formData.images?.length || 0) + (formData.existingImages?.length || 0)
       
       if (currentImagesCount >= MAX_IMAGES_BY_SECTION.cars) {
-        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_IMAGES_BY_SECTION.cars} صور` })
+        toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(MAX_IMAGES_BY_SECTION.cars, COUNT_WORDS.photo)}` })
         setIsUploading(false)
         return
       }

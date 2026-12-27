@@ -22,12 +22,14 @@ import { ResetFilterButton } from './ResetFilterButton';
 import { formatNumberWestern } from '../../utils/numberFormat';
 import { NoShadow, createShadow } from '../../constants/shadows';
 import { Typography } from '../../constants/typography';
+import { countAr } from '../../utils/countAr';
+import { COUNT_WORDS } from '../../utils/countWords';
 
 export const FILTER_SHEET_DEFAULT_TITLE = 'تصفية النتائج';
 
 /**
  * Shared apply-button label and disabled rule across all filter sheets (D-381).
- * - When `resultsCount` is known: "عرض <N> نتيجة", disabled when `resultsCount === 0`.
+ * - When `resultsCount` is known: "عرض <N> نتيجة", counted as Arabic counts, disabled when `resultsCount === 0`.
  * - When `resultsCount` is undefined: "تطبيق الفلتر", enabled.
  */
 export function getFilterSheetApplyState(resultsCount?: number): {
@@ -36,7 +38,7 @@ export function getFilterSheetApplyState(resultsCount?: number): {
 } {
   if (resultsCount !== undefined) {
     return {
-      label: `عرض ${formatNumberWestern(resultsCount)} نتيجة`,
+      label: `عرض ${countAr(resultsCount, COUNT_WORDS.result)}`,
       disabled: resultsCount === 0,
     };
   }

@@ -61,7 +61,7 @@ describe('D-330 Commit 1: Shared WizardImagesStep & Set-as-Main across all 5 ver
     expect(onMakePrimaryNew).toHaveBeenCalledWith(0)
   })
 
-  const assertMaxLimit = async (Comp: React.ComponentType<any>, limit: number) => {
+  const assertMaxLimit = async (Comp: React.ComponentType<any>, limit: number, allowed: string) => {
     const imgs = Array.from({ length: limit }, (_, i) => ({ uri: `file://img-${i}.jpg` }))
     const { getByText, toJSON } = await render(
       <Comp
@@ -77,12 +77,12 @@ describe('D-330 Commit 1: Shared WizardImagesStep & Set-as-Main across all 5 ver
       />
     )
     if (!toJSON()) throw new Error('Empty render tree')
-    expect(getByText(`تم اختيار ${limit} من ${limit} صور مسموحة`)).toBeTruthy()
+    expect(getByText(`تم اختيار ${limit} من ${allowed} مسموحة`)).toBeTruthy()
   }
 
-  it('enforces max 10 limit for BusStep2Images', () => assertMaxLimit(BusStep2Images, 10))
-  it('enforces max 10 limit for PartStep2Images', () => assertMaxLimit(PartStep2Images, 10))
-  it('enforces max 10 limit for ServiceStep2Images', () => assertMaxLimit(ServiceStep2Images, 10))
-  it('enforces max 10 limit for EquipmentStep2Images', () => assertMaxLimit(EquipmentStep2Images, 10))
-  it('enforces max 20 limit for CarStep2Images', () => assertMaxLimit(CarStep2Images, 20))
+  it('enforces max 10 limit for BusStep2Images', () => assertMaxLimit(BusStep2Images, 10, '10 صور'))
+  it('enforces max 10 limit for PartStep2Images', () => assertMaxLimit(PartStep2Images, 10, '10 صور'))
+  it('enforces max 10 limit for ServiceStep2Images', () => assertMaxLimit(ServiceStep2Images, 10, '10 صور'))
+  it('enforces max 10 limit for EquipmentStep2Images', () => assertMaxLimit(EquipmentStep2Images, 10, '10 صور'))
+  it('enforces max 20 limit for CarStep2Images', () => assertMaxLimit(CarStep2Images, 20, '20 صورة'))
 })

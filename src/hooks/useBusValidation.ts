@@ -1,6 +1,8 @@
 import { BusWizardData } from '../store/busWizardStore';
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits';
 import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear';
+import { countAr } from '../utils/countAr';
+import { COUNT_WORDS } from '../utils/countWords';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -27,7 +29,7 @@ export function validateStep2(data: BusWizardData): ValidationResult {
   if (totalImages < 1) {
     errors.images = 'يرجى إضافة صورة واحدة على الأقل للاستمرار';
   } else if (totalImages > MAX_IMAGES_BY_SECTION.buses) {
-    errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.buses} صور`;
+    errors.images = `لا يمكن تجاوز ${countAr(MAX_IMAGES_BY_SECTION.buses, COUNT_WORDS.photo)}`;
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };

@@ -5,6 +5,8 @@ import { ServiceFormData, ServiceImageItem } from '../store/serviceWizardStore'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
 import { router } from 'expo-router'
 import { requestPermission, mediaLibraryAdapter, type PermissionAdapter } from '../utils/requestPermission'
+import { countAr } from '../utils/countAr'
+import { COUNT_WORDS } from '../utils/countWords'
 
 const serviceMediaLibraryAdapter: PermissionAdapter = {
   ...mediaLibraryAdapter,
@@ -34,7 +36,7 @@ export function useServiceFormLogic(
       const currentImagesCount = (formData.images?.length || 0) + (formData.existingImages?.length || 0)
 
       if (currentImagesCount >= MAX_IMAGES_BY_SECTION.services) {
-        toastService.show({ kind: 'warning', title: `الحد الأقصى ${MAX_IMAGES_BY_SECTION.services} صور` })
+        toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(MAX_IMAGES_BY_SECTION.services, COUNT_WORDS.photo)}` })
         setIsUploading(false)
         return
       }

@@ -1,5 +1,6 @@
 import type { Ionicons } from '@expo/vector-icons'
 import type { ReportableListingModel } from '../../../types/moderation.types'
+import type { CountWords } from '../../../utils/countAr'
 import type { SimilarSection } from '../data/useSimilarCards'
 import type { ContactEntityType } from '../../../types/contact.types'
 import type { GalleryImage, PriceRange, SellerView } from '../../../types/listingDetail.types'
@@ -73,7 +74,7 @@ export type ContractCard =
 export interface FeatureList {
   title: string
   /** What one of them is called in the count beside the heading. Null when they are not counted. */
-  unit: string | null
+  unit: CountWords | null
   items: readonly string[]
 }
 

@@ -14,11 +14,13 @@ import { formatRelativeTimeAr } from '../../../../utils/timeAgo'
 import { mapDetailLocation } from './mapDetailLocation'
 import { imagesOf, labelOf, numberOf, priceOf, sellerOf, specItemsOf, stringsOf, textOf } from './mapShared'
 import { stripMarkdown } from './stripMarkdown'
+import { countAr } from '../../../../utils/countAr'
+import { COUNT_WORDS } from '../../../../utils/countWords'
 
 /** 2500 reads «2,500 ساعة». */
 export function formatHoursUsed(hours: number | null | undefined): string | undefined {
   if (hours === null || hours === undefined || isNaN(hours)) return undefined
-  return `${formatNumberWestern(hours)} ساعة`
+  return countAr(hours, COUNT_WORDS.hour)
 }
 
 /** A rental is asked by its rates and a sale by its price. A request has a budget instead. */

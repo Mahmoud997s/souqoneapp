@@ -4,11 +4,12 @@ import { extractModerationHiddenInfo } from '../../../../utils/moderationErrors'
 import { normalizeArabicIndicDigits } from '../../../../utils/numberFormat'
 import type { Fact, FeatureList, IconName, LabelValue, Place, SummaryPrice, Tag } from '../detailPage.types'
 import type { SafetyAdvice, SectionContent } from '../sectionContent.types'
+import { COUNT_WORDS } from '../../../../utils/countWords'
 
 export const SPECS_TITLE = 'المواصفات الفنية'
 
 export function extraFeatures(items: readonly string[]): FeatureList {
-  return { title: 'الميزات الإضافية', unit: 'ميزة', items }
+  return { title: 'الميزات الإضافية', unit: COUNT_WORDS.feature, items }
 }
 
 /** On a request the reader is the one who supplies, and its owner the one who buys. */

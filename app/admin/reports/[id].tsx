@@ -50,6 +50,8 @@ import {
   validateResolveDecision,
 } from '../../../src/utils/adminModerationErrors'
 import { isAdmin, isStaff } from '../../../src/utils/adminRole'
+import { countAr } from '../../../src/utils/countAr'
+import { COUNT_WORDS } from '../../../src/utils/countWords'
 
 const STAFF_ACTIONS: readonly AdminResolutionAction[] = [
   'DISMISS',
@@ -108,7 +110,7 @@ export default function AdminReportDetailScreen() {
       `${getTargetTypeLabelAr(data.report.targetType)} (${data.report.targetId})`
     const daysDetail =
       selectedAction === 'SUSPEND_OWNER' && validation.parsedSuspendDays
-        ? ` لمدة ${validation.parsedSuspendDays} يوم`
+        ? ` لمدة ${countAr(validation.parsedSuspendDays, COUNT_WORDS.day)}`
         : ''
 
     toastService.confirm({

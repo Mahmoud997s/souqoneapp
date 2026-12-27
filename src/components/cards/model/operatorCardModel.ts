@@ -5,6 +5,7 @@ import { equipmentTypeLabels } from '../../../utils/equipment-mappers'
 import { labelOrValue } from '../../../utils/labelOrValue'
 import { formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { CardSpec, SpecCandidate } from './cardModel'
+import { COUNT_WORDS } from '../../../utils/countWords'
 
 const FACT_LIMIT = 3
 const NOT_AVAILABLE = 'ما متفرّغ للشغل'
@@ -41,7 +42,8 @@ function ratingOf({ averageRating, reviewCount }: UnifiedCardItem): string | nul
 }
 
 /** The first two say of what: alone, "سنتين" would not. */
-const EXPERIENCE_WORDS: CountWords = ['سنة خبرة', 'سنتين خبرة', 'سنوات', 'سنة']
+const [YEAR, TWO_YEARS, YEARS, MANY_YEARS] = COUNT_WORDS.year
+const EXPERIENCE_WORDS: CountWords = [`${YEAR} خبرة`, `${TWO_YEARS} خبرة`, YEARS, MANY_YEARS]
 
 function factsOf({ operatorType, experienceYears, certificationCount, equipmentTypes = [] }: UnifiedCardItem): CardSpec[] {
   const candidates: SpecCandidate[] = [

@@ -2,6 +2,8 @@ import { CarFormData, CarFormErrors } from '../types/carForm.types'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
 import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../utils/listingYear'
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../utils/termsAndContentErrors'
+import { countAr } from '../utils/countAr'
+import { COUNT_WORDS } from '../utils/countWords'
 
 /**
  * Pure validation logic for Car Form steps
@@ -40,7 +42,7 @@ export function validateCarStep(
     if (formData.dealType !== 'WANTED' && totalImages === 0) {
       errors.images = 'يجب إضافة صورة واحدة على الأقل للإعلان'
     } else if (totalImages > MAX_IMAGES_BY_SECTION.cars) {
-      errors.images = `لا يمكن تجاوز ${MAX_IMAGES_BY_SECTION.cars} صورة`
+      errors.images = `لا يمكن تجاوز ${countAr(MAX_IMAGES_BY_SECTION.cars, COUNT_WORDS.photo)}`
     }
   } else if (step === 3) {
     // Step 3: Technical Specifications Validation (Mandatory fields from backend)

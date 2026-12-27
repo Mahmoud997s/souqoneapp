@@ -94,6 +94,13 @@ describe('the page of an operator', () => {
     expect(screen.queryByTestId('detail-seller')).toBeNull()
   })
 
+  it('counts their years, ratings and views as Arabic counts them', async () => {
+    const who = await open({ experienceYears: 8, averageRating: 4.9, reviewCount: 5, viewCount: 7 })
+    expect(who.getByLabelText('8 سنوات خبرة')).toBeTruthy()
+    expect(who.getByLabelText('4.9 5 تقييمات')).toBeTruthy()
+    expect(who.getByLabelText('7 مشاهدات')).toBeTruthy()
+  })
+
   it('shows what they do, their papers, their wages and three of the reviews', async () => {
     await open()
     expect(within(screen.getByTestId('detail-availability')).getByText('متاح للعمل الآن')).toBeTruthy()
