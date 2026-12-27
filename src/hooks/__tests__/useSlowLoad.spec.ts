@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native'
-import { SLOW_LOAD_MS, useSlowLoad } from '../hooks/useSlowLoad'
+import { SLOW_LOAD_MS, useSlowLoad } from '../useSlowLoad'
 
 describe('useSlowLoad (7: slow network)', () => {
   it('turns on only after a long load and off when it ends', async () => {

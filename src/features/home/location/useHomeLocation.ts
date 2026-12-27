@@ -2,14 +2,15 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { AppState } from 'react-native'
 import { toastService } from '../../../store/toastStore'
 import type { HomePlace } from '../hooks/homeFirstPage'
-import { GPS_STATE_TEXTS, gpsState, type GpsState } from './gpsState'
+import type { GpsState } from '../../../components/location/GpsRow'
+import { GPS_STATE_TEXTS, gpsState } from './gpsState'
 import { homeArea, homeLocationLabel, placeName, type HomeArea } from './homeLocationLabel'
 import { homeLocationParams } from './homeLocationParams'
 import { useHomeLocationStore, type PickedWilaya } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS } from './homeLocationTexts'
-import { askForLocation, openLocationSettings, readLocationAccess, type LocationAccess } from './phoneLocation'
+import { askForLocation, openLocationSettings, readLocationAccess, type LocationAccess } from '../../../services/location/phoneLocation'
 import { useLocationSheet, type HomeLocationSheetMode } from './useLocationSheet'
-import { usePhonePoint } from './usePhonePoint'
+import { usePhonePoint } from '../../../services/location/usePhonePoint'
 import { usePlaceAnswer } from './usePlaceAnswer'
 
 /** Away from the app longer than this, the phone may be somewhere else. */

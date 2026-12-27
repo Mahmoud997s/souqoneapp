@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
-import { homeLocationKey } from '../hooks/homeFeedKeys'
 import { readPhonePoint, type PhonePoint } from './phoneLocation'
+import { kilometreKey } from './roundCoordinate'
 
 export type PhonePointStatus = 'idle' | 'reading' | 'found' | 'failed'
 
@@ -19,8 +19,8 @@ export function usePhonePoint() {
     setHasRead(true)
     setStatus(found ? 'found' : 'failed')
     if (found) {
-      // The same kilometre is the same place: the home has nothing new to ask for.
-      setPoint((last) => (last && homeLocationKey(last) === homeLocationKey(found) ? last : found))
+      // The same kilometre is the same place: there is nothing new to ask for.
+      setPoint((last) => (last && kilometreKey(last) === kilometreKey(found) ? last : found))
     }
     return found
   }, [])

@@ -1,15 +1,10 @@
 import React from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
+import { IconRing } from '../../../../components/ui/IconRing'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { HOME_CATEGORIES, type HomeCategory } from '../../../../constants/homeCategories'
-import { gradientPoints } from '../../../../utils/gradientPoints'
 import { HOME } from '../../homeTokens'
-
-const EDGE_COLORS = [Colors.homeSky, Colors.primary, Colors.primaryStrong] as const
-const EDGE = gradientPoints(215, HOME.rings.size, HOME.rings.size)
 
 interface CategoryRingsProps {
   onOpen: (category: HomeCategory) => void
@@ -29,11 +24,7 @@ export const CategoryRings = React.memo(function CategoryRings({ onOpen }: Categ
             accessibilityRole="button"
             accessibilityLabel={category.label}
           >
-            <LinearGradient colors={EDGE_COLORS} start={EDGE.start} end={EDGE.end} style={s.ring}>
-              <View style={s.inside}>
-                <MaterialCommunityIcons name={category.icon} size={HOME.rings.icon} color={Colors.primaryStrong} />
-              </View>
-            </LinearGradient>
+            <IconRing icon={category.icon} size={HOME.rings.size} iconSize={HOME.rings.icon} edge={HOME.rings.edge} />
             <Text style={s.label} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
               {category.label}
             </Text>
@@ -55,21 +46,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: HOME.rings.gap, paddingHorizontal: HOME.side },
   item: { width: HOME.rings.size, alignItems: 'center', gap: HOME.rings.labelGap },
   pressed: { transform: [{ scale: 0.95 }] },
-  ring: {
-    width: HOME.rings.size,
-    height: HOME.rings.size,
-    borderRadius: HOME.rings.size / 2,
-    padding: HOME.rings.edge,
-  },
-  inside: {
-    flex: 1,
-    borderRadius: HOME.rings.size / 2,
-    borderWidth: HOME.rings.white,
-    borderColor: Colors.white,
-    backgroundColor: Colors.cardMintSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   label: {
     ...HOME.rings.label,
     color: Colors.cardTitle,

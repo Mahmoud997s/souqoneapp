@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Crypto from 'expo-crypto'
 
+/** Named by the home, which made it first. A new name would give every phone a new id. */
 const STORAGE_KEY = 'souqone.home.deviceId'
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -38,7 +39,7 @@ export function getDeviceId(): Promise<string | null> {
   return pending
 }
 
-/** The X-Device-Id header for the home's requests, or none when there is no id. */
+/** The X-Device-Id header, or none when there is no id. */
 export async function deviceIdHeaders(): Promise<Record<string, string>> {
   const id = await getDeviceId()
   return id ? { 'X-Device-Id': id } : {}

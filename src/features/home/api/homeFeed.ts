@@ -1,20 +1,12 @@
 import { apiClient } from '../../../api/client'
 import { getApiErrorCode, getApiErrorStatus } from '../../../utils/apiError'
 import { fieldsOf } from '../../../utils/fields'
-import { deviceIdHeaders } from './deviceId'
+import { deviceIdHeaders } from '../../../services/deviceId'
+import { roundCoordinate } from '../../../services/location/roundCoordinate'
 import type { HomeFeedLocationParams, HomeFeedNewCount, HomeFeedPage, HomeFeedSection } from './homeFeedTypes'
 import { parseHomeFeedNewCount, parseHomeFeedPage } from './parseHomeFeed'
 
 export const HOME_FEED_PAGE_LIMIT = 20
-
-/** Decimal places kept from a GPS reading before it is sent: 2 places is about 1.1 km. */
-export const FEED_COORDINATE_DECIMALS = 2
-
-/** Rounds a latitude or longitude on the phone, so the exact spot is never sent. */
-export function roundFeedCoordinate(value: number): number {
-  const f = 10 ** FEED_COORDINATE_DECIMALS
-  return Math.round(value * f) / f
-}
 
 export interface GetHomeFeedParams {
   section: HomeFeedSection
@@ -36,8 +28,8 @@ export const homeFeedApi = {
     if (location && 'wilayaId' in location) params.wilayaId = location.wilayaId
     if (location && 'lat' in location) {
       // Privacy: only a rounded place leaves the phone (about 1 km), enough to pick the wilaya.
-      params.lat = roundFeedCoordinate(location.lat)
-      params.lng = roundFeedCoordinate(location.lng)
+      params.lat = roundCoordinate(location.lat)
+      params.lng = roundCoordinate(location.lng)
     }
     const res = await apiClient.get('/home/feed', {
       params,

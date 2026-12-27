@@ -9,7 +9,7 @@ import { FLUSH_EVERY_MS } from '../events/feedEventTypes'
 import { HomeFeedEventsPump } from '../events/HomeFeedEventsPump'
 
 jest.mock('../../../api/client', () => ({ apiClient: { post: jest.fn(async () => ({ status: 202 })) } }))
-jest.mock('../api/deviceId', () => ({ deviceIdHeaders: jest.fn(async () => ({})) }))
+jest.mock('../../../services/deviceId', () => ({ deviceIdHeaders: jest.fn(async () => ({})) }))
 
 const SAVED_KEY = 'souqone.home.eventsQueue:u:1'
 

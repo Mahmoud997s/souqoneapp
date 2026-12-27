@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native'
-import { useRepeat } from '../hooks/useRepeat'
+import { useRepeat } from '../useRepeat'
 
 const EVERY = 1000
 const pass = (ms: number) => act(async () => jest.advanceTimersByTime(ms))

@@ -77,6 +77,18 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
 
   const retry = useCallback(() => void refetch(), [refetch])
 
+  const isInitialError = first.isFailed && !isRestarting
+  const isMoreError = more.isMoreError && !isRestarting
+  const isPreviousError = more.isPreviousError && !isRestarting
+  const isPicture = picture !== null
+  const { loadMore, retryMore, loadPrevious } = more
+  /** Whatever of the feed did not come. */
+  const retryFailed = () => {
+    if (isInitialError || isPicture) retry()
+    else if (isMoreError) retryMore()
+    else if (isPreviousError) loadPrevious()
+  }
+
   const items = useFeedItems(shown, more.pages)
   const gapAt = more.hasPrevious ? (page?.items.length ?? null) : null
   const rows = useReusedRows(
@@ -93,27 +105,28 @@ export function useHomeFeed({ section, place, removedKeys }: UseHomeFeedOptions)
     /** None for a picture, so no impression is counted for it. */
     sessionId: page?.sessionId ?? null,
     /** What shows is a copy; the live page is loading or failed. */
-    isPicture: picture !== null,
+    isPicture,
     /** Listings let go at the top, before the first page still in memory. */
     droppedItems: more.droppedItems,
 
     /** Nothing to show yet: the skeleton. */
     isInitialLoading: first.isLoading,
     /** The first open failed with nothing to show: the error with a retry. */
-    isInitialError: first.isFailed && !isRestarting,
+    isInitialError,
     /** Loaded, and the server has nothing for this tab. */
     isEmpty: Boolean(page) && rows.length === 0 && !more.hasMore,
     /** The server has no more ads than the ones shown. A picture does not know. */
     isEnd: Boolean(page) && rows.length > 0 && !more.hasMore,
     isFetchingMore: more.isFetchingMore,
     /** A later page failed: inline error row with a retry. */
-    isMoreError: more.isMoreError && !isRestarting,
-    isPreviousError: more.isPreviousError && !isRestarting,
+    isMoreError,
+    isPreviousError,
     errorKind: error && !isRestarting ? homeFeedErrorKind(error) : null,
 
-    loadMore: more.loadMore,
-    retryMore: more.retryMore,
-    loadPrevious: more.loadPrevious,
+    loadMore,
+    retryMore,
+    loadPrevious,
     retry,
+    retryFailed,
   }
 }

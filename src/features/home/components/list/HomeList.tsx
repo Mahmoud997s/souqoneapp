@@ -3,10 +3,14 @@ import { Platform, RefreshControl, StyleSheet, useWindowDimensions, View } from 
 import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { OfflineBar } from '../../../../components/states/OfflineBar'
+import { PullCircle } from '../../../../components/ui/motion/PullCircle'
 import { Colors } from '../../../../constants/colors'
 import type { HomeCategory } from '../../../../constants/homeCategories'
 import { whiteBarSpace } from '../../../../constants/whiteBar'
 import { useOptionalNavVisibility } from '../../../../context/NavVisibilityContext'
+import { useIsOnline } from '../../../../hooks/useIsOnline'
+import { useRetryOnline } from '../../../../hooks/useRetryOnline'
 import { showNav } from '../../../../hooks/useScrollAwareNav'
 import { useAuthStore } from '../../../../store/authStore'
 import { useHomeRemovedStore } from '../../../../store/homeRemovedStore'
@@ -20,16 +24,13 @@ import { useHomeModules } from '../../hooks/useHomeModules'
 import { useHomeRefresh } from '../../hooks/useHomeRefresh'
 import { useHomeRows } from '../../hooks/useHomeRows'
 import { useHomeScroll } from '../../hooks/useHomeScroll'
-import { useIsOnline } from '../../hooks/useIsOnline'
 import { useNewAdsCount } from '../../hooks/useNewAdsCount'
-import { useRetryOnline } from '../../hooks/useRetryOnline'
+import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
 import { getHomeRowKey, getHomeRowType, type HomeRow } from '../../utils/buildHomeRows'
 import { HomeMotion } from '../blocks/HomeMotion'
 import { HomeFeedEnd } from '../states/HomeFeedEnd'
-import { OfflineBar } from '../states/OfflineBar'
 import { HomeRowContext, renderHomeRow } from './HomeRow'
 import { NewAdsPill, NewAdsRoom } from './NewAdsPill'
-import { PullCircle } from './PullCircle'
 import { StickyCategoryBar } from './StickyCategoryBar'
 
 /** The iPhone draws its own circle in the room of a pull; Android's circle takes the app's colour. */
@@ -94,7 +95,7 @@ export function HomeList({
   const feed = useHomeFeed({ section, place, removedKeys })
   const moduleRows = useHomeModules({ place, removedKeys })
   const newAds = useNewAdsCount({ section, since: feed.since, enabled: focused && isOnline })
-  useRetryOnline(isOnline, feed)
+  useRetryOnline(isOnline, feed.retryFailed)
 
   const isBare = section === 'all' && (feed.isInitialLoading || feed.isInitialError)
   const rows = useHomeRows({ feed, moduleRows, removedKeys, isBare })
@@ -142,7 +143,7 @@ export function HomeList({
   const listHeader = useMemo(
     () => (
       <View style={s.top} onLayout={onHeaderLayout} testID="home-list-top">
-        {IS_IOS && <PullCircle scrollY={scrollY} isRefreshing={isRefreshing} />}
+        {IS_IOS && <PullCircle testID="home-pull-circle" scrollY={scrollY} isRefreshing={isRefreshing} />}
         {header}
         <NewAdsRoom isOpen={hasNewAds} scrollY={scrollY} />
         {isBare ? null : top}
@@ -154,7 +155,7 @@ export function HomeList({
   const footerStyle = useAnimatedStyle(() => ({ minHeight: scroll.footerRoom.value }))
   return (
     <>
-      {!isOnline && hasAds && <OfflineBar />}
+      {!isOnline && hasAds && <OfflineBar testID="home-feed-offline" text={HOME_FEED_TEXTS.offlineBar} />}
       <View style={s.fill} testID="home-list">
         <HomeImpressionsContext.Provider value={impressions}>
           <HomeRowContext.Provider value={rowState}>

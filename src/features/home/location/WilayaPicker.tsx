@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDi
 import { Ionicons } from '@expo/vector-icons'
 import { useQuery } from '@tanstack/react-query'
 import { locationsApi } from '../../../api/locations'
+import { SHEET_PADDING } from '../../../components/ui/SheetFrame'
 import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
 import type { GovernorateRef } from '../../../types/location.types'
@@ -10,7 +11,7 @@ import { HOME } from '../homeTokens'
 import type { PickedWilaya } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS as T } from './homeLocationTexts'
 
-const { tile: TILE, padding } = HOME.placeSheet
+const { tile: TILE } = HOME.placeSheet
 
 interface WilayaPickerProps {
   /** Opens first. */
@@ -76,7 +77,7 @@ const Governorate = memo(function Governorate({ governorate, isOpen, wilayaId, o
 })
 
 function Wilayas({ governorate, wilayaId, onPick }: Pick<GovernorateProps, 'governorate' | 'wilayaId' | 'onPick'>) {
-  const width = Math.floor((useWindowDimensions().width - 2 * padding - TILE.gap) / 2)
+  const width = Math.floor((useWindowDimensions().width - 2 * SHEET_PADDING - TILE.gap) / 2)
   const wilayas = useQuery({
     queryKey: ['locations', 'wilayas', governorate.id],
     queryFn: () => locationsApi.getWilayas(governorate.id),

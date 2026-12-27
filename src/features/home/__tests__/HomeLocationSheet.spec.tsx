@@ -2,7 +2,7 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { locationsApi } from '../../../api/locations'
-import type { GpsState } from '../location/gpsState'
+import type { GpsState } from '../../../components/location/GpsRow'
 import { HomeLocationSheet } from '../location/HomeLocationSheet'
 
 jest.mock('../../../api/locations', () => ({ locationsApi: { getGovernorates: jest.fn(), getWilayas: jest.fn() } }))

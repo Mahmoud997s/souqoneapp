@@ -1,5 +1,5 @@
 import { apiClient } from '../../../api/client'
-import { deviceIdHeaders } from './deviceId'
+import { deviceIdHeaders } from '../../../services/deviceId'
 
 export interface PersonalizationState {
   /** "إعلانات حسب اهتماماتك": on by default. */
