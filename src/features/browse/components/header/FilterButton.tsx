@@ -1,12 +1,12 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
+import { FilterIcon } from './FilterIcon'
 
-const { button: SIZE, buttonIcon: ICON, badge: BADGE, badgeText } = BROWSE.search
+const { button: SIZE, badge: BADGE, badgeText } = BROWSE.search
 
 interface FilterButtonProps {
   testID: string
@@ -28,7 +28,7 @@ export function FilterButton({ testID, count, look, onPress }: FilterButtonProps
       accessibilityRole="button"
       accessibilityLabel={count > 0 ? T.filtersOn(count) : T.filters}
     >
-      <Ionicons name="options-outline" size={ICON} color={color} />
+      <FilterIcon color={color} />
       {count > 0 && (
         <View style={[s.badge, badge]}>
           <Text style={s.count} maxFontSizeMultiplier={CardSystem.maxFontScale}>

@@ -123,7 +123,7 @@ const s = StyleSheet.create({
     borderRadius: BUTTON / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.cardSoftSurface,
+    backgroundColor: Colors.white,
   },
   footer: {
     marginHorizontal: -SHEET_PADDING,
