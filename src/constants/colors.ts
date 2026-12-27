@@ -224,7 +224,6 @@ export const Colors = {
   stateArtNone:      '#5B7F89',
 
   // The browse pages
-  browseField:       '#F4F6F8', // the search field and the round buttons beside it
   browseTabRest:     '#6B7C82', // the row of pictures that is not the one shown
   browseBanner:      '#06374A', // a section's banner while its picture loads
   browseBannerText:  '#BFE6EF',

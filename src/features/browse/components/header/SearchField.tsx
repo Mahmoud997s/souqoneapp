@@ -4,16 +4,13 @@ import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { RTLTextInput } from '../../../../constants/rtl'
-import { InputTypography } from '../../../../constants/typography'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
 
-const LOOKS = { box: BROWSE.search.box, pill: BROWSE.search.pill } as const
-
 interface SearchFieldProps {
   testID: string
-  /** The page's own field, or the one in the header that stands over it. */
-  look: keyof typeof LOOKS
+  /** The page's own field, the one over a list, or the one in the header that stands over the page. */
+  look: 'box' | 'list' | 'pill'
   text: string
   placeholder: string
   onChange: (text: string) => void
@@ -26,15 +23,16 @@ interface SearchFieldProps {
 /** The search in the section. Both of the page's fields hold the same words. */
 export function SearchField({ testID, look, text, placeholder, onChange, hint, children }: SearchFieldProps) {
   const [isFocused, setFocused] = useState(false)
-  const { height, radius, icon } = LOOKS[look]
+  const { height, radius, icon, text: size } = BROWSE.search[look]
   const showsHint = Boolean(hint) && !text && !isFocused
   return (
-    <View style={[s.field, { height, borderRadius: radius }, look === 'box' && isFocused && s.focused]}>
+    <View style={[s.field, { height, borderRadius: radius }, look === 'pill' ? s.onWhite : isFocused && s.focused]}>
       <Ionicons name="search-outline" size={icon} color={Colors.cardSecondary} />
       <View style={s.words}>
         <TextInput
           testID={testID}
-          style={s.input}
+          style={[s.input, size]}
+          hitSlop={BROWSE.touch.pinned}
           value={text}
           onChangeText={onChange}
           onFocus={() => setFocused(true)}
@@ -52,6 +50,7 @@ export function SearchField({ testID, look, text, placeholder, onChange, hint, c
         <Pressable
           testID={`${testID}-clear`}
           style={s.clear}
+          hitSlop={BROWSE.touch.pinned}
           onPress={() => onChange('')}
           accessibilityRole="button"
           accessibilityLabel={T.clearSearch}
@@ -74,17 +73,17 @@ const s = StyleSheet.create({
     paddingStart: 16,
     paddingEnd: 4,
     borderWidth: 1.5,
-    borderColor: Colors.browseField,
-    backgroundColor: Colors.browseField,
+    borderColor: Colors.homeEdge,
+    backgroundColor: Colors.white,
   },
+  onWhite: { borderColor: Colors.cardMintSurface, backgroundColor: Colors.cardMintSurface },
   focused: { borderColor: Colors.primaryStrong },
   words: { flex: 1, alignSelf: 'stretch', justifyContent: 'center' },
   input: {
     flex: 1,
     padding: 0,
-    ...InputTypography.lead.regular,
     color: Colors.cardTitle,
     ...RTLTextInput,
   },
-  clear: { width: BROWSE.search.clear, height: BROWSE.search.clear, alignItems: 'center', justifyContent: 'center' },
+  clear: { width: BROWSE.search.clear, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
 })
