@@ -16,14 +16,7 @@ interface SearchHeaderBarProps {
   support?: GlassSupport
 }
 
-/**
- * SearchHeaderBar
- * The search tab header IS the browse pages' header (BrowseHeader, D-451 §1): same glass,
- * same search pill and same filter button + badge. Differences, all passed as props:
- * - no back button (the search tab is a root tab),
- * - larger input text,
- * - clear (x) runs the screen's clearQuery, autocorrect off for product names.
- */
+/** The search tab's header: BrowseHeader with no way back, larger letters, and no autocorrect of the names of products. */
 export const SearchHeaderBar = React.memo(function SearchHeaderBar({
   query,
   onChangeText,

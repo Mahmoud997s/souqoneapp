@@ -40,26 +40,6 @@ export const OPERATOR_ROLES: OperatorRoleOption[] = [
   },
 ]
 
-export const OPERATOR_ROLE_TABS = [
-  { id: 'all', label: 'الكل' },
-  { id: 'OPERATOR', label: 'مشغلون' },
-  { id: 'DRIVER', label: 'سائقون' },
-  { id: 'TECHNICIAN', label: 'فنيون' },
-  { id: 'MAINTENANCE', label: 'صيانة' },
-]
-
-export interface EquipmentCatalogItem {
-  id: EquipmentType
-  label: string
-}
-
-export const AVAILABLE_EQUIPMENT: EquipmentCatalogItem[] = EQUIPMENT_CATEGORIES.map(
-  ({ key, label }) => ({
-    id: key,
-    label,
-  })
-)
-
 const VALID_OPERATOR_EQUIPMENT_CODES = new Set<EquipmentType>(
   EQUIPMENT_CATEGORIES.map((item) => item.key)
 )
@@ -146,28 +126,6 @@ export function normalizeOperatorEquipmentTypes(rawList: unknown): EquipmentType
   }
   return result
 }
-
-export const OPERATOR_EXPERIENCE_RANGES = [
-  { id: 'less_2', label: 'أقل من سنتين', min: 0, max: 2 },
-  { id: '2_5', label: '2 - 5 سنوات', min: 2, max: 5 },
-  { id: '5_10', label: '5 - 10 سنوات', min: 5, max: 10 },
-  { id: 'more_10', label: 'أكثر من 10 سنوات', min: 10, max: 50 },
-]
-
-export const OPERATOR_FAQ_ITEMS = [
-  {
-    q: 'كيف يعمل دليل المشغلين؟',
-    a: 'يتيح الدليل لأصحاب المعدات والشركات تصفح بطاقات المشغلين والسائقين المحترفين والتواصل المباشر معهم دون أي عمولات.',
-  },
-  {
-    q: 'هل الانضمام للدليل مجاني؟',
-    a: 'نعم، يمكن للمشغلين والسائقين نشر بطاقتهم المهنية مجاناً للوصول إلى مئات فرص العمل اليومية والشهرية.',
-  },
-  {
-    q: 'كيف يتم التحقق من رخص المشغلين؟',
-    a: 'يُتاح للمشغل إرفاق صور رخص القيادة وشهادات السلامة (مثل PDO/OPAL) وتظهر بشارة معتمدة في بطاقته.',
-  },
-]
 
 /** The owner's availability labels, from the server's options contract. */
 export const OPERATOR_AVAILABILITY_LABELS = contract.labels.operatorAvailability

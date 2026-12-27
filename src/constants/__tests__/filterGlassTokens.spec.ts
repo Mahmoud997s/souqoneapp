@@ -10,12 +10,7 @@ describe('FilterGlassTokens', () => {
   });
 
   it('keeps the shapes of master 7353e69 and the shared text styles', () => {
-    // QuickFilters chip radius strictly equal to master 7353e69
-    expect(FilterGlassTokens.chip.borderRadius).toBe(20);
-    expect(QuickChipTokens.borderWidth).toBeLessThanOrEqual(1);
-    expect(FilterGlassTokens.chip.text).toBe(Typography.tiny.bold);
-
-    // ListingTabs segmented track equal to master 7353e69
+    // The segmented track equal to master 7353e69
     expect(FilterGlassTokens.tab.trackRadius).toBe(8);
     expect(FilterGlassTokens.tab.trackBorderWidth).toBe(1);
     expect(FilterGlassTokens.tab.inactiveText).toBe(Typography.small.bold);
@@ -28,8 +23,7 @@ describe('FilterGlassTokens', () => {
     expect(QuickChipTokens.borderWidth).toBeLessThanOrEqual(1);
     expect(FilterGlassTokens.card.text).toBe(Typography.tiny.bold);
 
-    // BrowseResultsBar count & clear pills
-    expect(FilterGlassTokens.resultsBar.countRadius).toBe(6);
+    // The button that takes the filters off
     expect(FilterGlassTokens.resultsBar.clearRadius).toBe(6);
     expect(FilterGlassTokens.resultsBar.text).toBe(Typography.tiny.bold);
 

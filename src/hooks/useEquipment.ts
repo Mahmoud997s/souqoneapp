@@ -8,24 +8,6 @@ import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
 import { invalidateOperatorListingQueries } from '../utils/query-keys/operatorQueryKeys'
 
 // Operators Queries
-export function useOperatorsInfinite(params?: OperatorsQueryContract) {
-  return useInfiniteQuery({
-    queryKey: ['operators-infinite', params],
-    queryFn: async ({ pageParam = 1 }) => {
-      const pageNum = pageParam as number
-      const res = await equipmentApi.getOperators({ ...params, page: pageNum, limit: 10 })
-      const { items, meta, hasNextPage } = parseListEnvelope<OperatorListing>(res.data)
-      return {
-        items: items.map(mapOperatorToCard),
-        meta,
-        nextPage: hasNextPage ? pageNum + 1 : undefined,
-      }
-    },
-    getNextPageParam: (lastPage) => lastPage.nextPage,
-    initialPageParam: 1,
-  })
-}
-
 export function useOperatorItem(id: string) {
   return useQuery({
     queryKey: ['operator-item', id],

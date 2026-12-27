@@ -5,42 +5,23 @@ import fs from 'fs';
 import path from 'path';
 
 import {
-  RangeSlider,
-  computeRangeSliderLength,
-  RANGE_SLIDER_MARKER_SIZE,
-  RANGE_SLIDER_EDGE_INSET,
-} from '../components/ui/RangeSlider';
-import {
   FilterBottomSheetLayout,
   FILTER_SHEET_DEFAULT_TITLE,
   getFilterSheetApplyState,
 } from '../components/ui/FilterBottomSheetLayout';
-import { formatNumberWestern, formatPriceRangeChipLabel } from '../utils/numberFormat';
+import { formatNumberWestern } from '../utils/numberFormat';
 import { formatNumberWestern as reExportedFormatNumberWestern } from '../utils/listing-detail/formatters';
 import { WIZARD_REVIEW_ROW_STYLES } from '../components/ui/WizardReviewCard';
 import { ServiceStep6Review } from '../components/services/wizard/ServiceStep6Review';
-import { OperatorsFilterBottomSheet } from '../components/filters/OperatorsFilterBottomSheet';
 import { defaultServiceFormData } from '../store/serviceWizardStore';
 import { FilterGlassTokens } from '../constants/filterGlassTokens';
 import { Spacing } from '../constants/spacing';
 import { Colors } from '../constants/colors';
 
-jest.mock('../api/locations', () => ({
-  locationsApi: {
-    getGovernorates: jest.fn().mockResolvedValue([]),
-    getWilayas: jest.fn().mockResolvedValue([]),
-  },
-}));
-
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
   getCurrentPositionAsync: jest.fn(),
 }));
-
-const mockMultiSlider = jest.fn((_props: any) => null);
-jest.mock('@ptomasroos/react-native-multi-slider', () => {
-  return (props: any) => mockMultiSlider(props);
-});
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: any) => <>{children}</>,
@@ -64,57 +45,8 @@ const readRepoFile = (relPath: string) =>
   fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 
 describe('D-381: Filter sheets polish, number formatting, and review row spacing', () => {
-  beforeEach(() => {
-    mockMultiSlider.mockClear();
-  });
-
   afterEach(() => {
     cleanup();
-  });
-
-  describe('Item 1: No raw governorate id in operator location quick-filter chip', () => {
-    it('never formats a fallback governorate chip with raw #id in operators browse', () => {
-      const src = readRepoFile('app/equipment/operators/browse.tsx');
-      expect(src).not.toMatch(/محافظة\s*#\$\{/);
-      expect(src).not.toMatch(/#\$\{[^}]*governorateId/);
-      expect(src).toContain("govObj ? govObj.nameAr : filters.governorateName || 'المحافظة'");
-    });
-  });
-
-  describe('Item 2: RangeSlider thumbs stay strictly inside measured sheet margins', () => {
-    it('computes sliderLength so track + thumb width never exceeds containerWidth', () => {
-      for (const containerWidth of [280, 320, 358, 390, 430]) {
-        const len = computeRangeSliderLength(containerWidth);
-        expect(len + RANGE_SLIDER_MARKER_SIZE).toBeLessThanOrEqual(containerWidth);
-        expect(containerWidth - (len + RANGE_SLIDER_MARKER_SIZE)).toBeGreaterThanOrEqual(
-          RANGE_SLIDER_EDGE_INSET
-        );
-      }
-    });
-
-    it('passes measured container width length to MultiSlider after onLayout', async () => {
-      await render(
-        <RangeSlider
-          min={0}
-          max={100000}
-          step={1000}
-          initialLow={5000}
-          initialHigh={50000}
-          onValuesChangeFinish={jest.fn()}
-          suffix="ر.ع"
-        />
-      );
-
-      await act(async () => {
-        fireEvent(screen.getByTestId('range-slider-container'), 'layout', {
-          nativeEvent: { layout: { width: 358, height: 110, x: 0, y: 0 } },
-        });
-      });
-
-      const lastCallProps = mockMultiSlider.mock.calls[mockMultiSlider.mock.calls.length - 1][0];
-      expect(lastCallProps.sliderLength).toBe(computeRangeSliderLength(358));
-      expect(lastCallProps.sliderLength + RANGE_SLIDER_MARKER_SIZE).toBeLessThanOrEqual(358);
-    });
   });
 
   describe('Item 3 & 5b: Unified filter sheet title, centered header, and disabled-at-zero button', () => {
@@ -187,62 +119,14 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
       expect(onApply).toHaveBeenCalledTimes(1);
     });
 
-    it('uses symmetric headerSide widths in FilterBottomSheetLayout and unifies the sheets', () => {
+    it('uses symmetric headerSide widths in FilterBottomSheetLayout ', () => {
       const layoutSrc = readRepoFile('src/components/ui/FilterBottomSheetLayout.tsx');
       expect(layoutSrc).toContain('headerSide');
       expect(layoutSrc).toMatch(/headerSide:\s*\{[\s\S]*?width:\s*80/);
-
-      const sheetFiles = [
-        'src/components/filters/OperatorsFilterBottomSheet.tsx',
-      ];
-      for (const file of sheetFiles) {
-        const src = readRepoFile(file);
-        expect(src).toContain('FILTER_SHEET_DEFAULT_TITLE');
-        expect(src).toMatch(/resultsCount=\{activeSelector \? undefined : resultsCount\}/);
-      }
-    });
-
-    it('OperatorsFilterBottomSheet disables apply at 0 results in main view, enables confirm in sub-view picker', async () => {
-      const onApplyFilters = jest.fn();
-      await render(
-        <OperatorsFilterBottomSheet
-          visible
-          onClose={jest.fn()}
-          initialFilters={{}}
-          onApplyFilters={onApplyFilters}
-          resultsCount={0}
-        />
-      );
-
-      // Main view with 0 results -> disabled + 'عرض 0 نتيجة'
-      const mainBtn = screen.getByTestId('filter-sheet-apply-btn');
-      expect(mainBtn.props.accessibilityState).toEqual({ disabled: true });
-      expect(screen.getByText('عرض 0 نتيجة')).toBeTruthy();
-      await act(async () => {
-        fireEvent.press(mainBtn);
-      });
-      expect(onApplyFilters).not.toHaveBeenCalled();
-
-      // Open nested sub-view picker -> enabled + 'تأكيد الاختيار'
-      await act(async () => {
-        fireEvent.press(screen.getByText('اختر نوع المعدة (حفار، كرين، لودر...)'));
-      });
-      const subBtn = screen.getByTestId('filter-sheet-apply-btn');
-      expect(subBtn.props.accessibilityState).toEqual({ disabled: false });
-      expect(screen.getByText('تأكيد الاختيار')).toBeTruthy();
-
-      // Pressing confirm exits sub-view back to main view without submitting
-      await act(async () => {
-        fireEvent.press(subBtn);
-      });
-      expect(onApplyFilters).not.toHaveBeenCalled();
-      expect(screen.getByTestId('filter-sheet-apply-btn').props.accessibilityState).toEqual({
-        disabled: true,
-      });
     });
   });
 
-  describe('Item 4 & 5c: Western thousands separators on sliders and range price chips', () => {
+  describe('Item 4 & 5c: Western thousands separators', () => {
     it('formats numbers with Western commas and preserves re-export compatibility', () => {
       expect(reExportedFormatNumberWestern).toBe(formatNumberWestern);
       expect(formatNumberWestern(17000)).toBe('17,000');
@@ -250,76 +134,12 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
       expect(formatNumberWestern(0)).toBe('0');
     });
 
-    it('formats RangeSlider values when unfocused and switches to raw digits while typing', async () => {
-      await render(
-        <RangeSlider
-          min={0}
-          max={500000}
-          step={1000}
-          initialLow={17000}
-          initialHigh={390000}
-          onValuesChangeFinish={jest.fn()}
-          suffix="ر.ع"
-          formatValue={formatNumberWestern}
-        />
-      );
-
-      const lowInput = screen.getByDisplayValue('17,000');
-      expect(lowInput).toBeTruthy();
-      expect(screen.getByDisplayValue('390,000')).toBeTruthy();
-
-      await act(async () => {
-        fireEvent(lowInput, 'focus');
-      });
-      const focusedLow = screen.getByDisplayValue('17000');
-      expect(focusedLow).toBeTruthy();
-
-      await act(async () => {
-        fireEvent(focusedLow, 'blur');
-      });
-      expect(screen.getByDisplayValue('17,000')).toBeTruthy();
-    });
-
-    it('keeps year RangeSlider values unformatted without commas', async () => {
-      await render(
-        <RangeSlider
-          min={1990}
-          max={2026}
-          step={1}
-          initialLow={2010}
-          initialHigh={2025}
-          onValuesChangeFinish={jest.fn()}
-        />
-      );
-
-      expect(screen.getByDisplayValue('2010')).toBeTruthy();
-      expect(screen.getByDisplayValue('2025')).toBeTruthy();
-    });
-
-    it('formats price/rate quick-filter chip ranges cleanly', () => {
-      expect(formatPriceRangeChipLabel(1000, 5000, 'السعر', 'ر.ع')).toBe('1,000 - 5,000 ر.ع');
-      expect(formatPriceRangeChipLabel(1000, undefined, 'السعر', 'ر.ع')).toBe('من 1,000 ر.ع');
-      expect(formatPriceRangeChipLabel(undefined, 5000, 'السعر', 'ر.ع')).toBe('حتى 5,000 ر.ع');
-      expect(formatPriceRangeChipLabel(undefined, undefined, 'السعر', 'ر.ع')).toBe('السعر');
-    });
-
-    it('wires formatPriceRangeChipLabel into all price/rate browse quick-filter chips', () => {
-      for (const file of [
-        'app/equipment/operators/browse.tsx',
-      ]) {
-        expect(readRepoFile(file)).toContain('formatPriceRangeChipLabel');
-      }
-    });
   });
 
   describe('Item 5a: Selected segmented tab active state uses primary blue + white text', () => {
-    it('keeps ListingTabs and VisualFiltersBase active tab styling at Colors.primary + Colors.white', () => {
+    it('keeps the VisualFiltersBase active tab styling at Colors.primary + Colors.white', () => {
       expect(FilterGlassTokens.tab.activeBg).toBe(Colors.primaryStrong);
       expect(FilterGlassTokens.tab.activeTextColor).toBe(Colors.white);
-
-      const listingTabsSrc = readRepoFile('src/components/ui/ListingTabs.tsx');
-      expect(listingTabsSrc).toContain('FilterGlassTokens.tab.activeBg');
-      expect(listingTabsSrc).toContain('FilterGlassTokens.tab.activeTextColor');
 
       const visualFiltersSrc = readRepoFile('src/components/ui/VisualFiltersBase.tsx');
       expect(visualFiltersSrc).toContain('FilterGlassTokens.tab.activeBg');

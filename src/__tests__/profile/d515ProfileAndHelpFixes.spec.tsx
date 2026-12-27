@@ -38,10 +38,6 @@ jest.mock('../../hooks/useEquipment', () => ({
   useMyOperators: () => ({ data: mockOperatorsData, isLoading: mockLoadingOperators }),
 }))
 
-jest.mock('../../hooks/useOperatorNavigation', () => ({
-  useOperatorNavigation: () => ({ navigateToAddOperator: jest.fn() }),
-}))
-
 jest.mock('../../utils/profileCountsStorage', () => ({
   readProfileCounts: jest.fn().mockResolvedValue(null),
   writeProfileCounts: jest.fn().mockResolvedValue(undefined),

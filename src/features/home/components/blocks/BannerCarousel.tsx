@@ -7,17 +7,17 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from 'react-native-reanimated'
+import { PERSON_BANNER, personBannerLayout } from '../../../../components/ui/personBannerLayout'
 import { Colors } from '../../../../constants/colors'
 import { HOME_BANNERS, type HomeBanner } from '../../../../constants/homeBanners'
 import { HOME } from '../../homeTokens'
 import { useBannerTurns } from '../../hooks/useBannerTurns'
-import { bannerLayout } from '../../utils/bannerLayout'
 import { offsetOfSwipe, swipedFromStart } from '../../utils/horizontalScroll'
 import { Banner } from './Banner'
 import { BannersTurnContext } from './HomeMotion'
 
 /** The people stand this much higher than their cards. */
-const HEADROOM = HOME.banner.person.height - HOME.banner.height
+const HEADROOM = PERSON_BANNER.person.height - PERSON_BANNER.height
 
 interface BannerCarouselProps {
   onOpen: (banner: HomeBanner) => void
@@ -30,7 +30,7 @@ interface BannerCarouselProps {
 export const BannerCarousel = React.memo(function BannerCarousel({ onOpen }: BannerCarouselProps) {
   const { width: screenWidth } = useWindowDimensions()
   const width = Math.round(screenWidth * HOME.banner.widthShare)
-  const layout = useMemo(() => bannerLayout(width), [width])
+  const layout = useMemo(() => personBannerLayout(width), [width])
   const step = width + HOME.banner.gap
   const rowWidth = HOME_BANNERS.length * step - HOME.banner.gap + 2 * HOME.side
   const hidden = rowWidth - screenWidth

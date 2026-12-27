@@ -55,10 +55,6 @@ jest.mock('../hooks/useEquipment', () => ({
   useMyOperators: () => ({ data: [], isLoading: false }),
 }))
 
-jest.mock('../hooks/useOperatorNavigation', () => ({
-  useOperatorNavigation: () => ({ navigateToAddOperator: jest.fn() }),
-}))
-
 import { useProfileOverview } from '../hooks/useProfileOverview'
 import {
   clearAllProfileCounts,

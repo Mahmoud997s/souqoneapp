@@ -20,8 +20,7 @@ import { BusWizardData } from '../store/busWizardStore';
 import { defaultPartFormData } from '../store/partWizardStore';
 import { defaultServiceFormData } from '../store/serviceWizardStore';
 import { CAR_FEATURE_KEYS } from '../constants/cars';
-import { POPULAR_EQUIPMENT_FEATURES } from '../constants/equipment';
-import { AVAILABLE_EQUIPMENT } from '../constants/operators';
+import { EQUIPMENT_CATEGORIES, POPULAR_EQUIPMENT_FEATURES } from '../constants/equipment';
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: any) => <>{children}</>,
@@ -368,7 +367,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
         <OperatorEquipCertsStep
           formData={{
             ...useOperatorWizardStore.getState().formData,
-            equipmentTypes: [AVAILABLE_EQUIPMENT[0].id, AVAILABLE_EQUIPMENT[1].id],
+            equipmentTypes: [EQUIPMENT_CATEGORIES[0].key, EQUIPMENT_CATEGORIES[1].key],
             certifications: [],
             specializations: [],
           }}
@@ -388,12 +387,12 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
         fireEvent.press(screen.getByTestId('operator-equipment-select'));
       });
       expect(
-        screen.getByTestId(`operator-equipment-${AVAILABLE_EQUIPMENT[0].id}`).props.accessibilityState
+        screen.getByTestId(`operator-equipment-${EQUIPMENT_CATEGORIES[0].key}`).props.accessibilityState
       ).toEqual({ checked: true });
       await act(async () => {
-        fireEvent.press(screen.getByTestId(`operator-equipment-${AVAILABLE_EQUIPMENT[2].id}`));
+        fireEvent.press(screen.getByTestId(`operator-equipment-${EQUIPMENT_CATEGORIES[2].key}`));
       });
-      expect(onToggleEquipment).toHaveBeenCalledWith(AVAILABLE_EQUIPMENT[2].id);
+      expect(onToggleEquipment).toHaveBeenCalledWith(EQUIPMENT_CATEGORIES[2].key);
       expect(screen.getByTestId('operator-equipment-select').props.accessibilityState.expanded).toBe(true);
     });
 

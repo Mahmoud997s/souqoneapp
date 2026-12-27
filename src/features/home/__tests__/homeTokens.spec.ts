@@ -1,3 +1,4 @@
+import { PERSON_BANNER } from '../../../components/ui/personBannerLayout'
 import { Typography } from '../../../constants/typography'
 import { HOME } from '../homeTokens'
 
@@ -14,7 +15,7 @@ describe('the sizes of the home', () => {
 
   it('the banners', () => {
     expect(HOME.banner.widthShare * 430).toBeCloseTo(384)
-    expect(HOME.banner).toMatchObject({ height: 116, radius: 20, title: Typography.heading.heavy, text: Typography.small.regular, action: 32 })
+    expect(PERSON_BANNER).toMatchObject({ height: 116, radius: 20, title: Typography.heading.heavy, text: Typography.small.regular, action: 32 })
     expect(HOME.banner).toMatchObject({ dot: 6, dotShown: 20, after: 20 })
   })
 

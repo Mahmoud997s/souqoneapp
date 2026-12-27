@@ -6,7 +6,6 @@ import { useMyListings } from './useListings'
 import { useFavoriteIds } from '../features/favorites/useFavoriteIds'
 import { FEATURES } from '../constants/features'
 import { useMyOperators } from './useEquipment'
-import { useOperatorNavigation } from './useOperatorNavigation'
 import {
   PersistedProfileCounts,
   readProfileCounts,
@@ -34,7 +33,6 @@ export function useProfileOverview() {
     refetch: refetchFavorites,
   } = useFavoriteIds()
   const { data: myOperators, isLoading: loadingMyOperators } = useMyOperators(!!user)
-  const { navigateToAddOperator } = useOperatorNavigation()
 
   const [persistedCounts, setPersistedCounts] = React.useState<{
     userId: string
@@ -223,7 +221,7 @@ export function useProfileOverview() {
             icon: 'add-circle-outline',
             title: FEATURES.JOBS_ENABLED ? 'سجّل كمشغّل الآن وتلقَّ عروض عمل' : 'سجّل كمشغّل الآن',
             subTitle: 'انضم إلى دليل مشغلي المعدات المعتمد',
-            onPress: navigateToAddOperator,
+            route: '/equipment/operators/add',
             iconColor: Colors.primary,
           }
 

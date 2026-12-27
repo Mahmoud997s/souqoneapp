@@ -3,6 +3,7 @@ import { Dimensions, I18nManager, ScrollView, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { makeMutable, useReducedMotion, type SharedValue } from 'react-native-reanimated'
+import { PERSON_BANNER } from '../../../components/ui/personBannerLayout'
 import { HOME_BANNERS } from '../../../constants/homeBanners'
 import { useAppActive } from '../../../hooks/useAppActive'
 import { BannerCarousel } from '../components/blocks/BannerCarousel'
@@ -72,8 +73,8 @@ describe('the banners', () => {
     const { paddingBottom } = StyleSheet.flatten(row().props.contentContainerStyle)
     const { marginTop, marginBottom } = StyleSheet.flatten(row().props.style)
     const { height } = StyleSheet.flatten(ui.getByTestId('home-banner-post').props.style)
-    expect(height + paddingBottom + marginTop + marginBottom).toBe(HOME.banner.height)
-    expect(height - HOME.banner.height).toBe(12)
+    expect(height + paddingBottom + marginTop + marginBottom).toBe(PERSON_BANNER.height)
+    expect(height - PERSON_BANNER.height).toBe(12)
   })
 
   it('make a line smaller before they cut it', async () => {

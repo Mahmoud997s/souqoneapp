@@ -3,7 +3,6 @@ import { render, fireEvent } from '@testing-library/react-native'
 import { normalizeArabic, matchesArabicQuery } from '../../utils/arabicNormalize'
 import { SearchableSelectModal } from '../../components/ui/SearchableSelectModal'
 import { MultiSelectSearchModal } from '../../components/ui/MultiSelectSearchModal'
-import { NestedSearchableList } from '../../components/ui/NestedSearchableList'
 
 describe('Wave 2a (2.5 / F-04): Client-Side Arabic Search Normalization', () => {
   it('normalizeArabic normalizes alef variants, teh marbuta, alif maksura, tashkeel, tatweel, and Arabic/Persian digits', () => {
@@ -58,23 +57,6 @@ describe('Wave 2a (2.5 / F-04): Client-Side Arabic Search Normalization', () => 
         selectedValues={[]}
         onClose={jest.fn()}
         onConfirm={jest.fn()}
-        placeholder="ابحث هنا..."
-      />
-    )
-    await fireEvent.changeText(getByPlaceholderText('ابحث هنا...'), 'اودي')
-    expect(queryByText('أودي')).toBeTruthy()
-    expect(queryByText('تويوتا')).toBeNull()
-  })
-
-  it('NestedSearchableList matches "أودي" when user types "اودي"', async () => {
-    const data = [
-      { id: 'audi', label: 'أودي', value: 'Audi' },
-      { id: 'toyota', label: 'تويوتا', value: 'Toyota' },
-    ]
-    const { getByPlaceholderText, queryByText } = await render(
-      <NestedSearchableList
-        data={data}
-        onSelect={jest.fn()}
         placeholder="ابحث هنا..."
       />
     )

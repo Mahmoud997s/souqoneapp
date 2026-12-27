@@ -4,9 +4,11 @@ import type { Range } from './filters'
 const OMR = 'ر.ع'
 const KM = 'كم'
 
+const MONEY = { number: formatNumberWestern, unit: ` ${OMR}` }
 /** The ways to say a number: with commas and a unit, or as a year. */
 const SAY = {
-  price: { number: formatNumberWestern, unit: ` ${OMR}` },
+  price: MONEY,
+  rate: MONEY,
   mileage: { number: formatNumberWestern, unit: ` ${KM}` },
   year: { number: String, unit: '' },
 } as const

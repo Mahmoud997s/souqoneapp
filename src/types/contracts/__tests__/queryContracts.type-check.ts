@@ -11,7 +11,6 @@ import type { partsApi } from '../../../api/parts';
 import type { searchApi } from '../../../api/search';
 import type { servicesApi } from '../../../api/services';
 import type { publicProfileKeys } from '../../../hooks/public-profile/publicProfileKeys';
-import type { useOperatorsInfinite } from '../../../hooks/useEquipment';
 import type { BUSES_QUERY_ALLOW_LIST, BusesQueryContract } from '../busesQuery';
 import type { CARS_QUERY_ALLOWED_KEYS, CarsQuery } from '../carsQuery';
 import type { EQUIPMENT_QUERY_ALLOW_LIST, EquipmentQueryContract } from '../equipmentQuery';
@@ -31,7 +30,6 @@ type ListCalls = {
   listingsApi: typeof listingsApi.getAll;
   servicesApi: typeof servicesApi.getAll;
   searchApi: typeof searchApi.search;
-  useOperatorsInfinite: typeof useOperatorsInfinite;
 };
 
 export const listCallsAcceptingAnyKey: {

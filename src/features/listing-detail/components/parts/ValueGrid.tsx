@@ -7,7 +7,6 @@ import { detailText, softBox } from './detailTokens'
 
 export interface ValueGridProps {
   items: readonly LabelValue[]
-  /** The values stand out: prices. */
 }
 
 /** Named values two to a row, each in its own soft box. */

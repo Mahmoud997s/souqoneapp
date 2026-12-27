@@ -1,7 +1,7 @@
 import { BROWSE_TEXTS } from '../browseTexts'
 import { activeKeys, isLeftOut } from './filterRules'
 import { isSwitchKey, type BrowseState, type FilterKey, type Filters } from './filters'
-import { filterName, valueLabel } from './filterWords'
+import { filterName, shortName, valueLabel } from './filterWords'
 import type { BrowseSection, OptionLists, PillKey } from './section'
 
 /** A quick filter, or the order of the ads. */
@@ -30,7 +30,7 @@ export function pillsOf(section: BrowseSection, lists: OptionLists, { filters, s
     if (isLeftOut(key, filters)) return []
     if (key === 'governorate') return [placePill(section, filters)]
     const isOn = filters[key] !== undefined
-    return [{ key, name: filterName(key, filters), value: isOn ? valueLabel(section, lists, filters, key) : null, isSwitch: isSwitchKey(key) }]
+    return [{ key, name: shortName(key, filters), value: isOn ? valueLabel(section, lists, filters, key) : null, isSwitch: isSwitchKey(key) }]
   })
 }
 

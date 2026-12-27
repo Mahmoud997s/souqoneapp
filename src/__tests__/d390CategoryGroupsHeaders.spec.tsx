@@ -11,7 +11,6 @@ import {
   SERVICE_TYPE_LABELS,
 } from '../constants/services'
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CATEGORY_GROUPS } from '../constants/equipment'
-import { AVAILABLE_EQUIPMENT } from '../constants/operators'
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category'
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
 import { OperatorEquipCertsStep } from '../components/operators/OperatorEquipCertsStep'
@@ -85,14 +84,13 @@ describe('D-390 (F4 PR-B): Category Group Headers in Parts, Services, and Operat
       }
     })
 
-    it('EQUIPMENT_CATEGORY_GROUPS covers every AVAILABLE_EQUIPMENT / EQUIPMENT_CATEGORIES enum id exactly once', () => {
+    it('EQUIPMENT_CATEGORY_GROUPS covers every EQUIPMENT_CATEGORIES enum id exactly once', () => {
       const flattened = EQUIPMENT_CATEGORY_GROUPS.flatMap((g) => g.items)
       const keys = flattened.map((i) => i.key)
-      expect(keys).toHaveLength(AVAILABLE_EQUIPMENT.length)
       expect(keys).toHaveLength(EQUIPMENT_CATEGORIES.length)
-      expect(new Set(keys).size).toBe(AVAILABLE_EQUIPMENT.length)
-      for (const eq of AVAILABLE_EQUIPMENT) {
-        expect(keys.filter((k) => k === eq.id)).toHaveLength(1)
+      expect(new Set(keys).size).toBe(EQUIPMENT_CATEGORIES.length)
+      for (const eq of EQUIPMENT_CATEGORIES) {
+        expect(keys.filter((k) => k === eq.key)).toHaveLength(1)
       }
     })
   })

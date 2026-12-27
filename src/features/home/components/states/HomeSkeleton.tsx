@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, useWindowDimensions, View, type DimensionValue } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { FEATURED_CARD_RADIUS, FEATURED_CARD_WIDTH, FEATURED_PHOTO_HEIGHT } from '../../../../components/cards/featuredCardLayout'
+import { PERSON_BANNER } from '../../../../components/ui/personBannerLayout'
 import { Colors } from '../../../../constants/colors'
 import { HOME } from '../../homeTokens'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
@@ -115,15 +116,15 @@ const s = StyleSheet.create({
     backgroundColor: Colors.homeLoading,
   },
   banner: {
-    height: HOME.banner.height,
+    height: PERSON_BANNER.height,
     marginHorizontal: HOME.side,
-    borderRadius: HOME.banner.radius,
+    borderRadius: PERSON_BANNER.radius,
     justifyContent: 'center',
     gap: 10,
-    paddingHorizontal: HOME.banner.side,
+    paddingHorizontal: PERSON_BANNER.side,
   },
   bannerLine: { borderRadius: 6, backgroundColor: Colors.whiteAlpha70 },
-  bannerButton: { width: 110, height: HOME.banner.action, borderRadius: HOME.banner.action / 2 },
+  bannerButton: { width: 110, height: PERSON_BANNER.action, borderRadius: PERSON_BANNER.action / 2 },
   // The banner's dots stand in this room when the page comes.
   largeTiles: {
     flexDirection: 'row',

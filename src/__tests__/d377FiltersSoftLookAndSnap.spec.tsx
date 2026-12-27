@@ -3,7 +3,6 @@ import fs from 'fs'
 import path from 'path'
 import { LayoutAnimation, StyleSheet } from 'react-native'
 import { render, fireEvent } from '@testing-library/react-native'
-import { QuickFilters } from '../components/ui/QuickFilters'
 import { VisualFiltersBase } from '../components/ui/VisualFiltersBase'
 import { MyListingsVisualFilters } from '../components/profile/MyListingsVisualFilters'
 import { FilterGlassTokens, SoftTactileTokens, QuickChipTokens } from '../constants/filterGlassTokens'
@@ -21,47 +20,6 @@ jest.mock('@expo/vector-icons', () => ({
 
 describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, zero animation, and horizontal snap helper', () => {
   describe('1. Styles: transparent container bg, no two-tone borders, no primaryDark border on selected', () => {
-    it('QuickFilters container is transparent (not grey inputBg) and chips use plain flat QuickChipTokens without two-tone borders or inset overlay', async () => {
-      const { getByTestId, getByLabelText, getByText, queryByTestId } = await render(
-        <QuickFilters
-          filters={[
-            { id: 'brand', label: 'الماركة', isActive: false },
-            { id: 'city', label: 'مسقط', isActive: true },
-          ]}
-          onFilterPress={jest.fn()}
-          onClearFilter={jest.fn()}
-        />
-      )
-
-      const containerStyle = StyleSheet.flatten(getByTestId('quick-filters-container').props.style)
-      expect(containerStyle.backgroundColor).toBe(Colors.transparent)
-      expect(containerStyle.backgroundColor).not.toBe(Colors.inputBg)
-
-      const normalStyle = StyleSheet.flatten(getByLabelText('الماركة').parent?.props.style)
-      expect(normalStyle.backgroundColor).toBe(QuickChipTokens.normal.bg)
-      expect(normalStyle.borderColor).toBe(QuickChipTokens.normal.borderColor)
-      expect(normalStyle.borderTopColor).toBeUndefined()
-      expect(normalStyle.borderLeftColor).toBeUndefined()
-      expect(normalStyle.borderRightColor).toBeUndefined()
-      expect(normalStyle.borderBottomColor).toBeUndefined()
-      expect(normalStyle.borderRadius).toBe(FilterGlassTokens.chip.borderRadius)
-
-      const selectedStyle = StyleSheet.flatten(getByLabelText('مسقط').parent?.props.style)
-      expect(selectedStyle.backgroundColor).toBe(Colors.primaryStrong)
-      expect(selectedStyle.borderColor).toBe(Colors.primaryStrong)
-      expect(selectedStyle.borderTopColor).toBeUndefined()
-      expect(selectedStyle.borderLeftColor).toBeUndefined()
-      expect(selectedStyle.borderRightColor).toBeUndefined()
-      expect(selectedStyle.borderBottomColor).toBeUndefined()
-      expect(selectedStyle.shadowOpacity).toBeUndefined()
-      expect(selectedStyle.boxShadow).toBeUndefined()
-      expect(selectedStyle.elevation).toBeUndefined()
-
-      const selectedTextStyle = StyleSheet.flatten(getByText('مسقط').props.style)
-      expect(selectedTextStyle.color).toBe(Colors.white)
-      expect(queryByTestId('quick-filter-inset-city')).toBeNull()
-    })
-
     it('VisualFiltersBase container & contentArea are transparent and cards use plain flat QuickChipTokens without shadow or inset overlay (D-380 Part 3)', async () => {
       const { getByTestId, getByLabelText, getByText, queryByTestId } = await render(
         <VisualFiltersBase
@@ -111,7 +69,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
 
   describe('2. Animation removal: zero Animated/Reanimated/LayoutAnimation in filter components', () => {
     const filterComponentFiles = [
-      'src/components/ui/QuickFilters.tsx',
       'src/components/ui/VisualFiltersBase.tsx',
       'src/components/profile/MyListingsVisualFilters.tsx',
     ]
@@ -119,7 +76,7 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
     const forbiddenAnimationPattern =
       /\b(Animated|Reanimated|useSharedValue|withTiming|withSpring|LayoutAnimation|FadeIn|FadeOut)\b|\bentering=|\bexiting=/
 
-    it('contains no animation primitives across all QuickFilters and VisualFilters source files', () => {
+    it('contains no animation primitives across the VisualFilters source files', () => {
       const root = path.resolve(__dirname, '../..')
       for (const relPath of filterComponentFiles) {
         const src = fs.readFileSync(path.join(root, relPath), 'utf8')
