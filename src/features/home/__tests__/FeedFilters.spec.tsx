@@ -5,7 +5,7 @@ import { withTiming } from 'react-native-reanimated'
 import { FeedFilters } from '../components/list/FeedFilters'
 
 jest.mock('react-native-reanimated', () => {
-  const mocked = jest.requireActual('./homeListMocks').reanimatedOnTestEvents()
+  const mocked = jest.requireActual('../../../__tests__/helpers/reanimatedOnTestEvents').reanimatedOnTestEvents()
   return { ...mocked, withTiming: jest.fn(mocked.withTiming) }
 })
 

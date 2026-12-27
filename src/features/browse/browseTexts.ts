@@ -1,0 +1,75 @@
+import type { RequestErrorKind } from '../../utils/requestErrorKind'
+
+/** The words of the browse pages, as Omanis say them. What only one section says stands with the section. */
+export const BROWSE_TEXTS = {
+  back: 'رجوع',
+  close: 'إغلاق',
+  retry: 'جرّب مرة ثانية',
+
+  search: 'البحث في القسم',
+  searchIn: (section: string) => `البحث · ${section}`,
+  clearSearch: 'مسح البحث',
+
+  filters: 'الفلاتر',
+  filtersOn: (count: number) => `الفلاتر، ${count} مفعّلة`,
+  sort: 'الترتيب',
+  all: 'الكل',
+  showAll: 'عرض الكل',
+  takeOff: (what: string) => `إلغاء ${what}`,
+  noResults: 'ما شي نتائج',
+  clearAll: 'مسح الكل',
+
+  more: 'فلاتر زيادة',
+  less: 'فلاتر أقل',
+  wipe: 'امسح',
+  show: 'عرض',
+  showCount: (counted: string) => `عرض ${counted}`,
+  from: (what: string) => `${what} من`,
+  to: (what: string) => `${what} إلى`,
+  pickFirst: (what: string) => `اختار ${what} أول`,
+  findIn: (list: string) => `دوّر في ${list}`,
+  noMatch: (typed: string) => `ما شي يطابق «${typed}»`,
+  listFailed: 'ما قدرنا نحمّل القائمة',
+  place: 'الموقع',
+  allGovernorates: 'كل المحافظات',
+  allWilayas: (governorate: string) => `كل ولايات ${governorate}`,
+  reset: {
+    title: 'تمسح كل الفلاتر؟',
+    text: (section: string) => `بتطلع لك كل النتائج في قسم ${section}.`,
+    cancel: 'إلغاء',
+  },
+
+  loading: 'نحمّل الإعلانات',
+  slow: { title: 'النت بطيء…', text: 'بعدنا نحمّل الإعلانات.' },
+  offlineBar: 'ما شي نت. تشوف آخر الإعلانات اللي تحمّلت.',
+  stale: 'ما قدرنا نحدّث. تشوف آخر الإعلانات اللي تحمّلت.',
+  refreshed: 'حدّثنا الإعلانات',
+  refreshOffline: 'ما شي نت',
+  refreshFailed: 'ما قدرنا نحدّث الإعلانات',
+  loadingMore: 'نحمّل لك الزيادة...',
+  moreFailed: { title: 'ما قدرنا نحمّل زيادة', text: 'الإعلانات اللي قبل بعدها موجودة.' },
+  end: 'وصلت آخر النتائج',
+  backToTop: 'ارجع فوق',
+  help: 'تبغى مساعدة؟',
+  support: 'تواصل مع الدعم',
+  techSupport: 'الدعم الفني',
+
+  empty: {
+    title: (section: string) => `ما شي إعلانات في قسم ${section} الحين`,
+    text: 'خلّك أول واحد ينزّل إعلان هنا.',
+    add: 'نزّل إعلان',
+    refresh: 'تحديث',
+  },
+  noMatches: {
+    titleFor: (typed: string) => `ما حصّلنا شي لـ «${typed}»`,
+    checkText: 'تأكّد من الكتابة، ولا جرّب كلمة أقصر.',
+    fewerFilters: 'شيل شوي من الفلاتر عشان تطلع لك نتائج أكثر.',
+    clearFilters: 'مسح الفلاتر',
+  },
+  errors: {
+    offline: { title: 'ما شي إنترنت', text: 'تأكّد إن الواي فاي ولا بيانات التلفون شغّالة، وبعدين جرّب مرة ثانية.' },
+    timeout: { title: 'التحميل طوّل وايد', text: 'ما وصلنا رد في الوقت. تأكّد من قوة النت وجرّب مرة ثانية.' },
+    server: { title: 'ما قدرنا نحمّل الإعلانات', text: 'الخلل من عندنا، مو من تلفونك. جرّب مرة ثانية بعد شوي.' },
+    busy: { title: 'طلبات وايدة في وقت قصير', text: 'اصبر شوي، وبعدين جرّب مرة ثانية.' },
+  } satisfies Record<RequestErrorKind, { title: string; text: string }>,
+} as const

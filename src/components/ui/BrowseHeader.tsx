@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, TextInput, TouchableOpacity, Text, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import { AppHeader } from './AppHeader';
 import { TopBarTokens } from '../../constants/topBarTokens';
 import { RTLTextInput } from '../../constants/rtl';
+import { goBackOrHome } from '../../navigation/goBackOrHome';
 import { Typography } from '../../constants/typography';
 import { TopBarGlassSurface } from './TopBarGlassSurface';
 import { type GlassSupport } from '../navigation/glassSupport';
@@ -29,11 +29,6 @@ export interface BrowseHeaderProps {
 }
 
 /** Opened by a link or after publishing, the page has none before it. */
-function goBackOrHome() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/(tabs)');
-}
-
 export function BrowseHeader({
   searchQuery,
   onSearchChange,

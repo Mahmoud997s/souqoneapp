@@ -5,7 +5,6 @@ import { LayoutAnimation, StyleSheet } from 'react-native'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QuickFilters } from '../components/ui/QuickFilters'
 import { VisualFiltersBase } from '../components/ui/VisualFiltersBase'
-import { CarsVisualFilters } from '../components/cars/CarsVisualFilters'
 import { BusesVisualFilters } from '../components/buses/BusesVisualFilters'
 import { EquipmentVisualFilters } from '../components/equipment/EquipmentVisualFilters'
 import { PartsVisualFilters } from '../components/parts/PartsVisualFilters'
@@ -136,7 +135,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
     const filterComponentFiles = [
       'src/components/ui/QuickFilters.tsx',
       'src/components/ui/VisualFiltersBase.tsx',
-      'src/components/cars/CarsVisualFilters.tsx',
       'src/components/buses/BusesVisualFilters.tsx',
       'src/components/equipment/EquipmentVisualFilters.tsx',
       'src/components/parts/PartsVisualFilters.tsx',
@@ -157,28 +155,10 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
         })
       }
     })
-
-    it('CarsVisualFilters brand selection switches to models tab without calling LayoutAnimation', async () => {
-      const layoutSpy = jest.spyOn(LayoutAnimation, 'configureNext')
-      const onSelectFilter = jest.fn()
-
-      const { getByLabelText } = await render(
-        <CarsVisualFilters onSelectFilter={onSelectFilter} onViewAll={jest.fn()} />
-      )
-
-      fireEvent.press(getByLabelText('تويوتا'))
-      expect(onSelectFilter).toHaveBeenCalledWith('make', 'toyota', 'Toyota')
-      expect(layoutSpy).not.toHaveBeenCalled()
-      layoutSpy.mockRestore()
-    })
   })
 
-  describe('3. Spacing rhythm parity across all 5 browse visual filters + MyListingsVisualFilters', () => {
+  describe('3. Spacing rhythm parity across the browse visual filters + MyListingsVisualFilters', () => {
     const cases: Array<{ name: string; element: React.ReactElement }> = [
-      {
-        name: 'CarsVisualFilters',
-        element: <CarsVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />,
-      },
       {
         name: 'BusesVisualFilters',
         element: <BusesVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />,

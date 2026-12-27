@@ -1,6 +1,4 @@
 import { GovernorateRef } from '../../types/location.types';
-import { PRICE_RANGES, SORT_OPTIONS, YEARS } from '../../constants/browseFilters';
-import { BODY_TYPES } from '../../constants/cars';
 import { BUS_TYPES } from '../../constants/buses';
 import {
   SERVICE_TYPES,
@@ -11,18 +9,12 @@ import {
 import type { BusSort } from '../../types/contracts/busesQuery';
 import type { ServicesFilterState } from '../../types/filters.types';
 import type { BusBrowseFilters } from './busesBrowseFilters';
-import type { CarsFilterState } from './carsBrowseFilters';
 import { QuickFilterOption } from '../../components/filters/QuickFilterModal';
-
-export type QuickFilterVertical = 'cars' | 'buses' | 'services';
 
 export type QuickFilterDropdownKind =
   | 'make'
   | 'city'
   | 'governorate'
-  | 'year'
-  | 'price'
-  | 'type'
   | 'busType'
   | 'capacity'
   | 'sort'
@@ -38,9 +30,11 @@ export interface QuickFilterBrandItem {
 }
 
 /** Every filter key this shared dropdown reads or writes, taken from the sections that use it. */
-export type QuickFilterState = CarsFilterState &
-  Pick<BusBrowseFilters, 'busType' | 'minCapacity' | 'capacityMin' | 'sort'> &
-  Pick<ServicesFilterState, 'serviceType' | 'providerType' | 'specializations'>;
+export type QuickFilterState = Pick<
+  BusBrowseFilters,
+  'make' | 'governorateId' | 'governorate' | 'city' | 'wilayaId' | 'busType' | 'minCapacity' | 'capacityMin' | 'sort'
+> &
+  Pick<ServicesFilterState, 'serviceType' | 'providerType' | 'specializations'> & { makeId?: string };
 
 export const BUS_CAPACITIES = [
   { id: '10', value: 10, label: '+ 10 مقاعد' },
@@ -71,7 +65,6 @@ export interface QuickFilterDropdownData {
 export interface BuildQuickFilterDropdownParams {
   activeDropdown: QuickFilterDropdownKind | string | null;
   filters: QuickFilterState;
-  vertical: QuickFilterVertical;
   brands?: QuickFilterBrandItem[];
   governorates?: GovernorateRef[];
 }
@@ -85,10 +78,6 @@ export function getQuickFilterDropdownTitle(
     case 'city':
     case 'governorate':
       return 'اختر المحافظة';
-    case 'year':
-      return 'سنة الصنع';
-    case 'type':
-      return 'الهيكل';
     case 'busType':
       return 'فئة الحافلة';
     case 'capacity':
@@ -101,8 +90,6 @@ export function getQuickFilterDropdownTitle(
       return 'نوع المزود';
     case 'sort':
       return 'الترتيب';
-    case 'price':
-      return 'نطاق السعر';
     default:
       return 'تصفية';
   }
@@ -115,7 +102,6 @@ function getBrandOptionId(item: QuickFilterBrandItem): string {
 export function buildQuickFilterDropdownData({
   activeDropdown,
   filters,
-  vertical,
   brands = [],
   governorates = [],
 }: BuildQuickFilterDropdownParams): QuickFilterDropdownData | null {
@@ -160,42 +146,6 @@ export function buildQuickFilterDropdownData({
         options,
         selectedId: matched ? String(matched.id) : undefined,
       };
-    }
-
-    case 'year': {
-      const options: QuickFilterOption[] = YEARS.map((y) => ({
-        id: String(y),
-        label: String(y),
-      }));
-      return {
-        title,
-        options,
-        selectedId:
-          filters.yearMin != null ? String(filters.yearMin) : undefined,
-      };
-    }
-
-    case 'price': {
-      const options: QuickFilterOption[] = PRICE_RANGES.map((p) => ({
-        id: p.id,
-        label: p.label,
-      }));
-      const matched = PRICE_RANGES.find(
-        (p) => filters.priceMax === (p.max ? String(p.max) : '9999999'),
-      );
-      return {
-        title,
-        options,
-        selectedId: matched?.id,
-      };
-    }
-
-    case 'type': {
-      const options: QuickFilterOption[] = BODY_TYPES.map((t) => ({
-        id: t.value,
-        label: t.label,
-      }));
-      return { title, options, selectedId: filters.bodyType?.toUpperCase() };
     }
 
     case 'busType': {
@@ -262,19 +212,8 @@ export function buildQuickFilterDropdownData({
       };
     }
 
-    case 'sort': {
-      if (vertical === 'buses') {
-        return { title, options: [...BUS_SORT_OPTIONS], selectedId: filters.sort ?? 'newest' };
-      }
-      const matched = SORT_OPTIONS.find(
-        (item) => filters.sortBy === item.sortBy && filters.sortOrder === item.sortOrder,
-      );
-      return {
-        title,
-        options: SORT_OPTIONS.map((item) => ({ id: item.id, label: item.label })),
-        selectedId: matched?.id,
-      };
-    }
+    case 'sort':
+      return { title, options: [...BUS_SORT_OPTIONS], selectedId: filters.sort ?? 'newest' };
 
     default:
       return { title, options: [] };
@@ -285,7 +224,6 @@ export interface ApplyQuickFilterDropdownParams<TFilters extends QuickFilterStat
   activeDropdown: QuickFilterDropdownKind | string;
   optionId: string;
   filters: TFilters;
-  vertical: QuickFilterVertical;
   brands?: QuickFilterBrandItem[];
   governorates?: GovernorateRef[];
 }
@@ -294,7 +232,6 @@ export function applyQuickFilterDropdownSelection<TFilters extends QuickFilterSt
   activeDropdown,
   optionId,
   filters,
-  vertical,
   brands = [],
   governorates = [],
 }: ApplyQuickFilterDropdownParams<TFilters>): TFilters {
@@ -306,13 +243,7 @@ export function applyQuickFilterDropdownSelection<TFilters extends QuickFilterSt
       if (!item) return filters;
 
       const makeId = item.id ? String(item.id) : undefined;
-      const makePatch: QuickFilterState = { makeId, make: item.name || makeId };
-      const isNewCarMake = vertical === 'cars' && makeId !== filters.makeId;
-      return mergePatch(
-        isNewCarMake
-          ? { ...makePatch, modelId: undefined, model: undefined, trim: undefined }
-          : makePatch,
-      );
+      return mergePatch({ makeId, make: item.name || makeId });
     }
 
     case 'city':
@@ -326,21 +257,6 @@ export function applyQuickFilterDropdownSelection<TFilters extends QuickFilterSt
         wilayaId: undefined,
       });
     }
-
-    case 'year':
-      return mergePatch({ yearMin: optionId, yearMax: optionId });
-
-    case 'price': {
-      const range = PRICE_RANGES.find((p) => p.id === optionId);
-      if (!range) return filters;
-      return mergePatch({
-        priceMin: String(range.min),
-        priceMax: range.max ? String(range.max) : '9999999',
-      });
-    }
-
-    case 'type':
-      return mergePatch({ bodyType: optionId.toUpperCase() });
 
     case 'busType':
       return mergePatch({ busType: optionId });
@@ -364,13 +280,8 @@ export function applyQuickFilterDropdownSelection<TFilters extends QuickFilterSt
       return mergePatch({ providerType: optionId });
 
     case 'sort': {
-      if (vertical === 'buses') {
-        const busSort = BUS_SORT_OPTIONS.find((s) => s.id === optionId);
-        return busSort ? mergePatch({ sort: busSort.id }) : filters;
-      }
-      const item = SORT_OPTIONS.find((s) => s.id === optionId);
-      if (!item) return filters;
-      return mergePatch({ sortBy: item.sortBy, sortOrder: item.sortOrder });
+      const busSort = BUS_SORT_OPTIONS.find((s) => s.id === optionId);
+      return busSort ? mergePatch({ sort: busSort.id }) : filters;
     }
 
     default:

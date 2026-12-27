@@ -1,11 +1,10 @@
 import React, { memo, useCallback, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { useQuery } from '@tanstack/react-query'
-import { locationsApi } from '../../../api/locations'
 import { SHEET_PADDING } from '../../../components/ui/SheetFrame'
 import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
+import { useGovernorates, useWilayas } from '../../../hooks/useLocations'
 import type { GovernorateRef } from '../../../types/location.types'
 import { HOME } from '../homeTokens'
 import type { PickedWilaya } from './homeLocationStore'
@@ -25,11 +24,7 @@ interface WilayaPickerProps {
 export function WilayaPicker({ governorateId, wilayaId, onPick }: WilayaPickerProps) {
   const [openId, setOpenId] = useState(governorateId)
   const toggle = useCallback((id: number) => setOpenId((open) => (open === id ? null : id)), [])
-  const governorates = useQuery({
-    queryKey: ['locations', 'governorates'],
-    queryFn: locationsApi.getGovernorates,
-    staleTime: Infinity,
-  })
+  const governorates = useGovernorates()
   return (
     <ScrollView style={s.list} showsVerticalScrollIndicator={false} testID="home-location-governorates">
       <LoadState query={governorates} />
@@ -78,11 +73,7 @@ const Governorate = memo(function Governorate({ governorate, isOpen, wilayaId, o
 
 function Wilayas({ governorate, wilayaId, onPick }: Pick<GovernorateProps, 'governorate' | 'wilayaId' | 'onPick'>) {
   const width = Math.floor((useWindowDimensions().width - 2 * SHEET_PADDING - TILE.gap) / 2)
-  const wilayas = useQuery({
-    queryKey: ['locations', 'wilayas', governorate.id],
-    queryFn: () => locationsApi.getWilayas(governorate.id),
-    staleTime: Infinity,
-  })
+  const wilayas = useWilayas(governorate.id)
   return (
     <View style={s.tiles}>
       <LoadState query={wilayas} />

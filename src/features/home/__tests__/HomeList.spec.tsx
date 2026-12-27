@@ -36,7 +36,7 @@ jest.mock('../../../utils/openSupportMail', () => ({ openSupportMail: jest.fn() 
 jest.mock('../../../store/toastStore', () => ({ toastService: { show: jest.fn() } }))
 jest.mock('../../../hooks/useCars', () => ({ useBrands: () => ({ data: undefined }) }))
 
-jest.mock('react-native-reanimated', () => jest.requireActual('./homeListMocks').reanimatedOnTestEvents())
+jest.mock('react-native-reanimated', () => jest.requireActual('../../../__tests__/helpers/reanimatedOnTestEvents').reanimatedOnTestEvents())
 jest.mock('@shopify/flash-list', () => jest.requireActual('./homeListMocks').flashListOfViews())
 
 // The new-listings check runs only while the app is in front.

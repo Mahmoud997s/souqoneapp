@@ -1,0 +1,122 @@
+import React, { memo, useCallback, useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import type { SharedValue } from 'react-native-reanimated'
+import { CardSystem } from '../../../../constants/cardSystem'
+import { Colors } from '../../../../constants/colors'
+import { BROWSE_TEXTS as T } from '../../browseTexts'
+import { BROWSE } from '../../browseTokens'
+import type { ChoiceKey, Filters } from '../../model/filters'
+import { isSameValue } from '../../model/filterRules'
+import { filterName } from '../../model/filterWords'
+import type { OptionLists, VisualTab } from '../../model/section'
+import { LogoTile, PhotoTile } from './PictureTile'
+
+const { visual: VISUAL } = BROWSE
+
+interface VisualBlockProps {
+  tabs: readonly [VisualTab, ...VisualTab[]]
+  lists: OptionLists
+  filters: Filters
+  glow: SharedValue<number>
+  onToggle: (key: ChoiceKey, value: string) => void
+  /** Opens the whole list. */
+  onShowAll: (key: ChoiceKey) => void
+}
+
+/** Two rows of pictures to choose by, one shown at a time. */
+export const VisualBlock = memo(function VisualBlock({ tabs, lists, filters, glow, onToggle, onShowAll }: VisualBlockProps) {
+  const [shown, setShown] = useState(tabs[0])
+  return (
+    <View style={s.block} testID="browse-visual">
+      <View style={s.head}>
+        <View style={s.tabs} accessibilityRole="tablist">
+          {tabs.map((tab) => (
+            <Tab key={tab.key} name={filterName(tab.key, filters)} isOn={tab === shown} testID={`browse-tab-${tab.key}`} onPress={() => setShown(tab)} />
+          ))}
+        </View>
+        <Pressable
+          testID="browse-show-all"
+          style={s.all}
+          onPress={() => onShowAll(shown.key)}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={`${T.showAll}، ${filterName(shown.key, filters)}`}
+        >
+          <Text style={s.allText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+            {T.showAll}
+          </Text>
+          <Ionicons name="chevron-back" size={14} color={Colors.primaryStrong} />
+        </Pressable>
+      </View>
+      <TileRow key={shown.key} tab={shown} lists={lists} filters={filters} glow={glow} onToggle={onToggle} />
+    </View>
+  )
+})
+
+function Tab({ name, isOn, testID, onPress }: { name: string; isOn: boolean; testID: string; onPress: () => void }) {
+  return (
+    <Pressable testID={testID} style={s.tab} onPress={onPress} hitSlop={6} accessibilityRole="tab" accessibilityState={{ selected: isOn }}>
+      <Text style={[s.tabText, isOn && s.tabTextOn]} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+        {name}
+      </Text>
+      {isOn && <View style={s.tabLine} />}
+    </Pressable>
+  )
+}
+
+type TileRowProps = Omit<VisualBlockProps, 'tabs' | 'onShowAll'> & { tab: VisualTab }
+
+function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
+  const { key, look, limit } = tab
+  const choose = useCallback((value: string) => onToggle(key, value), [onToggle, key])
+  const Tile = look === 'logo' ? LogoTile : PhotoTile
+  const { gap, width } = VISUAL[look]
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      snapToInterval={look === 'photo' ? width + gap : undefined}
+      decelerationRate={look === 'photo' ? 'fast' : 'normal'}
+      contentContainerStyle={[s.row, { gap, minHeight: ROW_HEIGHT[look] }]}
+    >
+      {lists[key]?.options.slice(0, limit).map((option) => (
+        <Tile key={option.value} option={option} isOn={isSameValue(filters[key], option.value)} glow={glow} onPress={choose} />
+      ))}
+    </ScrollView>
+  )
+}
+
+/** The rows keep their room while their lists come, so nothing under them moves. */
+const AROUND = 2
+const ROW_HEIGHT = {
+  logo: VISUAL.logo.box + VISUAL.logo.labelGap + VISUAL.label.lineHeight + 2 * AROUND,
+  photo: VISUAL.photo.height + 2 * AROUND,
+}
+
+const s = StyleSheet.create({
+  block: { paddingBottom: VISUAL.after },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: VISUAL.headAfter,
+    paddingHorizontal: BROWSE.side,
+  },
+  tabs: { flexDirection: 'row', gap: VISUAL.tabGap },
+  tab: { minHeight: 32, justifyContent: 'center' },
+  tabText: { ...VISUAL.tab, color: Colors.browseTabRest, writingDirection: 'rtl' },
+  tabTextOn: { color: Colors.cardTitle },
+  tabLine: {
+    position: 'absolute',
+    start: 0,
+    end: 0,
+    bottom: -2,
+    height: VISUAL.tabLine,
+    borderRadius: VISUAL.tabLine / 2,
+    backgroundColor: Colors.primaryStrong,
+  },
+  all: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  allText: { ...VISUAL.all, color: Colors.primaryStrong, writingDirection: 'rtl' },
+  row: { alignItems: 'flex-start', paddingHorizontal: BROWSE.side, paddingVertical: AROUND },
+})

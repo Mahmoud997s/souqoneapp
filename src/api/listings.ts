@@ -7,8 +7,8 @@ import { PaginatedResponse } from '../types/api.types'
 import { PaginationMeta } from '../types/my-listings.types'
 
 export const listingsApi = {
-  getAll:    (params?: CarsQuery) =>
-               apiClient.get<PaginatedResponse<Listing>>('/listings', { params }),
+  getAll:    (params?: CarsQuery, config?: AxiosRequestConfig) =>
+               apiClient.get<PaginatedResponse<Listing>>('/listings', { ...config, params }),
   /** A detail page reads the same answer with its fuller shape. */
   getById:   <T = Listing>(id: string, config?: AxiosRequestConfig) =>
                apiClient.get<T>(`/listings/${id}`, config),

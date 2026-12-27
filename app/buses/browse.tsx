@@ -382,7 +382,6 @@ export default function BusesBrowseScreen() {
       buildQuickFilterDropdownData({
         activeDropdown,
         filters,
-        vertical: 'buses',
         brands: manufacturers || [],
         governorates,
       }),
@@ -538,7 +537,6 @@ export default function BusesBrowseScreen() {
               activeDropdown,
               optionId,
               filters: prev,
-              vertical: 'buses',
               brands: manufacturers || [],
               governorates,
             }),

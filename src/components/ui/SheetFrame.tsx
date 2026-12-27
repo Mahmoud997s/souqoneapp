@@ -14,7 +14,7 @@ const RADIUS = 24
 /** Under the last thing in it, on a phone with no home bar. */
 const BOTTOM = 32
 const HANDLE = { width: 40, height: 4 }
-const CLOSE = 36
+const BUTTON = 36
 const DIM = FadeIn.duration(200)
 const RISE = SlideInDown.duration(250).easing(Easing.bezier(0.22, 1, 0.36, 1))
 
@@ -25,39 +25,63 @@ interface SheetFrameProps {
   title: string
   closeLabel: string
   onClose: () => void
+  /** Leads to the part of the sheet this one was opened from. */
+  back?: { label: string; onPress: () => void }
+  /** Stays under what scrolls. */
+  footer?: React.ReactNode
+  /** For long lists: it may take a little more of the screen. */
+  isTall?: boolean
 }
 
 /** A sheet that rises from the bottom of a page: the page dimmed behind it, a handle, a title and a way out. */
-export function SheetFrame({ testID, isOpen, title, closeLabel, onClose, children }: React.PropsWithChildren<SheetFrameProps>) {
+export function SheetFrame({
+  testID,
+  isOpen,
+  title,
+  closeLabel,
+  onClose,
+  back,
+  footer,
+  isTall = false,
+  children,
+}: React.PropsWithChildren<SheetFrameProps>) {
   const insets = useSafeAreaInsets()
   return (
-    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={back?.onPress ?? onClose} statusBarTranslucent>
       <View style={s.screen} testID={`${testID}-sheet`}>
         <Animated.View entering={DIM} style={[StyleSheet.absoluteFill, s.dim]}>
           <Pressable style={s.fill} onPress={onClose} accessible={false} testID={`${testID}-backdrop`} />
         </Animated.View>
-        <Animated.View entering={RISE} style={[s.panel, { paddingBottom: Math.max(BOTTOM, insets.bottom) }]}>
+        <Animated.View entering={RISE} style={[s.panel, isTall && s.tall, { paddingBottom: Math.max(BOTTOM, insets.bottom) }]}>
           <View style={s.handle} />
           <View style={s.head}>
+            {back && <RoundButton icon="chevron-forward" label={back.label} onPress={back.onPress} testID={`${testID}-back`} />}
             <Text style={s.title} accessibilityRole="header" maxFontSizeMultiplier={CardSystem.maxFontScale}>
               {title}
             </Text>
-            <Pressable
-              style={s.close}
-              onPress={onClose}
-              hitSlop={4}
-              accessibilityRole="button"
-              accessibilityLabel={closeLabel}
-              testID={`${testID}-close`}
-            >
-              <Ionicons name="close" size={16} color={Colors.cardTitle} />
-            </Pressable>
+            <RoundButton icon="close" label={closeLabel} onPress={onClose} testID={`${testID}-close`} />
           </View>
           {children}
+          {footer && <View style={s.footer}>{footer}</View>}
         </Animated.View>
       </View>
       {isOpen ? <ModalToastHost /> : null}
     </Modal>
+  )
+}
+
+interface RoundButtonProps {
+  icon: React.ComponentProps<typeof Ionicons>['name']
+  label: string
+  onPress: () => void
+  testID: string
+}
+
+function RoundButton({ icon, label, onPress, testID }: RoundButtonProps) {
+  return (
+    <Pressable style={s.round} onPress={onPress} hitSlop={4} accessibilityRole="button" accessibilityLabel={label} testID={testID}>
+      <Ionicons name={icon} size={16} color={Colors.cardTitle} />
+    </Pressable>
   )
 }
 
@@ -72,6 +96,7 @@ const s = StyleSheet.create({
     borderTopRightRadius: RADIUS,
     backgroundColor: Colors.page,
   },
+  tall: { maxHeight: '86%' },
   handle: {
     alignSelf: 'center',
     ...HANDLE,
@@ -82,23 +107,29 @@ const s = StyleSheet.create({
   head: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 12,
     marginBottom: 13,
   },
   title: {
-    flexShrink: 1,
+    flex: 1,
     ...Typography.heading.heavy,
     color: Colors.cardTitle,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
-  close: {
-    width: CLOSE,
-    height: CLOSE,
-    borderRadius: CLOSE / 2,
+  round: {
+    width: BUTTON,
+    height: BUTTON,
+    borderRadius: BUTTON / 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.cardSoftSurface,
+  },
+  footer: {
+    marginHorizontal: -SHEET_PADDING,
+    paddingTop: 12,
+    paddingHorizontal: SHEET_PADDING,
+    borderTopWidth: 1,
+    borderTopColor: Colors.cardDivider,
   },
 })
