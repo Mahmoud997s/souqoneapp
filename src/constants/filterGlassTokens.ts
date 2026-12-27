@@ -6,16 +6,10 @@ import { Shadows } from './shadows';
 import { Typography } from './typography';
 
 /**
- * Master modal backdrop overlay color ('rgba(0,0,0,0.5)').
- * Preserved verbatim from master 7353e69 QuickFilterModal.tsx:68 per M-033/M-034/M-036.
- */
-export const MODAL_BACKDROP_OVERLAY = 'rgba(0,0,0,0.5)' as const;
-
-/**
  * Master bottom sheet backdrop overlay color ('rgba(0,0,0,0.4)').
  * Preserved verbatim from master 7353e69 FilterBottomSheetLayout.tsx:148 per M-038 Item 4.
  */
-export const BOTTOM_SHEET_BACKDROP_OVERLAY = 'rgba(0,0,0,0.4)' as const;
+const BOTTOM_SHEET_BACKDROP_OVERLAY = 'rgba(0,0,0,0.4)' as const;
 
 /**
  * FilterGlassTokens
@@ -80,20 +74,8 @@ export const FilterGlassTokens = {
     text: Typography.tiny.bold,
   },
 
-  // QuickFilterModal sheet tokens
   sheet: {
-    overlayBg: MODAL_BACKDROP_OVERLAY,
     bottomSheetOverlayBg: BOTTOM_SHEET_BACKDROP_OVERLAY,
-    cardRadius: 16,
-    // master 7353e69 QuickFilterModal.tsx:75 modalContent shadow (offset 0/10, opacity 0.2, radius 20, elevation 10) per M-036
-    cardShadow: Shadows.sheetCard,
-    dividerColor: Colors.border,
-    dividerWidth: 1, // master 7353e69 QuickFilterModal.tsx:88 borderBottomWidth: 1 per M-036
-    titleColor: Colors.text,
-    closeIconColor: Colors.textMuted,
-    optionTextColor: Colors.text2,
-    titleText: Typography.title.heavy,
-    optionText: Typography.lead.bold,
   },
 } as const;
 

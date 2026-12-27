@@ -5,13 +5,15 @@ import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
-import { isLeftOut, isSameValue, withFilter, withToggled } from '../../model/filterRules'
-import type { ChoiceKey, Filters, PlaceKey } from '../../model/filters'
+import { isChosen, isLeftOut, withFilter, withToggled } from '../../model/filterRules'
+import type { Filters, ListKey, PlaceKey } from '../../model/filters'
 import { filterName, listOf, valueLabel, waitsFor } from '../../model/filterWords'
 import type { BrowseSection, OptionLists, SheetRow } from '../../model/section'
 import { ChipsRow } from './ChipsRow'
+import { NearMeRow } from './NearMeRow'
 import { PickRow } from './PickRow'
 import { SliderRow } from './SliderRow'
+import { SwitchRow } from './SwitchRow'
 import { TextRow } from './TextRow'
 
 /** Filters being chosen, which the page does not know of yet. */
@@ -29,7 +31,7 @@ export interface FiltersFormProps {
   onChange: (draft: Draft) => void
   onLong: (isLong: boolean) => void
   /** Opens the list of one filter. */
-  onPick: (key: ChoiceKey | PlaceKey) => void
+  onPick: (key: ListKey | PlaceKey) => void
 }
 
 /** Every filter of the section. The less used ones stand behind a button. */
@@ -41,18 +43,20 @@ export function FiltersForm(props: FiltersFormProps) {
       {main.map((row) => (
         <FormRow key={rowKey(row)} row={row} {...props} />
       ))}
-      <Pressable
-        testID="browse-more-filters"
-        style={s.more}
-        onPress={() => onLong(!isLong)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isLong }}
-      >
-        <Text style={s.moreText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-          {isLong ? T.less : T.more}
-        </Text>
-        <Ionicons name={isLong ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.primaryStrong} />
-      </Pressable>
+      {more.length > 0 && (
+        <Pressable
+          testID="browse-more-filters"
+          style={s.more}
+          onPress={() => onLong(!isLong)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: isLong }}
+        >
+          <Text style={s.moreText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+            {isLong ? T.less : T.more}
+          </Text>
+          <Ionicons name={isLong ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.primaryStrong} />
+        </Pressable>
+      )}
       {isLong && more.map((row) => <FormRow key={rowKey(row)} row={row} {...props} />)}
     </ScrollView>
   )
@@ -64,12 +68,13 @@ function FormRow({ row, section, lists, draft, onChange, onPick }: FiltersFormPr
   const { filters, sort } = draft
   const change = (next: Filters) => onChange({ ...draft, filters: next })
   if (row.kind === 'sort') {
-    const [first] = section.sorts
+    const { sorts = [] } = section
+    const first = sorts[0]?.id
     return (
       <ChipsRow
         name={T.sort}
-        options={section.sorts.map((option) => ({ ...option, isOn: option.id === (sort ?? first.id) }))}
-        onPress={(id) => onChange({ ...draft, sort: id === first.id ? null : id })}
+        options={sorts.map((option) => ({ ...option, isOn: option.id === (sort ?? first) }))}
+        onPress={(id) => onChange({ ...draft, sort: id === first ? null : id })}
       />
     )
   }
@@ -84,7 +89,7 @@ function FormRow({ row, section, lists, draft, onChange, onPick }: FiltersFormPr
           options={listOf(section, lists, row.key).options.map(({ value, label }) => ({
             id: value,
             label,
-            isOn: isSameValue(filters[row.key], value),
+            isOn: isChosen(filters, row.key, value),
           }))}
           onPress={(value) => change(withToggled(filters, row.key, value))}
         />
@@ -109,16 +114,32 @@ function FormRow({ row, section, lists, draft, onChange, onPick }: FiltersFormPr
           onChange={(text) => change(withFilter(filters, row.key, text.trim() ? text : undefined))}
         />
       )
-    case 'slider':
+    case 'switch':
       return (
-        <SliderRow
+        <SwitchRow
+          testID={`browse-switch-${key}`}
           name={name}
-          measure={row.key}
-          scale={row.key === 'price' ? { min: 0, ...section.priceScale(filters) } : row.scale}
-          value={filters[row.key]}
-          onChange={(value) => change(withFilter(filters, row.key, value))}
+          note={row.note}
+          isOn={filters[row.key] === true}
+          onPress={() => change(withToggled(filters, row.key, true))}
         />
       )
+    case 'near':
+      return <NearMeRow look="switch" isOn={filters.nearMe !== undefined} onChange={(place) => change(withFilter(filters, 'nearMe', place))} />
+    case 'slider': {
+      const scale = row.key === 'price' ? section.priceScale?.(filters) : row.scale
+      return (
+        scale && (
+          <SliderRow
+            name={name}
+            measure={row.key}
+            scale={{ min: 0, ...scale }}
+            value={filters[row.key]}
+            onChange={(value) => change(withFilter(filters, row.key, value))}
+          />
+        )
+      )
+    }
   }
 }
 

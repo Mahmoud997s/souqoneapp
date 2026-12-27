@@ -1,4 +1,5 @@
 import type { RequestErrorKind } from '../../utils/requestErrorKind'
+import { NEAR_KM } from './model/filters'
 
 /** The words of the browse pages, as Omanis say them. What only one section says stands with the section. */
 export const BROWSE_TEXTS = {
@@ -32,6 +33,26 @@ export const BROWSE_TEXTS = {
   listFailed: 'ما قدرنا نحمّل القائمة',
   number: (written: string) => `رقم ${written}`,
   place: 'الموقع',
+  nearMe: {
+    title: 'الأقرب لي',
+    chip: (name: string) => `${name} (${NEAR_KM} كم)`,
+    near: `قريب منك لين ${NEAR_KM} كم`,
+    asks: 'يبغى إذن الموقع',
+    /** In the governorate's place, while the page goes by where the phone is. */
+    inPlace: 'حسب موقعك',
+    orPick: 'ولا اختار المحافظة',
+    states: {
+      idle: `خدمات قريبة منك لين ${NEAR_KM} كم`,
+      inUse: `خدمات قريبة منك لين ${NEAR_KM} كم`,
+      locating: 'نحدّد موقعك الحين',
+      blocked: 'إذن الموقع مقفول',
+      off: 'خدمة الموقع مقفولة',
+      notFound: 'ما قدرنا نعرف موقعك',
+    },
+    openSettings: 'افتح الإعدادات',
+  },
+  confirm: 'تأكيد',
+  confirmMany: (count: number) => `تأكيد (${count})`,
   allGovernorates: 'كل المحافظات',
   allWilayas: (governorate: string) => `كل ولايات ${governorate}`,
   reset: {

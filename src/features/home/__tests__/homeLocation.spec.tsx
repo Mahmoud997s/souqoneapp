@@ -12,11 +12,11 @@ import { HOME_LOCATION_STORAGE_KEY, parseSaved, useHomeLocationStore } from '../
 import { PHONE_POINT_TIMEOUT_MS } from '../../../services/location/phoneLocation'
 import { HOME_LOCATION_MAX_AGE_MS, useHomeLocation } from '../location/useHomeLocation'
 import { HOME_LOCATION_INTRO_DELAY_MS } from '../location/useLocationSheet'
-import { at, phone, resetPhone } from './fakePhone'
+import { at, phone, resetPhone } from '../../../__tests__/helpers/fakePhone'
 import { saveHomeFeedSnapshot } from '../utils/homeFeedSnapshot'
 import { card, httpError, page } from './fixtures'
 
-jest.mock('expo-location', () => jest.requireActual('./fakePhone').expoLocation)
+jest.mock('expo-location', () => jest.requireActual('../../../__tests__/helpers/fakePhone').expoLocation)
 jest.mock('../api/homeFeed', () => ({
   ...jest.requireActual('../api/homeFeed'),
   homeFeedApi: { getFeed: jest.fn(), getNewCount: jest.fn() },
@@ -145,7 +145,7 @@ describe('the name of the place', () => {
   })
 
   it('comes with its ids for the pages the home opens', () => {
-    expect(homeArea({ kind: 'manual', ...SEEB }, PROFILE)).toEqual({ governorateId: 1, governorateName: 'مسقط', wilayaId: 7 })
+    expect(homeArea({ kind: 'manual', ...SEEB }, PROFILE)).toEqual(SEEB)
     expect(homeArea({ kind: 'none' }, { source: 'none', ...NOWHERE })).toBeNull()
   })
 })
@@ -208,7 +208,7 @@ describe('"my current location"', () => {
     expect(home.current).toMatchObject({ label: 'جارٍ تحديد موقعك', gps: 'locating', sheet: null })
     await act(async () => giveReading(IN_SEEB))
     await waitFor(() => expect(home.current).toMatchObject({ label: 'مسقط، السيب', gps: 'inUse' }))
-    expect(home.current.area).toEqual({ governorateId: 1, governorateName: 'مسقط', wilayaId: 7 })
+    expect(home.current.area).toEqual(SEEB)
     expect(askedWith()).toEqual([undefined, { lat: 23.61, lng: 58.47 }])
     expect(said()).toEqual(['تم تحديث الموقع إلى: مسقط، السيب'])
     expect(await savedChoice()).toEqual({ kind: 'gps' })

@@ -13,7 +13,7 @@ import type { Option } from '../../model/section'
 import { CarFloor } from './CarFloor'
 
 const { visual: VISUAL } = BROWSE
-const { logo: LOGO, photo: PHOTO } = VISUAL
+const { logo: LOGO, name: NAME, photo: PHOTO } = VISUAL
 /** The chosen picture stands out by this much. */
 const CHOSEN = { scale: 1.1, ms: { duration: 220 } }
 /** The page's own colour: over the page it changes nothing, so the light shows on the picture alone. */
@@ -42,7 +42,7 @@ function LogoMark({ option: { label, picture, icon } }: Pick<PictureTileProps, '
 
 /** A white box with a name under it. */
 function BoxTile({ option, isOn, onPress, children }: React.PropsWithChildren<Omit<PictureTileProps, 'glow'>>) {
-  const { value, label } = option
+  const { value, label, short = label } = option
   return (
     <Pressable
       testID={`browse-tile-${value}`}
@@ -54,7 +54,7 @@ function BoxTile({ option, isOn, onPress, children }: React.PropsWithChildren<Om
     >
       <View style={[s.box, isOn && s.boxOn]}>{children}</View>
       <Text style={[s.label, isOn && s.labelOn]} numberOfLines={2} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-        {label}
+        {short}
       </Text>
     </Pressable>
   )
@@ -76,6 +76,25 @@ export const IconTile = memo(function IconTile({ glow: _glow, ...tile }: Picture
     <BoxTile {...tile}>
       <MaterialCommunityIcons name={tile.option.icon} size={LOGO.ownIcon} color={Colors.primaryStrong} />
     </BoxTile>
+  )
+})
+
+/** A name with no picture. */
+export const NameTile = memo(function NameTile({ option: { value, label }, isOn, onPress }: PictureTileProps) {
+  return (
+    <Pressable
+      testID={`browse-tile-${value}`}
+      style={[s.nameTile, isOn && s.nameTileOn]}
+      onPress={() => onPress(value)}
+      hitSlop={{ top: 2, bottom: 2 }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isOn }}
+      accessibilityLabel={label}
+    >
+      <Text style={[s.name, isOn && s.labelOn]} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+        {label}
+      </Text>
+    </Pressable>
   )
 })
 
@@ -109,6 +128,17 @@ export const PhotoTile = memo(function PhotoTile({ option, isOn, glow, onPress }
 })
 
 const s = StyleSheet.create({
+  nameTile: {
+    height: NAME.height,
+    justifyContent: 'center',
+    paddingHorizontal: NAME.side,
+    borderRadius: NAME.radius,
+    borderWidth: 1,
+    borderColor: Colors.homeEdge,
+    backgroundColor: Colors.white,
+  },
+  nameTileOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.cardMintSurface },
+  name: { ...NAME.text, color: Colors.cardBody, writingDirection: 'rtl' },
   pressed: { transform: [{ scale: 0.95 }] },
   label: { ...VISUAL.label, color: Colors.cardTitle, textAlign: 'center', writingDirection: 'rtl' },
   labelOn: { fontFamily: Fonts.heavy, color: Colors.primaryStrong },

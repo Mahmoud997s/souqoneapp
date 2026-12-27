@@ -60,6 +60,7 @@ export const BROWSE = {
     all: Typography.label.bold,
     label: Typography.tiny.bold,
     logo: { width: 72, box: 64, radius: 18, gap: 12, labelGap: 5, icon: 24, ownIcon: 28 },
+    name: { height: 40, radius: 14, side: 16, gap: 8, text: Typography.label.bold },
     photo: { width: 82, height: 98, gap: 8, top: 6, image: { width: 74, height: 49 }, labelTop: 67 },
   },
   results: { row: 36, after: 10, count: Typography.title.heavy, sort: Typography.label.bold, chip: 32, chipGap: 8, chipsTop: 6 },
@@ -82,5 +83,14 @@ export const BROWSE = {
     actionTop: 18,
     actionText: Typography.label.heavy,
   },
-  sheet: { row: 52, option: 48, chip: 36, title: Typography.body.heavy, value: Typography.label.bold },
+  sheet: {
+    row: 52,
+    switchRow: 56,
+    switch: { width: 48, height: 28, thumb: 20 },
+    option: 48,
+    chip: 36,
+    title: Typography.body.heavy,
+    value: Typography.label.bold,
+    note: Typography.small.regular,
+  },
 }

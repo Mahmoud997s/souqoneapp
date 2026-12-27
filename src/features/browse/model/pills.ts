@@ -1,6 +1,6 @@
 import { BROWSE_TEXTS } from '../browseTexts'
 import { activeKeys, isLeftOut } from './filterRules'
-import type { BrowseState, FilterKey } from './filters'
+import { isSwitchKey, type BrowseState, type FilterKey, type Filters } from './filters'
 import { filterName, valueLabel } from './filterWords'
 import type { BrowseSection, OptionLists, PillKey } from './section'
 
@@ -10,17 +10,27 @@ export interface Pill {
   name: string
   /** What it is set to, or null while it is off. */
   value: string | null
+  /** A tap turns it on or off. Any other pill opens a list. */
+  isSwitch: boolean
 }
 
-/** The quick bar. The place says the smaller of the two that are chosen. */
+/** The place says the smaller of the two that are chosen. */
+function placePill({ hasNearMe }: BrowseSection, filters: Filters): Pill {
+  const name = hasNearMe ? BROWSE_TEXTS.place : filterName('governorate', filters)
+  const chosen = filters.nearMe ? filterName('nearMe', filters) : (filters.wilaya ?? filters.governorate)?.name
+  return { key: 'governorate', name, value: chosen ?? null, isSwitch: false }
+}
+
+/** The quick bar. */
 export function pillsOf(section: BrowseSection, lists: OptionLists, { filters, sort }: BrowseState): Pill[] {
   return section.pills.flatMap((key): Pill[] => {
     if (key === 'sort') {
-      return [{ key, name: BROWSE_TEXTS.sort, value: section.sorts.find(({ id }) => id === sort)?.label ?? null }]
+      return [{ key, name: BROWSE_TEXTS.sort, value: section.sorts?.find(({ id }) => id === sort)?.label ?? null, isSwitch: false }]
     }
     if (isLeftOut(key, filters)) return []
-    const said = key === 'governorate' && filters.wilaya ? 'wilaya' : key
-    return [{ key, name: filterName(key, filters), value: valueLabel(section, lists, filters, said) || null }]
+    if (key === 'governorate') return [placePill(section, filters)]
+    const isOn = filters[key] !== undefined
+    return [{ key, name: filterName(key, filters), value: isOn ? valueLabel(section, lists, filters, key) : null, isSwitch: isSwitchKey(key) }]
   })
 }
 

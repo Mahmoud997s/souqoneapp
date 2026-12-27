@@ -40,7 +40,6 @@ describe('D-196: Architectural Gate — 3D Category PNG Removal (Except Bottom B
     const existing = fs.readdirSync(categoriesDir).sort()
     expect(existing).toEqual([
       'cat-operators.png',
-      'cat-services.png',
     ])
   })
 
@@ -71,7 +70,6 @@ describe('D-196: Architectural Gate — 3D Category PNG Removal (Except Bottom B
       'src/components/ui/ActionBanner.tsx',
       'src/components/ui/SectionFooterAction.tsx',
       'app/equipment/operators/browse.tsx',
-      'app/services/browse.tsx',
     ].map((f) => path.normalize(path.resolve(rootDir, f))))
 
     const violatingFiles: string[] = []

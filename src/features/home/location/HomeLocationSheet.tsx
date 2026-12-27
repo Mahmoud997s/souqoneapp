@@ -1,10 +1,8 @@
 import React, { memo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { GpsRow, type GpsState } from '../../../components/location/GpsRow'
+import { OrLine } from '../../../components/location/OrLine'
 import { SheetFrame } from '../../../components/ui/SheetFrame'
-import { CardSystem } from '../../../constants/cardSystem'
-import { Colors } from '../../../constants/colors'
-import { HOME } from '../homeTokens'
 import { GPS_STATE_TEXTS } from './gpsState'
 import type { PickedWilaya } from './homeLocationStore'
 import { HOME_LOCATION_TEXTS as T } from './homeLocationTexts'
@@ -12,7 +10,6 @@ import { LocationIntro } from './LocationIntro'
 import type { HomeLocationSheetMode } from './useLocationSheet'
 import { WilayaPicker } from './WilayaPicker'
 
-const { or: OR } = HOME.placeSheet
 const GPS_TEXTS = { title: T.gps, states: GPS_STATE_TEXTS, openSettings: T.openSettings, retry: T.retry }
 
 export interface HomeLocationSheetProps {
@@ -59,7 +56,7 @@ export const HomeLocationSheet = memo(function HomeLocationSheet({
       ) : (
         <View style={s.chooser} testID="home-location-chooser">
           <GpsRow testID="home-location-gps" texts={GPS_TEXTS} state={gps} onLocate={onLocate} onOpenSettings={onOpenSettings} />
-          <OrLine />
+          <OrLine text={T.orPick} />
           <WilayaPicker governorateId={governorateId} wilayaId={wilayaId} onPick={onPickWilaya} />
         </View>
       )}
@@ -67,22 +64,7 @@ export const HomeLocationSheet = memo(function HomeLocationSheet({
   )
 })
 
-function OrLine() {
-  return (
-    <View style={s.or}>
-      <View style={s.orLine} />
-      <Text style={s.orText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-        {T.orPick}
-      </Text>
-      <View style={s.orLine} />
-    </View>
-  )
-}
-
 const s = StyleSheet.create({
   // Lets the wilayas scroll inside the sheet instead of growing past the screen.
   chooser: { flexShrink: 1 },
-  or: { flexDirection: 'row', alignItems: 'center', gap: OR.gap, marginVertical: OR.around },
-  orLine: { flex: 1, height: 1, backgroundColor: Colors.homeEdge },
-  orText: { ...OR.text, color: Colors.cardSecondary },
 })

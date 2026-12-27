@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { refusedBy, type ContractSection } from '../../../__tests__/helpers/backendContract'
 import { isRangeKey, type BrowseState, type Filters } from '../model/filters'
-import { withFilter } from '../model/filterRules'
+import { withAnswer, withFilter } from '../model/filterRules'
 import { listOf } from '../model/filterWords'
 import { yearRanges } from '../model/ranges'
 import type { BrowseSection, OptionLists } from '../model/section'
@@ -11,6 +11,7 @@ import { BUSES } from '../sections/buses/busesSection'
 import { CARS } from '../sections/cars/carsSection'
 import { EQUIPMENT } from '../sections/equipment/equipmentSection'
 import { PARTS } from '../sections/parts/partsSection'
+import { SERVICES } from '../sections/services/servicesSection'
 import { browseServer, resetServer } from './browseServer'
 
 jest.mock('../../../api/client', () => ({
@@ -18,8 +19,8 @@ jest.mock('../../../api/client', () => ({
   apiClient: { get: (...ask: [string]) => jest.requireActual('./browseServer').answerGet(...ask) },
 }))
 
-const SECTIONS = { cars: CARS, buses: BUSES, equipment: EQUIPMENT, parts: PARTS } satisfies Partial<Record<ContractSection, BrowseSection>>
-const NAMES = ['cars', 'buses', 'equipment', 'parts'] as const
+const SECTIONS = { cars: CARS, buses: BUSES, equipment: EQUIPMENT, parts: PARTS, services: SERVICES } satisfies Partial<Record<ContractSection, BrowseSection>>
+const NAMES = ['cars', 'buses', 'equipment', 'parts', 'services'] as const
 
 beforeEach(() => resetServer())
 
@@ -27,7 +28,7 @@ async function listsOf(section: BrowseSection): Promise<OptionLists> {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const wrapper = ({ children }: React.PropsWithChildren) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
   const { result, unmount } = await renderHook(() => section.useOptions({}), { wrapper })
-  await waitFor(() => expect(result.current.brand?.options.length).toBeGreaterThan(0))
+  await waitFor(() => expect(Object.values(result.current).filter(({ isLoading }) => isLoading)).toEqual([]))
   const lists = result.current
   await unmount()
   client.clear()
@@ -42,20 +43,24 @@ function offeredFilters(section: BrowseSection, lists: OptionLists): Filters[] {
     if (row.kind !== 'chips' && row.kind !== 'pick') return []
     const { key } = row
     if (key === 'governorate' || key === 'wilaya') return []
-    return listOf(section, lists, key).options.map(({ value }) => withFilter({}, key, value))
+    return listOf(section, lists, key).options.map(({ value }) => withAnswer({}, key, value))
   })
   const texts = rowsOf(section).flatMap((row) => (row.kind === 'text' ? [withFilter({}, row.key, row.example)] : []))
+  const switches = rowsOf(section).flatMap((row): Filters[] => {
+    if (row.kind === 'switch') return [withFilter({}, row.key, true)]
+    return row.kind === 'near' ? [{ nearMe: { lat: 23.61, lng: 58.47 } }] : []
+  })
   const prices = listOf(section, lists, 'deal').options.flatMap(({ value }) => {
     const filters = withFilter({}, 'deal', value)
-    const { ranges, max } = section.priceScale(filters)
-    return [...ranges, [0, max] as const].map((price) => ({ ...filters, price }))
+    const scale = section.priceScale?.(filters)
+    return scale ? [...scale.ranges, [0, scale.max] as const].map((price) => ({ ...filters, price })) : []
   })
   const ends = rowsOf(section).flatMap((row) => {
     if (row.kind !== 'slider' || row.key === 'price' || !isRangeKey(row.key)) return []
     return [withFilter({}, row.key, [row.scale.min, row.scale.max])]
   })
   const years = section.pills.includes('year') ? yearRanges().map((year) => ({ year })) : []
-  return [...choices, ...texts, ...prices, ...ends, ...years]
+  return [...choices, ...texts, ...switches, ...prices, ...ends, ...years]
 }
 
 /** What reaches the server when the page asks for its first ads with this chosen. */
@@ -94,7 +99,7 @@ describe.each(NAMES)('the server accepts everything the %s page offers', (name) 
 
   it('every order', async () => {
     const refused = []
-    for (const { id } of section.sorts) refused.push(...refusedBy(name, await sent(section, { sort: id })))
+    for (const { id } of section.sorts ?? []) refused.push(...refusedBy(name, await sent(section, { sort: id })))
     expect(refused).toEqual([])
   })
 })

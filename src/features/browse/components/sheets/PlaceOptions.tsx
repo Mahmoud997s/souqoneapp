@@ -8,6 +8,10 @@ interface PlaceOptionsProps {
   /** Only this governorate's wilayas, or every governorate. */
   within: PlaceRef | null
   chosen: PlaceRef | undefined
+  /** What the chosen one says, when a smaller place in it is chosen too. */
+  chosenLabel?: string
+  /** Nothing narrows the place. */
+  isAll: boolean
   allLabel: string
   /** A place opens a list of its own. */
   leads?: boolean
@@ -15,13 +19,13 @@ interface PlaceOptionsProps {
 }
 
 /** Oman's governorates, or the wilayas of one, as the server names them. */
-export function PlaceOptions({ within, chosen, allLabel, leads, onPick }: PlaceOptionsProps) {
+export function PlaceOptions({ within, chosen, chosenLabel, isAll, allLabel, leads, onPick }: PlaceOptionsProps) {
   const governorates = useGovernorates()
   const wilayas = useWilayas(within?.id)
   const { data, isLoading, isError, refetch } = within ? wilayas : governorates
   const rows = (data ?? []).map(({ id, nameAr }): OptionRow => ({
     id: String(id),
-    label: nameAr,
+    label: chosen?.id === id && chosenLabel ? chosenLabel : nameAr,
     isOn: chosen?.id === id,
     leads,
     onPress: () => onPick({ id, name: nameAr }),
@@ -30,7 +34,7 @@ export function PlaceOptions({ within, chosen, allLabel, leads, onPick }: PlaceO
     <OptionRows
       name={T.place}
       rows={rows}
-      all={{ id: 'all', label: allLabel, isOn: chosen === undefined, onPress: () => onPick(null) }}
+      all={{ id: 'all', label: allLabel, isOn: isAll, onPress: () => onPick(null) }}
       isLoading={isLoading}
       retry={isError ? () => void refetch() : undefined}
     />

@@ -7,6 +7,15 @@ export interface PlaceRef {
   name: string
 }
 
+/** How far round the phone the ads near it are. */
+export const NEAR_KM = 10
+
+/** A place on the map, to about a kilometre: the exact spot is never kept. */
+export interface MapPoint {
+  lat: number
+  lng: number
+}
+
 /** Everything a section can be filtered by. What a choice holds is the server's own word or number for it. */
 export interface Filters {
   deal?: string
@@ -17,6 +26,11 @@ export interface Filters {
   busType?: string
   equipmentType?: string
   partCategory?: string
+  serviceType?: string
+  /** Any of these. */
+  specialties?: readonly string[]
+  /** Who gives the service. */
+  provider?: string
   /** Of the maker, or of another. */
   original?: string
   condition?: string
@@ -34,6 +48,12 @@ export interface Filters {
   hours?: string
   /** Only a link asks for it. */
   premium?: true
+  /** By the clock in Oman. */
+  openNow?: true
+  /** The service comes to the customer. */
+  comesToYou?: true
+  /** Round where the phone is. */
+  nearMe?: MapPoint
   governorate?: PlaceRef
   wilaya?: PlaceRef
   price?: Range
@@ -46,19 +66,25 @@ export type FilterKey = keyof Filters
 const RANGE_KEYS = ['price', 'year', 'mileage'] as const satisfies readonly FilterKey[]
 const PLACE_KEYS = ['governorate', 'wilaya'] as const satisfies readonly FilterKey[]
 const TEXT_KEYS = ['partNumber'] as const satisfies readonly FilterKey[]
-const SWITCH_KEYS = ['premium'] as const satisfies readonly FilterKey[]
+const MANY_KEYS = ['specialties'] as const satisfies readonly FilterKey[]
+const SWITCH_KEYS = ['premium', 'openNow', 'comesToYou'] as const satisfies readonly FilterKey[]
 export type RangeKey = (typeof RANGE_KEYS)[number]
 export type PlaceKey = (typeof PLACE_KEYS)[number]
 /** The filters the reader writes. */
 export type TextKey = (typeof TEXT_KEYS)[number]
 /** The filters that are only on or off. */
 export type SwitchKey = (typeof SWITCH_KEYS)[number]
+/** The filters set to any number of the section's own words. */
+export type ManyKey = (typeof MANY_KEYS)[number]
 /** The filters set to one of the section's own words. */
-export type ChoiceKey = Exclude<FilterKey, RangeKey | PlaceKey | TextKey | SwitchKey>
+export type ChoiceKey = Exclude<FilterKey, RangeKey | PlaceKey | TextKey | ManyKey | SwitchKey | 'nearMe'>
+/** The filters that have a list to choose from. */
+export type ListKey = ChoiceKey | ManyKey
 
 export const isRangeKey = (key: FilterKey): key is RangeKey => RANGE_KEYS.some((range) => range === key)
 export const isPlaceKey = (key: FilterKey): key is PlaceKey => PLACE_KEYS.some((place) => place === key)
 export const isTextKey = (key: FilterKey): key is TextKey => TEXT_KEYS.some((text) => text === key)
+export const isManyKey = (key: FilterKey): key is ManyKey => MANY_KEYS.some((many) => many === key)
 export const isSwitchKey = (key: FilterKey): key is SwitchKey => SWITCH_KEYS.some((one) => one === key)
 
 /** What the reader asked the page for. */

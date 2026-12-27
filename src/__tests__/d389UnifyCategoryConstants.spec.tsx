@@ -3,13 +3,11 @@ import fs from 'fs'
 import path from 'path'
 import { render, fireEvent } from '@testing-library/react-native'
 import { PART_CATEGORIES, PART_CATEGORY_LABELS } from '../constants/parts'
-import { SERVICE_TYPES, SERVICE_TYPE_LABELS } from '../constants/services'
+import { SERVICE_TYPES } from '../constants/services'
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category'
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
-import { ServicesVisualFilters } from '../components/services/ServicesVisualFilters'
 import { MAIN_CATEGORY_TABS } from '../components/profile/MyListingsVisualFilters'
 import { mapPartToCard } from '../utils/mappers'
-import { buildServicesQueryParams } from '../utils/browse-filters/servicesBrowseFilters'
 import { PartFormData } from '../store/partWizardStore'
 import { ServiceFormData } from '../store/serviceWizardStore'
 
@@ -105,36 +103,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       expect(onUpdateField).toHaveBeenCalledWith('serviceType', 'ACCESSORIES_INSTALL')
     })
 
-    it('ServicesVisualFilters renders canonical SERVICE_TYPES labels and passes exact enum id to onSelectFilter', async () => {
-      const onSelectFilter = jest.fn()
-      const { getByText } = await render(
-        <ServicesVisualFilters onSelectFilter={onSelectFilter} onViewAll={jest.fn()} />
-      )
-
-      for (const st of SERVICE_TYPES) {
-        expect(getByText(st.label)).toBeTruthy()
-      }
-
-      await fireEvent.press(getByText(SERVICE_TYPE_LABELS.BODYWORK))
-      expect(onSelectFilter).toHaveBeenCalledWith(
-        'serviceType',
-        'BODYWORK',
-        SERVICE_TYPE_LABELS.BODYWORK
-      )
-    })
-
-    it('a specialization tile sends the code the server filters by, not its Arabic name', async () => {
-      const onSelectFilter = jest.fn()
-      const { getByText } = await render(
-        <ServicesVisualFilters onSelectFilter={onSelectFilter} onViewAll={jest.fn()} />
-      )
-
-      await fireEvent.press(getByText('أشهر التخصصات'))
-      await fireEvent.press(getByText('تغيير زيت وفلاتر'))
-
-      expect(onSelectFilter).toHaveBeenCalledWith('specialization', 'OIL_AND_FILTERS', 'تغيير زيت وفلاتر')
-    })
-
     it('MyListingsVisualFilters services tab derives exact ids, order, and labels from SERVICE_TYPES', () => {
       const servicesTab = MAIN_CATEGORY_TABS.find((t) => t.id === 'services')
       expect(servicesTab).toBeDefined()
@@ -144,13 +112,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       expect(serviceItems.map((i) => ({ id: i.id, label: i.label }))).toEqual(
         SERVICE_TYPES.map((t) => ({ id: t.id, label: t.label }))
       )
-    })
-
-    it('buildServicesQueryParams sends exact enum value for every SERVICE_TYPES entry', () => {
-      for (const st of SERVICE_TYPES) {
-        const query = buildServicesQueryParams({ serviceType: st.id })
-        expect(query.serviceType).toBe(st.id)
-      }
     })
   })
 

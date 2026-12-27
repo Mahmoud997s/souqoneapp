@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { useDebounce } from '../../../hooks/useDebounce'
-import { activeKeys, withFilter, withToggled } from '../model/filterRules'
-import type { BrowseState, FilterKey, Filters } from '../model/filters'
+import { activeKeys, withAnswer, withFilter, withToggled } from '../model/filterRules'
+import type { BrowseState, FilterKey, Filters, ListKey } from '../model/filters'
 import type { BrowseSection } from '../model/section'
 
 /** Typing asks the server once it rests this long. */
@@ -13,6 +13,8 @@ export interface BrowseActions {
   setFilter: <Key extends FilterKey>(key: Key, value: Filters[Key] | undefined) => void
   /** On, or off when it already has this value. */
   toggleFilter: <Key extends FilterKey>(key: Key, value: Filters[Key]) => void
+  /** One answer from a filter's list on or off. */
+  toggleAnswer: (key: ListKey, value: string) => void
   setSort: (sort: string | null) => void
   /** All at once, from the filters' sheet. */
   apply: (filters: Filters, sort: string | null) => void
@@ -39,6 +41,7 @@ export function useBrowseState(section: BrowseSection) {
       setText: (text) => setState((now) => ({ ...now, text })),
       setFilter: (key, value) => setState((now) => ({ ...now, filters: withFilter(now.filters, key, value) })),
       toggleFilter: (key, value) => setState((now) => ({ ...now, filters: withToggled(now.filters, key, value) })),
+      toggleAnswer: (key, value) => setState((now) => ({ ...now, filters: withAnswer(now.filters, key, value) })),
       setSort: (sort) => setState((now) => ({ ...now, sort })),
       apply: (filters, sort) => setState((now) => ({ ...now, filters, sort })),
       clearFilters: () => setState((now) => ({ ...now, filters: {} })),

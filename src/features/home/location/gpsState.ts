@@ -1,6 +1,7 @@
 import type { GpsState } from '../../../components/location/GpsRow'
 import type { LocationAccess } from '../../../services/location/phoneLocation'
 import type { PhonePointStatus } from '../../../services/location/usePhonePoint'
+import { phonePlaceState } from '../../../services/location/phonePlaceState'
 import type { HomeFeedLocation } from '../api/homeFeedTypes'
 
 export const GPS_STATE_TEXTS: Record<GpsState, string> = {
@@ -21,9 +22,8 @@ interface GpsFacts {
 }
 
 export function gpsState({ access, reading, answer }: GpsFacts): GpsState {
-  if (reading === 'reading') return 'locating'
-  if (access === 'off' || access === 'blocked') return access
-  if (reading === 'failed') return 'notFound'
+  const phone = phonePlaceState(access, reading)
+  if (phone) return phone
   if (!answer) return 'idle'
   if (answer.source === 'gps') return 'inUse'
   // Any other source is what the server went on to after it could not name the phone's wilaya.

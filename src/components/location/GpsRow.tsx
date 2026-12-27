@@ -21,23 +21,24 @@ const WAY_OUT: Partial<Record<GpsState, 'settings' | 'retry'>> = {
   outside: 'retry',
 }
 
-export interface GpsRowTexts {
+export interface GpsRowTexts<State extends GpsState> {
   title: string
-  states: Record<GpsState, string>
+  states: Record<State, string>
   openSettings: string
   retry: string
 }
 
-interface GpsRowProps {
+interface GpsRowProps<State extends GpsState> {
   testID: string
-  texts: GpsRowTexts
-  state: GpsState
+  /** With the words of every state the page can be in. */
+  texts: GpsRowTexts<State>
+  state: State
   onLocate: () => void
   onOpenSettings: () => void
 }
 
 /** "My current location": one row in every state. It is pressed whole, or says what is wrong beside the button that fixes it. */
-export function GpsRow({ testID, texts, state, onLocate, onOpenSettings }: GpsRowProps) {
+export function GpsRow<State extends GpsState>({ testID, texts, state, onLocate, onOpenSettings }: GpsRowProps<State>) {
   const wayOut = WAY_OUT[state]
   if (!wayOut) {
     const isLocating = state === 'locating'

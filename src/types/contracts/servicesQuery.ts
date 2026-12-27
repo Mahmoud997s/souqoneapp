@@ -4,13 +4,13 @@
  * Note: sortBy and sortOrder do NOT exist on the backend DTO.
  */
 export interface ServicesQuery {
-  limit?: number | string;
-  page?: number | string;
+  limit?: number;
+  page?: number;
   search?: string;
   serviceType?: string;
   providerType?: string;
-  governorateId?: number | string;
-  wilayaId?: number | string;
+  governorateId?: number;
+  wilayaId?: number;
   isHomeService?: boolean;
   specializations?: string[];
   isOpenNow?: boolean;

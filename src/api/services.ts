@@ -8,8 +8,8 @@ import { PaginatedResponse } from '../types/api.types'
 import { PaginationMeta } from '../types/my-listings.types'
 
 export const servicesApi = {
-  getAll:  (params?: ServicesQuery) =>
-             apiClient.get<PaginatedResponse<Service>>('/services', { params }),
+  getAll:  (params?: ServicesQuery, config?: AxiosRequestConfig) =>
+             apiClient.get<PaginatedResponse<Service>>('/services', { ...config, params }),
   getById: (id: string, config?: AxiosRequestConfig) =>
              apiClient.get<ServiceDetailResponse>(`/services/${id}`, config),
   getSimilar: (id: string, limit = 8) =>

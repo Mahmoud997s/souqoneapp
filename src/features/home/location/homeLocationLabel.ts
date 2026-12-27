@@ -15,14 +15,15 @@ export interface HomeArea {
   governorateId: number
   governorateName: string | null
   wilayaId: number | null
+  wilayaName: string | null
 }
 
 /** The place the header names, as ids; none until it is known. */
 export function homeArea(choice: HomeLocationChoice, server: HomeFeedLocation | null): HomeArea | null {
   const place = choice.kind === 'manual' ? choice : server
   if (!place?.governorateId) return null
-  const { governorateId, governorateName, wilayaId } = place
-  return { governorateId, governorateName, wilayaId }
+  const { governorateId, governorateName, wilayaId, wilayaName } = place
+  return { governorateId, governorateName, wilayaId, wilayaName }
 }
 
 /** The button's text: a wilaya picked here is known at once, and the server names any other place. */

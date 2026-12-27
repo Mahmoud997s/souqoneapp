@@ -144,7 +144,6 @@ export const HOME = {
 
   /** The sheet that changes the home's place. */
   placeSheet: {
-    or: { around: 16, gap: 12, text: Typography.small.bold },
     tile: { height: 48, paddingX: 14, radius: 12, gap: 8, text: Typography.label.bold, check: 16 },
   },
 

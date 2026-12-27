@@ -3,7 +3,7 @@ import type { useLocalSearchParams } from 'expo-router'
 import type { SectionId } from '../../../constants/sectionNames'
 import type { CountWords } from '../../../utils/countAr'
 import type { ListRequest } from '../api/listRequest'
-import type { BrowseState, ChoiceKey, FilterKey, Filters, PlaceKey, Range, RangeKey, SwitchKey, TextKey } from './filters'
+import type { BrowseState, ChoiceKey, FilterKey, Filters, ListKey, PlaceKey, Range, RangeKey, SwitchKey, TextKey } from './filters'
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name']
 export type RouteParams = ReturnType<typeof useLocalSearchParams>
@@ -19,6 +19,8 @@ export interface OptionPicture {
 export interface Option {
   value: string
   label: string
+  /** Said under its picture, where the whole name has no room. */
+  short?: string
   picture?: OptionPicture
   /** Stands in the box of a choice that has no logo. A brand with neither shows its first letters. */
   icon?: IconName
@@ -31,7 +33,7 @@ export interface OptionList {
   /** Given when the list did not come: reads it again. */
   retry?: () => void
 }
-export type OptionLists = Partial<Record<ChoiceKey, OptionList>>
+export type OptionLists = Partial<Record<ListKey, OptionList>>
 
 export interface Circle {
   /** The filter it sets. */
@@ -48,11 +50,11 @@ export interface CircleLink extends Omit<Circle, 'key'> {
 
 /** One of the two rows of pictures under the circles. */
 export interface VisualTab {
-  key: ChoiceKey
+  key: ListKey
   /** When the row is not called by its filter's own name. */
   title?: string
-  /** A logo or an icon in a white box, or a picture that stands on the page. */
-  look: 'logo' | 'icon' | 'photo'
+  /** A logo or an icon in a white box, a picture that stands on the page, or a name alone. */
+  look: 'logo' | 'icon' | 'photo' | 'name'
   /** How many stand in the row. The rest are behind "عرض الكل". */
   limit?: number
   /** A choice that ends the row, however long the list is. */
@@ -60,7 +62,7 @@ export interface VisualTab {
 }
 
 /** The filters the quick bar can hold, and the order of the ads. */
-export type PillKey = Exclude<FilterKey, 'wilaya' | 'mileage' | SwitchKey | TextKey> | 'sort'
+export type PillKey = Exclude<FilterKey, 'wilaya' | 'mileage' | 'nearMe' | 'premium' | TextKey> | 'sort'
 
 export interface SortOption {
   id: string
@@ -81,13 +83,15 @@ export interface SliderScale {
   step: number
 }
 
-/** A row of the filters' sheet: chips to tap, a list of its own to open, a word to write, or a slider. */
+/** A row of the filters' sheet: chips to tap, a list of its own to open, a word to write, a slider, or a switch. */
 export type SheetRow =
   | { kind: 'sort' }
   | { kind: 'chips'; key: ChoiceKey }
   /** With a title when the row is not called by its filter's own name. */
-  | { kind: 'pick'; key: ChoiceKey | PlaceKey; title?: string }
+  | { kind: 'pick'; key: ListKey | PlaceKey; title?: string }
   | { kind: 'text'; key: TextKey; example: string }
+  | { kind: 'switch'; key: SwitchKey; note?: string }
+  | { kind: 'near'; key: 'nearMe' }
   | { kind: 'slider'; key: 'price' }
   | { kind: 'slider'; key: Exclude<RangeKey, 'price'>; scale: SliderScale }
 
@@ -106,9 +110,12 @@ export interface BrowseSection {
   /** The bar that comes with the scroll, in order. */
   pills: readonly PillKey[]
   sheet: { main: readonly SheetRow[]; more: readonly SheetRow[] }
-  /** The first is the order the server gives by itself. */
-  sorts: readonly [SortOption, ...SortOption[]]
-  priceScale: (filters: Filters) => PriceScale
+  /** The place can be where the phone is too. */
+  hasNearMe?: boolean
+  /** The first is the order the server gives by itself. None when that is the only one. */
+  sorts?: readonly SortOption[]
+  /** None when the section is not filtered by price. */
+  priceScale?: (filters: Filters) => PriceScale
   useOptions: (filters: Filters) => OptionLists
   /** What a link to the page asks for. */
   readRoute: (params: RouteParams) => BrowseState

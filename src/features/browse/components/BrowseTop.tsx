@@ -11,7 +11,7 @@ import { BROWSE_TEXTS as T } from '../browseTexts'
 import type { BrowseScrollValues } from '../hooks/useBrowseScroll'
 import type { BrowseActions } from '../hooks/useBrowseState'
 import { activeKeys } from '../model/filterRules'
-import type { BrowseState, ChoiceKey, FilterKey } from '../model/filters'
+import type { BrowseState, FilterKey, ListKey } from '../model/filters'
 import type { Chip } from '../model/pills'
 import type { BrowseSection, OptionLists } from '../model/section'
 import { FilterButton } from './header/FilterButton'
@@ -55,7 +55,7 @@ export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
   const { options: circles, link } = section.circles
   const glow = useSectionsGlow({ areShown: scroll.picturesShown, isPageOpen })
   const clearCircles = useCallback(() => circles.forEach(({ key }) => actions.setFilter(key, undefined)), [actions, circles])
-  const showAll = useCallback((key: ChoiceKey) => onOpenSheet({ kind: 'pick', key }), [onOpenSheet])
+  const showAll = useCallback((key: ListKey) => onOpenSheet({ kind: 'pick', key }), [onOpenSheet])
   return (
     <View style={s.top}>
       {Platform.OS === 'ios' && <PullCircle testID="browse-pull-circle" scrollY={scroll.scrollY} isRefreshing={isRefreshing} />}
@@ -71,7 +71,7 @@ export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
             lists={lists}
             filters={filters}
             glow={glow}
-            onToggle={actions.toggleFilter}
+            onToggle={actions.toggleAnswer}
             onShowAll={showAll}
           />
           {props.count === null && <SlowLoading />}
@@ -108,15 +108,14 @@ function PageSearch({ section, state: { text, filters }, actions, scroll, isPage
 }
 
 function Results({ section, state, chips, count, actions, onOpenSheet, onResultsLayout }: BrowseTopProps) {
-  const [firstSort] = section.sorts
-  const sort = section.sorts.find(({ id }) => id === state.sort) ?? firstSort
+  const sort = section.sorts?.find(({ id }) => id === state.sort) ?? section.sorts?.[0]
   const openSort = useCallback(() => onOpenSheet({ kind: 'quick', key: 'sort' }), [onOpenSheet])
   const clear = useCallback((key: FilterKey) => actions.setFilter(key, undefined), [actions])
   const askToClear = useCallback(() => onOpenSheet({ kind: 'reset' }), [onOpenSheet])
   return (
     <ResultsRow
       count={count}
-      sort={sort.label}
+      sort={sort?.label}
       chips={chips}
       onSort={openSort}
       onClear={clear}
