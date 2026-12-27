@@ -9,7 +9,7 @@ describe('the sizes of the home', () => {
   })
 
   it('the rings', () => {
-    expect(HOME.rings).toMatchObject({ size: 66, edge: 2, white: 2.5, icon: 27, label: Typography.small.bold, gap: 10, after: 16 })
+    expect(HOME.rings).toMatchObject({ size: 66, edge: 2, icon: 27, label: Typography.small.bold, gap: 10, after: 16 })
   })
 
   it('the banners', () => {

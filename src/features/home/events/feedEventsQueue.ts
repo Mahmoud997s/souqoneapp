@@ -3,7 +3,7 @@ import * as Crypto from 'expo-crypto'
 import { apiClient } from '../../../api/client'
 import { getApiErrorStatus } from '../../../utils/apiError'
 import { removeStoredKeys } from '../../../utils/removeStoredKeys'
-import { deviceIdHeaders } from '../api/deviceId'
+import { deviceIdHeaders } from '../../../services/deviceId'
 import {
   MAX_EVENTS_PER_BATCH,
   MAX_EVENT_AGE_MS,

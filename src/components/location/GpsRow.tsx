@@ -1,14 +1,17 @@
 import React from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
-import { CardSystem } from '../../../constants/cardSystem'
-import { Colors } from '../../../constants/colors'
-import { PressHaptics } from '../../../utils/pressHaptics'
-import { HOME } from '../homeTokens'
-import { GPS_STATE_TEXTS, type GpsState } from './gpsState'
-import { HOME_LOCATION_TEXTS as T } from './homeLocationTexts'
+import { CardSystem } from '../../constants/cardSystem'
+import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
+import { PressHaptics } from '../../utils/pressHaptics'
 
-const { row: ROW, action: ACTION } = HOME.placeSheet
+const CIRCLE = 44
+const ICON = 20
+const END_ICON = 16
+
+/** What the phone's place is doing for the page. */
+export type GpsState = 'idle' | 'inUse' | 'locating' | 'blocked' | 'off' | 'notFound' | 'outside'
 
 /** What leads out of each state that stopped the phone's place. */
 const WAY_OUT: Partial<Record<GpsState, 'settings' | 'retry'>> = {
@@ -18,14 +21,23 @@ const WAY_OUT: Partial<Record<GpsState, 'settings' | 'retry'>> = {
   outside: 'retry',
 }
 
+export interface GpsRowTexts {
+  title: string
+  states: Record<GpsState, string>
+  openSettings: string
+  retry: string
+}
+
 interface GpsRowProps {
+  testID: string
+  texts: GpsRowTexts
   state: GpsState
   onLocate: () => void
   onOpenSettings: () => void
 }
 
 /** "My current location": one row in every state. It is pressed whole, or says what is wrong beside the button that fixes it. */
-export function GpsRow({ state, onLocate, onOpenSettings }: GpsRowProps) {
+export function GpsRow({ testID, texts, state, onLocate, onOpenSettings }: GpsRowProps) {
   const wayOut = WAY_OUT[state]
   if (!wayOut) {
     const isLocating = state === 'locating'
@@ -36,17 +48,17 @@ export function GpsRow({ state, onLocate, onOpenSettings }: GpsRowProps) {
         onPressIn={PressHaptics.button}
         disabled={isLocating}
         accessibilityRole="button"
-        accessibilityLabel={`${T.gps}، ${GPS_STATE_TEXTS[state]}`}
+        accessibilityLabel={`${texts.title}، ${texts.states[state]}`}
         accessibilityState={{ selected: state === 'inUse', busy: isLocating }}
-        testID="home-location-gps"
+        testID={testID}
       >
-        <RowBody state={state} isWrong={false} />
+        <RowBody title={texts.title} text={texts.states[state]} isWrong={false} />
         {isLocating ? (
           <ActivityIndicator size="small" color={Colors.primaryStrong} />
         ) : (
           <Ionicons
             name={state === 'inUse' ? 'checkmark' : 'chevron-back'}
-            size={ROW.end}
+            size={END_ICON}
             color={state === 'inUse' ? Colors.primaryStrong : Colors.cardSecondary}
           />
         )}
@@ -54,40 +66,40 @@ export function GpsRow({ state, onLocate, onOpenSettings }: GpsRowProps) {
     )
   }
   return (
-    <View style={s.row} testID="home-location-gps">
-      <RowBody state={state} isWrong />
+    <View style={s.row} testID={testID}>
+      <RowBody title={texts.title} text={texts.states[state]} isWrong />
       <Pressable
         style={({ pressed }) => [s.action, pressed && s.actionPressed]}
         onPress={wayOut === 'settings' ? onOpenSettings : onLocate}
         onPressIn={PressHaptics.button}
         hitSlop={4}
         accessibilityRole="button"
-        testID="home-location-gps-action"
+        testID={`${testID}-action`}
       >
         <Text style={s.actionText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-          {wayOut === 'settings' ? T.openSettings : T.retry}
+          {wayOut === 'settings' ? texts.openSettings : texts.retry}
         </Text>
       </Pressable>
     </View>
   )
 }
 
-function RowBody({ state, isWrong }: { state: GpsState; isWrong: boolean }) {
+function RowBody({ title, text, isWrong }: { title: string; text: string; isWrong: boolean }) {
   return (
     <>
       <View style={[s.circle, isWrong && s.circleWrong]}>
         {isWrong ? (
-          <MaterialCommunityIcons name="map-marker-off-outline" size={ROW.icon} color={Colors.error} />
+          <MaterialCommunityIcons name="map-marker-off-outline" size={ICON} color={Colors.error} />
         ) : (
-          <Ionicons name="location-outline" size={ROW.icon} color={Colors.primaryStrong} />
+          <Ionicons name="location-outline" size={ICON} color={Colors.primaryStrong} />
         )}
       </View>
       <View style={s.words} accessibilityRole={isWrong ? 'alert' : undefined}>
         <Text style={s.title} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-          {T.gps}
+          {title}
         </Text>
         <Text style={[s.text, isWrong && s.textWrong]} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-          {GPS_STATE_TEXTS[state]}
+          {text}
         </Text>
       </View>
     </>
@@ -96,21 +108,21 @@ function RowBody({ state, isWrong }: { state: GpsState; isWrong: boolean }) {
 
 const s = StyleSheet.create({
   row: {
-    minHeight: ROW.height,
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: ROW.gap,
-    paddingHorizontal: ROW.paddingX,
-    borderRadius: ROW.radius,
+    gap: 12,
+    paddingHorizontal: 12,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: Colors.homeEdge,
     backgroundColor: Colors.surface,
   },
   pressed: { backgroundColor: Colors.cardSoftSurface },
   circle: {
-    width: ROW.circle,
-    height: ROW.circle,
-    borderRadius: ROW.circle / 2,
+    width: CIRCLE,
+    height: CIRCLE,
+    borderRadius: CIRCLE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.cardMintSurface,
@@ -118,25 +130,25 @@ const s = StyleSheet.create({
   circleWrong: { backgroundColor: Colors.dangerBg },
   words: { flex: 1, minWidth: 0 },
   title: {
-    ...ROW.title,
+    ...Typography.body.heavy,
     color: Colors.cardTitle,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   text: {
-    ...ROW.text,
+    ...Typography.small.regular,
     color: Colors.cardSecondary,
     textAlign: 'left',
     writingDirection: 'rtl',
   },
   textWrong: { color: Colors.dangerDeep },
   action: {
-    minHeight: ACTION.height,
+    minHeight: 40,
     justifyContent: 'center',
-    paddingHorizontal: ACTION.paddingX,
-    borderRadius: ACTION.radius,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     backgroundColor: Colors.primaryStrong,
   },
   actionPressed: { opacity: 0.8 },
-  actionText: { ...ACTION.text,color: Colors.white },
+  actionText: { ...Typography.label.bold, color: Colors.white },
 })

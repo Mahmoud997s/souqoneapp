@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
+import { MoreAdsError, MoreAdsLoading } from '../../../../components/states/MoreAds'
 import type { HomeFeedSection } from '../../api/homeFeedTypes'
 import { HOME } from '../../homeTokens'
 import type { HomeRow as HomeRowData } from '../../utils/buildHomeRows'
@@ -9,7 +10,6 @@ import { BlockTitle } from '../blocks/BlockTitle'
 import { BrandsBlock } from '../blocks/BrandsBlock'
 import { ListingStrip } from '../blocks/ListingStrip'
 import { OperatorsBlock } from '../blocks/OperatorsBlock'
-import { MoreAdsError, MoreAdsLoading } from '../states/MoreAds'
 import { FeedFilters } from './FeedFilters'
 import { OwnListingBanner } from './OwnListingBanner'
 import { WideCardRow } from './WideCardRow'
@@ -47,8 +47,9 @@ function FiltersRow() {
 
 function GapRow() {
   const { isGapError, retryGap } = useContext(HomeRowContext)
-  if (isGapError) return <MoreAdsError testID="home-feed-gap-error" onRetry={retryGap} />
-  return <MoreAdsLoading testID="home-feed-gap" />
+  const { moreError, retry, loadingMore } = HOME_FEED_TEXTS
+  if (isGapError) return <MoreAdsError testID="home-feed-gap-error" notice={moreError} retryLabel={retry} onRetry={retryGap} />
+  return <MoreAdsLoading testID="home-feed-gap" label={loadingMore} />
 }
 
 /** Draws one row of the home's list, by its type. */

@@ -1,22 +1,22 @@
 import React from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { MoreAdsError, MoreAdsLoading } from '../../../../components/states/MoreAds'
+import { SlowNotice } from '../../../../components/states/SlowNotice'
+import { StateBlock } from '../../../../components/states/StateBlock'
+import { StateButton } from '../../../../components/states/StateButton'
+import { StatePanel } from '../../../../components/states/StatePanel'
 import { whiteBarSpace } from '../../../../constants/whiteBar'
+import { useSlowLoad } from '../../../../hooks/useSlowLoad'
 import { openSupportMail } from '../../../../utils/openSupportMail'
 import type { HomeFeedSection } from '../../api/homeFeedTypes'
 import { HOME } from '../../homeTokens'
 import type { useHomeFeed } from '../../hooks/useHomeFeed'
-import { useSlowLoad } from '../../hooks/useSlowLoad'
 import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
-import { FeedPanel } from './FeedPanel'
 import { FeedSkeleton } from './FeedSkeleton'
 import { HomeEmptyState } from './HomeEmptyState'
 import { HomeErrorState } from './HomeErrorState'
 import { HomeSkeleton } from './HomeSkeleton'
-import { MoreAdsError, MoreAdsLoading } from './MoreAds'
-import { SlowNotice } from './SlowNotice'
-import { StateBlock } from '../../../../components/states/StateBlock'
-import { StateButton } from '../../../../components/states/StateButton'
 
 interface HomeFeedEndProps {
   feed: ReturnType<typeof useHomeFeed>
@@ -36,20 +36,20 @@ export function HomeFeedEnd(props: HomeFeedEndProps) {
   if (feed.isInitialLoading) {
     return (
       <>
-        {isSlow && <SlowNotice />}
+        {isSlow && <SlowNotice testID="home-feed-slow" notice={HOME_FEED_TEXTS.slow} />}
         {isBare ? <HomeSkeleton /> : <FeedSkeleton section={section} />}
       </>
     )
   }
   if (feed.isInitialError) {
     const error = <HomeErrorState kind={feed.errorKind ?? 'server'} onRetry={feed.retry} />
-    return isBare ? <WholePage>{error}</WholePage> : <FeedPanel style={s.tall}>{error}</FeedPanel>
+    return isBare ? <WholePage>{error}</WholePage> : <StatePanel style={s.tall}>{error}</StatePanel>
   }
   if (feed.isEmpty) {
     return (
-      <FeedPanel style={s.tall}>
+      <StatePanel style={s.tall}>
         <HomeEmptyState section={section} onAddListing={onAddListing} />
-      </FeedPanel>
+      </StatePanel>
     )
   }
   return <AfterLastAd {...props} />
@@ -68,25 +68,34 @@ function WholePage({ children }: { children: React.ReactNode }) {
 }
 
 function AfterLastAd({ feed, isLoggedIn, onSignIn, onBackToTop }: HomeFeedEndProps) {
-  if (feed.isFetchingMore) return <MoreAdsLoading testID="home-feed-loading-more" />
+  if (feed.isFetchingMore) return <MoreAdsLoading testID="home-feed-loading-more" label={HOME_FEED_TEXTS.loadingMore} />
   if (feed.isMoreError && feed.errorKind === 'rate_limited' && !isLoggedIn) {
     return (
-      <FeedPanel>
+      <StatePanel>
         <StateBlock testID="home-feed-guest-limit" art="guest" {...HOME_FEED_TEXTS.guestLimit}>
           <StateButton testID="home-sign-in" label={HOME_FEED_TEXTS.signIn} icon="log-in-outline" onPress={onSignIn} />
         </StateBlock>
-      </FeedPanel>
+      </StatePanel>
     )
   }
-  if (feed.isMoreError) return <MoreAdsError testID="home-feed-more-error" onRetry={feed.retryMore} />
+  if (feed.isMoreError) {
+    return (
+      <MoreAdsError
+        testID="home-feed-more-error"
+        notice={HOME_FEED_TEXTS.moreError}
+        retryLabel={HOME_FEED_TEXTS.retry}
+        onRetry={feed.retryMore}
+      />
+    )
+  }
   if (!feed.isEnd) return null
   return (
-    <FeedPanel>
+    <StatePanel>
       <StateBlock testID="home-feed-end" art="end" {...HOME_FEED_TEXTS.end}>
         <StateButton testID="home-feed-back-to-top" label={HOME_FEED_TEXTS.backToTop} icon="arrow-up" onPress={onBackToTop} />
         <StateButton testID="home-support" look="soft" label={HOME_FEED_TEXTS.support} icon="headset-outline" onPress={openSupportMail} />
       </StateBlock>
-    </FeedPanel>
+    </StatePanel>
   )
 }
 

@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { apiClient } from '../../../api/client'
 import { personalizationApi } from '../api/personalization'
-import { roundFeedCoordinate, homeFeedApi } from '../api/homeFeed'
+import { roundCoordinate } from '../../../services/location/roundCoordinate'
+import { homeFeedApi } from '../api/homeFeed'
 import { homeLocationKey } from '../hooks/homeFeedKeys'
-import { __resetDeviceIdForTests } from '../api/deviceId'
+import { __resetDeviceIdForTests } from '../../../services/deviceId'
 import { page } from './fixtures'
 
 jest.mock('../../../api/client', () => ({ apiClient: { get: jest.fn(), put: jest.fn(), delete: jest.fn() } }))
@@ -51,9 +52,9 @@ describe('personalizationApi', () => {
 
 describe('place rounding on the phone', () => {
   it('keeps 2 decimals (about 1 km)', () => {
-    expect(roundFeedCoordinate(23.588412)).toBe(23.59)
-    expect(roundFeedCoordinate(58.383219)).toBe(58.38)
-    expect(roundFeedCoordinate(-0.004)).toBe(-0)
+    expect(roundCoordinate(23.588412)).toBe(23.59)
+    expect(roundCoordinate(58.383219)).toBe(58.38)
+    expect(roundCoordinate(-0.004)).toBe(-0)
   })
 
   it('sends only the rounded place, and keys the cache by it', async () => {

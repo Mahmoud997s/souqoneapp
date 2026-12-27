@@ -1,21 +1,20 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { CardSystem } from '../../../../constants/cardSystem'
-import { Colors } from '../../../../constants/colors'
-import { HOME } from '../../homeTokens'
-import { HOME_FEED_TEXTS } from '../../utils/homeFeedTexts'
+import { CardSystem } from '../../constants/cardSystem'
+import { Colors } from '../../constants/colors'
+import { STATE } from './stateTokens'
 
 /** The connection is gone and the ads that came before it stay. It stands over the page and does not scroll with it. */
-export function OfflineBar() {
+export function OfflineBar({ testID, text }: { testID: string; text: string }) {
   return (
-    <View style={s.place} testID="home-feed-offline" accessibilityLiveRegion="polite">
+    <View style={s.place} testID={testID} accessibilityLiveRegion="polite">
       <View style={s.bar}>
         <View style={s.icon}>
           <MaterialCommunityIcons name="wifi-off" size={16} color={Colors.primaryStrong} />
         </View>
         <Text style={s.text} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-          {HOME_FEED_TEXTS.offlineBar}
+          {text}
         </Text>
       </View>
     </View>
@@ -23,27 +22,27 @@ export function OfflineBar() {
 }
 
 const s = StyleSheet.create({
-  place: { paddingHorizontal: HOME.side, paddingBottom: HOME.offline.after },
+  place: { paddingHorizontal: STATE.side, paddingBottom: STATE.offline.after },
   bar: {
-    minHeight: HOME.offline.height,
+    minHeight: STATE.offline.height,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 12,
-    borderRadius: HOME.offline.radius,
+    borderRadius: STATE.offline.radius,
     backgroundColor: Colors.cardMintSurface,
   },
   icon: {
-    width: HOME.offline.icon,
-    height: HOME.offline.icon,
-    borderRadius: HOME.offline.icon / 2,
+    width: STATE.offline.icon,
+    height: STATE.offline.icon,
+    borderRadius: STATE.offline.icon / 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,
   },
   text: {
     flexShrink: 1,
-    ...HOME.offline.text,
+    ...STATE.offline.text,
     color: Colors.homeOfflineText,
     textAlign: 'left',
     writingDirection: 'rtl',

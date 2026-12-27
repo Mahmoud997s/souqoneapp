@@ -31,7 +31,6 @@ export const HOME = {
     gap: 10,
     size: 66,
     edge: 2,
-    white: 2.5,
     icon: 27,
     labelGap: 7,
     label: Typography.small.bold,
@@ -111,21 +110,11 @@ export const HOME = {
     rowGap: 14,
   },
 
-  /** The offline bar over the page. */
-  offline: { height: 44, radius: 14, icon: 28, text: Typography.label.bold, after: 10 },
-
-  /** Loading, an error, nothing to show and the end of the feed. */
+  /** An error, or nothing to show. */
   state: {
-    smallArt: 88,
-    panelRadius: 20,
-    panelPadding: 32,
     /** Tall enough to stand in the middle of the screen under the filters. */
     emptyHeight: 579,
-    loadingMore: 76,
   },
-
-  /** The turning circle over the page while it is pulled down. */
-  pull: { circle: 36, icon: 20, turn: 4 },
 
   filters: {
     paddingX: 16,
@@ -155,31 +144,14 @@ export const HOME = {
 
   /** The sheet that changes the home's place. */
   placeSheet: {
-    radius: 24,
-    padding: 20,
-    bottom: 32,
-    handle: { width: 40, height: 4, after: 16 },
-    title: Typography.heading.heavy,
-    titleAfter: 13,
-    close: 36,
-    closeIcon: 16,
-    row: { height: 68, radius: 16, paddingX: 12, gap: 12, circle: 44, icon: 20, title: Typography.body.heavy, text: Typography.small.regular, end: 16 },
-    action: { height: 40, paddingX: 16, radius: 12, text: Typography.label.bold },
     or: { around: 16, gap: 12, text: Typography.small.bold },
     tile: { height: 48, paddingX: 14, radius: 12, gap: 8, text: Typography.label.bold, check: 16 },
-    fadeMs: 200,
-    slideMs: 250,
   },
 
   /** The lights of the page. */
   motion: {
     /** One turn of the light on a quick pick's edge. */
     turnMs: 3200,
-    /** The light over a photo: how long it takes to pass, and how long until the next on the quick picks. */
-    glowMs: 1300,
-    glowRestMs: 2000,
-    /** From one light over the sections' pictures to the next. The banners' comes with it. */
-    tilesGlowEveryMs: 30_000,
   },
 
   /** The next page is asked for with this much left to scroll. */

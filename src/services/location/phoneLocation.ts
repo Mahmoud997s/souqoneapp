@@ -1,16 +1,16 @@
 import { Linking, Platform } from 'react-native'
 import * as Location from 'expo-location'
 
-/** A last known place this accurate is enough: the ads are ranked by about 1 km. */
+/** A last known place this accurate is enough: a place is sent to about 1 km. */
 const LAST_KNOWN_ACCURACY_M = 3000
-/** No reading by then: the home goes on without the phone's place. */
+/** No reading by then: the page goes on without the phone's place. */
 export const PHONE_POINT_TIMEOUT_MS = 4000
 
 /**
- * What the phone lets the home do.
+ * What the phone lets the app do.
  * - `off`: location is turned off for the whole phone.
  * - `blocked`: refused for good; only the phone's settings can allow it.
- * - `refused`: refused, and the phone still lets the home ask.
+ * - `refused`: refused, and the phone still lets the app ask.
  */
 export type LocationAccess = 'off' | 'blocked' | 'refused' | 'undetermined' | 'granted'
 
@@ -42,7 +42,7 @@ export async function askForLocation(): Promise<LocationAccess> {
   try {
     return accessOf(await Location.requestForegroundPermissionsAsync())
   } catch {
-    // No answer came, so the home may ask again.
+    // No answer came, so the app may ask again.
     return 'refused'
   }
 }
@@ -72,6 +72,6 @@ export async function openLocationSettings(access: LocationAccess): Promise<void
     access === 'off' && Platform.OS === 'android'
       ? Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS')
       : Linking.openSettings()
-  // A phone that can't open the page leaves the reader on the sheet, with the wilayas under the row.
+  // A phone that can't open the page leaves the reader on the sheet, where a place can still be picked.
   await opening.catch(() => undefined)
 }

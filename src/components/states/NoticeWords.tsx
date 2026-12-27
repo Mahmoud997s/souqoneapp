@@ -1,11 +1,16 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { CardSystem } from '../../../../constants/cardSystem'
-import { Colors } from '../../../../constants/colors'
-import { Typography } from '../../../../constants/typography'
+import { CardSystem } from '../../constants/cardSystem'
+import { Colors } from '../../constants/colors'
+import { Typography } from '../../constants/typography'
+
+export interface Notice {
+  title: string
+  text: string
+}
 
 /** What happened and what it means, beside an icon or a small drawing. */
-export function NoticeWords({ title, text }: { title: string; text: string }) {
+export function NoticeWords({ title, text }: Notice) {
   return (
     <View style={s.words}>
       <Text style={s.title} maxFontSizeMultiplier={CardSystem.maxFontScale}>

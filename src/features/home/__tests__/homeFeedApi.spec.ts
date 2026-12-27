@@ -5,7 +5,7 @@ import {
   homeFeedErrorKind,
   isFeedSessionLost,
 } from '../api/homeFeed'
-import { __resetDeviceIdForTests, getDeviceId } from '../api/deviceId'
+import { __resetDeviceIdForTests, getDeviceId } from '../../../services/deviceId'
 import { HomeFeedContractError } from '../api/parseHomeFeed'
 import { httpError, page } from './fixtures'
 

@@ -1,9 +1,9 @@
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { useSharedValue } from 'react-native-reanimated'
+import { PullCircle } from '../../../components/ui/motion/PullCircle'
 import { openSupportMail } from '../../../utils/openSupportMail'
 import type { HomeFeedErrorKind } from '../api/homeFeed'
-import { PullCircle } from '../components/list/PullCircle'
 import { FeedSkeleton } from '../components/states/FeedSkeleton'
 import { HomeEmptyState } from '../components/states/HomeEmptyState'
 import { HomeErrorState } from '../components/states/HomeErrorState'
@@ -51,7 +51,7 @@ it('waits for operators in the shape of their own cards', async () => {
 })
 
 function PulledCircle({ scrollY }: { scrollY: number }) {
-  return <PullCircle scrollY={useSharedValue(scrollY)} isRefreshing={false} />
+  return <PullCircle testID="pull-circle" scrollY={useSharedValue(scrollY)} isRefreshing={false} />
 }
 
 it.each([
@@ -59,5 +59,5 @@ it.each([
   ['clear once the room of the pull is as tall as it', -36, 1],
 ])('the circle of a pull is %s', async (_case, scrollY, opacity) => {
   await render(<PulledCircle scrollY={scrollY} />)
-  expect(screen.getByTestId('home-pull-circle')).toHaveStyle({ opacity })
+  expect(screen.getByTestId('pull-circle')).toHaveStyle({ opacity })
 })

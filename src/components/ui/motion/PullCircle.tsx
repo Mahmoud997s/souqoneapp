@@ -10,20 +10,23 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated'
-import { Colors } from '../../../../constants/colors'
-import { HOME } from '../../homeTokens'
+import { Colors } from '../../../constants/colors'
 
-const { circle, icon, turn } = HOME.pull
+const SIZE = 36
+const ICON = 20
+/** Degrees for each point the finger pulls. */
+const TURN = 4
 const SPIN = { duration: 900, easing: Easing.linear }
 
 interface PullCircleProps {
+  testID: string
   /** Below zero while the page is pulled down. */
   scrollY: SharedValue<number>
   isRefreshing: boolean
 }
 
 /** iPhone: the circle in the room a pull opens over the page. It turns with the finger, then by itself while the ads come. */
-export function PullCircle({ scrollY, isRefreshing }: PullCircleProps) {
+export function PullCircle({ testID, scrollY, isRefreshing }: PullCircleProps) {
   const spin = useSharedValue(0)
   useEffect(() => {
     if (!isRefreshing) return
@@ -37,13 +40,13 @@ export function PullCircle({ scrollY, isRefreshing }: PullCircleProps) {
   // It stands in the middle of the room, and shows as the room gets tall enough for it.
   const place = useAnimatedStyle(() => {
     const room = Math.max(0, -scrollY.value)
-    return { opacity: Math.min(1, room / circle), transform: [{ translateY: -room / 2 - circle / 2 }] }
+    return { opacity: Math.min(1, room / SIZE), transform: [{ translateY: -room / 2 - SIZE / 2 }] }
   })
-  const turned = useAnimatedStyle(() => ({ transform: [{ rotate: `${Math.max(0, -scrollY.value) * turn + spin.value}deg` }] }))
+  const turned = useAnimatedStyle(() => ({ transform: [{ rotate: `${Math.max(0, -scrollY.value) * TURN + spin.value}deg` }] }))
   return (
-    <Animated.View testID="home-pull-circle" pointerEvents="none" style={[s.circle, place]}>
+    <Animated.View testID={testID} pointerEvents="none" style={[s.circle, place]}>
       <Animated.View style={turned}>
-        <Ionicons name="refresh" size={icon} color={Colors.primaryStrong} />
+        <Ionicons name="refresh" size={ICON} color={Colors.primaryStrong} />
       </Animated.View>
     </Animated.View>
   )
@@ -54,9 +57,9 @@ const s = StyleSheet.create({
     position: 'absolute',
     top: 0,
     alignSelf: 'center',
-    width: circle,
-    height: circle,
-    borderRadius: circle / 2,
+    width: SIZE,
+    height: SIZE,
+    borderRadius: SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,

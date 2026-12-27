@@ -14,6 +14,7 @@ import { BannerCarousel } from '../components/blocks/BannerCarousel'
 import { CategoryGrid } from '../components/blocks/CategoryGrid'
 import { HomeMotion } from '../components/blocks/HomeMotion'
 import { HomeWordmark } from '../components/header/HomeWordmark'
+import { GLOW } from '../../../components/ui/motion/usePhotosGlow'
 import { HOME } from '../homeTokens'
 
 // The library itself, so the picks really move with the test's clock.
@@ -134,29 +135,29 @@ describe("the light on a quick pick's edge", () => {
 })
 
 describe("the light over a quick pick's photo", () => {
-  const { glowMs, glowRestMs } = HOME.motion
+  const { passMs, restMs } = GLOW
 
   it('passes from the left of the screen to the right, rests out of the photo, and passes again', async () => {
     await render(<Pick shown={makeMutable(true)} />)
-    await pass(glowRestMs - 100)
+    await pass(restMs - 100)
     expect(glowAt()).toBe(-FEATURED_CARD_WIDTH)
 
-    await pass(100 + glowMs / 2)
+    await pass(100 + passMs / 2)
     const middle = glowAt()
     expect(Math.abs(middle)).toBeLessThan(FEATURED_CARD_WIDTH / 4)
-    await pass(glowMs / 4)
+    await pass(passMs / 4)
     expect(glowAt()).toBeGreaterThan(middle)
 
-    await pass(glowMs / 4 + glowRestMs / 2)
+    await pass(passMs / 4 + restMs / 2)
     expect(Math.abs(glowAt())).toBeCloseTo(FEATURED_CARD_WIDTH)
-    await pass(glowRestMs / 2 + glowMs / 2)
+    await pass(restMs / 2 + passMs / 2)
     expect(Math.abs(glowAt())).toBeLessThan(FEATURED_CARD_WIDTH / 4)
   })
 
   it('starts out of the photo again on a card that comes back to the screen', async () => {
     const shown = makeMutable(true)
     await render(<Pick shown={shown} />)
-    await pass(glowRestMs + glowMs / 2)
+    await pass(restMs + passMs / 2)
     await act(async () => {
       shown.value = false
     })
@@ -171,7 +172,7 @@ describe("the light over a quick pick's photo", () => {
   it('never comes with reduced motion', async () => {
     jest.mocked(useReducedMotion).mockReturnValue(true)
     await render(<Pick shown={makeMutable(true)} />)
-    await pass(glowRestMs + glowMs / 2)
+    await pass(restMs + passMs / 2)
     expect(glowAt()).toBe(-FEATURED_CARD_WIDTH)
   })
 
@@ -200,7 +201,7 @@ it('gives a card of the same size that is no quick pick its edge alone: no light
 })
 
 describe('the light over the banners', () => {
-  const { glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
+  const { passMs, restMs, sectionsEveryMs } = GLOW
   let rowsDrawn: number
 
   it("is the one of the sections' pictures: it passes over all of them together, and never draws them again", async () => {
@@ -226,16 +227,16 @@ describe('the light over the banners', () => {
 
     expect(banners()).toEqual(HOME_BANNERS.map(() => -1))
     const drawn = rowsDrawn
-    await pass(glowRestMs + glowMs / 2)
+    await pass(restMs + passMs / 2)
     const tile = placesOf('home-tile-glow')[0] / carsWidth
     for (const share of banners()) expect(share).toBeCloseTo(tile)
     expect(Math.abs(tile)).toBeLessThan(0.25)
 
     // The quick pick has its next light, and the banners wait for the next one of the pictures.
-    await pass(glowRestMs + glowMs)
+    await pass(restMs + passMs)
     expect(Math.abs(glowAt())).toBeLessThan(FEATURED_CARD_WIDTH / 4)
     for (const share of banners()) expect(Math.abs(share)).toBeCloseTo(1)
-    await pass(tilesGlowEveryMs - glowRestMs - glowMs)
+    await pass(sectionsEveryMs - restMs - passMs)
     for (const share of banners()) expect(Math.abs(share)).toBeLessThan(0.25)
     expect(rowsDrawn).toBe(drawn)
   })
@@ -254,7 +255,7 @@ describe('the light over the banners', () => {
 })
 
 describe("the light over the sections' pictures", () => {
-  const { glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
+  const { passMs, restMs, sectionsEveryMs } = GLOW
   const SIX = 6
   /** The width of the cars' picture, the first one: three fifths of its row. */
   const { width: screenWidth } = Dimensions.get('window')
@@ -264,7 +265,7 @@ describe("the light over the sections' pictures", () => {
   const placeOf = (glow: ReturnType<typeof glows>[number]) => glow.props.jestAnimatedStyle.value.transform[0].translateX
   /** The light is over the picture, and not past one of its sides. */
   const isPassing = () => Math.abs(placeOf(glows()[0])) < CARS_WIDTH * 0.9
-  const middleOfPass = glowMs / 2
+  const middleOfPass = passMs / 2
 
   let gridsDrawn: number
   const Tiles = ({ shown, isPageOpen = true }: { shown: SharedValue<boolean>; isPageOpen?: boolean }) => (
@@ -285,15 +286,15 @@ describe("the light over the sections' pictures", () => {
 
   it('passes over all six together from left to right, then once every 30 seconds, and never draws them again', async () => {
     await render(<Tiles shown={makeMutable(true)} />)
-    expect(tilesGlowEveryMs).toBe(30_000)
+    expect(sectionsEveryMs).toBe(30_000)
     const drawn = gridsDrawn
-    await pass(glowRestMs - 100)
+    await pass(restMs - 100)
     expect(isPassing()).toBe(false)
     await pass(100 + middleOfPass)
     expect(glows()).toHaveLength(SIX)
     for (const glow of glows()) expect(Math.abs(placeOf(glow))).toBeLessThan(CARS_WIDTH / 4)
     const middle = placeOf(glows()[0])
-    await pass(glowMs / 4)
+    await pass(passMs / 4)
     expect(placeOf(glows()[0])).toBeGreaterThan(middle)
 
     const seen: boolean[] = []
@@ -302,7 +303,7 @@ describe("the light over the sections' pictures", () => {
       seen.push(isPassing())
     }
     expect(seen.slice(1)).not.toContain(true)
-    await pass(2000 - glowMs / 4)
+    await pass(2000 - passMs / 4)
     expect(isPassing()).toBe(true)
     expect(gridsDrawn).toBe(drawn)
   })
@@ -310,20 +311,20 @@ describe("the light over the sections' pictures", () => {
   it('comes no sooner for tiles that were scrolled away and back', async () => {
     const shown = makeMutable(true)
     await render(<Tiles shown={shown} />)
-    await pass(glowRestMs + glowMs)
+    await pass(restMs + passMs)
     await setShown(shown, false)
     await pass(5000)
     await setShown(shown, true)
-    await pass(glowRestMs + middleOfPass)
+    await pass(restMs + middleOfPass)
     expect(isPassing()).toBe(false)
-    await pass(tilesGlowEveryMs - glowMs - 5000 - glowRestMs)
+    await pass(sectionsEveryMs - passMs - 5000 - restMs)
     expect(isPassing()).toBe(true)
   })
 
   it('skips the lights that were due while the tiles were away, and stops one that was passing', async () => {
     const shown = makeMutable(true)
     await render(<Tiles shown={shown} />)
-    await pass(glowRestMs + middleOfPass)
+    await pass(restMs + middleOfPass)
     expect(isPassing()).toBe(true)
     await setShown(shown, false)
     const seen: boolean[] = []
@@ -340,7 +341,7 @@ describe("the light over the sections' pictures", () => {
   ])('never comes %s', async (_when, isPageOpen, isStill) => {
     jest.mocked(useReducedMotion).mockReturnValue(isStill)
     await render(<Tiles shown={makeMutable(true)} isPageOpen={isPageOpen} />)
-    await pass(glowRestMs + middleOfPass)
+    await pass(restMs + middleOfPass)
     expect(isPassing()).toBe(false)
   })
 
@@ -356,7 +357,7 @@ describe("the light over the sections' pictures", () => {
 })
 
 describe("the light over the app's name", () => {
-  const { glowMs, glowRestMs, tilesGlowEveryMs } = HOME.motion
+  const { passMs, restMs, sectionsEveryMs } = GLOW
   const Top = ({ shown }: { shown: SharedValue<boolean> }) => (
     <HomeMotion picksShown={NEVER} bannersShown={NEVER} tilesShown={shown} isPageOpen>
       <Profiler id="name" onRender={() => (namesDrawn += 1)}>
@@ -380,13 +381,13 @@ describe("the light over the app's name", () => {
     const tileWidth = -tilePlace()
     expect(nameAt()).toBe(-1)
     const drawn = namesDrawn
-    await pass(glowRestMs + glowMs / 2)
+    await pass(restMs + passMs / 2)
     expect(Math.abs(nameAt())).toBeLessThan(0.25)
     expect(nameAt()).toBeCloseTo(tilePlace() / tileWidth)
 
-    await pass(glowMs)
+    await pass(passMs)
     expect(Math.abs(nameAt())).toBeCloseTo(1)
-    await pass(tilesGlowEveryMs - glowMs)
+    await pass(sectionsEveryMs - passMs)
     expect(Math.abs(nameAt())).toBeLessThan(0.25)
     expect(namesDrawn).toBe(drawn)
   })

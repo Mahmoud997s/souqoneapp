@@ -1,9 +1,7 @@
+import type { GpsState } from '../../../components/location/GpsRow'
+import type { LocationAccess } from '../../../services/location/phoneLocation'
+import type { PhonePointStatus } from '../../../services/location/usePhonePoint'
 import type { HomeFeedLocation } from '../api/homeFeedTypes'
-import type { LocationAccess } from './phoneLocation'
-import type { PhonePointStatus } from './usePhonePoint'
-
-/** What the sheet's "my current location" row says. */
-export type GpsState = 'idle' | 'inUse' | 'locating' | 'blocked' | 'off' | 'notFound' | 'outside'
 
 export const GPS_STATE_TEXTS: Record<GpsState, string> = {
   idle: 'تحديد تلقائي عبر GPS',

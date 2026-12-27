@@ -12,7 +12,7 @@ import {
 import { MAX_EVENT_AGE_MS, MAX_QUEUED_EVENTS } from '../feedEventTypes'
 
 jest.mock('../../../../api/client', () => ({ apiClient: { post: jest.fn() } }))
-jest.mock('../../api/deviceId', () => ({ deviceIdHeaders: jest.fn(async () => ({ 'X-Device-Id': 'device-1' })) }))
+jest.mock('../../../../services/deviceId', () => ({ deviceIdHeaders: jest.fn(async () => ({ 'X-Device-Id': 'device-1' })) }))
 let mockUuid = 0
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => `event-id-${++mockUuid}`) }))
 

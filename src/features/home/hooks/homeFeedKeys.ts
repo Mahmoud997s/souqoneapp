@@ -1,4 +1,4 @@
-import { roundFeedCoordinate } from '../api/homeFeed'
+import { kilometreKey } from '../../../services/location/roundCoordinate'
 import type { HomeFeedLocationParams, HomeFeedSection } from '../api/homeFeedTypes'
 
 /** Viewer part of every home key: the ranking and the counts differ per account. */
@@ -9,7 +9,7 @@ export function homeViewerKey(userId: string | null | undefined): string {
 export function homeLocationKey(location: HomeFeedLocationParams): string {
   if (!location) return 'auto'
   if ('wilayaId' in location) return `w:${location.wilayaId}`
-  return `p:${roundFeedCoordinate(location.lat)},${roundFeedCoordinate(location.lng)}`
+  return `p:${kilometreKey(location)}`
 }
 
 export const homeFeedKeys = {

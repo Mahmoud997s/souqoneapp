@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef } from 'react'
 import { runOnJS, type SharedValue } from 'react-native-reanimated'
+import { useWhile } from '../../../components/ui/motion/useWhile'
+import { useRepeat } from '../../../hooks/useRepeat'
 import { HOME } from '../homeTokens'
-import { useWhile } from './useHomeMotion'
-import { useRepeat } from './useRepeat'
 
 const { turnEveryMs, turnAfterTouchMs } = HOME.banner
 
