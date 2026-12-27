@@ -80,7 +80,7 @@ describe('the cards of every section', () => {
   })
 
   it('an operator: a visitor and the owner', () => {
-    const own = 'availability description features certificates rates reviews'
+    const own = 'availability description certificates rates reviews'
     expect(cardsOf(operator('ACTIVE'), 'visitor')).toBe(`profile ${own} rating location similar safety`)
     expect(cardsOf(operator('ACTIVE'), 'owner')).toBe(`profile ownerStrip ${own} location similar safety`)
   })

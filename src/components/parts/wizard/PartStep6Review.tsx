@@ -27,7 +27,7 @@ import {
   VEHICLE_TYPE_LABELS,
   WARRANTY_DURATION_OPTIONS,
 } from '../../../constants/parts'
-import { resolveMakes } from '../../../utils/partMakes'
+import { ALL_MAKES_LABEL, resolveMakes } from '../../../utils/partMakes'
 
 import { getDealTypeLabel } from '../../../constants/options/dealType'
 import { Typography } from '../../../constants/typography'
@@ -72,7 +72,7 @@ export function PartStep6Review({ formData, onEditStep, brands = [] }: PartStep6
 
   const isAllMakes = formData.compatibleMakes.includes('all')
   const makesDisplay = isAllMakes
-    ? 'متوافق مع جميع الماركات'
+    ? ALL_MAKES_LABEL
     : resolveMakes(formData.compatibleMakes, brands).labels.join('، ')
 
   return (

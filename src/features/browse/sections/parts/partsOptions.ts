@@ -3,14 +3,13 @@ import type { CarBrand } from '../../../../api/cars'
 import { getDealTypeOptions } from '../../../../constants/options/dealType'
 import contract from '../../../../constants/options/options-contract.json'
 import { useBrands } from '../../../../hooks/useCars'
+import { ALL_MAKES_ID, ALL_MAKES_LABEL } from '../../../../utils/partMakes'
 import type { Option, OptionLists } from '../../model/section'
 import { logoOf } from '../shared/brandLogos'
 import { firstOnes, iconedOptions, optionsOf, useServerList } from '../shared/optionLists'
 
 /** The brands people look for parts of most, by the server's names. */
 const FIRST_BRANDS = ['toyota', 'nissan', 'hyundai', 'lexus', 'kia', 'mercedes-benz', 'honda'] as const
-/** The server's word for a part that fits every brand. */
-export const EVERY_BRAND = 'all'
 export const BRANDS_IN_ROW = 9
 
 /** In the order of the drawing. */
@@ -34,7 +33,7 @@ const toBrandOptions = (brands: CarBrand[]): Option[] => [
     label: nameAr || name,
     picture: logoOf(slug),
   })),
-  { value: EVERY_BRAND, label: 'كل الماركات', icon: 'view-grid' },
+  { value: ALL_MAKES_ID, label: ALL_MAKES_LABEL, icon: 'view-grid' },
 ]
 
 /** A filter that the server knows as yes or no. */

@@ -98,7 +98,6 @@ describe('the page of an operator', () => {
     await open()
     expect(within(screen.getByTestId('detail-availability')).getByText('متاح للعمل الآن')).toBeTruthy()
     expect(within(screen.getByTestId('detail-description')).getByText('نبذة')).toBeTruthy()
-    expect(within(screen.getByTestId('detail-features')).getByText('حفر أساسات')).toBeTruthy()
     expect(within(screen.getByTestId('detail-certificates')).getByText('رخصة قيادة معدات ثقيلة')).toBeTruthy()
     const wages = within(screen.getByTestId('detail-rates'))
     expect(wages.getByLabelText('بالساعة: 4 ر.ع')).toBeTruthy()
@@ -127,8 +126,8 @@ describe('the page of an operator', () => {
 
   it('builds no card for what the operator did not give', async () => {
     jest.mocked(reviewsApi.getByEntity).mockImplementation(() => answer([]))
-    await open({ equipmentTypes: [], specializations: [], certifications: [], dailyRate: null, hourlyRate: null, description: '' })
-    for (const card of ['detail-features', 'detail-certificates', 'detail-rates', 'detail-description', 'detail-reviews']) {
+    await open({ certifications: [], dailyRate: null, hourlyRate: null, description: '' })
+    for (const card of ['detail-certificates', 'detail-rates', 'detail-description', 'detail-reviews']) {
       expect(screen.queryByTestId(card)).toBeNull()
     }
   })

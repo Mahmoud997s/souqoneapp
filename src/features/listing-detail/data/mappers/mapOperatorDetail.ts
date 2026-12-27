@@ -5,17 +5,10 @@ import type {
 import type {
   OperatorCertificationItem,
   OperatorDetailViewModel,
-  OperatorEquipmentTypeChip,
   OperatorPendingDeletionView,
   OperatorRatesView,
 } from '../../../../types/operatorDetailViewModel.types'
-import type { EquipmentType } from '../../../../types/equipment.types'
-import {
-  getOperatorTypeLabel,
-  getEquipmentTypeLabel,
-  EQUIPMENT_TYPES,
-} from '../../../../utils/equipment-mappers'
-import { normalizeOperatorEquipmentType } from '../../../../constants/operators'
+import { getOperatorTypeLabel } from '../../../../utils/equipment-mappers'
 import { PRICE_ON_REQUEST, currencySymbol } from '../../../../utils/numberFormat'
 import { formatNumberWestern, parseDecimal } from '../../../../utils/listing-detail/formatters'
 import { formatRelativeTimeAr } from '../../../../utils/timeAgo'
@@ -63,23 +56,6 @@ function mapCertifications(certs?: string[] | null): OperatorCertificationItem[]
   })
 }
 
-export function isKnownEquipmentType(type: string): type is EquipmentType {
-  return Object.prototype.hasOwnProperty.call(EQUIPMENT_TYPES, type)
-}
-
-/** A canonical type, a legacy Arabic label of one, or words we don't know, which are shown as they came. */
-function chipOf(type: string): OperatorEquipmentTypeChip {
-  const code = isKnownEquipmentType(type) ? type : normalizeOperatorEquipmentType(type)
-  return code
-    ? { value: code, label: getEquipmentTypeLabel(code) }
-    : { value: 'OTHER_EQUIPMENT', label: getEquipmentTypeLabel(type) }
-}
-
-function mapEquipmentTypes(types?: unknown[] | null): OperatorEquipmentTypeChip[] {
-  const chips = stringsOf(types).map(chipOf)
-  return [...new Map(chips.map((chip) => [`${chip.value}::${chip.label}`, chip])).values()]
-}
-
 /**
  * Maps pending deletion request (only present for owner).
  */
@@ -105,9 +81,6 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
     ? raw.experienceYears
     : undefined
 
-  const specializations = stringsOf(raw.specializations)
-
-  const equipmentTypes = mapEquipmentTypes(raw.equipmentTypes)
   const certifications = mapCertifications(raw.certifications)
   const rates = mapRates(raw)
   const seller = sellerOf(raw.user, 'مشغل معتمد')
@@ -121,9 +94,7 @@ export function mapOperatorDetail(raw: OperatorDetailApi): OperatorDetailViewMod
     title: cleanTitle,
     description: cleanDescription,
     operatorTypeLabel,
-    specializations,
     experienceYears,
-    equipmentTypes,
     certifications,
     rates,
     profileImageUrl: raw.profileImageUrl || undefined,

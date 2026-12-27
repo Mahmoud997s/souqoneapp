@@ -39,11 +39,8 @@ describe('resolveMakeLabel', () => {
     expect(resolveMakeLabel('LAND_ROVER', [])).toBe('لاند روفر')
   })
 
-  it('returns the all-makes label, or a custom one', () => {
-    expect(resolveMakeLabel('all')).toBe('متوافق مع الجميع')
-    expect(resolveMakeLabel('all', [], { allLabel: 'متوافق مع جميع السيارات' })).toBe(
-      'متوافق مع جميع السيارات'
-    )
+  it('says that a part fits every make', () => {
+    expect(resolveMakeLabel('all')).toBe('تناسب كل الماركات')
   })
 
   it('returns null for unknown, empty or nullish ids instead of the raw id', () => {

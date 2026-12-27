@@ -1,8 +1,9 @@
 import { navigateToPartForm } from '../../../../components/ui/DraftResumePrompt'
 import { DEAL_TYPE_LABELS } from '../../../../constants/options/dealType'
+import { ALL_MAKES_ID } from '../../../../utils/partMakes'
 import { priceRanges } from '../../model/ranges'
 import type { BrowseSection, PriceScale } from '../../model/section'
-import { BRANDS_IN_ROW, EVERY_BRAND, usePartOptions } from './partsOptions'
+import { BRANDS_IN_ROW, usePartOptions } from './partsOptions'
 import { PART_SORTS, partsRequest, readPartsRoute } from './partsRequest'
 
 const PRICES: PriceScale = { ranges: priceRanges([20, 50, 100, 250, 500]), max: 3000, step: 50 }
@@ -25,7 +26,7 @@ export const PARTS: BrowseSection = {
   },
   visual: [
     { key: 'partCategory', look: 'icon' },
-    { key: 'brand', look: 'logo', limit: BRANDS_IN_ROW, last: EVERY_BRAND },
+    { key: 'brand', look: 'logo', limit: BRANDS_IN_ROW, last: ALL_MAKES_ID },
   ],
   pills: ['partCategory', 'brand', 'condition', 'price', 'governorate', 'sort'],
   sheet: {

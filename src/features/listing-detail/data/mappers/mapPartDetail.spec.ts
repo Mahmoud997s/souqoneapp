@@ -294,7 +294,7 @@ describe('partDetailViewModel', () => {
         { ...base, compatibleMakes: ['all'] },
         { now: FIXED_NOW }
       )
-      expect(vm.compatibleMakesLabels).toEqual(['متوافق مع الجميع'])
+      expect(vm.compatibleMakesLabels).toEqual(['تناسب كل الماركات'])
     })
   })
 })

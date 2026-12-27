@@ -48,7 +48,6 @@ interface CommonContent extends DetailIdentity, Pick<DetailPageModel, 'images' |
   createdAt: string | null
   summary: Summary
   description: string
-  features: FeatureList
   place: Place | null
   seller: SellerView
   reportModel: ReportableListingModel
@@ -68,6 +67,7 @@ export interface AdContent extends CommonContent {
   /** Null on an ad that keeps no working hours. */
   schedule: WorkingHours | null
   website: Website | null
+  features: FeatureList
 }
 
 /** A person, whose page has its own cards. */

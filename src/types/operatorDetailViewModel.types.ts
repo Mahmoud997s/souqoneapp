@@ -1,16 +1,10 @@
 import type { SellerView, LocationView, SpecItemView } from './listingDetail.types'
 import type { ListingStatus } from '../utils/listing-detail/listingStatus'
-import type { EquipmentType } from './equipment.types'
 
 export interface OperatorCertificationItem {
   key: string
   label: string
   imageUrl?: string
-}
-
-export interface OperatorEquipmentTypeChip {
-  value: EquipmentType
-  label: string
 }
 
 export interface OperatorRatesView {
@@ -34,10 +28,8 @@ export interface OperatorDetailViewModel {
 
   operatorTypeLabel: string
 
-  specializations: string[]
   experienceYears?: number
 
-  equipmentTypes: OperatorEquipmentTypeChip[]
   certifications: OperatorCertificationItem[]
 
   rates: OperatorRatesView

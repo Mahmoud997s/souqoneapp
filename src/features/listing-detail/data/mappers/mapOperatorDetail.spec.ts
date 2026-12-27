@@ -63,12 +63,6 @@ describe('mapOperatorDetail', () => {
       expect(vm.rates.isNegotiable).toBe(true)
       expect(vm.rates.primaryLabel).toBe('60 ر.ع / يوم • 10 ر.ع / ساعة')
 
-      // Equipment chips
-      expect(vm.equipmentTypes).toEqual([
-        { value: 'CRANE', label: 'رافعة' },
-        { value: 'LOADER', label: 'لودر' },
-      ])
-
       // Certifications
       expect(vm.certifications).toHaveLength(2)
       expect(vm.certifications[0]).toEqual({

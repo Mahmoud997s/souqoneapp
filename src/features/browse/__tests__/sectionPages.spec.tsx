@@ -157,7 +157,7 @@ describe('the parts page', () => {
     await openPage(PARTS)
     await ad('قطعة 1')
     await tap('browse-tab-brand')
-    await waitFor(() => expect(tiles()).toEqual(['تويوتا', 'نيسان', 'كيا', 'أودي', 'كل الماركات']))
+    await waitFor(() => expect(tiles()).toEqual(['تويوتا', 'نيسان', 'كيا', 'أودي', 'تناسب كل الماركات']))
     await tap('browse-tile-all')
     await waitForQuestion({ make: 'all' })
   })
