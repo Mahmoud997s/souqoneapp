@@ -1,0 +1,76 @@
+import { Typography } from '../../constants/typography'
+
+/**
+ * The browse pages' sizes, in points, drawn on a screen 430 wide. The app's lines are taller than the drawing's, so
+ * that no letter is cut, and the gaps beside them are smaller by as much: everything stands where it was drawn.
+ */
+export const BROWSE = {
+  /** From the screen's edge to everything on the page. */
+  side: 16,
+  /** The page's first lines: the way back, the section's name and its headline. */
+  top: {
+    bar: 60,
+    back: 44,
+    backIcon: 26,
+    title: Typography.large.heavy,
+    headline: Typography.headline.heavy,
+    searchTop: 9,
+    searchAfter: 10,
+  },
+  search: {
+    box: { height: 52, radius: 16, icon: 22 },
+    pill: { height: 48, radius: 24, icon: 20 },
+    clear: 44,
+    button: 48,
+    buttonIcon: 22,
+    badge: 20,
+    badgeText: Typography.micro.heavy,
+  },
+  /** The header that stands over the page once the search has scrolled away, and the filters under it. */
+  pinned: { height: 64, top: 4, gap: 8, rise: 10 },
+  quick: { height: 54, pill: 36, gap: 8, text: Typography.label.bold, slideMs: 320, fadeMs: 250 },
+  circles: {
+    top: 6,
+    after: 15,
+    size: 74,
+    gap: 24,
+    /** On a narrow phone the circles stand closer, down to this, and then get smaller. */
+    leastGap: 6,
+    icon: 30,
+    edge: 1.5,
+    labelGap: 6,
+    label: Typography.small.bold,
+  },
+  visual: {
+    after: 12,
+    headAfter: 10,
+    tab: Typography.title.heavy,
+    tabGap: 16,
+    tabLine: 3,
+    all: Typography.label.bold,
+    label: Typography.tiny.bold,
+    logo: { width: 72, box: 64, radius: 18, gap: 12, labelGap: 5 },
+    photo: { width: 82, height: 98, gap: 8, top: 6, image: { width: 74, height: 49 }, labelTop: 67 },
+  },
+  results: { row: 36, after: 10, count: Typography.title.heavy, sort: Typography.label.bold, chip: 32, chipGap: 8, chipsTop: 6 },
+  /** The page asks for more ads this far from its end. */
+  loadMoreAt: 500,
+  /** Tall enough to keep the page scrolled when there are no ads. */
+  emptyHeight: 420,
+  emptySectionHeight: 600,
+  banner: {
+    top: 10,
+    height: 184,
+    card: 156,
+    radius: 22,
+    scene: { width: 457, height: 196 },
+    rise: 52,
+    side: 18,
+    title: Typography.large.heavy,
+    text: Typography.label.regular,
+    action: 36,
+    actionTop: 18,
+    actionText: Typography.label.heavy,
+  },
+  sheet: { row: 52, option: 48, chip: 36, title: Typography.body.heavy, value: Typography.label.bold },
+}

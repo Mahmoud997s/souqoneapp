@@ -1,0 +1,188 @@
+import React, { useCallback, useEffect, useMemo, useRef } from 'react'
+import { RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list'
+import { useIsFocused } from 'expo-router'
+import Animated, { useSharedValue } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SectionBottomBar } from '../../../components/navigation/SectionBottomBar'
+import { OfflineBar } from '../../../components/states/OfflineBar'
+import { Colors } from '../../../constants/colors'
+import { SECTION_NAMES } from '../../../constants/sectionNames'
+import { whiteBarSpace } from '../../../constants/whiteBar'
+import { useIsOnline } from '../../../hooks/useIsOnline'
+import { useRetryOnline } from '../../../hooks/useRetryOnline'
+import { goBackOrHome } from '../../../navigation/goBackOrHome'
+import type { UnifiedCardItem } from '../../../types/unified-card.types'
+import { countAr } from '../../../utils/countAr'
+import { BROWSE_TEXTS as T } from '../browseTexts'
+import { BROWSE } from '../browseTokens'
+import { useBrowseList } from '../hooks/useBrowseList'
+import { useBrowseRefresh } from '../hooks/useBrowseRefresh'
+import { useBrowseScroll } from '../hooks/useBrowseScroll'
+import { useBrowseState } from '../hooks/useBrowseState'
+import { activeKeys } from '../model/filterRules'
+import { chipsOf, pillsOf, type Pill } from '../model/pills'
+import type { BrowseSection } from '../model/section'
+import { BrowseCard } from './BrowseCard'
+import { BrowseTop } from './BrowseTop'
+import { BrowseFooter } from './foot/BrowseFooter'
+import { FilterButton } from './header/FilterButton'
+import { PinnedHeader, StatusBarGround } from './header/PinnedHeader'
+import { QuickPills } from './header/QuickPills'
+import { SearchField } from './header/SearchField'
+import { BrowseSheets, type BrowseSheetsHandle } from './sheets/BrowseSheets'
+import type { SheetView } from './sheets/sheetParts'
+import { NoAds } from './states/NoAds'
+
+type AdsListProps = FlashListProps<UnifiedCardItem> & { ref?: React.Ref<FlashListRef<UnifiedCardItem>> }
+/** Named with its row, because an animated copy forgets what the list holds. */
+const AdsList: React.ComponentType<AdsListProps> = FlashList
+const AnimatedAdsList = Animated.createAnimatedComponent(AdsList)
+
+const PULL_COLORS = [Colors.primaryStrong]
+const keyOf = ({ id }: UnifiedCardItem) => id
+const renderAd = ({ item }: { item: UnifiedCardItem }) => <BrowseCard item={item} />
+
+function countLabel(total: number | null, { countWords }: BrowseSection): string | null {
+  if (total === null) return null
+  return total === 0 ? T.noResults : countAr(total, countWords)
+}
+
+/** The browse page of a section. What the section is stands in its own description; the page draws any of them. */
+export function BrowsePage({ section }: { section: BrowseSection }) {
+  const insets = useSafeAreaInsets()
+  const isFocused = useIsFocused()
+  const isOnline = useIsOnline()
+  const { height: screenHeight } = useWindowDimensions()
+  const listRef = useRef<FlashListRef<UnifiedCardItem>>(null)
+  const sheets = useRef<BrowseSheetsHandle>(null)
+
+  const { state, asked, actions } = useBrowseState(section)
+  const lists = section.useOptions(state.filters)
+  const list = useBrowseList(useMemo(() => section.request(asked), [section, asked]))
+  const { items, total, errorKind, isStale, isMoreFailed, refetch, retryMore } = list
+  const { values, onScroll, onHeadLayout, onResultsLayout, scrollToTop, showResults } = useBrowseScroll(listRef)
+  const { refreshing, onRefresh } = useBrowseRefresh(list.refresh, isOnline)
+  const retry = useCallback(() => void refetch(), [refetch])
+  useRetryOnline(isOnline, () => {
+    if (isMoreFailed) retryMore()
+    else if (errorKind || isStale) retry()
+  })
+
+  const shownFor = useRef(asked)
+  useEffect(() => {
+    if (shownFor.current === asked) return
+    shownFor.current = asked
+    showResults()
+  }, [asked, showResults])
+
+  const openSheet = useCallback((view: SheetView) => sheets.current?.open(view), [])
+  const openPill = useCallback(
+    (key: Pill['key']) => openSheet(key === 'governorate' ? { kind: 'place', governorate: null } : { kind: 'quick', key }),
+    [openSheet],
+  )
+  const clearPill = useCallback(
+    (key: Pill['key']) => (key === 'sort' ? actions.setSort(null) : actions.setFilter(key, undefined)),
+    [actions],
+  )
+  const chips = useMemo(() => chipsOf(section, lists, state), [section, lists, state])
+  const pills = useMemo(() => pillsOf(section, lists, state), [section, lists, state])
+
+  const filterCount = activeKeys(state.filters).length
+  const isSectionEmpty = total === 0 && filterCount === 0 && asked.text === ''
+  const fullShare = useSharedValue(1)
+  const headerShare = errorKind ? fullShare : values.header
+
+  return (
+    <View style={[s.page, { paddingTop: insets.top }]} testID={`browse-${section.id}`}>
+      {!isOnline && items.length > 0 && <OfflineBar testID="browse-offline" text={T.offlineBar} />}
+      <View style={s.fill}>
+        <AnimatedAdsList
+          ref={listRef}
+          testID="browse-list"
+          data={items}
+          renderItem={renderAd}
+          keyExtractor={keyOf}
+          ListHeaderComponent={
+            errorKind ? null : (
+              <BrowseTop
+                section={section}
+                state={state}
+                lists={lists}
+                chips={chips}
+                actions={actions}
+                scroll={values}
+                isPageOpen={isFocused}
+                isRefreshing={refreshing}
+                count={countLabel(total, section)}
+                isSectionEmpty={isSectionEmpty}
+                isStale={isStale}
+                isRetrying={list.isRefetching}
+                onRetry={retry}
+                onBack={goBackOrHome}
+                onOpenSheet={openSheet}
+                onHeadLayout={onHeadLayout}
+                onResultsLayout={onResultsLayout}
+              />
+            )
+          }
+          ListEmptyComponent={
+            <NoAds
+              errorKind={errorKind}
+              total={total}
+              section={section}
+              isSectionEmpty={isSectionEmpty}
+              text={asked.text}
+              hasFilters={filterCount > 0}
+              actions={actions}
+              onRetry={retry}
+              onRefresh={onRefresh}
+            />
+          }
+          ListFooterComponent={items.length > 0 ? <BrowseFooter list={list} section={section} onBackToTop={scrollToTop} /> : null}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={{ paddingBottom: whiteBarSpace(insets.bottom) }}
+          onEndReached={list.loadMore}
+          onEndReachedThreshold={BROWSE.loadMoreAt / screenHeight}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={errorKind ? Colors.primaryStrong : Colors.transparent}
+              colors={PULL_COLORS}
+            />
+          }
+        />
+        {!errorKind && <QuickPills pills={pills} isShown={values.quickShown} onOpen={openPill} onClear={clearPill} />}
+        <PinnedHeader share={headerShare} onBack={goBackOrHome}>
+          <SearchField
+            testID="browse-pinned-search"
+            look="pill"
+            text={state.text}
+            placeholder={T.searchIn(SECTION_NAMES[section.id])}
+            onChange={actions.setText}
+          />
+          <FilterButton
+            testID="browse-pinned-filters"
+            count={filterCount}
+            look="round"
+            onPress={() => openSheet({ kind: 'filters' })}
+          />
+        </PinnedHeader>
+      </View>
+      <StatusBarGround share={headerShare} height={insets.top} />
+      <SectionBottomBar onAddPress={section.addListing} />
+      <BrowseSheets ref={sheets} section={section} state={state} lists={lists} actions={actions} />
+    </View>
+  )
+}
+
+const s = StyleSheet.create({
+  page: { flex: 1 },
+  // The pinned header and the quick filters wait above the edge, out of sight.
+  fill: { flex: 1, overflow: 'hidden' },
+})

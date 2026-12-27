@@ -2,11 +2,11 @@ import React from 'react'
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg'
 import { Colors } from '../../constants/colors'
 
-export type StateArtKind = 'server' | 'offline' | 'busy' | 'empty' | 'end' | 'guest'
+export type StateArtKind = 'server' | 'offline' | 'busy' | 'empty' | 'none' | 'end' | 'guest'
 
 export const ART_BOX = { width: 240, height: 176 } as const
 
-/** A listing's card, torn, with the connection cut, empty, seen to the end or locked. */
+/** A listing's card, torn, with the connection cut, empty, matching nothing, seen to the end or locked. */
 export function StateArt({ kind, width }: { kind: StateArtKind; width: number }) {
   return (
     <Svg width={width} height={(width * ART_BOX.height) / ART_BOX.width} viewBox={`0 0 ${ART_BOX.width} ${ART_BOX.height}`}>
@@ -107,6 +107,14 @@ const DRAWINGS: Record<StateArtKind, React.ReactElement> = {
       <Cards isEmpty />
       <Mark color={Colors.primaryStrong}>
         <Path d="M176 126v20M166 136h20" />
+      </Mark>
+    </>
+  ),
+  none: (
+    <>
+      <Cards />
+      <Mark color={Colors.stateArtNone}>
+        <Path d="M168 128l16 16M184 128l-16 16" />
       </Mark>
     </>
   ),

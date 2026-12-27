@@ -1,6 +1,6 @@
 import { apiClient } from '../../../api/client'
 import { getApiErrorCode, getApiErrorStatus } from '../../../utils/apiError'
-import { fieldsOf } from '../../../utils/fields'
+import { requestErrorKind } from '../../../utils/requestErrorKind'
 import { deviceIdHeaders } from '../../../services/deviceId'
 import { roundCoordinate } from '../../../services/location/roundCoordinate'
 import type { HomeFeedLocationParams, HomeFeedNewCount, HomeFeedPage, HomeFeedSection } from './homeFeedTypes'
@@ -60,14 +60,13 @@ export function isFeedSessionLost(error: unknown): boolean {
 
 /** 429: too many requests (guest limit per phone). */
 export function isFeedRateLimited(error: unknown): boolean {
-  return getApiErrorStatus(error) === 429
+  return requestErrorKind(error) === 'busy'
 }
 
 /** No response at all: no connection, timeout or DNS. */
 export function isFeedNetworkError(error: unknown): boolean {
-  const { response, code, message } = fieldsOf(error)
-  if (response) return false
-  return code === 'ERR_NETWORK' || code === 'ECONNABORTED' || code === 'ETIMEDOUT' || message === 'Network Error'
+  const kind = requestErrorKind(error)
+  return kind === 'offline' || kind === 'timeout'
 }
 
 export type HomeFeedErrorKind = 'rate_limited' | 'network' | 'server'

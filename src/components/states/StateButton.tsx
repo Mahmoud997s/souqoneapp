@@ -9,7 +9,7 @@ import { STATE } from './stateTokens'
 
 interface StateButtonProps {
   label: string
-  icon: React.ComponentProps<typeof Ionicons>['name']
+  icon?: React.ComponentProps<typeof Ionicons>['name']
   onPress: () => void
   /** The one that leads out of the state, or a second way. */
   look?: 'main' | 'soft'
@@ -26,7 +26,7 @@ export function StateButton({ label, icon, onPress, look = 'main', testID }: Sta
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Ionicons name={icon} size={17} color={iconColor} />
+      {icon && <Ionicons name={icon} size={17} color={iconColor} />}
       <Text style={[s.words, words]} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
         {label}
       </Text>

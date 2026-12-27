@@ -6,14 +6,13 @@
  * the copy differs from backend main. A filter, an option or a sort that the server would refuse
  * therefore fails here instead of giving the user an error screen.
  */
-import backendContracts from './backend-query-contracts.json'
+import { refusedBy, rulesOf, type ContractSection } from '../helpers/backendContract'
 import { BUSES_QUERY_ALLOW_LIST } from '../../types/contracts/busesQuery'
 import { CARS_QUERY_ALLOWED_KEYS } from '../../types/contracts/carsQuery'
 import { EQUIPMENT_QUERY_ALLOW_LIST } from '../../types/contracts/equipmentQuery'
 import { OPERATORS_QUERY_ALLOW_LIST } from '../../types/contracts/operatorsQuery'
 import { PARTS_QUERY_ALLOW_LIST } from '../../types/contracts/partsQuery'
 import { SERVICES_QUERY_ALLOWED_KEYS } from '../../types/contracts/servicesQuery'
-import * as carOptions from '../../constants/filters'
 import { AVAILABLE_EQUIPMENT, OPERATOR_ROLE_TABS } from '../../constants/operators'
 import { EQUIPMENT_CATEGORIES } from '../../constants/equipment'
 import * as partOptions from '../../constants/parts'
@@ -24,7 +23,6 @@ import * as equipmentOptions from '../../components/filters/EquipmentFilterBotto
 import { OPERATOR_SORT_OPTIONS } from '../../components/filters/OperatorsFilterBottomSheet'
 import { FEATURED_SPECIALIZATIONS } from '../../components/services/ServicesVisualFilters'
 import { buildBusesQueryParams } from '../../utils/browse-filters/busesBrowseFilters'
-import { buildCarsQueryParams } from '../../utils/browse-filters/carsBrowseFilters'
 import {
   buildEquipmentQueryParams,
   EQUIPMENT_HOURS_RANGES,
@@ -39,66 +37,12 @@ import { searchConditionOptions } from '../../utils/search/searchConditions'
 import { SEARCH_SORT_OPTIONS } from '../../screens/search/SearchScreen'
 import { SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../utils/search/searchTypes'
 
-interface QueryRule {
-  kind: string
-  values?: string[]
-  list?: boolean
-  min?: number
-  max?: number
-  maxLength?: number
-}
-
-type Section = keyof typeof backendContracts
-
-const rulesOf = (section: Section): Record<string, QueryRule> => backendContracts[section]
-
-/** The backend's own reading of a query value, as query-params.ts there writes it down. */
-function accepts(rule: QueryRule, value: unknown): boolean {
-  const text = String(value)
-  switch (rule.kind) {
-    case 'choice': {
-      const asked = Array.isArray(value) ? value.map(String) : rule.list ? text.split(',') : [text]
-      return asked.every((choice) => rule.values?.includes(choice))
-    }
-    case 'boolean':
-      return text === 'true' || text === 'false'
-    case 'integer':
-    case 'number': {
-      const amount = Number(text)
-      return Number.isFinite(amount) && (rule.kind === 'number' || Number.isInteger(amount)) &&
-        amount >= (rule.min ?? -Infinity) && amount <= (rule.max ?? Infinity)
-    }
-    case 'text':
-      return text.length <= (rule.maxLength ?? Infinity)
-    default:
-      throw new Error(`The backend has a new kind of rule: ${rule.kind}`)
-  }
-}
-
-/** What the server would answer 400 to, as `field=value`. */
-function refusedBy(section: Section, params: object): string[] {
-  const rules = rulesOf(section)
-  return Object.entries(params)
-    .filter(([field, value]) => value !== undefined && !(rules[field] && accepts(rules[field], value)))
-    .map(([field, value]) => `${field}=${String(value)}`)
-}
-
 const LOCATION = { governorateId: 1, wilayaId: 10 }
 const values = <Value,>(options: ReadonlyArray<{ value: Value }>) => options.map(({ value }) => value)
 const ids = <Id,>(options: ReadonlyArray<{ id: Id }>) => options.map(({ id }) => id)
 
-/** One query per option of every filter the section's screen offers. */
-const QUERIES: [Section, object[]][] = [
-  ['cars', [
-    ...values(carOptions.CAR_DEAL_TYPE_OPTIONS).map((dealType) => buildCarsQueryParams({ dealType })),
-    ...values(carOptions.CONDITIONS).map((condition) => buildCarsQueryParams({ condition })),
-    ...values(carOptions.BODY_TYPES).map((bodyType) => buildCarsQueryParams({ bodyType })),
-    ...values(carOptions.DRIVE_TYPES).map((driveType) => buildCarsQueryParams({ driveType })),
-    ...values(carOptions.FUEL_TYPES).map((fuelType) => buildCarsQueryParams({ fuelType })),
-    ...values(carOptions.TRANSMISSION_TYPES).map((transmission) => buildCarsQueryParams({ transmission })),
-    ...carOptions.SORT_OPTIONS.map(({ sortBy, sortOrder }) => buildCarsQueryParams({ sortBy, sortOrder })),
-    buildCarsQueryParams({ ...LOCATION, make: 'Toyota', model: 'Camry', trim: 'GLX', yearMin: '1990', yearMax: '2027', priceMin: '0', priceMax: '1.5', mileageMin: '0', mileageMax: '500000' }, 'كامري'),
-  ]],
+/** One query per option of every filter the section's screen offers. The cars' own is in the browse page's tests. */
+const QUERIES: [ContractSection, object[]][] = [
   ['buses', [
     ...busOptions.BUS_DEAL_FILTER_OPTIONS.map(({ dealType, hasContract }) => buildBusesQueryParams({ dealType, hasContract })),
     ...values(busOptions.BUS_TYPE_OPTIONS).map((busType) => buildBusesQueryParams({ busType })),
@@ -155,7 +99,7 @@ const QUERIES: [Section, object[]][] = [
   })],
 ]
 
-const ALLOWED_KEYS: [Section, readonly string[]][] = [
+const ALLOWED_KEYS: [ContractSection, readonly string[]][] = [
   ['cars', CARS_QUERY_ALLOWED_KEYS],
   ['buses', BUSES_QUERY_ALLOW_LIST],
   ['equipment', EQUIPMENT_QUERY_ALLOW_LIST],
@@ -180,7 +124,7 @@ describe('the app asks each list only for what the backend accepts', () => {
     ['a key the backend does not know', 'parts', { colour: 'red' }, ['colour=red']],
     ['a number out of range', 'equipment', { yearMin: 1899 }, ['yearMin=1899']],
     ['a decimal where a whole number goes', 'cars', { mileageMin: 1.5 }, ['mileageMin=1.5']],
-  ] satisfies [string, Section, object, string[]][])('the check catches %s', (_case, section, params, refused) => {
+  ] satisfies [string, ContractSection, object, string[]][])('the check catches %s', (_case, section, params, refused) => {
     expect(refusedBy(section, params)).toEqual(refused)
   })
 })

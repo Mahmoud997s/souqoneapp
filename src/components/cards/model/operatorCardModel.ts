@@ -1,8 +1,9 @@
 import { CARD_OPERATOR_TYPE_SHORT } from '../../../constants/cardShortLabels'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
+import { countAr, type CountWords } from '../../../utils/countAr'
 import { getEquipmentTypeLabel } from '../../../utils/equipment-mappers'
 import { labelOrValue } from '../../../utils/labelOrValue'
-import { formatNumberWestern, formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
+import { formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { CardSpec, SpecCandidate } from './cardModel'
 
 const FACT_LIMIT = 3
@@ -39,16 +40,13 @@ function ratingOf({ averageRating, reviewCount }: UnifiedCardItem): string | nul
   return reviewCount ? `${averageRating.toFixed(1)} (${reviewCount})` : averageRating.toFixed(1)
 }
 
-function yearsLabel(years: number): string {
-  if (years === 1) return 'سنة خبرة'
-  if (years === 2) return 'سنتين خبرة'
-  return `${formatNumberWestern(years)} ${years <= 10 ? 'سنوات' : 'سنة'}`
-}
+/** The first two say of what: alone, "سنتين" would not. */
+const EXPERIENCE_WORDS: CountWords = ['سنة خبرة', 'سنتين خبرة', 'سنوات', 'سنة']
 
 function factsOf({ operatorType, experienceYears, certificationCount, equipmentTypes = [] }: UnifiedCardItem): CardSpec[] {
   const candidates: SpecCandidate[] = [
     { icon: 'construct-outline', label: operatorType && labelOrValue(CARD_OPERATOR_TYPE_SHORT, operatorType) },
-    { icon: 'time-outline', label: experienceYears ? yearsLabel(experienceYears) : null },
+    { icon: 'time-outline', label: experienceYears ? countAr(experienceYears, EXPERIENCE_WORDS) : null },
     { icon: 'ribbon-outline', label: certificationCount ? 'معتمد' : null },
     // A profile can hold one machine twice, by its code and by its old Arabic name.
     ...[...new Set(equipmentTypes.map(getEquipmentTypeLabel))].map((label) => ({ icon: 'pricetag-outline', label }) as const),

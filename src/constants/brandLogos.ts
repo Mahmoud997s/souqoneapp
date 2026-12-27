@@ -3,7 +3,7 @@
  * يتم استخدام require للسماح لـ Metro Bundler بتضمين الصور محلياً.
  */
 
-export const BRAND_LOGOS: Record<string, any> = {
+export const BRAND_LOGOS: Record<string, number> = {
   'acura': require('../../assets/images/brands/acura.png'),
   'alfa-romeo': require('../../assets/images/brands/alfa-romeo.png'),
   'alpine': require('../../assets/images/brands/alpine.png'),
@@ -90,8 +90,7 @@ export const BRAND_LOGOS: Record<string, any> = {
   'volvo': require('../../assets/images/brands/volvo.png'),
 };
 
-export function getBrandLogo(brandKey: string): any {
-  if (!brandKey) return null;
-  const key = brandKey.toLowerCase().trim();
-  return BRAND_LOGOS[key] || null;
+/** The picture of a brand the app has one for, by the server's name for it. */
+export function getBrandLogo(brandKey: string): number | null {
+  return BRAND_LOGOS[brandKey?.toLowerCase().trim()] ?? null;
 }

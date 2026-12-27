@@ -12,6 +12,7 @@ import { Spacing } from '../../constants/spacing'
 import { BrandHeaderTokens, GlassFaceTokens, TopBarTokens } from '../../constants/topBarTokens'
 import { Typography } from '../../constants/typography'
 import { WHITE_BAR } from '../../constants/whiteBar'
+import { BROWSE } from '../../features/browse/browseTokens'
 import { HOME } from '../../features/home/homeTokens'
 import { appSourceFiles } from '../helpers/appSourceFiles'
 
@@ -27,10 +28,20 @@ function namesIn(tokens: Tokens, name: string, depth: number): string[] {
   })
 }
 
+/** The code with `VISUAL.after` written out as `BROWSE.visual.after`, where `const { visual: VISUAL } = BROWSE`. */
+function withFullNames(text: string, name: string): string {
+  const taken = new RegExp(`const \\{([^}]*)\\} = ${name}\\b(?!\\.)`, 'g')
+  const groups = [...text.matchAll(taken)].flatMap(([, names]) => [...names.matchAll(/(\w+)(?:: (\w+))?/g)])
+  return groups.reduce(
+    (code, [, group, ownName = group]) => code.replace(new RegExp(`(?<!(?<!\\.\\.)\\.|\\w)${ownName}\\b(?!\\s*:)`, 'g'), `${name}.${group}`),
+    text.replace(taken, ''),
+  )
+}
+
 /** What the source reads, group by group: "CardSystem.radius.badge" reads its two groups by name only. */
 function readsIn(sources: string[], name: string): Set<string> {
   const read = new RegExp(`\\b${name}(?:\\??\\.\\w+)+`, 'g')
-  return new Set(sources.flatMap((text) => text.match(read) ?? []))
+  return new Set(sources.flatMap((text) => withFullNames(text, name).match(read) ?? []))
 }
 
 /** Reading a whole group, to spread it or take it apart, reads everything in it. */
@@ -50,6 +61,11 @@ describe('every token is used', () => {
 
   it('takes a group that is read whole as used', () => {
     expect(findUnused(['const { badge } = T.radius; b = T.white'], 'T', tokens, 2)).toEqual([])
+  })
+
+  it('follows a group that a file calls by a name of its own', () => {
+    expect(findUnused(['const { radius: R } = T; a = R.card; b = T.white'], 'T', tokens, 2)).toEqual(['T.radius.badge'])
+    expect(findUnused(['const { radius: R } = T; const { card } = R; b = T.white'], 'T', tokens, 2)).toEqual([])
   })
 
   it('does not take a longer name for the token it starts with', () => {
@@ -78,7 +94,7 @@ describe('every token is used', () => {
     expect(findUnused(appSource(), name, all)).toEqual([])
   })
 
-  it.each(Object.entries({ CardSystem, FilterGlassTokens, HOME, QuickChipTokens, SoftTactileTokens }))('finds none in the groups of %s', (name, all) => {
+  it.each(Object.entries({ BROWSE, CardSystem, FilterGlassTokens, HOME, QuickChipTokens, SoftTactileTokens }))('finds none in the groups of %s', (name, all) => {
     expect(findUnused(appSource(), name, all, 2)).toEqual([])
   })
 })

@@ -277,36 +277,4 @@ describe('EquipmentFilterBottomSheet Component (Cars Parity Design)', () => {
 
     expect(onApplyFilters).toHaveBeenCalledWith({})
   })
-
-  it('has structural parity with Cars filter sheet pattern', () => {
-    const carsFilePath = path.join(__dirname, '../FilterBottomSheet.tsx')
-    const equipFilePath = path.join(__dirname, '../EquipmentFilterBottomSheet.tsx')
-
-    const carsContent = fs.readFileSync(carsFilePath, 'utf-8')
-    const equipContent = fs.readFileSync(equipFilePath, 'utf-8')
-
-    // Both use FilterBottomSheetLayout
-    expect(carsContent).toContain('FilterBottomSheetLayout')
-    expect(equipContent).toContain('FilterBottomSheetLayout')
-
-    // Both have Sort section on top
-    expect(carsContent).toContain('FilterSection title="ترتيب النتائج"')
-    expect(equipContent).toContain('FilterSection title="ترتيب النتائج"')
-
-    // Both have Location section with Governorate and Wilaya
-    expect(carsContent).toContain('FilterSection title="الموقع"')
-    expect(equipContent).toContain('FilterSection title="الموقع"')
-
-    // Both have Price Range section
-    expect(carsContent).toContain('FilterSection title="نطاق السعر (ر.ع)"')
-    expect(equipContent).toContain('FilterSection title="نطاق السعر (ر.ع)"')
-
-    // Both have Year of Manufacture section
-    expect(carsContent).toContain('FilterSection title="سنة الصنع"')
-    expect(equipContent).toContain('FilterSection title="سنة الصنع"')
-
-    // Both have 'المزيد من الفلاتر' expander
-    expect(carsContent).toContain('المزيد من الفلاتر')
-    expect(equipContent).toContain('المزيد من الفلاتر')
-  })
 })

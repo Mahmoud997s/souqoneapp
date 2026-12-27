@@ -188,13 +188,12 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
       expect(onApply).toHaveBeenCalledTimes(1);
     });
 
-    it('uses symmetric headerSide widths in FilterBottomSheetLayout and unifies all 6 sheets', () => {
+    it('uses symmetric headerSide widths in FilterBottomSheetLayout and unifies the sheets', () => {
       const layoutSrc = readRepoFile('src/components/ui/FilterBottomSheetLayout.tsx');
       expect(layoutSrc).toContain('headerSide');
       expect(layoutSrc).toMatch(/headerSide:\s*\{[\s\S]*?width:\s*80/);
 
       const sheetFiles = [
-        'src/components/filters/FilterBottomSheet.tsx',
         'src/components/filters/BusFilterBottomSheet.tsx',
         'src/components/filters/EquipmentFilterBottomSheet.tsx',
         'src/components/filters/OperatorsFilterBottomSheet.tsx',
@@ -350,7 +349,6 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
 
     it('wires formatPriceRangeChipLabel into all price/rate browse quick-filter chips', () => {
       for (const file of [
-        'app/cars/browse.tsx',
         'app/equipment/browse.tsx',
         'app/parts/browse.tsx',
         'app/equipment/operators/browse.tsx',

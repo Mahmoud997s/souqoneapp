@@ -48,7 +48,7 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
           title="لديك سيارة للبيع؟"
           subtitle="انشر إعلانك الآن"
           buttonText="أضف إعلانك"
-          iconImage={CATEGORY_ICONS.cars}
+          iconImage={CATEGORY_ICONS.buses}
           onPress={jest.fn()}
         />
       )
@@ -107,7 +107,7 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
           title="Test"
           subtitle="Test Sub"
           buttonText="Test Btn"
-          iconImage={CATEGORY_ICONS.cars}
+          iconImage={CATEGORY_ICONS.buses}
           onPress={jest.fn()}
         />
       )
@@ -136,8 +136,7 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
   })
 
   describe('3. CATEGORY_ICONS Integrity for Bottom Action Banners', () => {
-    it('defines CATEGORY_ICONS with the 6 banner verticals', () => {
-      expect(CATEGORY_ICONS.cars).toBeDefined()
+    it('defines CATEGORY_ICONS with the banner verticals', () => {
       expect(CATEGORY_ICONS.buses).toBeDefined()
       expect(CATEGORY_ICONS.equipment).toBeDefined()
       expect(CATEGORY_ICONS.operators).toBeDefined()
@@ -148,7 +147,6 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
 
   describe('4. Screen Section Mapping Verification (Static Gate)', () => {
     const screensMap = [
-      { file: 'app/cars/browse.tsx', expected: 'CATEGORY_ICONS.cars' },
       { file: 'app/buses/browse.tsx', expected: 'CATEGORY_ICONS.buses' },
       { file: 'app/equipment/browse.tsx', expected: 'CATEGORY_ICONS.equipment' },
       { file: 'app/equipment/operators/browse.tsx', expected: 'CATEGORY_ICONS.operators' },
@@ -162,13 +160,6 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
         const content = fs.readFileSync(fullPath, 'utf8')
         expect(content).toContain(`iconImage={${expected}}`)
       })
-    })
-
-    it('TEETH PROOF: ensures buses screen does NOT pass cars icon', () => {
-      const fullPath = path.resolve(process.cwd(), 'app/buses/browse.tsx')
-      const content = fs.readFileSync(fullPath, 'utf8')
-      expect(content).not.toContain('iconImage={CATEGORY_ICONS.cars}')
-      expect(content).toContain('iconImage={CATEGORY_ICONS.buses}')
     })
   })
 })

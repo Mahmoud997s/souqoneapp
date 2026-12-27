@@ -54,13 +54,12 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
   });
 
   describe('1. QuickFilterModal unification & LegacyQuickFilterModal removal', () => {
-    it('deletes src/components/filters/LegacyQuickFilterModal.tsx and removes all references from Cars, Buses, Services', () => {
+    it('deletes src/components/filters/LegacyQuickFilterModal.tsx and removes all references from Buses and Services', () => {
       expect(
         fs.existsSync(path.join(ROOT, 'src/components/filters/LegacyQuickFilterModal.tsx')),
       ).toBe(false);
 
       for (const screen of [
-        'app/cars/browse.tsx',
         'app/buses/browse.tsx',
         'app/services/browse.tsx',
       ]) {
@@ -70,58 +69,14 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
       }
     });
 
-    it('opens the unified QuickFilterModal for Cars, Buses, and Services and applies whitelisted filter params', async () => {
+    it('opens the unified QuickFilterModal for Buses and Services and applies whitelisted filter params', async () => {
       const govs = [{ id: 1, nameAr: 'مسقط', nameEn: 'Muscat' }];
-
-      // Cars: make change clears dependent model/trim
-      const carDropdown = buildQuickFilterDropdownData({
-        activeDropdown: 'make',
-        filters: { makeId: 'toyota', modelId: 'camry', trim: 'LE' },
-        vertical: 'cars',
-        brands: [
-          { id: 'toyota', name: 'Toyota', nameAr: 'تويوتا' },
-          { id: 'nissan', name: 'Nissan', nameAr: 'نيسان' },
-        ],
-      });
-      expect(carDropdown?.title).toBe('اختر الماركة');
-
-      const onSelectCar = jest.fn();
-      const { getByText, unmount } = await render(
-        <QuickFilterModal
-          visible={true}
-          title={carDropdown!.title}
-          options={carDropdown!.options}
-          selectedId={carDropdown!.selectedId}
-          onSelect={(id) =>
-            onSelectCar(
-              applyQuickFilterDropdownSelection({
-                activeDropdown: 'make',
-                optionId: id,
-                filters: { makeId: 'toyota', modelId: 'camry', trim: 'LE' },
-                vertical: 'cars',
-                brands: [
-                  { id: 'toyota', name: 'Toyota', nameAr: 'تويوتا' },
-                  { id: 'nissan', name: 'Nissan', nameAr: 'نيسان' },
-                ],
-              }),
-            )
-          }
-          onClose={jest.fn()}
-        />,
-      );
-      await fireEvent.press(getByText('نيسان'));
-      await unmount();
-      expect(onSelectCar).toHaveBeenCalledWith(
-        expect.objectContaining({ makeId: 'nissan', make: 'Nissan' }),
-      );
-      expect(onSelectCar.mock.calls[0][0].modelId).toBeUndefined();
 
       // Buses: capacity sets numeric fields
       const busNext = applyQuickFilterDropdownSelection({
         activeDropdown: 'capacity',
         optionId: '30',
         filters: {},
-        vertical: 'buses',
       });
       expect(busNext).toEqual({ minCapacity: 30, capacityMin: 30 });
 
@@ -130,7 +85,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
         activeDropdown: 'city',
         optionId: '1',
         filters: { wilayaId: 99 },
-        vertical: 'services',
         governorates: govs,
       });
       expect(serviceNext).toEqual({
@@ -163,9 +117,8 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
       expect(locationsApi.getWilayas).toHaveBeenCalledWith(1);
     });
 
-    it('uses useFilterLocations in all 6 filter sheets with zero direct locationsApi calls and zero any types', () => {
+    it('uses useFilterLocations in the filter sheets with zero direct locationsApi calls and zero any types', () => {
       const filterSheets = [
-        'src/components/filters/FilterBottomSheet.tsx',
         'src/components/filters/BusFilterBottomSheet.tsx',
         'src/components/filters/EquipmentFilterBottomSheet.tsx',
         'src/components/filters/OperatorsFilterBottomSheet.tsx',
@@ -181,7 +134,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
       }
 
       for (const browseScreen of [
-        'app/cars/browse.tsx',
         'app/buses/browse.tsx',
         'app/equipment/browse.tsx',
         'app/parts/browse.tsx',
@@ -198,14 +150,13 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
     });
   });
 
-  describe('3. ONE shared BrowseEmptyState across all 5 browse screens', () => {
-    it('deletes duplicate src/components/cars/BrowseEmptyState.tsx and wires all 5 browse screens to ui/BrowseEmptyState', () => {
+  describe('3. ONE shared BrowseEmptyState across the browse screens', () => {
+    it('deletes duplicate src/components/cars/BrowseEmptyState.tsx and wires the browse screens to ui/BrowseEmptyState', () => {
       expect(
         fs.existsSync(path.join(ROOT, 'src/components/cars/BrowseEmptyState.tsx')),
       ).toBe(false);
 
       for (const screen of [
-        'app/cars/browse.tsx',
         'app/buses/browse.tsx',
         'app/equipment/browse.tsx',
         'app/parts/browse.tsx',

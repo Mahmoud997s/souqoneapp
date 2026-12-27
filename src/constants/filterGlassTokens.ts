@@ -56,10 +56,8 @@ export const FilterGlassTokens = {
     viewAllBg: Colors.surfaceAlt,
     viewAllIconBg: Colors.paleMint,
     viewAllTextColor: Colors.primary,
-    // #F0F5FF moved verbatim from master 7353e69 CarsVisualFilters.tsx:43, BusesVisualFilters.tsx:47, EquipmentVisualFilters.tsx:49
+    // #F0F5FF moved verbatim from master 7353e69 BusesVisualFilters.tsx:47, EquipmentVisualFilters.tsx:49
     iconTileBg: '#F0F5FF',
-    // #FEF2F2 moved verbatim from master 7353e69 app/cars/browse.tsx:125, app/parts/browse.tsx:142
-    emptyErrorIconBg: '#FEF2F2',
     text: Typography.tiny.bold,
   },
 

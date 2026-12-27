@@ -198,7 +198,7 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
     expect(selectedRestoredStyle.borderColor).toBe(Colors.primaryStrong);
   });
 
-  it('fits cleanly inside CollapsibleSubHeader (85pt, 84pt inner) with equal top/bottom margins and zero bottom clipping across all 6 browse pages (D-380 Part 2)', async () => {
+  it('fits cleanly inside CollapsibleSubHeader (85pt, 84pt inner) with equal top/bottom margins and zero bottom clipping across the browse pages (D-380 Part 2)', async () => {
     const { getByTestId, getByLabelText, getByText } = await render(
       <>
         <ListingTabs tabs={[{ id: 'sale', label: 'للبيع' }]} onChangeTab={jest.fn()} />
@@ -234,10 +234,9 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
       (containerStyle.marginBottom as number);
     expect(listingTabsHeight + quickFiltersTotal).toBeLessThanOrEqual(84);
 
-    // Verify all 6 browse pages wrap ListingTabs + QuickFilters in default CollapsibleSubHeader with no extra per-page wrapper spacing
+    // Verify the browse pages wrap ListingTabs + QuickFilters in default CollapsibleSubHeader with no extra per-page wrapper spacing
     const root = path.resolve(__dirname, '../../../..');
     const browsePages = [
-      'app/cars/browse.tsx',
       'app/buses/browse.tsx',
       'app/equipment/browse.tsx',
       'app/equipment/operators/browse.tsx',

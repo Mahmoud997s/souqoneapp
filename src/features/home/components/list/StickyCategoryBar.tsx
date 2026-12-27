@@ -1,7 +1,8 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import Animated, { Easing, useAnimatedStyle, withTiming, type SharedValue } from 'react-native-reanimated'
+import Animated, { type SharedValue } from 'react-native-reanimated'
+import { useDropBar } from '../../../../components/ui/motion/useDropBar'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { HOME_CATEGORIES, type HomeCategory } from '../../../../constants/homeCategories'
@@ -9,11 +10,6 @@ import { createShadow } from '../../../../constants/shadows'
 import { Typography } from '../../../../constants/typography'
 import { PressHaptics } from '../../../../utils/pressHaptics'
 import { HOME } from '../../homeTokens'
-
-/** Far enough up to take the bar's shadow with it. */
-const AWAY = -HOME.stickyBar.height * 1.15
-const SLIDE = { duration: HOME.stickyBar.slideMs, easing: Easing.bezier(0.22, 1, 0.36, 1) }
-const FADE = { duration: HOME.stickyBar.fadeMs }
 
 interface StickyCategoryBarProps {
   isShown: SharedValue<boolean>
@@ -26,11 +22,7 @@ interface StickyCategoryBarProps {
  * motion it is simply there.
  */
 export const StickyCategoryBar = React.memo(function StickyCategoryBar({ isShown, onOpen }: StickyCategoryBarProps) {
-  const style = useAnimatedStyle(() => ({
-    opacity: withTiming(isShown.value ? 1 : 0, FADE),
-    transform: [{ translateY: withTiming(isShown.value ? 0 : AWAY, SLIDE) }],
-    pointerEvents: isShown.value ? 'auto' : 'none',
-  }))
+  const style = useDropBar(isShown, HOME.stickyBar)
   return (
     <Animated.View style={[s.bar, style]} testID="home-sticky-categories">
       {HOME_CATEGORIES.map((category) => (

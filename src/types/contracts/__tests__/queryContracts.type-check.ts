@@ -12,7 +12,6 @@ import type { searchApi } from '../../../api/search';
 import type { servicesApi } from '../../../api/services';
 import type { publicProfileKeys } from '../../../hooks/public-profile/publicProfileKeys';
 import type { useInfiniteBuses } from '../../../hooks/useBuses';
-import type { useInfiniteCarListings } from '../../../hooks/useCarListings';
 import type { useEquipmentInfinite, useOperatorsInfinite } from '../../../hooks/useEquipment';
 import type { useInfiniteParts } from '../../../hooks/useInfiniteParts';
 import type { useInfiniteServices } from '../../../hooks/useInfiniteServices';
@@ -39,7 +38,6 @@ type ListCalls = {
   useEquipmentInfinite: typeof useEquipmentInfinite;
   useOperatorsInfinite: typeof useOperatorsInfinite;
   useInfiniteParts: typeof useInfiniteParts;
-  useInfiniteCarListings: typeof useInfiniteCarListings;
   useInfiniteServices: typeof useInfiniteServices;
 };
 

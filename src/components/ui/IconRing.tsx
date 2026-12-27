@@ -15,16 +15,18 @@ interface IconRingProps {
   iconSize: number
   /** How thick the coloured edge is. */
   edge: number
+  /** Filled with the brand's colour, for the one that is chosen. */
+  isSelected?: boolean
 }
 
 /** A round icon in the app's blue edge, with a white line between the two. */
-export function IconRing({ icon, size, iconSize, edge }: IconRingProps) {
+export function IconRing({ icon, size, iconSize, edge, isSelected = false }: IconRingProps) {
   const { start, end } = gradientPoints(EDGE_ANGLE, size, size)
   const round = { borderRadius: size / 2 }
   return (
     <LinearGradient colors={EDGE_COLORS} start={start} end={end} style={[round, { width: size, height: size, padding: edge }]}>
-      <View style={[s.inside, round]}>
-        <MaterialCommunityIcons name={icon} size={iconSize} color={Colors.primaryStrong} />
+      <View style={[s.inside, round, isSelected && s.selected]}>
+        <MaterialCommunityIcons name={icon} size={iconSize} color={isSelected ? Colors.white : Colors.primaryStrong} />
       </View>
     </LinearGradient>
   )
@@ -39,4 +41,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  selected: { backgroundColor: Colors.primaryStrong },
 })

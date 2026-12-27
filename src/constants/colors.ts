@@ -188,7 +188,7 @@ export const Colors = {
   cardSecondary:     '#55686F', // place, time, "negotiable"
   cardBody:          '#374151', // the specs, an empty heart and share
   cardIconStrong:    '#4B5563', // the owner's menu and an operator's chips
-  cardSoftSurface:   '#F3F8FA', // behind the owner's menu, and a photo while it loads
+  cardSoftSurface:   '#F3F8FA', // behind the owner's menu, a photo while it loads, and a browse page with nothing to show
   cardDivider:       '#EAF2F5', // over a card's last row
   cardStatusDot:     '#8A9698', // the owner's status, when it is neither live nor a warning
   cardNoteSurface:   '#FFF7E8', // why the admins hid the listing
@@ -222,6 +222,15 @@ export const Colors = {
   stateArtEdge:      '#C4DCE3',
   stateArtSignal:    '#7CCBDA',
   stateArtWait:      '#B45309',
+  stateArtNone:      '#5B7F89',
+
+  // The browse pages
+  browseField:       '#F4F6F8', // the search field and the round buttons beside it
+  browseTabRest:     '#6B7C82', // the row of pictures that is not the one shown
+  browseBanner:      '#06374A', // a section's banner while its picture loads
+  browseBannerText:  '#BFE6EF',
+  browseStaleText:   '#7C2D12',
+  browseFloor:       '#0F2A33', // the shadow under a car
 } as const
 
 export const BrandColors = {

@@ -1,5 +1,5 @@
-import React, { useImperativeHandle, useLayoutEffect, useState } from 'react'
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type ViewProps } from 'react-native'
+import React, { useImperativeHandle, useLayoutEffect } from 'react'
+import { ScrollView, StyleSheet, View, type ViewProps } from 'react-native'
 import { act, fireEvent, type screen } from '@testing-library/react-native'
 import type { FlashListProps } from '@shopify/flash-list'
 import type { HomeRow } from '../utils/buildHomeRows'
@@ -9,50 +9,12 @@ const ROW_HEIGHT = 200
 const WINDOW = { width: 400, height: 1000 }
 
 type ListProps = FlashListProps<HomeRow>
-type Scrolled = NativeScrollEvent & { phase?: keyof typeof PHASES }
 
 /** What the home gave its list last, how long the page under its top was in each draw, and where it was asked to scroll. */
 export const listSpy: { props: ListProps; drawnLengths: number[]; scrollToOffset: jest.Mock } = {
   props: { data: [], renderItem: () => null },
   drawnLengths: [],
   scrollToOffset: jest.fn(),
-}
-
-const PHASES = {
-  beginDrag: 'onBeginDrag',
-  endDrag: 'onEndDrag',
-  momentumBegin: 'onMomentumBegin',
-  momentumEnd: 'onMomentumEnd',
-} as const
-
-type ScrollHandler = (event: NativeScrollEvent) => void
-type ScrollHandlers = Partial<Record<(typeof PHASES)[keyof typeof PHASES] | 'onScroll', ScrollHandler>>
-
-/**
- * Reanimated with its values and reactions on the test's own thread. The scroll handler runs
- * straight on the test's scroll events; their `phase` picks the drag and momentum callbacks.
- */
-export function reanimatedOnTestEvents() {
-  const base = jest.requireActual('react-native-reanimated/mock')
-  return {
-    ...base,
-    // The library's mock makes a new value on every render; the phone keeps one, and reads a derived one live.
-    useSharedValue: (initial: unknown) => useState(() => base.useSharedValue(initial))[0],
-    useDerivedValue: (read: () => unknown) => ({
-      get value() {
-        return read()
-      },
-    }),
-    // On the phone a reaction runs when a value it reads changes; here, each time the page is drawn.
-    useAnimatedReaction: (read: () => unknown, react: (now: unknown, before: unknown) => void) => react(read(), null),
-    useReducedMotion: jest.fn(() => false),
-    useAnimatedScrollHandler:
-      (given: ScrollHandlers | ScrollHandler) =>
-      ({ nativeEvent }: { nativeEvent: Scrolled }) => {
-        const handlers = typeof given === 'function' ? { onScroll: given } : given
-        handlers[nativeEvent.phase ? PHASES[nativeEvent.phase] : 'onScroll']?.(nativeEvent)
-      },
-  }
 }
 
 /** The rows, the room the home asked for in its footer, and the space under it. */

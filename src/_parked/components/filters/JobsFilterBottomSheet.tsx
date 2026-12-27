@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { Radius } from '../../constants/radius';
-import { GOVERNORATE_OPTIONS, WILAYAT_BY_GOVERNORATE } from '../../constants/filters';
+import { GOVERNORATE_OPTIONS, WILAYAT_BY_GOVERNORATE } from '../../constants/locations';
 import { SORT_OPTIONS } from '../../constants/jobs';
 import { Fonts, InputTypography, Typography } from '../../../constants/typography';
 

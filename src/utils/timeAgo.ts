@@ -1,8 +1,9 @@
+import { countAr, type CountWords } from './countAr'
+
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
 
-/** One, two, three to ten, and more than ten of each. */
 const UNIT_WORDS = {
   minute: ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'],
   hour: ['ساعة', 'ساعتين', 'ساعات', 'ساعة'],
@@ -10,7 +11,7 @@ const UNIT_WORDS = {
   week: ['أسبوع', 'أسبوعين', 'أسابيع', 'أسبوع'],
   month: ['شهر', 'شهرين', 'أشهر', 'شهر'],
   year: ['سنة', 'سنتين', 'سنوات', 'سنة'],
-} as const
+} as const satisfies Record<string, CountWords>
 
 type Unit = keyof typeof UNIT_WORDS
 /** 'now' under a minute, and for a clock that runs ahead of the phone's. */
@@ -29,12 +30,7 @@ function elapsedSince(isoDate: string, now: Date): Elapsed | null {
   return { unit: 'year', count: Math.floor(days / 365) }
 }
 
-function countedAr({ unit, count }: { unit: Unit; count: number }): string {
-  const [one, two, few, many] = UNIT_WORDS[unit]
-  if (count === 1) return one
-  if (count === 2) return two
-  return `${count} ${count <= 10 ? few : many}`
-}
+const countedAr = ({ unit, count }: { unit: Unit; count: number }) => countAr(count, UNIT_WORDS[unit])
 
 /** "منذ 4 ساعات" on a listing's page, or '' for a date that can't be read. */
 export function formatRelativeTimeAr(isoDate: string, now: Date = new Date()): string {

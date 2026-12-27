@@ -1,31 +1,4 @@
-import type { CarSortField, CarSortOrder } from './contracts/carsQuery';
 import type { PartsSortField, PartsSortOrder } from './contracts/partsQuery';
-
-export interface FilterState {
-  dealType?: string;
-  sortBy?: CarSortField;
-  sortOrder?: CarSortOrder;
-  priceMin?: string;
-  priceMax?: string;
-  yearMin?: string;
-  yearMax?: string;
-  mileageMin?: string;
-  mileageMax?: string;
-  makeId?: string;
-  make?: string;
-  modelId?: string;
-  model?: string;
-  trim?: string;
-  governorate?: string;
-  city?: string;
-  governorateId?: number;
-  wilayaId?: number;
-  transmission?: string;
-  condition?: string;
-  bodyType?: string;
-  driveType?: string;
-  fuelType?: string;
-}
 
 export interface PartsFilterState {
   category?: string;

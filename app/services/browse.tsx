@@ -440,7 +440,6 @@ export default function ServicesBrowseScreen() {
       buildQuickFilterDropdownData({
         activeDropdown,
         filters,
-        vertical: 'services',
         governorates: quickFilterGovernorates,
       }),
     [activeDropdown, filters, quickFilterGovernorates],
@@ -571,7 +570,6 @@ export default function ServicesBrowseScreen() {
               activeDropdown,
               optionId,
               filters: prev,
-              vertical: 'services',
               governorates: quickFilterGovernorates,
             }),
           );

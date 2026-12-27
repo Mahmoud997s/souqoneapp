@@ -8,7 +8,6 @@ import {
   buildQuickFilterDropdownData,
   applyQuickFilterDropdownSelection,
   QuickFilterBrandItem,
-  QuickFilterVertical,
 } from '../../../utils/browse-filters/quickFilterDropdown';
 
 jest.mock('@expo/vector-icons', () => ({
@@ -167,7 +166,6 @@ interface QuickFilterHarnessProps<TFilters extends object> {
   filters: TFilters;
   setFilters: (next: TFilters) => void;
   brands?: QuickFilterBrandItem[];
-  vertical?: QuickFilterVertical;
 }
 
 function QuickFilterModalHarness<TFilters extends object>({
@@ -177,7 +175,6 @@ function QuickFilterModalHarness<TFilters extends object>({
   filters,
   setFilters,
   brands = [],
-  vertical = 'cars',
 }: QuickFilterHarnessProps<TFilters>) {
   const { governorates } = useFilterLocations(
     undefined,
@@ -186,7 +183,6 @@ function QuickFilterModalHarness<TFilters extends object>({
   const dropdownData = buildQuickFilterDropdownData({
     activeDropdown,
     filters,
-    vertical,
     brands,
     governorates,
   });
@@ -204,7 +200,6 @@ function QuickFilterModalHarness<TFilters extends object>({
             activeDropdown,
             optionId,
             filters,
-            vertical,
             brands,
             governorates,
           }),
@@ -215,7 +210,7 @@ function QuickFilterModalHarness<TFilters extends object>({
   );
 }
 
-describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characterization (D-388)', () => {
+describe('QuickFilterModal - Buses & Services Dropdown Characterization (D-388)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (locationsApi.getGovernorates as jest.Mock).mockResolvedValue([
@@ -320,7 +315,6 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
         onClose={onClose}
         filters={{}}
         setFilters={setFilters}
-        vertical="buses"
       />
     );
 
@@ -348,128 +342,11 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
         onClose={onClose}
         filters={{}}
         setFilters={setFilters}
-        vertical="services"
       />
     );
 
     await waitFor(() => {
       expect(getByText('نوع الخدمة')).toBeTruthy();
-    });
-  });
-
-  describe('Cars filter rules (M-018 & CodeRabbit)', () => {
-    it('clears car model and trim when car make changes', async () => {
-      const setFilters = jest.fn();
-      const onClose = jest.fn();
-      const brands = [
-        { id: 'toyota', name: 'Toyota', nameAr: 'تويوتا' },
-        { id: 'nissan', name: 'Nissan', nameAr: 'نيسان' },
-      ];
-      const currentFilters = {
-        makeId: 'toyota',
-        make: 'Toyota',
-        modelId: 'camry',
-        model: 'Camry',
-        trim: 'LE',
-      };
-
-      const { getByText } = await render(
-        <QuickFilterModalHarness
-          visible={true}
-          activeDropdown="make"
-          onClose={onClose}
-          filters={currentFilters}
-          setFilters={setFilters}
-          brands={brands}
-          vertical="cars"
-        />
-      );
-
-      await waitFor(() => {
-        expect(getByText('نيسان')).toBeTruthy();
-      });
-
-      fireEvent.press(getByText('نيسان'));
-      expect(setFilters).toHaveBeenCalledWith(
-        expect.objectContaining({
-          makeId: 'nissan',
-          make: 'Nissan',
-        })
-      );
-      const applied = setFilters.mock.calls[0][0];
-      expect(applied.modelId).toBeUndefined();
-      expect(applied.model).toBeUndefined();
-      expect(applied.trim).toBeUndefined();
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
-
-    it('preserves car model and trim when re-selecting the same car make', async () => {
-      const setFilters = jest.fn();
-      const onClose = jest.fn();
-      const brands = [{ id: 'toyota', name: 'Toyota', nameAr: 'تويوتا' }];
-      const currentFilters = {
-        makeId: 'toyota',
-        make: 'Toyota',
-        modelId: 'camry',
-        model: 'Camry',
-        trim: 'LE',
-      };
-
-      const { getByText } = await render(
-        <QuickFilterModalHarness
-          visible={true}
-          activeDropdown="make"
-          onClose={onClose}
-          filters={currentFilters}
-          setFilters={setFilters}
-          brands={brands}
-          vertical="cars"
-        />
-      );
-
-      await waitFor(() => {
-        expect(getByText('تويوتا')).toBeTruthy();
-      });
-
-      fireEvent.press(getByText('تويوتا'));
-      expect(setFilters).toHaveBeenCalledWith(
-        expect.objectContaining({
-          makeId: 'toyota',
-          make: 'Toyota',
-          modelId: 'camry',
-          model: 'Camry',
-          trim: 'LE',
-        })
-      );
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
-
-    it('stores uppercase bodyType (e.g. SEDAN) and highlights normalized', async () => {
-      const setFilters = jest.fn();
-      const onClose = jest.fn();
-
-      const { getByText } = await render(
-        <QuickFilterModalHarness
-          visible={true}
-          activeDropdown="type"
-          onClose={onClose}
-          filters={{ bodyType: 'sedan' }}
-          setFilters={setFilters}
-          vertical="cars"
-        />
-      );
-
-      await waitFor(() => {
-        expect(getByText('سيدان')).toBeTruthy();
-      });
-
-      fireEvent.press(getByText('سيدان'));
-      expect(setFilters).toHaveBeenCalledWith(
-        expect.objectContaining({
-          bodyType: 'SEDAN',
-        })
-      );
-      expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -485,7 +362,6 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
           onClose={onClose}
           filters={{}}
           setFilters={setFilters}
-          vertical="services"
         />
       );
 
@@ -521,7 +397,6 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
           filters={currentFilters}
           setFilters={jest.fn()}
           brands={brands}
-          vertical="buses"
         />
       );
 
@@ -534,67 +409,19 @@ describe('QuickFilterModal - Ported Cars, Buses & Services Dropdown Characteriza
     });
   });
 
-  describe('Price & Sort dropdowns', () => {
-    it('renders price ranges with Western thousands separators and sets priceMin/priceMax', async () => {
-      const setFilters = jest.fn();
-      const onClose = jest.fn();
+  it('applies the bus sort option as its sort key', async () => {
+    const setFilters = jest.fn();
+    const { getByText } = await render(
+      <QuickFilterModalHarness
+        visible={true}
+        activeDropdown="sort"
+        onClose={jest.fn()}
+        filters={{}}
+        setFilters={setFilters}
+      />
+    );
 
-      const { getByText, getAllByText } = await render(
-        <QuickFilterModalHarness
-          visible={true}
-          activeDropdown="price"
-          onClose={onClose}
-          filters={{}}
-          setFilters={setFilters}
-          vertical="cars"
-        />
-      );
-
-      await waitFor(() => {
-        expect(getByText('نطاق السعر')).toBeTruthy();
-      });
-
-      const option = getAllByText(/5,000/)[0];
-      fireEvent.press(option);
-      expect(setFilters).toHaveBeenCalledWith(
-        expect.objectContaining({
-          priceMin: expect.any(String),
-          priceMax: expect.any(String),
-        })
-      );
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
-
-    it('applies bus sort option directly as sort key and car sort option as sortBy/sortOrder', async () => {
-      const busSetFilters = jest.fn();
-      const { getByText: getBusText } = await render(
-        <QuickFilterModalHarness
-          visible={true}
-          activeDropdown="sort"
-          onClose={jest.fn()}
-          filters={{}}
-          setFilters={busSetFilters}
-          vertical="buses"
-        />
-      );
-
-      fireEvent.press(getBusText('السعر: الأقل للأعلى'));
-      expect(busSetFilters).toHaveBeenCalledWith({ sort: 'price_asc' });
-
-      const carSetFilters = jest.fn();
-      const { getByText: getCarText } = await render(
-        <QuickFilterModalHarness
-          visible={true}
-          activeDropdown="sort"
-          onClose={jest.fn()}
-          filters={{}}
-          setFilters={carSetFilters}
-          vertical="cars"
-        />
-      );
-
-      fireEvent.press(getCarText('الأحدث أولاً'));
-      expect(carSetFilters).toHaveBeenCalledWith({ sortBy: 'createdAt', sortOrder: 'desc' });
-    });
+    fireEvent.press(getByText('السعر: الأقل للأعلى'));
+    expect(setFilters).toHaveBeenCalledWith({ sort: 'price_asc' });
   });
 });
