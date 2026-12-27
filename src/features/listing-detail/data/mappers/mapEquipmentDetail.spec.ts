@@ -148,14 +148,14 @@ describe('mapEquipmentDetail', () => {
     expect(result.rental?.deliveryAvailable).toBe(false)
   })
 
-  it('maps SALE listing with price 0 or null to "تواصل للسعر"', () => {
+  it('maps SALE listing with price 0 or null to "اسأل عن السعر"', () => {
     const saleZero = mapEquipmentDetail({ ...baseListing, price: 0 }, { now: fixedNow })
     expect(saleZero.price.amount).toBe(0)
-    expect(saleZero.price.fullPriceLabel).toBe('تواصل للسعر')
+    expect(saleZero.price.fullPriceLabel).toBe('اسأل عن السعر')
 
     const saleNull = mapEquipmentDetail({ ...baseListing, price: null }, { now: fixedNow })
     expect(saleNull.price.amount).toBe(0)
-    expect(saleNull.price.fullPriceLabel).toBe('تواصل للسعر')
+    expect(saleNull.price.fullPriceLabel).toBe('اسأل عن السعر')
   })
 
   it('maps WANTED with budget range, duration, quantity and site details', () => {
@@ -237,7 +237,7 @@ describe('mapEquipmentDetail', () => {
     expect(result.location.fullLocationText).toBe('سلطنة عُمان')
     expect(result.hoursUsed).toBeUndefined()
     expect(valueOf(result, 'hoursUsed')).toBeUndefined()
-    expect(result.price.fullPriceLabel).toBe('تواصل للسعر')
+    expect(result.price.fullPriceLabel).toBe('اسأل عن السعر')
   })
 
   it('handles hoursUsed = 0 vs null properly', () => {

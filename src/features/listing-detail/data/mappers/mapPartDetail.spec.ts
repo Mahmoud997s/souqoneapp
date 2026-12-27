@@ -231,7 +231,7 @@ describe('partDetailViewModel', () => {
       expect(vm.compatibleMakesLabels).toEqual([])
       expect(vm.compatibleModels).toEqual([])
       expect(vm.price.amount).toBe(0)
-      expect(vm.price.fullPriceLabel).toBe('تواصل للسعر')
+      expect(vm.price.fullPriceLabel).toBe('اسأل عن السعر')
       expect(vm.images).toEqual([])
       expect(vm.location.fullLocationText).toBe('سلطنة عُمان')
       expect(vm.seller.name).toBe('البائع')

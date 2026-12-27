@@ -1,7 +1,7 @@
 /**
  * An equipment rental that has only a monthly price. The raw row (search) already shows
  * "450 ر.ع / شهر"; mapped equipment cards (home, equipment browse, my listings, public profile)
- * must show the same, not "تواصل للسعر". Same rule as `mapListingToCard` for cars.
+ * must show the same, not "اسأل عن السعر". Same rule as `mapListingToCard` for cars.
  */
 import { getCardModel } from '../../components/cards/model/cardModel'
 import { mapEquipmentToCard } from '../../utils/mappers'
@@ -45,7 +45,7 @@ describe('equipment rental with a monthly price only', () => {
   it('a sale never reads the monthly price', () => {
     const card = mapEquipmentToCard(rental({ dealType: 'SALE', monthlyPrice: 450 }))
     expect(card.price).toBeUndefined()
-    expect(card.priceText).toBe('تواصل للسعر')
+    expect(card.priceText).toBe('اسأل عن السعر')
   })
 
   it('a wanted request keeps its budget and ignores the monthly price', () => {

@@ -45,7 +45,7 @@ export const operatorCardLayout = StyleSheet.create({
   },
   contactButton: {
     width: 86,
-    // The icon and the longest word, "محادثة", at the largest text a card allows.
+    // The icon and the longest word, "راسله", at the largest text a card allows.
     minWidth: 68,
     flexShrink: 1000,
     height: 32,

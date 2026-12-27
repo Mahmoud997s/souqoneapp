@@ -57,7 +57,7 @@ describe('detail pages use the one price function (F2b)', () => {
   })
 
   it('part page with no price still shows the no-price text', () => {
-    expect(part({ price: null }).price.fullPriceLabel).toBe('تواصل للسعر')
+    expect(part({ price: null }).price.fullPriceLabel).toBe('اسأل عن السعر')
   })
 
   it('car, bus and equipment pages keep their price text for a USD listing', () => {

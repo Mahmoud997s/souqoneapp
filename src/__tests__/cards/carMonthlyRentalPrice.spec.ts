@@ -1,6 +1,6 @@
 /**
  * A car rental that has only a monthly price. Cars browse (raw row) shows "320 ر.ع / شهر";
- * mapped cars (home, my listings, public profile) must show the same, not "تواصل للسعر".
+ * mapped cars (home, my listings, public profile) must show the same, not "اسأل عن السعر".
  * Buses already read the monthly price in `mapBusToCard`.
  */
 import { getCardModel } from '../../components/cards/model/cardModel'
@@ -39,6 +39,6 @@ describe('car rental with a monthly price only', () => {
   it('a sale never reads the monthly price', () => {
     const card = mapListingToCard(rental({ dealType: 'SALE', monthlyPrice: 300 }))
     expect(card.price).toBeUndefined()
-    expect(card.priceText).toBe('تواصل للسعر')
+    expect(card.priceText).toBe('اسأل عن السعر')
   })
 })

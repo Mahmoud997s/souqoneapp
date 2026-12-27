@@ -1,6 +1,6 @@
 /**
  * Cleanup plan M4: a car, bus or part with no price showed "0 ر.ع" at the top of its
- * detail page. The top of the page says PRICE_ON_REQUEST ("تواصل للسعر") and nothing about
+ * detail page. The top of the page says PRICE_ON_REQUEST ("اسأل عن السعر") and nothing about
  * a price it does not have, and the mappers never write "0 ر.ع" as the price label.
  */
 import React from 'react'
@@ -41,7 +41,7 @@ describe('the top of the page with no price (cars, buses, parts)', () => {
     ['car with price 0', car({ price: 0, dealType: 'SALE' })],
     ['bus', bus({ price: null, dealType: 'SALE' })],
     ['part', part({ price: null })],
-  ])('%s shows تواصل للسعر, not 0', async (_name, summary) => {
+  ])('%s shows اسأل عن السعر, not 0', async (_name, summary) => {
     await top(summary)
     expect(screen.getByTestId('detail-price').props.children).toBe(PRICE_ON_REQUEST)
     expect(screen.queryByText('السعر المطلوب')).toBeNull()
@@ -66,7 +66,7 @@ describe('car and bus detail mappers with no price', () => {
     ['car sale', carPrice({ price: null, dealType: 'SALE' })],
     ['car rental with no rates', carPrice({ price: null, dealType: 'RENTAL' })],
     ['bus sale', busPrice({ price: null, dealType: 'SALE' })],
-  ])('%s: the full label is تواصل للسعر', (_name, price) => {
+  ])('%s: the full label is اسأل عن السعر', (_name, price) => {
     expect(price.amount).toBe(0)
     expect(price.fullPriceLabel).toBe(PRICE_ON_REQUEST)
   })

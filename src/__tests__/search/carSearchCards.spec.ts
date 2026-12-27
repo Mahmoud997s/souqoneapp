@@ -78,7 +78,7 @@ describe('a car found by the search', () => {
     ['a sale', PROD_CAMRY_2022_NO_IMAGES, { priceLabel: '5,000 ر.ع', mark: 'شبه جديد', specs: ['2022', '70 ألف كم', 'أوتوماتيك'] }],
     ['a sale with no mileage shows the fuel', PROD_PORSCHE, { priceLabel: '12,000 ر.ع', mark: 'جديد', specs: ['1990', 'عادي', 'بترول'] }],
     ['a rental', PROD_CAMRY_RENTAL, { priceLabel: '15 ر.ع / يوم', mark: 'إيجار', specs: ['2025', '70 ألف كم', 'أوتوماتيك'] }],
-    ['a rental with its driver', PROD_SEAT_RENTAL_WITH_DRIVER, { priceLabel: '50 ر.ع / يوم', mark: 'إيجار', specs: ['2026', '12 ألف كم', 'مع سائق'] }],
+    ['a rental with its driver', PROD_SEAT_RENTAL_WITH_DRIVER, { priceLabel: '50 ر.ع / يوم', mark: 'إيجار', specs: ['2026', '12 ألف كم', 'مع سايق'] }],
     ['a wanted ad', PROD_OPEL_WANTED, { priceLabel: '20,000 ر.ع', mark: 'مطلوب', specs: ['2023', '120 ألف كم', 'أوتوماتيك'] }],
   ])('%s', (_case, hit, said) => {
     expect(modelOf(hit)).toEqual(said)

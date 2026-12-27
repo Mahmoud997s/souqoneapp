@@ -145,7 +145,7 @@ describe('mapServiceDetailViewModel', () => {
     expect(vm.providerName).toBeUndefined()
     expect(vm.isHomeService).toBe(false)
     expect(vm.specializations).toEqual([])
-    expect(vm.price.text).toBe('تواصل للسعر')
+    expect(vm.price.text).toBe('اسأل عن السعر')
     expect(vm.workingHours).toEqual({ days: [], open: null, close: null })
     expect(vm.location.fullLocationText).toBe('سلطنة عُمان')
     expect(vm.website).toBeUndefined()

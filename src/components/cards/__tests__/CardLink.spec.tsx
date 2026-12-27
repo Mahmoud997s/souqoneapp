@@ -90,7 +90,7 @@ describe('CardLink', () => {
     expect(screen.queryByTestId('card-seller-initial', HIDDEN)).toBeNull()
     expect(screen.getByText('مسقط، السيب', HIDDEN)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'مشاركة الإعلان' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'محادثة' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'راسله' })).toBeTruthy()
   })
 
   it('stays as it is when its list draws again with the same ad', async () => {

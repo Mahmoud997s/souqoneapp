@@ -1,6 +1,6 @@
 /**
  * What VoiceOver reads for a listing card: the title, the price,
- * "قابل للتفاوض" when the card shows it, the place, then the status that ended it ("مباع", "مؤرشف").
+ * "قابل للتفاوض" when the card shows it, the place, then the status that ended it ("انباعت", "مؤرشف").
  * One label for the whole card, so the card is one stop and not a stop per line of text.
  */
 export function listingCardAccessibilityLabel({
@@ -24,6 +24,9 @@ export function listingCardAccessibilityLabel({
 
 /** The same words the card draws on its photo. */
 export const CARD_NEGOTIABLE_LABEL = 'قابل للتفاوض'
+
+/** Writes to whoever the card is about, in the app's chat. */
+export const CARD_CHAT_LABEL = 'راسله'
 
 export const CARD_SHARE_LABEL = 'مشاركة الإعلان'
 

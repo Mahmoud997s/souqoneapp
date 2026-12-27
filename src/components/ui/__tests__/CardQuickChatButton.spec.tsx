@@ -23,14 +23,14 @@ beforeEach(() => {
 it('opens a chat about the listing', async () => {
   signIn(true)
   await render(<CardQuickChatButton entityType="LISTING" entityId="car-7" />)
-  await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'راسله' }))
   expect(chatApi.createRoom).toHaveBeenCalledWith({ entityType: 'LISTING', entityId: 'car-7' })
 })
 
 it('sends a guest to sign in and back to the listing, with no chat started', async () => {
   signIn(false)
   await render(<CardQuickChatButton entityType="LISTING" entityId="car-7" />)
-  await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'راسله' }))
   expect(mockRouter.push).toHaveBeenCalledWith(loginRoute('/cars/car-7'))
   expect(chatApi.createRoom).not.toHaveBeenCalled()
 })

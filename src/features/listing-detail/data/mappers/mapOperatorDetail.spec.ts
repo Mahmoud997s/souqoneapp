@@ -115,7 +115,7 @@ describe('mapOperatorDetail', () => {
       expect(vm.rates.primaryLabel).toBe('8 ر.ع / ساعة')
     })
 
-    it('strictly renders "تواصل للسعر" and never "0 ر.ع" when neither rate is present or 0', () => {
+    it('strictly renders "اسأل عن السعر" and never "0 ر.ع" when neither rate is present or 0', () => {
       const vm = mapOperatorDetail({
         ...baseApiData,
         dailyRate: 0,
@@ -124,7 +124,7 @@ describe('mapOperatorDetail', () => {
 
       expect(vm.rates.dailyRate).toBeUndefined()
       expect(vm.rates.hourlyRate).toBeUndefined()
-      expect(vm.rates.primaryLabel).toBe('تواصل للسعر')
+      expect(vm.rates.primaryLabel).toBe('اسأل عن السعر')
     })
 
     it('parses Decimal rate given as string', () => {

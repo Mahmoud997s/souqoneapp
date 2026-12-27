@@ -27,7 +27,7 @@ export interface OperatorCardProps {
 }
 
 /** The dot on the photo, in words for a screen reader. */
-const ONLINE_LABEL = 'متصل الآن'
+const ONLINE_LABEL = 'متصل الحين'
 
 /**
  * The operator's card everywhere in the app, in the large card's look. It is pressed like ListingCard:

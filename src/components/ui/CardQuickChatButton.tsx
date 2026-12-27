@@ -11,10 +11,9 @@ import { useStartChat } from '../../hooks/useStartChat'
 import { useRequireAuth } from '../../hooks/useRequireAuth'
 import type { ContactEntityType } from '../../types/contact.types'
 import { detailRoute, hrefToPath } from '../../navigation/listingRoutes'
+import { CARD_CHAT_LABEL } from '../../utils/cardAccessibility'
 import { CardSystem } from '../../constants/cardSystem'
 import { Typography } from '../../constants/typography'
-
-export const CARD_QUICK_CHAT_LABEL = 'محادثة'
 
 export interface CardQuickChatButtonProps {
   entityType: ContactEntityType
@@ -22,7 +21,7 @@ export interface CardQuickChatButtonProps {
 }
 
 /**
- * The card's "محادثة" button: teal words on pale mint.
+ * The card's "راسله" button: teal words on pale mint.
  *
  * Opens the chat through useStartChat. A guest goes to sign-in first and comes back to the
  * listing's page. The card hides the button for the listing's owner.
@@ -53,7 +52,7 @@ export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButto
     <TouchableOpacity
       testID="listing-card-quick-chat"
       accessibilityRole="button"
-      accessibilityLabel={CARD_QUICK_CHAT_LABEL}
+      accessibilityLabel={CARD_CHAT_LABEL}
       accessibilityState={{ busy }}
       onPress={handlePress}
       disabled={busy}
@@ -63,7 +62,7 @@ export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButto
     >
       <Ionicons name="chatbubble-ellipses-outline" size={16} color={Colors.primaryStrong} />
       <Text maxFontSizeMultiplier={CardSystem.maxFontScale} style={s.label} numberOfLines={1}>
-        {CARD_QUICK_CHAT_LABEL}
+        {CARD_CHAT_LABEL}
       </Text>
     </TouchableOpacity>
   )

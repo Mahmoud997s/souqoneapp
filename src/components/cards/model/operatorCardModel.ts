@@ -1,10 +1,12 @@
-import { operatorAvailabilityLabel } from '../../../constants/operators'
+import { CARD_OPERATOR_TYPE_SHORT } from '../../../constants/cardShortLabels'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
-import { getEquipmentTypeLabel, getOperatorTypeLabel } from '../../../utils/equipment-mappers'
+import { getEquipmentTypeLabel } from '../../../utils/equipment-mappers'
+import { labelOrValue } from '../../../utils/labelOrValue'
 import { formatNumberWestern, formatPriceAmount, PRICE_ON_REQUEST } from '../../../utils/numberFormat'
 import type { CardSpec, SpecCandidate } from './cardModel'
 
 const FACT_LIMIT = 3
+const NOT_AVAILABLE = 'ما متفرّغ للشغل'
 
 export interface OperatorPrice {
   amount: string
@@ -45,7 +47,7 @@ function yearsLabel(years: number): string {
 
 function factsOf({ operatorType, experienceYears, certificationCount, equipmentTypes = [] }: UnifiedCardItem): CardSpec[] {
   const candidates: SpecCandidate[] = [
-    { icon: 'construct-outline', label: operatorType && getOperatorTypeLabel(operatorType) },
+    { icon: 'construct-outline', label: operatorType && labelOrValue(CARD_OPERATOR_TYPE_SHORT, operatorType) },
     { icon: 'time-outline', label: experienceYears ? yearsLabel(experienceYears) : null },
     { icon: 'ribbon-outline', label: certificationCount ? 'معتمد' : null },
     // A profile can hold one machine twice, by its code and by its old Arabic name.
@@ -69,7 +71,7 @@ export function getOperatorCardModel(item: UnifiedCardItem): OperatorCardModel {
     place: item.governorate || 'سلطنة عمان',
     price,
     priceLabel: price ? `${price.amount} / ${price.period}` : PRICE_ON_REQUEST,
-    unavailableLabel: item.isAvailableForWork === false ? operatorAvailabilityLabel(false) : null,
+    unavailableLabel: item.isAvailableForWork === false ? NOT_AVAILABLE : null,
     facts: factsOf(item),
   }
 }
