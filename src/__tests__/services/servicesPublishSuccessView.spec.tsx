@@ -8,7 +8,7 @@ import { router } from 'expo-router'
 import { useServiceWizardStore, defaultServiceFormData } from '../../store/serviceWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import * as serviceQueryKeysModule from '../../utils/listing-detail/serviceQueryKeys'
+import * as serviceQueryKeysModule from '../../utils/query-keys/serviceQueryKeys'
 import { getPublishRateLimitErrorMessage } from '../../utils/publishRateLimitError'
 
 jest.mock('../../api/services', () => ({

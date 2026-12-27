@@ -22,7 +22,7 @@ jest.mock('@expo/vector-icons', () => {
   }
 })
 
-jest.mock('../../utils/listing-detail/useAppReducedMotion', () => ({
+jest.mock('../../hooks/useAppReducedMotion', () => ({
   useAppReducedMotion: () => true,
 }))
 

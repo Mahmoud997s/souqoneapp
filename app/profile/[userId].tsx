@@ -26,7 +26,7 @@ import { usePublicProfileParts } from '../../src/hooks/public-profile/usePublicP
 import { usePublicProfileServices } from '../../src/hooks/public-profile/usePublicProfileServices'
 import { PublicProfileListingVertical } from '../../src/hooks/public-profile/publicProfileKeys'
 import { usePublicProfile } from '../../src/hooks/useProfile'
-import { useSellerReviewSummary } from '../../src/hooks/listing-detail/useSellerReviewSummary'
+import { useSellerReviewSummary } from '../../src/hooks/reviews/useSellerReviewSummary'
 import { useBlockUserMutation, useUnblockUserMutation } from '../../src/hooks/useModeration'
 import { loginRoute } from '../../src/navigation/listingRoutes'
 import { toExpoHref } from '../../src/navigation/authRedirect'

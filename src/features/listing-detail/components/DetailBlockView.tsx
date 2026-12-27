@@ -80,7 +80,7 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
     case 'seller':
       return <SellerBlock seller={block.seller} phone={phone} />
     case 'rating':
-      return <RatingBlock sellerId={block.sellerId} canRate={block.canRate} who={block.who} reviewsRoute={block.reviewsRoute} />
+      return <RatingBlock userId={block.userId} canRate={block.canRate} who={block.who} reviewsRoute={block.reviewsRoute} />
     case 'similar':
       return <SimilarBlock section={block.section} id={id} browseRoute={block.browseRoute} />
     case 'safety':

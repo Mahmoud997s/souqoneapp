@@ -9,8 +9,8 @@ import type { ServiceDetailViewModel } from '../../../../types/serviceDetailView
 import { normalizeArabicIndicDigits } from '../../../../utils/numberFormat'
 import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { LabelValue, Tag } from '../detailPage.types'
-import type { SectionContent } from '../sectionContent.types'
-import { sharedContent } from './shared'
+import type { AdContent } from '../sectionContent.types'
+import { sharedContent, presentRows } from './shared'
 
 export const SERVICE_SECTION: DetailSection = {
   section: 'service',
@@ -29,16 +29,15 @@ function tagsOf(vm: ServiceDetailViewModel): Tag[] {
 }
 
 function detailsOf(vm: ServiceDetailViewModel): LabelValue[] {
-  const rows: readonly (readonly [string, string | undefined])[] = [
+  return presentRows([
     ['نوع الخدمة', vm.serviceTypeLabel],
     ['مقدّم الخدمة', vm.providerName],
     // A mobile provider is already named by its tag.
     ['نوع المقدّم', vm.isHomeService && vm.providerTypeLabel === MOBILE ? undefined : vm.providerTypeLabel],
-  ]
-  return rows.flatMap(([label, value]) => (value ? [{ label, value }] : []))
+  ])
 }
 
-export function serviceContent(vm: ServiceDetailViewModel, raw: ServiceDetailResponse): SectionContent {
+export function serviceContent(vm: ServiceDetailViewModel, raw: ServiceDetailResponse): AdContent {
   const { address, fullLocationText } = vm.location
   const shared = sharedContent(vm, raw, tagsOf(vm), vm.price)
   return {

@@ -20,9 +20,6 @@ export interface DetailGalleryProps {
   onPressImage: (i: number) => void
   aspectRatio?: number
   category?: GalleryCategory
-  fallbackIcon?: keyof typeof Ionicons.glyphMap
-  /** Shades the top and foot of the photo, where the page's buttons stand over it. */
-  hasScrims?: boolean
 }
 
 /**
@@ -41,8 +38,6 @@ export function DetailGallery({
   onPressImage,
   aspectRatio = 16 / 11,
   category,
-  fallbackIcon,
-  hasScrims = false,
 }: DetailGalleryProps) {
   const { width: windowWidth } = useWindowDimensions()
   const count = images.length
@@ -54,7 +49,7 @@ export function DetailGallery({
     setFailedIndices({})
   }, [images])
 
-  const resolvedFallbackIcon = fallbackIcon || (category && GALLERY_CATEGORY_ICONS[category]) || 'car-sport-outline'
+  const fallbackIcon = category ? GALLERY_CATEGORY_ICONS[category] : 'car-sport-outline'
 
   const { panGesture, animatedTrackStyle, activeIndex, snapTo } = useGestureSwiper({
     count,
@@ -82,7 +77,7 @@ export function DetailGallery({
   if (count === 0) {
     return (
       <View style={[s.container, { aspectRatio }, s.placeholderContainer]} testID="gallery-empty-placeholder">
-        <Ionicons name={resolvedFallbackIcon} size={64} color={Colors.borderStrong} testID="gallery-empty-icon" />
+        <Ionicons name={fallbackIcon} size={64} color={Colors.borderStrong} testID="gallery-empty-icon" />
         <Text style={s.placeholderText}>لا توجد صور متاحة لهذا الإعلان</Text>
       </View>
     )
@@ -106,7 +101,7 @@ export function DetailGallery({
                   {hasError ? (
                     <View style={[s.image, s.placeholderContainer]} testID={`gallery-image-fallback-${i}`}>
                       <Ionicons
-                        name={resolvedFallbackIcon}
+                        name={fallbackIcon}
                         size={56}
                         color={Colors.borderStrong}
                         testID={`gallery-image-fallback-icon-${i}`}
@@ -134,7 +129,8 @@ export function DetailGallery({
         </View>
       </GestureDetector>
 
-      {hasScrims ? <GalleryScrims /> : null}
+      {/* The page's buttons stand over the top and foot of the photo. */}
+      <GalleryScrims />
       <GalleryControls count={count} active={activeIndex} onMove={snapTo} onOpen={() => onPressImage(activeIndex)} />
     </View>
   )

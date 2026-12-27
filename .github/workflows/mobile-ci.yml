@@ -56,6 +56,7 @@ jobs:
         run: >
           npx jscpd@4.0.5 --min-tokens 70 --threshold 0 --ignore "**/__tests__/**,**/*.spec.ts,**/*.spec.tsx"
           src/features/home src/features/listing-detail src/components/cards src/components/states
+          src/components/media src/utils/query-keys src/utils/listing-status src/utils/listing-forms src/utils/listing-detail
 
       - name: Fetch backend contract fixtures (read-only)
         uses: actions/checkout@v4

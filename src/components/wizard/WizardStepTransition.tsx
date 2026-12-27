@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 
 export const STEP_TRANSITION_OFFSET = 24
 export const STEP_TRANSITION_EXIT_MS = 110

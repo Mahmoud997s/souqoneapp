@@ -16,6 +16,27 @@ export const DETAIL = {
   inner: 12,
 } as const
 
+/** The white card with its edge, as every part of the page is framed. */
+export const detailFrame = {
+  marginHorizontal: DETAIL.pageSide,
+  padding: DETAIL.cardPadding,
+  borderRadius: DETAIL.cardRadius,
+  borderWidth: 1,
+  borderColor: Colors.homeEdge,
+  backgroundColor: Colors.white,
+} as const
+
+/** A box on a soft ground inside a card. */
+export const softBox = {
+  borderRadius: 12,
+  borderWidth: 1,
+  borderColor: Colors.cardDivider,
+  backgroundColor: Colors.cardSoftSurface,
+} as const
+
+/** The same box for money. */
+export const mintBox = { ...softBox, backgroundColor: Colors.cardMintSurface } as const
+
 const rtl = { textAlign: 'left', writingDirection: 'rtl' } as const
 
 /** The words of the page's cards. */

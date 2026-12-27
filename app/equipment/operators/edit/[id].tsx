@@ -28,7 +28,7 @@ import { buildOperatorPayload } from '../../../../src/utils/operator-payload'
 import { normalizeOperatorEquipmentTypes } from '../../../../src/constants/operators'
 import { OperatorWizardFormData as OperatorFormData } from '../../../../src/store/operatorWizardStore'
 import type { OperatorListing } from '../../../../src/types/equipment.types'
-import { DetailStates, DetailStateKind } from '../../../../src/components/listing-detail/DetailStates'
+import { ListingStates, ListingStateKind } from '../../../../src/components/states/ListingStates'
 import { getDetailErrorKind, getMutationErrorMessage } from '../../../../src/utils/listing-detail/getDetailErrorKind'
 import { PublishSuccessView } from '../../../../src/components/publish/PublishSuccessView'
 import { getPublishRateLimitErrorMessage } from '../../../../src/utils/publishRateLimitError'
@@ -256,21 +256,21 @@ export default function EditOperatorScreen() {
     return (
       <View style={[s.root, { paddingBottom: insets.bottom, paddingTop: insets.top }]}>
         <Stack.Screen options={{ headerShown: false }} />
-        <DetailStates kind="loading" onBack={() => router.back()} />
+        <ListingStates kind="loading" onBack={() => router.back()} />
       </View>
     )
   }
 
   if (isError || !operatorData) {
     const rawKind = getDetailErrorKind(error)
-    const kind: DetailStateKind =
+    const kind: ListingStateKind =
       rawKind === 'offline' || rawKind === 'timeout' || rawKind === 'serverError' || rawKind === 'notFound'
         ? rawKind
         : 'error'
     return (
       <View style={[s.root, { paddingBottom: insets.bottom, paddingTop: insets.top }]}>
         <Stack.Screen options={{ headerShown: false }} />
-        <DetailStates
+        <ListingStates
           kind={kind}
           onBack={() => router.back()}
           onRetry={() => refetch()}

@@ -2,13 +2,13 @@ import React from 'react'
 import { render, renderHook, cleanup, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { searchQueryKeys, invalidateSearchCaches } from '../../hooks/searchQueryKeys'
-import { invalidateCarListingQueries } from '../../utils/listing-detail/queryKeys'
-import { invalidateBusListingQueries } from '../../utils/listing-detail/busQueryKeys'
-import { invalidateEquipmentListingQueries } from '../../utils/listing-detail/equipmentQueryKeys'
-import { invalidateOperatorListingQueries } from '../../utils/listing-detail/operatorQueryKeys'
-import { invalidatePartListingQueries } from '../../utils/listing-detail/partQueryKeys'
-import { invalidateServiceListingQueries } from '../../utils/listing-detail/serviceQueryKeys'
-import { DetailStates } from '../../components/listing-detail/DetailStates'
+import { invalidateCarListingQueries } from '../../utils/query-keys/carQueryKeys'
+import { invalidateBusListingQueries } from '../../utils/query-keys/busQueryKeys'
+import { invalidateEquipmentListingQueries } from '../../utils/query-keys/equipmentQueryKeys'
+import { invalidateOperatorListingQueries } from '../../utils/query-keys/operatorQueryKeys'
+import { invalidatePartListingQueries } from '../../utils/query-keys/partQueryKeys'
+import { invalidateServiceListingQueries } from '../../utils/query-keys/serviceQueryKeys'
+import { ListingStates } from '../../components/states/ListingStates'
 import { useMyListingOwnerActions } from '../../hooks/useMyListingOwnerActions'
 import { listingsApi } from '../../api/listings'
 import { toastService, type DecisionConfig } from '../../store/toastStore'
@@ -55,7 +55,7 @@ describe('Search cache helper (D-451 §7)', () => {
     const { queryClient, invalidate } = spyClient()
     await render(
       <QueryClientProvider client={queryClient}>
-        <DetailStates kind="notFound" onBack={jest.fn()} />
+        <ListingStates kind="notFound" onBack={jest.fn()} />
       </QueryClientProvider>
     )
     await act(async () => {})
@@ -67,7 +67,7 @@ describe('Search cache helper (D-451 §7)', () => {
     const { queryClient, invalidate } = spyClient()
     await render(
       <QueryClientProvider client={queryClient}>
-        <DetailStates kind="offline" onRetry={jest.fn()} onBack={jest.fn()} />
+        <ListingStates kind="offline" onRetry={jest.fn()} onBack={jest.fn()} />
       </QueryClientProvider>
     )
     await act(async () => {})

@@ -24,7 +24,7 @@ jest.mock('../../../src/hooks/public-profile/usePublicProfileEquipment', () => (
 jest.mock('../../../src/hooks/public-profile/usePublicProfileParts', () => ({ usePublicProfileParts: () => mockQ }))
 jest.mock('../../../src/hooks/public-profile/usePublicProfileServices', () => ({ usePublicProfileServices: () => mockQ }))
 jest.mock('../../../src/hooks/useProfile', () => ({ usePublicProfile: () => mockProfileState.current }))
-jest.mock('../../../src/hooks/listing-detail/useSellerReviewSummary', () => ({ useSellerReviewSummary: () => ({ averageRating: 0, reviewCount: 0 }) }))
+jest.mock('../../../src/hooks/reviews/useSellerReviewSummary', () => ({ useSellerReviewSummary: () => ({ averageRating: 0, reviewCount: 0 }) }))
 const mockAuth = { user: null, isLoading: false }
 jest.mock('../../../src/store/authStore', () => ({ useAuthStore: (select = (state: typeof mockAuth): unknown => state) => select(mockAuth) }))
 

@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { favoritesApi } from '../../api/favorites'
-import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
+import { useRequireAuth } from '../../hooks/useRequireAuth'
 import { toastService } from '../../store/toastStore'
 import { favoriteKey } from './favoriteKey'
 import { useIsFavoriteId, FAVORITE_IDS_QUERY_KEY } from './useFavoriteIds'

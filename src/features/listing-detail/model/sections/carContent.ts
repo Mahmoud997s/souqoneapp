@@ -7,11 +7,20 @@ import {
 } from '../../../../constants/listing-detail/safetyTips'
 import type { CarDetailApi } from '../../../../types/carDetailApi.types'
 import type { CarDetailViewModel } from '../../../../types/carDetailViewModel.types'
-import { SPEC_SECTION_TITLES } from '../../../../utils/listing-detail/mapCarDetail'
+import { SPEC_SECTION_TITLES } from '../../data/mappers/mapCarDetail'
 import { AD_SUBJECT, type DetailSection } from '../detailSection'
 import type { Fact, IconName, Rental } from '../detailPage.types'
-import type { SectionContent } from '../sectionContent.types'
-import { dealTags, extraFeatures, itemsOf, labelValues, priceCaption, sharedContent, SPECS_TITLE } from './shared'
+import type { AdContent } from '../sectionContent.types'
+import {
+  dealTags,
+  extraFeatures,
+  itemsOf,
+  labelValues,
+  priceCaption,
+  sharedContent,
+  SPECS_TITLE,
+  presentRows,
+} from './shared'
 
 export const CAR_SECTION: DetailSection = {
   section: 'car',
@@ -36,19 +45,21 @@ function factsOf(vm: CarDetailViewModel): Fact[] {
   })
 }
 
+/** A car for rent: its rates and terms. A rate left on a car that is now sold outright is not said. */
 function rentalOf(vm: CarDetailViewModel, raw: CarDetailApi): Rental | null {
+  if (vm.dealType !== 'RENTAL') return null
   const { dailyRate, monthlyRate } = vm.price
-  const rates = [
-    ...(dailyRate ? [{ label: 'يومي', value: dailyRate.formatted }] : []),
-    ...(monthlyRate ? [{ label: 'شهري', value: monthlyRate.formatted }] : []),
-  ]
+  const rates = presentRows([
+    ['يومي', dailyRate?.formatted],
+    ['شهري', monthlyRate?.formatted],
+  ])
   const terms = labelValues(itemsOf(vm.specsSections, SPEC_SECTION_TITLES.rental))
   if (rates.length === 0 && terms.length === 0) return null
   const policy = CANCELLATION_POLICIES.findIndex(({ value }) => value === raw.cancellationPolicy?.toUpperCase())
   return { rates, terms, badge: null, cancellation: policy === -1 ? null : policy }
 }
 
-export function carContent(vm: CarDetailViewModel, raw: CarDetailApi): SectionContent {
+export function carContent(vm: CarDetailViewModel, raw: CarDetailApi): AdContent {
   const price = { caption: priceCaption(vm.dealType), text: vm.price.fullPriceLabel }
   return {
     ...sharedContent(vm, raw, dealTags(vm.dealType, vm.conditionLabel), price),

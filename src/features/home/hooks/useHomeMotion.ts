@@ -11,7 +11,7 @@ import {
   type SharedValue,
 } from 'react-native-reanimated'
 import { useAppActive } from '../../../hooks/useAppActive'
-import { useAppReducedMotion } from '../../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../../hooks/useAppReducedMotion'
 import { HOME } from '../homeTokens'
 import { useRepeat } from './useRepeat'
 

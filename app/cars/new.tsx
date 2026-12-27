@@ -41,7 +41,7 @@ import {
   type UploadableImageInput,
 } from '../../src/utils/imageUpload'
 import { logWarn } from '../../src/utils/safeLog'
-import { invalidateCarListingQueries } from '../../src/utils/listing-detail/queryKeys'
+import { invalidateCarListingQueries } from '../../src/utils/query-keys/carQueryKeys'
 import { showPublishErrorDialog, handlePublishMutationError } from '../../src/utils/publishErrorDialog'
 import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
 import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'

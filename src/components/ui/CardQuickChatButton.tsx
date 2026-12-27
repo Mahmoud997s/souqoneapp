@@ -8,7 +8,7 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { useStartChat } from '../../hooks/useStartChat'
-import { useRequireAuth } from '../../hooks/listing-detail/useRequireAuth'
+import { useRequireAuth } from '../../hooks/useRequireAuth'
 import type { ContactEntityType } from '../../types/contact.types'
 import { detailRoute, hrefToPath } from '../../navigation/listingRoutes'
 import { CardSystem } from '../../constants/cardSystem'
@@ -29,7 +29,7 @@ export interface CardQuickChatButtonProps {
  */
 export function CardQuickChatButton({ entityType, entityId }: CardQuickChatButtonProps) {
   const { requireAuth } = useRequireAuth()
-  const { startChat } = useStartChat(entityType, entityId, { toastErrors: true })
+  const { startChat } = useStartChat(entityType, entityId)
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
 

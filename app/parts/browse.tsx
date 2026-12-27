@@ -39,7 +39,7 @@ import { UnifiedCardItem } from '../../src/types/unified-card.types';
 import { Radius } from '../../src/constants/radius';
 import { PaginationErrorRow } from '../../src/components/ui/PaginationErrorRow';
 import { itemsOfPages } from '../../src/utils/pagedItems';
-import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
+import { StaleDataBanner } from '../../src/components/ui/StaleDataBanner';
 
 // Parts Components
 import { ListingCard } from '../../src/components/cards/ListingCard';

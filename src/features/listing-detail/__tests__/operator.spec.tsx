@@ -7,8 +7,9 @@ import { favoritesApi } from '../../../api/favorites'
 import { reviewsApi } from '../../../api/reviews'
 import { useAuthStore } from '../../../store/authStore'
 import { useToastStore } from '../../../store/toastStore'
-import type { OperatorDetailApi } from '../../../types/operatorDetailApi.types'
 import { OperatorDetailPage } from '../pages/OperatorDetailPage'
+import type { OperatorDetailApi } from '../../../types/operatorDetailApi.types'
+import { OPERATOR, OWNER } from './sectionFixtures'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({
@@ -32,35 +33,7 @@ jest.mock('../../../api/reviews', () => ({ reviewsApi: { getSummary: jest.fn(), 
 const answer = (data: unknown) => Promise.resolve({ data }) as never
 const failWith = (status: number) =>
   Promise.reject(Object.assign(new Error('failed'), { isAxiosError: true, response: { status } })) as never
-const OWNER = 'owner-1'
 
-const OPERATOR = {
-  id: 'op-1',
-  title: 'خميس السيابي',
-  slug: 'khamis',
-  description: 'مشغّل معدات ثقيلة بخبرة في مشاريع الطرق.',
-  operatorType: 'OPERATOR',
-  specializations: ['حفر أساسات'],
-  experienceYears: 11,
-  equipmentTypes: ['EXCAVATOR'],
-  certifications: ['رخصة قيادة معدات ثقيلة', 'https://cdn.example.om/licence.jpg'],
-  dailyRate: 28,
-  hourlyRate: 4,
-  currency: 'OMR',
-  isPriceNegotiable: true,
-  governorateRef: { id: 1, nameAr: 'شمال الباطنة', nameEn: 'North Batinah' },
-  whatsappEnabled: true,
-  isOnline: true,
-  averageRating: 4.9,
-  reviewCount: 32,
-  isAvailableForWork: true,
-  status: 'ACTIVE',
-  viewCount: 438,
-  userId: OWNER,
-  user: { id: OWNER, username: 'khamis', displayName: 'خميس', isVerified: true, createdAt: '2024-01-01T00:00:00.000Z' },
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-} as unknown as OperatorDetailApi
 
 const review = (n: number) => ({
   id: `rev-${n}`,

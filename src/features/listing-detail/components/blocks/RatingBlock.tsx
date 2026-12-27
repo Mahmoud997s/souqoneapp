@@ -3,16 +3,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { RatingStars } from '../../../../components/ui/RatingStars'
 import { Colors } from '../../../../constants/colors'
-import { useRequireAuth } from '../../../../hooks/listing-detail/useRequireAuth'
-import { useSellerReviewSummary } from '../../../../hooks/listing-detail/useSellerReviewSummary'
+import { useRequireAuth } from '../../../../hooks/useRequireAuth'
+import { useSellerReviewSummary } from '../../../../hooks/reviews/useSellerReviewSummary'
 import { toExpoHref } from '../../../../navigation/authRedirect'
 import { BlockCard } from '../parts/BlockCard'
 import { RatingBadge } from '../parts/RatingBadge'
-import { detailText } from '../parts/detailTokens'
+import { detailText, softBox } from '../parts/detailTokens'
 
 export interface RatingBlockProps {
   /** The account whose rating is summed up. */
-  sellerId: string
+  userId: string
   /** False on the owner's own page: they read their rating there. */
   canRate: boolean
   /** What the rated one is called: the seller, or the operator. */
@@ -21,10 +21,10 @@ export interface RatingBlockProps {
   reviewsRoute: string
 }
 
-export function RatingBlock({ sellerId, canRate, who, reviewsRoute }: RatingBlockProps) {
+export function RatingBlock({ userId, canRate, who, reviewsRoute }: RatingBlockProps) {
   const router = useRouter()
   const { requireAuth } = useRequireAuth()
-  const { averageRating, reviewCount } = useSellerReviewSummary(sellerId)
+  const { averageRating, reviewCount } = useSellerReviewSummary(userId)
   const hasReviews = reviewCount > 0 && averageRating !== null
   if (!hasReviews && !canRate) return null
 
@@ -57,13 +57,10 @@ export function RatingBlock({ sellerId, canRate, who, reviewsRoute }: RatingBloc
 
 const s = StyleSheet.create({
   rate: {
+    ...softBox,
     alignItems: 'center',
     gap: 8,
     padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.cardDivider,
-    backgroundColor: Colors.cardSoftSurface,
   },
   pressed: { opacity: 0.8 },
 })

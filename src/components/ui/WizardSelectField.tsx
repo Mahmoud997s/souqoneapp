@@ -22,7 +22,7 @@ import { Spacing } from '../../constants/spacing'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { Fonts, Typography } from '../../constants/typography'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 
 export interface WizardSelectOption<T extends string = string> {
   value: T

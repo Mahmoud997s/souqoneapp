@@ -33,7 +33,7 @@ import { SectionFooterAction } from '../../../src/components/ui/SectionFooterAct
 import { CATEGORY_ICONS } from '../../../src/constants/categoryIcons'
 import { BrowseHeader } from '../../../src/components/ui/BrowseHeader'
 import { BrowseResultsBar } from '../../../src/components/ui/BrowseResultsBar'
-import { StaleDataBanner } from '../../../src/components/listing-detail/StaleDataBanner'
+import { StaleDataBanner } from '../../../src/components/ui/StaleDataBanner'
 import { getListErrorProps } from '../../../src/utils/getListErrorProps'
 import { formatPriceRangeChipLabel } from '../../../src/utils/numberFormat'
 import { itemsOfPages } from '../../../src/utils/pagedItems'

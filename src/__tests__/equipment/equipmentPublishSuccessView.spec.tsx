@@ -11,7 +11,7 @@ import { router } from 'expo-router'
 import { useEquipmentWizardStore } from '../../store/equipmentWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
-import * as equipmentQueryKeysModule from '../../utils/listing-detail/equipmentQueryKeys'
+import * as equipmentQueryKeysModule from '../../utils/query-keys/equipmentQueryKeys'
 import { getPublishRateLimitErrorMessage } from '../../utils/publishRateLimitError'
 
 jest.mock('../../api/equipment')

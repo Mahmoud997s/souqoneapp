@@ -8,6 +8,7 @@ import { Text, TouchableOpacity, View } from 'react-native'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useStartChat } from '../../hooks/useStartChat'
+import { USER_BLOCKED_MESSAGE_AR } from '../../utils/moderationErrors'
 import { chatApi } from '../../api/chat'
 import { useAuthStore } from '../../store/authStore'
 import { useTermsGateStore } from '../../store/termsGateStore'
@@ -20,22 +21,17 @@ const mockRouter = { push: mockPush }
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }))
 jest.mock('../../api/chat', () => ({ chatApi: { createRoom: jest.fn() } }))
 
-let lastResult: string | null | undefined
-
-let harnessToastErrors: boolean | undefined
+let settled = false
 
 function Harness() {
-  const { startChat } = useStartChat(
-    'BUS_LISTING',
-    'bus-9',
-    harnessToastErrors === undefined ? undefined : { toastErrors: harnessToastErrors },
-  )
+  const { startChat } = useStartChat('BUS_LISTING', 'bus-9')
   return (
     <View>
       <TouchableOpacity
         testID="start"
         onPress={async () => {
-          lastResult = await startChat()
+          await startChat()
+          settled = true
         }}
       >
         <Text>start</Text>
@@ -56,7 +52,7 @@ async function pressStart(client?: QueryClient) {
   await act(async () => {
     await fireEvent.press(getByTestId('start'))
   })
-  await waitFor(() => expect(lastResult).not.toBeUndefined())
+  await waitFor(() => expect(settled).toBe(true))
 }
 
 const me = { id: 'me-1', displayName: 'Me' }
@@ -67,8 +63,7 @@ describe('useStartChat', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    lastResult = undefined
-    harnessToastErrors = undefined
+    settled = false
     useAuthStore.setState({ isLoggedIn: true, user: { id: me.id } as User })
     useTermsGateStore.getState().reset()
     toastSpy = jest.spyOn(toastService, 'show').mockImplementation(() => undefined as never)
@@ -88,7 +83,6 @@ describe('useStartChat', () => {
       pathname: '/chat/[id]',
       params: { id: 'room-7', otherUserName: 'Seller Name', otherUserAvatar: 'https://img/seller.png' },
     })
-    expect(lastResult).toBeNull()
   })
 
   it('opens the room by its path when the other person has no name or avatar', async () => {
@@ -117,10 +111,10 @@ describe('useStartChat', () => {
     jest.mocked(chatApi.createRoom).mockResolvedValue({ data: {} } as never)
     await pressStart()
     expect(mockPush).not.toHaveBeenCalled()
-    expect(lastResult).toBeNull()
+    expect(toastSpy).not.toHaveBeenCalled()
   })
 
-  it('opens the terms gate and returns the terms message on a terms error', async () => {
+  it('opens the terms gate on a terms error, with no toast', async () => {
     jest.mocked(chatApi.createRoom).mockRejectedValue({
       response: { status: 403, data: { statusCode: 403, code: 'TERMS_NOT_ACCEPTED', message: 'x' } },
     })
@@ -128,65 +122,27 @@ describe('useStartChat', () => {
     expect(useTermsGateStore.getState().visible).toBe(true)
     expect(toastSpy).not.toHaveBeenCalled()
     expect(mockPush).not.toHaveBeenCalled()
-    expect(typeof lastResult).toBe('string')
   })
 
-  it('shows a toast and returns the blocked message on a blocked-user error', async () => {
+  it.each([
+    ['the server’s words', { status: 400, data: { message: 'الإعلان غير متاح' } }, 'الإعلان غير متاح'],
+    ['its own words when the server gives none', { status: 500, data: {} }, 'تعذر فتح المحادثة'],
+  ])('says a failure once, in %s', async (_which, response, title) => {
+    jest.mocked(chatApi.createRoom).mockRejectedValue({ response })
+    await pressStart()
+    expect(toastSpy).toHaveBeenCalledTimes(1)
+    expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title })
+    expect(useTermsGateStore.getState().visible).toBe(false)
+    expect(mockPush).not.toHaveBeenCalled()
+  })
+
+  it('says why a blocked user cannot chat', async () => {
     jest.mocked(chatApi.createRoom).mockRejectedValue({
       response: { status: 403, data: { code: 'USER_BLOCKED', message: 'blocked' } },
     })
     await pressStart()
-    expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title: lastResult })
+    expect(toastSpy).toHaveBeenCalledTimes(1)
+    expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title: USER_BLOCKED_MESSAGE_AR })
     expect(useTermsGateStore.getState().visible).toBe(false)
-  })
-
-  it('returns the backend message for any other error, with no toast', async () => {
-    jest.mocked(chatApi.createRoom).mockRejectedValue({
-      response: { status: 400, data: { message: 'الإعلان غير متاح' } },
-    })
-    await pressStart()
-    expect(lastResult).toBe('الإعلان غير متاح')
-    expect(toastSpy).not.toHaveBeenCalled()
-  })
-
-  describe('toastErrors (cards have no error area of their own)', () => {
-    it('toasts any other error too, with the same message it returns', async () => {
-      harnessToastErrors = true
-      jest.mocked(chatApi.createRoom).mockRejectedValue({
-        response: { status: 400, data: { message: 'الإعلان غير متاح' } },
-      })
-      await pressStart()
-      expect(lastResult).toBe('الإعلان غير متاح')
-      expect(toastSpy).toHaveBeenCalledTimes(1)
-      expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title: 'الإعلان غير متاح' })
-    })
-
-    it('still opens the terms gate on a terms error, with no toast', async () => {
-      harnessToastErrors = true
-      jest.mocked(chatApi.createRoom).mockRejectedValue({
-        response: { status: 403, data: { code: 'TERMS_NOT_ACCEPTED', message: 'terms' } },
-      })
-      await pressStart()
-      expect(useTermsGateStore.getState().visible).toBe(true)
-      expect(toastSpy).not.toHaveBeenCalled()
-    })
-
-    it('toasts a blocked-user error once, not twice', async () => {
-      harnessToastErrors = true
-      jest.mocked(chatApi.createRoom).mockRejectedValue({
-        response: { status: 403, data: { code: 'USER_BLOCKED', message: 'blocked' } },
-      })
-      await pressStart()
-      expect(toastSpy).toHaveBeenCalledTimes(1)
-    })
-
-    it('false keeps the old behaviour: no toast for other errors', async () => {
-      harnessToastErrors = false
-      jest.mocked(chatApi.createRoom).mockRejectedValue({
-        response: { status: 400, data: { message: 'الإعلان غير متاح' } },
-      })
-      await pressStart()
-      expect(toastSpy).not.toHaveBeenCalled()
-    })
   })
 })

@@ -31,7 +31,7 @@ jest.mock('../store/authStore', () => ({ useAuthStore: jest.fn() }))
 jest.mock('../store/toastStore', () => ({ toastService: { show: jest.fn() } }))
 
 jest.mock('../hooks/useProfile', () => ({ usePublicProfile: jest.fn() }))
-jest.mock('../hooks/listing-detail/useSellerReviewSummary', () => ({
+jest.mock('../hooks/reviews/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,
     reviewCount: 0,

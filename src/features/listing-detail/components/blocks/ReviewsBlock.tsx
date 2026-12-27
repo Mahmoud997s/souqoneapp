@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { RatingStars } from '../../../../components/ui/RatingStars'
 import { Colors } from '../../../../constants/colors'
-import { useOperatorReviews, type OperatorReviewItem } from '../../../../hooks/listing-detail/useOperatorReviews'
+import { useOperatorReviews, type OperatorReviewItem } from '../../hooks/useOperatorReviews'
 import { toExpoHref } from '../../../../navigation/authRedirect'
 import { formatRelativeTimeAr } from '../../../../utils/listing-detail/formatters'
 import type { Rating } from '../../model/detailPage.types'
@@ -11,6 +11,7 @@ import { BlockCard } from '../parts/BlockCard'
 import { RatingBadge } from '../parts/RatingBadge'
 import { TextButton } from '../parts/TextButton'
 import { detailText } from '../parts/detailTokens'
+import { reviewsRouteOf } from '../../model/reviewsRoute'
 
 const SHOWN = 3
 
@@ -41,7 +42,7 @@ export function ReviewsBlock({ operatorId, rating }: { operatorId: string; ratin
     )
   }
   if (reviews.length === 0) return null
-  const all = `/reviews/${operatorId}?type=OPERATOR_LISTING`
+  const all = reviewsRouteOf(operatorId, 'OPERATOR_LISTING')
   return (
     <BlockCard
       testID="detail-reviews"

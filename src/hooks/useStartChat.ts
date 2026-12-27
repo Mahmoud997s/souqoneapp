@@ -6,15 +6,14 @@ import type { ChatRoom } from '../types/listing.types'
 import { chatApi } from '../api/chat'
 import { toastService } from '../store/toastStore'
 import { toExpoHref } from '../navigation/authRedirect'
-import { isUserBlockedError } from '../utils/moderationErrors'
 import { useTermsGateStore } from '../store/termsGateStore'
 import { isTermsNotAcceptedError } from '../utils/termsAndContentErrors'
 import { contactErrorMessage } from '../utils/contactErrorMessage'
 import type { ContactEntityType } from '../types/contact.types'
 
 export interface UseStartChatReturn {
-  /** Opens (or creates) the chat room for the entity. Resolves to the error message, or null on success. */
-  startChat: () => Promise<string | null>
+  /** Opens (or creates) the chat room for the entity. A failure is said here, so it never rejects. */
+  startChat: () => Promise<void>
 }
 
 /**
@@ -23,32 +22,19 @@ export interface UseStartChatReturn {
  * - creates or reuses the room via chatApi.createRoom,
  * - puts the room in the ['chat-rooms'] cache and refreshes it,
  * - opens /chat/[id] with the other participant's name and avatar,
- * - opens the terms gate on a terms error, toasts on a blocked-user error.
+ * - opens the terms gate on a terms error, and says every other failure in a toast.
  *
  * It does not check sign-in; callers gate it (useListingContact uses useRequireAuth).
  */
-export interface UseStartChatOptions {
-  /**
-   * Toast every error the user is not told about already (the terms gate opens on its own,
-   * and a blocked user is always toasted). For callers with no error area, like a card.
-   */
-  toastErrors?: boolean
-}
-
-export function useStartChat(
-  entityType: ContactEntityType,
-  entityId: string,
-  options: UseStartChatOptions = {}
-): UseStartChatReturn {
-  const { toastErrors = false } = options
+export function useStartChat(entityType: ContactEntityType, entityId: string): UseStartChatReturn {
   const queryClient = useContext(QueryClientContext)
   const navRouter = useRouter()
 
-  const startChat = useCallback(async (): Promise<string | null> => {
+  const startChat = useCallback(async (): Promise<void> => {
     try {
       const res = await chatApi.createRoom({ entityType, entityId })
       const createdRoom = res.data
-      if (!createdRoom?.id) return null
+      if (!createdRoom?.id) return
       if (queryClient) {
         queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
           if (!Array.isArray(old)) return [createdRoom]
@@ -78,17 +64,11 @@ export function useStartChat(
       } else {
         navRouter.push(toExpoHref(`/chat/${createdRoom.id}`))
       }
-      return null
     } catch (err: unknown) {
-      const message = contactErrorMessage(err, 'تعذر فتح المحادثة')
-      if (isTermsNotAcceptedError(err)) {
-        useTermsGateStore.getState().openFromActionError()
-      } else if (isUserBlockedError(err) || toastErrors) {
-        toastService.show({ kind: 'error', title: message })
-      }
-      return message
+      if (isTermsNotAcceptedError(err)) useTermsGateStore.getState().openFromActionError()
+      else toastService.show({ kind: 'error', title: contactErrorMessage(err, 'تعذر فتح المحادثة') })
     }
-  }, [entityType, entityId, navRouter, queryClient, toastErrors])
+  }, [entityType, entityId, navRouter, queryClient])
 
   return { startChat }
 }

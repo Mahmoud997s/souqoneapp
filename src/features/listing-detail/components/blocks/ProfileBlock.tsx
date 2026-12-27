@@ -7,7 +7,7 @@ import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { Typography } from '../../../../constants/typography'
 import type { OperatorProfile } from '../../model/detailPage.types'
-import { DETAIL, detailText } from '../parts/detailTokens'
+import { detailFrame, DETAIL, detailText } from '../parts/detailTokens'
 
 const AVATAR = 96
 
@@ -84,14 +84,9 @@ export function ProfileBlock({ profile }: { profile: OperatorProfile }) {
 
 const s = StyleSheet.create({
   card: {
+    ...detailFrame,
     // Drawn over the foot of the cover.
     marginTop: -(DETAIL.cardGap + DETAIL.coverOverlap),
-    marginHorizontal: DETAIL.pageSide,
-    padding: DETAIL.cardPadding,
-    borderRadius: DETAIL.cardRadius,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-    backgroundColor: Colors.white,
     alignItems: 'center',
     gap: 6,
   },

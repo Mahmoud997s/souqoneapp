@@ -1,8 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { equipmentApi } from '../../api/equipment'
 import type { OwnerActionId } from '../../types/ownerActions.types'
-import { setOperatorAvailability } from '../listing-detail/operatorAvailability'
-import { invalidateOperatorListingQueries } from '../listing-detail/operatorQueryKeys'
+import { setOperatorAvailability } from './operatorAvailability'
+import { invalidateOperatorListingQueries } from '../query-keys/operatorQueryKeys'
 
 export interface OperatorOwnerCommand {
   id: string

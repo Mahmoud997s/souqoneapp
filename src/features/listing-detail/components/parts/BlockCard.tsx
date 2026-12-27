@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
-import { DETAIL, detailText } from './detailTokens'
+import { detailFrame, DETAIL, detailText } from './detailTokens'
 
 export interface BlockCardProps {
   testID: string
@@ -45,12 +45,7 @@ export function BlockCard({ testID, title, icon, aside, children }: BlockCardPro
 
 const s = StyleSheet.create({
   card: {
-    marginHorizontal: DETAIL.pageSide,
-    padding: DETAIL.cardPadding,
-    borderRadius: DETAIL.cardRadius,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-    backgroundColor: Colors.white,
+    ...detailFrame,
     gap: DETAIL.inner,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },

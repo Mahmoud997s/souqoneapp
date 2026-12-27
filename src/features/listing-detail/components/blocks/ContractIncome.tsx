@@ -5,7 +5,7 @@ import { Colors } from '../../../../constants/colors'
 import { Typography } from '../../../../constants/typography'
 import type { ContractCard } from '../../model/detailPage.types'
 import { monthsText } from '../../model/months'
-import { detailText } from '../parts/detailTokens'
+import { detailText, mintBox } from '../parts/detailTokens'
 
 type Terms = Extract<ContractCard, { isLocked: false }>
 
@@ -69,12 +69,9 @@ export function ContractTimeline({ monthsLeft, durationMonths, endsOn }: Terms) 
 
 const s = StyleSheet.create({
   box: {
+    ...mintBox,
     gap: 4,
     padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.cardDivider,
-    backgroundColor: Colors.cardMintSurface,
   },
   between: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   amount: { ...detailText.title, ...Typography.headline.heavy, color: Colors.primaryStrong },

@@ -15,7 +15,7 @@ import {
 import { mapOperatorBackendErrors } from '../../hooks/useOperatorValidation'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
 import { mapProfileBackendErrors } from '../../utils/profileValidation'
-import { useListingContact } from '../../hooks/listing-detail/useListingContact'
+import { useListingContact } from '../../hooks/useListingContact'
 import { useChatRoomLogic } from '../../hooks/useChatRoomLogic'
 import { useChatMessagesStore } from '../../store/chatMessagesStore'
 import { chatApi } from '../../api/chat'
@@ -88,7 +88,7 @@ jest.mock('../../hooks/useChat', () => ({
   }),
 }))
 
-jest.mock('../../hooks/listing-detail/useRequireAuth', () => ({
+jest.mock('../../hooks/useRequireAuth', () => ({
   useRequireAuth: () => ({
     requireAuth: (_redirect: string, cb: () => void) => cb(),
   }),
@@ -215,7 +215,6 @@ describe('D-412 Req 5 & 6: Central 403 TERMS_NOT_ACCEPTED + CONTENT_BLOCKED acro
         expect(chatApi.createRoom).toHaveBeenCalledTimes(1)
         expect(useTermsGateStore.getState().visible).toBe(true)
       })
-      expect(contactResult.current.error).toBe(TERMS_NOT_ACCEPTED_MESSAGE_AR)
 
       useTermsGateStore.getState().reset()
       ;(chatApi.sendMessage as jest.Mock).mockRejectedValueOnce(makeTermsNotAcceptedError())

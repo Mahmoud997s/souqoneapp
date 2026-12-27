@@ -117,7 +117,7 @@ describe('EditBusScreen (app/buses/edit/[id])', () => {
     cleanup()
   })
 
-  it('shows DetailStates loading skeleton while fetching listing', async () => {
+  it('shows ListingStates loading skeleton while fetching listing', async () => {
     mockGetById.mockReturnValue(new Promise(() => {}))
 
     await render(<EditBusScreen />)

@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { Colors } from '../../constants/colors'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 import { STATE } from './stateTokens'
 import { ART_BOX, StateArt, type StateArtKind } from './StateArt'
 

@@ -33,7 +33,6 @@ export const DetailHero = React.memo(function DetailHero({ images, category, req
           onPressImage={onOpen}
           aspectRatio={width / DETAIL.heroHeight}
           category={category}
-          hasScrims
         />
       )}
       {closedLabel ? (

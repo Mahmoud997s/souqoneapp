@@ -8,7 +8,7 @@ import {
 } from '../constants/operators'
 import { EQUIPMENT_CATEGORIES } from '../constants/equipment'
 import { buildOperatorPayload } from '../utils/operator-payload'
-import { mapOperatorDetail } from '../utils/listing-detail/mapOperatorDetail'
+import { mapOperatorDetail } from '../features/listing-detail/data/mappers/mapOperatorDetail'
 import { getEquipmentTypeLabel } from '../utils/equipment-mappers'
 import {
   buildOperatorQueryParams,
@@ -181,7 +181,7 @@ describe('P1-01 Operator Equipment Types Standardization (D-318)', () => {
     })
   })
 
-  describe('3. Detail Mapper (src/utils/listing-detail/mapOperatorDetail.ts)', () => {
+  describe('3. Detail Mapper (src/features/listing-detail/data/mappers/mapOperatorDetail.ts)', () => {
     const baseApi: OperatorDetailApi = {
       id: 'op-p101',
       slug: 'op-p101',

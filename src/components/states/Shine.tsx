@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { cancelAnimation, Easing, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
 import { LightSweep, type Light } from '../ui/motion/LightSweep'
 import { Colors } from '../../constants/colors'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 
 const SWEEP = { duration: 1500, easing: Easing.inOut(Easing.ease) }
 const LIGHT: Light = {

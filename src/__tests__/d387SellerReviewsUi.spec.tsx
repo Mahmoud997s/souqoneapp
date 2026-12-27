@@ -178,7 +178,7 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
       const Wrapper = makeWrapper()
       return render(
         <Wrapper>
-          <RatingBlock sellerId="seller-99" canRate={canRate} who="البائع" reviewsRoute="/reviews/seller-99?type=USER" />
+          <RatingBlock userId="seller-99" canRate={canRate} who="البائع" reviewsRoute="/reviews/seller-99?type=USER" />
         </Wrapper>,
       )
     }

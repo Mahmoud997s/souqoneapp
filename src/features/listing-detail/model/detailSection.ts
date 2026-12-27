@@ -1,5 +1,4 @@
-import { DETAIL_STATE_TEXTS } from '../../../constants/listing-detail/stateTexts'
-import type { SimilarSection } from '../../../hooks/listing-detail/useSimilarCards'
+import type { SimilarSection } from '../data/useSimilarCards'
 
 /** What a page is about, something offered or asked for, or a person: its words follow from that. */
 export interface DetailSubject {
@@ -14,7 +13,21 @@ export interface DetailSubject {
   agesOut: boolean
   goneText: string
   suggestionsTitle: string
-  loadError: { title: string; text: string }
+  loadError: StateWords
+  offline: StateWords
+}
+
+export interface StateWords {
+  title: string
+  text: string
+}
+
+/** The words of the approved drawing for a page that could not be read. */
+function failureWords(noun: string): Pick<DetailSubject, 'loadError' | 'offline'> {
+  return {
+    loadError: { title: `تعذّر تحميل ${noun}`, text: 'المشكلة من عندنا وليست من جهازك. حاول مرة أخرى بعد لحظات.' },
+    offline: { title: 'لا يوجد اتصال بالإنترنت', text: `تأكد من تشغيل الواي فاي أو بيانات الهاتف، ثم أعد المحاولة لعرض ${noun}.` },
+  }
 }
 
 export const AD_SUBJECT: DetailSubject = {
@@ -25,7 +38,7 @@ export const AD_SUBJECT: DetailSubject = {
   agesOut: true,
   goneText: 'ربما أُغلق الإعلان أو حذفه صاحبه.',
   suggestionsTitle: 'قد يهمك أيضاً',
-  loadError: DETAIL_STATE_TEXTS.error,
+  ...failureWords('الإعلان'),
 }
 
 export const PROFILE_SUBJECT: DetailSubject = {
@@ -36,7 +49,7 @@ export const PROFILE_SUBJECT: DetailSubject = {
   agesOut: false,
   goneText: 'ربما حذف المشغّل ملفه أو أوقف ظهوره.',
   suggestionsTitle: 'مشغّلون قد يناسبونك',
-  loadError: { title: 'تعذر تحميل الملف', text: 'حدث خطأ غير متوقع أثناء جلب بيانات الملف. يرجى المحاولة مرة أخرى.' },
+  ...failureWords('الملف'),
 }
 
 /** A card held in place while the page is read. */

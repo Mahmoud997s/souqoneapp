@@ -12,7 +12,7 @@ import {
   STEP_TRANSITION_EXIT_MS,
   STEP_TRANSITION_ENTER_MS,
 } from '../components/wizard/WizardStepTransition'
-import * as reducedMotionMod from '../utils/listing-detail/useAppReducedMotion'
+import * as reducedMotionMod from '../hooks/useAppReducedMotion'
 
 describe('D-364: WizardStepTransition shared step transition across 5 wizards', () => {
   const originalRTL = I18nManager.isRTL

@@ -25,8 +25,9 @@ export const equipmentApi = {
   // Equipment Listings
   getAll: (params?: EquipmentQueryContract) =>
     apiClient.get<PaginatedResponse<EquipmentListing>>('/equipment', { params }),
-  getById: (id: string, config?: AxiosRequestConfig) =>
-    apiClient.get<EquipmentDetailApi>(`/equipment/${id}`, config),
+  /** A detail page reads the same answer with its fuller shape. */
+  getById: <T = EquipmentDetailApi>(id: string, config?: AxiosRequestConfig) =>
+    apiClient.get<T>(`/equipment/${id}`, config),
   getSimilar: (id: string, limit = 8) =>
     apiClient.get<EquipmentSimilarItemApi[]>(`/equipment/${id}/similar`, { params: { limit } }),
   getMy: (params?: { page?: number; limit?: number }) =>
@@ -41,8 +42,9 @@ export const equipmentApi = {
   // Operators
   getOperators: (params?: OperatorsQueryContract) =>
     apiClient.get<PaginatedResponse<OperatorListing>>('/operators', { params }),
-  getOperatorById: (id: string, config?: AxiosRequestConfig) =>
-    apiClient.get<OperatorListing>(`/operators/${id}`, config),
+  /** A detail page reads the same answer with its fuller shape. */
+  getOperatorById: <T = OperatorListing>(id: string, config?: AxiosRequestConfig) =>
+    apiClient.get<T>(`/operators/${id}`, config),
   getSimilarOperators: (id: string, limit = 8) =>
     apiClient.get<OperatorListing[]>(`/operators/${id}/similar`, { params: { limit } }),
   getMyOperators: () => apiClient.get<OperatorListing[]>('/operators/my'),

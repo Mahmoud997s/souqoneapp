@@ -101,6 +101,6 @@ describe('owner status commands: one endpoint per section, always with the versi
     const remove = jest.spyOn(queryClient, 'removeQueries')
     await deleteOwnedListing(queryClient, 'service', 's9')
     expect(servicesApi.remove).toHaveBeenCalledWith('s9')
-    expect(remove).toHaveBeenCalledWith({ queryKey: ['services-detail', 's9'] })
+    expect(remove).toHaveBeenCalledWith({ queryKey: ['service', 's9'] })
   })
 })

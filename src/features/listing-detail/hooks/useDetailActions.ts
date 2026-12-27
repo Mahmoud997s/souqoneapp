@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react'
 import { useRouter } from 'expo-router'
-import { useFavoriteToggle } from '../../../hooks/listing-detail/useFavoriteToggle'
-import { useListingContact } from '../../../hooks/listing-detail/useListingContact'
+import { useFavoriteToggle } from '../../favorites/useFavoriteToggle'
+import { useListingContact } from '../../../hooks/useListingContact'
 import { toastService } from '../../../store/toastStore'
-import { useShareListing } from '../../../hooks/listing-detail/useShareListing'
+import { useShareListing } from './useShareListing'
 import type { OwnerAction, OwnerActionId, OwnerBusyAction } from '../../../types/ownerActions.types'
-import { OWNER_STATUS_TARGET } from '../../../utils/listing-detail/ownerActionMatrix'
+import { OWNER_STATUS_TARGET } from '../../../utils/listing-status/ownerActionMatrix'
 import { confirmAndRunOwnerAction } from '../../../utils/listing-status/confirmAndRunOwnerAction'
 import type { DetailPageModel } from '../model/detailPage.types'
 
@@ -39,7 +39,7 @@ export function useGoBack(): () => void {
 export function useDetailActions({ page, owner, refetch }: DetailActionsInput) {
   const favorite = useFavoriteToggle(page.entityType, page.id, false, { redirectPath: page.route })
   const { share } = useShareListing(page, { shareTitle: page.title, entityType: page.entityType })
-  const contact = useListingContact(page.entityType, page.id, page.route, page.title, { toastErrors: true })
+  const contact = useListingContact(page.entityType, page.id, page.route, page.title)
 
   const goBack = useGoBack()
 

@@ -25,7 +25,6 @@ export interface OperatorPendingDeletionView {
   id: string
   requestedAt: string
   requestedAtLabel: string
-  status: string
 }
 
 export interface OperatorDetailViewModel {

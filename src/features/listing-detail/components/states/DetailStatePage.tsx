@@ -7,7 +7,7 @@ import type { StateArtKind } from '../../../../components/states/StateArt'
 import { StateBlock } from '../../../../components/states/StateBlock'
 import { Colors } from '../../../../constants/colors'
 import { DETAIL_STATE_TEXTS } from '../../../../constants/listing-detail/stateTexts'
-import { useSectionSuggestions } from '../../../../hooks/listing-detail/useSimilarCards'
+import { useSectionSuggestions } from '../../data/useSimilarCards'
 import { toExpoHref } from '../../../../navigation/authRedirect'
 import { openSupportMail } from '../../../../utils/openSupportMail'
 import type { DetailSection, DetailSubject } from '../../model/detailSection'
@@ -35,8 +35,9 @@ function lookOf(failure: DetailFailure, subject: DetailSubject): StateLook {
   if (failure === 'notFound') {
     return { art: 'empty', title: `${subject.noun} غير متاح حالياً`, text: subject.goneText, isAlert: false }
   }
-  const words = failure === 'error' ? subject.loadError : DETAIL_STATE_TEXTS[failure]
-  return { art: failure === 'offline' ? 'offline' : 'server', ...words, isAlert: true }
+  if (failure === 'offline') return { art: 'offline', ...subject.offline, isAlert: true }
+  const words = failure === 'timeout' ? DETAIL_STATE_TEXTS.timeout : subject.loadError
+  return { art: 'server', ...words, isAlert: true }
 }
 
 /** What a gone ad offers instead: others of its section. */

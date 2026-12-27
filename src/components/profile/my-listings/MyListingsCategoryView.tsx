@@ -19,7 +19,7 @@ import { getListErrorProps } from '../../../utils/getListErrorProps'
 import type { MyListingCardHandlers, MyListingItem } from '../../../types/my-listings.types'
 import { myListingKey } from '../../../utils/myListingKey'
 import { MyListingOwnerCard } from './MyListingOwnerCard'
-import { StaleDataBanner } from '../../listing-detail/StaleDataBanner'
+import { StaleDataBanner } from '../../ui/StaleDataBanner'
 
 interface MyListingsCategoryViewProps {
   data: MyListingItem[]

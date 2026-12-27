@@ -67,7 +67,7 @@ jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Light: 'light' },
 }))
 
-jest.mock('../../utils/listing-detail/useAppReducedMotion', () => ({
+jest.mock('../../hooks/useAppReducedMotion', () => ({
   useAppReducedMotion: () => true,
 }))
 

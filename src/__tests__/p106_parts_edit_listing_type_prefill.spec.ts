@@ -6,12 +6,12 @@ import { partsApi } from '../api/parts'
 import { useAuthStore } from '../store/authStore'
 import { usePartWizardStore } from '../store/partWizardStore'
 import { validateStep } from '../hooks/usePartValidation'
-import { usePartDetail } from '../hooks/listing-detail/usePartDetail'
-import { mapPartDetailViewModel } from '../utils/listing-detail/mapPartDetail'
+import { usePartDetail } from '../features/listing-detail/data/usePartDetail'
+import { mapPartDetailViewModel } from '../features/listing-detail/data/mappers/mapPartDetail'
 import { useLocalSearchParams } from 'expo-router'
 
-jest.mock('../hooks/listing-detail/usePartDetail')
-jest.mock('../utils/listing-detail/partQueryKeys', () => ({
+jest.mock('../features/listing-detail/data/usePartDetail')
+jest.mock('../utils/query-keys/partQueryKeys', () => ({
   partQueryKeys: {
     detail: jest.fn((id: string, auth: boolean) => ['parts-detail', id, auth ? 'auth' : 'guest']),
   },
@@ -36,8 +36,8 @@ jest.mock('../../src/features/favorites/useFavoriteToggle', () => ({
   }),
 }))
 
-jest.mock('../../src/hooks/listing-detail/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
-jest.mock('../../src/hooks/listing-detail/useSellerReviewSummary', () => ({
+jest.mock('../features/listing-detail/data/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
+jest.mock('../hooks/reviews/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,
     reviewCount: 0,
@@ -47,7 +47,7 @@ jest.mock('../../src/hooks/listing-detail/useSellerReviewSummary', () => ({
   }),
 }))
 
-jest.mock('../../src/hooks/listing-detail/useListingContact', () => ({
+jest.mock('../hooks/useListingContact', () => ({
   useListingContact: () => ({
     call: jest.fn(),
     whatsApp: jest.fn(),

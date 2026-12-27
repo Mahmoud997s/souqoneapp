@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import { DetailStates } from '../../src/components/listing-detail/DetailStates'
+import { ListingStates } from '../../src/components/states/ListingStates'
 import { postEntryRoute } from '../../src/navigation/listingRoutes'
 
 export default function LegacyPostTabRedirect() {
@@ -11,7 +11,7 @@ export default function LegacyPostTabRedirect() {
 
   return (
     <View style={{ flex: 1 }} testID="legacy-post-tab-redirect">
-      <DetailStates kind="loading" />
+      <ListingStates kind="loading" />
     </View>
   )
 }

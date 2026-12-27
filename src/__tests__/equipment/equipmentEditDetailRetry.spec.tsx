@@ -79,7 +79,7 @@ describe('Equipment Edit Loader Skeleton & Retry (D-266 / R2-2)', () => {
     expect(useEquipmentWizardStore.getState().currentStep).toBe(1)
   })
 
-  it('renders DetailSkeleton while fetching equipment listing for edit', async () => {
+  it('renders ListingSkeleton while fetching equipment listing for edit', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({ id: 'eq-123' })
     ;(equipmentApi.getById as jest.Mock).mockImplementationOnce(() => new Promise(() => {}))
 
@@ -124,7 +124,7 @@ describe('Equipment Edit Loader Skeleton & Retry (D-266 / R2-2)', () => {
     })
   })
 
-  it('maps Axios offline network error to offline DetailStates with retry and back controls', async () => {
+  it('maps Axios offline network error to offline ListingStates with retry and back controls', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({ id: 'eq-123' })
     const offlineErr = new AxiosError('Network Error', 'ERR_NETWORK')
     ;(equipmentApi.getById as jest.Mock).mockRejectedValueOnce(offlineErr)

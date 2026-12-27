@@ -47,7 +47,7 @@ import {
 } from '../../src/utils/browse-filters/quickFilterDropdown';
 import { BrowseResultsBar } from '../../src/components/ui/BrowseResultsBar';
 import { BrowseEmptyState } from '../../src/components/ui/BrowseEmptyState';
-import { StaleDataBanner } from '../../src/components/listing-detail/StaleDataBanner';
+import { StaleDataBanner } from '../../src/components/ui/StaleDataBanner';
 import { SectionFooterAction } from '../../src/components/ui/SectionFooterAction';
 import { CATEGORY_ICONS } from '../../src/constants/categoryIcons';
 import { navigateToBusForm } from '../../src/components/ui/DraftResumePrompt';

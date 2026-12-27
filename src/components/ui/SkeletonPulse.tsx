@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
-import { useAppReducedMotion } from '../../utils/listing-detail/useAppReducedMotion'
+import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 
 const DIM = 0.45
 const BRIGHT = 0.9
