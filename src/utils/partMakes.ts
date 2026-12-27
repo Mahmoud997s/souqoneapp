@@ -10,13 +10,9 @@ export interface MakeCatalogEntry {
 
 export type MakeCatalog = ReadonlyArray<MakeCatalogEntry>
 
+/** The server's word for a part that fits every make, and how the app says it everywhere. */
 export const ALL_MAKES_ID = 'all'
-export const DEFAULT_ALL_MAKES_LABEL = 'متوافق مع الجميع'
-
-export interface ResolveMakeOptions {
-  /** Wording for the "compatible with every make" entry. Defaults to DEFAULT_ALL_MAKES_LABEL. */
-  allLabel?: string
-}
+export const ALL_MAKES_LABEL = 'تناسب كل الماركات'
 
 const clean = (value?: string | null): string => (typeof value === 'string' ? value.trim() : '')
 
@@ -27,15 +23,11 @@ const clean = (value?: string | null): string => (typeof value === 'string' ? va
  * built-in popular list. Returns `null` when the id is unknown: callers must
  * hide that entry. A raw id is never a valid label.
  */
-export function resolveMakeLabel(
-  id: unknown,
-  catalog: MakeCatalog = [],
-  options?: ResolveMakeOptions
-): string | null {
+export function resolveMakeLabel(id: unknown, catalog: MakeCatalog = []): string | null {
   const key = String(id ?? '').trim()
   if (!key) return null
 
-  if (key.toLowerCase() === ALL_MAKES_ID) return options?.allLabel ?? DEFAULT_ALL_MAKES_LABEL
+  if (key.toLowerCase() === ALL_MAKES_ID) return ALL_MAKES_LABEL
 
   const lower = key.toLowerCase()
   const fromApi =
@@ -59,14 +51,10 @@ export interface ResolvedMakes {
 }
 
 /** Resolves a list of ids and drops the ones that cannot be named. Order and alignment are kept. */
-export function resolveMakes(
-  ids: ReadonlyArray<unknown>,
-  catalog: MakeCatalog = [],
-  options?: ResolveMakeOptions
-): ResolvedMakes {
+export function resolveMakes(ids: ReadonlyArray<unknown>, catalog: MakeCatalog = []): ResolvedMakes {
   const out: ResolvedMakes = { ids: [], labels: [] }
   for (const raw of ids) {
-    const label = resolveMakeLabel(raw, catalog, options)
+    const label = resolveMakeLabel(raw, catalog)
     if (label === null) continue
     out.ids.push(String(raw))
     out.labels.push(label)

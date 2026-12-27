@@ -14,7 +14,7 @@ const categoryLabel = (code: string | undefined) =>
 
 export function partCardContent(item: UnifiedCardItem): CardContent {
   const { condition, isOriginal, compatibleMakes = [] } = item
-  const [make] = resolveMakes(compatibleMakes, [], { allLabel: 'كل الماركات' }).labels
+  const [make] = resolveMakes(compatibleMakes).labels
   return {
     title: item.title || 'قطعة غيار',
     priceLabel: getPartPriceLabel(item),

@@ -85,7 +85,6 @@ export const PART_ORIGINALITY_OPTIONS = [
 ]
 
 export const POPULAR_PART_MAKES = [
-  { id: 'all', label: 'متوافق مع الجميع' },
   { id: 'toyota', label: 'تويوتا' },
   { id: 'nissan', label: 'نيسان' },
   { id: 'lexus', label: 'لكزس' },

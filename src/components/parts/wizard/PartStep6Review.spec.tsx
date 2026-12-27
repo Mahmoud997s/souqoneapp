@@ -126,7 +126,7 @@ describe('PartStep6Review', () => {
     expect(screen.getByText('تويوتا')).toBeTruthy();
   });
 
-  it('renders "متوافق مع جميع الماركات" when compatibleMakes includes "all"', async () => {
+  it('renders "تناسب كل الماركات" when compatibleMakes includes "all"', async () => {
     const props = {
       ...defaultProps,
       formData: {
@@ -138,7 +138,7 @@ describe('PartStep6Review', () => {
     await render(<PartStep6Review {...props} />);
 
     expect(screen.getByTestId('compatibility-card')).toBeTruthy();
-    expect(screen.getByText('متوافق مع جميع الماركات')).toBeTruthy();
+    expect(screen.getByText('تناسب كل الماركات')).toBeTruthy();
   });
 
   it('renders "بدون ضمان" when hasWarranty is false', async () => {

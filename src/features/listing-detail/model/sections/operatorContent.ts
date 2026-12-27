@@ -65,7 +65,6 @@ function operatorOf(vm: OperatorDetailViewModel): OperatorDetails {
 export function operatorContent(vm: OperatorDetailViewModel, raw: OperatorDetailApi): OperatorPageContent {
   const price = { caption: '', text: vm.rates.primaryLabel }
   const source = { ...vm, images: [], price: { isNegotiable: vm.rates.isNegotiable } }
-  const skills = [...vm.equipmentTypes.map(({ label }) => label), ...vm.specializations]
   return {
     ...sharedContent(source, raw, [], price),
     section: OPERATOR_SECTION.section,
@@ -75,7 +74,6 @@ export function operatorContent(vm: OperatorDetailViewModel, raw: OperatorDetail
     browseRoute: OPERATOR_SECTION.browseRoute,
     category: 'operators',
     requestLabel: null,
-    features: { title: 'المعدات والتخصصات', unit: null, items: [...new Set(skills)] },
     operator: operatorOf(vm),
     reportModel: 'operatorListing',
     safety: {

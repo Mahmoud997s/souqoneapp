@@ -95,6 +95,10 @@ describe('getCardModel', () => {
     expect(labels(getCardModel(mapPartToCard({ ...part, compatibleMakes: ['7f3a-unknown'] })))).toEqual(['فرامل', '04465-33450'])
   })
 
+  it('says of a part for every make that it fits them all', () => {
+    expect(labels(getCardModel(mapPartToCard({ ...part, compatibleMakes: ['all'] })))).toContain('تناسب كل الماركات')
+  })
+
   describe('a service that says when it works', () => {
     const daily = mapServiceToCard({
       ...service,

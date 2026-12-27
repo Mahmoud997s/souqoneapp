@@ -3,10 +3,7 @@ import {
   normalizeOperatorEquipmentTypes,
 } from '../constants/operators'
 import { buildOperatorPayload } from '../utils/operator-payload'
-import { mapOperatorDetail } from '../features/listing-detail/data/mappers/mapOperatorDetail'
-import { getEquipmentTypeLabel } from '../utils/equipment-mappers'
 import { useOperatorWizardStore } from '../store/operatorWizardStore'
-import type { OperatorDetailApi } from '../types/operatorDetailApi.types'
 import type { EquipmentType } from '../types/equipment.types'
 
 const ALL_15_CODES: EquipmentType[] = [
@@ -136,54 +133,6 @@ describe('P1-01 Operator Equipment Types Standardization (D-318)', () => {
         currentState
       )
       expect(rehydrated?.formData.equipmentTypes).toEqual(['BULLDOZER', 'CRANE'])
-    })
-  })
-
-  describe('3. Detail Mapper (src/features/listing-detail/data/mappers/mapOperatorDetail.ts)', () => {
-    const baseApi: OperatorDetailApi = {
-      id: 'op-p101',
-      slug: 'op-p101',
-      title: 'مشغل معتمد',
-      description: 'وصف تفصيلي للخبرة المهنية',
-      operatorType: 'OPERATOR',
-      equipmentTypes: [],
-      certifications: [],
-      specializations: [],
-      status: 'ACTIVE',
-      isPriceNegotiable: true,
-      whatsappEnabled: false,
-      isAvailableForWork: true,
-      viewCount: 10,
-      userId: 'user-1',
-      user: { id: 'user-1', username: 'op1', createdAt: '2025-01-01T00:00:00Z' },
-      createdAt: '2026-01-01T00:00:00Z',
-      updatedAt: '2026-01-01T00:00:00Z',
-    }
-
-    it('maps all 15 enum codes and normalizes legacy Arabic strings without silently dropping unknown non-empty values', () => {
-      const vmAll15 = mapOperatorDetail({
-        ...baseApi,
-        equipmentTypes: ALL_15_CODES,
-      })
-      expect(vmAll15.equipmentTypes).toHaveLength(15)
-      for (const code of ALL_15_CODES) {
-        expect(vmAll15.equipmentTypes).toContainEqual({
-          value: code,
-          label: getEquipmentTypeLabel(code),
-        })
-      }
-
-      const vmMixed = mapOperatorDetail({
-        ...baseApi,
-        equipmentTypes: ['CRANE', 'حفار', 'جريدر', 'SUBMARINE', '   '] as unknown as EquipmentType[],
-      })
-
-      expect(vmMixed.equipmentTypes).toEqual([
-        { value: 'CRANE', label: getEquipmentTypeLabel('CRANE') },
-        { value: 'EXCAVATOR', label: getEquipmentTypeLabel('EXCAVATOR') },
-        { value: 'OTHER_EQUIPMENT', label: 'جريدر' },
-        { value: 'OTHER_EQUIPMENT', label: 'SUBMARINE' },
-      ])
     })
   })
 })

@@ -24,6 +24,7 @@ import { buildListingYears, MIN_LISTING_YEAR_BY_SECTION } from '../../../utils/l
 import { PartStep4Props } from '../../../types/partForm.types'
 import { CompatibleVehicleType } from '../../../store/partWizardStore'
 import { carsApi, CarBrand, CarModelItem } from '../../../api/cars'
+import { ALL_MAKES_LABEL } from '../../../utils/partMakes'
 import { logError } from '../../../utils/safeLog'
 
 const VEHICLE_TYPE_OPTIONS: { id: CompatibleVehicleType; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -246,7 +247,7 @@ export function PartStep4Compatibility({
           <View style={s.makesWrapper}>
             <WizardOptionChip
               testID="all-makes-chip"
-              label="متوافق مع جميع الماركات"
+              label={ALL_MAKES_LABEL}
               icon={isAllMakes ? 'checkmark-circle' : 'radio-button-off'}
               selected={isAllMakes}
               onPress={toggleAllMakes}
