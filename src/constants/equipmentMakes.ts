@@ -1,50 +1,12 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { getBrandLogo } from './brandLogos';
 import contract from './options/options-contract.json';
 
 export type EquipmentMakeKey = (typeof contract.equipmentMake)[number];
 
-export interface EquipmentMakeItem {
-  key: EquipmentMakeKey;
-  id: EquipmentMakeKey;
-  name: string;
-  labelAr: string;
-  en: string;
-  logo: ReturnType<typeof getBrandLogo>;
-  icon: keyof typeof MaterialCommunityIcons.glyphMap;
-}
+const LABELS: Record<EquipmentMakeKey, string> = contract.labels.equipmentMake;
 
-const EQUIPMENT_MAKE_META: Record<
-  EquipmentMakeKey,
-  { labelAr: string; en: string; logoSlug?: string; icon: keyof typeof MaterialCommunityIcons.glyphMap }
-> = {
-  Caterpillar: { labelAr: 'كاتربيلر', en: 'CAT', icon: 'excavator' },
-  Komatsu: { labelAr: 'كوماتسو', en: 'Komatsu', icon: 'bulldozer' },
-  JCB: { labelAr: 'جي سي بي', en: 'JCB', icon: 'tractor' },
-  Bobcat: { labelAr: 'بوبكات', en: 'Bobcat', icon: 'forklift' },
-  Volvo: { labelAr: 'فولفو', en: 'Volvo', logoSlug: 'volvo', icon: 'truck' },
-  Hitachi: { labelAr: 'هيتاشي', en: 'Hitachi', icon: 'crane' },
-  Doosan: { labelAr: 'دوسان', en: 'Doosan', icon: 'dump-truck' },
-  SANY: { labelAr: 'ساني', en: 'SANY', icon: 'crane' },
-};
-
-const CONTRACT_EQUIPMENT_MAKE_LABELS: Record<string, string> = contract.labels.equipmentMake;
-
-export const EQUIPMENT_MAKES: readonly EquipmentMakeItem[] = (
-  contract.equipmentMake as readonly EquipmentMakeKey[]
-).map((key) => {
-  const meta = EQUIPMENT_MAKE_META[key];
-  const labelAr = CONTRACT_EQUIPMENT_MAKE_LABELS[key] ?? meta.labelAr;
-  return {
-    key,
-    id: key,
-    name: labelAr,
-    labelAr,
-    en: meta.en,
-    logo: meta.logoSlug ? getBrandLogo(meta.logoSlug) : null,
-    icon: meta.icon,
-  };
-});
+export const EQUIPMENT_MAKES: ReadonlyArray<{ key: EquipmentMakeKey; labelAr: string }> = contract.equipmentMake.map(
+  (key) => ({ key, labelAr: LABELS[key] })
+);
 
 export const EQUIPMENT_MAKE_OTHER = 'أخرى' as const;
 

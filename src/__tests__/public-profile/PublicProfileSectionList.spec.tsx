@@ -34,7 +34,7 @@ function renderList(overrides: Partial<React.ComponentProps<typeof PublicProfile
 describe('PublicProfileSectionList states', () => {
   it('shows an empty state for a zero-count tab', async () => {
     await renderList({ vertical: 'bus' })
-    expect(screen.getByText('لا توجد حافلات حالياً')).toBeTruthy()
+    expect(screen.getByText('لا توجد باصات حالياً')).toBeTruthy()
   })
 
   it('shows retry for a query error', async () => {

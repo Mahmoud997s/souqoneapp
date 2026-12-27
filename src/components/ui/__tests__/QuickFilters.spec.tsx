@@ -237,8 +237,6 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
     // Verify the browse pages wrap ListingTabs + QuickFilters in default CollapsibleSubHeader with no extra per-page wrapper spacing
     const root = path.resolve(__dirname, '../../../..');
     const browsePages = [
-      'app/buses/browse.tsx',
-      'app/equipment/browse.tsx',
       'app/equipment/operators/browse.tsx',
       'app/parts/browse.tsx',
       'app/services/browse.tsx',

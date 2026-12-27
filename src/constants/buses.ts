@@ -13,20 +13,6 @@ export const BUS_TYPES = [
   { id: 'SCHOOL_BUS', label: 'حافلة مدرسية' },
 ]
 
-export const BUS_MAKES = [
-  { id: 'Toyota', label: 'تويوتا (Toyota)' },
-  { id: 'Nissan', label: 'نيسان (Nissan)' },
-  { id: 'Hyundai', label: 'هيونداي (Hyundai)' },
-  { id: 'Mercedes-Benz', label: 'مرسيدس (Mercedes-Benz)' },
-  { id: 'Volvo', label: 'فولفو (Volvo)' },
-  { id: 'King Long', label: 'كينج لونج (King Long)' },
-  { id: 'Yutong', label: 'يوتونج (Yutong)' },
-  { id: 'Ashok Leyland', label: 'أشوك ليلاند (Ashok Leyland)' },
-  { id: 'Higer', label: 'هايجر (Higer)' },
-  { id: 'Tata', label: 'تاتا (Tata)' },
-  { id: 'Other', label: 'أخرى (Other)' },
-]
-
 export const BUS_FEATURES = [
   { id: 'ac', label: 'تكييف مركزي' },
   { id: 'tv', label: 'شاشة تلفزيون' },

@@ -54,33 +54,20 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
   });
 
   describe('1. QuickFilterModal unification & LegacyQuickFilterModal removal', () => {
-    it('deletes src/components/filters/LegacyQuickFilterModal.tsx and removes all references from Buses and Services', () => {
+    it('deletes src/components/filters/LegacyQuickFilterModal.tsx and removes all references from Services', () => {
       expect(
         fs.existsSync(path.join(ROOT, 'src/components/filters/LegacyQuickFilterModal.tsx')),
       ).toBe(false);
 
-      for (const screen of [
-        'app/buses/browse.tsx',
-        'app/services/browse.tsx',
-      ]) {
-        const src = readRepoFile(screen);
-        expect(src).not.toContain('LegacyQuickFilterModal');
-        expect(src).toContain("from '../../src/components/filters/QuickFilterModal'");
-      }
+      const src = readRepoFile('app/services/browse.tsx');
+      expect(src).not.toContain('LegacyQuickFilterModal');
+      expect(src).toContain("from '../../src/components/filters/QuickFilterModal'");
     });
 
-    it('opens the unified QuickFilterModal for Buses and Services and applies whitelisted filter params', async () => {
+    it('opens the unified QuickFilterModal for Services and applies whitelisted filter params', async () => {
       const govs = [{ id: 1, nameAr: 'مسقط', nameEn: 'Muscat' }];
 
-      // Buses: capacity sets numeric fields
-      const busNext = applyQuickFilterDropdownSelection({
-        activeDropdown: 'capacity',
-        optionId: '30',
-        filters: {},
-      });
-      expect(busNext).toEqual({ minCapacity: 30, capacityMin: 30 });
-
-      // Services: city sets numeric governorateId and clears wilayaId
+      // City sets numeric governorateId and clears wilayaId
       const serviceNext = applyQuickFilterDropdownSelection({
         activeDropdown: 'city',
         optionId: '1',
@@ -119,8 +106,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
 
     it('uses useFilterLocations in the filter sheets with zero direct locationsApi calls and zero any types', () => {
       const filterSheets = [
-        'src/components/filters/BusFilterBottomSheet.tsx',
-        'src/components/filters/EquipmentFilterBottomSheet.tsx',
         'src/components/filters/OperatorsFilterBottomSheet.tsx',
         'src/components/parts/PartsFilterBottomSheet.tsx',
         'src/components/services/ServicesFilterBottomSheet.tsx',
@@ -134,8 +119,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
       }
 
       for (const browseScreen of [
-        'app/buses/browse.tsx',
-        'app/equipment/browse.tsx',
         'app/parts/browse.tsx',
         'app/services/browse.tsx',
       ]) {
@@ -157,8 +140,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
       ).toBe(false);
 
       for (const screen of [
-        'app/buses/browse.tsx',
-        'app/equipment/browse.tsx',
         'app/parts/browse.tsx',
         'app/services/browse.tsx',
       ]) {

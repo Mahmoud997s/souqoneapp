@@ -11,8 +11,7 @@ import type { partsApi } from '../../../api/parts';
 import type { searchApi } from '../../../api/search';
 import type { servicesApi } from '../../../api/services';
 import type { publicProfileKeys } from '../../../hooks/public-profile/publicProfileKeys';
-import type { useInfiniteBuses } from '../../../hooks/useBuses';
-import type { useEquipmentInfinite, useOperatorsInfinite } from '../../../hooks/useEquipment';
+import type { useOperatorsInfinite } from '../../../hooks/useEquipment';
 import type { useInfiniteParts } from '../../../hooks/useInfiniteParts';
 import type { useInfiniteServices } from '../../../hooks/useInfiniteServices';
 import type { BUSES_QUERY_ALLOW_LIST, BusesQueryContract } from '../busesQuery';
@@ -34,8 +33,6 @@ type ListCalls = {
   listingsApi: typeof listingsApi.getAll;
   servicesApi: typeof servicesApi.getAll;
   searchApi: typeof searchApi.search;
-  useInfiniteBuses: typeof useInfiniteBuses;
-  useEquipmentInfinite: typeof useEquipmentInfinite;
   useOperatorsInfinite: typeof useOperatorsInfinite;
   useInfiniteParts: typeof useInfiniteParts;
   useInfiniteServices: typeof useInfiniteServices;

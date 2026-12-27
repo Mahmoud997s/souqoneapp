@@ -118,7 +118,7 @@ describe('D-338: Favorites ?tab normalization, canonical bottom bar routes, and 
       expect(normalizeFavoritesTabParam('سيارات')).toBe('cars')
       expect(normalizeFavoritesTabParam('خدمات')).toBe('services')
       expect(normalizeFavoritesTabParam('قطع غيار')).toBe('parts')
-      expect(normalizeFavoritesTabParam('حافلات')).toBe('buses')
+      expect(normalizeFavoritesTabParam('باصات')).toBe('buses')
       expect(normalizeFavoritesTabParam('معدات')).toBe('equipment')
       expect(normalizeFavoritesTabParam('الكل')).toBe('all')
 

@@ -7,7 +7,6 @@ import { useFilterLocations } from '../../../hooks/useFilterLocations';
 import {
   buildQuickFilterDropdownData,
   applyQuickFilterDropdownSelection,
-  QuickFilterBrandItem,
 } from '../../../utils/browse-filters/quickFilterDropdown';
 
 jest.mock('@expo/vector-icons', () => ({
@@ -165,7 +164,6 @@ interface QuickFilterHarnessProps<TFilters extends object> {
   onClose: () => void;
   filters: TFilters;
   setFilters: (next: TFilters) => void;
-  brands?: QuickFilterBrandItem[];
 }
 
 function QuickFilterModalHarness<TFilters extends object>({
@@ -174,7 +172,6 @@ function QuickFilterModalHarness<TFilters extends object>({
   onClose,
   filters,
   setFilters,
-  brands = [],
 }: QuickFilterHarnessProps<TFilters>) {
   const { governorates } = useFilterLocations(
     undefined,
@@ -183,7 +180,6 @@ function QuickFilterModalHarness<TFilters extends object>({
   const dropdownData = buildQuickFilterDropdownData({
     activeDropdown,
     filters,
-    brands,
     governorates,
   });
 
@@ -200,8 +196,7 @@ function QuickFilterModalHarness<TFilters extends object>({
             activeDropdown,
             optionId,
             filters,
-            brands,
-            governorates,
+                    governorates,
           }),
         );
       }}
@@ -210,7 +205,7 @@ function QuickFilterModalHarness<TFilters extends object>({
   );
 }
 
-describe('QuickFilterModal - Buses & Services Dropdown Characterization (D-388)', () => {
+describe('QuickFilterModal - Services Dropdown Characterization (D-388)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (locationsApi.getGovernorates as jest.Mock).mockResolvedValue([
@@ -223,56 +218,13 @@ describe('QuickFilterModal - Buses & Services Dropdown Characterization (D-388)'
     const { toJSON } = await render(
       <QuickFilterModalHarness
         visible={false}
-        activeDropdown="make"
+        activeDropdown="serviceType"
         onClose={jest.fn()}
         filters={{}}
         setFilters={jest.fn()}
       />
     );
     expect(toJSON()).toBeNull();
-  });
-
-  it('displays correct title for make dropdown', async () => {
-    const { getByText } = await render(
-      <QuickFilterModalHarness
-        visible={true}
-        activeDropdown="make"
-        onClose={jest.fn()}
-        filters={{}}
-        setFilters={jest.fn()}
-      />
-    );
-    await waitFor(() => {
-      expect(getByText('اختر الماركة')).toBeTruthy();
-    });
-  });
-
-  it('handles brand/make selection and calls setFilters + onClose', async () => {
-    const setFilters = jest.fn();
-    const onClose = jest.fn();
-    const brands = [{ id: 'toyota', name: 'Toyota', nameAr: 'تويوتا' }];
-
-    const { getByText } = await render(
-      <QuickFilterModalHarness
-        visible={true}
-        activeDropdown="make"
-        onClose={onClose}
-        filters={{}}
-        setFilters={setFilters}
-        brands={brands}
-      />
-    );
-
-    await waitFor(() => {
-      expect(getByText('تويوتا')).toBeTruthy();
-    });
-
-    fireEvent.press(getByText('تويوتا'));
-    expect(setFilters).toHaveBeenCalledWith({
-      makeId: 'toyota',
-      make: 'Toyota',
-    });
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('fetches and selects governorate via useFilterLocations, setting numeric ID and clearing wilayaId', async () => {
@@ -300,33 +252,6 @@ describe('QuickFilterModal - Buses & Services Dropdown Characterization (D-388)'
       governorate: 'مسقط',
       city: 'مسقط',
       wilayaId: undefined,
-    });
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('supports bus-specific dropdowns (busType, capacity)', async () => {
-    const setFilters = jest.fn();
-    const onClose = jest.fn();
-
-    const { getByText } = await render(
-      <QuickFilterModalHarness
-        visible={true}
-        activeDropdown="capacity"
-        onClose={onClose}
-        filters={{}}
-        setFilters={setFilters}
-      />
-    );
-
-    await waitFor(() => {
-      expect(getByText('سعة الحافلة')).toBeTruthy();
-      expect(getByText('+ 15 مقعد')).toBeTruthy();
-    });
-
-    fireEvent.press(getByText('+ 15 مقعد'));
-    expect(setFilters).toHaveBeenCalledWith({
-      minCapacity: 15,
-      capacityMin: 15,
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -376,52 +301,5 @@ describe('QuickFilterModal - Buses & Services Dropdown Characterization (D-388)'
       expect(setFilters).toHaveBeenCalledWith({ specializations: ['ANDROID_CARPLAY_SCREENS'] });
       expect(onClose).toHaveBeenCalledTimes(1);
     });
-  });
-
-  describe('Numeric brand ID normalization (M-025 & CodeRabbit)', () => {
-    it('shows checkmark when bus brand has numeric ID and stored makeId is string (normalized comparison)', async () => {
-      const brands = [
-        { id: 42, label: 'سكانيا', nameAr: 'سكانيا', name: 'Scania' },
-        { id: 43, label: 'مان', nameAr: 'مان', name: 'MAN' },
-      ];
-      const currentFilters = {
-        makeId: '42',
-        make: 'OtherBrand',
-      };
-
-      const { getByText, toJSON } = await render(
-        <QuickFilterModalHarness
-          visible={true}
-          activeDropdown="make"
-          onClose={jest.fn()}
-          filters={currentFilters}
-          setFilters={jest.fn()}
-          brands={brands}
-        />
-      );
-
-      await waitFor(() => {
-        expect(getByText('سكانيا')).toBeTruthy();
-      });
-
-      const jsonStr = JSON.stringify(toJSON());
-      expect(jsonStr).toContain('"name":"checkmark"');
-    });
-  });
-
-  it('applies the bus sort option as its sort key', async () => {
-    const setFilters = jest.fn();
-    const { getByText } = await render(
-      <QuickFilterModalHarness
-        visible={true}
-        activeDropdown="sort"
-        onClose={jest.fn()}
-        filters={{}}
-        setFilters={setFilters}
-      />
-    );
-
-    fireEvent.press(getByText('السعر: الأقل للأعلى'));
-    expect(setFilters).toHaveBeenCalledWith({ sort: 'price_asc' });
   });
 });

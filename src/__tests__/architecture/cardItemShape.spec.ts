@@ -8,8 +8,7 @@ const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf
 /**
  * Cleanup plan F1b: every list hands its cards a
  * mapped `UnifiedCardItem`, so the cards accept only that shape. The old
- * `ListingCardInput` (raw `Listing` or mapped item) and the browse-screen
- * casts are gone.
+ * `ListingCardInput` (raw `Listing` or mapped item) is gone.
  */
 describe('card item shape (F1b)', () => {
   it('ListingCardInput no longer exists', () => {
@@ -22,13 +21,4 @@ describe('card item shape (F1b)', () => {
     expect(src).not.toMatch(/ListingCardInput/)
     expect(src).not.toMatch(/CardItemLike/)
   })
-
-  it.each(['app/buses/browse.tsx', 'app/equipment/browse.tsx'])(
-    '%s passes the card its mapped item with no cast to Listing',
-    (rel) => {
-      const src = read(rel)
-      expect(src).not.toMatch(/as unknown as Listing/)
-      expect(src).not.toMatch(/\bListing\b(?!Tabs)/)
-    },
-  )
 })

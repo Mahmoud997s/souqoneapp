@@ -4,7 +4,7 @@ export const SECTION_NAMES = {
   services: 'خدمات',
   parts: 'قطع غيار',
   equipment: 'معدات',
-  buses: 'حافلات',
+  buses: 'باصات',
   operators: 'المشغلين',
 } as const
 

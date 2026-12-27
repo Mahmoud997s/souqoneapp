@@ -14,7 +14,6 @@ import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
 import { usePartWizardStore, defaultPartFormData } from '../store/partWizardStore'
-import { buildBusesQueryParams, parseBusesInitialFilters } from '../utils/browse-filters/busesBrowseFilters'
 import { makeBusDetail, makeEquipmentDetail } from './helpers/typedFixtures'
 import type { CarDetailApi } from '../types/carDetailApi.types'
 import type { BusDetailApi } from '../types/busDetailApi.types'
@@ -239,13 +238,6 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     const formData = usePartWizardStore.getState().formData
     expect(formData.dealType).toBe('WANTED')
     expectExactKeys(formData, 'partForm')
-  })
-
-  it('buses browse SALE_WITH_CONTRACT filter sends dealType=SALE and hasContract=true', () => {
-    const parsed = parseBusesInitialFilters({ dealType: 'SALE', hasContract: 'true' })
-    expect(parsed).toEqual({ dealType: 'SALE', hasContract: true })
-    const query = buildBusesQueryParams(parsed)
-    expect(query).toStrictEqual({ dealType: 'SALE', hasContract: true })
   })
 
   it('useCarValidation FIX 1: backend fieldErrors and Arabic message for dealType map to step 1', () => {

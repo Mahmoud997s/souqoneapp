@@ -48,7 +48,7 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
           title="لديك سيارة للبيع؟"
           subtitle="انشر إعلانك الآن"
           buttonText="أضف إعلانك"
-          iconImage={CATEGORY_ICONS.buses}
+          iconImage={CATEGORY_ICONS.operators}
           onPress={jest.fn()}
         />
       )
@@ -107,7 +107,7 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
           title="Test"
           subtitle="Test Sub"
           buttonText="Test Btn"
-          iconImage={CATEGORY_ICONS.buses}
+          iconImage={CATEGORY_ICONS.operators}
           onPress={jest.fn()}
         />
       )
@@ -125,20 +125,18 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
           title="لديك حافلة للبيع؟"
           subtitle="انشر إعلانك الآن"
           buttonText="أضف إعلانك"
-          iconImage={CATEGORY_ICONS.buses}
+          iconImage={CATEGORY_ICONS.operators}
           onPress={jest.fn()}
         />
       )
       const image = getByTestId('action-banner-icon-image', { includeHiddenElements: true })
       expect(image).toBeTruthy()
-      expect(image.props.source).toBe(CATEGORY_ICONS.buses)
+      expect(image.props.source).toBe(CATEGORY_ICONS.operators)
     })
   })
 
   describe('3. CATEGORY_ICONS Integrity for Bottom Action Banners', () => {
     it('defines CATEGORY_ICONS with the banner verticals', () => {
-      expect(CATEGORY_ICONS.buses).toBeDefined()
-      expect(CATEGORY_ICONS.equipment).toBeDefined()
       expect(CATEGORY_ICONS.operators).toBeDefined()
       expect(CATEGORY_ICONS.parts).toBeDefined()
       expect(CATEGORY_ICONS.services).toBeDefined()
@@ -147,8 +145,6 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
 
   describe('4. Screen Section Mapping Verification (Static Gate)', () => {
     const screensMap = [
-      { file: 'app/buses/browse.tsx', expected: 'CATEGORY_ICONS.buses' },
-      { file: 'app/equipment/browse.tsx', expected: 'CATEGORY_ICONS.equipment' },
       { file: 'app/equipment/operators/browse.tsx', expected: 'CATEGORY_ICONS.operators' },
       { file: 'app/parts/browse.tsx', expected: 'CATEGORY_ICONS.parts' },
       { file: 'app/services/browse.tsx', expected: 'CATEGORY_ICONS.services' },

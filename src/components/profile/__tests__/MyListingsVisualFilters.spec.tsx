@@ -22,7 +22,7 @@ describe('MyListingsVisualFilters - Characterization Tests (Existing Behaviour)'
 
     expect(getByText('الكل')).toBeTruthy();
     expect(getByText('سيارات')).toBeTruthy();
-    expect(getByText('حافلات')).toBeTruthy();
+    expect(getByText('باصات')).toBeTruthy();
     expect(getByText('معدات')).toBeTruthy();
     expect(getByText('قطع غيار')).toBeTruthy();
     expect(getByText('خدمات')).toBeTruthy();
@@ -57,7 +57,7 @@ describe('MyListingsVisualFilters - Characterization Tests (Existing Behaviour)'
       />
     );
 
-    fireEvent.press(getByText('حافلات'));
+    fireEvent.press(getByText('باصات'));
     expect(onSelectCategory).toHaveBeenCalledWith('buses');
   });
 

@@ -9,7 +9,7 @@ import { BROWSE } from '../../browseTokens'
 import type { ChoiceKey, Filters } from '../../model/filters'
 import { isSameValue } from '../../model/filterRules'
 import { filterName } from '../../model/filterWords'
-import type { OptionLists, VisualTab } from '../../model/section'
+import type { Option, OptionLists, VisualTab } from '../../model/section'
 import { LogoTile, PhotoTile } from './PictureTile'
 
 const { visual: VISUAL } = BROWSE
@@ -32,7 +32,7 @@ export const VisualBlock = memo(function VisualBlock({ tabs, lists, filters, glo
       <View style={s.head}>
         <View style={s.tabs} accessibilityRole="tablist">
           {tabs.map((tab) => (
-            <Tab key={tab.key} name={filterName(tab.key, filters)} isOn={tab === shown} testID={`browse-tab-${tab.key}`} onPress={() => setShown(tab)} />
+            <Tab key={tab.key} name={titleOf(tab, filters)} isOn={tab === shown} testID={`browse-tab-${tab.key}`} onPress={() => setShown(tab)} />
           ))}
         </View>
         <Pressable
@@ -41,7 +41,7 @@ export const VisualBlock = memo(function VisualBlock({ tabs, lists, filters, glo
           onPress={() => onShowAll(shown.key)}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel={`${T.showAll}، ${filterName(shown.key, filters)}`}
+          accessibilityLabel={`${T.showAll}، ${titleOf(shown, filters)}`}
         >
           <Text style={s.allText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
             {T.showAll}
@@ -53,6 +53,15 @@ export const VisualBlock = memo(function VisualBlock({ tabs, lists, filters, glo
     </View>
   )
 })
+
+const titleOf = ({ key, title }: VisualTab, filters: Filters) => title ?? filterName(key, filters)
+
+/** The first of a tab's choices, up to its limit, with the one that always ends its row. */
+function choicesOf({ key, limit, last }: VisualTab, lists: OptionLists): readonly Option[] {
+  const options = lists[key]?.options ?? []
+  const end = options.filter(({ value }) => value === last)
+  return [...options.filter(({ value }) => value !== last).slice(0, limit && limit - end.length), ...end]
+}
 
 function Tab({ name, isOn, testID, onPress }: { name: string; isOn: boolean; testID: string; onPress: () => void }) {
   return (
@@ -68,7 +77,7 @@ function Tab({ name, isOn, testID, onPress }: { name: string; isOn: boolean; tes
 type TileRowProps = Omit<VisualBlockProps, 'tabs' | 'onShowAll'> & { tab: VisualTab }
 
 function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
-  const { key, look, limit } = tab
+  const { key, look } = tab
   const choose = useCallback((value: string) => onToggle(key, value), [onToggle, key])
   const Tile = look === 'logo' ? LogoTile : PhotoTile
   const { gap, width } = VISUAL[look]
@@ -80,7 +89,7 @@ function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
       decelerationRate={look === 'photo' ? 'fast' : 'normal'}
       contentContainerStyle={[s.row, { gap, minHeight: ROW_HEIGHT[look] }]}
     >
-      {lists[key]?.options.slice(0, limit).map((option) => (
+      {choicesOf(tab, lists).map((option) => (
         <Tile key={option.value} option={option} isOn={isSameValue(filters[key], option.value)} glow={glow} onPress={choose} />
       ))}
     </ScrollView>

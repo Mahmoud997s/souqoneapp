@@ -13,26 +13,26 @@ export interface BusesQueryContract {
   hasContract?: boolean;
   busType?: string;
   make?: string;
-  governorateId?: string;
-  wilayaId?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  priceMin?: string;
-  priceMax?: string;
-  minCapacity?: string;
-  maxCapacity?: string;
-  capacityMin?: string;
-  capacityMax?: string;
+  governorateId?: number;
+  wilayaId?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  priceMin?: number;
+  priceMax?: number;
+  minCapacity?: number;
+  maxCapacity?: number;
+  capacityMin?: number;
+  capacityMax?: number;
   sort?: BusSort;
   page?: number;
   limit?: number;
   userId?: string;
-  isPremium?: 'true' | 'false';
+  isPremium?: boolean;
   condition?: string;
   transmission?: string;
   fuelType?: string;
-  yearMin?: string;
-  yearMax?: string;
+  yearMin?: number;
+  yearMax?: number;
 }
 
 /** Compared with the server's own list in backendQueryContracts.spec. @internal */

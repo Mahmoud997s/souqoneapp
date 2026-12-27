@@ -5,8 +5,6 @@ import { LayoutAnimation, StyleSheet } from 'react-native'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QuickFilters } from '../components/ui/QuickFilters'
 import { VisualFiltersBase } from '../components/ui/VisualFiltersBase'
-import { BusesVisualFilters } from '../components/buses/BusesVisualFilters'
-import { EquipmentVisualFilters } from '../components/equipment/EquipmentVisualFilters'
 import { PartsVisualFilters } from '../components/parts/PartsVisualFilters'
 import { ServicesVisualFilters } from '../components/services/ServicesVisualFilters'
 import { MyListingsVisualFilters } from '../components/profile/MyListingsVisualFilters'
@@ -21,24 +19,6 @@ import {
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
   MaterialCommunityIcons: 'MaterialCommunityIcons',
-}))
-
-jest.mock('../hooks/useCars', () => ({
-  useBrands: () => ({
-    data: [{ id: 'toyota', name: 'Toyota', nameAr: 'تويوتا', slug: 'toyota' }],
-    isLoading: false,
-  }),
-  useCarModels: () => ({
-    data: [{ id: 'camry', name: 'Camry', nameAr: 'كامري' }],
-    isLoading: false,
-  }),
-}))
-
-jest.mock('../hooks/useBuses', () => ({
-  useBusManufacturers: () => ({
-    data: [{ id: 'yutong', name: 'Yutong', nameAr: 'يوتونج' }],
-    isLoading: false,
-  }),
 }))
 
 describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, zero animation, and horizontal snap helper', () => {
@@ -135,8 +115,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
     const filterComponentFiles = [
       'src/components/ui/QuickFilters.tsx',
       'src/components/ui/VisualFiltersBase.tsx',
-      'src/components/buses/BusesVisualFilters.tsx',
-      'src/components/equipment/EquipmentVisualFilters.tsx',
       'src/components/parts/PartsVisualFilters.tsx',
       'src/components/services/ServicesVisualFilters.tsx',
       'src/components/profile/MyListingsVisualFilters.tsx',
@@ -159,14 +137,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
 
   describe('3. Spacing rhythm parity across the browse visual filters + MyListingsVisualFilters', () => {
     const cases: Array<{ name: string; element: React.ReactElement }> = [
-      {
-        name: 'BusesVisualFilters',
-        element: <BusesVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />,
-      },
-      {
-        name: 'EquipmentVisualFilters',
-        element: <EquipmentVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />,
-      },
       {
         name: 'PartsVisualFilters',
         element: <PartsVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />,

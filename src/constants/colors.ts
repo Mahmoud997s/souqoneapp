@@ -19,7 +19,6 @@ export const Colors = {
   paleMint:     '#ECF8FA', // الفيروزي الفاتح: لخلفية القسم المحدد وخلفية أيقونة الرئيسية النشطة
 
   // Equipment Theme
-  equipmentPrimary: '#009CB5',
 
   // Surfaces & Backgrounds
   page:         PAGE,

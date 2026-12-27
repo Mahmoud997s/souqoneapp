@@ -424,7 +424,7 @@ export default function NewBusListingScreen() {
             testID: 'publish-success-primary-btn',
           }}
           secondaryAction={{
-            label: publishSuccess.isEdit ? 'الرجوع للحافلات' : 'إضافة حافلة أخرى',
+            label: publishSuccess.isEdit ? 'الرجوع للباصات' : 'إضافة حافلة أخرى',
             onPress: () => {
               const wasEdit = publishSuccess.isEdit
               reset()

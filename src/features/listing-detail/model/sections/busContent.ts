@@ -26,7 +26,7 @@ export const BUS_SECTION: DetailSection = {
   section: 'bus',
   subject: AD_SUBJECT,
   browseRoute: '/buses/browse',
-  browseLabel: 'تصفح الحافلات',
+  browseLabel: 'تصفح الباصات',
   loading: ['summary', 'facts', 'description', 'specs'],
 }
 

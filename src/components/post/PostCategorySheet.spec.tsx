@@ -69,7 +69,7 @@ describe('the sheet that asks what the new listing is', () => {
     await draw()
     expect(screen.getByRole('header', { name: 'ماذا تبيع؟' })).toBeTruthy()
     const names = POST_CATEGORIES.map(({ id }) => screen.getByTestId(`post-category-card-${id}`).props.accessibilityLabel)
-    expect(names).toEqual(['سيارات', 'حافلات', 'معدات', 'خدمات', 'قطع غيار'])
+    expect(names).toEqual(['سيارات', 'باصات', 'معدات', 'خدمات', 'قطع غيار'])
   })
 
   it("uses the home's own pictures, and shows the wide one of the cars whole", async () => {

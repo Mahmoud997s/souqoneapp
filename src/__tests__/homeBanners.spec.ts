@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { HOME_BANNERS } from '../constants/homeBanners'
 import { postEntryRoute } from '../navigation/listingRoutes'
-import { parseEquipmentInitialFilters } from '../utils/browse-filters/equipmentBrowseFilters'
+import { readEquipmentRoute } from '../features/browse/sections/equipment/equipmentRequest'
 
 const APP = path.resolve(__dirname, '../../app')
 
@@ -17,6 +17,6 @@ describe('the pages the home banners open', () => {
 
   it('the equipment page takes the filter it is opened with', () => {
     const filters = HOME_BANNERS.find(({ id }) => id === 'equipment')?.filters ?? {}
-    expect(parseEquipmentInitialFilters(filters)).toEqual({ dealType: 'RENTAL' })
+    expect(readEquipmentRoute(filters).filters).toEqual({ deal: 'RENTAL' })
   })
 })

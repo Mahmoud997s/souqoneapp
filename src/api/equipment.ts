@@ -23,8 +23,8 @@ export type EquipmentUpdatePayload = EquipmentCreatePayload & {
 
 export const equipmentApi = {
   // Equipment Listings
-  getAll: (params?: EquipmentQueryContract) =>
-    apiClient.get<PaginatedResponse<EquipmentListing>>('/equipment', { params }),
+  getAll: (params?: EquipmentQueryContract, config?: AxiosRequestConfig) =>
+    apiClient.get<PaginatedResponse<EquipmentListing>>('/equipment', { ...config, params }),
   /** A detail page reads the same answer with its fuller shape. */
   getById: <T = EquipmentDetailApi>(id: string, config?: AxiosRequestConfig) =>
     apiClient.get<T>(`/equipment/${id}`, config),

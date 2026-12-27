@@ -2,17 +2,16 @@ import { AppState } from 'react-native'
 import { router } from 'expo-router'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 import { onlineManager } from '@tanstack/react-query'
-import type { CarsQuery } from '../../../types/contracts/carsQuery'
 import { toastService } from '../../../store/toastStore'
 import { listSpy, measureTop, pullToRefresh, reachEnd, scrollTo } from './browseList'
-import { carsServer, countQuestions, failures, listQuestions, resetCarsServer } from './carsServer'
+import { browseServer, countQuestions, failures, listQuestions, resetServer, type ListQuery } from './browseServer'
 import { closeClient, drawAgain, firstAd, onDraw, openPage, openPageWithAds } from './openPage'
 
 const mockLink: { params: Record<string, string> } = { params: {} }
 
 jest.mock('../../../api/client', () => ({
   TIMEOUT_LIST_SEARCH_MS: 15_000,
-  apiClient: { get: (...ask: [string]) => jest.requireActual('./carsServer').answerGet(...ask) },
+  apiClient: { get: (...ask: [string]) => jest.requireActual('./browseServer').answerGet(...ask) },
 }))
 jest.mock('@shopify/flash-list', () => jest.requireActual('./browseList').flashListOfViews())
 jest.mock('react-native-reanimated', () => {
@@ -33,9 +32,9 @@ const tapWhenThere = async (testID: string) => fireEvent.press(await screen.find
 const isOn = (testID: string) => screen.getByTestId(testID).props.accessibilityState.selected
 const count = () => screen.getByTestId('browse-count').props.children
 /** The filters and the order of a question, without which page it asks for. */
-const asked = ({ page: _page, limit: _limit, ...query }: CarsQuery = {}) => JSON.parse(JSON.stringify(query))
+const asked = ({ page: _page, limit: _limit, ...query }: ListQuery = {}) => JSON.parse(JSON.stringify(query))
 const lastAsked = () => asked(listQuestions().at(-1))
-const waitForQuestion = (query: CarsQuery) => waitFor(() => expect(lastAsked()).toEqual(query))
+const waitForQuestion = (query: ListQuery) => waitFor(() => expect(lastAsked()).toEqual(query))
 const pass = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms))
 /** Between two letters, or two taps. */
 const A_MOMENT = 200
@@ -46,7 +45,7 @@ const toasts = jest.spyOn(toastService, 'show')
 beforeEach(() => {
   jest.useFakeTimers()
   jest.clearAllMocks()
-  resetCarsServer()
+  resetServer()
   mockLink.params = {}
   onlineManager.setOnline(true)
 })
@@ -57,7 +56,7 @@ afterEach(() => {
 
 describe('the page as it opens', () => {
   it('asks for the first twenty cars once, says how many there are, and draws them', async () => {
-    carsServer.answerTo = () => 124
+    browseServer.answerTo = () => 124
     await openPageWithAds()
     await rest()
     expect(listQuestions()).toEqual([{ page: 1, limit: 20 }])
@@ -66,7 +65,7 @@ describe('the page as it opens', () => {
   })
 
   it('while the ads come, their places and the count’s place stand on the page', async () => {
-    carsServer.answerTo = () => new Promise(() => {})
+    browseServer.answerTo = () => new Promise(() => {})
     await openPage()
     expect(screen.getByTestId('browse-skeleton')).toBeTruthy()
     expect(screen.getByTestId('browse-count-loading')).toBeTruthy()
@@ -217,7 +216,7 @@ describe('the search', () => {
   it('an emptied field shows all the ads at once', async () => {
     await type('كامري')
     await waitForQuestion({ search: 'كامري' })
-    carsServer.answerTo = () => 3
+    browseServer.answerTo = () => 3
     await tap('browse-search-clear')
     expect(count()).toBe('3 سيارات')
   })
@@ -228,7 +227,7 @@ describe('the filters’ sheet', () => {
   const button = () => within(screen.getByTestId('browse-show'))
 
   it('the page takes nothing until «عرض», which says how many ads it will show', async () => {
-    carsServer.answerTo = ({ make }) => (make ? 11 : 124)
+    browseServer.answerTo = ({ make }) => (make ? 11 : 124)
     await openPageWithAds()
     await openFilters()
     await button().findByText('عرض 124 سيارة')
@@ -269,7 +268,7 @@ describe('the filters’ sheet', () => {
     expect(screen.getByTestId('browse-pick-model').props.accessibilityState.disabled).toBe(true)
     await tap('browse-pick-brand')
     await tap('browse-option-Toyota')
-    await waitFor(() => expect(carsServer.asked.map(({ path }) => path)).toContain('/cars/brands/brand-toyota/models'))
+    await waitFor(() => expect(browseServer.asked.map(({ path }) => path)).toContain('/cars/brands/brand-toyota/models'))
     await tap('browse-pick-model')
     await tapWhenThere('browse-option-Camry')
     await tap('browse-pick-trim')
@@ -313,11 +312,11 @@ describe('the filters’ sheet', () => {
   })
 
   it('a list that did not come says so, and comes when asked again', async () => {
-    carsServer.brandsFail = true
+    browseServer.brandsFail = true
     await openPageWithAds()
     await openFilters()
     await tap('browse-pick-brand')
-    carsServer.brandsFail = false
+    browseServer.brandsFail = false
     await tapWhenThere('browse-options-retry')
     expect(await screen.findByTestId('browse-option-Toyota')).toBeTruthy()
   })
@@ -325,7 +324,7 @@ describe('the filters’ sheet', () => {
 
 describe('to the end of the list', () => {
   it('more ads come as the reader nears the end, and the last page ends on the section’s banner', async () => {
-    carsServer.answerTo = () => 25
+    browseServer.answerTo = () => 25
     await openPageWithAds()
     expect(screen.getByTestId('browse-loading-more')).toBeTruthy()
     await reachEnd()
@@ -339,7 +338,7 @@ describe('to the end of the list', () => {
   })
 
   it('a page that fails keeps the ads, waits for a tap, and then goes on', async () => {
-    carsServer.answerTo = ({ page }) => (page === 2 ? failures.server() : 25)
+    browseServer.answerTo = ({ page }) => (page === 2 ? failures.server() : 25)
     await openPageWithAds()
     await reachEnd()
     await screen.findByTestId('browse-more-error')
@@ -347,7 +346,7 @@ describe('to the end of the list', () => {
     expect(listQuestions()).toHaveLength(2)
     expect(listSpy.props.data).toHaveLength(20)
 
-    carsServer.answerTo = () => 25
+    browseServer.answerTo = () => 25
     await tap('browse-more-error-retry')
     await waitFor(() => expect(listSpy.props.data).toHaveLength(25))
   })
@@ -361,19 +360,19 @@ describe('to the end of the list', () => {
 
 describe('when there is nothing to show', () => {
   it.each(['offline', 'timeout', 'busy', 'server'] as const)('%s: says why, and the retry brings the ads', async (kind) => {
-    carsServer.answerTo = () => failures[kind]()
+    browseServer.answerTo = () => failures[kind]()
     await openPage()
     await screen.findByTestId(`browse-error-${kind}`)
     expect(screen.queryByTestId('browse-circles')).toBeNull()
     expect(screen.getByTestId('browse-pinned-back')).toBeTruthy()
 
-    carsServer.answerTo = () => 3
+    browseServer.answerTo = () => 3
     await tap('browse-retry')
     expect(await firstAd()).toBeTruthy()
   })
 
   it('a section with no ads offers to add one, and hides what there is nothing to choose with', async () => {
-    carsServer.answerTo = () => 0
+    browseServer.answerTo = () => 0
     await openPage()
     await screen.findByTestId('browse-empty')
     expect(screen.getByTestId('browse-circles')).toBeTruthy()
@@ -381,7 +380,7 @@ describe('when there is nothing to show', () => {
   })
 
   it('filters that find nothing: the page offers to take them off', async () => {
-    carsServer.answerTo = ({ make }) => (make ? 0 : 3)
+    browseServer.answerTo = ({ make }) => (make ? 0 : 3)
     mockLink.params = { make: 'Kia' }
     await openPage()
     await screen.findByTestId('browse-no-matches')
@@ -391,7 +390,7 @@ describe('when there is nothing to show', () => {
   })
 
   it('words that find nothing are said back, and can be taken away', async () => {
-    carsServer.answerTo = ({ search }) => (search ? 0 : 3)
+    browseServer.answerTo = ({ search }) => (search ? 0 : 3)
     mockLink.params = { search: 'زحل' }
     await openPage()
     expect(await screen.findByText('ما حصّلنا شي لـ «زحل»')).toBeTruthy()
@@ -403,7 +402,7 @@ describe('when there is nothing to show', () => {
 
 describe('the ads read again', () => {
   it('pulled down: the first page alone is asked for, and the reader is told', async () => {
-    carsServer.answerTo = () => 25
+    browseServer.answerTo = () => 25
     await openPageWithAds()
     await reachEnd()
     await waitFor(() => expect(listSpy.props.data).toHaveLength(25))
@@ -414,12 +413,12 @@ describe('the ads read again', () => {
 
   it('a refresh that fails keeps the ads and says they are old; the bar’s own retry clears it', async () => {
     await openPageWithAds()
-    carsServer.answerTo = () => failures.server()
+    browseServer.answerTo = () => failures.server()
     await pullToRefresh()
     expect(toasts).toHaveBeenLastCalledWith({ kind: 'error', title: 'ما قدرنا نحدّث الإعلانات' })
     expect(listSpy.props.data).toHaveLength(3)
 
-    carsServer.answerTo = () => 3
+    browseServer.answerTo = () => 3
     await tap('browse-stale-retry')
     await waitFor(() => expect(screen.queryByTestId('browse-stale')).toBeNull())
   })
@@ -434,11 +433,11 @@ describe('the ads read again', () => {
   })
 
   it('a page that failed without a connection asks by itself once it is back', async () => {
-    carsServer.answerTo = () => failures.offline()
+    browseServer.answerTo = () => failures.offline()
     onlineManager.setOnline(false)
     await openPage()
     await screen.findByTestId('browse-error-offline')
-    carsServer.answerTo = () => 3
+    browseServer.answerTo = () => 3
     await act(async () => onlineManager.setOnline(true))
     expect(await firstAd()).toBeTruthy()
   })

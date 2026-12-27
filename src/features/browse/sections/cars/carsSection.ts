@@ -1,14 +1,12 @@
 import { navigateToCarForm } from '../../../../components/ui/DraftResumePrompt'
-import { getDealTypeOptions } from '../../../../constants/options/dealType'
 import { SECTION_NAMES } from '../../../../constants/sectionNames'
-import { getMaxListingYear } from '../../../../utils/listingYear'
 import { isRental } from '../../model/filterRules'
 import { priceRanges } from '../../model/ranges'
-import type { BrowseSection, Circle, PriceScale } from '../../model/section'
+import type { BrowseSection, PriceScale } from '../../model/section'
+import { dealCircles } from '../shared/dealCircles'
+import { YEARS } from '../shared/scales'
 import { FIRST_BRANDS, useCarOptions } from './carsOptions'
 import { CAR_SORTS, carsRequest, readCarsRoute } from './carsRequest'
-
-const DEAL_ICONS: Record<string, Circle['icon']> = { SALE: 'tag', RENTAL: 'key-variant', WANTED: 'magnify' }
 
 const SALE_PRICES: PriceScale = { ranges: priceRanges([1000, 3000, 6000, 10_000, 15_000]), max: 30_000, step: 500 }
 /** By the day. */
@@ -28,10 +26,7 @@ export const CARS: BrowseSection = {
   typing: ['تدوّر على كامري نظيفة؟', 'تبغى سيارة باليوم في صلالة؟', 'لاندكروزر ممشاه قليل'],
   countWords: ['سيارة واحدة', 'سيارتين', SECTION_NAMES.cars, 'سيارة'],
   emptyTitle: 'ما حصّلنا شي يطابق بحثك',
-  circles: {
-    key: 'deal',
-    options: getDealTypeOptions('cars').map(({ value, label }) => ({ value, label, icon: DEAL_ICONS[value] })),
-  },
+  circles: { key: 'deal', options: dealCircles('cars') },
   visual: [
     { key: 'brand', look: 'logo', limit: FIRST_BRANDS.length },
     { key: 'bodyType', look: 'photo' },
@@ -47,8 +42,8 @@ export const CARS: BrowseSection = {
       { kind: 'pick', key: 'governorate' },
       { kind: 'pick', key: 'wilaya' },
       { kind: 'slider', key: 'price' },
-      { kind: 'slider', key: 'year' },
-      { kind: 'slider', key: 'mileage' },
+      { kind: 'slider', key: 'year', scale: YEARS },
+      { kind: 'slider', key: 'mileage', scale: { min: 0, max: 500_000, step: 10_000 } },
     ],
     more: [
       { kind: 'chips', key: 'condition' },
@@ -63,10 +58,6 @@ export const CARS: BrowseSection = {
     ...Object.entries(SORT_LABELS).map(([id, label]) => ({ id, label })),
   ],
   priceScale: (filters) => (isRental(filters) ? RENTAL_PRICES : SALE_PRICES),
-  sliders: {
-    year: { min: 1990, max: getMaxListingYear(), step: 1 },
-    mileage: { min: 0, max: 500_000, step: 10_000 },
-  },
   useOptions: useCarOptions,
   readRoute: readCarsRoute,
   request: carsRequest,

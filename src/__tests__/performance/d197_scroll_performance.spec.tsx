@@ -118,8 +118,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
     })
 
     it.each([
-      'app/buses/browse.tsx',
-      'app/equipment/browse.tsx',
       'app/equipment/operators/browse.tsx',
       'app/parts/browse.tsx',
       'app/services/browse.tsx',
@@ -250,8 +248,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
     })
 
     it.each([
-      'app/buses/browse.tsx',
-      'app/equipment/browse.tsx',
       'app/equipment/operators/browse.tsx',
       'app/parts/browse.tsx',
       'app/services/browse.tsx',
@@ -273,8 +269,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
 
   describe('Item 2: Stable list props and per-item onPress callbacks in browse screens', () => {
     it.each([
-      'app/buses/browse.tsx',
-      'app/equipment/browse.tsx',
       'app/equipment/operators/browse.tsx',
       'app/parts/browse.tsx',
       'app/services/browse.tsx',

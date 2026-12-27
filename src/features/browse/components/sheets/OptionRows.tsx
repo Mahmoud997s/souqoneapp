@@ -21,7 +21,8 @@ const LOGO_ROOM = 44
 export interface OptionRow {
   id: string
   label: string
-  picture?: OptionPicture
+  /** Null keeps the room of a logo, so that the names of a list with logos stand in one line. */
+  picture?: OptionPicture | null
   isOn: boolean
   /** It opens another list instead of being the answer. */
   leads?: boolean
@@ -78,14 +79,16 @@ const Row = memo(function Row({ row }: { row: OptionRow }) {
       accessibilityLabel={label}
       accessibilityState={{ selected: isOn }}
     >
-      {picture && (
+      {picture !== undefined && (
         <View style={s.logo}>
-          <Image
-            source={picture.image}
-            style={{ width: picture.width * LOGO_SHARE, height: picture.height * LOGO_SHARE }}
-            contentFit="contain"
-            accessible={false}
-          />
+          {picture && (
+            <Image
+              source={picture.image}
+              style={{ width: picture.width * LOGO_SHARE, height: picture.height * LOGO_SHARE }}
+              contentFit="contain"
+              accessible={false}
+            />
+          )}
         </View>
       )}
       <Text style={[s.label, isOn && s.labelOn]} maxFontSizeMultiplier={CardSystem.maxFontScale}>

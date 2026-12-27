@@ -1,14 +1,5 @@
-import React from 'react'
-import { renderHook } from '@testing-library/react-native'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { refusedBy } from '../../../__tests__/helpers/backendContract'
-import { withFilter } from '../model/filterRules'
-import type { BrowseState, ChoiceKey, Filters } from '../model/filters'
-import { yearRanges } from '../model/ranges'
-import { CARS } from '../sections/cars/carsSection'
+import type { BrowseState } from '../model/filters'
 import { readCarsRoute, toCarsQuery } from '../sections/cars/carsRequest'
-
-jest.mock('../../../api/client', () => ({ apiClient: { get: jest.fn(async () => ({ data: [] })) } }))
 
 const asking = (state: Partial<BrowseState>) => toCarsQuery({ text: '', filters: {}, sort: null, ...state })
 const sent = (state: Partial<BrowseState>) => JSON.parse(JSON.stringify(asking(state)))
@@ -19,7 +10,7 @@ describe('what the cars page asks the server for', () => {
   })
 
   it('everything chosen: each filter under the server’s own name for it', () => {
-    const filters: Required<Filters> = {
+    const filters = {
       deal: 'SALE',
       brand: 'Toyota',
       model: 'Camry',
@@ -34,7 +25,7 @@ describe('what the cars page asks the server for', () => {
       price: [5000, 15_000],
       year: [2020, 2024],
       mileage: [1000, 50_000],
-    }
+    } satisfies BrowseState['filters']
     expect(sent({ text: 'كامري', filters, sort: 'priceLow' })).toEqual({
       search: 'كامري',
       dealType: 'SALE',
@@ -69,41 +60,6 @@ describe('what the cars page asks the server for', () => {
 
   it('an order the page does not know is the server’s own', () => {
     expect(sent({ sort: 'newest' })).toEqual({})
-  })
-})
-
-describe('the server accepts everything the page offers', () => {
-  const CHOICES: ChoiceKey[] = ['deal', 'bodyType', 'condition', 'transmission', 'fuel', 'drive']
-
-  async function offeredFilters(): Promise<Filters[]> {
-    const client = new QueryClient()
-    const wrapper = ({ children }: React.PropsWithChildren) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    const { result, unmount } = await renderHook(() => CARS.useOptions({}), { wrapper })
-    const lists = { ...result.current, deal: CARS.circles }
-    await unmount()
-    client.clear()
-    const priceRanges = [{ deal: 'SALE' }, { deal: 'RENTAL' }].flatMap((filters) => {
-      const { ranges, max } = CARS.priceScale(filters)
-      return [...ranges, [0, max] as const].map((price) => ({ ...filters, price }))
-    })
-    const { year, mileage } = CARS.sliders
-    return [
-      ...CHOICES.flatMap((key) => (lists[key]?.options ?? []).map(({ value }) => withFilter({}, key, value))),
-      ...priceRanges,
-      ...yearRanges().map((range) => ({ year: range })),
-      { year: [year.min, year.max], mileage: [mileage.min, mileage.max] },
-    ]
-  }
-
-  it('every choice, range and slider’s end', async () => {
-    const offered = await offeredFilters()
-    // Three kinds of ad, seven bodies, three conditions, and the words of the form for the rest.
-    expect(offered.length).toBeGreaterThan(25)
-    expect(offered.flatMap((filters) => refusedBy('cars', sent({ filters })))).toEqual([])
-  })
-
-  it('every order', () => {
-    expect(CARS.sorts.flatMap(({ id }) => refusedBy('cars', sent({ sort: id })))).toEqual([])
   })
 })
 

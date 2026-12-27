@@ -32,11 +32,13 @@ export const BROWSE = {
   circles: {
     top: 6,
     after: 15,
-    size: 74,
-    gap: 24,
+    /** Up to four of them, and more. */
+    few: { size: 74, gap: 24, icon: 30 },
+    many: { size: 66, gap: 14, icon: 27 },
     /** On a narrow phone the circles stand closer, down to this, and then get smaller. */
     leastGap: 6,
-    icon: 30,
+    /** On a circle that leads to another section. */
+    badge: { size: 18, icon: 10 },
     edge: 1.5,
     labelGap: 6,
     label: Typography.small.bold,
@@ -49,7 +51,7 @@ export const BROWSE = {
     tabLine: 3,
     all: Typography.label.bold,
     label: Typography.tiny.bold,
-    logo: { width: 72, box: 64, radius: 18, gap: 12, labelGap: 5 },
+    logo: { width: 72, box: 64, radius: 18, gap: 12, labelGap: 5, icon: 24 },
     photo: { width: 82, height: 98, gap: 8, top: 6, image: { width: 74, height: 49 }, labelTop: 67 },
   },
   results: { row: 36, after: 10, count: Typography.title.heavy, sort: Typography.label.bold, chip: 32, chipGap: 8, chipsTop: 6 },
