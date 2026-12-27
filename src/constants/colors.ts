@@ -224,6 +224,7 @@ export const Colors = {
   stateArtNone:      '#5B7F89',
 
   // The browse pages
+  browseSwitchOff:   '#CBDADF', // the track of a filter that is off
   browseTabRest:     '#6B7C82', // the row of pictures that is not the one shown
   browseBanner:      '#06374A', // a section's banner while its picture loads
   browseBannerText:  '#BFE6EF',

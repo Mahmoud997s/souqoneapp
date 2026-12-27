@@ -1,18 +1,3 @@
-export interface ServicesFilterState {
-  serviceType?: string;
-  providerType?: string;
-  governorate?: string;
-  city?: string;
-  governorateId?: number;
-  wilayaId?: number;
-  isHomeService?: boolean;
-  specializations?: string[];
-  isOpenNow?: boolean;
-  latitude?: number;
-  longitude?: number;
-  radiusKm?: number;
-}
-
 /** The sort choices of the operators filter sheet; the query builder maps each one to a field and a direction. */
 export type OperatorSortOption =
   | 'createdAt_desc'

@@ -5,11 +5,12 @@ import { useRequireAuth } from '../../../hooks/useRequireAuth'
 import type { HomeArea } from '../location/homeLocationLabel'
 
 /** What the services page filters by, when the home's place is known. */
-function areaParams({ governorateId, governorateName, wilayaId }: HomeArea) {
+function areaParams({ governorateId, governorateName, wilayaId, wilayaName }: HomeArea) {
   return {
     governorateId: String(governorateId),
     ...(governorateName ? { governorate: governorateName } : null),
     ...(wilayaId ? { wilayaId: String(wilayaId) } : null),
+    ...(wilayaName ? { wilaya: wilayaName } : null),
   }
 }
 

@@ -7,7 +7,7 @@ import { HOME_CATEGORIES } from '../../../constants/homeCategories'
 import { useAuthStore } from '../../../store/authStore'
 import { homeFeedApi } from '../api/homeFeed'
 import { useHomeLocationStore } from '../location/homeLocationStore'
-import { resetPhone } from './fakePhone'
+import { resetPhone } from '../../../__tests__/helpers/fakePhone'
 import { page } from './fixtures'
 
 const mockPush = jest.fn()
@@ -68,7 +68,7 @@ jest.mock('../components/list/HomeList', () => {
   }
 })
 
-jest.mock('expo-location', () => jest.requireActual('./fakePhone').expoLocation)
+jest.mock('expo-location', () => jest.requireActual('../../../__tests__/helpers/fakePhone').expoLocation)
 jest.mock('../api/homeFeed', () => ({
   ...jest.requireActual('../api/homeFeed'),
   homeFeedApi: { getFeed: jest.fn(), getNewCount: jest.fn() },
@@ -179,7 +179,7 @@ describe('the banners of the home', () => {
     await fireEvent.press(ui.getByTestId('home-banner-services'))
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/services/browse',
-      params: { governorateId: '1', governorate: 'مسقط', wilayaId: '7' },
+      params: { governorateId: '1', governorate: 'مسقط', wilayaId: '7', wilaya: 'السيب' },
     })
   })
 

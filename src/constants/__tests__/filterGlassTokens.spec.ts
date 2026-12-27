@@ -1,4 +1,4 @@
-import { FilterGlassTokens, QuickChipTokens, MODAL_BACKDROP_OVERLAY, BOTTOM_SHEET_BACKDROP_OVERLAY } from '../filterGlassTokens';
+import { FilterGlassTokens, QuickChipTokens } from '../filterGlassTokens';
 import { TopBarTokens } from '../topBarTokens';
 import { Colors } from '../colors';
 import { Typography } from '../typography';
@@ -33,15 +33,8 @@ describe('FilterGlassTokens', () => {
     expect(FilterGlassTokens.resultsBar.clearRadius).toBe(6);
     expect(FilterGlassTokens.resultsBar.text).toBe(Typography.tiny.bold);
 
-    // QuickFilterModal sheet strictly matching master 7353e69 QuickFilterModal.tsx
-    expect(FilterGlassTokens.sheet.cardRadius).toBe(16);
-    expect(FilterGlassTokens.sheet.dividerWidth).toBe(1); // master borderBottomWidth: 1 per M-036
-    expect(FilterGlassTokens.sheet.titleText).toBe(Typography.title.heavy);
-    expect(FilterGlassTokens.sheet.optionText).toBe(Typography.lead.bold);
-    expect(FilterGlassTokens.sheet.overlayBg).toBe('rgba(0,0,0,0.5)');
+    // The backdrop of the filters' sheet
     expect(FilterGlassTokens.sheet.bottomSheetOverlayBg).toBe('rgba(0,0,0,0.4)');
-    expect(MODAL_BACKDROP_OVERLAY).toBe('rgba(0,0,0,0.5)');
-    expect(BOTTOM_SHEET_BACKDROP_OVERLAY).toBe('rgba(0,0,0,0.4)');
   });
 
   it('preserves semantic state colors across active and selected items', () => {

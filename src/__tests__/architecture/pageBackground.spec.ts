@@ -88,7 +88,6 @@ describe('one colour behind every page and every sheet', () => {
   })
 
   it.each([
-    ['src/components/filters/quickFilterModalStyles.ts', 'modalContent'],
     ['src/screens/search/SearchScreen.tsx', 'sortModalContent'],
     ['src/components/chat/ReactionPicker.tsx', 'sheet'],
   ])('is behind the box of choices in %s', (path, box) => {

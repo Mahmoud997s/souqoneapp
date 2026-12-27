@@ -1,4 +1,4 @@
-import { activeKeys, isLeftOut, isSameValue, withFilter, withToggled } from '../model/filterRules'
+import { activeKeys, isChosen, isLeftOut, isSameValue, withAnswer, withFilter, withToggled } from '../model/filterRules'
 import type { Filters } from '../model/filters'
 
 const CAMRY: Filters = { brand: 'Toyota', model: 'Camry', trim: 'GLX', price: [null, 5000] }
@@ -16,6 +16,42 @@ describe('a filter that changes takes with it what belongs to it', () => {
   })
   it('another governorate: the old one’s wilaya goes', () => {
     expect(withFilter(SEEB, 'governorate', { id: 2, name: 'ظفار' })).toEqual({ governorate: { id: 2, name: 'ظفار' } })
+  })
+})
+
+describe('where the phone is and a governorate', () => {
+  const NEAR: Filters = { nearMe: { lat: 23.61, lng: 58.47 } }
+
+  it('each takes the place of the other, with its wilaya', () => {
+    expect(withFilter(SEEB, 'nearMe', NEAR.nearMe)).toEqual(NEAR)
+    expect(withFilter(NEAR, 'governorate', { id: 2, name: 'ظفار' })).toEqual({ governorate: { id: 2, name: 'ظفار' } })
+  })
+  it('every governorate is no place at all', () => {
+    expect(withFilter(NEAR, 'governorate', undefined)).toEqual({})
+  })
+  it('two places of the phone are one filter only when they are the same place', () => {
+    expect(isSameValue(NEAR.nearMe, { lat: 23.61, lng: 58.47 })).toBe(true)
+    expect(isSameValue(NEAR.nearMe, { lat: 17.02, lng: 54.09 })).toBe(false)
+  })
+})
+
+describe('a filter with many answers', () => {
+  const TWO: Filters = { serviceType: 'CLEANING', specialties: ['STEAM_WASH', 'PPF_PROTECTION'] }
+
+  it('takes each answer beside the others, and gives it back when it is tapped again', () => {
+    const one = withAnswer({ serviceType: 'CLEANING' }, 'specialties', 'STEAM_WASH')
+    expect(withAnswer(one, 'specialties', 'PPF_PROTECTION')).toEqual(TWO)
+    expect(isChosen(TWO, 'specialties', 'PPF_PROTECTION')).toBe(true)
+    expect(withAnswer(TWO, 'specialties', 'STEAM_WASH')).toEqual({ serviceType: 'CLEANING', specialties: ['PPF_PROTECTION'] })
+  })
+  it('with its last answer gone, is off', () => {
+    expect(withAnswer({ specialties: ['STEAM_WASH'] }, 'specialties', 'STEAM_WASH')).toEqual({})
+  })
+  it('the specialties go with the service they are of', () => {
+    expect(withFilter(TWO, 'serviceType', 'TOWING')).toEqual({ serviceType: 'TOWING' })
+  })
+  it('a filter with one answer still has one', () => {
+    expect(withAnswer({ serviceType: 'CLEANING' }, 'serviceType', 'TOWING')).toEqual({ serviceType: 'TOWING' })
   })
 })
 

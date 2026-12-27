@@ -238,7 +238,6 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
     const root = path.resolve(__dirname, '../../../..');
     const browsePages = [
       'app/equipment/operators/browse.tsx',
-      'app/services/browse.tsx',
     ];
     for (const rel of browsePages) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8');

@@ -1,6 +1,7 @@
+import { countAr, type CountWords } from '../../../utils/countAr'
 import { BROWSE_TEXTS } from '../browseTexts'
-import { isRental, isSameValue, isWanted, OWNER_OF } from './filterRules'
-import { isPlaceKey, isRangeKey, isSwitchKey, isTextKey, type ChoiceKey, type FilterKey, type Filters } from './filters'
+import { isChosen, isRental, isWanted, OWNER_OF } from './filterRules'
+import { isManyKey, isPlaceKey, isRangeKey, isSwitchKey, isTextKey, type FilterKey, type Filters, type ListKey, type ManyKey } from './filters'
 import { rangeLabel } from './ranges'
 import type { BrowseSection, OptionList, OptionLists } from './section'
 
@@ -8,6 +9,9 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   deal: 'نوع الإعلان',
   original: 'نوع القطعة',
   partCategory: 'القسم',
+  provider: 'نوع المزود',
+  serviceType: 'نوع الخدمة',
+  specialties: 'التخصص',
   brand: 'الماركة',
   model: 'الموديل',
   trim: 'الفئة',
@@ -18,6 +22,7 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   transmission: 'ناقل الحركة',
   fuel: 'الوقود',
   drive: 'نظام الدفع',
+  nearMe: 'الأقرب لي',
   governorate: 'المحافظة',
   wilaya: 'الولاية',
   year: 'سنة الصنع',
@@ -28,7 +33,11 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   vehicleType: 'نوع المركبة',
   partNumber: 'رقم القطعة (OEM)',
   premium: 'مميز',
+  openNow: 'فاتح الحين',
+  comesToYou: 'خدمة متنقلة',
 }
+/** Of each filter with many answers, how several of them are said. */
+const COUNTS: Record<ManyKey, CountWords> = { specialties: ['تخصص واحد', 'تخصصين', 'تخصصات', 'تخصص'] }
 
 /** What a filter is called. The price of a rental, and of what someone looks for, have names of their own. */
 export function filterName(key: FilterKey, filters: Filters): string {
@@ -37,8 +46,9 @@ export function filterName(key: FilterKey, filters: Filters): string {
   return isRental(filters) ? 'سعر الإيجار' : 'السعر'
 }
 
-/** "اختار الماركة أول" while a filter waits for the one it belongs to, or nothing. */
+/** Why a filter cannot be chosen yet, "اختار الماركة أول", or nothing when it can. */
 export function waitsFor(key: FilterKey, filters: Filters): string | null {
+  if (key === 'governorate' && filters.nearMe) return BROWSE_TEXTS.nearMe.inPlace
   const owner = OWNER_OF[key]
   return owner && filters[owner] === undefined ? BROWSE_TEXTS.pickFirst(NAMES[owner]) : null
 }
@@ -46,7 +56,7 @@ export function waitsFor(key: FilterKey, filters: Filters): string | null {
 const NOTHING: OptionList = { options: [] }
 
 /** What a filter can be set to: a list of the section, or the circles' own choices. */
-export function listOf({ circles }: BrowseSection, lists: OptionLists, key: ChoiceKey): OptionList {
+export function listOf({ circles }: BrowseSection, lists: OptionLists, key: ListKey): OptionList {
   const own = lists[key]
   if (own) return own
   const options = circles.options.filter((circle) => circle.key === key)
@@ -58,7 +68,10 @@ export function valueLabel(section: BrowseSection, lists: OptionLists, filters: 
   if (isRangeKey(key)) return rangeLabel(filters[key] ?? [null, null], key)
   if (isPlaceKey(key)) return filters[key]?.name ?? ''
   if (isSwitchKey(key)) return NAMES[key]
+  if (key === 'nearMe') return BROWSE_TEXTS.nearMe.chip(NAMES[key])
   if (isTextKey(key)) return filters[key] ? BROWSE_TEXTS.number(filters[key].trim()) : ''
-  const value = filters[key] ?? ''
-  return listOf(section, lists, key).options.find((option) => isSameValue(option.value, value))?.label ?? value
+  if (filters[key] === undefined) return ''
+  const chosen = isManyKey(key) ? (filters[key] ?? []) : [filters[key]]
+  if (isManyKey(key) && chosen.length > 1) return countAr(chosen.length, COUNTS[key])
+  return listOf(section, lists, key).options.find(({ value }) => isChosen(filters, key, value))?.label ?? chosen[0]
 }

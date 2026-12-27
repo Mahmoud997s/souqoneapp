@@ -138,14 +138,12 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
   describe('3. CATEGORY_ICONS Integrity for Bottom Action Banners', () => {
     it('defines CATEGORY_ICONS with the banner verticals', () => {
       expect(CATEGORY_ICONS.operators).toBeDefined()
-      expect(CATEGORY_ICONS.services).toBeDefined()
     })
   })
 
   describe('4. Screen Section Mapping Verification (Static Gate)', () => {
     const screensMap = [
       { file: 'app/equipment/operators/browse.tsx', expected: 'CATEGORY_ICONS.operators' },
-      { file: 'app/services/browse.tsx', expected: 'CATEGORY_ICONS.services' },
     ]
 
     screensMap.forEach(({ file, expected }) => {

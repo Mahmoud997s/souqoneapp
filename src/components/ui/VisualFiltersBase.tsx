@@ -379,16 +379,6 @@ export function VisualFiltersBase<TTabId extends string = string>({
   );
 }
 
-export const visualFiltersStyles = StyleSheet.create({
-  iconBox: {
-    width: 26,
-    height: 26,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
-
 const s = StyleSheet.create({
   container: {
     backgroundColor: Colors.transparent,

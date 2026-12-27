@@ -18,7 +18,6 @@ jest.mock('./TopBarGlassSurface', () => ({ TopBarGlassSurface: 'TopBarGlassSurfa
 
 const routes = [
   '../../../app/equipment/operators/browse.tsx',
-  '../../../app/services/browse.tsx',
 ]
 
 describe('browse route header smoke coverage', () => {

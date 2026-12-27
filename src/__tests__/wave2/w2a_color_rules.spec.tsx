@@ -9,7 +9,6 @@ import { useBusWizardStore } from '../../store/busWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
-import { ServicesFilterBottomSheet } from '../../components/services/ServicesFilterBottomSheet'
 
 jest.mock('@expo/vector-icons', () => {
   const React = require('react')
@@ -134,35 +133,5 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules', () => {
     const svcPrice = svcRes.getByTestId('price-display-txt')
     const svcPriceStyle = Object.assign({}, ...(Array.isArray(svcPrice.props.style) ? svcPrice.props.style : [svcPrice.props.style]).filter(Boolean))
     expect(svcPriceStyle.color).toBe(Colors.primary)
-  })
-
-  it('ServicesFilterBottomSheet uses Colors.primary for all Switch trackColor.true values', async () => {
-    const { toJSON } = await render(
-      <ServicesFilterBottomSheet
-        visible={true}
-        onClose={jest.fn()}
-        initialFilters={{}}
-        onApplyFilters={jest.fn()}
-      />
-    )
-    const tree = toJSON()
-    const switches: Array<{ type?: string; props?: { trackColor?: { true?: string }; onTintColor?: string } }> = []
-    const walk = (node: unknown) => {
-      if (!node || typeof node !== 'object') return
-      if (Array.isArray(node)) {
-        node.forEach(walk)
-        return
-      }
-      const el = node as { type?: string; props?: { trackColor?: { true?: string }; onTintColor?: string }; children?: unknown[] }
-      if (el.type === 'RCTSwitch' || el.type === 'Switch' || el.props?.trackColor !== undefined) {
-        switches.push(el)
-      }
-      if (el.children) walk(el.children)
-    }
-    walk(tree)
-    expect(switches.length).toBeGreaterThanOrEqual(2)
-    for (const sw of switches) {
-      expect(sw.props?.trackColor?.true ?? sw.props?.onTintColor).toBe(Colors.primary)
-    }
   })
 })

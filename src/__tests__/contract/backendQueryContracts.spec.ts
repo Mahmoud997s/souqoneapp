@@ -14,11 +14,8 @@ import { OPERATORS_QUERY_ALLOW_LIST } from '../../types/contracts/operatorsQuery
 import { PARTS_QUERY_ALLOW_LIST } from '../../types/contracts/partsQuery'
 import { SERVICES_QUERY_ALLOWED_KEYS } from '../../types/contracts/servicesQuery'
 import { AVAILABLE_EQUIPMENT, OPERATOR_ROLE_TABS } from '../../constants/operators'
-import { COMMON_SPECIALIZATIONS, PROVIDER_TYPES, SERVICE_TYPES } from '../../constants/services'
 import { OPERATOR_SORT_OPTIONS } from '../../components/filters/OperatorsFilterBottomSheet'
-import { FEATURED_SPECIALIZATIONS } from '../../components/services/ServicesVisualFilters'
 import { buildOperatorQueryParams } from '../../utils/browse-filters/operatorsBrowseFilters'
-import { buildServicesQueryParams } from '../../utils/browse-filters/servicesBrowseFilters'
 import { buildSearchCountProbeParams, EMPTY_SEARCH_FILTER_DRAFT, SEARCH_DEAL_TYPE_OPTIONS } from '../../screens/search/components/SearchFiltersSheet'
 import { searchConditionOptions } from '../../utils/search/searchConditions'
 import { SEARCH_SORT_OPTIONS } from '../../screens/search/SearchScreen'
@@ -34,13 +31,6 @@ const QUERIES: [ContractSection, object[]][] = [
     ...ids(AVAILABLE_EQUIPMENT).map((equipmentType) => buildOperatorQueryParams('', { equipmentType })),
     ...ids(OPERATOR_SORT_OPTIONS).map((sortBy) => buildOperatorQueryParams('', { sortBy })),
     buildOperatorQueryParams('سائق', { ...LOCATION, availableNow: true, isPriceNegotiable: true, dailyRateMin: 0, dailyRateMax: 200, minExperience: 0, maxExperience: 30 }),
-  ]],
-  ['services', [
-    ...ids(SERVICE_TYPES).map((serviceType) => buildServicesQueryParams({ serviceType })),
-    ...ids(PROVIDER_TYPES).map((providerType) => buildServicesQueryParams({ providerType })),
-    ...Object.values(COMMON_SPECIALIZATIONS).map((specializations) => buildServicesQueryParams({ specializations })),
-    ...ids(FEATURED_SPECIALIZATIONS).map((specialization) => buildServicesQueryParams({ specializations: [specialization] })),
-    buildServicesQueryParams({ ...LOCATION, isHomeService: true, isOpenNow: true, latitude: 23.6, longitude: 58.5, radiusKm: 10 }, 'سطحة'),
   ]],
   ['search', SEARCH_ENTITY_TYPES.flatMap((type) => {
     const category = SEARCH_TYPES[type].tabId

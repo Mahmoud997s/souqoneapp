@@ -14,8 +14,8 @@ const { results: RESULTS } = BROWSE
 interface ResultsRowProps {
   /** "124 سيارة", or null while the ads come. */
   count: string | null
-  /** The order of the ads. */
-  sort: string
+  /** The order of the ads, where there is more than one. */
+  sort?: string
   chips: readonly Chip[]
   onSort: () => void
   onClear: (key: FilterKey) => void
@@ -39,19 +39,21 @@ export const ResultsRow = memo(function ResultsRow({ count, sort, chips, onSort,
             </Text>
           )}
         </View>
-        <Pressable
-          testID="browse-sort"
-          style={s.sort}
-          onPress={onSort}
-          hitSlop={4}
-          accessibilityRole="button"
-          accessibilityLabel={`${T.sort}، ${sort}`}
-        >
-          <Ionicons name="swap-vertical" size={16} color={Colors.primaryStrong} />
-          <Text style={s.sortText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-            {sort}
-          </Text>
-        </Pressable>
+        {sort && (
+          <Pressable
+            testID="browse-sort"
+            style={s.sort}
+            onPress={onSort}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityLabel={`${T.sort}، ${sort}`}
+          >
+            <Ionicons name="swap-vertical" size={16} color={Colors.primaryStrong} />
+            <Text style={s.sortText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+              {sort}
+            </Text>
+          </Pressable>
+        )}
       </View>
       {chips.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips} contentContainerStyle={s.chipsRow}>

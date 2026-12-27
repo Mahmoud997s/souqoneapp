@@ -1,8 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query'
+import type { ServicesQuery } from '../../types/contracts/servicesQuery'
 import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 
-/** The one key a service's page is read and dropped under. */
+/** Where the services are kept: a service's own page, and the browse page's list. */
 export const serviceQueryKeys = {
+  servicesInfinite: (query: ServicesQuery) => ['services-infinite', query] as const,
   detail: (id: string) => ['service', id] as const,
 }
 

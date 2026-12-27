@@ -39,25 +39,26 @@ export const QuickPills = React.memo(function QuickPills({ pills, isShown, onOpe
 })
 
 function QuickPill({ pill, onOpen, onClear }: { pill: Pill } & Pick<QuickPillsProps, 'onOpen' | 'onClear'>) {
-  const { key, name, value } = pill
+  const { key, name, value, isSwitch } = pill
   const isOn = value !== null
+  const hasCross = isOn && !isSwitch
   return (
     <View style={[s.pill, isOn && s.pillOn]}>
       <Pressable
         testID={`browse-pill-${key}`}
-        style={[s.open, isOn && s.openOn]}
+        style={[s.open, hasCross && s.openOn]}
         onPress={() => onOpen(key)}
         hitSlop={TOUCH.quick}
         accessibilityRole="button"
-        accessibilityLabel={isOn ? `${name}، ${value}` : name}
+        accessibilityLabel={hasCross ? `${name}، ${value}` : name}
         accessibilityState={{ selected: isOn }}
       >
         <Text style={[s.text, isOn && s.textOn]} maxFontSizeMultiplier={CardSystem.maxFontScale}>
           {value ?? name}
         </Text>
-        {!isOn && <Ionicons name="chevron-down" size={12} color={Colors.cardSecondary} />}
+        {!isOn && !isSwitch && <Ionicons name="chevron-down" size={12} color={Colors.cardSecondary} />}
       </Pressable>
-      {isOn && (
+      {hasCross && (
         <Pressable
           testID={`browse-pill-${key}-clear`}
           style={s.clear}

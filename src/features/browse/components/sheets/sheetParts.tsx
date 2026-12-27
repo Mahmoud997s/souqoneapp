@@ -1,5 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { OrLine } from '../../../../components/location/OrLine'
 import { StateButton } from '../../../../components/states/StateButton'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
@@ -7,12 +8,13 @@ import { SECTION_NAMES } from '../../../../constants/sectionNames'
 import { Typography } from '../../../../constants/typography'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import type { BrowseActions } from '../../hooks/useBrowseState'
-import { withFilter } from '../../model/filterRules'
-import { isPlaceKey, type BrowseState, type ChoiceKey, type PlaceKey, type PlaceRef } from '../../model/filters'
+import { withAnswer, withFilter } from '../../model/filterRules'
+import { isManyKey, isPlaceKey, type BrowseState, type ListKey, type ManyKey, type MapPoint, type PlaceKey, type PlaceRef, type SwitchKey } from '../../model/filters'
 import { filterName } from '../../model/filterWords'
 import type { BrowseSection, OptionLists, PillKey } from '../../model/section'
 import { FiltersFoot } from './FiltersFoot'
 import { FiltersForm, type Draft } from './FiltersForm'
+import { NearMeRow } from './NearMeRow'
 import { PlaceOptions } from './PlaceOptions'
 import { ChoiceOptions, RangeOptions, SortOptions } from './QuickOptions'
 
@@ -20,9 +22,9 @@ import { ChoiceOptions, RangeOptions, SortOptions } from './QuickOptions'
 export type SheetView =
   | { kind: 'filters' }
   /** The list of one filter, chosen for the draft. */
-  | { kind: 'pick'; key: ChoiceKey | PlaceKey }
+  | { kind: 'pick'; key: ListKey | PlaceKey }
   /** The orders, or a list or ranges that the page takes at once. */
-  | { kind: 'quick'; key: Exclude<PillKey, 'governorate'> }
+  | { kind: 'quick'; key: Exclude<PillKey, 'governorate' | SwitchKey> }
   /** A governorate, and then a wilaya of it, that the page takes at once. */
   | { kind: 'place'; governorate: PlaceRef | null }
   | { kind: 'reset' }
@@ -92,9 +94,28 @@ function filtersParts(context: SheetContext): SheetParts {
   }
 }
 
-function pickParts(key: ChoiceKey | PlaceKey, { section, draft, draftLists, setDraft, show }: SheetContext): SheetParts {
+/** A list to choose any number from, for the draft. */
+function manyParts(key: ManyKey, { section, draft, draftLists, setDraft }: SheetContext, onConfirm: () => void): SheetParts {
+  const { filters } = draft
+  const pick = (value: string | undefined) =>
+    setDraft({ ...draft, filters: value === undefined ? withFilter(filters, key, undefined) : withAnswer(filters, key, value) })
+  const count = filters[key]?.length ?? 0
+  return {
+    title: filterName(key, filters),
+    body: <ChoiceOptions section={section} lists={draftLists} of={key} filters={filters} hasAll onPick={pick} />,
+    footer: (
+      <View style={s.buttons}>
+        <StateButton testID="browse-confirm" label={count > 0 ? T.confirmMany(count) : T.confirm} icon="checkmark-circle-outline" onPress={onConfirm} />
+      </View>
+    ),
+  }
+}
+
+function pickParts(key: ListKey | PlaceKey, context: SheetContext): SheetParts {
+  const { section, draft, draftLists, setDraft, show } = context
   const { filters } = draft
   const back = () => show({ kind: 'filters' })
+  if (isManyKey(key)) return { ...manyParts(key, context, back), back }
   const set = (next: Draft['filters']) => {
     setDraft({ ...draft, filters: next })
     back()
@@ -103,6 +124,7 @@ function pickParts(key: ChoiceKey | PlaceKey, { section, draft, draftLists, setD
     <PlaceOptions
       within={key === 'wilaya' ? (filters.governorate ?? null) : null}
       chosen={filters[key]}
+      isAll={filters[key] === undefined}
       allLabel={T.all}
       onPick={(place) => set(withFilter(filters, key, place ?? undefined))}
     />
@@ -112,8 +134,16 @@ function pickParts(key: ChoiceKey | PlaceKey, { section, draft, draftLists, setD
   return { title: filterName(key, filters), body, back }
 }
 
-function quickParts(key: Exclude<PillKey, 'governorate'>, { section, state, lists, actions, close }: SheetContext): SheetParts {
+function quickParts(key: Exclude<PillKey, 'governorate' | SwitchKey>, context: SheetContext): SheetParts {
+  const { section, state, lists, actions, draft, close } = context
   if (key === 'sort') return { title: T.sort, body: <SortOptions section={section} state={state} actions={actions} onDone={close} /> }
+  if (isManyKey(key)) {
+    const confirm = () => {
+      actions.apply(draft.filters, draft.sort)
+      close()
+    }
+    return manyParts(key, context, confirm)
+  }
   const { filters } = state
   const title = filterName(key, filters)
   if (key === 'price' || key === 'year') {
@@ -127,7 +157,7 @@ function quickParts(key: Exclude<PillKey, 'governorate'>, { section, state, list
   return { title, body: <ChoiceOptions of={key} section={section} lists={lists} filters={filters} onPick={pick} /> }
 }
 
-function placeParts(governorate: PlaceRef | null, { state, actions, show, close }: SheetContext): SheetParts {
+function placeParts(governorate: PlaceRef | null, { section, state, actions, show, close }: SheetContext): SheetParts {
   const { filters } = state
   if (!governorate) {
     const open = (place: PlaceRef | null) => {
@@ -135,9 +165,31 @@ function placeParts(governorate: PlaceRef | null, { state, actions, show, close 
       actions.setFilter('governorate', undefined)
       close()
     }
+    const goByPhone = (place: MapPoint | undefined) => {
+      actions.setFilter('nearMe', place)
+      close()
+    }
     return {
       title: T.place,
-      body: <PlaceOptions within={null} chosen={filters.governorate} allLabel={T.allGovernorates} leads onPick={open} />,
+      body: (
+        <View style={s.places}>
+          {section.hasNearMe && (
+            <>
+              <NearMeRow look="card" isOn={filters.nearMe !== undefined} onChange={goByPhone} />
+              <OrLine text={T.nearMe.orPick} />
+            </>
+          )}
+          <PlaceOptions
+            within={null}
+            chosen={filters.governorate}
+            chosenLabel={[filters.governorate, filters.wilaya].flatMap((place) => place?.name ?? []).join('، ')}
+            isAll={!filters.governorate && !filters.nearMe}
+            allLabel={T.allGovernorates}
+            leads
+            onPick={open}
+          />
+        </View>
+      ),
     }
   }
   const pick = (wilaya: PlaceRef | null) => {
@@ -152,6 +204,7 @@ function placeParts(governorate: PlaceRef | null, { state, actions, show, close 
       <PlaceOptions
         within={governorate}
         chosen={isHere ? filters.wilaya : undefined}
+        isAll={isHere && !filters.wilaya}
         allLabel={T.allWilayas(governorate.name)}
         onPick={pick}
       />
@@ -183,5 +236,7 @@ function resetParts({ section, actions, close }: SheetContext): SheetParts {
 
 const s = StyleSheet.create({
   text: { marginBottom: 16, ...Typography.body.regular, color: Colors.cardSecondary, textAlign: 'left', writingDirection: 'rtl' },
+  // Lets the list scroll inside the sheet instead of growing past the screen.
+  places: { flexShrink: 1 },
   buttons: { flexDirection: 'row', gap: 8 },
 })

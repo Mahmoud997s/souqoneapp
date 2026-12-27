@@ -221,20 +221,8 @@ describe('VisualFiltersBase - Characterization Tests (Existing Behaviour)', () =
     expect(queryByTestId('visual-filter-card-pressed-item2')).toBeNull();
   });
 
-  it('contains no animation APIs in VisualFiltersBase.tsx and keeps uniform listHeader marginBottom across the visual-filter browse pages (D-380 Part 3)', () => {
+  it('contains no animation APIs in VisualFiltersBase.tsx', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../VisualFiltersBase.tsx'), 'utf8');
     expect(src).not.toMatch(/\b(Animated|Reanimated|useSharedValue|withTiming|withSpring|LayoutAnimation)\b/);
-
-    const root = path.resolve(__dirname, '../../../..');
-    const visualBrowsePages = [
-      'app/services/browse.tsx',
-    ];
-    for (const rel of visualBrowsePages) {
-      const pageSrc = fs.readFileSync(path.join(root, rel), 'utf8');
-      expect({ file: rel, hasUniformListHeader: /listHeader:\s*\{\s*marginBottom:\s*Spacing\.space2,?\s*\}/.test(pageSrc) }).toEqual({
-        file: rel,
-        hasUniformListHeader: true,
-      });
-    }
   });
 });

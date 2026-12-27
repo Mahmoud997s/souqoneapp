@@ -6,11 +6,11 @@ import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
-import type { ChoiceKey, Filters } from '../../model/filters'
-import { isSameValue } from '../../model/filterRules'
+import type { Filters, ListKey } from '../../model/filters'
+import { isChosen } from '../../model/filterRules'
 import { filterName } from '../../model/filterWords'
 import type { Option, OptionLists, VisualTab } from '../../model/section'
-import { IconTile, LogoTile, PhotoTile } from './PictureTile'
+import { IconTile, LogoTile, NameTile, PhotoTile } from './PictureTile'
 
 const { visual: VISUAL } = BROWSE
 
@@ -19,14 +19,13 @@ interface VisualBlockProps {
   lists: OptionLists
   filters: Filters
   glow: SharedValue<number>
-  onToggle: (key: ChoiceKey, value: string) => void
+  onToggle: (key: ListKey, value: string) => void
   /** Opens the whole list. */
-  onShowAll: (key: ChoiceKey) => void
+  onShowAll: (key: ListKey) => void
 }
 
 /** What each look draws, and the room it takes. */
-const TILES = { logo: LogoTile, icon: IconTile, photo: PhotoTile }
-const ROOM = { logo: VISUAL.logo, icon: VISUAL.logo, photo: VISUAL.photo }
+const TILES = { logo: LogoTile, icon: IconTile, photo: PhotoTile, name: NameTile }
 
 /** Two rows of pictures to choose by, one shown at a time. */
 export const VisualBlock = memo(function VisualBlock({ tabs, lists, filters, glow, onToggle, onShowAll }: VisualBlockProps) {
@@ -84,17 +83,17 @@ function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
   const { key, look } = tab
   const choose = useCallback((value: string) => onToggle(key, value), [onToggle, key])
   const Tile = TILES[look]
-  const { gap, width } = ROOM[look]
+  const { gap, height } = ROOM[look]
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      snapToInterval={look === 'photo' ? width + gap : undefined}
+      snapToInterval={look === 'photo' ? VISUAL.photo.width + gap : undefined}
       decelerationRate={look === 'photo' ? 'fast' : 'normal'}
-      contentContainerStyle={[s.row, { gap, minHeight: look === 'photo' ? ROW_HEIGHT.photo : ROW_HEIGHT.box }]}
+      contentContainerStyle={[s.row, { gap, minHeight: height + 2 * AROUND }]}
     >
       {choicesOf(tab, lists).map((option) => (
-        <Tile key={option.value} option={option} isOn={isSameValue(filters[key], option.value)} glow={glow} onPress={choose} />
+        <Tile key={option.value} option={option} isOn={isChosen(filters, key, option.value)} glow={glow} onPress={choose} />
       ))}
     </ScrollView>
   )
@@ -102,10 +101,9 @@ function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
 
 /** The rows keep their room while their lists come, so nothing under them moves. */
 const AROUND = 2
-const ROW_HEIGHT = {
-  box: VISUAL.logo.box + VISUAL.logo.labelGap + VISUAL.label.lineHeight + 2 * AROUND,
-  photo: VISUAL.photo.height + 2 * AROUND,
-}
+const { logo: LOGO, photo: PHOTO, name: NAME } = VISUAL
+const BOX_ROOM = { gap: LOGO.gap, height: LOGO.box + LOGO.labelGap + VISUAL.label.lineHeight }
+const ROOM = { logo: BOX_ROOM, icon: BOX_ROOM, photo: PHOTO, name: NAME }
 
 const s = StyleSheet.create({
   block: { paddingBottom: VISUAL.after },

@@ -21,6 +21,7 @@ import { useBrowseRefresh } from '../hooks/useBrowseRefresh'
 import { useBrowseScroll } from '../hooks/useBrowseScroll'
 import { useBrowseState } from '../hooks/useBrowseState'
 import { activeKeys } from '../model/filterRules'
+import { isSwitchKey } from '../model/filters'
 import { chipsOf, pillsOf, type Pill } from '../model/pills'
 import type { BrowseSection } from '../model/section'
 import { BrowseCard } from './BrowseCard'
@@ -78,8 +79,12 @@ export function BrowsePage({ section }: { section: BrowseSection }) {
 
   const openSheet = useCallback((view: SheetView) => sheets.current?.open(view), [])
   const openPill = useCallback(
-    (key: Pill['key']) => openSheet(key === 'governorate' ? { kind: 'place', governorate: null } : { kind: 'quick', key }),
-    [openSheet],
+    (key: Pill['key']) => {
+      if (key === 'governorate') openSheet({ kind: 'place', governorate: null })
+      else if (key !== 'sort' && isSwitchKey(key)) actions.toggleFilter(key, true)
+      else openSheet({ kind: 'quick', key })
+    },
+    [openSheet, actions],
   )
   const clearPill = useCallback(
     (key: Pill['key']) => (key === 'sort' ? actions.setSort(null) : actions.setFilter(key, undefined)),
