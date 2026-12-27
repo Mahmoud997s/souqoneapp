@@ -39,20 +39,7 @@ export const HOME = {
   banner: {
     /** Of the screen's width, so a card keeps its place on a narrower phone. */
     widthShare: 384 / 430,
-    height: 116,
-    radius: 20,
     gap: 10,
-    side: 18,
-    title: Typography.heading.heavy,
-    text: Typography.small.regular,
-    action: 32,
-    actionTop: 4,
-    actionText: Typography.label.heavy,
-    actionIcon: 16,
-    /** The picture behind the words, as it is drawn. */
-    scene: { width: 384, height: 116 },
-    /** The person stands on the card's lower edge, taller than the card, in the middle of the picture's rings. */
-    person: { height: 128, middle: 77 },
     /** Room under the card for its shadow, which the row would cut. */
     shadowRoom: 18,
     dot: 6,

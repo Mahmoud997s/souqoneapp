@@ -2,7 +2,7 @@ import React from 'react'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import type { BrowseActions } from '../../hooks/useBrowseState'
 import { isChosen, isSameValue } from '../../model/filterRules'
-import type { BrowseState, ListKey, Range, RangeKey } from '../../model/filters'
+import type { BrowseState, ListKey, MoneyKey, Range, RangeKey } from '../../model/filters'
 import { filterName, listOf } from '../../model/filterWords'
 import { priceRangeLabel, yearRangeLabel, yearRanges } from '../../model/ranges'
 import type { BrowseSection, OptionLists } from '../../model/section'
@@ -35,11 +35,11 @@ export function SortOptions({ section: { sorts = [] }, state, actions, onDone }:
   return <OptionRows name={T.sort} rows={rows} />
 }
 
-/** The ranges people think in, for a price or a year. */
-export function RangeOptions({ section, state, actions, onDone, of: key }: Omit<QuickOptionsProps, 'lists'> & { of: 'price' | 'year' }) {
+/** The ranges people think in, for a price, a wage or a year. */
+export function RangeOptions({ section, state, actions, onDone, of: key }: Omit<QuickOptionsProps, 'lists'> & { of: MoneyKey | 'year' }) {
   const { filters } = state
-  const ranges = key === 'price' ? (section.priceScale?.(filters).ranges ?? []) : yearRanges()
-  const label = key === 'price' ? priceRangeLabel : yearRangeLabel
+  const ranges = key === 'year' ? yearRanges() : (section.priceScale?.(filters).ranges ?? [])
+  const label = key === 'year' ? yearRangeLabel : priceRangeLabel
   const rows = ranges.map((range: Range) => ({
     id: range.join('-'),
     label: label(range),

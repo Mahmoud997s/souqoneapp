@@ -3,10 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import { StyleSheet } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
-import { ListingTabs } from '../ListingTabs';
-import { QuickFilters, QuickFilterItem } from '../QuickFilters';
-import { FilterGlassTokens, QuickChipTokens } from '../../../constants/filterGlassTokens';
-import { Colors } from '../../../constants/colors';
+import { ListingTabs } from '../components/ui/ListingTabs';
+import { QuickFilters, QuickFilterItem } from '../components/ui/QuickFilters';
+import { FilterGlassTokens, QuickChipTokens } from '../constants/filterGlassTokens';
+import { Colors } from '../constants/colors';
 
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
@@ -233,27 +233,10 @@ describe('QuickFilters - Characterization & Accessibility Tests', () => {
       QuickChipTokens.row.trackMinHeight +
       (containerStyle.marginBottom as number);
     expect(listingTabsHeight + quickFiltersTotal).toBeLessThanOrEqual(84);
-
-    // Verify the browse pages wrap ListingTabs + QuickFilters in default CollapsibleSubHeader with no extra per-page wrapper spacing
-    const root = path.resolve(__dirname, '../../../..');
-    const browsePages = [
-      'app/equipment/operators/browse.tsx',
-    ];
-    for (const rel of browsePages) {
-      const src = fs.readFileSync(path.join(root, rel), 'utf8');
-      expect({ file: rel, usesCollapsible: src.includes('<CollapsibleSubHeader>') }).toEqual({
-        file: rel,
-        usesCollapsible: true,
-      });
-      expect({ file: rel, usesQuickFilters: src.includes('<QuickFilters') }).toEqual({
-        file: rel,
-        usesQuickFilters: true,
-      });
-    }
   });
 
   it('contains no animation APIs or activeOpacity in QuickFilters.tsx (D-379)', () => {
-    const src = fs.readFileSync(path.resolve(__dirname, '../QuickFilters.tsx'), 'utf8');
+    const src = fs.readFileSync(path.resolve(__dirname, '../components/ui/QuickFilters.tsx'), 'utf8');
     expect(src).not.toMatch(/\b(Animated|Reanimated|useSharedValue|withTiming|withSpring|LayoutAnimation|TouchableOpacity|activeOpacity)\b/);
   });
 });

@@ -19,10 +19,11 @@ interface SectionEmptyProps {
 /** The section itself has no ads. */
 export function SectionEmpty({ section, onAdd, onRefresh }: SectionEmptyProps) {
   const icon = HOME_CATEGORIES.find(({ id }) => id === section.id)?.icon
+  const { title, text, add } = section.whenEmpty ?? { ...T.empty, title: T.empty.title(SECTION_NAMES[section.id]) }
   return (
     <StatePanel style={s.section}>
-      <StateBlock testID="browse-empty" art="empty" icon={icon} title={T.empty.title(SECTION_NAMES[section.id])} text={T.empty.text}>
-        <StateButton testID="browse-empty-add" label={T.empty.add} icon="add" onPress={onAdd} />
+      <StateBlock testID="browse-empty" art="empty" icon={icon} title={title} text={text}>
+        <StateButton testID="browse-empty-add" label={add} icon="add" onPress={onAdd} />
         <StateButton testID="browse-empty-refresh" look="soft" label={T.empty.refresh} icon="refresh" onPress={onRefresh} />
       </StateBlock>
     </StatePanel>

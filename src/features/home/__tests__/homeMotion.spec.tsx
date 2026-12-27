@@ -6,6 +6,7 @@ import { makeMutable, useReducedMotion, type SharedValue } from 'react-native-re
 import { favoritesApi } from '../../../api/favorites'
 import { FEATURED_CARD_WIDTH, FEATURED_PHOTO_HEIGHT } from '../../../components/cards/featuredCardLayout'
 import { Colors } from '../../../constants/colors'
+import { PERSON_BANNER } from '../../../components/ui/personBannerLayout'
 import { HOME_BANNERS } from '../../../constants/homeBanners'
 import { ListingCard } from '../../../components/cards/ListingCard'
 import { getCardModel } from '../../../components/cards/model/cardModel'
@@ -218,12 +219,12 @@ describe('the light over the banners', () => {
         </HomeMotion>
       </QueryClientProvider>,
     )
-    const placesOf = (testID: string): number[] =>
+    const placesOf = (testID: string | RegExp): number[] =>
       screen.getAllByTestId(testID, HIDDEN).map(({ props }) => props.jestAnimatedStyle.value.transform[0].translateX)
     const width = StyleSheet.flatten(screen.getByTestId('home-banner-post').props.style).width as number
     const carsWidth = -placesOf('home-tile-glow')[0]
     /** How far each light has gone through its own box, from -1 to 1. */
-    const banners = () => placesOf('home-banner-glow').map((place) => place / width)
+    const banners = () => placesOf(/^home-banner-.*-glow$/).map((place) => place / width)
 
     expect(banners()).toEqual(HOME_BANNERS.map(() => -1))
     const drawn = rowsDrawn
@@ -247,10 +248,10 @@ describe('the light over the banners', () => {
         <BannerCarousel onOpen={open} />
       </HomeMotion>,
     )
-    const box = screen.getAllByTestId('home-banner-glow', HIDDEN)[0].parent
+    const box = screen.getAllByTestId(/^home-banner-.*-glow$/, HIDDEN)[0].parent
     expect(box?.props.pointerEvents).toBe('none')
     expect(StyleSheet.flatten(box?.props.style)).toMatchObject({ top: 0, bottom: 0, borderRadius: 20, overflow: 'hidden' })
-    expect(StyleSheet.flatten(box?.parent?.props.style).height).toBe(HOME.banner.height)
+    expect(StyleSheet.flatten(box?.parent?.props.style).height).toBe(PERSON_BANNER.height)
   })
 })
 

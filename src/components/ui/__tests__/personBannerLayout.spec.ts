@@ -1,25 +1,24 @@
 import { HOME_BANNERS } from '../../../constants/homeBanners'
-import { HOME } from '../homeTokens'
-import { bannerLayout } from '../utils/bannerLayout'
+import { PERSON_BANNER, personBannerLayout } from '../personBannerLayout'
 
-const { person, height, side } = HOME.banner
+const { person, height, side } = PERSON_BANNER
 /** The widest of the people. */
 const PERSON = Math.max(...HOME_BANNERS.map((banner) => person.height * banner.person.ratio))
 
 describe('where a banner puts its parts', () => {
   it('is the approved drawing on a card of its size', () => {
-    expect(bannerLayout(384)).toMatchObject({ scene: { width: 384, height: 116, top: 0, end: -0 }, personMiddle: 77 })
+    expect(personBannerLayout(384)).toMatchObject({ scene: { width: 384, height: 116, top: 0, end: -0 }, personMiddle: 77 })
   })
 
   it('moves the person of a narrower card towards the edge, for the words', () => {
-    const wide = bannerLayout(384)
-    const narrow = bannerLayout(321)
+    const wide = personBannerLayout(384)
+    const narrow = personBannerLayout(321)
     expect(narrow.personMiddle).toBeLessThan(wide.personMiddle - 10)
     expect(wide.wordsRoom - narrow.wordsRoom).toBeLessThan(384 - 321 - 10)
   })
 
   it.each([285, 321, 335, 384, 393, 686])('on a card %i wide', (width) => {
-    const { scene, personMiddle, wordsRoom } = bannerLayout(width)
+    const { scene, personMiddle, wordsRoom } = personBannerLayout(width)
     // The person stands inside the card, in the middle of the picture's rings.
     expect(personMiddle).toBeGreaterThanOrEqual(PERSON / 2)
     expect(personMiddle).toBeCloseTo(scene.end + (77 / 384) * scene.width)

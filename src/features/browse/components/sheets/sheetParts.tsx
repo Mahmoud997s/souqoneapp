@@ -146,7 +146,7 @@ function quickParts(key: Exclude<PillKey, 'governorate' | SwitchKey>, context: S
   }
   const { filters } = state
   const title = filterName(key, filters)
-  if (key === 'price' || key === 'year') {
+  if (key === 'price' || key === 'rate' || key === 'year') {
     return { title, body: <RangeOptions of={key} section={section} state={state} actions={actions} onDone={close} /> }
   }
   const pick = (value: string | undefined) => {

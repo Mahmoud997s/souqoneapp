@@ -134,6 +134,9 @@ export interface OperatorListing {
   isAvailableForWork: boolean
 
   status?: ListingStatus
+  /** Told to the owner alone. */
+  hiddenByModeration?: boolean
+  hiddenByOwnerStatus?: boolean
   isPremium?: boolean
   featuredUntil?: string
   viewCount?: number

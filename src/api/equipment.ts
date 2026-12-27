@@ -40,8 +40,8 @@ export const equipmentApi = {
   removeImage: (imageId: string) => apiClient.delete(`/equipment/images/${imageId}`),
 
   // Operators
-  getOperators: (params?: OperatorsQueryContract) =>
-    apiClient.get<PaginatedResponse<OperatorListing>>('/operators', { params }),
+  getOperators: (params?: OperatorsQueryContract, config?: AxiosRequestConfig) =>
+    apiClient.get<PaginatedResponse<OperatorListing>>('/operators', { ...config, params }),
   /** A detail page reads the same answer with its fuller shape. */
   getOperatorById: <T = OperatorListing>(id: string, config?: AxiosRequestConfig) =>
     apiClient.get<T>(`/operators/${id}`, config),

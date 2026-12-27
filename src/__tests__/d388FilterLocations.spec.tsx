@@ -1,6 +1,4 @@
 import React from 'react';
-import fs from 'fs';
-import path from 'path';
 import { render, waitFor } from '@testing-library/react-native';
 import { Text, View } from 'react-native';
 import { locationsApi } from '../api/locations';
@@ -12,12 +10,6 @@ jest.mock('../api/locations', () => ({
     getWilayas: jest.fn(),
   },
 }));
-
-const ROOT = path.resolve(__dirname, '../..');
-
-function readRepoFile(relPath: string): string {
-  return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
-}
 
 function LocationProbe({ govId, label }: { govId?: number; label: string }) {
   const { governorates, wilayas } = useFilterLocations(govId, true);
@@ -41,7 +33,7 @@ describe('D-388 filters: the places are fetched once', () => {
     ]);
   });
 
-  describe('2. Shared cached useFilterLocations hook & zero any in filter sheets', () => {
+  describe('the shared useFilterLocations hook', () => {
     it('fetches governorates and wilayas once across multiple mounted sheets via cache', async () => {
       const { getByTestId } = await render(
         <View>
@@ -60,23 +52,6 @@ describe('D-388 filters: the places are fetched once', () => {
       expect(locationsApi.getGovernorates).toHaveBeenCalledTimes(1);
       expect(locationsApi.getWilayas).toHaveBeenCalledTimes(1);
       expect(locationsApi.getWilayas).toHaveBeenCalledWith(1);
-    });
-
-    it('uses useFilterLocations in the filter sheets with zero direct locationsApi calls and zero any types', () => {
-      const filterSheets = [
-        'src/components/filters/OperatorsFilterBottomSheet.tsx',
-      ];
-
-      for (const sheet of filterSheets) {
-        const src = readRepoFile(sheet);
-        expect(src).toContain('useFilterLocations');
-        expect(src).not.toContain('locationsApi');
-        expect(src).not.toMatch(/:\s*any\b|\bas\s+any\b/);
-      }
-
-      expect(readRepoFile('src/hooks/useFilterLocations.ts')).not.toContain(
-        'clearFilterLocationsCache',
-      );
     });
   });
 });

@@ -66,14 +66,17 @@ export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
       <TypeCircles options={circles} link={link} filters={filters} glow={glow} onToggle={actions.toggleFilter} onAll={clearCircles} />
       {!isSectionEmpty && (
         <>
-          <VisualBlock
-            tabs={section.visual}
-            lists={lists}
-            filters={filters}
-            glow={glow}
-            onToggle={actions.toggleAnswer}
-            onShowAll={showAll}
-          />
+          {section.visual && (
+            <VisualBlock
+              tabs={section.visual}
+              lists={lists}
+              filters={filters}
+              glow={glow}
+              onToggle={actions.toggleAnswer}
+              onShowAll={showAll}
+            />
+          )}
+          {section.Lead && <section.Lead />}
           {props.count === null && <SlowLoading />}
           <Results {...props} />
         </>

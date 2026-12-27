@@ -9,3 +9,6 @@ export const SECTION_NAMES = {
 } as const
 
 export type SectionId = keyof typeof SECTION_NAMES
+
+/** Operators as they are counted: one, two, three to ten, and more. */
+export const COUNTED_OPERATORS = ['مشغّل واحد', 'مشغّلين', 'مشغّلين', 'مشغّلًا'] as const

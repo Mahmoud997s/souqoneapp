@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { ListingTabs, TabItem } from '../ListingTabs';
-import { FilterGlassTokens } from '../../../constants/filterGlassTokens';
+import { ListingTabs, TabItem } from '../components/ui/ListingTabs';
+import { FilterGlassTokens } from '../constants/filterGlassTokens';
 
 describe('ListingTabs - Characterization & Parity Tests', () => {
   const sampleTabs: TabItem[] = [

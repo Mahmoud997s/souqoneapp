@@ -13,25 +13,15 @@ import { EQUIPMENT_QUERY_ALLOW_LIST } from '../../types/contracts/equipmentQuery
 import { OPERATORS_QUERY_ALLOW_LIST } from '../../types/contracts/operatorsQuery'
 import { PARTS_QUERY_ALLOW_LIST } from '../../types/contracts/partsQuery'
 import { SERVICES_QUERY_ALLOWED_KEYS } from '../../types/contracts/servicesQuery'
-import { AVAILABLE_EQUIPMENT, OPERATOR_ROLE_TABS } from '../../constants/operators'
-import { OPERATOR_SORT_OPTIONS } from '../../components/filters/OperatorsFilterBottomSheet'
-import { buildOperatorQueryParams } from '../../utils/browse-filters/operatorsBrowseFilters'
 import { buildSearchCountProbeParams, EMPTY_SEARCH_FILTER_DRAFT, SEARCH_DEAL_TYPE_OPTIONS } from '../../screens/search/components/SearchFiltersSheet'
 import { searchConditionOptions } from '../../utils/search/searchConditions'
 import { SEARCH_SORT_OPTIONS } from '../../screens/search/SearchScreen'
 import { SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../utils/search/searchTypes'
 
-const LOCATION = { governorateId: 1, wilayaId: 10 }
 const ids = <Id,>(options: ReadonlyArray<{ id: Id }>) => options.map(({ id }) => id)
 
-/** One query per option of every filter the section's screen offers. Those of the new browse page are in its own tests. */
+/** One query per option of every filter the search offers. Those of the sections' pages are in the browse page's own tests. */
 const QUERIES: [ContractSection, object[]][] = [
-  ['operators', [
-    ...ids(OPERATOR_ROLE_TABS).map((operatorType) => buildOperatorQueryParams('', { operatorType })),
-    ...ids(AVAILABLE_EQUIPMENT).map((equipmentType) => buildOperatorQueryParams('', { equipmentType })),
-    ...ids(OPERATOR_SORT_OPTIONS).map((sortBy) => buildOperatorQueryParams('', { sortBy })),
-    buildOperatorQueryParams('سائق', { ...LOCATION, availableNow: true, isPriceNegotiable: true, dailyRateMin: 0, dailyRateMax: 200, minExperience: 0, maxExperience: 30 }),
-  ]],
   ['search', SEARCH_ENTITY_TYPES.flatMap((type) => {
     const category = SEARCH_TYPES[type].tabId
     const probe = (draft: Partial<typeof EMPTY_SEARCH_FILTER_DRAFT>) =>

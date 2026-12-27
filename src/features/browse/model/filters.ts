@@ -31,6 +31,8 @@ export interface Filters {
   specialties?: readonly string[]
   /** Who gives the service. */
   provider?: string
+  /** What an operator does. */
+  role?: string
   /** Of the maker, or of another. */
   original?: string
   condition?: string
@@ -46,29 +48,38 @@ export interface Filters {
   capacity?: string
   /** Worked fewer hours than this. */
   hours?: string
+  /** How many years an operator has worked. */
+  experience?: string
   /** Only a link asks for it. */
   premium?: true
   /** By the clock in Oman. */
   openNow?: true
   /** The service comes to the customer. */
   comesToYou?: true
+  /** The operator takes work now. */
+  availableNow?: true
+  negotiable?: true
   /** Round where the phone is. */
   nearMe?: MapPoint
   governorate?: PlaceRef
   wilaya?: PlaceRef
   price?: Range
+  /** What an operator takes for a day. */
+  rate?: Range
   year?: Range
   mileage?: Range
 }
 
 export type FilterKey = keyof Filters
 
-const RANGE_KEYS = ['price', 'year', 'mileage'] as const satisfies readonly FilterKey[]
+const RANGE_KEYS = ['price', 'rate', 'year', 'mileage'] as const satisfies readonly FilterKey[]
 const PLACE_KEYS = ['governorate', 'wilaya'] as const satisfies readonly FilterKey[]
 const TEXT_KEYS = ['partNumber'] as const satisfies readonly FilterKey[]
 const MANY_KEYS = ['specialties'] as const satisfies readonly FilterKey[]
-const SWITCH_KEYS = ['premium', 'openNow', 'comesToYou'] as const satisfies readonly FilterKey[]
+const SWITCH_KEYS = ['premium', 'openNow', 'comesToYou', 'availableNow', 'negotiable'] as const satisfies readonly FilterKey[]
 export type RangeKey = (typeof RANGE_KEYS)[number]
+/** The ranges counted in rials. */
+export type MoneyKey = Extract<RangeKey, 'price' | 'rate'>
 export type PlaceKey = (typeof PLACE_KEYS)[number]
 /** The filters the reader writes. */
 export type TextKey = (typeof TEXT_KEYS)[number]

@@ -1,20 +1,10 @@
-interface BannerPerson {
-  image: number
-  /** Width over height. */
-  ratio: number
-}
+import type { PersonBannerContent } from '../types/personBanner.types'
 
-export interface HomeBanner {
+export interface HomeBanner extends PersonBannerContent {
   id: 'post' | 'operator' | 'services' | 'equipment'
-  title: string
-  text: string
-  action: string
   route: string
   /** What the page opens filtered by. */
   filters?: Record<string, string>
-  /** Behind the words: a drawing in the brand's colour, with the rings round the person. */
-  scene: number
-  person: BannerPerson
   /** A guest signs in first, then goes on to the page. */
   needsAccount?: boolean
   /** The page opens on the home's place, when it is known. */

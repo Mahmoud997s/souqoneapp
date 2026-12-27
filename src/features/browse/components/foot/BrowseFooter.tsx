@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Fragment } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { MoreAdsError, MoreAdsLoading } from '../../../../components/states/MoreAds'
@@ -24,10 +24,13 @@ export function BrowseFooter({ list, section, onBackToTop }: BrowseFooterProps) 
     return <MoreAdsError testID="browse-more-error" notice={T.moreFailed} retryLabel={T.retry} onRetry={list.retryMore} />
   }
   if (list.hasMore) return <MoreAdsLoading testID="browse-loading-more" label={T.loadingMore} />
+  const { End = Fragment } = section
   return (
     <View style={s.end}>
       {list.isLong && <EndLine onBackToTop={onBackToTop} />}
-      <SectionBannerCard banner={section.banner} onPress={section.addListing} />
+      <End>
+        <SectionBannerCard banner={section.banner} onPress={section.addListing} />
+      </End>
       <Pressable testID="browse-support" style={s.support} onPress={openSupportMail} accessibilityRole="button">
         <Ionicons name="headset-outline" size={16} color={Colors.primaryStrong} />
         <Text style={s.quiet} maxFontSizeMultiplier={CardSystem.maxFontScale}>

@@ -3,7 +3,7 @@ import type { useLocalSearchParams } from 'expo-router'
 import type { SectionId } from '../../../constants/sectionNames'
 import type { CountWords } from '../../../utils/countAr'
 import type { ListRequest } from '../api/listRequest'
-import type { BrowseState, ChoiceKey, FilterKey, Filters, ListKey, PlaceKey, Range, RangeKey, SwitchKey, TextKey } from './filters'
+import type { BrowseState, ChoiceKey, FilterKey, Filters, ListKey, MoneyKey, PlaceKey, Range, RangeKey, SwitchKey, TextKey } from './filters'
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name']
 export type RouteParams = ReturnType<typeof useLocalSearchParams>
@@ -69,7 +69,7 @@ export interface SortOption {
   label: string
 }
 
-/** What one kind of price can be: the ranges to tap, and the slider's end and step. */
+/** What one kind of price, or a day's wage, can be: the ranges to tap, and the slider's end and step. */
 export interface PriceScale {
   ranges: readonly Range[]
   max: number
@@ -92,8 +92,8 @@ export type SheetRow =
   | { kind: 'text'; key: TextKey; example: string }
   | { kind: 'switch'; key: SwitchKey; note?: string }
   | { kind: 'near'; key: 'nearMe' }
-  | { kind: 'slider'; key: 'price' }
-  | { kind: 'slider'; key: Exclude<RangeKey, 'price'>; scale: SliderScale }
+  | { kind: 'slider'; key: MoneyKey }
+  | { kind: 'slider'; key: Exclude<RangeKey, MoneyKey>; scale: SliderScale }
 
 /** Everything that sets one section apart from another. The page and its parts know no section by name. */
 export interface BrowseSection {
@@ -103,10 +103,19 @@ export interface BrowseSection {
   /** What the search bar writes by itself while nobody writes in it. */
   typing: readonly [string, ...string[]]
   countWords: CountWords
+  /** When nothing is what was asked for. */
   emptyTitle: string
+  /** When the section has no ads at all, where the page's own words do not fit it. */
+  whenEmpty?: { title: string; text: string; add: string }
+  /** Its ads are people, on cards of their own. */
+  hasPeople?: boolean
   /** The round choices. A circle that is lit says enough, so its filter has a chip under the count only when told to. */
   circles: { options: readonly Circle[]; link?: CircleLink; haveChips?: boolean }
-  visual: readonly [VisualTab, ...VisualTab[]]
+  visual?: readonly [VisualTab, ...VisualTab[]]
+  /** What stands there in a section that has no pictures to choose by. */
+  Lead?: React.ComponentType
+  /** What a section adds round its banner at the end of the list. */
+  End?: React.ComponentType<React.PropsWithChildren>
   /** The bar that comes with the scroll, in order. */
   pills: readonly PillKey[]
   sheet: { main: readonly SheetRow[]; more: readonly SheetRow[] }
@@ -114,7 +123,7 @@ export interface BrowseSection {
   hasNearMe?: boolean
   /** The first is the order the server gives by itself. None when that is the only one. */
   sorts?: readonly SortOption[]
-  /** None when the section is not filtered by price. */
+  /** None when the section is filtered by neither a price nor a wage. */
   priceScale?: (filters: Filters) => PriceScale
   useOptions: (filters: Filters) => OptionLists
   /** What a link to the page asks for. */

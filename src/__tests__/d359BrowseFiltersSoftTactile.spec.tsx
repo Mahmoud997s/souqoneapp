@@ -1,55 +1,11 @@
 import React from 'react';
 import { LayoutAnimation, StyleSheet } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
-import { QuickFilters } from '../components/ui/QuickFilters';
 import { VisualFiltersBase } from '../components/ui/VisualFiltersBase';
 import { FilterGlassTokens, SoftTactileTokens, QuickChipTokens } from '../constants/filterGlassTokens';
 import { Colors } from '../constants/colors';
 
-describe('D-359/D-377/D-379: Plain flat QuickFilters & soft tactile VisualFilters, transparent page bg, no tab animation, glass tab bar preserved', () => {
-  it('QuickFilters uses transparent page bg, plain flat normal chips without FilterGlassSurface, solid primary selected chip without inset overlay, same sizes', async () => {
-    const { getByTestId, getByLabelText, queryByTestId } = await render(
-      <QuickFilters
-        filters={[
-          { id: 'brand', label: 'الماركة', isActive: false },
-          { id: 'loc', label: 'مسقط', isActive: true },
-        ]}
-        onFilterPress={jest.fn()}
-        onClearFilter={jest.fn()}
-      />
-    );
-
-    const container = getByTestId('quick-filters-container');
-    const containerStyle = StyleSheet.flatten(container.props.style);
-    expect(containerStyle.backgroundColor).toBe(Colors.transparent);
-    expect(containerStyle.marginTop).toBe(QuickChipTokens.row.marginTop);
-    expect(containerStyle.marginBottom).toBe(QuickChipTokens.row.marginBottom);
-    const trackStyle = StyleSheet.flatten(
-      (container.children[0] as { props?: { style?: Record<string, unknown> } })?.props?.style as Record<string, unknown>
-    ) as { minHeight?: number };
-    expect(trackStyle.minHeight).toBe(34);
-
-    expect(queryByTestId('quick-filter-glass-brand-layers')).toBeNull();
-    expect(queryByTestId('quick-filter-glass-loc-layers')).toBeNull();
-
-    const inactiveChip = getByLabelText('الماركة').parent;
-    const inactiveStyle = StyleSheet.flatten(inactiveChip?.props.style);
-    expect(inactiveStyle.backgroundColor).toBe(QuickChipTokens.normal.bg);
-    expect(inactiveStyle.borderRadius).toBe(FilterGlassTokens.chip.borderRadius);
-    expect(inactiveStyle.borderColor).toBe(QuickChipTokens.normal.borderColor);
-
-    const activeChip = getByLabelText('مسقط').parent;
-    const activeStyle = StyleSheet.flatten(activeChip?.props.style);
-    expect(activeStyle.backgroundColor).toBe(QuickChipTokens.selected.bg);
-    expect(activeStyle.borderRadius).toBe(FilterGlassTokens.chip.borderRadius);
-    expect(activeStyle.borderColor).toBe(QuickChipTokens.selected.borderColor);
-    expect(queryByTestId('quick-filter-inset-loc')).toBeNull();
-
-    // Size tokens unchanged
-    expect(FilterGlassTokens.chip.text.fontSize).toBe(11);
-    expect(FilterGlassTokens.chip.borderRadius).toBe(20);
-  });
-
+describe('D-359/D-377/D-379: Soft tactile VisualFilters, transparent page bg, no tab animation, glass tab bar preserved', () => {
   it('VisualFiltersBase removes LayoutAnimation on tab switch, keeps glass tab bar, and applies raised/inset tokens on transparent page bg', async () => {
     const layoutSpy = jest.spyOn(LayoutAnimation, 'configureNext');
 

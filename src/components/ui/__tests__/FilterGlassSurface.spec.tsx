@@ -4,7 +4,6 @@ import TestRenderer, { act } from 'react-test-renderer';
 import { FilterGlassSurface } from '../FilterGlassSurface';
 import { TopBarTokens } from '../../../constants/topBarTokens';
 import { VisualFiltersBase } from '../VisualFiltersBase';
-import { BrowseResultsBar } from '../BrowseResultsBar';
 
 jest.mock('../../navigation/glassSupport', () => ({ GlassSurface: 'GlassSurface' }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }));
@@ -88,31 +87,6 @@ describe('FilterGlassSurface', () => {
 
     const surfaces = renderer!.root.findAllByType(FilterGlassSurface);
     expect(surfaces.length).toBeGreaterThan(0);
-
-    for (const surface of surfaces) {
-      let ancestor = surface.parent;
-      while (ancestor) {
-        expect(ancestor.type).not.toBe(TouchableOpacity);
-        ancestor = ancestor.parent;
-      }
-    }
-  });
-
-  it('asserts no FilterGlassSurface has a TouchableOpacity ancestor in BrowseResultsBar (clear button)', () => {
-    let renderer: TestRenderer.ReactTestRenderer;
-    act(() => {
-      renderer = TestRenderer.create(
-        <BrowseResultsBar
-          resultsCount={10}
-          entityName="سيارة"
-          activeFiltersCount={2}
-          onClearAll={jest.fn()}
-        />
-      );
-    });
-
-    const surfaces = renderer!.root.findAllByType(FilterGlassSurface);
-    expect(surfaces.length).toBe(2); // count chip + clear button
 
     for (const surface of surfaces) {
       let ancestor = surface.parent;

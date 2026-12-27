@@ -77,6 +77,14 @@ const ROWS: Record<string, (number: number) => object> = {
   '/buses': (number) => ({ ...row(`bus-${number}`, `باص ${number}`), make: 'يوتونج', busType: 'LARGE_BUS', capacity: 45 }),
   '/parts': (number) => ({ ...row(`part-${number}`, `قطعة ${number}`), partCategory: 'BRAKES', compatibleMakes: ['all'] }),
   '/services': (number) => ({ ...row(`service-${number}`, `خدمة ${number}`), serviceType: 'TOWING', providerType: 'MOBILE', priceFrom: '5' }),
+  '/operators': (number) => ({
+    ...row(`operator-${number}`, `مشغل ${number}`),
+    operatorType: 'OPERATOR',
+    experienceYears: 8,
+    dailyRate: '30',
+    isAvailableForWork: true,
+    userId: `user-${number}`,
+  }),
   '/equipment': (number) => ({ ...row(`machine-${number}`, `معدة ${number}`), equipmentType: 'EXCAVATOR', hoursUsed: 900 }),
 }
 
@@ -88,6 +96,8 @@ export const browseServer = {
   /** What a question to the list finds. */
   answerTo: (_query: ListQuery): ListAnswer | Promise<ListAnswer> => 3,
   brandsFail: false,
+  /** The reader's own cards in the operators' directory, or why they do not come. */
+  myOperators: [] as object[] | Promise<object[]>,
   /** Every question asked, in order. */
   asked: [] as { path: string; params: ListQuery }[],
 }
@@ -107,6 +117,7 @@ export async function answerGet(path: string, config?: AxiosRequestConfig): Prom
   const params = { ...config?.params }
   browseServer.asked.push({ path, params })
   if (ROWS[path]) return axiosOk(await listPage(ROWS[path], params))
+  if (path === '/operators/my') return axiosOk(await browseServer.myOperators)
   if (path === '/buses/manufacturers') return axiosOk(BUS_MAKERS)
   if (path === '/cars/brands') {
     if (browseServer.brandsFail) throw new Error('no brands')

@@ -55,15 +55,8 @@ export const FilterGlassTokens = {
     text: Typography.tiny.bold,
   },
 
-  // Results bar count chip & clear button tokens
+  // The button that takes the filters off
   resultsBar: {
-    countBg: TopBarTokens.iceGlass,
-    countBorderColor: TopBarTokens.buttonBorderColor,
-    countBorderWidth: 1,
-    countRadius: 6,
-    countShadow: TopBarTokens.buttonShadow,
-    countTextColor: Colors.textMuted,
-    countIconColor: Colors.textMuted,
     clearBg: TopBarTokens.iceGlass,
     clearBorderColor: TopBarTokens.buttonBorderColor,
     clearBorderWidth: 1,

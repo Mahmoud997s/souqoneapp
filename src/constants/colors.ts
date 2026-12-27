@@ -81,7 +81,6 @@ export const Colors = {
   whiteAlpha72:  'rgba(255, 255, 255, 0.72)',
   whiteAlpha75:  'rgba(255, 255, 255, 0.75)',
   whiteAlpha80:  'rgba(255,255,255,0.8)',
-  whiteAlpha88:  'rgba(255, 255, 255, 0.88)',
   whiteAlpha90:  'rgba(255, 255, 255, 0.90)',
   whiteAlpha95:  'rgba(255, 255, 255, 0.95)',
   scrimDark05:   'rgba(0, 0, 0, 0.05)',

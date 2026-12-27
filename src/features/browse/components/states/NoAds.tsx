@@ -20,7 +20,7 @@ interface NoAdsProps extends Pick<BrowseListState, 'errorKind' | 'total'> {
 /** What stands in the ads' place: why they did not come, their places while they come, or that there are none. */
 export function NoAds({ errorKind, total, section, isSectionEmpty, text, hasFilters, actions, onRetry, onRefresh }: NoAdsProps) {
   if (errorKind) return <BrowseError kind={errorKind} onRetry={onRetry} />
-  if (total === null) return <BrowseSkeleton />
+  if (total === null) return <BrowseSkeleton hasPeople={section.hasPeople} />
   if (isSectionEmpty) return <SectionEmpty section={section} onAdd={section.addListing} onRefresh={onRefresh} />
   return (
     <NoMatches

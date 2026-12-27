@@ -10,6 +10,7 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   original: 'نوع القطعة',
   partCategory: 'القسم',
   provider: 'نوع المزود',
+  role: 'الدور',
   serviceType: 'نوع الخدمة',
   specialties: 'التخصص',
   brand: 'الماركة',
@@ -25,6 +26,8 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   nearMe: 'الأقرب لي',
   governorate: 'المحافظة',
   wilaya: 'الولاية',
+  rate: 'الأجر اليومي',
+  experience: 'سنوات الخبرة',
   year: 'سنة الصنع',
   mileage: 'الممشى (كم)',
   hours: 'ساعات العمل',
@@ -35,7 +38,11 @@ const NAMES: Record<Exclude<FilterKey, 'price'>, string> = {
   premium: 'مميز',
   openNow: 'فاتح الحين',
   comesToYou: 'خدمة متنقلة',
+  availableNow: 'متاح الحين',
+  negotiable: 'أجر قابل للتفاوض',
 }
+/** What the quick bar and the chips say, where the whole name has no room. */
+const SHORT_NAMES: Partial<typeof NAMES> = { rate: 'الأجر', experience: 'الخبرة', negotiable: 'قابل للتفاوض' }
 /** Of each filter with many answers, how several of them are said. */
 const COUNTS: Record<ManyKey, CountWords> = { specialties: ['تخصص واحد', 'تخصصين', 'تخصصات', 'تخصص'] }
 
@@ -45,6 +52,9 @@ export function filterName(key: FilterKey, filters: Filters): string {
   if (isWanted(filters)) return 'الميزانية'
   return isRental(filters) ? 'سعر الإيجار' : 'السعر'
 }
+
+export const shortName = (key: FilterKey, filters: Filters): string =>
+  (key === 'price' ? undefined : SHORT_NAMES[key]) ?? filterName(key, filters)
 
 /** Why a filter cannot be chosen yet, "اختار الماركة أول", or nothing when it can. */
 export function waitsFor(key: FilterKey, filters: Filters): string | null {
@@ -67,7 +77,7 @@ export function listOf({ circles }: BrowseSection, lists: OptionLists, key: List
 export function valueLabel(section: BrowseSection, lists: OptionLists, filters: Filters, key: FilterKey): string {
   if (isRangeKey(key)) return rangeLabel(filters[key] ?? [null, null], key)
   if (isPlaceKey(key)) return filters[key]?.name ?? ''
-  if (isSwitchKey(key)) return NAMES[key]
+  if (isSwitchKey(key)) return shortName(key, filters)
   if (key === 'nearMe') return BROWSE_TEXTS.nearMe.chip(NAMES[key])
   if (isTextKey(key)) return filters[key] ? BROWSE_TEXTS.number(filters[key].trim()) : ''
   if (filters[key] === undefined) return ''

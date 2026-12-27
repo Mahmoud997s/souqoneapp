@@ -2,7 +2,7 @@ import React from 'react'
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { refusedBy, type ContractSection } from '../../../__tests__/helpers/backendContract'
-import { isRangeKey, type BrowseState, type Filters } from '../model/filters'
+import type { BrowseState, Filters } from '../model/filters'
 import { withAnswer, withFilter } from '../model/filterRules'
 import { listOf } from '../model/filterWords'
 import { yearRanges } from '../model/ranges'
@@ -10,6 +10,7 @@ import type { BrowseSection, OptionLists } from '../model/section'
 import { BUSES } from '../sections/buses/busesSection'
 import { CARS } from '../sections/cars/carsSection'
 import { EQUIPMENT } from '../sections/equipment/equipmentSection'
+import { OPERATORS } from '../sections/operators/operatorsSection'
 import { PARTS } from '../sections/parts/partsSection'
 import { SERVICES } from '../sections/services/servicesSection'
 import { browseServer, resetServer } from './browseServer'
@@ -19,8 +20,8 @@ jest.mock('../../../api/client', () => ({
   apiClient: { get: (...ask: [string]) => jest.requireActual('./browseServer').answerGet(...ask) },
 }))
 
-const SECTIONS = { cars: CARS, buses: BUSES, equipment: EQUIPMENT, parts: PARTS, services: SERVICES } satisfies Partial<Record<ContractSection, BrowseSection>>
-const NAMES = ['cars', 'buses', 'equipment', 'parts', 'services'] as const
+const SECTIONS = { cars: CARS, buses: BUSES, equipment: EQUIPMENT, operators: OPERATORS, parts: PARTS, services: SERVICES } satisfies Partial<Record<ContractSection, BrowseSection>>
+const NAMES = ['cars', 'buses', 'equipment', 'operators', 'parts', 'services'] as const
 
 beforeEach(() => resetServer())
 
@@ -50,17 +51,20 @@ function offeredFilters(section: BrowseSection, lists: OptionLists): Filters[] {
     if (row.kind === 'switch') return [withFilter({}, row.key, true)]
     return row.kind === 'near' ? [{ nearMe: { lat: 23.61, lng: 58.47 } }] : []
   })
-  const prices = listOf(section, lists, 'deal').options.flatMap(({ value }) => {
-    const filters = withFilter({}, 'deal', value)
-    const scale = section.priceScale?.(filters)
-    return scale ? [...scale.ranges, [0, scale.max] as const].map((price) => ({ ...filters, price })) : []
+  const kindsOfAd = [{}, ...listOf(section, lists, 'deal').options.map(({ value }) => withFilter({}, 'deal', value))]
+  const money = rowsOf(section).flatMap((row) => {
+    if (row.kind !== 'slider' || 'scale' in row) return []
+    return kindsOfAd.flatMap((filters) => {
+      const scale = section.priceScale?.(filters)
+      return scale ? [...scale.ranges, [0, scale.max] as const].map((range) => withFilter(filters, row.key, range)) : []
+    })
   })
   const ends = rowsOf(section).flatMap((row) => {
-    if (row.kind !== 'slider' || row.key === 'price' || !isRangeKey(row.key)) return []
+    if (row.kind !== 'slider' || !('scale' in row)) return []
     return [withFilter({}, row.key, [row.scale.min, row.scale.max])]
   })
   const years = section.pills.includes('year') ? yearRanges().map((year) => ({ year })) : []
-  return [...choices, ...texts, ...switches, ...prices, ...ends, ...years]
+  return [...choices, ...texts, ...switches, ...money, ...ends, ...years]
 }
 
 /** What reaches the server when the page asks for its first ads with this chosen. */

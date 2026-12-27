@@ -1,10 +1,7 @@
-import fs from 'fs'
-import path from 'path'
 import React from 'react'
 import { render, screen, fireEvent, act, renderHook } from '@testing-library/react-native'
 import { router } from 'expo-router'
 
-const mockNavigateToAddOperator = jest.fn()
 const mockMutate = jest.fn()
 let mockMyOperatorsState: { data: any[] | undefined; isLoading: boolean } = {
   data: [],
@@ -66,12 +63,6 @@ jest.mock('../hooks/useEquipment', () => ({
   }),
 }))
 
-jest.mock('../hooks/useOperatorNavigation', () => ({
-  useOperatorNavigation: () => ({
-    navigateToAddOperator: mockNavigateToAddOperator,
-  }),
-}))
-
 jest.mock('../hooks/useProfilePhoneGuard', () => ({
   useProfilePhoneGuard: () => ({ hasPhone: true }),
 }))
@@ -123,7 +114,7 @@ jest.mock('../components/operators/OperatorRatesLocationStep', () => {
 import { useProfileOverview } from '../hooks/useProfileOverview'
 import AddOperatorScreen from '../../app/equipment/operators/add'
 
-describe('D-341: Profile links, Operator add redirect fix, and OperatorSmartBanner tokens', () => {
+describe('D-341: Profile links and Operator add redirect fix', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockMyOperatorsState = { data: [], isLoading: false }
@@ -144,9 +135,7 @@ describe('D-341: Profile links, Operator add redirect fix, and OperatorSmartBann
     const registerRow = result.current.activitiesItems.find(
       (i) => i.title === 'سجّل كمشغّل الآن'
     )
-    expect(registerRow).toBeDefined()
-    registerRow?.onPress?.()
-    expect(mockNavigateToAddOperator).toHaveBeenCalledTimes(1)
+    expect(registerRow?.route).toBe('/equipment/operators/add')
 
     // D-521 N6: work-offers wording only when Jobs is enabled
     mockFeatures.JOBS_ENABLED = true
@@ -188,14 +177,5 @@ describe('D-341: Profile links, Operator add redirect fix, and OperatorSmartBann
       fireEvent.press(primaryBtn)
     })
     expect(router.replace).toHaveBeenCalledWith('/equipment/operators/op-created-77')
-  })
-
-  it('OperatorSmartBanner.tsx contains zero hard-coded hex or rgb/rgba literals', () => {
-    const bannerSource = fs.readFileSync(
-      path.resolve(__dirname, '../components/operators/OperatorSmartBanner.tsx'),
-      'utf8'
-    )
-    const matches = bannerSource.match(/#[0-9A-Fa-f]{3,8}\b|rgba?\(/g)
-    expect(matches).toBeNull()
   })
 })

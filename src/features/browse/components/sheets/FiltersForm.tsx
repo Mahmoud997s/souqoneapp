@@ -127,7 +127,7 @@ function FormRow({ row, section, lists, draft, onChange, onPick }: FiltersFormPr
     case 'near':
       return <NearMeRow look="switch" isOn={filters.nearMe !== undefined} onChange={(place) => change(withFilter(filters, 'nearMe', place))} />
     case 'slider': {
-      const scale = row.key === 'price' ? section.priceScale?.(filters) : row.scale
+      const scale = 'scale' in row ? row.scale : section.priceScale?.(filters)
       return (
         scale && (
           <SliderRow
