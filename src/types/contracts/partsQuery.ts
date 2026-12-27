@@ -15,12 +15,12 @@ export interface PartsQueryContract {
   dealType?: string;
   condition?: string;
   make?: string;
-  governorateId?: string;
-  wilayaId?: string;
+  governorateId?: number;
+  wilayaId?: number;
   partNumber?: string;
   isOriginal?: boolean;
-  minPrice?: string;
-  maxPrice?: string;
+  minPrice?: number;
+  maxPrice?: number;
   sortBy?: PartsSortField;
   sortOrder?: PartsSortOrder;
   page?: number;

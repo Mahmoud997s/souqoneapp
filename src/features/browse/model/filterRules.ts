@@ -10,12 +10,14 @@ export const OWNER_OF: Partial<Record<FilterKey, Exclude<FilterKey, 'price'>>> =
   trim: 'model',
   wilaya: 'governorate',
 }
-/** Someone who looks for a car has none to describe. */
-const NOT_ASKED_OF_WANTED: readonly FilterKey[] = ['condition', 'mileage']
+/** Someone who looks for a thing has none to describe. */
+const NOT_ASKED_OF_WANTED: readonly FilterKey[] = ['condition', 'mileage', 'warranty']
 
 /** The order the chips stand in. */
 const ORDER = [
+  'original',
   'deal',
+  'partCategory',
   'brand',
   'model',
   'trim',
@@ -33,6 +35,9 @@ const ORDER = [
   'transmission',
   'fuel',
   'drive',
+  'warranty',
+  'vehicleType',
+  'partNumber',
   'premium',
 ] as const satisfies readonly FilterKey[]
 

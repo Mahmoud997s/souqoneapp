@@ -31,8 +31,6 @@ const TYPE_IMAGES = {
   COASTER: require('../../../../../assets/images/browse/bus-coaster.webp'),
   SCHOOL_BUS: require('../../../../../assets/images/browse/bus-school.webp'),
 }
-/** The page says «باص» where the forms say «حافلة». */
-const TYPE_LABELS = { ...contract.labels.busType, MEDIUM_BUS: 'باص وسط', LARGE_BUS: 'باص كبير', SCHOOL_BUS: 'باص مدرسة' }
 
 export const OFFERED_CONDITIONS = ['NEW', 'USED'] as const
 const LEAST_SEATS = [10, 15, 25, 30, 45, 50]
@@ -47,7 +45,7 @@ const toBrandOptions = (makers: BusManufacturer[]): Option[] => [
 ]
 
 const FIXED: OptionLists = {
-  busType: { options: picturedOptions(TYPE_LABELS, TYPE_IMAGES) },
+  busType: { options: picturedOptions(contract.labels.busType, TYPE_IMAGES) },
   capacity: { options: LEAST_SEATS.map((seats) => ({ value: String(seats), label: `+${seats} مقعد` })) },
   condition: { options: optionsOf(contract.labels.itemCondition, OFFERED_CONDITIONS) },
   transmission: { options: optionsOf(contract.labels.transmission, contract.transmission) },

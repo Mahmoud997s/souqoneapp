@@ -14,7 +14,7 @@ export function validateStep1(data: BusWizardData): ValidationResult {
     errors.dealType = 'الرجاء اختيار نوع الإعلان';
   }
   if (!data.busType) {
-    errors.busType = 'الرجاء اختيار فئة الحافلة';
+    errors.busType = 'الرجاء اختيار فئة الباص';
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };
@@ -89,7 +89,7 @@ export function validateStep4(data: BusWizardData): ValidationResult {
       errors.price = 'الرجاء إدخال السعر';
     }
     if (!data.condition) {
-      errors.condition = 'الرجاء اختيار حالة الحافلة';
+      errors.condition = 'الرجاء اختيار حالة الباص';
     }
   }
 

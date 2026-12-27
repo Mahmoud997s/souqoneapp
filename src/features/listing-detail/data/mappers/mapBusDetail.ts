@@ -49,7 +49,7 @@ function driverOf(api: BusDetailApi): string | undefined {
 
 function specItems(api: BusDetailApi): SpecItemView[] {
   return specItemsOf([
-    ['busType', 'نوع الحافلة', labelOf(BUS_TYPES, api.busType)],
+    ['busType', 'نوع الباص', labelOf(BUS_TYPES, api.busType)],
     ['make', 'الشركة المصنعة', textOf(api.make)],
     ['model', 'الموديل', textOf(api.model)],
     ['year', 'سنة الصنع', api.year ? String(api.year) : undefined],

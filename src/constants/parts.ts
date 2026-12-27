@@ -1,7 +1,5 @@
 import contract from './options/options-contract.json'
-import { DEAL_TYPE_LABELS } from './options/dealType'
 import type { Ionicons } from '@expo/vector-icons'
-import type { PartsSortField, PartsSortOrder } from '../types/contracts/partsQuery'
 
 export interface PartCategoryOption {
   id: string
@@ -112,35 +110,6 @@ export const POPULAR_PART_MAKES = [
   { id: 'isuzu', label: 'إيسوزو' },
 ];
 
-export const PARTS_PRICE_RANGES = [
-  { id: 'p1', label: 'أقل من 20 ر.ع', min: 0, max: 20 },
-  { id: 'p2', label: '20 - 50 ر.ع', min: 20, max: 50 },
-  { id: 'p3', label: '50 - 100 ر.ع', min: 50, max: 100 },
-  { id: 'p4', label: '100 - 250 ر.ع', min: 100, max: 250 },
-  { id: 'p5', label: '250 - 500 ر.ع', min: 250, max: 500 },
-  { id: 'p6', label: 'أكثر من 500 ر.ع', min: 500, max: null },
-];
-
-export const PARTS_SORT_OPTIONS: Array<{
-  id: string;
-  label: string;
-  sortBy: PartsSortField;
-  sortOrder: PartsSortOrder;
-}> = [
-  { id: 'createdAt_desc', label: 'الأحدث أولاً', sortBy: 'createdAt', sortOrder: 'desc' },
-  { id: 'price_asc', label: 'الأقل سعراً', sortBy: 'price', sortOrder: 'asc' },
-  { id: 'price_desc', label: 'الأعلى سعراً', sortBy: 'price', sortOrder: 'desc' },
-];
-
-export const PARTS_LISTING_TABS = [
-  { id: 'ALL', label: 'الكل' },
-  { id: 'ORIGINAL', label: 'أصلي وكالة' },
-  { id: 'AFTERMARKET', label: 'تجاري معتمد' },
-  { id: 'WANTED', label: DEAL_TYPE_LABELS.WANTED },
-] as const;
-
-export type PartsListingTab = (typeof PARTS_LISTING_TABS)[number]['id'];
-
 
 const partQuantityLabels: Record<string, string> = contract.labels.partQuantity
 const warrantyDurationLabels: Record<string, string> = contract.labels.warrantyDuration
@@ -161,14 +130,3 @@ export const WARRANTY_DURATION_LABELS: Record<string, string> = warrantyDuration
 export const QUANTITY_LABELS: Record<string, string> = partQuantityLabels
 
 export const VEHICLE_TYPE_LABELS: Record<string, string> = compatibleVehicleTypeLabels
-
-export const PART_WARRANTY_OPTIONS = [
-  { value: true, label: 'يوجد ضمان' },
-  { value: false, label: 'بدون ضمان' },
-]
-
-export const VEHICLE_TYPE_FILTER_OPTIONS = contract.compatibleVehicleTypes.map((id) => ({
-  id,
-  label: compatibleVehicleTypeLabels[id] ?? id,
-}))
-

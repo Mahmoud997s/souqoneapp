@@ -227,7 +227,6 @@ describe('VisualFiltersBase - Characterization Tests (Existing Behaviour)', () =
 
     const root = path.resolve(__dirname, '../../../..');
     const visualBrowsePages = [
-      'app/parts/browse.tsx',
       'app/services/browse.tsx',
     ];
     for (const rel of visualBrowsePages) {

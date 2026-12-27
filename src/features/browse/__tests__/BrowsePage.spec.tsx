@@ -197,7 +197,7 @@ describe('the quick bar', () => {
     await waitForQuestion({ dealType: 'RENTAL' })
     await tap('browse-pill-price')
     await fireEvent.press(screen.getByText('أقل من 15 ر.ع'))
-    await waitForQuestion({ dealType: 'RENTAL', priceMax: 14 })
+    await waitForQuestion({ dealType: 'RENTAL', priceMax: 14.999 })
   })
 
   it('a wanted ad has no condition to choose by', async () => {

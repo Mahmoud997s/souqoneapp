@@ -26,7 +26,7 @@ export const CARS: BrowseSection = {
   typing: ['تدوّر على كامري نظيفة؟', 'تبغى سيارة باليوم في صلالة؟', 'لاندكروزر ممشاه قليل'],
   countWords: ['سيارة واحدة', 'سيارتين', SECTION_NAMES.cars, 'سيارة'],
   emptyTitle: 'ما حصّلنا شي يطابق بحثك',
-  circles: { key: 'deal', options: dealCircles('cars') },
+  circles: { options: dealCircles('cars') },
   visual: [
     { key: 'brand', look: 'logo', limit: FIRST_BRANDS.length },
     { key: 'bodyType', look: 'photo' },

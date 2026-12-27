@@ -36,7 +36,7 @@ describe('BusStep2Images', () => {
 
   it('renders upload box correctly', async () => {
     await render(<BusStep2Images {...defaultProps} />);
-    expect(screen.getByText('إرفاق صور واضحة للحافلة *')).toBeTruthy();
+    expect(screen.getByText('إرفاق صور واضحة للباص *')).toBeTruthy();
     expect(screen.getByTestId('upload-action-box')).toBeTruthy();
   });
 

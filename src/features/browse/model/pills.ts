@@ -31,7 +31,9 @@ export interface Chip {
 }
 
 /** The filters that are on, without the one the circles already show. */
-export const chipsOf = (section: BrowseSection, lists: OptionLists, { filters }: BrowseState): Chip[] =>
-  activeKeys(filters)
-    .filter((key) => key !== section.circles.key)
+export function chipsOf(section: BrowseSection, lists: OptionLists, { filters }: BrowseState): Chip[] {
+  const { options, haveChips = false } = section.circles
+  return activeKeys(filters)
+    .filter((key) => haveChips || !options.some((circle) => circle.key === key))
     .map((key) => ({ key, label: valueLabel(section, lists, filters, key) }))
+}

@@ -25,7 +25,6 @@ export const EQUIPMENT: BrowseSection = {
   countWords: ['معدة واحدة', 'معدتين', SECTION_NAMES.equipment, 'معدة'],
   emptyTitle: 'ما حصّلنا معدات تطابق بحثك',
   circles: {
-    key: 'deal',
     options: dealCircles('equipment'),
     link: {
       value: 'operators',

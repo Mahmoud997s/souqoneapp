@@ -72,7 +72,7 @@ describe('ProfilePhoneGuardView', () => {
   });
 
   it('glass: renders GlassNavBar with back + messages + notifications actions', async () => {
-    await render(<ProfilePhoneGuardView title="إضافة حافلة" headerVariant="glass" />);
+    await render(<ProfilePhoneGuardView title="إضافة باص" headerVariant="glass" />);
 
     expect(screen.getAllByLabelText('رجوع')).toHaveLength(1);
     await fireEvent.press(screen.getByLabelText('الرسائل'));

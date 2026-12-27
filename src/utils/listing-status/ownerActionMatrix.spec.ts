@@ -78,14 +78,14 @@ describe('ownerActionMatrix', () => {
       expect(ids(actions)).toEqual(['edit', 'markSold', 'archive', 'delete'])
     })
 
-    it('ACTIVE + RENTAL -> edit, markRented, pause, delete with الحافلة wording', () => {
+    it('ACTIVE + RENTAL -> edit, markRented, pause, delete with الباص wording', () => {
       const actions = buildBusOwnerActions('ACTIVE', 'RENTAL')
       expect(ids(actions)).toEqual(['edit', 'markRented', 'pause', 'delete'])
       const markRented = actions.find((a) => a.id === 'markRented')!
       expect(markRented.label).toBe('تعليم كمؤجر')
       expect(markRented.confirmTitle).toBe('تأكيد الإيجار')
       expect(markRented.confirmMessage).toBe(
-        'هل أنت متأكد من تعليم هذه الحافلة كمؤجرة؟ يمكنك إعادة تفعيلها لاحقاً.'
+        'هل أنت متأكد من تعليم إعلان هذا الباص كمؤجر؟ يمكنك إعادة تفعيله لاحقاً.'
       )
     })
 
@@ -101,7 +101,7 @@ describe('ownerActionMatrix', () => {
       const restore = actions.find((a) => a.id === 'restore')!
       expect(restore.label).toBe('إعادة إتاحة للإيجار')
       expect(restore.confirmMessage).toBe(
-        'هل أنت متأكد من إعادة إتاحة هذه الحافلة للإيجار؟'
+        'هل أنت متأكد من إعادة إتاحة هذا الباص للإيجار؟'
       )
     })
 
@@ -129,7 +129,7 @@ describe('ownerActionMatrix', () => {
       expect(markRented.label).toBe('تعليم كمؤجر')
       expect(markRented.confirmTitle).toBe('تأكيد الإيجار')
       expect(markRented.confirmMessage).toBe(
-        'هل أنت متأكد من تعليم هذه المعدة كمؤجرة؟ يمكنك إعادة تفعيلها لاحقاً.'
+        'هل أنت متأكد من تعليم إعلان هذه المعدة كمؤجر؟ يمكنك إعادة تفعيله لاحقاً.'
       )
     })
 

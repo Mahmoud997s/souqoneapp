@@ -4,9 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { apiClient } from '../../api/client'
 import OperatorsBrowseScreen from '../../../app/equipment/operators/browse'
-import PartsBrowseScreen from '../../../app/parts/browse'
 import { NavVisibilityProvider } from '../../context/NavVisibilityContext'
-import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 
 let mockRouteParams: { [name: string]: string } = {}
 
@@ -27,7 +25,7 @@ jest.mock('../../api/client', () => ({ apiClient: { get: jest.fn() } }))
 
 const mockedGet = jest.mocked(apiClient.get)
 
-const LIST_PATHS = ['/operators', '/parts']
+const LIST_PATHS = ['/operators']
 
 function emptyResponseFor(path: string): AxiosResponse {
   const emptyPage = { items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } }
@@ -80,14 +78,5 @@ describe('Browse screens: what each one asks the server for', () => {
         { search: 'حفار', page: 1, limit: 10 },
       ])
     )
-  })
-
-  it('parts: highlights the originality tab that matches the filter in the route', async () => {
-    await openScreen(<PartsBrowseScreen />, { isOriginal: 'true' })
-
-    await waitFor(() => expect(listRequests('/parts')).toEqual([{ isOriginal: true, limit: 30, page: 1 }]))
-    const activeColor = { color: FilterGlassTokens.tab.activeTextColor }
-    expect(screen.getByText('أصلي وكالة')).toHaveStyle(activeColor)
-    expect(screen.getByText('الكل')).not.toHaveStyle(activeColor)
   })
 })

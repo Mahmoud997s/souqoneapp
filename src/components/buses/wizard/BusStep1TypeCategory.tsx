@@ -7,7 +7,7 @@ import { Spacing } from '../../../constants/spacing'
 import { WizardCard } from '../../ui/WizardCard'
 import { WizardSelectField } from '../../ui/WizardSelectField'
 import { BusWizardData } from '../../../store/busWizardStore'
-import { BUS_DEAL_TYPES } from '../../../constants/buses'
+import { BUS_DEAL_TYPES, BUS_TYPE_LABELS } from '../../../constants/buses'
 import { BUS_CONTRACT_LABELS, DEAL_TYPE_LOCKED_HINT } from '../../../constants/options/dealType'
 import { Typography } from '../../../constants/typography'
 
@@ -27,31 +27,31 @@ export interface BusTypeOption {
 export const BUS_TYPE_OPTIONS: BusTypeOption[] = [
   {
     id: 'MINI_BUS',
-    label: 'ميني باص',
+    label: BUS_TYPE_LABELS.MINI_BUS,
     icon: 'van-passenger',
     desc: 'تصل إلى 15 راكب',
   },
   {
     id: 'MEDIUM_BUS',
-    label: 'حافلة متوسطة',
+    label: BUS_TYPE_LABELS.MEDIUM_BUS,
     icon: 'bus',
     desc: 'من 16 إلى 34 راكب',
   },
   {
     id: 'LARGE_BUS',
-    label: 'حافلة كبيرة',
+    label: BUS_TYPE_LABELS.LARGE_BUS,
     icon: 'bus-double-decker',
     desc: '35 راكب فأكثر',
   },
   {
     id: 'COASTER',
-    label: 'كوستر',
+    label: BUS_TYPE_LABELS.COASTER,
     icon: 'bus-side',
     desc: 'نقل خفيف ورحلات',
   },
   {
     id: 'SCHOOL_BUS',
-    label: 'حافلة مدرسية',
+    label: BUS_TYPE_LABELS.SCHOOL_BUS,
     icon: 'bus-school',
     desc: 'مطابقة لمواصفات المدارس',
   },
@@ -87,7 +87,7 @@ export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Pr
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.introTitle}>سوق الباصات</Text>
-          <Text style={s.introSub}>حدد نوع الإعلان وفئة الحافلة لتخصيص الخيارات اللاحقة</Text>
+          <Text style={s.introSub}>حدد نوع الإعلان وفئة الباص لتخصيص الخيارات اللاحقة</Text>
         </View>
       </View>
 
@@ -116,7 +116,7 @@ export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Pr
           <View style={s.contractSwitchRow}>
             <View style={{ flex: 1 }}>
               <Text style={s.introTitle}>{BUS_CONTRACT_LABELS.WITH_CONTRACT}</Text>
-              <Text style={s.introSub}>بيع حافلة سارية بعقد تشغيل</Text>
+              <Text style={s.introSub}>بيع باص عليه عقد تشغيل ساري</Text>
             </View>
             <Switch
               value={Boolean(data.hasContract)}
@@ -129,12 +129,12 @@ export function BusStep1TypeCategory({ data, errors, onUpdateField }: BusStep1Pr
       </WizardCard>
 
       {/* 2. Bus Type (Category) */}
-      <WizardCard title="فئة الحافلة *" subtitle="اختر السعة والحجم المناسب للحافلة">
+      <WizardCard title="فئة الباص *" subtitle="اختر السعة والحجم المناسب للباص">
         <WizardSelectField
           glass
           testID="bus-type-select"
           value={data.busType}
-          placeholder="اختر فئة الحافلة"
+          placeholder="اختر فئة الباص"
           options={busTypeOptions}
           error={errors.busType}
           errorTestID="error-bus-type"

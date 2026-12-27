@@ -12,6 +12,7 @@ import type { BrowseSection, OptionLists, SheetRow } from '../../model/section'
 import { ChipsRow } from './ChipsRow'
 import { PickRow } from './PickRow'
 import { SliderRow } from './SliderRow'
+import { TextRow } from './TextRow'
 
 /** Filters being chosen, which the page does not know of yet. */
 export interface Draft {
@@ -92,10 +93,20 @@ function FormRow({ row, section, lists, draft, onChange, onPick }: FiltersFormPr
       return (
         <PickRow
           testID={`browse-pick-${key}`}
-          name={name}
+          name={row.title ?? name}
           value={valueLabel(section, lists, filters, key)}
           waits={waitsFor(key, filters)}
           onPress={() => onPick(row.key)}
+        />
+      )
+    case 'text':
+      return (
+        <TextRow
+          testID={`browse-write-${key}`}
+          name={name}
+          example={row.example}
+          value={filters[row.key] ?? ''}
+          onChange={(text) => change(withFilter(filters, row.key, text.trim() ? text : undefined))}
         />
       )
     case 'slider':

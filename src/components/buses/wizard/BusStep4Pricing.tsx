@@ -56,7 +56,7 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
         <>
           <WizardCard
             title="سعر البيع *"
-            subtitle="أدخل سعر بيع الحافلة بالريال العماني"
+            subtitle="أدخل سعر بيع الباص بالريال العماني"
           >
             <View style={s.priceInputWrap}>
               <AppInput
@@ -90,8 +90,8 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
           </WizardCard>
 
           <WizardCard
-            title="حالة الحافلة *"
-            subtitle="حدد الحالة العامة للحافلة المعروضة"
+            title="حالة الباص *"
+            subtitle="حدد الحالة العامة للباص المعروض"
           >
             <View style={s.chipsRow}>
               {BUS_CONDITIONS.map((cond) => {
@@ -160,7 +160,7 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
           <View style={s.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={s.switchTitle}>شامل السائق</Text>
-              <Text style={s.switchSub}>هل يتضمن الإيجار توفير سائق للحافلة؟</Text>
+              <Text style={s.switchSub}>هل يتضمن الإيجار توفير سائق للباص؟</Text>
             </View>
             <Switch
               value={data.withDriver}
@@ -180,7 +180,7 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
         <>
           <WizardCard
             title="سعر البيع الإجمالي *"
-            subtitle="أدخل سعر بيع الحافلة متضمنة عقد التشغيل القائم"
+            subtitle="أدخل سعر بيع الباص شاملاً عقد التشغيل القائم"
           >
             <AppInput
               glass
@@ -212,7 +212,7 @@ export function BusStep4Pricing({ data, errors, onUpdateField }: BusStep4Props) 
 
             <View style={s.sectionDivider} />
 
-            <Text style={s.innerLabel}>حالة الحافلة *</Text>
+            <Text style={s.innerLabel}>حالة الباص *</Text>
             <View style={s.chipsRow}>
               {BUS_CONDITIONS.map((cond) => {
                 const isSelected = data.condition === cond.id

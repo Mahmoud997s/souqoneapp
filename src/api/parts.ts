@@ -9,8 +9,8 @@ export type PartMutationPayload = Partial<Omit<Part, 'images'>> & {
 }
 
 export const partsApi = {
-  getAll:  (params?: PartsQueryContract) =>
-             apiClient.get<PaginatedResponse<Part>>('/parts', { params }),
+  getAll:  (params?: PartsQueryContract, config?: AxiosRequestConfig) =>
+             apiClient.get<PaginatedResponse<Part>>('/parts', { ...config, params }),
   getById: (id: string, config?: AxiosRequestConfig) =>
              apiClient.get<Part>(`/parts/${id}`, config),
   getSimilar: (id: string, limit = 8) =>

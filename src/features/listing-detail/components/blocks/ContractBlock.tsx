@@ -47,7 +47,7 @@ export function ContractBlock({ contract, route }: { contract: ContractCard; rou
       icon="document-text-outline"
       aside={<Chip label={contract.isLocked ? 'للأعضاء' : 'سارٍ'} isStrong={!contract.isLocked} />}
     >
-      <Text style={detailText.muted}>{(contract.isLocked ? null : contract.client) ?? 'هذه الحافلة تعمل بعقد'}</Text>
+      <Text style={detailText.muted}>{(contract.isLocked ? null : contract.client) ?? 'هذا الباص يعمل بعقد'}</Text>
       {contract.isLocked ? <ContractLocked route={route} /> : <Terms contract={contract} />}
     </BlockCard>
   )

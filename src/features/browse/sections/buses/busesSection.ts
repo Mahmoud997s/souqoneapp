@@ -23,10 +23,9 @@ export const BUSES: BrowseSection = {
   countWords: ['باص واحد', 'باصين', SECTION_NAMES.buses, 'باص'],
   emptyTitle: 'ما حصّلنا باصات تطابق بحثك',
   circles: {
-    key: 'deal',
     options: [
       ...dealCircles('buses'),
-      { value: WITH_CONTRACT, label: 'بيع مع عقد', icon: 'file-document-check' },
+      { key: 'deal', value: WITH_CONTRACT, label: 'بيع مع عقد', icon: 'file-document-check' },
     ],
   },
   visual: [

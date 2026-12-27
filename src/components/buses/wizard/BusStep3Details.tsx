@@ -179,11 +179,11 @@ export function BusStep3Details({ data, errors, onUpdateField }: BusStep3Props) 
   return (
     <View style={s.stepWrap}>
       {/* 1. Basic Title & Description */}
-      <WizardCard title="البيانات الأساسية *" subtitle="اكتب عنواناً ووصفاً جذاباً للحافلة">
+      <WizardCard title="البيانات الأساسية *" subtitle="اكتب عنواناً ووصفاً جذاباً للباص">
         <AppInput
           glass
           label="عنوان الإعلان *"
-          placeholder="مثال: حافلة تويوتا كوستر 30 راكب بحالة ممتازة"
+          placeholder="مثال: باص تويوتا كوستر 30 راكب بحالة ممتازة"
           value={data.title}
           onChangeText={(val) => onUpdateField('title', val)}
           error={errors.title}
@@ -193,7 +193,7 @@ export function BusStep3Details({ data, errors, onUpdateField }: BusStep3Props) 
         <AppInput
           glass
           label="تفاصيل الإعلان *"
-          placeholder="اكتب وصفاً مفصلاً عن الحافلة، حالة المحرك، التكييف، الفحص الدوري..."
+          placeholder="اكتب وصفاً مفصلاً عن الباص، حالة المحرك، التكييف، الفحص الدوري..."
           value={data.description}
           onChangeText={(val) => onUpdateField('description', val)}
           error={errors.description}
@@ -471,9 +471,9 @@ export function BusStep3Details({ data, errors, onUpdateField }: BusStep3Props) 
           <WizardSelectField
             glass
             testID="bus-condition-select"
-            label="حالة الحافلة"
+            label="حالة الباص"
             value={data.condition}
-            placeholder="اختر حالة الحافلة"
+            placeholder="اختر حالة الباص"
             options={BUS_CONDITIONS.map((c) => ({
               value: c.id,
               label: c.label,
@@ -485,7 +485,7 @@ export function BusStep3Details({ data, errors, onUpdateField }: BusStep3Props) 
       </WizardCard>
 
       {/* 5. Features & Plate Number */}
-      <WizardCard title="المميزات ورقم اللوحة" subtitle="حدد التجهيزات الإضافية المتوفرة في الحافلة">
+      <WizardCard title="المميزات ورقم اللوحة" subtitle="حدد التجهيزات الإضافية المتوفرة في الباص">
         <WizardSelectField
           glass
           testID="bus-features-select"

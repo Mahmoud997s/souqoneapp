@@ -16,10 +16,18 @@ export interface Filters {
   bodyType?: string
   busType?: string
   equipmentType?: string
+  partCategory?: string
+  /** Of the maker, or of another. */
+  original?: string
   condition?: string
   transmission?: string
   fuel?: string
   drive?: string
+  warranty?: string
+  /** The kind of vehicle a part is for. */
+  vehicleType?: string
+  /** The maker's number on a part, as the reader writes it. */
+  partNumber?: string
   /** At least this many seats. */
   capacity?: string
   /** Worked fewer hours than this. */
@@ -37,16 +45,20 @@ export type FilterKey = keyof Filters
 
 const RANGE_KEYS = ['price', 'year', 'mileage'] as const satisfies readonly FilterKey[]
 const PLACE_KEYS = ['governorate', 'wilaya'] as const satisfies readonly FilterKey[]
+const TEXT_KEYS = ['partNumber'] as const satisfies readonly FilterKey[]
 const SWITCH_KEYS = ['premium'] as const satisfies readonly FilterKey[]
 export type RangeKey = (typeof RANGE_KEYS)[number]
 export type PlaceKey = (typeof PLACE_KEYS)[number]
+/** The filters the reader writes. */
+export type TextKey = (typeof TEXT_KEYS)[number]
 /** The filters that are only on or off. */
 export type SwitchKey = (typeof SWITCH_KEYS)[number]
 /** The filters set to one of the section's own words. */
-export type ChoiceKey = Exclude<FilterKey, RangeKey | PlaceKey | SwitchKey>
+export type ChoiceKey = Exclude<FilterKey, RangeKey | PlaceKey | TextKey | SwitchKey>
 
 export const isRangeKey = (key: FilterKey): key is RangeKey => RANGE_KEYS.some((range) => range === key)
 export const isPlaceKey = (key: FilterKey): key is PlaceKey => PLACE_KEYS.some((place) => place === key)
+export const isTextKey = (key: FilterKey): key is TextKey => TEXT_KEYS.some((text) => text === key)
 export const isSwitchKey = (key: FilterKey): key is SwitchKey => SWITCH_KEYS.some((one) => one === key)
 
 /** What the reader asked the page for. */

@@ -141,14 +141,14 @@ describe('BusStep4Pricing', () => {
           data={{ ...baseMockData, dealType: 'SALE', price: '', condition: '' }}
           errors={{
             price: 'الرجاء إدخال السعر',
-            condition: 'الرجاء اختيار حالة الحافلة',
+            condition: 'الرجاء اختيار حالة الباص',
           }}
           onUpdateField={mockOnUpdateField}
         />
       )
 
       expect(screen.getByText('الرجاء إدخال السعر')).toBeTruthy()
-      expect(screen.getByText('الرجاء اختيار حالة الحافلة')).toBeTruthy()
+      expect(screen.getByText('الرجاء اختيار حالة الباص')).toBeTruthy()
     })
   })
 

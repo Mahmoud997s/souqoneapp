@@ -19,7 +19,7 @@ export function BusStep2Images(props: BusStep2Props) {
     <WizardImagesStep
       {...props}
       maxImages={MAX_IMAGES_BY_SECTION.buses}
-      uploadTitle="إرفاق صور واضحة للحافلة *"
+      uploadTitle="إرفاق صور واضحة للباص *"
       uploadBoxTestID="upload-action-box"
       errorTestID="error-images"
     />

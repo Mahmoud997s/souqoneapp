@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 import { BUSES } from '../sections/buses/busesSection'
 import { EQUIPMENT } from '../sections/equipment/equipmentSection'
+import { PARTS } from '../sections/parts/partsSection'
 import { browseServer, listQuestions, resetServer } from './browseServer'
 import { measureTop, scrollTo } from './browseList'
 import { closeClient, openPage } from './openPage'
@@ -30,7 +31,7 @@ const waitForQuestion = (query: object) =>
     const { page: _page, limit: _limit, ...last } = listQuestions().at(-1) ?? {}
     expect(JSON.parse(JSON.stringify(last))).toEqual(query)
   })
-const listsAsked = () => browseServer.asked.map(({ path }) => path).filter((path) => ['/listings', '/buses', '/equipment'].includes(path))
+const listsAsked = () => browseServer.asked.map(({ path }) => path).filter((path) => ['/listings', '/buses', '/equipment', '/parts'].includes(path))
 
 beforeEach(() => {
   jest.useFakeTimers()
@@ -116,5 +117,68 @@ describe('the equipment page', () => {
     expect(tiles().slice(0, 2)).toEqual(['حفار', 'لودر / شيول'])
     await tap('browse-tile-FORKLIFT')
     await waitForQuestion({ equipmentType: 'FORKLIFT' })
+  })
+})
+
+describe('the parts page', () => {
+  const chips = () => screen.queryAllByTestId(/^browse-chip-/).map(({ props }) => props.testID)
+  const isLit = (circle: string) => screen.getByTestId(`browse-circle-${circle}`).props.accessibilityState.selected
+
+  it('draws the parts of its own list, and each opens its page', async () => {
+    await openPage(PARTS)
+    await fireEvent.press(await ad('قطعة 2'))
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/parts/[id]', params: { id: 'part-2' } })
+    expect(listsAsked()).toEqual(['/parts'])
+  })
+
+  it('genuine and wanted are two questions: both are asked together, and «الكل» takes both off', async () => {
+    await openPage(PARTS)
+    await ad('قطعة 1')
+    expect(isLit('all')).toBe(true)
+    await tap('browse-circle-true')
+    await tap('browse-circle-WANTED')
+    await waitForQuestion({ isOriginal: true, dealType: 'WANTED' })
+    expect([isLit('all'), isLit('true'), isLit('false'), isLit('WANTED')]).toEqual([false, true, false, true])
+    expect(chips()).toEqual(['browse-chip-original', 'browse-chip-deal'])
+    await tap('browse-circle-all')
+    await waitForQuestion({})
+    expect(isLit('all')).toBe(true)
+  })
+
+  it('genuine or not is one question: the second takes the place of the first', async () => {
+    await openPage(PARTS)
+    await ad('قطعة 1')
+    await tap('browse-circle-true')
+    await tap('browse-circle-false')
+    await waitForQuestion({ isOriginal: false })
+  })
+
+  it('the brands row ends with the parts that fit every brand', async () => {
+    await openPage(PARTS)
+    await ad('قطعة 1')
+    await tap('browse-tab-brand')
+    await waitFor(() => expect(tiles()).toEqual(['تويوتا', 'نيسان', 'كيا', 'أودي', 'كل الماركات']))
+    await tap('browse-tile-all')
+    await waitForQuestion({ make: 'all' })
+  })
+
+  it('a part’s own number is written in the filters, and asked for without the spaces round it', async () => {
+    await openPage(PARTS)
+    await ad('قطعة 1')
+    await tap('browse-filters')
+    await fireEvent.changeText(screen.getByTestId('browse-write-partNumber'), ' 04465-60340 ')
+    await tap('browse-show')
+    await waitForQuestion({ partNumber: '04465-60340' })
+    expect(within(screen.getByTestId('browse-chip-partNumber')).getByText('رقم 04465-60340')).toBeTruthy()
+  })
+
+  it('a number of spaces alone is no filter', async () => {
+    await openPage(PARTS)
+    await ad('قطعة 1')
+    await tap('browse-filters')
+    await fireEvent.changeText(screen.getByTestId('browse-write-partNumber'), '   ')
+    await tap('browse-show')
+    expect(chips()).toEqual([])
+    expect(listQuestions()).toHaveLength(1)
   })
 })

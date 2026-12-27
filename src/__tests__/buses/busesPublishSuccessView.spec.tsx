@@ -213,7 +213,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
       expect(screen.getByTestId('publish-success-view')).toBeTruthy()
     })
 
-    expect(screen.getByText('تم نشر إعلان الحافلة بنجاح!')).toBeTruthy()
+    expect(screen.getByText('تم نشر إعلان الباص بنجاح!')).toBeTruthy()
     expect(createMock).toHaveBeenCalledWith(
       expect.objectContaining({
         images: ['https://cdn.example.com/uploaded-bus-1.jpg'],
@@ -236,7 +236,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
     expect(mockReplace).toHaveBeenCalledWith('/buses/bus-999')
   })
 
-  it('1b. Secondary action ("إضافة حافلة أخرى") clears success screen and returns to wizard cleanly', async () => {
+  it('1b. Secondary action ("إضافة باص آخر") clears success screen and returns to wizard cleanly', async () => {
     const createMock: jest.Mock = mockedBusesCreate
     createMock.mockResolvedValueOnce(axiosOk({ id: 'bus-1000' }))
 
@@ -246,7 +246,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
       expect(screen.getByTestId('publish-success-view')).toBeTruthy()
     })
 
-    expect(screen.getByText('إضافة حافلة أخرى')).toBeTruthy()
+    expect(screen.getByText('إضافة باص آخر')).toBeTruthy()
     await act(async () => {
       fireEvent.press(screen.getByTestId('publish-success-secondary-btn'))
     })
@@ -409,7 +409,7 @@ describe('Buses R3-3: NewBusListingScreen image-error fix, PublishSuccessView & 
       expect(screen.getByTestId('publish-success-view')).toBeTruthy()
     })
 
-    expect(screen.getByText('تم حفظ تعديلات الحافلة بنجاح!')).toBeTruthy()
+    expect(screen.getByText('تم حفظ تعديلات الباص بنجاح!')).toBeTruthy()
     expect(
       screen.getByText('تم حفظ التعديلات ولكن تعذر تحديث بعض الصور، يمكنك تعديل الإعلان وإعادة رفعها.')
     ).toBeTruthy()

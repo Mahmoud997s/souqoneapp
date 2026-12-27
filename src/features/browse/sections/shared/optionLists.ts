@@ -21,6 +21,10 @@ export function firstOnes<Item>(items: readonly Item[], first: readonly string[]
 export const optionsOf = (labels: Record<string, string>, values: readonly string[]): Option[] =>
   values.map((value) => ({ value, label: labels[value] ?? value }))
 
+/** Some of the server's words, each with an icon, in the order of the icons. */
+export const iconedOptions = (labels: Record<string, string>, icons: Record<string, Option['icon']>): Option[] =>
+  optionsOf(labels, Object.keys(icons)).map((option) => ({ ...option, icon: icons[option.value] }))
+
 const PHOTO = { width: 74, height: 49 }
 
 /** The kinds of a section's vehicles, in the order of their pictures. */

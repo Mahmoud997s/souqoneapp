@@ -5,4 +5,4 @@ const ICONS: Record<string, Circle['icon']> = { SALE: 'tag', RENTAL: 'key-varian
 
 /** The kinds of ad a section has, as circles. */
 export const dealCircles = (section: DealTypeSection): Circle[] =>
-  getDealTypeOptions(section).map(({ value, label }) => ({ value, label, icon: ICONS[value] }))
+  getDealTypeOptions(section).map(({ value, label }) => ({ key: 'deal', value, label, icon: ICONS[value] }))

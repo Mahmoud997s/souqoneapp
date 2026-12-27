@@ -1,17 +1,13 @@
 import { getDealTypeOptions } from './options/dealType'
+import contract from './options/options-contract.json'
 
 export const BUS_DEAL_TYPES = getDealTypeOptions('buses').map(({ value, label }) => ({
   id: value,
   label,
 }))
 
-export const BUS_TYPES = [
-  { id: 'MINI_BUS', label: 'ميني باص' },
-  { id: 'MEDIUM_BUS', label: 'حافلة متوسطة' },
-  { id: 'LARGE_BUS', label: 'حافلة كبيرة' },
-  { id: 'COASTER', label: 'كوستر' },
-  { id: 'SCHOOL_BUS', label: 'حافلة مدرسية' },
-]
+export const BUS_TYPE_LABELS = contract.labels.busType
+export const BUS_TYPES = Object.entries(BUS_TYPE_LABELS).map(([id, label]) => ({ id, label }))
 
 export const BUS_FEATURES = [
   { id: 'ac', label: 'تكييف مركزي' },

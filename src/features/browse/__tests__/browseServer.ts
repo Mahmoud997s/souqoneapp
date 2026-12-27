@@ -75,6 +75,7 @@ const row = (id: string, title: string) => ({
 const ROWS: Record<string, (number: number) => object> = {
   '/listings': (number) => ({ ...row(`car-${number}`, `سيارة ${number}`), make: 'Toyota', model: 'Camry', sellerId: 'seller-1' }),
   '/buses': (number) => ({ ...row(`bus-${number}`, `باص ${number}`), make: 'يوتونج', busType: 'LARGE_BUS', capacity: 45 }),
+  '/parts': (number) => ({ ...row(`part-${number}`, `قطعة ${number}`), partCategory: 'BRAKES', compatibleMakes: ['all'] }),
   '/equipment': (number) => ({ ...row(`machine-${number}`, `معدة ${number}`), equipmentType: 'EXCAVATOR', hoursUsed: 900 }),
 }
 

@@ -119,7 +119,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
 
     it.each([
       'app/equipment/operators/browse.tsx',
-      'app/parts/browse.tsx',
       'app/services/browse.tsx',
       'app/profile/favorites.tsx',
       'src/components/profile/my-listings/MyListingsCategoryView.tsx',
@@ -249,7 +248,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
 
     it.each([
       'app/equipment/operators/browse.tsx',
-      'app/parts/browse.tsx',
       'app/services/browse.tsx',
     ])('calls useGlassSupport() once in %s and passes glassSupport to header and filters', (relPath) => {
       const content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8')
@@ -270,7 +268,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
   describe('Item 2: Stable list props and per-item onPress callbacks in browse screens', () => {
     it.each([
       'app/equipment/operators/browse.tsx',
-      'app/parts/browse.tsx',
       'app/services/browse.tsx',
     ])(
       'passes memoized keyExtractor, renderItem, ListHeaderComponent, ListFooterComponent, ListEmptyComponent, and stable per-item onPress in %s',

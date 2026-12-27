@@ -161,7 +161,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
           </View>
 
           <View style={s.row}>
-            <Text style={s.label}>فئة الحافلة</Text>
+            <Text style={s.label}>فئة الباص</Text>
             <View style={s.typeBadge}>
               <Text style={s.typeBadgeTxt}>{busTypeLabel}</Text>
             </View>
@@ -188,7 +188,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
             <View style={s.stepNumBadge}>
               <Text style={s.stepNumTxt}>3</Text>
             </View>
-            <Text style={s.cardTitle}>مواصفات وتفاصيل الحافلة</Text>
+            <Text style={s.cardTitle}>مواصفات وتفاصيل الباص</Text>
           </View>
           <TouchableOpacity
             style={s.editBtn}
@@ -269,7 +269,7 @@ export function BusStep6Review({ data, onEditStep }: BusStep6Props) {
           ) : null}
         </View>
 
-        {/* مميزات الحافلة */}
+        {/* مميزات الباص */}
         {data.features && data.features.length > 0 ? (
           <View style={s.subSection}>
             <Text style={s.subSectionTitle}>المميزات والتجهيزات:</Text>

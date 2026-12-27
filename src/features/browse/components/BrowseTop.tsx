@@ -52,9 +52,9 @@ export interface BrowseTopProps {
 export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
   const { section, state, lists, actions, scroll, isPageOpen, isRefreshing, isStale, isSectionEmpty, onOpenSheet } = props
   const { filters } = state
-  const { key: circlesKey, options: circles, link } = section.circles
+  const { options: circles, link } = section.circles
   const glow = useSectionsGlow({ areShown: scroll.picturesShown, isPageOpen })
-  const chooseCircle = useCallback((value: string | undefined) => actions.setFilter(circlesKey, value), [actions, circlesKey])
+  const clearCircles = useCallback(() => circles.forEach(({ key }) => actions.setFilter(key, undefined)), [actions, circles])
   const showAll = useCallback((key: ChoiceKey) => onOpenSheet({ kind: 'pick', key }), [onOpenSheet])
   return (
     <View style={s.top}>
@@ -63,7 +63,7 @@ export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
         <PageSearch {...props} />
       </PageHead>
       {isStale && <StaleBar isRetrying={props.isRetrying} onRetry={props.onRetry} />}
-      <TypeCircles options={circles} link={link} chosen={filters[circlesKey]} glow={glow} onChoose={chooseCircle} />
+      <TypeCircles options={circles} link={link} filters={filters} glow={glow} onToggle={actions.toggleFilter} onAll={clearCircles} />
       {!isSectionEmpty && (
         <>
           <VisualBlock

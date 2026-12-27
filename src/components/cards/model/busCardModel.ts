@@ -7,7 +7,7 @@ import { mileageSpec, rentalDriverSpec, vehicleBasics, WITH_DRIVER, yearSpec } f
 
 export function busCardContent(item: UnifiedCardItem): CardContent {
   return {
-    ...vehicleBasics(item, 'إعلان حافلة'),
+    ...vehicleBasics(item, 'إعلان باص'),
     marks: {
       ...dealMarks(item.dealType),
       ...conditionMarks('buses', item.condition),
@@ -22,6 +22,6 @@ export function busCardContent(item: UnifiedCardItem): CardContent {
       { icon: 'settings-outline', label: labelOrValue(TRANSMISSION_LABELS, item.transmission) },
     ],
     placeholderIcon: 'bus-outline',
-    shareName: 'هذه الحافلة المعروضة',
+    shareName: 'هذا الباص المعروض',
   }
 }

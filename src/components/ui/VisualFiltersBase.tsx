@@ -387,16 +387,6 @@ export const visualFiltersStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoBox: {
-    width: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandLogo: {
-    width: 20,
-    height: 20,
-  },
 });
 
 const s = StyleSheet.create({

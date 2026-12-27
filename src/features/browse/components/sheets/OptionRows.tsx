@@ -10,7 +10,6 @@ import { BROWSE } from '../../browseTokens'
 import type { OptionList, OptionPicture } from '../../model/section'
 import { SearchField } from '../header/SearchField'
 
-/** A longer list than this has a search over it. */
 const SHORT_LIST = 8
 /** Drawn before the first scroll. */
 const FIRST_ROWS = 14
@@ -35,14 +34,16 @@ interface OptionRowsProps extends Pick<OptionList, 'isLoading' | 'retry'> {
   rows: readonly OptionRow[]
   /** Stands over the others, and leaves while the reader searches. */
   all?: OptionRow
+  /** A longer list than this has a search over it. */
+  longest?: number
 }
 
 /** A list to choose one thing from. */
-export function OptionRows({ name, rows, all, isLoading = false, retry }: OptionRowsProps) {
+export function OptionRows({ name, rows, all, longest = SHORT_LIST, isLoading = false, retry }: OptionRowsProps) {
   const [typed, setTyped] = useState('')
   const search = typed.trim().toLowerCase()
   const found = search ? rows.filter(({ label, id }) => `${label} ${id}`.toLowerCase().includes(search)) : rows
-  const isLong = rows.length > SHORT_LIST
+  const isLong = rows.length > longest
   const shown = all && !search ? [all, ...found] : found
   return (
     <>

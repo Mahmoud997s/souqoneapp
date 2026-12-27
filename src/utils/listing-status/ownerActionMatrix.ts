@@ -158,7 +158,7 @@ function markRentedAction(thing: string): OwnerAction {
     icon: 'checkmark-circle-outline',
     requiresConfirm: true,
     confirmTitle: 'تأكيد الإيجار',
-    confirmMessage: `هل أنت متأكد من تعليم ${thing} كمؤجرة؟ يمكنك إعادة تفعيلها لاحقاً.`,
+    confirmMessage: `هل أنت متأكد من تعليم إعلان ${thing} كمؤجر؟ يمكنك إعادة تفعيله لاحقاً.`,
     confirmLabel: GENERIC_CONFIRM_LABEL,
   }
 }
@@ -185,7 +185,7 @@ export function buildBusOwnerActions(
 
   if (status === 'ACTIVE') {
     if (dealType === 'RENTAL') {
-      actions.push(markRentedAction('هذه الحافلة'))
+      actions.push(markRentedAction('هذا الباص'))
       actions.push({ ...PAUSE_ACTION })
     } else {
       actions.push({ ...MARK_SOLD_ACTION })
@@ -194,7 +194,7 @@ export function buildBusOwnerActions(
   } else if (status === 'ARCHIVED') {
     actions.push({ ...RESTORE_ARCHIVED_ACTION })
   } else if (status === 'RENTED' && dealType === 'RENTAL') {
-    actions.push(relistRentalAction('هذه الحافلة'))
+    actions.push(relistRentalAction('هذا الباص'))
   } else if (status === 'DRAFT') {
     actions.push({ ...SUBMIT_DRAFT_ACTION })
   }

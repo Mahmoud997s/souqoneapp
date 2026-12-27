@@ -3,7 +3,7 @@ import type { useLocalSearchParams } from 'expo-router'
 import type { SectionId } from '../../../constants/sectionNames'
 import type { CountWords } from '../../../utils/countAr'
 import type { ListRequest } from '../api/listRequest'
-import type { BrowseState, ChoiceKey, FilterKey, Filters, PlaceKey, Range, RangeKey, SwitchKey } from './filters'
+import type { BrowseState, ChoiceKey, FilterKey, Filters, PlaceKey, Range, RangeKey, SwitchKey, TextKey } from './filters'
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name']
 export type RouteParams = ReturnType<typeof useLocalSearchParams>
@@ -20,7 +20,7 @@ export interface Option {
   value: string
   label: string
   picture?: OptionPicture
-  /** Stands in the box of a choice that is no brand. Any other one with no picture shows its first letters. */
+  /** Stands in the box of a choice that has no logo. A brand with neither shows its first letters. */
   icon?: IconName
 }
 
@@ -34,13 +34,15 @@ export interface OptionList {
 export type OptionLists = Partial<Record<ChoiceKey, OptionList>>
 
 export interface Circle {
+  /** The filter it sets. */
+  key: ChoiceKey
   value: string
   label: string
   icon: IconName
 }
 
 /** A circle that leads to another section. */
-export interface CircleLink extends Circle {
+export interface CircleLink extends Omit<Circle, 'key'> {
   open: () => void
 }
 
@@ -49,8 +51,8 @@ export interface VisualTab {
   key: ChoiceKey
   /** When the row is not called by its filter's own name. */
   title?: string
-  /** A logo in a white box, or a picture that stands on the page. */
-  look: 'logo' | 'photo'
+  /** A logo or an icon in a white box, or a picture that stands on the page. */
+  look: 'logo' | 'icon' | 'photo'
   /** How many stand in the row. The rest are behind "عرض الكل". */
   limit?: number
   /** A choice that ends the row, however long the list is. */
@@ -58,7 +60,7 @@ export interface VisualTab {
 }
 
 /** The filters the quick bar can hold, and the order of the ads. */
-export type PillKey = Exclude<FilterKey, 'wilaya' | 'mileage' | SwitchKey> | 'sort'
+export type PillKey = Exclude<FilterKey, 'wilaya' | 'mileage' | SwitchKey | TextKey> | 'sort'
 
 export interface SortOption {
   id: string
@@ -79,11 +81,13 @@ export interface SliderScale {
   step: number
 }
 
-/** A row of the filters' sheet: chips to tap, a list of its own to open, or a slider. */
+/** A row of the filters' sheet: chips to tap, a list of its own to open, a word to write, or a slider. */
 export type SheetRow =
   | { kind: 'sort' }
   | { kind: 'chips'; key: ChoiceKey }
-  | { kind: 'pick'; key: ChoiceKey | PlaceKey }
+  /** With a title when the row is not called by its filter's own name. */
+  | { kind: 'pick'; key: ChoiceKey | PlaceKey; title?: string }
+  | { kind: 'text'; key: TextKey; example: string }
   | { kind: 'slider'; key: 'price' }
   | { kind: 'slider'; key: Exclude<RangeKey, 'price'>; scale: SliderScale }
 
@@ -96,8 +100,8 @@ export interface BrowseSection {
   typing: readonly [string, ...string[]]
   countWords: CountWords
   emptyTitle: string
-  /** The round choices. Their filter is the page's main one: it has no chip under the count. */
-  circles: { key: ChoiceKey; options: readonly Circle[]; link?: CircleLink }
+  /** The round choices. A circle that is lit says enough, so its filter has a chip under the count only when told to. */
+  circles: { options: readonly Circle[]; link?: CircleLink; haveChips?: boolean }
   visual: readonly [VisualTab, ...VisualTab[]]
   /** The bar that comes with the scroll, in order. */
   pills: readonly PillKey[]

@@ -40,8 +40,8 @@ function LogoMark({ option: { label, picture, icon } }: Pick<PictureTileProps, '
   )
 }
 
-/** A brand in a white box. */
-export const LogoTile = memo(function LogoTile({ option, isOn, glow, onPress }: PictureTileProps) {
+/** A white box with a name under it. */
+function BoxTile({ option, isOn, onPress, children }: React.PropsWithChildren<Omit<PictureTileProps, 'glow'>>) {
   const { value, label } = option
   return (
     <Pressable
@@ -52,14 +52,30 @@ export const LogoTile = memo(function LogoTile({ option, isOn, glow, onPress }: 
       accessibilityLabel={label}
       accessibilityState={{ selected: isOn }}
     >
-      <View style={[s.box, isOn && s.boxOn]}>
-        <LogoMark option={option} />
-        <PhotoGlow testID="browse-tile-glow" progress={glow} width={LOGO.box} height={LOGO.box} />
-      </View>
+      <View style={[s.box, isOn && s.boxOn]}>{children}</View>
       <Text style={[s.label, isOn && s.labelOn]} numberOfLines={2} maxFontSizeMultiplier={CardSystem.maxFontScale}>
         {label}
       </Text>
     </Pressable>
+  )
+}
+
+/** A brand in a white box. */
+export const LogoTile = memo(function LogoTile({ glow, ...tile }: PictureTileProps) {
+  return (
+    <BoxTile {...tile}>
+      <LogoMark option={tile.option} />
+      <PhotoGlow testID="browse-tile-glow" progress={glow} width={LOGO.box} height={LOGO.box} />
+    </BoxTile>
+  )
+})
+
+/** A kind of thing in a white box, by its icon. */
+export const IconTile = memo(function IconTile({ glow: _glow, ...tile }: PictureTileProps) {
+  return (
+    <BoxTile {...tile}>
+      <MaterialCommunityIcons name={tile.option.icon} size={LOGO.ownIcon} color={Colors.primaryStrong} />
+    </BoxTile>
   )
 })
 

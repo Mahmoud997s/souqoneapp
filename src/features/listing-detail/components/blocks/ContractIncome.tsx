@@ -22,7 +22,7 @@ export function ContractRemaining({ remainingIncome, recoveryPercent }: Terms) {
         <Text style={s.amount} maxFontSizeMultiplier={CardSystem.maxFontScale}>
           {remainingIncome}
         </Text>
-        {recoveryPercent !== null ? <Text style={detailText.muted}>{`${recoveryPercent}% من سعر الحافلة`}</Text> : null}
+        {recoveryPercent !== null ? <Text style={detailText.muted}>{`${recoveryPercent}% من سعر الباص`}</Text> : null}
       </View>
       {recoveryPercent !== null ? (
         <View style={s.track}>
