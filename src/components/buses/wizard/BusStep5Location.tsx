@@ -46,7 +46,7 @@ export function BusStep5Location({
       {/* ── 1. بطاقة الموقع الجغرافي ── */}
       <WizardCard
         title="الموقع الجغرافي *"
-        subtitle="حدد المحافظة والولاية لتظهر الحافلة في نتائج البحث المحلي بدقة"
+        subtitle="حدد المحافظة والولاية ليظهر الباص في نتائج البحث المحلي بدقة"
       >
         <GovernorateWilayaSelect
           governorateId={data.governorateId}
@@ -114,7 +114,7 @@ export function BusStep5Location({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.mapTriggerTitle}>تحديد الموقع بدقة على الخريطة 📍</Text>
-              <Text style={s.mapTriggerSub}>اختياري — يساعد المشترين على الوصول لموقع الحافلة</Text>
+              <Text style={s.mapTriggerSub}>اختياري — يساعد المشترين على الوصول لموقع الباص</Text>
             </View>
             <Ionicons name="chevron-back" size={18} color={Colors.slateMuted} />
           </GlassPickerButton>
@@ -131,7 +131,7 @@ export function BusStep5Location({
       <MapLocationPicker
         isVisible={mapVisible}
         onClose={() => setMapVisible(false)}
-        title="موقع الحافلة على الخريطة"
+        title="موقع الباص على الخريطة"
         initialLat={data.latitude ?? undefined}
         initialLng={data.longitude ?? undefined}
         governorate={data.governorateNameAr || data.governorateId}

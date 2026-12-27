@@ -10,7 +10,7 @@ import type { ChoiceKey, Filters } from '../../model/filters'
 import { isSameValue } from '../../model/filterRules'
 import { filterName } from '../../model/filterWords'
 import type { Option, OptionLists, VisualTab } from '../../model/section'
-import { LogoTile, PhotoTile } from './PictureTile'
+import { IconTile, LogoTile, PhotoTile } from './PictureTile'
 
 const { visual: VISUAL } = BROWSE
 
@@ -23,6 +23,10 @@ interface VisualBlockProps {
   /** Opens the whole list. */
   onShowAll: (key: ChoiceKey) => void
 }
+
+/** What each look draws, and the room it takes. */
+const TILES = { logo: LogoTile, icon: IconTile, photo: PhotoTile }
+const ROOM = { logo: VISUAL.logo, icon: VISUAL.logo, photo: VISUAL.photo }
 
 /** Two rows of pictures to choose by, one shown at a time. */
 export const VisualBlock = memo(function VisualBlock({ tabs, lists, filters, glow, onToggle, onShowAll }: VisualBlockProps) {
@@ -79,15 +83,15 @@ type TileRowProps = Omit<VisualBlockProps, 'tabs' | 'onShowAll'> & { tab: Visual
 function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
   const { key, look } = tab
   const choose = useCallback((value: string) => onToggle(key, value), [onToggle, key])
-  const Tile = look === 'logo' ? LogoTile : PhotoTile
-  const { gap, width } = VISUAL[look]
+  const Tile = TILES[look]
+  const { gap, width } = ROOM[look]
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       snapToInterval={look === 'photo' ? width + gap : undefined}
       decelerationRate={look === 'photo' ? 'fast' : 'normal'}
-      contentContainerStyle={[s.row, { gap, minHeight: ROW_HEIGHT[look] }]}
+      contentContainerStyle={[s.row, { gap, minHeight: look === 'photo' ? ROW_HEIGHT.photo : ROW_HEIGHT.box }]}
     >
       {choicesOf(tab, lists).map((option) => (
         <Tile key={option.value} option={option} isOn={isSameValue(filters[key], option.value)} glow={glow} onPress={choose} />
@@ -99,7 +103,7 @@ function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
 /** The rows keep their room while their lists come, so nothing under them moves. */
 const AROUND = 2
 const ROW_HEIGHT = {
-  logo: VISUAL.logo.box + VISUAL.logo.labelGap + VISUAL.label.lineHeight + 2 * AROUND,
+  box: VISUAL.logo.box + VISUAL.logo.labelGap + VISUAL.label.lineHeight + 2 * AROUND,
   photo: VISUAL.photo.height + 2 * AROUND,
 }
 

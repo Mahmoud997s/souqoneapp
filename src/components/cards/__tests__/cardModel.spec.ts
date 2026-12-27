@@ -126,7 +126,7 @@ describe('getCardModel', () => {
 
   it('shares the name, the price and the page of the listing', () => {
     expect(getCardModel(mapBusToCard(bus)).shareMessage).toBe(
-      'شاهد هذه الحافلة المعروضة على سوق ون: تويوتا كوستر\nالسعر: 18,500 ر.ع\nhttps://souqoneom.com/s/bus/bus-1',
+      'شاهد هذا الباص المعروض على سوق ون: تويوتا كوستر\nالسعر: 18,500 ر.ع\nhttps://souqoneom.com/s/bus/bus-1',
     )
   })
 })

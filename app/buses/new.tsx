@@ -162,7 +162,7 @@ export default function NewBusListingScreen() {
   const getStepTitle = () => {
     switch (currentStep) {
       case 1:
-        return 'نوع وفئة الحافلة'
+        return 'نوع وفئة الباص'
       case 2:
         return 'الصور والمرفقات'
       case 3:
@@ -174,7 +174,7 @@ export default function NewBusListingScreen() {
       case 6:
         return 'مراجعة وتأكيد النشر'
       default:
-        return 'إضافة إعلان حافلة'
+        return 'إضافة إعلان باص'
     }
   }
 
@@ -332,7 +332,7 @@ export default function NewBusListingScreen() {
               busId: targetId,
               isEdit: true,
               subtitle: imagesSuccess
-                ? 'تم تحديث بيانات الحافلة بنجاح في سوق ون.'
+                ? 'تم تحديث بيانات الباص بنجاح في سوق ون.'
                 : 'تم حفظ التعديلات ولكن تعذر تحديث بعض الصور، يمكنك تعديل الإعلان وإعادة رفعها.',
             })
             toastService.show({ kind: 'success', title: 'تم حفظ التعديلات' })
@@ -342,7 +342,7 @@ export default function NewBusListingScreen() {
             handlePublishMutationError({
               error: err,
               isEdit: true,
-              fallbackMessage: 'تعذر تحديث بيانات الحافلة، يرجى التحقق من المدخلات',
+              fallbackMessage: 'تعذر تحديث بيانات الباص، يرجى التحقق من المدخلات',
               onRetry: executeSubmit,
               onRefetchVersion: async () => {
                 const res = await busesApi.getById(editListingId)
@@ -404,13 +404,13 @@ export default function NewBusListingScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar barStyle="dark-content" />
         <PublishSuccessView
-          title={publishSuccess.isEdit ? 'تم حفظ تعديلات الحافلة بنجاح!' : 'تم نشر إعلان الحافلة بنجاح!'}
+          title={publishSuccess.isEdit ? 'تم حفظ تعديلات الباص بنجاح!' : 'تم نشر إعلان الباص بنجاح!'}
           subtitle={
             publishSuccess.subtitle ??
             'إعلانك متاح الآن للمشترين في سوق ون بسلطنة عُمان. يمكنك متابعة المشاهدات والرسائل من لوحة تحكمك.'
           }
           primaryAction={{
-            label: 'عرض الحافلة',
+            label: 'عرض الباص',
             onPress: () => {
               const targetId = publishSuccess.busId
               reset()
@@ -424,7 +424,7 @@ export default function NewBusListingScreen() {
             testID: 'publish-success-primary-btn',
           }}
           secondaryAction={{
-            label: publishSuccess.isEdit ? 'الرجوع للباصات' : 'إضافة حافلة أخرى',
+            label: publishSuccess.isEdit ? 'الرجوع للباصات' : 'إضافة باص آخر',
             onPress: () => {
               const wasEdit = publishSuccess.isEdit
               reset()
@@ -460,7 +460,7 @@ export default function NewBusListingScreen() {
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <ProfilePhoneGuardView
-          title="إضافة حافلة"
+          title="إضافة باص"
           headerVariant="glass"
           onBack={() => router.back()}
         />
@@ -478,7 +478,7 @@ export default function NewBusListingScreen() {
         <StatusBar barStyle="dark-content" />
 
         <GlassNavBar
-          title={editMode ? 'تعديل إعلان الحافلة' : 'إضافة حافلة'}
+          title={editMode ? 'تعديل إعلان الباص' : 'إضافة باص'}
           paddingTop={insets.top}
           onBackPress={handlePrev}
           actions={[

@@ -5,7 +5,6 @@ import { LayoutAnimation, StyleSheet } from 'react-native'
 import { render, fireEvent } from '@testing-library/react-native'
 import { QuickFilters } from '../components/ui/QuickFilters'
 import { VisualFiltersBase } from '../components/ui/VisualFiltersBase'
-import { PartsVisualFilters } from '../components/parts/PartsVisualFilters'
 import { ServicesVisualFilters } from '../components/services/ServicesVisualFilters'
 import { MyListingsVisualFilters } from '../components/profile/MyListingsVisualFilters'
 import { FilterGlassTokens, SoftTactileTokens, QuickChipTokens } from '../constants/filterGlassTokens'
@@ -115,7 +114,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
     const filterComponentFiles = [
       'src/components/ui/QuickFilters.tsx',
       'src/components/ui/VisualFiltersBase.tsx',
-      'src/components/parts/PartsVisualFilters.tsx',
       'src/components/services/ServicesVisualFilters.tsx',
       'src/components/profile/MyListingsVisualFilters.tsx',
     ]
@@ -137,10 +135,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
 
   describe('3. Spacing rhythm parity across the browse visual filters + MyListingsVisualFilters', () => {
     const cases: Array<{ name: string; element: React.ReactElement }> = [
-      {
-        name: 'PartsVisualFilters',
-        element: <PartsVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />,
-      },
       {
         name: 'ServicesVisualFilters',
         element: <ServicesVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />,

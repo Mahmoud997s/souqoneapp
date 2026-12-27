@@ -12,10 +12,16 @@ const SAY = {
 } as const
 export type Measure = keyof typeof SAY
 
-/** "حتى 5,000 ر.ع", "من 2021", "1,000 إلى 3,000 ر.ع". */
+/** The smallest money there is: a baisa, in rials. */
+const BAISA = 0.001
+
+/** "حتى 5,000 ر.ع", "من 2021", "1,000 إلى 3,000 ر.ع", and "أقل من 1,000 ر.ع" for all that is under a price. */
 export function rangeLabel([min, max]: Range, measure: Measure): string {
   const { number, unit } = SAY[measure]
-  if (min === null) return max === null ? '' : `حتى ${number(max)}${unit}`
+  if (min === null) {
+    if (max === null) return ''
+    return Number.isInteger(max) ? `حتى ${number(max)}${unit}` : `أقل من ${number(Math.ceil(max))}${unit}`
+  }
   if (max === null) return `من ${number(min)}${unit}`
   return `${number(min)} إلى ${number(max)}${unit}`
 }
@@ -25,14 +31,13 @@ export function priceRanges(steps: readonly number[]): Range[] {
   return [null, ...steps].map((from, index) => {
     const to = steps[index] ?? null
     // What costs exactly a step stands in the range over it.
-    return from === null && to !== null ? [null, to - 1] : [from, to]
+    return from === null && to !== null ? [null, to - BAISA] : [from, to]
   })
 }
 
-/** "أقل من 1,000 ر.ع" for the first of the prices, "أكثر من 15,000 ر.ع" for the last. */
+/** As it is said of a price, but "أكثر من 15,000 ر.ع" for the last of the ranges. */
 export function priceRangeLabel(range: Range): string {
   const [min, max] = range
-  if (min === null && max !== null) return `أقل من ${formatNumberWestern(max + 1)} ${OMR}`
   if (max === null && min !== null) return `أكثر من ${formatNumberWestern(min)} ${OMR}`
   return rangeLabel(range, 'price')
 }

@@ -107,7 +107,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
     it('uses useFilterLocations in the filter sheets with zero direct locationsApi calls and zero any types', () => {
       const filterSheets = [
         'src/components/filters/OperatorsFilterBottomSheet.tsx',
-        'src/components/parts/PartsFilterBottomSheet.tsx',
         'src/components/services/ServicesFilterBottomSheet.tsx',
       ];
 
@@ -119,7 +118,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
       }
 
       for (const browseScreen of [
-        'app/parts/browse.tsx',
         'app/services/browse.tsx',
       ]) {
         const src = readRepoFile(browseScreen);
@@ -140,7 +138,6 @@ describe('D-388 Filters, Locations Cache & Shared Browse Empty/Error States', ()
       ).toBe(false);
 
       for (const screen of [
-        'app/parts/browse.tsx',
         'app/services/browse.tsx',
       ]) {
         const src = readRepoFile(screen);

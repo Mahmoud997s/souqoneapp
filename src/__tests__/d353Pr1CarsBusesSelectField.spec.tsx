@@ -67,7 +67,7 @@ describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
     )
 
     expect(getByText('للبيع')).toBeTruthy()
-    expect(getByText('حافلة كبيرة')).toBeTruthy()
+    expect(getByText('باص كبير')).toBeTruthy()
 
     await fireEvent.press(getByTestId('bus-listing-type-select'))
     await fireEvent.press(getByTestId('listing-type-RENTAL'))

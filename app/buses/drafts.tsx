@@ -25,7 +25,7 @@ export default function BusDraftsScreen() {
   // Calculate completion percentage based on 6 steps
   const completionPercentage = Math.min(Math.round((currentStep / 6) * 100), 100)
 
-  const title = data.title || 'مسودة حافلة جديدة'
+  const title = data.title || 'مسودة باص جديد'
   const draftImages = [
     ...(data.images?.map((img: any) => img.uri || img) || []),
     ...(data.existingImages?.map((img: any) => img.url || img) || []),

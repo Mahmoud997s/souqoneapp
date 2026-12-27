@@ -124,7 +124,7 @@ export function mapBusToCard(bus: object): UnifiedCardItem {
   return {
     ...sharedFields(row),
     ...vehicleFields(row),
-    title: textField(row.title) ?? textField(row.model) ?? textField(row.make) ?? 'حافلة',
+    title: textField(row.title) ?? textField(row.model) ?? textField(row.make) ?? 'باص',
     hasContract: row.hasContract === true,
     withDriver: row.withDriver === true,
     mileage: numberField(row.mileage),

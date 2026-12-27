@@ -59,7 +59,7 @@ export const BROWSE = {
     tabLine: 3,
     all: Typography.label.bold,
     label: Typography.tiny.bold,
-    logo: { width: 72, box: 64, radius: 18, gap: 12, labelGap: 5, icon: 24 },
+    logo: { width: 72, box: 64, radius: 18, gap: 12, labelGap: 5, icon: 24, ownIcon: 28 },
     photo: { width: 82, height: 98, gap: 8, top: 6, image: { width: 74, height: 49 }, labelTop: 67 },
   },
   results: { row: 36, after: 10, count: Typography.title.heavy, sort: Typography.label.bold, chip: 32, chipGap: 8, chipsTop: 6 },

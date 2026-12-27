@@ -46,7 +46,8 @@ export function SliderRow({ name, measure, scale, value, onChange }: SliderRowPr
   }
   const nudge = (end: 0 | 1) => ({ nativeEvent }: AccessibilityActionEvent) => {
     const by = nativeEvent.actionName === 'increment' ? step : -step
-    const next = Math.min(max, Math.max(min, ends[end] + by))
+    // A range that was tapped ends between two steps.
+    const next = Math.min(max, Math.max(min, Math.round((ends[end] + by) / step) * step))
     if (end === 0 ? next < ends[1] : next > ends[0]) finish(end === 0 ? [next, ends[1]] : [ends[0], next])
   }
 

@@ -20,7 +20,7 @@ describe('a filter that changes takes with it what belongs to it', () => {
 })
 
 describe('the kind of ad', () => {
-  const sale: Filters = { deal: 'SALE', price: [1000, 3000], condition: 'USED', mileage: [null, 50_000], year: [2020, null] }
+  const sale: Filters = { deal: 'SALE', price: [1000, 3000], condition: 'USED', mileage: [null, 50_000], warranty: 'true', year: [2020, null] }
 
   it('a price of a sale is not kept for a rental, nor one of a rental for a sale', () => {
     expect(withFilter(sale, 'deal', 'RENTAL')).not.toHaveProperty('price')
@@ -29,11 +29,12 @@ describe('the kind of ad', () => {
   it('from any ad to a sale, the price is still a sale’s', () => {
     expect(withFilter({ price: [1000, 3000] }, 'deal', 'SALE')).toEqual({ deal: 'SALE', price: [1000, 3000] })
   })
-  it('a wanted ad has no condition or mileage to filter by, and a price is a budget', () => {
+  it('a wanted ad has no condition, mileage or warranty to filter by, and a price is a budget', () => {
     const wanted = withFilter(sale, 'deal', 'WANTED')
     expect(wanted).toEqual({ deal: 'WANTED', price: [1000, 3000], year: [2020, null] })
     expect(isLeftOut('condition', wanted)).toBe(true)
     expect(isLeftOut('mileage', wanted)).toBe(true)
+    expect(isLeftOut('warranty', wanted)).toBe(true)
     expect(isLeftOut('year', wanted)).toBe(false)
     expect(isLeftOut('condition', sale)).toBe(false)
   })

@@ -1,26 +1,3 @@
-import type { PartsSortField, PartsSortOrder } from './contracts/partsQuery';
-
-export interface PartsFilterState {
-  category?: string;
-  dealType?: string;
-  condition?: string;
-  isOriginal?: boolean;
-  makeId?: string;
-  make?: string;
-  priceMin?: string;
-  priceMax?: string;
-  priceId?: string;
-  governorate?: string;
-  city?: string;
-  governorateId?: number;
-  wilayaId?: number;
-  partNumber?: string;
-  sortBy?: PartsSortField;
-  sortOrder?: PartsSortOrder;
-  hasWarranty?: boolean;
-  compatibleVehicleType?: string;
-}
-
 export interface ServicesFilterState {
   serviceType?: string;
   providerType?: string;

@@ -70,7 +70,7 @@ describe('BusStep1TypeCategory', () => {
     await render(<BusStep1TypeCategory {...defaultProps} />);
     expect(screen.getByText('سوق الباصات')).toBeTruthy();
     expect(screen.getByText('نوع الإعلان *')).toBeTruthy();
-    expect(screen.getByText('فئة الحافلة *')).toBeTruthy();
+    expect(screen.getByText('فئة الباص *')).toBeTruthy();
   });
 
   it('renders both bus dealType options (SALE and RENTAL)', async () => {
@@ -137,7 +137,7 @@ describe('BusStep1TypeCategory', () => {
       ...defaultProps,
       errors: {
         dealType: 'الرجاء اختيار نوع الإعلان',
-        busType: 'الرجاء اختيار فئة الحافلة',
+        busType: 'الرجاء اختيار فئة الباص',
       },
     };
 
@@ -146,6 +146,6 @@ describe('BusStep1TypeCategory', () => {
     expect(screen.getByTestId('error-bus-listing-type')).toBeTruthy();
     expect(screen.getByText('الرجاء اختيار نوع الإعلان')).toBeTruthy();
     expect(screen.getByTestId('error-bus-type')).toBeTruthy();
-    expect(screen.getByText('الرجاء اختيار فئة الحافلة')).toBeTruthy();
+    expect(screen.getByText('الرجاء اختيار فئة الباص')).toBeTruthy();
   });
 });

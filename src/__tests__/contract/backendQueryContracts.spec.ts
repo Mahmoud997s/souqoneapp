@@ -14,13 +14,10 @@ import { OPERATORS_QUERY_ALLOW_LIST } from '../../types/contracts/operatorsQuery
 import { PARTS_QUERY_ALLOW_LIST } from '../../types/contracts/partsQuery'
 import { SERVICES_QUERY_ALLOWED_KEYS } from '../../types/contracts/servicesQuery'
 import { AVAILABLE_EQUIPMENT, OPERATOR_ROLE_TABS } from '../../constants/operators'
-import * as partOptions from '../../constants/parts'
 import { COMMON_SPECIALIZATIONS, PROVIDER_TYPES, SERVICE_TYPES } from '../../constants/services'
-import { getDealTypeOptions } from '../../constants/options/dealType'
 import { OPERATOR_SORT_OPTIONS } from '../../components/filters/OperatorsFilterBottomSheet'
 import { FEATURED_SPECIALIZATIONS } from '../../components/services/ServicesVisualFilters'
 import { buildOperatorQueryParams } from '../../utils/browse-filters/operatorsBrowseFilters'
-import { buildPartsQueryParams } from '../../utils/browse-filters/partsBrowseFilters'
 import { buildServicesQueryParams } from '../../utils/browse-filters/servicesBrowseFilters'
 import { buildSearchCountProbeParams, EMPTY_SEARCH_FILTER_DRAFT, SEARCH_DEAL_TYPE_OPTIONS } from '../../screens/search/components/SearchFiltersSheet'
 import { searchConditionOptions } from '../../utils/search/searchConditions'
@@ -28,7 +25,6 @@ import { SEARCH_SORT_OPTIONS } from '../../screens/search/SearchScreen'
 import { SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../utils/search/searchTypes'
 
 const LOCATION = { governorateId: 1, wilayaId: 10 }
-const values = <Value,>(options: ReadonlyArray<{ value: Value }>) => options.map(({ value }) => value)
 const ids = <Id,>(options: ReadonlyArray<{ id: Id }>) => options.map(({ id }) => id)
 
 /** One query per option of every filter the section's screen offers. Those of the new browse page are in its own tests. */
@@ -38,16 +34,6 @@ const QUERIES: [ContractSection, object[]][] = [
     ...ids(AVAILABLE_EQUIPMENT).map((equipmentType) => buildOperatorQueryParams('', { equipmentType })),
     ...ids(OPERATOR_SORT_OPTIONS).map((sortBy) => buildOperatorQueryParams('', { sortBy })),
     buildOperatorQueryParams('سائق', { ...LOCATION, availableNow: true, isPriceNegotiable: true, dailyRateMin: 0, dailyRateMax: 200, minExperience: 0, maxExperience: 30 }),
-  ]],
-  ['parts', [
-    ...getDealTypeOptions('parts').map(({ value }) => buildPartsQueryParams({ dealType: value })),
-    ...ids(partOptions.PART_CATEGORIES).map((category) => buildPartsQueryParams({ category })),
-    ...ids(partOptions.PART_CONDITIONS).map((condition) => buildPartsQueryParams({ condition })),
-    ...values(partOptions.PART_ORIGINALITY_OPTIONS).map((isOriginal) => buildPartsQueryParams({ isOriginal })),
-    ...values(partOptions.PART_WARRANTY_OPTIONS).map((hasWarranty) => buildPartsQueryParams({ hasWarranty })),
-    ...ids(partOptions.VEHICLE_TYPE_FILTER_OPTIONS).map((compatibleVehicleType) => buildPartsQueryParams({ compatibleVehicleType })),
-    ...partOptions.PARTS_SORT_OPTIONS.map(({ sortBy, sortOrder }) => buildPartsQueryParams({ sortBy, sortOrder })),
-    buildPartsQueryParams({ ...LOCATION, make: 'Fiat', partNumber: 'OP-629/7', priceMin: '0', priceMax: '1.5' }, 'فلتر'),
   ]],
   ['services', [
     ...ids(SERVICE_TYPES).map((serviceType) => buildServicesQueryParams({ serviceType })),

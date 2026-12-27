@@ -141,7 +141,7 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
       entityType: 'bus',
       normalizedStatus: normalizeEntityStatus('bus', rawStatus),
       rawStatus,
-      title: bus.title || `${bus.make || ''} ${bus.model || ''}`.trim() || 'حافلة',
+      title: bus.title || `${bus.make || ''} ${bus.model || ''}`.trim() || 'باص',
       thumbnail: extractThumbnail(bus.images),
       updatedAt: bus.updatedAt || bus.createdAt || '',
       raw: bus,

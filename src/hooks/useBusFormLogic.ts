@@ -9,8 +9,8 @@ import { showErrorDialog } from '../utils/showErrorDialog'
 const busMediaAdapter: PermissionAdapter = {
   kind: 'mediaLibrary',
   titleAr: 'إذن الوصول مطلوب',
-  deniedMessageAr: 'يرجى السماح بالوصول لمعرض الصور لتتمكن من إرفاق صور الحافلة',
-  blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الحافلة',
+  deniedMessageAr: 'يرجى السماح بالوصول لمعرض الصور لتتمكن من إرفاق صور الباص',
+  blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الباص',
   request: async () => {
     return await ImagePicker.requestMediaLibraryPermissionsAsync()
   },

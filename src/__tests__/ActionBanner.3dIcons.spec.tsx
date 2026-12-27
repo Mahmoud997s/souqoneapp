@@ -122,7 +122,7 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
     it('passes iconImage down to ActionBanner and renders 3D image', async () => {
       const { getByTestId } = await render(
         <SectionFooterAction
-          title="لديك حافلة للبيع؟"
+          title="لديك باص للبيع؟"
           subtitle="انشر إعلانك الآن"
           buttonText="أضف إعلانك"
           iconImage={CATEGORY_ICONS.operators}
@@ -138,7 +138,6 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
   describe('3. CATEGORY_ICONS Integrity for Bottom Action Banners', () => {
     it('defines CATEGORY_ICONS with the banner verticals', () => {
       expect(CATEGORY_ICONS.operators).toBeDefined()
-      expect(CATEGORY_ICONS.parts).toBeDefined()
       expect(CATEGORY_ICONS.services).toBeDefined()
     })
   })
@@ -146,7 +145,6 @@ describe('D-157: ActionBanner & SectionFooterAction 3D Category Icons', () => {
   describe('4. Screen Section Mapping Verification (Static Gate)', () => {
     const screensMap = [
       { file: 'app/equipment/operators/browse.tsx', expected: 'CATEGORY_ICONS.operators' },
-      { file: 'app/parts/browse.tsx', expected: 'CATEGORY_ICONS.parts' },
       { file: 'app/services/browse.tsx', expected: 'CATEGORY_ICONS.services' },
     ]
 

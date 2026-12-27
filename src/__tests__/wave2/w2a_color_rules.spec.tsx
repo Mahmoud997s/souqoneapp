@@ -3,7 +3,6 @@ import { render } from '@testing-library/react-native'
 import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { VisualFiltersBase, VisualFilterTab } from '../../components/ui/VisualFiltersBase'
-import { PartsVisualFilters } from '../../components/parts/PartsVisualFilters'
 import { CarStep5Review } from '../../components/cars/wizard/CarStep5Review'
 import { useCarWizardStore } from '../../store/carWizardStore'
 import { useBusWizardStore } from '../../store/busWizardStore'
@@ -38,7 +37,7 @@ jest.mock('../../components/navigation/glassSupport', () => ({
   GlassSurface: ({ children }: any) => <>{children}</>,
 }))
 
-describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
+describe('Wave 2a (2.4 / F-09): Unified Color Rules', () => {
   it('FilterGlassTokens.tab active tab uses Colors.primary background and Colors.white text', () => {
     expect(FilterGlassTokens.tab.activeBg).toBe(Colors.primaryStrong)
     expect(FilterGlassTokens.tab.activeTextColor).toBe(Colors.white)
@@ -60,16 +59,6 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules & Parts Icons', () => {
     const activeLabel = getByText('أفضل الماركات')
     const flatTextStyle = StyleSheet.flatten(activeLabel.props.style)
     expect(flatTextStyle.color).toBe(Colors.white)
-  })
-
-  it('PartsVisualFilters renders all part category icons in Colors.primary (turquoise)', async () => {
-    const { getByTestId } = await render(
-      <PartsVisualFilters onSelectFilter={jest.fn()} onViewAll={jest.fn()} />
-    )
-    const engineIcon = getByTestId('mci-engine')
-    const brakesIcon = getByTestId('mci-car-brake-alert')
-    expect(engineIcon.props.color).toBe(Colors.primary)
-    expect(brakesIcon.props.color).toBe(Colors.primary)
   })
 
   it('Wizard review screens unify listing type badge and price color to Colors.primary and BusStep6Review uses "بيع مع عقد"', async () => {

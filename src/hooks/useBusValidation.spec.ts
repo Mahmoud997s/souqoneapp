@@ -56,7 +56,7 @@ describe('useBusValidation', () => {
       const result = validateStep1(mockDefaultData);
       expect(result.isValid).toBe(false);
       expect(result.errors.dealType).toBe('الرجاء اختيار نوع الإعلان');
-      expect(result.errors.busType).toBe('الرجاء اختيار فئة الحافلة');
+      expect(result.errors.busType).toBe('الرجاء اختيار فئة الباص');
     });
 
     it('passes when both dealType and busType are selected', () => {
@@ -150,7 +150,7 @@ describe('useBusValidation', () => {
       });
       expect(invalid.isValid).toBe(false);
       expect(invalid.errors.price).toBe('الرجاء إدخال السعر');
-      expect(invalid.errors.condition).toBe('الرجاء اختيار حالة الحافلة');
+      expect(invalid.errors.condition).toBe('الرجاء اختيار حالة الباص');
 
       const valid = validateStep4({
         ...mockDefaultData,
@@ -200,7 +200,7 @@ describe('useBusValidation', () => {
       });
       expect(invalid.isValid).toBe(false);
       expect(invalid.errors.price).toBe('الرجاء إدخال السعر');
-      expect(invalid.errors.condition).toBe('الرجاء اختيار حالة الحافلة');
+      expect(invalid.errors.condition).toBe('الرجاء اختيار حالة الباص');
       expect(invalid.errors.contractType).toBe('الرجاء اختيار نوع العقد');
       expect(invalid.errors.contractClient).toBe('الرجاء إدخال الجهة');
       expect(invalid.errors.contractMonthly).toBe('الرجاء إدخال القيمة');

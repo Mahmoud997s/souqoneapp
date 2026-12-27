@@ -195,7 +195,6 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
 
       const sheetFiles = [
         'src/components/filters/OperatorsFilterBottomSheet.tsx',
-        'src/components/parts/PartsFilterBottomSheet.tsx',
         'src/components/services/ServicesFilterBottomSheet.tsx',
       ];
       for (const file of sheetFiles) {
@@ -347,7 +346,6 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
 
     it('wires formatPriceRangeChipLabel into all price/rate browse quick-filter chips', () => {
       for (const file of [
-        'app/parts/browse.tsx',
         'app/equipment/operators/browse.tsx',
       ]) {
         expect(readRepoFile(file)).toContain('formatPriceRangeChipLabel');

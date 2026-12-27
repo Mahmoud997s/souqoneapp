@@ -30,6 +30,7 @@ export const BROWSE_TEXTS = {
   findIn: (list: string) => `دوّر في ${list}`,
   noMatch: (typed: string) => `ما شي يطابق «${typed}»`,
   listFailed: 'ما قدرنا نحمّل القائمة',
+  number: (written: string) => `رقم ${written}`,
   place: 'الموقع',
   allGovernorates: 'كل المحافظات',
   allWilayas: (governorate: string) => `كل ولايات ${governorate}`,

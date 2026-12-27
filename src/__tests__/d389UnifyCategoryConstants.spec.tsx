@@ -6,11 +6,9 @@ import { PART_CATEGORIES, PART_CATEGORY_LABELS } from '../constants/parts'
 import { SERVICE_TYPES, SERVICE_TYPE_LABELS } from '../constants/services'
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category'
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
-import { PartsVisualFilters } from '../components/parts/PartsVisualFilters'
 import { ServicesVisualFilters } from '../components/services/ServicesVisualFilters'
 import { MAIN_CATEGORY_TABS } from '../components/profile/MyListingsVisualFilters'
 import { mapPartToCard } from '../utils/mappers'
-import { buildPartsQueryParams } from '../utils/browse-filters/partsBrowseFilters'
 import { buildServicesQueryParams } from '../utils/browse-filters/servicesBrowseFilters'
 import { PartFormData } from '../store/partWizardStore'
 import { ServiceFormData } from '../store/serviceWizardStore'
@@ -61,20 +59,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       expect(onUpdateField).toHaveBeenCalledWith('partCategory', 'SUSPENSION')
     })
 
-    it('PartsVisualFilters renders canonical PART_CATEGORIES labels and passes exact enum id to onSelectFilter', async () => {
-      const onSelectFilter = jest.fn()
-      const { getByText } = await render(
-        <PartsVisualFilters onSelectFilter={onSelectFilter} onViewAll={jest.fn()} />
-      )
-
-      for (const cat of PART_CATEGORIES) {
-        expect(getByText(cat.label)).toBeTruthy()
-      }
-
-      await fireEvent.press(getByText(PART_CATEGORY_LABELS.BRAKES))
-      expect(onSelectFilter).toHaveBeenCalledWith('category', 'BRAKES', PART_CATEGORY_LABELS.BRAKES)
-    })
-
     it('MyListingsVisualFilters parts tab derives exact ids, order, and labels from PART_CATEGORIES', () => {
       const partsTab = MAIN_CATEGORY_TABS.find((t) => t.id === 'parts')
       expect(partsTab).toBeDefined()
@@ -86,7 +70,7 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       )
     })
 
-    it('mapPartToCard and buildPartsQueryParams use canonical labels and exact enum values for all 11 categories', () => {
+    it('mapPartToCard uses canonical labels for all 11 categories', () => {
       for (const cat of PART_CATEGORIES) {
         const mapped = mapPartToCard({
           id: `part-${cat.id}`,
@@ -95,9 +79,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
           partCategory: cat.id,
         })
         expect(PART_CATEGORY_LABELS[mapped.partCategory ?? '']).toBe(cat.label)
-
-        const query = buildPartsQueryParams({ category: cat.id })
-        expect(query.partCategory).toBe(cat.id)
       }
     })
   })

@@ -8,7 +8,7 @@ import { priceRangeLabel, yearRangeLabel, yearRanges } from '../../model/ranges'
 import type { BrowseSection, OptionLists } from '../../model/section'
 import { OptionRows, type OptionRow } from './OptionRows'
 
-/** A list this long is searched, and starts with "all". */
+/** A longer list than this is searched, and starts with "all", even where a tap is the answer. */
 const LONG_LIST = 12
 
 interface QuickOptionsProps {
@@ -71,12 +71,13 @@ export function ChoiceOptions({ section, lists, of: key, filters, hasAll = false
     isOn: isSameValue(chosen, value),
     onPress: () => onPick(value),
   }))
-  const all: OptionRow = { id: 'all', label: T.all, isOn: chosen === undefined, onPress: () => onPick(undefined) }
+  const all: OptionRow = { id: 'any', label: T.all, isOn: chosen === undefined, onPress: () => onPick(undefined) }
   return (
     <OptionRows
       name={filterName(key, filters)}
       rows={rows}
       all={hasAll || options.length > LONG_LIST ? all : undefined}
+      longest={hasAll ? undefined : LONG_LIST}
       isLoading={isLoading}
       retry={retry}
     />
