@@ -38,6 +38,7 @@ jest.mock('@expo/vector-icons', () => {
 
 describe('D-421 Part A: SplashScreen', () => {
   let reduceMotionSpy: jest.SpyInstance
+  const testWindow = Dimensions.get('window')
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -50,6 +51,7 @@ describe('D-421 Part A: SplashScreen', () => {
   afterEach(async () => {
     reduceMotionSpy.mockRestore()
     await cleanup()
+    Dimensions.set({ window: testWindow })
     jest.useRealTimers()
   })
 
@@ -96,12 +98,10 @@ describe('D-421 Part A: SplashScreen', () => {
     [749, 72],
     [750, 101],
   ])('(A7.7) on a screen %i high draws the emblem %i wide', async (height, emblem) => {
-    const window = Dimensions.get('window')
-    Dimensions.set({ window: { ...window, height } })
+    Dimensions.set({ window: { ...testWindow, height } })
     const screen = await render(<SplashScreen />)
 
     expect(StyleSheet.flatten(screen.getByTestId('brand-emblem').parent?.props.style).width).toBe(emblem)
-    Dimensions.set({ window })
   })
 
   it('(A7.6) renders final values immediately when reduce motion is enabled', async () => {

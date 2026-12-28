@@ -42,7 +42,7 @@ jest.mock('expo-linear-gradient', () => {
   }
 })
 
-describe('D-420 Auth Polish (Items 2, 3, 4)', () => {
+describe('D-420 Auth Polish (Items 2, 3)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     useAuthStore.setState({ isLoggedIn: false })
