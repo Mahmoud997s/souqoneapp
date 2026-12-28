@@ -26,21 +26,23 @@ export function ProfilePicture({ imageUrl }: Pick<OperatorProfile, 'imageUrl'>) 
 export interface ProfileFrameProps {
   testID: string
   picture: React.ReactNode
+  /** A notice stands above: the card is not drawn over the cover, and leaves the picture its room. */
+  isUnderNotice?: boolean
   children: React.ReactNode
 }
 
-/** The card that stands over the cover, with a picture on its top edge. */
-export function ProfileFrame({ testID, picture, children }: ProfileFrameProps) {
+/** The card of a person, with a picture on its top edge. It stands over the cover unless a notice is between them. */
+export function ProfileFrame({ testID, picture, isUnderNotice, children }: ProfileFrameProps) {
   return (
-    <View style={s.card} testID={testID}>
+    <View style={[s.card, isUnderNotice ? s.underNotice : s.overCover]} testID={testID}>
       <View style={s.avatar}>{picture}</View>
       {children}
     </View>
   )
 }
 
-/** Who the page is about, standing over its cover. */
-export function ProfileBlock({ profile }: { profile: OperatorProfile }) {
+/** Who the page is about. */
+export function ProfileBlock({ profile, isUnderNotice }: { profile: OperatorProfile; isUnderNotice: boolean }) {
   const { name, imageUrl, isVerified, isOnline, role, stats, place } = profile
   const picture = (
     <>
@@ -49,7 +51,7 @@ export function ProfileBlock({ profile }: { profile: OperatorProfile }) {
     </>
   )
   return (
-    <ProfileFrame testID="detail-profile" picture={picture}>
+    <ProfileFrame testID="detail-profile" picture={picture} isUnderNotice={isUnderNotice}>
       <View style={s.nameRow}>
         <Text style={s.name} accessibilityRole="header" maxFontSizeMultiplier={CardSystem.maxFontScale}>
           {name}
@@ -85,11 +87,12 @@ export function ProfileBlock({ profile }: { profile: OperatorProfile }) {
 const s = StyleSheet.create({
   card: {
     ...detailFrame,
-    // Drawn over the foot of the cover.
-    marginTop: -(DETAIL.cardGap + DETAIL.coverOverlap),
     alignItems: 'center',
     gap: 6,
   },
+  overCover: { marginTop: -(DETAIL.cardGap + DETAIL.coverOverlap) },
+  // The picture rises half of itself above the card.
+  underNotice: { marginTop: AVATAR / 2 },
   avatar: { marginTop: -(DETAIL.cardPadding + AVATAR / 2) },
   photo: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, borderWidth: 4, borderColor: Colors.white },
   noPhoto: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.cardMintSurface },

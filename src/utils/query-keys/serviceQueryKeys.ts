@@ -6,6 +6,7 @@ import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
 export const serviceQueryKeys = {
   servicesInfinite: (query: ServicesQuery) => ['services-infinite', query] as const,
   detail: (id: string) => ['service', id] as const,
+  similar: (id: string) => ['service-similar', id] as const,
 }
 
 export interface InvalidateServiceListingQueriesOptions {

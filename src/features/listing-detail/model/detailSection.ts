@@ -12,6 +12,8 @@ export interface DetailSubject {
   /** Whether an old one is warned about: a price goes out of date, a person does not. */
   agesOut: boolean
   goneText: string
+  /** Said after goneText when others are shown under it. */
+  goneOffer: string
   suggestionsTitle: string
   loadError: StateWords
   offline: StateWords
@@ -37,6 +39,7 @@ export const AD_SUBJECT: DetailSubject = {
   ownNoun: 'إعلانك',
   agesOut: true,
   goneText: 'ربما أُغلق الإعلان أو حذفه صاحبه.',
+  goneOffer: 'شاهد أحدث الإعلانات بالأسفل.',
   suggestionsTitle: 'قد يهمك أيضاً',
   ...failureWords('الإعلان'),
 }
@@ -48,6 +51,7 @@ export const PROFILE_SUBJECT: DetailSubject = {
   ownNoun: 'ملفك',
   agesOut: false,
   goneText: 'ربما حذف المشغّل ملفه أو أوقف ظهوره.',
+  goneOffer: 'شاهد مشغّلين آخرين بالأسفل.',
   suggestionsTitle: 'مشغّلون قد يناسبونك',
   ...failureWords('الملف'),
 }

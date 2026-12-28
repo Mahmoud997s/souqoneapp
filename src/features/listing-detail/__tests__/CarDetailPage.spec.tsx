@@ -110,8 +110,19 @@ describe('the page of a car: states', () => {
     await open(null)
     expect(await screen.findByText('الإعلان غير متاح حالياً')).toBeTruthy()
     expect(await screen.findByText('قد يهمك أيضاً')).toBeTruthy()
+    expect(screen.getByText('ربما أُغلق الإعلان أو حذفه صاحبه. شاهد أحدث الإعلانات بالأسفل.')).toBeTruthy()
     await fireEvent.press(screen.getByTestId('detail-browse'))
     expect(mockPush).toHaveBeenCalledWith('/cars/browse')
+  })
+
+  it('promises nothing under a gone ad when there are no others to show', async () => {
+    jest.mocked(listingsApi.getById).mockImplementation(() => failWith(404))
+    jest.mocked(listingsApi.getAll).mockImplementation(() => answer({ items: [] }))
+    await open(null)
+    expect(await screen.findByText('ربما أُغلق الإعلان أو حذفه صاحبه.')).toBeTruthy()
+    await waitFor(() => expect(client.isFetching()).toBe(0))
+    expect(screen.queryByTestId('detail-suggestions')).toBeNull()
+    expect(screen.getByText('ربما أُغلق الإعلان أو حذفه صاحبه.')).toBeTruthy()
   })
 
   it('treats an ad that is not for this reader as gone', async () => {

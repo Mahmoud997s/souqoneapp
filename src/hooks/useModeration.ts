@@ -6,6 +6,13 @@ import { useAuthStore } from '../store/authStore'
 import type { BlockedUserItem } from '../types/moderation.types'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { searchQueryKeys } from './searchQueryKeys'
+import { busQueryKeys } from '../utils/query-keys/busQueryKeys'
+import { listingKeys } from '../utils/query-keys/carQueryKeys'
+import { equipmentQueryKeys } from '../utils/query-keys/equipmentQueryKeys'
+import { operatorQueryKeys } from '../utils/query-keys/operatorQueryKeys'
+import { partQueryKeys } from '../utils/query-keys/partQueryKeys'
+import { sectionSuggestionKeys } from '../utils/query-keys/sectionSuggestionKeys'
+import { serviceQueryKeys } from '../utils/query-keys/serviceQueryKeys'
 
 export const BLOCKED_USERS_QUERY_KEY = ['blocked-users'] as const
 export const BLOCKED_USERS_PAGE_SIZE = 20
@@ -47,11 +54,13 @@ const BLOCK_DEPENDENT_ROOTS: ReadonlySet<unknown> = new Set([
   'operators-infinite',
   'parts-infinite',
   'services-infinite',
-  'listing-similar',
-  'bus-similar',
-  'equipment-similar',
-  'part-similar',
-  'service-similar',
+  listingKeys.similar('')[0],
+  busQueryKeys.similar('')[0],
+  equipmentQueryKeys.similar('')[0],
+  partQueryKeys.similar('')[0],
+  serviceQueryKeys.similar('')[0],
+  operatorQueryKeys.similar('')[0],
+  sectionSuggestionKeys.latest('')[0],
   searchQueryKeys.results()[0],
   searchQueryKeys.autocomplete()[0],
 ])

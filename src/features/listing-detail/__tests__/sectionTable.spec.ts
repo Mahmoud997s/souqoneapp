@@ -83,6 +83,7 @@ describe('the cards of every section', () => {
     const own = 'availability description certificates rates reviews'
     expect(cardsOf(operator('ACTIVE'), 'visitor')).toBe(`profile ${own} rating location similar safety`)
     expect(cardsOf(operator('ACTIVE'), 'owner')).toBe(`profile ownerStrip ${own} location similar safety`)
+    expect(cardsOf(operator('ARCHIVED'), 'owner')).toBe(`notice profile ownerStrip ${own} location similar safety`)
   })
 
   it.each([...CASES, ['an operator', operator, ''] as const])('%s: closed or taken down', (_name, contentOf) => {

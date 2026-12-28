@@ -6,6 +6,7 @@ import { invalidateSearchCaches } from '../../hooks/searchQueryKeys'
  */
 export const listingKeys = {
   detail: (id: string) => ['listing', id] as const,
+  similar: (id: string) => ['listing-similar', id] as const,
   carsInfinite: (params?: unknown) => ['car-listings-infinite', params] as const,
   carsListings: (params?: unknown) => ['car-listings', params] as const,
   myCars: () => ['my-cars'] as const,

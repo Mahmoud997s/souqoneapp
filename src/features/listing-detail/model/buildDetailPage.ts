@@ -95,10 +95,11 @@ function operatorCards(content: OperatorPageContent, { isOwner }: Reading): Deta
   return blocks
 }
 
-/** An operator's page is about a person: who they are comes first, and reviews of their work before the map. */
+/** An operator's page is about a person: after any warning comes who they are, and reviews of their work before the map. */
 function operatorBlocks(content: OperatorPageContent, reading: Reading): DetailBlock[] {
   const { operator } = content
-  const blocks: DetailBlock[] = [{ kind: 'profile', profile: operator.profile }, ...noticeBlocks(content, reading)]
+  const notices = noticeBlocks(content, reading)
+  const blocks: DetailBlock[] = [...notices, { kind: 'profile', profile: operator.profile, isUnderNotice: notices.length > 0 }]
   if (reading.isOwner) {
     if (operator.deletionRequestedLabel !== null) {
       blocks.push({ kind: 'pendingDeletion', requestedAtLabel: operator.deletionRequestedLabel })

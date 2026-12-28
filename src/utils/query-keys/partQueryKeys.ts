@@ -10,6 +10,7 @@ export const partQueryKeys = {
       ? (['parts-detail', id, isAuthenticated ? 'auth' : 'guest'] as const)
       : (['parts-detail', id] as const),
   detailPrefix: (id: string) => ['parts-detail', id] as const,
+  similar: (id: string) => ['part-similar', id] as const,
   partsInfinite: (params?: unknown) => ['parts-infinite', params] as const,
   partItem: (id: string) => ['parts-item', id] as const,
   myParts: () => ['my-parts'] as const,

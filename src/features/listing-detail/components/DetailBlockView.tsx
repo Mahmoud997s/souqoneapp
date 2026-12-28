@@ -50,7 +50,7 @@ export const DetailBlockView = React.memo(function DetailBlockView({ block, id, 
     case 'description':
       return <DescriptionBlock title={block.title} text={block.text} rows={block.rows} />
     case 'profile':
-      return <ProfileBlock profile={block.profile} />
+      return <ProfileBlock profile={block.profile} isUnderNotice={block.isUnderNotice} />
     case 'pendingDeletion':
       return <PendingDeletionBlock requestedAtLabel={block.requestedAtLabel} onCancel={onCancelDeletion} />
     case 'availability':

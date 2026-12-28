@@ -39,6 +39,8 @@ const LISTS_WITHOUT_BLOCKED_ACCOUNTS = [
   ['services-infinite', { limit: 30 }],
   searchQueryKeys.resultsCount({ q: 'تويوتا' }),
   searchQueryKeys.autocomplete(),
+  ['operator-similar', 'ad-1'],
+  ['section-suggestions', 'car'],
 ]
 
 const SIMILAR_ADS: [SimilarSection, { getSimilar: (id: string, limit?: number) => Promise<unknown> }][] = [

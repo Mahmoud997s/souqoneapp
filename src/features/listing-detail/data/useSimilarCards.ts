@@ -9,9 +9,13 @@ import type { EquipmentListing, OperatorListing } from '../../../types/equipment
 import type { Listing, Part, Service } from '../../../types/listing.types'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { busQueryKeys } from '../../../utils/query-keys/busQueryKeys'
+import { listingKeys } from '../../../utils/query-keys/carQueryKeys'
 import { equipmentQueryKeys } from '../../../utils/query-keys/equipmentQueryKeys'
 import { getDetailErrorKind } from '../../../utils/listing-detail/getDetailErrorKind'
 import { operatorQueryKeys } from '../../../utils/query-keys/operatorQueryKeys'
+import { partQueryKeys } from '../../../utils/query-keys/partQueryKeys'
+import { sectionSuggestionKeys } from '../../../utils/query-keys/sectionSuggestionKeys'
+import { serviceQueryKeys } from '../../../utils/query-keys/serviceQueryKeys'
 import {
   mapBusToCard,
   mapEquipmentToCard,
@@ -32,7 +36,7 @@ interface SimilarSource {
 
 const SOURCES: Record<SimilarSection, SimilarSource> = {
   car: {
-    queryKey: (id) => ['listing-similar', id],
+    queryKey: listingKeys.similar,
     load: async (id) => (await listingsApi.getSimilar(id)).data.map(mapListingToCard),
   },
   bus: {
@@ -44,11 +48,11 @@ const SOURCES: Record<SimilarSection, SimilarSource> = {
     load: async (id) => (await equipmentApi.getSimilar(id)).data.map(mapEquipmentToCard),
   },
   part: {
-    queryKey: (id) => ['part-similar', id],
+    queryKey: partQueryKeys.similar,
     load: async (id) => (await partsApi.getSimilar(id)).data.map(mapPartToCard),
   },
   service: {
-    queryKey: (id) => ['service-similar', id],
+    queryKey: serviceQueryKeys.similar,
     load: async (id) => (await servicesApi.getSimilar(id)).data.map(mapServiceToCard),
   },
   operator: {
@@ -97,7 +101,7 @@ export function useSimilarCards(section: SimilarSection, id: string) {
 export function useSectionSuggestions(section: SimilarSection) {
   const load = LATEST[section]
   return useQuery({
-    queryKey: ['section-suggestions', section],
+    queryKey: sectionSuggestionKeys.latest(section),
     queryFn: load,
     staleTime: STALE_AFTER_MS,
   })
