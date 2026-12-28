@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { authApi } from '../../src/api/auth'
 import { AppButton } from '../../src/components/ui/AppButton'
@@ -10,6 +10,7 @@ import { AuthScreenShell } from '../../src/components/auth/AuthScreenShell'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
 import { buildResetPasswordRoute } from '../../src/navigation/authRedirect'
+import { loginRoute } from '../../src/navigation/listingRoutes'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
@@ -20,6 +21,7 @@ import { buildForgotPasswordEmail, resolveSafeAuthErrorMessage } from '../../src
 import { AUTH_FIELD_LIMITS, validateForgotPassword } from '../../src/utils/authValidation'
 
 export default function ForgotPasswordScreen() {
+  const { redirect } = useLocalSearchParams<{ redirect?: string }>()
   const [email, setEmail] = useState('')
   const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)
   const [loading, setLoading] = useState(false)
@@ -54,7 +56,7 @@ export default function ForgotPasswordScreen() {
           <AppButton
             testID="forgot-success-reset-btn"
             title={AUTH_COPY.forgot.successPrimaryButton}
-            onPress={() => router.replace(buildResetPasswordRoute(buildForgotPasswordEmail(email)))}
+            onPress={() => router.replace(buildResetPasswordRoute(buildForgotPasswordEmail(email), redirect))}
             icon="key-outline"
           />
         </GlassButtonBar>
@@ -64,7 +66,7 @@ export default function ForgotPasswordScreen() {
             testID="forgot-success-login-btn"
             title={AUTH_COPY.forgot.successSecondaryButton}
             variant="outline"
-            onPress={() => router.replace('/(auth)/login')}
+            onPress={() => router.replace(loginRoute(redirect))}
           />
         </GlassButtonBar>
       </View>
@@ -133,7 +135,7 @@ export default function ForgotPasswordScreen() {
       <TouchableOpacity
         testID="forgot-login-link"
         style={s.footerBtn}
-        onPress={() => router.replace('/(auth)/login')}
+        onPress={() => router.replace(loginRoute(redirect))}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`${AUTH_COPY.forgot.footerPrompt} ${AUTH_COPY.forgot.footerAction}`}

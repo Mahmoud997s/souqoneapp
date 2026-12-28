@@ -120,11 +120,12 @@ describe('the bar on the main tabs', () => {
     expect(app.getPathname()).toBe('/post-category')
   })
 
-  it.each(['tab-chat', 'tab-profile'])('sends a visitor who presses %s to sign in', async (tab) => {
+  it.each(['chat', 'profile'])('sends a visitor who presses %s to sign in, and back to it after', async (tab) => {
     signIn(false)
     await openPage('/')
-    await fireEvent.press(screen.getByTestId(tab))
+    await fireEvent.press(screen.getByTestId(`tab-${tab}`))
     expect(app.getPathname()).toBe('/login')
+    expect(app.getSearchParams()).toEqual({ redirect: `/(tabs)/${tab}` })
   })
 
   it('leaves the account page without a bar', async () => {

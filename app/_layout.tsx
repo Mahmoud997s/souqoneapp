@@ -7,7 +7,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import * as Notifications from 'expo-notifications'
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated'
 import { enableFreeze } from 'react-native-screens'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query'
 import { HomeFeedEventsPump } from '../src/features/home/events/HomeFeedEventsPump'
 import { queryClient } from '../src/api/queryClient'
 import { installOnlineManager } from '../src/api/onlineManagerSetup'
@@ -49,6 +49,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts(APP_FONTS)
 
   const { user, isLoggedIn, isGuest, isLoading, initialize } = useAuthStore()
+  const sessionPending = useAuthStore((s) => s.sessionPendingRevalidate)
   const isBlocked = useBlockedStore((s) => s.isBlocked)
   const upgradeRequired = useClientContractStore((s) => s.upgradeRequired)
   const upgradeMessage = useClientContractStore((s) => s.message)
@@ -93,6 +94,14 @@ export default function RootLayout() {
     })
     return () => subscription.remove()
   }, [])
+
+  useEffect(
+    () =>
+      onlineManager.subscribe((isOnline) => {
+        if (isOnline) void useAuthStore.getState().revalidateSession()
+      }),
+    []
+  )
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -179,13 +188,14 @@ export default function RootLayout() {
   }, [isLoggedIn, isGuest, isLoading, fontsLoaded, segments, isBlocked, pathname, globalParams])
 
   useEffect(() => {
-    if (!isLoggedIn || isLoading || isBlocked) return
+    // A saved account may be behind on the terms: wait for the server before asking.
+    if (!isLoggedIn || isLoading || isBlocked || sessionPending) return
     const currentSegments = segments as readonly string[]
     if (currentSegments[0] === '(auth)') return
     if (needsTermsAcceptance(user) && user?.currentTermsVersion) {
       useTermsGateStore.getState().openFromStartup(user.currentTermsVersion)
     }
-  }, [isLoggedIn, isLoading, isBlocked, segments, user?.termsVersion, user?.currentTermsVersion])
+  }, [isLoggedIn, isLoading, isBlocked, sessionPending, segments, user?.termsVersion, user?.currentTermsVersion])
 
   if (!fontsLoaded || isLoading) return null
 

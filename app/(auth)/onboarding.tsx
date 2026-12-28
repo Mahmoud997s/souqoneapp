@@ -17,6 +17,7 @@ import { SECTION_NAMES } from '../../src/constants/sectionNames'
 import { Shadows } from '../../src/constants/shadows'
 import { Spacing } from '../../src/constants/spacing'
 import { Fonts, Typography } from '../../src/constants/typography'
+import { markOnboardingSeen } from '../../src/features/onboarding/onboardingStore'
 import { useAuthStore } from '../../src/store/authStore'
 
 /** D-421 Part B approved design constants (artifact-onb1/2/3.dc.html). */
@@ -57,12 +58,15 @@ export default function OnboardingScreen() {
   const [index, setIndex] = useState(0)
   const slide = SLIDES[index]
 
+  /** Every way out counts as having seen the introduction. */
+  const leaveTo = (destination: '/(tabs)' | '/(auth)/login') => {
+    void markOnboardingSeen()
+    router.replace(destination)
+  }
+
   const goNext = () => {
-    if (index < SLIDES.length - 1) {
-      setIndex(index + 1)
-    } else {
-      router.replace('/(auth)/login')
-    }
+    if (index < SLIDES.length - 1) setIndex(index + 1)
+    else leaveTo('/(auth)/login')
   }
 
   return (
@@ -72,7 +76,7 @@ export default function OnboardingScreen() {
           testID="onboarding-guest-pill"
           onPress={() => {
             setGuest(true)
-            router.replace('/(tabs)')
+            leaveTo('/(tabs)')
           }}
           style={s.guestPill}
           activeOpacity={0.7}
@@ -85,7 +89,7 @@ export default function OnboardingScreen() {
 
         <TouchableOpacity
           testID="onboarding-skip-btn"
-          onPress={() => router.replace('/(auth)/login')}
+          onPress={() => leaveTo('/(auth)/login')}
           style={s.skipBtn}
           activeOpacity={0.7}
           accessibilityRole="button"
@@ -143,7 +147,7 @@ export default function OnboardingScreen() {
         <TouchableOpacity
           testID="onboarding-login-link"
           style={s.loginTouch}
-          onPress={() => router.replace('/(auth)/login')}
+          onPress={() => leaveTo('/(auth)/login')}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="لديك حساب بالفعل؟ تسجيل الدخول"

@@ -6,6 +6,7 @@ import { AUTH_COPY } from '../src/constants/authMessages'
 import { Colors } from '../src/constants/colors'
 import { Spacing } from '../src/constants/spacing'
 import { Typography } from '../src/constants/typography'
+import { readOnboardingSeen } from '../src/features/onboarding/onboardingStore'
 import { useAuthStore } from '../src/store/authStore'
 
 /** D-421 Part A approved design constants (artifact-splash.dc.html). */
@@ -31,7 +32,7 @@ const SPLASH_BRAND_PART_2 = 'ون'
 export const SPLASH_TAGLINE_TEXT = 'منصة المركبات والخدمات الأولى في سلطنة عُمان'
 
 export default function SplashScreen() {
-  const { isLoggedIn } = useAuthStore()
+  const { isLoggedIn, setGuest } = useAuthStore()
 
   // Single shared entrance driver for emblem, brand wordmark, and tagline (zero stagger, D-421 A4)
   const entranceProgress = useRef(new Animated.Value(0)).current
@@ -120,16 +121,18 @@ export default function SplashScreen() {
 
   useEffect(() => {
     let isMounted = true
-    const t = setTimeout(() => {
-      if (isMounted) {
-        router.replace(isLoggedIn ? '/(tabs)' : '/(auth)/onboarding')
-      }
+    const onboardingSeen = readOnboardingSeen()
+    const t = setTimeout(async () => {
+      const isReturningVisitor = !isLoggedIn && (await onboardingSeen)
+      if (!isMounted) return
+      if (isReturningVisitor) setGuest(true)
+      router.replace(isLoggedIn || isReturningVisitor ? '/(tabs)' : '/(auth)/onboarding')
     }, SPLASH_HANDOFF_DELAY_MS)
     return () => {
       isMounted = false
       clearTimeout(t)
     }
-  }, [isLoggedIn])
+  }, [isLoggedIn, setGuest])
 
   const entranceScale = entranceProgress.interpolate({
     inputRange: [...SPLASH_ENTRANCE_SCALE_INPUT],
