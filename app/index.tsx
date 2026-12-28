@@ -1,17 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
-import { AuthLogoDisc } from '../src/components/auth/AuthLogoDisc'
-import { AUTH_COPY } from '../src/constants/authMessages'
+import { BrandStack } from '../src/components/brand/BrandStack'
 import { Colors } from '../src/constants/colors'
 import { Spacing } from '../src/constants/spacing'
-import { Typography } from '../src/constants/typography'
 import { readOnboardingSeen } from '../src/features/onboarding/onboardingStore'
+import { APP_TAGLINE } from '../src/features/onboarding/onboardingTexts'
 import { useAuthStore } from '../src/store/authStore'
 
 /** D-421 Part A approved design constants (artifact-splash.dc.html). */
-export const SPLASH_LOGO_DISC_SIZE = 100
-export const SPLASH_LOGO_IMAGE_SIZE = 82
 export const SPLASH_ENTRANCE_DURATION_MS = 1350
 export const SPLASH_ENTRANCE_SCALE_INPUT = [0, 0.667, 0.867, 1] as const
 export const SPLASH_ENTRANCE_SCALE_OUTPUT = [0.4, 1.08, 0.98, 1] as const
@@ -25,16 +22,13 @@ const SPLASH_LOADER_DASH_REST_MS = SPLASH_LOADER_CYCLE_MS - SPLASH_LOADER_DASH_P
 const SPLASH_LOADER_DASH_BASE_OPACITY = 0.15
 const SPLASH_LOADER_BOTTOM_OFFSET = 92
 const SPLASH_CONTENT_OPTICAL_BOTTOM_PAD = 60
-const SPLASH_HANDOFF_DELAY_MS = 2500
-
-const SPLASH_BRAND_PART_1 = 'سوق'
-const SPLASH_BRAND_PART_2 = 'ون'
-export const SPLASH_TAGLINE_TEXT = 'منصة المركبات والخدمات الأولى في سلطنة عُمان'
+/** The start screen leaves as soon as the app is ready, and no sooner than this, so the logo is seen and not flashed. */
+const SPLASH_MIN_MS = 1000
 
 export default function SplashScreen() {
   const { isLoggedIn, setGuest } = useAuthStore()
 
-  // Single shared entrance driver for emblem, brand wordmark, and tagline (zero stagger, D-421 A4)
+  // Single shared entrance driver for the whole logo (zero stagger, D-421 A4)
   const entranceProgress = useRef(new Animated.Value(0)).current
   const dashOpacities = useRef(
     Array.from({ length: SPLASH_LOADER_DASH_COUNT }, () => new Animated.Value(SPLASH_LOADER_DASH_BASE_OPACITY))
@@ -127,7 +121,7 @@ export default function SplashScreen() {
       if (!isMounted) return
       if (isReturningVisitor) setGuest(true)
       router.replace(isLoggedIn || isReturningVisitor ? '/(tabs)' : '/(auth)/onboarding')
-    }, SPLASH_HANDOFF_DELAY_MS)
+    }, SPLASH_MIN_MS)
     return () => {
       isMounted = false
       clearTimeout(t)
@@ -147,41 +141,10 @@ export default function SplashScreen() {
 
   return (
     <View style={s.container}>
-      {/* Unified Center Brand Section (emblem + wordmark + tagline share one animation driver) */}
+      {/* The whole logo enters as one, on one animation driver */}
       <View style={s.centerSection}>
-        <Animated.View
-          testID="splash-entrance"
-          style={[
-            s.entranceGroup,
-            {
-              opacity: entranceOpacity,
-              transform: [{ scale: entranceScale }],
-            },
-          ]}
-        >
-          <View testID="splash-emblem">
-            <AuthLogoDisc
-              variant="logo"
-              size={SPLASH_LOGO_DISC_SIZE}
-              imageSize={SPLASH_LOGO_IMAGE_SIZE}
-              accessibilityLabel={AUTH_COPY.common.brandName}
-              testID="splash-logo-disc"
-            />
-          </View>
-
-          <Text
-            testID="splash-title"
-            style={s.brandTitle}
-            accessibilityLabel={AUTH_COPY.common.brandName}
-          >
-            <Text style={s.brandWordBlue}>{SPLASH_BRAND_PART_1}</Text>
-            {' '}
-            <Text style={s.brandWordOrange}>{SPLASH_BRAND_PART_2}</Text>
-          </Text>
-
-          <Text testID="splash-tagline" style={s.tagline}>
-            {SPLASH_TAGLINE_TEXT}
-          </Text>
+        <Animated.View testID="splash-entrance" style={{ opacity: entranceOpacity, transform: [{ scale: entranceScale }] }}>
+          <BrandStack tagline={APP_TAGLINE} />
         </Animated.View>
       </View>
 
@@ -216,30 +179,6 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.space6,
     paddingBottom: SPLASH_CONTENT_OPTICAL_BOTTOM_PAD,
-  },
-  entranceGroup: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandTitle: {
-    marginTop: 10,
-    ...Typography.large.bold,
-    letterSpacing: 0,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  brandWordBlue: {
-    color: Colors.brandLogoBlue,
-  },
-  brandWordOrange: {
-    color: Colors.brandLogoOrange,
-  },
-  tagline: {
-    marginTop: Spacing.space1,
-    ...Typography.small.regular,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    writingDirection: 'rtl',
   },
   loaderRow: {
     position: 'absolute',

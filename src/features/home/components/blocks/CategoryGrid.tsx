@@ -1,9 +1,7 @@
 import React, { useContext } from 'react'
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
-import { Image } from 'expo-image'
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { PhotoGlow } from '../../../../components/ui/motion/PhotoGlow'
-import { CardSystem } from '../../../../constants/cardSystem'
-import { Colors } from '../../../../constants/colors'
+import { SectionPicture } from '../../../../components/sections/SectionPicture'
 import { HOME_CATEGORIES, type HomeCategory } from '../../../../constants/homeCategories'
 import { HOME } from '../../homeTokens'
 import { TilesGlowContext } from './HomeMotion'
@@ -66,17 +64,13 @@ function Tile({ category, size, share, width, onOpen }: TileProps) {
       accessibilityRole="button"
       accessibilityLabel={category.label}
     >
-      <View style={[s.picture, isLarge ? s.largePicture : s.smallPicture]}>
-        <Image source={category.image} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
-        {glow && <PhotoGlow testID="home-tile-glow" progress={glow} width={width} height={HOME.grid[size].height} />}
-      </View>
-      <Text
-        style={[s.label, isLarge ? s.largeLabel : s.smallLabel]}
-        numberOfLines={1}
-        maxFontSizeMultiplier={CardSystem.maxFontScale}
+      <SectionPicture
+        category={category}
+        pictureStyle={isLarge ? s.largePicture : s.smallPicture}
+        labelStyle={isLarge ? s.largeLabel : s.smallLabel}
       >
-        {category.label}
-      </Text>
+        {glow && <PhotoGlow testID="home-tile-glow" progress={glow} width={width} height={HOME.grid[size].height} />}
+      </SectionPicture>
     </Pressable>
   )
 }
@@ -86,20 +80,14 @@ const s = StyleSheet.create({
   largeRow: { flexDirection: 'row', gap: HOME.grid.large.gap },
   smallRow: { flexDirection: 'row', gap: HOME.grid.small.gap, marginTop: HOME.grid.rowGap },
   pressed: { transform: [{ scale: 0.98 }] },
-  picture: { overflow: 'hidden', backgroundColor: Colors.homeTile },
   largePicture: { height: HOME.grid.large.height, borderRadius: HOME.grid.large.radius },
   smallPicture: { height: HOME.grid.small.height, borderRadius: HOME.grid.small.radius },
-  label: {
-    marginTop: HOME.grid.labelTop,
-    paddingHorizontal: 4,
-    color: Colors.cardTitle,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
   largeLabel: {
+    marginTop: HOME.grid.labelTop,
     ...HOME.grid.large.label,
   },
   smallLabel: {
+    marginTop: HOME.grid.labelTop,
     ...HOME.grid.small.label,
   },
 })

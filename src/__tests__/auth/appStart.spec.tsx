@@ -33,7 +33,11 @@ describe('where the start screen leads', () => {
 
     await render(<SplashScreen />)
     await act(async () => {
-      await jest.advanceTimersByTimeAsync(2500)
+      await jest.advanceTimersByTimeAsync(999)
+    })
+    expect(mockReplace).not.toHaveBeenCalled()
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(1)
     })
 
     expect(mockReplace).toHaveBeenCalledWith(destination)

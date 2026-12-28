@@ -1,4 +1,4 @@
-import { AccessibilityInfo, type StyleProp, StyleSheet, type ViewStyle } from 'react-native'
+import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native'
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react-native'
 import SplashScreen, {
   SPLASH_ENTRANCE_DURATION_MS,
@@ -7,14 +7,9 @@ import SplashScreen, {
   SPLASH_ENTRANCE_SCALE_INPUT,
   SPLASH_ENTRANCE_SCALE_OUTPUT,
   SPLASH_LOADER_DASH_COUNT,
-  SPLASH_LOGO_DISC_SIZE,
-  SPLASH_LOGO_IMAGE_SIZE,
-  SPLASH_TAGLINE_TEXT,
 } from '../../app/index'
-import OnboardingScreen, { ONBOARDING_DISC_SIZE } from '../../app/(auth)/onboarding'
+import OnboardingScreen from '../../app/(auth)/onboarding'
 import { Colors } from '../constants/colors'
-import { Radius } from '../constants/radius'
-import { Spacing } from '../constants/spacing'
 import { useAuthStore } from '../store/authStore'
 
 const mockRouterReplace = jest.fn()
@@ -33,14 +28,6 @@ jest.mock('expo-image', () => {
   }
 })
 
-jest.mock('expo-linear-gradient', () => {
-  const ReactMock = require('react')
-  const { View: RNView } = require('react-native')
-  return {
-    LinearGradient: (props: Record<string, unknown>) => ReactMock.createElement(RNView, props),
-  }
-})
-
 jest.mock('@expo/vector-icons', () => {
   const ReactMock = require('react')
   const { View: RNView } = require('react-native')
@@ -49,29 +36,9 @@ jest.mock('@expo/vector-icons', () => {
   }
 })
 
-function collectNodesWithStyle(
-  node: unknown,
-  predicate: (flat: Record<string, unknown>) => boolean,
-  out: Record<string, unknown>[] = []
-): Record<string, unknown>[] {
-  if (!node || typeof node !== 'object') return out
-  if (Array.isArray(node)) {
-    for (const child of node) collectNodesWithStyle(child, predicate, out)
-    return out
-  }
-  const el = node as { props?: { style?: StyleProp<ViewStyle> }; children?: unknown[] }
-  if (el.props?.style) {
-    const flat = StyleSheet.flatten(el.props.style) as Record<string, unknown> | undefined
-    if (flat && predicate(flat)) out.push(flat)
-  }
-  if (Array.isArray(el.children)) {
-    for (const child of el.children) collectNodesWithStyle(child, predicate, out)
-  }
-  return out
-}
-
 describe('D-421 Part A: SplashScreen', () => {
   let reduceMotionSpy: jest.SpyInstance
+  const testWindow = Dimensions.get('window')
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -84,43 +51,18 @@ describe('D-421 Part A: SplashScreen', () => {
   afterEach(async () => {
     reduceMotionSpy.mockRestore()
     await cleanup()
+    Dimensions.set({ window: testWindow })
     jest.useRealTimers()
   })
 
-  it('(A7.1-A7.3) renders brand name "سوق ون" (two-tone spans, no "سوق وان"), emoji-free tagline, and 100/82 AuthLogoDisc', async () => {
+  it('(A7.1-A7.4) enters the whole logo (emblem, name picture, line under it) on ONE driver with exact keyframes', async () => {
     const screen = await render(<SplashScreen />)
-
-    // A7.1: "سوق ون" with two-tone nested spans, no "سوق وان"
-    const title = screen.getByTestId('splash-title')
-    expect(title.props.accessibilityLabel).toBe('سوق ون')
-    expect(screen.getByText('سوق')).toBeTruthy()
-    expect(screen.getByText('ون')).toBeTruthy()
-    expect(StyleSheet.flatten(screen.getByText('سوق').props.style).color).toBe(Colors.brandLogoBlue)
-    expect(StyleSheet.flatten(screen.getByText('ون').props.style).color).toBe(Colors.brandLogoOrange)
-    expect(screen.queryByText(/سوق وان/)).toBeNull()
-
-    // A7.2: emoji-free tagline
-    const tagline = screen.getByTestId('splash-tagline')
-    expect(tagline.props.children).toBe(SPLASH_TAGLINE_TEXT)
-    expect(tagline.props.children).toBe('منصة المركبات والخدمات الأولى في سلطنة عُمان')
-    expect(String(tagline.props.children)).not.toMatch(/🇴🇲/)
-
-    // A7.3: AuthLogoDisc logo variant 100/82
-    const disc = StyleSheet.flatten(screen.getByTestId('splash-logo-disc').props.style)
-    expect(disc.width).toBe(SPLASH_LOGO_DISC_SIZE)
-    expect(disc.height).toBe(100)
-    expect(disc.borderRadius).toBe(50)
-    const img = StyleSheet.flatten(screen.getByTestId('splash-logo-disc-image').props.style)
-    expect(img.width).toBe(SPLASH_LOGO_IMAGE_SIZE)
-    expect(img.height).toBe(82)
-  })
-
-  it('(A7.4) drives emblem, title, and tagline under ONE shared entrance driver with exact keyframes and zero stagger', async () => {
-    const screen = await render(<SplashScreen />)
-    const entrance = screen.getByTestId('splash-entrance')
-    expect(within(entrance).getByTestId('splash-emblem')).toBeTruthy()
-    expect(within(entrance).getByTestId('splash-title')).toBeTruthy()
-    expect(within(entrance).getByTestId('splash-tagline')).toBeTruthy()
+    const entrance = within(screen.getByTestId('splash-entrance'))
+    expect(entrance.getByTestId('brand-emblem').props.source).toBe(require('../../assets/images/auth-logo-ring.png'))
+    expect(entrance.getByRole('header', { name: 'سوق ون' }).props.source).toBe(
+      require('../../assets/images/home/app-name.png'),
+    )
+    expect(entrance.getByText('منصة السيارات والمعدات الأولى في سلطنة عُمان')).toBeTruthy()
 
     expect(SPLASH_ENTRANCE_DURATION_MS).toBe(1350)
     expect(SPLASH_ENTRANCE_SCALE_INPUT).toEqual([0, 0.667, 0.867, 1])
@@ -152,6 +94,16 @@ describe('D-421 Part A: SplashScreen', () => {
     expect(dot.backgroundColor).toBe(Colors.brandLogoOrange)
   })
 
+  it.each([
+    [749, 72],
+    [750, 101],
+  ])('(A7.7) on a screen %i high draws the emblem %i wide', async (height, emblem) => {
+    Dimensions.set({ window: { ...testWindow, height } })
+    const screen = await render(<SplashScreen />)
+
+    expect(StyleSheet.flatten(screen.getByTestId('brand-emblem').parent?.props.style).width).toBe(emblem)
+  })
+
   it('(A7.6) renders final values immediately when reduce motion is enabled', async () => {
     reduceMotionSpy.mockResolvedValueOnce(true)
     const screen = await render(<SplashScreen />)
@@ -165,6 +117,9 @@ describe('D-421 Part A: SplashScreen', () => {
 })
 
 describe('D-421 Part B: OnboardingScreen', () => {
+  /** The slides' examples are kept from screen readers, so they are read as drawn. */
+  const DRAWN = { includeHiddenElements: true }
+
   beforeEach(() => {
     jest.clearAllMocks()
     useAuthStore.setState({ isLoggedIn: false, isGuest: false })
@@ -174,43 +129,49 @@ describe('D-421 Part B: OnboardingScreen', () => {
     await cleanup()
   })
 
-  it('(B6.1-B6.5) removes decorative halos, renders 132 glassDisc, floating inset-12 hairline card, GlassButtonBar CTA, and 3 dots (active 24pt)', async () => {
+  async function toSlide(screen: Awaited<ReturnType<typeof render>>, number: number) {
+    for (let next = 1; next < number; next++) await fireEvent.press(screen.getByTestId('onboarding-cta-btn'))
+  }
+
+  const dotWidths = (screen: Awaited<ReturnType<typeof render>>) =>
+    [0, 1, 2].map((i) => StyleSheet.flatten(screen.getByTestId(`onboarding-dot-${i}`).props.style).width)
+
+  it.each([
+    ['every section of the app', 1, [20, 6, 6], ['سيارات', 'باصات', 'معدات', 'قطع غيار', 'خدمات', 'المشغلين']],
+    [
+      'a wanted part and what sellers answered',
+      2,
+      [6, 20, 6],
+      ['مطلوب', 'أقراص فرامل ومساعدين لاندكروزر', 'متوفر عندي أصلي بـ 65 ر.ع', 'عندي مستعمل نظيف بـ 30 ر.ع'],
+    ],
+    [
+      'a chat about a car, promising traders without calling them verified',
+      3,
+      [6, 6, 20],
+      [
+        'معرض السيب',
+        'تويوتا لاندكروزر GXR',
+        '24,900 ر.ع',
+        'السلام عليكم، السيارة لسه متوفرة؟',
+        'دردشة فورية ومفاوضات آمنة مع المشترين والتجار',
+      ],
+    ],
+  ])('(B6.1-B6.3) shows %s on slide %i', async (_what, number, dots, words) => {
     const screen = await render(<OnboardingScreen />)
 
-    // B6.1: no decorative 180/200 halo views
-    const halos = collectNodesWithStyle(
-      screen.toJSON(),
-      (flat) => (flat.width === 180 && flat.height === 180) || (flat.width === 200 && flat.height === 200)
-    )
-    expect(halos).toEqual([])
+    await toSlide(screen, number)
 
-    // B6.2: floating card inset 12 from both sides, radius 28, hairline border in Colors.slateSoftBorder
-    const card = StyleSheet.flatten(screen.getByTestId('onboarding-floating-card').props.style)
-    expect(card.position).toBe('absolute')
-    expect(card.start).toBe(Spacing.space3)
-    expect(card.end).toBe(Spacing.space3)
-    expect(card.borderRadius).toBe(Radius.xl)
-    expect(card.borderWidth).toBe(StyleSheet.hairlineWidth)
-    expect(card.borderColor).toBe(Colors.slateSoftBorder)
-    expect(card.backgroundColor).toBe(Colors.surface)
+    for (const text of words) expect(screen.getByText(text, DRAWN)).toBeTruthy()
+    expect(dotWidths(screen)).toEqual(dots)
+  })
 
-    // B6.3: primary button inside GlassButtonBar
-    const ctaBar = screen.getByTestId('onboarding-cta-bar')
-    expect(within(ctaBar).getByTestId('onboarding-cta-btn')).toBeTruthy()
-    expect(within(ctaBar).getByText('التالي')).toBeTruthy()
+  it('(B6.4) keeps the examples from fingers and screen readers', async () => {
+    const screen = await render(<OnboardingScreen />)
 
-    // B6.4: glassDisc size 132 with slide icon
-    const disc = StyleSheet.flatten(screen.getByTestId('onboarding-icon-disc').props.style)
-    expect(disc.width).toBe(ONBOARDING_DISC_SIZE)
-    expect(disc.height).toBe(132)
-    expect(disc.borderRadius).toBe(66)
-    expect(screen.getByTestId('onboarding-slide-icon').props.name).toBe('car-sport')
-    expect(screen.getByTestId('onboarding-slide-icon').props.size).toBe(64)
+    const slide = screen.getByTestId('onboarding-slide', DRAWN)
 
-    // B6.5: 3 dots, active 24pt, inactive 6pt
-    expect(StyleSheet.flatten(screen.getByTestId('onboarding-dot-0').props.style).width).toBe(24)
-    expect(StyleSheet.flatten(screen.getByTestId('onboarding-dot-1').props.style).width).toBe(6)
-    expect(StyleSheet.flatten(screen.getByTestId('onboarding-dot-2').props.style).width).toBe(6)
+    expect(slide.props.pointerEvents).toBe('none')
+    expect(screen.queryByText('سيارات')).toBeNull()
   })
 
   it('(B6.6) navigates across all 3 slides, shows "ابدأ الآن" on last slide, and preserves guest/skip/login navigation', async () => {
@@ -220,12 +181,10 @@ describe('D-421 Part B: OnboardingScreen', () => {
     await fireEvent.press(screen.getByTestId('onboarding-cta-btn'))
 
     expect(screen.getByTestId('onboarding-slide-title').props.children).toBe('سوق قطع الغيار والإكسسوارات')
-    expect(StyleSheet.flatten(screen.getByTestId('onboarding-dot-1').props.style).width).toBe(24)
     await fireEvent.press(screen.getByTestId('onboarding-cta-btn'))
 
     expect(screen.getByTestId('onboarding-slide-title').props.children).toBe('تواصل مباشر وصفقات موثوقة')
     expect(screen.getByText('ابدأ الآن')).toBeTruthy()
-    expect(StyleSheet.flatten(screen.getByTestId('onboarding-dot-2').props.style).width).toBe(24)
 
     await fireEvent.press(screen.getByTestId('onboarding-cta-btn'))
     expect(mockRouterReplace).toHaveBeenCalledWith('/(auth)/login')

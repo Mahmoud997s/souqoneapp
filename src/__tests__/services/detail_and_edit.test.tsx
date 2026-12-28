@@ -155,7 +155,7 @@ describe('Services Edit Flow (Phase 5)', () => {
     it('renders Edit button for the owner and populates serviceWizardStore on press', async () => {
       await renderWithQueryClient(<ServiceDetailScreen />)
 
-      const editBtn = screen.getByTestId('btn-owner-edit')
+      const editBtn = await screen.findByTestId('btn-owner-edit')
       expect(editBtn).toBeTruthy()
 
       await act(async () => {

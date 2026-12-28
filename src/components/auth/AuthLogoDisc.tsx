@@ -26,10 +26,10 @@ const DISC_WASH_OPACITY = 0.78
 const ICON_TILE_ICON_RATIO = 0.53
 
 /**
- * Shared glass emblem for auth, splash, and onboarding screens (D-419 Item 3 & D-421 B2):
+ * Shared glass emblem for the account screens (D-419 Item 3 & D-421 B2):
  * - `variant="logo"`: circular glass disc framing `assets/images/auth-logo-ring.png`.
  * - `variant="icon"`: rounded-square glass tile for forgot/reset/verify and success states.
- * - `variant="glassDisc"`: circular glass disc with light-teal border framing custom children (onboarding).
+ * - `variant="glassDisc"`: circular glass disc with light-teal border framing custom children (account blocked).
  */
 export function AuthLogoDisc({
   variant,
