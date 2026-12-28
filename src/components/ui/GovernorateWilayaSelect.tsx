@@ -23,7 +23,7 @@ import { GovernorateRef, WilayaRef } from '../../types/location.types'
 import { logWarn } from '../../utils/safeLog'
 import { normalizeArabic } from '../../utils/arabicNormalize'
 import { GlassPickerButton } from './GlassPickerButton'
-import { NotchedPickerField } from './NotchedPickerField'
+import { LabeledPickerField } from './LabeledPickerField'
 
 interface GovernorateWilayaSelectProps {
   governorateId?: number | null
@@ -37,7 +37,7 @@ interface GovernorateWilayaSelectProps {
   fallbackGovName?: string
   fallbackCityName?: string
   layout?: 'stacked' | 'row'
-  fieldStyle?: 'glass' | 'notched'
+  fieldStyle?: 'glass' | 'labeled'
 }
 
 export function GovernorateWilayaSelect({
@@ -150,16 +150,16 @@ export function GovernorateWilayaSelect({
   }, [modalType, governorates, wilayas, searchQuery])
 
   const isRow = layout === 'row'
-  const isNotched = fieldStyle === 'notched'
+  const isLabeled = fieldStyle === 'labeled'
 
   return (
     <View
       testID={isRow ? 'gov-wilaya-row' : undefined}
       style={isRow ? s.rowContainer : s.container}
     >
-      {isNotched ? (
+      {isLabeled ? (
         <>
-          <NotchedPickerField
+          <LabeledPickerField
             testID="gov-picker-btn"
             label={govLabelText}
             displayLabel={govDisplayLabel}
@@ -170,7 +170,7 @@ export function GovernorateWilayaSelect({
             wrapperStyle={isRow ? s.rowFieldWrapper : undefined}
           />
           {showCity && (
-            <NotchedPickerField
+            <LabeledPickerField
               testID="wilaya-picker-btn"
               label={cityLabelText}
               displayLabel={cityDisplayLabel}

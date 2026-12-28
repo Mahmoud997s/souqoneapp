@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
-import { ProfilePhoneInput } from './ProfilePhoneInput'
+import { OmaniPhoneField } from '../forms/OmaniPhoneField'
 import { Shadows } from '../../constants/shadows'
 import { Fonts, InputTypography, Typography } from '../../constants/typography'
 
@@ -179,13 +179,16 @@ export function EditProfileForm({
         <Text style={s.sectionHeaderTitle}>معلومات التواصل</Text>
         <View style={s.cardGroup}>
           {/* Phone Field (LTR with trailingAccessory slot) */}
-          <ProfilePhoneInput
+          <OmaniPhoneField
+            label="رقم الهاتف"
+            badge="مطلوب"
+            hint="رقمك بيظهر للمشتري عند الاتصال أو الواتساب فقط"
+            placeholder="98765432"
+            maxLength={16}
             value={phone}
             onChangeText={onPhoneChange}
             onFocus={() => onFocusField('phone')}
             onBlur={onBlurField}
-            isFocused={focusedField === 'phone'}
-            hasError={!!errors.phone}
             error={errors.phone}
             trailingAccessory={phoneTrailingAccessory}
             testID="edit-profile-phone-input"

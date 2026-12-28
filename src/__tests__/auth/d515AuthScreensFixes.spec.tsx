@@ -60,24 +60,20 @@ describe('D-515 G7 — Auth screens fixes (N18, N19, N20)', () => {
     expect(onChangeDigits).toHaveBeenCalledWith(['1', '2', '3', '4', '5', '6'])
   })
 
-  it('N18: RegisterScreen renders plain borderless 20pt checkboxes above submit', async () => {
+  it('N18: RegisterScreen shows both consent boxes in the form, each with a full-size touch area', async () => {
     const view = await render(<RegisterScreen />)
-    const ageCheckbox = view.getByTestId('register-age-checkbox')
-    const ageRowStyle = StyleSheet.flatten(ageCheckbox.props.style)
-    expect(ageRowStyle).toMatchObject({
-      minHeight: 44,
-      borderWidth: 0,
-      backgroundColor: 'transparent',
-    })
-    expect(view.getByTestId('register-terms-checkbox')).toBeTruthy()
+    const scroll = view.getByTestId('register-screen-shell-scroll')
+    for (const id of ['register-age-checkbox', 'register-terms-checkbox']) {
+      const style = StyleSheet.flatten(within(scroll).getByTestId(id).props.style)
+      expect(style).toMatchObject({ width: 44, height: 44 })
+    }
   })
 
-  it('N20: primary submit buttons are pinned inside pinnedFooter (outside scroll) across login, reset, forgot, and verify', async () => {
+  it('N20: login keeps its submit under its fields; reset, forgot and verify pin theirs outside the scroll', async () => {
     const loginView = await render(<LoginScreen />)
-    const loginFooter = loginView.getByTestId('login-screen-shell-pinned-footer')
     const loginScroll = loginView.getByTestId('login-screen-shell-scroll')
-    expect(within(loginFooter).getByTestId('login-submit-btn')).toBeTruthy()
-    expect(within(loginScroll).queryByTestId('login-submit-btn')).toBeNull()
+    expect(within(loginScroll).getByTestId('login-submit-btn')).toBeTruthy()
+    expect(loginView.queryByTestId('login-screen-shell-pinned-footer')).toBeNull()
 
     mockParams.email = 'user%40souqone.om'
     const resetView = await render(<ResetPasswordScreen />)

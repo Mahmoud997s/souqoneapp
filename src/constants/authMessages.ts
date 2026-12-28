@@ -29,6 +29,7 @@ export const AUTH_VALIDATION_MESSAGES = {
   wilayaRequired: 'يرجى اختيار الولاية.',
   codeEmpty: 'يرجى إدخال رمز التحقق.',
   codeInvalid: 'رمز التحقق يتكون من 6 أرقام.',
+  fieldRejected: 'هذه القيمة غير مقبولة، يرجى مراجعتها.',
   genericError: 'تعذّر إتمام العملية، يرجى المحاولة مرة أخرى.',
   loginFallbackError: 'بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى.',
   verifyFallbackError: 'رمز التحقق غير صحيح أو منتهي الصلاحية.',
@@ -79,6 +80,10 @@ export const AUTH_COPY = {
     appleUnavailableTitle: 'الخدمة غير متوفرة',
     appleUnavailableBody: 'خدمة تسجيل الدخول بواسطة Apple غير متوفرة حالياً، يرجى المحاولة لاحقاً.',
     appleFallbackError: 'تعذّر تسجيل الدخول بواسطة Apple، يرجى المحاولة مرة أخرى.',
+  },
+  consent: {
+    title: 'إكمال إنشاء الحساب',
+    leave: 'إلغاء والعودة للرئيسية',
   },
   register: {
     topBarTitle: 'إنشاء حساب جديد',

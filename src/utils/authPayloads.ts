@@ -103,7 +103,7 @@ export interface ExtractedAuthHttpError {
   rawClientMessage?: string
 }
 
-const HAS_ARABIC_TEXT = /[\u0600-\u06FF]/
+export const HAS_ARABIC_TEXT = /[\u0600-\u06FF]/
 
 /**
  * Extracts HTTP status, code, suspension date, and message safely from `unknown` errors
