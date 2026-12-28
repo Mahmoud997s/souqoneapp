@@ -11,7 +11,6 @@ export const Colors = {
 
   // Accent & Brand
   accent:       '#009CB5',
-  brandLogoBlue:   '#1B8FB5', // Sampled from the brand logo
   brandLogoOrange: '#E8741A', // Sampled from the brand logo
 
   // Older names for the same palette

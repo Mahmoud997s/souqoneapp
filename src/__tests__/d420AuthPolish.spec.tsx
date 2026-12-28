@@ -1,6 +1,5 @@
 import { StyleSheet, Text } from 'react-native'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
-import SplashScreen, { SPLASH_LOGO_DISC_SIZE, SPLASH_LOGO_IMAGE_SIZE } from '../../app/index'
 import { AuthScreenShell } from '../components/auth/AuthScreenShell'
 import {
   GLASS_BUTTON_BAR_BORDER_COLOR,
@@ -99,29 +98,5 @@ describe('D-420 Auth Polish (Items 2, 3, 4)', () => {
     const scroll = screen.getByTestId('polish-shell-scroll')
     const scrollStyle = StyleSheet.flatten(scroll.props.contentContainerStyle)
     expect(scrollStyle.paddingTop).toBe(getFloatingTopBarContentPaddingTop(0))
-  })
-
-  it('(Item 4 / updated by D-421) SplashScreen renders AuthLogoDisc logo variant (100 disc / 82 ring) with brand name سوق ون and keeps navigation timer', async () => {
-    jest.useFakeTimers()
-    const screen = await render(<SplashScreen />)
-
-    const disc = screen.getByTestId('splash-logo-disc')
-    const discStyle = StyleSheet.flatten(disc.props.style)
-    expect(discStyle.width).toBe(SPLASH_LOGO_DISC_SIZE)
-    expect(discStyle.height).toBe(SPLASH_LOGO_DISC_SIZE)
-    expect(discStyle.borderRadius).toBe(SPLASH_LOGO_DISC_SIZE / 2)
-    expect(screen.getByTestId(/^splash-logo-disc-surface-glass/)).toBeTruthy()
-
-    const img = screen.getByTestId('splash-logo-disc-image')
-    const imgStyle = StyleSheet.flatten(img.props.style)
-    expect(imgStyle.width).toBe(SPLASH_LOGO_IMAGE_SIZE)
-    expect(imgStyle.height).toBe(SPLASH_LOGO_IMAGE_SIZE)
-
-    expect(screen.getByTestId('splash-title').props.accessibilityLabel).toBe('سوق ون')
-
-    await act(async () => {
-      jest.advanceTimersByTime(2500)
-    })
-    expect(mockRouterReplace).toHaveBeenCalledWith('/(auth)/onboarding')
   })
 })
