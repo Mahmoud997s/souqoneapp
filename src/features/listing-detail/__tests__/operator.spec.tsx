@@ -1,5 +1,5 @@
 import React from 'react'
-import { Share } from 'react-native'
+import { Share, StyleSheet } from 'react-native'
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { equipmentApi } from '../../../api/equipment'
@@ -189,6 +189,7 @@ describe('the page of an operator', () => {
     expect(screen.getByText('ملف المشغّل')).toBeTruthy()
     expect(screen.getByText('الملف غير متاح حالياً')).toBeTruthy()
     expect(await screen.findByText('مشغّلون قد يناسبونك')).toBeTruthy()
+    expect(screen.getByText('ربما حذف المشغّل ملفه أو أوقف ظهوره. شاهد مشغّلين آخرين بالأسفل.')).toBeTruthy()
   })
 
   it('shares the operator’s own link', async () => {
@@ -205,6 +206,17 @@ describe('the owner on their operator page', () => {
   it('tells them that the admins hid their profile, and calls it a profile', async () => {
     await open({ hiddenByModeration: true })
     expect(screen.getByText('ملفك مخفي من إدارة سوق ون')).toBeTruthy()
+  })
+
+  it.each([
+    ['warned about', { hiddenByModeration: true }, ['notice', 'profile', 'owner-strip'], false],
+    ['left alone', {}, ['profile', 'owner-strip'], true],
+  ])('stands their card clear of a notice when they are %s, and over the cover when not', async (_how, row, order, overCover) => {
+    await open(row)
+    const cards = screen.getAllByTestId(/^detail-(notice-|profile$|owner-strip$)/)
+    expect(cards.map(({ props }) => String(props.testID).replace('detail-', '').replace(/^notice-.*/, 'notice'))).toEqual(order)
+    const { marginTop } = StyleSheet.flatten(screen.getByTestId('detail-profile').props.style)
+    expect(Number(marginTop) < 0).toBe(overCover)
   })
 
   it('reads «ملفك», changes availability and asks for deletion from the bar, and rates nothing', async () => {

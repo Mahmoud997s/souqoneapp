@@ -40,11 +40,25 @@ function lookOf(failure: DetailFailure, subject: DetailSubject): StateLook {
   return { art: 'server', ...words, isAlert: true }
 }
 
-/** What a gone ad offers instead: others of its section. */
-function Suggestions({ kind, onBrowse }: { kind: DetailSection; onBrowse: () => void }) {
-  const { data } = useSectionSuggestions(kind.section)
-  if (!data || data.length === 0) return null
-  return <CardRow testID="detail-suggestions" title={kind.subject.suggestionsTitle} items={data} onSeeAll={onBrowse} />
+interface GoneProps {
+  kind: DetailSection
+  onBrowse: () => void
+}
+
+/** A gone ad: what happened, and others of its section to look at instead, once they are read. */
+function Gone({ kind, onBrowse }: GoneProps) {
+  const { subject, section } = kind
+  const { data } = useSectionSuggestions(section)
+  const others = data ?? []
+  const look = lookOf('notFound', subject)
+  return (
+    <>
+      <StateBlock testID="detail-state-notFound" {...look} text={others.length > 0 ? `${look.text} ${subject.goneOffer}` : look.text} />
+      {others.length > 0 ? (
+        <CardRow testID="detail-suggestions" title={subject.suggestionsTitle} items={others} onSeeAll={onBrowse} />
+      ) : null}
+    </>
+  )
 }
 
 interface ActionsProps extends Pick<DetailStatePageProps, 'failure' | 'onRetry'> {
@@ -76,15 +90,17 @@ export function DetailStatePage({ failure, kind, onRetry, onBack }: DetailStateP
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const browse = () => router.push(toExpoHref(browseRoute))
-  const isGone = failure === 'notFound'
   return (
     <View style={s.page}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.content, { paddingTop: brandHeaderHeight(insets.top) + 40 }]}
       >
-        <StateBlock testID={`detail-state-${failure}`} {...lookOf(failure, subject)} />
-        {isGone ? <Suggestions kind={kind} onBrowse={browse} /> : null}
+        {failure === 'notFound' ? (
+          <Gone kind={kind} onBrowse={browse} />
+        ) : (
+          <StateBlock testID={`detail-state-${failure}`} {...lookOf(failure, subject)} />
+        )}
       </ScrollView>
       <Actions failure={failure} browseLabel={browseLabel} onRetry={onRetry} onBrowse={browse} />
       <DetailHeader title={subject.header} onBack={onBack} />

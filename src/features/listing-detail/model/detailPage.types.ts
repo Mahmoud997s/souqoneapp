@@ -153,7 +153,8 @@ export type DetailBlock =
   | { kind: 'ownerStrip'; noun: string; status: OwnerCardStatus }
   | { kind: 'summary'; summary: Summary }
   | { kind: 'facts'; facts: readonly Fact[] }
-  | { kind: 'profile'; profile: OperatorProfile }
+  /** Under a notice the card stands clear of the cover, so that the notice is read whole. */
+  | { kind: 'profile'; profile: OperatorProfile; isUnderNotice: boolean }
   | { kind: 'pendingDeletion'; requestedAtLabel: string }
   | { kind: 'availability'; isAvailable: boolean }
   | { kind: 'certificates'; certificates: readonly Certificate[] }
