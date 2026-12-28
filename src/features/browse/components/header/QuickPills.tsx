@@ -1,8 +1,9 @@
 import React from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import Animated, { type SharedValue } from 'react-native-reanimated'
 import { useDropBar } from '../../../../components/ui/motion/useDropBar'
+import { SwipeRow } from '../../../../components/ui/SwipeRow'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { createShadow } from '../../../../constants/shadows'
@@ -24,18 +25,16 @@ export const QuickPills = React.memo(function QuickPills({ pills, isShown, onOpe
   const style = useDropBar(isShown, QUICK)
   return (
     <Animated.View style={[s.bar, style]} testID="browse-quick-filters">
-      <ScrollView
-        horizontal
+      <SwipeRow
         testID="browse-quick-strip"
         style={s.strip}
-        showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.row}
       >
         {pills.map((pill) => (
           <QuickPill key={pill.key} pill={pill} onOpen={onOpen} onClear={onClear} />
         ))}
-      </ScrollView>
+      </SwipeRow>
     </Animated.View>
   )
 })

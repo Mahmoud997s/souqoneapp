@@ -20,12 +20,14 @@ import { useBrowseList } from '../hooks/useBrowseList'
 import { useBrowseRefresh } from '../hooks/useBrowseRefresh'
 import { useBrowseScroll } from '../hooks/useBrowseScroll'
 import { useBrowseState } from '../hooks/useBrowseState'
+import { useScrollHint } from '../hooks/useScrollHint'
 import { activeKeys } from '../model/filterRules'
 import { isSwitchKey } from '../model/filters'
 import { chipsOf, pillsOf, type Pill } from '../model/pills'
 import type { BrowseSection } from '../model/section'
 import { BrowseCard } from './BrowseCard'
 import { BrowseTop } from './BrowseTop'
+import { ScrollHint } from './ScrollHint'
 import { BrowseFooter } from './foot/BrowseFooter'
 import { FilterButton } from './header/FilterButton'
 import { PinnedHeader, StatusBarGround } from './header/PinnedHeader'
@@ -63,6 +65,7 @@ export function BrowsePage({ section }: { section: BrowseSection }) {
   const list = useBrowseList(useMemo(() => section.request(asked), [section, asked]))
   const { items, total, errorKind, isStale, isMoreFailed, refetch, retryMore } = list
   const { values, onScroll, onHeadLayout, onResultsLayout, scrollToTop, showResults } = useBrowseScroll(listRef)
+  const hint = useScrollHint({ isReady: isFocused && items.length > 0 && !errorKind, scrollY: values.scrollY })
   const { refreshing, onRefresh } = useBrowseRefresh(list.refresh, isOnline)
   const retry = useCallback(() => void refetch(), [refetch])
   useRetryOnline(isOnline, () => {
@@ -99,69 +102,72 @@ export function BrowsePage({ section }: { section: BrowseSection }) {
   const headerShare = errorKind ? fullShare : values.header
 
   return (
-    <View style={[s.page, { paddingTop: insets.top }]} testID={`browse-${section.id}`}>
+    <View style={[s.page, { paddingTop: insets.top }]} testID={`browse-${section.id}`} onTouchStart={hint.end}>
       {!isOnline && items.length > 0 && <OfflineBar testID="browse-offline" text={T.offlineBar} />}
       <View style={s.fill}>
-        <AnimatedAdsList
-          ref={listRef}
-          testID="browse-list"
-          data={items}
-          renderItem={renderAd}
-          keyExtractor={keyOf}
-          ListHeaderComponent={
-            errorKind ? null : (
-              <BrowseTop
+        <Animated.View style={[s.fill, hint.pageStyle]} testID="browse-body">
+          <AnimatedAdsList
+            ref={listRef}
+            testID="browse-list"
+            data={items}
+            renderItem={renderAd}
+            keyExtractor={keyOf}
+            ListHeaderComponent={
+              errorKind ? null : (
+                <BrowseTop
+                  section={section}
+                  state={state}
+                  lists={lists}
+                  chips={chips}
+                  actions={actions}
+                  scroll={values}
+                  isPageOpen={isFocused}
+                  isRefreshing={refreshing}
+                  count={countLabel(total, section)}
+                  isSectionEmpty={isSectionEmpty}
+                  isStale={isStale}
+                  isRetrying={list.isRefetching}
+                  onRetry={retry}
+                  onBack={goBackOrHome}
+                  onOpenSheet={openSheet}
+                  onHeadLayout={onHeadLayout}
+                  onResultsLayout={onResultsLayout}
+                />
+              )
+            }
+            ListEmptyComponent={
+              <NoAds
+                errorKind={errorKind}
+                total={total}
                 section={section}
-                state={state}
-                lists={lists}
-                chips={chips}
-                actions={actions}
-                scroll={values}
-                isPageOpen={isFocused}
-                isRefreshing={refreshing}
-                count={countLabel(total, section)}
                 isSectionEmpty={isSectionEmpty}
-                isStale={isStale}
-                isRetrying={list.isRefetching}
+                text={asked.text}
+                hasFilters={filterCount > 0}
+                actions={actions}
                 onRetry={retry}
-                onBack={goBackOrHome}
-                onOpenSheet={openSheet}
-                onHeadLayout={onHeadLayout}
-                onResultsLayout={onResultsLayout}
+                onRefresh={onRefresh}
               />
-            )
-          }
-          ListEmptyComponent={
-            <NoAds
-              errorKind={errorKind}
-              total={total}
-              section={section}
-              isSectionEmpty={isSectionEmpty}
-              text={asked.text}
-              hasFilters={filterCount > 0}
-              actions={actions}
-              onRetry={retry}
-              onRefresh={onRefresh}
-            />
-          }
-          ListFooterComponent={items.length > 0 ? <BrowseFooter list={list} section={section} onBackToTop={scrollToTop} /> : null}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          contentContainerStyle={{ paddingBottom: whiteBarSpace(insets.bottom) }}
-          onEndReached={list.loadMore}
-          onEndReachedThreshold={BROWSE.loadMoreAt / screenHeight}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={errorKind ? Colors.primaryStrong : Colors.transparent}
-              colors={PULL_COLORS}
-            />
-          }
-        />
+            }
+            ListFooterComponent={items.length > 0 ? <BrowseFooter list={list} section={section} onBackToTop={scrollToTop} /> : null}
+            {...hint.measures}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            contentContainerStyle={{ paddingBottom: whiteBarSpace(insets.bottom) }}
+            onEndReached={list.loadMore}
+            onEndReachedThreshold={BROWSE.loadMoreAt / screenHeight}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={errorKind ? Colors.primaryStrong : Colors.transparent}
+                colors={PULL_COLORS}
+              />
+            }
+          />
+        </Animated.View>
         {!errorKind && <QuickPills pills={pills} isShown={values.quickShown} onOpen={openPill} onClear={clearPill} />}
         <PinnedHeader share={headerShare} onBack={goBackOrHome}>
           <SearchField
@@ -180,6 +186,7 @@ export function BrowsePage({ section }: { section: BrowseSection }) {
         </PinnedHeader>
       </View>
       <StatusBarGround share={headerShare} height={insets.top} />
+      <ScrollHint isShown={hint.isArrowShown} />
       <SectionBottomBar onAddPress={section.addListing} />
       <BrowseSheets ref={sheets} section={section} state={state} lists={lists} actions={actions} />
     </View>

@@ -19,6 +19,7 @@ import { LARGE_CARD_GAP } from '../../src/components/cards/largeCardLayout'
 import type { UnifiedCardItem } from '../../src/types/unified-card.types'
 import { cardKey } from '../../src/utils/cardItemHelpers'
 import { EmptyState } from '../../src/components/ui/EmptyState'
+import { SwipeRow } from '../../src/components/ui/SwipeRow'
 import { useFavorites } from '../../src/hooks/useListings'
 import { usePullToRefresh } from '../../src/hooks/usePullToRefresh'
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
@@ -128,7 +129,7 @@ export default function FavoritesScreen() {
           }
           ListHeaderComponent={
             <View style={s.segmentedWrapper}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.segmentedContainer}>
+              <SwipeRow contentContainerStyle={s.segmentedContainer}>
                 {CATEGORY_FILTERS.map(f => {
                   const isActive = activeTab === f.id
                   return (
@@ -148,7 +149,7 @@ export default function FavoritesScreen() {
                     </TouchableOpacity>
                   )
                 })}
-              </ScrollView>
+              </SwipeRow>
             </View>
           }
           ListEmptyComponent={

@@ -1,7 +1,8 @@
 import React, { memo } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Shine } from '../../../../components/states/Shine'
+import { SwipeRow } from '../../../../components/ui/SwipeRow'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
@@ -56,7 +57,7 @@ export const ResultsRow = memo(function ResultsRow({ count, sort, chips, onSort,
         )}
       </View>
       {chips.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips} contentContainerStyle={s.chipsRow}>
+        <SwipeRow style={s.chips} contentContainerStyle={s.chipsRow}>
           {chips.map(({ key, label }) => (
             <Pressable
               key={key}
@@ -78,7 +79,7 @@ export const ResultsRow = memo(function ResultsRow({ count, sort, chips, onSort,
               {T.clearAll}
             </Text>
           </Pressable>
-        </ScrollView>
+        </SwipeRow>
       )}
     </View>
   )

@@ -1,6 +1,7 @@
 import React from 'react'
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { heldAnswer } from '../../../__tests__/helpers/heldAnswer'
 import { useOperatorDetail } from './useOperatorDetail'
 import { equipmentApi } from '../../../api/equipment'
 import type { OperatorDetailApi } from '../../../types/operatorDetailApi.types'
@@ -59,13 +60,13 @@ describe('useOperatorDetail', () => {
   )
 
   it('fetches operator detail and transitions to ready state with mapped vm', async () => {
-    ;(equipmentApi.getOperatorById as jest.Mock).mockResolvedValueOnce({
-      data: sampleOperatorApi,
-    })
+    const { answer, give } = heldAnswer()
+    ;(equipmentApi.getOperatorById as jest.Mock).mockReturnValueOnce(answer)
 
     const { result } = await renderHook(() => useOperatorDetail('op-1'), { wrapper })
 
     expect(result.current.state).toBe('loading')
+    give({ data: sampleOperatorApi })
 
     await waitFor(() => {
       expect(result.current.state).toBe('ready')

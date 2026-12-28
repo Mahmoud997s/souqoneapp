@@ -1,4 +1,4 @@
-import { AppState, Linking, type AppStateStatus } from 'react-native'
+import { AppState, I18nManager, Linking, ScrollView, type AppStateStatus } from 'react-native'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 import { at, phone, resetPhone } from '../../../__tests__/helpers/fakePhone'
 import { SERVICES } from '../sections/services/servicesSection'
@@ -89,6 +89,25 @@ describe('the services page', () => {
     await tap('browse-tab-serviceType')
     await tap('browse-tile-TOWING')
     await waitForQuestion({ serviceType: 'TOWING' })
+  })
+
+  it('the pictures open at the first of them, and again once they are of another service', async () => {
+    jest.replaceProperty(I18nManager, 'isRTL', true)
+    const scroll = jest.spyOn(ScrollView.prototype, 'scrollTo')
+    const measureTiles = async (width: number) => {
+      const row = screen.getByTestId('browse-tiles')
+      await fireEvent(row, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 60 } } })
+      await fireEvent(row, 'contentSizeChange', width, 60)
+    }
+    await tap('browse-tile-CLEANING')
+    await tap('browse-tab-specialties')
+    await measureTiles(700)
+    expect(scroll).toHaveBeenLastCalledWith({ x: 310, animated: false })
+
+    await fireEvent(screen.getByTestId('browse-tiles'), 'scrollBeginDrag')
+    await tap('browse-chip-serviceType')
+    await measureTiles(1290)
+    expect(scroll).toHaveBeenLastCalledWith({ x: 900, animated: false })
   })
 
   it('from the quick bar, the page waits for the list of specialties to be confirmed', async () => {

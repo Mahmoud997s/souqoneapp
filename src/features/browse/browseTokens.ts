@@ -65,6 +65,25 @@ export const BROWSE = {
     photo: { width: 82, height: 98, gap: 8, top: 6, image: { width: 74, height: 49 }, labelTop: 67 },
   },
   results: { row: 36, after: 10, count: Typography.title.heavy, sort: Typography.label.bold, chip: 32, chipGap: 8, chipsTop: 6 },
+  /** What tells a reader who stays at the top that there is more below: the page rises a little, then an arrow moves. */
+  hint: {
+    /** The page has come to rest and its first ads are read. */
+    afterMs: 1200,
+    rise: 28,
+    riseMs: 420,
+    fallMs: 560,
+    /** How long the arrow and its words stand there. */
+    stayMs: 5000,
+    fadeMs: 250,
+    step: 5,
+    stepMs: 520,
+    /** A page with less than this under the screen needs no telling. */
+    least: 200,
+    height: 52,
+    side: 18,
+    icon: 18,
+    text: Typography.label.bold,
+  },
   /** The page asks for more ads this far from its end. */
   loadMoreAt: 500,
   /** Tall enough to keep the page scrolled when there are no ads. */

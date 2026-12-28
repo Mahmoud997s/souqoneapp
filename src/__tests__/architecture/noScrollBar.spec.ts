@@ -20,7 +20,7 @@ describe('no scroll bar anywhere', () => {
     ['an animated page', '<Animated.ScrollView onScroll={f} />', DOWN],
     ['an animated list', '<AnimatedFlashList data={d} />', DOWN],
     ['a row that swipes', '<FlashList horizontal data={d} />', ALONG],
-    ['a row that hides the bar of the other direction', '<ScrollView horizontal showsVerticalScrollIndicator={false} />', ALONG],
+    ['a row that hides the bar of the other direction', '<FlatList horizontal showsVerticalScrollIndicator={false} />', ALONG],
     ['a bar that is asked for', '<ScrollView showsVerticalScrollIndicator />', DOWN],
     ['a bar that comes and goes', '<ScrollView showsVerticalScrollIndicator={isLong} />', DOWN],
     ['a page whose child hides its own', '<ScrollView><FlatList horizontal showsHorizontalScrollIndicator={false} /></ScrollView>', DOWN],
@@ -30,7 +30,7 @@ describe('no scroll bar anywhere', () => {
 
   it.each([
     ['a list that hides it', '<Animated.FlatList data={d} showsVerticalScrollIndicator={false} />'],
-    ['a row that hides it', '<ScrollView horizontal showsHorizontalScrollIndicator={false} />'],
+    ['a row that hides it', '<FlatList horizontal showsHorizontalScrollIndicator={false} />'],
     ['the page of the forms, which hides it for all of them', '<WizardKeyboardScrollView onScroll={f} />'],
   ])('lets %s through', (_what, jsx) => {
     expect(problems(jsx)).toEqual([])

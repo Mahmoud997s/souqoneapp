@@ -19,6 +19,7 @@ export const BROWSE_TEXTS = {
   takeOff: (what: string) => `إلغاء ${what}`,
   noResults: 'ما شي نتائج',
   clearAll: 'مسح الكل',
+  scrollHint: 'اسحب لتشوف أكثر',
 
   more: 'فلاتر زيادة',
   less: 'فلاتر أقل',

@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import {
   FlatList,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -19,6 +18,7 @@ import {
 import { EmptyState } from '../../src/components/ui/EmptyState'
 import { SkeletonCard } from '../../src/components/ui/SkeletonCard'
 import { AdminGuardView } from '../../src/components/admin'
+import { SwipeRow } from '../../src/components/ui/SwipeRow'
 import { Colors } from '../../src/constants/colors'
 import { Radius } from '../../src/constants/radius'
 import { RTLText } from '../../src/constants/rtl'
@@ -183,11 +183,7 @@ export default function AdminReportsScreen() {
       />
 
       <View style={[s.filtersWrap, { paddingTop: getFloatingTopBarContentPaddingTop(insets.top) }]}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.chipsRow}
-        >
+        <SwipeRow contentContainerStyle={s.chipsRow}>
           {STATUS_OPTIONS.map((opt) => {
             const active = status === opt
             return (
@@ -206,13 +202,9 @@ export default function AdminReportsScreen() {
               </TouchableOpacity>
             )
           })}
-        </ScrollView>
+        </SwipeRow>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.chipsRow}
-        >
+        <SwipeRow contentContainerStyle={s.chipsRow}>
           {TARGET_TYPE_OPTIONS.map((opt) => {
             const active = targetType === opt.value
             const key = opt.value ?? 'ALL'
@@ -232,7 +224,7 @@ export default function AdminReportsScreen() {
               </TouchableOpacity>
             )
           })}
-        </ScrollView>
+        </SwipeRow>
       </View>
 
       {isLoading ? (

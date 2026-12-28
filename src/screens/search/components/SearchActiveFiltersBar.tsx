@@ -1,6 +1,7 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { SwipeRow } from '../../../components/ui/SwipeRow'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Radius } from '../../../constants/radius'
@@ -28,11 +29,7 @@ export const SearchActiveFiltersBar = React.memo(function SearchActiveFiltersBar
 
   return (
     <View style={s.wrapper} testID="search-active-filters-bar">
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.container}
-      >
+      <SwipeRow contentContainerStyle={s.container}>
         {chips.map((chip) => (
           <View key={chip.key} style={s.pill} testID={`search-active-chip-${chip.key}`}>
             {chip.icon ? <Ionicons name={chip.icon} size={13} color={Colors.primaryText} /> : null}
@@ -60,7 +57,7 @@ export const SearchActiveFiltersBar = React.memo(function SearchActiveFiltersBar
         >
           <Text style={s.clearAllText}>مسح الكل</Text>
         </TouchableOpacity>
-      </ScrollView>
+      </SwipeRow>
     </View>
   )
 })

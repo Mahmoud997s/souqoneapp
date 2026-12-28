@@ -1,6 +1,7 @@
 import { renderHook, act, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
+import { heldAnswer } from '../../../__tests__/helpers/heldAnswer'
 import { useEquipmentDetail } from './useEquipmentDetail'
 import { equipmentApi } from '../../../api/equipment'
 import type { EquipmentDetailApi } from '../../../types/equipmentDetailApi.types'
@@ -50,13 +51,13 @@ describe('useEquipmentDetail', () => {
   )
 
   it('transitions from loading to ready with mapped vm and raw response', async () => {
-    ;(equipmentApi.getById as jest.Mock).mockResolvedValueOnce({
-      data: mockBaseEquipment,
-    })
+    const { answer, give } = heldAnswer()
+    ;(equipmentApi.getById as jest.Mock).mockReturnValueOnce(answer)
 
     const { result } = await renderHook(() => useEquipmentDetail('eq-test-1'), { wrapper })
 
     expect(result.current.state).toBe('loading')
+    give({ data: mockBaseEquipment })
 
     await waitFor(() => {
       expect(result.current.state).toBe('ready')
