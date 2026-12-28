@@ -10,7 +10,7 @@ import type { BrowseState } from '../../browse/model/filters'
 import { limitsOf } from '../../browse/sections/shared/queryParts'
 
 /** Each section shows this many of its ads; the rest are on its own page. */
-export const PEEK = 2
+const PEEK = 2
 
 /** Each order «all» offers, but the first one: that is the server's own. */
 export const ALL_SORTS = { priceLow: 'price:asc', priceHigh: 'price:desc' } as const
@@ -38,7 +38,7 @@ export function toAllQuery({ text, filters, sort }: BrowseState): SearchParams {
  * The answer's sections as the rows of a list: those that have ads, in the server's order. An answer of another
  * shape is an error, so the page says so instead of showing nothing. A section the app has no page for is left out.
  */
-export function readSections(answer: unknown): ListPage {
+function readSections(answer: unknown): ListPage {
   const sections = fieldsOf(answer).sections
   if (!Array.isArray(sections)) throw new Error('Invalid search answer: no sections')
   const known = sections.flatMap((entry) => {

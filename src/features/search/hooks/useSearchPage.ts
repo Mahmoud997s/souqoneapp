@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router'
 import { useSearchHistory } from '../../../hooks/useSearchHistory'
 import { parseSearchTabParam } from '../../../utils/search/searchTypes'
 import { filterActions, type BrowsePageState } from '../../browse/hooks/useBrowseState'
+import { activeKeys } from '../../browse/model/filterRules'
 import type { BrowseId } from '../../browse/model/section'
 import { trackFeedEvent } from '../../home/events/feedEventsQueue'
 import { filterApplyEvent, searchEvent } from '../../home/events/searchEvents'
@@ -50,7 +51,7 @@ export function useSearchPage() {
   if (link !== seenLink) {
     setSeenLink(link)
     const asked = readLink(params)
-    if (asked.text || asked.section !== 'all') setSearch(asked)
+    if (asked.text || asked.section !== 'all' || activeKeys(asked.filters).length > 0) setSearch(asked)
   }
   const { addSearch } = useSearchHistory()
   const { section } = search

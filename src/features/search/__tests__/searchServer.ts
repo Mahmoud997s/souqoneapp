@@ -21,8 +21,10 @@ const section = (entityType: string, name: string, total: number) => ({
   items: Array.from({ length: Math.min(total, 2) }, (_, index) => row(entityType, `${entityType}-${index + 1}`, `${name} ${index + 1}`)),
 })
 
-/** Cars with more than are shown, parts with just what is shown, and buses with none. */
-export const SECTIONS_ANSWER = { sections: [section('listings', 'سيارة', 7), section('parts', 'قطعة', 2), section('buses', 'باص', 0)] }
+/** Cars with more than are shown, parts with just what is shown, buses with none, and a section the app has no page for. */
+export const SECTIONS_ANSWER = {
+  sections: [section('listings', 'سيارة', 7), section('parts', 'قطعة', 2), section('buses', 'باص', 0), section('jobs', 'وظيفة', 3)],
+}
 
 export const SUGGESTIONS = [
   { id: 's1', title: 'كامري 2020 نظيفة', highlighted: '', entityType: 'listings' },

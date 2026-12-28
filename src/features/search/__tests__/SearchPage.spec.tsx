@@ -1,9 +1,10 @@
-import { AppState, BackHandler, Keyboard } from 'react-native'
+import { AppState, BackHandler, I18nManager, Keyboard, ScrollView } from 'react-native'
+import { router } from 'expo-router'
 import { act, fireEvent, screen, within } from '@testing-library/react-native'
 import { onlineManager } from '@tanstack/react-query'
 import { useSearchHistoryStore } from '../../../store/searchHistoryStore'
 import { refusedBy } from '../../../__tests__/helpers/backendContract'
-import { scrollTo } from '../../browse/__tests__/browseList'
+import { measureTop, scrollTo } from '../../browse/__tests__/browseList'
 import { failures, listQuestions, resetServer } from '../../browse/__tests__/browseServer'
 import { trackFeedEvent } from '../../home/events/feedEventsQueue'
 import { closeClient, drawAgain, openSearch } from './openSearch'
@@ -115,6 +116,11 @@ describe('«all» as the tab opens', () => {
     expect(screen.queryByTestId('search-view-all-parts')).toBeNull()
   })
 
+  it('an ad opens its own page', async () => {
+    await fireEvent.press(screen.getByLabelText(/سيارة 1/))
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cars/[id]', params: { id: 'listings-1' } })
+  })
+
   it('«عرض الكل» opens the section’s own page, and Android’s back returns', async () => {
     await tap('search-view-all-in-cars')
     expect(isChosen('cars')).toBe(true)
@@ -128,8 +134,12 @@ describe('«all» as the tab opens', () => {
   })
 })
 
-it('an answer of another shape says so, and never draws an empty page', async () => {
-  searchServer.sections = { items: [] }
+it.each([
+  ['no sections', { items: [] }],
+  ['a section with no total', { sections: [{ entityType: 'listings', items: [] }] }],
+  ['a section with no ads list', { sections: [{ entityType: 'listings', total: 3 }] }],
+])('an answer with %s says so, and never draws an empty page', async (_case, answer) => {
+  searchServer.sections = answer
   await open()
   expect(headings()).toEqual([])
   expect(screen.getByTestId('browse-error-server')).toBeTruthy()
@@ -164,10 +174,25 @@ describe('writing', () => {
     expect(trackFeedEvent).not.toHaveBeenCalled()
   })
 
-  it('one letter brings no suggestions', async () => {
+  it('the pinned search, once the page has scrolled, suggests too', async () => {
+    await measureTop({ circlesTop: 240, resultsTop: 600 })
+    await scrollTo(300)
+    await rest()
+    // Hidden from a screen reader until it has come in, which only the phone's own frames do.
+    const pinned = screen.getByTestId('browse-pinned-search', { includeHiddenElements: true })
+    await fireEvent(pinned, 'focus')
+    await fireEvent.changeText(pinned, 'كام')
+    await rest()
+    expect(screen.getAllByTestId('search-suggestion')).toHaveLength(2)
+  })
+
+  it('suggestions start from the second letter', async () => {
     await write('ك')
     expect(asked('/search/autocomplete')).toEqual([])
     expect(screen.queryByTestId('search-suggestion-typed')).toBeNull()
+
+    await write('كا')
+    expect(asked('/search/autocomplete')).toEqual([{ q: 'كا', limit: 6 }])
   })
 
   it('a tapped suggestion is sent', async () => {
@@ -296,6 +321,57 @@ describe('a section of the search', () => {
   })
 })
 
+describe('the chosen section, in a row of seven', () => {
+  // As an Arabic phone lays it out: «all» at the right, so the row opens 440 points from its left.
+  const PLACES = { all: 700, cars: 620, equipment: 300, operators: 16 }
+  let arabic: jest.ReplaceProperty<boolean>
+  let scrolled: jest.SpyInstance
+  beforeEach(() => {
+    arabic = jest.replaceProperty(I18nManager, 'isRTL', true)
+    scrolled = jest.spyOn(ScrollView.prototype, 'scrollTo')
+  })
+  afterEach(() => {
+    arabic.restore()
+    scrolled.mockRestore()
+  })
+
+  const layout = (x: number, width: number) => ({ nativeEvent: { layout: { x, y: 0, width, height: 36 } } })
+  /** What the phone tells the row and its chosen section once they are drawn, and where the row then stands. */
+  const standsFor = async (id: keyof typeof PLACES) => {
+    const row = screen.getByTestId('search-switcher')
+    await fireEvent(row, 'layout', layout(0, 360))
+    await fireEvent(row, 'contentSizeChange', 800, 36)
+    await fireEvent(screen.getByTestId(`search-section-${id}`), 'layout', layout(PLACES[id], 60))
+    return scrolled.mock.lastCall?.[0].x
+  }
+
+  it('«all» and a section near it leave the row at its start', async () => {
+    await open()
+    expect(await standsFor('all')).toBe(440)
+    await tap('search-view-all-in-cars')
+    expect(await standsFor('cars')).toBe(440)
+  })
+
+  it('is in view when pressed in the row', async () => {
+    await open()
+    await tap('search-section-operators')
+    expect(await standsFor('operators')).toBe(0)
+  })
+
+  it('is in view when chosen from the quick filters’ sheet', async () => {
+    await open()
+    await tapPill('section')
+    await tap('browse-option-operators')
+    expect(await standsFor('operators')).toBe(0)
+  })
+
+  it('is in view when a link names it', async () => {
+    mockLink.params = { category: 'equipment' }
+    await open()
+    expect(await standsFor('equipment')).toBe(284)
+  })
+})
+
 describe('the filters of «all»', () => {
   it('go to the server under its own names, and nothing else does', async () => {
     mockLink.params = { governorateId: '2', wilayaId: '20' }
@@ -346,6 +422,17 @@ describe('a link to the tab', () => {
     await open()
     expect(isChosen('all')).toBe(true)
     expect(lastOf('/search')).toEqual({ view: 'sections', limit: 2, q: 'سائق' })
+  })
+
+  it.each([
+    ['words alone', { q: 'كامري' }, { q: 'كامري' }],
+    ['a place alone', { governorateId: '2' }, { governorateId: 2 }],
+  ])('a later link with %s asks «all» for them', async (_what, params: Record<string, string>, narrowed) => {
+    await open()
+    mockLink.params = params
+    await drawAgain()
+    await rest()
+    expect(lastOf('/search')).toEqual({ view: 'sections', limit: 2, ...narrowed })
   })
 
   it('a later link asks anew, and coming back with none changes nothing', async () => {

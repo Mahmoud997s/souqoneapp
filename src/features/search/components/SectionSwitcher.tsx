@@ -1,6 +1,7 @@
-import React, { memo } from 'react'
-import { Pressable, StyleSheet, Text } from 'react-native'
+import React, { memo, useCallback, useState } from 'react'
+import { Pressable, StyleSheet, Text, type LayoutChangeEvent } from 'react-native'
 import { SwipeRow } from '../../../components/ui/SwipeRow'
+import type { RowPart } from '../../../components/ui/useRowStart'
 import { CardSystem } from '../../../constants/cardSystem'
 import { Colors } from '../../../constants/colors'
 import { Typography } from '../../../constants/typography'
@@ -13,10 +14,15 @@ interface SectionSwitcherProps {
   onOpen: (section: BrowseId) => void
 }
 
-/** Where the search looks: every section, or one. */
+/** Where the search looks: every section, or one. The chosen one is in view however it was chosen. */
 export const SectionSwitcher = memo(function SectionSwitcher({ section, onOpen }: SectionSwitcherProps) {
+  const [chosen, setChosen] = useState<RowPart | null>(null)
+  // With the row's own gap at its ends beside it, so that it does not stand against the screen's edge.
+  const measure = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+    setChosen({ x: layout.x - BROWSE.side, width: layout.width + 2 * BROWSE.side })
+  }, [])
   return (
-    <SwipeRow testID="search-switcher" keyboardShouldPersistTaps="handled" contentContainerStyle={s.row}>
+    <SwipeRow testID="search-switcher" keyboardShouldPersistTaps="handled" contentContainerStyle={s.row} shown={chosen}>
       {SEARCH_ORDER.map((id) => {
         const isOn = id === section
         return (
@@ -25,6 +31,7 @@ export const SectionSwitcher = memo(function SectionSwitcher({ section, onOpen }
             testID={`search-section-${id}`}
             style={[s.pill, isOn && s.pillOn]}
             onPress={() => onOpen(id)}
+            onLayout={isOn ? measure : undefined}
             hitSlop={4}
             accessibilityRole="button"
             accessibilityState={{ selected: isOn }}
