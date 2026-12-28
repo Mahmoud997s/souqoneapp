@@ -37,7 +37,7 @@ const LISTS_WITHOUT_BLOCKED_ACCOUNTS = [
   ['operators-infinite', { limit: 30 }],
   ['parts-infinite', { limit: 30 }],
   ['services-infinite', { limit: 30 }],
-  searchQueryKeys.resultsCount({ q: 'تويوتا' }),
+  searchQueryKeys.sections(),
   searchQueryKeys.autocomplete(),
   ['operator-similar', 'ad-1'],
   ['section-suggestions', 'car'],

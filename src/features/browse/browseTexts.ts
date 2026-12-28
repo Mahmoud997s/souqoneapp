@@ -58,7 +58,7 @@ export const BROWSE_TEXTS = {
   allWilayas: (governorate: string) => `كل ولايات ${governorate}`,
   reset: {
     title: 'تمسح كل الفلاتر؟',
-    text: (section: string) => `بتطلع لك كل النتائج في قسم ${section}.`,
+    text: (section: string | null) => `بتطلع لك كل النتائج في ${section === null ? 'كل الأقسام' : `قسم ${section}`}.`,
     cancel: 'إلغاء',
   },
 

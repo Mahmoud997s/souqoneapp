@@ -18,7 +18,7 @@ interface BrowseFooterProps {
   onBackToTop: () => void
 }
 
-/** What stands after the last ad: more on its way, or the section's own banner once there is no more. */
+/** What stands after the last ad: more on its way, or the section's own banner once there is no more. A list with no banner ends with the line. */
 export function BrowseFooter({ list, section, onBackToTop }: BrowseFooterProps) {
   if (list.isMoreFailed && !list.isLoadingMore) {
     return <MoreAdsError testID="browse-more-error" notice={T.moreFailed} retryLabel={T.retry} onRetry={list.retryMore} />
@@ -27,10 +27,8 @@ export function BrowseFooter({ list, section, onBackToTop }: BrowseFooterProps) 
   const { End = Fragment } = section
   return (
     <View style={s.end}>
-      {list.isLong && <EndLine onBackToTop={onBackToTop} />}
-      <End>
-        <SectionBannerCard banner={section.banner} onPress={section.addListing} />
-      </End>
+      {(list.isLong || !section.banner) && <EndLine onBackToTop={onBackToTop} />}
+      <End>{section.banner && <SectionBannerCard banner={section.banner} onPress={section.addListing} />}</End>
       <Pressable testID="browse-support" style={s.support} onPress={openSupportMail} accessibilityRole="button">
         <Ionicons name="headset-outline" size={16} color={Colors.primaryStrong} />
         <Text style={s.quiet} maxFontSizeMultiplier={CardSystem.maxFontScale}>

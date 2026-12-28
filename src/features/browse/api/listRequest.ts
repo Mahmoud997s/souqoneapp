@@ -4,6 +4,7 @@ import { TIMEOUT_LIST_SEARCH_MS } from '../../../api/client'
 import { deviceIdHeaders } from '../../../services/deviceId'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { parseListEnvelope } from '../../../utils/parseListEnvelope'
+import type { BrowseRow } from '../model/section'
 
 export interface PageAsk {
   page: number
@@ -12,7 +13,7 @@ export interface PageAsk {
 }
 
 export interface ListPage {
-  items: UnifiedCardItem[]
+  items: BrowseRow[]
   /** Of the whole list, by the server's count. */
   total: number
   hasMore: boolean

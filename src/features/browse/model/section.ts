@@ -1,8 +1,11 @@
 import type { MaterialCommunityIcons } from '@expo/vector-icons'
 import type { useLocalSearchParams } from 'expo-router'
-import type { SectionId } from '../../../constants/sectionNames'
+import { SECTION_NAMES, type SectionId } from '../../../constants/sectionNames'
+import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import type { CountWords } from '../../../utils/countAr'
 import type { ListRequest } from '../api/listRequest'
+import type { BrowseActions } from '../hooks/useBrowseState'
+import { BROWSE_TEXTS } from '../browseTexts'
 import type { BrowseState, ChoiceKey, FilterKey, Filters, ListKey, MoneyKey, PlaceKey, Range, RangeKey, SwitchKey, TextKey } from './filters'
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name']
@@ -95,9 +98,26 @@ export type SheetRow =
   | { kind: 'slider'; key: MoneyKey }
   | { kind: 'slider'; key: Exclude<RangeKey, MoneyKey>; scale: SliderScale }
 
+/** A section, or every section at once. */
+export type BrowseId = SectionId | 'all'
+
+export const browseName = (id: BrowseId): string => (id === 'all' ? BROWSE_TEXTS.all : SECTION_NAMES[id])
+
+/** A few ads of one section, in a list of them all. */
+export interface SectionPeek {
+  id: string
+  peek: SectionId
+  /** How many the section has for what was asked. */
+  total: number
+  items: UnifiedCardItem[]
+}
+
+/** A line of a page's list: an ad, or a section's few. */
+export type BrowseRow = UnifiedCardItem | SectionPeek
+
 /** Everything that sets one section apart from another. The page and its parts know no section by name. */
 export interface BrowseSection {
-  id: SectionId
+  id: BrowseId
   /** The big line over the search, in two parts. */
   headline: readonly [string, string]
   /** What the search bar writes by itself while nobody writes in it. */
@@ -112,8 +132,10 @@ export interface BrowseSection {
   /** The round choices. A circle that is lit says enough, so its filter has a chip under the count only when told to. */
   circles: { options: readonly Circle[]; link?: CircleLink; haveChips?: boolean }
   visual?: readonly [VisualTab, ...VisualTab[]]
-  /** What stands there in a section that has no pictures to choose by. */
-  Lead?: React.ComponentType
+  /** What stands over the ads of a section that has no pictures to choose by. */
+  Lead?: React.ComponentType<{ state: BrowseState; actions: BrowseActions }>
+  /** Draws a section's few, in a list that holds them. */
+  Peek?: React.ComponentType<{ row: SectionPeek }>
   /** What a section adds round its banner at the end of the list. */
   End?: React.ComponentType<React.PropsWithChildren>
   /** The bar that comes with the scroll, in order. */
@@ -131,7 +153,8 @@ export interface BrowseSection {
   request: (state: BrowseState) => ListRequest
   /** Opens the section's own form. */
   addListing: () => void
-  banner: SectionBanner
+  /** None where no one section is asked for: the list then just ends. */
+  banner?: SectionBanner
 }
 
 /** The section's own banner at the end of the list. */

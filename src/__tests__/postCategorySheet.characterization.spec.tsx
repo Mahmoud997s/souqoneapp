@@ -47,10 +47,9 @@ describe('PostCategoryModal behavior', () => {
     jest.clearAllMocks()
   })
 
-  it('presents the modal group transparently, filters as a see-through sheet, and keeps the image viewer opaque', () => {
+  it('presents the modal group transparently, and keeps the image viewer opaque', () => {
     const rootLayout = readFileSync(resolve(__dirname, '../../app/_layout.tsx'), 'utf8')
     const layout = readFileSync(resolve(__dirname, '../../app/(modals)/_layout.tsx'), 'utf8')
-    const filtersScreen = readFileSync(resolve(__dirname, '../../app/(modals)/filters.tsx'), 'utf8')
     const imageViewerScreen = readFileSync(
       resolve(__dirname, '../../app/(modals)/image-viewer.tsx'),
       'utf8',
@@ -61,7 +60,6 @@ describe('PostCategoryModal behavior', () => {
     const postCategoryOptions = layout.match(
       /name="post-category"\s+options=\{\{([\s\S]*?)\}\}/,
     )?.[1]
-    const filtersOptions = layout.match(/name="filters"\s+options=\{\{([\s\S]*?)\}\}/)?.[1]
     const imageViewerOptions = layout.match(
       /name="image-viewer"\s+options=\{\{([\s\S]*?)\}\}/,
     )?.[1]
@@ -72,11 +70,6 @@ describe('PostCategoryModal behavior', () => {
     expect(postCategoryOptions).toContain("backgroundColor: 'transparent'")
     expect(postCategoryOptions).toContain('headerShown: false')
     expect(postCategoryOptions).toContain('gestureEnabled: true')
-    // D-451: the filters route renders the shared FilterBottomSheetLayout (its own dimmed overlay),
-    // so the route is a see-through modal like post-category.
-    expect(filtersOptions).toContain("presentation: 'transparentModal'")
-    expect(filtersOptions).toContain("backgroundColor: 'transparent'")
-    expect(filtersScreen).toContain('<SearchFiltersSheet')
     expect(imageViewerOptions).toContain("presentation: 'fullScreenModal'")
     expect(imageViewerScreen).toContain('backgroundColor: Colors.shadowBlack')
   })

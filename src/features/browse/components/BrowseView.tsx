@@ -6,71 +6,82 @@ import Animated, { useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { OfflineBar } from '../../../components/states/OfflineBar'
 import { Colors } from '../../../constants/colors'
-import { SECTION_NAMES } from '../../../constants/sectionNames'
 import { whiteBarSpace } from '../../../constants/whiteBar'
 import { useIsOnline } from '../../../hooks/useIsOnline'
 import { useRetryOnline } from '../../../hooks/useRetryOnline'
-import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { countAr } from '../../../utils/countAr'
 import { BROWSE_TEXTS as T } from '../browseTexts'
 import { BROWSE } from '../browseTokens'
 import { useBrowseList } from '../hooks/useBrowseList'
 import { useBrowseRefresh } from '../hooks/useBrowseRefresh'
-import { useBrowseScroll } from '../hooks/useBrowseScroll'
+import { useBrowseScroll, type BrowseScrollValues } from '../hooks/useBrowseScroll'
 import type { BrowsePageState } from '../hooks/useBrowseState'
 import { useScrollHint } from '../hooks/useScrollHint'
 import { activeKeys } from '../model/filterRules'
 import { isSwitchKey } from '../model/filters'
 import { chipsOf, pillsOf, type Pill } from '../model/pills'
-import type { BrowseSection } from '../model/section'
+import type { BrowseRow, BrowseSection } from '../model/section'
 import { BrowseCard } from './BrowseCard'
 import { BrowseTop } from './BrowseTop'
 import { ScrollHint } from './ScrollHint'
 import { BrowseFooter } from './foot/BrowseFooter'
 import { FilterButton } from './header/FilterButton'
 import { PinnedHeader, StatusBarGround } from './header/PinnedHeader'
-import { QuickPills } from './header/QuickPills'
+import { QuickPills, type LeadPill } from './header/QuickPills'
 import { SearchField } from './header/SearchField'
 import { BrowseSheets, type BrowseSheetsHandle } from './sheets/BrowseSheets'
 import type { SheetView } from './sheets/sheetParts'
 import { NoAds } from './states/NoAds'
 
-type AdsListProps = FlashListProps<UnifiedCardItem> & { ref?: React.Ref<FlashListRef<UnifiedCardItem>> }
+type AdsListProps = FlashListProps<BrowseRow> & { ref?: React.Ref<FlashListRef<BrowseRow>> }
 /** Named with its row, because an animated copy forgets what the list holds. */
 const AdsList: React.ComponentType<AdsListProps> = FlashList
 const AnimatedAdsList = Animated.createAnimatedComponent(AdsList)
 
 const PULL_COLORS = [Colors.primaryStrong]
-const keyOf = ({ id }: UnifiedCardItem) => id
-const renderAd = ({ item }: { item: UnifiedCardItem }) => <BrowseCard item={item} />
+const keyOf = ({ id }: BrowseRow) => id
 
 function countLabel(total: number | null, { countWords }: BrowseSection): string | null {
   if (total === null) return null
   return total === 0 ? T.noResults : countAr(total, countWords)
 }
 
+/** Which of the page's two searches. */
+export type SearchPlace = 'head' | 'pinned'
+
 interface BrowseViewProps {
   section: BrowseSection
   /** What the reader asked for, and how to ask for something else. */
   page: BrowsePageState
-  onBack: () => void
-  /** The bar under the page. */
-  bottomBar: React.ReactNode
+  title: string
+  searchPlaceholder: string
+  /** None on a page that nothing led to. */
+  onBack?: () => void
+  /** The bar under the page, where the app's own is not there. */
+  bottomBar?: React.ReactNode
+  /** What stands under the page's search, and before the quick filters. */
+  underSearch?: React.ReactNode
+  quickLead?: LeadPill
+  /** Stands over the page, under whichever search is being written in. */
+  overlay?: (scroll: BrowseScrollValues) => React.ReactNode
+  onSearchFocus?: (place: SearchPlace | null) => void
 }
 
 /** A section's page. What the section is stands in its own description; this draws any of them. */
-export function BrowseView({ section, page: { state, asked, actions }, onBack, bottomBar }: BrowseViewProps) {
+export function BrowseView(props: BrowseViewProps) {
+  const { section, page: { state, asked, actions }, onBack, searchPlaceholder, onSearchFocus } = props
   const insets = useSafeAreaInsets()
   const isFocused = useIsFocused()
   const isOnline = useIsOnline()
   const { height: screenHeight } = useWindowDimensions()
-  const listRef = useRef<FlashListRef<UnifiedCardItem>>(null)
+  const listRef = useRef<FlashListRef<BrowseRow>>(null)
   const sheets = useRef<BrowseSheetsHandle>(null)
 
   const lists = section.useOptions(state.filters)
   const list = useBrowseList(useMemo(() => section.request(asked), [section, asked]))
   const { items, total, errorKind, isStale, isMoreFailed, refetch, retryMore } = list
-  const { values, onScroll, onHeadLayout, onResultsLayout, scrollToTop, showResults } = useBrowseScroll(listRef)
+  const scroll = useBrowseScroll(listRef)
+  const { values, onScroll, scrollToTop, showResults } = scroll
   const hint = useScrollHint({ isReady: isFocused && items.length > 0 && !errorKind, scrollY: values.scrollY })
   const { refreshing, onRefresh } = useBrowseRefresh(list.refresh, isOnline)
   const retry = useCallback(() => void refetch(), [refetch])
@@ -85,6 +96,14 @@ export function BrowseView({ section, page: { state, asked, actions }, onBack, b
     shownFor.current = asked
     showResults()
   }, [asked, showResults])
+
+  const { Peek } = section
+  const renderRow = useCallback(
+    ({ item }: { item: BrowseRow }) => ('peek' in item ? (Peek ? <Peek row={item} /> : null) : <BrowseCard item={item} />),
+    [Peek],
+  )
+  const focusHead = useCallback((isFocused: boolean) => onSearchFocus?.(isFocused ? 'head' : null), [onSearchFocus])
+  const focusPinned = useCallback((isFocused: boolean) => onSearchFocus?.(isFocused ? 'pinned' : null), [onSearchFocus])
 
   const openSheet = useCallback((view: SheetView) => sheets.current?.open(view), [])
   const openPill = useCallback(
@@ -102,6 +121,9 @@ export function BrowseView({ section, page: { state, asked, actions }, onBack, b
   const chips = useMemo(() => chipsOf(section, lists, state), [section, lists, state])
   const pills = useMemo(() => pillsOf(section, lists, state), [section, lists, state])
 
+  // The sheet counts the ads of the words that were asked for, which a page may hold back until they are sent.
+  const inSheets = useMemo(() => ({ ...state, text: asked.text }), [state, asked.text])
+
   const filterCount = activeKeys(state.filters).length
   const isSectionEmpty = total === 0 && filterCount === 0 && asked.text === ''
   const fullShare = useSharedValue(1)
@@ -116,7 +138,7 @@ export function BrowseView({ section, page: { state, asked, actions }, onBack, b
             ref={listRef}
             testID="browse-list"
             data={items}
-            renderItem={renderAd}
+            renderItem={renderRow}
             keyExtractor={keyOf}
             ListHeaderComponent={
               errorKind ? null : (
@@ -135,9 +157,14 @@ export function BrowseView({ section, page: { state, asked, actions }, onBack, b
                   isRetrying={list.isRefetching}
                   onRetry={retry}
                   onBack={onBack}
+                  title={props.title}
+                  searchPlaceholder={searchPlaceholder}
+                  underSearch={props.underSearch}
+                  onSearchFocus={focusHead}
                   onOpenSheet={openSheet}
-                  onHeadLayout={onHeadLayout}
-                  onResultsLayout={onResultsLayout}
+                  onHeadLayout={scroll.onHeadLayout}
+                  onSearchLayout={scroll.onSearchLayout}
+                  onResultsLayout={scroll.onResultsLayout}
                 />
               )
             }
@@ -174,14 +201,18 @@ export function BrowseView({ section, page: { state, asked, actions }, onBack, b
             }
           />
         </Animated.View>
-        {!errorKind && <QuickPills pills={pills} isShown={values.quickShown} onOpen={openPill} onClear={clearPill} />}
+        {!errorKind && (
+          <QuickPills pills={pills} isShown={values.quickShown} onOpen={openPill} onClear={clearPill} lead={props.quickLead} />
+        )}
         <PinnedHeader share={headerShare} onBack={onBack}>
           <SearchField
             testID="browse-pinned-search"
             look="pill"
             text={state.text}
-            placeholder={T.searchIn(SECTION_NAMES[section.id])}
+            placeholder={searchPlaceholder}
             onChange={actions.setText}
+            onSubmit={() => actions.submitText(state.text)}
+            onFocusChange={focusPinned}
           />
           <FilterButton
             testID="browse-pinned-filters"
@@ -190,11 +221,12 @@ export function BrowseView({ section, page: { state, asked, actions }, onBack, b
             onPress={() => openSheet({ kind: 'filters' })}
           />
         </PinnedHeader>
+        {props.overlay?.(values)}
       </View>
       <StatusBarGround share={headerShare} height={insets.top} />
       <ScrollHint isShown={hint.isArrowShown} />
-      {bottomBar}
-      <BrowseSheets ref={sheets} section={section} state={state} lists={lists} actions={actions} />
+      {props.bottomBar}
+      <BrowseSheets ref={sheets} section={section} state={inSheets} lists={lists} actions={actions} />
     </View>
   )
 }

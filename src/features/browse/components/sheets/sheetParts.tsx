@@ -4,14 +4,13 @@ import { OrLine } from '../../../../components/location/OrLine'
 import { StateButton } from '../../../../components/states/StateButton'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
-import { SECTION_NAMES } from '../../../../constants/sectionNames'
 import { Typography } from '../../../../constants/typography'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import type { BrowseActions } from '../../hooks/useBrowseState'
 import { withAnswer, withFilter } from '../../model/filterRules'
 import { isManyKey, isPlaceKey, type BrowseState, type ListKey, type ManyKey, type MapPoint, type PlaceKey, type PlaceRef, type SwitchKey } from '../../model/filters'
 import { filterName } from '../../model/filterWords'
-import type { BrowseSection, OptionLists, PillKey } from '../../model/section'
+import { browseName, type BrowseSection, type OptionLists, type PillKey } from '../../model/section'
 import { FiltersFoot } from './FiltersFoot'
 import { FiltersForm, type Draft } from './FiltersForm'
 import { NearMeRow } from './NearMeRow'
@@ -222,7 +221,7 @@ function resetParts({ section, actions, close }: SheetContext): SheetParts {
     title: T.reset.title,
     body: (
       <Text style={s.text} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-        {T.reset.text(SECTION_NAMES[section.id])}
+        {T.reset.text(section.id === 'all' ? null : browseName(section.id))}
       </Text>
     ),
     footer: (

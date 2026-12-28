@@ -5,8 +5,8 @@ import { runOnJS, useAnimatedScrollHandler, useDerivedValue, useSharedValue, typ
 import { useOptionalNavVisibility } from '../../../context/NavVisibilityContext'
 import { useAppReducedMotion } from '../../../hooks/useAppReducedMotion'
 import { restoreNavAtTop, showNav, stepNavVisibility } from '../../../hooks/useScrollAwareNav'
-import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { BROWSE } from '../browseTokens'
+import type { BrowseRow } from '../model/section'
 
 /** The pinned header and the quick filters under it. */
 const COVER = BROWSE.pinned.height + BROWSE.quick.height
@@ -56,6 +56,8 @@ export interface BrowseScrollValues {
   header: SharedValue<number>
   head: SharedValue<number>
   quickShown: SharedValue<boolean>
+  /** Where the search in the page's first lines ends. */
+  searchBottom: SharedValue<number>
   /** The search in the page's first lines is on the screen. */
   searchShown: SharedValue<boolean>
   /** The circles and the pictures under them are. */
@@ -63,13 +65,14 @@ export interface BrowseScrollValues {
 }
 
 /** The page's scroll: its two headers, the quick filters and the bottom bar. All of it moves without drawing the page again. */
-export function useBrowseScroll(listRef: React.RefObject<FlashListRef<UnifiedCardItem> | null>) {
+export function useBrowseScroll(listRef: React.RefObject<FlashListRef<BrowseRow> | null>) {
   const nav = useOptionalNavVisibility()
   const isStill = useAppReducedMotion()
   const scrollY = useSharedValue(0)
   const lastY = useSharedValue(0)
   const circlesTop = useSharedValue(0)
   const resultsTop = useSharedValue(0)
+  const searchBottom = useSharedValue(0)
 
   const end = useDerivedValue(() => headEnd(circlesTop.value))
   const header = useDerivedValue(() => headerShare(scrollY.value, end.value))
@@ -78,13 +81,16 @@ export function useBrowseScroll(listRef: React.RefObject<FlashListRef<UnifiedCar
   const searchShown = useDerivedValue(() => head.value > 0)
   const picturesShown = useDerivedValue(() => scrollY.value < resultsTop.value - COVER)
   const values = useMemo<BrowseScrollValues>(
-    () => ({ scrollY, header, head, quickShown, searchShown, picturesShown }),
-    [scrollY, header, head, quickShown, searchShown, picturesShown],
+    () => ({ scrollY, header, head, quickShown, searchBottom, searchShown, picturesShown }),
+    [scrollY, header, head, quickShown, searchBottom, searchShown, picturesShown],
   )
 
   const onHeadLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
     circlesTop.value = nativeEvent.layout.height
   }, [circlesTop])
+  const onSearchLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    searchBottom.value = nativeEvent.layout.y + nativeEvent.layout.height - BROWSE.top.searchAfter
+  }, [searchBottom])
   const onResultsLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
     resultsTop.value = nativeEvent.layout.y
   }, [resultsTop])
@@ -122,5 +128,5 @@ export function useBrowseScroll(listRef: React.RefObject<FlashListRef<UnifiedCar
     if (scrollY.value > offset) listRef.current?.scrollToOffset({ offset, animated: false })
   }, [nav, resultsTop, scrollY, listRef])
 
-  return { values, onScroll, onHeadLayout, onResultsLayout, scrollToTop, showResults }
+  return { values, onScroll, onHeadLayout, onSearchLayout, onResultsLayout, scrollToTop, showResults }
 }

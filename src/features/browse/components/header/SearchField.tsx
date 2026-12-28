@@ -14,6 +14,9 @@ interface SearchFieldProps {
   text: string
   placeholder: string
   onChange: (text: string) => void
+  /** The keyboard's search key. */
+  onSubmit?: () => void
+  onFocusChange?: (isFocused: boolean) => void
   /** Stands in the empty field in the placeholder's place, until it is tapped. */
   hint?: React.ReactNode
   /** At the field's end. */
@@ -21,7 +24,7 @@ interface SearchFieldProps {
 }
 
 /** The search in the section. Both of the page's fields hold the same words. */
-export function SearchField({ testID, look, text, placeholder, onChange, hint, children }: SearchFieldProps) {
+export function SearchField({ testID, look, text, placeholder, onChange, onSubmit, onFocusChange, hint, children }: SearchFieldProps) {
   const [isFocused, setFocused] = useState(false)
   const { height, radius, icon, text: size } = BROWSE.search[look]
   const showsHint = Boolean(hint) && !text && !isFocused
@@ -35,8 +38,15 @@ export function SearchField({ testID, look, text, placeholder, onChange, hint, c
           hitSlop={BROWSE.touch.pinned}
           value={text}
           onChangeText={onChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onFocus={() => {
+            setFocused(true)
+            onFocusChange?.(true)
+          }}
+          onBlur={() => {
+            setFocused(false)
+            onFocusChange?.(false)
+          }}
+          onSubmitEditing={onSubmit}
           placeholder={showsHint ? undefined : placeholder}
           placeholderTextColor={Colors.cardSecondary}
           returnKeyType="search"

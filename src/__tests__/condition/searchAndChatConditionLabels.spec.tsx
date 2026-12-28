@@ -49,7 +49,6 @@ describe('the chat banner reads the shared condition table', () => {
     const root = path.resolve(__dirname, '../..')
     const files = [
       'components/chat/ListingBanner.tsx',
-      'utils/search/searchConditions.ts',
     ]
     for (const rel of files) {
       const src = fs.readFileSync(path.join(root, rel), 'utf8')

@@ -1,6 +1,6 @@
 import React from 'react'
-import { SearchScreen } from '../../src/screens/search/SearchScreen'
+import { SearchPage } from '../../src/features/search/SearchPage'
 
 export default function SearchRoute() {
-  return <SearchScreen />
+  return <SearchPage />
 }

@@ -18,10 +18,6 @@ const BOTTOM_SHEET_BACKDROP_OVERLAY = 'rgba(0,0,0,0.4)' as const;
  * Implements task D-189 visual requirements without geometric or layout drift.
  */
 export const FilterGlassTokens = {
-  // Shared glass recipe tokens
-  iceGlassBg: TopBarTokens.iceGlass, // '#F9FCFE'
-  borderColor: TopBarTokens.buttonBorderColor, // Colors.border ('#E5E7EB')
-
   // QuickFilters chips tokens
   chip: {
     borderRadius: 20,

@@ -5,10 +5,9 @@ import { StateButton } from '../../../../components/states/StateButton'
 import { StatePanel } from '../../../../components/states/StatePanel'
 import { Colors } from '../../../../constants/colors'
 import { HOME_CATEGORIES } from '../../../../constants/homeCategories'
-import { SECTION_NAMES } from '../../../../constants/sectionNames'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
 import { BROWSE } from '../../browseTokens'
-import type { BrowseSection } from '../../model/section'
+import { browseName, type BrowseSection } from '../../model/section'
 
 interface SectionEmptyProps {
   section: BrowseSection
@@ -19,7 +18,7 @@ interface SectionEmptyProps {
 /** The section itself has no ads. */
 export function SectionEmpty({ section, onAdd, onRefresh }: SectionEmptyProps) {
   const icon = HOME_CATEGORIES.find(({ id }) => id === section.id)?.icon
-  const { title, text, add } = section.whenEmpty ?? { ...T.empty, title: T.empty.title(SECTION_NAMES[section.id]) }
+  const { title, text, add } = section.whenEmpty ?? { ...T.empty, title: T.empty.title(browseName(section.id)) }
   return (
     <StatePanel style={s.section}>
       <StateBlock testID="browse-empty" art="empty" icon={icon} title={title} text={text}>

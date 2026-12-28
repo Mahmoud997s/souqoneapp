@@ -1,14 +1,8 @@
 import { FilterGlassTokens, QuickChipTokens } from '../filterGlassTokens';
-import { TopBarTokens } from '../topBarTokens';
 import { Colors } from '../colors';
 import { Typography } from '../typography';
 
 describe('FilterGlassTokens', () => {
-  it('correctly maps all shared tokens to TopBarTokens and Colors', () => {
-    expect(FilterGlassTokens.iceGlassBg).toBe(TopBarTokens.iceGlass);
-    expect(FilterGlassTokens.borderColor).toBe(TopBarTokens.buttonBorderColor);
-  });
-
   it('keeps the shapes of master 7353e69 and the shared text styles', () => {
     // The segmented track equal to master 7353e69
     expect(FilterGlassTokens.tab.trackRadius).toBe(8);

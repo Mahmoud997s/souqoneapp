@@ -16,17 +16,6 @@ export default function ModalsLayout() {
           }}
         />
         <Stack.Screen
-          name="filters"
-          options={{
-            // The screen renders the shared bottom sheet (its own dimmed overlay), so the route itself is see-through.
-            presentation: 'transparentModal',
-            animation: 'none',
-            contentStyle: { backgroundColor: 'transparent' },
-            headerShown: false,
-            gestureEnabled: true,
-          }}
-        />
-        <Stack.Screen
           name="image-viewer"
           options={{
             presentation: 'fullScreenModal',

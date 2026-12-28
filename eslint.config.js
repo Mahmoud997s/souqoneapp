@@ -2,7 +2,7 @@
 // early return crashes a screen when its data changes, the direction of imports between folders,
 // no scroll bar anywhere, because the phone draws one unless each list says not to, no row that swipes
 // without a start of its own, because an Arabic one may otherwise open at its end, no font written
-// outside its one file, and the size of the files of the home and the cards, so that they stay short.
+// outside its one file, and the size of the files of the home, the browse and search pages and the cards, so that they stay short.
 // Add other rules only together with the fixes they require.
 const tsParser = require('@typescript-eslint/parser')
 const reactHooks = require('eslint-plugin-react-hooks')
@@ -61,6 +61,7 @@ const SHORT_FOLDERS = [
   'src/features/home',
   'src/features/listing-detail',
   'src/features/browse',
+  'src/features/search',
   'src/components/cards',
   'src/components/states',
 ]
