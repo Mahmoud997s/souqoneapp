@@ -44,6 +44,9 @@ export function useRowStart(goTo: (x: number) => void, holds?: string, shown?: R
 
   return useMemo(
     () => ({
+      // The iPhone holds a point short of the start to zero and only then counts it from the right, which leaves
+      // a short Arabic row on its left.
+      scrollToOverflowEnabled: true,
       onLayout: ({ nativeEvent }: LayoutChangeEvent) => {
         row.room = nativeEvent.layout.width
         goToStart()

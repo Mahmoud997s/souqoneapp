@@ -90,10 +90,13 @@ it.each([
   expect(scrollTo.mock.calls).toEqual([[{ x: stands, animated: false }]])
 })
 
-it('a row shorter than its room opens as it always does, whatever it has to show', async () => {
+// A short row opened on the left of an iPhone (Dec 29): the phone holds a point short of the start to zero before
+// it counts it from the right, unless the row lets the point through.
+it('a row shorter than its room is asked for a point short of its start, whatever it has to show', async () => {
   await openRow({ shown: part(20) })
   await measured(300)
   expect(scrollTo).toHaveBeenLastCalledWith({ x: -100, animated: false })
+  expect(row().props.scrollToOverflowEnabled).toBe(true)
 })
 
 it('a part told after the row was measured is brought into view, also after a finger moved the row', async () => {

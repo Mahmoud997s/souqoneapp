@@ -89,6 +89,19 @@ describe('HorizontalCardRow', () => {
     }
     afterEach(() => jest.restoreAllMocks())
 
+    // The home's quick picks on a small market: one card, and the row has room to spare.
+    it('a row of one card asks for the point short of its start, and lets the phone take it', async () => {
+      jest.replaceProperty(I18nManager, 'isRTL', true)
+      scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo')
+      await render(row(['one']))
+      const list = screen.getByTestId('card-row')
+      await fireEvent(list, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 264 } } })
+      await fireEvent(list, 'contentSizeChange', 276, 264)
+
+      expect(scrollTo).toHaveBeenLastCalledWith({ x: -124, animated: false })
+      expect(list.props.scrollToOverflowEnabled).toBe(true)
+    })
+
     it('a new first card takes the row back to its start', async () => {
       await openAndSwipe()
       await screen.rerender(row(['new', 'one', 'two']))
