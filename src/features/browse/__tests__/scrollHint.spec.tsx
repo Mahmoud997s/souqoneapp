@@ -94,7 +94,7 @@ describe('a reader who stays at the top', () => {
       places.push(Math.round(arrowMovedBy() / step))
     }
     expect(places).toEqual([1, 0, 1, 0])
-    expect(screen.getByText('اسحب لتشوف أكتر', { includeHiddenElements: true })).toBeTruthy()
+    expect(screen.getByText('اسحب لتشوف أكثر', { includeHiddenElements: true })).toBeTruthy()
   })
 
   it('has no part of the list drawn again for it', async () => {
