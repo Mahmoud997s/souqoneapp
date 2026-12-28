@@ -14,6 +14,7 @@ import { fromWireType } from '../../utils/chatMessageType'
 import { parseMessageText } from '../../utils/chatReplyText'
 import { AttachmentCard } from './AttachmentCard'
 import { AudioPlayer } from './AudioPlayer'
+import { bubbleStyles } from './bubbleStyles'
 import { ModalToastHost } from '../ui/ModalToastHost'
 
 function formatMsgTime(iso: string) {
@@ -149,7 +150,7 @@ export function MessageBubble({
       <View
         style={[
           s.msgRow,
-          isOwn ? s.msgOwn : s.msgOther,
+          isOwn ? bubbleStyles.msgOwn : bubbleStyles.msgOther,
           hasReactions ? s.msgRowWithReactions : null,
         ]}
       >
@@ -160,8 +161,8 @@ export function MessageBubble({
             onPress={msg.pendingDelete ? undefined : msg.error && isOwn ? () => onRetry?.(msg.id) : undefined}
             disabled={msg.pendingDelete}
             style={[
-              s.msgBubble,
-              isOwn ? s.msgBubbleOwn : s.msgBubbleOther,
+              bubbleStyles.msgBubble,
+              isOwn ? bubbleStyles.msgBubbleOwn : bubbleStyles.msgBubbleOther,
               msg.error ? s.msgBubbleError : null,
               msg.pendingDelete ? s.msgBubblePendingDelete : null,
               isImageOnly ? s.msgBubbleImageOnly : null,
@@ -269,7 +270,7 @@ export function MessageBubble({
             ) : null}
 
             {!!parsed.text && !isFile ? (
-              <Text style={s.msgTxt}>{parsed.text}</Text>
+              <Text style={bubbleStyles.msgTxt}>{parsed.text}</Text>
             ) : null}
 
             {!isImageOnly ? (
@@ -380,18 +381,8 @@ export function MessageBubble({
 const s = StyleSheet.create({
   msgRow: { marginVertical: 4, paddingHorizontal: 16, position: 'relative' },
   msgRowWithReactions: { marginBottom: 18 },
-  msgOwn: { alignItems: 'flex-start' },
-  msgOther: { alignItems: 'flex-end' },
   bubbleContainer: { flexDirection: 'row', alignItems: 'center', maxWidth: '78%' },
   doubleTickRow: { flexDirection: 'row', marginStart: -4, alignItems: 'center' },
-  msgBubble: {
-    paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 6,
-    flexShrink: 1,
-    minWidth: 64,
-    borderRadius: 14,
-  },
   msgBubbleExtended: {
     minWidth: 190,
   },
@@ -410,14 +401,6 @@ const s = StyleSheet.create({
   },
   msgBubblePendingDelete: {
     opacity: 0.45,
-  },
-  msgBubbleOwn: {
-    backgroundColor: Colors.chatOwnBubbleBg,
-  },
-  msgBubbleOther: {
-    backgroundColor: Colors.white,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
   },
   imageOnlyWrap: {
     position: 'relative',
@@ -487,12 +470,6 @@ const s = StyleSheet.create({
   },
   mediaSpacer: {
     marginBottom: 6,
-  },
-  msgTxt: {
-    ...Typography.body.regular,
-    color: Colors.primaryDeep,
-    textAlign: 'left',
-    writingDirection: 'rtl',
   },
   timeRow: {
     flexDirection: 'row',
