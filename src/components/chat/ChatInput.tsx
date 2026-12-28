@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
-import { View, TextInput, TouchableOpacity, StyleSheet, Keyboard, Text, ScrollView } from 'react-native'
+import { View, TextInput, TouchableOpacity, StyleSheet, Keyboard, Text } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import * as DocumentPicker from 'expo-document-picker'
+import { SwipeRow } from '../ui/SwipeRow'
 import { Colors } from '../../constants/colors'
 import { toastService } from '../../store/toastStore'
 import { VoiceRecorder } from './VoiceRecorder'
@@ -253,9 +254,7 @@ export function ChatInput({ msgText, onChangeText, onSend, insetsBottom, replyPr
           ) : null}
 
           {imageUris.length > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
+            <SwipeRow
               style={s.thumbTray}
               contentContainerStyle={s.thumbTrayContent}
               testID="chat-image-tray"
@@ -275,7 +274,7 @@ export function ChatInput({ msgText, onChangeText, onSend, insetsBottom, replyPr
                   </TouchableOpacity>
                 </View>
               ))}
-            </ScrollView>
+            </SwipeRow>
           ) : null}
 
           {fileUri ? (

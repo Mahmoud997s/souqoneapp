@@ -4,11 +4,11 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
   Platform,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
+import { SwipeRow } from '../../ui/SwipeRow'
 import {
   WizardReviewCard,
   WizardReviewContactRow,
@@ -141,11 +141,7 @@ export function EquipmentStep5Review({ formData, onEditStep }: EquipmentStep5Pro
         </View>
 
         {allImages.length > 0 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={s.thumbsScroll}
-          >
+          <SwipeRow contentContainerStyle={s.thumbsScroll}>
             {allImages.map((uri, idx) => (
               <View key={idx} style={s.thumbWrap}>
                 <Image source={{ uri }} style={s.thumbImg} contentFit="cover" transition={200} />
@@ -156,7 +152,7 @@ export function EquipmentStep5Review({ formData, onEditStep }: EquipmentStep5Pro
                 )}
               </View>
             ))}
-          </ScrollView>
+          </SwipeRow>
         ) : (
           <Text style={s.emptyTxt}>لم يتم إرفاق صور للمعدة (اختياري)</Text>
         )}

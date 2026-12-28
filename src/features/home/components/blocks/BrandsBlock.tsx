@@ -1,7 +1,8 @@
 import React, { memo } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
+import { SwipeRow } from '../../../../components/ui/SwipeRow'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { HOME } from '../../homeTokens'
@@ -27,11 +28,11 @@ export const BrandsBlock = memo(function BrandsBlock({ row }: { row: Extract<Hom
       title={HOME_FEED_TEXTS.modules.brands}
       onSeeAll={openCars}
     >
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+      <SwipeRow contentContainerStyle={s.row}>
         {row.brands.map((homeBrand) => (
           <Brand key={homeBrand.brand.id} homeBrand={homeBrand} />
         ))}
-      </ScrollView>
+      </SwipeRow>
     </HomeBlock>
   )
 })

@@ -1,7 +1,14 @@
-import React, { useCallback, useMemo } from 'react'
-import { View, type ScrollViewProps } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import React, { useCallback, useMemo, useRef } from 'react'
+import {
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+  type ScrollViewProps,
+} from 'react-native'
+import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import { Spacing } from '../../constants/spacing'
+import { useRowStart } from './useRowStart'
 
 interface HorizontalCardRowProps<T> {
   data: readonly T[]
@@ -40,6 +47,28 @@ const rowWithRoom = ({ top, bottom }: { top: number; bottom: number }) => ({
   content: { ...SIDES, paddingTop: top, paddingBottom: bottom },
 })
 
+/** `useRowStart` for this list: a new first card is a new row. */
+function useCardRowStart<T>(
+  list: React.RefObject<FlashListRef<T> | null>,
+  firstCard: string | undefined,
+  onSwipe: ScrollViewProps['onScrollBeginDrag'],
+) {
+  const goTo = useCallback((x: number) => {
+    // The list's types give the component here. What stands there is one of it, on the screen.
+    const row = list.current?.getNativeScrollRef() as ScrollViewInstance | null | undefined
+    row?.scrollTo({ x, animated: false })
+  }, [list])
+  const { onScrollBeginDrag: noteSwipe, ...start } = useRowStart(goTo, firstCard)
+  const onScrollBeginDrag = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      noteSwipe()
+      onSwipe?.(event)
+    },
+    [noteSwipe, onSwipe],
+  )
+  return { ...start, onScrollBeginDrag }
+}
+
 /**
  * One row of cards that swipes sideways. Only the cards near the screen are drawn, and a card
  * swiped away is reused for the next one instead of being drawn from nothing.
@@ -61,8 +90,11 @@ export function HorizontalCardRow<T>({
   )
   const CardGap = useCallback(() => <View style={{ width: gap }} />, [gap])
   const look = useMemo(() => (shadowRoom ? rowWithRoom(shadowRoom) : PLAIN_ROW), [shadowRoom])
+  const list = useRef<FlashListRef<T>>(null)
+  const start = useCardRowStart(list, data.length > 0 ? keyOf(data[0]) : undefined, scrollHandlers?.onScrollBeginDrag)
   return (
     <FlashList
+      ref={list}
       testID="card-row"
       horizontal
       data={data}
@@ -76,6 +108,7 @@ export function HorizontalCardRow<T>({
       snapToInterval={snapStep}
       decelerationRate={snapStep ? 'fast' : undefined}
       {...scrollHandlers}
+      {...start}
     />
   )
 }

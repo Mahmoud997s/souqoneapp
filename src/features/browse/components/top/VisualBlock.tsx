@@ -1,7 +1,8 @@
 import React, { memo, useCallback, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import type { SharedValue } from 'react-native-reanimated'
+import { SwipeRow } from '../../../../components/ui/SwipeRow'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { BROWSE_TEXTS as T } from '../../browseTexts'
@@ -52,7 +53,7 @@ export const VisualBlock = memo(function VisualBlock({ tabs, lists, filters, glo
           <Ionicons name="chevron-back" size={14} color={Colors.primaryStrong} />
         </Pressable>
       </View>
-      <TileRow key={shown.key} tab={shown} lists={lists} filters={filters} glow={glow} onToggle={onToggle} />
+      <TileRow tab={shown} lists={lists} filters={filters} glow={glow} onToggle={onToggle} />
     </View>
   )
 })
@@ -84,18 +85,20 @@ function TileRow({ tab, lists, filters, glow, onToggle }: TileRowProps) {
   const choose = useCallback((value: string) => onToggle(key, value), [onToggle, key])
   const Tile = TILES[look]
   const { gap, height } = ROOM[look]
+  const choices = choicesOf(tab, lists)
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
+    <SwipeRow
+      // Other choices are another row, which opens at its own start.
+      key={choices.map(({ value }) => value).join()}
+      testID="browse-tiles"
       snapToInterval={look === 'photo' ? VISUAL.photo.width + gap : undefined}
       decelerationRate={look === 'photo' ? 'fast' : 'normal'}
       contentContainerStyle={[s.row, { gap, minHeight: height + 2 * AROUND }]}
     >
-      {choicesOf(tab, lists).map((option) => (
+      {choices.map((option) => (
         <Tile key={option.value} option={option} isOn={isChosen(filters, key, option.value)} glow={glow} onPress={choose} />
       ))}
-    </ScrollView>
+    </SwipeRow>
   )
 }
 

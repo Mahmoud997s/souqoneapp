@@ -1,6 +1,7 @@
-// Lint is limited on purpose to five things: the rules of hooks, because a hook called after an
+// Lint is limited on purpose to six things: the rules of hooks, because a hook called after an
 // early return crashes a screen when its data changes, the direction of imports between folders,
-// no scroll bar anywhere, because the phone draws one unless each list says not to, no font written
+// no scroll bar anywhere, because the phone draws one unless each list says not to, no row that swipes
+// without a start of its own, because an Arabic one may otherwise open at its end, no font written
 // outside its one file, and the size of the files of the home and the cards, so that they stay short.
 // Add other rules only together with the fixes they require.
 const tsParser = require('@typescript-eslint/parser')
@@ -35,6 +36,14 @@ const NO_SCROLL_BAR = [
   {
     selector: `${OPENS_SCROLL}:not(${HORIZONTAL})${without('showsVerticalScrollIndicator')}`,
     message: 'The app shows no scroll bar: add showsVerticalScrollIndicator={false}',
+  },
+]
+
+/** SwipeRow alone draws a plain row. */
+const NO_ROW_WITHOUT_START = [
+  {
+    selector: `JSXOpeningElement[name.name="ScrollView"]${HORIZONTAL}`,
+    message: 'A row that swipes opens at its first item: use SwipeRow, or HorizontalCardRow for cards',
   },
 ]
 
@@ -93,6 +102,10 @@ const config = [
   {
     files: ['app/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['**/__tests__/**', '**/*.{spec,test}.tsx'],
+    rules: { 'no-restricted-syntax': ['error', ...NO_SCROLL_BAR, ...NO_ROW_WITHOUT_START, ...NO_OWN_FONT] },
+  },
+  {
+    files: ['src/components/ui/SwipeRow.tsx'],
     rules: { 'no-restricted-syntax': ['error', ...NO_SCROLL_BAR, ...NO_OWN_FONT] },
   },
   shortFiles('*.{ts,tsx}', 250),

@@ -3,9 +3,9 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   TouchableOpacity,
 } from 'react-native'
+import { SwipeRow } from '../ui/SwipeRow'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Fonts, Typography } from '../../constants/typography'
@@ -49,11 +49,7 @@ export const ChatFilterTabs: React.FC<ChatFilterTabsProps> = ({
 
   return (
     <View style={styles.container} testID="chat-filter-tabs">
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
+      <SwipeRow contentContainerStyle={styles.scrollContent}>
         {TABS.map((tab) => {
           const isActive = activeTab === tab.key
           const count = counts[tab.key] ?? 0
@@ -95,7 +91,7 @@ export const ChatFilterTabs: React.FC<ChatFilterTabsProps> = ({
             </TouchableOpacity>
           )
         })}
-      </ScrollView>
+      </SwipeRow>
     </View>
   )
 }

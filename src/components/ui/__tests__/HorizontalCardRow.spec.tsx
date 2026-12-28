@@ -1,6 +1,6 @@
 import React, { Children, isValidElement } from 'react'
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
-import { render, screen } from '@testing-library/react-native'
+import { I18nManager, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
 import { HorizontalCardRow, ROW_CARD_GAP } from '../HorizontalCardRow'
 
 const CARD_WIDTH = 218
@@ -45,7 +45,9 @@ jest.mock('@shopify/flash-list/dist/recyclerview/utils/measureLayout', () => ({
 /** As the cards of the home and of my listings: as wide as the drawing, and as tall as the tallest beside it. */
 const growingCard = (id: string) => <View testID={id} style={{ width: CARD_WIDTH, flexGrow: 1 }} />
 
-const row = (ids: string[]) => <HorizontalCardRow data={ids} keyOf={(id) => id} renderCard={growingCard} />
+const row = (ids: string[], onScrollBeginDrag?: () => void) => (
+  <HorizontalCardRow data={ids} keyOf={(id) => id} renderCard={growingCard} scrollHandlers={{ onScrollBeginDrag }} />
+)
 
 /** Where a card stands in its row. */
 const startOf = (id: string) => {
@@ -67,5 +69,42 @@ describe('HorizontalCardRow', () => {
   it('never has the phone move the row to hold a card in its place', async () => {
     await render(row(['one']))
     expect(screen.getByTestId('card-row').props.maintainVisibleContentPosition).toBeUndefined()
+  })
+
+  describe('its place, in Arabic', () => {
+    const START = { x: 600, animated: false }
+    let scrollTo: jest.SpyInstance
+
+    /** A row of three that a finger has moved, in a room of 400 with 1000 to show. */
+    async function openAndSwipe(onSwipe?: () => void) {
+      jest.replaceProperty(I18nManager, 'isRTL', true)
+      scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo')
+      await render(row(['one', 'two', 'three'], onSwipe))
+      const list = screen.getByTestId('card-row')
+      await fireEvent(list, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 264 } } })
+      await fireEvent(list, 'contentSizeChange', 1000, 264)
+      expect(scrollTo).toHaveBeenLastCalledWith(START)
+      await fireEvent(list, 'scrollBeginDrag')
+      scrollTo.mockClear()
+    }
+    afterEach(() => jest.restoreAllMocks())
+
+    it('a new first card takes the row back to its start', async () => {
+      await openAndSwipe()
+      await screen.rerender(row(['new', 'one', 'two']))
+      expect(scrollTo).toHaveBeenLastCalledWith(START)
+    })
+
+    it('a card that comes or goes further along leaves the row where it is', async () => {
+      await openAndSwipe()
+      await screen.rerender(row(['one', 'three', 'four']))
+      expect(scrollTo).not.toHaveBeenCalled()
+    })
+
+    it('still tells its page of a swipe', async () => {
+      const onSwipe = jest.fn()
+      await openAndSwipe(onSwipe)
+      expect(onSwipe).toHaveBeenCalledTimes(1)
+    })
   })
 })

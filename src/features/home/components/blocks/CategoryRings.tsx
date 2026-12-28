@@ -1,6 +1,7 @@
 import React from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { IconRing } from '../../../../components/ui/IconRing'
+import { SwipeRow } from '../../../../components/ui/SwipeRow'
 import { CardSystem } from '../../../../constants/cardSystem'
 import { Colors } from '../../../../constants/colors'
 import { HOME_CATEGORIES, type HomeCategory } from '../../../../constants/homeCategories'
@@ -14,7 +15,7 @@ interface CategoryRingsProps {
 export const CategoryRings = React.memo(function CategoryRings({ onOpen }: CategoryRingsProps) {
   return (
     <View style={s.block} testID="home-rings">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+      <SwipeRow contentContainerStyle={s.row}>
         {HOME_CATEGORIES.map((category) => (
           <Pressable
             key={category.id}
@@ -30,7 +31,7 @@ export const CategoryRings = React.memo(function CategoryRings({ onOpen }: Categ
             </Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </SwipeRow>
     </View>
   )
 })

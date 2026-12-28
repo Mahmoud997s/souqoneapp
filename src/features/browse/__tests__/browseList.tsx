@@ -1,5 +1,5 @@
-import React, { useImperativeHandle } from 'react'
-import { ScrollView, View, type NativeScrollEvent } from 'react-native'
+import React, { useImperativeHandle, useRef } from 'react'
+import { ScrollView, View, type NativeScrollEvent, type ScrollViewInstance } from 'react-native'
 import { act, fireEvent, screen } from '@testing-library/react-native'
 import type { FlashListProps } from '@shopify/flash-list'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
@@ -18,10 +18,21 @@ const partOf = (part: ListProps['ListHeaderComponent']) => React.isValidElement(
 export function flashListOfViews() {
   function FlashList({ ref, ...props }: ListProps) {
     listSpy.props = props
-    useImperativeHandle(ref, () => ({ scrollToOffset: listSpy.scrollToOffset }))
-    const { data, renderItem, keyExtractor, onScroll, testID, showsVerticalScrollIndicator } = props
+    const list = useRef<ScrollViewInstance>(null)
+    useImperativeHandle(ref, () => ({
+      scrollToOffset: listSpy.scrollToOffset,
+      getScrollableNode: () => list.current?.getScrollableNode(),
+    }))
+    const { data, renderItem, keyExtractor, onScroll, onLayout, onContentSizeChange, testID, showsVerticalScrollIndicator } = props
     return (
-      <ScrollView testID={testID} onScroll={onScroll} showsVerticalScrollIndicator={showsVerticalScrollIndicator}>
+      <ScrollView
+        ref={list}
+        testID={testID}
+        onScroll={onScroll}
+        onLayout={onLayout}
+        onContentSizeChange={onContentSizeChange}
+        showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+      >
         {partOf(props.ListHeaderComponent)}
         {data?.length === 0 && partOf(props.ListEmptyComponent)}
         {data?.map((item, index) => (
@@ -50,6 +61,13 @@ export const scrollTo = (y: number, phase?: Phase) => {
     phase,
   }
   return fireEvent.scroll(screen.getByTestId('browse-list'), { nativeEvent })
+}
+
+/** The list is measured: the room it has, and all that stands in it. */
+export async function measureList({ room, content }: { room: number; content: number }) {
+  const list = screen.getByTestId('browse-list')
+  await fireEvent(list, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: room } } })
+  await fireEvent(list, 'contentSizeChange', 390, content)
 }
 
 /** The page is measured as the phone measures it: the circles under the first lines, the count under the pictures. */

@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
+import { heldAnswer } from '../../../__tests__/helpers/heldAnswer'
 import { usePartDetail } from './usePartDetail'
 import { partsApi } from '../../../api/parts'
 import type { Part } from '../../../types/listing.types'
@@ -63,13 +64,13 @@ describe('usePartDetail', () => {
   )
 
   it('transitions from loading to ready with mapped vm and raw response', async () => {
-    ;(partsApi.getById as jest.Mock).mockResolvedValueOnce({
-      data: mockPart,
-    })
+    const { answer, give } = heldAnswer()
+    ;(partsApi.getById as jest.Mock).mockReturnValueOnce(answer)
 
     const { result } = await renderHook(() => usePartDetail('part-test-1'), { wrapper })
 
     expect(result.current.state).toBe('loading')
+    give({ data: mockPart })
 
     await waitFor(() => {
       expect(result.current.state).toBe('ready')

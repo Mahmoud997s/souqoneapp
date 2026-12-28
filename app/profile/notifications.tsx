@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, RefreshControl, Pressable, SectionList } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, Platform, RefreshControl, Pressable, SectionList } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import Animated, {
   FadeIn,
@@ -26,6 +26,7 @@ import { NoShadow, Shadows, createShadow } from '../../src/constants/shadows'
 import { useNotifications, useMarkAllRead, useMarkNotificationRead, useDeleteNotification } from '../../src/hooks/useProfile'
 import { navigateFromNotification } from '../../src/utils/notificationRouter'
 import { StaleDataBanner } from '../../src/components/ui/StaleDataBanner'
+import { SwipeRow } from '../../src/components/ui/SwipeRow'
 import { getListErrorProps } from '../../src/utils/getListErrorProps'
 import { FEATURES } from '../../src/constants/features'
 import { Typography } from '../../src/constants/typography'
@@ -440,7 +441,7 @@ export default function NotificationsScreen() {
       />
 
       <Animated.View style={[s.headerContainer, animatedFilterStyle]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabsRow}>
+        <SwipeRow contentContainerStyle={s.tabsRow}>
           {FILTERS.map(f => (
             <Pressable
               key={f.label}
@@ -461,7 +462,7 @@ export default function NotificationsScreen() {
               </Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </SwipeRow>
       </Animated.View>
 
       {(isError || isRefetchError) && notifs.length > 0 ? (
