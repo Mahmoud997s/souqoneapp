@@ -66,7 +66,7 @@ export const WhiteBottomBar = memo(function WhiteBottomBar({ activeTab, onTabPre
   if (isKeyboardVisible) return null
 
   const openTab = (tab: WhiteBarTabId) => {
-    if (!isLoggedIn && (tab === 'chat' || tab === 'profile')) router.push(loginRoute())
+    if (!isLoggedIn && (tab === 'chat' || tab === 'profile')) router.push(loginRoute(`/(tabs)/${tab}`))
     else onTabPress(tab)
   }
   const renderTab = (tab: (typeof HOME_SIDE | typeof ACCOUNT_SIDE)[number]) => (

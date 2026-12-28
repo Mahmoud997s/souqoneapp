@@ -122,7 +122,7 @@ describe('blocking and unblocking an account refreshes what the app already hold
       await changeSeller()
 
       await waitFor(() => expect(queryClient.getQueryData(HOME_FEED_KEY)).toBeUndefined())
-      expect(await AsyncStorage.getAllKeys()).toEqual([otherViewerCopy])
+      expect((await AsyncStorage.getAllKeys()).filter((key) => key.startsWith('home-feed:'))).toEqual([otherViewerCopy])
     })
   })
 

@@ -19,6 +19,7 @@ import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
 import { OAuthTermsModal } from '../../src/components/auth/OAuthTermsModal'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
 import {
+  buildForgotPasswordRoute,
   buildRegisterRoute,
   buildVerifyEmailRoute,
   toExpoHref,
@@ -504,7 +505,7 @@ export default function LoginScreen() {
 
             <TouchableOpacity
               testID="login-forgot-link"
-              onPress={() => router.push('/(auth)/forgot-password')}
+              onPress={() => router.push(buildForgotPasswordRoute(redirect))}
               activeOpacity={0.7}
               style={s.forgotBtn}
               accessibilityRole="button"

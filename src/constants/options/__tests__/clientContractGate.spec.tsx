@@ -25,7 +25,7 @@ describe('Client contract version gate (TASK 2)', () => {
   })
 
   it('uses real TestFlight and Play Store URLs with no placeholders', () => {
-    expect(APP_UPDATE_URLS.ios).toBe('itms-beta://')
+    expect(APP_UPDATE_URLS.ios).toBe('https://apps.apple.com/app/id6841647801')
     expect(APP_UPDATE_URLS.android).toBe('market://details?id=com.souqone.app')
     expect(APP_UPDATE_URLS.androidFallback).toBe(
       'https://play.google.com/store/apps/details?id=com.souqone.app',

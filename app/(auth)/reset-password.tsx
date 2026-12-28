@@ -10,6 +10,7 @@ import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
 import { OtpCodeInput } from '../../src/components/auth/OtpCodeInput'
 import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
 import { useAuthFieldErrors } from '../../src/components/auth/useAuthFieldErrors'
+import { loginRoute } from '../../src/navigation/listingRoutes'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../../src/constants/authMessages'
 import { Colors } from '../../src/constants/colors'
 import { RTLText } from '../../src/constants/rtl'
@@ -24,7 +25,7 @@ import {
 import { AUTH_FIELD_LIMITS, normalizeEmail, validateResetPassword } from '../../src/utils/authValidation'
 
 export default function ResetPasswordScreen() {
-  const { email: paramEmail } = useLocalSearchParams<{ email?: string }>()
+  const { email: paramEmail, redirect } = useLocalSearchParams<{ email?: string; redirect?: string }>()
   const decodedParamEmail = paramEmail ? decodeURIComponent(paramEmail) : ''
 
   const [email, setEmail] = useState(decodedParamEmail)
@@ -94,7 +95,7 @@ export default function ResetPasswordScreen() {
         <AppButton
           testID="reset-success-login-btn"
           title={AUTH_COPY.reset.successPrimaryButton}
-          onPress={() => router.replace('/(auth)/login')}
+          onPress={() => router.replace(loginRoute(redirect))}
           icon="log-in-outline"
         />
       </GlassButtonBar>
@@ -104,7 +105,7 @@ export default function ResetPasswordScreen() {
       <AuthScreenShell
         testID="reset-success-shell"
         topBarTitle={AUTH_COPY.reset.successTopBarTitle}
-        onBackPress={() => router.replace('/(auth)/login')}
+        onBackPress={() => router.replace(loginRoute(redirect))}
         contentAlignment="center"
         pinnedFooter={successPinnedFooter}
       >
@@ -152,7 +153,7 @@ export default function ResetPasswordScreen() {
       <TouchableOpacity
         testID="reset-login-link"
         style={s.footerBtn}
-        onPress={() => router.replace('/(auth)/login')}
+        onPress={() => router.replace(loginRoute(redirect))}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`${AUTH_COPY.forgot.footerPrompt} ${AUTH_COPY.forgot.footerAction}`}

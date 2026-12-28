@@ -13,6 +13,7 @@ import { usePartWizardStore } from '../store/partWizardStore'
 import { useServiceWizardStore } from '../store/serviceWizardStore'
 import { useSearchHistoryStore } from '../store/searchHistoryStore'
 import { logWarn, logError } from '../utils/safeLog'
+import { forgetSessionUser } from './sessionUserCache'
 import { clearAllNotificationPrefs } from '../utils/notificationPrefsStorage'
 import { clearAllProfileCounts } from '../utils/profileCountsStorage'
 import { clearFeedEvents } from '../features/home/events/feedEventsQueue'
@@ -114,6 +115,7 @@ export const clearAllUserData = async () => {
   } catch (error) {
     logError('clearUserData:DeleteTokens', error)
   }
+  await forgetSessionUser()
 
   // 3. Disconnect Socket
   try {

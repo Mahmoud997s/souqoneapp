@@ -21,13 +21,20 @@ export function buildRegisterRoute(redirect?: string): string {
   return redirect ? `${AUTH_REGISTER_PATH}?redirect=${encodeURIComponent(redirect)}` : AUTH_REGISTER_PATH
 }
 
-export function buildResetPasswordRoute(email: string): {
+export function buildForgotPasswordRoute(redirect?: string): {
+  pathname: '/(auth)/forgot-password'
+  params: { redirect?: string }
+} {
+  return { pathname: '/(auth)/forgot-password', params: redirect ? { redirect } : {} }
+}
+
+export function buildResetPasswordRoute(email: string, redirect?: string): {
   pathname: '/(auth)/reset-password'
-  params: { email: string }
+  params: { email: string; redirect?: string }
 } {
   return {
     pathname: AUTH_RESET_PASSWORD_PATH,
-    params: { email },
+    params: redirect ? { email, redirect } : { email },
   }
 }
 
