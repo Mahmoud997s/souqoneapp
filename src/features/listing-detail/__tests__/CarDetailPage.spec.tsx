@@ -110,7 +110,7 @@ describe('the page of a car: states', () => {
     await open(null)
     expect(await screen.findByText('الإعلان غير متاح حالياً')).toBeTruthy()
     expect(await screen.findByText('قد يهمك أيضاً')).toBeTruthy()
-    expect(screen.getByText('ربما أُغلق الإعلان أو حذفه صاحبه. شاهد إعلانات قريبة منه بالأسفل.')).toBeTruthy()
+    expect(screen.getByText('ربما أُغلق الإعلان أو حذفه صاحبه. شاهد أحدث الإعلانات بالأسفل.')).toBeTruthy()
     await fireEvent.press(screen.getByTestId('detail-browse'))
     expect(mockPush).toHaveBeenCalledWith('/cars/browse')
   })

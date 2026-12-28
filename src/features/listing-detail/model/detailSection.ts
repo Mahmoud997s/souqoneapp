@@ -39,7 +39,7 @@ export const AD_SUBJECT: DetailSubject = {
   ownNoun: 'إعلانك',
   agesOut: true,
   goneText: 'ربما أُغلق الإعلان أو حذفه صاحبه.',
-  goneOffer: 'شاهد إعلانات قريبة منه بالأسفل.',
+  goneOffer: 'شاهد أحدث الإعلانات بالأسفل.',
   suggestionsTitle: 'قد يهمك أيضاً',
   ...failureWords('الإعلان'),
 }
