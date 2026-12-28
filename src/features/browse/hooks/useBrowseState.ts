@@ -21,11 +21,20 @@ export interface BrowseActions {
   clearFilters: () => void
 }
 
+/** What a page shows and asks the server, and the ways to change it. */
+export interface BrowsePageState {
+  /** As the reader set it, shown at once. */
+  state: BrowseState
+  /** What the server is asked: the same, once the typing rests. */
+  asked: BrowseState
+  actions: BrowseActions
+}
+
 /**
  * What the reader asked the page for. It lives as long as the page; a link that opens the page again asks anew,
  * and coming back to it with no link of its own changes nothing.
  */
-export function useBrowseState(section: BrowseSection) {
+export function useBrowseState(section: BrowseSection): BrowsePageState {
   const params = useLocalSearchParams()
   const [state, setState] = useState(() => section.readRoute(params))
   const link = JSON.stringify(params)
