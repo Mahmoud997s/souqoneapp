@@ -32,7 +32,6 @@ describe('Search cache helper (D-451 §7)', () => {
   it('keys and helper drop results and autocomplete by prefix', async () => {
     expect(searchQueryKeys.results()).toEqual(['search-results'])
     expect(searchQueryKeys.autocomplete()).toEqual(['search-autocomplete'])
-    expect(searchQueryKeys.resultsCount({ limit: 1 }).slice(0, 1)).toEqual(['search-results'])
     const { queryClient, invalidate } = spyClient()
     await invalidateSearchCaches(queryClient)
     expectSearchDropped(invalidate)

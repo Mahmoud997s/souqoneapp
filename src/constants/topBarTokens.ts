@@ -27,10 +27,6 @@ export const TopBarTokens = {
   borderBottomColor: Colors.border,
   borderBottomWidth: 1,
 
-  // Segmented category tabs tokens (SearchCategoryTabs)
-  categoryTrackBg: '#f1f5f9',
-  categoryTabBg: '#ffffff',
-
   // Outer Elevation Shadow
   shadow: Shadows.topBar,
 

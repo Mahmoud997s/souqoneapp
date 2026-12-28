@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native'
 import { render, cleanup } from '@testing-library/react-native'
 import { GlassSurface } from '../../components/navigation/glassSupport'
 import { VerifiedBadge } from '../../components/ui/VerifiedBadge'
-import { SearchCategoryTabs } from '../../screens/search/components/SearchCategoryTabs'
 import { Colors } from '../../constants/colors'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 
@@ -180,23 +179,4 @@ describe('D-174a Characterization Tests (Pre-Change Baseline)', () => {
     })
   })
 
-  describe('3. SearchCategoryTabs track and active tab characterization', () => {
-    it('renders segmented track with exact background #f1f5f9 and active tab with #ffffff', async () => {
-      const { getByTestId } = await render(
-        <SearchCategoryTabs selectedCategory="all" onSelectCategory={jest.fn()} />
-      )
-
-      // Active tab (all)
-      const activeTab = getByTestId('category-tab-all')
-      const activeStyle = StyleSheet.flatten(activeTab.props.style)
-      expect(activeStyle.backgroundColor).toBe('#ffffff')
-      expect(activeStyle.borderRadius).toBe(6)
-
-      // Inactive tab (cars)
-      const inactiveTab = getByTestId('category-tab-cars')
-      const inactiveStyle = StyleSheet.flatten(inactiveTab.props.style)
-      expect(inactiveStyle.backgroundColor).toBe('transparent')
-      expect(inactiveStyle.borderRadius).toBe(6)
-    })
-  })
 })

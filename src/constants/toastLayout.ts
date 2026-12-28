@@ -74,7 +74,6 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/register', kind: 'plain' },
   { pattern: '/reset-password', kind: 'plain' },
   { pattern: '/verify-email', kind: 'plain' },
-  { pattern: '/filters', kind: 'plain' },
   { pattern: '/image-viewer', kind: 'plain' },
   { pattern: '/post-category', kind: 'plain' },
   { pattern: '/cars/drafts', kind: 'plain' },

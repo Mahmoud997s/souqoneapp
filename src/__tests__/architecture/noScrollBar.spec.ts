@@ -5,7 +5,7 @@ import eslintConfig from '../../../eslint.config.js'
 
 const linter = new Linter({ configType: 'flat', cwd: path.resolve(__dirname, '../../..') })
 
-function problems(jsx: string, file = 'src/screens/search/SearchScreen.tsx'): string[] {
+function problems(jsx: string, file = 'src/features/search/SearchPage.tsx'): string[] {
   return linter.verify(`const x = ${jsx}`, eslintConfig, { filename: file }).map(({ message }) => message)
 }
 

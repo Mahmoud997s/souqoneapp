@@ -1,13 +1,9 @@
-import React from 'react'
-import { render, screen } from '@testing-library/react-native'
 import { FEATURES } from '../constants/features'
 import { HOME_CATEGORIES } from '../constants/homeCategories'
 import { routeForNotification } from '../utils/notificationRouter'
-import { QUICK_CATEGORIES, TRENDING_KEYWORDS } from '../screens/search/components/SearchInitialState'
-import { SEARCH_CATEGORY_TABS } from '../screens/search/components/SearchCategoryTabs'
+import { SEARCH_ORDER } from '../features/search/model/sections'
 import { MY_LISTINGS_SECTIONS_CONFIG } from '../constants/myListingsSections'
 import { FAVORITES_CATEGORY_FILTERS } from '../../app/profile/favorites'
-import { SearchHeaderBar } from '../screens/search/components/SearchHeaderBar'
 
 describe('PR-A: Hide Jobs & Transport Entry Points', () => {
   it('features constants disable jobs and transport', () => {
@@ -31,29 +27,8 @@ describe('PR-A: Hide Jobs & Transport Entry Points', () => {
     expect(routeForNotification({ entityType: 'TRANSPORT_REQUEST', entityId: '789' } as any)).toBeNull()
   })
 
-  it('SearchInitialState quick categories contains no jobs or transport and the buses are «باصات» like everywhere', () => {
-    const ids = QUICK_CATEGORIES.map(c => c.id)
-    expect(ids).not.toContain('jobs')
-    expect(ids).not.toContain('transport')
-    const busItem = QUICK_CATEGORIES.find(c => c.id === 'buses')
-    expect(busItem).toBeDefined()
-    expect(busItem?.label).toBe('باصات')
-  })
-
-  it('SearchInitialState trending keywords contain no jobs or transport words', () => {
-    for (const kw of TRENDING_KEYWORDS) {
-      expect(kw).not.toContain('وظائف')
-      expect(kw).not.toContain('سائقين')
-      expect(kw).not.toContain('نقل بضائع')
-    }
-  })
-
-  it('SEARCH_CATEGORY_TABS has no jobs or transport tabs', () => {
-    const tabIds = SEARCH_CATEGORY_TABS.map(t => t.id)
-    expect(tabIds).not.toContain('jobs')
-    expect(tabIds).not.toContain('transport')
-    // D-451 added the operators tab (search type registry); jobs/transport stay out.
-    expect(tabIds).toEqual(['all', 'cars', 'parts', 'buses', 'equipment', 'services', 'operators'])
+  it('the search offers no jobs or transport section', () => {
+    expect(SEARCH_ORDER).toEqual(['all', 'cars', 'parts', 'buses', 'equipment', 'services', 'operators'])
   })
 
   it('MY_LISTINGS_SECTIONS_CONFIG has no job or transport section', () => {
@@ -69,19 +44,4 @@ describe('PR-A: Hide Jobs & Transport Entry Points', () => {
     expect(filterIds).toEqual(['all', 'cars', 'services', 'parts', 'buses', 'equipment'])
   })
 
-  it('SearchHeaderBar placeholder does not contain وظائف', async () => {
-    await render(
-      <SearchHeaderBar
-        query=""
-        onChangeText={jest.fn()}
-        onSubmit={jest.fn()}
-        onClear={jest.fn()}
-        activeFiltersCount={0}
-        onOpenFilters={jest.fn()}
-      />
-    )
-    const input = screen.getByPlaceholderText('ابحث عن سيارات، معدات، قطع غيار...')
-    expect(input).toBeTruthy()
-    expect(input.props.placeholder).not.toContain('وظائف')
-  })
 })

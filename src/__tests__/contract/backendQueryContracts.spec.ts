@@ -13,26 +13,21 @@ import { EQUIPMENT_QUERY_ALLOW_LIST } from '../../types/contracts/equipmentQuery
 import { OPERATORS_QUERY_ALLOW_LIST } from '../../types/contracts/operatorsQuery'
 import { PARTS_QUERY_ALLOW_LIST } from '../../types/contracts/partsQuery'
 import { SERVICES_QUERY_ALLOWED_KEYS } from '../../types/contracts/servicesQuery'
-import { buildSearchCountProbeParams, EMPTY_SEARCH_FILTER_DRAFT, SEARCH_DEAL_TYPE_OPTIONS } from '../../screens/search/components/SearchFiltersSheet'
-import { searchConditionOptions } from '../../utils/search/searchConditions'
-import { SEARCH_SORT_OPTIONS } from '../../screens/search/SearchScreen'
-import { SEARCH_ENTITY_TYPES, SEARCH_TYPES } from '../../utils/search/searchTypes'
+import { toAllQuery } from '../../features/search/api/allRequest'
+import { ALL_SECTION } from '../../features/search/model/allSection'
 
-const ids = <Id,>(options: ReadonlyArray<{ id: Id }>) => options.map(({ id }) => id)
-
-/** One query per option of every filter the search offers. Those of the sections' pages are in the browse page's own tests. */
+/** «all»: one question per option of every filter and order. The sections' own are in the browse page's tests. */
+// Not a hook here: «all» offers the same lists whatever is chosen.
+const { useOptions: listsOf } = ALL_SECTION
+const options = listsOf({})
+const ask = (filters: object, sort: string | null = null) => toAllQuery({ text: 'تويوتا', filters, sort })
 const QUERIES: [ContractSection, object[]][] = [
-  ['search', SEARCH_ENTITY_TYPES.flatMap((type) => {
-    const category = SEARCH_TYPES[type].tabId
-    const probe = (draft: Partial<typeof EMPTY_SEARCH_FILTER_DRAFT>) =>
-      buildSearchCountProbeParams({ ...EMPTY_SEARCH_FILTER_DRAFT, ...draft }, { category, q: 'تويوتا' }) ?? {}
-    return [
-      ...searchConditionOptions(category).map(({ value }) => probe({ condition: value })),
-      ...SEARCH_DEAL_TYPE_OPTIONS.map(({ value }) => probe({ dealType: value })),
-      ...ids(SEARCH_SORT_OPTIONS).map((sortBy) => ({ sortBy })),
-      probe({ minPrice: '0', maxPrice: '1.5', governorateId: '1', wilayaId: '10', availableNow: true }),
-    ]
-  })],
+  ['search', [
+    ...options.condition!.options.map(({ value }) => ask({ condition: value })),
+    ...options.deal!.options.map(({ value }) => ask({ deal: value })),
+    ...(ALL_SECTION.sorts ?? []).map(({ id }) => ask({}, id)),
+    ask({ price: [0, 1.5], governorate: { id: 1, name: 'مسقط' }, wilaya: { id: 10, name: 'السيب' } }),
+  ]],
 ]
 
 const ALLOWED_KEYS: [ContractSection, readonly string[]][] = [

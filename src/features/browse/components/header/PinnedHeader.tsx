@@ -13,7 +13,7 @@ const IN_REACH = 0.5
 interface PinnedHeaderProps {
   /** How much of it has come in, from 0 to 1. */
   share: SharedValue<number>
-  onBack: () => void
+  onBack?: () => void
   /** The search and the filters' button. */
   children: React.ReactNode
 }
@@ -42,16 +42,18 @@ export function PinnedHeader({ share, onBack, children }: PinnedHeaderProps) {
       accessibilityElementsHidden={!isInReach}
       importantForAccessibility={isInReach ? 'auto' : 'no-hide-descendants'}
     >
-      <Pressable
-        testID="browse-pinned-back"
-        style={({ pressed }) => [s.back, pressed && s.pressed]}
-        onPress={onBack}
-        hitSlop={TOUCH.pinned}
-        accessibilityRole="button"
-        accessibilityLabel={T.back}
-      >
-        <Ionicons name="chevron-forward" size={PINNED.icon} color={Colors.cardTitle} />
-      </Pressable>
+      {onBack && (
+        <Pressable
+          testID="browse-pinned-back"
+          style={({ pressed }) => [s.back, pressed && s.pressed]}
+          onPress={onBack}
+          hitSlop={TOUCH.pinned}
+          accessibilityRole="button"
+          accessibilityLabel={T.back}
+        >
+          <Ionicons name="chevron-forward" size={PINNED.icon} color={Colors.cardTitle} />
+        </Pressable>
+      )}
       {children}
     </Animated.View>
   )

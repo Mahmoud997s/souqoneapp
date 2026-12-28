@@ -1,30 +1,31 @@
+import type { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
 import type { SearchEntityType } from '../utils/search/searchTypes'
 
 /** Derived from the search type registry (src/utils/search/searchTypes.ts); jobs are not searchable. */
 export type EntityType = SearchEntityType
-export type SortBy = 'newest' | 'price:asc' | 'price:desc' | 'createdAt:desc'
-export type SearchViewMode = 'sections'
+export type SortBy = 'price:asc' | 'price:desc'
 
+/** A question to «all»: a few ads of every section. */
 export interface SearchParams {
+  view: 'sections'
+  limit: number
   q?: string
-  entityType?: EntityType
-  view?: SearchViewMode
   governorateId?: number
   wilayaId?: number
   minPrice?: number
   maxPrice?: number
   condition?: string
-  make?: string
   dealType?: string
-  /** Operators index only. */
-  availableNow?: boolean
+  /** The newest first without it. */
   sortBy?: SortBy
-  page?: number
-  limit?: number
 }
 
+/** How a request is made; what is asked is in its own argument. */
+type RequestOptions = Pick<AxiosRequestConfig, 'signal' | 'headers' | 'timeout' | 'skipErrorDialog'>
+
 export const searchApi = {
-  search:       (params: SearchParams)      => apiClient.get('/search', { params }),
-  autocomplete: (q: string, limit = 8)     => apiClient.get('/search/autocomplete', { params: { q, limit }, skipErrorDialog: true }),
+  search: (params: SearchParams, config?: RequestOptions) => apiClient.get('/search', { ...config, params }),
+  autocomplete: (params: { q: string; limit: number; entityType?: EntityType }, config?: RequestOptions) =>
+    apiClient.get('/search/autocomplete', { ...config, params }),
 }

@@ -1,17 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { SearchParams } from '../api/search'
 
 /**
- * Single source of truth for the search screen query keys (D-451 §7).
+ * Single source of truth for the search's query keys.
  * Every key starts with 'search-results' or 'search-autocomplete', so a prefix
- * invalidation of those two roots drops every cached search page and count.
+ * invalidation of those two roots drops every cached search page and suggestion.
  */
 export const searchQueryKeys = {
   results: () => ['search-results'] as const,
   sections: () => ['search-results', 'sections'] as const,
   autocomplete: () => ['search-autocomplete'] as const,
-  /** limit=1 count probe used by the filters sheet apply label. */
-  resultsCount: (params: SearchParams) => ['search-results', 'count', params] as const,
 }
 
 /**

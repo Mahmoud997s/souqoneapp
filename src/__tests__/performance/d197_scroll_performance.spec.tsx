@@ -5,7 +5,7 @@ import { AccessibilityInfo } from 'react-native'
 import { configure, render, cleanup } from '@testing-library/react-native'
 import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../constants/listVirtualization'
 import { useGlassSupport } from '../../components/navigation/glassSupport'
-import { BrowseHeader } from '../../components/ui/BrowseHeader'
+import { AppHeader } from '../../components/ui/AppHeader'
 import { VisualFiltersBase } from '../../components/ui/VisualFiltersBase'
 import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
 import { cardHandlers } from '../helpers/myListings'
@@ -151,7 +151,7 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
         const glassSupport = useGlassSupport()
         return (
           <>
-            <BrowseHeader searchQuery="" onSearchChange={noop} activeFiltersCount={2} onFilterPress={noop} glassSupport={glassSupport} />
+            <AppHeader title="البحث" glassSupport={glassSupport} />
             <VisualFiltersBase
               tabs={[{ id: 'brands', label: 'الماركات', items: [{ id: 'b1', label: 'تويوتا', isSelected: false, onPress: noop }] }]}
               onViewAll={noop}

@@ -11,7 +11,6 @@ import { Stepper } from '../../components/ui/Stepper'
 import { WizardCard } from '../../components/ui/WizardCard'
 import { ProfilePhoneGuardView } from '../../components/profile/ProfilePhoneGuardView'
 import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
-import { SearchHeaderBar } from '../../screens/search/components/SearchHeaderBar'
 import type { SellerView } from '../../types/listingDetail.types'
 import type { SharedValue } from 'react-native-reanimated'
 

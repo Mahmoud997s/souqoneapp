@@ -4,7 +4,6 @@ import { SlowNotice } from '../../../components/states/SlowNotice'
 import { PullCircle } from '../../../components/ui/motion/PullCircle'
 import { useSectionsGlow } from '../../../components/ui/motion/usePhotosGlow'
 import { Colors } from '../../../constants/colors'
-import { SECTION_NAMES } from '../../../constants/sectionNames'
 import { useAppActive } from '../../../hooks/useAppActive'
 import { useSlowLoad } from '../../../hooks/useSlowLoad'
 import { BROWSE_TEXTS as T } from '../browseTexts'
@@ -42,9 +41,15 @@ export interface BrowseTopProps {
   isStale: boolean
   isRetrying: boolean
   onRetry: () => void
-  onBack: () => void
+  title: string
+  searchPlaceholder: string
+  onBack?: () => void
+  /** What stands under the page's search. */
+  underSearch?: React.ReactNode
+  onSearchFocus?: (isFocused: boolean) => void
   onOpenSheet: (view: SheetView) => void
   onHeadLayout: (event: LayoutChangeEvent) => void
+  onSearchLayout: (event: LayoutChangeEvent) => void
   onResultsLayout: (event: LayoutChangeEvent) => void
 }
 
@@ -59,11 +64,21 @@ export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
   return (
     <View style={s.top}>
       {Platform.OS === 'ios' && <PullCircle testID="browse-pull-circle" scrollY={scroll.scrollY} isRefreshing={isRefreshing} />}
-      <PageHead section={section} share={scroll.head} onBack={props.onBack} onLayout={props.onHeadLayout}>
+      <PageHead
+        section={section}
+        title={props.title}
+        share={scroll.head}
+        onBack={props.onBack}
+        onLayout={props.onHeadLayout}
+        onSearchLayout={props.onSearchLayout}
+        under={props.underSearch}
+      >
         <PageSearch {...props} />
       </PageHead>
       {isStale && <StaleBar isRetrying={props.isRetrying} onRetry={props.onRetry} />}
-      <TypeCircles options={circles} link={link} filters={filters} glow={glow} onToggle={actions.toggleFilter} onAll={clearCircles} />
+      {circles.length > 0 && (
+        <TypeCircles options={circles} link={link} filters={filters} glow={glow} onToggle={actions.toggleFilter} onAll={clearCircles} />
+      )}
       {!isSectionEmpty && (
         <>
           {section.visual && (
@@ -76,7 +91,7 @@ export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
               onShowAll={showAll}
             />
           )}
-          {section.Lead && <section.Lead />}
+          {section.Lead && <section.Lead state={state} actions={actions} />}
           {props.count === null && <SlowLoading />}
           <Results {...props} />
         </>
@@ -89,15 +104,18 @@ export const BrowseTop = memo(function BrowseTop(props: BrowseTopProps) {
 const SlowLoading = () => useSlowLoad(true) && <SlowNotice testID="browse-slow" notice={T.slow} />
 
 /** The page's own search, with the filters' button at its end. */
-function PageSearch({ section, state: { text, filters }, actions, scroll, isPageOpen, onOpenSheet }: BrowseTopProps) {
+function PageSearch(props: BrowseTopProps) {
+  const { section, state: { text, filters }, actions, scroll, isPageOpen, onOpenSheet } = props
   const isInFront = useAppActive() && isPageOpen
   return (
     <SearchField
       testID="browse-search"
       look="box"
       text={text}
-      placeholder={T.searchIn(SECTION_NAMES[section.id])}
+      placeholder={props.searchPlaceholder}
       onChange={actions.setText}
+      onSubmit={() => actions.submitText(text)}
+      onFocusChange={props.onSearchFocus}
       hint={<TypingHint sentences={section.typing} onScreen={{ areShown: scroll.searchShown, isPageOpen: isInFront }} />}
     >
       <FilterButton

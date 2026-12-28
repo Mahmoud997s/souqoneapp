@@ -31,7 +31,7 @@ describe('one source for fonts and their sizes', () => {
     expect(problems(style)).toEqual([])
   })
 
-  it.each(['app/_layout.tsx', 'app/chat/styles.ts', 'src/features/home/homeTokens.ts', 'src/screens/search/SearchScreen.tsx'])('watches %s', (file) => {
+  it.each(['app/_layout.tsx', 'app/chat/styles.ts', 'src/features/home/homeTokens.ts', 'src/features/search/SearchPage.tsx'])('watches %s', (file) => {
     expect(problems('{ fontSize: 13 }', file)).toEqual([FROM_ONE_FILE])
   })
 

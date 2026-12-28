@@ -63,15 +63,11 @@ describe('D-392: WCAG AA Contrast for White Text/Icons on Primary Fills (Colors.
   it('listed white-on-primary components use Colors.primaryStrong and no longer use backgroundColor: Colors.primary for text/icon fills', () => {
     const consumers: Array<{ file: string; expectedSubstring: string }> = [
       { file: 'src/components/wizard/WizardOptionChip.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
-      { file: 'src/components/ui/FilterChip.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
       { file: 'src/components/ui/Stepper.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
       { file: 'src/components/ui/DecisionToastCard.tsx', expectedSubstring: 'Colors.primaryStrong' },
       { file: 'src/components/ui/EmptyState.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
-      { file: 'src/components/ui/FilterBottomSheetLayout.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
       { file: 'src/features/listing-detail/components/bars/BottomBar.tsx', expectedSubstring: 'ground: Colors.primaryStrong' },
-      { file: 'src/screens/search/SearchScreen.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
-      { file: 'src/screens/search/components/SearchAutocompleteList.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
-      { file: 'src/screens/search/components/SearchEmptyState.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
+      { file: 'src/features/search/components/SectionSwitcher.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
     ]
 
     for (const { file, expectedSubstring } of consumers) {

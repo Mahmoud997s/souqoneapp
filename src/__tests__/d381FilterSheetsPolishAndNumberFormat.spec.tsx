@@ -4,11 +4,6 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react-
 import fs from 'fs';
 import path from 'path';
 
-import {
-  FilterBottomSheetLayout,
-  FILTER_SHEET_DEFAULT_TITLE,
-  getFilterSheetApplyState,
-} from '../components/ui/FilterBottomSheetLayout';
 import { formatNumberWestern } from '../utils/numberFormat';
 import { formatNumberWestern as reExportedFormatNumberWestern } from '../utils/listing-detail/formatters';
 import { WIZARD_REVIEW_ROW_STYLES } from '../components/ui/WizardReviewCard';
@@ -47,83 +42,6 @@ const readRepoFile = (relPath: string) =>
 describe('D-381: Filter sheets polish, number formatting, and review row spacing', () => {
   afterEach(() => {
     cleanup();
-  });
-
-  describe('Item 3 & 5b: Unified filter sheet title, centered header, and disabled-at-zero button', () => {
-    it('exports unified default title and computes apply button state correctly', () => {
-      expect(FILTER_SHEET_DEFAULT_TITLE).toBe('تصفية النتائج');
-      expect(getFilterSheetApplyState(0)).toEqual({
-        label: 'عرض 0 نتيجة',
-        disabled: true,
-      });
-      expect(getFilterSheetApplyState(1500)).toEqual({
-        label: 'عرض 1,500 نتيجة',
-        disabled: false,
-      });
-      expect(getFilterSheetApplyState(undefined)).toEqual({
-        label: 'تطبيق الفلتر',
-        disabled: false,
-      });
-    });
-
-    it('disables the apply button when resultsCount === 0 and blocks onApply', async () => {
-      const onApply = jest.fn();
-      await render(
-        <FilterBottomSheetLayout
-          visible
-          onClose={jest.fn()}
-          title={FILTER_SHEET_DEFAULT_TITLE}
-          hasActiveFilters={false}
-          onClear={jest.fn()}
-          onApply={onApply}
-          resultsCount={0}
-        >
-          <React.Fragment />
-        </FilterBottomSheetLayout>
-      );
-
-      const applyBtn = screen.getByTestId('filter-sheet-apply-btn');
-      expect(applyBtn.props.accessibilityState).toEqual({ disabled: true });
-      await act(async () => {
-        fireEvent.press(applyBtn);
-      });
-      expect(onApply).not.toHaveBeenCalled();
-
-      const titleNode = screen.getByTestId('filter-sheet-title');
-      const flatTitleStyle = StyleSheet.flatten(titleNode.props.style);
-      expect(flatTitleStyle.textAlign).toBe('center');
-      expect(flatTitleStyle.flex).toBe(1);
-    });
-
-    it('enables the apply button when resultsCount > 0 and calls onApply', async () => {
-      const onApply = jest.fn();
-      await render(
-        <FilterBottomSheetLayout
-          visible
-          onClose={jest.fn()}
-          title={FILTER_SHEET_DEFAULT_TITLE}
-          hasActiveFilters={false}
-          onClear={jest.fn()}
-          onApply={onApply}
-          resultsCount={12}
-        >
-          <React.Fragment />
-        </FilterBottomSheetLayout>
-      );
-
-      const applyBtn = screen.getByTestId('filter-sheet-apply-btn');
-      expect(applyBtn.props.accessibilityState).toEqual({ disabled: false });
-      await act(async () => {
-        fireEvent.press(applyBtn);
-      });
-      expect(onApply).toHaveBeenCalledTimes(1);
-    });
-
-    it('uses symmetric headerSide widths in FilterBottomSheetLayout ', () => {
-      const layoutSrc = readRepoFile('src/components/ui/FilterBottomSheetLayout.tsx');
-      expect(layoutSrc).toContain('headerSide');
-      expect(layoutSrc).toMatch(/headerSide:\s*\{[\s\S]*?width:\s*80/);
-    });
   });
 
   describe('Item 4 & 5c: Western thousands separators', () => {

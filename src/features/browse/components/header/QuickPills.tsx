@@ -18,10 +18,18 @@ interface QuickPillsProps {
   isShown: SharedValue<boolean>
   onOpen: (key: Pill['key']) => void
   onClear: (key: Pill['key']) => void
+  /** Stands before the filters: a choice of whoever shows the page, with nothing to take off. */
+  lead?: LeadPill
+}
+
+export interface LeadPill {
+  name: string
+  value: string | null
+  onOpen: () => void
 }
 
 /** The section's quick filters, sliding down under the pinned header once the page scrolls. */
-export const QuickPills = React.memo(function QuickPills({ pills, isShown, onOpen, onClear }: QuickPillsProps) {
+export const QuickPills = React.memo(function QuickPills({ pills, isShown, onOpen, onClear, lead }: QuickPillsProps) {
   const style = useDropBar(isShown, QUICK)
   return (
     <Animated.View style={[s.bar, style]} testID="browse-quick-filters">
@@ -31,6 +39,7 @@ export const QuickPills = React.memo(function QuickPills({ pills, isShown, onOpe
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.row}
       >
+        {lead && <QuickPill pill={{ key: 'section', name: lead.name, value: lead.value, isSwitch: false }} onOpen={lead.onOpen} />}
         {pills.map((pill) => (
           <QuickPill key={pill.key} pill={pill} onOpen={onOpen} onClear={onClear} />
         ))}
@@ -39,10 +48,16 @@ export const QuickPills = React.memo(function QuickPills({ pills, isShown, onOpe
   )
 })
 
-function QuickPill({ pill, onOpen, onClear }: { pill: Pill } & Pick<QuickPillsProps, 'onOpen' | 'onClear'>) {
+interface QuickPillProps<Key extends string> {
+  pill: Omit<Pill, 'key'> & { key: Key }
+  onOpen: (key: Key) => void
+  onClear?: (key: Key) => void
+}
+
+function QuickPill<Key extends string>({ pill, onOpen, onClear }: QuickPillProps<Key>) {
   const { key, name, value, isSwitch } = pill
   const isOn = value !== null
-  const hasCross = isOn && !isSwitch
+  const hasCross = isOn && !isSwitch && onClear !== undefined
   return (
     <View style={[s.pill, isOn && s.pillOn]}>
       <Pressable

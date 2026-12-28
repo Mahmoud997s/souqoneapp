@@ -13,17 +13,17 @@ describe('import direction between folders', () => {
   it.each([
     ['src/components/cards/ListingCard.tsx', '../../features/home/api/homeFeedTypes'],
     ['src/components/cards/ListingCard.tsx', '@/features/home/api/homeFeedTypes'],
-    ['src/components/cards/model/cardModel.ts', '../../../screens/search/SearchScreen'],
+    ['src/components/cards/model/cardModel.ts', '../../../features/search/SearchPage'],
     ['src/components/ui/AppButton.tsx', '../../../app/_layout'],
     ['src/components/navigation/BrandHeader.tsx', '../../features/home/hooks/useHomeFeed'],
-    ['src/features/home/components/HomeScreen.tsx', '../../../screens/search/SearchScreen'],
-    ['src/screens/search/SearchScreen.tsx', '../../../app/_layout'],
+    ['src/features/home/components/HomeScreen.tsx', '../../../screens/chat/ChatScreen'],
+    ['src/screens/chat/ChatScreen.tsx', '../../../app/_layout'],
     ['src/utils/format.ts', '../features/home/utils/homeFeedTexts'],
     ['src/constants/colors.ts', '../features/home/utils/homeFeedTexts'],
     ['src/types/card.types.ts', '../features/home/api/homeFeedTypes'],
-    ['src/utils/search/searchCards.ts', '../../screens/search/SearchScreen'],
-    ['src/hooks/useSearchLogic.ts', '../screens/search/SearchScreen'],
-    ['src/api/search.ts', '../screens/search/SearchScreen'],
+    ['src/utils/search/searchCards.ts', '../../features/search/SearchPage'],
+    ['src/hooks/useSearchHistory.ts', '../screens/chat/ChatScreen'],
+    ['src/api/search.ts', '../screens/chat/ChatScreen'],
   ])('%s cannot import %s', (file, imported) => {
     expect(importProblems(file, imported)).toEqual(['no-restricted-imports'])
   })
