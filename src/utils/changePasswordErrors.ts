@@ -37,7 +37,7 @@ export function validateChangePasswordInput({
   if (!newPassword) {
     errors.newPassword = 'يرجى إدخال كلمة المرور الجديدة'
   } else if (newPassword.length < 8) {
-    errors.newPassword = 'كلمة المرور الجديدة يجب أن تكون ٨ أحرف على الأقل'
+    errors.newPassword = 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل'
   } else if (!/[A-Z]/.test(newPassword) || !/\d/.test(newPassword)) {
     errors.newPassword = 'كلمة المرور يجب أن تحتوي على حرف كبير ورقم على الأقل'
   }
@@ -104,9 +104,9 @@ export function mapChangePasswordBackendErrors(error: unknown): ChangePasswordBa
         }
       } else if (item.field === 'newPassword') {
         if (item.code === 'TOO_LONG') {
-          result.fieldErrors.newPassword = 'كلمة المرور الجديدة يجب ألا تتجاوز ٧٢ حرفاً'
+          result.fieldErrors.newPassword = 'كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً'
         } else if (item.code === 'TOO_SHORT') {
-          result.fieldErrors.newPassword = 'كلمة المرور الجديدة يجب أن تكون ٨ أحرف على الأقل'
+          result.fieldErrors.newPassword = 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل'
         } else if (item.code === 'INVALID_FORMAT') {
           result.fieldErrors.newPassword = 'كلمة المرور يجب أن تحتوي على حرف كبير ورقم على الأقل'
         } else if (item.code === 'REQUIRED') {

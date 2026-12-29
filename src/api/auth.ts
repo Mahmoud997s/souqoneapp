@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import { AppleLoginPayload, AuthResponse, LoginDto, RegisterDto, ResetPasswordDto, VerifyEmailResponse } from '../types/auth.types'
+import { AppleLoginPayload, AuthResponse, LoginDto, RegisterDto, ResetPasswordDto, VerificationChallenge, VerifyEmailResponse } from '../types/auth.types'
 
 export const authApi = {
   login:          (dto: LoginDto)           => apiClient.post<AuthResponse>('/auth/login', dto),
@@ -16,6 +16,12 @@ export const authApi = {
     apiClient.post<VerifyEmailResponse>(
       '/auth/verify-email',
       { code },
+      token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+    ),
+  changeEmail: (email: string, token?: string) =>
+    apiClient.post<VerificationChallenge>(
+      '/auth/change-email',
+      { email },
       token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
     ),
   resendVerification: (token?: string) =>

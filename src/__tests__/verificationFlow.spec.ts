@@ -3,7 +3,7 @@ import {
   needsVerification,
   pickVerificationToken,
   resolveVerifiedSession,
-} from '../utils/verificationFlow';
+} from '../features/auth/model/verificationFlow';
 import { usePendingVerificationStore } from '../store/pendingVerificationStore';
 import { isAuthExcludedUrl, apiClient } from '../api/client';
 

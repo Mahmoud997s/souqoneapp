@@ -9,6 +9,7 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../constants/support'
 
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
+  MaterialCommunityIcons: 'MaterialCommunityIcons',
 }))
 
 jest.mock('expo-router', () => ({
@@ -30,7 +31,7 @@ describe('AccountBlockedScreen UI', () => {
     jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() } as any)
   })
 
-  it('renders correctly for ACCOUNT_BANNED with single title in card and no date line', async () => {
+  it('renders correctly for ACCOUNT_BANNED with a single title and no date line', async () => {
     useBlockedStore.getState().setBlocked({ code: 'ACCOUNT_BANNED' })
 
     await render(<AccountBlockedScreen />)
@@ -39,7 +40,7 @@ describe('AccountBlockedScreen UI', () => {
     expect(screen.getAllByText('تم حظر الحساب')).toHaveLength(1)
     expect(screen.getByText('تم حظر حسابك لمخالفة شروط الاستخدام.')).toBeTruthy()
     expect(screen.queryByTestId('account-blocked-suspended-date')).toBeNull()
-    expect(screen.getByTestId('account-blocked-icon').props.name).toBe('ban-outline')
+    expect(screen.getByTestId('state-art-none', { includeHiddenElements: true })).toBeTruthy()
   })
 
   it('renders correctly for ACCOUNT_SUSPENDED with valid date, single title, and prominent date line', async () => {
@@ -53,7 +54,7 @@ describe('AccountBlockedScreen UI', () => {
 
     // Title appears once
     expect(screen.getAllByText('الحساب موقوف مؤقتاً')).toHaveLength(1)
-    expect(screen.getByTestId('account-blocked-icon').props.name).toBe('time-outline')
+    expect(screen.getByTestId('state-art-busy', { includeHiddenElements: true })).toBeTruthy()
     // Subtitle updated
     expect(screen.getByText('تم إيقاف حسابك مؤقتاً. سيُعاد تفعيله تلقائياً في:')).toBeTruthy()
     // Prominent date line appears
@@ -92,11 +93,11 @@ describe('AccountBlockedScreen UI', () => {
     expect(router.replace).toHaveBeenCalledWith('/(auth)/login')
   })
 
-  it('pressing circular top back button clears store, logs out, and redirects to /(auth)/login', async () => {
+  it('pressing the back button clears store, logs out, and redirects to /(auth)/login', async () => {
     useBlockedStore.getState().setBlocked({ code: 'ACCOUNT_SUSPENDED' })
 
     await render(<AccountBlockedScreen />)
-    const backBtn = screen.getByTestId('account-blocked-back-btn')
+    const backBtn = screen.getByTestId('account-blocked-shell-top-bar-back')
 
     await act(async () => {
       fireEvent.press(backBtn)

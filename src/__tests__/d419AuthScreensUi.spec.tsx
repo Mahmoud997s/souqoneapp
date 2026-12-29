@@ -7,12 +7,12 @@ import RegisterScreen from '../../app/(auth)/register'
 import ForgotPasswordScreen from '../../app/(auth)/forgot-password'
 import ResetPasswordScreen from '../../app/(auth)/reset-password'
 import VerifyEmailScreen from '../../app/(auth)/verify-email'
-import { AuthScreenShell } from '../components/auth/AuthScreenShell'
+import { AuthScreenShell } from '../features/auth/components/AuthScreenShell'
 import {
   AUTH_LAYOUT_THRESHOLDS,
   computeAuthLayoutMetrics,
   selectAuthSizeClass,
-} from '../components/auth/authLayoutMetrics'
+} from '../features/auth/model/authLayoutMetrics'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../constants/authMessages'
 import { useAuthStore } from '../store/authStore'
 import { usePendingVerificationStore } from '../store/pendingVerificationStore'
@@ -181,7 +181,7 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(within(stickyFooter).getByTestId('register-submit-btn')).toBeTruthy()
 
     // (c) Back button accessibilityLabel = "رجوع"
-    expect(screen.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
+    expect(screen.getByLabelText('رجوع')).toBeTruthy()
 
     // (d) Submit disabled until both checkboxes checked
     expect(screen.getByTestId('register-submit-btn').props.accessibilityState).toEqual(
@@ -210,25 +210,21 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     assertNoFontBelowFloor(screen)
   })
 
-  it('(e, f, i) Login screen: all buttons inside GlassButtonBar, native Apple button on iOS, guest button handler works, approved copy, font floor >= 12', async () => {
+  it('(e, f, i) Login screen: logo and heading, every way in, the native Apple button on iOS, guest works, font floor >= 12', async () => {
     const screen = await render(<LoginScreen />)
 
     await waitFor(() => {
-      expect(screen.getByTestId('login-apple-bar')).toBeTruthy()
+      expect(screen.getByTestId('apple-signin-btn')).toBeTruthy()
     })
 
-    // Logo disc + approved copy
-    expect(screen.getByTestId('login-logo-disc-image')).toBeTruthy()
+    expect(screen.getByTestId('brand-emblem')).toBeTruthy()
     expect(screen.getAllByText(AUTH_COPY.login.title).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText(AUTH_COPY.login.subtitle)).toBeTruthy()
     expect(screen.getByText(AUTH_COPY.login.forgotLink)).toBeTruthy()
     expect(screen.getByText(AUTH_COPY.login.divider)).toBeTruthy()
-
-    // (e) Every button inside GlassButtonBar
-    expect(within(screen.getByTestId('login-submit-bar')).getByTestId('login-submit-btn')).toBeTruthy()
-    expect(within(screen.getByTestId('login-google-bar')).getByTestId('login-google-btn')).toBeTruthy()
-    expect(within(screen.getByTestId('login-apple-bar')).getByTestId('apple-signin-btn')).toBeTruthy()
-    expect(within(screen.getByTestId('login-guest-bar')).getByTestId('login-guest-btn')).toBeTruthy()
+    expect(screen.getByTestId('login-submit-btn')).toBeTruthy()
+    expect(screen.getByTestId('login-google-btn')).toBeTruthy()
+    expect(screen.getByTestId('login-register-link')).toBeTruthy()
 
     // (f) Guest button handler
     await fireEvent.press(screen.getByTestId('login-guest-btn'))
@@ -238,43 +234,32 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     assertNoFontBelowFloor(screen)
   })
 
-  it('(c, e, i) Forgot, Reset, and Verify screens: GlassNavBar back="رجوع", buttons inside GlassButtonBar, approved copy, and verify-email KeyboardAvoidingView (A8)', async () => {
-    // Forgot Password
-    const forgot = await render(<ForgotPasswordScreen />)
-    expect(forgot.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
-    expect(forgot.getByText(AUTH_COPY.forgot.topBarTitle)).toBeTruthy()
-    expect(forgot.getByText(AUTH_COPY.forgot.title)).toBeTruthy()
-    expect(forgot.getByText(AUTH_COPY.forgot.subtitle)).toBeTruthy()
-    expect(within(forgot.getByTestId('forgot-submit-bar')).getByTestId('forgot-submit-btn')).toBeTruthy()
-    assertNoFontBelowFloor(forgot)
-    await cleanup()
+  it('(c, e, i) Forgot, Reset, and Verify screens: back="رجوع", their drawing and approved copy, and the keyboard view on verify (A8)', async () => {
+    const screens = [
+      { Screen: ForgotPasswordScreen, copy: AUTH_COPY.forgot, art: 'forgot', submit: 'forgot-submit-btn' },
+      { Screen: ResetPasswordScreen, copy: AUTH_COPY.reset, art: 'reset', submit: 'reset-submit-btn' },
+      { Screen: VerifyEmailScreen, copy: AUTH_COPY.verify, art: 'mail', submit: 'verify-submit-btn' },
+    ]
+    for (const { Screen, copy, art, submit } of screens) {
+      const screen = await render(<Screen />)
+      expect(screen.getByLabelText('رجوع')).toBeTruthy()
+      expect(screen.getByText(copy.topBarTitle)).toBeTruthy()
+      expect(screen.getByText(copy.title)).toBeTruthy()
+      expect(screen.getByText(copy.subtitle)).toBeTruthy()
+      expect(screen.getByTestId(`state-art-${art}`, { includeHiddenElements: true })).toBeTruthy()
+      expect(screen.getByTestId(submit)).toBeTruthy()
+      assertNoFontBelowFloor(screen)
+      await cleanup()
+    }
 
-    // Reset Password
-    const reset = await render(<ResetPasswordScreen />)
-    expect(reset.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
-    expect(reset.getByText(AUTH_COPY.reset.topBarTitle)).toBeTruthy()
-    expect(reset.getByText(AUTH_COPY.reset.title)).toBeTruthy()
-    expect(reset.getByText(AUTH_COPY.reset.subtitle)).toBeTruthy()
-    expect(within(reset.getByTestId('reset-submit-bar')).getByTestId('reset-submit-btn')).toBeTruthy()
-    assertNoFontBelowFloor(reset)
-    await cleanup()
-
-    // Verify Email (includes KeyboardAvoidingView fix from Addendum A)
     const verify = await render(<VerifyEmailScreen />)
-    expect(verify.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
     expect(verify.getByTestId('verify-screen-shell-kav')).toBeTruthy()
-    expect(verify.getByText(AUTH_COPY.verify.topBarTitle)).toBeTruthy()
-    expect(verify.getByText(AUTH_COPY.verify.title)).toBeTruthy()
-    expect(verify.getByText(AUTH_COPY.verify.subtitle)).toBeTruthy()
-    expect(within(verify.getByTestId('verify-submit-bar')).getByTestId('verify-submit-btn')).toBeTruthy()
     expect(verify.getByTestId('verify-resend-timer')).toBeTruthy()
-    // Addendum F7: OTP boxes 46x56, radius 10, 24pt bold digit
     const otpBoxStyle = StyleSheet.flatten(verify.getByTestId('verify-otp-box-0').props.style)
-    expect(otpBoxStyle.maxWidth).toBe(46)
-    expect(otpBoxStyle.height).toBe(56)
-    expect(otpBoxStyle.borderRadius).toBe(10)
-    expect(otpBoxStyle.fontSize).toBe(24)
-    assertNoFontBelowFloor(verify)
+    expect(otpBoxStyle.maxWidth).toBe(42)
+    expect(otpBoxStyle.height).toBe(48)
+    expect(otpBoxStyle.borderRadius).toBe(12)
+    expect(otpBoxStyle.fontSize).toBe(18)
   })
 
   it('(A8) AuthScreenShell renders top bar, content, and pinned footer cleanly', async () => {
@@ -295,7 +280,7 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(screen.getByTestId('unit-body')).toBeTruthy()
     expect(screen.getByTestId('unit-footer')).toBeTruthy()
 
-    await fireEvent.press(screen.getByLabelText(AUTH_COPY.common.backLabel))
+    await fireEvent.press(screen.getByLabelText('رجوع'))
     expect(onBack).toHaveBeenCalledTimes(1)
   })
 
@@ -306,44 +291,44 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(selectAuthSizeClass(AUTH_LAYOUT_THRESHOLDS.tallMinAvailableHeight)).toBe('tall')
 
     const matrix = [
-      { name: 'SE (375x667)', w: 375, h: 667, top: 20, bottom: 0, hasTopBar: true, expected: 'compact' },
-      { name: 'mini/X (375x812)', w: 375, h: 812, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '14/15/16 (390x844)', w: 390, h: 844, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '15 Pro (393x852)', w: 393, h: 852, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '16 Pro (402x874)', w: 402, h: 874, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '11/XR (414x896)', w: 414, h: 896, top: 48, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '14 Plus (428x926)', w: 428, h: 926, top: 47, bottom: 34, hasTopBar: true, expected: 'tall' },
-      { name: '15 Pro Max (430x932)', w: 430, h: 932, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
-      { name: '16 Pro Max (440x956)', w: 440, h: 956, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
+      { name: 'SE (375x667)', h: 667, top: 20, bottom: 0, hasTopBar: true, expected: 'compact' },
+      { name: 'mini/X (375x812)', h: 812, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '14/15/16 (390x844)', h: 844, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '15 Pro (393x852)', h: 852, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '16 Pro (402x874)', h: 874, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '11/XR (414x896)', h: 896, top: 48, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '14 Plus (428x926)', h: 926, top: 47, bottom: 34, hasTopBar: true, expected: 'tall' },
+      { name: '15 Pro Max (430x932)', h: 932, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
+      { name: '16 Pro Max (440x956)', h: 956, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
     ] as const
 
     for (const row of matrix) {
       const m = computeAuthLayoutMetrics({
-        windowWidth: row.w,
         windowHeight: row.h,
         topInset: row.top,
         bottomInset: row.bottom,
         hasTopBar: row.hasTopBar,
       })
       expect(m.sizeClass).toBe(row.expected)
-      expect(m.buttonBarPadding).toBe(4)
-      expect(m.primaryButtonHeight).toBeGreaterThanOrEqual(44)
-      expect(m.secondaryButtonHeight).toBeGreaterThanOrEqual(44)
-      if (row.expected === 'regular') {
-        expect(m.logoDiscSize).toBe(92)
-        expect(m.logoImageSize).toBe(76)
-        expect(m.iconTileSize).toBe(72)
-      }
+      expect(m.horizontalPadding).toBe(row.expected === 'compact' ? 16 : 20)
+      expect(m.contentMaxWidth).toBe(440)
     }
   })
 
   it('(E5) No auth screen contains hard-coded validation message literals from AUTH_VALIDATION_MESSAGES', () => {
     const authScreens = [
-      'app/(auth)/login.tsx',
-      'app/(auth)/register.tsx',
-      'app/(auth)/forgot-password.tsx',
-      'app/(auth)/reset-password.tsx',
-      'app/(auth)/verify-email.tsx',
+      'src/features/auth/pages/LoginPage.tsx',
+      'src/features/auth/pages/RegisterPage.tsx',
+      'src/features/auth/pages/ConsentPage.tsx',
+      'src/features/auth/hooks/useLoginForm.ts',
+      'src/features/auth/hooks/useRegisterForm.ts',
+      'src/features/auth/hooks/useSocialSignIn.ts',
+      'src/features/auth/pages/ForgotPasswordPage.tsx',
+      'src/features/auth/pages/ResetPasswordPage.tsx',
+      'src/features/auth/pages/VerifyEmailPage.tsx',
+      'src/features/auth/hooks/useForgotPassword.ts',
+      'src/features/auth/hooks/useResetPassword.ts',
+      'src/features/auth/hooks/useVerifyEmail.ts',
     ]
     const rootDir = path.resolve(__dirname, '../..')
     const values = Object.values(AUTH_VALIDATION_MESSAGES)
@@ -360,21 +345,18 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(leaks).toEqual([])
   })
 
-  it('(D-440) login, forgot, reset and verify wire one submitBarRef to both their submit GlassButtonBar and AuthScreenShell keepVisibleRef; register does not', async () => {
-    const cases = [
-      ['login.tsx', 'login-submit-bar'],
-      ['forgot-password.tsx', 'forgot-submit-bar'],
-      ['reset-password.tsx', 'reset-submit-bar'],
-      ['verify-email.tsx', 'verify-submit-bar'],
-    ] as const
-    for (const [file, barTestID] of cases) {
-      const src = fs.readFileSync(path.join(__dirname, '../../app/(auth)', file), 'utf8')
-      expect(src).toContain('const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)')
-      expect(src).toContain(`<GlassButtonBar ref={submitBarRef} testID="${barTestID}">`)
-      expect(src.match(/keepVisibleRef=\{submitBarRef\}/g)).toHaveLength(1)
+  it('(D-440) login, forgot, reset and verify keep their submit button above the keyboard with the typed field; register does not', async () => {
+    const read = (file: string) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8')
+    const login = read('src/features/auth/pages/LoginPage.tsx')
+    expect(login).toContain('<View ref={submitRef}>')
+    expect(login.match(/keepVisibleRef=\{submitRef\}/g)).toHaveLength(1)
+
+    for (const page of ['ForgotPasswordPage', 'ResetPasswordPage', 'VerifyEmailPage']) {
+      const src = read(`src/features/auth/pages/${page}.tsx`)
+      expect(src).toContain('<View ref={submitRef}>')
+      expect(src.match(/keepVisibleRef=\{submitRef\}/g)).toHaveLength(1)
     }
-    const registerSrc = fs.readFileSync(path.join(__dirname, '../../app/(auth)/register.tsx'), 'utf8')
-    expect(registerSrc).not.toContain('keepVisibleRef')
+    expect(read('src/features/auth/pages/RegisterPage.tsx')).not.toContain('keepVisibleRef')
   })
 
   it('(D-440) register phone field has no oversized iOS lineHeight and keeps its 14pt font', async () => {

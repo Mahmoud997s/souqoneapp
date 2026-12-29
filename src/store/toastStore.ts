@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import type { StateIcon } from '../components/states/FloatingArt'
+import type { StateArtKind } from '../components/states/StateArt'
 
 export const TOAST_DURATION_MS = 5000
 export const TOAST_DURATION_SUCCESS_MS = 3000
@@ -30,6 +32,8 @@ export interface DecisionConfig {
   title: string
   message?: string
   intent: DecisionIntent
+  /** A drawing over the question, as on the pages that have one. */
+  art?: { kind: StateArtKind; icon?: StateIcon }
   confirmLabel: string
   cancelLabel: string
   onConfirm: () => void | Promise<void>

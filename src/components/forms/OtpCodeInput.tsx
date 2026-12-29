@@ -6,11 +6,11 @@ import { Spacing } from '../../constants/spacing'
 import { InputTypography, Typography } from '../../constants/typography'
 import { AUTH_FIELD_LIMITS } from '../../utils/authValidation'
 import { normalizeDigits } from '../../utils/digits'
-import { AUTH_LAYOUT_THRESHOLDS } from './authLayoutMetrics'
+import { CardSystem } from '../../constants/cardSystem'
 
-export const OTP_BOX_WIDTH = 46
-export const OTP_BOX_HEIGHT = 56
-export const OTP_BOX_RADIUS = 10
+export const OTP_BOX_WIDTH = 42
+export const OTP_BOX_HEIGHT = 48
+export const OTP_BOX_RADIUS = 12
 export const OTP_ROW_EXTRA_BOTTOM_GAP = 6
 
 export interface OtpCodeInputProps {
@@ -25,9 +25,9 @@ export interface OtpCodeInputProps {
 }
 
 /**
- * Shared 6-box OTP input (D-515 N19/N20: used by both `verify-email.tsx` and `reset-password.tsx`).
+ * Shared 6-box OTP input (D-515 N19/N20: used by the email check and the new password pages).
  * Digits are centered both horizontally and vertically with zero vertical/horizontal padding
- * and `includeFontPadding: false` so 22pt digits sit dead-center inside 46x56 boxes.
+ * and `includeFontPadding: false` so the digits sit dead-center inside their boxes.
  */
 export function OtpCodeInput({
   digits,
@@ -96,7 +96,7 @@ export function OtpCodeInput({
             maxLength={length}
             selectTextOnFocus
             accessibilityLabel={`${accessibilityPrefix} ${i + 1}`}
-            maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            maxFontSizeMultiplier={CardSystem.maxFontScale}
           />
         ))}
       </View>
@@ -107,7 +107,7 @@ export function OtpCodeInput({
           style={s.errorTxt}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+          maxFontSizeMultiplier={CardSystem.maxFontScale}
         >
           {error}
         </Text>
@@ -133,7 +133,7 @@ const s = StyleSheet.create({
     height: OTP_BOX_HEIGHT,
     borderRadius: OTP_BOX_RADIUS,
     borderWidth: 1,
-    borderColor: Colors.slateBorderStrong,
+    borderColor: Colors.homeEdge,
     backgroundColor: Colors.surface,
     textAlign: 'center',
     textAlignVertical: 'center',
@@ -141,7 +141,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 0,
     includeFontPadding: false,
     writingDirection: 'ltr',
-    ...InputTypography.headline.bold,
+    ...InputTypography.heading.bold,
     color: Colors.text,
   },
   otpFilled: {

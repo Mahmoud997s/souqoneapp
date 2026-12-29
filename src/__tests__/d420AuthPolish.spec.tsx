@@ -1,18 +1,6 @@
 import { StyleSheet, Text } from 'react-native'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
-import { AuthScreenShell } from '../components/auth/AuthScreenShell'
-import {
-  GLASS_BUTTON_BAR_BORDER_COLOR,
-  GLASS_BUTTON_BAR_BORDER_WIDTH,
-  GlassButtonBar,
-} from '../components/auth/GlassButtonBar'
-import {
-  FLOATING_TOP_BAR_HEIGHT,
-  FLOATING_TOP_BAR_RADIUS,
-  getFloatingTopBarContentPaddingTop,
-} from '../components/navigation/FloatingGlassTopBar'
-import { Colors } from '../constants/colors'
-import { Radius } from '../constants/radius'
+import { AuthScreenShell } from '../features/auth/components/AuthScreenShell'
 import { Spacing } from '../constants/spacing'
 import { useAuthStore } from '../store/authStore'
 
@@ -42,7 +30,7 @@ jest.mock('expo-linear-gradient', () => {
   }
 })
 
-describe('D-420 Auth Polish (Items 2, 3)', () => {
+describe('D-420 Auth Polish (Item 3)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     useAuthStore.setState({ isLoggedIn: false })
@@ -53,23 +41,7 @@ describe('D-420 Auth Polish (Items 2, 3)', () => {
     jest.useRealTimers()
   })
 
-  it('(Item 2) GlassButtonBar uses hairline border width and lighter Colors.slateSoftBorder token', async () => {
-    const screen = await render(
-      <GlassButtonBar testID="polish-bar">
-        <Text>زر</Text>
-      </GlassButtonBar>
-    )
-
-    const outer = StyleSheet.flatten(screen.getByTestId('polish-bar').props.style)
-    expect(outer.borderWidth).toBe(StyleSheet.hairlineWidth)
-    expect(outer.borderWidth).toBe(GLASS_BUTTON_BAR_BORDER_WIDTH)
-    expect(outer.borderColor).toBe(Colors.slateSoftBorder)
-    expect(outer.borderColor).toBe(GLASS_BUTTON_BAR_BORDER_COLOR)
-    expect(outer.padding).toBe(Spacing.space1)
-    expect(outer.borderRadius).toBe(Radius.lg)
-  })
-
-  it('(Item 3) AuthScreenShell renders FloatingGlassTopBar (44pt height, radius 22, centered title, back "رجوع") and clears it in scroll padding', async () => {
+  it('(Item 3) AuthScreenShell names the page beside the way back, above the scroll', async () => {
     const onBack = jest.fn()
     const screen = await render(
       <AuthScreenShell testID="polish-shell" topBarTitle="استعادة الحساب" onBackPress={onBack}>
@@ -77,18 +49,8 @@ describe('D-420 Auth Polish (Items 2, 3)', () => {
       </AuthScreenShell>
     )
 
-    const bar = screen.getByTestId('polish-shell-top-bar')
-    const barStyle = StyleSheet.flatten(bar.props.style)
-    expect(barStyle.position).toBe('absolute')
-    expect(barStyle.height).toBe(FLOATING_TOP_BAR_HEIGHT)
-    expect(barStyle.height).toBe(44)
-    expect(barStyle.borderRadius).toBe(FLOATING_TOP_BAR_RADIUS)
-    expect(barStyle.borderRadius).toBe(22)
-    expect(screen.getByTestId(/^polish-shell-top-bar-surface-glass/)).toBeTruthy()
-    expect(screen.getByTestId('polish-shell-top-bar-spacer')).toBeTruthy()
-
-    const titleNode = screen.getByText('استعادة الحساب')
-    expect(StyleSheet.flatten(titleNode.props.style).textAlign).toBe('center')
+    expect(screen.getByTestId('polish-shell-top-bar')).toBeTruthy()
+    expect(screen.getByText('استعادة الحساب')).toBeTruthy()
 
     const backBtn = screen.getByTestId('polish-shell-top-bar-back')
     expect(backBtn.props.accessibilityLabel).toBe('رجوع')
@@ -97,6 +59,6 @@ describe('D-420 Auth Polish (Items 2, 3)', () => {
 
     const scroll = screen.getByTestId('polish-shell-scroll')
     const scrollStyle = StyleSheet.flatten(scroll.props.contentContainerStyle)
-    expect(scrollStyle.paddingTop).toBe(getFloatingTopBarContentPaddingTop(0))
+    expect(scrollStyle.paddingTop).toBe(Spacing.space2)
   })
 })

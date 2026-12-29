@@ -9,42 +9,37 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
-import { Spacing } from '../../constants/spacing'
-import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../../constants/bottomBarTokens'
-import {
-  FloatingGlassTopBar,
-  getFloatingTopBarContentPaddingTop,
-} from '../navigation/FloatingGlassTopBar'
-import { WizardStickyFooter } from '../ui/WizardStickyFooter'
-import { WizardKeyboardScrollView } from '../wizard/WizardKeyboardScrollView'
-import { useAuthLayoutMetrics, type AuthClassMetrics } from './authLayoutMetrics'
+import { Spacing } from '../../../constants/spacing'
+import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../../../constants/bottomBarTokens'
+import { PageTitle } from '../../../components/navigation/PageTitle'
+import { WizardStickyFooter } from '../../../components/ui/WizardStickyFooter'
+import { WizardKeyboardScrollView } from '../../../components/wizard/WizardKeyboardScrollView'
+import { useAuthLayoutMetrics } from '../model/authLayoutMetrics'
 
 export interface AuthScreenShellProps {
-  /** Optional glass top bar title (omitted on login). */
+  /** The page's name beside the way back. A page with neither has no top line. */
   topBarTitle?: string
   /** Optional custom back handler (defaults to `router.back()`). */
   onBackPress?: () => void
-  /** Vertical placement of content in the free area (`top` on login/register, `center` on forgot/reset/verify). */
+  /** Vertical placement of content in the free area (`top` on register, `center` on the short pages). */
   contentAlignment?: 'top' | 'center'
-  /** Footer pinned cleanly at the bottom outside scroll (e.g. login's "إنشاء حساب" link). */
+  /** Footer pinned at the bottom, outside the scroll. */
   pinnedFooter?: React.ReactNode
   /** Floating `WizardStickyFooter` content (used on register). */
   stickyFooter?: React.ReactNode
-  /** ScrollView keyboardDismissMode (pass `'none'` on verify-email so dragging does not fight OTP boxes). */
+  /** ScrollView keyboardDismissMode (pass `'none'` on the email check so dragging does not fight the code boxes). */
   keyboardDismissMode?: ScrollViewProps['keyboardDismissMode']
   /** D-440: submit bar kept above the keyboard together with the focused input. */
   keepVisibleRef?: React.RefObject<React.ComponentRef<typeof View> | null>
   testID?: string
-  children: React.ReactNode | ((metrics: AuthClassMetrics) => React.ReactNode)
+  children: React.ReactNode
 }
 
 /**
- * Single shared layout, keyboard-avoidance, safe-area, and responsive shell for the five auth screens
+ * Single shared layout, keyboard-avoidance, safe-area, and responsive shell for the auth screens
  * (D-419 Item 4, Addendums A1a, A4, B1-B4, D4, D5).
  *
- * Built directly on the project's `GlassNavBar`, `WizardKeyboardScrollView`, and `WizardStickyFooter`.
- * `GlassNavBar` is positioned absolutely at top=0 inside the root container, while `KeyboardAvoidingView`
- * spans the full root height starting at y=0, so `keyboardVerticalOffset={0}` aligns accurately on iOS.
+ * Built on the app's `PageTitle`, `WizardKeyboardScrollView` and `WizardStickyFooter`.
  */
 export function AuthScreenShell({
   topBarTitle,
@@ -58,12 +53,10 @@ export function AuthScreenShell({
   children,
 }: AuthScreenShellProps) {
   const insets = useSafeAreaInsets()
-  const hasTopBar = Boolean(topBarTitle)
+  const hasTopBar = Boolean(topBarTitle || onBackPress)
   const metrics = useAuthLayoutMetrics(hasTopBar)
 
-  const contentPaddingTop = hasTopBar
-    ? getFloatingTopBarContentPaddingTop(insets.top)
-    : insets.top + metrics.sectionGap
+  const contentPaddingTop = hasTopBar ? Spacing.space2 : insets.top + metrics.sectionGap
 
   const contentPaddingBottom = stickyFooter
     ? Math.max(insets.bottom, Spacing.space3) + WIZARD_STICKY_FOOTER_CONTENT_HEIGHT + Spacing.space4
@@ -72,19 +65,20 @@ export function AuthScreenShell({
     : Math.max(insets.bottom, Spacing.space4) +
       (contentAlignment === 'center' ? metrics.opticalCenterBottomPadding : 0)
 
-  const resolvedChildren = typeof children === 'function' ? children(metrics) : children
-
   return (
     <View style={s.root} testID={testID}>
       <StatusBar barStyle="dark-content" />
 
-      {topBarTitle ? (
-        <FloatingGlassTopBar
-          testID={`${testID}-top-bar`}
-          title={topBarTitle}
-          topInset={insets.top}
-          onBack={onBackPress ?? (() => router.back())}
-        />
+      {hasTopBar ? (
+        <View style={{ paddingTop: insets.top }}>
+          <PageTitle
+            testID={`${testID}-top-bar`}
+            backTestID={`${testID}-top-bar-back`}
+            title={topBarTitle}
+            onBack={onBackPress ?? (() => router.back())}
+            size="compact"
+          />
+        </View>
       ) : null}
 
       <KeyboardAvoidingView
@@ -116,7 +110,7 @@ export function AuthScreenShell({
             testID={`${testID}-column`}
             style={[s.column, { maxWidth: metrics.contentMaxWidth }]}
           >
-            {resolvedChildren}
+            {children}
           </View>
         </WizardKeyboardScrollView>
 

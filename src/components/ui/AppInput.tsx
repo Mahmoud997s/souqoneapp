@@ -39,6 +39,8 @@ export interface AppInputProps extends TextInputProps {
   ltr?: boolean
   size?: 'default' | 'sm'
   glass?: boolean
+  /** A white box with a soft edge, for a field that stands on the page itself. */
+  surface?: 'card'
   containerStyle?: StyleProp<ViewStyle>
   inputWrapStyle?: StyleProp<ViewStyle>
 }
@@ -69,6 +71,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
       ltr,
       size = 'default',
       glass = false,
+      surface,
       containerStyle,
       inputWrapStyle,
       ...rest
@@ -107,6 +110,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
           s.inputWrap,
           isNotched && s.inputWrapNotched,
           glass && s.inputWrapGlass,
+          surface === 'card' && s.inputWrapCard,
           { minHeight: inputHeight, height: rest.multiline ? 'auto' : inputHeight },
           rest.multiline && { minHeight: 92, paddingVertical: Platform.OS === 'ios' ? 10 : 6 },
           focused && (glass ? s.inputFocusedGlass : isNotched ? s.inputFocusedNotched : s.inputFocused),
@@ -331,6 +335,10 @@ const s = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.slateBorderStrong,
+  },
+  inputWrapCard: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.homeEdge,
   },
   inputWrapGlass: {
     overflow: 'hidden',

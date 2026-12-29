@@ -13,10 +13,10 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
 }))
 jest.mock('../api/auth', () => ({
-  authApi: { verifyEmail: jest.fn(), resendVerification: jest.fn() },
+  authApi: { verifyEmail: jest.fn(), resendVerification: jest.fn(), changeEmail: jest.fn() },
 }))
 jest.mock('../store/authStore', () => ({
-  useAuthStore: () => ({ setAuth: mockSetAuth }),
+  useAuthStore: (select: (state: object) => unknown) => select({ setAuth: mockSetAuth }),
 }))
 jest.mock('../store/dialogStore', () => ({
   dialogService: { alert: jest.fn(), confirm: jest.fn() },
@@ -48,7 +48,7 @@ describe('VerifyEmailScreen navigation after clearing pending', () => {
   it('redirects to login when pending is missing and the flow is not done', async () => {
     usePendingVerificationStore.setState({ pending: null })
     await render(<VerifyEmailScreen />)
-    expect(replace).toHaveBeenCalledWith('/(auth)/login')
+    expect(replace).toHaveBeenCalledWith('/(auth)/login?redirect=%2Flistings%2Fabc')
   })
 
   it('on success navigates only to the redirect, never to login', async () => {
@@ -64,7 +64,7 @@ describe('VerifyEmailScreen navigation after clearing pending', () => {
     expect(replace).toHaveBeenCalledTimes(1)
   })
 
-  it('when no session is resolved goes to login exactly once', async () => {
+  it('when no session is resolved goes to login exactly once, keeping the page to return to', async () => {
     usePendingVerificationStore.setState({ pending: { email: 'a@b.com', token: 'vtoken' } })
     ;(authApi.verifyEmail as jest.Mock).mockResolvedValue({ data: {} })
     await render(<VerifyEmailScreen />)
@@ -72,16 +72,15 @@ describe('VerifyEmailScreen navigation after clearing pending', () => {
     await act(async () => {
       await fireEvent.press(screen.getByText(AUTH_COPY.verify.submitButton))
     })
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/(auth)/login'))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/(auth)/login?redirect=%2Flistings%2Fabc'))
     expect(replace).toHaveBeenCalledTimes(1)
   })
 
-  it('"change email" goes to register and not to login', async () => {
+  it('the header\'s way back leaves the check for signing in later', async () => {
     await render(<VerifyEmailScreen />)
-    await fireEvent.press(screen.getByText('تغيير البريد الإلكتروني'))
+    await fireEvent.press(screen.getByLabelText('رجوع'))
     expect(usePendingVerificationStore.getState().pending).toBeNull()
-    expect(replace).toHaveBeenCalledWith('/(auth)/register')
-    expect(replace).not.toHaveBeenCalledWith('/(auth)/login')
+    expect(replace).toHaveBeenCalledWith('/(auth)/login?redirect=%2Flistings%2Fabc')
     expect(replace).toHaveBeenCalledTimes(1)
   })
 })

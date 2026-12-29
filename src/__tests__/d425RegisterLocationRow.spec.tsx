@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { act, fireEvent, render } from '@testing-library/react-native'
+import { within, act, fireEvent, render } from '@testing-library/react-native'
 import { GovernorateWilayaSelect } from '../components/ui/GovernorateWilayaSelect'
 import RegisterScreen from '../../app/(auth)/register'
 import { locationsApi } from '../api/locations'
@@ -48,7 +48,7 @@ const MOCK_WILAYAS = [
   { id: 11, nameAr: 'صحار', nameEn: 'Sohar' },
 ]
 
-describe('D-425: GovernorateWilayaSelect row + notched mode for register screen', () => {
+describe('D-425: GovernorateWilayaSelect row + labeled mode for register screen', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     ;(locationsApi.getGovernorates as jest.Mock).mockResolvedValue(MOCK_GOVS)
@@ -74,7 +74,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     expect(govStyle.height).toBe(46)
   })
 
-  it('(b) layout="row" fieldStyle="notched" renders equal-width siblings in one row with notched metrics, no glass, disabled wilaya until gov selected, and working modals', async () => {
+  it('(b) layout="row" fieldStyle="labeled" renders equal-width siblings in one row, no glass, disabled wilaya until gov selected, and working modals', async () => {
     const onLocationChange = jest.fn()
     const view = await render(
       <GovernorateWilayaSelect
@@ -85,7 +85,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
         onLocationChange={onLocationChange}
         showCity={true}
         layout="row"
-        fieldStyle="notched"
+        fieldStyle="labeled"
       />
     )
 
@@ -98,37 +98,29 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     expect(view.queryByTestId('gov-picker-btn-glass-layers')).toBeNull()
     expect(view.queryByTestId('wilaya-picker-btn-glass-layers')).toBeNull()
 
-    // Notched labels without extra asterisk
-    const govNotchedLabel = view.getByTestId('gov-picker-btn-notched-label')
-    const wilayaNotchedLabel = view.getByTestId('wilaya-picker-btn-notched-label')
-    expect(govNotchedLabel.props.children).toBe(AUTH_COPY.register.governorateLabel)
-    expect(wilayaNotchedLabel.props.children).toBe(AUTH_COPY.register.wilayaLabel)
-    expect(StyleSheet.flatten(govNotchedLabel.props.style).backgroundColor).toBe(Colors.page)
-    expect(StyleSheet.flatten(govNotchedLabel.props.style).top).toBe(-9)
+    // Each field carries its label above it
+    expect(view.getByText(AUTH_COPY.register.governorateLabel)).toBeTruthy()
+    expect(view.getByText(AUTH_COPY.register.wilayaLabel)).toBeTruthy()
 
-    // Notched box metrics match AppInput notched mode
     const govBtn = view.getByTestId('gov-picker-btn')
     const govStyle = StyleSheet.flatten(govBtn.props.style)
-    expect(govStyle.height).toBe(50)
+    expect(govStyle.minHeight).toBe(Spacing.touch)
     expect(govStyle.borderRadius).toBe(Radius.md)
     expect(govStyle.borderWidth).toBe(1)
-    expect(govStyle.borderColor).toBe(Colors.slateBorderStrong)
-    expect(govStyle.backgroundColor).toBe(Colors.page)
-    expect(govStyle.paddingHorizontal).toBe(14)
+    expect(govStyle.borderColor).toBe(Colors.homeEdge)
+    expect(govStyle.backgroundColor).toBe(Colors.surface)
+    expect(govStyle.paddingHorizontal).toBe(Spacing.space3)
 
     // Placeholder text truncates single-line with ellipsis
     const govPlaceholder = view.getByText('اختر المحافظة')
     expect(govPlaceholder.props.numberOfLines).toBe(1)
     expect(govPlaceholder.props.ellipsizeMode).toBe('tail')
 
-    // Wilaya has disabled look until governorate selected (box & floating label both use neutralBorder); tapping keeps today's behaviour (opens gov modal)
+    // Wilaya has disabled look until governorate selected; tapping keeps today's behaviour (opens gov modal)
     const wilayaBtn = view.getByTestId('wilaya-picker-btn')
     const wilayaStyle = StyleSheet.flatten(wilayaBtn.props.style)
     expect(wilayaStyle.opacity).toBe(0.6)
     expect(wilayaStyle.backgroundColor).toBe(Colors.neutralBorder)
-    expect(StyleSheet.flatten(wilayaNotchedLabel.props.style).backgroundColor).toBe(
-      Colors.neutralBorder
-    )
 
     await act(async () => {
       fireEvent.press(wilayaBtn)
@@ -141,7 +133,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     })
     expect(onLocationChange).toHaveBeenCalledWith(1, 0, 'مسقط', '')
 
-    // Re-render with governorateId=1 -> wilaya enabled (no disabled tint, label background restored to the page's colour), opens wilaya modal and selects
+    // Re-render with governorateId=1 -> wilaya enabled (no disabled tint), opens wilaya modal and selects
     await view.rerender(
       <GovernorateWilayaSelect
         governorateId={1}
@@ -151,17 +143,13 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
         onLocationChange={onLocationChange}
         showCity={true}
         layout="row"
-        fieldStyle="notched"
+        fieldStyle="labeled"
       />
     )
     const enabledWilayaBtn = view.getByTestId('wilaya-picker-btn')
     const enabledWilayaStyle = StyleSheet.flatten(enabledWilayaBtn.props.style)
-    expect(enabledWilayaStyle.opacity).toBe(1)
-    expect(enabledWilayaStyle.backgroundColor).toBe(Colors.page)
-    expect(
-      StyleSheet.flatten(view.getByTestId('wilaya-picker-btn-notched-label').props.style)
-        .backgroundColor
-    ).toBe(Colors.page)
+    expect(enabledWilayaStyle.opacity).toBeUndefined()
+    expect(enabledWilayaStyle.backgroundColor).toBe(Colors.surface)
 
     await act(async () => {
       fireEvent.press(enabledWilayaBtn)
@@ -174,7 +162,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     expect(onLocationChange).toHaveBeenCalledWith(1, 10, 'مسقط', 'السيب')
   })
 
-  it('(b2) notched mode renders govError and cityError beneath each field with error border and label colors', async () => {
+  it('(b2) labeled mode renders govError and cityError beneath each field with error border and label colors', async () => {
     const view = await render(
       <GovernorateWilayaSelect
         governorateId={null}
@@ -185,7 +173,7 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
         cityError="مطلوب الولاية"
         onLocationChange={jest.fn()}
         layout="row"
-        fieldStyle="notched"
+        fieldStyle="labeled"
       />
     )
 
@@ -197,25 +185,16 @@ describe('D-425: GovernorateWilayaSelect row + notched mode for register screen'
     expect(StyleSheet.flatten(view.getByTestId('wilaya-picker-btn').props.style).borderColor).toBe(
       Colors.error
     )
-    expect(
-      StyleSheet.flatten(view.getByTestId('gov-picker-btn-notched-label').props.style).color
-    ).toBe(Colors.error)
   })
 
-  it('(c) app/(auth)/register.tsx renders GovernorateWilayaSelect in row + notched mode without glass', async () => {
+  it('(c) app/(auth)/register.tsx renders GovernorateWilayaSelect in a row of labeled fields without glass', async () => {
     const view = await render(<RegisterScreen />)
 
     const row = view.getByTestId('gov-wilaya-row')
     expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row')
     expect(view.queryByTestId('gov-picker-btn-glass-layers')).toBeNull()
     expect(view.queryByTestId('wilaya-picker-btn-glass-layers')).toBeNull()
-    expect(view.getByTestId('gov-picker-btn-notched-label').props.children).toBe(
-      AUTH_COPY.register.governorateLabel
-    )
-    expect(view.getByTestId('wilaya-picker-btn-notched-label').props.children).toBe(
-      AUTH_COPY.register.wilayaLabel
-    )
-    expect(StyleSheet.flatten(view.getByTestId('gov-picker-btn').props.style).height).toBe(50)
-    expect(StyleSheet.flatten(view.getByTestId('wilaya-picker-btn').props.style).height).toBe(50)
+    expect(within(row).getByText(AUTH_COPY.register.governorateLabel)).toBeTruthy()
+    expect(within(row).getByText(AUTH_COPY.register.wilayaLabel)).toBeTruthy()
   })
 })

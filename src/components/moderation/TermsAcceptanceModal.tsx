@@ -1,14 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import {
-  ActivityIndicator,
-  Linking,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Linking, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { authApi } from '../../api/auth'
@@ -22,6 +13,8 @@ import { Typography } from '../../constants/typography'
 import { useAuthStore } from '../../store/authStore'
 import { useTermsGateStore } from '../../store/termsGateStore'
 import { toastService } from '../../store/toastStore'
+import { StateBlock } from '../states/StateBlock'
+import { AppButton } from '../ui/AppButton'
 import type { User } from '../../types/auth.types'
 import {
   TERMS_VERSION_MISMATCH_MESSAGE_AR,
@@ -136,6 +129,7 @@ export function TermsAcceptanceModal() {
   }
 
   const isActionTriggered = reason === 'action_blocked'
+  const busy = submitting || refreshingVersion
 
   return (
     <Modal
@@ -154,17 +148,18 @@ export function TermsAcceptanceModal() {
           },
         ]}
       >
-        <ScrollView
-          contentContainerStyle={s.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={s.iconCircle}>
-            <Ionicons name="document-text-outline" size={34} color={Colors.primaryStrong} />
-          </View>
-
-          <Text style={s.title} testID="terms-modal-title">
-            الشروط والأحكام
-          </Text>
+        <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+          <StateBlock
+            testID="terms-modal-state"
+            art="end"
+            icon="file-document-outline"
+            title="الشروط والأحكام"
+            text={
+              isActionTriggered
+                ? 'لإتمام هذا الإجراء (نشر إعلان أو محادثة أو تقييم)، يرجى الموافقة على أحدث نسخة من شروط الاستخدام وسياسة الخصوصية، ثم أعد الضغط على الإجراء للمتابعة.'
+                : 'تم تحديث شروط الاستخدام وسياسة الخصوصية. يرجى مراجعتها والموافقة عليها للاستفادة من نشر الإعلانات والمحادثات والتقييمات. يمكنك أيضاً متابعة التصفح فقط.'
+            }
+          />
 
           {currentVersion ? (
             <View style={s.versionPill} testID="terms-modal-version">
@@ -172,97 +167,83 @@ export function TermsAcceptanceModal() {
             </View>
           ) : null}
 
-          <Text style={s.description} testID="terms-modal-description">
-            {isActionTriggered
-              ? 'لإتمام هذا الإجراء (نشر إعلان أو محادثة أو تقييم)، يرجى الموافقة على أحدث نسخة من شروط الاستخدام وسياسة الخصوصية، ثم أعد الضغط على الإجراء للمتابعة.'
-              : 'تم تحديث شروط الاستخدام وسياسة الخصوصية. يرجى مراجعتها والموافقة عليها للاستفادة من نشر الإعلانات والمحادثات والتقييمات. يمكنك أيضاً متابعة التصفح فقط.'}
-          </Text>
-
           <View style={s.linksCard}>
-            <TouchableOpacity
-              style={s.linkRow}
-              onPress={() => openLink(TERMS_OF_SERVICE_URL)}
-              activeOpacity={0.75}
-              accessibilityRole="link"
-              accessibilityLabel="قراءة شروط الاستخدام"
+            <LegalLink
               testID="terms-modal-terms-link"
-            >
-              <Ionicons name="reader-outline" size={20} color={Colors.primaryStrong} />
-              <Text style={s.linkRowText}>قراءة شروط الاستخدام</Text>
-              <Ionicons name="open-outline" size={16} color={Colors.textMuted} />
-            </TouchableOpacity>
-
+              icon="reader-outline"
+              label="قراءة شروط الاستخدام"
+              onPress={() => openLink(TERMS_OF_SERVICE_URL)}
+            />
             <View style={s.divider} />
-
-            <TouchableOpacity
-              style={s.linkRow}
-              onPress={() => openLink(PRIVACY_POLICY_URL)}
-              activeOpacity={0.75}
-              accessibilityRole="link"
-              accessibilityLabel="قراءة سياسة الخصوصية"
+            <LegalLink
               testID="terms-modal-privacy-link"
-            >
-              <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primaryStrong} />
-              <Text style={s.linkRowText}>قراءة سياسة الخصوصية</Text>
-              <Ionicons name="open-outline" size={16} color={Colors.textMuted} />
-            </TouchableOpacity>
+              icon="shield-checkmark-outline"
+              label="قراءة سياسة الخصوصية"
+              onPress={() => openLink(PRIVACY_POLICY_URL)}
+            />
           </View>
 
           {errorMessage ? (
-            <View style={s.errorBanner} accessibilityRole="alert" testID="terms-modal-error">
-              <Ionicons name="alert-circle" size={18} color={Colors.error} />
-              <Text style={s.errorText}>{errorMessage}</Text>
-            </View>
+            <Text style={s.errorText} accessibilityRole="alert" testID="terms-modal-error">
+              {errorMessage}
+            </Text>
           ) : null}
         </ScrollView>
 
         <View style={s.actions}>
-          <TouchableOpacity
-            style={[s.acceptBtn, (submitting || refreshingVersion) ? s.btnDisabled : null]}
+          <AppButton
+            testID="terms-accept-btn"
+            title="أوافق على الشروط والأحكام"
             onPress={() => {
               void handleAccept()
             }}
-            disabled={submitting || refreshingVersion}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="أوافق على الشروط والأحكام"
-            testID="terms-accept-btn"
-          >
-            {submitting || refreshingVersion ? (
-              <ActivityIndicator size="small" color={Colors.white} testID="terms-accept-loader" />
-            ) : (
-              <Text style={s.acceptBtnText}>أوافق على الشروط والأحكام</Text>
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={s.browseBtn}
+            loading={busy}
+          />
+          <AppButton
+            testID="terms-browse-btn"
+            title="المتابعة للتصفح فقط"
+            variant="outline"
             onPress={handleBrowseOnly}
             disabled={submitting}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="المتابعة للتصفح فقط"
-            testID="terms-browse-btn"
-          >
-            <Text style={s.browseBtnText}>المتابعة للتصفح فقط</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={s.logoutBtn}
+          />
+          <AppButton
+            testID="terms-logout-btn"
+            title="تسجيل الخروج"
+            variant="ghost"
+            textStyle={s.logoutText}
             onPress={() => {
               void handleLogout()
             }}
             disabled={submitting}
-            activeOpacity={0.75}
-            accessibilityRole="button"
-            accessibilityLabel="تسجيل الخروج"
-            testID="terms-logout-btn"
-          >
-            <Text style={s.logoutBtnText}>تسجيل الخروج</Text>
-          </TouchableOpacity>
+          />
         </View>
       </View>
     </Modal>
+  )
+}
+
+interface LegalLinkProps {
+  testID: string
+  icon: React.ComponentProps<typeof Ionicons>['name']
+  label: string
+  onPress: () => void
+}
+
+/** A row that opens one of the two legal pages. */
+function LegalLink({ testID, icon, label, onPress }: LegalLinkProps) {
+  return (
+    <TouchableOpacity
+      style={s.linkRow}
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      testID={testID}
+    >
+      <Ionicons name={icon} size={20} color={Colors.primaryStrong} />
+      <Text style={s.linkRowText}>{label}</Text>
+      <Ionicons name="open-outline" size={16} color={Colors.textMuted} />
+    </TouchableOpacity>
   )
 }
 
@@ -271,33 +252,17 @@ const s = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.page,
     paddingHorizontal: Spacing.space5,
-    justifyContent: 'space-between',
   },
   scrollContent: {
-    paddingTop: Spacing.space6,
-    paddingBottom: Spacing.space4,
-    alignItems: 'center',
-    gap: Spacing.space3,
-  },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: Colors.paleMint,
-    borderWidth: 1,
-    borderColor: Colors.primaryBorderLight,
-    alignItems: 'center',
+    flexGrow: 1,
     justifyContent: 'center',
-  },
-  title: {
-    ...RTLText,
-    ...Typography.headline.heavy,
-    color: Colors.text,
-    textAlign: 'center',
+    alignItems: 'center',
+    paddingVertical: Spacing.space4,
+    gap: Spacing.space3,
   },
   versionPill: {
     paddingHorizontal: Spacing.space3,
-    paddingVertical: 4,
+    paddingVertical: Spacing.space1,
     borderRadius: Radius.pill,
     backgroundColor: Colors.surfaceAlt,
     borderWidth: 1,
@@ -309,13 +274,6 @@ const s = StyleSheet.create({
     color: Colors.textMuted,
     textAlign: 'center',
   },
-  description: {
-    ...RTLText,
-    ...Typography.body.regular,
-    color: Colors.text2,
-    textAlign: 'center',
-    paddingHorizontal: Spacing.space2,
-  },
   linksCard: {
     width: '100%',
     backgroundColor: Colors.surfaceAlt,
@@ -323,7 +281,6 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
-    marginTop: Spacing.space2,
   },
   linkRow: {
     flexDirection: 'row',
@@ -343,68 +300,17 @@ const s = StyleSheet.create({
     height: 1,
     backgroundColor: Colors.border,
   },
-  errorBanner: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.space2,
-    backgroundColor: Colors.dangerBg,
-    borderWidth: 1,
-    borderColor: Colors.dangerBorder,
-    borderRadius: Radius.md,
-    padding: Spacing.space3,
-  },
   errorText: {
     ...RTLText,
-    flex: 1,
     ...Typography.label.bold,
-    color: Colors.dangerDarkText,
-    textAlign: 'left',
+    color: Colors.error,
+    textAlign: 'center',
   },
   actions: {
     gap: Spacing.space2,
     paddingTop: Spacing.space3,
   },
-  acceptBtn: {
-    minHeight: 50,
-    borderRadius: Radius.lg,
-    backgroundColor: Colors.primaryStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnDisabled: {
-    opacity: 0.6,
-  },
-  acceptBtnText: {
-    ...RTLText,
-    ...Typography.lead.bold,
-    color: Colors.white,
-    textAlign: 'center',
-  },
-  browseBtn: {
-    minHeight: 46,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  browseBtnText: {
-    ...RTLText,
-    ...Typography.body.bold,
-    color: Colors.text,
-    textAlign: 'center',
-  },
-  logoutBtn: {
-    minHeight: Spacing.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoutBtnText: {
-    ...RTLText,
-    ...Typography.label.bold,
+  logoutText: {
     color: Colors.error,
-    textAlign: 'center',
   },
 })
