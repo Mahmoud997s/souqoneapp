@@ -15,7 +15,7 @@ jest.mock('@expo/vector-icons', () => ({
 }))
 
 import { GlassNavBar } from '../components/ui/GlassNavBar'
-import { ProfilePhoneInput } from '../components/profile/ProfilePhoneInput'
+import { OmaniPhoneField } from '../components/forms/OmaniPhoneField'
 import { EditProfileForm } from '../components/profile/EditProfileForm'
 
 describe('Profile Edit UI Enhancements (Spec 086)', () => {
@@ -107,15 +107,16 @@ describe('Profile Edit UI Enhancements (Spec 086)', () => {
   })
 
   /* ─────────────────────────────────────────────────────────────
-   * 2. ProfilePhoneInput: Vertical Centering and RTL Explanatory Text
+   * 2. OmaniPhoneField: Vertical Centering and RTL Explanatory Text
    * ───────────────────────────────────────────────────────────── */
-  describe('ProfilePhoneInput Vertical Centering & RTL Hint', () => {
+  describe('OmaniPhoneField Vertical Centering & RTL Hint', () => {
     it('renders phone input with LTR digits and vertical centering', () => {
       const onChange = jest.fn()
       let tree: TestRenderer.ReactTestRenderer
       act(() => {
         tree = TestRenderer.create(
-          <ProfilePhoneInput
+          <OmaniPhoneField
+            label="رقم الهاتف"
             value="91234567"
             onChangeText={onChange}
             testID="edit-profile-phone-input"
@@ -137,11 +138,30 @@ describe('Profile Edit UI Enhancements (Spec 086)', () => {
       expect(style.textAlignVertical).toBe('center')
     })
 
+    it('hands on Arabic digits as the digits the server reads', () => {
+      const onChange = jest.fn()
+      let tree: TestRenderer.ReactTestRenderer
+      act(() => {
+        tree = TestRenderer.create(
+          <OmaniPhoneField label="رقم الهاتف" value="" onChangeText={onChange} testID="edit-profile-phone-input" />
+        )
+      })
+
+      act(() => {
+        tree!.root.findByType(TextInput).props.onChangeText('٩١٢٣٤٥٦٧')
+      })
+
+      expect(onChange).toHaveBeenCalledWith('91234567')
+    })
+
     it('renders explanatory hint with natural RTL start alignment and full width', () => {
       let tree: TestRenderer.ReactTestRenderer
       act(() => {
         tree = TestRenderer.create(
-          <ProfilePhoneInput
+          <OmaniPhoneField
+            label="رقم الهاتف"
+            testID="edit-profile-phone-input"
+            hint="رقمك بيظهر للمشتري عند الاتصال أو الواتساب فقط"
             value=""
             onChangeText={jest.fn()}
           />
@@ -163,7 +183,9 @@ describe('Profile Edit UI Enhancements (Spec 086)', () => {
       let tree: TestRenderer.ReactTestRenderer
       act(() => {
         tree = TestRenderer.create(
-          <ProfilePhoneInput
+          <OmaniPhoneField
+            label="رقم الهاتف"
+            testID="edit-profile-phone-input"
             value=""
             onChangeText={jest.fn()}
             error="رقم عماني غير صحيح"
@@ -171,7 +193,7 @@ describe('Profile Edit UI Enhancements (Spec 086)', () => {
         )
       })
 
-      const error = tree!.root.findByProps({ testID: 'edit-profile-phone-error' })
+      const error = tree!.root.findByProps({ testID: 'edit-profile-phone-input-error' })
       expect(error).toBeTruthy()
 
       const style = Array.isArray(error.props.style)

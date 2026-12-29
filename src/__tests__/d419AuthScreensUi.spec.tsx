@@ -7,12 +7,12 @@ import RegisterScreen from '../../app/(auth)/register'
 import ForgotPasswordScreen from '../../app/(auth)/forgot-password'
 import ResetPasswordScreen from '../../app/(auth)/reset-password'
 import VerifyEmailScreen from '../../app/(auth)/verify-email'
-import { AuthScreenShell } from '../components/auth/AuthScreenShell'
+import { AuthScreenShell } from '../features/auth/components/AuthScreenShell'
 import {
   AUTH_LAYOUT_THRESHOLDS,
   computeAuthLayoutMetrics,
   selectAuthSizeClass,
-} from '../components/auth/authLayoutMetrics'
+} from '../features/auth/model/authLayoutMetrics'
 import { AUTH_COPY, AUTH_VALIDATION_MESSAGES } from '../constants/authMessages'
 import { useAuthStore } from '../store/authStore'
 import { usePendingVerificationStore } from '../store/pendingVerificationStore'
@@ -210,25 +210,21 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     assertNoFontBelowFloor(screen)
   })
 
-  it('(e, f, i) Login screen: all buttons inside GlassButtonBar, native Apple button on iOS, guest button handler works, approved copy, font floor >= 12', async () => {
+  it('(e, f, i) Login screen: logo and heading, every way in, the native Apple button on iOS, guest works, font floor >= 12', async () => {
     const screen = await render(<LoginScreen />)
 
     await waitFor(() => {
-      expect(screen.getByTestId('login-apple-bar')).toBeTruthy()
+      expect(screen.getByTestId('apple-signin-btn')).toBeTruthy()
     })
 
-    // Logo disc + approved copy
-    expect(screen.getByTestId('login-logo-disc-image')).toBeTruthy()
+    expect(screen.getByTestId('brand-emblem')).toBeTruthy()
     expect(screen.getAllByText(AUTH_COPY.login.title).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText(AUTH_COPY.login.subtitle)).toBeTruthy()
     expect(screen.getByText(AUTH_COPY.login.forgotLink)).toBeTruthy()
     expect(screen.getByText(AUTH_COPY.login.divider)).toBeTruthy()
-
-    // (e) Every button inside GlassButtonBar
-    expect(within(screen.getByTestId('login-submit-bar')).getByTestId('login-submit-btn')).toBeTruthy()
-    expect(within(screen.getByTestId('login-google-bar')).getByTestId('login-google-btn')).toBeTruthy()
-    expect(within(screen.getByTestId('login-apple-bar')).getByTestId('apple-signin-btn')).toBeTruthy()
-    expect(within(screen.getByTestId('login-guest-bar')).getByTestId('login-guest-btn')).toBeTruthy()
+    expect(screen.getByTestId('login-submit-btn')).toBeTruthy()
+    expect(screen.getByTestId('login-google-btn')).toBeTruthy()
+    expect(screen.getByTestId('login-register-link')).toBeTruthy()
 
     // (f) Guest button handler
     await fireEvent.press(screen.getByTestId('login-guest-btn'))
@@ -339,8 +335,12 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
 
   it('(E5) No auth screen contains hard-coded validation message literals from AUTH_VALIDATION_MESSAGES', () => {
     const authScreens = [
-      'app/(auth)/login.tsx',
-      'app/(auth)/register.tsx',
+      'src/features/auth/pages/LoginPage.tsx',
+      'src/features/auth/pages/RegisterPage.tsx',
+      'src/features/auth/pages/ConsentPage.tsx',
+      'src/features/auth/hooks/useLoginForm.ts',
+      'src/features/auth/hooks/useRegisterForm.ts',
+      'src/features/auth/hooks/useSocialSignIn.ts',
       'app/(auth)/forgot-password.tsx',
       'app/(auth)/reset-password.tsx',
       'app/(auth)/verify-email.tsx',
@@ -360,21 +360,24 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(leaks).toEqual([])
   })
 
-  it('(D-440) login, forgot, reset and verify wire one submitBarRef to both their submit GlassButtonBar and AuthScreenShell keepVisibleRef; register does not', async () => {
+  it('(D-440) login, forgot, reset and verify keep their submit button above the keyboard with the typed field; register does not', async () => {
+    const read = (file: string) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8')
+    const login = read('src/features/auth/pages/LoginPage.tsx')
+    expect(login).toContain('<View ref={submitRef}>')
+    expect(login.match(/keepVisibleRef=\{submitRef\}/g)).toHaveLength(1)
+
     const cases = [
-      ['login.tsx', 'login-submit-bar'],
       ['forgot-password.tsx', 'forgot-submit-bar'],
       ['reset-password.tsx', 'reset-submit-bar'],
       ['verify-email.tsx', 'verify-submit-bar'],
     ] as const
     for (const [file, barTestID] of cases) {
-      const src = fs.readFileSync(path.join(__dirname, '../../app/(auth)', file), 'utf8')
+      const src = read(`app/(auth)/${file}`)
       expect(src).toContain('const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)')
       expect(src).toContain(`<GlassButtonBar ref={submitBarRef} testID="${barTestID}">`)
       expect(src.match(/keepVisibleRef=\{submitBarRef\}/g)).toHaveLength(1)
     }
-    const registerSrc = fs.readFileSync(path.join(__dirname, '../../app/(auth)/register.tsx'), 'utf8')
-    expect(registerSrc).not.toContain('keepVisibleRef')
+    expect(read('src/features/auth/pages/RegisterPage.tsx')).not.toContain('keepVisibleRef')
   })
 
   it('(D-440) register phone field has no oversized iOS lineHeight and keeps its 14pt font', async () => {

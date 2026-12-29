@@ -20,7 +20,7 @@ import { AppButton } from '../../src/components/ui/AppButton'
 import { AppInput } from '../../src/components/ui/AppInput'
 import { GoogleIcon } from '../../src/components/ui/GoogleIcon'
 import { GlassButtonBar } from '../../src/components/auth/GlassButtonBar'
-import { AUTH_LAYOUT_THRESHOLDS } from '../../src/components/auth/authLayoutMetrics'
+import { AUTH_LAYOUT_THRESHOLDS } from '../../src/features/auth/model/authLayoutMetrics'
 import { WizardKeyboardScrollView } from '../../src/components/wizard/WizardKeyboardScrollView'
 import {
   FloatingGlassTopBar,

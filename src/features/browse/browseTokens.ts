@@ -9,10 +9,6 @@ export const BROWSE = {
   side: 16,
   /** The page's first lines: the way back, the section's name and its headline. */
   top: {
-    bar: 60,
-    back: 44,
-    backIcon: 26,
-    title: Typography.large.heavy,
     headline: Typography.headline.heavy,
     searchTop: 9,
     searchAfter: 10,

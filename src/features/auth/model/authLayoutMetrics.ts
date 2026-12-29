@@ -8,8 +8,8 @@
 
 import { useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Spacing } from '../../constants/spacing'
-import { FLOATING_TOP_BAR_OCCUPIED_HEIGHT } from '../navigation/FloatingGlassTopBar'
+import { Spacing } from '../../../constants/spacing'
+import { FLOATING_TOP_BAR_OCCUPIED_HEIGHT } from '../../../components/navigation/FloatingGlassTopBar'
 
 export type AuthSizeClass = 'compact' | 'regular' | 'tall'
 

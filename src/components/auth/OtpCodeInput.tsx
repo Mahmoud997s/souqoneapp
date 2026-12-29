@@ -6,7 +6,7 @@ import { Spacing } from '../../constants/spacing'
 import { InputTypography, Typography } from '../../constants/typography'
 import { AUTH_FIELD_LIMITS } from '../../utils/authValidation'
 import { normalizeDigits } from '../../utils/digits'
-import { AUTH_LAYOUT_THRESHOLDS } from './authLayoutMetrics'
+import { CardSystem } from '../../constants/cardSystem'
 
 export const OTP_BOX_WIDTH = 46
 export const OTP_BOX_HEIGHT = 56
@@ -96,7 +96,7 @@ export function OtpCodeInput({
             maxLength={length}
             selectTextOnFocus
             accessibilityLabel={`${accessibilityPrefix} ${i + 1}`}
-            maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+            maxFontSizeMultiplier={CardSystem.maxFontScale}
           />
         ))}
       </View>
@@ -107,7 +107,7 @@ export function OtpCodeInput({
           style={s.errorTxt}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          maxFontSizeMultiplier={AUTH_LAYOUT_THRESHOLDS.maxFontSizeMultiplier}
+          maxFontSizeMultiplier={CardSystem.maxFontScale}
         >
           {error}
         </Text>
