@@ -16,7 +16,7 @@ export function PasswordRequirements({ newPassword, confirmPassword }: PasswordR
   const isMatch = confirmPassword.length > 0 && newPassword === confirmPassword
 
   const requirements = [
-    { key: 'length', label: '٨ أحرف على الأقل', met: isLengthValid },
+    { key: 'length', label: '8 أحرف على الأقل', met: isLengthValid },
     { key: 'uppercase', label: 'حرف كبير واحد على الأقل (A-Z)', met: hasUppercase },
     { key: 'number', label: 'رقم واحد على الأقل (0-9)', met: hasNumber },
     { key: 'match', label: 'كلمتا المرور متطابقتان', met: isMatch },

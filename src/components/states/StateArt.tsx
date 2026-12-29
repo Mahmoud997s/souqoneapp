@@ -14,12 +14,13 @@ export type StateArtKind =
   | 'sent'
   | 'forgot'
   | 'reset'
+  | 'update'
 
 export const ART_BOX = { width: 240, height: 176 } as const
 
 /**
  * A listing's card, torn, with the connection cut, empty, matching nothing, seen to the end or locked; an envelope with a
- * code in it; or the card under a key or a lock.
+ * code in it; or the card under a key, a lock or an arrow up.
  */
 export function StateArt({ kind, width }: { kind: StateArtKind; width: number }) {
   return (
@@ -184,6 +185,14 @@ const DRAWINGS: Record<StateArtKind, React.ReactElement> = {
       <Cards />
       <Mark color={Colors.primaryStrong}>
         <Path d="M166 136h.5M176 136h.5M186 136h.5" strokeWidth={6} />
+      </Mark>
+    </>
+  ),
+  update: (
+    <>
+      <Cards />
+      <Mark color={Colors.primaryStrong}>
+        <Path d="M176 147v-21M167 134l9-9 9 9" />
       </Mark>
     </>
   ),

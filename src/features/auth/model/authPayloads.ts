@@ -3,15 +3,15 @@
  * Produces byte-for-byte identical payloads to the pre-redesign inline auth screen expressions.
  */
 
-import { AUTH_VALIDATION_MESSAGES } from '../constants/authMessages'
+import { AUTH_VALIDATION_MESSAGES } from '../../../constants/authMessages'
 import type {
   AppleLoginPayload,
   LoginDto,
   RegisterDto,
   ResetPasswordDto,
-} from '../types/auth.types'
-import { normalizeEmail } from './authValidation'
-import { normalizeDigits } from './digits'
+} from '../../../types/auth.types'
+import { normalizeEmail } from '../../../utils/authValidation'
+import { normalizeDigits } from '../../../utils/digits'
 
 export interface RegisterPayloadFormInput {
   displayName: string

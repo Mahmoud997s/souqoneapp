@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { authApi } from '../../../api/auth'
 import { AUTH_VALIDATION_MESSAGES as MESSAGES } from '../../../constants/authMessages'
-import { buildResetPasswordPayload, buildVerifyEmailCode, resolveSafeAuthErrorMessage } from '../../../utils/authPayloads'
+import { buildResetPasswordPayload, buildVerifyEmailCode, resolveSafeAuthErrorMessage } from '../model/authPayloads'
 import { AUTH_FIELD_LIMITS, normalizeEmail, validateResetPassword } from '../../../utils/authValidation'
 import { refusedFields } from '../model/authErrors'
 import { useAuthFieldErrors } from './useAuthFieldErrors'

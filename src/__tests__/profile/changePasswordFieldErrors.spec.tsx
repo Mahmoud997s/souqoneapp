@@ -60,7 +60,7 @@ describe('ChangePassword — Field Errors and S7 Integration (D-280 / R7-2)', ()
       })
 
       expect(errors.currentPassword).toBeUndefined()
-      expect(errors.newPassword).toBe('كلمة المرور الجديدة يجب أن تكون ٨ أحرف على الأقل')
+      expect(errors.newPassword).toBe('كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل')
     })
 
     it('enforces uppercase letter and digit in new password', () => {
@@ -116,7 +116,7 @@ describe('ChangePassword — Field Errors and S7 Integration (D-280 / R7-2)', ()
 
       const { fieldErrors, generalMessage } = mapChangePasswordBackendErrors(s7Error)
       expect(fieldErrors.currentPassword).toBe('يرجى إدخال كلمة المرور الحالية')
-      expect(fieldErrors.newPassword).toBe('كلمة المرور الجديدة يجب ألا تتجاوز ٧٢ حرفاً')
+      expect(fieldErrors.newPassword).toBe('كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً')
       expect(generalMessage).toBeUndefined()
     })
 

@@ -14,6 +14,7 @@ jest.mock('@expo/vector-icons', () => {
   const ReactMock = require('react')
   const { Text: RNText } = require('react-native')
   return {
+    MaterialCommunityIcons: 'MaterialCommunityIcons',
     Ionicons: (props: { name: string; color?: string; size?: number }) =>
       ReactMock.createElement(
         RNText,
@@ -133,6 +134,22 @@ describe('F-03 D-366: dialogService Facade, GlobalToast & showErrorDialog', () =
 
     const { unmount } = await render(<GlobalToast />)
     expect(screen.getByTestId('decision-toast-card')).toBeTruthy()
+    await unmount()
+  })
+
+  it('draws the picture a question asks for, and none for a question without one', async () => {
+    const question = { title: 'سؤال', intent: 'primary', confirmLabel: 'نعم', cancelLabel: 'لا', onConfirm: jest.fn() } as const
+    useToastStore.getState().confirm({ ...question, art: { kind: 'empty', icon: 'phone-outline' } })
+
+    const { unmount } = await render(<GlobalToast />)
+    expect(screen.getByTestId('state-art-empty', { includeHiddenElements: true })).toBeTruthy()
+
+    await act(async () => {
+      useToastStore.getState().resolveDecision('cancel')
+      useToastStore.getState().confirm(question)
+    })
+    expect(screen.getByTestId('decision-toast-card')).toBeTruthy()
+    expect(screen.queryByTestId('state-art-empty', { includeHiddenElements: true })).toBeNull()
     await unmount()
   })
 })

@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useBlockedStore } from '../../../store/blockedStore'
-import { HAS_ARABIC_TEXT, extractAuthHttpError } from '../../../utils/authPayloads'
+import { HAS_ARABIC_TEXT, extractAuthHttpError } from './authPayloads'
 
 /** Sends a banned or suspended account to its page. True when it did. */
 export function redirectIfAccountBlocked(err: unknown): boolean {

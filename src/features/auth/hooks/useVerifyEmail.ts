@@ -8,9 +8,9 @@ import { loginRoute } from '../../../navigation/listingRoutes'
 import { useAuthStore } from '../../../store/authStore'
 import { dialogService } from '../../../store/dialogStore'
 import { usePendingVerificationStore } from '../../../store/pendingVerificationStore'
-import { buildVerifyEmailCode, resolveSafeAuthErrorMessage } from '../../../utils/authPayloads'
+import { buildVerifyEmailCode, resolveSafeAuthErrorMessage } from '../model/authPayloads'
 import { AUTH_FIELD_LIMITS, validateOtp } from '../../../utils/authValidation'
-import { resolveVerifiedSession } from '../../../utils/verificationFlow'
+import { resolveVerifiedSession } from '../model/verificationFlow'
 import { redirectIfAccountBlocked } from '../model/authErrors'
 
 const NO_DIGITS: string[] = Array(AUTH_FIELD_LIMITS.otpLength).fill('')

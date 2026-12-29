@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { authApi } from '../../../api/auth'
 import { AUTH_VALIDATION_MESSAGES as MESSAGES } from '../../../constants/authMessages'
-import { buildRegisterPayload, resolveSafeAuthErrorMessage } from '../../../utils/authPayloads'
+import { buildRegisterPayload, resolveSafeAuthErrorMessage } from '../model/authPayloads'
 import { normalizeEmail, validateRegister } from '../../../utils/authValidation'
 import { logError } from '../../../utils/safeLog'
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR, extractContentBlockedInfo } from '../../../utils/termsAndContentErrors'

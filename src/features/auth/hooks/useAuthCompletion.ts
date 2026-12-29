@@ -4,7 +4,7 @@ import { buildVerifyEmailRoute, toExpoHref } from '../../../navigation/authRedir
 import { useAuthStore } from '../../../store/authStore'
 import { usePendingVerificationStore } from '../../../store/pendingVerificationStore'
 import type { AuthResponse } from '../../../types/auth.types'
-import { needsVerification, pickVerificationToken } from '../../../utils/verificationFlow'
+import { needsVerification, pickVerificationToken } from '../model/verificationFlow'
 import { useDeferredPostAuthRedirect } from './useDeferredPostAuthRedirect'
 
 export type CompleteAuth = (data: AuthResponse, fallbackEmail: string) => Promise<void>

@@ -15,7 +15,8 @@ const SIZES = {
 const BACK_ICON = 26
 
 interface PageTitleProps {
-  title: string
+  /** None on a page whose own drawing says what it is. */
+  title?: string
   /** None on a page that nothing led to. */
   onBack?: () => void
   size?: keyof typeof SIZES
@@ -33,9 +34,11 @@ export function PageTitle({ title, onBack, size = 'regular', testID, backTestID 
           <Ionicons name="chevron-forward" size={BACK_ICON} color={Colors.cardTitle} />
         </Pressable>
       )}
-      <Text style={[s.title, titleText]} accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-        {title}
-      </Text>
+      {title ? (
+        <Text style={[s.title, titleText]} accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+          {title}
+        </Text>
+      ) : null}
     </View>
   )
 }

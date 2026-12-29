@@ -5,12 +5,15 @@ import { useAuthStore } from '../store/authStore'
 import { authApi } from '../api/auth'
 import { usersApi } from '../api/users'
 import { Platform } from 'react-native'
+import { router } from 'expo-router'
+import { AxiosHeaders } from 'axios'
 import { dialogService } from '../store/dialogStore'
 import * as appleAuthService from '../services/appleAuth'
 import { AppleAuthError } from '../services/appleAuth'
 
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
+  MaterialCommunityIcons: 'MaterialCommunityIcons',
 }))
 
 jest.mock('expo-router', () => ({
@@ -105,7 +108,7 @@ describe('DeleteAccountScreen UI', () => {
     // 5 "what will happen" bullet items
     expect(screen.getByText('ماذا سيحدث عند الحذف')).toBeTruthy()
     expect(screen.getByText(/عند تأكيد الطلب يتم إخفاء إعلاناتك وملفاتك الشخصية فوراً/)).toBeTruthy()
-    expect(screen.getByText(/لديك 5 أيام لإلغاء الطلب من الإعدادات/)).toBeTruthy()
+    expect(screen.getByText(/لديك 5 أيام لإلغاء الطلب: سجّل الدخول ثم افتح الإعدادات/)).toBeTruthy()
     expect(screen.getByText(/بعد انتهاء المهلة تُحذف بياناتك الشخصية/)).toBeTruthy()
     expect(screen.getByText(/الرسائل التي أرسلتها تبقى ظاهرة للطرف الآخر/)).toBeTruthy()
     expect(screen.getByText(/لن يتم استرداد قيمة أي اشتراك أو خدمة مدفوعة/)).toBeTruthy()
@@ -299,6 +302,87 @@ describe('DeleteAccountScreen UI', () => {
     })
   })
 
+  it('says when the account cannot be read, and reads it again on retry', async () => {
+    const me = jest.spyOn(authApi, 'me').mockRejectedValueOnce(new Error('offline'))
+
+    await render(<DeleteAccountScreen />)
+
+    await waitFor(() => {
+      expect(screen.getByText('تعذر تحميل بيانات الحساب')).toBeTruthy()
+    })
+    expect(screen.queryByTestId('delete-account-submit-btn')).toBeNull()
+
+    me.mockResolvedValue({
+      data: { id: 'u-1', deletionReauthMethod: 'password' },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('delete-account-retry-btn'))
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('delete-account-submit-btn')).toBeTruthy()
+    })
+    expect(me).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    {
+      method: 'password' as const,
+      prove: () => fireEvent.changeText(screen.getByTestId('delete-account-password-input'), 'Secret123'),
+      proof: { password: 'Secret123' },
+    },
+    {
+      method: 'google' as const,
+      prove: () => fireEvent.press(screen.getByTestId('delete-account-google-btn')),
+      proof: { googleIdToken: 'mock-google-id-token' },
+    },
+  ])('sends the $method proof with the phrase, then signs out to the sign-in page', async ({ method, prove, proof }) => {
+    jest.spyOn(authApi, 'me').mockResolvedValue({
+      data: { id: 'u-1', deletionReauthMethod: method },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    })
+    const deleteSpy = jest.spyOn(usersApi, 'deleteAccount').mockResolvedValue({
+      data: { message: 'ok', deletionScheduledAt: '2026-10-25T00:00:00Z' },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    })
+    jest.spyOn(dialogService, 'confirm').mockImplementation((_title, _message, onConfirm) => {
+      onConfirm()
+    })
+    jest.spyOn(dialogService, 'alert').mockImplementation(() => {})
+    const logout = jest.fn().mockResolvedValue(undefined)
+    useAuthStore.setState({ logout })
+
+    await render(<DeleteAccountScreen />)
+    await waitFor(() => {
+      expect(screen.getByTestId('delete-account-submit-btn')).toBeTruthy()
+    })
+    await act(async () => {
+      prove()
+    })
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('delete-account-confirm-input'), ' حذف حسابي ')
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('delete-account-submit-btn'))
+    })
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/(auth)/login')
+    })
+    expect(deleteSpy).toHaveBeenCalledWith({ confirmation: 'حذف حسابي', ...proof })
+    expect(logout).toHaveBeenCalledTimes(1)
+  })
+
   it('submits all 3 Apple fields together in deleteAccount payload', async () => {
     Platform.OS = 'ios'
     ;(appleAuthService.isAppleAuthAvailable as jest.Mock).mockResolvedValue(true)
@@ -421,6 +505,7 @@ describe('DeleteAccountScreen UI', () => {
     })
 
     const deleteSpy = jest.spyOn(usersApi, 'deleteAccount').mockRejectedValue({
+      isAxiosError: true,
       response: {
         status: 401,
         data: {

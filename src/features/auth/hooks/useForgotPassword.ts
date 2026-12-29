@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { authApi } from '../../../api/auth'
 import { AUTH_VALIDATION_MESSAGES as MESSAGES } from '../../../constants/authMessages'
-import { buildForgotPasswordEmail, resolveSafeAuthErrorMessage } from '../../../utils/authPayloads'
+import { buildForgotPasswordEmail, resolveSafeAuthErrorMessage } from '../model/authPayloads'
 import { validateForgotPassword } from '../../../utils/authValidation'
 
 /** Asking for a code that sets a new password. */
