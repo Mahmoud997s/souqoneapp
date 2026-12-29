@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { AppState } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { homeFeedVia } from '../../../navigation/listingSheetTransition'
+import { similarRowPlace } from '../../../navigation/similarRowRoute'
 import type { HomeFeedEntityType } from '../api/homeFeedTypes'
 import { MAX_DWELL_MS, MIN_DWELL_MS, type FeedEventSource } from './feedEventTypes'
 import { trackFeedEvent } from './feedEventsQueue'
@@ -9,7 +10,7 @@ import { trackFeedEvent } from './feedEventsQueue'
 /**
  * A listing page's events:
  * - open_detail once when the page opens, with where it was opened from
- *   (the home feed, a home strip, or anywhere else).
+ *   (the home feed, a home strip, another ad's similar row, or anywhere else).
  * - dwell when the person leaves the page after 10 seconds or more. Only the
  *   time the app was in front counts, so a page left open in the background
  *   does not count as reading it.
@@ -17,10 +18,12 @@ import { trackFeedEvent } from './feedEventsQueue'
 export function useListingViewEvents(entityType: HomeFeedEntityType, id: string | undefined): void {
   const params = useLocalSearchParams()
   const source: FeedEventSource = homeFeedVia(params) ?? 'other'
+  const row = similarRowPlace(params)
 
   useEffect(() => {
     if (!id) return
-    trackFeedEvent({ type: 'open_detail', entityType, entityId: id, source })
+    const opened = { type: 'open_detail', entityType, entityId: id } as const
+    trackFeedEvent(row ? { ...opened, ...row, source: 'similar' } : { ...opened, source })
     // Once per listing: the source is fixed for the page that opened it.
   }, [entityType, id])
 

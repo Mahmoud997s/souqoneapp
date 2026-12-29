@@ -14,7 +14,11 @@ import type { SimilarSection } from '../data/useSimilarCards'
 import { getCardModel } from '../../../components/cards/model/cardModel'
 import { SimilarBlock } from '../components/blocks/SimilarBlock'
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), router: { push: jest.fn() } }))
+jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
+  useRouter: () => ({ push: jest.fn() }),
+  router: { push: jest.fn() },
+}))
 jest.mock('../../../api/listings', () => ({ listingsApi: { getSimilar: jest.fn() } }))
 jest.mock('../../../api/buses', () => ({ busesApi: { getSimilar: jest.fn() } }))
 jest.mock('../../../api/equipment', () => ({ equipmentApi: { getSimilar: jest.fn() } }))
@@ -77,6 +81,29 @@ describe('SimilarBlock', () => {
     expect(api.getSimilar).toHaveBeenCalledWith('ad-1')
     await fireEvent.press(screen.getByTestId('listing-card-open'))
     expect(router.push).toHaveBeenCalledWith({ pathname, params: { id: 'two' } })
+  })
+
+  it.each([
+    ['one of them is close', ['close', 'related'], 'إعلانات مشابهة'],
+    ['none of them is close', ['related', 'related'], 'إعلانات أخرى من القسم'],
+  ])('titles the row by how close its ads are: %s', async (_case, levels, title) => {
+    const rows = levels.map((similarity, index) => ad(`n${index}`, { similarity }))
+    jest.mocked(listingsApi.getSimilar).mockResolvedValue(axiosOk(rows as never))
+    await render(similar())
+    expect(await screen.findByRole('header', { name: title })).toBeTruthy()
+  })
+
+  it('tells the opened page its place in the row, for its events', async () => {
+    const served = { similarity: 'close', servingId: 'serving-0001' }
+    jest.mocked(listingsApi.getSimilar).mockResolvedValue(axiosOk([ad('two', served), ad('three', served)] as never))
+    await render(similar())
+    await screen.findAllByTestId('listing-card')
+
+    await fireEvent.press(screen.getAllByTestId('listing-card-open')[1])
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/cars/[id]',
+      params: { id: 'three', via: 'similar', servingId: 'serving-0001', position: '1' },
+    })
   })
 
   it.each([

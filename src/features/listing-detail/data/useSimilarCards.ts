@@ -11,6 +11,7 @@ import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { busQueryKeys } from '../../../utils/query-keys/busQueryKeys'
 import { listingKeys } from '../../../utils/query-keys/carQueryKeys'
 import { equipmentQueryKeys } from '../../../utils/query-keys/equipmentQueryKeys'
+import { fieldsOf, textField } from '../../../utils/fields'
 import { getDetailErrorKind } from '../../../utils/listing-detail/getDetailErrorKind'
 import { operatorQueryKeys } from '../../../utils/query-keys/operatorQueryKeys'
 import { partQueryKeys } from '../../../utils/query-keys/partQueryKeys'
@@ -29,35 +30,57 @@ import { parseListEnvelope } from '../../../utils/parseListEnvelope'
 /** The sections whose ads have similar ones. */
 export type SimilarSection = 'car' | 'bus' | 'equipment' | 'part' | 'service' | 'operator'
 
+/** The row under an ad, as the server served it. */
+export interface SimilarRow {
+  cards: UnifiedCardItem[]
+  /** Which serving the cards came with, for their events; null from a server that does not count them. */
+  servingId: string | null
+  /** None of them is close to the ad: they are only other ads of its section. */
+  isOnlyRelated: boolean
+}
+
+const EMPTY_ROW: SimilarRow = { cards: [], servingId: null, isOnlyRelated: false }
+
+/** Each row of the answer is the section's own row, which also says how close it is and its serving. */
+function similarRow<T extends object>(rows: readonly T[], toCard: (row: T) => UnifiedCardItem): SimilarRow {
+  if (rows.length === 0) return EMPTY_ROW
+  const served = rows.map(fieldsOf)
+  return {
+    cards: rows.map(toCard),
+    servingId: textField(served[0].servingId) ?? null,
+    isOnlyRelated: served.every((row) => row.similarity === 'related'),
+  }
+}
+
 interface SimilarSource {
   queryKey: (id: string) => readonly unknown[]
-  load: (id: string) => Promise<UnifiedCardItem[]>
+  load: (id: string) => Promise<SimilarRow>
 }
 
 const SOURCES: Record<SimilarSection, SimilarSource> = {
   car: {
     queryKey: listingKeys.similar,
-    load: async (id) => (await listingsApi.getSimilar(id)).data.map(mapListingToCard),
+    load: async (id) => similarRow((await listingsApi.getSimilar(id)).data, mapListingToCard),
   },
   bus: {
     queryKey: busQueryKeys.similar,
-    load: async (id) => (await busesApi.getSimilar(id)).data.map(mapBusToCard),
+    load: async (id) => similarRow((await busesApi.getSimilar(id)).data, mapBusToCard),
   },
   equipment: {
     queryKey: equipmentQueryKeys.similar,
-    load: async (id) => (await equipmentApi.getSimilar(id)).data.map(mapEquipmentToCard),
+    load: async (id) => similarRow((await equipmentApi.getSimilar(id)).data, mapEquipmentToCard),
   },
   part: {
     queryKey: partQueryKeys.similar,
-    load: async (id) => (await partsApi.getSimilar(id)).data.map(mapPartToCard),
+    load: async (id) => similarRow((await partsApi.getSimilar(id)).data, mapPartToCard),
   },
   service: {
     queryKey: serviceQueryKeys.similar,
-    load: async (id) => (await servicesApi.getSimilar(id)).data.map(mapServiceToCard),
+    load: async (id) => similarRow((await servicesApi.getSimilar(id)).data, mapServiceToCard),
   },
   operator: {
     queryKey: operatorQueryKeys.similar,
-    load: async (id) => (await equipmentApi.getSimilarOperators(id)).data.map(mapOperatorToCard),
+    load: async (id) => similarRow((await equipmentApi.getSimilarOperators(id)).data, mapOperatorToCard),
   },
 }
 
@@ -88,7 +111,7 @@ export function useSimilarCards(section: SimilarSection, id: string) {
         return await load(id)
       } catch (error) {
         // The ad itself is hidden or deleted: its owner still sees the page, with nothing similar under it.
-        if (getDetailErrorKind(error) === 'notFound') return []
+        if (getDetailErrorKind(error) === 'notFound') return EMPTY_ROW
         throw error
       }
     },

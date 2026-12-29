@@ -1,76 +1,29 @@
-import { createContext, useCallback, useContext, useEffect, useRef, type ComponentRef } from 'react'
-import { useWindowDimensions, type View } from 'react-native'
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import type { HomeImpressionTracker, ImpressionEntry } from './homeImpressions'
+import { useSettledRow } from './useSettledRow'
 
 /** The feed list's tracker; none outside a tracked feed. */
 export const HomeImpressionsContext = createContext<HomeImpressionTracker | null>(null)
 
-/** A card has to stay this long where the slider stopped (contract: one second). */
-export const SLIDER_SETTLE_MS = 1000
-const HALF = 0.5
-
-/**
- * Which cards of a slider are on screen sideways: each card is measured on the
- * screen itself, so it reads the same in Arabic (right to left) and English.
- * Measured a second after the slider stops, so a card swiped past does not count.
- */
+/** Which cards of one of the home's sliders are on screen sideways. The list says whether the row is. */
 export function useSliderImpressions(rowKey: string, entries: readonly ImpressionEntry[]) {
   const tracker = useContext(HomeImpressionsContext)
-  const { width: screenWidth } = useWindowDimensions()
-  const cards = useRef<(ComponentRef<typeof View> | null)[]>([])
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const entriesRef = useRef(entries)
   entriesRef.current = entries
 
-  const measureNow = useCallback(() => {
-    if (!tracker) return
-    const list = entriesRef.current
-    const found: ImpressionEntry[] = []
-    let pending = list.length
-    if (pending === 0) return
-    list.forEach((entry, i) => {
-      const node = cards.current[i]
-      if (!node) {
-        pending -= 1
-        if (pending === 0) tracker.setSliderCards(rowKey, found)
-        return
-      }
-      node.measureInWindow((x, _y, w) => {
-        const shown = Math.min(x + w, screenWidth) - Math.max(x, 0)
-        if (w > 0 && shown >= w * HALF) found.push(entry)
-        pending -= 1
-        if (pending === 0) tracker.setSliderCards(rowKey, found)
-      })
-    })
-  }, [rowKey, screenWidth, tracker])
-
-  const cancel = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-  }, [])
-
-  const settle = useCallback(() => {
-    if (!tracker) return
-    cancel()
-    timer.current = setTimeout(measureNow, SLIDER_SETTLE_MS)
-  }, [cancel, measureNow, tracker])
+  const report = useMemo(
+    () =>
+      tracker
+        ? (shown: number[]) => tracker.setSliderCards(rowKey, shown.map((index) => entriesRef.current[index]))
+        : null,
+    [rowKey, tracker],
+  )
+  const { cardRef, settle, cancel, scrollHandlers } = useSettledRow({ count: entries.length, report })
 
   useEffect(() => {
     settle()
     return cancel
   }, [settle, cancel])
 
-  const cardRef = useCallback(
-    (index: number) => (node: ComponentRef<typeof View> | null) => {
-      cards.current[index] = node
-    },
-    [],
-  )
-
-  return {
-    cardRef,
-    scrollHandlers: tracker
-      ? { onScrollBeginDrag: cancel, onMomentumScrollBegin: cancel, onMomentumScrollEnd: settle, onScrollEndDrag: settle }
-      : undefined,
-  }
+  return { cardRef, scrollHandlers }
 }

@@ -36,7 +36,7 @@ jest.mock('../../src/features/favorites/useFavoriteToggle', () => ({
   }),
 }))
 
-jest.mock('../features/listing-detail/data/useSimilarCards', () => ({ useSimilarCards: () => ({ data: [] }) }))
+jest.mock('../features/listing-detail/data/useSimilarCards', () => ({ useSimilarCards: () => ({ data: { cards: [], servingId: null, isOnlyRelated: false } }) }))
 jest.mock('../hooks/reviews/useSellerReviewSummary', () => ({
   useSellerReviewSummary: () => ({
     averageRating: null,

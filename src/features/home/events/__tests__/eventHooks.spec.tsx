@@ -5,7 +5,8 @@ import { trackFeedEvent, flushFeedEvents, saveFeedEvents, setFeedEventsOwner } f
 import { useAuthStore } from '../../../../store/authStore'
 import { useListingViewEvents } from '../useListingViewEvents'
 import { HomeFeedEventsPump } from '../HomeFeedEventsPump'
-import { HomeImpressionsContext, SLIDER_SETTLE_MS, useSliderImpressions } from '../useSliderImpressions'
+import { HomeImpressionsContext, useSliderImpressions } from '../useSliderImpressions'
+import { ROW_SETTLE_MS } from '../useSettledRow'
 import type { HomeImpressionTracker, ImpressionEntry } from '../homeImpressions'
 
 jest.mock('../feedEventsQueue', () => ({
@@ -55,6 +56,31 @@ describe('listing page events', () => {
     await rerender({})
     expect(track).toHaveBeenCalledTimes(1)
     expect(track).toHaveBeenCalledWith({ type: 'open_detail', entityType: 'CAR', entityId: 'c1', source: 'home_strip' })
+  })
+
+  it.each([3, 10_000])('says which serving and place %i when opened from a similar row', async (position) => {
+    mockParams = { id: 'c2', via: 'similar', servingId: 'serving-0001', position: String(position) }
+    await renderHook(() => useListingViewEvents('CAR', 'c2'))
+    expect(track).toHaveBeenCalledWith({
+      type: 'open_detail',
+      entityType: 'CAR',
+      entityId: 'c2',
+      source: 'similar',
+      servingId: 'serving-0001',
+      position,
+    })
+  })
+
+  // The server refuses a whole batch for one bad field, so a link typed by hand stays an ordinary open.
+  it.each([
+    ['a serving that is no id', { servingId: 'x y', position: '1' }],
+    ['no place', { servingId: 'serving-0001' }],
+    ['a place that is no number', { servingId: 'serving-0001', position: '-1' }],
+    ['a place past the last one', { servingId: 'serving-0001', position: '10001' }],
+  ])('ignores a similar link with %s', async (_case, params) => {
+    mockParams = { id: 'c3', via: 'similar', ...params }
+    await renderHook(() => useListingViewEvents('CAR', 'c3'))
+    expect(track).toHaveBeenCalledWith({ type: 'open_detail', entityType: 'CAR', entityId: 'c3', source: 'other' })
   })
 
   it('says other for a page opened anywhere but the home', async () => {
@@ -122,7 +148,9 @@ describe('slider impressions', () => {
     { entityType: 'SERVICE', id: 'b', position: 1, source: 'home_strip' },
     { entityType: 'SERVICE', id: 'c', position: 2, source: 'home_strip' },
   ]
-  const node = (x: number, w = 150) => ({ measureInWindow: (cb: (x: number, y: number, w: number) => void) => cb(x, 0, w) })
+  const node = (x: number, w = 150) => ({
+    measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => cb(x, 0, w, 200),
+  })
 
   it('reports the cards half on screen a second after the slider stops', async () => {
     const tracker = { setSliderCards: jest.fn() } as unknown as HomeImpressionTracker & { setSliderCards: jest.Mock }
@@ -136,14 +164,14 @@ describe('slider impressions', () => {
     result.current.cardRef(1)(node(width - 75) as never)
     result.current.cardRef(2)(node(width + 10) as never)
 
-    jest.advanceTimersByTime(SLIDER_SETTLE_MS - 1)
+    jest.advanceTimersByTime(ROW_SETTLE_MS - 1)
     expect(tracker.setSliderCards).not.toHaveBeenCalled()
     jest.advanceTimersByTime(1)
     expect(tracker.setSliderCards).toHaveBeenCalledWith('s1', [entries[0], entries[1]])
 
     await act(() => result.current.scrollHandlers?.onScrollEndDrag())
     await act(() => result.current.scrollHandlers?.onScrollBeginDrag())
-    jest.advanceTimersByTime(SLIDER_SETTLE_MS * 2)
+    jest.advanceTimersByTime(ROW_SETTLE_MS * 2)
     expect(tracker.setSliderCards).toHaveBeenCalledTimes(1)
   })
 
