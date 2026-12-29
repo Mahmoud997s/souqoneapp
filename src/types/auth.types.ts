@@ -79,6 +79,14 @@ export interface ResetPasswordDto {
   newPassword: string
 }
 
+/** An account that still has to prove its address: the token the check takes, and whether the code went out. */
+export interface VerificationChallenge {
+  requiresVerification: true
+  verificationToken: string
+  emailSent: boolean
+  user: { email: string }
+}
+
 export interface VerifyEmailResponse {
   message?: string
   accessToken?: string

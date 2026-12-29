@@ -2,11 +2,25 @@ import React from 'react'
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg'
 import { Colors } from '../../constants/colors'
 
-export type StateArtKind = 'server' | 'offline' | 'busy' | 'empty' | 'none' | 'end' | 'guest'
+export type StateArtKind =
+  | 'server'
+  | 'offline'
+  | 'busy'
+  | 'empty'
+  | 'none'
+  | 'end'
+  | 'guest'
+  | 'mail'
+  | 'sent'
+  | 'forgot'
+  | 'reset'
 
 export const ART_BOX = { width: 240, height: 176 } as const
 
-/** A listing's card, torn, with the connection cut, empty, matching nothing, seen to the end or locked. */
+/**
+ * A listing's card, torn, with the connection cut, empty, matching nothing, seen to the end or locked; an envelope with a
+ * code in it; or the card under a key or a lock.
+ */
 export function StateArt({ kind, width }: { kind: StateArtKind; width: number }) {
   return (
     <Svg width={width} height={(width * ART_BOX.height) / ART_BOX.width} viewBox={`0 0 ${ART_BOX.width} ${ART_BOX.height}`}>
@@ -61,6 +75,19 @@ function Mark({ color, children }: { color: string; children: React.ReactNode })
 }
 
 const HALF = { fill: Colors.white, stroke: Colors.stateArtEdge, strokeWidth: 2.5, strokeLinejoin: 'round' } as const
+
+/** An open envelope with a letter that holds a code. */
+const ENVELOPE = (
+  <>
+    <Rect x={72} y={18} width={96} height={96} rx={14} {...HALF} />
+    <Line x={98} y={34} width={54} />
+    <Line x={116} y={49} width={36} />
+    <Rect x={88} y={64} width={64} height={18} rx={9} fill={Colors.cardMintSurface} />
+    <Path d="M102 73h.5M114 73h.5M126 73h.5M138 73h.5" stroke={Colors.primaryStrong} strokeWidth={7} strokeLinecap="round" />
+    <Path d="M56 70l64 42 64-42v62a14 14 0 0 1-14 14H70a14 14 0 0 1-14-14z" {...HALF} />
+    <Path d="M58 142l46-40M182 142l-46-40" stroke={Colors.stateArtEdge} strokeWidth={2.5} strokeLinecap="round" />
+  </>
+)
 
 const DRAWINGS: Record<StateArtKind, React.ReactElement> = {
   server: (
@@ -132,6 +159,31 @@ const DRAWINGS: Record<StateArtKind, React.ReactElement> = {
       <Mark color={Colors.primaryStrong}>
         <Rect x={167} y={134} width={18} height={13} rx={3} fill={Colors.white} stroke="none" />
         <Path d="M170.5 134v-4a5.5 5.5 0 0 1 11 0v4" strokeWidth={3.5} />
+      </Mark>
+    </>
+  ),
+  mail: ENVELOPE,
+  sent: (
+    <>
+      {ENVELOPE}
+      <Mark color={Colors.primaryStrong}>
+        <Path d="M166 137l7 7 13-14" />
+      </Mark>
+    </>
+  ),
+  forgot: (
+    <>
+      <Cards />
+      <Mark color={Colors.primaryStrong}>
+        <Path d="M170 130a6 6 0 1 1 8 6c-2 1-2 2-2 4M176 147v.5" />
+      </Mark>
+    </>
+  ),
+  reset: (
+    <>
+      <Cards />
+      <Mark color={Colors.primaryStrong}>
+        <Path d="M166 136h.5M176 136h.5M186 136h.5" strokeWidth={6} />
       </Mark>
     </>
   ),

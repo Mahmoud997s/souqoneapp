@@ -1,5 +1,5 @@
 import React from 'react'
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import Animated, { Easing, FadeIn, SlideInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -31,6 +31,8 @@ interface SheetFrameProps {
   footer?: React.ReactNode
   /** For long lists: it may take a little more of the screen. */
   isTall?: boolean
+  /** For a sheet that is typed in: it stands above the keyboard. */
+  hasField?: boolean
 }
 
 /** A sheet that rises from the bottom of a page: the page dimmed behind it, a handle, a title and a way out. */
@@ -43,12 +45,13 @@ export function SheetFrame({
   back,
   footer,
   isTall = false,
+  hasField = false,
   children,
 }: React.PropsWithChildren<SheetFrameProps>) {
   const insets = useSafeAreaInsets()
   return (
     <Modal visible={isOpen} transparent animationType="fade" onRequestClose={back?.onPress ?? onClose} statusBarTranslucent>
-      <View style={s.screen} testID={`${testID}-sheet`}>
+      <KeyboardAvoidingView style={s.screen} behavior="padding" enabled={hasField} testID={`${testID}-sheet`}>
         <Animated.View entering={DIM} style={[StyleSheet.absoluteFill, s.dim]}>
           <Pressable style={s.fill} onPress={onClose} accessible={false} testID={`${testID}-backdrop`} />
         </Animated.View>
@@ -64,7 +67,7 @@ export function SheetFrame({
           {children}
           {footer && <View style={s.footer}>{footer}</View>}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
       {isOpen ? <ModalToastHost /> : null}
     </Modal>
   )

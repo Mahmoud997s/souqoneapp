@@ -13,6 +13,7 @@ import { Typography } from '../../../constants/typography'
 import { buildForgotPasswordRoute, buildRegisterRoute, toExpoHref } from '../../../navigation/authRedirect'
 import { AUTH_FIELD_LIMITS } from '../../../utils/authValidation'
 import { AuthAlert } from '../components/AuthAlert'
+import { AuthFooterLink } from '../components/AuthFooterLink'
 import { AuthScreenShell } from '../components/AuthScreenShell'
 import { SocialSignIn } from '../components/SocialSignIn'
 import { useAuthCompletion } from '../hooks/useAuthCompletion'
@@ -125,17 +126,12 @@ export function LoginPage() {
           onGuest={continueAsGuest}
         />
 
-        <TouchableOpacity
+        <AuthFooterLink
           testID="login-register-link"
-          style={s.register}
+          prompt={LOGIN.footerPrompt}
+          action={LOGIN.footerAction}
           onPress={() => router.push(toExpoHref(buildRegisterRoute(redirect)))}
-          accessibilityRole="button"
-          accessibilityLabel={`${LOGIN.footerPrompt} ${LOGIN.footerAction}`}
-        >
-          <Text style={s.prompt} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-            {LOGIN.footerPrompt} <Text style={s.linkText}>{LOGIN.footerAction}</Text>
-          </Text>
-        </TouchableOpacity>
+        />
       </View>
 
       <Modal visible={social.consentNeeded} animationType="slide" onRequestClose={social.cancelConsent}>
@@ -165,6 +161,4 @@ const s = StyleSheet.create({
   divider: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space3 },
   line: { flex: 1, height: 1, backgroundColor: Colors.homeEdge },
   dividerText: { ...Typography.small.regular, color: Colors.cardSecondary, writingDirection: 'rtl' },
-  register: { minHeight: Spacing.touch, alignItems: 'center', justifyContent: 'center' },
-  prompt: { ...Typography.small.regular, color: Colors.cardSecondary, textAlign: 'center', writingDirection: 'rtl' },
 })

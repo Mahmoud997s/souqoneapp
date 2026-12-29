@@ -16,7 +16,7 @@ jest.mock('expo-router', () =>
     useLocalSearchParams: () => ({ redirect: '/cars/new' }),
   }),
 )
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }))
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }))
 jest.mock('../../api/auth', () => ({ authApi: { forgotPassword: jest.fn() } }))
 jest.mock('../../services/googleAuth', () => ({ configureGoogleSignIn: jest.fn(), isGoogleSignInAvailable: () => false }))
 jest.mock('../../services/appleAuth', () => ({ isAppleAuthAvailable: jest.fn().mockResolvedValue(false) }))

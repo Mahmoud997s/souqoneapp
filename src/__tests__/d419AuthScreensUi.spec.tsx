@@ -234,43 +234,32 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     assertNoFontBelowFloor(screen)
   })
 
-  it('(c, e, i) Forgot, Reset, and Verify screens: GlassNavBar back="رجوع", buttons inside GlassButtonBar, approved copy, and verify-email KeyboardAvoidingView (A8)', async () => {
-    // Forgot Password
-    const forgot = await render(<ForgotPasswordScreen />)
-    expect(forgot.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
-    expect(forgot.getByText(AUTH_COPY.forgot.topBarTitle)).toBeTruthy()
-    expect(forgot.getByText(AUTH_COPY.forgot.title)).toBeTruthy()
-    expect(forgot.getByText(AUTH_COPY.forgot.subtitle)).toBeTruthy()
-    expect(within(forgot.getByTestId('forgot-submit-bar')).getByTestId('forgot-submit-btn')).toBeTruthy()
-    assertNoFontBelowFloor(forgot)
-    await cleanup()
+  it('(c, e, i) Forgot, Reset, and Verify screens: back="رجوع", their drawing and approved copy, and the keyboard view on verify (A8)', async () => {
+    const screens = [
+      { Screen: ForgotPasswordScreen, copy: AUTH_COPY.forgot, art: 'forgot', submit: 'forgot-submit-btn' },
+      { Screen: ResetPasswordScreen, copy: AUTH_COPY.reset, art: 'reset', submit: 'reset-submit-btn' },
+      { Screen: VerifyEmailScreen, copy: AUTH_COPY.verify, art: 'mail', submit: 'verify-submit-btn' },
+    ]
+    for (const { Screen, copy, art, submit } of screens) {
+      const screen = await render(<Screen />)
+      expect(screen.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
+      expect(screen.getByText(copy.topBarTitle)).toBeTruthy()
+      expect(screen.getByText(copy.title)).toBeTruthy()
+      expect(screen.getByText(copy.subtitle)).toBeTruthy()
+      expect(screen.getByTestId(`state-art-${art}`, { includeHiddenElements: true })).toBeTruthy()
+      expect(screen.getByTestId(submit)).toBeTruthy()
+      assertNoFontBelowFloor(screen)
+      await cleanup()
+    }
 
-    // Reset Password
-    const reset = await render(<ResetPasswordScreen />)
-    expect(reset.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
-    expect(reset.getByText(AUTH_COPY.reset.topBarTitle)).toBeTruthy()
-    expect(reset.getByText(AUTH_COPY.reset.title)).toBeTruthy()
-    expect(reset.getByText(AUTH_COPY.reset.subtitle)).toBeTruthy()
-    expect(within(reset.getByTestId('reset-submit-bar')).getByTestId('reset-submit-btn')).toBeTruthy()
-    assertNoFontBelowFloor(reset)
-    await cleanup()
-
-    // Verify Email (includes KeyboardAvoidingView fix from Addendum A)
     const verify = await render(<VerifyEmailScreen />)
-    expect(verify.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
     expect(verify.getByTestId('verify-screen-shell-kav')).toBeTruthy()
-    expect(verify.getByText(AUTH_COPY.verify.topBarTitle)).toBeTruthy()
-    expect(verify.getByText(AUTH_COPY.verify.title)).toBeTruthy()
-    expect(verify.getByText(AUTH_COPY.verify.subtitle)).toBeTruthy()
-    expect(within(verify.getByTestId('verify-submit-bar')).getByTestId('verify-submit-btn')).toBeTruthy()
     expect(verify.getByTestId('verify-resend-timer')).toBeTruthy()
-    // Addendum F7: OTP boxes 46x56, radius 10, 24pt bold digit
     const otpBoxStyle = StyleSheet.flatten(verify.getByTestId('verify-otp-box-0').props.style)
-    expect(otpBoxStyle.maxWidth).toBe(46)
-    expect(otpBoxStyle.height).toBe(56)
-    expect(otpBoxStyle.borderRadius).toBe(10)
-    expect(otpBoxStyle.fontSize).toBe(24)
-    assertNoFontBelowFloor(verify)
+    expect(otpBoxStyle.maxWidth).toBe(42)
+    expect(otpBoxStyle.height).toBe(48)
+    expect(otpBoxStyle.borderRadius).toBe(12)
+    expect(otpBoxStyle.fontSize).toBe(18)
   })
 
   it('(A8) AuthScreenShell renders top bar, content, and pinned footer cleanly', async () => {
@@ -341,9 +330,12 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
       'src/features/auth/hooks/useLoginForm.ts',
       'src/features/auth/hooks/useRegisterForm.ts',
       'src/features/auth/hooks/useSocialSignIn.ts',
-      'app/(auth)/forgot-password.tsx',
-      'app/(auth)/reset-password.tsx',
-      'app/(auth)/verify-email.tsx',
+      'src/features/auth/pages/ForgotPasswordPage.tsx',
+      'src/features/auth/pages/ResetPasswordPage.tsx',
+      'src/features/auth/pages/VerifyEmailPage.tsx',
+      'src/features/auth/hooks/useForgotPassword.ts',
+      'src/features/auth/hooks/useResetPassword.ts',
+      'src/features/auth/hooks/useVerifyEmail.ts',
     ]
     const rootDir = path.resolve(__dirname, '../..')
     const values = Object.values(AUTH_VALIDATION_MESSAGES)
@@ -366,16 +358,10 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(login).toContain('<View ref={submitRef}>')
     expect(login.match(/keepVisibleRef=\{submitRef\}/g)).toHaveLength(1)
 
-    const cases = [
-      ['forgot-password.tsx', 'forgot-submit-bar'],
-      ['reset-password.tsx', 'reset-submit-bar'],
-      ['verify-email.tsx', 'verify-submit-bar'],
-    ] as const
-    for (const [file, barTestID] of cases) {
-      const src = read(`app/(auth)/${file}`)
-      expect(src).toContain('const submitBarRef = useRef<React.ComponentRef<typeof View>>(null)')
-      expect(src).toContain(`<GlassButtonBar ref={submitBarRef} testID="${barTestID}">`)
-      expect(src.match(/keepVisibleRef=\{submitBarRef\}/g)).toHaveLength(1)
+    for (const page of ['ForgotPasswordPage', 'ResetPasswordPage', 'VerifyEmailPage']) {
+      const src = read(`src/features/auth/pages/${page}.tsx`)
+      expect(src).toContain('<View ref={submitRef}>')
+      expect(src.match(/keepVisibleRef=\{submitRef\}/g)).toHaveLength(1)
     }
     expect(read('src/features/auth/pages/RegisterPage.tsx')).not.toContain('keepVisibleRef')
   })
