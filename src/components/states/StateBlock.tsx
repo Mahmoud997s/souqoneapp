@@ -13,6 +13,8 @@ interface StateBlockProps {
   icon?: StateIcon
   title: string
   text: string
+  /** Where a test reads the text on its own. */
+  textTestID?: string
   /** A line under the text that the page is about, such as the address a code went to. */
   detail?: string
   /** One button, or two beside each other. None where the page's own foot holds them. */
@@ -22,14 +24,14 @@ interface StateBlockProps {
 }
 
 /** What stands in place of a page's content: a drawing, what happened, what to do. */
-export function StateBlock({ testID, art, icon, title, text, detail, children, isAlert = false }: StateBlockProps) {
+export function StateBlock({ testID, art, icon, title, text, textTestID, detail, children, isAlert = false }: StateBlockProps) {
   return (
     <View testID={testID} style={s.block} accessibilityLiveRegion={isAlert ? 'assertive' : 'none'}>
       <FloatingArt kind={art} icon={icon} />
       <Text style={s.title} maxFontSizeMultiplier={CardSystem.maxFontScale} accessibilityRole="header">
         {title}
       </Text>
-      <Text style={s.text} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+      <Text testID={textTestID} style={s.text} maxFontSizeMultiplier={CardSystem.maxFontScale}>
         {text}
       </Text>
       {detail ? (

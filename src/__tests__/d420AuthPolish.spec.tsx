@@ -1,13 +1,6 @@
 import { StyleSheet, Text } from 'react-native'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
 import { AuthScreenShell } from '../features/auth/components/AuthScreenShell'
-import {
-  GLASS_BUTTON_BAR_BORDER_COLOR,
-  GLASS_BUTTON_BAR_BORDER_WIDTH,
-  GlassButtonBar,
-} from '../components/auth/GlassButtonBar'
-import { Colors } from '../constants/colors'
-import { Radius } from '../constants/radius'
 import { Spacing } from '../constants/spacing'
 import { useAuthStore } from '../store/authStore'
 
@@ -37,7 +30,7 @@ jest.mock('expo-linear-gradient', () => {
   }
 })
 
-describe('D-420 Auth Polish (Items 2, 3)', () => {
+describe('D-420 Auth Polish (Item 3)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     useAuthStore.setState({ isLoggedIn: false })
@@ -46,22 +39,6 @@ describe('D-420 Auth Polish (Items 2, 3)', () => {
   afterEach(async () => {
     await cleanup()
     jest.useRealTimers()
-  })
-
-  it('(Item 2) GlassButtonBar uses hairline border width and lighter Colors.slateSoftBorder token', async () => {
-    const screen = await render(
-      <GlassButtonBar testID="polish-bar">
-        <Text>زر</Text>
-      </GlassButtonBar>
-    )
-
-    const outer = StyleSheet.flatten(screen.getByTestId('polish-bar').props.style)
-    expect(outer.borderWidth).toBe(StyleSheet.hairlineWidth)
-    expect(outer.borderWidth).toBe(GLASS_BUTTON_BAR_BORDER_WIDTH)
-    expect(outer.borderColor).toBe(Colors.slateSoftBorder)
-    expect(outer.borderColor).toBe(GLASS_BUTTON_BAR_BORDER_COLOR)
-    expect(outer.padding).toBe(Spacing.space1)
-    expect(outer.borderRadius).toBe(Radius.lg)
   })
 
   it('(Item 3) AuthScreenShell names the page beside the way back, above the scroll', async () => {

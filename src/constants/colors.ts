@@ -142,7 +142,6 @@ export const Colors = {
   dangerDarkText:    '#991B1B',
   dangerDeep:        '#B91C1C',
   greenBorder:       '#BBF7D0',
-  greenDarkText:     '#166534',
   amberSoftBg:       '#FEF3C7',
   violetPrimary:     '#7C3AED',
   skyPrimary:        '#0284C7',

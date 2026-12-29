@@ -25,6 +25,7 @@ export function promptProfilePhoneRequired() {
     title: 'إضافة رقم الهاتف مطلوبة',
     message: PROFILE_PHONE_REQUIRED_MESSAGE,
     intent: 'primary',
+    art: { kind: 'empty', icon: 'phone-outline' },
     confirmLabel: 'أضف رقمك',
     cancelLabel: 'إلغاء',
     onConfirm: () => {

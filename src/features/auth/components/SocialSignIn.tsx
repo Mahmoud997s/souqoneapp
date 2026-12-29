@@ -1,10 +1,10 @@
 import React, { memo } from 'react'
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { GoogleIcon } from '../../../components/ui/GoogleIcon'
+import { GoogleButton } from '../../../components/ui/GoogleButton'
 import { CardSystem } from '../../../constants/cardSystem'
 import { AUTH_COPY } from '../../../constants/authMessages'
-import { BrandColors, Colors } from '../../../constants/colors'
+import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
@@ -46,25 +46,13 @@ export const SocialSignIn = memo(function SocialSignIn({ showApple, busy, onAppl
         )
       ) : null}
 
-      <TouchableOpacity
+      <GoogleButton
         testID="login-google-btn"
-        style={[s.button, s.google]}
+        label={LOGIN.googleButton}
         onPress={onGoogle}
+        busy={busy === 'google'}
         disabled={busy !== null}
-        accessibilityRole="button"
-        accessibilityLabel={LOGIN.googleButton}
-      >
-        {busy === 'google' ? (
-          <ActivityIndicator size="small" color={BrandColors.googleText} />
-        ) : (
-          <>
-            <GoogleIcon size={18} />
-            <Text style={s.googleText} numberOfLines={1} maxFontSizeMultiplier={CardSystem.maxFontScale}>
-              {LOGIN.googleButton}
-            </Text>
-          </>
-        )}
-      </TouchableOpacity>
+      />
 
       <TouchableOpacity testID="login-guest-btn" style={[s.button, s.guest]} onPress={onGuest} accessibilityRole="button">
         <Text style={s.guestText} maxFontSizeMultiplier={CardSystem.maxFontScale}>
@@ -90,9 +78,6 @@ const s = StyleSheet.create({
   },
   apple: { width: '100%', height: Spacing.touch },
   appleWaiting: { backgroundColor: Colors.shadowBlack, borderColor: Colors.shadowBlack },
-  // Google's button reads left to right in every language.
-  google: { direction: 'ltr', backgroundColor: Colors.surface, borderColor: BrandColors.googleBorder },
-  googleText: { ...Typography.label.bold, color: BrandColors.googleText, writingDirection: 'ltr', textAlign: 'center' },
   guest: { backgroundColor: Colors.surface, borderColor: Colors.homeEdge },
   guestText: { ...Typography.label.bold, color: Colors.cardTitle, writingDirection: 'rtl' },
 })

@@ -26,6 +26,7 @@ import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Radius } from '../../constants/radius'
 import { Shadows } from '../../constants/shadows'
+import { FloatingArt } from '../states/FloatingArt'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { useAppReducedMotion } from '../../hooks/useAppReducedMotion'
 import { computeGlobalToastBottomOffset } from '../../constants/toastLayout'
@@ -198,6 +199,12 @@ export function DecisionToastCard() {
           />
           <View pointerEvents="none" style={s.innerTopHighlight} />
 
+          {decision.art ? (
+            <View style={s.art}>
+              <FloatingArt kind={decision.art.kind} icon={decision.art.icon} />
+            </View>
+          ) : null}
+
           <View style={s.row}>
             <View
               testID="decision-toast-icon"
@@ -315,6 +322,10 @@ const s = StyleSheet.create({
     right: Spacing.space4,
     height: StyleSheet.hairlineWidth,
     backgroundColor: Colors.whiteAlpha75,
+  },
+  art: {
+    alignItems: 'center',
+    paddingTop: Spacing.space3,
   },
   row: {
     flexDirection: 'row',

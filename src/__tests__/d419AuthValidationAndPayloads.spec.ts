@@ -6,7 +6,7 @@ import {
   buildResetPasswordPayload,
   buildVerifyEmailCode,
   resolveSafeAuthErrorMessage,
-} from '../utils/authPayloads'
+} from '../features/auth/model/authPayloads'
 import {
   getUtf8ByteLength,
   normalizeEmail,

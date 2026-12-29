@@ -78,7 +78,7 @@ describe('VerifyEmailScreen navigation after clearing pending', () => {
 
   it('the header\'s way back leaves the check for signing in later', async () => {
     await render(<VerifyEmailScreen />)
-    await fireEvent.press(screen.getByLabelText(AUTH_COPY.common.backLabel))
+    await fireEvent.press(screen.getByLabelText('رجوع'))
     expect(usePendingVerificationStore.getState().pending).toBeNull()
     expect(replace).toHaveBeenCalledWith('/(auth)/login?redirect=%2Flistings%2Fabc')
     expect(replace).toHaveBeenCalledTimes(1)

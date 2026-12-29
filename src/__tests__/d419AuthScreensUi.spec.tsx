@@ -181,7 +181,7 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(within(stickyFooter).getByTestId('register-submit-btn')).toBeTruthy()
 
     // (c) Back button accessibilityLabel = "رجوع"
-    expect(screen.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
+    expect(screen.getByLabelText('رجوع')).toBeTruthy()
 
     // (d) Submit disabled until both checkboxes checked
     expect(screen.getByTestId('register-submit-btn').props.accessibilityState).toEqual(
@@ -242,7 +242,7 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     ]
     for (const { Screen, copy, art, submit } of screens) {
       const screen = await render(<Screen />)
-      expect(screen.getByLabelText(AUTH_COPY.common.backLabel)).toBeTruthy()
+      expect(screen.getByLabelText('رجوع')).toBeTruthy()
       expect(screen.getByText(copy.topBarTitle)).toBeTruthy()
       expect(screen.getByText(copy.title)).toBeTruthy()
       expect(screen.getByText(copy.subtitle)).toBeTruthy()
@@ -280,7 +280,7 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(screen.getByTestId('unit-body')).toBeTruthy()
     expect(screen.getByTestId('unit-footer')).toBeTruthy()
 
-    await fireEvent.press(screen.getByLabelText(AUTH_COPY.common.backLabel))
+    await fireEvent.press(screen.getByLabelText('رجوع'))
     expect(onBack).toHaveBeenCalledTimes(1)
   })
 
@@ -291,34 +291,27 @@ describe('D-419 Auth Screens UI Redesign, Shell, Keyboard Avoidance & Responsive
     expect(selectAuthSizeClass(AUTH_LAYOUT_THRESHOLDS.tallMinAvailableHeight)).toBe('tall')
 
     const matrix = [
-      { name: 'SE (375x667)', w: 375, h: 667, top: 20, bottom: 0, hasTopBar: true, expected: 'compact' },
-      { name: 'mini/X (375x812)', w: 375, h: 812, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '14/15/16 (390x844)', w: 390, h: 844, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '15 Pro (393x852)', w: 393, h: 852, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '16 Pro (402x874)', w: 402, h: 874, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '11/XR (414x896)', w: 414, h: 896, top: 48, bottom: 34, hasTopBar: true, expected: 'regular' },
-      { name: '14 Plus (428x926)', w: 428, h: 926, top: 47, bottom: 34, hasTopBar: true, expected: 'tall' },
-      { name: '15 Pro Max (430x932)', w: 430, h: 932, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
-      { name: '16 Pro Max (440x956)', w: 440, h: 956, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
+      { name: 'SE (375x667)', h: 667, top: 20, bottom: 0, hasTopBar: true, expected: 'compact' },
+      { name: 'mini/X (375x812)', h: 812, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '14/15/16 (390x844)', h: 844, top: 47, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '15 Pro (393x852)', h: 852, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '16 Pro (402x874)', h: 874, top: 59, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '11/XR (414x896)', h: 896, top: 48, bottom: 34, hasTopBar: true, expected: 'regular' },
+      { name: '14 Plus (428x926)', h: 926, top: 47, bottom: 34, hasTopBar: true, expected: 'tall' },
+      { name: '15 Pro Max (430x932)', h: 932, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
+      { name: '16 Pro Max (440x956)', h: 956, top: 59, bottom: 34, hasTopBar: true, expected: 'tall' },
     ] as const
 
     for (const row of matrix) {
       const m = computeAuthLayoutMetrics({
-        windowWidth: row.w,
         windowHeight: row.h,
         topInset: row.top,
         bottomInset: row.bottom,
         hasTopBar: row.hasTopBar,
       })
       expect(m.sizeClass).toBe(row.expected)
-      expect(m.buttonBarPadding).toBe(4)
-      expect(m.primaryButtonHeight).toBeGreaterThanOrEqual(44)
-      expect(m.secondaryButtonHeight).toBeGreaterThanOrEqual(44)
-      if (row.expected === 'regular') {
-        expect(m.logoDiscSize).toBe(92)
-        expect(m.logoImageSize).toBe(76)
-        expect(m.iconTileSize).toBe(72)
-      }
+      expect(m.horizontalPadding).toBe(row.expected === 'compact' ? 16 : 20)
+      expect(m.contentMaxWidth).toBe(440)
     }
   })
 

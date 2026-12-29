@@ -20,14 +20,14 @@ import { TopBarTokens } from '../../constants/topBarTokens'
 import { Typography } from '../../constants/typography'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 
-type Variant = 'primary' | 'outline' | 'ghost' | 'glass'
+type Variant = 'primary' | 'danger' | 'outline' | 'ghost' | 'glass'
 
 interface AppButtonProps {
   title: string
   onPress?: () => void
   variant?: Variant
   size?: 'default' | 'sm'
-  icon?: string
+  icon?: React.ComponentProps<typeof Ionicons>['name']
   loading?: boolean
   disabled?: boolean
   /** Renders the button visually dimmed with `accessibilityState.disabled = true` while keeping `onPress` active for validation feedback. */
@@ -73,7 +73,7 @@ export function AppButton({
           <View style={[s.primaryDimmed, { height }]}>
             <Text style={[s.primaryDimmedTxt, textStyle]}>{title}</Text>
             {icon ? (
-              <Ionicons name={icon as never} size={18} color={Colors.slateText} />
+              <Ionicons name={icon} size={18} color={Colors.slateText} />
             ) : null}
           </View>
         ) : (
@@ -89,13 +89,37 @@ export function AppButton({
               <>
                 <Text style={[s.primaryTxt, textStyle]}>{title}</Text>
                 {icon ? (
-                  <Ionicons name={icon as never} size={18} color={Colors.white} />
+                  <Ionicons name={icon} size={18} color={Colors.white} />
                 ) : null}
               </>
             )}
           </LinearGradient>
         )}
       </Pressable>
+    )
+  }
+
+  if (variant === 'danger') {
+    const isDisabled = Boolean(loading || disabled)
+    return (
+      <TouchableOpacity
+        testID={testID}
+        onPress={onPress}
+        activeOpacity={0.85}
+        disabled={isDisabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: isDisabled }}
+        style={[s.dangerBtn, { height }, disabled && !loading && s.dangerOff, style]}
+      >
+        {loading ? (
+          <ActivityIndicator color={Colors.white} />
+        ) : (
+          <>
+            {icon ? <Ionicons name={icon} size={18} color={Colors.white} /> : null}
+            <Text style={[s.primaryTxt, textStyle]}>{title}</Text>
+          </>
+        )}
+      </TouchableOpacity>
     )
   }
 
@@ -114,7 +138,7 @@ export function AppButton({
           <>
             <Text style={[s.outlineTxt, textStyle]}>{title}</Text>
             {icon ? (
-              <Ionicons name={icon as any} size={18} color={Colors.text} />
+              <Ionicons name={icon} size={18} color={Colors.text} />
             ) : null}
           </>
         )}
@@ -142,7 +166,7 @@ export function AppButton({
           <>
             <Text style={[s.glassTxt, textStyle]}>{title}</Text>
             {icon ? (
-              <Ionicons name={icon as any} size={18} color={TopBarTokens.legacyNavIconColor} />
+              <Ionicons name={icon} size={18} color={TopBarTokens.legacyNavIconColor} />
             ) : null}
           </>
         )}
@@ -161,7 +185,7 @@ export function AppButton({
     >
       <Text style={[s.ghostTxt, textStyle]}>{title}</Text>
       {icon ? (
-        <Ionicons name={icon as any} size={18} color={Colors.primary} />
+        <Ionicons name={icon} size={18} color={Colors.primary} />
       ) : null}
     </TouchableOpacity>
   )
@@ -208,6 +232,17 @@ const s = StyleSheet.create({
     ...Typography.lead.bold,
     color: Colors.slateText,
     writingDirection: 'rtl',
+  },
+  dangerBtn: {
+    borderRadius: Radius.md,
+    backgroundColor: Colors.error,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.space2,
+  },
+  dangerOff: {
+    opacity: 0.45,
   },
   outlineBtn: {
     borderRadius: Radius.md,

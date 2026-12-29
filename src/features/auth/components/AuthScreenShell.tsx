@@ -17,7 +17,7 @@ import { WizardKeyboardScrollView } from '../../../components/wizard/WizardKeybo
 import { useAuthLayoutMetrics } from '../model/authLayoutMetrics'
 
 export interface AuthScreenShellProps {
-  /** The page's name beside the way back (omitted on login). */
+  /** The page's name beside the way back. A page with neither has no top line. */
   topBarTitle?: string
   /** Optional custom back handler (defaults to `router.back()`). */
   onBackPress?: () => void
@@ -53,7 +53,7 @@ export function AuthScreenShell({
   children,
 }: AuthScreenShellProps) {
   const insets = useSafeAreaInsets()
-  const hasTopBar = Boolean(topBarTitle)
+  const hasTopBar = Boolean(topBarTitle || onBackPress)
   const metrics = useAuthLayoutMetrics(hasTopBar)
 
   const contentPaddingTop = hasTopBar ? Spacing.space2 : insets.top + metrics.sectionGap
@@ -69,7 +69,7 @@ export function AuthScreenShell({
     <View style={s.root} testID={testID}>
       <StatusBar barStyle="dark-content" />
 
-      {topBarTitle ? (
+      {hasTopBar ? (
         <View style={{ paddingTop: insets.top }}>
           <PageTitle
             testID={`${testID}-top-bar`}

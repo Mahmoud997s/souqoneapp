@@ -74,6 +74,7 @@ describe('profilePhoneGuard util', () => {
       expect(config.message).toBe(PROFILE_PHONE_REQUIRED_MESSAGE)
       expect(config.confirmLabel).toBe('أضف رقمك')
       expect(config.cancelLabel).toBe('إلغاء')
+      expect(config.art).toEqual({ kind: 'empty', icon: 'phone-outline' })
 
       // Execute confirmation callback
       config.onConfirm()

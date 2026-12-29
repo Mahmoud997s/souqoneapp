@@ -13,7 +13,7 @@ import {
 } from '../../../services/googleAuth'
 import { dialogService } from '../../../store/dialogStore'
 import type { AppleLoginPayload } from '../../../types/auth.types'
-import { buildAppleConsentRetryPayload, extractAuthHttpError, resolveSafeAuthErrorMessage } from '../../../utils/authPayloads'
+import { buildAppleConsentRetryPayload, extractAuthHttpError, resolveSafeAuthErrorMessage } from '../model/authPayloads'
 import { logError } from '../../../utils/safeLog'
 import { isOAuthConsentRequiredError } from '../../../utils/termsAndContentErrors'
 import type { AuthBusy } from '../model/authBusy'

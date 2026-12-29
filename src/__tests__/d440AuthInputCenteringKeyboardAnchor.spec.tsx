@@ -2,7 +2,6 @@ import React from 'react'
 import { Dimensions, Keyboard, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
 import { AppInput } from '../components/ui/AppInput'
-import { GlassButtonBar } from '../components/auth/GlassButtonBar'
 import {
   KEEP_VISIBLE_ANCHOR_GAP,
   WizardKeyboardScrollView,
@@ -158,25 +157,10 @@ describe('D-440: computeAnchorRevealScrollDelta', () => {
   })
 })
 
-describe('D-440: GlassButtonBar ref and WizardKeyboardScrollView keepVisibleRef wiring', () => {
+describe('D-440: WizardKeyboardScrollView keepVisibleRef wiring', () => {
   afterEach(async () => {
     jest.restoreAllMocks()
     await cleanup()
-  })
-
-  it('GlassButtonBar forwards its ref to the outer view without changing its testID or style', async () => {
-    const ref = React.createRef<React.ComponentRef<typeof View>>()
-    const screen = await render(
-      <GlassButtonBar ref={ref} testID="bar">
-        <View />
-      </GlassButtonBar>
-    )
-    expect(ref.current).toBeTruthy()
-    const outer = screen.getByTestId('bar')
-    expect(outer.props.collapsable).toBe(false)
-    const flat = StyleSheet.flatten(outer.props.style)
-    expect(flat.overflow).toBe('hidden')
-    expect(flat.padding).toBe(4)
   })
 
   async function runKeyboardScroll(withAnchor: boolean) {

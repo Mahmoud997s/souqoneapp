@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { authApi } from '../../../api/auth'
 import { AUTH_VALIDATION_MESSAGES as MESSAGES } from '../../../constants/authMessages'
-import { buildLoginPayload, resolveSafeAuthErrorMessage } from '../../../utils/authPayloads'
+import { buildLoginPayload, resolveSafeAuthErrorMessage } from '../model/authPayloads'
 import { normalizeEmail, validateLogin } from '../../../utils/authValidation'
 import { logError } from '../../../utils/safeLog'
 import { redirectIfAccountBlocked, refusedFields } from '../model/authErrors'
