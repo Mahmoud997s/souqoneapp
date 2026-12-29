@@ -14,7 +14,7 @@ import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../../../constants/bottomBa
 import { PageTitle } from '../../../components/navigation/PageTitle'
 import { WizardStickyFooter } from '../../../components/ui/WizardStickyFooter'
 import { WizardKeyboardScrollView } from '../../../components/wizard/WizardKeyboardScrollView'
-import { useAuthLayoutMetrics, type AuthClassMetrics } from '../model/authLayoutMetrics'
+import { useAuthLayoutMetrics } from '../model/authLayoutMetrics'
 
 export interface AuthScreenShellProps {
   /** The page's name beside the way back (omitted on login). */
@@ -27,12 +27,12 @@ export interface AuthScreenShellProps {
   pinnedFooter?: React.ReactNode
   /** Floating `WizardStickyFooter` content (used on register). */
   stickyFooter?: React.ReactNode
-  /** ScrollView keyboardDismissMode (pass `'none'` on verify-email so dragging does not fight OTP boxes). */
+  /** ScrollView keyboardDismissMode (pass `'none'` on the email check so dragging does not fight the code boxes). */
   keyboardDismissMode?: ScrollViewProps['keyboardDismissMode']
   /** D-440: submit bar kept above the keyboard together with the focused input. */
   keepVisibleRef?: React.RefObject<React.ComponentRef<typeof View> | null>
   testID?: string
-  children: React.ReactNode | ((metrics: AuthClassMetrics) => React.ReactNode)
+  children: React.ReactNode
 }
 
 /**
@@ -64,8 +64,6 @@ export function AuthScreenShell({
     ? Spacing.space3
     : Math.max(insets.bottom, Spacing.space4) +
       (contentAlignment === 'center' ? metrics.opticalCenterBottomPadding : 0)
-
-  const resolvedChildren = typeof children === 'function' ? children(metrics) : children
 
   return (
     <View style={s.root} testID={testID}>
@@ -112,7 +110,7 @@ export function AuthScreenShell({
             testID={`${testID}-column`}
             style={[s.column, { maxWidth: metrics.contentMaxWidth }]}
           >
-            {resolvedChildren}
+            {children}
           </View>
         </WizardKeyboardScrollView>
 

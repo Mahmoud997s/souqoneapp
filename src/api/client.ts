@@ -121,6 +121,7 @@ export const AUTH_EXCLUDED_URLS = [
   '/auth/reset-password',
   '/auth/verify-email',
   '/auth/resend-verification',
+  '/auth/change-email',
 ]
 
 export function isAuthExcludedUrl(url?: string): boolean {

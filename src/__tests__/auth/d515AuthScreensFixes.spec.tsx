@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
 import { fireEvent, render, within } from '@testing-library/react-native'
-import { OtpCodeInput, OTP_BOX_HEIGHT, OTP_BOX_RADIUS, OTP_BOX_WIDTH } from '../../components/auth/OtpCodeInput'
+import { OtpCodeInput, OTP_BOX_HEIGHT, OTP_BOX_RADIUS, OTP_BOX_WIDTH } from '../../components/forms/OtpCodeInput'
 import LoginScreen from '../../../app/(auth)/login'
 import ForgotPasswordScreen from '../../../app/(auth)/forgot-password'
 import ResetPasswordScreen from '../../../app/(auth)/reset-password'
@@ -26,7 +26,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 
 describe('D-515 G7 — Auth screens fixes (N18, N19, N20)', () => {
-  it('N19: OtpCodeInput centers digits horizontally & vertically inside 46x56 boxes with zero padding', async () => {
+  it('N19: OtpCodeInput centers digits horizontally & vertically inside their boxes with zero padding', async () => {
     const onChangeDigits = jest.fn()
     const view = await render(
       <OtpCodeInput
@@ -43,7 +43,7 @@ describe('D-515 G7 — Auth screens fixes (N18, N19, N20)', () => {
       maxWidth: OTP_BOX_WIDTH,
       height: OTP_BOX_HEIGHT,
       borderRadius: OTP_BOX_RADIUS,
-      ...InputTypography.headline.bold,
+      ...InputTypography.heading.bold,
       textAlign: 'center',
       textAlignVertical: 'center',
       paddingVertical: 0,
@@ -69,7 +69,7 @@ describe('D-515 G7 — Auth screens fixes (N18, N19, N20)', () => {
     }
   })
 
-  it('N20: login keeps its submit under its fields; reset, forgot and verify pin theirs outside the scroll', async () => {
+  it('N20: the short pages keep their submit under their content; reset, the long one, pins it outside the scroll', async () => {
     const loginView = await render(<LoginScreen />)
     const loginScroll = loginView.getByTestId('login-screen-shell-scroll')
     expect(within(loginScroll).getByTestId('login-submit-btn')).toBeTruthy()
@@ -77,8 +77,7 @@ describe('D-515 G7 — Auth screens fixes (N18, N19, N20)', () => {
 
     mockParams.email = 'user%40souqone.om'
     const resetView = await render(<ResetPasswordScreen />)
-    expect(resetView.getByTestId('reset-email-readonly')).toBeTruthy()
-    expect(resetView.getByText('user@souqone.om')).toBeTruthy()
+    expect(resetView.getByTestId('reset-state-detail').props.children).toBe('user@souqone.om')
     expect(resetView.getByTestId('reset-otp-box-0')).toBeTruthy()
     expect(resetView.getByTestId('reset-otp-box-5')).toBeTruthy()
     const resetFooter = resetView.getByTestId('reset-screen-shell-pinned-footer')
@@ -88,21 +87,17 @@ describe('D-515 G7 — Auth screens fixes (N18, N19, N20)', () => {
     expect(within(resetFooter).getByTestId('reset-login-link')).toBeTruthy()
 
     const forgotView = await render(<ForgotPasswordScreen />)
-    const forgotFooter = forgotView.getByTestId('forgot-screen-shell-pinned-footer')
     const forgotScroll = forgotView.getByTestId('forgot-screen-shell-scroll')
-    expect(within(forgotFooter).getByTestId('forgot-submit-btn')).toBeTruthy()
-    expect(within(forgotScroll).queryByTestId('forgot-submit-btn')).toBeNull()
-    expect(within(forgotFooter).getByTestId('forgot-login-link')).toBeTruthy()
+    expect(within(forgotScroll).getByTestId('forgot-submit-btn')).toBeTruthy()
+    expect(within(forgotScroll).getByTestId('forgot-login-link')).toBeTruthy()
 
     usePendingVerificationStore.setState({
       pending: { token: 'tok', email: 'v@souqone.om' } as never,
     })
     const verifyView = await render(<VerifyEmailScreen />)
     expect(verifyView.getByTestId('verify-otp-box-0')).toBeTruthy()
-    const verifyFooter = verifyView.getByTestId('verify-screen-shell-pinned-footer')
     const verifyScroll = verifyView.getByTestId('verify-screen-shell-scroll')
-    expect(within(verifyFooter).getByTestId('verify-submit-btn')).toBeTruthy()
-    expect(within(verifyScroll).queryByTestId('verify-submit-btn')).toBeNull()
-    expect(within(verifyFooter).getByTestId('verify-change-email-btn')).toBeTruthy()
+    expect(within(verifyScroll).getByTestId('verify-submit-btn')).toBeTruthy()
+    expect(within(verifyScroll).getByTestId('verify-change-email-btn')).toBeTruthy()
   })
 })
