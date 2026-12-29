@@ -97,11 +97,11 @@ describe('blocking and unblocking an account refreshes what the app already hold
         .mockResolvedValueOnce({ data: [{ id: 'before' }] })
         .mockResolvedValueOnce({ data: [{ id: 'after' }] })
       const { result } = await renderHook(() => useSimilarCards(section, 'ad-1'), { wrapper: Wrapper })
-      await waitFor(() => expect(result.current.data?.map(({ id }) => id)).toEqual(['before']))
+      await waitFor(() => expect(result.current.data?.cards.map(({ id }) => id)).toEqual(['before']))
 
       await changeSeller()
 
-      await waitFor(() => expect(result.current.data?.map(({ id }) => id)).toEqual(['after']))
+      await waitFor(() => expect(result.current.data?.cards.map(({ id }) => id)).toEqual(['after']))
     })
 
     it('asks again for that account only, and for nothing that blocking does not change', async () => {

@@ -9,6 +9,14 @@ export type FeedEventSource = 'home' | 'home_strip' | 'search' | 'section' | 'fa
 /** The six sections a search or a filter can belong to ("all" is not one). */
 export type FeedEventSection = Exclude<HomeFeedSection, 'all'>
 
+/** A card of the row of similar ads under an ad: which serving of the row, and its place in it. */
+export interface SimilarRowPlace {
+  servingId: string
+  position: number
+}
+
+type SimilarRowSource = SimilarRowPlace & { source: 'similar' }
+
 export type FeedEventInput =
   | {
       type: 'impression'
@@ -18,7 +26,9 @@ export type FeedEventInput =
       sessionId: string
       position: number
     }
+  | ({ type: 'impression'; entityType: HomeFeedEntityType; entityId: string } & SimilarRowSource)
   | { type: 'open_detail'; entityType: HomeFeedEntityType; entityId: string; source: FeedEventSource }
+  | ({ type: 'open_detail'; entityType: HomeFeedEntityType; entityId: string } & SimilarRowSource)
   | { type: 'dwell'; entityType: HomeFeedEntityType; entityId: string; dwellMs: number }
   | { type: 'search'; section: FeedEventSection; query: string }
   | { type: 'filter_apply'; section: FeedEventSection; filters: Record<string, string | number> }

@@ -5,12 +5,14 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DetailStaleBanner } from './DetailStaleBanner'
 import { ImageViewerModal } from '../../../components/media/ImageViewerModal'
+import { brandHeaderHeight } from '../../../components/navigation/BrandHeader'
 import { Colors } from '../../../constants/colors'
 import { usePullToRefresh } from '../../../hooks/usePullToRefresh'
 import { toExpoHref } from '../../../navigation/authRedirect'
 import { useAuthStore } from '../../../store/authStore'
 import { openSupportMail } from '../../../utils/openSupportMail'
 import { useDetailActions, usePhotoViewer, type OwnerControls } from '../hooks/useDetailActions'
+import { PageScrollContext, usePageScroll } from '../hooks/usePageScroll'
 import type { DetailPageModel } from '../model/detailPage.types'
 import { ClosedBar } from './bars/ClosedBar'
 import { ContactBar } from './bars/ContactBar'
@@ -42,6 +44,7 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
   const { refreshing, onRefresh } = usePullToRefresh(refetch)
   const viewer = usePhotoViewer()
   const scrollY = useSharedValue(0)
+  const shown = usePageScroll(brandHeaderHeight(insets.top))
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y
   })
@@ -55,46 +58,51 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
 
   return (
     <View style={s.page}>
-      <Animated.ScrollView
-        testID="detail-scroll"
-        showsVerticalScrollIndicator={false}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={Colors.primary}
-            colors={[Colors.primary]}
-            progressViewOffset={insets.top}
-          />
-        }
-      >
-        {page.cover === 'profile' ? (
-          <ProfileCover />
-        ) : (
-          <DetailHero
-            images={page.images}
-            category={page.category}
-            requestLabel={page.requestLabel}
-            closedLabel={page.closedLabel}
-            onOpen={viewer.open}
-          />
-        )}
-        <View style={s.cards}>
-          {page.blocks.map((block) => (
-            <DetailBlockView
-              key={block.kind}
-              block={block}
-              id={page.id}
-              route={page.route}
-              phone={block.kind === 'seller' && block.canReveal ? phoneReveal : null}
-              onManageStatus={block.kind === 'ownerStrip' ? manageStatus : null}
-              onCancelDeletion={block.kind === 'pendingDeletion' ? cancelDeletion : null}
-            />
-          ))}
-        </View>
-      </Animated.ScrollView>
+      <View ref={shown.area} testID="detail-shown" style={s.shown} collapsable={false}>
+        <PageScrollContext.Provider value={shown.scroll}>
+          <Animated.ScrollView
+            testID="detail-scroll"
+            showsVerticalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            {...shown.scrollProps}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={Colors.primary}
+                colors={[Colors.primary]}
+                progressViewOffset={insets.top}
+              />
+            }
+          >
+            {page.cover === 'profile' ? (
+              <ProfileCover />
+            ) : (
+              <DetailHero
+                images={page.images}
+                category={page.category}
+                requestLabel={page.requestLabel}
+                closedLabel={page.closedLabel}
+                onOpen={viewer.open}
+              />
+            )}
+            <View style={s.cards}>
+              {page.blocks.map((block) => (
+                <DetailBlockView
+                  key={block.kind}
+                  block={block}
+                  id={page.id}
+                  route={page.route}
+                  phone={block.kind === 'seller' && block.canReveal ? phoneReveal : null}
+                  onManageStatus={block.kind === 'ownerStrip' ? manageStatus : null}
+                  onCancelDeletion={block.kind === 'pendingDeletion' ? cancelDeletion : null}
+                />
+              ))}
+            </View>
+          </Animated.ScrollView>
+        </PageScrollContext.Provider>
+      </View>
 
       {page.bar === 'contact' ? (
         <ContactBar
@@ -140,5 +148,6 @@ export function DetailPage({ page, owner, refetch, isRefetchError }: DetailPageP
 
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: Colors.page },
+  shown: { flex: 1 },
   cards: { gap: DETAIL.cardGap, paddingVertical: DETAIL.cardGap },
 })

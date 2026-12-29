@@ -1,6 +1,6 @@
 import React from 'react'
-import { Linking, StyleSheet } from 'react-native'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
+import { Linking, StyleSheet, View } from 'react-native'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { chatApi } from '../../../api/chat'
 import { contactApi } from '../../../api/contact'
@@ -8,6 +8,7 @@ import { favoritesApi } from '../../../api/favorites'
 import { listingsApi } from '../../../api/listings'
 import { reviewsApi } from '../../../api/reviews'
 import { brandHeaderHeight } from '../../../components/navigation/BrandHeader'
+import { trackFeedEvent } from '../../home/events/feedEventsQueue'
 import { useAuthStore } from '../../../store/authStore'
 import { useCarWizardStore } from '../../../store/carWizardStore'
 import { rememberCardPreview } from '../../../store/cardPreviewStore'
@@ -18,11 +19,13 @@ import type { CarDetailApi } from '../../../types/carDetailApi.types'
 
 const mockPush = jest.fn()
 const mockBack = jest.fn()
+let mockIsFocused = true
 jest.mock('expo-router', () => ({
-  useIsFocused: () => true,
+  useIsFocused: () => mockIsFocused,
   useRouter: () => ({ push: mockPush, back: mockBack, canGoBack: () => true }),
   router: { push: jest.fn() },
 }))
+jest.mock('../../home/events/feedEventsQueue', () => ({ trackFeedEvent: jest.fn() }))
 
 jest.mock('../../../api/listings', () => ({
   listingsApi: { getById: jest.fn(), getSimilar: jest.fn(), getAll: jest.fn(), updateStatus: jest.fn(), remove: jest.fn() },
@@ -275,5 +278,105 @@ describe('the page of a car: its owner', () => {
       dailyPrice: '45',
     })
     expect(mockPush).toHaveBeenCalledWith('/cars/new')
+  })
+})
+
+describe('the page of a car: which similar ads were seen', () => {
+  /** Where each measured view stands on the screen: x, y, width, height. */
+  let rects: Record<string, [number, number, number, number]>
+  const headerBottom = brandHeaderHeight(0)
+  const onScreen: [number, number, number, number] = [400, 400, 280, 250]
+  const belowTheBar: [number, number, number, number] = [400, 900, 280, 250]
+
+  const similar = (servingId?: string) =>
+    ['car-2', 'car-3', 'car-4'].map((id) => ({ id, title: id, price: 100, similarity: 'close', servingId }))
+
+  const scroll = async (event: 'scrollBeginDrag' | 'scrollEndDrag') => fireEvent(screen.getByTestId('detail-scroll'), event)
+  const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms))
+  const seen = () => jest.mocked(trackFeedEvent).mock.calls.map(([event]) => event)
+  const impression = (entityId: string, position: number) => ({
+    type: 'impression',
+    entityType: 'CAR',
+    entityId,
+    source: 'similar',
+    servingId: 'serving-0001',
+    position,
+  })
+
+  async function openWithSimilar(rows = similar('serving-0001')) {
+    jest.mocked(listingsApi.getSimilar).mockImplementation(() => answer(rows))
+    await open()
+    await screen.findByTestId('detail-similar')
+  }
+
+  let measure: jest.SpyInstance
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    mockIsFocused = true
+    rects = { 'detail-shown': [0, 0, 750, 800] }
+    measure = jest
+      .spyOn(View.prototype as unknown as { measureInWindow: (done: (...rect: number[]) => void) => void }, 'measureInWindow')
+      .mockImplementation(function (this: { props: { testID?: string } }, done) {
+        const rect = rects[this.props.testID ?? '']
+        if (rect) done(...rect)
+      })
+  })
+
+  // The page is taken down while its timers are still the fake ones, or React waits for them for ever.
+  afterEach(async () => {
+    await cleanup()
+    jest.useRealTimers()
+    measure.mockRestore()
+  })
+
+  it('counts a card once half of it has stayed on screen for a second, and only once', async () => {
+    rects['detail-similar-seen-0'] = belowTheBar
+    rects['detail-similar-seen-1'] = belowTheBar
+    rects['detail-similar-seen-2'] = belowTheBar
+    await openWithSimilar()
+    await wait(1000)
+    expect(seen()).toEqual([])
+
+    // The page is scrolled down to the row: one card in full, one mostly off the side, one half under the header.
+    rects['detail-similar-seen-0'] = onScreen
+    rects['detail-similar-seen-1'] = [-200, 400, 280, 250]
+    rects['detail-similar-seen-2'] = [400, headerBottom - 125, 280, 250]
+    await scroll('scrollEndDrag')
+    await wait(999)
+    expect(seen()).toEqual([])
+    await wait(1)
+    expect(seen()).toEqual([impression('car-2', 0), impression('car-4', 2)])
+
+    await scroll('scrollEndDrag')
+    await wait(1000)
+    expect(seen()).toHaveLength(2)
+  })
+
+  it('does not count a card the page scrolled past', async () => {
+    rects['detail-similar-seen-0'] = onScreen
+    await openWithSimilar()
+    await wait(500)
+    await scroll('scrollBeginDrag')
+    await wait(5000)
+    expect(seen()).toEqual([])
+  })
+
+  it('counts nothing while another page is in front', async () => {
+    mockIsFocused = false
+    rects['detail-similar-seen-0'] = onScreen
+    await openWithSimilar()
+    await scroll('scrollEndDrag')
+    await wait(5000)
+    expect(seen()).toEqual([])
+  })
+
+  // A server that does not count the row gives no serving, and would refuse the whole batch of events.
+  it('counts nothing for a row served without a serving', async () => {
+    rects['detail-similar-seen-0'] = onScreen
+    await openWithSimilar(similar())
+    await scroll('scrollEndDrag')
+    await wait(5000)
+    expect(seen()).toEqual([])
   })
 })

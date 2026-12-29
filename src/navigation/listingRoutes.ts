@@ -64,22 +64,24 @@ export function hrefToPath(href: Href): string {
   return queryEntries.length > 0 ? `${path}?${queryEntries.join('&')}` : path
 }
 
-export function detailRoute(entityType: string | null | undefined, id: string): Href {
+/** An ad's page. `from` is what the page should know about where it was opened. */
+export function detailRoute(entityType: string | null | undefined, id: string, from?: Record<string, string>): Href {
   const normalized = normalizeListingEntityType(entityType)
+  const params = { id, ...from }
   switch (normalized) {
     case 'BUS_LISTING':
-      return { pathname: '/buses/[id]', params: { id } }
+      return { pathname: '/buses/[id]', params }
     case 'EQUIPMENT_LISTING':
-      return { pathname: '/equipment/[id]', params: { id } }
+      return { pathname: '/equipment/[id]', params }
     case 'OPERATOR_LISTING':
-      return { pathname: '/equipment/operators/[id]', params: { id } }
+      return { pathname: '/equipment/operators/[id]', params }
     case 'SPARE_PART':
-      return { pathname: '/parts/[id]', params: { id } }
+      return { pathname: '/parts/[id]', params }
     case 'CAR_SERVICE':
-      return { pathname: '/services/[id]', params: { id } }
+      return { pathname: '/services/[id]', params }
     case 'LISTING':
     default:
-      return { pathname: '/cars/[id]', params: { id } }
+      return { pathname: '/cars/[id]', params }
   }
 }
 
