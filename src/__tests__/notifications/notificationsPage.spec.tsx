@@ -65,10 +65,12 @@ async function open() {
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID))
 const styleOf = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style)
 
-/** A scroll that leaves the reader at the foot of the list. The list learns its length from the size change. */
+/**
+ * The reader reaches the foot of the list. A phone tells a list its height and where it is scrolled to;
+ * the list then works out in a later batch which rows that covers, and only then can it see its end.
+ */
 async function scrollToEnd() {
   const list = screen.getByTestId('notifications-list')
-  await fireEvent(list, 'contentSizeChange', 390, 1000)
   await fireEvent.scroll(list, {
     nativeEvent: {
       contentOffset: { x: 0, y: 300 },
@@ -76,6 +78,9 @@ async function scrollToEnd() {
       layoutMeasurement: { width: 390, height: 700 },
     },
   })
+  await fireEvent(list, 'contentSizeChange', 390, 999)
+  await act(() => new Promise((done) => setTimeout(done, 200)))
+  await fireEvent(list, 'contentSizeChange', 390, 1000)
 }
 
 beforeEach(() => {
