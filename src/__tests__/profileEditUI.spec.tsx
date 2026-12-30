@@ -245,4 +245,50 @@ describe('Profile Edit UI Enhancements (Spec 086)', () => {
       expect(bioInput.props.multiline).toBe(true)
     })
   })
+
+  describe('EditProfileForm password step', () => {
+    const form = (passwordStep?: React.ComponentProps<typeof EditProfileForm>['passwordStep']) => (
+      <EditProfileForm
+        displayName="محمود أحمد"
+        email="mahmoud@souqone.om"
+        phone="92223333"
+        bio=""
+        focusedField={null}
+        onFocusField={jest.fn()}
+        onBlurField={jest.fn()}
+        governorateId={1}
+        governorateName="مسقط"
+        wilayaId={10}
+        wilayaName="السيب"
+        onDisplayNameChange={jest.fn()}
+        onPhoneChange={jest.fn()}
+        onBioChange={jest.fn()}
+        onGovernoratePress={jest.fn()}
+        onWilayaPress={jest.fn()}
+        passwordStep={passwordStep}
+      />
+    )
+
+    it('shows a hidden-text password field with the message only when asked for', () => {
+      let tree: TestRenderer.ReactTestRenderer
+      act(() => {
+        tree = TestRenderer.create(form())
+      })
+      const fields = () => tree!.root.findAllByProps({ testID: 'edit-profile-current-password-input' })
+      expect(fields()).toHaveLength(0)
+
+      act(() => {
+        tree.update(form({ value: '', message: 'أدخل كلمة المرور الحالية', onChange: jest.fn() }))
+      })
+
+      const input = tree!.root
+        .findAllByType(TextInput)
+        .find((node) => node.props.testID === 'edit-profile-current-password-input')
+      expect(input?.props.secureTextEntry).toBe(true)
+      const error = tree!.root
+        .findAllByType(Text)
+        .find((node) => node.props.testID === 'edit-profile-current-password-input-error')
+      expect(error?.props.children).toBe('أدخل كلمة المرور الحالية')
+    })
+  })
 })

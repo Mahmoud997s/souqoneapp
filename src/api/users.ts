@@ -6,6 +6,8 @@ export interface UpdateProfilePayload {
   displayName?: string
   bio?: string | null
   phone?: string
+  /** Proves it is still the owner when the server asks before changing a verified phone. */
+  currentPassword?: string
   country?: string
   governorateId?: number
   wilayaId?: number
