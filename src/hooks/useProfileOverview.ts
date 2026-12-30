@@ -13,6 +13,7 @@ import {
 import { authApi } from '../api/auth'
 import { formatLocation } from '../utils/mappers'
 import { resolveUploadUrl } from '../utils/uploadUrl'
+import { keepingPresses } from '../utils/switchPresses'
 
 /** Everything the account page shows. */
 export function useProfileOverview() {
@@ -55,13 +56,14 @@ export function useProfileOverview() {
   const refreshProfile = React.useCallback(async () => {
     setIsRefreshingProfile(true)
     setIsProfileRefreshError(false)
+    const withPresses = keepingPresses()
     try {
       const res = await authApi.me()
       const data = res.data as any
       const freshUser = data?.user ?? data
       if (freshUser?.id) {
         useAuthStore.setState((state) => {
-          const merged = { ...state.user, ...freshUser }
+          const merged = withPresses({ ...state.user, ...freshUser })
           // If API explicitly returns null or empty for avatar, clear both avatar and avatarUrl
           if (freshUser.avatarUrl === null || freshUser.avatarUrl === '') {
             merged.avatarUrl = undefined

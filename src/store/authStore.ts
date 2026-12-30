@@ -6,6 +6,7 @@ import { User } from '../types/auth.types'
 import { clearAllUserData, clearLocalUserDraftsAndHistory } from '../services/clearUserData'
 import { readSessionUser, saveSessionUser } from '../services/sessionUserCache'
 import { logWarn } from '../utils/safeLog'
+import { keepingPresses } from '../utils/switchPresses'
 import { useBlockedStore } from './blockedStore'
 import { useTermsGateStore } from './termsGateStore'
 import { toastService } from './toastStore'
@@ -71,6 +72,7 @@ async function syncSessionUserFromMe(
   logScope: string
 ): Promise<void> {
   const epoch = sessionEpoch
+  const withPresses = keepingPresses()
   try {
     const res = await authApi.me()
     const data = res.data as { user?: User } | User
@@ -78,7 +80,7 @@ async function syncSessionUserFromMe(
     if (user?.id && epoch === sessionEpoch) {
       await clearDraftsIfUserChanged(user.id)
       await persistLastUserId(user.id)
-      set({ user, isLoggedIn: true, sessionPendingRevalidate: false })
+      set({ user: withPresses(user), isLoggedIn: true, sessionPendingRevalidate: false })
     }
   } catch (error) {
     logWarn(logScope, error)

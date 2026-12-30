@@ -1,17 +1,12 @@
-import { useContext } from 'react'
+import { useContext, useRef } from 'react'
 import { QueryClientContext } from '@tanstack/react-query'
 import { queryClient as appQueryClient } from '../api/queryClient'
 import { usersApi } from '../api/users'
 import { useAuthStore } from '../store/authStore'
 import { toastService } from '../store/toastStore'
 import { logWarn } from '../utils/safeLog'
+import { recordPress, type AccountSwitch } from '../utils/switchPresses'
 import type { User } from '../types/auth.types'
-
-export type AccountSwitch =
-  | 'showPhoneOnProfile'
-  | 'showWhatsappOnProfile'
-  | 'pushMessagesEnabled'
-  | 'pushListingsEnabled'
 
 /** What each switch is until the server says otherwise. */
 const DEFAULTS: Record<AccountSwitch, boolean> = {
@@ -34,21 +29,33 @@ const FAILED: Record<AccountSwitch, string> = {
 export function useAccountSwitches() {
   const { user, updateUser } = useAuthStore()
   const queryClient = useContext(QueryClientContext) ?? appQueryClient
+  const saving = useRef(new Set<AccountSwitch>())
 
   const isOn = (field: AccountSwitch): boolean => user?.[field] ?? DEFAULTS[field]
 
-  const set = async (field: AccountSwitch, value: boolean) => {
-    if (!user) return
-    const previous = isOn(field)
+  const show = (field: AccountSwitch, value: boolean) => {
+    recordPress(field, value)
     updateUser({ [field]: value } as Partial<User>)
+  }
+
+  const set = async (field: AccountSwitch, value: boolean) => {
+    // One save of a switch at a time, so that answers cannot cross each other.
+    if (!user || saving.current.has(field)) return
+    saving.current.add(field)
+    const previous = isOn(field)
+    show(field, value)
     try {
       await usersApi.updateProfile({ [field]: value } as Partial<User>)
+      // Once more: an answer asked for before the server saved this may have come in meanwhile.
+      show(field, value)
       await queryClient.invalidateQueries({ queryKey: ['me'] })
       toastService.show({ kind: 'success', title: 'تم الحفظ', dedupeKey: 'settings-save' })
     } catch (error) {
       logWarn('AccountSwitches:Save', error)
-      updateUser({ [field]: previous } as Partial<User>)
+      show(field, previous)
       toastService.show({ kind: 'error', title: FAILED[field] })
+    } finally {
+      saving.current.delete(field)
     }
   }
 
