@@ -21,7 +21,10 @@ jest.mock('../../api/users', () => ({ usersApi: { updateProfile: jest.fn() } }))
 jest.mock('../../api/locations', () => ({
   locationsApi: { getGovernorates: jest.fn(), getWilayas: jest.fn() },
 }))
-jest.mock('../../store/toastStore', () => ({ toastService: { show: jest.fn(), confirm: jest.fn() } }))
+jest.mock('../../store/toastStore', () => ({
+  ...jest.requireActual('../../store/toastStore'),
+  toastService: { show: jest.fn(), confirm: jest.fn() },
+}))
 jest.mock('../../components/ui/LabeledPickerField', () => {
   const actual = jest.requireActual('../../components/ui/LabeledPickerField')
   return {
