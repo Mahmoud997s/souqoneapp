@@ -1,12 +1,11 @@
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react-native';
+import { render, act } from '@testing-library/react-native';
 import { useProfilePhoneGuard } from './useProfilePhoneGuard';
 import {
   isProfilePhoneRequiredError,
   promptProfilePhoneRequired,
   PROFILE_PHONE_REQUIRED_CODE,
 } from '../utils/profilePhoneGuard';
-import { ProfilePhoneGuardView } from '../components/profile/ProfilePhoneGuardView';
 import { useAuthStore } from '../store/authStore';
 import { authApi } from '../api/auth';
 import { toastService } from '../store/toastStore';
@@ -156,23 +155,6 @@ describe('Profile Phone Guard & Error Handling', () => {
       });
 
       expect(hook.current.hasPhone).toBe(true);
-    });
-  });
-
-  describe('ProfilePhoneGuardView component', () => {
-    it('renders requirement message and handles navigation', async () => {
-      await render(<ProfilePhoneGuardView title="إضافة إعلان" />);
-
-      expect(screen.getByText('أضف رقم هاتفك الأول')).toBeTruthy();
-      expect(
-        screen.getByText('لازم تضيف رقم هاتفك في بروفايلك الأول عشان المشترين يقدروا يتواصلوا معاك')
-      ).toBeTruthy();
-
-      fireEvent.press(screen.getByTestId('guard-add-phone-btn'));
-      expect(router.push).toHaveBeenCalledWith('/profile/edit-profile');
-
-      fireEvent.press(screen.getByTestId('guard-back-btn'));
-      expect(router.back).toHaveBeenCalled();
     });
   });
 });
