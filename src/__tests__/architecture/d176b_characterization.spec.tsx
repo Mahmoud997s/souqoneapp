@@ -9,7 +9,6 @@ import { WizardStickyFooter } from '../../components/ui/WizardStickyFooter'
 import { WizardReviewCard } from '../../components/ui/WizardReviewCard'
 import { Stepper } from '../../components/ui/Stepper'
 import { WizardCard } from '../../components/ui/WizardCard'
-import { ProfilePhoneGuardView } from '../../components/profile/ProfilePhoneGuardView'
 import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
 import type { SellerView } from '../../types/listingDetail.types'
 import type { SharedValue } from 'react-native-reanimated'
@@ -195,24 +194,6 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       const flatStyle = StyleSheet.flatten(card.props.style)
       expect(flatStyle.backgroundColor).toBe(Colors.surface)
       expect(flatStyle.borderColor).toBe(Colors.border)
-    })
-
-    it('(f) ProfilePhoneGuardView uses solid wizard card Colors.surface on the colour of the page, without card GlassSurface (D-378)', async () => {
-      const { getByTestId, queryByTestId } = await render(
-        <ProfilePhoneGuardView
-          title="توثيق الهاتف"
-          headerVariant="glass"
-        />
-      )
-
-      const rootStyle = StyleSheet.flatten(getByTestId('profile-phone-guard-view').props.style)
-      expect(rootStyle.backgroundColor).toBeUndefined()
-
-      const cardStyle = StyleSheet.flatten(getByTestId('profile-phone-guard-card').props.style)
-      expect(cardStyle.backgroundColor).toBe(Colors.surface)
-      expect(cardStyle.borderColor).toBe(Colors.border)
-      expect(queryByTestId('profile-phone-guard-glass-surface')).toBeNull()
-      expect(queryByTestId('profile-phone-guard-glass-surface-wash-overlay')).toBeNull()
     })
 
     it('(g) DraftResumeScreen uses pure blur (opacity 0 wash) for card and footer', async () => {

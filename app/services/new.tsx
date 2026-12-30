@@ -412,7 +412,6 @@ export default function NewServiceListingScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <ProfilePhoneGuardView
           title="إضافة خدمة سيارات"
-          headerVariant="glass"
           onBack={() => router.back()}
         />
       </>

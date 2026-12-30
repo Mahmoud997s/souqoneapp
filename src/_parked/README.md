@@ -44,7 +44,6 @@ When re-activating the Jobs and/or Transport modules:
 3. **Restore Surgical Edits**:
    - In `src/utils/mappers.ts`: restore `mapJobToCard`, `mapTransportToCard`, and the label dictionaries (`JOB_TYPE_LABELS`, `SERVICE_TYPE_LABELS`, `REQUEST_STATUS_LABELS`, `SALARY_PERIOD_LABELS`, `LICENSE_TYPE_LABELS`).
    - In `src/utils/normalizeAndMerge.ts`: restore `mapJobToCard` import and the `// 4. Jobs` loop.
-   - In `src/components/profile/ProfilePhoneGuardView.tsx`: restore `'jobs'` variant to `ProfilePhoneGuardHeaderVariant` and `AppHeader`.
    - In test files (`uploads.spec.ts`, `editFormsWhatsappPreservation.spec.tsx`, `mappers.location.spec.ts`, `favoritesScreenBranch.spec.tsx`): restore test blocks.
    - In `app.json`: revert location permission message if needed.
 4. **Verification**:

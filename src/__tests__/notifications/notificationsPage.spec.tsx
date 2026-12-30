@@ -11,6 +11,7 @@ import * as notificationLookModule from '../../features/notifications/model/noti
 import { cleanNotificationTitle, notificationLook } from '../../features/notifications/model/notificationLook'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
+import { scrollToListEnd } from '../helpers/scrollToListEnd'
 import { axiosOk, makeAuthUser } from '../helpers/typedFixtures'
 
 jest.mock('expo-router', () =>
@@ -64,24 +65,6 @@ async function open() {
 
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID))
 const styleOf = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style)
-
-/**
- * The reader reaches the foot of the list. A phone tells a list its height and where it is scrolled to;
- * the list then works out in a later batch which rows that covers, and only then can it see its end.
- */
-async function scrollToEnd() {
-  const list = screen.getByTestId('notifications-list')
-  await fireEvent.scroll(list, {
-    nativeEvent: {
-      contentOffset: { x: 0, y: 300 },
-      contentSize: { width: 390, height: 1000 },
-      layoutMeasurement: { width: 390, height: 700 },
-    },
-  })
-  await fireEvent(list, 'contentSizeChange', 390, 999)
-  await act(() => new Promise((done) => setTimeout(done, 200)))
-  await fireEvent(list, 'contentSizeChange', 390, 1000)
-}
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -188,7 +171,7 @@ describe('the notifications page', () => {
     )
     await open()
 
-    await scrollToEnd()
+    await scrollToListEnd('notifications-list')
     await screen.findByTestId('notifications-more-failed')
     expect(screen.getByText('إشعار first')).toBeTruthy()
 

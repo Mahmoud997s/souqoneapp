@@ -1,214 +1,46 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, StatusBar } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors } from '../../constants/colors';
-import { Radius } from '../../constants/radius';
-import { Spacing } from '../../constants/spacing';
-import { AppHeader } from '../ui/AppHeader';
-import { GlassNavBar } from '../ui/GlassNavBar';
-import { AppButton } from '../ui/AppButton';
-import { PROFILE_PHONE_REQUIRED_MESSAGE } from '../../utils/profilePhoneGuard';
-import { Shadows } from '../../constants/shadows';
-import { Typography } from '../../constants/typography';
+import React from 'react'
+import { ScrollView, StyleSheet, View } from 'react-native'
+import { router } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Spacing } from '../../constants/spacing'
+import { PROFILE_PHONE_REQUIRED_MESSAGE } from '../../utils/profilePhoneGuard'
+import { PageTitle } from '../navigation/PageTitle'
+import { StateBlock } from '../states/StateBlock'
+import { StateButton } from '../states/StateButton'
 
-/**
- * Header style of the form that renders the guard:
- * - glass: GlassNavBar on the page's own colour with centered solid wizard card (cars / buses / parts / services / equipment / operators)
- * - app:   AppHeader showBack on the page's own colour with centered solid wizard card (post/step2)
- */
-export type ProfilePhoneGuardHeaderVariant = 'glass' | 'app';
+const GUARD_TITLE = 'أضف رقم هاتفك الأول'
+const GUARD_TEXT = `${PROFILE_PHONE_REQUIRED_MESSAGE}. يظهر رقمك للمشتري فقط عند ضغطه على اتصال أو واتساب.`
 
 interface Props {
-  title?: string;
-  onBack?: () => void;
-  headerVariant?: ProfilePhoneGuardHeaderVariant;
+  title?: string
+  onBack?: () => void
 }
 
-const GUARD_TITLE = 'أضف رقم هاتفك الأول';
-const GUARD_HINT = 'يظهر رقمك للمشتري فقط عند ضغطه على اتصال أو واتساب';
-
-export function ProfilePhoneGuardView({ title = 'إضافة إعلان', onBack, headerVariant = 'app' }: Props) {
-  const insets = useSafeAreaInsets();
-  const isGlass = headerVariant === 'glass';
-
-  const handleAddPhone = () => {
-    router.push('/profile/edit-profile' as never);
-  };
-
-  const handleBack = () => {
-    if (onBack) {
-      onBack();
-    } else {
-      router.back();
-    }
-  };
-
-  const body = (
-    <>
-      <View style={s.iconWrap}>
-        <Ionicons name="call" size={30} color={Colors.primary} />
-      </View>
-
-      <Text style={s.cardTitle} maxFontSizeMultiplier={1.3}>{GUARD_TITLE}</Text>
-      <Text style={s.cardMessage} maxFontSizeMultiplier={1.3}>{PROFILE_PHONE_REQUIRED_MESSAGE}</Text>
-      <Text style={s.cardHint} maxFontSizeMultiplier={1.3}>{GUARD_HINT}</Text>
-
-      <TouchableOpacity
-        style={s.fullWidth}
-        onPress={handleAddPhone}
-        activeOpacity={0.9}
-        accessibilityRole="button"
-        accessibilityLabel="أضف رقمك"
-        testID="guard-add-phone-btn"
-      >
-        <View pointerEvents="none">
-          <AppButton title="أضف رقمك" icon="create-outline" />
-        </View>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={s.secondaryBtn}
-        onPress={handleBack}
-        activeOpacity={0.7}
-        accessibilityRole="button"
-        accessibilityLabel="الرجوع"
-        testID="guard-back-btn"
-      >
-        <Text style={s.secondaryBtnText} maxFontSizeMultiplier={1.3}>الرجوع</Text>
-      </TouchableOpacity>
-    </>
-  );
-
-  if (isGlass) {
-    return (
-      <View style={s.root} testID="profile-phone-guard-view">
-        <StatusBar barStyle="dark-content" />
-
-        <GlassNavBar
-          title={title}
-          paddingTop={insets.top}
-          onBackPress={handleBack}
-          actions={[
-            { icon: 'chatbubble-outline', onPress: () => router.push('/(tabs)/chat' as never), accessibilityLabel: 'الرسائل' },
-            { icon: 'notifications-outline', onPress: () => router.push('/profile/notifications' as never), accessibilityLabel: 'الإشعارات' },
-          ]}
-        />
-
-        <ScrollView
-          testID="profile-phone-guard-scroll"
-          style={s.flex}
-          contentContainerStyle={[
-            s.scrollContent,
-            {
-              paddingTop: insets.top + 52 + Spacing.space5,
-              paddingBottom: Math.max(insets.bottom, Spacing.space4) + Spacing.space5,
-            },
-          ]}
-          showsVerticalScrollIndicator={false}
-        >
-          <View testID="profile-phone-guard-card" style={s.card}>
-            {body}
-          </View>
-        </ScrollView>
-      </View>
-    );
-  }
+/** What a new ad's form shows to a seller who has no phone number yet. */
+export function ProfilePhoneGuardView({ title = 'إضافة إعلان', onBack }: Props) {
+  const insets = useSafeAreaInsets()
+  const goBack = () => (onBack ? onBack() : router.back())
 
   return (
     <View style={s.root} testID="profile-phone-guard-view">
-      <AppHeader
-        title={title}
-        showBack
-        variant="default"
-        onLeftPress={handleBack}
-      />
-
+      <View style={{ paddingTop: insets.top }}>
+        <PageTitle title={title} onBack={goBack} />
+      </View>
       <ScrollView
         testID="profile-phone-guard-scroll"
-        style={s.flex}
-        contentContainerStyle={[
-          s.scrollContent,
-          {
-            paddingTop: Spacing.space4,
-            paddingBottom: Math.max(insets.bottom, Spacing.space4) + Spacing.space4,
-          },
-        ]}
+        contentContainerStyle={[s.content, { paddingBottom: Math.max(insets.bottom, Spacing.space4) }]}
         showsVerticalScrollIndicator={false}
       >
-        <View testID="profile-phone-guard-card" style={s.card}>
-          {body}
-        </View>
+        <StateBlock testID="profile-phone-guard-state" art="guest" title={GUARD_TITLE} text={GUARD_TEXT}>
+          <StateButton testID="guard-back-btn" label="الرجوع" look="soft" onPress={goBack} />
+          <StateButton testID="guard-add-phone-btn" label="أضف رقمك" onPress={() => router.push('/profile/edit-profile')} />
+        </StateBlock>
       </ScrollView>
     </View>
-  );
+  )
 }
 
 const s = StyleSheet.create({
-  flex: { flex: 1 },
-  root: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.space4,
-  },
-  card: {
-    width: '100%',
-    overflow: 'hidden',
-    borderRadius: Radius.lg,
-    padding: Spacing.space4,
-    alignItems: 'center',
-    gap: Spacing.space3,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-    ...Shadows.wizardCard,
-  },
-  iconWrap: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: Colors.infoSoftBg,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: Spacing.space2,
-  },
-  cardTitle: {
-    ...Typography.title.heavy,
-    paddingVertical: 2,
-    color: Colors.slateHeading,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  cardMessage: {
-    ...Typography.label.regular,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  cardHint: {
-    ...Typography.tiny.regular,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-    marginBottom: Spacing.space2,
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  secondaryBtn: {
-    width: '100%',
-    height: Spacing.touch,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  secondaryBtnText: {
-    ...Typography.body.bold,
-    color: Colors.textMuted,
-    writingDirection: 'rtl',
-  },
-});
+  root: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', paddingTop: Spacing.space4 },
+})

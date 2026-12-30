@@ -68,7 +68,6 @@ export default function CreateStep1() {
     return (
       <ProfilePhoneGuardView
         title="نشر إعلان"
-        headerVariant="jobs"
         onBack={() => router.back()}
       />
     )

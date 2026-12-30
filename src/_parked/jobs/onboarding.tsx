@@ -41,7 +41,6 @@ export default function OnboardingScreen() {
     return (
       <ProfilePhoneGuardView
         title="إنشاء بروفايل"
-        headerVariant="jobs"
         onBack={() => router.back()}
       />
     )

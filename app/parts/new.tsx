@@ -381,7 +381,6 @@ export default function NewPartListingScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <ProfilePhoneGuardView
           title="إضافة قطعة غيار"
-          headerVariant="glass"
           onBack={() => router.back()}
         />
       </>
