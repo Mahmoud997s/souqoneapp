@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import { ModalToastHost } from './ModalToastHost'
 import { locationsApi } from '../../api/locations'
 import { GovernorateRef, WilayaRef } from '../../types/location.types'
 import { logWarn } from '../../utils/safeLog'
+import { toastService } from '../../store/toastStore'
 import { normalizeArabic } from '../../utils/arabicNormalize'
 import { GlassPickerButton } from './GlassPickerButton'
 import { LabeledPickerField } from './LabeledPickerField'
@@ -38,6 +39,8 @@ interface GovernorateWilayaSelectProps {
   fallbackCityName?: string
   layout?: 'stacked' | 'row'
   fieldStyle?: 'glass' | 'labeled'
+  /** What the wilaya list says it is choosing for. */
+  citySubtitle?: string
 }
 
 export function GovernorateWilayaSelect({
@@ -53,6 +56,7 @@ export function GovernorateWilayaSelect({
   fallbackCityName,
   layout = 'stacked',
   fieldStyle = 'glass',
+  citySubtitle = 'اختر الولاية أو المدينة المناسبة لموقع إعلانك',
 }: GovernorateWilayaSelectProps) {
   const insets = useSafeAreaInsets()
   const [modalType, setModalType] = useState<'governorate' | 'city' | null>(null)
@@ -70,16 +74,17 @@ export function GovernorateWilayaSelect({
   const govDisplayLabel = activeGov?.nameAr || fallbackGovName || 'اختر المحافظة'
   const cityDisplayLabel = activeCity?.nameAr || fallbackCityName || 'اختر الولاية'
 
+  // The governorate the latest wilaya request was for, so that a slow answer for another is dropped.
+  const wantedGovernorate = useRef<number | null | undefined>(governorateId)
+
   useEffect(() => {
     fetchGovernorates()
   }, [])
 
   useEffect(() => {
-    if (governorateId) {
-      fetchWilayas(governorateId)
-    } else {
-      setWilayas([])
-    }
+    wantedGovernorate.current = governorateId
+    setWilayas([])
+    if (governorateId) fetchWilayas(governorateId)
   }, [governorateId])
 
   const fetchGovernorates = async () => {
@@ -89,6 +94,7 @@ export function GovernorateWilayaSelect({
       setGovernorates(govs)
     } catch (error) {
       logWarn('GovWilayaSelect:Governorates', error)
+      toastService.show({ kind: 'error', title: 'تعذر تحميل قائمة المحافظات' })
     } finally {
       setIsLoadingGovs(false)
     }
@@ -98,17 +104,20 @@ export function GovernorateWilayaSelect({
     setIsLoadingWilayas(true)
     try {
       const wils = await locationsApi.getWilayas(govId)
-      setWilayas(wils)
+      if (wantedGovernorate.current === govId) setWilayas(wils)
     } catch (error) {
       logWarn('GovWilayaSelect:Wilayas', error)
+      toastService.show({ kind: 'error', title: 'تعذر تحميل قائمة الولايات' })
     } finally {
-      setIsLoadingWilayas(false)
+      if (wantedGovernorate.current === govId) setIsLoadingWilayas(false)
     }
   }
 
   const handleOpenGovernorate = () => {
     setSearchQuery('')
     setModalType('governorate')
+    // A list that could not be read is asked for again when it is opened.
+    if (governorates.length === 0 && !isLoadingGovs) fetchGovernorates()
   }
 
   const handleOpenCity = () => {
@@ -120,6 +129,7 @@ export function GovernorateWilayaSelect({
     }
     setSearchQuery('')
     setModalType('city')
+    if (wilayas.length === 0 && !isLoadingWilayas) fetchWilayas(governorateId)
   }
 
   const handleSelect = (item: GovernorateRef | WilayaRef) => {
@@ -310,7 +320,7 @@ export function GovernorateWilayaSelect({
                 <Text style={s.modalSubtitle}>
                   {modalType === 'governorate'
                     ? 'حدد المحافظة لعرض الولايات التابعة لها'
-                    : 'اختر الولاية أو المدينة المناسبة لموقع إعلانك'}
+                    : citySubtitle}
                 </Text>
               </View>
               <TouchableOpacity
@@ -381,10 +391,16 @@ export function GovernorateWilayaSelect({
                 )
               }}
               ListEmptyComponent={
-                <View style={s.emptyBox}>
-                  <Ionicons name="search-outline" size={32} color={Colors.slateMuted} />
-                  <Text style={s.emptyText}>لم يتم العثور على نتائج مطابقة</Text>
-                </View>
+                (modalType === 'governorate' ? isLoadingGovs : isLoadingWilayas) ? (
+                  <View style={s.emptyBox}>
+                    <ActivityIndicator color={Colors.primary} />
+                  </View>
+                ) : (
+                  <View style={s.emptyBox}>
+                    <Ionicons name="search-outline" size={32} color={Colors.slateMuted} />
+                    <Text style={s.emptyText}>لم يتم العثور على نتائج مطابقة</Text>
+                  </View>
+                )
               }
             />
           </View>

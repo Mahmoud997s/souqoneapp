@@ -108,17 +108,7 @@ const s = StyleSheet.create({
   field: { width: '100%', alignSelf: 'stretch', gap: Spacing.space1 },
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   label: { ...Typography.small.bold, color: Colors.text, textAlign: 'left', writingDirection: 'rtl' },
-  badge: {
-    ...Typography.micro.bold,
-    color: Colors.error,
-    backgroundColor: Colors.dangerBg,
-    borderColor: Colors.dangerBorder,
-    borderWidth: 1,
-    borderRadius: Radius.sm,
-    paddingHorizontal: 6,
-    overflow: 'hidden',
-    writingDirection: 'rtl',
-  },
+  badge: { ...Typography.tiny.regular, color: Colors.cardSecondary, writingDirection: 'rtl' },
   box: {
     minHeight: Spacing.touch,
     flexDirection: 'row',

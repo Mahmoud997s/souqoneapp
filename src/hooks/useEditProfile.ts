@@ -1,14 +1,11 @@
 import axios from 'axios'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
-import * as Haptics from 'expo-haptics'
 import { useAuthStore } from '../store/authStore'
 import { usersApi } from '../api/users'
 import { uploadsApi } from '../api/uploads'
-import { locationsApi } from '../api/locations'
 import { queryClient } from '../api/queryClient'
-import { GovernorateRef, WilayaRef } from '../types/location.types'
 import { toastService } from '../store/toastStore'
 import { buildUploadFilePayload } from '../utils/fileUploadHelper'
 import { appendFilePart } from '../utils/upload/appendFilePart'
@@ -27,7 +24,6 @@ import { showErrorDialog } from '../utils/showErrorDialog'
 import { getApiErrorCode } from '../utils/apiError'
 import { getMutationErrorMessage } from '../utils/listing-detail/getDetailErrorKind'
 import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
-import { normalizeArabic } from '../utils/arabicNormalize'
 import { resolveUploadUrl } from '../utils/uploadUrl'
 import { useDiscardChangesGuard } from './useDiscardChangesGuard'
 import { keepingPresses } from '../utils/switchPresses'
@@ -52,27 +48,28 @@ const profileCameraAdapter: PermissionAdapter = {
   },
 }
 
+export type ProfileTextField = 'displayName' | 'phone' | 'bio'
+
+/** What the user has changed here. A fresh copy of the account leaves those as they are. */
+type TouchedField = ProfileTextField | 'place'
+
 export function useEditProfile() {
   const { user } = useAuthStore()
 
   const [displayName, setDisplayName] = useState(user?.displayName || '')
-  const [email, setEmail] = useState(user?.email || '')
   const [phone, setPhone] = useState(normalizeOmaniPhoneDigits(user?.phone))
   const [bio, setBio] = useState(user?.bio || '')
-
-  // Focus & Inline Errors
-  const [focusedField, setFocusedField] = useState<string | null>(null)
-  const [errors, setErrors] = useState<{ displayName?: string; phone?: string; bio?: string }>({})
+  const [errors, setErrors] = useState<{ displayName?: string; phone?: string; bio?: string; wilaya?: string }>({})
 
   // Set once the server asks for the password before changing a verified phone
   const [passwordPrompt, setPasswordPrompt] = useState<string | null>(null)
   const [currentPassword, setCurrentPassword] = useState('')
 
   // Location IDs & Display Names
-  const [governorateId, setGovernorateId] = useState<number | null>(null)
-  const [governorateName, setGovernorateName] = useState('')
-  const [wilayaId, setWilayaId] = useState<number | null>(null)
-  const [wilayaName, setWilayaName] = useState('')
+  const [governorateId, setGovernorateId] = useState<number | null>(user?.governorateId || null)
+  const [governorateName, setGovernorateName] = useState(user?.governorateRef?.nameAr || user?.governorate || '')
+  const [wilayaId, setWilayaId] = useState<number | null>(user?.wilayaId || null)
+  const [wilayaName, setWilayaName] = useState(user?.wilayaRef?.nameAr || user?.city || '')
 
   // Avatar Management:
   // avatarAction: 'unchanged' | 'deleted' | 'uploaded'
@@ -81,55 +78,41 @@ export function useEditProfile() {
   const [loading, setLoading] = useState(false)
   const [showAvatarSheet, setShowAvatarSheet] = useState(false)
 
-  // Navigation & Dialog Guards
+  const touched = useRef(new Set<TouchedField>())
 
-  // Location Selector Modal State
-  const [modalType, setModalType] = useState<'governorate' | 'wilaya' | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [loadingLocations, setLoadingLocations] = useState(false)
-  const [governoratesList, setGovernoratesList] = useState<GovernorateRef[]>([])
-  const [wilayasList, setWilayasList] = useState<WilayaRef[]>([])
-
-  // Initialize fields from authenticated user
+  // The account can be read again while the form is open: only untouched fields follow it.
   useEffect(() => {
-    if (user) {
-      setDisplayName(user.displayName || '')
-      setEmail(user.email || '')
-      setPhone(normalizeOmaniPhoneDigits(user.phone))
-      setBio(user.bio || '')
+    if (!user) return
+    const keep = touched.current
+    if (!keep.has('displayName')) setDisplayName(user.displayName || '')
+    if (!keep.has('phone')) setPhone(normalizeOmaniPhoneDigits(user.phone))
+    if (!keep.has('bio')) setBio(user.bio || '')
+    if (!keep.has('place')) {
       setGovernorateId(user.governorateId || null)
       setWilayaId(user.wilayaId || null)
       setGovernorateName(user.governorateRef?.nameAr || user.governorate || '')
       setWilayaName(user.wilayaRef?.nameAr || user.city || '')
-      setAvatarAction('unchanged')
-      setLocalAvatarUri(null)
-      setErrors({})
-      setPasswordPrompt(null)
-      setCurrentPassword('')
     }
   }, [user])
 
-  // Clear field errors on change
-  const handleDisplayNameChange = (value: string) => {
-    setDisplayName(value)
-    if (errors.displayName) {
-      setErrors((prev) => ({ ...prev, displayName: undefined }))
-    }
-  }
+  /** One function for the form's life, so that a field is drawn again only when its own words change. */
+  const change = useCallback((field: ProfileTextField, value: string) => {
+    touched.current.add(field)
+    if (field === 'displayName') setDisplayName(value)
+    else if (field === 'phone') setPhone(value)
+    else setBio(value)
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+  }, [])
 
-  const handlePhoneChange = (value: string) => {
-    setPhone(value)
-    if (errors.phone) {
-      setErrors((prev) => ({ ...prev, phone: undefined }))
-    }
-  }
-
-  const handleBioChange = (value: string) => {
-    setBio(value)
-    if (errors.bio) {
-      setErrors((prev) => ({ ...prev, bio: undefined }))
-    }
-  }
+  /** A new governorate arrives with no wilaya (0) until one is chosen. */
+  const changePlace = useCallback((govId: number, wilId: number, govName: string, wilName: string) => {
+    touched.current.add('place')
+    setGovernorateId(govId || null)
+    setWilayaId(wilId || null)
+    setGovernorateName(govName)
+    setWilayaName(wilName)
+    setErrors((prev) => (prev.wilaya ? { ...prev, wilaya: undefined } : prev))
+  }, [])
 
   const isPasswordNeeded =
     passwordPrompt !== null && normalizeOmaniPhoneDigits(phone) !== normalizeOmaniPhoneDigits(user?.phone)
@@ -198,80 +181,7 @@ export function useEditProfile() {
     setShowAvatarSheet(false)
   }
 
-  const handlePickImage = () => setShowAvatarSheet(true)
-
-  // Location Pickers
-  const openGovernoratePicker = async () => {
-    setSearchQuery('')
-    setModalType('governorate')
-    if (governoratesList.length === 0) {
-      setLoadingLocations(true)
-      try {
-        const data = await locationsApi.getGovernorates()
-        setGovernoratesList(data)
-      } catch (err: unknown) {
-        showErrorDialog(err, 'تعذر تحميل قائمة المحافظات')
-      } finally {
-        setLoadingLocations(false)
-      }
-    }
-  }
-
-  const openWilayaPicker = async () => {
-    if (!governorateId) {
-      toastService.show({ kind: 'info', title: 'يرجى اختيار المحافظة أولاً' })
-      return
-    }
-    setSearchQuery('')
-    setModalType('wilaya')
-    setLoadingLocations(true)
-    try {
-      const data = await locationsApi.getWilayas(governorateId)
-      setWilayasList(data)
-    } catch (err: unknown) {
-      showErrorDialog(err, 'تعذر تحميل قائمة الولايات')
-    } finally {
-      setLoadingLocations(false)
-    }
-  }
-
-  const handleSelectGovernorate = (gov: GovernorateRef) => {
-    Haptics.selectionAsync().catch(() => {})
-    setGovernorateId(gov.id)
-    setGovernorateName(gov.nameAr)
-    setWilayaId(null)
-    setWilayaName('')
-    setModalType(null)
-
-    setTimeout(() => {
-      setModalType('wilaya')
-      setLoadingLocations(true)
-      locationsApi
-        .getWilayas(gov.id)
-        .then((data) => setWilayasList(data))
-        .catch(() => {})
-        .finally(() => setLoadingLocations(false))
-    }, 250)
-  }
-
-  const handleSelectWilaya = (w: WilayaRef) => {
-    Haptics.selectionAsync().catch(() => {})
-    setWilayaId(w.id)
-    setWilayaName(w.nameAr)
-    setModalType(null)
-  }
-
-  const filteredList = useMemo(() => {
-    const rawList = modalType === 'governorate' ? governoratesList : wilayasList
-    if (!searchQuery.trim()) return rawList
-
-    const q = normalizeArabic(searchQuery)
-    return rawList.filter((item) => {
-      const ar = normalizeArabic(item.nameAr || '')
-      const en = (item.nameEn || '').toLowerCase()
-      return ar.includes(q) || en.includes(searchQuery.toLowerCase().trim())
-    })
-  }, [modalType, searchQuery, governoratesList, wilayasList])
+  const handlePickImage = useCallback(() => setShowAvatarSheet(true), [])
 
   // Check for unsaved changes
   const hasUnsavedChanges = useMemo(() => {
@@ -291,8 +201,10 @@ export function useEditProfile() {
   const handleSave = async () => {
     // 1. Local Validation
     const validation = validateProfileForm({ displayName, phone, bio }, user)
-    if (!validation.isValid) {
-      setErrors(validation.errors)
+    // A governorate is saved only with its wilaya, so say so instead of dropping the choice.
+    const isWilayaMissing = governorateId !== null && wilayaId === null && governorateId !== (user?.governorateId ?? null)
+    if (!validation.isValid || isWilayaMissing) {
+      setErrors({ ...validation.errors, wilaya: isWilayaMissing ? 'اختر الولاية' : undefined })
       return
     }
     setErrors({})
@@ -420,47 +332,30 @@ export function useEditProfile() {
 
   return {
     displayName,
-    email,
+    email: user?.email || '',
     phone,
     bio,
-    focusedField,
     errors,
+    change,
     passwordStep: isPasswordNeeded
       ? { value: currentPassword, message: passwordPrompt, onChange: setCurrentPassword }
       : undefined,
-
-    displayAvatar,
-    showAvatarSheet,
-    loading,
 
     governorateId,
     governorateName,
     wilayaId,
     wilayaName,
+    changePlace,
 
-    modalType,
-    searchQuery,
-    loadingLocations,
-    filteredList,
-
-    setDisplayName: handleDisplayNameChange,
-    setPhone: handlePhoneChange,
-    setBio: handleBioChange,
-    setFocusedField,
-    setSearchQuery,
+    displayAvatar,
+    showAvatarSheet,
     setShowAvatarSheet,
-    setModalType,
-
     handlePickImage,
     pickFromGallery,
     pickFromCamera,
     handleDeleteAvatar,
 
-    openGovernoratePicker,
-    openWilayaPicker,
-    handleSelectGovernorate,
-    handleSelectWilaya,
-
+    loading,
     handleSave,
     handleBackPress: () => router.back(),
     hasUnsavedChanges,

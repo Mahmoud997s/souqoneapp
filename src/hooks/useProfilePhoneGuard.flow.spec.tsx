@@ -11,12 +11,6 @@ import { ProfilePhoneGuardView } from '../components/profile/ProfilePhoneGuardVi
 
 jest.mock('../api/auth')
 jest.mock('../api/users')
-jest.mock('../api/locations', () => ({
-  locationsApi: {
-    getGovernorates: jest.fn().mockResolvedValue([]),
-    getWilayas: jest.fn().mockResolvedValue([]),
-  },
-}))
 jest.mock('../store/dialogStore', () => ({
   dialogService: {
     alert: jest.fn(),
@@ -122,7 +116,7 @@ describe('Profile Phone Guard & Cache Flow (Spec 3)', () => {
     })
 
     await act(async () => {
-      editProfileHook.setPhone('91234567')
+      editProfileHook.change('phone', '91234567')
     })
 
     await act(async () => {
