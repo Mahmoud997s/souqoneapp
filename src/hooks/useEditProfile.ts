@@ -26,6 +26,8 @@ import { normalizeOmaniPhoneDigits } from '../utils/authValidation'
 import { invalidateProfileQueries } from '../utils/profileQueryInvalidation'
 import { requestPermission, type PermissionAdapter } from '../utils/requestPermission'
 import { showErrorDialog } from '../utils/showErrorDialog'
+import { getApiErrorCode } from '../utils/apiError'
+import { getMutationErrorMessage } from '../utils/listing-detail/getDetailErrorKind'
 import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
 import { normalizeArabic } from '../utils/arabicNormalize'
 
@@ -60,6 +62,10 @@ export function useEditProfile() {
   // Focus & Inline Errors
   const [focusedField, setFocusedField] = useState<string | null>(null)
   const [errors, setErrors] = useState<{ displayName?: string; phone?: string; bio?: string }>({})
+
+  // Set once the server asks for the password before changing a verified phone
+  const [passwordPrompt, setPasswordPrompt] = useState<string | null>(null)
+  const [currentPassword, setCurrentPassword] = useState('')
 
   // Location IDs & Display Names
   const [governorateId, setGovernorateId] = useState<number | null>(null)
@@ -99,6 +105,8 @@ export function useEditProfile() {
       setAvatarAction('unchanged')
       setLocalAvatarUri(null)
       setErrors({})
+      setPasswordPrompt(null)
+      setCurrentPassword('')
     }
   }, [user])
 
@@ -123,6 +131,9 @@ export function useEditProfile() {
       setErrors((prev) => ({ ...prev, bio: undefined }))
     }
   }
+
+  const isPasswordNeeded =
+    passwordPrompt !== null && normalizeOmaniPhoneDigits(phone) !== normalizeOmaniPhoneDigits(user?.phone)
 
   // Active avatar display URL
   const displayAvatar = useMemo(() => {
@@ -289,6 +300,10 @@ export function useEditProfile() {
       return
     }
     setErrors({})
+    if (isPasswordNeeded && !currentPassword) {
+      setPasswordPrompt('أدخل كلمة المرور الحالية')
+      return
+    }
 
     try {
       setLoading(true)
@@ -319,6 +334,8 @@ export function useEditProfile() {
         toastService.show({ kind: 'error', title: 'تعذر رفع الصورة، حاول مرة أخرى' })
         return
       }
+      // A save that is refused and tried again must not upload the same picture twice.
+      if (uploadedAvatarUrl) setLocalAvatarUri(uploadedAvatarUrl)
 
       // 3. Build minimal PATCH payload
       const patch = buildProfilePatch(user, {
@@ -329,6 +346,7 @@ export function useEditProfile() {
         wilayaId,
         avatarAction,
         uploadedAvatarUrl,
+        currentPassword,
       })
 
       // If no fields changed, inform user and exit
@@ -369,6 +387,12 @@ export function useEditProfile() {
           ? err.response.status
           : undefined
       const status = axios.isAxiosError(err) ? err.response?.status : responseStatus
+
+      // A verified phone changes only with the current password; the server says which is wrong or missing
+      if (getApiErrorCode(err) === 'STEP_UP_REQUIRED') {
+        setPasswordPrompt(getMutationErrorMessage(err, 'أدخل كلمة المرور الحالية'))
+        return
+      }
 
       // 429 Rate Limit
       if (status === 429) {
@@ -465,6 +489,9 @@ export function useEditProfile() {
     bio,
     focusedField,
     errors,
+    passwordStep: isPasswordNeeded
+      ? { value: currentPassword, message: passwordPrompt, onChange: setCurrentPassword }
+      : undefined,
 
     displayAvatar,
     showAvatarSheet,

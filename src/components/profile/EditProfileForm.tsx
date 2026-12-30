@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
 import { OmaniPhoneField } from '../forms/OmaniPhoneField'
+import { PasswordField } from '../forms/PasswordField'
 import { Shadows } from '../../constants/shadows'
 import { Fonts, InputTypography, Typography } from '../../constants/typography'
 
@@ -44,6 +45,13 @@ interface EditProfileFormProps {
   }
 
   phoneTrailingAccessory?: React.ReactNode
+
+  /** Present only while the server waits for the password before changing a verified phone. */
+  passwordStep?: {
+    value: string
+    message: string
+    onChange: (value: string) => void
+  }
 }
 
 export function EditProfileForm({
@@ -65,6 +73,7 @@ export function EditProfileForm({
   onWilayaPress,
   errors = {},
   phoneTrailingAccessory,
+  passwordStep,
 }: EditProfileFormProps) {
   return (
     <>
@@ -193,6 +202,20 @@ export function EditProfileForm({
             trailingAccessory={phoneTrailingAccessory}
             testID="edit-profile-phone-input"
           />
+
+          {passwordStep ? (
+            <PasswordField
+              testID="edit-profile-current-password-input"
+              label="كلمة المرور الحالية"
+              placeholder="أدخل كلمة المرور"
+              value={passwordStep.value}
+              onChangeText={passwordStep.onChange}
+              error={passwordStep.message}
+              textContentType="password"
+              autoComplete="current-password"
+              autoFocus
+            />
+          ) : null}
 
           {/* Email Field (Read Only, LTR) */}
           <View style={s.fieldWrapper}>

@@ -25,6 +25,7 @@ export default function EditProfileScreen() {
     bio,
     focusedField,
     errors,
+    passwordStep,
 
     displayAvatar,
     showAvatarSheet,
@@ -126,6 +127,7 @@ export default function EditProfileScreen() {
           onGovernoratePress={openGovernoratePicker}
           onWilayaPress={openWilayaPicker}
           errors={errors}
+          passwordStep={passwordStep}
         />
       </ScrollView>
 

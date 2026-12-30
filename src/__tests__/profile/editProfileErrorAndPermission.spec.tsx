@@ -1,4 +1,6 @@
 import { renderHook, act } from '@testing-library/react-native'
+import { AxiosError } from 'axios'
+import { router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { useEditProfile } from '../../hooks/useEditProfile'
 import { mapProfileBackendErrors } from '../../utils/profileValidation'
@@ -322,6 +324,129 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
           avatarUrl: 'https://cdn.souqone.om/avatar-resized.jpg',
         })
       )
+      prepareSpy.mockRestore()
+    })
+  })
+
+  describe('useEditProfile — changing a verified phone', () => {
+    const askForPassword = 'لتغيير رقم الهاتف الموثق، يرجى إدخال كلمة المرور الحالية'
+    const wrongPassword = 'كلمة المرور الحالية غير صحيحة لتأكيد تغيير رقم الهاتف'
+    const updateProfile = usersApi.updateProfile as jest.Mock
+
+    const stepUpError = (message: string) =>
+      Object.assign(new AxiosError('Forbidden'), {
+        response: { status: 403, data: { code: 'STEP_UP_REQUIRED', message } },
+      })
+
+    async function saveNewPhone() {
+      updateProfile.mockRejectedValueOnce(stepUpError(askForPassword))
+      const hook = await renderHook(() => useEditProfile())
+      await act(async () => {
+        hook.result.current.setPhone('92223333')
+      })
+      await act(async () => {
+        await hook.result.current.handleSave()
+      })
+      return hook
+    }
+
+    async function typePasswordAndSave(hook: Awaited<ReturnType<typeof saveNewPhone>>, password: string) {
+      await act(async () => {
+        hook.result.current.passwordStep?.onChange(password)
+      })
+      await act(async () => {
+        await hook.result.current.handleSave()
+      })
+    }
+
+    it('asks for the password, then saves the new number with it', async () => {
+      const hook = await saveNewPhone()
+      expect(hook.result.current.passwordStep?.message).toBe(askForPassword)
+      expect(toastService.show).not.toHaveBeenCalled()
+
+      updateProfile.mockResolvedValueOnce({ data: { id: 'u-123', phone: '+96892223333' } })
+      await typePasswordAndSave(hook, 'Secret123')
+
+      expect(updateProfile).toHaveBeenLastCalledWith({ phone: '+96892223333', currentPassword: 'Secret123' })
+      expect(router.back).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps the step open with the server message when the password is wrong', async () => {
+      const hook = await saveNewPhone()
+
+      updateProfile.mockRejectedValueOnce(stepUpError(wrongPassword))
+      await typePasswordAndSave(hook, 'Wrong1234')
+
+      expect(hook.result.current.passwordStep?.message).toBe(wrongPassword)
+      expect(router.back).not.toHaveBeenCalled()
+    })
+
+    it('sends nothing while the password is still empty', async () => {
+      const hook = await saveNewPhone()
+
+      await act(async () => {
+        await hook.result.current.handleSave()
+      })
+
+      expect(updateProfile).toHaveBeenCalledTimes(1)
+      expect(hook.result.current.passwordStep?.message).toBe('أدخل كلمة المرور الحالية')
+    })
+
+    it('drops the step and sends no password when the old number is typed back', async () => {
+      const hook = await saveNewPhone()
+      await act(async () => {
+        hook.result.current.passwordStep?.onChange('Secret123')
+      })
+      await act(async () => {
+        hook.result.current.setPhone('91234567')
+        hook.result.current.setBio('نبذة جديدة')
+      })
+      expect(hook.result.current.passwordStep).toBeUndefined()
+
+      updateProfile.mockResolvedValueOnce({ data: { id: 'u-123' } })
+      await act(async () => {
+        await hook.result.current.handleSave()
+      })
+
+      expect(updateProfile).toHaveBeenLastCalledWith({ bio: 'نبذة جديدة' })
+    })
+
+    it('does not upload the new picture again on the retry', async () => {
+      jest
+        .spyOn(requestPermissionModule, 'requestPermission')
+        .mockResolvedValueOnce({ granted: true, status: 'granted', canAskAgain: true })
+      const prepareSpy = jest
+        .spyOn(imageUploadModule, 'prepareImageForUpload')
+        .mockResolvedValueOnce('file:///resized/avatar.jpg')
+      ;(ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
+        canceled: false,
+        assets: [{ uri: 'file:///raw/avatar.png' }],
+      })
+      ;(uploadsApi.single as jest.Mock).mockResolvedValueOnce({
+        data: { url: 'https://cdn.souqone.om/avatar.jpg' },
+      })
+      updateProfile
+        .mockRejectedValueOnce(stepUpError(askForPassword))
+        .mockResolvedValueOnce({ data: { id: 'u-123' } })
+      const hook = await renderHook(() => useEditProfile())
+      await act(async () => {
+        await hook.result.current.pickFromGallery()
+      })
+      await act(async () => {
+        hook.result.current.setPhone('92223333')
+      })
+      await act(async () => {
+        await hook.result.current.handleSave()
+      })
+
+      await typePasswordAndSave(hook, 'Secret123')
+
+      expect(uploadsApi.single).toHaveBeenCalledTimes(1)
+      expect(updateProfile).toHaveBeenLastCalledWith({
+        phone: '+96892223333',
+        currentPassword: 'Secret123',
+        avatarUrl: 'https://cdn.souqone.om/avatar.jpg',
+      })
       prepareSpy.mockRestore()
     })
   })

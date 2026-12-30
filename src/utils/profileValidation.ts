@@ -35,6 +35,7 @@ export interface ProfileFormPatchData {
   wilayaId: number | null
   avatarAction: 'unchanged' | 'deleted' | 'uploaded'
   uploadedAvatarUrl?: string | null
+  currentPassword?: string
 }
 
 /**
@@ -96,6 +97,7 @@ export function validateProfileForm(
  * Pure function to construct a minimal PATCH payload sending ONLY modified fields.
  * - bio: cleared sends null, changed sends trimmed text, unchanged omitted
  * - phone: sent only if changed, formatted as +968XXXXXXXX
+ * - currentPassword: sent only together with a changed phone
  * - governorateId & wilayaId: sent together only if changed and both valid positive numbers (never null)
  * - avatarUrl: sent only if changed (new uploaded URL or null if deleted); never re-sends stored URL
  */
@@ -117,6 +119,7 @@ export function buildProfilePatch(
   const currPhoneClean = normalizeOmaniPhoneDigits(form.phone)
   if (currPhoneClean !== origPhoneClean && currPhoneClean.length > 0) {
     patch.phone = `+968${currPhoneClean}`
+    if (form.currentPassword) patch.currentPassword = form.currentPassword
   }
 
   // 3. Bio
