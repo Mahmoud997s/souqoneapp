@@ -57,6 +57,8 @@ jest.mock('react-native-svg', () => ({
   Pattern: 'Pattern',
   Path: 'Path',
   Rect: 'Rect',
+  Circle: 'Circle',
+  G: 'G',
 }))
 
 jest.mock('expo-haptics', () => ({
