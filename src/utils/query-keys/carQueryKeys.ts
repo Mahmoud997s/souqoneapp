@@ -22,6 +22,7 @@ export interface InvalidateCarListingOptions {
  * 2. Prefix invalidation for car infinite browse queries (all filter variants).
  * 3. Prefix invalidation for car standard browse queries (all filter variants).
  * 4. Prefix invalidation for current user's car listings (my-cars).
+ * 5. The number of the user's listings over every section (my-listings).
  *
  * Note on React Query behavior: By default, queryClient.invalidateQueries({ queryKey })
  * performs a partial/prefix match (exact: false). This guarantees that all variations of
@@ -44,6 +45,7 @@ export async function invalidateCarListingQueries(
     queryClient.invalidateQueries({ queryKey: ['car-listings-infinite'] }),
     queryClient.invalidateQueries({ queryKey: ['car-listings'] }),
     queryClient.invalidateQueries({ queryKey: ['my-cars'] }),
+    queryClient.invalidateQueries({ queryKey: ['my-listings'] }),
     invalidateSearchCaches(queryClient),
   ])
 }

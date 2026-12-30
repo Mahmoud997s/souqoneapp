@@ -10,15 +10,6 @@ jest.mock('../../hooks/useListings', () => ({
   useFavorites: jest.fn(),
 }))
 
-jest.mock('../../features/favorites/useFavoriteIds', () => ({
-  useFavoriteIds: () => ({
-    favoriteIds: new Set(['car-101']),
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
-}))
-
 jest.mock('../../features/favorites/useFavoriteToggle', () => ({
   useFavoriteToggle: () => ({
     isFavorite: true,

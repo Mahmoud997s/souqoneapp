@@ -20,7 +20,8 @@ import { TopBarTokens } from '../../constants/topBarTokens'
 import { Typography } from '../../constants/typography'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 
-type Variant = 'primary' | 'danger' | 'outline' | 'ghost' | 'glass'
+/** `soft` and `dangerSoft` are the quiet white buttons of a page: their icon comes before the words. */
+type Variant = 'primary' | 'danger' | 'outline' | 'soft' | 'dangerSoft' | 'ghost' | 'glass'
 
 interface AppButtonProps {
   title: string
@@ -146,6 +147,33 @@ export function AppButton({
     )
   }
 
+  if (variant === 'soft' || variant === 'dangerSoft') {
+    const isDanger = variant === 'dangerSoft'
+    const isSmall = size === 'sm'
+    return (
+      <TouchableOpacity
+        testID={testID}
+        onPress={onPress}
+        activeOpacity={0.8}
+        disabled={loading || disabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: Boolean(loading || disabled) }}
+        style={[s.softBtn, isDanger && s.dangerSoftBtn, { height }, style]}
+      >
+        {loading ? (
+          <ActivityIndicator color={isDanger ? Colors.error : Colors.primaryStrong} />
+        ) : (
+          <>
+            {icon ? (
+              <Ionicons name={icon} size={isSmall ? 14 : 16} color={isDanger ? Colors.error : Colors.primaryStrong} />
+            ) : null}
+            <Text style={[s.softTxt, isSmall && s.softTxtSmall, isDanger && s.dangerSoftTxt, textStyle]}>{title}</Text>
+          </>
+        )}
+      </TouchableOpacity>
+    )
+  }
+
   if (variant === 'glass') {
     return (
       <TouchableOpacity
@@ -258,6 +286,30 @@ const s = StyleSheet.create({
     ...Typography.lead.bold,
     color: Colors.text,
     writingDirection: 'rtl',
+  },
+  softBtn: {
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.homeEdge,
+    backgroundColor: Colors.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.space2,
+  },
+  dangerSoftBtn: {
+    borderColor: Colors.errorBorder40,
+  },
+  softTxt: {
+    ...Typography.lead.bold,
+    color: Colors.cardTitle,
+    writingDirection: 'rtl',
+  },
+  softTxtSmall: {
+    ...Typography.label.bold,
+  },
+  dangerSoftTxt: {
+    color: Colors.error,
   },
   glassBtn: {
     overflow: 'hidden',

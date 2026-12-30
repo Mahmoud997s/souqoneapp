@@ -1,124 +1,130 @@
 import React from 'react'
-import { View, StyleSheet, ScrollView, StatusBar } from 'react-native'
-import { router } from 'expo-router'
+import { ScrollView, StatusBar, StyleSheet, View } from 'react-native'
+import { router, type Href } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { SupportHelpButton } from '../../src/components/ui/SupportHelpButton'
 import { useProfileOverview } from '../../src/hooks/useProfileOverview'
-import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
+import { useUnreadNotificationsCount } from '../../src/hooks/useProfile'
+import { PageTitle, PageTitleButton } from '../../src/components/navigation/PageTitle'
 import { ProfileHeroCard } from '../../src/components/profile/ProfileHeroCard'
 import { DeletionScheduledBanner } from '../../src/components/profile/DeletionScheduledBanner'
 import { ProfilePremiumBanner } from '../../src/components/profile/ProfilePremiumBanner'
-import { ProfileSectionCard } from '../../src/components/profile/ProfileSectionCard'
-import { ProfileLogoutSection } from '../../src/components/profile/ProfileLogoutSection'
+import { AccountFooter } from '../../src/components/profile/AccountFooter'
 import { AdminEntrySection } from '../../src/components/admin'
+import { ListCard } from '../../src/components/ui/ListCard'
+import { ListRow, ListRowSkeleton } from '../../src/components/ui/ListRow'
 import { StaleDataBanner } from '../../src/components/ui/StaleDataBanner'
 import { FEATURES } from '../../src/constants/features'
+import { Spacing } from '../../src/constants/spacing'
+import { whiteBarSpace } from '../../src/constants/whiteBar'
+import { openSupportMail } from '../../src/utils/openSupportMail'
+
+const open = (path: string) => () => router.push(path as Href)
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets()
+  const unread = useUnreadNotificationsCount()
   const {
     user,
-    locationName,
     displayName,
     handle,
     avatarUrl,
     firstLetter,
+    locationName,
     listingsCount,
     favoritesCount,
-    handleBack,
+    averageRating,
+    reviewCount,
+    operator,
     handleLogout,
-    activitiesItems,
-    accountItems,
     isStaleError,
     isRefreshing,
     handleRetryProfile,
   } = useProfileOverview()
 
-  return (
-    <View style={s.root}>
-      <StatusBar barStyle="dark-content" />
+  const openReviews = open(`/reviews/${user?.id}?type=USER`)
 
-      {/* ── Fixed Top Navigation Bar ── */}
-      <GlassNavBar
-        appearance="home"
-        title="الملف الشخصي"
-        paddingTop={insets.top}
-        onBackPress={handleBack}
-        actions={[
-          { icon: 'chatbubble-outline', onPress: () => router.push('/(tabs)/chat' as any), accessibilityLabel: 'الرسائل والمحادثات' },
-          { icon: 'notifications-outline', onPress: () => router.push('/profile/notifications' as any), accessibilityLabel: 'الإشعارات' },
-          { icon: 'create-outline', onPress: () => router.push('/profile/edit-profile' as any), accessibilityLabel: 'تعديل الملف الشخصي' },
-        ]}
+  return (
+    <View style={[s.root, { paddingTop: insets.top }]}>
+      <StatusBar barStyle="dark-content" />
+      <PageTitle
+        title="حسابي"
+        action={
+          <PageTitleButton
+            testID="profile-notifications"
+            icon="notifications-outline"
+            label="الإشعارات"
+            count={unread}
+            onPress={open('/profile/notifications')}
+          />
+        }
       />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          s.content,
-          {
-            paddingTop: insets.top + 66,
-            paddingBottom: Math.max(insets.bottom, 16) + 12,
-          },
-        ]}
+        contentContainerStyle={[s.content, { paddingBottom: whiteBarSpace(insets.bottom) }]}
       >
-        {/* ── Scheduled Deletion Banner ── */}
-        <DeletionScheduledBanner />
+        <DeletionScheduledBanner style={s.flush} />
 
-        {/* ── Stale Data Banner (when profile refresh or listings query fails) ── */}
         {isStaleError && (
-          <View style={s.staleBannerWrapper} testID="profile-stale-banner">
+          <View testID="profile-stale-banner">
             <StaleDataBanner onRetry={handleRetryProfile} isRefetching={isRefreshing} />
           </View>
         )}
 
-        {/* ── User Profile Card ── */}
         <ProfileHeroCard
           displayName={displayName}
           handle={handle}
           avatarUrl={avatarUrl}
           firstLetter={firstLetter}
           isVerified={user?.isVerified}
+          locationName={locationName}
           listingsCount={listingsCount}
           favoritesCount={favoritesCount}
-          locationName={locationName}
+          averageRating={averageRating}
+          reviewCount={reviewCount}
+          onEdit={open('/profile/edit-profile')}
+          onListings={open('/profile/my-listings')}
+          onFavorites={open('/profile/favorites')}
+          onReviews={openReviews}
+          onPublicProfile={open(`/profile/${user?.id}`)}
         />
 
-        {/* ── Subscription Card ── */}
         {FEATURES.PAYMENTS_ENABLED && <ProfilePremiumBanner />}
 
-        {/* ── Section 1: النشاط والإعلانات ── */}
-        <ProfileSectionCard title="نشاطي وإعلاناتي" items={activitiesItems} />
+        <ListCard>
+          <ListRow testID="account-row-listings" icon="grid-outline" title="إعلاناتي" value={listingsCount} onPress={open('/profile/my-listings')} />
+          <ListRow testID="account-row-favorites" icon="heart-outline" title="المفضلة" value={favoritesCount} onPress={open('/profile/favorites')} />
+          <ListRow testID="account-row-reviews" icon="star-outline" title="تقييماتي" onPress={openReviews} />
+          {operator.isLoading ? (
+            <ListRowSkeleton />
+          ) : operator.id ? (
+            <ListRow
+              testID="account-row-operator"
+              icon="construct-outline"
+              title="ملفي كمشغّل"
+              subtitle="بطاقتك المهنية"
+              onPress={open(`/equipment/operators/${operator.id}`)}
+            />
+          ) : (
+            <ListRow testID="account-row-register-operator" icon="add-circle-outline" title="سجّل كمشغّل معدات" onPress={open('/equipment/operators/add')} />
+          )}
+        </ListCard>
 
-        {/* ── Section 3: الحساب والأمان ── */}
-        <ProfileSectionCard title="الحساب والإعدادات" items={accountItems} />
+        <ListCard>
+          <ListRow testID="account-row-settings" icon="settings-outline" title="الإعدادات" onPress={open('/profile/settings')} />
+          <ListRow testID="account-row-support" icon="help-circle-outline" title="الدعم الفني" onPress={openSupportMail} />
+        </ListCard>
 
-        {/* ── Section 4: الإدارة والإشراف (Staff Only) ── */}
         <AdminEntrySection userRole={user?.role} />
 
-        {/* ── Logout Button & Version ── */}
-        <ProfileLogoutSection onLogout={handleLogout} />
-
-        {/* ── Support & Help Button (Last item pushed to bottom when space exists, N7) ── */}
-        <View testID="profile-help-bottom-wrap" style={s.bottomHelpWrap}>
-          <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
-        </View>
+        <AccountFooter onLogout={handleLogout} />
       </ScrollView>
     </View>
   )
 }
 
 const s = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: 16,
-  },
-  bottomHelpWrap: {
-    marginTop: 'auto',
-  },
-  staleBannerWrapper: {
-    marginBottom: 12,
-  },
+  root: { flex: 1 },
+  content: { paddingHorizontal: Spacing.space4, paddingTop: Spacing.space1, gap: Spacing.space3 },
+  flush: { marginBottom: 0 },
 })

@@ -39,22 +39,8 @@ jest.mock('../../store/toastStore', () => ({
   },
 }))
 
-jest.mock('../../components/ui/GlassNavBar', () => ({
-  GlassNavBar: () => null,
-}))
-
-jest.mock('../../components/ui/SupportHelpButton', () => ({
-  SupportHelpButton: () => null,
-}))
-
 jest.mock('../../components/profile/DeletionScheduledBanner', () => ({
   DeletionScheduledBanner: () => null,
-}))
-
-jest.mock('../../utils/notificationPrefsStorage', () => ({
-  DEFAULT_NOTIFICATION_PREFS: { msgNotif: true, adNotif: true },
-  loadNotificationPrefs: jest.fn().mockResolvedValue({ msgNotif: true, adNotif: true }),
-  saveNotificationPrefs: jest.fn().mockResolvedValue(undefined),
 }))
 
 function createQueryClient() {
@@ -108,9 +94,9 @@ describe('SettingsScreen — Profile Contact Visibility Toggles (D-357)', () => 
       </QueryClientProvider>
     )
 
-    expect(getByText('الظهور في الملف الشخصي')).toBeTruthy()
+    expect(getByText('الظهور في صفحتي كبائع')).toBeTruthy()
     expect(getByText('إظهار رقم الاتصال')).toBeTruthy()
-    expect(getByText('يظهر رقمك لزوار ملفك الشخصي')).toBeTruthy()
+    expect(getByText('يظهر رقمك لزوار صفحتك')).toBeTruthy()
     expect(getByText('إظهار الواتساب')).toBeTruthy()
     expect(getByText('يظهر زر واتساب على رقمك')).toBeTruthy()
 

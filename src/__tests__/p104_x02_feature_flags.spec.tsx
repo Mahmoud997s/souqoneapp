@@ -118,14 +118,6 @@ jest.mock('../components/profile/DeletionScheduledBanner', () => ({
   DeletionScheduledBanner: () => null,
 }))
 
-jest.mock('../components/ui/SupportHelpButton', () => ({
-  SupportHelpButton: () => null,
-}))
-
-jest.mock('../components/profile/ProfileLogoutSection', () => ({
-  ProfileLogoutSection: () => null,
-}))
-
 jest.mock('../hooks/useProfileOverview', () => ({
   useProfileOverview: () => ({
     user: { id: 'u-test', username: 'tester', isVerified: true },
@@ -134,12 +126,12 @@ jest.mock('../hooks/useProfileOverview', () => ({
     handle: '@tester',
     avatarUrl: null,
     firstLetter: 'أ',
-    myListings: [],
-    favorites: [],
-    handleBack: jest.fn(),
+    listingsCount: 1,
+    favoritesCount: 2,
+    averageRating: null,
+    reviewCount: 0,
+    operator: { isLoading: false, id: undefined },
     handleLogout: jest.fn(),
-    activitiesItems: [{ icon: 'grid-outline', title: 'إعلاناتي', route: '/profile/my-listings' }],
-    accountItems: [{ icon: 'person-outline', title: 'تعديل الملف الشخصي', route: '/profile/edit-profile' }],
     isStaleError: false,
     isRefreshing: false,
     handleRetryProfile: jest.fn(),
@@ -194,7 +186,7 @@ describe('P1-04 + X-02: Feature Flags & Hidden Payments Surfaces (D-322)', () =>
     const screen = await render(<ProfileScreen />)
     expect(screen.queryByText('عضوية سوق ون الذهبية')).toBeNull()
     expect(screen.getByText('أحمد الاختباري')).toBeTruthy()
-    expect(screen.getByText('نشاطي وإعلاناتي')).toBeTruthy()
+    expect(screen.getByTestId('account-row-listings')).toBeTruthy()
   })
 
   it('SubscriptionScreen renders null and redirects safely to /(tabs)/profile when PAYMENTS_ENABLED is false', async () => {

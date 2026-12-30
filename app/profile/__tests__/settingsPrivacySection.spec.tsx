@@ -29,8 +29,6 @@ jest.mock('../../../src/store/authStore', () => ({
   useAuthStore: (sel?: (s: any) => any) => (sel ? sel(mockAuthState) : mockAuthState),
 }))
 jest.mock('../../../src/store/toastStore', () => ({ toastService: { show: jest.fn(), confirm: jest.fn() } }))
-jest.mock('../../../src/components/ui/GlassNavBar', () => ({ GlassNavBar: () => null }))
-jest.mock('../../../src/components/ui/SupportHelpButton', () => ({ SupportHelpButton: () => null }))
 jest.mock('../../../src/components/profile/DeletionScheduledBanner', () => ({ DeletionScheduledBanner: () => null }))
 jest.mock('../../../src/features/home/api/personalization', () => ({
   personalizationApi: { get: jest.fn(), set: jest.fn(), clearData: jest.fn() },

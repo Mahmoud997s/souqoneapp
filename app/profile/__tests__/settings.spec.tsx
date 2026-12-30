@@ -2,9 +2,7 @@ import React from 'react'
 import { AppState, Linking } from 'react-native'
 import { render, fireEvent, waitFor, cleanup, act } from '@testing-library/react-native'
 import * as Notifications from 'expo-notifications'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import SettingsScreen, { resolveHasPassword } from '../settings'
-import { toastService } from '../../../src/store/toastStore'
 import type { User } from '../../../src/types/auth.types'
 
 jest.setTimeout(15000)
@@ -58,7 +56,7 @@ jest.mock('expo-constants', () => ({
 }))
 
 jest.mock('../../../src/store/authStore', () => ({
-  useAuthStore: () => mockAuthState,
+  useAuthStore: (selector?: (state: unknown) => unknown) => (selector ? selector(mockAuthState) : mockAuthState),
 }))
 
 jest.mock('../../../src/store/toastStore', () => ({
@@ -66,14 +64,6 @@ jest.mock('../../../src/store/toastStore', () => ({
     show: jest.fn(),
     confirm: jest.fn(),
   },
-}))
-
-jest.mock('../../../src/components/ui/GlassNavBar', () => ({
-  GlassNavBar: () => null,
-}))
-
-jest.mock('../../../src/components/ui/SupportHelpButton', () => ({
-  SupportHelpButton: () => null,
 }))
 
 jest.mock('../../../src/components/profile/DeletionScheduledBanner', () => ({
@@ -89,15 +79,13 @@ const baseUser: User = {
   createdAt: '2026-01-01T00:00:00.000Z',
 }
 
-describe('D-335: SettingsScreen OAuth note, resolveHasPassword, local notif prefs & OS permission banner', () => {
+describe('D-335: SettingsScreen OAuth note, resolveHasPassword, OS permission banner', () => {
   let appStateListeners: Array<(state: string) => void> = []
 
   beforeEach(() => {
     jest.clearAllMocks()
     appStateListeners = []
     ;(Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' })
-    ;(AsyncStorage.getItem as jest.Mock).mockResolvedValue(null)
-    ;(AsyncStorage.setItem as jest.Mock).mockResolvedValue(undefined)
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_event: any, cb: any) => {
       appStateListeners.push(cb)
       return { remove: jest.fn() } as any
@@ -221,37 +209,14 @@ describe('D-335: SettingsScreen OAuth note, resolveHasPassword, local notif pref
     })
   })
 
-  describe('4. Local Per-Account Notification Prefs & Rollback on Storage Failure', () => {
-    it('saves per-user notification prefs in AsyncStorage and rolls back + alerts on failure', async () => {
-      const { getByTestId } = await render(<SettingsScreen />)
-
-      const adSwitch = getByTestId('settings-ad-notif-switch')
-      expect(adSwitch.props.value).toBe(false)
-
-      await act(async () => {
-        fireEvent(adSwitch, 'valueChange', true)
-      })
-
-      expect(AsyncStorage.setItem).toHaveBeenCalledWith(
-        '@souqone_notification_prefs:user-1',
-        JSON.stringify({ msgNotif: true, adNotif: true })
-      )
-
-      ;(AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error('Disk full'))
-      const msgSwitch = getByTestId('settings-msg-notif-switch')
-      expect(msgSwitch.props.value).toBe(true)
-
-      await act(async () => {
-        fireEvent(msgSwitch, 'valueChange', false)
-      })
-
-      await waitFor(() => {
-        expect(toastService.show).toHaveBeenCalledWith({
-          kind: 'error',
-          title: 'تعذر حفظ تفضيلات الإشعارات، حاول مرة أخرى',
-        })
-      })
-      expect(getByTestId('settings-msg-notif-switch').props.value).toBe(true)
+  describe('4. What a visitor is not offered', () => {
+    it('shows a guest no account switches, sign-out or delete link', async () => {
+      mockAuthState = { user: null, isGuest: true, logout: mockLogout }
+      const { queryByTestId, queryByText } = await render(<SettingsScreen />)
+      expect(queryByTestId('settings-show-phone-switch')).toBeNull()
+      expect(queryByTestId('settings-msg-notif-switch')).toBeNull()
+      expect(queryByTestId('account-logout')).toBeNull()
+      expect(queryByText('حذف الحساب')).toBeNull()
     })
   })
 
@@ -321,7 +286,7 @@ describe('D-335: SettingsScreen OAuth note, resolveHasPassword, local notif pref
         logout: mockLogout,
       }
       const { getByTestId } = await render(<SettingsScreen />)
-      expect(getByTestId('settings-version-label').props.children).toBe('سوق ون © الإصدار 2.9.9')
+      expect(getByTestId('app-version').props.children).toBe('سوق ون © الإصدار 2.9.9')
     })
   })
 })

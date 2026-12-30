@@ -42,6 +42,7 @@ describe('Architecture: Single Source of Truth for Favorites', () => {
     path.normalize('src/api/favorites.ts'),
     path.normalize('src/features/favorites/useFavoriteIds.ts'),
     path.normalize('src/features/favorites/useFavoriteToggle.ts'),
+    path.normalize('src/features/favorites/favoriteCountQuery.ts'), // the account page's total
     path.normalize('src/hooks/useListings.ts'), // read-only getAll for favorites screen
   ]
 

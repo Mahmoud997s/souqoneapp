@@ -8,9 +8,6 @@ export function MainTabBar({ state, emitter, navigateToTab }: BottomTabBarProps)
   const router = useRouter()
   const openRoute = state.routes[state.index]
 
-  // The account page is shown without the bar.
-  if (openRoute.name === 'profile') return null
-
   const openTab = (tab: WhiteBarTabId) => {
     const route = state.routes.find(({ name }) => name === tab)
     if (!route) return

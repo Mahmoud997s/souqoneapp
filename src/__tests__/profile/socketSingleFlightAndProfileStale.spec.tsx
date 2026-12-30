@@ -11,7 +11,7 @@ import {
 import { useProfileOverview } from '../../hooks/useProfileOverview'
 import { notificationsApi } from '../../api/notifications'
 import { authApi } from '../../api/auth'
-import { listingsApi } from '../../api/listings'
+import { usersApi } from '../../api/users'
 import { favoritesApi } from '../../api/favorites'
 import { useToastStore } from '../../store/toastStore'
 import { useAuthStore } from '../../store/authStore'
@@ -74,17 +74,21 @@ jest.mock('../../api/auth', () => ({
   },
 }))
 
-jest.mock('../../api/listings', () => ({
-  listingsApi: {
-    getMy: jest.fn(),
-    getAll: jest.fn(),
-    getById: jest.fn(),
+jest.mock('../../api/favorites', () => ({
+  favoritesApi: {
+    count: jest.fn(),
   },
 }))
 
-jest.mock('../../api/favorites', () => ({
-  favoritesApi: {
-    getAll: jest.fn(),
+jest.mock('../../api/users', () => ({
+  usersApi: {
+    getListingCounts: jest.fn(),
+  },
+}))
+
+jest.mock('../../api/reviews', () => ({
+  reviewsApi: {
+    getSummary: jest.fn().mockResolvedValue({ data: { averageRating: 0, reviewCount: 0 } }),
   },
 }))
 
@@ -273,8 +277,8 @@ describe('G6 / D-287: Socket Single-Flight, Mutation Toast Feedback, Profile Sta
   describe('3. Profile Overview Stale State & Retry', () => {
     it('sets isStaleError=true when authApi.me() fails on focus', async () => {
       ;(authApi.me as jest.Mock).mockRejectedValue(new Error('Network error'))
-      ;(listingsApi.getMy as jest.Mock).mockResolvedValue({ data: [] })
-      ;(favoritesApi.getAll as jest.Mock).mockResolvedValue({ data: [] })
+      ;(usersApi.getListingCounts as jest.Mock).mockResolvedValue({ data: { total: 0 } })
+      ;(favoritesApi.count as jest.Mock).mockResolvedValue({ data: { meta: { total: 0 } } })
 
       const queryClient = createQueryClient()
       const hook = await renderHook(() => useProfileOverview(), {
@@ -297,12 +301,12 @@ describe('G6 / D-287: Socket Single-Flight, Mutation Toast Feedback, Profile Sta
       })
     })
 
-    it('sets isStaleError=true when useMyListings query fails', async () => {
+    it('sets isStaleError=true when a total cannot be read', async () => {
       ;(authApi.me as jest.Mock).mockResolvedValue({
         data: { user: { id: 'u1', username: 'ahmed' } },
       })
-      ;(listingsApi.getMy as jest.Mock).mockRejectedValue(new Error('Failed listings'))
-      ;(favoritesApi.getAll as jest.Mock).mockResolvedValue({ data: [] })
+      ;(usersApi.getListingCounts as jest.Mock).mockRejectedValue(new Error('Failed count'))
+      ;(favoritesApi.count as jest.Mock).mockResolvedValue({ data: { meta: { total: 0 } } })
 
       const queryClient = createQueryClient()
       const hook = await renderHook(() => useProfileOverview(), {

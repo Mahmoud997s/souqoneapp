@@ -73,8 +73,6 @@ export const ShadowSpecs = {
   draftBadge: { color: Colors.primaryDark, offsetY: 2, opacity: 0.04, radius: 6, elevation: 1 },
   /** Small wizard choice tiles. */
   hairline: { color: Colors.slateHeading, offsetY: 2, opacity: 0.03, radius: 4, elevation: 1 },
-  /** Logout and other danger rows. */
-  danger: { color: Colors.dangerBright, offsetY: 2, opacity: 0.08, radius: 6, elevation: 2 },
   /** Small raised blocks (help button, draft gallery thumbnails). */
   raisedSmall: { color: Colors.slateHeading, offsetY: 2, opacity: 0.1, radius: 4, elevation: 2, tintAndroid: true },
   /** Filled primary buttons on empty states. */
@@ -100,7 +98,6 @@ export const Shadows = {
   wizardCard: createShadow(ShadowSpecs.wizardCard),
   draftBadge: createShadow(ShadowSpecs.draftBadge),
   hairline: createShadow(ShadowSpecs.hairline),
-  danger: createShadow(ShadowSpecs.danger),
   raisedSmall: createShadow(ShadowSpecs.raisedSmall),
   primaryButton: createShadow(ShadowSpecs.primaryButton),
   activeTab: createShadow(ShadowSpecs.activeTab),

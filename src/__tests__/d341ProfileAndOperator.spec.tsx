@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, fireEvent, act, renderHook } from '@testing-library/react-native'
+import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { router } from 'expo-router'
 
 const mockMutate = jest.fn()
@@ -34,24 +34,6 @@ jest.mock('../store/authStore', () => ({
   useAuthStore: () => ({
     user: { id: 'user-42', displayName: 'سالم', phone: '91234567' },
     logout: jest.fn(),
-  }),
-}))
-
-jest.mock('../hooks/useListings', () => ({
-  useMyListings: () => ({
-    data: [],
-    isError: false,
-    isRefetching: false,
-    refetch: jest.fn(),
-  }),
-}))
-
-jest.mock('../features/favorites/useFavoriteIds', () => ({
-  useFavoriteIds: () => ({
-    ids: new Set<string>(),
-    data: new Set<string>(),
-    isError: false,
-    refetch: jest.fn(),
   }),
 }))
 
@@ -111,46 +93,12 @@ jest.mock('../components/operators/OperatorRatesLocationStep', () => {
   return { OperatorRatesLocationStep: () => <View testID="operator-step-3" /> }
 })
 
-import { useProfileOverview } from '../hooks/useProfileOverview'
 import AddOperatorScreen from '../../app/equipment/operators/add'
 
-describe('D-341: Profile links and Operator add redirect fix', () => {
+describe('D-341: Operator add redirect fix', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockMyOperatorsState = { data: [], isLoading: false }
-  })
-
-  it('builds seller public profile row and both operator row states without wrong-label flash while loading', async () => {
-    mockMyOperatorsState = { data: undefined, isLoading: true }
-    const { result, rerender } = await renderHook(() => useProfileOverview())
-    expect(result.current.activitiesItems.some((i) => i.title.includes('مشغّل'))).toBe(false)
-
-    const sellerRow = result.current.activitiesItems.find((i) => i.title === 'ملفي العام كبائع')
-    expect(sellerRow).toBeDefined()
-    expect(sellerRow?.subTitle).toBe('كما يراه المشترون')
-    expect(sellerRow?.route).toBe('/profile/user-42')
-
-    mockMyOperatorsState = { data: [], isLoading: false }
-    await rerender({})
-    const registerRow = result.current.activitiesItems.find(
-      (i) => i.title === 'سجّل كمشغّل الآن'
-    )
-    expect(registerRow?.route).toBe('/equipment/operators/add')
-
-    // D-521 N6: work-offers wording only when Jobs is enabled
-    mockFeatures.JOBS_ENABLED = true
-    await rerender({})
-    expect(
-      result.current.activitiesItems.some((i) => i.title === 'سجّل كمشغّل الآن وتلقَّ عروض عمل')
-    ).toBe(true)
-    expect(result.current.activitiesItems.some((i) => i.title === 'سجّل كمشغّل الآن')).toBe(false)
-    mockFeatures.JOBS_ENABLED = false
-    await rerender({})
-
-    mockMyOperatorsState = { data: [{ id: 'op-99' }], isLoading: false }
-    await rerender({})
-    const myOpRow = result.current.activitiesItems.find((i) => i.title === 'ملفي كمشغّل')
-    expect(myOpRow?.route).toBe('/equipment/operators/op-99')
   })
 
   it('keeps AddOperatorScreen on PublishSuccessView after createMutation invalidates my-operators and routes primary CTA to created operator', async () => {
