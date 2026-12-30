@@ -186,6 +186,8 @@ export const Colors = {
   cardNoteText:      '#7A4A06',
   cardMintSurface:   '#E9F7FA', // the chat button and a card with no photo
   cardTeal32:        'rgba(0, 127, 149, 0.32)', // the edge of the line about the user's new ad
+  unreadSurface:     '#EEFAFC', // a notification not read yet
+  unreadEdge:        '#C6EDF6',
   cardFeaturedEdgeEnd: '#C6EDF6', // the light that goes round a quick pick's edge
   cardMutedEdge:     '#D1D5DB', // the handle of the place's sheet
 

@@ -18,9 +18,6 @@ export const CardSystem = {
 
   // Liquid Glass Tokens for Cards & Capsules
   glass: {
-    cardTint: 'rgba(255, 255, 255, 0.81)',
-    unreadTint: 'rgba(0, 156, 181, 0.06)', // Subtle primary tint for unread notification cards
-    cardBorderColor: Colors.border,
     capsuleTint: 'rgba(238, 242, 245, 0.55)',
     capsuleBlurWashBg: 'rgba(238, 242, 245, 0.82)',
     capsuleBorderColor: 'rgba(229, 231, 235, 0.90)',
