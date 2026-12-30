@@ -2,12 +2,12 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
+import { heroCardStyles } from '../../../components/profile/heroCardStyles'
 import { AppButton } from '../../../components/ui/AppButton'
 import { RatingStars } from '../../../components/ui/RatingStars'
 import { StatStrip } from '../../../components/ui/StatStrip'
 import { VerifiedBadge } from '../../../components/ui/VerifiedBadge'
 import { Colors } from '../../../constants/colors'
-import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { PublicProfile } from '../../../types/profile.types'
@@ -155,29 +155,8 @@ export const SellerHeroCard = React.memo(function SellerHeroCard({
 })
 
 const s = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-    borderRadius: Radius.lg,
-    padding: Spacing.space4,
-    gap: Spacing.space3,
-  },
-  person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space3 },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: Colors.cardMintSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  photo: { width: 56, height: 56 },
-  letter: { ...Typography.large.heavy, color: Colors.primaryStrong },
+  ...heroCardStyles,
   who: { flex: 1, alignItems: 'flex-start' },
-  line: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space1 },
-  name: { flexShrink: 1, ...Typography.title.heavy, color: Colors.cardTitle, textAlign: 'left', writingDirection: 'rtl' },
   sub: { flexShrink: 1, ...Typography.small.regular, color: Colors.cardSecondary, textAlign: 'left', writingDirection: 'rtl' },
   bio: { ...Typography.label.regular, color: Colors.cardBody, textAlign: 'left', writingDirection: 'rtl' },
   contact: { flexDirection: 'row', gap: Spacing.space2 },

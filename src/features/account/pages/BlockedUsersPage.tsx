@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native'
+import { FlatList, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { PageTitle } from '../../../components/navigation/PageTitle'
@@ -10,7 +10,7 @@ import { StaleDataBanner } from '../../../components/ui/StaleDataBanner'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { useBlockedUsersInfinite } from '../../../hooks/useModeration'
-import { usePullToRefresh } from '../../../hooks/usePullToRefresh'
+import { usePagedListScroll } from '../../../hooks/usePagedListScroll'
 import type { BlockedUserItem } from '../../../types/moderation.types'
 import { itemsOfPages } from '../../../utils/pagedItems'
 import { BlockedUserRow } from '../components/BlockedUserRow'
@@ -21,10 +21,10 @@ export function BlockedUsersPage() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const list = useBlockedUsersInfinite(true)
-  const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = list
+  const { refetch, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = list
   const users = useMemo(() => itemsOfPages(list.data?.pages, (page) => page.items), [list.data])
   const { unblockingId, askToUnblock } = useUnblockWithConfirm()
-  const { refreshing, onRefresh } = usePullToRefresh(refetch)
+  const scroll = usePagedListScroll(list, refetch)
 
   const renderItem = useCallback(
     ({ item, index }: { item: BlockedUserItem; index: number }) => (
@@ -38,10 +38,6 @@ export function BlockedUsersPage() {
     ),
     [askToUnblock, unblockingId, users.length],
   )
-
-  const loadMore = () => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage()
-  }
 
   const isStale = list.isError && !isFetchNextPageError && users.length > 0
 
@@ -82,11 +78,7 @@ export function BlockedUsersPage() {
         renderItem={renderItem}
         ListEmptyComponent={empty}
         ListFooterComponent={footer}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} />
-        }
+        {...scroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.content, { paddingBottom: Math.max(insets.bottom, Spacing.space4) }]}
       />
