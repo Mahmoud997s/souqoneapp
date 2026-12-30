@@ -57,6 +57,8 @@ jest.mock('react-native-svg', () => ({
   Pattern: 'Pattern',
   Path: 'Path',
   Rect: 'Rect',
+  Circle: 'Circle',
+  G: 'G',
 }))
 
 jest.mock('expo-haptics', () => ({
@@ -99,7 +101,8 @@ jest.mock('react-native-reanimated', () => {
     withTiming: jest.fn((val: number) => val),
     withRepeat: jest.fn((val: number) => val),
     withSequence: jest.fn((val: number) => val),
-    Easing: { out: jest.fn(() => ({})), quad: {} },
+    // The page's empty state floats its drawing.
+    Easing: { out: jest.fn(() => ({})), inOut: jest.fn(() => ({})), quad: {}, ease: {} },
   }
 })
 

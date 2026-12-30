@@ -8,6 +8,7 @@ import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { getMutationErrorMessage } from '../utils/listing-detail/getDetailErrorKind'
 import { toastService } from '../store/toastStore'
 import { useAuthStore } from '../store/authStore'
+import { notificationQueryOf, type NotificationFilterKey } from '../features/notifications/model/notificationFilters'
 
 export const NOTIFICATIONS_QUERY_KEY = ['notifications'] as const
 export const UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY = ['notifications-unread-count'] as const
@@ -19,6 +20,18 @@ export function clampUnreadCount(raw: unknown): number {
   if (!Number.isFinite(num) || num <= 0) return 0
   return Math.floor(num)
 }
+
+/** Every list the notifications page has read, one for each filter, as they stand. */
+const notificationLists = (qc: QueryClient) => qc.getQueriesData({ queryKey: NOTIFICATIONS_QUERY_KEY })
+
+type NotificationLists = ReturnType<typeof notificationLists>
+
+const restoreLists = (qc: QueryClient, lists: NotificationLists | undefined) => {
+  for (const [key, data] of lists ?? []) qc.setQueryData(key, data)
+}
+
+const isUnreadInLists = (lists: NotificationLists, id: string): boolean =>
+  lists.every(([, data]) => isNotificationUnreadInCache(data, id))
 
 function isNotificationUnreadInCache(cacheData: unknown, id: string): boolean {
   if (!cacheData || typeof cacheData !== 'object') return true
@@ -88,11 +101,12 @@ export function useUnreadNotificationsCount(): number {
   return clampUnreadCount(data)
 }
 
-export function useNotifications() {
+/** The notifications of one filter, a page at a time. The server does the filtering. */
+export function useNotifications(filter: NotificationFilterKey) {
   return useInfiniteQuery({
-    queryKey: NOTIFICATIONS_QUERY_KEY,
+    queryKey: [...NOTIFICATIONS_QUERY_KEY, filter],
     queryFn: async ({ pageParam = 1 }) => {
-      const res = await notificationsApi.getAll({ page: pageParam, limit: 15 })
+      const res = await notificationsApi.getAll({ page: pageParam, limit: 15, ...notificationQueryOf(filter) })
       const { items, meta } = parseListEnvelope<NotificationItem>(normalizeNotificationsEnvelope(res.data))
       return { 
         items, 
@@ -114,10 +128,10 @@ export function useMarkAllRead() {
     onMutate: async () => {
       await qc.cancelQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
       await qc.cancelQueries({ queryKey: UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY })
-      const prev = qc.getQueryData(NOTIFICATIONS_QUERY_KEY)
+      const prev = notificationLists(qc)
       const prevCount = qc.getQueryData<number>(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY)
       qc.setQueryData(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, 0)
-      qc.setQueryData(NOTIFICATIONS_QUERY_KEY, (old: any) => {
+      qc.setQueriesData({ queryKey: NOTIFICATIONS_QUERY_KEY }, (old: any) => {
         if (!old) return old
         return {
           ...old,
@@ -130,7 +144,7 @@ export function useMarkAllRead() {
       return { prev, prevCount }
     },
     onError: (err, _vars, context) => {
-      qc.setQueryData(NOTIFICATIONS_QUERY_KEY, context?.prev)
+      restoreLists(qc, context?.prev)
       if (context?.prevCount !== undefined) {
         qc.setQueryData(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, context.prevCount)
       }
@@ -151,14 +165,14 @@ export function useMarkNotificationRead() {
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
       await qc.cancelQueries({ queryKey: UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY })
-      const prev = qc.getQueryData(NOTIFICATIONS_QUERY_KEY)
+      const prev = notificationLists(qc)
       const prevCount = qc.getQueryData<number>(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY)
-      if (isNotificationUnreadInCache(prev, id)) {
+      if (isUnreadInLists(prev, id)) {
         qc.setQueryData<number>(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, (old) =>
           Math.max(0, clampUnreadCount(old) - 1)
         )
       }
-      qc.setQueryData(NOTIFICATIONS_QUERY_KEY, (old: any) => {
+      qc.setQueriesData({ queryKey: NOTIFICATIONS_QUERY_KEY }, (old: any) => {
         if (!old) return old
         return {
           ...old,
@@ -171,7 +185,7 @@ export function useMarkNotificationRead() {
       return { prev, prevCount }
     },
     onError: (err, _vars, context) => {
-      qc.setQueryData(NOTIFICATIONS_QUERY_KEY, context?.prev)
+      restoreLists(qc, context?.prev)
       if (context?.prevCount !== undefined) {
         qc.setQueryData(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, context.prevCount)
       }
@@ -192,14 +206,14 @@ export function useDeleteNotification() {
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
       await qc.cancelQueries({ queryKey: UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY })
-      const prev = qc.getQueryData(NOTIFICATIONS_QUERY_KEY)
+      const prev = notificationLists(qc)
       const prevCount = qc.getQueryData<number>(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY)
-      if (isNotificationUnreadInCache(prev, id)) {
+      if (isUnreadInLists(prev, id)) {
         qc.setQueryData<number>(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, (old) =>
           Math.max(0, clampUnreadCount(old) - 1)
         )
       }
-      qc.setQueryData(NOTIFICATIONS_QUERY_KEY, (old: any) => {
+      qc.setQueriesData({ queryKey: NOTIFICATIONS_QUERY_KEY }, (old: any) => {
         if (!old) return old
         return {
           ...old,
@@ -212,7 +226,7 @@ export function useDeleteNotification() {
       return { prev, prevCount }
     },
     onError: (err, _vars, context) => {
-      qc.setQueryData(NOTIFICATIONS_QUERY_KEY, context?.prev)
+      restoreLists(qc, context?.prev)
       if (context?.prevCount !== undefined) {
         qc.setQueryData(UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY, context.prevCount)
       }
