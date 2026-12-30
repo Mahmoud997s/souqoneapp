@@ -46,8 +46,6 @@ export const FilterGlassTokens = {
     viewAllBg: Colors.surfaceAlt,
     viewAllIconBg: Colors.paleMint,
     viewAllTextColor: Colors.primary,
-    // #F0F5FF moved verbatim from master 7353e69 BusesVisualFilters.tsx:47, EquipmentVisualFilters.tsx:49
-    iconTileBg: '#F0F5FF',
     text: Typography.tiny.bold,
   },
 

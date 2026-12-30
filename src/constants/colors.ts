@@ -100,7 +100,6 @@ export const Colors = {
   blueSoft10:    'rgba(0, 74, 198, 0.10)',
   errorSoft35:   'rgba(220, 38, 38, 0.35)',
   mutedSoft12:   'rgba(107, 114, 128, 0.12)',
-  skySoft10:     'rgba(56, 189, 248, 0.10)',
   warningSoft15: 'rgba(245, 158, 11, 0.15)',
   warningSoft16: 'rgba(245, 158, 11, 0.16)',
   warningSoft18: 'rgba(245, 158, 11, 0.18)',
