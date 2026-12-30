@@ -96,7 +96,7 @@ describe('D-361: Settings 4 switches independence & stable instance across re-re
     expect(adBefore.props.value).toBe(true)
 
     // 1. Toggle showPhoneOnProfile -> true
-    fireEvent(phoneBefore, 'valueChange', true)
+    await fireEvent(phoneBefore, 'valueChange', true)
     await waitFor(() => {
       expect(getByTestId('settings-show-phone-switch').props.value).toBe(true)
     })
@@ -110,8 +110,8 @@ describe('D-361: Settings 4 switches independence & stable instance across re-re
     expect(getByTestId('settings-show-whatsapp-switch')).toBe(whatsappBefore)
 
     // 2. Toggle msgNotif -> false, then immediately toggle adNotif -> false
-    fireEvent(getByTestId('settings-msg-notif-switch'), 'valueChange', false)
-    fireEvent(getByTestId('settings-ad-notif-switch'), 'valueChange', false)
+    await fireEvent(getByTestId('settings-msg-notif-switch'), 'valueChange', false)
+    await fireEvent(getByTestId('settings-ad-notif-switch'), 'valueChange', false)
 
     await waitFor(() => {
       expect(getByTestId('settings-msg-notif-switch').props.value).toBe(false)
@@ -123,7 +123,7 @@ describe('D-361: Settings 4 switches independence & stable instance across re-re
     expect(usersApi.updateProfile).toHaveBeenCalledWith({ pushListingsEnabled: false })
 
     // 3. Toggle showWhatsappOnProfile -> true
-    fireEvent(getByTestId('settings-show-whatsapp-switch'), 'valueChange', true)
+    await fireEvent(getByTestId('settings-show-whatsapp-switch'), 'valueChange', true)
     await waitFor(() => {
       expect(getByTestId('settings-show-whatsapp-switch').props.value).toBe(true)
     })

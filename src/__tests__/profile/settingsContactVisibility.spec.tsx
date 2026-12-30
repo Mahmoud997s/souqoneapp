@@ -126,7 +126,7 @@ describe('SettingsScreen — Profile Contact Visibility Toggles (D-357)', () => 
     )
 
     const phoneSwitch = getByTestId('settings-show-phone-switch')
-    fireEvent(phoneSwitch, 'valueChange', true)
+    await fireEvent(phoneSwitch, 'valueChange', true)
 
     await waitFor(() => {
       expect(getByTestId('settings-show-phone-switch').props.value).toBe(true)
@@ -159,7 +159,7 @@ describe('SettingsScreen — Profile Contact Visibility Toggles (D-357)', () => 
     )
 
     const whatsappSwitch = getByTestId('settings-show-whatsapp-switch')
-    fireEvent(whatsappSwitch, 'valueChange', true)
+    await fireEvent(whatsappSwitch, 'valueChange', true)
 
     await waitFor(() => {
       expect(getByTestId('settings-show-whatsapp-switch').props.value).toBe(true)
@@ -185,7 +185,7 @@ describe('SettingsScreen — Profile Contact Visibility Toggles (D-357)', () => 
       </QueryClientProvider>
     )
 
-    fireEvent(getByTestId('settings-show-phone-switch'), 'valueChange', true)
+    await fireEvent(getByTestId('settings-show-phone-switch'), 'valueChange', true)
 
     await waitFor(() => {
       expect(toastService.show).toHaveBeenCalledWith({
