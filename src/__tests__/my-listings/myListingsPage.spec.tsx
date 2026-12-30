@@ -145,9 +145,11 @@ describe('choosing a section and a filter', () => {
     jest.clearAllMocks()
 
     await press('my-listings-status-SOLD')
-    await waitFor(() => expect(lists.cars).toHaveBeenCalledWith({ status: 'SOLD', page: 1, limit: 20 }))
+    // The row comes back once that answer is in.
+    const row = await screen.findByTestId('my-listings-section-cars')
+    expect(within(row).getByText('1')).toBeTruthy()
+    expect(lists.cars).toHaveBeenCalledWith({ status: 'SOLD', page: 1, limit: 20 })
     expect(askedSections()).toEqual(['cars'])
-    expect(within(screen.getByTestId('my-listings-section-cars')).getByText('1')).toBeTruthy()
   })
 
   it('opens a section from its row, and reads its next page at the end of the list', async () => {
