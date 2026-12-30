@@ -110,5 +110,5 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
-  badgeText: { ...Typography.micro.bold, lineHeight: 16, color: Colors.white },
+  badgeText: { ...Typography.micro.bold, color: Colors.white },
 })
