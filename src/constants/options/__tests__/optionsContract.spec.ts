@@ -2,7 +2,7 @@ import { createHash } from 'crypto'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import contract from '../options-contract.json'
-import { DEAL_TYPE_BY_SECTION, getBusDealFilterOptions, getDealTypeLabel } from '../dealType'
+import { DEAL_TYPE_BY_SECTION, getDealTypeLabel } from '../dealType'
 import {
   BODY_TYPES,
   CANCELLATION_POLICIES,
@@ -64,7 +64,6 @@ describe('options-contract.json (v3) parity with mobile option lists', () => {
   it('bus sale-with-contract labels come from contract.labels.busContract', () => {
     const fromContract = contract.labels.busContract.SALE_WITH_CONTRACT
     expect(getDealTypeLabel('SALE', true)).toBe(fromContract)
-    expect(getBusDealFilterOptions().find((o) => o.id === 'SALE_WITH_CONTRACT')?.label).toBe(fromContract)
   })
 
   it('is the server main copy (Mobile CI also checks it against live main)', () => {

@@ -25,19 +25,3 @@ export function normalizeFavoritesTabParam(rawTab?: string | string[] | null): F
   const tab = candidate.trim()
   return FAVORITES_CATEGORY_FILTERS.find(({ id, label }) => tab === id || tab === label)?.id ?? 'all'
 }
-
-/**
- * Matches a favorited card's category against the active Favorites tab filter.
- * Operators appear in both 'all' and 'equipment' tabs without adding a separate tab.
- */
-export function matchesFavoritesCategoryFilter(
-  category: string | undefined,
-  activeTab: FavoritesTabId
-): boolean {
-  if (category === 'jobs' || category === 'transport') return false
-  if (activeTab === 'all') return true
-  if (activeTab === 'equipment') {
-    return category === 'equipment' || category === 'operators'
-  }
-  return category === activeTab
-}

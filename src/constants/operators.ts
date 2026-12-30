@@ -134,10 +134,6 @@ export function operatorAvailabilityLabel(isAvailableForWork: boolean): string {
   return isAvailableForWork ? OPERATOR_AVAILABILITY_LABELS.AVAILABLE : OPERATOR_AVAILABILITY_LABELS.UNAVAILABLE
 }
 
-/** My listings operator sub-filters: the owner's availability switch. */
-export const OPERATOR_AVAILABLE_SUB_FILTER = 'AVAILABLE_FOR_WORK'
-export const OPERATOR_UNAVAILABLE_SUB_FILTER = 'UNAVAILABLE_FOR_WORK'
-
 /** The owner asks the admins to delete an operator listing; they can take it back within 24 hours. */
 export const OPERATOR_DELETION_REQUEST_CONFIRM = {
   title: 'طلب حذف إعلان المشغل',

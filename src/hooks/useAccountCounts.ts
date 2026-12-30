@@ -1,17 +1,13 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
-import { usersApi } from '../api/users'
+import { useQuery } from '@tanstack/react-query'
 import { favoriteCountQuery } from '../features/favorites/favoriteCountQuery'
+import { listingCountsQuery } from '../features/my-listings/listingCountsQuery'
+import type { ListingCounts } from '../types/my-listings.types'
 
-/** Under "my-listings", so that whatever changes the lists also reads the number again. */
-export const myListingCountQuery = queryOptions({
-  queryKey: ['my-listings', 'count'] as const,
-  queryFn: async () => (await usersApi.getListingCounts()).data.total,
-  staleTime: 60_000,
-})
+const totalOf = (counts: ListingCounts) => counts.total
 
 /** The two totals of the account page. Undefined until the server has answered. */
 export function useAccountCounts(isSignedIn: boolean) {
-  const listings = useQuery({ ...myListingCountQuery, enabled: isSignedIn })
+  const listings = useQuery({ ...listingCountsQuery, select: totalOf, enabled: isSignedIn })
   const favorites = useQuery({ ...favoriteCountQuery, enabled: isSignedIn })
   const { refetch: refetchListings } = listings
   const { refetch: refetchFavorites } = favorites

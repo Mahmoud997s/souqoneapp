@@ -32,7 +32,7 @@ import { needsTermsAcceptance } from '../src/utils/termsAndContentErrors'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { ChatSyncService } from '../src/services/ChatSyncService'
-import { myListingCountQuery } from '../src/hooks/useAccountCounts'
+import { listingCountsQuery } from '../src/features/my-listings/listingCountsQuery'
 import { NOTIFICATIONS_QUERY_KEY, UNREAD_NOTIFICATIONS_COUNT_QUERY_KEY } from '../src/hooks/useProfile'
 
 export { queryClient }
@@ -105,7 +105,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!isLoggedIn) return
-    void queryClient.prefetchQuery(myListingCountQuery)
+    void queryClient.prefetchQuery(listingCountsQuery)
     registerForPushNotifications().then((token) => {
       if (token) {
         usersApi.updatePushToken(token).catch(() => {

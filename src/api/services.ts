@@ -5,7 +5,7 @@ import { Service } from '../types/listing.types'
 import type { ServiceBackendPayload } from '../utils/services/serviceWizardSubmitHelpers'
 import type { ServiceDetailResponse } from '../types/serviceDetailResponse.types'
 import { PaginatedResponse } from '../types/api.types'
-import { PaginationMeta } from '../types/my-listings.types'
+import type { MyListingsParams, PaginationMeta } from '../types/my-listings.types'
 
 export const servicesApi = {
   getAll:  (params?: ServicesQuery, config?: AxiosRequestConfig) =>
@@ -14,7 +14,7 @@ export const servicesApi = {
              apiClient.get<ServiceDetailResponse>(`/services/${id}`, config),
   getSimilar: (id: string, limit = 8) =>
              apiClient.get<Service[]>(`/services/${id}/similar`, { params: { limit } }),
-  getMy:   (params?: { page?: number; limit?: number }) =>
+  getMy:   (params?: MyListingsParams) =>
              apiClient.get<{ items: Service[]; meta: PaginationMeta }>('/services/my', { params }),
   create:  (data: ServiceBackendPayload) =>
              apiClient.post<Service>('/services', data),

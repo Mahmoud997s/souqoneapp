@@ -23,3 +23,4 @@ Single source of truth and one unified pipeline for all favorite interactions (c
 
 ## Adding a New Vertical
 1. Set `contactEntityType` to the backend's name in the vertical's mapper. The card saves the listing under it.
+2. Add the type to `LISTING_OF` in `src/utils/favoriteCard.ts`, with its tab on the favorites page.

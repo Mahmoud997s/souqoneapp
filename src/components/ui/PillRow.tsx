@@ -7,6 +7,7 @@ import { Typography } from '../../constants/typography'
 import { SwipeRow } from './SwipeRow'
 
 const HEIGHT = 32
+const SMALL_HEIGHT = 29
 
 interface Pill<K extends string> {
   key: K
@@ -17,13 +18,16 @@ interface Pill<K extends string> {
 
 interface PillRowProps<K extends string> {
   testID: string
+  /** A second choice under another row: lower, and tinted rather than filled when chosen. */
+  size?: 'small'
   pills: readonly Pill<K>[]
   selected: K
   onSelect: (key: K) => void
 }
 
 /** The sections or filters of a list, in one line that swipes. Each pill's testID is the row's, then its key. */
-export function PillRow<K extends string>({ testID, pills, selected, onSelect }: PillRowProps<K>) {
+export function PillRow<K extends string>({ testID, size, pills, selected, onSelect }: PillRowProps<K>) {
+  const isSmall = size === 'small'
   return (
     <SwipeRow testID={testID} style={s.row} contentContainerStyle={s.content}>
       {pills.map(({ key, label, count }) => {
@@ -32,14 +36,14 @@ export function PillRow<K extends string>({ testID, pills, selected, onSelect }:
           <Pressable
             key={key}
             testID={`${testID}-${key}`}
-            style={[s.pill, isOn && s.pillOn]}
+            style={[s.pill, isSmall && s.small, isOn && (isSmall ? s.smallOn : s.pillOn)]}
             onPress={() => onSelect(key)}
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={count === undefined ? label : `${label}، ${count}`}
             accessibilityState={{ selected: isOn }}
           >
-            <Text style={[s.label, isOn && s.on]} maxFontSizeMultiplier={CardSystem.maxFontScale}>
+            <Text style={[s.label, isOn && (isSmall ? s.smallOnText : s.on)]} maxFontSizeMultiplier={CardSystem.maxFontScale}>
               {label}
             </Text>
             {count === undefined ? null : (
@@ -70,6 +74,9 @@ const s = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   pillOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong },
+  small: { minHeight: SMALL_HEIGHT, paddingHorizontal: Spacing.space3, borderRadius: SMALL_HEIGHT / 2 },
+  smallOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.paleMint },
+  smallOnText: { color: Colors.primaryStrong },
   label: { ...Typography.small.bold, color: Colors.cardTitle, writingDirection: 'rtl' },
   count: { ...Typography.tiny.bold, color: Colors.cardSecondary },
   on: { color: Colors.white },

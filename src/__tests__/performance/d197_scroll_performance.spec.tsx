@@ -3,12 +3,9 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { AccessibilityInfo } from 'react-native'
 import { configure, render, cleanup } from '@testing-library/react-native'
-import { BROWSE_LIST_VIRTUALIZATION_PROPS } from '../../constants/listVirtualization'
 import { useGlassSupport } from '../../components/navigation/glassSupport'
 import { AppHeader } from '../../components/ui/AppHeader'
 import { VisualFiltersBase } from '../../components/ui/VisualFiltersBase'
-import { MyListingsCategoryView } from '../../components/profile/my-listings/MyListingsCategoryView'
-import { cardHandlers } from '../helpers/myListings'
 import { useAuthStore } from '../../store/authStore'
 import { freezeEnabled } from 'react-native-screens'
 
@@ -73,52 +70,6 @@ describe('D-197 Scroll Performance Safe Fixes', () => {
   afterEach(() => {
     cleanup()
     jest.restoreAllMocks()
-  })
-
-  describe('Item 3: List virtualization props on glass-bearing card lists', () => {
-    it('defines tuned virtualization values minimizing mounted glass rows without removeClippedSubviews', () => {
-      expect(BROWSE_LIST_VIRTUALIZATION_PROPS).toEqual({
-        initialNumToRender: 5,
-        maxToRenderPerBatch: 4,
-        windowSize: 5,
-        updateCellsBatchingPeriod: 50,
-      })
-      expect('removeClippedSubviews' in BROWSE_LIST_VIRTUALIZATION_PROPS).toBe(false)
-    })
-
-    it('passes BROWSE_LIST_VIRTUALIZATION_PROPS to rendered Animated.FlatList in MyListingsCategoryView', async () => {
-      const { getByTestId } = await render(
-        <MyListingsCategoryView
-          data={[]}
-          isLoading={false}
-          isRefreshing={false}
-          isFetchingNextPage={false}
-          hasNextPage={false}
-          fetchNextPage={jest.fn()}
-          onRefresh={jest.fn()}
-          cards={cardHandlers()}
-          bottomInset={20}
-          topInset={60}
-        />
-      )
-
-      const flatList = getByTestId('my-listings-category-flat-list')
-      expect(flatList.props.initialNumToRender).toBe(5)
-      expect(flatList.props.maxToRenderPerBatch).toBe(4)
-      expect(flatList.props.windowSize).toBe(5)
-      expect(flatList.props.updateCellsBatchingPeriod).toBe(50)
-      expect(flatList.props.removeClippedSubviews).toBe(false)
-    })
-
-    it.each([
-      'app/profile/favorites.tsx',
-      'src/components/profile/my-listings/MyListingsCategoryView.tsx',
-    ])('wires BROWSE_LIST_VIRTUALIZATION_PROPS into %s without removeClippedSubviews', (relPath) => {
-      const content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8')
-      expect(content).toContain('BROWSE_LIST_VIRTUALIZATION_PROPS')
-      expect(content).toMatch(/<Animated\.FlatList[\s\S]*?\.\.\.BROWSE_LIST_VIRTUALIZATION_PROPS/)
-      expect(content).not.toMatch(/removeClippedSubviews\s*=\s*\{?\s*true/)
-    })
   })
 
   describe('Item 7: Background screen freezing via react-native-screens', () => {

@@ -3,7 +3,7 @@ import { apiClient } from './client'
 import type { BusesQueryContract } from '../types/contracts/busesQuery'
 import { PaginatedResponse } from '../types/api.types'
 import { BusListing, BusManufacturer, BusModel } from '../types/bus.types'
-import { PaginationMeta } from '../types/my-listings.types'
+import type { MyListingsParams, PaginationMeta } from '../types/my-listings.types'
 
 export { BusManufacturer, BusModel }
 
@@ -24,7 +24,7 @@ export const busesApi = {
     apiClient.get<T>(`/buses/${id}`, config),
   getSimilar: (id: string, limit = 8) =>
     apiClient.get<BusListing[]>(`/buses/${id}/similar`, { params: { limit } }),
-  getMy: (params?: { page?: number; limit?: number }) =>
+  getMy: (params?: MyListingsParams) =>
     apiClient.get<{ items: BusListing[]; meta: PaginationMeta }>('/buses/my', { params }),
   create: (data: Partial<BusListing>) => apiClient.post<BusListing>('/buses', data),
   update: (id: string, data: BusUpdatePayload | BusStatusUpdatePayload) =>
