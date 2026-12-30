@@ -380,7 +380,6 @@ export default function NewEquipmentListingScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <ProfilePhoneGuardView
           title="إضافة معدة"
-          headerVariant="glass"
           onBack={() => router.back()}
         />
       </>

@@ -393,7 +393,6 @@ export default function NewCarListingScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <ProfilePhoneGuardView
           title="إضافة إعلان سيارة"
-          headerVariant="glass"
           onBack={() => router.back()}
         />
       </>

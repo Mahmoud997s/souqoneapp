@@ -132,7 +132,6 @@ export default function CarrierOnboardingScreen() {
     return (
       <ProfilePhoneGuardView
         title="انضم كناقل"
-        headerVariant="app"
         onBack={() => router.back()}
       />
     );

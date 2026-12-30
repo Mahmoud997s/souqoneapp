@@ -461,7 +461,6 @@ export default function NewBusListingScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <ProfilePhoneGuardView
           title="إضافة باص"
-          headerVariant="glass"
           onBack={() => router.back()}
         />
       </>

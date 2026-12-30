@@ -9,7 +9,6 @@ import { WizardStickyFooter } from '../../components/ui/WizardStickyFooter'
 import { WizardReviewCard } from '../../components/ui/WizardReviewCard'
 import { Stepper } from '../../components/ui/Stepper'
 import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
-import { ProfilePhoneGuardView } from '../../components/profile/ProfilePhoneGuardView'
 import { Radius } from '../../constants/radius'
 
 // Mock expo-blur
@@ -237,19 +236,6 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
 
       const stepText = getByText('2')
       expect(stepText).toBeTruthy()
-    })
-  })
-
-  describe('6. ProfilePhoneGuardView Component', () => {
-    it('renders GlassSurface card in glass mode', async () => {
-      const { getByText } = await render(
-        <ProfilePhoneGuardView
-          title="توثيق الهاتف"
-          headerVariant="glass"
-        />
-      )
-
-      expect(getByText('توثيق الهاتف')).toBeTruthy()
     })
   })
 

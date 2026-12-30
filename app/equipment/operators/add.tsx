@@ -226,7 +226,6 @@ export default function AddOperatorScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <ProfilePhoneGuardView
           title="إضافة بطاقة مهنية"
-          headerVariant="glass"
           onBack={() => router.back()}
         />
       </>

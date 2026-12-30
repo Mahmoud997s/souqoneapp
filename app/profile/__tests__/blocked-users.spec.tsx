@@ -1,159 +1,124 @@
 import React from 'react'
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native'
+import { AxiosError } from 'axios'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import BlockedUsersScreen from '../blocked-users'
+import BlockedUsersRoute from '../blocked-users'
 import { moderationApi } from '../../../src/api/moderation'
 import { toastService } from '../../../src/store/toastStore'
+import { scrollToListEnd } from '../../../src/__tests__/helpers/scrollToListEnd'
+import { axiosOk } from '../../../src/__tests__/helpers/typedFixtures'
 
-jest.setTimeout(15000)
-
-const mockBack = jest.fn()
-
-jest.mock('expo-router', () => ({
-  router: {
-    back: () => mockBack(),
-    push: jest.fn(),
-  },
-}))
-
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}))
-
-jest.mock('@expo/vector-icons', () => {
-  const React = require('react')
-  const { Text } = require('react-native')
-  return {
-    Ionicons: (props: { name: string }) => React.createElement(Text, null, props.name),
-  }
-})
-
-jest.mock('expo-image', () => {
-  const React = require('react')
-  const { View } = require('react-native')
-  return {
-    Image: (props: Record<string, unknown>) => React.createElement(View, props),
-  }
-})
-
-jest.mock('../../../src/components/ui/GlassNavBar', () => ({
-  GlassNavBar: () => null,
-}))
-
-jest.mock('../../../src/components/ui/SkeletonCard', () => {
-  const React = require('react')
-  const { View } = require('react-native')
-  return {
-    SkeletonCard: () => React.createElement(View, { testID: 'mock-skeleton' }),
-  }
-})
-
+jest.mock('expo-router', () =>
+  require('../../../src/__tests__/helpers/mockExpoRouter').createExpoRouterMock({
+    useRouter: () => jest.requireMock('expo-router').router,
+  }),
+)
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 jest.mock('../../../src/api/moderation', () => ({
-  moderationApi: {
-    getBlockedUsers: jest.fn(),
-    unblockUser: jest.fn(),
-  },
+  moderationApi: { getBlockedUsers: jest.fn(), unblockUser: jest.fn() },
 }))
+jest.mock('../../../src/store/toastStore', () => ({ toastService: { show: jest.fn(), confirm: jest.fn() } }))
 
-jest.mock('../../../src/store/toastStore', () => ({
-  toastService: {
-    show: jest.fn(),
-    confirm: jest.fn(),
-  },
-}))
+const getBlocked = jest.mocked(moderationApi.getBlockedUsers)
+const unblock = jest.mocked(moderationApi.unblockUser)
+const confirm = jest.mocked(toastService.confirm)
 
-const mockedGetBlockedUsers = jest.mocked(moderationApi.getBlockedUsers)
-const mockedUnblockUser = jest.mocked(moderationApi.unblockUser)
-const mockedConfirm = jest.mocked(toastService.confirm)
+const user = (id: string, displayName: string) => ({ id, displayName, avatarUrl: null, createdAt: '2026-12-01T10:00:00.000Z' })
+const pageOf = (items: object[], page = 1, totalPages = 1) =>
+  axiosOk({ items, meta: { total: items.length, page, limit: 20, totalPages } }) as never
 
-function renderWithQuery(ui: React.ReactElement) {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  return render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>)
+let client: QueryClient
+
+async function open() {
+  await render(
+    <QueryClientProvider client={client}>
+      <BlockedUsersRoute />
+    </QueryClientProvider>,
+  )
+  await waitFor(() => expect(screen.queryByTestId('blocked-users-loading', { includeHiddenElements: true })).toBeNull())
 }
 
-describe('D-411 BlockedUsersScreen', () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
+const press = (testID: string) => fireEvent.press(screen.getByTestId(testID))
+/** The reader agrees in the box that asked. */
+const agree = () => act(async () => void confirm.mock.lastCall?.[0].onConfirm())
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  getBlocked.mockResolvedValue(pageOf([user('u-1', 'أحمد العماني'), user('u-2', 'سالم البلوشي')]))
+})
+
+afterEach(() => client.clear())
+
+describe('the blocked accounts page', () => {
+  it('says so when no account is blocked', async () => {
+    getBlocked.mockResolvedValue(pageOf([]))
+    await open()
+
+    expect(screen.getByTestId('blocked-users-empty')).toBeTruthy()
+    expect(screen.getByText('لا يوجد مستخدمون محظورون')).toBeTruthy()
   })
 
-  afterEach(async () => {
-    await cleanup()
+  it('says why nothing loaded and tries again', async () => {
+    getBlocked.mockRejectedValueOnce(new AxiosError('Network Error', 'ERR_NETWORK'))
+    await open()
+    expect(await screen.findByTestId('blocked-users-error')).toBeTruthy()
+
+    await press('blocked-users-error-retry')
+
+    expect(await screen.findByText('أحمد العماني')).toBeTruthy()
   })
 
-  it('renders empty state when user has no blocked accounts', async () => {
-    mockedGetBlockedUsers.mockResolvedValueOnce({
-      data: {
-        items: [],
-        meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
-      },
-    } as never)
+  it('unblocks only after the reader agrees, and says it did', async () => {
+    unblock.mockResolvedValue(axiosOk({ unblocked: true }) as never)
+    await open()
 
-    const view = await renderWithQuery(<BlockedUsersScreen />)
-    await waitFor(() => {
-      expect(view.getByTestId('blocked-users-empty')).toBeTruthy()
-    })
-    expect(view.getByText('لا يوجد مستخدمون محظورون')).toBeTruthy()
+    await press('unblock-user-btn-u-2')
+    expect(unblock).not.toHaveBeenCalled()
+    await agree()
+
+    await waitFor(() => expect(toastService.show).toHaveBeenCalledWith({ kind: 'success', title: 'تم إلغاء الحظر بنجاح' }))
+    expect(unblock).toHaveBeenCalledWith('u-2')
   })
 
-  it('renders error state and retries when retry is pressed', async () => {
-    mockedGetBlockedUsers.mockRejectedValueOnce(new Error('Network Error'))
+  it('says when the server would not unblock', async () => {
+    unblock.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'))
+    await open()
 
-    const view = await renderWithQuery(<BlockedUsersScreen />)
-    await waitFor(() => {
-      expect(view.getByTestId('blocked-users-error')).toBeTruthy()
-    })
+    await press('unblock-user-btn-u-1')
+    await agree()
 
-    mockedGetBlockedUsers.mockResolvedValueOnce({
-      data: {
-        items: [
-          { id: 'u-1', displayName: 'أحمد العماني', avatarUrl: null, createdAt: '2026-12-01T10:00:00.000Z' },
-        ],
-        meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
-      },
-    } as never)
-
-    fireEvent.press(view.getByText('إعادة المحاولة'))
-
-    await waitFor(() => {
-      expect(view.getByTestId('blocked-user-row-u-1')).toBeTruthy()
-    })
-    expect(view.getByText('أحمد العماني')).toBeTruthy()
+    await waitFor(() => expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({ kind: 'error' })))
+    expect(screen.getByText('أحمد العماني')).toBeTruthy()
   })
 
-  it('renders blocked user list and asks confirmation before calling unblockUser', async () => {
-    mockedGetBlockedUsers.mockResolvedValue({
-      data: {
-        items: [
-          {
-            id: 'u-2',
-            displayName: 'سالم البلوشي',
-            avatarUrl: 'https://cdn.example.com/u2.jpg',
-            createdAt: '2026-12-01T10:00:00.000Z',
-          },
-        ],
-        meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
-      },
-    } as never)
-    mockedUnblockUser.mockResolvedValueOnce({ data: { unblocked: true } } as never)
+  it('works on one account at a time', async () => {
+    unblock.mockReturnValue(new Promise(() => {}))
+    await open()
 
-    const view = await renderWithQuery(<BlockedUsersScreen />)
-    await waitFor(() => {
-      expect(view.getByTestId('blocked-user-row-u-2')).toBeTruthy()
-    })
+    await press('unblock-user-btn-u-1')
+    await agree()
+    await press('unblock-user-btn-u-2')
 
-    fireEvent.press(view.getByTestId('unblock-user-btn-u-2'))
-    expect(mockedConfirm).toHaveBeenCalledTimes(1)
-    expect(mockedUnblockUser).not.toHaveBeenCalled()
+    expect(screen.getByTestId('unblock-user-btn-u-1').props.accessibilityState).toEqual({ busy: true, disabled: true })
+    expect(screen.getByTestId('unblock-user-btn-u-2').props.accessibilityState).toEqual({ busy: false, disabled: false })
+    expect(confirm).toHaveBeenCalledTimes(1)
+  })
 
-    const confirmCall = mockedConfirm.mock.calls[0][0]
-    await confirmCall.onConfirm()
+  it('reads the next page when the reader nears the end, and offers it again when it fails', async () => {
+    getBlocked.mockImplementation((params) =>
+      params?.page === 1
+        ? Promise.resolve(pageOf([user('u-1', 'أحمد العماني')], 1, 2))
+        : Promise.reject(new AxiosError('Network Error', 'ERR_NETWORK')),
+    )
+    await open()
 
-    expect(mockedUnblockUser).toHaveBeenCalledWith('u-2')
-    expect(toastService.show).toHaveBeenCalledWith({
-      kind: 'success',
-      title: 'تم إلغاء الحظر بنجاح',
-    })
+    await scrollToListEnd('blocked-users-list')
+    await screen.findByTestId('blocked-users-more-failed')
+
+    getBlocked.mockResolvedValue(pageOf([user('u-3', 'ناصر الحارثي')], 2, 2))
+    await press('blocked-users-more-failed-retry')
+
+    expect(await screen.findByText('ناصر الحارثي')).toBeTruthy()
   })
 })
