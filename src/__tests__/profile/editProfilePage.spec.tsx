@@ -25,6 +25,7 @@ jest.mock('../../store/toastStore', () => ({
   ...jest.requireActual('../../store/toastStore'),
   toastService: { show: jest.fn(), confirm: jest.fn() },
 }))
+jest.mock('../../components/ui/ModalToastHost', () => ({ ModalToastHost: () => null }))
 jest.mock('../../components/ui/LabeledPickerField', () => {
   const actual = jest.requireActual('../../components/ui/LabeledPickerField')
   return {
