@@ -65,15 +65,18 @@ async function open() {
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID))
 const styleOf = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style)
 
-/** A scroll that leaves the reader at the foot of the list. */
-const scrollToEnd = () =>
-  fireEvent.scroll(screen.getByTestId('notifications-list'), {
+/** A scroll that leaves the reader at the foot of the list. The list learns its length from the size change. */
+async function scrollToEnd() {
+  const list = screen.getByTestId('notifications-list')
+  await fireEvent(list, 'contentSizeChange', 390, 1000)
+  await fireEvent.scroll(list, {
     nativeEvent: {
       contentOffset: { x: 0, y: 300 },
       contentSize: { width: 390, height: 1000 },
       layoutMeasurement: { width: 390, height: 700 },
     },
   })
+}
 
 beforeEach(() => {
   jest.clearAllMocks()
