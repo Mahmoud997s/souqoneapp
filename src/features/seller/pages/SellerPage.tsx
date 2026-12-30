@@ -15,6 +15,7 @@ import { ListCard } from '../../../components/ui/ListCard'
 import { ListRow } from '../../../components/ui/ListRow'
 import { PillRow } from '../../../components/ui/PillRow'
 import { StaleDataBanner } from '../../../components/ui/StaleDataBanner'
+import { STAYS_PUT } from '../../../constants/listPosition'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import type { PublicProfileListingVertical } from '../../../hooks/public-profile/publicProfileKeys'
@@ -167,6 +168,7 @@ export function SellerPage({ userId, autoChat }: { userId: string; autoChat: boo
       {bar}
       <FlashList
         testID="public-profile-list"
+        maintainVisibleContentPosition={STAYS_PUT}
         data={inventory.items}
         keyExtractor={cardKey}
         renderItem={renderAd}

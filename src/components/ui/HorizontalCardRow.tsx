@@ -7,6 +7,7 @@ import {
   type ScrollViewProps,
 } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
+import { STAYS_PUT } from '../../constants/listPosition'
 import { Spacing } from '../../constants/spacing'
 import { useRowStart } from './useRowStart'
 
@@ -35,12 +36,6 @@ export const ROW_CARD_GAP = 12
 const SIDES = { paddingHorizontal: Spacing.space4 }
 /** The little room under the cards is for their soft shadow. */
 const PLAIN_ROW = { row: undefined, content: { ...SIDES, paddingBottom: Spacing.space1 } }
-
-/**
- * The phone would move a row to keep the card on the screen in its place when the row's width changes.
- * It measures from the left, and an Arabic row starts on the right, so it would leave its own start.
- */
-const STAYS_PUT = { disabled: true }
 
 const rowWithRoom = ({ top, bottom }: { top: number; bottom: number }) => ({
   row: { marginTop: -top, marginBottom: -bottom },

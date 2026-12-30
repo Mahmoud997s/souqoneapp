@@ -154,6 +154,8 @@ describe('choosing a section and a filter', () => {
     await open()
 
     await press('my-listings-section-cars-all')
+    // The phone must not scroll the choices out of sight when the list under them is swapped.
+    expect(listSpy.props.maintainVisibleContentPosition).toEqual({ disabled: true })
     expect(screen.queryByTestId('my-listings-section-cars')).toBeNull()
     expect(screen.queryByTestId('my-listings-section-parts')).toBeNull()
 

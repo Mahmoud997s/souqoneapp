@@ -74,6 +74,7 @@ describe('the saved ads', () => {
   it('asks for the sections the app shows, a page at a time', async () => {
     await open()
     expect(list).toHaveBeenCalledWith({ type: EVERY_TYPE, page: 1, limit: 20 })
+    expect(listSpy.props.maintainVisibleContentPosition).toEqual({ disabled: true })
     expect(screen.getByText('تويوتا كوستر', HIDDEN)).toBeTruthy()
     await fireEvent.press(screen.getAllByTestId('listing-card-open')[1])
     expect(router.push).toHaveBeenCalledWith({ pathname: '/buses/[id]', params: { id: 'bus-1' } })

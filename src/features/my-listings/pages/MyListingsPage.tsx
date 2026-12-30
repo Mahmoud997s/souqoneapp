@@ -13,6 +13,7 @@ import { MoreAdsError, MoreAdsLoading } from '../../../components/states/MoreAds
 import { StateBlock } from '../../../components/states/StateBlock'
 import { StateButton } from '../../../components/states/StateButton'
 import { StaleDataBanner } from '../../../components/ui/StaleDataBanner'
+import { STAYS_PUT } from '../../../constants/listPosition'
 import { Colors } from '../../../constants/colors'
 import { MY_LISTINGS_FAB_BOTTOM_OFFSET, MY_LISTINGS_FAB_SIZE, getMyListingsBottomPadding } from '../../../constants/myListingsLayout'
 import { createShadow } from '../../../constants/shadows'
@@ -124,6 +125,7 @@ export function MyListingsPage() {
       {page.isError && rows.length > 0 ? <StaleDataBanner onRetry={page.refresh} isRefetching={page.refreshing} /> : null}
       <FlashList
         testID="my-listings-list"
+        maintainVisibleContentPosition={STAYS_PUT}
         data={rows}
         keyExtractor={keyOf}
         getItemType={typeOf}

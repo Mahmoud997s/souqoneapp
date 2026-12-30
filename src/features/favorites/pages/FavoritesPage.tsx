@@ -13,6 +13,7 @@ import { StateBlock } from '../../../components/states/StateBlock'
 import { StateButton } from '../../../components/states/StateButton'
 import { PillRow } from '../../../components/ui/PillRow'
 import { StaleDataBanner } from '../../../components/ui/StaleDataBanner'
+import { STAYS_PUT } from '../../../constants/listPosition'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { useFavorites } from '../../../hooks/useListings'
@@ -97,6 +98,7 @@ export function FavoritesPage() {
       {isStale ? <StaleDataBanner onRetry={() => refetch()} isRefetching={list.isRefetching} /> : null}
       <FlashList
         testID="favorites-list"
+        maintainVisibleContentPosition={STAYS_PUT}
         data={items}
         keyExtractor={cardKey}
         renderItem={renderCard}
