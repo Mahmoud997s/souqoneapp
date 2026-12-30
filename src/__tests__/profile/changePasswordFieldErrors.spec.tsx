@@ -41,8 +41,8 @@ describe('ChangePassword — Field Errors and S7 Integration (D-280 / R7-2)', ()
   describe('validateChangePasswordInput (Pure Logic)', () => {
     it.each([
       ['72 latin letters', `A1${'a'.repeat(70)}`, undefined],
-      ['73 latin letters', `A1${'a'.repeat(71)}`, 'كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً'],
-      ['36 Arabic letters, two bytes each', `A1${'م'.repeat(36)}`, 'كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً'],
+      ['73 latin letters', `A1${'a'.repeat(71)}`, 'كلمة المرور طويلة جداً.'],
+      ['36 Arabic letters, two bytes each', `A1${'م'.repeat(36)}`, 'كلمة المرور طويلة جداً.'],
     ])('holds the server’s limit of 72 bytes: %s', (_case, password, error) => {
       const errors = validateChangePasswordInput({ currentPassword: 'old', newPassword: password, confirmPassword: password })
 
@@ -126,7 +126,7 @@ describe('ChangePassword — Field Errors and S7 Integration (D-280 / R7-2)', ()
 
       const { fieldErrors, generalMessage } = mapChangePasswordBackendErrors(s7Error)
       expect(fieldErrors.currentPassword).toBe('يرجى إدخال كلمة المرور الحالية')
-      expect(fieldErrors.newPassword).toBe('كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً')
+      expect(fieldErrors.newPassword).toBe('كلمة المرور طويلة جداً.')
       expect(generalMessage).toBeUndefined()
     })
 
