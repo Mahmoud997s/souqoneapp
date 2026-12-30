@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native'
+import { SectionList, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -21,7 +21,7 @@ import {
   useNotifications,
   useUnreadNotificationsCount,
 } from '../../../hooks/useProfile'
-import { usePullToRefresh } from '../../../hooks/usePullToRefresh'
+import { usePagedListScroll } from '../../../hooks/usePagedListScroll'
 import type { NotificationItem } from '../../../types/api.types'
 import { groupNotificationsByDate } from '../../../utils/notificationDates'
 import { navigateFromNotification } from '../../../utils/notificationRouter'
@@ -45,7 +45,7 @@ export function NotificationsPage() {
   useFocusEffect(useCallback(() => setNow(new Date()), []))
 
   const list = useNotifications(filter)
-  const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = list
+  const { refetch, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = list
   const items = useMemo(() => itemsOfPages(list.data?.pages, (page) => page.items), [list.data])
   const sections = useMemo(() => groupNotificationsByDate(items, now), [items, now])
   const isFailed = list.isError && items.length === 0
@@ -58,13 +58,11 @@ export function NotificationsPage() {
   const { mutate: markRead } = useMarkNotificationRead()
   const { mutate: remove } = useDeleteNotification()
 
-  const { refreshing, onRefresh } = usePullToRefresh(
-    useCallback(() => {
-      setNow(new Date())
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-      return refetch()
-    }, [refetch]),
-  )
+  const scroll = usePagedListScroll(list, () => {
+    setNow(new Date())
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    return refetch()
+  })
 
   const open = useCallback(
     (item: NotificationItem) => {
@@ -85,10 +83,6 @@ export function NotificationsPage() {
   const choose = (next: NotificationFilterKey) => {
     void Haptics.selectionAsync()
     setFilter(next)
-  }
-
-  const loadMore = () => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage()
   }
 
   const empty = list.isPending ? (
@@ -169,11 +163,7 @@ export function NotificationsPage() {
         ListHeaderComponent={pills}
         ListEmptyComponent={empty}
         ListFooterComponent={footer}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} />
-        }
+        {...scroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.content, { paddingBottom: Math.max(insets.bottom, Spacing.space4) }]}
       />
