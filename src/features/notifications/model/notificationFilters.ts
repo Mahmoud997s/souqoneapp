@@ -16,6 +16,30 @@ interface NotificationFilter {
 
 const ofTypes = (...types: string[]): NotificationQuery => ({ type: types.join(',') })
 
+/** Sent about jobs and transport: listed with the listings once the app shows those sections. */
+const JOB_TYPES = [
+  'JOB_APPLICATION',
+  'JOB_APPLICATION_ACCEPTED',
+  'JOB_APPLICATION_REJECTED',
+  'JOB_APPLICATION_WITHDRAWN',
+  'JOB_RECOMMENDATION',
+]
+const TRANSPORT_TYPES = [
+  'TRANSPORT_QUOTE_RECEIVED',
+  'TRANSPORT_QUOTE_ACCEPTED',
+  'TRANSPORT_QUOTE_REJECTED',
+  'TRANSPORT_QUOTE_WITHDRAWN',
+  'TRANSPORT_BOOKING_CONFIRMED',
+  'TRANSPORT_BOOKING_STARTED',
+  'TRANSPORT_BOOKING_COMPLETED',
+  'TRANSPORT_BOOKING_CANCELLED',
+  'TRANSPORT_REQUEST_CLOSED',
+  'TRANSPORT_REQUEST_CANCELLED',
+  'TRANSPORT_REQUEST_EXPIRED',
+  'TRANSPORT_REQUEST_NEW',
+  'TRANSPORT_REQUEST_UPDATED',
+]
+
 export const NOTIFICATION_FILTERS: readonly NotificationFilter[] = [
   { key: 'all', label: 'الكل', query: {} },
   { key: 'unread', label: 'غير مقروءة', query: { filter: 'unread' } },
@@ -32,6 +56,8 @@ export const NOTIFICATION_FILTERS: readonly NotificationFilter[] = [
       'LISTING_FAVORITED',
       'PRICE_DROP',
       'FEATURED_EXPIRED',
+      ...(FEATURES.JOBS_ENABLED ? JOB_TYPES : []),
+      ...(FEATURES.TRANSPORT_ENABLED ? TRANSPORT_TYPES : []),
     ),
   },
   ...(FEATURES.PAYMENTS_ENABLED
