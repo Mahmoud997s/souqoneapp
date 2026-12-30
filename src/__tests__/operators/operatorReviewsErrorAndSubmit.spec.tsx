@@ -8,6 +8,8 @@ import { toastService } from '../../store/toastStore'
 import { getPublishRateLimitErrorMessage } from '../../utils/publishRateLimitError'
 import { getMutationErrorMessage } from '../../utils/listing-detail/getDetailErrorKind'
 
+jest.mock('@shopify/flash-list', () => jest.requireActual('../../features/browse/__tests__/browseList').flashListOfViews())
+
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -20,6 +22,10 @@ jest.mock('../../store/toastStore', () => ({
     show: jest.fn(),
     confirm: jest.fn(),
   },
+}))
+
+jest.mock('../../store/authStore', () => ({
+  useAuthStore: () => ({ user: { id: 'viewer-1' } }),
 }))
 
 const mockedReviewsApi = jest.mocked(reviewsApi)

@@ -26,15 +26,19 @@ export interface UseStartChatReturn {
  *
  * It does not check sign-in; callers gate it (useListingContact uses useRequireAuth).
  */
-export function useStartChat(entityType: ContactEntityType, entityId: string): UseStartChatReturn {
+export function useOpenChat() {
   const queryClient = useContext(QueryClientContext)
   const navRouter = useRouter()
 
-  const startChat = useCallback(async (): Promise<void> => {
+  return useCallback(async (entityType: ContactEntityType, entityId: string, { replace = false } = {}): Promise<void> => {
+    const open: typeof navRouter.push = (href) => (replace ? navRouter.replace(href) : navRouter.push(href))
     try {
       const res = await chatApi.createRoom({ entityType, entityId })
       const createdRoom = res.data
-      if (!createdRoom?.id) return
+      if (!createdRoom?.id) {
+        toastService.show({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
+        return
+      }
       if (queryClient) {
         queryClient.setQueryData<ChatRoom[]>(['chat-rooms'], (old) => {
           if (!Array.isArray(old)) return [createdRoom]
@@ -53,7 +57,7 @@ export function useStartChat(entityType: ContactEntityType, entityId: string): U
       const otherName = otherP?.displayName || otherP?.username
       const otherAvatar = otherP?.avatarUrl || otherP?.avatar
       if (otherName || otherAvatar) {
-        navRouter.push({
+        open({
           pathname: '/chat/[id]',
           params: {
             id: createdRoom.id,
@@ -62,13 +66,18 @@ export function useStartChat(entityType: ContactEntityType, entityId: string): U
           },
         })
       } else {
-        navRouter.push(toExpoHref(`/chat/${createdRoom.id}`))
+        open(toExpoHref(`/chat/${createdRoom.id}`))
       }
     } catch (err: unknown) {
       if (isTermsNotAcceptedError(err)) useTermsGateStore.getState().openFromActionError()
       else toastService.show({ kind: 'error', title: contactErrorMessage(err, 'تعذر فتح المحادثة') })
     }
-  }, [entityType, entityId, navRouter, queryClient])
+  }, [navRouter, queryClient])
+}
 
+/** The same, for a button that always stands for one entity. */
+export function useStartChat(entityType: ContactEntityType, entityId: string): UseStartChatReturn {
+  const openChat = useOpenChat()
+  const startChat = useCallback(() => openChat(entityType, entityId), [openChat, entityType, entityId])
   return { startChat }
 }

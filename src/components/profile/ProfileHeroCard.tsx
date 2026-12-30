@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { AppButton } from '../ui/AppButton'
+import { StatStrip } from '../ui/StatStrip'
 import { VerifiedBadge } from '../ui/VerifiedBadge'
 import { Colors } from '../../constants/colors'
 import { Radius } from '../../constants/radius'
@@ -28,23 +29,6 @@ interface ProfileHeroCardProps {
   onFavorites: () => void
   onReviews: () => void
   onPublicProfile: () => void
-}
-
-function Stat({ value, label, onPress, testID }: { value: number | string; label: string; onPress: () => void; testID: string }) {
-  return (
-    <Pressable
-      testID={testID}
-      style={s.stat}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${label} ${value}`}
-    >
-      <Text style={s.statValue}>{value}</Text>
-      <Text style={s.statLabel} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  )
 }
 
 /** Who is signed in, the three numbers of the account, and the two ways to see to it. */
@@ -100,18 +84,18 @@ export function ProfileHeroCard({
         </View>
       </View>
 
-      <View style={s.stats}>
-        <Stat testID="profile-stat-listings" value={listingsCount} label="إعلاناتي" onPress={onListings} />
-        <View style={s.statDivider} />
-        <Stat testID="profile-stat-favorites" value={favoritesCount} label="المفضلة" onPress={onFavorites} />
-        <View style={s.statDivider} />
-        <Stat
-          testID="profile-stat-reviews"
-          value={averageRating === null ? '—' : averageRating.toFixed(1)}
-          label={reviewCount > 0 ? countAr(reviewCount, COUNT_WORDS.review) : 'لا توجد تقييمات'}
-          onPress={onReviews}
-        />
-      </View>
+      <StatStrip
+        items={[
+          { testID: 'profile-stat-listings', value: listingsCount, label: 'إعلاناتي', onPress: onListings },
+          { testID: 'profile-stat-favorites', value: favoritesCount, label: 'المفضلة', onPress: onFavorites },
+          {
+            testID: 'profile-stat-reviews',
+            value: averageRating === null ? '—' : averageRating.toFixed(1),
+            label: reviewCount > 0 ? countAr(reviewCount, COUNT_WORDS.review) : 'لا توجد تقييمات',
+            onPress: onReviews,
+          },
+        ]}
+      />
 
       <View style={s.actions}>
         <AppButton variant="soft" size="sm" icon="create-outline" title="تعديل ملفي" onPress={onEdit} style={s.action} />
@@ -154,19 +138,6 @@ const s = StyleSheet.create({
   name: { flexShrink: 1, ...Typography.title.heavy, color: Colors.cardTitle, textAlign: 'left', writingDirection: 'rtl' },
   sub: { ...Typography.small.regular, color: Colors.cardSecondary, textAlign: 'left', writingDirection: 'rtl' },
   place: { flexShrink: 1 },
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.cardSoftSurface,
-    borderWidth: 1,
-    borderColor: Colors.cardDivider,
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.space2,
-  },
-  stat: { flex: 1, alignItems: 'center' },
-  statValue: { ...Typography.lead.heavy, color: Colors.primaryStrong, textAlign: 'center' },
-  statLabel: { ...Typography.tiny.bold, color: Colors.cardSecondary, textAlign: 'center', writingDirection: 'rtl' },
-  statDivider: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.homeEdge },
   actions: { flexDirection: 'row', gap: Spacing.space2 },
   action: { flex: 1 },
 })

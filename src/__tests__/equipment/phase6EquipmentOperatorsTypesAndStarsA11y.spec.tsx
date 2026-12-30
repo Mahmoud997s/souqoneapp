@@ -12,10 +12,16 @@ import { reviewsApi } from '../../api/reviews'
 import { uploadsApi } from '../../api/uploads'
 
 // Mocks
+jest.mock('@shopify/flash-list', () => jest.requireActual('../../features/browse/__tests__/browseList').flashListOfViews())
+
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ entityId: 'eq-test-456', type: 'equipment' }),
   useRouter: () => ({ back: jest.fn(), push: jest.fn() }),
   router: { back: jest.fn(), push: jest.fn() },
+}))
+
+jest.mock('../../store/authStore', () => ({
+  useAuthStore: () => ({ user: { id: 'viewer-1' } }),
 }))
 
 jest.mock('../../api/reviews', () => ({
@@ -195,7 +201,7 @@ describe('Phase 6 Equipment & Operators Types Sweep and Star Rating Accessibilit
 
     it('renders interactive review stars with button role and state accessibility in ReviewsScreen write box', async () => {
       ;(reviewsApi.getByEntity as jest.Mock).mockResolvedValueOnce({
-        data: { data: [], meta: { total: 0 } },
+        data: { items: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } },
       })
 
       const queryClient = createTestQueryClient()

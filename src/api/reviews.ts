@@ -37,12 +37,12 @@ export function buildCreateReviewPayload(data: CreateReviewParams): CreateReview
 }
 
 export const reviewsApi = {
-  getByEntity: (entityId: string, entityType?: string) => {
+  getByEntity: (entityId: string, entityType?: string, page = 1) => {
     const params =
       entityType === 'USER'
         ? { userId: entityId, entityType: 'USER' }
         : { entityId, entityType }
-    return apiClient.get('/reviews', { params })
+    return apiClient.get('/reviews', { params: page > 1 ? { ...params, page } : params })
   },
   getSummary: (userId: string) =>
     apiClient.get<SellerReviewSummary>(`/reviews/summary/${userId}`),

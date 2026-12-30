@@ -8,17 +8,6 @@ import {
   isTermsNotAcceptedError,
 } from '../termsAndContentErrors'
 
-export function formatReviewTime(iso: string): string {
-  const d = new Date(iso)
-  const diff = Date.now() - d.getTime()
-  const days = Math.floor(diff / 86400000)
-  if (days === 0) return 'اليوم'
-  if (days === 1) return 'أمس'
-  if (days < 7) return `منذ ${days} أيام`
-  if (days < 30) return `منذ ${Math.floor(days / 7)} أسابيع`
-  return `منذ ${Math.floor(days / 30)} أشهر`
-}
-
 export function extractReviewErrorMessage(err: unknown): string {
   if (isTermsNotAcceptedError(err)) {
     return TERMS_NOT_ACCEPTED_MESSAGE_AR

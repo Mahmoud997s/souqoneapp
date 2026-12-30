@@ -1,6 +1,8 @@
 import axios from 'axios'
 import { getMutationErrorMessage } from './listing-detail/getDetailErrorKind'
 import { getPublishRateLimitErrorMessage } from './publishRateLimitError'
+import { AUTH_FIELD_LIMITS, getUtf8ByteLength } from './authValidation'
+import { AUTH_VALIDATION_MESSAGES } from '../constants/authMessages'
 
 export interface ChangePasswordFieldErrors {
   currentPassword?: string
@@ -36,8 +38,10 @@ export function validateChangePasswordInput({
 
   if (!newPassword) {
     errors.newPassword = 'يرجى إدخال كلمة المرور الجديدة'
-  } else if (newPassword.length < 8) {
+  } else if (newPassword.length < AUTH_FIELD_LIMITS.passwordMin) {
     errors.newPassword = 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل'
+  } else if (getUtf8ByteLength(newPassword) > AUTH_FIELD_LIMITS.passwordMaxBytes) {
+    errors.newPassword = AUTH_VALIDATION_MESSAGES.passwordTooLong
   } else if (!/[A-Z]/.test(newPassword) || !/\d/.test(newPassword)) {
     errors.newPassword = 'كلمة المرور يجب أن تحتوي على حرف كبير ورقم على الأقل'
   }
@@ -104,7 +108,7 @@ export function mapChangePasswordBackendErrors(error: unknown): ChangePasswordBa
         }
       } else if (item.field === 'newPassword') {
         if (item.code === 'TOO_LONG') {
-          result.fieldErrors.newPassword = 'كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً'
+          result.fieldErrors.newPassword = AUTH_VALIDATION_MESSAGES.passwordTooLong
         } else if (item.code === 'TOO_SHORT') {
           result.fieldErrors.newPassword = 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل'
         } else if (item.code === 'INVALID_FORMAT') {

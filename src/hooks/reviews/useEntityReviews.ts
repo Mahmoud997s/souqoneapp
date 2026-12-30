@@ -1,11 +1,13 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { reviewsApi } from '../../api/reviews'
 import { sellerReviewSummaryKey } from './useSellerReviewSummary'
 import { parseListEnvelope } from '../../utils/parseListEnvelope'
+import { itemsOfPages } from '../../utils/pagedItems'
 import { toastService } from '../../store/toastStore'
 import { useTermsGateStore } from '../../store/termsGateStore'
 import { isTermsNotAcceptedError } from '../../utils/termsAndContentErrors'
-import { type ReviewItem } from '../../types/reviews.types'
+import { type ReviewItem, type ReviewsSummary } from '../../types/reviews.types'
 import { extractReviewErrorMessage } from '../../utils/reviews/reviewHelpers'
 
 export interface UseEntityReviewsOptions {
@@ -25,20 +27,21 @@ export function useEntityReviews({
 }: UseEntityReviewsOptions) {
   const queryClient = useQueryClient()
 
-  const query = useQuery<ReviewItem[]>({
+  const query = useInfiniteQuery({
     queryKey: ['reviews', entityId, resolvedType],
-    queryFn: async () => {
-      const res = await reviewsApi.getByEntity(entityId, resolvedType)
-      const { items } = parseListEnvelope<ReviewItem>(res.data)
-      return items
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const res = await reviewsApi.getByEntity(entityId, resolvedType, pageParam)
+      const { items, hasNextPage } = parseListEnvelope<ReviewItem>(res.data)
+      return { items, hasNextPage, page: pageParam, summary: (res.data as { summary?: ReviewsSummary }).summary }
     },
+    getNextPageParam: (last) => (last.hasNextPage ? last.page + 1 : undefined),
     enabled: !!entityId,
   })
 
-  const reviews = query.data
-  const avgRating = reviews?.length
-    ? reviews.reduce((sum: number, r: ReviewItem) => sum + (r.rating ?? 0), 0) / reviews.length
-    : 0
+  const pages = query.data?.pages
+  const reviews = useMemo(() => itemsOfPages(pages, (page) => page.items), [pages])
+  const summary = pages?.[0]?.summary
 
   const isServerDerivedReviewee = resolvedType === 'OPERATOR_LISTING' || resolvedType === 'USER'
 
@@ -77,9 +80,22 @@ export function useEntityReviews({
   })
 
   return {
-    ...query,
     reviews,
-    avgRating,
+    summary,
+    hasData: Boolean(query.data),
+    error: query.error,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    isRefetching: query.isRefetching && !query.isFetchingNextPage,
+    /** A read of what is already shown failed; a failed next page is told apart. */
+    isStale: query.isRefetchError && !query.isFetchNextPageError,
+    isLoadingMore: query.isFetchingNextPage,
+    isMoreFailed: query.isFetchNextPageError,
+    refetch: () => query.refetch(),
+    retryMore: () => void query.fetchNextPage(),
+    loadMore: () => {
+      if (query.hasNextPage && !query.isFetchingNextPage && !query.isError) void query.fetchNextPage()
+    },
     submitReview: mutation.mutate,
     submitting: mutation.isPending,
   }

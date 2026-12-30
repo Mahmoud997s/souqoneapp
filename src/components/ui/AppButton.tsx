@@ -29,6 +29,8 @@ interface AppButtonProps {
   variant?: Variant
   size?: 'default' | 'sm'
   icon?: React.ComponentProps<typeof Ionicons>['name']
+  /** A primary button draws its icon after the words unless this is set. */
+  iconFirst?: boolean
   loading?: boolean
   disabled?: boolean
   /** Renders the button visually dimmed with `accessibilityState.disabled = true` while keeping `onPress` active for validation feedback. */
@@ -45,6 +47,7 @@ export function AppButton({
   variant = 'primary',
   size = 'default',
   icon,
+  iconFirst,
   loading,
   disabled,
   visuallyDisabled,
@@ -63,6 +66,7 @@ export function AppButton({
         onPress={onPress}
         disabled={isNativeDisabled ? true : undefined}
         accessibilityRole="button"
+        accessibilityLabel={title}
         accessibilityState={{ disabled: Boolean(isNativeDisabled || visuallyDisabled) }}
         style={({ pressed }) => [
           isDimmed ? s.wrapDimmed : s.wrap,
@@ -88,10 +92,9 @@ export function AppButton({
               <ActivityIndicator color={Colors.white} />
             ) : (
               <>
+                {icon && iconFirst ? <Ionicons name={icon} size={18} color={Colors.white} /> : null}
                 <Text style={[s.primaryTxt, textStyle]}>{title}</Text>
-                {icon ? (
-                  <Ionicons name={icon} size={18} color={Colors.white} />
-                ) : null}
+                {icon && !iconFirst ? <Ionicons name={icon} size={18} color={Colors.white} /> : null}
               </>
             )}
           </LinearGradient>

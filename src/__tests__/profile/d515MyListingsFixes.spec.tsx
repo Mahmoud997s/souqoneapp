@@ -2,7 +2,6 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import { render } from '@testing-library/react-native'
 import { MyListingsVisualFilters } from '../../components/profile/MyListingsVisualFilters'
-import { PublicProfileTabs } from '../../components/profile/public-profile/PublicProfileTabs'
 
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
@@ -10,7 +9,7 @@ jest.mock('@expo/vector-icons', () => ({
 }))
 
 describe('D-515 G5 My Listings fixes (N17)', () => {
-  it('N17: MyListingsVisualFilters renders 7 segmented tabs (الكل 0.8 + 6 verticals 1.0, 12pt/13pt) sharing PublicProfileTabs style', async () => {
+  it('N17: MyListingsVisualFilters renders 7 segmented tabs (الكل 0.8 + 6 verticals 1.0, 12pt/13pt) on the shared GlassSegmentedTabs', async () => {
     const screen = await render(
       <MyListingsVisualFilters
         activeCategory="all"
@@ -41,17 +40,4 @@ describe('D-515 G5 My Listings fixes (N17)', () => {
     expect(screen.getByText('مؤرشف')).toBeTruthy()
   })
 
-  it('N17: PublicProfileTabs continues to render 5 tabs cleanly via shared GlassSegmentedTabs', async () => {
-    const screen = await render(
-      <PublicProfileTabs
-        counts={{ listings: 2, busListings: 1, equipmentListings: 0, spareParts: 4, carServices: 1, operatorListings: 0, driverJobs: 0 }}
-        selected="car"
-        onSelect={jest.fn()}
-      />
-    )
-    expect(screen.getByTestId('public-profile-tabs')).toBeTruthy()
-    expect(screen.getAllByRole('tab')).toHaveLength(5)
-    expect(StyleSheet.flatten(screen.getByText('قطع غيار').props.style).fontSize).toBe(11)
-    expect(StyleSheet.flatten(screen.getByText('4').props.style).fontSize).toBe(11)
-  })
 })

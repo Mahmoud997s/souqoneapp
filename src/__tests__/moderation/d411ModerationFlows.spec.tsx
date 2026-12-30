@@ -19,6 +19,8 @@ jest.setTimeout(20000)
 const mockPush = jest.fn()
 const mockBack = jest.fn()
 
+jest.mock('@shopify/flash-list', () => jest.requireActual('../../features/browse/__tests__/browseList').flashListOfViews())
+
 jest.mock('expo-router', () => ({
   router: {
     push: (...args: unknown[]) => mockPush(...args),
