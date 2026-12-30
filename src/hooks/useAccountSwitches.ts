@@ -35,7 +35,7 @@ export function useAccountSwitches() {
   const { user, updateUser } = useAuthStore()
   const queryClient = useContext(QueryClientContext) ?? appQueryClient
 
-  const isOn = (field: AccountSwitch): boolean => Boolean((user as Partial<Record<AccountSwitch, boolean>> | null)?.[field] ?? DEFAULTS[field])
+  const isOn = (field: AccountSwitch): boolean => user?.[field] ?? DEFAULTS[field]
 
   const set = async (field: AccountSwitch, value: boolean) => {
     if (!user) return

@@ -5,7 +5,7 @@ import SettingsScreen from '../../../app/profile/settings'
 import { useAuthStore } from '../../store/authStore'
 import { usersApi } from '../../api/users'
 import { toastService } from '../../store/toastStore'
-import type { UserWithContactVisibility } from '../../types/profile.types'
+import type { User } from '../../types/auth.types'
 
 jest.mock('expo-router', () => ({
   router: {
@@ -52,8 +52,8 @@ function createQueryClient() {
   })
 }
 
-function seedUser(overrides: Partial<UserWithContactVisibility> = {}) {
-  const baseUser: UserWithContactVisibility = {
+function seedUser(overrides: Partial<User> = {}) {
+  const baseUser: User = {
     id: 'user-1',
     username: 'ahmed_om',
     displayName: 'أحمد العماني',
@@ -134,7 +134,7 @@ describe('SettingsScreen — Profile Contact Visibility Toggles (D-357)', () => 
 
     expect(usersApi.updateProfile).toHaveBeenCalledTimes(1)
     expect(usersApi.updateProfile).toHaveBeenCalledWith({ showPhoneOnProfile: true })
-    expect((useAuthStore.getState().user as UserWithContactVisibility | null)?.showPhoneOnProfile).toBe(true)
+    expect(useAuthStore.getState().user?.showPhoneOnProfile).toBe(true)
 
     await waitFor(() => {
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['me'] })
@@ -167,7 +167,7 @@ describe('SettingsScreen — Profile Contact Visibility Toggles (D-357)', () => 
 
     expect(usersApi.updateProfile).toHaveBeenCalledTimes(1)
     expect(usersApi.updateProfile).toHaveBeenCalledWith({ showWhatsappOnProfile: true })
-    expect((useAuthStore.getState().user as UserWithContactVisibility | null)?.showWhatsappOnProfile).toBe(true)
+    expect(useAuthStore.getState().user?.showWhatsappOnProfile).toBe(true)
 
     await waitFor(() => {
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['me'] })
@@ -195,7 +195,7 @@ describe('SettingsScreen — Profile Contact Visibility Toggles (D-357)', () => 
     })
 
     expect(getByTestId('settings-show-phone-switch').props.value).toBe(false)
-    expect((useAuthStore.getState().user as UserWithContactVisibility | null)?.showPhoneOnProfile).toBe(false)
+    expect(useAuthStore.getState().user?.showPhoneOnProfile).toBe(false)
   })
 
   it('disables both toggles with a short hint when user has no phone number', async () => {

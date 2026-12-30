@@ -16,10 +16,3 @@ export interface PublicProfile extends User {
   averageRating?: number | null
   reviewCount?: number
 }
-
-export interface ProfileContactVisibilityFields {
-  showPhoneOnProfile?: boolean
-  showWhatsappOnProfile?: boolean
-}
-
-export type UserWithContactVisibility = User & ProfileContactVisibilityFields

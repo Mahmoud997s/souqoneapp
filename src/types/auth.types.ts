@@ -12,6 +12,9 @@ export interface User {
   city?: string
   governorateId?: number
   wilayaId?: number
+  /** Whether visitors of the seller page may call this number, and write to it on WhatsApp. */
+  showPhoneOnProfile?: boolean
+  showWhatsappOnProfile?: boolean
   /** Whether the phone is pushed about messages, and about the account's listings. */
   pushMessagesEnabled?: boolean
   pushListingsEnabled?: boolean

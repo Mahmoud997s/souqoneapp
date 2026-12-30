@@ -5,7 +5,7 @@ import SettingsScreen from '../../../app/profile/settings'
 import { useAuthStore } from '../../store/authStore'
 import { usersApi } from '../../api/users'
 import { toastService } from '../../store/toastStore'
-import type { UserWithContactVisibility } from '../../types/profile.types'
+import type { User } from '../../types/auth.types'
 
 jest.mock('expo-router', () => ({
   router: {
@@ -52,7 +52,7 @@ jest.mock('../../components/profile/DeletionScheduledBanner', () => ({
 describe('D-361: Settings 4 switches independence & stable instance across re-renders', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    const baseUser: UserWithContactVisibility = {
+    const baseUser: User = {
       id: 'user-1',
       username: 'ahmed_om',
       displayName: 'أحمد العماني',
