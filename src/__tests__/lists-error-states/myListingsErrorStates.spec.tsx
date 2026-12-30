@@ -14,15 +14,6 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ tab: 'all' }),
 }))
 
-jest.mock('../../features/favorites/useFavoriteIds', () => ({
-  useFavoriteIds: () => ({
-    favoriteIds: new Set([]),
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
-}))
-
 jest.mock('../../features/favorites/useFavoriteToggle', () => ({
   useFavoriteToggle: () => ({
     isFavorite: false,

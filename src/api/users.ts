@@ -38,6 +38,8 @@ export const usersApi = {
   changePassword: (data: ChangePasswordPayload) => apiClient.patch('/users/me/password', data),
   deleteAccount: (payload: DeleteAccountPayload) =>
     apiClient.post<{ message: string; deletionScheduledAt: string }>('/users/me/delete-account', payload),
+  /** How many listings are mine, over every section. */
+  getListingCounts: () => apiClient.get<{ total: number }>('/users/me/listing-counts'),
   cancelDeletion: () =>
     apiClient.post<{ message: string }>('/users/me/cancel-deletion'),
 }

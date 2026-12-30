@@ -1,97 +1,69 @@
 import React from 'react'
-import { router, useFocusEffect } from 'expo-router'
+import { useFocusEffect } from 'expo-router'
 import { useAuthStore } from '../store/authStore'
-import { useMyListings } from './useListings'
-import { useFavoriteIds } from '../features/favorites/useFavoriteIds'
-import { FEATURES } from '../constants/features'
+import { useAccountCounts } from './useAccountCounts'
+import { useSellerReviewSummary } from './reviews/useSellerReviewSummary'
 import { useMyOperators } from './useEquipment'
+import { useLogout } from './useLogout'
 import {
   PersistedProfileCounts,
   readProfileCounts,
   writeProfileCounts,
 } from '../utils/profileCountsStorage'
-import { locationsApi } from '../api/locations'
 import { authApi } from '../api/auth'
-import { Colors } from '../constants/colors'
+import { formatLocation } from '../utils/mappers'
 import { resolveUploadUrl } from '../utils/uploadUrl'
-import { useLogout } from './useLogout'
-import { MenuItem } from '../types/profile.types'
+import { keepingPresses } from '../utils/switchPresses'
 
+/** Everything the account page shows. */
 export function useProfileOverview() {
   const { user } = useAuthStore()
   const handleLogout = useLogout()
-  const {
-    data: myListings,
-    isError: myListingsIsError,
-    isRefetching: myListingsIsRefetching,
-    refetch: refetchMyListings,
-  } = useMyListings()
-  const {
-    ids: favoriteIds,
-    data: favoriteIdsData,
-    isError: favoritesIsError,
-    refetch: refetchFavorites,
-  } = useFavoriteIds()
-  const { data: myOperators, isLoading: loadingMyOperators } = useMyOperators(!!user)
+  const counts = useAccountCounts(Boolean(user))
+  const rating = useSellerReviewSummary(user?.id)
+  const { data: myOperators, isLoading: isOperatorLoading } = useMyOperators(!!user)
 
-  const [persistedCounts, setPersistedCounts] = React.useState<{
-    userId: string
-    counts: PersistedProfileCounts
-  } | null>(null)
+  const [persisted, setPersisted] = React.useState<{ userId: string; counts: PersistedProfileCounts } | null>(null)
 
   React.useEffect(() => {
     const uid = user?.id
     if (!uid) {
-      setPersistedCounts(null)
+      setPersisted(null)
       return
     }
     let cancelled = false
-    setPersistedCounts((prev) => (prev?.userId === uid ? prev : null))
-    void readProfileCounts(uid).then((counts) => {
-      if (!cancelled && counts) {
-        setPersistedCounts({ userId: uid, counts })
-      }
+    setPersisted((previous) => (previous?.userId === uid ? previous : null))
+    void readProfileCounts(uid).then((stored) => {
+      if (!cancelled && stored) setPersisted({ userId: uid, counts: stored })
     })
     return () => {
       cancelled = true
     }
   }, [user?.id])
 
-  const hasLiveListings = myListings !== undefined
-  const hasLiveFavorites = favoriteIdsData !== undefined
+  const stored = user?.id && persisted?.userId === user.id ? persisted.counts : undefined
+  const listingsCount = counts.listingsCount ?? stored?.listingsCount
+  const favoritesCount = counts.favoritesCount ?? stored?.favoritesCount
 
   React.useEffect(() => {
-    const uid = user?.id
-    if (!uid || (!hasLiveListings && !hasLiveFavorites)) return
-    const nextCounts: PersistedProfileCounts = {
-      listingsCount: hasLiveListings
-        ? myListings.length
-        : persistedCounts?.userId === uid
-          ? persistedCounts.counts.listingsCount
-          : undefined,
-      favoritesCount: hasLiveFavorites
-        ? favoriteIds.size
-        : persistedCounts?.userId === uid
-          ? persistedCounts.counts.favoritesCount
-          : undefined,
-    }
-    void writeProfileCounts(uid, nextCounts)
-  }, [user?.id, hasLiveListings, hasLiveFavorites, myListings, favoriteIds.size])
+    if (!user?.id || (counts.listingsCount === undefined && counts.favoritesCount === undefined)) return
+    void writeProfileCounts(user.id, { listingsCount, favoritesCount })
+  }, [user?.id, counts.listingsCount, counts.favoritesCount, listingsCount, favoritesCount])
 
-  const [locationName, setLocationName] = React.useState('')
   const [isProfileRefreshError, setIsProfileRefreshError] = React.useState(false)
   const [isRefreshingProfile, setIsRefreshingProfile] = React.useState(false)
 
   const refreshProfile = React.useCallback(async () => {
     setIsRefreshingProfile(true)
     setIsProfileRefreshError(false)
+    const withPresses = keepingPresses()
     try {
       const res = await authApi.me()
       const data = res.data as any
       const freshUser = data?.user ?? data
       if (freshUser?.id) {
         useAuthStore.setState((state) => {
-          const merged = { ...state.user, ...freshUser }
+          const merged = withPresses({ ...state.user, ...freshUser })
           // If API explicitly returns null or empty for avatar, clear both avatar and avatarUrl
           if (freshUser.avatarUrl === null || freshUser.avatarUrl === '') {
             merged.avatarUrl = undefined
@@ -117,46 +89,9 @@ export function useProfileOverview() {
     }, [refreshProfile])
   )
 
-  const isStaleError = Boolean(
-    user && (isProfileRefreshError || myListingsIsError || favoritesIsError)
-  )
-
-  const isRefreshing = Boolean(
-    isRefreshingProfile || myListingsIsRefetching
-  )
-
-  const handleRetryProfile = React.useCallback(async () => {
-    await Promise.all([
-      refreshProfile(),
-      refetchMyListings().catch(() => {}),
-      refetchFavorites().catch(() => {}),
-    ])
-  }, [refreshProfile, refetchMyListings, refetchFavorites])
-
-  // Resolve location name cleanly
-  React.useEffect(() => {
-    if (user?.wilayaRef?.nameAr) {
-      setLocationName(user.wilayaRef.nameAr)
-    } else if (user?.governorateRef?.nameAr) {
-      setLocationName(user.governorateRef.nameAr)
-    } else if (user?.city) {
-      setLocationName(user.city)
-    } else if (user?.governorate) {
-      setLocationName(user.governorate)
-    } else if (user?.governorateId && user?.wilayaId) {
-      locationsApi.getWilayas(user.governorateId).then((list) => {
-        const found = list.find((w) => w.id === user.wilayaId)
-        if (found) setLocationName(found.nameAr)
-      }).catch(() => {})
-    } else if (user?.governorateId) {
-      locationsApi.getGovernorates().then((list) => {
-        const found = list.find((g) => g.id === user.governorateId)
-        if (found) setLocationName(found.nameAr)
-      }).catch(() => {})
-    } else {
-      setLocationName('')
-    }
-  }, [user])
+  const handleRetryProfile = async () => {
+    await Promise.all([refreshProfile(), counts.refetch()])
+  }
 
   const displayName = user?.displayName || (user as any)?.name || user?.username || 'مستخدم'
   const handle = user?.username ? `\u2066@${user.username}\u2069` : ''
@@ -167,132 +102,21 @@ export function useProfileOverview() {
       ? user.avatarUrl
       : user?.avatar || null
 
-  const avatarUrl = resolveUploadUrl(rawAvatar)
-
-  const firstLetter = displayName.charAt(0)
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back()
-    } else {
-      router.replace('/(tabs)' as any)
-    }
-  }
-
-  // Group 1: النشاط التجاري والإعلانات
-  const operatorItem: MenuItem | null =
-    !user
-      ? null
-      : loadingMyOperators
-        ? {
-            icon: 'construct-outline',
-            title: '',
-            subTitle: '',
-            isSkeleton: true,
-          }
-        : myOperators && myOperators.length > 0
-        ? {
-            icon: 'construct-outline',
-            title: 'ملفي كمشغّل',
-            subTitle: 'عرض وتحديث بطاقتك المهنية',
-            route: `/equipment/operators/${myOperators[0].id}`,
-            iconColor: Colors.primary,
-          }
-        : {
-            icon: 'add-circle-outline',
-            title: FEATURES.JOBS_ENABLED ? 'سجّل كمشغّل الآن وتلقَّ عروض عمل' : 'سجّل كمشغّل الآن',
-            subTitle: 'انضم إلى دليل مشغلي المعدات المعتمد',
-            route: '/equipment/operators/add',
-            iconColor: Colors.primary,
-          }
-
-  const scopedPersisted =
-    user?.id && persistedCounts?.userId === user.id ? persistedCounts.counts : null
-
-  const listingsBadge: number | string = hasLiveListings
-    ? myListings.length
-    : scopedPersisted?.listingsCount !== undefined
-      ? scopedPersisted.listingsCount
-      : '—'
-
-  const favoritesBadge: number | string = hasLiveFavorites
-    ? favoriteIds.size
-    : scopedPersisted?.favoritesCount !== undefined
-      ? scopedPersisted.favoritesCount
-      : '—'
-
-  const activitiesItems: MenuItem[] = [
-    {
-      icon: 'grid-outline',
-      title: 'إعلاناتي',
-      subTitle: 'إدارة وتعديل الإعلانات المنشورة',
-      route: '/profile/my-listings',
-      iconColor: Colors.primary,
-      badge: listingsBadge,
-    },
-    {
-      icon: 'bookmark-outline',
-      title: 'المفضلة',
-      subTitle: 'الإعلانات والخدمات المحفوظة',
-      route: '/profile/favorites',
-      iconColor: Colors.primary,
-      badge: favoritesBadge,
-    },
-    ...(user?.id
-      ? [
-          {
-            icon: 'storefront-outline',
-            title: 'ملفي العام كبائع',
-            subTitle: 'كما يراه المشترون',
-            route: `/profile/${user.id}`,
-            iconColor: Colors.primary,
-          } satisfies MenuItem,
-        ]
-      : []),
-    ...(operatorItem ? [operatorItem] : []),
-  ]
-
-  // Group 2: إعدادات الحساب والأمان
-  const accountItems: MenuItem[] = [
-    {
-      icon: 'person-outline',
-      title: 'تعديل الملف الشخصي',
-      subTitle: 'الاسم، الصورة، والموقع الجغرافي',
-      route: '/profile/edit-profile',
-      iconColor: Colors.slateBody,
-    },
-    {
-      icon: 'notifications-outline',
-      title: 'الإشعارات والتنبيهات',
-      subTitle: 'الرسائل، العروض، وحالة الطلبات',
-      route: '/profile/notifications',
-      iconColor: Colors.slateBody,
-    },
-    {
-      icon: 'settings-outline',
-      title: 'إعدادات الحساب وكلمة المرور',
-      subTitle: 'الأمان، اللغة، وتفضيلات التطبيق',
-      route: '/profile/settings',
-      iconColor: Colors.slateBody,
-    },
-  ]
-
   return {
     user,
-    locationName,
     displayName,
     handle,
-    avatarUrl,
-    firstLetter,
-    myListings,
-    listingsCount: listingsBadge,
-    favoritesCount: favoritesBadge,
-    handleBack,
+    avatarUrl: resolveUploadUrl(rawAvatar),
+    firstLetter: displayName.charAt(0),
+    locationName: user ? formatLocation(user) : '',
+    listingsCount: listingsCount ?? '—',
+    favoritesCount: favoritesCount ?? '—',
+    averageRating: rating.averageRating,
+    reviewCount: rating.reviewCount,
+    operator: { isLoading: isOperatorLoading, id: myOperators?.[0]?.id },
     handleLogout,
-    activitiesItems,
-    accountItems,
-    isStaleError,
-    isRefreshing,
+    isStaleError: Boolean(user && (isProfileRefreshError || counts.isError)),
+    isRefreshing: isRefreshingProfile || counts.isRefetching,
     handleRetryProfile,
   }
 }

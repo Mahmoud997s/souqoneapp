@@ -4,8 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import SettingsScreen from '../../../app/profile/settings'
 import { useAuthStore } from '../../store/authStore'
 import { usersApi } from '../../api/users'
-import { saveNotificationPrefs } from '../../utils/notificationPrefsStorage'
-import type { UserWithContactVisibility } from '../../types/profile.types'
+import { toastService } from '../../store/toastStore'
+import type { User } from '../../types/auth.types'
 
 jest.mock('expo-router', () => ({
   router: {
@@ -33,6 +33,10 @@ jest.mock('../../api/users', () => ({
   },
 }))
 
+jest.mock('../../store/toastStore', () => ({
+  toastService: { show: jest.fn(), confirm: jest.fn() },
+}))
+
 jest.mock('../../store/dialogStore', () => ({
   dialogService: {
     alert: jest.fn(),
@@ -41,28 +45,14 @@ jest.mock('../../store/dialogStore', () => ({
   },
 }))
 
-jest.mock('../../components/ui/GlassNavBar', () => ({
-  GlassNavBar: () => null,
-}))
-
-jest.mock('../../components/ui/SupportHelpButton', () => ({
-  SupportHelpButton: () => null,
-}))
-
 jest.mock('../../components/profile/DeletionScheduledBanner', () => ({
   DeletionScheduledBanner: () => null,
-}))
-
-jest.mock('../../utils/notificationPrefsStorage', () => ({
-  DEFAULT_NOTIFICATION_PREFS: { msgNotif: true, adNotif: true },
-  loadNotificationPrefs: jest.fn().mockResolvedValue({ msgNotif: true, adNotif: true }),
-  saveNotificationPrefs: jest.fn().mockResolvedValue(undefined),
 }))
 
 describe('D-361: Settings 4 switches independence & stable instance across re-renders', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    const baseUser: UserWithContactVisibility = {
+    const baseUser: User = {
       id: 'user-1',
       username: 'ahmed_om',
       displayName: 'أحمد العماني',
@@ -106,7 +96,7 @@ describe('D-361: Settings 4 switches independence & stable instance across re-re
     expect(adBefore.props.value).toBe(true)
 
     // 1. Toggle showPhoneOnProfile -> true
-    fireEvent(phoneBefore, 'valueChange', true)
+    await fireEvent(phoneBefore, 'valueChange', true)
     await waitFor(() => {
       expect(getByTestId('settings-show-phone-switch').props.value).toBe(true)
     })
@@ -120,8 +110,8 @@ describe('D-361: Settings 4 switches independence & stable instance across re-re
     expect(getByTestId('settings-show-whatsapp-switch')).toBe(whatsappBefore)
 
     // 2. Toggle msgNotif -> false, then immediately toggle adNotif -> false
-    fireEvent(getByTestId('settings-msg-notif-switch'), 'valueChange', false)
-    fireEvent(getByTestId('settings-ad-notif-switch'), 'valueChange', false)
+    await fireEvent(getByTestId('settings-msg-notif-switch'), 'valueChange', false)
+    await fireEvent(getByTestId('settings-ad-notif-switch'), 'valueChange', false)
 
     await waitFor(() => {
       expect(getByTestId('settings-msg-notif-switch').props.value).toBe(false)
@@ -129,13 +119,11 @@ describe('D-361: Settings 4 switches independence & stable instance across re-re
     })
     expect(getByTestId('settings-show-phone-switch').props.value).toBe(true)
     expect(getByTestId('settings-show-whatsapp-switch').props.value).toBe(false)
-    expect(saveNotificationPrefs).toHaveBeenLastCalledWith('user-1', {
-      msgNotif: false,
-      adNotif: false,
-    })
+    expect(usersApi.updateProfile).toHaveBeenCalledWith({ pushMessagesEnabled: false })
+    expect(usersApi.updateProfile).toHaveBeenCalledWith({ pushListingsEnabled: false })
 
     // 3. Toggle showWhatsappOnProfile -> true
-    fireEvent(getByTestId('settings-show-whatsapp-switch'), 'valueChange', true)
+    await fireEvent(getByTestId('settings-show-whatsapp-switch'), 'valueChange', true)
     await waitFor(() => {
       expect(getByTestId('settings-show-whatsapp-switch').props.value).toBe(true)
     })
@@ -143,4 +131,23 @@ describe('D-361: Settings 4 switches independence & stable instance across re-re
     expect(getByTestId('settings-msg-notif-switch').props.value).toBe(false)
     expect(getByTestId('settings-ad-notif-switch').props.value).toBe(false)
   }, 15000)
+
+  it('shows what the server keeps, and puts a notification switch back when saving fails', async () => {
+    useAuthStore.setState({ user: { ...useAuthStore.getState().user!, pushListingsEnabled: false } })
+    ;(usersApi.updateProfile as jest.Mock).mockRejectedValue(new Error('Network Error'))
+
+    const { getByTestId } = await render(<SettingsScreen />)
+    expect(getByTestId('settings-ad-notif-switch').props.value).toBe(false)
+    expect(getByTestId('settings-msg-notif-switch').props.value).toBe(true)
+
+    await fireEvent(getByTestId('settings-msg-notif-switch'), 'valueChange', false)
+
+    await waitFor(() => {
+      expect(toastService.show).toHaveBeenCalledWith({
+        kind: 'error',
+        title: 'تعذر حفظ تفضيلات الإشعارات، حاول مرة أخرى',
+      })
+    })
+    expect(getByTestId('settings-msg-notif-switch').props.value).toBe(true)
+  })
 })

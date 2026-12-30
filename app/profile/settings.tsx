@@ -1,48 +1,37 @@
-import React, { useState, useEffect, useCallback, useContext, useRef } from 'react'
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Switch,
-  Linking,
-  Platform,
-  StatusBar,
-  AppState,
-} from 'react-native'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+import { AppState, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
-import { router } from 'expo-router'
-import Constants from 'expo-constants'
+import { router, type Href } from 'expo-router'
 import * as Notifications from 'expo-notifications'
 import { QueryClientContext, QueryClientProvider } from '@tanstack/react-query'
 import { queryClient as appQueryClient } from '../../src/api/queryClient'
-import { Colors } from '../../src/constants/colors'
 import { useAuthStore } from '../../src/store/authStore'
 import { toastService } from '../../src/store/toastStore'
-import { useLogout } from '../../src/hooks/useLogout'
-import { usersApi } from '../../src/api/users'
-import { SupportHelpButton } from '../../src/components/ui/SupportHelpButton'
-import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
-import { DeletionScheduledBanner } from '../../src/components/profile/DeletionScheduledBanner'
-import { SUPPORT_MAILTO } from '../../src/constants/support'
-import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '../../src/constants/legal'
-import {
-  DEFAULT_NOTIFICATION_PREFS,
-  loadNotificationPrefs,
-  saveNotificationPrefs,
-} from '../../src/utils/notificationPrefsStorage'
-import { logWarn } from '../../src/utils/safeLog'
 import { dialogService } from '../../src/store/dialogStore'
+import { useLogout } from '../../src/hooks/useLogout'
+import { useAccountSwitches } from '../../src/hooks/useAccountSwitches'
 import { usePersonalization } from '../../src/features/home/hooks/usePersonalization'
-import type { User } from '../../src/types/auth.types'
-import type {
-  ProfileContactVisibilityFields,
-  UserWithContactVisibility,
-} from '../../src/types/profile.types'
-import { Shadows } from '../../src/constants/shadows'
+import { PageTitle } from '../../src/components/navigation/PageTitle'
+import { AccountFooter } from '../../src/components/profile/AccountFooter'
+import { DeletionScheduledBanner } from '../../src/components/profile/DeletionScheduledBanner'
+import { ListCard } from '../../src/components/ui/ListCard'
+import { ListRow } from '../../src/components/ui/ListRow'
+import { Colors } from '../../src/constants/colors'
+import { Spacing } from '../../src/constants/spacing'
 import { Typography } from '../../src/constants/typography'
+import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '../../src/constants/legal'
+import { openSupportMail } from '../../src/utils/openSupportMail'
+import { logWarn } from '../../src/utils/safeLog'
+import type { User } from '../../src/types/auth.types'
+
+const open = (path: string) => () => router.push(path as Href)
+
+const openLink = (url: string) => () => {
+  Linking.openURL(url).catch(() => {
+    toastService.show({ kind: 'error', title: 'تعذر فتح الرابط' })
+  })
+}
 
 export function resolveHasPassword(user: User | null | undefined): boolean {
   if (!user) return false
@@ -50,131 +39,150 @@ export function resolveHasPassword(user: User | null | undefined): boolean {
   return user.deletionReauthMethod !== 'google' && user.deletionReauthMethod !== 'apple'
 }
 
-function getOAuthAccountNoteMeta(user: User): {
-  iconName: keyof typeof Ionicons.glyphMap
-  iconColor: string
-  title: string
-} {
+function linkedAccountTitle(user: User): string {
   const hasGoogle = Boolean(user.hasGoogle || user.deletionReauthMethod === 'google')
   const hasApple = Boolean(user.hasApple || user.deletionReauthMethod === 'apple')
-  if (hasGoogle && hasApple) {
-    return {
-      iconName: 'shield-checkmark-outline',
-      iconColor: Colors.primary,
-      title: 'حسابك مرتبط بـ Google و Apple',
-    }
-  }
-  if (hasGoogle) {
-    return {
-      iconName: 'logo-google',
-      iconColor: Colors.primary,
-      title: 'حسابك مرتبط بـ Google',
-    }
-  }
-  if (hasApple) {
-    return {
-      iconName: 'logo-apple',
-      iconColor: Colors.text,
-      title: 'حسابك مرتبط بـ Apple',
-    }
-  }
-  return {
-    iconName: 'shield-checkmark-outline',
-    iconColor: Colors.primary,
-    title: 'حسابك مرتبط بتسجيل دخول سريع',
-  }
+  if (hasGoogle && hasApple) return 'حسابك مرتبط بـ Google و Apple'
+  if (hasGoogle) return 'حسابك مرتبط بـ Google'
+  if (hasApple) return 'حسابك مرتبط بـ Apple'
+  return 'حسابك مرتبط بتسجيل دخول سريع'
 }
 
-interface SettingItemProps {
-  icon: keyof typeof Ionicons.glyphMap
-  iconColor?: string
-  title: string
-  subtitle?: string
-  value?: string
-  hasSwitch?: boolean
-  switchVal?: boolean
-  switchDisabled?: boolean
-  onSwitch?: (val: boolean) => void
-  onPress?: () => void
-  isLast?: boolean
-  danger?: boolean
-  accessibilityLabel?: string
-  testID?: string
-  switchTestID?: string
-}
-
-const SettingItem = React.memo(function SettingItem({
-  icon,
-  iconColor = Colors.slateBody,
-  title,
-  subtitle,
-  value,
-  hasSwitch,
-  switchVal,
-  switchDisabled,
-  onSwitch,
-  onPress,
-  isLast,
-  danger,
-  accessibilityLabel,
-  testID,
-  switchTestID,
-}: SettingItemProps) {
-  const finalIconColor = danger ? Colors.error : iconColor
+function AccountSection({ member }: { member: User | null }) {
   return (
-    <TouchableOpacity
-      testID={testID}
-      style={[s.optionRow, switchDisabled && s.optionRowDisabled]}
-      disabled={hasSwitch}
-      onPress={onPress}
-      activeOpacity={0.6}
-      accessibilityRole={hasSwitch ? undefined : 'button'}
-      accessibilityLabel={accessibilityLabel || title}
-    >
-      <View style={s.optionRight}>
-        <View style={[s.optionIconWrap, danger && s.optionIconWrapDanger]}>
-          <Ionicons name={icon} size={18} color={finalIconColor} />
-        </View>
-        {subtitle ? (
-          <View style={s.optionTextBlock}>
-            <Text style={[s.optionTitle, danger && s.optionTitleDanger]} numberOfLines={2}>
-              {title}
-            </Text>
-            <Text style={s.optionSubtitle} numberOfLines={2}>
-              {subtitle}
-            </Text>
-          </View>
-        ) : (
-          <Text style={[s.optionTitle, danger && s.optionTitleDanger]} numberOfLines={1}>
-            {title}
-          </Text>
-        )}
-      </View>
-
-      {hasSwitch ? (
-        <Switch
-          testID={switchTestID}
-          value={switchVal}
-          disabled={switchDisabled}
-          onValueChange={onSwitch}
-          trackColor={{ false: Colors.slateBorderStrong, true: Colors.primary }}
-          thumbColor={Platform.OS === 'android' ? (switchVal ? Colors.white : Colors.slateSubtleBg) : undefined}
+    <ListCard title="الحساب والأمان" icon="shield-checkmark-outline">
+      <ListRow icon="person-outline" title="تعديل الملف الشخصي" onPress={open('/profile/edit-profile')} />
+      {member && resolveHasPassword(member) ? (
+        <ListRow
+          testID="settings-change-password-row"
+          icon="lock-closed-outline"
+          title="تغيير كلمة المرور"
+          onPress={open('/profile/change-password')}
         />
-      ) : value ? (
-        <View style={s.valRow}>
-          <View style={s.badgePill}>
-            <Text style={s.badgeText}>{value}</Text>
-          </View>
-          <Ionicons name="chevron-back" size={15} color={Colors.slateMuted} />
-        </View>
-      ) : (
-        <Ionicons name="chevron-back" size={15} color={Colors.slateMuted} />
-      )}
-
-      {!isLast && <View style={s.optionDivider} />}
-    </TouchableOpacity>
+      ) : null}
+      {member && !resolveHasPassword(member) ? (
+        <ListRow
+          testID="settings-oauth-account-note"
+          icon="shield-checkmark-outline"
+          title={linkedAccountTitle(member)}
+          subtitle="تسجيل الدخول يتم عبر مزود الحساب دون كلمة مرور"
+          value="متصل"
+        />
+      ) : null}
+      {member ? (
+        <ListRow
+          testID="settings-blocked-users-row"
+          icon="ban-outline"
+          title="المستخدمون المحظورون"
+          onPress={open('/profile/blocked-users')}
+        />
+      ) : null}
+    </ListCard>
   )
-})
+}
+
+function VisibilitySection({ hasPhone }: { hasPhone: boolean }) {
+  const { isOn, set } = useAccountSwitches()
+
+  return (
+    <ListCard title="الظهور في صفحتي كبائع" icon="call-outline">
+      <ListRow
+        switchTestID="settings-show-phone-switch"
+        icon="call-outline"
+        title="إظهار رقم الاتصال"
+        subtitle="يظهر رقمك لزوار صفحتك"
+        switchValue={isOn('showPhoneOnProfile')}
+        switchDisabled={!hasPhone}
+        onSwitch={(value) => set('showPhoneOnProfile', value)}
+      />
+      <ListRow
+        switchTestID="settings-show-whatsapp-switch"
+        icon="logo-whatsapp"
+        title="إظهار الواتساب"
+        subtitle="يظهر زر واتساب على رقمك"
+        switchValue={isOn('showWhatsappOnProfile')}
+        switchDisabled={!hasPhone}
+        onSwitch={(value) => set('showWhatsappOnProfile', value)}
+      />
+      {hasPhone ? null : (
+        <View style={s.hint}>
+          <Text style={s.hintText}>أضف رقم هاتف لتفعيل الخيارين</Text>
+          <Pressable style={s.hintLink} onPress={open('/profile/edit-profile')} accessibilityRole="button">
+            <Text style={s.hintLinkText}>أضف رقمك</Text>
+          </Pressable>
+        </View>
+      )}
+    </ListCard>
+  )
+}
+
+/** True while the phone itself blocks the app's notifications; read again on every return to the app. */
+function useNotificationsBlocked(): boolean {
+  const [isBlocked, setIsBlocked] = useState(false)
+
+  const check = useCallback(async () => {
+    try {
+      const permission = await Notifications.getPermissionsAsync()
+      setIsBlocked(permission.status !== 'granted')
+    } catch (error) {
+      logWarn('SettingsScreen:CheckOsNotifPermission', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    check()
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') check()
+    })
+    return () => subscription.remove()
+  }, [check])
+
+  return isBlocked
+}
+
+function NotificationSection() {
+  const { isOn, set } = useAccountSwitches()
+  const isBlocked = useNotificationsBlocked()
+
+  return (
+    <ListCard title="الإشعارات" icon="notifications-outline">
+      {isBlocked ? (
+        <View style={s.noticeSpace}>
+          <View style={s.notice} testID="settings-os-notif-banner">
+            <Ionicons name="warning-outline" size={16} color={Colors.orangeDarkText} />
+            <View style={s.noticeWords}>
+              <Text style={s.noticeTitle}>الإشعارات متوقفة من إعدادات الجهاز</Text>
+              <Pressable
+                testID="settings-open-os-settings-btn"
+                style={s.noticeButton}
+                onPress={() => {
+                  Linking.openSettings().catch((error) => logWarn('SettingsScreen:OpenOsSettings', error))
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={s.noticeButtonText}>فتح الإعدادات</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      ) : null}
+      <ListRow
+        switchTestID="settings-msg-notif-switch"
+        icon="chatbubble-outline"
+        title="الرسائل والمحادثات"
+        switchValue={isOn('pushMessagesEnabled')}
+        onSwitch={(value) => set('pushMessagesEnabled', value)}
+      />
+      <ListRow
+        switchTestID="settings-ad-notif-switch"
+        icon="notifications-outline"
+        title="الإعلانات والعروض"
+        switchValue={isOn('pushListingsEnabled')}
+        onSwitch={(value) => set('pushListingsEnabled', value)}
+      />
+    </ListCard>
+  )
+}
 
 /**
  * "الخصوصية": the "ads based on your interests" switch
@@ -217,620 +225,99 @@ function HomePrivacySection() {
   }
 
   return (
-    <View style={s.sectionWrap} testID="settings-privacy-section">
-      <Text style={s.sectionHeaderTitle}>الخصوصية</Text>
-      <View style={s.cardGroup}>
-        <SettingItem
-          switchTestID="settings-personalization-switch"
-          icon="sparkles-outline"
-          iconColor={Colors.primary}
-          title="إعلانات حسب اهتماماتك"
-          subtitle={personalized ? 'نرتّب الإعلانات حسب ما تتصفحه وتبحث عنه' : 'متوقف. ترتيب عام لا يعتمد على اهتماماتك'}
-          hasSwitch
-          switchVal={personalized}
-          switchDisabled={isSaving}
-          onSwitch={onToggle}
-        />
-        <SettingItem
-          testID="settings-clear-my-data"
-          icon="trash-outline"
-          title="امسح بياناتي"
-          subtitle="سجل البحث والاهتمامات فقط"
-          danger
-          onPress={isClearing ? undefined : onClear}
-          isLast
-        />
-      </View>
-    </View>
+    <ListCard title="الخصوصية" icon="lock-closed-outline" testID="settings-privacy-section">
+      <ListRow
+        switchTestID="settings-personalization-switch"
+        icon="sparkles-outline"
+        title="إعلانات حسب اهتماماتك"
+        subtitle={personalized ? 'نرتّب الإعلانات حسب ما تتصفحه وتبحث عنه' : 'متوقف. ترتيب عام لا يعتمد على اهتماماتك'}
+        switchValue={personalized}
+        switchDisabled={isSaving}
+        onSwitch={onToggle}
+      />
+      <ListRow
+        testID="settings-clear-my-data"
+        icon="trash-outline"
+        title="امسح بياناتي"
+        subtitle="سجل البحث والاهتمامات فقط"
+        danger
+        onPress={isClearing ? undefined : onClear}
+      />
+    </ListCard>
   )
 }
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets()
-  const contextQueryClient = useContext(QueryClientContext)
-  const queryClient = contextQueryClient ?? appQueryClient
-  const { user, isGuest, updateUser } = useAuthStore()
+  const queryClient = useContext(QueryClientContext) ?? appQueryClient
+  const { user, isGuest } = useAuthStore()
   const handleLogout = useLogout()
-  const typedUser = user as UserWithContactVisibility | null
-  const [msgNotif, setMsgNotif] = useState(DEFAULT_NOTIFICATION_PREFS.msgNotif)
-  const [adNotif, setAdNotif] = useState(DEFAULT_NOTIFICATION_PREFS.adNotif)
-  const msgNotifRef = useRef(msgNotif)
-  const adNotifRef = useRef(adNotif)
-  const [osNotifDenied, setOsNotifDenied] = useState(false)
-  const [showPhoneOnProfile, setShowPhoneOnProfile] = useState(
-    Boolean(typedUser?.showPhoneOnProfile)
-  )
-  const [showWhatsappOnProfile, setShowWhatsappOnProfile] = useState(
-    Boolean(typedUser?.showWhatsappOnProfile)
-  )
-  const hasPhone = Boolean(user?.phone?.trim())
-
-  useEffect(() => {
-    setShowPhoneOnProfile(Boolean(typedUser?.showPhoneOnProfile))
-    setShowWhatsappOnProfile(Boolean(typedUser?.showWhatsappOnProfile))
-  }, [typedUser?.showPhoneOnProfile, typedUser?.showWhatsappOnProfile])
-
-  const checkOsNotificationPermission = useCallback(async () => {
-    try {
-      const permission = await Notifications.getPermissionsAsync()
-      setOsNotifDenied(permission.status !== 'granted')
-    } catch (error) {
-      logWarn('SettingsScreen:CheckOsNotifPermission', error)
-    }
-  }, [])
-
-  useEffect(() => {
-    let mounted = true
-    loadNotificationPrefs(user?.id).then((prefs) => {
-      if (mounted) {
-        msgNotifRef.current = prefs.msgNotif
-        adNotifRef.current = prefs.adNotif
-        setMsgNotif(prefs.msgNotif)
-        setAdNotif(prefs.adNotif)
-      }
-    })
-    return () => {
-      mounted = false
-    }
-  }, [user?.id])
-
-  useEffect(() => {
-    checkOsNotificationPermission()
-    const subscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') {
-        checkOsNotificationPermission()
-      }
-    })
-    return () => {
-      subscription.remove()
-    }
-  }, [checkOsNotificationPermission])
-
-  const handleToggleMsg = async (val: boolean) => {
-    const prevVal = msgNotifRef.current
-    msgNotifRef.current = val
-    setMsgNotif(val)
-    if (!user?.id) return
-    try {
-      await saveNotificationPrefs(user.id, { msgNotif: val, adNotif: adNotifRef.current })
-      toastService.show({ kind: 'success', title: 'تم الحفظ', dedupeKey: 'settings-save' })
-    } catch (error) {
-      logWarn('SettingsScreen:SaveMsgNotif', error)
-      msgNotifRef.current = prevVal
-      setMsgNotif(prevVal)
-      toastService.show({ kind: 'error', title: 'تعذر حفظ تفضيلات الإشعارات، حاول مرة أخرى' })
-    }
-  }
-
-  const handleToggleAd = async (val: boolean) => {
-    const prevVal = adNotifRef.current
-    adNotifRef.current = val
-    setAdNotif(val)
-    if (!user?.id) return
-    try {
-      await saveNotificationPrefs(user.id, { msgNotif: msgNotifRef.current, adNotif: val })
-      toastService.show({ kind: 'success', title: 'تم الحفظ', dedupeKey: 'settings-save' })
-    } catch (error) {
-      logWarn('SettingsScreen:SaveAdNotif', error)
-      adNotifRef.current = prevVal
-      setAdNotif(prevVal)
-      toastService.show({ kind: 'error', title: 'تعذر حفظ تفضيلات الإشعارات، حاول مرة أخرى' })
-    }
-  }
-
-  const handleToggleVisibility = async (
-    field: keyof ProfileContactVisibilityFields,
-    val: boolean
-  ) => {
-    if (!user || !hasPhone) return
-    const prevVal =
-      field === 'showPhoneOnProfile' ? showPhoneOnProfile : showWhatsappOnProfile
-    const setLocal =
-      field === 'showPhoneOnProfile' ? setShowPhoneOnProfile : setShowWhatsappOnProfile
-
-    setLocal(val)
-    updateUser({ [field]: val } as Partial<User>)
-
-    try {
-      const payload = { [field]: val } as Parameters<typeof usersApi.updateProfile>[0]
-      const response = await usersApi.updateProfile(payload)
-      const updatedUser = response?.data
-      if (updatedUser && typeof updatedUser === 'object') {
-        updateUser(updatedUser)
-      }
-      await queryClient.invalidateQueries({ queryKey: ['me'] })
-      toastService.show({ kind: 'success', title: 'تم الحفظ', dedupeKey: 'settings-save' })
-    } catch (error) {
-      logWarn('SettingsScreen:ToggleContactVisibility', error)
-      setLocal(prevVal)
-      updateUser({ [field]: prevVal } as Partial<User>)
-      toastService.show({ kind: 'error', title: 'تعذر تحديث إعدادات الظهور، حاول مرة أخرى' })
-    }
-  }
+  const member = isGuest ? null : user
 
   return (
-    <View style={s.root}>
+    <View style={[s.root, { paddingTop: insets.top }]}>
       <StatusBar barStyle="dark-content" />
-
-      {/* ── Fixed Top Navigation Bar ── */}
-      <GlassNavBar
-        title="إعدادات الحساب"
-        paddingTop={insets.top}
-        onBackPress={() => router.back()}
-      />
+      <PageTitle title="الإعدادات" onBack={() => router.back()} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          s.content,
-          {
-            flexGrow: 1,
-            paddingTop: insets.top + 66,
-            paddingBottom: Math.max(insets.bottom, 16) + 17,
-          },
-        ]}
+        contentContainerStyle={[s.content, { paddingBottom: Math.max(insets.bottom, Spacing.space4) + Spacing.space4 }]}
       >
-        {/* ── Scheduled Deletion Banner ── */}
-        <DeletionScheduledBanner />
+        <DeletionScheduledBanner style={s.flush} />
 
-        {/* ── Section 1: Account ── */}
-        <View style={s.sectionWrap}>
-          <Text style={s.sectionHeaderTitle}>الحساب والأمان</Text>
-          <View style={s.cardGroup}>
-            <SettingItem
-              icon="person-outline"
-              iconColor={Colors.primary}
-              title="تعديل الملف الشخصي"
-              onPress={() => router.push('/profile/edit-profile' as any)}
-              isLast={isGuest || !user}
-            />
-            {!isGuest && user && resolveHasPassword(user) && (
-              <SettingItem
-                testID="settings-change-password-row"
-                icon="lock-closed-outline"
-                iconColor={Colors.infoPrimary}
-                title="تغيير كلمة المرور"
-                onPress={() => router.push('/profile/change-password' as any)}
-              />
-            )}
-            {!isGuest && user && !resolveHasPassword(user) && (() => {
-              const noteMeta = getOAuthAccountNoteMeta(user)
-              return (
-                <View testID="settings-oauth-account-note" style={s.optionRow}>
-                  <View style={s.optionRight}>
-                    <View style={s.optionIconWrap}>
-                      <Ionicons name={noteMeta.iconName} size={17} color={noteMeta.iconColor} />
-                    </View>
-                    <View style={s.oauthTextBlock}>
-                      <Text style={s.optionTitle}>{noteMeta.title}</Text>
-                      <Text style={s.oauthSubtitle}>
-                        تسجيل الدخول يتم عبر مزود الحساب دون كلمة مرور
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={s.oauthBadgePill}>
-                    <Text style={s.oauthBadgeText}>متصل</Text>
-                  </View>
-                  <View style={s.optionDivider} />
-                </View>
-              )
-            })()}
-            {!isGuest && user && (
-              <SettingItem
-                testID="settings-blocked-users-row"
-                icon="ban-outline"
-                iconColor={Colors.error}
-                title="المستخدمون المحظورون"
-                onPress={() => router.push('/profile/blocked-users' as Parameters<typeof router.push>[0])}
-                accessibilityLabel="المستخدمون المحظورون"
-              />
-            )}
-            {!isGuest && user && (
-              <SettingItem
-                icon="trash-outline"
-                title="حذف الحساب"
-                danger
-                onPress={() => router.push('/profile/delete-account' as any)}
-                isLast
-                accessibilityLabel="حذف الحساب"
-              />
-            )}
-          </View>
-        </View>
+        <AccountSection member={member} />
+        {member ? <VisibilitySection hasPhone={Boolean(member.phone?.trim())} /> : null}
+        {member ? <NotificationSection /> : null}
 
-        {/* ── Section 1.5: Profile Contact Visibility ── */}
-        {!isGuest && user && (
-          <View style={s.sectionWrap}>
-            <Text style={s.sectionHeaderTitle}>الظهور في الملف الشخصي</Text>
-            <View style={s.cardGroup}>
-              <SettingItem
-                switchTestID="settings-show-phone-switch"
-                icon="call-outline"
-                iconColor={Colors.primary}
-                title="إظهار رقم الاتصال"
-                subtitle="يظهر رقمك لزوار ملفك الشخصي"
-                hasSwitch
-                switchVal={showPhoneOnProfile}
-                switchDisabled={!hasPhone}
-                onSwitch={(val) => handleToggleVisibility('showPhoneOnProfile', val)}
-              />
-              <SettingItem
-                switchTestID="settings-show-whatsapp-switch"
-                icon="logo-whatsapp"
-                iconColor={Colors.emerald}
-                title="إظهار الواتساب"
-                subtitle="يظهر زر واتساب على رقمك"
-                hasSwitch
-                switchVal={showWhatsappOnProfile}
-                switchDisabled={!hasPhone}
-                onSwitch={(val) => handleToggleVisibility('showWhatsappOnProfile', val)}
-                isLast={hasPhone}
-              />
-              {!hasPhone && (
-                <View style={s.noPhoneHintRow}>
-                  <Ionicons name="information-circle-outline" size={16} color={Colors.textMuted} />
-                  <Text style={s.noPhoneHintText}>
-                    أضف رقم هاتف في ملفك الشخصي لتفعيل هذه الخيارات
-                  </Text>
-                </View>
-              )}
-            </View>
-          </View>
-        )}
-
-        {/* ── Section 2: Notifications ── */}
-        <View style={s.sectionWrap}>
-          <Text style={s.sectionHeaderTitle}>تفضيلات الإشعارات</Text>
-          <View style={s.cardGroup}>
-            {osNotifDenied && (
-              <View testID="settings-os-notif-banner" style={s.osBannerRow}>
-                <View style={s.optionRight}>
-                  <View style={s.osBannerIconWrap}>
-                    <Ionicons name="notifications-off-outline" size={18} color={Colors.warning} />
-                  </View>
-                  <Text style={s.osBannerText}>الإشعارات متوقفة من إعدادات الجهاز</Text>
-                </View>
-                <TouchableOpacity
-                  testID="settings-open-os-settings-btn"
-                  style={s.osBannerBtn}
-                  onPress={() => {
-                    Linking.openSettings().catch((err) => logWarn('SettingsScreen:OpenOsSettings', err))
-                  }}
-                  activeOpacity={0.75}
-                >
-                  <Text style={s.osBannerBtnText}>فتح الإعدادات</Text>
-                </TouchableOpacity>
-                <View style={s.optionDivider} />
-              </View>
-            )}
-            <SettingItem
-              switchTestID="settings-msg-notif-switch"
-              icon="chatbubble-outline"
-              iconColor={Colors.violetPrimary}
-              title="إشعارات الرسائل والمحادثات"
-              hasSwitch
-              switchVal={msgNotif}
-              onSwitch={handleToggleMsg}
-            />
-            <SettingItem
-              switchTestID="settings-ad-notif-switch"
-              icon="notifications-outline"
-              iconColor={Colors.amberText}
-              title="إشعارات الإعلانات والعروض"
-              hasSwitch
-              switchVal={adNotif}
-              onSwitch={handleToggleAd}
-              isLast
-            />
-          </View>
-        </View>
-
-        {/* ── Section 2.5: Privacy ── */}
         <QueryClientProvider client={queryClient}>
           <HomePrivacySection />
         </QueryClientProvider>
 
-        {/* ── Section 3: App & Legal ── */}
-        <View style={s.sectionWrap}>
-          <Text style={s.sectionHeaderTitle}>معلومات التطبيق والدعم</Text>
-          <View style={s.cardGroup}>
-            <SettingItem
-              icon="globe-outline"
-              iconColor={Colors.skyPrimary}
-              title="اللغة"
-              value="العربية"
-              onPress={() =>
-                toastService.show({ kind: 'info', title: 'التطبيق متاح باللغة العربية حالياً' })
-              }
-            />
-            <SettingItem
-              icon="headset-outline"
-              iconColor={Colors.emerald}
-              title="الدعم الفني والمساعدة"
-              onPress={() =>
-                Linking.openURL(SUPPORT_MAILTO).catch(() => {
-                  toastService.show({ kind: 'error', title: 'تعذر فتح تطبيق البريد' })
-                })
-              }
-            />
-            <SettingItem
-              icon="document-text-outline"
-              iconColor={Colors.slateText}
-              title="سياسة الخصوصية"
-              onPress={() =>
-                Linking.openURL(PRIVACY_POLICY_URL).catch(() => {
-                  toastService.show({ kind: 'error', title: 'تعذر فتح الرابط' })
-                })
-              }
-            />
-            <SettingItem
-              icon="information-circle-outline"
-              iconColor={Colors.slateText}
-              title="شروط الاستخدام"
-              onPress={() =>
-                Linking.openURL(TERMS_OF_SERVICE_URL).catch(() => {
-                  toastService.show({ kind: 'error', title: 'تعذر فتح الرابط' })
-                })
-              }
-              isLast
-            />
-          </View>
-        </View>
+        <ListCard title="عن التطبيق" icon="information-circle-outline">
+          <ListRow icon="help-circle-outline" title="الدعم الفني والمساعدة" onPress={openSupportMail} />
+          <ListRow icon="document-text-outline" title="سياسة الخصوصية" onPress={openLink(PRIVACY_POLICY_URL)} />
+          <ListRow icon="information-circle-outline" title="شروط الاستخدام" onPress={openLink(TERMS_OF_SERVICE_URL)} />
+        </ListCard>
 
-        {/* ── Logout Button ── */}
-        <View style={s.logoutWrap}>
-          <TouchableOpacity style={s.logoutBtn} onPress={handleLogout} activeOpacity={0.75}>
-            <Ionicons name="log-out-outline" size={19} color={Colors.error} style={{ marginEnd: 8 }} />
-            <Text style={s.logoutTxt}>تسجيل الخروج</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* ── Support & Help Button (Last item above version, pushed to bottom when space exists, N7) ── */}
-        <View style={{ marginTop: 'auto' }}>
-          <SupportHelpButton style={{ marginHorizontal: 0, marginTop: 4, marginBottom: 10 }} />
-
-          {/* ── Version Info ── */}
-          <Text testID="settings-version-label" style={s.version}>
-            {`سوق ون © الإصدار ${Constants.expoConfig?.version ?? '1.0.0'}`}
-          </Text>
-        </View>
+        <AccountFooter onLogout={member ? handleLogout : undefined}>
+          {member ? (
+            <Pressable style={s.deleteLink} onPress={open('/profile/delete-account')} accessibilityRole="button">
+              <Text style={s.deleteText}>حذف الحساب</Text>
+            </Pressable>
+          ) : null}
+        </AccountFooter>
       </ScrollView>
     </View>
   )
 }
 
 const s = StyleSheet.create({
-  root: {
-    flex: 1,
+  root: { flex: 1 },
+  content: { paddingHorizontal: Spacing.space4, paddingTop: Spacing.space1, gap: Spacing.space3 },
+  flush: { marginBottom: 0 },
+  hint: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space3, minHeight: 56 },
+  hintText: { flex: 1, ...Typography.small.regular, color: Colors.cardSecondary, textAlign: 'left', writingDirection: 'rtl' },
+  hintLink: { minHeight: Spacing.touch, justifyContent: 'center' },
+  hintLinkText: { ...Typography.label.bold, color: Colors.primaryStrong, writingDirection: 'rtl' },
+  noticeSpace: { paddingTop: Spacing.space1, paddingBottom: Spacing.space2 },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.space2,
+    padding: Spacing.space3,
+    borderRadius: 12,
+    backgroundColor: Colors.orangeBg,
   },
-  content: {
-    paddingHorizontal: 16,
-  },
-
-  /* Section Styles */
-  sectionWrap: {
-    marginBottom: 14,
-  },
-  sectionHeaderTitle: {
-    ...Typography.label.bold,
-    color: Colors.slateText,
-    marginBottom: 7,
-    paddingHorizontal: 4,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  cardGroup: {
+  noticeWords: { flex: 1, alignItems: 'flex-start', gap: Spacing.space2 },
+  noticeTitle: { ...Typography.label.bold, color: Colors.orangeDarkText, textAlign: 'left', writingDirection: 'rtl' },
+  noticeButton: {
+    minHeight: 38,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.space4,
+    borderRadius: 10,
     backgroundColor: Colors.surface,
-    borderRadius: 18,
-    paddingVertical: 2,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
-    ...Shadows.softCard,
   },
-  optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-  },
-  optionRowDisabled: {
-    opacity: 0.6,
-  },
-  optionTextBlock: {
-    flex: 1,
-    alignItems: 'flex-start',
-  },
-  optionSubtitle: {
-    ...Typography.small.regular,
-    color: Colors.textMuted,
-    marginTop: 2,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  noPhoneHintRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  noPhoneHintText: {
-    flex: 1,
-    ...Typography.small.regular,
-    color: Colors.textMuted,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  optionRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flex: 1,
-  },
-  optionIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: Colors.slateSurface,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  optionIconWrapDanger: {
-    backgroundColor: Colors.dangerBg,
-    borderColor: Colors.dangerBorder,
-  },
-  optionTitle: {
-    ...Typography.body.bold,
-    color: Colors.slateDark,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  optionTitleDanger: {
-    color: Colors.error,
-  },
-  optionDivider: {
-    position: 'absolute',
-    bottom: 0,
-    end: 14,
-    start: 60,
-    height: 1,
-    backgroundColor: Colors.slateSubtleBg,
-  },
-  valRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  badgePill: {
-    backgroundColor: Colors.slateSubtleBg,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.slateBorder,
-  },
-  badgeText: {
-    ...Typography.tiny.bold,
-    color: Colors.slateBody,
-    writingDirection: 'rtl',
-  },
-  oauthTextBlock: {
-    flex: 1,
-    alignItems: 'flex-start',
-  },
-  oauthSubtitle: {
-    ...Typography.small.regular,
-    color: Colors.textMuted,
-    marginTop: 2,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  oauthBadgePill: {
-    backgroundColor: Colors.paleMint,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  oauthBadgeText: {
-    ...Typography.tiny.bold,
-    color: Colors.primary,
-    writingDirection: 'rtl',
-  },
-  osBannerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    gap: 10,
-  },
-  osBannerIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: Colors.warningBg,
-    borderWidth: 1,
-    borderColor: Colors.warningBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  osBannerText: {
-    flex: 1,
-    ...Typography.label.bold,
-    color: Colors.text,
-    textAlign: 'left',
-    writingDirection: 'rtl',
-  },
-  osBannerBtn: {
-    backgroundColor: Colors.paleMint,
-    borderColor: Colors.primary,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  osBannerBtnText: {
-    ...Typography.small.bold,
-    color: Colors.primary,
-    writingDirection: 'rtl',
-  },
-
-  /* Logout */
-  logoutWrap: {
-    marginTop: 2,
-    marginBottom: 10,
-  },
-  logoutBtn: {
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: Colors.dangerBg,
-    borderWidth: 1.5,
-    borderColor: Colors.dangerBorder,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Shadows.danger,
-  },
-  logoutTxt: {
-    ...Typography.body.heavy,
-    color: Colors.error,
-    textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-
-  /* Version */
-  version: {
-    ...Typography.tiny.regular,
-    color: Colors.slateMuted,
-    textAlign: 'center',
-    marginBottom: 4,
-    writingDirection: 'rtl',
-  },
+  noticeButtonText: { ...Typography.label.bold, color: Colors.primaryStrong, writingDirection: 'rtl' },
+  deleteLink: { minHeight: Spacing.touch, alignItems: 'center', justifyContent: 'center' },
+  deleteText: { ...Typography.label.bold, color: Colors.error, writingDirection: 'rtl' },
 })
-

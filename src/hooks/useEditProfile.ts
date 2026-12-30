@@ -30,6 +30,7 @@ import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
 import { normalizeArabic } from '../utils/arabicNormalize'
 import { resolveUploadUrl } from '../utils/uploadUrl'
 import { useDiscardChangesGuard } from './useDiscardChangesGuard'
+import { keepingPresses } from '../utils/switchPresses'
 
 const profileMediaAdapter: PermissionAdapter = {
   kind: 'mediaLibrary',
@@ -351,13 +352,14 @@ export function useEditProfile() {
       }
 
       // 4. Send PATCH /users/me
+      const withPresses = keepingPresses()
       const res = await usersApi.updateProfile(patch)
 
       if (res.data) {
         // 5. Update authStore once with server response
         useAuthStore.setState((state) => ({
           user: state.user
-            ? { ...state.user, ...res.data, avatar: res.data.avatarUrl ?? undefined }
+            ? withPresses({ ...state.user, ...res.data, avatar: res.data.avatarUrl ?? undefined })
             : res.data,
         }))
 

@@ -128,11 +128,11 @@ describe('the bar on the main tabs', () => {
     expect(app.getSearchParams()).toEqual({ redirect: `/(tabs)/${tab}` })
   })
 
-  it('leaves the account page without a bar', async () => {
+  it('stays under the account page', async () => {
     await openPage('/')
     await fireEvent.press(screen.getByTestId('tab-profile'))
     expect(app.getPathname()).toBe('/profile')
-    expect(screen.queryByTestId('white-bottom-bar')).toBeNull()
+    expect(screen.getByTestId('white-bottom-bar')).toBeTruthy()
   })
 
   it('gives its place to the keyboard', async () => {

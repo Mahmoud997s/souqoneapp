@@ -16,21 +16,3 @@ export interface PublicProfile extends User {
   averageRating?: number | null
   reviewCount?: number
 }
-
-export interface MenuItem {
-  icon: string
-  title: string
-  subTitle?: string
-  route?: string
-  onPress?: () => void
-  iconColor?: string
-  badge?: string | number
-  isSkeleton?: boolean
-}
-
-export interface ProfileContactVisibilityFields {
-  showPhoneOnProfile?: boolean
-  showWhatsappOnProfile?: boolean
-}
-
-export type UserWithContactVisibility = User & ProfileContactVisibilityFields
