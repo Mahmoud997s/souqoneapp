@@ -120,7 +120,15 @@ export function NotificationsPage() {
       retryLabel="إعادة المحاولة"
       onRetry={() => void fetchNextPage()}
     />
-  ) : null
+  ) : undefined
+
+  // A list that never loaded has nothing to choose between.
+  const pills =
+    isFailed && filter === 'all' ? undefined : (
+      <View style={s.pills}>
+        <PillRow testID="notifications-filter" pills={PILLS} selected={filter} onSelect={choose} />
+      </View>
+    )
 
   return (
     <View style={s.root}>
@@ -158,14 +166,7 @@ export function NotificationsPage() {
         )}
         stickySectionHeadersEnabled={false}
         ItemSeparatorComponent={Gap}
-        // A list that never loaded has nothing to choose between.
-        ListHeaderComponent={
-          isFailed && filter === 'all' ? null : (
-            <View style={s.pills}>
-              <PillRow testID="notifications-filter" pills={PILLS} selected={filter} onSelect={choose} />
-            </View>
-          )
-        }
+        ListHeaderComponent={pills}
         ListEmptyComponent={empty}
         ListFooterComponent={footer}
         onEndReached={loadMore}
