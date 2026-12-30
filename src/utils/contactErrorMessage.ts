@@ -2,15 +2,11 @@ import { getDetailErrorKind } from './listing-detail/getDetailErrorKind'
 import { isUserBlockedError, USER_BLOCKED_MESSAGE_AR } from './moderationErrors'
 import { TERMS_NOT_ACCEPTED_MESSAGE_AR, isTermsNotAcceptedError } from './termsAndContentErrors'
 
-type ErrorWithMessage = {
-  message?: unknown
-  response?: { data?: { message?: unknown } }
-}
+type ErrorWithMessage = { response?: { data?: { message?: unknown } } }
 
 function readMessage(err: unknown): unknown {
   if (typeof err !== 'object' || err === null) return undefined
-  const e = err as ErrorWithMessage
-  return e.response?.data?.message ?? e.message
+  return (err as ErrorWithMessage).response?.data?.message
 }
 
 /**

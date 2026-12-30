@@ -6,7 +6,7 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RatingStars } from '../components/ui/RatingStars'
 import { RatingBlock } from '../features/listing-detail/components/blocks/RatingBlock'
-import { PublicProfileHero } from '../components/profile/public-profile/PublicProfileHero'
+import { SellerHeroCard } from '../features/seller/components/SellerHeroCard'
 import { buildCreateReviewPayload, reviewsApi } from '../api/reviews'
 import { apiClient } from '../api/client'
 import ReviewsScreen from '../../app/reviews/[entityId]'
@@ -20,6 +20,8 @@ let mockSearchParams: Record<string, string | undefined> = {
   entityId: 'seller-99',
   type: 'USER',
 }
+
+jest.mock('@shopify/flash-list', () => jest.requireActual('../features/browse/__tests__/browseList').flashListOfViews())
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockRouterPush, back: jest.fn() }),
@@ -215,32 +217,24 @@ describe('D-387: Seller reviews (USER), shared RatingStars, SellerRatingBlock, a
     })
   })
 
-  describe('4. PublicProfileHero rating visibility (hidden at 0, visible > 0)', () => {
-    it('hides rating row when reviewCount is 0', async () => {
+  describe('4. SellerHeroCard rating line (hidden at 0, visible > 0)', () => {
+    const actions = { onEdit: jest.fn(), onChat: jest.fn(), onCall: jest.fn(), onWhatsApp: jest.fn(), onReviews: jest.fn(), onRate: jest.fn() }
+
+    it('hides the rating line while nobody has rated the seller, and still offers to rate', async () => {
       const view = await render(
-        <PublicProfileHero
-          profile={{ ...basePublicProfile, averageRating: 0, reviewCount: 0 }}
-          onRateSeller={jest.fn()}
-        />,
+        <SellerHeroCard {...actions} viewer="visitor" profile={{ ...basePublicProfile, averageRating: 0, reviewCount: 0 }} />,
       )
       expect(view.queryByTestId('public-profile-rating-row')).toBeNull()
       expect(view.getByTestId('public-profile-rate-btn')).toBeTruthy()
     })
 
-    it('shows rating row when reviewCount > 0 and calls onOpenReviews on press', async () => {
-      const onOpenReviews = jest.fn()
+    it('shows the average and the count, and opens the reviews on press', async () => {
       const view = await render(
-        <PublicProfileHero
-          profile={{ ...basePublicProfile, averageRating: 4.7, reviewCount: 12 }}
-          onOpenReviews={onOpenReviews}
-          onRateSeller={jest.fn()}
-        />,
+        <SellerHeroCard {...actions} viewer="visitor" profile={{ ...basePublicProfile, averageRating: 4.7, reviewCount: 12 }} />,
       )
-      expect(view.getByTestId('public-profile-rating-row')).toBeTruthy()
-      expect(view.getByText('4.7')).toBeTruthy()
-      expect(view.getByText('(12)')).toBeTruthy()
+      expect(view.getByText('4.7 (12 تقييم)')).toBeTruthy()
       fireEvent.press(view.getByTestId('public-profile-rating-row'))
-      expect(onOpenReviews).toHaveBeenCalledTimes(1)
+      expect(actions.onReviews).toHaveBeenCalledTimes(1)
     })
   })
 

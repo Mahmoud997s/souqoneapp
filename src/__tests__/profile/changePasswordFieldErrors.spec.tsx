@@ -39,6 +39,16 @@ describe('ChangePassword — Field Errors and S7 Integration (D-280 / R7-2)', ()
   })
 
   describe('validateChangePasswordInput (Pure Logic)', () => {
+    it.each([
+      ['72 latin letters', `A1${'a'.repeat(70)}`, undefined],
+      ['73 latin letters', `A1${'a'.repeat(71)}`, 'كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً'],
+      ['36 Arabic letters, two bytes each', `A1${'م'.repeat(36)}`, 'كلمة المرور الجديدة يجب ألا تتجاوز 72 حرفاً'],
+    ])('holds the server’s limit of 72 bytes: %s', (_case, password, error) => {
+      const errors = validateChangePasswordInput({ currentPassword: 'old', newPassword: password, confirmPassword: password })
+
+      expect(errors.newPassword).toBe(error)
+    })
+
     it('returns errors when all fields are empty', () => {
       const errors = validateChangePasswordInput({
         currentPassword: '',

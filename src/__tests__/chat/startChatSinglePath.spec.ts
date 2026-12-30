@@ -10,8 +10,6 @@ const ROOT = path.resolve(__dirname, '../../..')
 
 const ALLOWED = new Set([
   'src/hooks/useStartChat.ts',
-  // Public profile: finds the seller's newest listing first, then starts the chat. Not migrated yet.
-  'app/profile/[userId].tsx',
   // useCreateRoom: exported but used nowhere.
   'src/hooks/useChat.ts',
 ])

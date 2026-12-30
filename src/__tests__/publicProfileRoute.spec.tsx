@@ -11,17 +11,15 @@ import { toastService } from '../store/toastStore'
 import { findNewestPublicProfileChatTarget } from '../utils/publicProfileChatTarget'
 import { loginRoute } from '../navigation/listingRoutes'
 
-jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({ userId: 'seller-1' }),
-  router: { push: jest.fn(), back: jest.fn() },
-}))
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), back: jest.fn(), replace: jest.fn() }
+  return { useLocalSearchParams: () => ({ userId: 'seller-1' }), router, useRouter: () => router }
+})
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
-jest.mock('../components/ui/AppHeader', () => ({ AppHeader: () => null }))
 jest.mock('../api/chat', () => ({ chatApi: { createRoom: jest.fn() } }))
 jest.mock('../utils/publicProfileChatTarget', () => ({ findNewestPublicProfileChatTarget: jest.fn() }))
-jest.mock('../components/ui/SkeletonCard', () => ({ SkeletonCard: () => null }))
+jest.mock('@shopify/flash-list', () => jest.requireActual('../features/browse/__tests__/browseList').flashListOfViews())
 jest.mock('../components/ui/VerifiedBadge', () => ({ VerifiedBadge: () => null }))
-jest.mock('../hooks/useListings', () => ({ useListings: () => ({ data: [], isLoading: false, refetch: jest.fn() }) }))
 jest.mock('../hooks/public-profile/usePublicProfileCars', () => ({ usePublicProfileCars: jest.fn() }))
 jest.mock('../hooks/public-profile/usePublicProfileBuses', () => ({ usePublicProfileBuses: () => ({ data: { pages: [] }, isLoading: false, isError: false, isFetching: false, isFetchingNextPage: false, hasNextPage: false, fetchNextPage: jest.fn(), refetch: jest.fn() }) }))
 jest.mock('../hooks/public-profile/usePublicProfileEquipment', () => ({ usePublicProfileEquipment: () => ({ data: { pages: [] }, isLoading: false, isError: false, isFetching: false, isFetchingNextPage: false, hasNextPage: false, fetchNextPage: jest.fn(), refetch: jest.fn() }) }))
@@ -31,16 +29,6 @@ jest.mock('../store/authStore', () => ({ useAuthStore: jest.fn() }))
 jest.mock('../store/toastStore', () => ({ toastService: { show: jest.fn() } }))
 
 jest.mock('../hooks/useProfile', () => ({ usePublicProfile: jest.fn() }))
-jest.mock('../hooks/reviews/useSellerReviewSummary', () => ({
-  useSellerReviewSummary: () => ({
-    averageRating: null,
-    reviewCount: 0,
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }),
-}))
-
 const mockedUseAuthStore = jest.mocked(useAuthStore)
 const mockedRouter = jest.mocked(router)
 const mockedUsePublicProfile = jest.mocked(usePublicProfile)
@@ -49,6 +37,7 @@ const defaultCarsQuery = { data: { pages: [] }, isLoading: false, isError: false
 
 function signIn(state: { user: { id: string } | null; isLoading: boolean }) {
   mockedUseAuthStore.mockImplementation(((selector = (value: unknown) => value) => selector(state)) as never)
+  Object.assign(mockedUseAuthStore, { getState: () => state })
 }
 
 function openProfile() {
@@ -83,7 +72,7 @@ describe('public profile route states', () => {
 
   it('shows a retry action after a profile request error', async () => {
     const refetch = jest.fn()
-    mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: { response: { status: 500 } }, refetch } as never)
+    mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: { isAxiosError: true, response: { status: 500 } }, refetch } as never)
     await openProfile()
     fireEvent.press(screen.getByRole('button', { name: 'إعادة المحاولة' }))
     expect(refetch).toHaveBeenCalledTimes(1)
@@ -100,7 +89,7 @@ describe('public profile route states', () => {
     await openProfile()
     expect(screen.getByText('بائع السوق')).toBeTruthy()
     expect(screen.getByText('تعذر تحديث بيانات الملف الشخصي')).toBeTruthy()
-    fireEvent.press(screen.getByRole('button', { name: 'إعادة محاولة تحديث الملف الشخصي' }))
+    fireEvent.press(screen.getByTestId('stale-data-retry-button'))
     expect(refetch).toHaveBeenCalledTimes(1)
   })
 
@@ -115,7 +104,7 @@ describe('public profile route states', () => {
     } as never)
     mockedUsePublicProfileCars.mockReturnValue({ ...defaultCarsQuery, isError: true, isFetchNextPageError: true, fetchNextPage, refetch } as never)
     await openProfile()
-    fireEvent.press(screen.getByRole('button', { name: 'إعادة تحميل الإعلانات' }))
+    fireEvent.press(screen.getByRole('button', { name: 'إعادة المحاولة' }))
     expect(fetchNextPage).toHaveBeenCalledTimes(1)
     expect(refetch).not.toHaveBeenCalled()
   })
@@ -127,7 +116,7 @@ describe('public profile route states', () => {
   })
 
   it('renders not-found for a 404 without offering an automatic retry action', async () => {
-    mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: { response: { status: 404 } }, refetch: jest.fn() } as never)
+    mockedUsePublicProfile.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: { isAxiosError: true, response: { status: 404 } }, refetch: jest.fn() } as never)
     await openProfile()
     expect(screen.getByText('الملف الشخصي غير موجود')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'إعادة المحاولة' })).toBeNull()
@@ -138,7 +127,7 @@ describe('public profile route states', () => {
       data: { id: 'seller-1', displayName: 'بائع قديم', username: 'seller', createdAt: '2024-01-01', isVerified: false, _count: { listings: 0, busListings: 0, equipmentListings: 0, spareParts: 0, carServices: 0, driverJobs: 0 }, totalListings: 0 },
       isLoading: false,
       isError: true,
-      error: { response: { status: 404 } },
+      error: { isAxiosError: true, response: { status: 404 } },
       refetch: jest.fn(),
     } as never)
     await openProfile()
@@ -153,7 +142,7 @@ describe('public profile route states', () => {
     await openProfile()
 
     expect(screen.queryByRole('button', { name: 'تعديل ملفي الشخصي' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'محادثة' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'راسله' })).toBeNull()
   })
 
   it('shows the edit action and no chat action for the profile owner', async () => {
@@ -164,21 +153,19 @@ describe('public profile route states', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'تعديل ملفي الشخصي' }))
     expect(mockedRouter.push).toHaveBeenCalledWith('/profile/edit-profile')
-    expect(screen.queryByRole('button', { name: 'محادثة' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'راسله' })).toBeNull()
   })
 
-  it('uses the glass seller title bar back action and places visitor contact inside the hero', async () => {
+  it('goes back from the page title and places visitor contact inside the hero', async () => {
     loadSellerProfile()
     signIn({ user: { id: 'visitor-1' }, isLoading: false })
 
     await openProfile()
 
-    expect(screen.getByTestId('public-profile-top-glow')).toBeTruthy()
     expect(screen.getByText('ملف البائع')).toBeTruthy()
     fireEvent.press(screen.getByRole('button', { name: 'رجوع' }))
     expect(mockedRouter.back).toHaveBeenCalledTimes(1)
     expect(screen.getByTestId('public-profile-contact-row').parent?.props.testID).toBe('public-profile-hero')
-    expect(screen.queryByText('راسل البائع')).toBeNull()
   })
 
   it.each([
@@ -190,19 +177,21 @@ describe('public profile route states', () => {
 
     await openProfile()
 
-    expect(screen.getByRole('button', { name: 'محادثة' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'راسله' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'تعديل ملفي الشخصي' })).toBeNull()
   })
   it('opens chat for the newest supported listing target', async () => {
     loadSellerProfile()
     signIn({ user: { id: 'visitor-1' }, isLoading: false })
     jest.mocked(findNewestPublicProfileChatTarget).mockResolvedValue({ entityId: 'service-1', entityType: 'CAR_SERVICE' })
-    jest.mocked(chatApi.createRoom).mockResolvedValue({ data: { id: 'room-1' } } as never)
+    jest.mocked(chatApi.createRoom).mockResolvedValue({
+      data: { id: 'room-1', participants: [{ id: 'visitor-1' }, { id: 'seller-1', displayName: 'بائع السوق' }] },
+    } as never)
 
     await openProfile()
-    await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'راسله' }))
 
-    expect(findNewestPublicProfileChatTarget).toHaveBeenCalledWith('seller-1')
+    expect(findNewestPublicProfileChatTarget).toHaveBeenCalledWith('seller-1', undefined)
     expect(chatApi.createRoom).toHaveBeenCalledWith({ entityId: 'service-1', entityType: 'CAR_SERVICE' })
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/chat/[id]',
@@ -216,7 +205,7 @@ describe('public profile route states', () => {
 
     await openProfile()
 
-    expect(screen.queryByRole('button', { name: 'محادثة' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'راسله' })).toBeNull()
   })
 
   it('shows the transient retry message when every listing lookup fails', async () => {
@@ -225,12 +214,12 @@ describe('public profile route states', () => {
     jest.mocked(findNewestPublicProfileChatTarget).mockRejectedValue(new Error('All public profile listing queries failed'))
 
     await openProfile()
-    await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'راسله' }))
 
     expect(chatApi.createRoom).not.toHaveBeenCalled()
     expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({
       kind: 'error',
-      title: 'تعذر فتح المحادثة، حاول مرة أخرى',
+      title: 'تعذر فتح المحادثة',
     }))
   })
   it('shows a retryable message when no chat target is available', async () => {
@@ -239,7 +228,7 @@ describe('public profile route states', () => {
     jest.mocked(findNewestPublicProfileChatTarget).mockResolvedValue(null)
 
     await openProfile()
-    await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'راسله' }))
 
     expect(chatApi.createRoom).not.toHaveBeenCalled()
     expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({
@@ -255,11 +244,11 @@ describe('public profile route states', () => {
     jest.mocked(chatApi.createRoom).mockRejectedValue(new Error('temporary failure'))
 
     await openProfile()
-    await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'راسله' }))
 
     expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({
       kind: 'error',
-      title: 'تعذر فتح المحادثة، حاول مرة أخرى',
+      title: 'تعذر فتح المحادثة',
     }))
   })
 
@@ -268,7 +257,7 @@ describe('public profile route states', () => {
     signIn({ user: null, isLoading: false })
 
     await openProfile()
-    await fireEvent.press(screen.getByRole('button', { name: 'محادثة' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'راسله' }))
 
     expect(router.push).toHaveBeenCalledWith(loginRoute('/profile/seller-1?autoChat=1'))
     expect(findNewestPublicProfileChatTarget).not.toHaveBeenCalled()
@@ -282,7 +271,8 @@ describe('public profile route states', () => {
     } as never)
     await openProfile()
     expect(screen.getByText('بائع السوق')).toBeTruthy()
-    expect(screen.getByText('14')).toBeTruthy()
+    // 2 buses, 3 equipment, 4 parts, 5 services and 9 operator cards; jobs are not ads of this page.
+    expect(screen.getByText('23')).toBeTruthy()
     expect(screen.getByText('لا توجد سيارات حالياً')).toBeTruthy()
   })
 

@@ -13,7 +13,9 @@ export const publicProfileChatEntityTypes = {
 } as const
 
 export type PublicProfileChatVertical = keyof typeof publicProfileChatEntityTypes
-export type PublicProfileChatEntityType = (typeof publicProfileChatEntityTypes)[PublicProfileChatVertical]
+export type PublicProfileChatEntityType =
+  | (typeof publicProfileChatEntityTypes)[PublicProfileChatVertical]
+  | 'OPERATOR_LISTING'
 
 export interface PublicProfileChatTarget {
   entityId: string
@@ -48,7 +50,11 @@ function toCandidate<T extends DatedListing>(vertical: PublicProfileChatVertical
   }
 }
 
-export async function findNewestPublicProfileChatTarget(userId: string): Promise<PublicProfileChatTarget | null> {
+/** The newest ad to open a chat about. A seller with no ad is reached through their operator card. */
+export async function findNewestPublicProfileChatTarget(
+  userId: string,
+  operatorListingId?: string | null,
+): Promise<PublicProfileChatTarget | null> {
   const results = await Promise.allSettled([
     listingsApi.getAll({ sellerId: userId, status: 'ACTIVE', page: 1, limit: 1, sortBy: 'createdAt', sortOrder: 'desc' }),
     busesApi.getAll({ userId, page: 1, limit: 1 }),
@@ -76,6 +82,6 @@ export async function findNewestPublicProfileChatTarget(userId: string): Promise
     return current
   }, null)
 
-  if (!newest) return null
-  return { entityId: newest.entityId, entityType: newest.entityType }
+  if (newest) return { entityId: newest.entityId, entityType: newest.entityType }
+  return operatorListingId ? { entityId: operatorListingId, entityType: 'OPERATOR_LISTING' } : null
 }

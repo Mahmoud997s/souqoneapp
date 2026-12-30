@@ -94,4 +94,17 @@ describe('findNewestPublicProfileChatTarget', () => {
 
     await expect(findNewestPublicProfileChatTarget('seller-1')).rejects.toThrow('All public profile listing queries failed')
   })
+
+  it('reaches a seller with no ad through their operator card', async () => {
+    apis.forEach((api) => jest.mocked(api.getAll).mockResolvedValue(emptyResponse as never))
+
+    await expect(findNewestPublicProfileChatTarget('seller-1', 'op-1')).resolves.toEqual({ entityId: 'op-1', entityType: 'OPERATOR_LISTING' })
+  })
+
+  it('prefers an ad to the operator card', async () => {
+    apis.forEach((api) => jest.mocked(api.getAll).mockResolvedValue(emptyResponse as never))
+    jest.mocked(busesApi.getAll).mockResolvedValue(response('bus-1', '2025-03-01T00:00:00.000Z') as never)
+
+    await expect(findNewestPublicProfileChatTarget('seller-1', 'op-1')).resolves.toEqual({ entityId: 'bus-1', entityType: 'BUS_LISTING' })
+  })
 })

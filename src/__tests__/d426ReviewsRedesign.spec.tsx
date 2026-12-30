@@ -4,18 +4,17 @@ import { StyleSheet } from 'react-native'
 import { render, fireEvent, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import ReviewsScreen from '../../app/reviews/[entityId]'
-import {
-  ReviewsSummaryCard,
-  ReviewCard,
-  ReviewWriteForm,
-  ReviewsListState,
-} from '../components/reviews'
+import { ReviewCard } from '../features/reviews/components/ReviewCard'
+import { ReviewsSummaryCard } from '../features/reviews/components/ReviewsSummaryCard'
+import { ReviewWriteSheet } from '../features/reviews/components/ReviewWriteSheet'
 import { RatingStars } from '../components/ui/RatingStars'
 import { Colors } from '../constants/colors'
 import { Radius } from '../constants/radius'
 import { Spacing } from '../constants/spacing'
 import { ReviewsTokens } from '../constants/reviewsTokens'
 import { reviewsApi } from '../api/reviews'
+
+jest.mock('@shopify/flash-list', () => jest.requireActual('../features/browse/__tests__/browseList').flashListOfViews())
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -39,7 +38,7 @@ jest.mock('../api/reviews', () => ({
 }))
 
 const mockedReviewsApi = jest.mocked(reviewsApi)
-const SCREEN_PATH = path.resolve(__dirname, '../../app/reviews/[entityId].tsx')
+const PAGE_PATH = path.resolve(__dirname, '../features/reviews/pages/ReviewsPage.tsx')
 
 function renderScreen() {
   const client = new QueryClient({
@@ -57,20 +56,18 @@ describe('D-426: Reviews redesign reusable components, RatingStars & screen wiri
     jest.clearAllMocks()
   })
 
-  it('(1) ReviewsSummaryCard renders score 28pt, /5, count 18pt, caption, and shared card tokens', async () => {
+  it('(1) ReviewsSummaryCard shows the average at 28pt and the count, in the shared card', async () => {
     const view = await render(<ReviewsSummaryCard averageRating={4.3} reviewCount={3} />)
     const cardStyle = StyleSheet.flatten(view.getByTestId('reviews-summary-card').props.style)
     expect(cardStyle.borderRadius).toBe(Radius.lg)
     expect(cardStyle.padding).toBe(Spacing.space4)
-    expect(cardStyle.borderColor).toBe(Colors.border)
+    expect(cardStyle.borderColor).toBe(Colors.homeEdge)
 
     expect(StyleSheet.flatten(view.getByText('4.3').props.style).fontSize).toBe(28)
-    expect(view.getByText('/ 5')).toBeTruthy()
-    expect(StyleSheet.flatten(view.getByText('3').props.style).fontSize).toBe(18)
-    expect(view.getByText('تقييم معتمد')).toBeTruthy()
+    expect(view.getByText('3 تقييمات')).toBeTruthy()
   })
 
-  it('(2) ReviewCard hides report flag on own review and keeps >=44pt flag on other reviews', async () => {
+  it('(2) ReviewCard hides report flag on own review, keeps a >=44pt flag on others and shows the reply', async () => {
     const onReport = jest.fn()
     const item = {
       id: 'rev-1',
@@ -79,64 +76,46 @@ describe('D-426: Reviews redesign reusable components, RatingStars & screen wiri
       createdAt: new Date().toISOString(),
       reviewer: { id: 'u-other', displayName: 'أحمد' },
     }
-    const otherView = await render(
-      <ReviewCard item={item} isOwnReview={false} onPressReport={onReport} />,
-    )
+    const otherView = await render(<ReviewCard item={item} isOwnReview={false} onReport={onReport} />)
     const flagBtn = otherView.getByTestId('review-report-btn-rev-1')
-    expect(StyleSheet.flatten(flagBtn.props.style).minHeight).toBeGreaterThanOrEqual(Spacing.touch)
+    expect(StyleSheet.flatten(flagBtn.props.style).height).toBeGreaterThanOrEqual(Spacing.touch)
+    expect(otherView.queryByTestId('review-reply-rev-1')).toBeNull()
     await fireEvent.press(flagBtn)
     expect(onReport).toHaveBeenCalledWith('rev-1')
     await otherView.unmount()
 
     const ownView = await render(
-      <ReviewCard item={item} isOwnReview={true} onPressReport={onReport} />,
+      <ReviewCard item={{ ...item, reply: { body: 'شكراً لك' } }} isOwnReview onReport={onReport} />,
     )
     expect(ownView.queryByTestId('review-report-btn-rev-1')).toBeNull()
+    expect(ownView.getByText('رد صاحب الحساب')).toBeTruthy()
+    expect(ownView.getByText('شكراً لك')).toBeTruthy()
   })
 
-  it('(3) ReviewWriteForm uses notched AppInput, shows inline alert error, and clears on change', async () => {
-    const onRatingChange = jest.fn()
-    const onCommentChange = jest.fn()
+  it('(3) ReviewWriteSheet says the condition first, limits the words and shows the error inline', async () => {
+    const onComment = jest.fn()
     const view = await render(
-      <ReviewWriteForm
+      <ReviewWriteSheet
+        isOpen
+        condition="التقييم متاح بعد التواصل مع البائع عبر الرسائل."
         rating={4}
         comment="تجربة"
-        submitError="النص يحتوي على كلمات غير مسموح بها"
-        bottomClearance={82}
-        onRatingChange={onRatingChange}
-        onCommentChange={onCommentChange}
+        error="النص يحتوي على كلمات غير مسموح بها"
+        isSending={false}
+        onRating={jest.fn()}
+        onComment={onComment}
+        onSend={jest.fn()}
         onClose={jest.fn()}
       />,
     )
-    expect(view.getByTestId('review-comment-input-notched-label').props.children).toBe(
-      'تعليقك (اختياري)',
-    )
+    expect(view.getByTestId('review-condition').props.children).toBe('التقييم متاح بعد التواصل مع البائع عبر الرسائل.')
+    expect(view.getByTestId('review-comment-input').props.maxLength).toBe(500)
     const errNode = view.getByTestId('review-submit-error')
     expect(errNode.props.accessibilityRole).toBe('alert')
     expect(errNode.props.children).toBe('النص يحتوي على كلمات غير مسموح بها')
 
     await fireEvent.changeText(view.getByTestId('review-comment-input'), 'تعديل')
-    expect(onCommentChange).toHaveBeenCalledWith('تعديل')
-  })
-
-  it('(4) ReviewsListState vertically centers both empty and error states', async () => {
-    const onRetry = jest.fn()
-    const emptyView = await render(
-      <ReviewsListState isError={false} error={null} onRetry={onRetry} />,
-    )
-    const emptyStyle = StyleSheet.flatten(emptyView.getByTestId('reviews-empty-state').props.style)
-    expect(emptyStyle.flex).toBe(1)
-    expect(emptyStyle.justifyContent).toBe('center')
-    expect(emptyStyle.alignItems).toBe('center')
-    await emptyView.unmount()
-
-    const errView = await render(
-      <ReviewsListState isError={true} error={new Error('fail')} onRetry={onRetry} />,
-    )
-    const errNode = errView.getByTestId('reviews-error-state')
-    const wrapperStyle = StyleSheet.flatten(errNode.parent?.props.style)
-    expect(wrapperStyle.flex).toBe(1)
-    expect(wrapperStyle.justifyContent).toBe('center')
+    expect(onComment).toHaveBeenCalledWith('تعديل')
   })
 
   it('(5) RatingStars uses gap 3, slateBorderStrong empty color, star 1 first in RTL row, and onChange(N)', async () => {
@@ -162,15 +141,15 @@ describe('D-426: Reviews redesign reusable components, RatingStars & screen wiri
     }
   })
 
-  it('(6) ReviewsScreen wires FloatingGlassTopBar + WizardStickyFooter, keeps typed comment on failed send, and has no AppHeader/haptics', async () => {
+  it('(6) ReviewsScreen shows the page title and the write button, keeps typed comment on failed send, and has no AppHeader/haptics', async () => {
     mockedReviewsApi.getByEntity.mockResolvedValueOnce({ data: { items: [] } } as Awaited<
       ReturnType<typeof reviewsApi.getByEntity>
     >)
     mockedReviewsApi.create.mockRejectedValueOnce(new Error('network'))
 
     const view = await renderScreen()
-    await waitFor(() => expect(view.getByTestId('reviews-top-bar')).toBeTruthy())
-    expect(view.getByTestId('reviews-sticky-footer')).toBeTruthy()
+    await waitFor(() => expect(view.getByTestId('reviews-footer')).toBeTruthy())
+    expect(view.getByText('التقييمات')).toBeTruthy()
 
     await fireEvent.press(view.getByTestId('open-write-review-btn'))
     const submitBefore = view.getByTestId('submit-review-btn')
@@ -186,7 +165,7 @@ describe('D-426: Reviews redesign reusable components, RatingStars & screen wiri
     await fireEvent.changeText(view.getByTestId('review-comment-input'), 'تعليق جديد')
     expect(view.queryByTestId('review-submit-error')).toBeNull()
 
-    const screenSrc = fs.readFileSync(SCREEN_PATH, 'utf8')
+    const screenSrc = fs.readFileSync(PAGE_PATH, 'utf8')
     expect(screenSrc).not.toContain('AppHeader')
     expect(screenSrc).not.toContain('expo-haptics')
   })

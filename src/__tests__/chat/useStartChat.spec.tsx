@@ -107,11 +107,17 @@ describe('useStartChat', () => {
     client.clear()
   })
 
-  it('does nothing visible when the server returns no room id', async () => {
+  it('says so when the server returns no room id', async () => {
     jest.mocked(chatApi.createRoom).mockResolvedValue({ data: {} } as never)
     await pressStart()
     expect(mockPush).not.toHaveBeenCalled()
-    expect(toastSpy).not.toHaveBeenCalled()
+    expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title: 'تعذر فتح المحادثة، أعد المحاولة' })
+  })
+
+  it('never shows an error’s own English words', async () => {
+    jest.mocked(chatApi.createRoom).mockRejectedValue(new Error('Request failed with status code 500'))
+    await pressStart()
+    expect(toastSpy).toHaveBeenCalledWith({ kind: 'error', title: 'تعذر فتح المحادثة' })
   })
 
   it('opens the terms gate on a terms error, with no toast', async () => {

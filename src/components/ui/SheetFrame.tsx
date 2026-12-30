@@ -1,5 +1,5 @@
-import React from 'react'
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect } from 'react'
+import { BackHandler, KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import Animated, { Easing, FadeIn, SlideInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -33,6 +33,11 @@ interface SheetFrameProps {
   isTall?: boolean
   /** For a sheet that is typed in: it stands above the keyboard. */
   hasField?: boolean
+  /**
+   * Drawn over the page itself instead of in a window of its own, so that an app window, such as the terms,
+   * can open over it. It has to stand last in a page that fills the screen.
+   */
+  isInPage?: boolean
 }
 
 /** A sheet that rises from the bottom of a page: the page dimmed behind it, a handle, a title and a way out. */
@@ -46,28 +51,46 @@ export function SheetFrame({
   footer,
   isTall = false,
   hasField = false,
+  isInPage = false,
   children,
 }: React.PropsWithChildren<SheetFrameProps>) {
   const insets = useSafeAreaInsets()
+  const dismiss = back?.onPress ?? onClose
+
+  useEffect(() => {
+    if (!isInPage || !isOpen) return
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      dismiss()
+      return true
+    })
+    return () => listener.remove()
+  }, [isInPage, isOpen, dismiss])
+
+  const sheet = (
+    <KeyboardAvoidingView style={[s.screen, isInPage && StyleSheet.absoluteFill]} behavior="padding" enabled={hasField} accessibilityViewIsModal={isInPage} testID={`${testID}-sheet`}>
+      <Animated.View entering={DIM} style={[StyleSheet.absoluteFill, s.dim]}>
+        <Pressable style={s.fill} onPress={onClose} accessible={false} testID={`${testID}-backdrop`} />
+      </Animated.View>
+      <Animated.View entering={RISE} style={[s.panel, isTall && s.tall, { paddingBottom: Math.max(BOTTOM, insets.bottom) }]}>
+        <View style={s.handle} />
+        <View style={s.head}>
+          {back && <RoundButton icon="chevron-forward" label={back.label} onPress={back.onPress} testID={`${testID}-back`} />}
+          <Text style={s.title} accessibilityRole="header" maxFontSizeMultiplier={CardSystem.maxFontScale}>
+            {title}
+          </Text>
+          <RoundButton icon="close" label={closeLabel} onPress={onClose} testID={`${testID}-close`} />
+        </View>
+        {children}
+        {footer && <View style={s.footer}>{footer}</View>}
+      </Animated.View>
+    </KeyboardAvoidingView>
+  )
+
+  if (isInPage) return isOpen ? sheet : null
+
   return (
-    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={back?.onPress ?? onClose} statusBarTranslucent>
-      <KeyboardAvoidingView style={s.screen} behavior="padding" enabled={hasField} testID={`${testID}-sheet`}>
-        <Animated.View entering={DIM} style={[StyleSheet.absoluteFill, s.dim]}>
-          <Pressable style={s.fill} onPress={onClose} accessible={false} testID={`${testID}-backdrop`} />
-        </Animated.View>
-        <Animated.View entering={RISE} style={[s.panel, isTall && s.tall, { paddingBottom: Math.max(BOTTOM, insets.bottom) }]}>
-          <View style={s.handle} />
-          <View style={s.head}>
-            {back && <RoundButton icon="chevron-forward" label={back.label} onPress={back.onPress} testID={`${testID}-back`} />}
-            <Text style={s.title} accessibilityRole="header" maxFontSizeMultiplier={CardSystem.maxFontScale}>
-              {title}
-            </Text>
-            <RoundButton icon="close" label={closeLabel} onPress={onClose} testID={`${testID}-close`} />
-          </View>
-          {children}
-          {footer && <View style={s.footer}>{footer}</View>}
-        </Animated.View>
-      </KeyboardAvoidingView>
+    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} statusBarTranslucent>
+      {sheet}
       {isOpen ? <ModalToastHost /> : null}
     </Modal>
   )

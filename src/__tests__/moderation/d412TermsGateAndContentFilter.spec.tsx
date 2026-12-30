@@ -27,6 +27,8 @@ import {
   TERMS_NOT_ACCEPTED_MESSAGE_AR,
 } from '../../utils/termsAndContentErrors'
 
+jest.mock('@shopify/flash-list', () => jest.requireActual('../../features/browse/__tests__/browseList').flashListOfViews())
+
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
