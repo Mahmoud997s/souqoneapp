@@ -21,6 +21,7 @@ import { queryClient as appQueryClient } from '../../src/api/queryClient'
 import { Colors } from '../../src/constants/colors'
 import { useAuthStore } from '../../src/store/authStore'
 import { toastService } from '../../src/store/toastStore'
+import { useLogout } from '../../src/hooks/useLogout'
 import { usersApi } from '../../src/api/users'
 import { SupportHelpButton } from '../../src/components/ui/SupportHelpButton'
 import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
@@ -248,7 +249,8 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets()
   const contextQueryClient = useContext(QueryClientContext)
   const queryClient = contextQueryClient ?? appQueryClient
-  const { logout, user, isGuest, updateUser } = useAuthStore()
+  const { user, isGuest, updateUser } = useAuthStore()
+  const handleLogout = useLogout()
   const typedUser = user as UserWithContactVisibility | null
   const [msgNotif, setMsgNotif] = useState(DEFAULT_NOTIFICATION_PREFS.msgNotif)
   const [adNotif, setAdNotif] = useState(DEFAULT_NOTIFICATION_PREFS.adNotif)
@@ -364,22 +366,6 @@ export default function SettingsScreen() {
       updateUser({ [field]: prevVal } as Partial<User>)
       toastService.show({ kind: 'error', title: 'تعذر تحديث إعدادات الظهور، حاول مرة أخرى' })
     }
-  }
-
-  const handleLogout = () => {
-    toastService.confirm({
-      title: 'تسجيل الخروج؟',
-      message: 'هل أنت متأكد من تسجيل الخروج؟',
-      intent: 'primary',
-      confirmLabel: 'خروج',
-      cancelLabel: 'إلغاء',
-      onConfirm: async () => {
-        const { loginRoute } = require('../../src/navigation/listingRoutes')
-        await logout()
-        toastService.show({ kind: 'success', title: 'تم تسجيل الخروج' })
-        router.replace(loginRoute())
-      },
-    })
   }
 
   return (

@@ -1,6 +1,5 @@
 import React from 'react'
 import { router, useFocusEffect } from 'expo-router'
-import { loginRoute } from '../navigation/listingRoutes'
 import { useAuthStore } from '../store/authStore'
 import { useMyListings } from './useListings'
 import { useFavoriteIds } from '../features/favorites/useFavoriteIds'
@@ -11,15 +10,16 @@ import {
   readProfileCounts,
   writeProfileCounts,
 } from '../utils/profileCountsStorage'
-import { toastService } from '../store/toastStore'
 import { locationsApi } from '../api/locations'
 import { authApi } from '../api/auth'
 import { Colors } from '../constants/colors'
-import { Config } from '../constants/config'
+import { resolveUploadUrl } from '../utils/uploadUrl'
+import { useLogout } from './useLogout'
 import { MenuItem } from '../types/profile.types'
 
 export function useProfileOverview() {
-  const { user, logout } = useAuthStore()
+  const { user } = useAuthStore()
+  const handleLogout = useLogout()
   const {
     data: myListings,
     isError: myListingsIsError,
@@ -167,11 +167,7 @@ export function useProfileOverview() {
       ? user.avatarUrl
       : user?.avatar || null
 
-  const avatarUrl = rawAvatar
-    ? rawAvatar.startsWith('http')
-      ? rawAvatar
-      : `${Config.apiUrl}${rawAvatar.startsWith('/') ? '' : '/'}${rawAvatar}`
-    : null
+  const avatarUrl = resolveUploadUrl(rawAvatar)
 
   const firstLetter = displayName.charAt(0)
 
@@ -181,21 +177,6 @@ export function useProfileOverview() {
     } else {
       router.replace('/(tabs)' as any)
     }
-  }
-
-  const handleLogout = () => {
-    toastService.confirm({
-      title: 'تسجيل الخروج؟',
-      message: 'هل أنت متأكد من تسجيل الخروج؟',
-      intent: 'primary',
-      confirmLabel: 'خروج',
-      cancelLabel: 'إلغاء',
-      onConfirm: async () => {
-        await logout()
-        toastService.show({ kind: 'success', title: 'تم تسجيل الخروج' })
-        router.replace(loginRoute())
-      },
-    })
   }
 
   // Group 1: النشاط التجاري والإعلانات
