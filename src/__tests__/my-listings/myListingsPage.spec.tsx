@@ -58,8 +58,9 @@ const ad = (id: string, changes: object = {}) => ({
   ...changes,
 })
 
+/** Each section's answer, typed loosely: the page reads only the fields a card draws. */
 const pageOf = (items: object[], page = 1, totalPages = 1) =>
-  axiosOk({ items, meta: { page, limit: 20, total: items.length, totalPages } })
+  axiosOk({ items, meta: { page, limit: 20, total: items.length, totalPages } }) as never
 
 const lists = {
   cars: jest.mocked(listingsApi.getMy),

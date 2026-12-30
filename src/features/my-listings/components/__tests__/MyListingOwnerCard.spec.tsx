@@ -5,16 +5,16 @@ import { cardHandlers, myListing } from '../../../../__tests__/helpers/myListing
 import { makeAuthUser } from '../../../../__tests__/helpers/typedFixtures'
 import { useAuthStore } from '../../../../store/authStore'
 import type { MyListingItem } from '../../../../types/my-listings.types'
-import type { OwnerCardSize } from '../../../cards/cardSize'
-import { getCardModel } from '../../../cards/model/cardModel'
+import type { OwnerCardSize } from '../../../../components/cards/cardSize'
+import { getCardModel } from '../../../../components/cards/model/cardModel'
 import { MyListingOwnerCard } from '../MyListingOwnerCard'
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), router: { push: jest.fn() } }))
 // The native image view hides the address it was given; the plain one keeps it.
 jest.mock('expo-image', () => ({ Image: (props: object) => jest.requireActual('react').createElement('Image', props) }))
 // The real rules, counted: a card asks for its model once each time it is drawn.
-jest.mock('../../../cards/model/cardModel', () => {
-  const actual = jest.requireActual('../../../cards/model/cardModel')
+jest.mock('../../../../components/cards/model/cardModel', () => {
+  const actual = jest.requireActual('../../../../components/cards/model/cardModel')
   return { ...actual, getCardModel: jest.fn(actual.getCardModel) }
 })
 
