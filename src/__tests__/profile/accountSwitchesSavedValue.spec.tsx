@@ -13,8 +13,10 @@ jest.mock('../../store/toastStore', () => ({ toastService: { show: jest.fn() } }
 
 const account: User = {
   id: 'user-1',
+  email: 'saved@example.test',
   username: 'saved',
   role: 'USER',
+  isVerified: true,
   createdAt: '2026-01-01T00:00:00.000Z',
   pushMessagesEnabled: true,
 }
