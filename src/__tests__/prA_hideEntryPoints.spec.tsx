@@ -2,8 +2,8 @@ import { FEATURES } from '../constants/features'
 import { HOME_CATEGORIES } from '../constants/homeCategories'
 import { routeForNotification } from '../utils/notificationRouter'
 import { SEARCH_ORDER } from '../features/search/model/sections'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../constants/myListingsSections'
-import { FAVORITES_CATEGORY_FILTERS } from '../../app/profile/favorites'
+import { MY_SECTIONS } from '../features/my-listings/model/sections'
+import { FAVORITES_CATEGORY_FILTERS } from '../utils/favoritesCategoryTabs'
 
 describe('PR-A: Hide Jobs & Transport Entry Points', () => {
   it('features constants disable jobs and transport', () => {
@@ -31,8 +31,8 @@ describe('PR-A: Hide Jobs & Transport Entry Points', () => {
     expect(SEARCH_ORDER).toEqual(['all', 'cars', 'parts', 'buses', 'equipment', 'services', 'operators'])
   })
 
-  it('MY_LISTINGS_SECTIONS_CONFIG has no job or transport section', () => {
-    const entityTypes = MY_LISTINGS_SECTIONS_CONFIG.map(s => s.entityType)
+  it('MY_SECTIONS has no job or transport section', () => {
+    const entityTypes = Object.values(MY_SECTIONS).map(s => s.entityType)
     expect(entityTypes).not.toContain('job')
     expect(entityTypes).not.toContain('transport')
   })

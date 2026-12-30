@@ -2,43 +2,40 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { cardHandlers, myListing } from '../../../../__tests__/helpers/myListings'
-import { MY_LISTINGS_SECTIONS_CONFIG } from '../../../../constants/myListingsSections'
-import type { MyListingEntityType, MyListingItem } from '../../../../types/my-listings.types'
-import { MyListingSectionSlider } from '../MyListingSectionSlider'
+import type { MyListingItem, MySection } from '../../../../types/my-listings.types'
+import { SectionRow } from '../SectionRow'
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), router: { push: jest.fn() } }))
 
 /** The width of a card in a row (his drawing). */
 const ROW_CARD = 218
 
-function section(entityType: MyListingEntityType, items: MyListingItem[], onSelectCategory = jest.fn()) {
-  const config = MY_LISTINGS_SECTIONS_CONFIG.find((one) => one.entityType === entityType)
-  if (!config) throw new Error(`My listings has no ${entityType} section`)
-  return <MyListingSectionSlider config={config} items={items} onSelectCategory={onSelectCategory} cards={cardHandlers()} />
-}
+const cards = cardHandlers()
+const row = (section: MySection, items: MyListingItem[], onShowAll = jest.fn()) => (
+  <SectionRow section={section} count={items.length} items={items} onShowAll={onShowAll} cards={cards} />
+)
 
-const cardWidths = () =>
-  screen.getAllByTestId('listing-card').map((card) => StyleSheet.flatten(card.props.style).width)
+const cardWidths = () => screen.getAllByTestId('listing-card').map((card) => StyleSheet.flatten(card.props.style).width)
 
-describe('MyListingSectionSlider', () => {
-  it('names the section, counts it, and opens its tab', async () => {
-    const onSelectCategory = jest.fn()
-    await render(section('car', [myListing('cars')], onSelectCategory))
+describe('SectionRow', () => {
+  it('names the section, counts it, and opens it whole', async () => {
+    const onShowAll = jest.fn()
+    await render(row('cars', [myListing('cars')], onShowAll))
     expect(screen.getByText('سيارات')).toBeTruthy()
     expect(screen.getByText('1')).toBeTruthy()
 
     await fireEvent.press(screen.getByText('عرض الكل'))
-    expect(onSelectCategory).toHaveBeenCalledWith('cars')
+    expect(onShowAll).toHaveBeenCalledWith('cars')
   })
 
   it('swipes its cards sideways, each at the width of the drawing', async () => {
-    await render(section('car', [myListing('cars', { id: 'one' }), myListing('cars', { id: 'two' })]))
+    await render(row('cars', [myListing('cars', { id: 'one' }), myListing('cars', { id: 'two' })]))
     expect(screen.getByTestId('card-row').props.horizontal).toBe(true)
     expect(cardWidths()).toEqual([ROW_CARD, ROW_CARD])
   })
 
   it('shows other cars in the cards it already built', async () => {
-    const cars = (ids: string[]) => section('car', ids.map((id) => myListing('cars', { id, title: id })))
+    const cars = (ids: string[]) => row('cars', ids.map((id) => myListing('cars', { id, title: id })))
     const view = await render(cars(['one', 'two']))
     const built = screen.getAllByTestId('listing-card')
 
@@ -49,7 +46,7 @@ describe('MyListingSectionSlider', () => {
 
   it('puts operators under each other, as wide as the screen', async () => {
     const operators = ['one', 'two'].map((id) => myListing('operators', { id, isAvailableForWork: true }))
-    await render(section('operator', operators))
+    await render(row('operators', operators))
     expect(screen.getAllByTestId('owner-menu')).toHaveLength(2)
     expect(screen.queryByTestId('card-row')).toBeNull()
   })

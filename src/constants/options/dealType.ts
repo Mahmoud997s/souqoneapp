@@ -28,38 +28,3 @@ export function getDealTypeLabel(dealType?: string | null, hasContract?: boolean
   if (dealType === 'SALE' && hasContract) return BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT
   return DEAL_TYPE_LABELS[dealType] ?? dealType
 }
-
-export interface BusDealFilterOption {
-  id: string
-  dealType: DealType
-  hasContract: boolean | undefined
-  label: string
-}
-
-export function getBusDealFilterOptions(): BusDealFilterOption[] {
-  return DEAL_TYPE_BY_SECTION.buses.flatMap((dealType) =>
-    dealType === 'SALE'
-      ? [
-          {
-            id: 'SALE',
-            dealType: 'SALE' satisfies DealType,
-            hasContract: undefined,
-            label: contract.labels.dealType.SALE,
-          },
-          {
-            id: 'SALE_WITH_CONTRACT',
-            dealType: 'SALE' satisfies DealType,
-            hasContract: true,
-            label: BUS_CONTRACT_LABELS.SALE_WITH_CONTRACT,
-          },
-        ]
-      : [
-          {
-            id: dealType,
-            dealType,
-            hasContract: undefined,
-            label: DEAL_TYPE_LABELS[dealType] ?? dealType,
-          },
-        ]
-  )
-}

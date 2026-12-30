@@ -5,7 +5,7 @@ import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
 import { EquipmentListing, OperatorListing } from '../types/equipment.types'
 import type { ListingImage } from '../types/listing.types'
 import { PaginatedResponse } from '../types/api.types'
-import { PaginatedResult } from '../types/my-listings.types'
+import type { MyListingsParams, PaginatedResult } from '../types/my-listings.types'
 import { EquipmentDetailApi, EquipmentSimilarItemApi } from '../types/equipmentDetailApi.types'
 
 export interface EquipmentStatusUpdatePayload {
@@ -30,7 +30,7 @@ export const equipmentApi = {
     apiClient.get<T>(`/equipment/${id}`, config),
   getSimilar: (id: string, limit = 8) =>
     apiClient.get<EquipmentSimilarItemApi[]>(`/equipment/${id}/similar`, { params: { limit } }),
-  getMy: (params?: { page?: number; limit?: number }) =>
+  getMy: (params?: MyListingsParams) =>
     apiClient.get<PaginatedResult<EquipmentListing>>('/equipment/my', { params }),
   create: (data: EquipmentCreatePayload) => apiClient.post<EquipmentListing>('/equipment', data),
   update: (id: string, data: EquipmentUpdatePayload | EquipmentStatusUpdatePayload) =>

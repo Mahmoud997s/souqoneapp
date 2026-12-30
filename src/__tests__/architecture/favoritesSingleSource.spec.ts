@@ -43,7 +43,7 @@ describe('Architecture: Single Source of Truth for Favorites', () => {
     path.normalize('src/features/favorites/useFavoriteIds.ts'),
     path.normalize('src/features/favorites/useFavoriteToggle.ts'),
     path.normalize('src/features/favorites/favoriteCountQuery.ts'), // the account page's total
-    path.normalize('src/hooks/useListings.ts'), // read-only getAll for favorites screen
+    path.normalize('src/hooks/useListings.ts'), // read-only list for the favorites page
   ]
 
   const ALLOWED_ENTITY_TYPE_MAP_FILES = [

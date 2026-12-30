@@ -1,13 +1,12 @@
+import { favoriteTypesOf } from '../utils/favoriteCard'
 import { apiClient } from './client'
 
-/** The kinds of favorite the app has a page for. */
-const SHOWN_FAVORITE_TYPES = 'LISTING,BUS_LISTING,EQUIPMENT_LISTING,OPERATOR_LISTING,SPARE_PART,CAR_SERVICE'
-
 export const favoritesApi = {
-  getAll: () => apiClient.get('/favorites'),
+  /** One page, newest first. `type` takes one favorite type or a comma list. */
+  list: (params: { type: string; page: number; limit: number }) => apiClient.get('/favorites', { params }),
   /** How many favorites the list holds in all, over the sections the app shows. */
   count: () =>
-    apiClient.get<{ meta: { total: number } }>('/favorites', { params: { type: SHOWN_FAVORITE_TYPES, limit: 1 } }),
+    apiClient.get<{ meta: { total: number } }>('/favorites', { params: { type: favoriteTypesOf('all'), limit: 1 } }),
   ids: (type?: string) =>
     apiClient.get<string[]>('/favorites/ids', { params: type ? { type } : undefined }),
   /** Adds the favourite, or removes it when it is there already. */

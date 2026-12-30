@@ -6,7 +6,7 @@ import { favoritesApi } from '../api/favorites'
 
 jest.mock('../api/favorites', () => ({
   favoritesApi: {
-    getAll: jest.fn(),
+    list: jest.fn(),
   },
 }))
 
@@ -34,7 +34,7 @@ describe('useFavorites (Filtering & Mapping)', () => {
   }
 
   it('maps OPERATOR_LISTING favorites rows via mapOperatorToCard, skips deleted entities, and keeps supported items', async () => {
-    ;(favoritesApi.getAll as jest.Mock).mockResolvedValueOnce({
+    ;(favoritesApi.list as jest.Mock).mockResolvedValueOnce({
       data: [
         {
           id: 'fav-1',
@@ -96,7 +96,7 @@ describe('useFavorites (Filtering & Mapping)', () => {
     })
 
     const wrapper = createWrapper()
-    const { result } = await renderHook(() => useFavorites(), { wrapper })
+    const { result } = await renderHook(() => useFavorites('all'), { wrapper })
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false)

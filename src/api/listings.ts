@@ -4,7 +4,7 @@ import type { CarsQuery } from '../types/contracts/carsQuery'
 import { Listing } from '../types/listing.types'
 import type { CarBackendPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { PaginatedResponse } from '../types/api.types'
-import { PaginationMeta } from '../types/my-listings.types'
+import type { MyListingsParams, PaginationMeta } from '../types/my-listings.types'
 
 export const listingsApi = {
   getAll:    (params?: CarsQuery, config?: AxiosRequestConfig) =>
@@ -13,7 +13,7 @@ export const listingsApi = {
   getById:   <T = Listing>(id: string, config?: AxiosRequestConfig) =>
                apiClient.get<T>(`/listings/${id}`, config),
   getSimilar: (id: string, limit = 8)          => apiClient.get<Listing[]>(`/listings/${id}/similar`, { params: { limit } }),
-  getMy:     (params?: { page?: number; limit?: number; status?: string }) =>
+  getMy:     (params?: MyListingsParams) =>
                apiClient.get<{ items: Listing[]; meta: PaginationMeta }>('/listings/my', { params }),
   create:    (data: CarBackendPayload) =>
                apiClient.post<Listing>('/listings', data),

@@ -1,3 +1,5 @@
+import type { DealType } from '../constants/options/dealType'
+import type { ListingStatus } from '../utils/listing-detail/listingStatus'
 import { UnifiedCardItem } from './unified-card.types'
 
 export type MyListingEntityType =
@@ -9,7 +11,24 @@ export type MyListingEntityType =
   | 'service'
   | 'job'
 
-export type MyListingNormalizedStatus = 'active' | 'draft' | 'expired'
+export type MyListingStatus = ListingStatus
+
+/** The sections of my listings, by the names the server counts them under. */
+export type MySection = 'cars' | 'buses' | 'equipment' | 'parts' | 'services' | 'operators'
+
+/** How many listings the owner has, in all and by section and status. */
+export interface ListingCounts {
+  total: number
+  sections: Record<MySection, { total: number; statuses: Record<MyListingStatus, number> }>
+}
+
+/** What a section's own list takes. The services have no deal type. */
+export interface MyListingsParams {
+  page?: number
+  limit?: number
+  status?: MyListingStatus
+  dealType?: DealType
+}
 
 export interface PaginationMeta {
   total: number
@@ -26,7 +45,6 @@ export interface PaginatedResult<T> {
 export interface MyListingItem {
   id: string
   entityType: MyListingEntityType
-  normalizedStatus: MyListingNormalizedStatus
   rawStatus: string
   title: string
   thumbnail?: string

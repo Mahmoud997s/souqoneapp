@@ -2,10 +2,10 @@ import React, { useCallback, useMemo } from 'react'
 import { useAuthStore } from '../../../store/authStore'
 import type { MyListingCardHandlers, MyListingItem } from '../../../types/my-listings.types'
 import { ownerCardState } from '../../../utils/listing-status/ownerCardState'
-import type { OwnerCardSize } from '../../cards/cardSize'
-import { ListingCard } from '../../cards/ListingCard'
-import { OperatorCard } from '../../cards/OperatorCard'
-import type { CardOwner } from '../../cards/parts/OwnerCardFooter'
+import type { OwnerCardSize } from '../../../components/cards/cardSize'
+import { ListingCard } from '../../../components/cards/ListingCard'
+import { OperatorCard } from '../../../components/cards/OperatorCard'
+import type { CardOwner } from '../../../components/cards/parts/OwnerCardFooter'
 
 interface MyListingOwnerCardProps extends Pick<MyListingCardHandlers, 'onOpen' | 'onEdit' | 'onMenu'> {
   item: MyListingItem

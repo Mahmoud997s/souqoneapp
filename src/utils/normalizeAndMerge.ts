@@ -1,7 +1,6 @@
 import {
   MyListingItem,
   MyListingEntityType,
-  MyListingNormalizedStatus,
 } from '../types/my-listings.types'
 import {
   mapListingToCard,
@@ -59,40 +58,6 @@ export function extractArray<T = any>(input: any): T[] {
   return []
 }
 
-/**
- * Normalizes status based on Prisma Enums (ListingStatus, JobStatus)
- */
-export function normalizeEntityStatus(
-  entityType: MyListingEntityType,
-  rawStatus?: string
-): MyListingNormalizedStatus {
-  const status = (rawStatus || '').toUpperCase()
-
-  if (entityType === 'job') {
-    if (status === 'ACTIVE' || status === 'OPEN') return 'active'
-    if (status === 'CLOSED' || status === 'EXPIRED') return 'expired'
-    return 'active'
-  }
-
-  // ListingStatus: DRAFT, ACTIVE, SOLD, RENTED, ARCHIVED, SUSPENDED
-  switch (status) {
-    case 'ACTIVE':
-    case 'PUBLISHED':
-      return 'active'
-    case 'DRAFT':
-    case 'PENDING':
-    case 'SUSPENDED':
-      return 'draft'
-    case 'SOLD':
-    case 'RENTED':
-    case 'ARCHIVED':
-    case 'EXPIRED':
-      return 'expired'
-    default:
-      return 'active'
-  }
-}
-
 function extractThumbnail(images?: any[]): string | undefined {
   if (!images || !Array.isArray(images) || images.length === 0) return undefined
   const first = images[0]
@@ -117,7 +82,6 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     results.push(itemForRow(car, () => ({
       id: car.id,
       entityType: 'car',
-      normalizedStatus: normalizeEntityStatus('car', rawStatus),
       rawStatus,
       title: car.title || `${car.make || ''} ${car.model || ''}`.trim() || 'سيارة',
       thumbnail: extractThumbnail(car.images),
@@ -139,7 +103,6 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     results.push(itemForRow(bus, () => ({
       id: bus.id,
       entityType: 'bus',
-      normalizedStatus: normalizeEntityStatus('bus', rawStatus),
       rawStatus,
       title: bus.title || `${bus.make || ''} ${bus.model || ''}`.trim() || 'باص',
       thumbnail: extractThumbnail(bus.images),
@@ -161,7 +124,6 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     results.push(itemForRow(s, () => ({
       id: s.id,
       entityType: 'service',
-      normalizedStatus: normalizeEntityStatus('service', rawStatus),
       rawStatus,
       title: s.title || s.serviceName || 'خدمة مركبات',
       thumbnail: extractThumbnail(s.images),
@@ -183,7 +145,6 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     results.push(itemForRow(eq, () => ({
       id: eq.id,
       entityType: 'equipment',
-      normalizedStatus: normalizeEntityStatus('equipment', rawStatus),
       rawStatus,
       title: eq.title || `${eq.make || ''} ${eq.model || ''}`.trim() || 'معدة',
       thumbnail: extractThumbnail(eq.images as any),
@@ -214,7 +175,6 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     results.push(itemForRow(op, () => ({
       id: op.id,
       entityType: 'operator',
-      normalizedStatus: normalizeEntityStatus('operator', rawStatus),
       rawStatus,
       title: op.title || 'مشغل معدات',
       thumbnail: undefined,
@@ -236,7 +196,6 @@ export function normalizeAndMerge(bundle: RawEntitiesBundle): MyListingItem[] {
     results.push(itemForRow(part, () => ({
       id: part.id,
       entityType: 'part',
-      normalizedStatus: normalizeEntityStatus('part', rawStatus),
       rawStatus,
       title: part.title || part.partName || 'قطعة غيار',
       thumbnail: extractThumbnail(part.images),

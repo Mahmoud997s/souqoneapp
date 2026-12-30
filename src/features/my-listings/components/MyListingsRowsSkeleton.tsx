@@ -2,9 +2,9 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
-import { RowCardSkeleton } from '../../cards/RowCardSkeleton'
-import { ROW_CARD_GAP } from '../../ui/HorizontalCardRow'
-import { SkeletonPulse } from '../../ui/SkeletonPulse'
+import { RowCardSkeleton } from '../../../components/cards/RowCardSkeleton'
+import { ROW_CARD_GAP } from '../../../components/ui/HorizontalCardRow'
+import { SkeletonPulse } from '../../../components/ui/SkeletonPulse'
 
 /** As much of "الكل" as a screen holds, while it loads. */
 const SECTIONS = [1, 2]

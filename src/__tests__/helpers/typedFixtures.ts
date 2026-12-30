@@ -1,6 +1,5 @@
 import { AxiosHeaders, type AxiosResponse } from 'axios'
 import type { User } from '../../types/auth.types'
-import type { UnifiedCardItem } from '../../types/unified-card.types'
 import type { CarDetailApi } from '../../types/carDetailApi.types'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 import type { EquipmentDetailApi } from '../../types/equipmentDetailApi.types'
@@ -23,17 +22,6 @@ export function makeAuthUser(overrides: Partial<User> = {}): User {
     role: 'USER',
     isVerified: false,
     createdAt: '2026-01-01T00:00:00Z',
-    ...overrides,
-  }
-}
-
-export function makeUnifiedCardItem(
-  overrides: Partial<UnifiedCardItem> = {}
-): UnifiedCardItem {
-  return {
-    id: 'item-1',
-    title: 'إعلان',
-    images: [],
     ...overrides,
   }
 }

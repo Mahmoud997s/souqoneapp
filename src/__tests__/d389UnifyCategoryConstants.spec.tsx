@@ -6,7 +6,6 @@ import { PART_CATEGORIES, PART_CATEGORY_LABELS } from '../constants/parts'
 import { SERVICE_TYPES } from '../constants/services'
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category'
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
-import { MAIN_CATEGORY_TABS } from '../components/profile/MyListingsVisualFilters'
 import { mapPartToCard } from '../utils/mappers'
 import { PartFormData } from '../store/partWizardStore'
 import { ServiceFormData } from '../store/serviceWizardStore'
@@ -57,17 +56,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       expect(onUpdateField).toHaveBeenCalledWith('partCategory', 'SUSPENSION')
     })
 
-    it('MyListingsVisualFilters parts tab derives exact ids, order, and labels from PART_CATEGORIES', () => {
-      const partsTab = MAIN_CATEGORY_TABS.find((t) => t.id === 'parts')
-      expect(partsTab).toBeDefined()
-      const categoryItems = partsTab!.items.filter((i) =>
-        PART_CATEGORIES.some((c) => c.id === i.id)
-      )
-      expect(categoryItems.map((i) => ({ id: i.id, label: i.label }))).toEqual(
-        PART_CATEGORIES.map((c) => ({ id: c.id, label: c.label }))
-      )
-    })
-
     it('mapPartToCard uses canonical labels for all 11 categories', () => {
       for (const cat of PART_CATEGORIES) {
         const mapped = mapPartToCard({
@@ -102,17 +90,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
       await fireEvent.press(getByTestId('service-type-ACCESSORIES_INSTALL'))
       expect(onUpdateField).toHaveBeenCalledWith('serviceType', 'ACCESSORIES_INSTALL')
     })
-
-    it('MyListingsVisualFilters services tab derives exact ids, order, and labels from SERVICE_TYPES', () => {
-      const servicesTab = MAIN_CATEGORY_TABS.find((t) => t.id === 'services')
-      expect(servicesTab).toBeDefined()
-      const serviceItems = servicesTab!.items.filter((i) =>
-        SERVICE_TYPES.some((t) => t.id === i.id)
-      )
-      expect(serviceItems.map((i) => ({ id: i.id, label: i.label }))).toEqual(
-        SERVICE_TYPES.map((t) => ({ id: t.id, label: t.label }))
-      )
-    })
   })
 
   describe('3. No local duplicate category/type copies remain in consumers', () => {
@@ -121,12 +98,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
         'CATEGORIES_DATA'
       )
       expect(readRepoFile('src/utils/mappers.ts')).not.toContain('const CATEGORY_MAP')
-      expect(readRepoFile('src/components/profile/MyListingsVisualFilters.tsx')).toContain(
-        'PART_CATEGORIES'
-      )
-      expect(readRepoFile('src/components/profile/MyListingsVisualFilters.tsx')).toContain(
-        'SERVICE_TYPES'
-      )
     })
   })
 })

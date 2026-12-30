@@ -4,10 +4,8 @@ import path from 'path'
 import { LayoutAnimation, StyleSheet } from 'react-native'
 import { render, fireEvent } from '@testing-library/react-native'
 import { VisualFiltersBase } from '../components/ui/VisualFiltersBase'
-import { MyListingsVisualFilters } from '../components/profile/MyListingsVisualFilters'
 import { FilterGlassTokens, SoftTactileTokens, QuickChipTokens } from '../constants/filterGlassTokens'
 import { Colors } from '../constants/colors'
-import { Spacing } from '../constants/spacing'
 import {
   computeHorizontalSnapStops,
   findNearestScrollStop,
@@ -70,7 +68,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
   describe('2. Animation removal: zero Animated/Reanimated/LayoutAnimation in filter components', () => {
     const filterComponentFiles = [
       'src/components/ui/VisualFiltersBase.tsx',
-      'src/components/profile/MyListingsVisualFilters.tsx',
     ]
 
     const forbiddenAnimationPattern =
@@ -85,37 +82,6 @@ describe('D-377: Filters soft raised/inset look, transparent page bg, rhythm, ze
           hasAnimation: false,
         })
       }
-    })
-  })
-
-  describe('3. Spacing rhythm parity across the browse visual filters + MyListingsVisualFilters', () => {
-    const cases: Array<{ name: string; element: React.ReactElement }> = [
-      {
-        name: 'MyListingsVisualFilters',
-        element: (
-          <MyListingsVisualFilters
-            activeCategory="all"
-            activeSubFilter="all_items"
-            onSelectCategory={jest.fn()}
-            onSelectSubFilter={jest.fn()}
-          />
-        ),
-      },
-    ]
-
-    it.each(cases)('$name uses identical SoftTactileTokens.rhythm and transparent backgrounds', async ({ element }) => {
-      const { getByTestId } = await render(element)
-
-      const baseStyle = StyleSheet.flatten(getByTestId('visual-filters-base').props.style)
-      const segmentedStyle = StyleSheet.flatten(getByTestId('visual-filters-segmented-wrapper').props.style)
-      const contentStyle = StyleSheet.flatten(getByTestId('visual-filters-content-area').props.style)
-
-      expect(baseStyle.backgroundColor).toBe(Colors.transparent)
-      expect(baseStyle.paddingBottom).toBe(Spacing.space3)
-      expect(segmentedStyle.marginTop).toBe(Spacing.space3)
-      expect(segmentedStyle.marginBottom).toBe(Spacing.space3)
-      expect(contentStyle.backgroundColor).toBe(Colors.transparent)
-      expect(contentStyle.paddingTop).toBe(0)
     })
   })
 

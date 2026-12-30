@@ -1,6 +1,7 @@
 import { apiClient } from './client'
 import { User } from '../types/auth.types'
 import { PublicProfile } from '../types/profile.types'
+import type { ListingCounts } from '../types/my-listings.types'
 
 export interface UpdateProfilePayload {
   displayName?: string
@@ -39,7 +40,7 @@ export const usersApi = {
   deleteAccount: (payload: DeleteAccountPayload) =>
     apiClient.post<{ message: string; deletionScheduledAt: string }>('/users/me/delete-account', payload),
   /** How many listings are mine, over every section. */
-  getListingCounts: () => apiClient.get<{ total: number }>('/users/me/listing-counts'),
+  getListingCounts: () => apiClient.get<ListingCounts>('/users/me/listing-counts'),
   cancelDeletion: () =>
     apiClient.post<{ message: string }>('/users/me/cancel-deletion'),
 }
