@@ -66,6 +66,7 @@ export function AppButton({
         onPress={onPress}
         disabled={isNativeDisabled ? true : undefined}
         accessibilityRole="button"
+        accessibilityLabel={title}
         accessibilityState={{ disabled: Boolean(isNativeDisabled || visuallyDisabled) }}
         style={({ pressed }) => [
           isDimmed ? s.wrapDimmed : s.wrap,

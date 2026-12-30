@@ -24,6 +24,10 @@ jest.mock('../../store/toastStore', () => ({
   },
 }))
 
+jest.mock('../../store/authStore', () => ({
+  useAuthStore: () => ({ user: { id: 'viewer-1' } }),
+}))
+
 const mockedReviewsApi = jest.mocked(reviewsApi)
 const mockedToastShow = jest.mocked(toastService.show)
 

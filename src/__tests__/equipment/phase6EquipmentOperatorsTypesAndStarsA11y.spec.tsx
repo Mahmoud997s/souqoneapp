@@ -20,6 +20,10 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
 }))
 
+jest.mock('../../store/authStore', () => ({
+  useAuthStore: () => ({ user: { id: 'viewer-1' } }),
+}))
+
 jest.mock('../../api/reviews', () => ({
   reviewsApi: {
     getByEntity: jest.fn(),

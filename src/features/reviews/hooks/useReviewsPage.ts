@@ -4,17 +4,10 @@ import { useEntityReviews } from '../../../hooks/reviews/useEntityReviews'
 import { loginRoute } from '../../../navigation/listingRoutes'
 import { useAuthStore } from '../../../store/authStore'
 
-const contacted = (who: string) => `التقييم متاح بعد التواصل مع ${who} عبر الرسائل.`
-
-/** Said before the review is written, for the kinds the server takes only after a chat. */
-const CONDITIONS: Record<string, string> = {
-  USER: contacted('البائع'),
-  OPERATOR_LISTING: contacted('المشغّل'),
-  LISTING: contacted('صاحب الإعلان'),
-  BUS_LISTING: contacted('صاحب الإعلان'),
-  EQUIPMENT_LISTING: contacted('صاحب الإعلان'),
-  SPARE_PART: contacted('صاحب الإعلان'),
-  CAR_SERVICE: contacted('صاحب الإعلان'),
+/** Said before the review is written: the server takes it only after a chat. */
+function conditionOf(type: string): string | undefined {
+  const who = type === 'USER' ? 'البائع' : type === 'OPERATOR_LISTING' ? 'المشغّل' : null
+  return who ? `التقييم متاح بعد التواصل مع ${who} عبر الرسائل.` : undefined
 }
 
 export interface ReviewsPageOptions {
@@ -80,7 +73,7 @@ export function useReviewsPage({ entityId, type, revieweeId, startWriting }: Rev
     closeReport: () => setReportingId(null),
     sheet: {
       isOpen: wantsWrite && Boolean(viewerId) && !isOwn,
-      condition: CONDITIONS[type],
+      condition: conditionOf(type),
       rating: draft.rating,
       comment: draft.comment,
       error: submitError,

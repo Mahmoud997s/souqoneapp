@@ -111,7 +111,7 @@ const s = StyleSheet.create({
   foot: {
     paddingTop: Spacing.space3,
     paddingHorizontal: Spacing.space4,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.page,
     borderTopWidth: 1,
     borderTopColor: Colors.homeEdge,
   },
