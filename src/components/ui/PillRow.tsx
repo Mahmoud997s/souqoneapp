@@ -1,9 +1,10 @@
 import React from 'react'
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native'
+import { Pressable, StyleSheet, Text } from 'react-native'
 import { CardSystem } from '../../constants/cardSystem'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { Typography } from '../../constants/typography'
+import { SwipeRow } from './SwipeRow'
 
 const HEIGHT = 32
 
@@ -24,13 +25,7 @@ interface PillRowProps<K extends string> {
 /** The sections or filters of a list, in one line that swipes. Each pill's testID is the row's, then its key. */
 export function PillRow<K extends string>({ testID, pills, selected, onSelect }: PillRowProps<K>) {
   return (
-    <ScrollView
-      testID={testID}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={s.row}
-      contentContainerStyle={s.content}
-    >
+    <SwipeRow testID={testID} style={s.row} contentContainerStyle={s.content}>
       {pills.map(({ key, label, count }) => {
         const isOn = key === selected
         return (
@@ -55,7 +50,7 @@ export function PillRow<K extends string>({ testID, pills, selected, onSelect }:
           </Pressable>
         )
       })}
-    </ScrollView>
+    </SwipeRow>
   )
 }
 
