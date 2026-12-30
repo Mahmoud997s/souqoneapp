@@ -1,7 +1,6 @@
 import axios from 'axios'
-import { useState, useEffect, useMemo, useRef } from 'react'
-import { BackHandler } from 'react-native'
-import { router, usePreventRemove } from 'expo-router'
+import { useState, useEffect, useMemo } from 'react'
+import { router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import * as Haptics from 'expo-haptics'
 import { useAuthStore } from '../store/authStore'
@@ -10,7 +9,6 @@ import { uploadsApi } from '../api/uploads'
 import { locationsApi } from '../api/locations'
 import { queryClient } from '../api/queryClient'
 import { GovernorateRef, WilayaRef } from '../types/location.types'
-import { Config } from '../constants/config'
 import { toastService } from '../store/toastStore'
 import { buildUploadFilePayload } from '../utils/fileUploadHelper'
 import { appendFilePart } from '../utils/upload/appendFilePart'
@@ -30,6 +28,8 @@ import { getApiErrorCode } from '../utils/apiError'
 import { getMutationErrorMessage } from '../utils/listing-detail/getDetailErrorKind'
 import { getPublishRateLimitErrorMessage } from '../utils/publishRateLimitError'
 import { normalizeArabic } from '../utils/arabicNormalize'
+import { resolveUploadUrl } from '../utils/uploadUrl'
+import { useDiscardChangesGuard } from './useDiscardChangesGuard'
 
 const profileMediaAdapter: PermissionAdapter = {
   kind: 'mediaLibrary',
@@ -81,8 +81,6 @@ export function useEditProfile() {
   const [showAvatarSheet, setShowAvatarSheet] = useState(false)
 
   // Navigation & Dialog Guards
-  const isSaveSuccessfulRef = useRef(false)
-  const isShowingConfirmRef = useRef(false)
 
   // Location Selector Modal State
   const [modalType, setModalType] = useState<'governorate' | 'wilaya' | null>(null)
@@ -143,12 +141,7 @@ export function useEditProfile() {
     if (avatarAction === 'uploaded' && localAvatarUri) {
       return localAvatarUri
     }
-    const rawStored = user?.avatarUrl || user?.avatar
-    if (!rawStored) return null
-    if (rawStored.startsWith('http://') || rawStored.startsWith('https://')) {
-      return rawStored
-    }
-    return `${Config.apiUrl}${rawStored.startsWith('/') ? '' : '/'}${rawStored}`
+    return resolveUploadUrl(user?.avatarUrl || user?.avatar)
   }, [avatarAction, localAvatarUri, user?.avatarUrl, user?.avatar])
 
   // Image Picker Logic (Gallery & Camera via S4 requestPermission)
@@ -291,6 +284,8 @@ export function useEditProfile() {
     })
   }, [user, displayName, phone, bio, governorateId, wilayaId, avatarAction])
 
+  const { allowLeave } = useDiscardChangesGuard(hasUnsavedChanges)
+
   // Handle Save
   const handleSave = async () => {
     // 1. Local Validation
@@ -371,7 +366,7 @@ export function useEditProfile() {
         await invalidateProfileQueries(queryClient, currentUserId)
 
         // 7. Mark saved and return
-        isSaveSuccessfulRef.current = true
+        allowLeave()
         toastService.show({ kind: 'success', title: 'تم حفظ التعديلات' })
         router.back()
       }
@@ -420,67 +415,6 @@ export function useEditProfile() {
       setLoading(false)
     }
   }
-
-  // Intercept navigation removal (covers iOS swipe back, Android hardware back, and header back button)
-  const disablePrevention = usePreventRemove(
-    hasUnsavedChanges,
-    ({ repeat }) => {
-      if (!hasUnsavedChanges || isSaveSuccessfulRef.current) {
-        repeat()
-        return
-      }
-
-      if (isShowingConfirmRef.current) return
-      isShowingConfirmRef.current = true
-
-      toastService.confirm({
-        title: 'تغييرات غير محفوظة',
-        message: 'لديك تعديلات لم يتم حفظها بعد، هل تريد تجاهل التغييرات والخروج؟',
-        intent: 'danger',
-        confirmLabel: 'تجاهل والخروج',
-        cancelLabel: 'متابعة التعديل',
-        onCancel: () => {
-          isShowingConfirmRef.current = false
-        },
-        onConfirm: () => {
-          isShowingConfirmRef.current = false
-          disablePrevention()
-          repeat()
-        },
-      })
-    }
-  )
-
-  // Android hardware back button fallback
-  useEffect(() => {
-    const onBackPress = () => {
-      if (!hasUnsavedChanges || isSaveSuccessfulRef.current) {
-        return false
-      }
-
-      if (isShowingConfirmRef.current) return true
-      isShowingConfirmRef.current = true
-
-      toastService.confirm({
-        title: 'تغييرات غير محفوظة',
-        message: 'لديك تعديلات لم يتم حفظها بعد، هل تريد تجاهل التغييرات والخروج؟',
-        intent: 'danger',
-        confirmLabel: 'تجاهل والخروج',
-        cancelLabel: 'متابعة التعديل',
-        onCancel: () => {
-          isShowingConfirmRef.current = false
-        },
-        onConfirm: () => {
-          isShowingConfirmRef.current = false
-          router.back()
-        },
-      })
-      return true
-    }
-
-    const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress)
-    return () => subscription.remove()
-  }, [hasUnsavedChanges])
 
   return {
     displayName,

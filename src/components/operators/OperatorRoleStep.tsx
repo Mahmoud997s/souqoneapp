@@ -11,7 +11,6 @@ import * as ImagePicker from 'expo-image-picker'
 import { uploadsApi } from '../../api/uploads'
 import { toastService } from '../../store/toastStore'
 import { EditProfileAvatar } from '../profile/EditProfileAvatar'
-import { Config } from '../../constants/config'
 import { WizardCard } from '../ui/WizardCard'
 import { logError } from '../../utils/safeLog'
 import { requestPermission, operatorAvatarPermissionAdapter } from '../../utils/requestPermission'
@@ -22,6 +21,7 @@ import { appendFilePart } from '../../utils/upload/appendFilePart'
 import { prepareImageForUpload } from '../../utils/imageUpload'
 import { Shadows } from '../../constants/shadows'
 import { Typography } from '../../constants/typography'
+import { resolveUploadUrl } from '../../utils/uploadUrl'
 
 export interface OperatorRoleStepProps {
   formData: OperatorWizardFormData
@@ -70,11 +70,7 @@ export function OperatorRoleStep({ formData, errors, onUpdateField }: OperatorRo
     }
   }
 
-  const displayAvatar = formData.profileImageUrl
-    ? formData.profileImageUrl.startsWith('http') || formData.profileImageUrl.startsWith('file')
-      ? formData.profileImageUrl
-      : `${Config.apiUrl}${formData.profileImageUrl.startsWith('/') ? '' : '/'}${formData.profileImageUrl}`
-    : null
+  const displayAvatar = resolveUploadUrl(formData.profileImageUrl)
 
   return (
     <View style={s.stepWrap}>

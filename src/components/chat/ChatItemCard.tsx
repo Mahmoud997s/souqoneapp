@@ -12,7 +12,6 @@ import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { Colors } from '../../constants/colors'
-import { Config } from '../../constants/config'
 import { Fonts, Typography } from '../../constants/typography'
 import { ChatRoom } from '../../types/listing.types'
 import { UserSummary } from '../../types/auth.types'
@@ -21,6 +20,7 @@ import { unreadNumber } from '../../utils/unreadNumber'
 import type { ActionSheetAnchor } from '../../store/toastStore'
 import { measureViewAnchor } from '../ui/popoverPlacement'
 import { getMessagePreviewText } from '../../utils/chatReplyText'
+import { resolveUploadUrl } from '../../utils/uploadUrl'
 
 export interface ChatItemCardProps {
   room: ChatRoom
@@ -54,13 +54,6 @@ function formatChatTime(iso?: string): string {
   return `${date.getDate()}/${date.getMonth() + 1}`
 }
 
-function getAvatarUrl(url?: string | null): string | null {
-  if (!url) return null
-  if (url.startsWith('http')) return url
-  if (url.startsWith('/')) return `${Config.socketUrl}${url}`
-  return `${Config.socketUrl}/${url}`
-}
-
 export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
   room,
   currentUserId,
@@ -85,7 +78,7 @@ export const ChatItemCard: React.FC<ChatItemCardProps> = React.memo(({
     otherParticipant?.username ??
     'مستخدم سوق ون'
 
-  const avatarUri = getAvatarUrl(
+  const avatarUri = resolveUploadUrl(
     otherParticipant?.avatarUrl || otherParticipant?.avatar
   )
 
