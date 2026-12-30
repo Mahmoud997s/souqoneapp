@@ -29,6 +29,8 @@ type IoniconName = ComponentProps<typeof Ionicons>['name']
 
 export interface AppInputProps extends TextInputProps {
   label?: string
+  /** A quiet word at the far end of the label's line, such as that the field must be filled. */
+  labelNote?: string
   /** Opt-in notched label mode: places the label on the top border line (default keeps existing layout byte-for-byte). */
   labelStyle?: 'default' | 'notched'
   iconRight?: IoniconName
@@ -61,6 +63,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
   (
     {
       label,
+      labelNote,
       labelStyle = 'default',
       iconRight,
       iconLeft,
@@ -248,9 +251,16 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
     return (
       <View style={[s.container, isNotched && s.containerNotched, containerStyle]}>
         {!isNotched && label ? (
-          <Text style={s.label} maxFontSizeMultiplier={rest.maxFontSizeMultiplier}>
-            {label}
-          </Text>
+          <View style={s.labelRow}>
+            <Text style={s.label} maxFontSizeMultiplier={rest.maxFontSizeMultiplier}>
+              {label}
+            </Text>
+            {labelNote ? (
+              <Text style={s.labelNote} maxFontSizeMultiplier={rest.maxFontSizeMultiplier}>
+                {labelNote}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
 
         {isNotched ? (
@@ -299,13 +309,15 @@ const s = StyleSheet.create({
     position: 'relative',
     width: '100%',
   },
+  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
   label: {
     ...Typography.small.bold,
     color: Colors.text,
-    alignSelf: 'stretch',
+    flexShrink: 1,
     writingDirection: 'rtl',
     marginBottom: 1,
   },
+  labelNote: { ...Typography.tiny.regular, color: Colors.cardSecondary, writingDirection: 'rtl' },
   notchedLabel: {
     ...RTLText,
     position: 'absolute',

@@ -7,7 +7,6 @@ import { mapProfileBackendErrors } from '../../utils/profileValidation'
 import { usersApi } from '../../api/users'
 import { uploadsApi } from '../../api/uploads'
 import * as imageUploadModule from '../../utils/imageUpload'
-import { locationsApi } from '../../api/locations'
 import { toastService } from '../../store/toastStore'
 import { useAuthStore } from '../../store/authStore'
 import * as requestPermissionModule from '../../utils/requestPermission'
@@ -29,13 +28,6 @@ jest.mock('../../api/users', () => ({
 jest.mock('../../api/uploads', () => ({
   uploadsApi: {
     single: jest.fn(),
-  },
-}))
-
-jest.mock('../../api/locations', () => ({
-  locationsApi: {
-    getGovernorates: jest.fn(),
-    getWilayas: jest.fn(),
   },
 }))
 
@@ -174,49 +166,13 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
     })
   })
 
-  describe('useEditProfile — Location Picker Errors (F8)', () => {
-    it('openGovernoratePicker displays formatted error toast if API fails', async () => {
-      ;(locationsApi.getGovernorates as jest.Mock).mockRejectedValueOnce(
-        new Error('Network offline')
-      )
-
-      const { result } = await renderHook(() => useEditProfile())
-
-      await act(async () => {
-        await result.current.openGovernoratePicker()
-      })
-
-      expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({
-        kind: 'error',
-        title: expect.any(String),
-      }))
-    })
-
-    it('openWilayaPicker displays formatted error toast if API fails', async () => {
-      ;(locationsApi.getWilayas as jest.Mock).mockRejectedValueOnce(
-        new Error('Network offline')
-      )
-
-      const { result } = await renderHook(() => useEditProfile())
-
-      await act(async () => {
-        await result.current.openWilayaPicker()
-      })
-
-      expect(toastService.show).toHaveBeenCalledWith(expect.objectContaining({
-        kind: 'error',
-        title: expect.any(String),
-      }))
-    })
-  })
-
   describe('useEditProfile — Error Clearing & S7 / 429 in handleSave', () => {
     it('clears field errors dynamically when user types in the input', async () => {
       const { result } = await renderHook(() => useEditProfile())
 
       // Manually trigger empty name validation error
       await act(async () => {
-        result.current.setDisplayName('')
+        result.current.change('displayName', '')
       })
 
       await act(async () => {
@@ -227,7 +183,7 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
 
       // Typing in displayName clears its error
       await act(async () => {
-        result.current.setDisplayName('سالم')
+        result.current.change('displayName', 'سالم')
       })
 
       expect(result.current.errors.displayName).toBeUndefined()
@@ -249,7 +205,7 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
 
       // Change name to create patch
       await act(async () => {
-        result.current.setDisplayName('سالم الشكيلي')
+        result.current.change('displayName', 'سالم الشكيلي')
       })
 
       await act(async () => {
@@ -276,7 +232,7 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
       const { result } = await renderHook(() => useEditProfile())
 
       await act(async () => {
-        result.current.setDisplayName('سالم الجديد')
+        result.current.change('displayName', 'سالم الجديد')
       })
 
       await act(async () => {
@@ -342,7 +298,7 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
       updateProfile.mockRejectedValueOnce(stepUpError(askForPassword))
       const hook = await renderHook(() => useEditProfile())
       await act(async () => {
-        hook.result.current.setPhone('92223333')
+        hook.result.current.change('phone', '92223333')
       })
       await act(async () => {
         await hook.result.current.handleSave()
@@ -398,8 +354,8 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
         hook.result.current.passwordStep?.onChange('Secret123')
       })
       await act(async () => {
-        hook.result.current.setPhone('91234567')
-        hook.result.current.setBio('نبذة جديدة')
+        hook.result.current.change('phone', '91234567')
+        hook.result.current.change('bio', 'نبذة جديدة')
       })
       expect(hook.result.current.passwordStep).toBeUndefined()
 
@@ -433,7 +389,7 @@ describe('Profile Edit — Errors, Permissions & S7 Validation (D-284 / Wave 8)'
         await hook.result.current.pickFromGallery()
       })
       await act(async () => {
-        hook.result.current.setPhone('92223333')
+        hook.result.current.change('phone', '92223333')
       })
       await act(async () => {
         await hook.result.current.handleSave()
