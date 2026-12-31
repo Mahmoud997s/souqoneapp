@@ -27,7 +27,7 @@ const VERTICALS: Array<{
 }> = [
   {
     key: 'cars',
-    screenPath: 'app/cars/new.tsx',
+    screenPath: 'src/features/listing-form/sections/cars/useSaveCar.ts',
     has409EditRefetch: true,
     has409Create: true,
     usesSharedHandler: true,
@@ -87,8 +87,10 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
         expect(src).toMatch(/handlePublishMutationError|getById/)
       }
       if (resetsOnSuccess) {
-        // Every vertical must reset draft inside mutation onSuccess (not only on PublishSuccessView buttons)
-        const onSuccessMatch = src.match(/onSuccess:\s*(?:async\s*)?\([^)]*\)\s*=>\s*\{[\s\S]*?setPublishSuccess/)
+        // Every vertical must reset the draft once the server has saved (not only on PublishSuccessView buttons)
+        const onSuccessMatch = src.match(
+          /(?:onSuccess:\s*(?:async\s*)?\([^)]*\)\s*=>\s*\{|await sendCar\()[\s\S]*?(?:setPublishSuccess|onSaved\()/
+        )
         expect(onSuccessMatch).not.toBeNull()
         expect(onSuccessMatch![0]).toMatch(/reset(?:Draft|Form)?\(\)/)
       }
@@ -173,7 +175,7 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
       // 2. 409 create -> similar-ad message
       jest.clearAllMocks()
       handlePublishMutationError({
-        error: { response: { status: 409 } },
+        error: { response: { status: 409, data: { code: 'DUPLICATE_LISTING' } } },
         isEdit: false,
         fallbackMessage: 'fallback',
       })
@@ -185,7 +187,7 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
       // 3. 409 edit -> confirm dialog that invokes onRefetchVersion
       jest.clearAllMocks()
       handlePublishMutationError({
-        error: { response: { status: 409 } },
+        error: { response: { status: 409, data: { code: 'LISTING_VERSION_CONFLICT' } } },
         isEdit: true,
         fallbackMessage: 'fallback',
         onRefetchVersion,

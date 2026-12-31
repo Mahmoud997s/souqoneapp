@@ -3,7 +3,6 @@ import { logWarn } from './safeLog'
 
 export const MAX_UPLOAD_IMAGE_DIMENSION = 1600
 export const UPLOAD_IMAGE_JPEG_QUALITY = 0.7
-export const CAR_IMAGE_UPLOAD_CONCURRENCY = 3
 export const IMAGE_UPLOAD_CONCURRENCY = 3
 
 export interface UploadableImageAsset {
@@ -16,8 +15,24 @@ export interface UploadableImageAsset {
 
 export type UploadableImageInput = string | UploadableImageAsset
 
+/** A photo in a form: a file on the device until it is uploaded, then it keeps the URL it was given. */
+export type FormPhoto = UploadableImageAsset & { uri: string; uploadedUrl?: string }
+
 function isRemoteUri(uri: string): boolean {
   return uri.startsWith('http://') || uri.startsWith('https://')
+}
+
+/** The URL the server already has for a photo: the one its upload gave, or its own when it is remote. */
+export function uploadedUrlOf(photo: FormPhoto): string | undefined {
+  return photo.uploadedUrl ?? (isRemoteUri(photo.uri) ? photo.uri : undefined)
+}
+
+export function withUploadedUrl(photos: readonly FormPhoto[], uri: string, uploadedUrl: string): FormPhoto[] {
+  return photos.map((photo) => (photo.uri === uri ? { ...photo, uploadedUrl } : photo))
+}
+
+export function withoutUploadedUrls(photos: readonly FormPhoto[]): FormPhoto[] {
+  return photos.map(({ uploadedUrl: _uploadedUrl, ...photo }) => photo)
 }
 
 function toJpegFileName(fileName?: string | null): string | undefined {

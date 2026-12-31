@@ -301,7 +301,7 @@ describe('Equipment Publish Success, 429 Rate Limit, and Mutation Errors (D-268 
         statusText: 'Conflict',
         headers: new AxiosHeaders(),
         config: { headers: new AxiosHeaders() },
-        data: {},
+        data: { code: 'LISTING_VERSION_CONFLICT' },
       }
     )
     ;(equipmentApi.update as jest.Mock).mockRejectedValueOnce(conflictErr)

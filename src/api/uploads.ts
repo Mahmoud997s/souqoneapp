@@ -31,12 +31,6 @@ export const uploadsApi = {
                 headers: { 'Content-Type': 'multipart/form-data' },
                 transformRequest: (data) => data,
               }),
-  removeListingImage: (listingId: string, imageId: string) =>
-              apiClient.delete(`/uploads/listings/${listingId}/images/${imageId}`),
-  attachListingImageUrl: (listingId: string, url: string) =>
-              apiClient.post(`/uploads/listings/${listingId}/images/url`, { url }),
-  reorderImages: (listingId: string, imageIds: string[]) =>
-              apiClient.patch(`/uploads/listings/${listingId}/images/reorder`, { imageIds }),
   reorderPartImages: (partId: string, imageIds: string[]) =>
               apiClient.patch(`/uploads/parts/${partId}/images/reorder`, { imageIds }),
   reorderBusImages: (busId: string, imageIds: string[]) =>

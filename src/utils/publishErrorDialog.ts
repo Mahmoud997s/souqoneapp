@@ -1,4 +1,5 @@
 import { toastService } from '../store/toastStore'
+import { getApiErrorCode } from './apiError'
 import { useTermsGateStore } from '../store/termsGateStore'
 import { getDetailErrorKind, getMutationErrorMessage } from './listing-detail/getDetailErrorKind'
 import { getPublishRateLimitErrorMessage } from './publishRateLimitError'
@@ -72,6 +73,47 @@ export function showPublishErrorDialog({
   showErrorDialog(error, fallbackMessage)
 }
 
+type ConflictOptions = Pick<
+  HandlePublishMutationErrorOptions,
+  'error' | 'isEdit' | 'fallbackMessage' | 'onRefetchVersion'
+>
+
+function confirmRefetch(onRefetchVersion: () => Promise<void>): void {
+  toastService.confirm({
+    title: 'تحديث مطلوب',
+    message:
+      'هذا الإعلان تم تعديله من جهاز آخر. سيتم جلب أحدث نسخة من السيرفر لتتمكن من حفظ تعديلاتك الحالية دون فقدانها.',
+    intent: 'primary',
+    confirmLabel: 'تحديث الآن',
+    cancelLabel: 'إلغاء',
+    onConfirm: async () => {
+      try {
+        await onRefetchVersion()
+        toastService.show({
+          kind: 'success',
+          title: 'تم تحديث النسخة، يمكنك الآن مراجعة بياناتك ومحاولة الحفظ مجدداً',
+        })
+      } catch {
+        toastService.show({ kind: 'error', title: 'تعذر جلب البيانات' })
+      }
+    },
+  })
+}
+
+/** A 409 says which conflict it is by its code; the message alone is shown for the ones with no action. */
+function handleConflict({ error, isEdit, fallbackMessage, onRefetchVersion }: ConflictOptions): void {
+  const code = getApiErrorCode(error)
+  if (code === 'DUPLICATE_LISTING') {
+    toastService.show({ kind: 'error', title: 'تم نشر إعلان مشابه جداً مؤخراً، يرجى الانتظار قليلاً' })
+  } else if (code !== 'LISTING_VERSION_CONFLICT' || !isEdit) {
+    toastService.show({ kind: 'error', title: getMutationErrorMessage(error, fallbackMessage) })
+  } else if (onRefetchVersion) {
+    confirmRefetch(onRefetchVersion)
+  } else {
+    toastService.show({ kind: 'error', title: 'تم تعديل هذا الإعلان مؤخراً أو يوجد تعارض في البيانات' })
+  }
+}
+
 export interface MappedBackendErrorsResult {
   fieldErrors: Record<string, string>
   firstInvalidStep: number | null
@@ -89,8 +131,9 @@ export interface HandlePublishMutationErrorOptions {
 
 /**
  * Shared submit-mutation error handler matching cars' canonical branching:
- * - 409 on edit: confirm dialog that refetches latest version (or conflict alert if no refetcher)
- * - 409 on create: similar-ad alert
+ * - 409 stale version on edit: confirm dialog that refetches latest version (or conflict alert if no refetcher)
+ * - 409 similar ad: similar-ad alert
+ * - any other 409: the server's own message
  * - 429: existing rate-limit message
  * - 400: map backend field errors to fields, jump to firstInvalidStep, and alert
  * - offline / timeout / other: delegates to showPublishErrorDialog
@@ -113,39 +156,7 @@ export function handlePublishMutationError({
   }
 
   if (status === 409) {
-    if (isEdit) {
-      if (onRefetchVersion) {
-        toastService.confirm({
-          title: 'تحديث مطلوب',
-          message:
-            'هذا الإعلان تم تعديله من جهاز آخر. سيتم جلب أحدث نسخة من السيرفر لتتمكن من حفظ تعديلاتك الحالية دون فقدانها.',
-          intent: 'primary',
-          confirmLabel: 'تحديث الآن',
-          cancelLabel: 'إلغاء',
-          onConfirm: async () => {
-            try {
-              await onRefetchVersion()
-              toastService.show({
-                kind: 'success',
-                title: 'تم تحديث النسخة، يمكنك الآن مراجعة بياناتك ومحاولة الحفظ مجدداً',
-              })
-            } catch {
-              toastService.show({ kind: 'error', title: 'تعذر جلب البيانات' })
-            }
-          },
-        })
-      } else {
-        toastService.show({
-          kind: 'error',
-          title: 'تم تعديل هذا الإعلان مؤخراً أو يوجد تعارض في البيانات',
-        })
-      }
-    } else {
-      toastService.show({
-        kind: 'error',
-        title: 'تم نشر إعلان مشابه جداً مؤخراً، يرجى الانتظار قليلاً',
-      })
-    }
+    handleConflict({ error, isEdit, fallbackMessage, onRefetchVersion })
     return
   }
 

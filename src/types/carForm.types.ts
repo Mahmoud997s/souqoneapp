@@ -107,6 +107,8 @@ export interface CarFormData {
   images: any[]
   existingImages: any[]
   removedImageIds: string[]
+  /** Set when the draft is first sent, so sending it again publishes it once. */
+  operationId?: string
 
   editMode?: boolean
   editListingId?: string
