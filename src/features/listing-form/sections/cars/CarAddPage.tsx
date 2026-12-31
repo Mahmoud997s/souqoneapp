@@ -56,7 +56,7 @@ function useCarSteps({ errors, onSaved }: CarFormProps) {
     errors.getState().show({})
     useCarWizardStore.getState().setStep(step)
   }
-  const { save, isSubmitting, uploadProgress } = useSaveCar(carDraftTarget, {
+  const { save, isSubmitting, progress } = useSaveCar(carDraftTarget, {
     onFieldErrors: (fieldErrors, step) => {
       if (step !== null) useCarWizardStore.getState().setStep(step)
       errors.getState().show({ ...errors.getState().errors, ...fieldErrors })
@@ -79,11 +79,11 @@ function useCarSteps({ errors, onSaved }: CarFormProps) {
     isPublished: false,
     onPrevStep: () => goTo(current - 1),
   })
-  return { current, goTo, next, handleBack, isSubmitting, uploadProgress }
+  return { current, goTo, next, handleBack, isSubmitting, progress }
 }
 
 function CarForm(props: CarFormProps) {
-  const { current, goTo, next, handleBack, isSubmitting, uploadProgress } = useCarSteps(props)
+  const { current, goTo, next, handleBack, isSubmitting, progress } = useCarSteps(props)
   const { errors } = props
   const clear = () =>
     confirmClearDraft(() => {
@@ -101,7 +101,7 @@ function CarForm(props: CarFormProps) {
       banner={<DraftBar onClear={clear} />}
       submitLabel="انشر الإعلان"
       isSubmitting={isSubmitting}
-      progress={uploadProgress.total > 0 ? `جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}` : undefined}
+      progress={progress}
       onBack={handleBack}
       onBackTo={goTo}
       onNext={next}

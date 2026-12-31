@@ -135,5 +135,8 @@ export function useSaveCar(target: CarSaveTarget, options: UseSaveCarOptions) {
     }
   }
 
-  return { save, isSubmitting, uploadProgress }
+  const { done, total } = uploadProgress
+  const progress = total > 0 ? `جاري رفع الصور ${done} من ${total}` : undefined
+
+  return { save, isSubmitting, progress }
 }

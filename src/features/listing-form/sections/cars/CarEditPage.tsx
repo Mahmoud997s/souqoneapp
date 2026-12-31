@@ -60,7 +60,7 @@ function useCarEditor(errors: ErrorsStore, startsAtPhotos: boolean) {
     errors.getState().show({})
     setSection(number)
   }
-  const { save, isSubmitting, uploadProgress } = useSaveCar(carEditTarget, {
+  const { save, isSubmitting, progress } = useSaveCar(carEditTarget, {
     onFieldErrors: (fieldErrors, step) => {
       if (step !== null) setSection(step)
       errors.getState().show(fieldErrors)
@@ -84,7 +84,6 @@ function useCarEditor(errors: ErrorsStore, startsAtPhotos: boolean) {
     onPrevStep: done,
     onExit: leaveTo(HOME),
   })
-  const progress = uploadProgress.total > 0 ? `جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}` : undefined
   return { section, openSection, done, saved, save, isSubmitting, progress, handleBack }
 }
 
