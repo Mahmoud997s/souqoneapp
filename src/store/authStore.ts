@@ -41,6 +41,15 @@ async function persistLastUserId(userId?: string): Promise<void> {
   }
 }
 
+/**
+ * Drafts may outlive a session only when their owner is on record, so that another account's
+ * sign-in removes them.
+ */
+async function recordDraftOwner(userId?: string): Promise<boolean> {
+  await persistLastUserId(userId)
+  return Boolean(await AsyncStorage.getItem(LAST_USER_ID_KEY).catch(() => null))
+}
+
 interface AuthState {
   user: User | null
   isLoggedIn: boolean
@@ -176,7 +185,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } catch (error) {
         logWarn('authStore:ResetTermsGateOnLogout', error)
       }
-      await clearAllUserData(options)
+      const keepDrafts = Boolean(options?.keepDrafts) && (await recordDraftOwner(get().user?.id))
+      await clearAllUserData({ keepDrafts })
       set({ user: null, isLoggedIn: false, isGuest: false, sessionPendingRevalidate: false })
     }
   },
