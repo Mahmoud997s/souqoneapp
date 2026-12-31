@@ -88,7 +88,7 @@
         "expo-image-picker",
         {
           "photosPermission": "يستخدم سوق ون مكتبة الصور لرفع صور إعلاناتك وصورة ملفك الشخصي وإرسال الصور في المحادثات. — SouqOne accesses your photo library to upload listing photos, set your profile picture, and send photos in chat.",
-          "cameraPermission": "يستخدم سوق ون الكاميرا لالتقاط صورة لملفك الشخصي وإرسال الصور في المحادثات. — SouqOne uses your camera to take a profile picture and send photos in chat."
+          "cameraPermission": "يستخدم سوق ون الكاميرا لتصوير إعلاناتك والتقاط صورة لملفك الشخصي وإرسال الصور في المحادثات. — SouqOne uses your camera to take listing photos, set your profile picture, and send photos in chat."
         }
       ],
       [

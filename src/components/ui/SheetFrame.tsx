@@ -41,6 +41,8 @@ interface SheetFrameProps {
    * can open over it. It has to stand last in a page that fills the screen.
    */
   isInPage?: boolean
+  /** iOS: once the sheet's window has gone, when another system window may open. */
+  onDismissed?: () => void
   /** Drawn as the add and edit forms' prototype draws their sheets. */
   isForm?: boolean
 }
@@ -57,6 +59,7 @@ export function SheetFrame({
   isTall = false,
   hasField = false,
   isInPage = false,
+  onDismissed,
   isForm = false,
   children,
 }: React.PropsWithChildren<SheetFrameProps>) {
@@ -103,7 +106,7 @@ export function SheetFrame({
   if (isInPage) return isOpen ? sheet : null
 
   return (
-    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} statusBarTranslucent testID={`${testID}-window`}>
+    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} onDismiss={onDismissed} statusBarTranslucent testID={`${testID}-window`}>
       {sheet}
       {isOpen ? <ModalToastHost /> : null}
     </Modal>

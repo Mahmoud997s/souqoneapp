@@ -2,8 +2,10 @@ import { useEffect } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
+import { Platform } from 'react-native'
 import { carsApi } from '../../../../api/cars'
 import { router } from 'expo-router'
+import { choosePhotoSource } from '../../../../__tests__/helpers/choosePhotoSource'
 import { toastService } from '../../../../store/toastStore'
 import { useCarWizardStore } from '../../../../store/carWizardStore'
 import type { CarFormData } from '../../../../types/carForm.types'
@@ -44,10 +46,12 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunity
 jest.mock('expo-image', () => ({ Image: 'Image' }))
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
+  launchCameraAsync: jest.fn(),
   MediaTypeOptions: { Images: 'Images' },
 }))
 jest.mock('../../../../utils/requestPermission', () => ({
   mediaLibraryAdapter: {},
+  cameraPermissionAdapter: { id: 'camera' },
   requestPermission: jest.fn().mockResolvedValue({ granted: true }),
 }))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))
@@ -170,6 +174,11 @@ describe('adding a car', () => {
 
     expect(screen.queryByText(/اختيارية في «مطلوب»/)).toBeNull()
     await press('upload-action-box')
+    const { onDismiss } = screen.getByTestId('photo-source-window').props
+    await press('option-library')
+    // iOS opens the library only once the sheet has gone.
+    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
+    await act(async () => onDismiss())
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ selectionLimit: 20 }))
 
     await press('thumb-1')
@@ -182,6 +191,35 @@ describe('adding a car', () => {
     expect(store().formData.images.map((p) => p.uri)).toEqual(['file://a.jpg'])
   })
 
+  it('takes a photo with the camera when that is what is chosen', async () => {
+    jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file://shot.jpg' }],
+    } as ImagePicker.ImagePickerResult)
+    form({ dealType: 'SALE' }, 2)
+    await open()
+
+    await press('upload-action-box')
+    await choosePhotoSource('camera')
+
+    expect(store().formData.images.map((p) => p.uri)).toEqual(['file://shot.jpg'])
+    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
+  })
+
+  it('opens what is chosen at once on Android, which never reports the sheet gone', async () => {
+    const os = Platform.OS
+    Platform.OS = 'android'
+    jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue({ canceled: true, assets: null })
+    form({ dealType: 'SALE' }, 2)
+    await open()
+
+    await press('upload-action-box')
+    await press('option-camera')
+    Platform.OS = os
+
+    expect(ImagePicker.launchCameraAsync).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps the chosen photos on screen while more are being read', async () => {
     let finish: (result: ImagePicker.ImagePickerResult) => void = () => {}
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockReturnValue(new Promise((resolve) => (finish = resolve)))
@@ -189,6 +227,7 @@ describe('adding a car', () => {
     await open()
 
     await press('add-photos')
+    await choosePhotoSource('library')
 
     expect(screen.getByTestId('thumb-0')).toBeTruthy()
     expect(screen.getByTestId('add-photos').props.accessibilityState).toEqual(expect.objectContaining({ busy: true }))

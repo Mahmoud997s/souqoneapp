@@ -9,6 +9,7 @@ import { uploadsApi } from '../../../../api/uploads'
 import { useAuthStore } from '../../../../store/authStore'
 import { usePartWizardStore } from '../../../../store/partWizardStore'
 import { toastService } from '../../../../store/toastStore'
+import { choosePhotoSource } from '../../../../__tests__/helpers/choosePhotoSource'
 import { makeAuthUser } from '../../../../__tests__/helpers/typedFixtures'
 import { PartAddPage, PartDraftPage, PartEditPage } from './pages'
 
@@ -299,6 +300,7 @@ describe('editing a part', () => {
 
     await press('edit-section-2')
     await press('add-photos')
+    await choosePhotoSource('library')
     await press('thumb-1')
     await press('make-cover')
     await press('edit-section-done')
