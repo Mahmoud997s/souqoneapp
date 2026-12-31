@@ -48,8 +48,6 @@ export const EXCLUDED_FROM_DETAIL: Record<string, string> = {
 
   // Media
   images: 'Rendered in the top media gallery / carousel.',
-  existingImages:
-    'Wizard internal tracking for existing image URLs during edit mode.',
   originalImageUrls:
     'Wizard internal tracking for the photos an edit opened with.',
 

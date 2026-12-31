@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native'
 import { render, fireEvent, cleanup, screen, act } from '@testing-library/react-native'
 import { Colors } from '../constants/colors'
 import { TopBarTokens } from '../constants/topBarTokens'
-import { CarStep2Images } from '../components/cars/wizard/CarStep2Images'
 import { BusStep2Images } from '../components/buses/wizard/BusStep2Images'
 import { EquipmentStep2Images } from '../components/equipment/wizard/EquipmentStep2Images'
 import { PartStep2Images } from '../components/parts/wizard/PartStep2Images'
@@ -51,13 +50,12 @@ jest.mock('../components/navigation/glassSupport', () => {
   }
 })
 
-describe('D-393 — Part 1: Photo Upload Box GlassSurface Across All 5 Wizards', () => {
+describe('D-393 — Part 1: Photo Upload Box GlassSurface Across The 4 Wizard Image Steps', () => {
   afterEach(async () => {
     await cleanup()
   })
 
   const step2Cases = [
-    { name: 'Cars (CarStep2Images)', Comp: CarStep2Images, boxTestID: 'upload-action-box' },
     { name: 'Buses (BusStep2Images)', Comp: BusStep2Images, boxTestID: 'upload-action-box' },
     { name: 'Equipment (EquipmentStep2Images)', Comp: EquipmentStep2Images, boxTestID: 'upload-action-box' },
     { name: 'Parts (PartStep2Images)', Comp: PartStep2Images, boxTestID: 'upload-action-box' },

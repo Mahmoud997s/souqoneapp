@@ -1,6 +1,5 @@
 import React from 'react'
 import { render, fireEvent, cleanup, screen, act } from '@testing-library/react-native'
-import { CarStep2Images } from '../../components/cars/wizard/CarStep2Images'
 import { BusStep2Images } from '../../components/buses/wizard/BusStep2Images'
 import { PartStep2Images } from '../../components/parts/wizard/PartStep2Images'
 import { ServiceStep2Images } from '../../components/services/wizard/ServiceStep2Images'
@@ -24,7 +23,7 @@ jest.mock('../../components/navigation/glassSupport', () => ({
   }),
 }))
 
-describe('D-330 Commit 1: Shared WizardImagesStep & Set-as-Main across all 5 verticals', () => {
+describe('D-330 Commit 1: Shared WizardImagesStep & Set-as-Main across the wizard verticals', () => {
   afterEach(async () => {
     await cleanup()
   })
@@ -84,5 +83,4 @@ describe('D-330 Commit 1: Shared WizardImagesStep & Set-as-Main across all 5 ver
   it('enforces max 10 limit for PartStep2Images', () => assertMaxLimit(PartStep2Images, 10, '10 صور'))
   it('enforces max 10 limit for ServiceStep2Images', () => assertMaxLimit(ServiceStep2Images, 10, '10 صور'))
   it('enforces max 10 limit for EquipmentStep2Images', () => assertMaxLimit(EquipmentStep2Images, 10, '10 صور'))
-  it('enforces max 20 limit for CarStep2Images', () => assertMaxLimit(CarStep2Images, 20, '20 صورة'))
 })

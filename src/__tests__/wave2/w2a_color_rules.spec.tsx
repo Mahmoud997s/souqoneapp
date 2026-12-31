@@ -74,7 +74,6 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules', () => {
           governorateName: 'مسقط',
           wilayaName: 'السيب',
           images: [],
-          existingImages: [],
           features: [],
         }}
         onEditStep={jest.fn()}

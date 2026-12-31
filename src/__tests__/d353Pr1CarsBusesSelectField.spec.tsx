@@ -1,7 +1,5 @@
 import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
-import { CarStep1Type } from '../components/cars/wizard/CarStep1Type'
-import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { BusStep1TypeCategory } from '../components/buses/wizard/BusStep1TypeCategory'
 import { BusStep3Details } from '../components/buses/wizard/BusStep3Details'
@@ -36,26 +34,7 @@ jest.mock('../components/ui/GovernorateWilayaSelect', () => ({
   GovernorateWilayaSelect: () => null,
 }))
 
-describe('D-353 PR 1: Cars & Buses WizardSelectField adoption', () => {
-  it('CarStep1Type uses inline WizardSelectField for dealType without group headers', async () => {
-    const onUpdateField = jest.fn()
-    const { getByTestId, getByText } = await render(
-      <CarStep1Type
-        formData={{ ...useCarWizardStore.getState().formData, dealType: 'SALE', title: '', description: '' }}
-        errors={{}}
-        onUpdateField={onUpdateField}
-      />
-    )
-
-    const select = getByTestId('car-listing-type-select')
-    expect(select.props.accessibilityState).toEqual(expect.objectContaining({ expanded: false }))
-    expect(getByText('للبيع')).toBeTruthy()
-
-    await fireEvent.press(select)
-    await fireEvent.press(getByTestId('listing-type-RENTAL'))
-    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'RENTAL')
-  })
-
+describe('D-353 PR 1: Buses WizardSelectField adoption', () => {
   it('BusStep1TypeCategory uses inline WizardSelectField for dealType and busType', async () => {
     const onUpdateField = jest.fn()
     const { getByTestId, getByText } = await render(

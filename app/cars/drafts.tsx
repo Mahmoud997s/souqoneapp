@@ -26,11 +26,8 @@ export default function CarDraftsScreen() {
   // Step 1: 20%, Step 2: 40%, etc.
   const completionPercentage = Math.min(Math.round((currentStep / 5) * 100), 100)
   
-  const title = formData.title || `${formData.brandId || ''} ${formData.model || ''}`.trim() || 'بدون عنوان'
-  const draftImages = [
-    ...(formData.images?.map((img: any) => img.uri || img) || []),
-    ...(formData.existingImages?.map((img: any) => img.url || img) || []),
-  ].filter(Boolean)
+  const title = formData.title || `${formData.make || ''} ${formData.model || ''}`.trim() || 'بدون عنوان'
+  const draftImages = (formData.images ?? []).map((photo) => photo.uri)
 
   return (
     <DraftResumeScreen

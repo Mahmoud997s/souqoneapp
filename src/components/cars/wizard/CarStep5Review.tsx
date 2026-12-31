@@ -43,10 +43,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
       ? `${formData.governorateName} - ${formData.wilayaName}`
       : formData.governorateName || 'سلطنة عمان'
 
-  const allImages = [
-    ...(formData.existingImages || []).map((img: string | { url?: string; uri?: string }) => (typeof img === 'string' ? img : img.url || img.uri)),
-    ...(formData.images || []).map((img: string | { uri?: string; url?: string }) => (typeof img === 'string' ? img : img.uri || img.url)),
-  ].filter(Boolean)
+  const allImages = (formData.images ?? []).map((photo) => photo.uri)
 
   const getLabel = (arr: Array<{ value: string; label: string }>, val: string) => arr.find((a) => a.value === val)?.label || val
   const getColorLabel = (val: string) => CAR_COLORS.find((c) => c.value === val)?.label || val
@@ -74,7 +71,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
           </View>
           <TouchableOpacity
             style={s.editBtn}
-            onPress={() => onEditStep(1)}
+            onPress={() => onEditStep(2)}
             activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
@@ -112,7 +109,7 @@ export function CarStep5Review({ formData, onEditStep }: CarStep5Props) {
           </View>
           <TouchableOpacity
             style={s.editBtn}
-            onPress={() => onEditStep(2)}
+            onPress={() => onEditStep(1)}
             activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >

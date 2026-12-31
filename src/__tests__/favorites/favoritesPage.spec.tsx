@@ -122,7 +122,9 @@ describe('the saved ads', () => {
     jest.mocked(favoritesApi.add).mockResolvedValue(axiosOk({ favorited: false }))
     list.mockResolvedValue(pageOf([SAVED.BUS_LISTING]))
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'إزالة من المفضلة' })[0])
+    // The hearts fill when the saved ids arrive, which can be after the ads themselves.
+    const hearts = await screen.findAllByRole('button', { name: 'إزالة من المفضلة' })
+    await fireEvent.press(hearts[0])
 
     await waitFor(() => expect(shows('تويوتا كامري')).toBe(false))
     expect(favoritesApi.add).toHaveBeenCalledWith('LISTING', 'car-1')

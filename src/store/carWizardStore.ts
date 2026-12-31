@@ -19,6 +19,7 @@ interface CarWizardState extends DraftAside<CarDraft> {
   nextStep: () => void
   prevStep: () => void
   updateField: <K extends keyof CarFormData>(field: K, value: CarFormData[K]) => void
+  updateFields: (patch: Partial<CarFormData>) => void
   resetForm: () => void
   setEditMode: (listingId: string, initialData: Partial<CarFormData>) => void
   /** The id this draft is saved under: the server answers a repeat with the listing it already made. */
@@ -76,7 +77,6 @@ const initialFormData: CarFormData = {
   carTrimId: '',
 
   images: [],
-  existingImages: [],
 }
 
 const draftOf = ({ formData, currentStep, isDraft }: CarWizardState): CarDraft => ({ formData, currentStep, isDraft })
@@ -108,14 +108,10 @@ export const useCarWizardStore = create<CarWizardState>()(
         }
       },
 
-      updateField: (field, value) => {
-        set((state) => ({
-          formData: {
-            ...state.formData,
-            [field]: value,
-          },
-          isDraft: true,
-        }))
+      updateField: (field, value) => get().updateFields({ [field]: value }),
+
+      updateFields: (patch) => {
+        set((state) => ({ formData: { ...state.formData, ...patch }, isDraft: true }))
       },
 
       draftOperationId: () => {

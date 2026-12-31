@@ -1,0 +1,188 @@
+import { useEffect } from 'react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import * as ImagePicker from 'expo-image-picker'
+import { useCarWizardStore } from '../../../../store/carWizardStore'
+import type { CarFormData } from '../../../../types/carForm.types'
+import { FormProvider, useErrorsStore } from '../../form/context'
+import { StepView } from '../../form/StepView'
+import { requiredCarFields } from './required'
+import { CAR_STEPS } from './steps'
+import { carBinding } from './store'
+import { CarAddPage } from './CarAddPage'
+
+const mockRenders: Record<string, number> = {}
+const mockCount = (name: string) => {
+  mockRenders[name] = (mockRenders[name] ?? 0) + 1
+}
+
+jest.mock('../../../../components/ui/AppInput', () => {
+  const actual = jest.requireActual('../../../../components/ui/AppInput')
+  const React = require('react')
+  return {
+    ...actual,
+    AppInput: (props: { testID: string }) => {
+      mockCount(props.testID)
+      return React.createElement(actual.AppInput, props)
+    },
+  }
+})
+jest.mock('../../ui/StepRail', () => {
+  const actual = jest.requireActual('../../ui/StepRail')
+  const React = require('react')
+  return {
+    StepRail: (props: object) => {
+      mockCount('rail')
+      return React.createElement(actual.StepRail, props)
+    },
+  }
+})
+jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
+jest.mock('expo-image', () => ({ Image: 'Image' }))
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(),
+  MediaTypeOptions: { Images: 'Images' },
+}))
+jest.mock('../../../../utils/requestPermission', () => ({
+  mediaLibraryAdapter: {},
+  requestPermission: jest.fn().mockResolvedValue({ granted: true }),
+}))
+jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))
+jest.mock('../../../../hooks/useProfilePhoneGuard', () => ({ useProfilePhoneGuard: () => ({ hasPhone: true }) }))
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
+jest.mock('expo-router', () => require('../../../../__tests__/helpers/mockExpoRouter').createExpoRouterMock({}))
+jest.mock('../../../../api/cars', () => ({
+  carsApi: {
+    getBrands: jest.fn().mockResolvedValue([{ id: 'b1', name: 'Toyota', nameAr: 'تويوتا', slug: 'toyota' }]),
+    getModels: jest.fn().mockResolvedValue([]),
+    getTrims: jest.fn().mockResolvedValue([]),
+  },
+}))
+
+const store = () => useCarWizardStore.getState()
+const form = (patch: Partial<CarFormData>, step = 1) =>
+  useCarWizardStore.setState({ currentStep: step, formData: { ...store().formData, ...patch } })
+
+const withQueries = (children: React.ReactNode) => (
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
+    {children}
+  </QueryClientProvider>
+)
+
+const open = () => render(withQueries(<CarAddPage />))
+
+/** A step drawn with a check's errors already shown. */
+function StepWithErrors({ step, fields }: { step: number; fields: string[] }) {
+  const errors = useErrorsStore()
+  useEffect(() => {
+    errors.getState().show(Object.fromEntries(fields.map((field) => [field, `خطأ ${field}`])))
+  }, [errors, fields])
+  return (
+    <FormProvider binding={carBinding} errors={errors}>
+      <StepView step={CAR_STEPS[step - 1]} required={() => []} onFirstError={() => {}} />
+    </FormProvider>
+  )
+}
+
+const press = async (testID: string) => {
+  await act(async () => {
+    fireEvent.press(screen.getByTestId(testID))
+  })
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  for (const name of Object.keys(mockRenders)) delete mockRenders[name]
+  store().resetForm()
+})
+afterEach(async () => {
+  await cleanup()
+})
+
+describe('adding a car', () => {
+  it('stays on a step with something wrong, says what, and moves on once it is right', async () => {
+    await open()
+
+    await press('wizard-next-btn')
+
+    expect(store().currentStep).toBe(1)
+    expect(screen.getByTestId('field-error-dealType')).toBeTruthy()
+
+    await press('choice-dealType-SALE')
+    expect(screen.queryByTestId('field-error-dealType')).toBeNull()
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('input-title'), 'تويوتا كامري 2022')
+      fireEvent.changeText(screen.getByTestId('input-description'), 'سيارة نظيفة جداً بدون حوادث')
+    })
+    await press('wizard-next-btn')
+
+    expect(store().currentStep).toBe(2)
+    expect(screen.getByTestId('upload-action-box')).toBeTruthy()
+  })
+
+  it('draws again only the field that is typed in', async () => {
+    form({ dealType: 'SALE' })
+    await open()
+    // The first letter makes a draft worth asking about before leaving, which the page shows.
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('input-title'), 'س')
+    })
+    const before = { ...mockRenders }
+
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('input-title'), 'ت')
+    })
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('input-title'), 'تو')
+    })
+
+    expect(mockRenders['input-title']).toBe(before['input-title'] + 2)
+    expect(mockRenders['input-description']).toBe(before['input-description'])
+    expect(mockRenders.rail).toBe(before.rail)
+  })
+
+  it.each([
+    ['the numbers in the folded card', 3, ['horsepower', 'doors', 'seats']],
+    ['the rental terms', 4, ['minRentalDays', 'depositAmount', 'kmLimitPerDay', 'cancellationPolicy']],
+  ])('shows what stops the next button under %s', async (_name, step, fields) => {
+    form({ dealType: 'RENTAL' })
+    await render(withQueries(<StepWithErrors step={step} fields={fields} />))
+
+    for (const field of fields) expect(screen.getByText(`خطأ ${field}`)).toBeTruthy()
+  })
+
+  it('adds photos from the library, makes one the cover and removes one', async () => {
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file://a.jpg' }, { uri: 'file://b.jpg' }],
+    } as ImagePicker.ImagePickerResult)
+    form({ dealType: 'SALE' }, 2)
+    await open()
+
+    expect(screen.queryByText(/اختيارية في «مطلوب»/)).toBeNull()
+    await press('upload-action-box')
+    expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ selectionLimit: 20 }))
+
+    await press('thumb-1')
+    await press('make-cover')
+    expect(store().formData.images.map((p) => p.uri)).toEqual(['file://b.jpg', 'file://a.jpg'])
+
+    await press('remove-photo')
+    expect(store().formData.images.map((p) => p.uri)).toEqual(['file://a.jpg'])
+  })
+})
+
+describe('the fields marked as required', () => {
+  it('follows the deal and the condition', () => {
+    const sale = requiredCarFields(3, { dealType: 'SALE' })
+    expect(sale).toEqual(expect.arrayContaining(['brandId', 'carModelId', 'year', 'condition', 'mileage']))
+    const unused = requiredCarFields(3, { dealType: 'SALE', condition: 'NEW' })
+    expect(unused).toContain('condition')
+    expect(unused).not.toContain('mileage')
+    const wanted = requiredCarFields(3, { dealType: 'WANTED' })
+    expect(wanted).not.toContain('condition')
+    expect(wanted).not.toContain('mileage')
+    expect(requiredCarFields(4, { dealType: 'RENTAL' })).not.toContain('dailyPrice')
+    expect(requiredCarFields(4, { dealType: 'SALE' })).toContain('price')
+  })
+})

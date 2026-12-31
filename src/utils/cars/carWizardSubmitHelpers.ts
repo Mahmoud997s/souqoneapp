@@ -43,22 +43,6 @@ export interface CarBackendPayload {
   insuranceIncluded?: boolean
 }
 
-export function extractImageUrlsFromCarFormData(
-  existingImages?: Array<string | { url?: string; uri?: string; id?: string }>
-): string[] {
-  if (!Array.isArray(existingImages) || existingImages.length === 0) {
-    return []
-  }
-  const urls: string[] = []
-  for (const img of existingImages) {
-    const url = typeof img === 'string' ? img : img?.url || img?.uri
-    if (url && typeof url === 'string') {
-      urls.push(url)
-    }
-  }
-  return urls
-}
-
 /** A typed amount, or nothing when the box is empty or holds no number. */
 function numberOrUndefined(text: string | undefined): number | undefined {
   return text && !isNaN(Number(text)) ? Number(text) : undefined

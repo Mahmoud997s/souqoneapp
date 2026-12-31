@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { validateAllCarStepsBeforeSubmit } from '../../features/listing-form/sections/cars/validate'
-import { buildCarListingPayload, extractImageUrlsFromCarFormData } from '../../utils/cars/carWizardSubmitHelpers'
+import { buildCarListingPayload } from '../../utils/cars/carWizardSubmitHelpers'
 import { invalidateCarListingQueries } from '../../utils/query-keys/carQueryKeys'
 import { invalidateBusListingQueries } from '../../utils/query-keys/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../../utils/query-keys/equipmentQueryKeys'
@@ -52,28 +52,9 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
     model: 'كامري',
     trim: 'LE',
     images: [{ uri: 'file://local-image-1.jpg' }],
-    existingImages: [{ id: 'img-1', url: 'https://cdn.souqone.com/car1.jpg' }],
   }
 
   describe('Part A: carWizardSubmitHelpers pure logic', () => {
-    it('extracts image URLs reliably from existingImages', () => {
-      const urls = extractImageUrlsFromCarFormData([
-        'https://cdn.souqone.com/img1.jpg',
-        { url: 'https://cdn.souqone.com/img2.jpg' },
-        { uri: 'https://cdn.souqone.com/img3.jpg' },
-      ])
-      expect(urls).toEqual([
-        'https://cdn.souqone.com/img1.jpg',
-        'https://cdn.souqone.com/img2.jpg',
-        'https://cdn.souqone.com/img3.jpg',
-      ])
-    })
-
-    it('returns empty array if existingImages is empty or undefined', () => {
-      expect(extractImageUrlsFromCarFormData(undefined)).toEqual([])
-      expect(extractImageUrlsFromCarFormData([])).toEqual([])
-    })
-
     it('validates all steps and passes valid form data', () => {
       const res = validateAllCarStepsBeforeSubmit(baseFormData)
       expect(res.isValid).toBe(true)
@@ -93,7 +74,6 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
       const invalidData: CarFormData = {
         ...baseFormData,
         images: [],
-        existingImages: [],
       }
       const res = validateAllCarStepsBeforeSubmit(invalidData)
       expect(res.isValid).toBe(false)
@@ -106,7 +86,6 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
         ...baseFormData,
         dealType: 'WANTED',
         images: [],
-        existingImages: [],
       }
       const res = validateAllCarStepsBeforeSubmit(wantedData)
       expect(res.isValid).toBe(true)

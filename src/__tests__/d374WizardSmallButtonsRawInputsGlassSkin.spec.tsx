@@ -3,8 +3,6 @@ import { StyleSheet } from 'react-native'
 import fs from 'fs'
 import path from 'path'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
-import { CarStep3Details } from '../components/cars/wizard/CarStep3Details'
-import { useCarWizardStore } from '../store/carWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
 import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility'
 import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details'
@@ -14,6 +12,14 @@ import { defaultPartFormData } from '../store/partWizardStore'
 import { defaultServiceFormData } from '../store/serviceWizardStore'
 import { Colors } from '../constants/colors'
 
+jest.mock('../api/cars', () => ({
+  carsApi: {
+    getBrands: jest.fn().mockResolvedValue([{ id: 'b1', name: 'Toyota', nameAr: 'تويوتا' }]),
+    getModels: jest.fn().mockResolvedValue([{ id: 'm1', name: 'Camry', nameAr: 'كامري' }]),
+    getTrims: jest.fn().mockResolvedValue([]),
+  },
+}))
+
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
   MaterialCommunityIcons: 'MaterialCommunityIcons',
@@ -21,14 +27,6 @@ jest.mock('@expo/vector-icons', () => ({
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: any) => <>{children}</>,
-}))
-
-jest.mock('../api/cars', () => ({
-  carsApi: {
-    getBrands: jest.fn().mockResolvedValue([{ id: 'b1', name: 'Toyota', nameAr: 'تويوتا' }]),
-    getModels: jest.fn().mockResolvedValue([{ id: 'm1', name: 'Camry', nameAr: 'كامري' }]),
-    getTrims: jest.fn().mockResolvedValue([]),
-  },
 }))
 
 jest.mock('../api/buses', () => ({
@@ -50,37 +48,6 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
   afterEach(async () => {
     await act(async () => {})
     cleanup()
-  })
-
-  it('CarStep3Details wraps custom feature row in GlassInputShell and triggers onAddCustomFeature', async () => {
-    const onChangeCustomFeatureInput = jest.fn()
-    const onAddCustomFeature = jest.fn()
-    const view = await render(
-      <CarStep3Details
-        formData={{
-          ...useCarWizardStore.getState().formData,
-          dealType: 'SALE',
-          features: [],
-        }}
-        errors={{}}
-        customFeatureInput="كاميرا"
-        onChangeCustomFeatureInput={onChangeCustomFeatureInput}
-        onToggleFeature={jest.fn()}
-        onAddCustomFeature={onAddCustomFeature}
-        onRemoveFeature={jest.fn()}
-        onUpdateField={jest.fn()}
-      />
-    )
-
-    const shellLayer = view.getByTestId('glass-input-shell-surface-layers')
-    expect(shellLayer).toBeTruthy()
-
-    const input = view.getByPlaceholderText('إضافة ميزة أخرى...')
-    await fireEvent.changeText(input, 'مثبت سرعة')
-    expect(onChangeCustomFeatureInput).toHaveBeenCalledWith('مثبت سرعة')
-
-    await fireEvent(input, 'submitEditing')
-    expect(onAddCustomFeature).toHaveBeenCalledTimes(1)
   })
 
   it('PartStep4Compatibility wraps custom model row in GlassInputShell and adds custom model', async () => {
@@ -265,7 +232,6 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     const read = (rel: string) =>
       fs.readFileSync(path.resolve(__dirname, '..', 'components', rel), 'utf8')
 
-    expect(read('cars/wizard/CarStep3Details.tsx')).toContain('GlassInputShell')
     expect(read('parts/wizard/PartStep4Compatibility.tsx')).toContain('GlassInputShell')
     const busSrc = read('buses/wizard/BusStep3Details.tsx')
     expect(busSrc).toContain('GlassInputShell')

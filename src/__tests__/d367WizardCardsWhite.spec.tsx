@@ -7,7 +7,6 @@ import { WizardCard } from '../components/ui/WizardCard';
 import { Colors } from '../constants/colors';
 
 const WIZARD_ENTRY_FILES = [
-  'app/cars/new.tsx',
   'app/buses/new.tsx',
   'app/equipment/new.tsx',
   'app/equipment/operators/add.tsx',

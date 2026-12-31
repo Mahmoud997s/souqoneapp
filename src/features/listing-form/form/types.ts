@@ -1,0 +1,73 @@
+import type { Ionicons } from '@expo/vector-icons'
+import type { ImageSourcePropType } from 'react-native'
+
+export type IconName = keyof typeof Ionicons.glyphMap
+
+export type FormValues = object
+
+export interface Choice {
+  value: string
+  label: string
+  hint?: string
+  icon?: IconName
+  image?: ImageSourcePropType
+  /** The colour a swatch shows. */
+  hex?: string
+}
+
+interface Named {
+  name: string
+  label: string
+  /** Shown beside the label when the field is not required. */
+  note?: string
+  when?: (values: FormValues) => boolean
+}
+
+/** A field that holds one value under its name. */
+export type ValueField = Named &
+  (
+    | { kind: 'cards'; options: readonly Choice[] }
+    | { kind: 'text'; placeholder: string; maxLength: number; multiline?: boolean }
+    | { kind: 'number'; placeholder: string; unit: string; maxLength: number; decimal?: boolean }
+    | { kind: 'segmented'; options: readonly Choice[] }
+    | { kind: 'tiles'; options: readonly Choice[]; columns: number }
+    | { kind: 'swatches'; options: readonly Choice[]; more: readonly Choice[] }
+    | { kind: 'years'; minYear: number }
+    | { kind: 'counter'; min: number; start: number }
+    | { kind: 'chips'; options: readonly Choice[]; addPlaceholder: string }
+    | { kind: 'switch'; hint: string; icon: IconName }
+    | { kind: 'price' }
+  )
+
+/** A field drawn by its own component, which reads the values it needs. */
+export interface OwnField {
+  kind: 'own'
+  /** The names whose errors it shows; the first is where the form scrolls to. */
+  names: readonly string[]
+  render: () => React.ReactNode
+  when?: (values: FormValues) => boolean
+}
+
+export type Field = ValueField | OwnField
+
+export interface Card {
+  kind: 'card'
+  id: string
+  icon: IconName
+  title: string | ((values: FormValues) => string)
+  note?: string | ((values: FormValues) => string)
+  /** Closed until opened, for what few ads fill in. */
+  folded?: boolean
+  fields: readonly Field[]
+  when?: (values: FormValues) => boolean
+}
+
+export type Block = Card | Field
+
+export interface FormStep {
+  /** The short name under the step's circle, and on the button that leads to it. */
+  name: string
+  icon: IconName
+  headline: (values: FormValues) => { title: string; sub: string }
+  blocks: readonly Block[]
+}

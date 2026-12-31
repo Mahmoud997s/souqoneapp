@@ -95,7 +95,7 @@ describe('listingRoutes', () => {
     useCarWizardStore.getState().resetForm()
     expect(startEdit('LISTING', { id: 'car-2', title: 'Camry', dealType: 'SALE', price: 5000 }, 'images')).toBe('/cars/new')
     expect(useCarWizardStore.getState().currentStep).toBe(CAR_WIZARD_IMAGES_STEP)
-    expect(validateCarStep(CAR_WIZARD_IMAGES_STEP, { dealType: 'SALE', images: [], existingImages: [] }).errors.images).toBeDefined()
+    expect(validateCarStep(CAR_WIZARD_IMAGES_STEP, { dealType: 'SALE', images: [] }).errors.images).toBeDefined()
 
     startEdit('LISTING', { id: 'car-3', title: 'Camry', dealType: 'SALE', price: 5000 })
     expect(useCarWizardStore.getState().currentStep).toBe(1)

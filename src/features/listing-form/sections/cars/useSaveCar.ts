@@ -4,10 +4,7 @@ import { listingsApi } from '../../../../api/listings'
 import { useAuthStore } from '../../../../store/authStore'
 import { useCarWizardStore } from '../../../../store/carWizardStore'
 import { toastService } from '../../../../store/toastStore'
-import {
-  buildCarListingPayload,
-  extractImageUrlsFromCarFormData,
-} from '../../../../utils/cars/carWizardSubmitHelpers'
+import { buildCarListingPayload } from '../../../../utils/cars/carWizardSubmitHelpers'
 import { getApiErrorCode } from '../../../../utils/apiError'
 import { handlePublishMutationError, showPublishErrorDialog } from '../../../../utils/publishErrorDialog'
 import { invalidateCarListingQueries } from '../../../../utils/query-keys/carQueryKeys'
@@ -28,11 +25,10 @@ export interface UseSaveCarOptions {
 }
 
 /** Sends the whole ad, its photos' URLs in order, in one request. */
-async function sendCar(photoUrls: string[]): Promise<SavedCar> {
+async function sendCar(urls: string[]): Promise<SavedCar> {
   const store = useCarWizardStore.getState()
   if (!store.formData.editMode) store.draftOperationId()
   const { formData } = useCarWizardStore.getState()
-  const urls = [...extractImageUrlsFromCarFormData(formData.existingImages), ...photoUrls]
   const payload = buildCarListingPayload(formData, urls)
 
   if (formData.editMode && formData.editListingId) {

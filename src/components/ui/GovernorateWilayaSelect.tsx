@@ -25,6 +25,7 @@ import { toastService } from '../../store/toastStore'
 import { normalizeArabic } from '../../utils/arabicNormalize'
 import { GlassPickerButton } from './GlassPickerButton'
 import { LabeledPickerField } from './LabeledPickerField'
+import { RowPicker } from './RowPicker'
 
 interface GovernorateWilayaSelectProps {
   governorateId?: number | null
@@ -38,7 +39,7 @@ interface GovernorateWilayaSelectProps {
   fallbackGovName?: string
   fallbackCityName?: string
   layout?: 'stacked' | 'row'
-  fieldStyle?: 'glass' | 'labeled'
+  fieldStyle?: 'glass' | 'labeled' | 'rows'
   /** What the wilaya list says it is choosing for. */
   citySubtitle?: string
 }
@@ -167,7 +168,34 @@ export function GovernorateWilayaSelect({
       testID={isRow ? 'gov-wilaya-row' : undefined}
       style={isRow ? s.rowContainer : s.container}
     >
-      {isLabeled ? (
+      {fieldStyle === 'rows' ? (
+        <>
+          <RowPicker
+            hasError={Boolean(govError || cityError)}
+            rows={[
+              {
+                testID: 'gov-picker-btn',
+                label: `${govLabelText} *`,
+                value: governorateId ? govDisplayLabel : undefined,
+                placeholder: 'اختر المحافظة',
+                lead: <Ionicons name="location-outline" size={18} color={Colors.primaryStrong} />,
+                onPress: handleOpenGovernorate,
+                isLoading: isLoadingGovs,
+              },
+              {
+                testID: 'wilaya-picker-btn',
+                label: `${cityLabelText} *`,
+                value: wilayaId ? cityDisplayLabel : undefined,
+                placeholder: governorateId ? 'اختر الولاية' : 'اختر المحافظة أولاً',
+                lead: <Ionicons name="business-outline" size={18} color={Colors.primaryStrong} />,
+                onPress: handleOpenCity,
+                isLoading: isLoadingWilayas,
+              },
+            ]}
+          />
+          {govError || cityError ? <Text style={s.errorTxt}>{govError || cityError}</Text> : null}
+        </>
+      ) : isLabeled ? (
         <>
           <LabeledPickerField
             testID="gov-picker-btn"

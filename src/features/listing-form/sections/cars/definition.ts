@@ -153,6 +153,6 @@ export const CAR_FORM: SectionDefinition<CarFormData> = {
   messageFor,
   toValues: (form) => ({
     ...toCarValues(form),
-    images: [...(form.existingImages ?? []), ...(form.images ?? [])],
+    images: form.images ?? [],
   }),
 }

@@ -7,7 +7,7 @@ import {
 } from './carFieldRegistry'
 
 /**
- * Compile-time and runtime list of all 49 properties defined in CarFormData.
+ * Compile-time and runtime list of all 48 properties defined in CarFormData.
  * If any property is added or removed from CarFormData, this type assertion
  * and the unit test will immediately flag the disparity.
  */
@@ -54,7 +54,6 @@ const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'governorateName',
   'wilayaName',
   'images',
-  'existingImages',
   'originalImageUrls',
   'editMode',
   'editListingId',
@@ -95,11 +94,11 @@ describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
     expect(overlaps).toEqual([])
   })
 
-  it('confirms exactly 49 total properties are accounted for', () => {
-    expect(ALL_CAR_FORM_KEYS.length).toBe(49)
+  it('confirms exactly 48 total properties are accounted for', () => {
+    expect(ALL_CAR_FORM_KEYS.length).toBe(48)
     expect(registeredIds.length).toBe(24)
-    expect(excludedIds.length).toBe(25)
-    expect(registeredIds.length + excludedIds.length).toBe(49)
+    expect(excludedIds.length).toBe(24)
+    expect(registeredIds.length + excludedIds.length).toBe(48)
   })
 
   it('ensures rental fields have visibleWhen returning false for SALE and true for RENTAL', () => {

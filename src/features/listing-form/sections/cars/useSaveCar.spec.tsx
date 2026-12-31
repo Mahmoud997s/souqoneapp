@@ -127,25 +127,21 @@ describe('useSaveCar', () => {
     version: 3,
     originalBrandId: 'brand-1',
     originalCarModelId: 'model-1',
-    existingImages: [
-      { id: 'i1', url: 'https://files/kept' },
-      { id: 'i2', url: 'https://files/second' },
-    ],
     originalImageUrls: ['https://files/kept', 'https://files/second'],
-    images: [],
+    images: [{ uri: 'https://files/kept' }, { uri: 'https://files/second' }],
   }
 
   it.each([
     ['leaves them out when none changed', {}, undefined],
     [
       'sends the kept and the new when one is added',
-      { images: [photos[0]] },
+      { images: [{ uri: 'https://files/kept' }, { uri: 'https://files/second' }, photos[0]] },
       ['https://files/kept', 'https://files/second', 'https://files/a'],
     ],
-    ['sends what is left when one is removed', { existingImages: [published.existingImages[0]] }, ['https://files/kept']],
+    ['sends what is left when one is removed', { images: [published.images[0]] }, ['https://files/kept']],
     [
       'sends the new order when only the cover changes',
-      { existingImages: [...published.existingImages].reverse() },
+      { images: [...published.images].reverse() },
       ['https://files/second', 'https://files/kept'],
     ],
   ])('saves an edit in one request: %s', async (_case, change, images) => {
