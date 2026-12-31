@@ -3,7 +3,11 @@ import { create } from 'zustand'
 import * as SecureStore from 'expo-secure-store'
 import { authApi } from '../api/auth'
 import { User } from '../types/auth.types'
-import { clearAllUserData, clearLocalUserDraftsAndHistory, type ClearUserDataOptions } from '../services/clearUserData'
+import {
+  clearAllUserData,
+  clearLocalUserDraftsAndHistory,
+  type ClearUserDataOptions,
+} from '../services/clearUserData'
 import { readSessionUser, saveSessionUser } from '../services/sessionUserCache'
 import { logWarn } from '../utils/safeLog'
 import { keepingPresses } from '../utils/switchPresses'

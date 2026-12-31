@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage'
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { endEditAction, type DraftAside } from './draftAside';
 import { sanitizeServiceDraftForm } from '../constants/options/sanitizeDraft';
 

@@ -41,18 +41,16 @@ const EDITABLE_DRAFT_STORES: ReadonlyArray<{ setState: (partial: { asideDraft: n
   useServiceWizardStore,
 ]
 
-function draftResets(): Array<() => unknown> {
+const DRAFT_RESETS: ReadonlyArray<() => unknown> = [
   // The waiting draft goes first: a reset during an edit would otherwise bring it back.
-  EDITABLE_DRAFT_STORES.forEach((store) => store.setState({ asideDraft: null }))
-  return [
-    () => useEquipmentWizardStore.getState().resetDraft?.(),
-    () => useOperatorWizardStore.getState().resetDraft?.(),
-    () => useBusWizardStore.getState().reset?.(),
-    () => useCarWizardStore.getState().resetForm?.(),
-    () => usePartWizardStore.getState().reset?.(),
-    () => useServiceWizardStore.getState().reset?.(),
-  ]
-}
+  () => EDITABLE_DRAFT_STORES.forEach((store) => store.setState({ asideDraft: null })),
+  () => useEquipmentWizardStore.getState().resetDraft?.(),
+  () => useOperatorWizardStore.getState().resetDraft?.(),
+  () => useBusWizardStore.getState().reset?.(),
+  () => useCarWizardStore.getState().resetForm?.(),
+  () => usePartWizardStore.getState().reset?.(),
+  () => useServiceWizardStore.getState().reset?.(),
+]
 
 export interface ClearUserDataOptions {
   /** The session ran out, the person did not sign out: the half written ads stay for them. */
@@ -64,10 +62,12 @@ export interface ClearUserDataOptions {
  * without deleting SecureStore auth tokens or unregistering push tokens.
  * Safe to call both during full logout and on cross-account login switch.
  */
-export const clearLocalUserDraftsAndHistory = async ({ keepDrafts = false }: ClearUserDataOptions = {}): Promise<void> => {
+export const clearLocalUserDraftsAndHistory = async ({
+  keepDrafts = false,
+}: ClearUserDataOptions = {}): Promise<void> => {
   // 1. Reset all persisted Zustand stores safely
   const storeResetTasks: Array<() => unknown> = [
-    ...(keepDrafts ? [] : draftResets()),
+    ...(keepDrafts ? [] : DRAFT_RESETS),
     () => usePinStore.getState().reset?.(),
     () => useChatMessagesStore.getState().reset?.(),
     () => useSearchHistoryStore.getState().clear(),

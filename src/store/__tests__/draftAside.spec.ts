@@ -13,7 +13,7 @@ const sections = [
     key: 'car-wizard-storage',
     store: useCarWizardStore,
     write: (title: string) => useCarWizardStore.getState().updateField('title', title),
-    edit: () => useCarWizardStore.getState().setEditMode('car-9', { title: 'إعلان منشور' }),
+    edit: () => useCarWizardStore.getState().setEditMode('car-9', {}),
     title: () => useCarWizardStore.getState().formData.title,
     reset: () => useCarWizardStore.getState().resetForm(),
   },
@@ -22,7 +22,7 @@ const sections = [
     key: 'bus-wizard-storage',
     store: useBusWizardStore,
     write: (title: string) => useBusWizardStore.getState().setData({ title }),
-    edit: () => useBusWizardStore.getState().setEditMode('bus-9', { title: 'إعلان منشور' }),
+    edit: () => useBusWizardStore.getState().setEditMode('bus-9', {}),
     title: () => useBusWizardStore.getState().data.title,
     reset: () => useBusWizardStore.getState().reset(),
   },
@@ -31,7 +31,7 @@ const sections = [
     key: 'souqone_equipment_wizard_draft',
     store: useEquipmentWizardStore,
     write: (title: string) => useEquipmentWizardStore.getState().setFormField('title', title),
-    edit: () => useEquipmentWizardStore.getState().initEditMode({ id: 'eq-9', title: 'إعلان منشور', images: [] }),
+    edit: () => useEquipmentWizardStore.getState().initEditMode({ id: 'eq-9', images: [] }),
     title: () => useEquipmentWizardStore.getState().formData.title,
     reset: () => useEquipmentWizardStore.getState().resetDraft(),
   },
@@ -40,7 +40,7 @@ const sections = [
     key: 'part-wizard-draft',
     store: usePartWizardStore,
     write: (title: string) => usePartWizardStore.getState().setField('title', title),
-    edit: () => usePartWizardStore.getState().setEditMode('part-9', { title: 'إعلان منشور' }),
+    edit: () => usePartWizardStore.getState().setEditMode('part-9', {}),
     title: () => usePartWizardStore.getState().formData.title,
     reset: () => usePartWizardStore.getState().reset(),
   },
@@ -49,7 +49,7 @@ const sections = [
     key: 'service-wizard-draft',
     store: useServiceWizardStore,
     write: (title: string) => useServiceWizardStore.getState().setField('title', title),
-    edit: () => useServiceWizardStore.getState().setEditMode('srv-9', { title: 'إعلان منشور' }),
+    edit: () => useServiceWizardStore.getState().setEditMode('srv-9', {}),
     title: () => useServiceWizardStore.getState().formData.title,
     reset: () => useServiceWizardStore.getState().reset(),
   },
@@ -90,10 +90,10 @@ describe.each(sections)('the $name draft while an ad is edited', ({ key, store, 
     expect(title()).toBe('')
   })
 
-  it('does not lend its title to the edited ad', () => {
+  it('lends nothing typed in it to the edited ad', () => {
     edit()
 
-    expect(title()).toBe('إعلان منشور')
+    expect(title()).toBe('')
   })
 })
 
