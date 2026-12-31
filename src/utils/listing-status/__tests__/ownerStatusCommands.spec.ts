@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { AxiosError } from 'axios'
 import { deleteOwnedListing, sendOwnerStatusCommand, type OwnerStatusCommand } from '../ownerStatusCommands'
 import { listingsApi } from '../../../api/listings'
 import { busesApi } from '../../../api/buses'
@@ -11,7 +12,7 @@ jest.mock('../../../api/listings', () => ({ listingsApi: { updateStatus: jest.fn
 jest.mock('../../../api/buses', () => ({ busesApi: { update: jest.fn(), remove: jest.fn() } }))
 jest.mock('../../../api/equipment', () => ({ equipmentApi: { update: jest.fn(), remove: jest.fn() } }))
 jest.mock('../../../api/parts', () => ({
-  partsApi: { archive: jest.fn(), restore: jest.fn(), markSold: jest.fn(), remove: jest.fn() },
+  partsApi: { archive: jest.fn(), restore: jest.fn(), markSold: jest.fn(), remove: jest.fn(), getById: jest.fn() },
 }))
 jest.mock('../../../api/services', () => ({
   servicesApi: { archive: jest.fn(), restore: jest.fn(), remove: jest.fn() },
@@ -102,5 +103,39 @@ describe('owner status commands: one endpoint per section, always with the versi
     await deleteOwnedListing(queryClient, 'service', 's9')
     expect(servicesApi.remove).toHaveBeenCalledWith('s9')
     expect(remove).toHaveBeenCalledWith({ queryKey: ['service', 's9'] })
+  })
+
+  describe('a delete whose answer timed out', () => {
+    const timedOut = new AxiosError('timeout of 15000ms exceeded', 'ECONNABORTED')
+    const gone = new AxiosError('Not Found', 'ERR_BAD_REQUEST', undefined, undefined, { status: 404 } as never)
+
+    beforeEach(() => jest.mocked(partsApi.remove).mockRejectedValueOnce(timedOut))
+
+    it('counts as done when the ad can no longer be read', async () => {
+      jest.mocked(partsApi.getById).mockRejectedValueOnce(gone)
+
+      await deleteOwnedListing(queryClient, 'part', 'p9')
+
+      expect([...useHomeRemovedStore.getState().keys]).toEqual(['PART:p9'])
+    })
+
+    it.each([
+      ['is still there', () => Promise.resolve({})],
+      ['cannot be read either', () => Promise.reject(timedOut)],
+    ])('fails when the ad %s', async (_case, read) => {
+      jest.mocked(partsApi.getById).mockImplementationOnce(read as never)
+
+      await expect(deleteOwnedListing(queryClient, 'part', 'p9')).rejects.toBe(timedOut)
+
+      expect([...useHomeRemovedStore.getState().keys]).toEqual([])
+    })
+  })
+
+  it('does not look for the ad when the server refuses the delete', async () => {
+    jest.mocked(partsApi.remove).mockRejectedValueOnce(new Error('refused'))
+
+    await expect(deleteOwnedListing(queryClient, 'part', 'p9')).rejects.toThrow('refused')
+
+    expect(partsApi.getById).not.toHaveBeenCalled()
   })
 })

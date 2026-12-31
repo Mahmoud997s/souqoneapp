@@ -7,6 +7,7 @@ import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
 import { useHomeRemovedStore } from '../../store/homeRemovedStore'
 import { isSectionDealType } from '../../constants/options/dealType'
+import { getDetailErrorKind } from '../listing-detail/getDetailErrorKind'
 import {
   buildBusOwnerActions,
   buildCarOwnerActions,
@@ -167,18 +168,25 @@ export function ownerListingDetailQueryPrefix(section: OwnerStatusSection, id: s
   }
 }
 
-function deleteRequest(section: OwnerStatusSection, id: string): Promise<unknown> {
-  switch (section) {
-    case 'car':
-      return listingsApi.remove(id)
-    case 'bus':
-      return busesApi.remove(id)
-    case 'equipment':
-      return equipmentApi.remove(id)
-    case 'part':
-      return partsApi.remove(id)
-    case 'service':
-      return servicesApi.remove(id)
+const SECTION_API = {
+  car: listingsApi,
+  bus: busesApi,
+  equipment: equipmentApi,
+  part: partsApi,
+  service: servicesApi,
+} satisfies Record<OwnerStatusSection, { remove: (id: string) => unknown; getById: (id: string) => unknown }>
+
+/** A delete whose answer timed out may still have happened: it did when the ad can no longer be read. */
+async function removeListing(section: OwnerStatusSection, id: string): Promise<void> {
+  try {
+    await SECTION_API[section].remove(id)
+  } catch (error) {
+    if (getDetailErrorKind(error) !== 'timeout') throw error
+    const isGone = await SECTION_API[section].getById(id).then(
+      () => false,
+      (readError: unknown) => getDetailErrorKind(readError) === 'notFound',
+    )
+    if (!isGone) throw error
   }
 }
 
@@ -188,7 +196,7 @@ export async function deleteOwnedListing(
   section: OwnerStatusSection,
   id: string,
 ): Promise<void> {
-  await deleteRequest(section, id)
+  await removeListing(section, id)
   showInHome(section, id, false)
   await invalidateSectionListing(queryClient, section, id, { removeDetail: true })
 }
