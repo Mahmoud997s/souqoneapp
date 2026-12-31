@@ -1,4 +1,3 @@
-import { placeText } from '../../form/LocationField'
 import type { FormValues, SpecRow } from '../../form/types'
 import { choiceLabel, joined, saleOrRentText, vehicleName } from '../../form/summaries'
 import * as choices from './options'
@@ -15,8 +14,6 @@ export function specsSummary(values: FormValues) {
 }
 
 export const priceSummary = saleOrRentText
-
-export const locationSummary = (values: FormValues) => placeText(values)
 
 export function vehicleRows(values: FormValues): SpecRow[] {
   const { make, model } = busValues(values)

@@ -58,22 +58,17 @@ export function toCarValues(formData: Partial<CarFormData>) {
         ? formData.condition
         : undefined,
 
-    year: formData.year ? Number(formData.year) : undefined,
-    mileage:
-      formData.condition === 'NEW'
-        ? 0
-        : formData.mileage
-        ? Number(formData.mileage)
-        : undefined,
+    year: optionalNumber(formData.year),
+    mileage: formData.condition === 'NEW' ? 0 : optionalNumber(formData.mileage),
     fuelType: formData.fuelType || undefined,
     transmission: formData.transmission || undefined,
     bodyType: formData.bodyType || undefined,
     exteriorColor: formData.exteriorColor || undefined,
     interior: formData.interior || undefined,
     engineSize: formData.engineSize || undefined,
-    horsepower: formData.horsepower ? Number(formData.horsepower) : undefined,
-    doors: formData.doors ? Number(formData.doors) : undefined,
-    seats: formData.seats ? Number(formData.seats) : undefined,
+    horsepower: optionalNumber(formData.horsepower),
+    doors: optionalNumber(formData.doors),
+    seats: optionalNumber(formData.seats),
     driveType: formData.driveType || undefined,
     features: formData.features && formData.features.length > 0 ? formData.features : undefined,
 
