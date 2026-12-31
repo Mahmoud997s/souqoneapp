@@ -13,8 +13,13 @@ function measure(field: Extract<ValueField, { kind: 'number' }>, value: unknown)
   return /[a-z]/i.test(field.unit) ? formatRtlUnit(number, field.unit) : `${number} ${field.unit}`
 }
 
-const labelOf = (options: readonly { value: string; label: string }[], value: unknown) =>
+type Options = readonly { value: string; label: string }[]
+
+const labelOf = (options: Options, value: unknown) =>
   options.find((option) => option.value === value)?.label ?? String(value)
+
+const labelsOf = (options: Options, values: unknown) =>
+  (values as string[]).map((value) => labelOf(options, value)).join('، ')
 
 /** What a field's value reads as; empty when it holds nothing. */
 function textOf(field: ValueField, value: unknown): string {
@@ -24,12 +29,13 @@ function textOf(field: ValueField, value: unknown): string {
   switch (field.kind) {
     case 'cards':
     case 'segmented':
-    case 'tiles':
       return labelOf(field.options, value)
+    case 'tiles':
+      return field.isMany ? labelsOf(field.options, value) : labelOf(field.options, value)
     case 'swatches':
       return labelOf(field.more, value)
     case 'chips':
-      return (value as string[]).map((item) => labelOf(field.options, item)).join('، ')
+      return labelsOf(field.options, value)
     case 'number':
       return measure(field, value)
     default:
@@ -37,7 +43,8 @@ function textOf(field: ValueField, value: unknown): string {
   }
 }
 
-const isLong = (field: ValueField) => field.kind === 'chips' || (field.kind === 'text' && Boolean(field.multiline))
+const isLong = (field: ValueField) =>
+  field.kind === 'chips' || (field.kind === 'tiles' && Boolean(field.isMany)) || (field.kind === 'text' && Boolean(field.multiline))
 
 function rowsOf(field: Field, values: FormValues): readonly SpecRow[] {
   if (!isShown(field, values)) return []

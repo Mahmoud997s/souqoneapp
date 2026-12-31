@@ -174,4 +174,10 @@ describe('a card read back', () => {
       expect.arrayContaining([{ label: 'الرخص والشهادات', value: 'رخصة قيادة ثقيلة، صورة واحدة', isWide: true }]),
     )
   })
+
+  it('names every chosen machine in the review', () => {
+    const [, equipmentStep] = OPERATOR_SECTION.steps
+
+    expect(specRows(equipmentStep, { ...card, equipmentTypes: ['EXCAVATOR', 'CRANE'] })[0].value).toBe('حفار، رافعة / كرين')
+  })
 })
