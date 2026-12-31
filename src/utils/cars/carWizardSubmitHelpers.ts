@@ -1,5 +1,6 @@
 import { CarFormData, CarFormField } from '../../types/carForm.types'
 import { DealType, isSectionDealType } from '../../constants/options/dealType'
+import { changedPhotos, emptiedFields } from '../listingEditPayload'
 
 export interface CarBackendPayload {
   title: string
@@ -141,17 +142,6 @@ const CLEARABLE = [
   'carTrimId',
 ] as const
 
-/** What the ad had and the form no longer does: left out, the server would keep the old value. */
-function emptiedFields(formData: CarFormData, opened: CarFormData): CarEditPayload {
-  const values = toCarValues(formData)
-  const before = toCarValues(opened)
-  const emptied: CarEditPayload = Object.fromEntries(
-    CLEARABLE.filter((key) => before[key] !== undefined && values[key] === undefined).map((key) => [key, null]),
-  )
-  // An empty list, not null, empties the features.
-  return before.features && !values.features ? { ...emptied, features: [] } : emptied
-}
-
 /** What the form holds as a whole ad, without its photos. */
 function carPayload(formData: CarFormData): CarBackendPayload {
   if (!isSectionDealType('cars', formData.dealType)) {
@@ -176,15 +166,12 @@ export function buildCarListingPayload(formData: CarFormData, photoUrls: string[
 export function buildCarEditPayload(formData: CarFormData, photoUrls: string[], opened: CarFormData): CarEditPayload {
   const { brandId, carModelId, carTrimId, ...values } = carPayload(formData)
   const sendsVehicle = (['brandId', 'carModelId', 'carTrimId'] as const).some((key) => formData[key] !== opened[key])
-  // A new cover or order is a change too.
-  const before = opened.images.map((photo) => photo.uri)
-  const changedPhotos = photoUrls.length !== before.length || photoUrls.some((url, i) => url !== before[i])
-  const emptied = emptiedFields(formData, opened)
+  const emptied = emptiedFields(toCarValues(formData), toCarValues(opened), CLEARABLE) as CarEditPayload
   return {
     ...values,
     ...(sendsVehicle ? { brandId, carModelId, carTrimId } : {}),
     ...emptied,
     version: formData.version || 1,
-    ...(changedPhotos ? { images: photoUrls } : {}),
+    ...changedPhotos(photoUrls, opened.images),
   }
 }

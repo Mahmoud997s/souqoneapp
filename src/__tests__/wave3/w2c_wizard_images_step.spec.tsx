@@ -1,6 +1,5 @@
 import React from 'react'
 import { render, fireEvent, cleanup, screen, act } from '@testing-library/react-native'
-import { BusStep2Images } from '../../components/buses/wizard/BusStep2Images'
 import { PartStep2Images } from '../../components/parts/wizard/PartStep2Images'
 import { ServiceStep2Images } from '../../components/services/wizard/ServiceStep2Images'
 import { EquipmentStep2Images } from '../../components/equipment/wizard/EquipmentStep2Images'
@@ -79,7 +78,6 @@ describe('D-330 Commit 1: Shared WizardImagesStep & Set-as-Main across the wizar
     expect(getByText(`تم اختيار ${limit} من ${allowed} مسموحة`)).toBeTruthy()
   }
 
-  it('enforces max 10 limit for BusStep2Images', () => assertMaxLimit(BusStep2Images, 10, '10 صور'))
   it('enforces max 10 limit for PartStep2Images', () => assertMaxLimit(PartStep2Images, 10, '10 صور'))
   it('enforces max 10 limit for ServiceStep2Images', () => assertMaxLimit(ServiceStep2Images, 10, '10 صور'))
   it('enforces max 10 limit for EquipmentStep2Images', () => assertMaxLimit(EquipmentStep2Images, 10, '10 صور'))

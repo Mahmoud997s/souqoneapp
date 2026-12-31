@@ -1,10 +1,6 @@
 import type { CarFormData } from '../../../../types/carForm.types'
-import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
-import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
-import { countAr } from '../../../../utils/countAr'
-import { COUNT_WORDS } from '../../../../utils/countWords'
 import { toCarValues } from '../../../../utils/cars/carWizardSubmitHelpers'
-import { FORM_CONTRACT, type FieldErrorCode } from '../../contract/validateValues'
+import { sectionMessages } from '../../form/messages'
 import type { SectionDefinition } from '../../validateStep'
 
 export const CAR_FIELD_STEP_MAP: Record<string, number> = {
@@ -97,55 +93,30 @@ export const CAR_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
   whatsappEnabled: 'خيار الواتساب غير صالح',
 }
 
-const { title, description } = FORM_CONTRACT.cars.fields
-
-type Message = string | (Partial<Record<FieldErrorCode, string>> & { other: string })
-
-/** What the form says about a missing or wrong value. */
-const FORM_MESSAGES: Record<string, Message> = {
-  dealType: 'يرجى اختيار نوع الإعلان (بيع / إيجار / مطلوب)',
-  title: {
-    TOO_LONG: `يجب ألا يتجاوز العنوان ${title.maxLength} حرف`,
-    other: `يجب أن يكون العنوان ${title.minLength} أحرف على الأقل`,
+const messageFor = sectionMessages('cars', {
+  fallbacks: CAR_FIELD_ARABIC_FALLBACKS,
+  form: {
+    dealType: 'يرجى اختيار نوع الإعلان (بيع / إيجار / مطلوب)',
+    brandId: 'يرجى اختيار ماركة السيارة',
+    carModelId: 'يرجى اختيار موديل السيارة',
+    condition: 'يرجى تحديد حالة السيارة (جديدة / مستعملة)',
+    mileage: 'يرجى إدخال الممشى كأرقام صحيحة',
+    fuelType: 'يرجى اختيار نوع الوقود',
+    bodyType: 'يرجى اختيار شكل السيارة',
+    driveType: 'يرجى اختيار نظام الدفع',
+    transmission: 'يرجى اختيار ناقل الحركة',
+    exteriorColor: 'يرجى اختيار اللون الخارجي',
+    // A wanted ad asks for a budget (REQUIRED); a sale asks for a price above zero.
+    price: {
+      REQUIRED: 'يجب إدخال الميزانية المقترحة أو تحديد خيار "قابل للتفاوض"',
+      other: 'سعر البيع مطلوب ويجب أن يكون أكبر من صفر',
+    },
+    dailyPrice: {
+      REQUIRED: 'يجب إدخال الأجر اليومي أو الشهري على الأقل',
+      other: CAR_FIELD_ARABIC_FALLBACKS.dailyPrice,
+    },
   },
-  description: {
-    TOO_LONG: `يجب ألا يتجاوز الوصف ${description.maxLength} حرف`,
-    other: `يجب أن يكون الوصف ${description.minLength} أحرف على الأقل`,
-  },
-  images: {
-    TOO_LONG: `لا يمكن تجاوز ${countAr(MAX_IMAGES_BY_SECTION.cars, COUNT_WORDS.photo)}`,
-    other: 'يجب إضافة صورة واحدة على الأقل للإعلان',
-  },
-  brandId: 'يرجى اختيار ماركة السيارة',
-  carModelId: 'يرجى اختيار موديل السيارة',
-  condition: 'يرجى تحديد حالة السيارة (جديدة / مستعملة)',
-  mileage: 'يرجى إدخال الممشى كأرقام صحيحة',
-  fuelType: 'يرجى اختيار نوع الوقود',
-  bodyType: 'يرجى اختيار شكل السيارة',
-  driveType: 'يرجى اختيار نظام الدفع',
-  transmission: 'يرجى اختيار ناقل الحركة',
-  exteriorColor: 'يرجى اختيار اللون الخارجي',
-  governorateId: 'يرجى اختيار المحافظة',
-  wilayaId: 'يرجى اختيار الولاية',
-  // A wanted ad asks for a budget (REQUIRED); a sale asks for a price above zero.
-  price: {
-    REQUIRED: 'يجب إدخال الميزانية المقترحة أو تحديد خيار "قابل للتفاوض"',
-    other: 'سعر البيع مطلوب ويجب أن يكون أكبر من صفر',
-  },
-  dailyPrice: {
-    REQUIRED: 'يجب إدخال الأجر اليومي أو الشهري على الأقل',
-    other: CAR_FIELD_ARABIC_FALLBACKS.dailyPrice,
-  },
-}
-
-function messageFor(field: string, code: FieldErrorCode): string {
-  // Built when asked, because the newest year changes while the app is installed.
-  if (field === 'year') {
-    return `يرجى اختيار سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION.cars}-${getMaxListingYear()})`
-  }
-  const message = FORM_MESSAGES[field] ?? CAR_FIELD_ARABIC_FALLBACKS[field] ?? 'قيمة غير صالحة'
-  return typeof message === 'string' ? message : message[code] ?? message.other
-}
+})
 
 export const CAR_FORM: SectionDefinition<CarFormData> = {
   section: 'cars',

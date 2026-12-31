@@ -3,10 +3,10 @@ import path from 'path'
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { renderCarReview } from '../helpers/carReview'
-import { useBusWizardStore } from '../../store/busWizardStore'
 import { useEquipmentWizardStore } from '../../store/equipmentWizardStore'
 import { defaultPartFormData } from '../../store/partWizardStore'
-import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
+import { BUS_SECTION } from '../../features/listing-form/sections/buses/section'
+import { renderReview } from '../helpers/sectionReview'
 import { EquipmentStep5Review } from '../../components/equipment/wizard/EquipmentStep5Review'
 import { PartStep6Review } from '../../components/parts/wizard/PartStep6Review'
 
@@ -22,7 +22,6 @@ jest.mock('expo-location', () => ({
  */
 const ROOT = path.resolve(__dirname, '../../..')
 const FILES = [
-  'src/components/buses/wizard/BusStep6Review.tsx',
   'src/features/listing-form/form/specRows.ts',
   'src/components/equipment/wizard/EquipmentStep5Review.tsx',
   'src/components/parts/wizard/PartStep6Review.tsx',
@@ -44,53 +43,15 @@ describe('wizard review prices use the one price function (F2c)', () => {
   })
 
   it('bus review: sale, rent and contract prices', async () => {
-    await render(
-      <BusStep6Review
-        data={{
-          ...useBusWizardStore.getState().data,
-          dealType: 'SALE',
-          hasContract: false,
-          price: '12000',
-          features: [],
-          images: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    expect(screen.getByText(/12,000/)).toBeTruthy()
+    await renderReview(BUS_SECTION, { dealType: 'SALE', price: '12000' })
+    expect(screen.getAllByText(/12,000/).length).toBeGreaterThan(0)
 
-    await render(
-      <BusStep6Review
-        data={{
-          ...useBusWizardStore.getState().data,
-          dealType: 'RENTAL',
-          hasContract: false,
-          dailyPrice: '50',
-          monthlyPrice: '1200',
-          features: [],
-          images: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    expect(screen.getByText('50 ر.ع / يوم')).toBeTruthy()
-    expect(screen.getByText('1,200 ر.ع / شهر')).toBeTruthy()
+    await renderReview(BUS_SECTION, { dealType: 'RENTAL', dailyPrice: '50', monthlyPrice: '1200' })
+    expect(screen.getByText('50 ر.ع')).toBeTruthy()
+    expect(screen.getByText('1,200 ر.ع')).toBeTruthy()
 
-    await render(
-      <BusStep6Review
-        data={{
-          ...useBusWizardStore.getState().data,
-          dealType: 'SALE',
-          hasContract: true,
-          price: '30000',
-          contractMonthly: '2500',
-          features: [],
-          images: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    expect(screen.getByText(/30,000/)).toBeTruthy()
+    await renderReview(BUS_SECTION, { dealType: 'SALE', hasContract: true, price: '30000', contractMonthly: '2500' })
+    expect(screen.getAllByText(/30,000/).length).toBeGreaterThan(0)
     expect(screen.getByText('2,500 ر.ع')).toBeTruthy()
   })
 

@@ -1,15 +1,11 @@
-import { useState } from 'react'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
-import { RowPicker, type RowPickerItem } from '../../../../components/ui/RowPicker'
-import { SearchableSelectModal, type SelectOption } from '../../../../components/ui/SearchableSelectModal'
+import type { SelectOption } from '../../../../components/ui/SearchableSelectModal'
 import { getBrandLogo } from '../../../../constants/brandLogos'
 import { Colors } from '../../../../constants/colors'
 import { useBrands, useCarModels, useCarTrims } from '../../../../hooks/useCars'
-import { useFieldError, useFormValue, useSetValues } from '../../form/context'
-import { FieldErrorText, FieldShell } from '../../ui/FieldShell'
-
-type Level = 'brand' | 'model' | 'trim'
+import { useFormValue, useSetValues } from '../../form/context'
+import { CatalogRows, type CatalogLevel } from '../../ui/CatalogRows'
 
 interface Entry {
   id: string
@@ -18,40 +14,11 @@ interface Entry {
   slug?: string
 }
 
-interface LevelList {
+interface Query {
   data?: Entry[]
   isError: boolean
   isFetching: boolean
   refetch: () => unknown
-}
-
-interface LevelRow {
-  level: Level
-  label: string
-  list: LevelList
-  chosen: string
-  isDisabled: boolean
-  waitingFor: string
-}
-
-/** One level as a row; a list that could not be read is asked for again when its row is pressed. */
-function toRow({ level, label, list, chosen, isDisabled, waitingFor }: LevelRow, open: (level: Level) => void): RowPickerItem {
-  const entry = list.data?.find((item) => item.id === chosen)
-  const logo = entry?.slug ? getBrandLogo(entry.slug) : null
-  return {
-    testID: `pick-${level}`,
-    label,
-    value: entry ? entry.nameAr || entry.name : undefined,
-    placeholder: isDisabled ? waitingFor : list.isError ? 'تعذر التحميل، اضغط للمحاولة' : 'اختر',
-    lead: logo ? (
-      <Image source={logo} style={{ width: 30, height: 26 }} contentFit="contain" />
-    ) : (
-      <Ionicons name="car-sport-outline" size={20} color={Colors.primaryStrong} />
-    ),
-    onPress: () => (list.isError ? void list.refetch() : open(level)),
-    isDisabled,
-    isLoading: !isDisabled && list.isFetching,
-  }
 }
 
 const toOption = (entry: Entry): SelectOption => ({
@@ -61,52 +28,60 @@ const toOption = (entry: Entry): SelectOption => ({
   entry,
 })
 
-/** What choosing at one level writes; the levels under it are chosen again. */
-const CHOOSE: Record<Level, (entry: Entry) => object> = {
-  brand: (e) => ({ brandId: e.id, make: e.nameAr || e.name, carModelId: '', model: '', carTrimId: '', trim: '' }),
-  model: (e) => ({ carModelId: e.id, model: e.name, carTrimId: '', trim: '' }),
-  trim: (e) => ({ carTrimId: e.id, trim: e.name }),
-}
+const listOf = ({ data, isError, isFetching, refetch }: Query) => ({
+  options: (data ?? []).map(toOption),
+  isError,
+  isFetching,
+  refetch,
+})
 
-const TITLES: Record<Level, string> = { brand: 'اختر الماركة', model: 'اختر الموديل', trim: 'اختر الفئة' }
+const lead = (option: SelectOption | undefined) =>
+  option?.image ? (
+    <Image source={option.image} style={{ width: 30, height: 26 }} contentFit="contain" />
+  ) : (
+    <Ionicons name="car-sport-outline" size={20} color={Colors.primaryStrong} />
+  )
+
+/** What choosing at one level writes; the levels under it are chosen again. */
+const CHOOSE = {
+  brand: (e: Entry) => ({ brandId: e.id, make: e.nameAr || e.name, carModelId: '', model: '', carTrimId: '', trim: '' }),
+  model: (e: Entry) => ({ carModelId: e.id, model: e.name, carTrimId: '', trim: '' }),
+  trim: (e: Entry) => ({ carTrimId: e.id, trim: e.name }),
+}
 
 export function CatalogField() {
   const brandId = useFormValue<string>('brandId')
   const carModelId = useFormValue<string>('carModelId')
   const carTrimId = useFormValue<string>('carTrimId')
-  const brandError = useFieldError(['brandId'])
-  const modelError = useFieldError(['carModelId'])
   const setValues = useSetValues()
-  const [open, setOpen] = useState<Level | null>(null)
+  const brands = useBrands()
+  const models = useCarModels(brandId)
+  const trims = useCarTrims(carModelId)
+  const choose = (level: keyof typeof CHOOSE) => (option: SelectOption) => setValues(CHOOSE[level](option.entry as Entry))
 
-  const lists: Record<Level, LevelList> = {
-    brand: useBrands(),
-    model: useCarModels(brandId),
-    trim: useCarTrims(carModelId),
-  }
-  const rows = [
-    toRow({ level: 'brand', label: 'الماركة *', list: lists.brand, chosen: brandId, isDisabled: false, waitingFor: '' }, setOpen),
-    toRow({ level: 'model', label: 'الموديل *', list: lists.model, chosen: carModelId, isDisabled: !brandId, waitingFor: 'اختر الماركة أولاً' }, setOpen),
-    toRow({ level: 'trim', label: 'الفئة', list: lists.trim, chosen: carTrimId, isDisabled: !carModelId, waitingFor: 'اختر الموديل أولاً' }, setOpen),
+  const levels: CatalogLevel[] = [
+    { key: 'brand', label: 'الماركة *', title: 'اختر الماركة', columns: 3, list: listOf(brands), chosen: brandId, lead, onChoose: choose('brand') },
+    {
+      key: 'model',
+      label: 'الموديل *',
+      title: 'اختر الموديل',
+      list: listOf(models),
+      chosen: carModelId,
+      lead,
+      waitingFor: brandId ? undefined : 'اختر الماركة أولاً',
+      onChoose: choose('model'),
+    },
+    {
+      key: 'trim',
+      label: 'الفئة',
+      title: 'اختر الفئة',
+      list: listOf(trims),
+      chosen: carTrimId,
+      lead,
+      waitingFor: carModelId ? undefined : 'اختر الموديل أولاً',
+      onChoose: choose('trim'),
+    },
   ]
-  const chosen: Record<Level, string> = { brand: brandId, model: carModelId, trim: carTrimId }
 
-  return (
-    <FieldShell name="catalog">
-      <RowPicker rows={rows} hasError={Boolean(brandError || modelError)} />
-      <FieldErrorText name="brandId" error={brandError} />
-      <FieldErrorText name="carModelId" error={modelError} />
-      {open ? (
-        <SearchableSelectModal
-          visible
-          title={TITLES[open]}
-          columns={open === 'brand' ? 3 : 1}
-          data={(lists[open].data ?? []).map(toOption)}
-          selectedValue={chosen[open] || undefined}
-          onClose={() => setOpen(null)}
-          onSelect={(option) => option && setValues(CHOOSE[open](option.entry as Entry))}
-        />
-      ) : null}
-    </FieldShell>
-  )
+  return <CatalogRows levels={levels} errorNames={['brandId', 'carModelId']} />
 }

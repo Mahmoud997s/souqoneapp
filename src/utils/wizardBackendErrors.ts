@@ -89,31 +89,6 @@ export function mapWizardBackendErrors(
   return { fieldErrors, firstInvalidStep }
 }
 
-const BUS_FIELD_STEP_MAP: Record<string, number> = {
-  dealType: 1,
-  hasContract: 4,
-  busType: 1,
-  images: 2,
-  title: 3,
-  make: 3,
-  model: 3,
-  year: 3,
-  seats: 3,
-  condition: 3,
-  description: 3,
-  plateNumber: 3,
-  features: 3,
-  price: 4,
-  dailyRate: 4,
-  monthlyRate: 4,
-  contractPrice: 4,
-  contractClient: 4,
-  governorateId: 5,
-  wilayaId: 5,
-  governorate: 5,
-  city: 5,
-}
-
 const EQUIPMENT_FIELD_STEP_MAP: Record<string, number> = {
   dealType: 1,
   equipmentType: 1,
@@ -155,10 +130,6 @@ const PART_FIELD_STEP_MAP: Record<string, number> = {
   wilayaId: 5,
   governorate: 5,
   city: 5,
-}
-
-export function mapBusBackendErrors(errorResponse: unknown): MappedBackendErrorsResult {
-  return mapWizardBackendErrors(errorResponse, BUS_FIELD_STEP_MAP)
 }
 
 export function mapEquipmentBackendErrors(errorResponse: unknown): MappedBackendErrorsResult {

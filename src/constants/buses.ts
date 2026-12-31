@@ -31,8 +31,9 @@ export const BUS_CONTRACT_TYPES = [
 ]
 
 export const BUS_CONDITIONS = [
-  { id: 'USED', label: 'مستعمل' },
   { id: 'NEW', label: 'جديد' },
+  { id: 'USED', label: 'مستعمل' },
+  { id: 'LIKE_NEW', label: 'شبه جديد' },
 ]
 
 export const BUS_TRANSMISSIONS = [

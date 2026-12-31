@@ -42,6 +42,7 @@ const isLong = (field: ValueField) => field.kind === 'chips' || (field.kind === 
 function rowsOf(field: Field, values: FormValues): readonly SpecRow[] {
   if (!isShown(field, values)) return []
   if (field.kind === 'own') return field.rows?.(values) ?? []
+  if (field.isLeftOutOfReview) return []
   const value = textOf(field, (values as Record<string, unknown>)[field.name])
   return value ? [{ label: field.label, value, isWide: isLong(field) }] : []
 }

@@ -39,11 +39,13 @@ interface DraftStoreOptions<Form> {
   steps: number
   /** Drops values a saved draft holds that the form no longer takes. */
   sanitize: (form: Form) => Form
+  /** Reads a draft an earlier version of the app saved in another shape. */
+  readSaved?: (saved: object) => object
 }
 
 /** The new ad of one section, saved on the device as it is written. */
 export function createListingDraftStore<Form extends ListingForm>(options: DraftStoreOptions<Form>) {
-  const { name, empty, steps, sanitize } = options
+  const { name, empty, steps, sanitize, readSaved = (saved: object) => saved } = options
   return create<ListingDraftState<Form>>()(
     persist(
       (set, get) => ({
@@ -81,7 +83,7 @@ export function createListingDraftStore<Form extends ListingForm>(options: Draft
         storage: createJSONStorage(() => AsyncStorage),
         partialize: ({ formData, currentStep, isDraft, savedAt }) => ({ formData, currentStep, isDraft, savedAt }),
         merge: (persistedState, currentState) => {
-          const persisted = (persistedState ?? {}) as Partial<ListingDraftState<Form>>
+          const persisted = readSaved((persistedState ?? {}) as object) as Partial<ListingDraftState<Form>>
           const formData = sanitize({ ...currentState.formData, ...persisted.formData })
           return { ...currentState, ...persisted, formData }
         },

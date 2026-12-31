@@ -66,7 +66,7 @@ describe('D-376 Buses Wizard Exit Guard Integration', () => {
     mockPreventRemoveCallback = null
     hwBackHandler = null
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    useBusWizardStore.getState().reset()
+    useBusWizardStore.getState().resetForm()
     useToastStore.setState({
       current: null,
       queuedNotice: null,
@@ -99,9 +99,8 @@ describe('D-376 Buses Wizard Exit Guard Integration', () => {
 
     useBusWizardStore.setState({
       currentStep: 2,
-      editMode: false,
-      data: {
-        ...useBusWizardStore.getState().data,
+      formData: {
+        ...useBusWizardStore.getState().formData,
         title: 'تويوتا كوستر 2022',
       },
     })

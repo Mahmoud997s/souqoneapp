@@ -31,7 +31,6 @@ jest.mock('../../api/buses', () => ({
   busesApi: {
     create: jest.fn().mockResolvedValue({ data: { id: 'bus-1' } }),
     update: jest.fn().mockResolvedValue({ data: { id: 'bus-1' } }),
-    addImages: jest.fn().mockResolvedValue({}),
   },
 }))
 
@@ -92,10 +91,6 @@ jest.mock('../../hooks/useWizardScrollToTop', () => ({
   useWizardScrollToTop: () => ({ current: null }),
 }))
 
-jest.mock('../../hooks/useBusValidation', () => ({
-  validateStep: () => ({ isValid: true, errors: {} }),
-}))
-
 jest.mock('../../hooks/useServiceValidation', () => ({
   getServiceStepFields: () => [],
   mapServiceBackendErrors: () => null,
@@ -129,11 +124,9 @@ jest.mock('react-native-safe-area-context', () => ({
 
 jest.mock('expo-router', () => ({
   router: { replace: jest.fn(), push: jest.fn(), back: jest.fn() },
+  // The review's card asks who may act on it.
+  useRouter: () => ({ push: jest.fn() }),
   Stack: { Screen: () => null },
-}))
-
-jest.mock('../../components/buses/wizard/BusStep6Review', () => ({
-  BusStep6Review: () => null,
 }))
 
 jest.mock('../../components/services/wizard/ServiceStep6Review', () => ({
@@ -368,16 +361,22 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
 
     useBusWizardStore.setState({
       currentStep: 6,
-      editMode: false,
-      data: {
-        ...useBusWizardStore.getState().data,
-        images: [
-          'file:///bus1.png',
-          'file:///bus2.png',
-          'file:///bus3.png',
-          'file:///bus4.png',
-        ],
-        existingImages: [],
+      formData: {
+        ...useBusWizardStore.getState().formData,
+        dealType: 'SALE',
+        busType: 'COASTER',
+        title: 'تويوتا كوستر 30 راكب',
+        description: 'تكييف ممتاز وفحص دوري ساري',
+        make: 'تويوتا',
+        model: 'كوستر',
+        year: '2020',
+        capacity: '30',
+        mileage: '120000',
+        condition: 'USED',
+        price: '9000',
+        governorateId: 1,
+        wilayaId: 2,
+        images: [1, 2, 3, 4].map((n) => ({ uri: `file:///bus${n}.png` })),
       },
     })
 
@@ -388,11 +387,11 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
       </QueryClientProvider>
     )
 
-    fireEvent.press(screen.getByText('نشر الإعلان الآن'))
+    fireEvent.press(screen.getByText('انشر الإعلان'))
 
     await waitFor(() => {
       expect(deferreds.length).toBe(3)
-      expect(screen.getByTestId('bus-upload-progress-text').props.children).toBe(
+      expect(screen.getByTestId('upload-progress-text').props.children).toBe(
         'جاري رفع الصور 0 من 4'
       )
     })
@@ -403,7 +402,7 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     })
     await waitFor(() => {
       expect(deferreds.length).toBe(4)
-      expect(screen.getByTestId('bus-upload-progress-text').props.children).toBe(
+      expect(screen.getByTestId('upload-progress-text').props.children).toBe(
         'جاري رفع الصور 1 من 4'
       )
     })

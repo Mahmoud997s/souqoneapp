@@ -1,78 +1,59 @@
 import type { BusDetailApi } from '../../types/busDetailApi.types'
-import type { BusWizardData } from '../../store/busWizardStore'
+import { CUSTOM_CATALOG_ID, type BusFormData } from '../../types/busForm.types'
+import { EMPTY_BUS_FORM } from '../../store/busWizardStore'
 
-/**
- * Maps a raw BusDetailApi entity into BusWizardData format for editing in the bus wizard.
- * Preserves all specifications, rental, contract, location, and existing images.
- */
-export function busListingToFormData(raw: BusDetailApi | null | undefined): Partial<BusWizardData> {
-  if (!raw) return {}
+const typed = (value: number | string | null | undefined) => (value === null || value === undefined ? '' : String(value))
+/** An amount of zero is the server's "none". */
+const amount = (value: number | string | null | undefined) => (value ? String(value) : '')
+const coordinate = (value: number | string | null | undefined) => (value != null ? Number(value) : null)
 
-  let contractExpiryFormatted: string | null = null
-  if (raw.contractExpiry) {
-    contractExpiryFormatted =
-      typeof raw.contractExpiry === 'string'
-        ? raw.contractExpiry.split('T')[0]
-        : new Date(raw.contractExpiry).toISOString().split('T')[0]
-  }
+/** A name the catalog has no id for was typed. */
+const chosen = (id: string | null | undefined, name: string | undefined) => id || (name ? CUSTOM_CATALOG_ID : '')
 
-  const existingImages = (raw.images || []).map((img: { id?: string; url?: string } | string) =>
-    typeof img === 'string'
-      ? { url: img }
-      : { id: img.id, url: img.url || '' }
-  )
-
-  const governorateNameAr =
-    raw.governorateRef?.nameAr ??
-    raw.governorate?.nameAr ??
-    raw.governorateNameAr ??
-    ''
-
-  const wilayaNameAr =
-    raw.wilayaRef?.nameAr ??
-    raw.wilaya?.nameAr ??
-    raw.wilayaNameAr ??
-    ''
-
+/** A published bus as the form holds it, for editing. */
+export function busListingToFormData(raw: BusDetailApi): BusFormData {
   return {
+    ...EMPTY_BUS_FORM,
     dealType: raw.dealType || '',
     isDealTypeLocked: raw.status === 'RENTED',
     hasContract: raw.dealType === 'SALE' && Boolean(raw.hasContract),
     busType: raw.busType || '',
+    title: raw.title || '',
+    description: raw.description || '',
+    manufacturerId: chosen(raw.manufacturerId, raw.make),
+    modelId: chosen(raw.modelId, raw.model),
     make: raw.make || '',
     model: raw.model || '',
-    manufacturerId: raw.manufacturerId || '',
-    modelId: raw.modelId || '',
-    year: raw.year ? String(raw.year) : '',
-    capacity: raw.capacity ? String(raw.capacity) : '',
+    year: amount(raw.year),
+    capacity: amount(raw.capacity),
+    mileage: typed(raw.mileage),
     condition: raw.condition || '',
     transmission: raw.transmission || '',
     fuelType: raw.fuelType || '',
-    mileage: raw.mileage !== null && raw.mileage !== undefined ? String(raw.mileage) : '',
-    plateNumber: raw.plateNumber || '',
     features: raw.features || [],
-    price: raw.price ? String(raw.price) : '',
-    currency: raw.currency || 'OMR',
+    plateNumber: raw.plateNumber || '',
+    price: amount(raw.price),
     isPriceNegotiable: Boolean(raw.isPriceNegotiable),
-    dailyPrice: raw.dailyPrice ? String(raw.dailyPrice) : '',
-    monthlyPrice: raw.monthlyPrice ? String(raw.monthlyPrice) : '',
+    dailyPrice: amount(raw.dailyPrice),
+    monthlyPrice: amount(raw.monthlyPrice),
     withDriver: Boolean(raw.withDriver),
     contractType: raw.contractType || '',
     contractClient: raw.contractClient || '',
-    contractMonthly: raw.contractMonthly ? String(raw.contractMonthly) : '',
-    contractDuration: raw.contractDuration ? String(raw.contractDuration) : '',
-    contractExpiry: contractExpiryFormatted,
-    title: raw.title || '',
-    description: raw.description || '',
+    contractMonthly: amount(raw.contractMonthly),
+    contractDuration: amount(raw.contractDuration),
+    // Stored as midnight UTC of the chosen day, so the day is the text before the time.
+    contractExpiry: raw.contractExpiry ? String(raw.contractExpiry).split('T')[0] : '',
     governorateId: raw.governorateId ? Number(raw.governorateId) : null,
     wilayaId: raw.wilayaId ? Number(raw.wilayaId) : null,
-    governorateNameAr,
-    wilayaNameAr,
-    latitude: raw.latitude != null ? Number(raw.latitude) : null,
-    longitude: raw.longitude != null ? Number(raw.longitude) : null,
-    existingImages,
-    images: [],
-    removedImageIds: [],
+    governorateName: raw.governorateRef?.nameAr ?? raw.governorate?.nameAr ?? raw.governorateNameAr ?? '',
+    wilayaName: raw.wilayaRef?.nameAr ?? raw.wilaya?.nameAr ?? raw.wilayaNameAr ?? '',
+    latitude: coordinate(raw.latitude),
+    longitude: coordinate(raw.longitude),
+    images: (raw.images || [])
+      .map((image: { url?: string } | string) => (typeof image === 'string' ? image : image.url))
+      .filter((url: string | undefined): url is string => Boolean(url))
+      .map((uri: string) => ({ uri })),
     whatsappEnabled: raw.whatsappEnabled === true,
+    version: raw.version,
   }
 }

@@ -21,6 +21,8 @@ interface Named {
   /** Shown beside the label when the field is not required. */
   note?: string
   when?: (values: FormValues) => boolean
+  /** Another field's review row already says it. */
+  isLeftOutOfReview?: boolean
 }
 
 /** A field that holds one value under its name. */

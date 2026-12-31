@@ -157,7 +157,6 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
       const screens = [
         'app/parts/new.tsx',
         'src/features/listing-form/save/useSaveListing.ts',
-        'app/buses/new.tsx',
         'app/equipment/new.tsx',
         'app/services/new.tsx',
         'app/equipment/operators/add.tsx',

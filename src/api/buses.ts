@@ -30,8 +30,6 @@ export const busesApi = {
   update: (id: string, data: BusUpdatePayload | BusStatusUpdatePayload) =>
     apiClient.patch<BusListing>(`/buses/${id}`, data),
   remove: (id: string) => apiClient.delete(`/buses/${id}`),
-  addImages: (id: string, urls: string[]) => apiClient.post(`/buses/${id}/images`, { urls }),
-  removeImage: (imageId: string) => apiClient.delete(`/buses/images/${imageId}`),
 
   getManufacturers: () =>
     apiClient.get<BusManufacturer[]>('/buses/manufacturers').then((res) => res.data),
