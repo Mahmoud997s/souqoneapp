@@ -74,7 +74,11 @@ function useEditor<Form extends ListingForm>({ section, errors, startsAtPhotos }
     },
     onSaved: setSaved,
   })
-  /** Leaving a section checks it first. */
+  /** Back leaves the section whatever it holds; "تم" and saving are where it is checked. */
+  const leave = () => {
+    errors.getState().show({})
+    setOpen(null)
+  }
   const done = () => {
     if (open === null) return
     const check = validateStep(definition, open, edit.getState().formData)
@@ -88,7 +92,7 @@ function useEditor<Form extends ListingForm>({ section, errors, startsAtPhotos }
     isDirty,
     isSubmitting,
     isPublished: saved !== null,
-    onPrevStep: done,
+    onPrevStep: leave,
     onExit: leaveTo(routes.browse),
   })
   return { open, openSection, done, saved, save, isSubmitting, sending, handleBack }

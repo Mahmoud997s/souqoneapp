@@ -184,6 +184,23 @@ describe('editing a bus', () => {
     expect(jest.mocked(busesApi.update).mock.calls[0][1]).not.toHaveProperty('images')
   })
 
+  it('leaves a section with something wrong in it by going back, and says what on save', async () => {
+    await openEdit()
+    await screen.findByTestId('edit-section-1')
+
+    await press('edit-section-3')
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('input-title'), '')
+    })
+    await press('edit-section-done')
+    await press('form-back')
+
+    expect(screen.getByTestId('edit-section-1')).toBeTruthy()
+    await press('edit-save')
+    expect(screen.getByText('يجب أن يكون العنوان 3 أحرف على الأقل')).toBeTruthy()
+    expect(busesApi.update).not.toHaveBeenCalled()
+  })
+
   it('opens straight on the photos when asked to', async () => {
     await openEdit('bus-1', { step: 'images' })
 
