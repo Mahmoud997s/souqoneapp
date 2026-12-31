@@ -6,7 +6,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import { buildListingYears } from '../../../utils/listingYear'
 import { Tiles } from '../ui/Tiles'
-import type { ChoiceProps } from '../ui/ChoiceCards'
+import type { ChoiceProps } from '../ui/ChoiceButton'
 import type { Choice } from './types'
 
 type ListProps = Omit<ChoiceProps, 'options'>

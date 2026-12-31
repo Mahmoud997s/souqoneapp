@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native'
 import { AppInput } from '../../../components/ui/AppInput'
+import { toggled } from '../../../utils/formValues'
 import { ChoiceCards } from '../ui/ChoiceCards'
+import { ChoiceRows } from '../ui/ChoiceRows'
 import { Chips, Pills } from '../ui/Chips'
 import { Counter } from '../ui/Counter'
 import { FieldShell } from '../ui/FieldShell'
@@ -26,6 +28,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
   const change = (next: unknown) => setValues({ [field.name]: next })
   const note = isRequired ? undefined : field.note
   const text = typeof value === 'string' ? value : ''
+  const list = Array.isArray(value) ? (value as string[]) : []
   const choice = { name: field.name, value: text, onSelect: change, hasError: Boolean(error) }
   const shell = { name: field.name, label: field.label, isRequired, error }
 
@@ -58,10 +61,16 @@ export function ValueFieldView({ field, isRequired }: Props) {
     switch (field.kind) {
       case 'cards':
         return <ChoiceCards {...choice} options={field.options} />
+      case 'rows':
+        return <ChoiceRows {...choice} options={field.options} />
       case 'segmented':
         return <Segmented {...choice} options={field.options} />
       case 'tiles':
-        return <Tiles {...choice} options={field.options} columns={field.columns} />
+        return field.isMany ? (
+          <Tiles {...choice} value={list} onSelect={(item) => change(toggled(list, item))} options={field.options} columns={field.columns} />
+        ) : (
+          <Tiles {...choice} options={field.options} columns={field.columns} />
+        )
       case 'years':
         return <YearTiles {...choice} minYear={field.minYear} />
       case 'swatches':
@@ -71,15 +80,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
       case 'counter':
         return <Counter name={field.name} label={field.label} value={text} min={field.min} start={field.start} onChange={change} />
       case 'chips':
-        return (
-          <Chips
-            name={field.name}
-            options={field.options}
-            values={(value as string[] | undefined) ?? []}
-            onChange={change}
-            addPlaceholder={field.addPlaceholder}
-          />
-        )
+        return <Chips name={field.name} options={field.options} values={list} onChange={change} addPlaceholder={field.addPlaceholder} />
       case 'price':
         return (
           <PriceInput
@@ -96,7 +97,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
   }
 
   // The big choices and prices speak for themselves; the card they stand in names them.
-  const isBare = field.kind === 'cards' || field.kind === 'price' || field.unlabeled
+  const isBare = field.kind === 'cards' || field.kind === 'rows' || field.kind === 'price' || field.unlabeled
   const chosen = field.kind === 'swatches' ? field.more.find((option) => option.value === text)?.label : undefined
 
   return (

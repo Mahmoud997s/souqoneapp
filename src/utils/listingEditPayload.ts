@@ -23,11 +23,14 @@ export function changedPhotos(urls: string[], opened: readonly FormPhoto[]): { i
   return changed ? { images: urls } : {}
 }
 
+/** The id a repeat of a send is known by. */
+export const repeatKey = (form: ListingForm) => (form.operationId ? { operationId: form.operationId } : {})
+
 /** A new ad: what the form holds, its photos in order, and the id a repeat is known by. */
 export function newAdPayload<Values extends object>(values: Values, form: ListingForm, photoUrls: string[]) {
   return {
     ...values,
-    ...(form.operationId ? { operationId: form.operationId } : {}),
+    ...repeatKey(form),
     images: photoUrls,
   }
 }

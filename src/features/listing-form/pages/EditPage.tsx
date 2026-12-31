@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { getCardModel } from '../../../components/cards/model/cardModel'
-import { SheetFrame } from '../../../components/ui/SheetFrame'
-import { LISTING_STATUS_LABELS } from '../../../constants/listingStatus'
 import { useWizardExitGuard } from '../../../hooks/useWizardExitGuard'
 import { parseEditStartStep } from '../../../navigation/listingRoutes'
 import { useAuthStore } from '../../../store/authStore'
@@ -15,7 +13,7 @@ import { editTarget } from '../save/targets'
 import { useSaveListing, type SavedListing } from '../save/useSaveListing'
 import type { ListingSection } from '../section'
 import { FormButton } from '../ui/FormButton'
-import { PreviewCard } from '../ui/PreviewCard'
+import { PreviewSheet } from '../ui/PreviewSheet'
 import { UploadOverlay } from '../ui/UploadOverlay'
 import { validateStep } from '../validateStep'
 import { EditGate, leaveTo } from './EditGate'
@@ -62,7 +60,7 @@ function useEditor<Form extends ListingForm>({ section, errors, startsAtPhotos }
     startsAtPhotos ? steps.findIndex((step) => step.isPhotos) + 1 : null,
   )
   const [saved, setSaved] = useState<SavedListing | null>(null)
-  const isDirty = edit((state) => changedSteps(state.formData, state.opened, definition.steps).length > 0)
+  const isDirty = edit((state) => changedSteps(state.formData, state.opened, definition).length > 0)
   const openSection = (number: number) => {
     errors.getState().show({})
     setOpen(number)
@@ -138,29 +136,31 @@ interface HubProps<Form extends ListingForm> {
 function Hub<Form extends ListingForm>({ section, editor }: HubProps<Form>) {
   const form = section.edit((state) => state.formData)
   const opened = section.edit((state) => state.opened)
-  const status = section.edit((state) => state.status)
+  const status = section.edit((state) => state.statusLabel)
   const listingId = section.edit((state) => state.listingId)
   const seller = useAuthStore((state) => state.user)
   const [isPreviewing, setPreviewing] = useState(false)
   const item = section.preview(form, seller, listingId)
   const { title, priceLabel } = getCardModel(item)
   const photos = form.images.map((photo) => photo.uri)
+  const cover = section.cover ? section.cover(form) : photos[0]
 
   return (
     <>
       <EditHub
-        title="تعديل الإعلان"
+        title={section.words.editTitle}
         ad={{
           title,
           priceLabel,
-          status: LISTING_STATUS_LABELS[status as keyof typeof LISTING_STATUS_LABELS] ?? '',
-          image: photos[0] ? { uri: photos[0] } : section.art.placeholder,
+          status,
+          image: cover ? { uri: cover } : section.art.placeholder,
         }}
         steps={section.steps}
         values={form}
         photos={photos}
-        changed={changedSteps(form, opened, section.definition.steps)}
+        changed={changedSteps(form, opened, section.definition)}
         isSubmitting={editor.isSubmitting}
+        previewLabel={section.words.preview}
         onBack={editor.handleBack}
         onOpen={editor.openSection}
         onPreview={() => setPreviewing(true)}
@@ -168,16 +168,7 @@ function Hub<Form extends ListingForm>({ section, editor }: HubProps<Form>) {
         onSave={editor.save}
       />
       {editor.sending ? <UploadOverlay upload={editor.sending} photos={photos} /> : null}
-      <SheetFrame
-        testID="preview"
-        isForm
-        isOpen={isPreviewing}
-        title="شكل إعلانك"
-        closeLabel="إغلاق"
-        onClose={() => setPreviewing(false)}
-      >
-        <PreviewCard item={item} />
-      </SheetFrame>
+      <PreviewSheet item={item} title={section.words.previewTitle} isOpen={isPreviewing} onClose={() => setPreviewing(false)} />
     </>
   )
 }

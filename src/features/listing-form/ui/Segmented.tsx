@@ -3,22 +3,16 @@ import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
-import { ChoiceButton } from './ChoiceButton'
-import type { ChoiceProps } from './ChoiceCards'
+import { ChoiceButtons, type ChoiceProps } from './ChoiceButton'
 import { look, segmentShadow } from './look'
 
 /** One of a few short words, in one bar. */
 export function Segmented({ name, options, value, onSelect, hasError }: ChoiceProps) {
   return (
     <View style={[s.bar, hasError && look.wrong]}>
-      {options.map((option) => {
-        const isOn = option.value === value
-        return (
-          <ChoiceButton key={option.value} name={name} value={option.value} isOn={isOn} onSelect={onSelect} style={[s.segment, isOn && s.segmentOn]}>
-            <Text style={[s.word, isOn && s.wordOn]}>{option.label}</Text>
-          </ChoiceButton>
-        )
-      })}
+      <ChoiceButtons name={name} options={options} value={value} onSelect={onSelect} style={(isOn) => [s.segment, isOn && s.segmentOn]}>
+        {(option, isOn) => <Text style={[s.word, isOn && s.wordOn]}>{option.label}</Text>}
+      </ChoiceButtons>
     </View>
   )
 }

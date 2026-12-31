@@ -128,8 +128,8 @@ describe('D-354: Wizard phone-test fixes', () => {
       return /<PublishSuccessView\b/.test(content)
     })
 
-    // Cars, buses and equipment share one success page.
-    expect(callers.length).toBeGreaterThanOrEqual(4)
+    // The older parts and services screens; the shared forms have their own success page.
+    expect(callers.length).toBeGreaterThanOrEqual(2)
     for (const filePath of callers) {
       const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
       const src = fs.readFileSync(filePath, 'utf8')
@@ -144,13 +144,6 @@ describe('D-354: Wizard phone-test fixes', () => {
         usesSuccessRoot: true,
       })
     }
-  })
-
-  it('6. BiDi helpers isolate numbers/Latin in placeholders and review titles set writingDirection rtl', () => {
-    const { formatRtlPlaceholder } = require('../utils/wizardHelpers')
-    const out = formatRtlPlaceholder('مثال: 30')
-    expect(out).toContain('\u200F')
-    expect(out).toContain('\u206630\u2069')
   })
 
   it('7. the car review formats CC unit in LTR isolation', async () => {

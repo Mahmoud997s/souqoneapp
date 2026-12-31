@@ -42,7 +42,7 @@ const DRAFT_RESETS: ReadonlyArray<() => unknown> = [
   // The waiting draft goes first: a reset during an edit would otherwise bring it back.
   () => EDITABLE_DRAFT_STORES.forEach((store) => store.setState({ asideDraft: null })),
   () => useEquipmentWizardStore.getState().resetForm?.(),
-  () => useOperatorWizardStore.getState().resetDraft?.(),
+  () => useOperatorWizardStore.getState().resetForm(),
   () => useBusWizardStore.getState().resetForm?.(),
   () => useCarWizardStore.getState().resetForm?.(),
   () => usePartWizardStore.getState().reset?.(),

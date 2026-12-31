@@ -29,6 +29,7 @@ function textOf(field: ValueField, value: unknown): string {
   if (value === undefined || value === null || value === '') return ''
   switch (field.kind) {
     case 'cards':
+    case 'rows':
     case 'segmented':
     case 'pills':
     case 'tiles':

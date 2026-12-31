@@ -12,6 +12,8 @@ import { draftTarget } from '../save/targets'
 import { useSaveListing, type SavedListing } from '../save/useSaveListing'
 import type { ListingSection } from '../section'
 import { ClearDraftLink } from '../ui/ClearDraftLink'
+import { FormButton } from '../ui/FormButton'
+import { PreviewSheet } from '../ui/PreviewSheet'
 import { SavedPill } from '../ui/FormBar'
 import { UploadOverlay, type Upload } from '../ui/UploadOverlay'
 import { validateStep } from '../validateStep'
@@ -69,8 +71,9 @@ function useAddSteps<Form extends ListingForm>({ section, errors, onSaved }: Add
     const check = validateStep(definition, current, draft.getState().formData)
     errors.getState().show(check.errors)
     if (!check.isValid) return
-    if (current <= steps.length) draft.getState().nextStep()
-    else save()
+    const isLast = current > steps.length || (section.skipsReview && current === steps.length)
+    if (isLast) save()
+    else draft.getState().nextStep()
   }
   const { handleBack } = useWizardExitGuard({
     currentStep: current,
@@ -97,13 +100,13 @@ function AddForm<Form extends ListingForm>(props: AddFormProps<Form>) {
     <>
       <WizardFrame
         title={section.words.addTitle}
-        rail={[...section.steps, REVIEW]}
+        rail={section.skipsReview ? section.steps : [...section.steps, REVIEW]}
         current={current}
         steps={section.steps}
         required={section.required}
         barEnd={<SavedPill />}
-        below={current === 1 ? <ClearDraft section={section} onClear={clear} /> : null}
-        submitLabel="انشر الإعلان"
+        below={<Below section={section} current={current} onClear={clear} />}
+        submitLabel={section.words.submit}
         isSubmitting={isSubmitting}
         onBack={handleBack}
         onBackTo={goTo}
@@ -112,6 +115,25 @@ function AddForm<Form extends ListingForm>(props: AddFormProps<Form>) {
         <Review section={section} onEdit={goTo} />
       </WizardFrame>
       {sending ? <Sending section={section} sending={sending} /> : null}
+    </>
+  )
+}
+
+/** What stands under a step: starting over under the first, a look at the ad under a last one. */
+function Below<Form extends ListingForm>({ section, current, onClear }: { section: ListingSection<Form>; current: number; onClear: () => void }) {
+  if (current === 1) return <ClearDraft section={section} onClear={onClear} />
+  return section.skipsReview && current === section.steps.length ? <Look section={section} /> : null
+}
+
+/** Shows the card as it will be, where no review does. */
+function Look<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
+  const form = section.draft((state) => state.formData)
+  const seller = useAuthStore((state) => state.user)
+  const [isOpen, setOpen] = useState(false)
+  return (
+    <>
+      <FormButton testID="add-preview" title={`شوف شكل ${section.words.previewNoun}`} variant="plain" icon="eye" onPress={() => setOpen(true)} />
+      <PreviewSheet item={section.preview(form, seller)} title={section.words.previewTitle} isOpen={isOpen} onClose={() => setOpen(false)} />
     </>
   )
 }

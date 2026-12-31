@@ -10,15 +10,6 @@ export function getWizardContentPaddingTop(topInset: number): number {
 }
 
 /**
- * Keeps Arabic prefix + colon anchored in RTL while isolating Latin/numeric tokens
- * (e.g. "مثال: 30" won't flip to "30 :مثال").
- */
-export function formatRtlPlaceholder(text: string): string {
-  const withColonAnchor = text.replace(/:\s+/g, ':\u200F ')
-  return withColonAnchor.replace(/[A-Za-z0-9][A-Za-z0-9.,:/-]*/g, (token) => `\u2066${token}\u2069`)
-}
-
-/**
  * Wraps a numeric value + Latin unit (e.g. "2.0 CC") in LRI/PDI so RTL doesn't flip it to "CC 2.0".
  */
 export function formatRtlUnit(value: string | number, unit: string): string {

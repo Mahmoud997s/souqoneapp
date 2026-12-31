@@ -17,15 +17,17 @@ export function PublishedPage<Form extends ListingForm>({ section, saved, onAnot
   const view = () => router.replace(saved.listingId ? routes.view(saved.listingId) : routes.browse)
   const home = () => router.replace('/')
   const myListings = () => router.replace('/profile/my-listings')
+  // After a new ad: another one, where an account may hold several.
+  const another = onAnother && words.addAnother ? { label: words.addAnother, onPress: onAnother } : undefined
 
   return (
     <SuccessPage
       art={art.published}
-      title={saved.isEdit ? 'انحفظت التعديلات' : 'مبروك! إعلانك صار منشور'}
+      title={saved.isEdit ? 'انحفظت التعديلات' : words.published}
       subtitle={saved.isEdit ? 'التغييرات ظاهرة الحين.' : 'المهتمين في عُمان يقدرون يشوفونه ويراسلونك.'}
-      view={{ label: 'شوف إعلانك', onPress: view }}
-      another={onAnother ? { label: words.addAnother, onPress: onAnother } : undefined}
-      leave={onAnother ? { label: 'الرئيسية', onPress: home } : { label: 'رجوع لإعلاناتي', onPress: myListings }}
+      view={{ label: words.view, onPress: view }}
+      another={another}
+      leave={saved.isEdit ? { label: 'رجوع لإعلاناتي', onPress: myListings } : { label: 'الرئيسية', onPress: home }}
     />
   )
 }

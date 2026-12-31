@@ -10,6 +10,16 @@ import type { MappedBackendErrors } from './save/backendErrors'
 import type { ListingEditStore } from './save/editStore'
 import type { SectionDefinition } from './validateStep'
 
+/** The words of a section whose ads are called ads. */
+export const AD_WORDS = {
+  submit: 'انشر الإعلان',
+  editTitle: 'تعديل الإعلان',
+  previewTitle: 'شكل إعلانك',
+  published: 'مبروك! إعلانك صار منشور',
+  view: 'شوف إعلانك',
+  preview: 'شوف شكل الإعلان',
+}
+
 /** A published ad as its section's server answers it. */
 export interface PublishedListing {
   id: string
@@ -47,5 +57,22 @@ export interface ListingSection<Form extends ListingForm> {
   /** `placeholder` stands for a missing photo; `published` is drawn over the success message. */
   art: { placeholder: ImageSource | number; published: number }
   routes: { browse: Href; add: Href; view: (id: string) => Href }
-  words: { addTitle: string; addAnother: string }
+  words: {
+    addTitle: string
+    /** Absent where an account holds one only. */
+    addAnother?: string
+    submit: string
+    editTitle: string
+    previewTitle: string
+    published: string
+    view: string
+    /** The button that shows the ad over the edit page. */
+    preview: string
+    /** What the last step offers a look at, where no review follows it. */
+    previewNoun?: string
+  }
+  /** The last step publishes by itself: no review follows it, and it offers a look instead. */
+  skipsReview?: boolean
+  /** The picture that stands for the form; the first photo when absent. */
+  cover?: (form: Form) => string | undefined
 }
