@@ -1,7 +1,7 @@
 import { isSectionDealType } from '../../constants/options/dealType'
 import { KNOWN_EQUIPMENT_MAKE_KEYS } from '../../constants/equipmentMakes'
 import { EMPTY_EQUIPMENT_FORM } from '../../store/equipmentWizardStore'
-import { amount, coordinate, typed } from './fromServer'
+import { amount, placeFromServer, typed } from './fromServer'
 import type { EquipmentDetailApi } from '../../types/equipmentDetailApi.types'
 import type { EquipmentFormData } from '../../types/equipmentForm.types'
 
@@ -36,14 +36,8 @@ export function equipmentListingToFormData(raw: EquipmentDetailApi): EquipmentFo
     quantity: amount(raw.quantity) || '1',
     rentalDuration: raw.rentalDuration || '',
     siteDetails: raw.siteDetails || '',
-    governorateId: raw.governorateId ?? raw.governorateRef?.id ?? null,
-    wilayaId: raw.wilayaId ?? raw.wilayaRef?.id ?? null,
-    governorateName: raw.governorateRef?.nameAr || raw.governorate || '',
-    wilayaName: raw.wilayaRef?.nameAr || raw.city || '',
-    latitude: coordinate(raw.latitude),
-    longitude: coordinate(raw.longitude),
+    ...placeFromServer(raw, { governorate: raw.governorate, wilaya: raw.city }),
     images: (raw.images || []).filter((image) => Boolean(image.url)).map((image) => ({ uri: image.url })),
-    whatsappEnabled: raw.whatsappEnabled === true,
     version: raw.version,
   }
 }

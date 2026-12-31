@@ -1,5 +1,6 @@
 import type { CarFormData } from '../../../../types/carForm.types'
 import { toCarValues } from '../../../../utils/cars/carWizardSubmitHelpers'
+import { LISTING_FALLBACKS, placeSteps } from '../../form/listingFields'
 import { sectionMessages } from '../../form/messages'
 import type { SectionDefinition } from '../../validateStep'
 
@@ -46,18 +47,12 @@ export const CAR_FIELD_STEP_MAP: Record<string, number> = {
   cancellationPolicy: 4,
   deliveryAvailable: 4,
   insuranceIncluded: 4,
-  governorateId: 4,
-  wilayaId: 4,
-  latitude: 4,
-  longitude: 4,
-  whatsappEnabled: 4,
+  ...placeSteps(4),
 }
 
 /** Said when nothing more exact is known about what is wrong with a field. */
 export const CAR_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
-  dealType: 'يرجى اختيار نوع الإعلان',
-  title: 'عنوان الإعلان غير صالح',
-  description: 'وصف الإعلان غير صالح',
+  ...LISTING_FALLBACKS,
   images: 'يجب إضافة صورة واحدة صالحة على الأقل',
   brandId: 'يرجى اختيار ماركة السيارة',
   carModelId: 'يرجى اختيار موديل السيارة',
@@ -78,19 +73,11 @@ export const CAR_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
   seats: 'عدد المقاعد غير صالح',
   driveType: 'نظام الدفع غير صالح',
   features: 'المواصفات المحددة غير صالحة',
-  price: 'السعر المدخل غير صالح',
   currency: 'العملة المحددة غير صالحة',
-  dailyPrice: 'الأجر اليومي غير صالح',
-  monthlyPrice: 'الأجر الشهري غير صالح',
   depositAmount: 'مبلغ التأمين غير صالح',
   minRentalDays: 'أقل مدة للإيجار غير صالحة',
   kmLimitPerDay: 'الحد اليومي للمسافة غير صالح',
   cancellationPolicy: 'سياسة الإلغاء غير صالحة',
-  governorateId: 'المحافظة المحددة غير صالحة',
-  wilayaId: 'الولاية المحددة غير صالحة',
-  latitude: 'إحداثيات الموقع غير صالحة',
-  longitude: 'إحداثيات الموقع غير صالحة',
-  whatsappEnabled: 'خيار الواتساب غير صالح',
 }
 
 const messageFor = sectionMessages('cars', {

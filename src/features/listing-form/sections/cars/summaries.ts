@@ -1,8 +1,8 @@
 import { placeText } from '../../form/LocationField'
 import type { FormValues, SpecRow } from '../../form/types'
-import { joined, priceText } from '../../form/summaries'
+import { joined, saleOrRentText, vehicleName } from '../../form/summaries'
 import * as choices from './options'
-import { carValues, hasMileage, isRental } from './values'
+import { carValues, hasMileage } from './values'
 
 export function typeSummary(values: FormValues) {
   const { dealType, title } = carValues(values)
@@ -15,16 +15,10 @@ export function specsSummary(values: FormValues) {
   return joined(make, model, year, km)
 }
 
-export function priceSummary(values: FormValues) {
-  const { price, dailyPrice, monthlyPrice } = carValues(values)
-  const amount = isRental(values)
-    ? priceText(dailyPrice, ' باليوم') || priceText(monthlyPrice, ' بالشهر')
-    : priceText(price)
-  return joined(amount, placeText(values))
-}
+export const priceSummary = (values: FormValues) => joined(saleOrRentText(values), placeText(values))
 
 export function vehicleRows(values: FormValues): SpecRow[] {
   const { make, model, trim } = carValues(values)
-  const value = [make, model, trim].filter(Boolean).join(' ')
+  const value = vehicleName(make, model, trim)
   return [{ label: 'الماركة والموديل', value, isWide: true }]
 }

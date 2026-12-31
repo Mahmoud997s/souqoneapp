@@ -9,6 +9,7 @@ import { carListingToFormData } from '../../../../utils/listing-forms/carListing
 import { invalidateCarListingQueries } from '../../../../utils/query-keys/carQueryKeys'
 import { unwrapApiData } from '../../../../utils/unwrapApiData'
 import { requiredFieldsOf } from '../../form/required'
+import { vehicleName } from '../../form/summaries'
 import { createListingEditStore } from '../../save/editStore'
 import type { ListingSection } from '../../section'
 import { mapCarBackendErrors } from './backendErrors'
@@ -34,7 +35,7 @@ export const CAR_SECTION: ListingSection<CarFormData> = {
   mapBackendErrors: mapCarBackendErrors,
   hasDraftData: hasMeaningfulCarData,
   preview: carPreviewItem,
-  draftTitle: (form) => form.title || [form.make, form.model].filter(Boolean).join(' '),
+  draftTitle: (form) => form.title || vehicleName(form.make, form.model),
   filePrefix: 'car',
   art: { placeholder: CAR_BODY_IMAGES.SUV, published: require('../../../../../assets/images/browse/banner-cars.webp') },
   routes: { browse: '/cars/browse', add: '/cars/new', view: (id) => `/cars/${id}` },

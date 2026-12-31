@@ -10,9 +10,28 @@ export interface BackendErrorFields {
   steps: Readonly<Record<string, number>>
   /** What a field says when the server's message cannot be shown under it. */
   fallbacks: Readonly<Record<string, string>>
-  /** Which field an Arabic message that names none speaks of. */
-  patterns: readonly (readonly [RegExp, string])[]
+  /** Which field an Arabic message that names none speaks of, beyond the words all sections share. */
+  patterns: readonly Pattern[]
 }
+
+type Pattern = readonly [RegExp, string]
+
+/** The words every section's messages share that are unmistakable, so they are tried first. */
+const OPENING_PATTERNS: readonly Pattern[] = [
+  [/نوع الإعلان|نوع الإدراج/, 'dealType'],
+  [/العنوان/, 'title'],
+  [/الوصف/, 'description'],
+  [/صورة|الصور/, 'images'],
+]
+
+/** General words, tried after the section's own: each also stands inside its longer phrases. */
+const CLOSING_PATTERNS: readonly Pattern[] = [
+  [/سنة/, 'year'],
+  [/الحالة|حالة (السيارة|الباص|المعدة)/, 'condition'],
+  [/السعر/, 'price'],
+  [/المحافظة/, 'governorateId'],
+  [/الولاية/, 'wilayaId'],
+]
 
 interface FieldNames {
   /** The form field a name from the server means, whatever its letter case. */
@@ -57,7 +76,7 @@ function addPlainMessage(
   fieldErrors: Record<string, string>,
   message: string,
   names: FieldNames,
-  patterns: BackendErrorFields['patterns'],
+  patterns: readonly Pattern[],
 ): void {
   // "fieldName must be ..." or "fieldName should not be empty"
   const named = message.match(/^([a-zA-Z0-9_]+)\s+/)
@@ -81,6 +100,8 @@ export function createBackendErrorMapper({ steps, fallbacks, patterns }: Backend
     fallbackFor: (field) => fallbacks[field] ?? 'قيمة غير صالحة',
   }
 
+  const all = [...OPENING_PATTERNS, ...patterns, ...CLOSING_PATTERNS].filter(([, field]) => steps[field] !== undefined)
+
   return (errorResponse: unknown): MappedBackendErrors => {
     const fieldErrors: Record<string, string> = {}
     if (!isObject(errorResponse)) return { fieldErrors, firstInvalidStep: null }
@@ -90,7 +111,7 @@ export function createBackendErrorMapper({ steps, fallbacks, patterns }: Backend
       const field = names.formField(name)
       if (field && !fieldErrors[field]) fieldErrors[field] = message ?? names.fallbackFor(field)
     }
-    plainMessages(body.message).forEach((message) => addPlainMessage(fieldErrors, message, names, patterns))
+    plainMessages(body.message).forEach((message) => addPlainMessage(fieldErrors, message, names, all))
 
     const invalid = Object.keys(fieldErrors).map((field) => steps[field]).filter((step) => step !== undefined)
     return { fieldErrors, firstInvalidStep: invalid.length > 0 ? Math.min(...invalid) : null }

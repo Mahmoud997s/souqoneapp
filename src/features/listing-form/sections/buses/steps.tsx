@@ -1,19 +1,17 @@
 import { FORM_CONTRACT } from '../../contract/validateValues'
 import { DateField } from '../../form/DateField'
-import { CONTACT_CARD, dealTypeBlocks, locationCard, photosStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
+import { isRental, isSale } from '../../form/deal'
+import { aboutFields, CONTACT_CARD, dealTypeBlocks, featuresNote, locationCard, photosStep, rentCard, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
 import { PhotosField, type PhotoTip } from '../../form/PhotosField'
 import type { Card, FormStep, FormValues } from '../../form/types'
 import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
-import { countAr } from '../../../../utils/countAr'
 import { COUNT_WORDS } from '../../../../utils/countWords'
 import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
 import { CUSTOM_CATALOG_ID } from '../../../../types/busForm.types'
 import { MakerModelField } from './MakerModelField'
 import * as choices from './options'
 import { locationSummary, priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
-import { busValues, hasContract, isRental, isSale, needsMileage } from './values'
-
-const { title, description } = FORM_CONTRACT.buses.fields
+import { busValues, hasContract, needsMileage } from './values'
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -58,10 +56,11 @@ const specCards: Card[] = [
     id: 'about',
     icon: 'doc',
     title: 'عرّف بالباص',
-    fields: [
-      { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: 'مثال: تويوتا كوستر 30 راكب', maxLength: title.maxLength!, review: { label: 'العنوان', isWide: true } },
-      { kind: 'text', name: 'description', label: 'الوصف', placeholder: 'حالة المحرك، التكييف، الفحص الدوري', maxLength: description.maxLength!, multiline: true },
-    ],
+    fields: aboutFields(
+        FORM_CONTRACT.buses.fields,
+        { title: 'مثال: تويوتا كوستر 30 راكب', description: 'حالة المحرك، التكييف، الفحص الدوري' },
+        true,
+      ),
   },
   {
     kind: 'card',
@@ -93,10 +92,7 @@ const specCards: Card[] = [
     id: 'extras',
     icon: 'spark',
     title: 'تجهيزات ورقم اللوحة',
-    note: (v) => {
-      const count = busValues(v).features?.length ?? 0
-      return count > 0 ? countAr(count, COUNT_WORDS.fitting) : 'اختياري'
-    },
+    note: featuresNote(COUNT_WORDS.fitting),
     folded: true,
     fields: [
       { kind: 'chips', name: 'features', label: 'التجهيزات', options: choices.FEATURE_CHOICES, addPlaceholder: 'تجهيز ثاني؟ اكتبه' },
@@ -134,15 +130,7 @@ const priceStep: FormStep = {
       when: isSale,
       fields: SALE_PRICE_FIELDS,
     },
-    {
-      kind: 'card',
-      id: 'rent',
-      icon: 'coin',
-      title: 'الإيجار',
-      note: 'واحد على الأقل',
-      when: isRental,
-      fields: RENT_PRICE_FIELDS,
-    },
+    rentCard(),
     {
       kind: 'card',
       id: 'driver',

@@ -1,6 +1,6 @@
 import { CarFormData, CarFormField } from '../../types/carForm.types'
 import { DealType, isSectionDealType } from '../../constants/options/dealType'
-import { optionalNumber } from '../formValues'
+import { optionalNumber, placeValues, writtenValues } from '../formValues'
 import { changedPhotos, emptiedFields } from '../listingEditPayload'
 
 export interface CarBackendPayload {
@@ -51,8 +51,7 @@ export interface CarBackendPayload {
  */
 export function toCarValues(formData: Partial<CarFormData>) {
   const values: Omit<CarBackendPayload, 'dealType'> & { dealType?: DealType | '' } = {
-    title: formData.title?.trim() ?? '',
-    description: formData.description?.trim() ?? '',
+    ...writtenValues(formData),
     dealType: formData.dealType,
     condition:
       formData.condition === 'USED' || formData.condition === 'NEW' || formData.condition === 'LIKE_NEW'
@@ -79,12 +78,7 @@ export function toCarValues(formData: Partial<CarFormData>) {
     features: formData.features && formData.features.length > 0 ? formData.features : undefined,
 
     isPriceNegotiable: formData.isPriceNegotiable === true,
-    whatsappEnabled: formData.whatsappEnabled === true,
-
-    governorateId: formData.governorateId ? Number(formData.governorateId) : undefined,
-    wilayaId: formData.wilayaId ? Number(formData.wilayaId) : undefined,
-    latitude: formData.latitude || undefined,
-    longitude: formData.longitude || undefined,
+    ...placeValues(formData),
 
     brandId: formData.brandId,
     carModelId: formData.carModelId,

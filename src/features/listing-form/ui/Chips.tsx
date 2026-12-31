@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { FormIcon } from '../../../components/ui/FormIcon'
 import { AppInput } from '../../../components/ui/AppInput'
 import { Colors } from '../../../constants/colors'
@@ -7,6 +7,7 @@ import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { Choice, IconName } from '../form/types'
+import { ChoiceButton } from './ChoiceButton'
 import type { ChoiceProps } from './ChoiceCards'
 import { FormButton } from './FormButton'
 import { chosenShadow, FIELD_HEIGHT, look } from './look'
@@ -87,16 +88,10 @@ interface ChipProps {
 
 function Chip({ name, option, isOn, icon, hasError, onPress }: ChipProps) {
   return (
-    <Pressable
-      testID={`choice-${name}-${option.value}`}
-      accessibilityRole="button"
-      accessibilityState={{ selected: isOn }}
-      onPress={() => onPress(option.value)}
-      style={[s.chip, isOn && s.chipOn, hasError && look.wrong]}
-    >
+    <ChoiceButton name={name} value={option.value} isOn={isOn} onSelect={onPress} style={[s.chip, isOn && s.chipOn, hasError && look.wrong]}>
       {icon ? <FormIcon name={icon} size={14} stroke={2.6} color={isOn ? Colors.white : Colors.cardTitle} /> : null}
       <Text style={[s.word, isOn && s.wordOn]}>{option.label}</Text>
-    </Pressable>
+    </ChoiceButton>
   )
 }
 

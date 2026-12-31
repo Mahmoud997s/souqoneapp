@@ -1,4 +1,5 @@
 import type { EquipmentFormData } from '../../../../types/equipmentForm.types'
+import { LISTING_FALLBACKS, placeSteps } from '../../form/listingFields'
 import { sectionMessages } from '../../form/messages'
 import type { SectionDefinition } from '../../validateStep'
 import { toEquipmentValues } from './values'
@@ -32,19 +33,13 @@ export const EQUIPMENT_FIELD_STEP_MAP: Record<string, number> = {
   quantity: 4,
   rentalDuration: 4,
   siteDetails: 4,
-  governorateId: 4,
-  wilayaId: 4,
-  latitude: 4,
-  longitude: 4,
-  whatsappEnabled: 4,
+  ...placeSteps(4),
 }
 
 /** Said when nothing more exact is known about what is wrong with a field. */
 export const EQUIPMENT_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
-  dealType: 'يرجى اختيار نوع الإعلان',
+  ...LISTING_FALLBACKS,
   equipmentType: 'يرجى اختيار فئة المعدة',
-  title: 'عنوان الإعلان غير صالح',
-  description: 'وصف الإعلان غير صالح',
   images: 'يجب إضافة صورة واحدة على الأقل للمعدة',
   make: 'يرجى اختيار ماركة المعدة',
   model: 'يرجى إدخال موديل المعدة',
@@ -55,18 +50,11 @@ export const EQUIPMENT_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
   power: 'القوة يجب ألا تتجاوز 50 حرف',
   weight: 'الوزن يجب ألا يتجاوز 50 حرف',
   features: 'الميزات المحددة غير صالحة',
-  price: 'السعر المدخل غير صالح',
-  dailyPrice: 'الأجر اليومي غير صالح',
-  monthlyPrice: 'الأجر الشهري غير صالح',
   budgetMin: 'الحد الأدنى للميزانية غير صالح',
   budgetMax: 'الحد الأقصى لازم يكون 1 ر.ع على الأقل وما يقل عن الحد الأدنى',
   quantity: 'العدد المطلوب 1 على الأقل',
   rentalDuration: 'مدة العمل غير صالحة',
   siteDetails: 'تفاصيل الموقع غير صالحة',
-  governorateId: 'المحافظة المحددة غير صالحة',
-  wilayaId: 'الولاية المحددة غير صالحة',
-  latitude: 'إحداثيات الموقع غير صالحة',
-  longitude: 'إحداثيات الموقع غير صالحة',
 }
 
 export const EQUIPMENT_FORM: SectionDefinition<EquipmentFormData> = {

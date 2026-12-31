@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { FormTypography, Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
+import { ChoiceButton } from './ChoiceButton'
 import { cardShadow, look } from './look'
 import { Tick } from './Tick'
 
@@ -22,12 +23,12 @@ export function ChoiceCards({ name, options, value, onSelect, hasError }: Choice
       {options.map((option) => {
         const isOn = option.value === value
         return (
-          <Pressable
+          <ChoiceButton
             key={option.value}
-            testID={`choice-${name}-${option.value}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isOn }}
-            onPress={() => onSelect(option.value)}
+            name={name}
+            value={option.value}
+            isOn={isOn}
+            onSelect={onSelect}
             style={({ pressed }) => [s.card, isOn && s.cardOn, hasError && look.wrong, pressed && s.pressed]}
           >
             {isOn ? <Tick size={20} /> : null}
@@ -38,7 +39,7 @@ export function ChoiceCards({ name, options, value, onSelect, hasError }: Choice
             ) : null}
             <Text style={s.title}>{option.label}</Text>
             {option.hint ? <Text style={s.hint}>{option.hint}</Text> : null}
-          </Pressable>
+          </ChoiceButton>
         )
       })}
     </View>

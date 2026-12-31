@@ -1,12 +1,11 @@
-import { optionalNumber, optionalText } from '../../../../utils/formValues'
+import { optionalNumber, optionalText, placeValues, writtenValues } from '../../../../utils/formValues'
 import type { DealType } from '../../../../constants/options/dealType'
 import { CUSTOM_CATALOG_ID, type BusFormData } from '../../../../types/busForm.types'
 import type { BusType } from '../../../../types/bus.types'
+import { isRental, isSale } from '../../form/deal'
 import type { FormValues } from '../../form/types'
 
 export const busValues = (values: FormValues) => values as Partial<BusFormData>
-export const isSale = (values: FormValues) => busValues(values).dealType === 'SALE'
-export const isRental = (values: FormValues) => busValues(values).dealType === 'RENTAL'
 export const hasContract = (values: FormValues) => isSale(values) && Boolean(busValues(values).hasContract)
 export const needsMileage = (values: FormValues) => busValues(values).condition !== 'NEW'
 /** A maker picked from the catalog, whose models it can list. */
@@ -40,8 +39,7 @@ function priceValues(form: Partial<BusFormData>) {
  */
 export function toBusValues(form: Partial<BusFormData>) {
   return {
-    title: form.title?.trim() ?? '',
-    description: form.description?.trim() ?? '',
+    ...writtenValues(form),
     dealType: form.dealType as DealType | undefined,
     hasContract: hasContract(form),
     busType: (form.busType || undefined) as BusType | undefined,
@@ -61,10 +59,6 @@ export function toBusValues(form: Partial<BusFormData>) {
     currency: 'OMR',
     ...priceValues(form),
     ...contractValues(form),
-    governorateId: form.governorateId ?? undefined,
-    wilayaId: form.wilayaId ?? undefined,
-    latitude: form.latitude ?? undefined,
-    longitude: form.longitude ?? undefined,
-    whatsappEnabled: form.whatsappEnabled === true,
+    ...placeValues(form),
   }
 }

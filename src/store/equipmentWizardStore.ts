@@ -2,7 +2,7 @@ import { hasMeaningfulEquipmentData } from '../components/ui/DraftResumePrompt'
 import { sanitizeEquipmentDraftForm } from '../constants/options/sanitizeDraft'
 import { KNOWN_EQUIPMENT_MAKE_KEYS } from '../constants/equipmentMakes'
 import type { EquipmentFormData } from '../types/equipmentForm.types'
-import { createListingDraftStore } from './listingDraftStore'
+import { createListingDraftStore, EMPTY_LISTING_PLACE, readDraft } from './listingDraftStore'
 
 export const EMPTY_EQUIPMENT_FORM: EquipmentFormData = {
   dealType: 'SALE',
@@ -30,14 +30,8 @@ export const EMPTY_EQUIPMENT_FORM: EquipmentFormData = {
   quantity: '1',
   rentalDuration: '',
   siteDetails: '',
-  governorateId: null,
-  wilayaId: null,
-  governorateName: '',
-  wilayaName: '',
-  latitude: null,
-  longitude: null,
+  ...EMPTY_LISTING_PLACE,
   images: [],
-  whatsappEnabled: false,
 }
 
 interface OldDraft {
@@ -60,12 +54,7 @@ export function readOldEquipmentDraft(saved: object): object {
     governorateName: governorate ?? '',
     wilayaName: city ?? '',
   }
-  const step = currentStep ?? 1
-  const isDraft = hasMeaningfulEquipmentData({
-    currentStep: step,
-    formData: { ...EMPTY_EQUIPMENT_FORM, ...formData },
-  })
-  return { formData, currentStep: step, isDraft }
+  return readDraft(formData, currentStep, EMPTY_EQUIPMENT_FORM, hasMeaningfulEquipmentData)
 }
 
 export const useEquipmentWizardStore = createListingDraftStore<EquipmentFormData>({

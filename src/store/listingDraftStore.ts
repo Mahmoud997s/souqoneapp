@@ -14,6 +14,42 @@ export interface ListingForm {
   version?: number
 }
 
+/** Where an ad is and how it is reached, which every section asks for. */
+export interface ListingPlace {
+  governorateId: number | null
+  wilayaId: number | null
+  governorateName: string
+  wilayaName: string
+  latitude: number | null
+  longitude: number | null
+  /** The number is always the owner's account phone; this only shows the WhatsApp button. */
+  whatsappEnabled: boolean
+}
+
+export const EMPTY_LISTING_PLACE: ListingPlace = {
+  governorateId: null,
+  wilayaId: null,
+  governorateName: '',
+  wilayaName: '',
+  latitude: null,
+  longitude: null,
+  whatsappEnabled: false,
+}
+
+/**
+ * A draft read from an earlier build's shape, worth resuming only when it holds something. `empty`
+ * stands for the fields that build did not have.
+ */
+export function readDraft<Form extends ListingForm>(
+  formData: object,
+  savedStep: number | undefined,
+  empty: Form,
+  hasData: (draft: { currentStep: number; formData: Form }) => boolean,
+) {
+  const currentStep = savedStep ?? 1
+  return { formData, currentStep, isDraft: hasData({ currentStep, formData: { ...empty, ...formData } }) }
+}
+
 export interface ListingDraftState<Form extends ListingForm> {
   currentStep: number
   formData: Form

@@ -1,4 +1,4 @@
-import { amount, coordinate, typed } from './fromServer'
+import { amount, placeFromServer, typed } from './fromServer'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 import { CUSTOM_CATALOG_ID, type BusFormData } from '../../types/busForm.types'
 import { EMPTY_BUS_FORM } from '../../store/busWizardStore'
@@ -39,17 +39,14 @@ export function busListingToFormData(raw: BusDetailApi): BusFormData {
     contractDuration: amount(raw.contractDuration),
     // Stored as midnight UTC of the chosen day, so the day is the text before the time.
     contractExpiry: raw.contractExpiry ? String(raw.contractExpiry).split('T')[0] : '',
-    governorateId: raw.governorateId ? Number(raw.governorateId) : null,
-    wilayaId: raw.wilayaId ? Number(raw.wilayaId) : null,
-    governorateName: raw.governorateRef?.nameAr ?? raw.governorate?.nameAr ?? raw.governorateNameAr ?? '',
-    wilayaName: raw.wilayaRef?.nameAr ?? raw.wilaya?.nameAr ?? raw.wilayaNameAr ?? '',
-    latitude: coordinate(raw.latitude),
-    longitude: coordinate(raw.longitude),
+    ...placeFromServer(raw, {
+      governorate: raw.governorate?.nameAr ?? raw.governorateNameAr,
+      wilaya: raw.wilaya?.nameAr ?? raw.wilayaNameAr,
+    }),
     images: (raw.images || [])
       .map((image: { url?: string } | string) => (typeof image === 'string' ? image : image.url))
       .filter((url: string | undefined): url is string => Boolean(url))
       .map((uri: string) => ({ uri })),
-    whatsappEnabled: raw.whatsappEnabled === true,
     version: raw.version,
   }
 }

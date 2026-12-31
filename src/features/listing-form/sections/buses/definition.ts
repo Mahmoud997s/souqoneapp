@@ -1,4 +1,5 @@
 import type { BusFormData } from '../../../../types/busForm.types'
+import { LISTING_FALLBACKS, placeSteps } from '../../form/listingFields'
 import { sectionMessages } from '../../form/messages'
 import type { SectionDefinition } from '../../validateStep'
 import { toBusValues } from './values'
@@ -36,19 +37,13 @@ export const BUS_FIELD_STEP_MAP: Record<string, number> = {
   contractDuration: 4,
   contractExpiry: 4,
 
-  governorateId: 5,
-  wilayaId: 5,
-  latitude: 5,
-  longitude: 5,
-  whatsappEnabled: 5,
+  ...placeSteps(5),
 }
 
 /** Said when nothing more exact is known about what is wrong with a field. */
 export const BUS_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
-  dealType: 'يرجى اختيار نوع الإعلان',
+  ...LISTING_FALLBACKS,
   busType: 'يرجى اختيار فئة الباص',
-  title: 'عنوان الإعلان غير صالح',
-  description: 'وصف الإعلان غير صالح',
   images: 'يجب إضافة صورة واحدة صالحة على الأقل',
   make: 'يرجى اختيار ماركة الباص',
   model: 'يرجى إدخال موديل الباص',
@@ -62,19 +57,11 @@ export const BUS_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
   fuelType: 'نوع الوقود غير صالح',
   features: 'التجهيزات المحددة غير صالحة',
   plateNumber: 'رقم اللوحة غير صالح',
-  price: 'السعر المدخل غير صالح',
-  dailyPrice: 'الأجر اليومي غير صالح',
-  monthlyPrice: 'الأجر الشهري غير صالح',
   contractType: 'نوع العقد غير صالح',
   contractClient: 'الجهة المتعاقد معها غير صالحة',
   contractMonthly: 'الدخل الشهري غير صالح',
   contractDuration: 'المدة المتبقية غير صالحة',
   contractExpiry: 'تاريخ انتهاء العقد غير صالح',
-  governorateId: 'المحافظة المحددة غير صالحة',
-  wilayaId: 'الولاية المحددة غير صالحة',
-  latitude: 'إحداثيات الموقع غير صالحة',
-  longitude: 'إحداثيات الموقع غير صالحة',
-  whatsappEnabled: 'خيار الواتساب غير صالح',
 }
 
 export const BUS_FORM: SectionDefinition<BusFormData> = {

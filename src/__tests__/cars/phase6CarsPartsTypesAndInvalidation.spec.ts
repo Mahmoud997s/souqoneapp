@@ -44,6 +44,8 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
     whatsappEnabled: true,
     governorateId: 1,
     wilayaId: 101,
+    governorateName: 'مسقط',
+    wilayaName: 'العامرات',
     latitude: 23.588,
     longitude: 58.3829,
     brandId: 'brand-toyota',

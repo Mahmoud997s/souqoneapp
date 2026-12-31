@@ -7,6 +7,7 @@ import type { EquipmentFormData } from '../../../../types/equipmentForm.types'
 import { equipmentListingToFormData } from '../../../../utils/listing-forms/equipmentListingToFormData'
 import { mapEquipmentToCard } from '../../../../utils/mappers'
 import { invalidateEquipmentListingQueries } from '../../../../utils/query-keys/equipmentQueryKeys'
+import { placeRefs } from '../../../../utils/formValues'
 import { unwrapApiData } from '../../../../utils/unwrapApiData'
 import { requiredFieldsOf } from '../../form/required'
 import { createListingEditStore } from '../../save/editStore'
@@ -43,8 +44,7 @@ export const EQUIPMENT_SECTION: ListingSection<EquipmentFormData> = {
       ...toEquipmentValues(form),
       id,
       images: form.images.map((photo) => photo.uri),
-      governorateRef: { nameAr: form.governorateName },
-      wilayaRef: { nameAr: form.wilayaName },
+      ...placeRefs(form),
       user: seller,
     }),
   draftTitle: (form) => form.title || [getEquipmentMakeLabel(form.make), form.model].filter(Boolean).join(' '),

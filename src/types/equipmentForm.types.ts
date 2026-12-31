@@ -1,9 +1,10 @@
 import type { DealType } from '../constants/options/dealType'
+import type { ListingPlace } from '../store/listingDraftStore'
 import type { FormPhoto } from '../utils/imageUpload'
 import type { EquipmentType } from './equipment.types'
 
 /** The equipment form, the new ad's and an edit's. Typed values are kept as the person wrote them. */
-export interface EquipmentFormData {
+export interface EquipmentFormData extends ListingPlace {
   dealType: DealType | ''
   /** The server keeps the deal type of rented equipment, so the form does too. */
   isDealTypeLocked?: boolean
@@ -33,14 +34,7 @@ export interface EquipmentFormData {
   quantity: string
   rentalDuration: string
   siteDetails: string
-  governorateId: number | null
-  wilayaId: number | null
-  governorateName: string
-  wilayaName: string
-  latitude: number | null
-  longitude: number | null
   images: FormPhoto[]
-  whatsappEnabled: boolean
   version?: number
   operationId?: string
 }

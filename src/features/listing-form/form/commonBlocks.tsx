@@ -1,11 +1,12 @@
+import { countAr } from '../../../utils/countAr'
+import { isRental, isWanted } from './deal'
 import { locationRows, MapField, PlaceField } from './LocationField'
 import { LockedDealType } from './LockedDealType'
 import { photosSummary } from './summaries'
-import type { Block, Choice, Field, FormStep, FormValues } from './types'
+import type { Block, Card, Choice, Field, FormStep, FormValues } from './types'
 import { WhatsappField, whatsappRows } from './WhatsappField'
 
-const deal = (values: FormValues) => values as { dealType?: string; isDealTypeLocked?: boolean }
-const isLocked = (values: FormValues) => Boolean(deal(values).isDealTypeLocked)
+const isLocked = (values: FormValues) => Boolean((values as { isDealTypeLocked?: boolean }).isDealTypeLocked)
 
 /** The choice of the ad's deal type, or what it stays as while the ad is rented. */
 export const dealTypeBlocks = (options: readonly Choice[]): readonly Block[] => [
@@ -26,6 +27,36 @@ export const rentPriceFields = (daily = 'باليوم', monthly = 'بالشهر'
 ]
 
 export const RENT_PRICE_FIELDS = rentPriceFields()
+
+/** A rental's prices; a section may name the card and the boxes in its own words. */
+export const rentCard = (fields: readonly Field[] = RENT_PRICE_FIELDS, title = 'الإيجار'): Card => ({
+  kind: 'card',
+  id: 'rent',
+  icon: 'coin',
+  title,
+  note: 'واحد على الأقل',
+  when: isRental,
+  fields,
+})
+
+/** The ad's title and description, limited as the section's contract says. */
+export const aboutFields = (
+  limits: Readonly<Record<string, { maxLength?: number }>>,
+  placeholders: { title: string; description: string },
+  isTitleWide = false,
+): readonly Field[] => [
+  { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: placeholders.title, maxLength: limits.title.maxLength!, review: { label: 'العنوان', isWide: isTitleWide } },
+  { kind: 'text', name: 'description', label: 'الوصف', placeholder: placeholders.description, maxLength: limits.description.maxLength!, multiline: true },
+]
+
+/** The note on a card a wanted ad may leave empty, and every other ad must fill. */
+export const requiredUnlessWanted = (values: FormValues) => (isWanted(values) ? 'اختياري' : 'مطلوب')
+
+/** The note on a card of extras: how many were ticked, or that none need be. */
+export const featuresNote = (words: Parameters<typeof countAr>[1]) => (values: FormValues) => {
+  const count = (values as { features?: string[] }).features?.length ?? 0
+  return count > 0 ? countAr(count, words) : 'اختياري'
+}
 
 /** Where the ad is; `more` are the section's own fields about the place, above the map. */
 export const locationCard = (mapTitle: string, more: readonly Field[] = []): Block => ({
@@ -56,9 +87,8 @@ export const priceAndPlaceStep = (summary: FormStep['summary'], blocks: readonly
   icon: 'coin',
   summary,
   headline: (values) => {
-    const { dealType } = deal(values)
-    if (dealType === 'WANTED') return { title: 'ميزانيتك ومكانك', sub: 'يشوفها البائعين ويراسلونك' }
-    const title = dealType === 'RENTAL' ? 'أسعار الإيجار ومكانك' : 'حدد سعرك ومكانك'
+    if (isWanted(values)) return { title: 'ميزانيتك ومكانك', sub: 'يشوفها البائعين ويراسلونك' }
+    const title = isRental(values) ? 'أسعار الإيجار ومكانك' : 'حدد سعرك ومكانك'
     return { title, sub: 'السعر يظهر بالخط الكبير على إعلانك' }
   },
   blocks,

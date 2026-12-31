@@ -1,7 +1,7 @@
 import { hasMeaningfulBusData } from '../components/ui/DraftResumePrompt'
 import { sanitizeBusDraftForm } from '../constants/options/sanitizeDraft'
 import { CUSTOM_CATALOG_ID, type BusFormData } from '../types/busForm.types'
-import { createListingDraftStore } from './listingDraftStore'
+import { createListingDraftStore, EMPTY_LISTING_PLACE, readDraft } from './listingDraftStore'
 
 export const EMPTY_BUS_FORM: BusFormData = {
   dealType: '',
@@ -31,14 +31,8 @@ export const EMPTY_BUS_FORM: BusFormData = {
   contractMonthly: '',
   contractDuration: '',
   contractExpiry: '',
-  governorateId: null,
-  wilayaId: null,
-  governorateName: '',
-  wilayaName: '',
-  latitude: null,
-  longitude: null,
+  ...EMPTY_LISTING_PLACE,
   images: [],
-  whatsappEnabled: false,
 }
 
 interface OldDraft {
@@ -64,9 +58,7 @@ export function readOldBusDraft(saved: object): object {
     manufacturerId: rest.manufacturerId || (rest.make ? CUSTOM_CATALOG_ID : ''),
     modelId: rest.modelId || (rest.model ? CUSTOM_CATALOG_ID : ''),
   }
-  const step = currentStep ?? 1
-  const isDraft = hasMeaningfulBusData({ currentStep: step, formData: { ...EMPTY_BUS_FORM, ...formData } })
-  return { formData, currentStep: step, isDraft }
+  return readDraft(formData, currentStep, EMPTY_BUS_FORM, hasMeaningfulBusData)
 }
 
 export const useBusWizardStore = createListingDraftStore<BusFormData>({

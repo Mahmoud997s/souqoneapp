@@ -1,12 +1,9 @@
-import { optionalNumber, optionalText } from '../../../../utils/formValues'
+import { optionalNumber, optionalText, placeValues, writtenValues } from '../../../../utils/formValues'
 import type { EquipmentFormData } from '../../../../types/equipmentForm.types'
+import { isRental, isSale, isWanted } from '../../form/deal'
 import type { FormValues } from '../../form/types'
 
 export const equipmentValues = (values: FormValues) => values as Partial<EquipmentFormData>
-export const isSale = (values: FormValues) => equipmentValues(values).dealType === 'SALE'
-export const isRental = (values: FormValues) => equipmentValues(values).dealType === 'RENTAL'
-export const isWanted = (values: FormValues) => equipmentValues(values).dealType === 'WANTED'
-
 
 function dealValues(form: Partial<EquipmentFormData>) {
   if (isSale(form)) return { price: optionalNumber(form.price), isPriceNegotiable: Boolean(form.isPriceNegotiable) }
@@ -40,8 +37,7 @@ function specValues(form: Partial<EquipmentFormData>) {
  */
 export function toEquipmentValues(form: Partial<EquipmentFormData>) {
   return {
-    title: form.title?.trim() ?? '',
-    description: form.description?.trim() ?? '',
+    ...writtenValues(form),
     dealType: form.dealType || undefined,
     equipmentType: form.equipmentType || undefined,
     ...specValues(form),
@@ -51,10 +47,6 @@ export function toEquipmentValues(form: Partial<EquipmentFormData>) {
     withOperator: isRental(form) && Boolean(form.withOperator),
     deliveryAvailable: isRental(form) && Boolean(form.deliveryAvailable),
     siteDetails: optionalText(form.siteDetails),
-    governorateId: form.governorateId ?? undefined,
-    wilayaId: form.wilayaId ?? undefined,
-    latitude: form.latitude ?? undefined,
-    longitude: form.longitude ?? undefined,
-    whatsappEnabled: form.whatsappEnabled === true,
+    ...placeValues(form),
   }
 }

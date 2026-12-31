@@ -1,18 +1,17 @@
 import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
-import { countAr } from '../../../../utils/countAr'
 import { COUNT_WORDS } from '../../../../utils/countWords'
 import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
 import { FORM_CONTRACT } from '../../contract/validateValues'
-import { CONTACT_CARD, dealTypeBlocks, locationCard, photosStep, priceAndPlaceStep, rentPriceFields, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
-import { useFormValue } from '../../form/context'
-import { PhotosField, type PhotoTip } from '../../form/PhotosField'
+import { aboutFields, CONTACT_CARD, dealTypeBlocks, featuresNote, locationCard, photosStep, requiredUnlessWanted, priceAndPlaceStep, rentCard, rentPriceFields, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
+import { isRental, isSale, isWanted } from '../../form/deal'
+import { DealPhotosField, type PhotoTip } from '../../form/PhotosField'
 import type { Card, FormStep } from '../../form/types'
 import { MakeField, makeRows } from './MakeField'
 import * as choices from './options'
 import { priceSummary, specsSummary, typeSummary } from './summaries'
-import { equipmentValues, isRental, isSale, isWanted } from './values'
+import { equipmentValues } from './values'
 
-const { title, description, make, model, capacity, power, weight } = FORM_CONTRACT.equipment.fields
+const { make, model, capacity, power, weight } = FORM_CONTRACT.equipment.fields
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -36,10 +35,11 @@ const typeStep: FormStep = {
       id: 'about',
       icon: 'doc',
       title: 'عرّف بالمعدة',
-      fields: [
-        { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: 'مثال: حفار كوماتسو PC200', maxLength: title.maxLength!, review: { label: 'العنوان', isWide: true } },
-        { kind: 'text', name: 'description', label: 'الوصف', placeholder: 'سجل الصيانة، شروط التأجير، ساعات التشغيل', maxLength: description.maxLength!, multiline: true },
-      ],
+      fields: aboutFields(
+        FORM_CONTRACT.equipment.fields,
+        { title: 'مثال: حفار كوماتسو PC200', description: 'سجل الصيانة، شروط التأجير، ساعات التشغيل' },
+        true,
+      ),
     },
   ],
 }
@@ -51,14 +51,9 @@ const PHOTO_TIPS: PhotoTip[] = [
   { icon: 'clock', label: 'عداد الساعات' },
 ]
 
-function EquipmentPhotos() {
-  const isOptional = useFormValue<string>('dealType') === 'WANTED'
-  return (
-    <PhotosField max={MAX_IMAGES_BY_SECTION.equipment} art={choices.EQUIPMENT_ART} emptyTitle="أضف صور المعدة" isOptional={isOptional} tips={PHOTO_TIPS} />
-  )
-}
-
-const equipmentPhotos = photosStep(() => <EquipmentPhotos />)
+const equipmentPhotos = photosStep(() => (
+  <DealPhotosField max={MAX_IMAGES_BY_SECTION.equipment} art={choices.EQUIPMENT_ART} emptyTitle="أضف صور المعدة" tips={PHOTO_TIPS} />
+))
 
 const specCards: Card[] = [
   {
@@ -79,7 +74,7 @@ const specCards: Card[] = [
     id: 'condition',
     icon: 'gauge',
     title: 'الحالة',
-    note: (v) => (isWanted(v) ? 'اختياري' : 'مطلوب'),
+    note: requiredUnlessWanted,
     fields: [{ kind: 'pills', name: 'condition', label: 'الحالة', options: choices.CONDITION_CHOICES, unlabeled: true }],
   },
   {
@@ -87,10 +82,7 @@ const specCards: Card[] = [
     id: 'extras',
     icon: 'spark',
     title: 'مقاييس وميزات',
-    note: (v) => {
-      const count = equipmentValues(v).features?.length ?? 0
-      return count > 0 ? countAr(count, COUNT_WORDS.feature) : 'اختياري'
-    },
+    note: featuresNote(COUNT_WORDS.feature),
     folded: true,
     fields: [
       { kind: 'text', name: 'capacity', label: 'سعة الحفر / الحمولة', placeholder: 'مثال: 1.2 م³ أو 25 طن', maxLength: capacity.maxLength!, review: { label: 'السعة' } },
@@ -113,15 +105,7 @@ const specsStep: FormStep = {
 
 const priceStep = priceAndPlaceStep(priceSummary, [
     { kind: 'card', id: 'price', icon: 'coin', title: 'سعر البيع', when: isSale, fields: SALE_PRICE_FIELDS },
-    {
-      kind: 'card',
-      id: 'rent',
-      icon: 'coin',
-      title: 'أجور الإيجار',
-      note: 'واحد على الأقل',
-      when: isRental,
-      fields: rentPriceFields('الأجر اليومي', 'الأجر الشهري'),
-    },
+    rentCard(rentPriceFields('الأجر اليومي', 'الأجر الشهري'), 'أجور الإيجار'),
     {
       kind: 'card',
       id: 'extras-rented',

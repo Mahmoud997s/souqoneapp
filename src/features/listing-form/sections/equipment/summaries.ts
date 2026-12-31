@@ -2,7 +2,8 @@ import { getEquipmentMakeLabel } from '../../../../constants/equipmentMakes'
 import { choiceLabel, joined, priceText } from '../../form/summaries'
 import type { FormValues } from '../../form/types'
 import * as choices from './options'
-import { equipmentValues, isRental, isWanted } from './values'
+import { isRental, isWanted } from '../../form/deal'
+import { equipmentValues } from './values'
 
 export function typeSummary(values: FormValues) {
   const { dealType, equipmentType } = equipmentValues(values)
