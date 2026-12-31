@@ -1,4 +1,5 @@
 import contract from './form-contracts.json'
+import { isAddress } from '../../../utils/isAddress'
 import { getMaxListingYear } from '../../../utils/listingYear'
 
 /**
@@ -44,6 +45,8 @@ export interface FieldLimits {
   maxLength?: number
   minItems?: number
   maxItems?: number
+  /** The longest a typed entry of a list may be, where the list also holds uploaded pictures. */
+  typedMaxLength?: number
   pattern?: string
   /** A file in our storage. The server checks that once the file is uploaded. */
   uploaded?: boolean
@@ -90,6 +93,7 @@ function textError(limits: FieldLimits, text: string): FieldErrorCode | null {
   const length = [...text].length
   if (limits.minLength !== undefined && length < limits.minLength) return 'TOO_SHORT'
   if (limits.maxLength !== undefined && length > limits.maxLength) return 'TOO_LONG'
+  if (limits.typedMaxLength !== undefined && length > limits.typedMaxLength && !isAddress(text)) return 'TOO_LONG'
   return null
 }
 

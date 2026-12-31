@@ -8,10 +8,9 @@ import { dayRows, DaysField, hourRows, HoursField } from './ScheduleFields'
 import { specialisationRows, SpecialisationsField } from './SpecialisationsField'
 import { detailsSummary, priceSummary, providerSummary, scheduleSummary } from './summaries'
 
-const { providerName } = FORM_CONTRACT.services.fields
+const { providerName, address, website } = FORM_CONTRACT.services.fields
 
 /** The server limits neither of these; this is the prototype's length. */
-const LINE_MAX_LENGTH = 200
 
 const providerStep: FormStep = {
   name: 'النوع',
@@ -108,14 +107,14 @@ const priceStep: FormStep = {
       ],
     },
     locationCard('موقع الخدمة على الخريطة', [
-      { kind: 'text', name: 'address', label: 'العنوان التفصيلي (اختياري)', placeholder: 'مثال: المنطقة الصناعية، شارع 8', maxLength: LINE_MAX_LENGTH, hideCount: true, review: { label: 'العنوان', isWide: true } },
+      { kind: 'text', name: 'address', label: 'العنوان التفصيلي (اختياري)', placeholder: 'مثال: المنطقة الصناعية، شارع 8', maxLength: address.maxLength!, hideCount: true, review: { label: 'العنوان', isWide: true } },
     ]),
     {
       kind: 'card',
       id: 'link',
       icon: 'link',
       title: 'رابط (اختياري)',
-      fields: [{ kind: 'text', name: 'website', label: 'الموقع الإلكتروني أو الحساب', placeholder: 'instagram.com/mygarage', maxLength: LINE_MAX_LENGTH, isCode: true, review: { label: 'الرابط', isWide: true } }],
+      fields: [{ kind: 'text', name: 'website', label: 'الموقع الإلكتروني أو الحساب', placeholder: 'instagram.com/mygarage', maxLength: website.maxLength!, isCode: true, review: { label: 'الرابط', isWide: true } }],
     },
     CONTACT_CARD,
   ]),

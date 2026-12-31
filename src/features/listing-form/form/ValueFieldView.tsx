@@ -86,7 +86,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
       case 'counter':
         return <Counter name={field.name} label={field.label} value={text} min={field.min} start={field.start} onChange={change} />
       case 'chips':
-        return <Chips name={field.name} options={field.options} values={list} onChange={change} addPlaceholder={field.addPlaceholder} />
+        return <Chips name={field.name} options={field.options} values={list} onChange={change} own={field.own} />
       case 'price':
         return (
           <PriceInput

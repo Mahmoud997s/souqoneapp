@@ -42,6 +42,19 @@ describe('form contract', () => {
     expect(FORM_CONTRACT[section].fields[field].min).toBe(MIN_LISTING_YEAR_BY_SECTION[section])
   })
 
+  it('limits the licences a person typed, not the pictures of them', () => {
+    const limit = FORM_CONTRACT.operators.fields.certifications.typedMaxLength!
+    const pictures = [
+      `https://res.cloudinary.com/souqone/image/upload/v1/${'a'.repeat(limit)}.jpg`,
+      `file:///var/mobile/Containers/Data/${'b'.repeat(limit)}.jpg`,
+    ]
+    const errorsWith = (licence: string) =>
+      validateValues('operators', { ...bases.operator.values, certifications: [...pictures, licence] })
+
+    expect(errorsWith('ا'.repeat(limit))).toEqual([])
+    expect(errorsWith('ا'.repeat(limit + 1))).toEqual([{ field: 'certifications', code: 'TOO_LONG' }])
+  })
+
   // A limit or a rule the server adds later would otherwise be skipped here without a sound.
   it('knows every limit and rule kind the server publishes', () => {
     const limits = new Set<string>()
@@ -53,7 +66,7 @@ describe('form contract', () => {
 
     expect([...limits].sort()).toEqual([
       'list', 'max', 'maxItems', 'maxLength', 'maxNextYear', 'min', 'minItems', 'minLength',
-      'pattern', 'positive', 'required', 'type', 'uploaded', 'values', 'when',
+      'pattern', 'positive', 'required', 'type', 'typedMaxLength', 'uploaded', 'values', 'when',
     ])
     expect(Object.keys(RULE_CHECKS)).toEqual(expect.arrayContaining([...checks]))
   })

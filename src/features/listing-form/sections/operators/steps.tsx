@@ -10,7 +10,7 @@ import { PortraitField } from './PortraitField'
 import { equipmentSummary, rateSummary, roleSummary } from './summaries'
 import { operatorValues } from './values'
 
-const { title, description } = FORM_CONTRACT.operators.fields
+const { title, description, specializations } = FORM_CONTRACT.operators.fields
 
 const roleStep: FormStep = {
   name: 'المهنة',
@@ -77,7 +77,7 @@ const equipmentStep: FormStep = {
         const count = operatorValues(v).specializations?.length ?? 0
         return count > 0 ? countAr(count, COUNT_WORDS.specialty) : 'اختياري'
       },
-      fields: [{ kind: 'chips', name: 'specializations', label: 'التخصصات', options: [], addPlaceholder: 'مثال: حفر الخنادق العميقة', unlabeled: true }],
+      fields: [{ kind: 'chips', name: 'specializations', label: 'التخصصات', options: [], own: { placeholder: 'مثال: حفر الخنادق العميقة', maxLength: specializations.maxLength! }, unlabeled: true }],
     },
   ],
 }

@@ -11,6 +11,8 @@ import { detailsSummary, fitSummary, priceSummary, typeSummary } from './summari
 import { partValues } from './values'
 import { YearRangeField, yearRows } from './YearRangeField'
 
+const { partNumber } = FORM_CONTRACT.parts.fields
+
 const typeStep: FormStep = {
   name: 'التصنيف',
   title: 'البيانات والتصنيف',
@@ -66,7 +68,7 @@ const detailsStep: FormStep = {
       title: 'عرّف بالقطعة',
       fields: [
         ...aboutFields(FORM_CONTRACT.parts.fields, { title: 'مثال: مكينة كامري 2020 أصلية', description: 'حالة القطعة وتوافقها وأي ملاحظات' }, true),
-        { kind: 'text', name: 'partNumber', label: 'رقم القطعة (اختياري)', placeholder: 'مثال: 04465-33320', maxLength: 50, isCode: true, review: { label: 'رقم القطعة' } },
+        { kind: 'text', name: 'partNumber', label: 'رقم القطعة (اختياري)', placeholder: 'مثال: 04465-33320', maxLength: partNumber.maxLength!, isCode: true, review: { label: 'رقم القطعة' } },
       ],
     },
     {
