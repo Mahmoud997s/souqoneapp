@@ -12,7 +12,7 @@ import { AppInput } from '../components/ui/AppInput';
 import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../constants/bottomBarTokens';
 
 const WIZARD_ENTRY_FILES = [
-  'app/cars/new.tsx',
+  'src/features/listing-form/pages/FormPage.tsx',
   'app/buses/new.tsx',
   'app/equipment/new.tsx',
   'app/equipment/operators/add.tsx',

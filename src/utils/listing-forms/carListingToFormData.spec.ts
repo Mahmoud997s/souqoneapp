@@ -52,13 +52,7 @@ const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'governorateName',
   'wilayaName',
   'images',
-  'existingImages',
-  'originalImageUrls',
-  'editMode',
-  'editListingId',
   'version',
-  'originalBrandId',
-  'originalCarModelId',
 ]
 
 /**
@@ -210,10 +204,10 @@ const mockSaleListing: CarDetailApi = {
 
 describe('carListingToFormData', () => {
   describe('1. Completeness & Parity (Proving the 16-field gap is closed)', () => {
-    it('populates EVERY single key of CarFormData (all 50 fields) without undefined or placeholder values', () => {
+    it('populates EVERY single key of CarFormData (all 44 fields) without undefined or placeholder values', () => {
       const formData = carListingToFormData(mockRentalListing)
 
-      expect(ALL_CAR_FORM_KEYS).toHaveLength(50)
+      expect(ALL_CAR_FORM_KEYS).toHaveLength(44)
 
       ALL_CAR_FORM_KEYS.forEach((key) => {
         expect(formData).toHaveProperty(key)
@@ -348,38 +342,19 @@ describe('carListingToFormData', () => {
       const formData = carListingToFormData(noImagesListing)
 
       expect(formData.images).toEqual([])
-      expect(formData.existingImages).toEqual([])
-      expect(formData.originalImageUrls).toEqual([])
     })
 
-    it('maps existingImages with proper structure preserving id, url, isPrimary, and order', () => {
+    it('carries each photo of the ad by its URL, in order', () => {
       const formData = carListingToFormData(mockRentalListing)
 
-      expect(formData.existingImages).toHaveLength(2)
-      expect(formData.existingImages[0]).toEqual({
-        id: 'img-1',
-        url: 'https://cdn.souqone.om/lc1.jpg',
-        isPrimary: true,
-        order: 0,
-      })
-      expect(formData.existingImages[1]).toEqual({
-        id: 'img-2',
-        url: 'https://cdn.souqone.om/lc2.jpg',
-        isPrimary: false,
-        order: 1,
-      })
-      expect(formData.images).toEqual([])
-      expect(formData.originalImageUrls).toEqual(['https://cdn.souqone.om/lc1.jpg', 'https://cdn.souqone.om/lc2.jpg'])
+      const urls = ['https://cdn.souqone.om/lc1.jpg', 'https://cdn.souqone.om/lc2.jpg']
+      expect(formData.images).toEqual(urls.map((uri) => ({ uri })))
     })
 
-    it('preserves optimistic concurrency version and original brand/model IDs for edit tracking', () => {
+    it('preserves the optimistic concurrency version', () => {
       const formData = carListingToFormData(mockRentalListing)
 
       expect(formData.version).toBe(3)
-      expect(formData.originalBrandId).toBe('brand-toyota')
-      expect(formData.originalCarModelId).toBe('model-lc')
-      expect(formData.editMode).toBe(true)
-      expect(formData.editListingId).toBe('car-rental-101')
     })
   })
 

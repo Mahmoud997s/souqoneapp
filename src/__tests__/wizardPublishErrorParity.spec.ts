@@ -31,7 +31,8 @@ const VERTICALS: Array<{
     has409EditRefetch: true,
     has409Create: true,
     usesSharedHandler: true,
-    resetsOnSuccess: true,
+    // The draft is reset through the save target; useSaveCar.spec checks the draft is empty once sent.
+    resetsOnSuccess: false,
   },
   {
     key: 'buses',

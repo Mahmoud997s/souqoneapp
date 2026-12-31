@@ -2,7 +2,7 @@ import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import * as Location from 'expo-location'
 import { MapLocationPicker } from '../../components/ui/MapLocationPicker'
-import { CarStep5Review } from '../../components/cars/wizard/CarStep5Review'
+import { renderCarReview } from '../helpers/carReview'
 import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
 import { EquipmentStep5Review } from '../../components/equipment/wizard/EquipmentStep5Review'
 import { PartStep6Review } from '../../components/parts/wizard/PartStep6Review'
@@ -92,30 +92,13 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
   it('Review screens do NOT display raw lat/lng toFixed(4) coordinates', async () => {
     const sampleCoords = { latitude: 29.9884, longitude: 31.3086 }
 
-    const { queryByText: qCar } = await render(
-      <CarStep5Review
-        formData={{
-          dealType: 'SALE',
-          brand: 'تويوتا',
-          model: 'كامري',
-          year: '2022',
-          price: '5000',
-          isPriceNegotiable: false,
-          mileage: '50000',
-          fuelType: 'PETROL',
-          transmission: 'AUTOMATIC',
-          bodyType: 'SEDAN',
-          exteriorColor: 'أبيض',
-          condition: 'USED',
-          governorateName: 'شمال الباطنة',
-          wilayaName: 'صحار',
-          features: [],
-          images: [],
-          ...sampleCoords,
-        } as any}
-        onEditStep={jest.fn()}
-      />
-    )
+    const { queryByText: qCar } = await renderCarReview({
+      dealType: 'SALE',
+      price: '5000',
+      governorateName: 'شمال الباطنة',
+      wilayaName: 'صحار',
+      ...sampleCoords,
+    })
     expect(qCar(/29\.9884|31\.3086/)).toBeNull()
 
     const { queryByText: qBus } = await render(

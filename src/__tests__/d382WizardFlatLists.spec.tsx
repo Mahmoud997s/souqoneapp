@@ -4,8 +4,6 @@ import fs from 'fs';
 import path from 'path';
 
 import { WizardSelectField, formatWizardMultiSummary } from '../components/ui/WizardSelectField';
-import { CarStep3Details } from '../components/cars/wizard/CarStep3Details';
-import { CarStep4Location } from '../components/cars/wizard/CarStep4Location';
 import { BusStep3Details } from '../components/buses/wizard/BusStep3Details';
 import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details';
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
@@ -19,8 +17,15 @@ import { ServiceStep3Details } from '../components/services/wizard/ServiceStep3D
 import { BusWizardData } from '../store/busWizardStore';
 import { defaultPartFormData } from '../store/partWizardStore';
 import { defaultServiceFormData } from '../store/serviceWizardStore';
-import { CAR_FEATURE_KEYS } from '../constants/cars';
 import { EQUIPMENT_CATEGORIES, POPULAR_EQUIPMENT_FEATURES } from '../constants/equipment';
+
+jest.mock('../api/cars', () => ({
+  carsApi: {
+    getBrands: jest.fn().mockResolvedValue([]),
+    getModels: jest.fn().mockResolvedValue([]),
+    getTrims: jest.fn().mockResolvedValue([]),
+  },
+}));
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: any) => <>{children}</>,
@@ -37,14 +42,6 @@ jest.mock('expo-image', () => {
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
   MaterialCommunityIcons: 'MaterialCommunityIcons',
-}));
-
-jest.mock('../api/cars', () => ({
-  carsApi: {
-    getBrands: jest.fn().mockResolvedValue([]),
-    getModels: jest.fn().mockResolvedValue([]),
-    getTrims: jest.fn().mockResolvedValue([]),
-  },
 }));
 
 jest.mock('../api/buses', () => ({
@@ -133,118 +130,6 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
       expect(screen.getByTestId('opt-a').props.accessibilityState).toEqual({ checked: true });
       expect(screen.getByTestId('opt-b').props.accessibilityState).toEqual({ checked: true });
       expect(screen.getByTestId('opt-c').props.accessibilityState).toEqual({ checked: true });
-    });
-  });
-
-  describe('Cars Step 3 & Step 4', () => {
-    const baseCarFormData: any = {
-      dealType: 'SALE',
-      title: 'تويوتا كامري',
-      description: 'سيارة نظيفة',
-      make: 'Toyota',
-      makeId: '1',
-      model: 'Camry',
-      modelId: '10',
-      trim: '',
-      year: '2022',
-      mileage: '25000',
-      condition: 'USED',
-      fuelType: 'PETROL',
-      bodyType: 'SEDAN',
-      driveType: 'FWD',
-      transmission: '',
-      exteriorColor: 'WHITE',
-      interior: '',
-      engineSize: '2500',
-      horsepower: '203',
-      doors: '4',
-      seats: '5',
-      features: [CAR_FEATURE_KEYS[0].id, 'ميزة مخصصة'],
-    };
-
-    it('CarStep3Details: flat transmission & multi-select features with saved draft state, 0 glass views on list, and custom feature add/remove intact', async () => {
-      const onUpdateField = jest.fn();
-      const onToggleFeature = jest.fn();
-      const onAddCustomFeature = jest.fn();
-      const onRemoveFeature = jest.fn();
-
-      await render(
-        <CarStep3Details
-          formData={baseCarFormData}
-          errors={{}}
-          customFeatureInput="تظليل حراري"
-          onChangeCustomFeatureInput={jest.fn()}
-          onToggleFeature={onToggleFeature}
-          onAddCustomFeature={onAddCustomFeature}
-          onRemoveFeature={onRemoveFeature}
-          onUpdateField={onUpdateField}
-        />
-      );
-
-      // D-383: outer field renders ONE glass surface per field (not per option)
-      expect(screen.getByTestId('car-features-select-glass-layers')).toBeTruthy();
-      expect(screen.getByTestId('car-transmission-select-glass-layers')).toBeTruthy();
-
-      // Saved standard feature shows in header summary (1 standard feature; custom one stays as pill)
-      expect(screen.getByText('ميزة واحدة محددة')).toBeTruthy();
-      expect(screen.getByText('ميزة مخصصة')).toBeTruthy();
-
-      // Open features list -> saved feature checked, toggle another stays open
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('car-features-select'));
-      });
-      expect(
-        screen.getByTestId(`car-feature-${CAR_FEATURE_KEYS[0].id}`).props.accessibilityState
-      ).toEqual({ checked: true });
-
-      await act(async () => {
-        fireEvent.press(screen.getByTestId(`car-feature-${CAR_FEATURE_KEYS[1].id}`));
-      });
-      expect(onToggleFeature).toHaveBeenCalledWith(CAR_FEATURE_KEYS[1].id);
-      expect(screen.getByTestId('car-features-select').props.accessibilityState.expanded).toBe(true);
-
-      // Custom feature input still works
-      expect(screen.getByPlaceholderText('إضافة ميزة أخرى...')).toBeTruthy();
-
-      // Transmission single-select
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('car-transmission-select'));
-      });
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('car-transmission-AUTOMATIC'));
-      });
-      expect(onUpdateField).toHaveBeenCalledWith('transmission', 'AUTOMATIC');
-    });
-
-    it('CarStep4Location: cancellation policy uses flat single-select WizardSelectField', async () => {
-      const onUpdateField = jest.fn();
-      await render(
-        <CarStep4Location
-          formData={{
-            ...baseCarFormData,
-            dealType: 'RENTAL',
-            cancellationPolicy: '',
-            withDriver: false,
-            deliveryAvailable: false,
-            governorateId: null,
-            wilayaId: null,
-            phone: '',
-            whatsappEnabled: false,
-          }}
-          errors={{}}
-          onUpdateField={onUpdateField}
-          onLocationChange={jest.fn()}
-        />
-      );
-
-      expect(screen.getByTestId('car-cancellation-policy-select-glass-layers')).toBeTruthy();
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('car-cancellation-policy-select'));
-      });
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('cancellation-policy-FLEXIBLE'));
-      });
-      expect(onUpdateField).toHaveBeenCalledWith('cancellationPolicy', 'FLEXIBLE');
     });
   });
 
@@ -483,10 +368,8 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
   });
 
   describe('Glass count reduction guard across converted wizard files', () => {
-    it('removes all WizardOptionChip usages from the 8 fully converted wizard files', () => {
+    it('removes all WizardOptionChip usages from the 6 fully converted wizard files', () => {
       const fullyConverted = [
-        'src/components/cars/wizard/CarStep3Details.tsx',
-        'src/components/cars/wizard/CarStep4Location.tsx',
         'src/components/buses/wizard/BusStep3Details.tsx',
         'src/components/equipment/wizard/EquipmentStep3Details.tsx',
         'src/components/operators/OperatorEquipCertsStep.tsx',

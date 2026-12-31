@@ -2,7 +2,7 @@ import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
 import type { CarsQuery } from '../types/contracts/carsQuery'
 import { Listing } from '../types/listing.types'
-import type { CarBackendPayload } from '../utils/cars/carWizardSubmitHelpers'
+import type { CarBackendPayload, CarEditPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { PaginatedResponse } from '../types/api.types'
 import type { MyListingsParams, PaginationMeta } from '../types/my-listings.types'
 
@@ -18,7 +18,7 @@ export const listingsApi = {
   create:    (data: CarBackendPayload) =>
                apiClient.post<Listing>('/listings', data),
 
-  update:    (id: string, data: Partial<CarBackendPayload>) =>
+  update:    (id: string, data: CarEditPayload) =>
                apiClient.patch<Listing>(`/listings/${id}`, data),
   updateStatus: (id: string, action: 'submit' | 'mark-sold' | 'archive' | 'restore', version: number) => 
     apiClient.post(`/listings/${id}/${action}`, { version }),

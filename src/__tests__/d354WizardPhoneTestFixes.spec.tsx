@@ -1,5 +1,6 @@
 import React from 'react'
 import fs from 'fs'
+import { renderCarReview } from './helpers/carReview'
 import path from 'path'
 import { render, fireEvent } from '@testing-library/react-native'
 import { ScrollView } from 'react-native'
@@ -41,8 +42,8 @@ describe('D-354: Wizard phone-test fixes', () => {
     expect(WIZARD_GLASS_HEADER_HEIGHT).toBe(52)
     expect(getWizardContentPaddingTop(44)).toBe(44 + 52 + 12)
 
+    // The car forms draw their header in the page itself, so nothing lies over their content.
     for (const wizardFile of [
-      'app/cars/new.tsx',
       'app/buses/new.tsx',
       'app/equipment/new.tsx',
       'app/parts/new.tsx',
@@ -186,7 +187,8 @@ describe('D-354: Wizard phone-test fixes', () => {
       return /<PublishSuccessView\b/.test(content)
     })
 
-    expect(callers.length).toBeGreaterThanOrEqual(7)
+    // The car forms have their own success page; these are the other sections' screens.
+    expect(callers.length).toBeGreaterThanOrEqual(6)
     for (const filePath of callers) {
       const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
       const src = fs.readFileSync(filePath, 'utf8')
@@ -222,41 +224,11 @@ describe('D-354: Wizard phone-test fixes', () => {
     expect(eqStep3Src).toMatch(/formatRtlPlaceholder\(['"]مثال: 160 HP['"]\)/)
   })
 
-  it('7. CarStep5Review formats CC unit in LTR isolation and EquipmentStep5Review shows power unit', async () => {
-    const { CarStep5Review } = require('../components/cars/wizard/CarStep5Review')
+  it('7. the car review formats CC unit in LTR isolation and EquipmentStep5Review shows power unit', async () => {
     const { EquipmentStep5Review } = require('../components/equipment/wizard/EquipmentStep5Review')
 
-    const carView = await render(
-      <CarStep5Review
-        formData={{
-          dealType: 'SALE',
-          title: 'كامري',
-          description: 'وصف',
-          brandName: 'Toyota',
-          modelName: 'Camry',
-          year: '2022',
-          condition: 'USED',
-          mileage: '10000',
-          transmission: 'AUTOMATIC',
-          fuelType: 'PETROL',
-          bodyType: 'SEDAN',
-          driveType: 'FWD',
-          exteriorColor: 'WHITE',
-          engineSize: '2.0',
-          horsepower: '200',
-          features: [],
-          price: '8000',
-          isNegotiable: false,
-          governorate: 'مسقط',
-          city: 'السيب',
-          whatsappAvailable: true,
-          images: [],
-          existingImages: [],
-        } as any}
-        onGoToStep={jest.fn()}
-      />
-    )
-    expect(carView.getByText('\u20662.0 CC\u2069')).toBeTruthy()
+    const carView = await renderCarReview({ dealType: 'SALE', engineSize: '2.0', horsepower: '200', price: '8000' })
+    expect(carView.getByText(/^\u20662\.0 CC\u2069، 200 حصان$/)).toBeTruthy()
 
     const eqView = await render(
       <EquipmentStep5Review
@@ -289,7 +261,7 @@ describe('D-354: Wizard phone-test fixes', () => {
   })
 
   it('9. D-351 unused error-dialog imports are removed from wizard screens', () => {
-    const carsSrc = fs.readFileSync(path.join(ROOT, 'app/cars/new.tsx'), 'utf8')
+    const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/sections/cars/CarAddPage.tsx'), 'utf8')
     expect(carsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(carsSrc).not.toMatch(/getMutationErrorMessage/)
 

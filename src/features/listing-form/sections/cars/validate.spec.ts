@@ -17,7 +17,6 @@ const sale: Partial<CarFormData> = {
   exteriorColor: 'أبيض',
   price: '4500',
   images: [{ uri: 'file://1.jpg' }],
-  existingImages: [],
   governorateId: 1,
   wilayaId: 2,
 }
@@ -32,7 +31,7 @@ describe('car form validation', () => {
   it('reports each error at the step that asks for the field', () => {
     expect(errorsAt(1, { title: 'سيار', year: '1800' })).toEqual({ title: 'يجب أن يكون العنوان 5 أحرف على الأقل' })
     expect(errorsAt(1, { description: 'و'.repeat(2001) })).toEqual({ description: 'يجب ألا يتجاوز الوصف 2000 حرف' })
-    expect(errorsAt(2, { images: Array.from({ length: 21 }, () => ({})) })).toEqual({ images: 'لا يمكن تجاوز 20 صورة' })
+    expect(errorsAt(2, { images: Array.from({ length: 21 }, () => ({ uri: 'file:///a.jpg' })) })).toEqual({ images: 'لا يمكن تجاوز 20 صورة' })
   })
 
   it('tells a missing sale price from a missing wanted budget', () => {

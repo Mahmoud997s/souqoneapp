@@ -34,7 +34,6 @@ const HISTORY_KEYS = ['pinned-chat-storage', 'chat-messages-storage'] as const
 
 /** The stores that can hold a draft aside while an ad is edited. */
 const EDITABLE_DRAFT_STORES: ReadonlyArray<{ setState: (partial: { asideDraft: null }) => void }> = [
-  useCarWizardStore,
   useBusWizardStore,
   useEquipmentWizardStore,
   usePartWizardStore,

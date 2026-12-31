@@ -74,8 +74,36 @@ export const Typography = everySize<TextTypography>((fontFamily, fontSize) => ({
   lineHeight: Math.ceil(fontSize * LINE),
 }))
 
+const formSize = (fontSize: number) => {
+  const style = (fontFamily: FontFamily): TextTypography => ({ fontFamily, fontSize, lineHeight: Math.ceil(fontSize * LINE) })
+  return { regular: style(Fonts.regular), bold: style(Fonts.bold), heavy: style(Fonts.heavy) }
+}
+
+/** The sizes of the add and edit forms' prototype that the scale above does not have. */
+export const FormTypography = {
+  /** The word under a colour. */
+  swatch: formSize(10.5),
+  /** A quiet word beside a label or under a title. */
+  caption: formSize(11.5),
+  brand: formSize(12.5),
+  /** A year, and the words of the upload box. */
+  choice: formSize(13.5),
+  /** What was chosen in a row. */
+  value: formSize(14.5),
+  card: formSize(15.5),
+  section: formSize(17),
+  sheet: formSize(19),
+  headline: formSize(23),
+} as const
+
 /** The same for a text field. It takes no line height: iOS then puts what is typed off the middle of the field. */
 export const InputTypography = everySize<InputTextStyle>((fontFamily, fontSize) => ({ fontFamily, fontSize }))
+
+/** The price as it is typed, as large as the ad shows it: alone, or one of two side by side. */
+export const PRICE_INPUT = {
+  alone: { fontFamily: Fonts.heavy, fontSize: 38 },
+  paired: { fontFamily: Fonts.heavy, fontSize: 26 },
+} as const satisfies Record<string, InputTextStyle>
 
 /** A reaction in the chat. The phone draws it with its own emoji font. */
 export const EMOJI_TEXT = { fontSize: 32 } as const

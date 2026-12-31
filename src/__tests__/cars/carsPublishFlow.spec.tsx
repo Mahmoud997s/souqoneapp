@@ -169,7 +169,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
 
     await renderScreen()
 
-    const submitBtn = await screen.findByTestId('car-wizard-submit-btn')
+    const submitBtn = await screen.findByTestId('wizard-next-btn')
     expect(submitBtn).toBeTruthy()
 
     await act(async () => {
@@ -180,7 +180,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
       expect(invalidateSpy).toHaveBeenCalledWith(expect.any(QueryClient), 'car-new-999')
       expect(screen.getByTestId('publish-success-view')).toBeTruthy()
     })
-    expect(screen.getByText('تم نشر إعلانك بنجاح!')).toBeTruthy()
+    expect(screen.getByText('مبروك! إعلانك صار منشور')).toBeTruthy()
   })
 
   it('handles 429 rate limit error using getPublishRateLimitErrorMessage', async () => {
@@ -204,7 +204,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
 
     await renderScreen()
 
-    const submitBtn = await screen.findByTestId('car-wizard-submit-btn')
+    const submitBtn = await screen.findByTestId('wizard-next-btn')
     expect(submitBtn).toBeTruthy()
 
     await act(async () => {
@@ -253,14 +253,13 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
       formData: {
         ...useCarWizardStore.getState().formData,
         ...validCarData,
-        existingImages: [{ id: 'ex-1', url: 'https://cdn.souqone.om/existing-0.jpg', isPrimary: true }],
-        images: localImages,
+        images: [{ uri: 'https://cdn.souqone.om/existing-0.jpg' }, ...localImages],
       },
     })
 
     await renderScreen()
 
-    const submitBtn = await screen.findByTestId('car-wizard-submit-btn')
+    const submitBtn = await screen.findByTestId('wizard-next-btn')
     await act(async () => {
       fireEvent.press(submitBtn)
     })
@@ -268,7 +267,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
     // First 3 uploads should be in flight concurrently, and progress banner should be visible
     await waitFor(() => {
       expect(deferreds).toHaveLength(3)
-      expect(screen.getByTestId('car-upload-progress-text').props.children).toBe('جاري رفع الصور 0 من 5')
+      expect(screen.getByTestId('upload-progress-text').props.children).toBe('نرفع الصور (0 من 5)')
     })
     expect(maxInFlight).toBe(3)
 

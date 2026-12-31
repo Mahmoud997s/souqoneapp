@@ -25,6 +25,38 @@ import { toastService } from '../../store/toastStore'
 import { normalizeArabic } from '../../utils/arabicNormalize'
 import { GlassPickerButton } from './GlassPickerButton'
 import { LabeledPickerField } from './LabeledPickerField'
+import { PickSheet } from './PickSheet'
+import { RowPicker } from './RowPicker'
+import { FormIcon } from './FormIcon'
+
+interface RowsSheetProps {
+  isOpen: boolean
+  isCity: boolean
+  places: readonly (GovernorateRef | WilayaRef)[]
+  selectedId?: number | null
+  isLoading: boolean
+  onClose: () => void
+  onPick: (place: GovernorateRef | WilayaRef) => void
+}
+
+function RowsSheet({ isOpen, isCity, places, selectedId, isLoading, onClose, onPick }: RowsSheetProps) {
+  return (
+    <PickSheet
+      testID="location"
+      isOpen={isOpen}
+      title={isCity ? 'اختر الولاية' : 'اختر المحافظة'}
+      items={places.map((place) => ({ id: String(place.id), label: place.nameAr }))}
+      selected={selectedId ? String(selectedId) : undefined}
+      searchPlaceholder={isCity ? 'ابحث عن اسم الولاية...' : 'ابحث عن اسم المحافظة...'}
+      isLoading={isLoading}
+      onClose={onClose}
+      onPick={(id) => {
+        const place = places.find((entry) => String(entry.id) === id)
+        if (place) onPick(place)
+      }}
+    />
+  )
+}
 
 interface GovernorateWilayaSelectProps {
   governorateId?: number | null
@@ -38,7 +70,7 @@ interface GovernorateWilayaSelectProps {
   fallbackGovName?: string
   fallbackCityName?: string
   layout?: 'stacked' | 'row'
-  fieldStyle?: 'glass' | 'labeled'
+  fieldStyle?: 'glass' | 'labeled' | 'rows'
   /** What the wilaya list says it is choosing for. */
   citySubtitle?: string
 }
@@ -132,6 +164,9 @@ export function GovernorateWilayaSelect({
     if (wilayas.length === 0 && !isLoadingWilayas) fetchWilayas(governorateId)
   }
 
+  /** What this component's own sheet shows; the rows use the forms' sheet instead. */
+  const ownSheet = fieldStyle === 'rows' ? null : modalType
+
   const handleSelect = (item: GovernorateRef | WilayaRef) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     if (modalType === 'governorate') {
@@ -167,7 +202,34 @@ export function GovernorateWilayaSelect({
       testID={isRow ? 'gov-wilaya-row' : undefined}
       style={isRow ? s.rowContainer : s.container}
     >
-      {isLabeled ? (
+      {fieldStyle === 'rows' ? (
+        <>
+          <RowPicker
+            hasError={Boolean(govError || cityError)}
+            rows={[
+              {
+                testID: 'gov-picker-btn',
+                label: `${govLabelText} *`,
+                value: governorateId ? govDisplayLabel : undefined,
+                placeholder: 'اختر المحافظة',
+                lead: <FormIcon name="pin" color={Colors.primaryStrong} />,
+                onPress: handleOpenGovernorate,
+                isLoading: isLoadingGovs,
+              },
+              {
+                testID: 'wilaya-picker-btn',
+                label: `${cityLabelText} *`,
+                value: wilayaId ? cityDisplayLabel : undefined,
+                placeholder: governorateId ? 'اختر الولاية' : 'اختر المحافظة أولاً',
+                lead: <FormIcon name="pin" color={Colors.primaryStrong} />,
+                onPress: handleOpenCity,
+                isLoading: isLoadingWilayas,
+              },
+            ]}
+          />
+          {govError || cityError ? <Text style={s.errorTxt}>{govError || cityError}</Text> : null}
+        </>
+      ) : isLabeled ? (
         <>
           <LabeledPickerField
             testID="gov-picker-btn"
@@ -296,9 +358,22 @@ export function GovernorateWilayaSelect({
         </>
       )}
 
+      {/* The rows open the forms' own sheet; the other looks keep the one below. */}
+      {fieldStyle === 'rows' ? (
+        <RowsSheet
+          isOpen={modalType !== null}
+          isCity={modalType === 'city'}
+          places={modalType === 'city' ? wilayas : governorates}
+          selectedId={modalType === 'city' ? wilayaId : governorateId}
+          isLoading={modalType === 'city' ? isLoadingWilayas : isLoadingGovs}
+          onClose={() => setModalType(null)}
+          onPick={handleSelect}
+        />
+      ) : null}
+
       {/* ── Bottom Sheet Modal (Profile Unified Scale) ── */}
       <Modal
-        visible={modalType !== null}
+        visible={ownSheet !== null}
         transparent
         animationType="slide"
         onRequestClose={() => setModalType(null)}
@@ -405,7 +480,7 @@ export function GovernorateWilayaSelect({
             />
           </View>
         </KeyboardAvoidingView>
-        {modalType !== null && <ModalToastHost />}
+        {ownSheet !== null && <ModalToastHost />}
       </Modal>
     </View>
   )

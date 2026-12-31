@@ -10,9 +10,7 @@ import { listingsApi } from '../api/listings'
 import { partsApi } from '../api/parts'
 import { servicesApi } from '../api/services'
 import { useAuthStore } from '../store/authStore'
-import { useCarWizardStore } from '../store/carWizardStore'
 import { toastService } from '../store/toastStore'
-import type { Listing } from '../types/listing.types'
 import type { MyListingItem } from '../types/my-listings.types'
 import { useMyListingOwnerActions } from './useMyListingOwnerActions'
 
@@ -179,31 +177,10 @@ describe('my listings: a listing that needs a photo first', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/equipment/edit/[id]', params: { id: 'mine', step: 'images' } })
   })
 
-  it('loads the car, then opens its form on its photos', async () => {
-    useCarWizardStore.getState().resetForm()
-    const car: Listing = {
-      id: 'mine',
-      title: 'سيارة للبيع بحالة جيدة',
-      description: 'وصف السيارة الكامل هنا',
-      price: 5000,
-      currency: 'OMR',
-      dealType: 'SALE',
-      condition: 'USED',
-      governorate: 'مسقط',
-      city: 'السيب',
-      isPremium: false,
-      views: 0,
-      user: { id: 'u-1', username: 'owner' },
-      images: [],
-      createdAt: '2026-12-01T00:00:00.000Z',
-    }
-    jest.mocked(listingsApi.getById).mockResolvedValueOnce(axiosOk(car))
+  it('opens the car edit on its photos', async () => {
     jest.mocked(listingsApi.updateStatus).mockRejectedValueOnce(noPhotos)
     await openThePhotosStep(myListing('cars', { status: 'ARCHIVED' }))
 
-    expect(router.push).toHaveBeenCalledWith('/cars/new')
-    const { formData, currentStep } = useCarWizardStore.getState()
-    expect(formData).toMatchObject({ editMode: true, editListingId: 'mine' })
-    expect(currentStep).toBe(2)
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cars/edit/[id]', params: { id: 'mine', step: 'images' } })
   })
 })

@@ -1,4 +1,3 @@
-import { extractImageUrlsFromCarFormData } from '../cars/carWizardSubmitHelpers'
 import { CarDetailApi } from '../../types/carDetailApi.types'
 import { CarFormData } from '../../types/carForm.types'
 
@@ -15,14 +14,7 @@ import { CarFormData } from '../../types/carForm.types'
 export function carListingToFormData(raw: CarDetailApi): CarFormData {
   const isRental = raw.dealType === 'RENTAL'
 
-  const existingImages = Array.isArray(raw.images)
-    ? raw.images.map((img) => ({
-        id: img.id,
-        url: img.url,
-        isPrimary: Boolean(img.isPrimary),
-        order: img.order ?? 0,
-      }))
-    : []
+  const urls = Array.isArray(raw.images) ? raw.images.map((img) => img.url).filter(Boolean) : []
 
   return {
     // 1. Basic Content
@@ -80,15 +72,9 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     wilayaName: raw.wilayaRef?.nameAr ?? raw.city ?? '',
 
     // 6. Media
-    images: [],
-    existingImages,
-    originalImageUrls: extractImageUrlsFromCarFormData(existingImages),
+    images: urls.map((url) => ({ uri: url })),
 
     // 7. Edit Tracking & Optimistic Concurrency
     version: raw.version ?? 1,
-    originalBrandId: raw.brandId ?? '',
-    originalCarModelId: raw.carModelId ?? '',
-    editMode: true,
-    editListingId: raw.id,
   }
 }

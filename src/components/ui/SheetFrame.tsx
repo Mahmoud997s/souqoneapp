@@ -5,7 +5,9 @@ import Animated, { Easing, FadeIn, SlideInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CardSystem } from '../../constants/cardSystem'
 import { Colors } from '../../constants/colors'
-import { Typography } from '../../constants/typography'
+import { roundShadow } from '../../constants/shadows'
+import { FormTypography, Typography } from '../../constants/typography'
+import { FormIcon } from './FormIcon'
 import { ModalToastHost } from './ModalToastHost'
 
 /** From the sheet's edge to what stands in it. */
@@ -13,6 +15,7 @@ export const SHEET_PADDING = 20
 const RADIUS = 24
 /** Under the last thing in it, on a phone with no home bar. */
 const BOTTOM = 32
+const FORM_BOTTOM = 22
 const HANDLE = { width: 40, height: 4 }
 const BUTTON = 36
 const DIM = FadeIn.duration(200)
@@ -38,6 +41,8 @@ interface SheetFrameProps {
    * can open over it. It has to stand last in a page that fills the screen.
    */
   isInPage?: boolean
+  /** Drawn as the add and edit forms' prototype draws their sheets. */
+  isForm?: boolean
 }
 
 /** A sheet that rises from the bottom of a page: the page dimmed behind it, a handle, a title and a way out. */
@@ -52,6 +57,7 @@ export function SheetFrame({
   isTall = false,
   hasField = false,
   isInPage = false,
+  isForm = false,
   children,
 }: React.PropsWithChildren<SheetFrameProps>) {
   const insets = useSafeAreaInsets()
@@ -68,20 +74,28 @@ export function SheetFrame({
 
   const sheet = (
     <KeyboardAvoidingView style={[s.screen, isInPage && StyleSheet.absoluteFill]} behavior="padding" enabled={hasField} accessibilityViewIsModal={isInPage} testID={`${testID}-sheet`}>
-      <Animated.View entering={DIM} style={[StyleSheet.absoluteFill, s.dim]}>
+      <Animated.View entering={DIM} style={[StyleSheet.absoluteFill, s.dim, isForm && s.formDim]}>
         <Pressable style={s.fill} onPress={onClose} accessible={false} testID={`${testID}-backdrop`} />
       </Animated.View>
-      <Animated.View entering={RISE} style={[s.panel, isTall && s.tall, { paddingBottom: Math.max(BOTTOM, insets.bottom) }]}>
-        <View style={s.handle} />
-        <View style={s.head}>
-          {back && <RoundButton icon="chevron-forward" label={back.label} onPress={back.onPress} testID={`${testID}-back`} />}
-          <Text style={s.title} accessibilityRole="header" maxFontSizeMultiplier={CardSystem.maxFontScale}>
+      <Animated.View
+        entering={RISE}
+        style={[
+          s.panel,
+          isForm && s.formPanel,
+          isTall && s.tall,
+          { paddingBottom: Math.max(isForm ? FORM_BOTTOM : BOTTOM, insets.bottom) },
+        ]}
+      >
+        <View style={[s.handle, isForm && s.formHandle]} />
+        <View style={[s.head, isForm && s.formHead]}>
+          {back && <RoundButton icon="chevron-forward" label={back.label} onPress={back.onPress} testID={`${testID}-back`} isForm={isForm} />}
+          <Text style={[s.title, isForm && s.formTitle]} accessibilityRole="header" maxFontSizeMultiplier={CardSystem.maxFontScale}>
             {title}
           </Text>
-          <RoundButton icon="close" label={closeLabel} onPress={onClose} testID={`${testID}-close`} />
+          <RoundButton icon="close" label={closeLabel} onPress={onClose} testID={`${testID}-close`} isForm={isForm} />
         </View>
         {children}
-        {footer && <View style={s.footer}>{footer}</View>}
+        {footer && <View style={[s.footer, isForm && s.formFooter]}>{footer}</View>}
       </Animated.View>
     </KeyboardAvoidingView>
   )
@@ -89,7 +103,7 @@ export function SheetFrame({
   if (isInPage) return isOpen ? sheet : null
 
   return (
-    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} statusBarTranslucent>
+    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} statusBarTranslucent testID={`${testID}-window`}>
       {sheet}
       {isOpen ? <ModalToastHost /> : null}
     </Modal>
@@ -101,12 +115,17 @@ interface RoundButtonProps {
   label: string
   onPress: () => void
   testID: string
+  isForm: boolean
 }
 
-function RoundButton({ icon, label, onPress, testID }: RoundButtonProps) {
+function RoundButton({ icon, label, onPress, testID, isForm }: RoundButtonProps) {
   return (
-    <Pressable style={s.round} onPress={onPress} hitSlop={4} accessibilityRole="button" accessibilityLabel={label} testID={testID}>
-      <Ionicons name={icon} size={16} color={Colors.cardTitle} />
+    <Pressable style={[s.round, isForm && s.formRound]} onPress={onPress} hitSlop={4} accessibilityRole="button" accessibilityLabel={label} testID={testID}>
+      {isForm && icon === 'close' ? (
+        <FormIcon name="x" size={18} stroke={2.2} color={Colors.cardTitle} />
+      ) : (
+        <Ionicons name={icon} size={16} color={Colors.cardTitle} />
+      )}
     </Pressable>
   )
 }
@@ -158,4 +177,11 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.cardDivider,
   },
+  formDim: { backgroundColor: Colors.formScrim },
+  formPanel: { paddingTop: 10, paddingHorizontal: 16, borderTopLeftRadius: 30, borderTopRightRadius: 30 },
+  formHandle: { height: 5, borderRadius: 5, marginBottom: 12 },
+  formHead: { marginBottom: 12 },
+  formTitle: { ...FormTypography.sheet.heavy },
+  formRound: { width: 40, height: 40, borderRadius: 20, ...roundShadow },
+  formFooter: { marginHorizontal: -16, paddingHorizontal: 16 },
 })

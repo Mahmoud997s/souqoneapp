@@ -43,22 +43,6 @@ export interface CarBackendPayload {
   insuranceIncluded?: boolean
 }
 
-export function extractImageUrlsFromCarFormData(
-  existingImages?: Array<string | { url?: string; uri?: string; id?: string }>
-): string[] {
-  if (!Array.isArray(existingImages) || existingImages.length === 0) {
-    return []
-  }
-  const urls: string[] = []
-  for (const img of existingImages) {
-    const url = typeof img === 'string' ? img : img?.url || img?.uri
-    if (url && typeof url === 'string') {
-      urls.push(url)
-    }
-  }
-  return urls
-}
-
 /** A typed amount, or nothing when the box is empty or holds no number. */
 function numberOrUndefined(text: string | undefined): number | undefined {
   return text && !isNaN(Number(text)) ? Number(text) : undefined
@@ -130,29 +114,77 @@ export function toCarValues(formData: Partial<CarFormData>) {
   return values
 }
 
-/** `photoUrls` is every photo of the ad, in order. An edit sends them only when they changed. */
-export function buildCarListingPayload(formData: CarFormData, photoUrls: string[]): CarBackendPayload {
+/** The payload of a change: the server empties a field sent as null. */
+export type CarEditPayload = { [Key in keyof CarBackendPayload]?: CarBackendPayload[Key] | null }
+
+/** The fields the server takes as null. */
+const CLEARABLE = [
+  'mileage',
+  'fuelType',
+  'transmission',
+  'bodyType',
+  'exteriorColor',
+  'interior',
+  'engineSize',
+  'horsepower',
+  'doors',
+  'seats',
+  'driveType',
+  'latitude',
+  'longitude',
+  'dailyPrice',
+  'monthlyPrice',
+  'depositAmount',
+  'minRentalDays',
+  'kmLimitPerDay',
+  'cancellationPolicy',
+  'carTrimId',
+] as const
+
+/** What the ad had and the form no longer does: left out, the server would keep the old value. */
+function emptiedFields(formData: CarFormData, opened: CarFormData): CarEditPayload {
+  const values = toCarValues(formData)
+  const before = toCarValues(opened)
+  const emptied: CarEditPayload = Object.fromEntries(
+    CLEARABLE.filter((key) => before[key] !== undefined && values[key] === undefined).map((key) => [key, null]),
+  )
+  // An empty list, not null, empties the features.
+  return before.features && !values.features ? { ...emptied, features: [] } : emptied
+}
+
+/** What the form holds as a whole ad, without its photos. */
+function carPayload(formData: CarFormData): CarBackendPayload {
   if (!isSectionDealType('cars', formData.dealType)) {
     throw new Error('dealType is required')
   }
-  const { brandId, carModelId, carTrimId, dealType: _dealType, ...values } = toCarValues(formData)
-  // An edit sends the vehicle only when it changed.
-  const sendsVehicle =
-    !formData.editMode ||
-    formData.brandId !== formData.originalBrandId ||
-    formData.carModelId !== formData.originalCarModelId
+  return { ...toCarValues(formData), dealType: formData.dealType }
+}
+
+/** A new ad. `photoUrls` is every photo of it, in order. */
+export function buildCarListingPayload(formData: CarFormData, photoUrls: string[]): CarBackendPayload {
+  return {
+    ...carPayload(formData),
+    ...(formData.operationId ? { operationId: formData.operationId } : {}),
+    images: photoUrls.length > 0 ? photoUrls : undefined,
+  }
+}
+
+/**
+ * A change to the ad `opened`. The vehicle and the photos are sent only when they changed, and
+ * a field that was emptied is sent as such.
+ */
+export function buildCarEditPayload(formData: CarFormData, photoUrls: string[], opened: CarFormData): CarEditPayload {
+  const { brandId, carModelId, carTrimId, ...values } = carPayload(formData)
+  const sendsVehicle = (['brandId', 'carModelId', 'carTrimId'] as const).some((key) => formData[key] !== opened[key])
   // A new cover or order is a change too.
-  const before = formData.originalImageUrls ?? []
+  const before = opened.images.map((photo) => photo.uri)
   const changedPhotos = photoUrls.length !== before.length || photoUrls.some((url, i) => url !== before[i])
+  const emptied = emptiedFields(formData, opened)
   return {
     ...values,
-    dealType: formData.dealType,
     ...(sendsVehicle ? { brandId, carModelId, carTrimId } : {}),
-    ...(formData.editMode
-      ? { version: formData.version || 1, ...(changedPhotos ? { images: photoUrls } : {}) }
-      : {
-          ...(formData.operationId ? { operationId: formData.operationId } : {}),
-          images: photoUrls.length > 0 ? photoUrls : undefined,
-        }),
+    ...emptied,
+    version: formData.version || 1,
+    ...(changedPhotos ? { images: photoUrls } : {}),
   }
 }

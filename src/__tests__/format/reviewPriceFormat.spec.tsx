@@ -2,11 +2,10 @@ import fs from 'fs'
 import path from 'path'
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
-import { useCarWizardStore } from '../../store/carWizardStore'
+import { renderCarReview } from '../helpers/carReview'
 import { useBusWizardStore } from '../../store/busWizardStore'
 import { useEquipmentWizardStore } from '../../store/equipmentWizardStore'
 import { defaultPartFormData } from '../../store/partWizardStore'
-import { CarStep5Review } from '../../components/cars/wizard/CarStep5Review'
 import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
 import { EquipmentStep5Review } from '../../components/equipment/wizard/EquipmentStep5Review'
 import { PartStep6Review } from '../../components/parts/wizard/PartStep6Review'
@@ -24,7 +23,7 @@ jest.mock('expo-location', () => ({
 const ROOT = path.resolve(__dirname, '../../..')
 const FILES = [
   'src/components/buses/wizard/BusStep6Review.tsx',
-  'src/components/cars/wizard/CarStep5Review.tsx',
+  'src/features/listing-form/form/specRows.ts',
   'src/components/equipment/wizard/EquipmentStep5Review.tsx',
   'src/components/parts/wizard/PartStep6Review.tsx',
 ]
@@ -36,35 +35,12 @@ describe('wizard review prices use the one price function (F2c)', () => {
   })
 
   it('car review: sale price and rental prices', async () => {
-    await render(
-      <CarStep5Review
-        formData={{
-          ...useCarWizardStore.getState().formData,
-          dealType: 'SALE',
-          price: '15000',
-          features: [],
-          images: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    expect(screen.getByText(/15,000/)).toBeTruthy()
+    await renderCarReview({ dealType: 'SALE', price: '15000' })
+    expect(screen.getAllByText(/15,000/).length).toBeGreaterThan(0)
 
-    await render(
-      <CarStep5Review
-        formData={{
-          ...useCarWizardStore.getState().formData,
-          dealType: 'RENTAL',
-          dailyPrice: '120',
-          monthlyPrice: '3000',
-          features: [],
-          images: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    expect(screen.getByText(/^120/)).toBeTruthy()
-    expect(screen.getByText(/3,000/)).toBeTruthy()
+    await renderCarReview({ dealType: 'RENTAL', dailyPrice: '120', monthlyPrice: '3000' })
+    expect(screen.getByText('120 ر.ع')).toBeTruthy()
+    expect(screen.getByText('3,000 ر.ع')).toBeTruthy()
   })
 
   it('bus review: sale, rent and contract prices', async () => {

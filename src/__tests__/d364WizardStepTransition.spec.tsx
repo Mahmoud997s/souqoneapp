@@ -111,8 +111,11 @@ describe('D-364: WizardStepTransition shared step transition across 5 wizards', 
 
   it('wires WizardStepTransition in all 5 wizard screens around step body only', () => {
     const root = path.resolve(__dirname, '..', '..')
+    // The car forms draw their steps through the shared section.
+    const section = fs.readFileSync(path.join(root, 'src/features/listing-form/pages/StepSection.tsx'), 'utf8')
+    expect(section).toMatch(/<WizardStepTransition\s+stepKey=\{number\}>/)
+
     const wizards = [
-      'app/cars/new.tsx',
       'app/buses/new.tsx',
       'app/equipment/new.tsx',
       'app/parts/new.tsx',

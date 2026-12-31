@@ -30,31 +30,31 @@ describe('G26 cars: WANTED images optional, other deal types need at least 1', (
   const base = () => ({ ...useCarWizardStore.getState().formData, carMakeId: 'make-1', carModelId: 'model-1' })
 
   it('WANTED with 0 images passes the images step and sends no images', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, images: [], existingImages: [] }
+    const formData = { ...base(), dealType: 'WANTED' as const, images: [] }
     expect(validateCarStep(IMAGES_STEP, formData)).toEqual({ isValid: true, errors: {} })
     expect(buildCarListingPayload(formData, []).images).toBeUndefined()
   })
 
   it('WANTED with 2 images sends both in order', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, images: [localImage(1), localImage(2)], existingImages: [] }
+    const formData = { ...base(), dealType: 'WANTED' as const, images: [localImage(1), localImage(2)] }
     expect(validateCarStep(IMAGES_STEP, formData).isValid).toBe(true)
     expect(buildCarListingPayload(formData, TWO_URLS).images).toEqual(TWO_URLS)
   })
 
   it.each(['SALE', 'RENTAL'] as const)('%s with 0 images is blocked with the images message', (dealType) => {
-    const result = validateCarStep(IMAGES_STEP, { ...base(), dealType, images: [], existingImages: [] })
+    const result = validateCarStep(IMAGES_STEP, { ...base(), dealType, images: [] })
     expect(result.isValid).toBe(false)
     expect(result.errors.images).toBe('يجب إضافة صورة واحدة على الأقل للإعلان')
   })
 
   it('edit: WANTED with no kept or new images passes', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, editMode: true, images: [], existingImages: [] }
+    const formData = { ...base(), dealType: 'WANTED' as const, editMode: true, images: [] }
     expect(validateCarStep(IMAGES_STEP, formData).isValid).toBe(true)
   })
 
   it('WANTED above the section maximum is blocked', () => {
     const images = Array.from({ length: MAX_IMAGES_BY_SECTION.cars + 1 }, (_, i) => localImage(i))
-    expect(validateCarStep(IMAGES_STEP, { ...base(), dealType: 'WANTED', images, existingImages: [] }).isValid).toBe(false)
+    expect(validateCarStep(IMAGES_STEP, { ...base(), dealType: 'WANTED', images }).isValid).toBe(false)
   })
 })
 

@@ -1,6 +1,5 @@
 import { renderHook } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useCarWizardStore } from '../carWizardStore'
 import { useBusWizardStore } from '../busWizardStore'
 import { useEquipmentWizardStore } from '../equipmentWizardStore'
 import { usePartWizardStore } from '../partWizardStore'
@@ -8,15 +7,6 @@ import { useServiceWizardStore } from '../serviceWizardStore'
 import { useEndEditOnLeave } from '../draftAside'
 
 const sections = [
-  {
-    name: 'cars',
-    key: 'car-wizard-storage',
-    store: useCarWizardStore,
-    write: (title: string) => useCarWizardStore.getState().updateField('title', title),
-    edit: () => useCarWizardStore.getState().setEditMode('car-9', {}),
-    title: () => useCarWizardStore.getState().formData.title,
-    reset: () => useCarWizardStore.getState().resetForm(),
-  },
   {
     name: 'buses',
     key: 'bus-wizard-storage',
@@ -99,12 +89,12 @@ describe.each(sections)('the $name draft while an ad is edited', ({ key, store, 
 
 describe('useEndEditOnLeave', () => {
   it('ends the edit when the form screen goes away', async () => {
-    useCarWizardStore.getState().setEditMode('car-9', { title: 'إعلان منشور' })
-    const screen = await renderHook(() => useEndEditOnLeave(useCarWizardStore))
-    expect(useCarWizardStore.getState().formData.editMode).toBe(true)
+    useBusWizardStore.getState().setEditMode('bus-9', { title: 'إعلان منشور' })
+    const screen = await renderHook(() => useEndEditOnLeave(useBusWizardStore))
+    expect(useBusWizardStore.getState().editMode).toBe(true)
 
     await screen.unmount()
 
-    expect(useCarWizardStore.getState().formData.editMode).toBeFalsy()
+    expect(useBusWizardStore.getState().editMode).toBeFalsy()
   })
 })

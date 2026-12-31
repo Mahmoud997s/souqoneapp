@@ -1,4 +1,5 @@
 import type { DealType } from '../constants/options/dealType'
+import type { FormPhoto } from '../utils/imageUpload'
 
 export type CarFormField =
   | 'title'
@@ -44,11 +45,7 @@ export type CarFormField =
   | 'governorateName'
   | 'wilayaName'
   | 'images'
-  | 'existingImages'
-  | 'originalImageUrls'
   | 'version'
-  | 'originalBrandId'
-  | 'originalCarModelId'
 
 export interface CarFormData {
   title: string
@@ -104,61 +101,10 @@ export interface CarFormData {
   wilayaName?: string
 
   // Images
-  images: any[]
-  existingImages: any[]
-  /** The photos the ad had when its edit opened, in order. */
-  originalImageUrls?: string[]
+  /** In order, the cover first; a photo the ad already had carries its URL. */
+  images: FormPhoto[]
   /** Set when the draft is first sent, so sending it again publishes it once. */
   operationId?: string
 
-  editMode?: boolean
-  editListingId?: string
   version?: number
-  originalBrandId?: string
-  originalCarModelId?: string
-}
-
-export interface CarFormErrors {
-  [key: string]: string | undefined
-}
-
-export interface CarStep1Props {
-  formData: CarFormData
-  errors: CarFormErrors
-  onUpdateField: (field: CarFormField, value: any) => void
-}
-
-export interface CarStep2Props {
-  images: any[]
-  existingImages: any[]
-  errors: CarFormErrors
-  isUploading: boolean
-  onPickImages: () => void
-  onRemoveNewImage: (index: number) => void
-  onRemoveExistingImage: (idOrUrl: string) => void
-  onMakePrimaryNew?: (index: number) => void
-  onMakePrimaryExisting?: (index: number) => void
-}
-
-export interface CarStep3Props {
-  formData: CarFormData
-  errors: CarFormErrors
-  customFeatureInput: string
-  onChangeCustomFeatureInput: (val: string) => void
-  onToggleFeature: (feature: string) => void
-  onAddCustomFeature: () => void
-  onRemoveFeature: (feature: string) => void
-  onUpdateField: (field: CarFormField, value: any) => void
-}
-
-export interface CarStep4Props {
-  formData: CarFormData
-  errors: CarFormErrors
-  onUpdateField: (field: CarFormField, value: any) => void
-  onLocationChange: (govId: number, wilId: number, govNameAr: string, wilNameAr: string) => void
-}
-
-export interface CarStep5Props {
-  formData: CarFormData
-  onEditStep: (step: number) => void
 }

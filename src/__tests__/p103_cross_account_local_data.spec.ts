@@ -164,7 +164,7 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
   async function expireWithDrafts() {
     await signIn('user-1');
     await seedAllLocalDraftsAndHistory();
-    useCarWizardStore.getState().setEditMode('car-9', { title: 'إعلان منشور' });
+    useBusWizardStore.getState().setEditMode('bus-9', { title: 'إعلان منشور' });
     await useAuthStore.getState().logout({ keepDrafts: true });
   }
 
@@ -173,7 +173,8 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
 
     await signIn('user-1');
 
-    useCarWizardStore.getState().endEdit();
+    useBusWizardStore.getState().endEdit();
+    expect(useBusWizardStore.getState().data.title).toBe('حافلة للمسودة');
     expect(useCarWizardStore.getState().formData.title).toBe('سيارة للمسودة');
     expect(useOperatorWizardStore.getState().formData.title).toBe('مشغل للمسودة');
     expect(usePartWizardStore.getState().formData.title).toBe('فلتر زيت تويوتا مسودة خاصة بالحساب');
@@ -188,7 +189,7 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
 
     await signIn('user-2');
 
-    useCarWizardStore.getState().endEdit();
+    useBusWizardStore.getState().endEdit();
     assertAllStoresAndStorageCleared();
     for (const key of DRAFT_PERSIST_KEYS) {
       expect(await AsyncStorage.getItem(key)).toBeNull();
@@ -216,13 +217,13 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
 
   it('signing out during an edit forgets the waiting draft too', async () => {
     await seedAllLocalDraftsAndHistory();
-    useCarWizardStore.getState().setEditMode('car-9', { title: 'إعلان منشور' });
+    useBusWizardStore.getState().setEditMode('bus-9', { title: 'إعلان منشور' });
 
     await clearAllUserData();
 
-    useCarWizardStore.getState().endEdit();
-    expect(useCarWizardStore.getState().formData.title).toBe('');
-    expect(useCarWizardStore.getState().asideDraft).toBeNull();
+    useBusWizardStore.getState().endEdit();
+    expect(useBusWizardStore.getState().data.title).toBe('');
+    expect(useBusWizardStore.getState().asideDraft).toBeNull();
   });
 
   it('setAuth() switching from user-1 to user-2 wipes leaked drafts & search history WITHOUT deleting user-2 new tokens', async () => {

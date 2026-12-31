@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import type { CarBrand } from '../../../../api/cars'
+import { CAR_BODY_IMAGES } from '../../../../constants/carBodyImages'
 import { DRIVE_TYPES, FUEL_TYPES, TRANSMISSION_TYPES } from '../../../../constants/cars'
 import contract from '../../../../constants/options/options-contract.json'
 import { useBrands, useCarModels, useCarTrims } from '../../../../hooks/useCars'
@@ -27,16 +28,6 @@ export const FIRST_BRANDS = [
   'bmw',
 ] as const
 
-/** In the order of the drawing. */
-const BODY_IMAGES = {
-  SEDAN: require('../../../../../assets/images/browse/body-sedan.webp'),
-  SUV: require('../../../../../assets/images/browse/body-suv.webp'),
-  HATCHBACK: require('../../../../../assets/images/browse/body-hatchback.webp'),
-  TRUCK: require('../../../../../assets/images/browse/body-pickup.webp'),
-  COUPE: require('../../../../../assets/images/browse/body-coupe.webp'),
-  VAN: require('../../../../../assets/images/browse/body-van.webp'),
-  WAGON: require('../../../../../assets/images/browse/body-wagon.webp'),
-}
 /** The page calls an SUV by its Arabic name alone. */
 const BODY_LABELS = { ...contract.labels.bodyType, SUV: 'دفع رباعي' }
 
@@ -56,7 +47,7 @@ const idOf = (items: readonly (Named & { id: string })[] | undefined, name: stri
 
 /** The lists that stand in the app, in the words of the form that adds a car. */
 const FIXED: OptionLists = {
-  bodyType: { options: picturedOptions(BODY_LABELS, BODY_IMAGES) },
+  bodyType: { options: picturedOptions(BODY_LABELS, CAR_BODY_IMAGES) },
   condition: { options: optionsOf(contract.labels.itemCondition, OFFERED_CONDITIONS) },
   transmission: { options: TRANSMISSION_TYPES },
   fuel: { options: FUEL_TYPES },
