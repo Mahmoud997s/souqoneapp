@@ -1,6 +1,5 @@
 /** The days and times of a working week, as every screen that reads or writes them spells them. */
 
-
 const DAY_CANONICAL_MAP: Record<string, string> = {
   // Arabic variations
   السبت: 'السبت',
@@ -46,7 +45,7 @@ const DAY_CANONICAL_MAP: Record<string, string> = {
   fri: 'الجمعة',
 }
 
-// Map numbers 0-6 where 0=Sunday (JS standard) or 0=Saturday (Arabic week start)
+// Day numbers as JavaScript counts them: 0 is Sunday.
 const NUM_DAY_MAP_JS: Record<number, string> = {
   0: 'الأحد',
   1: 'الاثنين',

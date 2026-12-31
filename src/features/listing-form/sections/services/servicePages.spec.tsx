@@ -94,7 +94,7 @@ describe('adding a service', () => {
 
     await waitFor(() => expect(screen.getByTestId('publish-success-view')).toBeTruthy())
     expect(servicesApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ images: ['https://files/new.jpg'], priceFrom: 5, operationId: expect.any(String) }),
+      expect.objectContaining({ images: ['https://files/new.jpg'], priceFrom: 5, operationId: 'c2b3e8a4-5678-4abc-9def-0123456789ab' }),
     )
     expect(held().title).toBe('')
     await press('publish-success-secondary-btn')
