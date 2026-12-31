@@ -11,7 +11,7 @@ import * as choices from './options'
 import { priceSummary, specsSummary, typeSummary } from './summaries'
 import { equipmentValues } from './values'
 
-const { make, model, capacity, power, weight } = FORM_CONTRACT.equipment.fields
+const { make, model, capacity, power, weight, siteDetails } = FORM_CONTRACT.equipment.fields
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -129,7 +129,7 @@ const priceStep = priceAndPlaceStep(priceSummary, [
       ],
     },
     locationCard('موقع المعدة على الخريطة', [
-      { kind: 'text', name: 'siteDetails', label: 'تفاصيل الموقع (اختياري)', placeholder: 'مثال: المنطقة الصناعية، بوابة 3', maxLength: 200, review: { label: 'تفاصيل الموقع', isWide: true } },
+      { kind: 'text', name: 'siteDetails', label: 'تفاصيل الموقع (اختياري)', placeholder: 'مثال: المنطقة الصناعية، بوابة 3', maxLength: siteDetails.maxLength!, review: { label: 'تفاصيل الموقع', isWide: true } },
     ]),
     CONTACT_CARD,
 ])
