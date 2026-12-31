@@ -9,6 +9,7 @@ import type {
   OperatorRatesView,
 } from '../../../../types/operatorDetailViewModel.types'
 import { equipmentTypeLabels, getOperatorTypeLabel } from '../../../../utils/equipment-mappers'
+import { isAddress } from '../../../../utils/isAddress'
 import { PRICE_ON_REQUEST, currencySymbol } from '../../../../utils/numberFormat'
 import { formatNumberWestern, parseDecimal } from '../../../../utils/listing-detail/formatters'
 import { formatRelativeTimeAr } from '../../../../utils/timeAgo'
@@ -43,15 +44,10 @@ function mapRates(raw: OperatorDetailApi): OperatorRatesView {
   return { dailyRate, hourlyRate, currency, isNegotiable, primaryLabel: written.join(' • ') || PRICE_ON_REQUEST }
 }
 
-/**
- * Maps certifications:
- * String items starting with http or / are considered image URLs/documents;
- * other strings are text certificate titles.
- */
+/** Maps certifications: an address is a picture of the document, other words are its title. */
 function mapCertifications(certs?: string[] | null): OperatorCertificationItem[] {
   return stringsOf(certs).map((item, idx) => {
-    const isUrl = item.startsWith('http://') || item.startsWith('https://') || item.startsWith('/')
-    if (isUrl) return { key: `cert-doc-${idx}`, label: `شهادة مهنية ${idx + 1}`, imageUrl: item }
+    if (isAddress(item)) return { key: `cert-doc-${idx}`, label: `شهادة مهنية ${idx + 1}`, imageUrl: item }
     return { key: `cert-text-${idx}`, label: item }
   })
 }

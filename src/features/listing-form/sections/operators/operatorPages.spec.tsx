@@ -2,6 +2,7 @@ import React from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
+import { ImageManipulator } from 'expo-image-manipulator'
 import { router, useLocalSearchParams } from 'expo-router'
 import { equipmentApi } from '../../../../api/equipment'
 import { operatorAvailabilityLabel } from '../../../../constants/operators'
@@ -9,11 +10,19 @@ import { uploadsApi } from '../../../../api/uploads'
 import { useAuthStore } from '../../../../store/authStore'
 import { useOperatorWizardStore } from '../../../../store/operatorWizardStore'
 import { makeAuthUser } from '../../../../__tests__/helpers/typedFixtures'
-import * as imageUpload from '../../../../utils/imageUpload'
 import { OperatorAddPage, OperatorEditPage } from './pages'
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
+jest.mock('expo-image-manipulator', () => ({
+  SaveFormat: { JPEG: 'jpeg' },
+  ImageManipulator: {
+    manipulate: jest.fn(() => ({
+      resize: jest.fn(),
+      renderAsync: async () => ({ saveAsync: async () => ({ uri: 'file:///ready.jpg' }) }),
+    })),
+  },
+}))
 jest.mock('expo-image-picker', () => ({
   MediaTypeOptions: { Images: 'Images' },
   getMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
@@ -101,7 +110,6 @@ afterEach(async () => {
 
 describe('adding a card', () => {
   it('prepares and uploads both pictures, publishes once and opens the card', async () => {
-    const prepare = jest.spyOn(imageUpload, 'prepareImageForUpload')
     // The account has a card once it is published, which must not take the success page away.
     jest.mocked(equipmentApi.getMyOperators).mockResolvedValueOnce({ data: [] } as never).mockResolvedValue({ data: [published] } as never)
     jest
@@ -117,10 +125,11 @@ describe('adding a card', () => {
       expect.objectContaining({
         profileImageUrl: 'https://files/me.jpg',
         certifications: ['https://files/licence.jpg'],
-        operationId: expect.any(String),
+        // The id the device's random source gave this send.
+        operationId: 'c2b3e8a4-5678-4abc-9def-0123456789ab',
       }),
     )
-    expect(prepare).toHaveBeenCalledTimes(2)
+    expect(jest.mocked(ImageManipulator.manipulate).mock.calls).toEqual([['file:///me.jpg'], ['file:///licence.jpg']])
     expect(useOperatorWizardStore.getState().formData.title).toBe('')
     await waitFor(() => expect(equipmentApi.getMyOperators).toHaveBeenCalledTimes(2))
     expect(router.replace).not.toHaveBeenCalled()
@@ -206,7 +215,7 @@ describe('adding a card', () => {
     })
   })
 
-  it('offers a look at the card on the last step, which publishes it', async () => {
+  it('offers a look at the card on the last step, beside the button that publishes it', async () => {
     await standOn(3)
 
     await press('add-preview')

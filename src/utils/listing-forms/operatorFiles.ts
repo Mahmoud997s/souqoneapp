@@ -1,8 +1,6 @@
 import type { OperatorPhoto } from '../../types/operatorForm.types'
+import { isAddress } from '../isAddress'
 import { resolveUploadUrl } from '../uploadUrl'
-
-/** A licence is held as words, or as the address of its picture. */
-const isAddress = (value: string) => value.startsWith('http') || value.startsWith('/')
 
 const uploaded = (address: string): OperatorPhoto => ({ uri: resolveUploadUrl(address) ?? address, uploadedUrl: address })
 
