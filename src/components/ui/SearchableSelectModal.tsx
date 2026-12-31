@@ -37,8 +37,6 @@ interface SearchableSelectModalProps {
   selectedValue?: string;
   onSelect: (option: SelectOption | null) => void;
   placeholder?: string;
-  /** More than one draws the choices as tiles, each with its picture over its name. */
-  columns?: number;
 }
 
 export function SearchableSelectModal({
@@ -49,7 +47,6 @@ export function SearchableSelectModal({
   selectedValue,
   onSelect,
   placeholder = 'ابحث هنا...',
-  columns = 1,
 }: SearchableSelectModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [localSelectedValue, setLocalSelectedValue] = useState<string | undefined>(selectedValue);
@@ -81,17 +78,17 @@ export function SearchableSelectModal({
     const isSelected = item.id === localSelectedValue;
     return (
       <TouchableOpacity
-        style={[s.itemRow, columns > 1 && [s.itemTile, { maxWidth: `${100 / columns}%` }], isSelected && s.itemRowSelected]}
+        style={[s.itemRow, isSelected && s.itemRowSelected]}
         onPress={() => setLocalSelectedValue(item.id)}
         activeOpacity={0.7}
       >
         {item.image && (
           <Image source={item.image} style={s.itemImage} resizeMode="contain" />
         )}
-        <Text style={[s.itemText, isSelected && s.itemTextSelected, columns > 1 ? s.itemTileText : { flex: 1 }]}>
+        <Text style={[s.itemText, isSelected && s.itemTextSelected, { flex: 1 }]}>
           {item.label}
         </Text>
-        {isSelected && columns === 1 && (
+        {isSelected && (
           <Ionicons name="checkmark-circle" size={20} color={Colors.primary} />
         )}
       </TouchableOpacity>
@@ -151,8 +148,6 @@ export function SearchableSelectModal({
 
           {/* List */}
           <FlatList
-            key={columns}
-            numColumns={columns}
             data={filteredData}
             keyExtractor={(item, index) => item.id || String(index)}
             renderItem={renderItem}
@@ -265,19 +260,6 @@ const s = StyleSheet.create({
     backgroundColor: Colors.skySoftBg, // subtle primary tint
     marginHorizontal: -Spacing.space4,
     paddingHorizontal: Spacing.space4,
-  },
-  itemTile: {
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'center',
-    gap: Spacing.space1,
-    marginHorizontal: 0,
-    paddingHorizontal: Spacing.space1,
-    borderRadius: Radius.md,
-    borderBottomWidth: 0,
-  },
-  itemTileText: {
-    textAlign: 'center',
   },
   itemImage: {
     width: 32,

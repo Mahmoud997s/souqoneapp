@@ -6,8 +6,6 @@ import {
   BackHandler,
   StyleProp,
   ViewStyle,
-  Image,
-  type ImageSourcePropType,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -33,8 +31,6 @@ export interface PublishSuccessViewProps {
   onHardwareBack?: () => boolean | void
   style?: StyleProp<ViewStyle>
   testID?: string
-  /** A picture of the section, shown over the mark. */
-  art?: ImageSourcePropType
 }
 
 /**
@@ -50,7 +46,6 @@ export function PublishSuccessView({
   onHardwareBack,
   style,
   testID = 'publish-success-view',
-  art,
 }: PublishSuccessViewProps) {
   const insets = useSafeAreaInsets()
 
@@ -87,7 +82,6 @@ export function PublishSuccessView({
       testID={testID}
     >
       <View style={styles.content}>
-        {art ? <Image source={art} style={styles.art} resizeMode="cover" /> : null}
         <View style={styles.iconCircle} testID="publish-success-icon">
           <Ionicons name="checkmark-sharp" size={48} color={Colors.primary} />
         </View>
@@ -150,7 +144,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: Spacing.space6,
   },
-  art: { width: '100%', aspectRatio: 1194 / 512, borderRadius: Radius.xl, marginBottom: Spacing.space4 },
   iconCircle: {
     width: 96,
     height: 96,
