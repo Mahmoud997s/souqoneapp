@@ -138,7 +138,6 @@ export const Colors = {
   orangeDeep:        '#C2410C',
   dangerDarkText:    '#991B1B',
   dangerDeep:        '#B91C1C',
-  greenBorder:       '#BBF7D0',
   amberSoftBg:       '#FEF3C7',
   blueSoftBg:        '#DBEAFE',
   blueDeepText:      '#1E3A8A',
@@ -165,7 +164,6 @@ export const Colors = {
   emeraldDeepText:   '#065F46',
   emeraldBorder:     '#A7F3D0',
   emeraldDark:       '#047857',
-  emeraldSoftBg:     '#D1FAE5',
   primaryTintBg:     '#E6F7F9',
   primaryBorderLight:'#B3E7EE',
   // Small turquoise text (< 18px) on white or primaryTintBg: 5.45:1 on #FFFFFF, 4.94:1 on #E6F7F9 (WCAG AA)

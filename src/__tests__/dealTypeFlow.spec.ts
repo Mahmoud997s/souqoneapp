@@ -112,8 +112,9 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     const prefilled = carListingToFormData(rawCar)
     expect(prefilled.dealType).toBe('RENTAL')
     const editPayload = buildCarListingPayload(
-      { ...useCarWizardStore.getState().formData, ...prefilled, editMode: true, editListingId: 'car-edit-1' },
-      ['https://cdn.example.com/c1.jpg']
+      { ...useCarWizardStore.getState().formData, ...prefilled },
+      ['https://cdn.example.com/c1.jpg'],
+      prefilled,
     )
     expect(editPayload.dealType).toBe('RENTAL')
     expectExactKeys(editPayload, 'carEdit')

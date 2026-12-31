@@ -7,7 +7,7 @@ import { BusStep2Images } from '../components/buses/wizard/BusStep2Images'
 import { EquipmentStep2Images } from '../components/equipment/wizard/EquipmentStep2Images'
 import { PartStep2Images } from '../components/parts/wizard/PartStep2Images'
 import { ServiceStep2Images } from '../components/services/wizard/ServiceStep2Images'
-import { CarStep5Review } from '../components/cars/wizard/CarStep5Review'
+import { renderCarReview } from './helpers/carReview'
 import { BusStep6Review } from '../components/buses/wizard/BusStep6Review'
 import { EquipmentStep5Review } from '../components/equipment/wizard/EquipmentStep5Review'
 import { PartStep6Review } from '../components/parts/wizard/PartStep6Review'
@@ -131,31 +131,20 @@ describe('D-393 — Part 1: Photo Upload Box GlassSurface Across The 4 Wizard Im
   }
 })
 
+it('the car review says how buyers reach the seller, and never a number', async () => {
+  await renderCarReview({ dealType: 'SALE', whatsappEnabled: false })
+  expect(screen.getByText('طرق التواصل')).toBeTruthy()
+  expect(screen.getByText('اتصال')).toBeTruthy()
+
+  await renderCarReview({ dealType: 'SALE', whatsappEnabled: true })
+  expect(screen.getByText('اتصال + واتساب')).toBeTruthy()
+  expect(screen.queryByText('رقم الهاتف')).toBeNull()
+})
+
 describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across All 5 Wizards', () => {
   afterEach(async () => {
     await cleanup()
   })
-
-  const renderCarReview = (whatsappEnabled: boolean) =>
-    render(
-      <CarStep5Review
-        formData={{
-          dealType: 'SALE',
-          brandName: 'تويوتا',
-          modelName: 'كامري',
-          year: '2023',
-          price: '8500',
-          isPriceNegotiable: true,
-          governorateName: 'مسقط',
-          wilayaName: 'السيب',
-          images: [],
-          existingImages: [],
-          features: [],
-          whatsappEnabled,
-        } as any}
-        onEditStep={jest.fn()}
-      />
-    )
 
   const renderBusReview = (whatsappEnabled: boolean) =>
     render(
@@ -231,7 +220,6 @@ describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across All
     )
 
   const reviewCases = [
-    { name: 'Cars (CarStep5Review)', renderFn: renderCarReview },
     { name: 'Buses (BusStep6Review)', renderFn: renderBusReview },
     { name: 'Equipment (EquipmentStep5Review)', renderFn: renderEquipmentReview },
     { name: 'Parts (PartStep6Review)', renderFn: renderPartReview },

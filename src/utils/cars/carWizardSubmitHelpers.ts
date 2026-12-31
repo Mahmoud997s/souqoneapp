@@ -114,25 +114,28 @@ export function toCarValues(formData: Partial<CarFormData>) {
   return values
 }
 
-/** `photoUrls` is every photo of the ad, in order. An edit sends them only when they changed. */
-export function buildCarListingPayload(formData: CarFormData, photoUrls: string[]): CarBackendPayload {
+/**
+ * `photoUrls` is every photo of the ad, in order. `opened` is the ad as an edit found it: an edit
+ * sends the vehicle and the photos only when they changed.
+ */
+export function buildCarListingPayload(
+  formData: CarFormData,
+  photoUrls: string[],
+  opened?: CarFormData,
+): CarBackendPayload {
   if (!isSectionDealType('cars', formData.dealType)) {
     throw new Error('dealType is required')
   }
   const { brandId, carModelId, carTrimId, dealType: _dealType, ...values } = toCarValues(formData)
-  // An edit sends the vehicle only when it changed.
-  const sendsVehicle =
-    !formData.editMode ||
-    formData.brandId !== formData.originalBrandId ||
-    formData.carModelId !== formData.originalCarModelId
+  const sendsVehicle = !opened || formData.brandId !== opened.brandId || formData.carModelId !== opened.carModelId
   // A new cover or order is a change too.
-  const before = formData.originalImageUrls ?? []
+  const before = opened?.images.map((photo) => photo.uri) ?? []
   const changedPhotos = photoUrls.length !== before.length || photoUrls.some((url, i) => url !== before[i])
   return {
     ...values,
     dealType: formData.dealType,
     ...(sendsVehicle ? { brandId, carModelId, carTrimId } : {}),
-    ...(formData.editMode
+    ...(opened
       ? { version: formData.version || 1, ...(changedPhotos ? { images: photoUrls } : {}) }
       : {
           ...(formData.operationId ? { operationId: formData.operationId } : {}),

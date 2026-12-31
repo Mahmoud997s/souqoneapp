@@ -54,12 +54,7 @@ const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'governorateName',
   'wilayaName',
   'images',
-  'originalImageUrls',
-  'editMode',
-  'editListingId',
   'version',
-  'originalBrandId',
-  'originalCarModelId',
 ]
 
 describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
@@ -94,11 +89,11 @@ describe('carFieldRegistry & EXCLUDED_FROM_DETAIL Parity', () => {
     expect(overlaps).toEqual([])
   })
 
-  it('confirms exactly 48 total properties are accounted for', () => {
-    expect(ALL_CAR_FORM_KEYS.length).toBe(48)
+  it('confirms exactly 43 total properties are accounted for', () => {
+    expect(ALL_CAR_FORM_KEYS.length).toBe(43)
     expect(registeredIds.length).toBe(24)
-    expect(excludedIds.length).toBe(24)
-    expect(registeredIds.length + excludedIds.length).toBe(48)
+    expect(excludedIds.length).toBe(19)
+    expect(registeredIds.length + excludedIds.length).toBe(43)
   })
 
   it('ensures rental fields have visibleWhen returning false for SALE and true for RENTAL', () => {

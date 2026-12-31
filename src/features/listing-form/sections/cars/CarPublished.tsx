@@ -1,44 +1,39 @@
 import { StatusBar, StyleSheet, View } from 'react-native'
 import { router, Stack } from 'expo-router'
 import { PublishSuccessView } from '../../../../components/publish/PublishSuccessView'
-import { useCarWizardStore } from '../../../../store/carWizardStore'
 import type { SavedCar } from './useSaveCar'
 
 interface CarPublishedProps {
   saved: SavedCar
-  /** Back to an empty form for another ad. */
-  onAnother: () => void
+  /** Back to an empty form for another ad; absent after an edit. */
+  onAnother?: () => void
 }
+
+const ART = require('../../../../../assets/images/browse/banner-cars.webp')
 
 /** What stands after the ad is published or its edit saved. */
 export function CarPublished({ saved, onAnother }: CarPublishedProps) {
-  const leave = (go: () => void) => () => {
-    useCarWizardStore.getState().resetForm()
-    go()
-  }
   const view = () => router.replace(saved.listingId ? `/cars/${saved.listingId}` : '/cars/browse')
   const home = () => router.replace('/')
+  const back = saved.isEdit ? () => router.replace('/profile/my-listings') : home
 
   return (
     <View style={s.successRoot}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar barStyle="dark-content" />
       <PublishSuccessView
-        title={saved.isEdit ? 'تم حفظ التعديلات بنجاح!' : 'تم نشر إعلانك بنجاح!'}
-        subtitle={
-          saved.isEdit
-            ? 'تم تحديث بيانات السيارة بنجاح في سوق ون.'
-            : 'إعلان سيارتك متاح الآن للمشترين في سوق ون بسلطنة عُمان. يمكنك متابعة المشاهدات والرسائل من لوحة تحكمك.'
+        art={ART}
+        title={saved.isEdit ? 'انحفظت التعديلات' : 'مبروك! إعلانك صار منشور'}
+        subtitle={saved.isEdit ? 'التغييرات ظاهرة الحين.' : 'المهتمين في عُمان يقدرون يشوفونه ويراسلونك.'}
+        primaryAction={{ label: 'شوف إعلانك', onPress: view, testID: 'publish-success-primary-btn' }}
+        secondaryAction={
+          onAnother
+            ? { label: 'أضف سيارة ثانية', onPress: onAnother, testID: 'publish-success-secondary-btn' }
+            : { label: 'رجوع لإعلاناتي', onPress: back, testID: 'publish-success-secondary-btn' }
         }
-        primaryAction={{ label: 'عرض الإعلان', onPress: leave(view), testID: 'publish-success-primary-btn' }}
-        secondaryAction={{
-          label: saved.isEdit ? 'الرجوع' : 'إضافة سيارة أخرى',
-          onPress: leave(saved.isEdit ? () => router.back() : onAnother),
-          testID: 'publish-success-secondary-btn',
-        }}
-        tertiaryAction={{ label: 'العودة للرئيسية', onPress: leave(home), testID: 'publish-success-tertiary-btn' }}
+        tertiaryAction={onAnother ? { label: 'الرئيسية', onPress: home, testID: 'publish-success-tertiary-btn' } : undefined}
         onHardwareBack={() => {
-          leave(saved.isEdit ? () => router.back() : home)()
+          back()
           return true
         }}
       />

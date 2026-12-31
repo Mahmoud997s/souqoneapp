@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { listingsApi } from '../../../../api/listings'
 import { useAuthStore } from '../../../../store/authStore'
-import { useCarWizardStore } from '../../../../store/carWizardStore'
 import { toastService } from '../../../../store/toastStore'
+import type { CarFormData } from '../../../../types/carForm.types'
 import { buildCarListingPayload } from '../../../../utils/cars/carWizardSubmitHelpers'
 import { getApiErrorCode } from '../../../../utils/apiError'
 import { handlePublishMutationError, showPublishErrorDialog } from '../../../../utils/publishErrorDialog'
@@ -19,23 +19,36 @@ export interface SavedCar {
   isEdit: boolean
 }
 
+/** The ad a save reads and writes: the new ad's draft, or an edit of a published one. */
+export interface CarSaveTarget {
+  read: () => CarFormData
+  /** The ad as it opened; absent for a new ad. */
+  opened: () => { listingId: string; form: CarFormData } | null
+  /** Called before the ad is sent. */
+  prepare: () => void
+  keepUploadedUrl: (uri: string, url: string) => void
+  forgetUploadedUrls: () => void
+  refetchedVersion: (version: number) => void
+  /** Called once the server holds what was sent. */
+  finish: () => void
+}
+
 export interface UseSaveCarOptions {
   onFieldErrors: (errors: Record<string, string>, step: number | null) => void
   onSaved: (saved: SavedCar) => void
 }
 
 /** Sends the whole ad, its photos' URLs in order, in one request. */
-async function sendCar(urls: string[]): Promise<SavedCar> {
-  const store = useCarWizardStore.getState()
-  if (!store.formData.editMode) store.draftOperationId()
-  const { formData } = useCarWizardStore.getState()
-  const payload = buildCarListingPayload(formData, urls)
+async function sendCar(target: CarSaveTarget, urls: string[]): Promise<SavedCar> {
+  target.prepare()
+  const opened = target.opened()
+  const payload = buildCarListingPayload(target.read(), urls, opened?.form)
 
-  if (formData.editMode && formData.editListingId) {
-    await listingsApi.update(formData.editListingId, payload)
+  if (opened) {
+    await listingsApi.update(opened.listingId, payload)
     // The feed shows an edited listing as saved, so it leaves the top of the home.
-    forgetOwnNewListing(formData.editListingId)
-    return { listingId: formData.editListingId, isEdit: true }
+    forgetOwnNewListing(opened.listingId)
+    return { listingId: opened.listingId, isEdit: true }
   }
   const response = await listingsApi.create(payload)
   // The new listing stays on top of its owner's home for this session.
@@ -43,39 +56,43 @@ async function sendCar(urls: string[]): Promise<SavedCar> {
   return { listingId: response.data?.id ?? '', isEdit: false }
 }
 
-async function refetchVersion(listingId: string): Promise<void> {
+async function refetchVersion(target: CarSaveTarget, listingId: string): Promise<void> {
   const response = await listingsApi.getById(listingId)
   const listing = ((response as { data?: { version?: number } })?.data ?? response) as { version?: number }
-  if (typeof listing?.version === 'number') useCarWizardStore.getState().updateField('version', listing.version)
+  if (typeof listing?.version === 'number') target.refetchedVersion(listing.version)
 }
 
-function reportSaveError(error: unknown, options: UseSaveCarOptions, onRetry: () => void): void {
-  const { formData, forgetUploadedUrls } = useCarWizardStore.getState()
+function reportSaveError(
+  error: unknown,
+  target: CarSaveTarget,
+  options: UseSaveCarOptions,
+  onRetry: () => void,
+): void {
   // The server no longer takes a file it gave us: the next try sends the photos again.
-  if (getApiErrorCode(error) === 'FILE_URL_NOT_ALLOWED') forgetUploadedUrls()
-  const isEdit = Boolean(formData.editMode)
+  if (getApiErrorCode(error) === 'FILE_URL_NOT_ALLOWED') target.forgetUploadedUrls()
+  const opened = target.opened()
   handlePublishMutationError({
     error,
-    isEdit,
-    fallbackMessage: isEdit ? 'تعذر تحديث الإعلان، يرجى التحقق من المدخلات' : 'تعذر نشر الإعلان، يرجى التحقق من المدخلات',
+    isEdit: Boolean(opened),
+    fallbackMessage: opened ? 'تعذر تحديث الإعلان، يرجى التحقق من المدخلات' : 'تعذر نشر الإعلان، يرجى التحقق من المدخلات',
     onRetry,
-    onRefetchVersion: isEdit ? () => refetchVersion(formData.editListingId as string) : undefined,
+    onRefetchVersion: opened ? () => refetchVersion(target, opened.listingId) : undefined,
     mapBackendErrors: mapCarBackendErrors,
     onFieldErrors: options.onFieldErrors,
   })
 }
 
 /** The car form's publish and save: upload what is not uploaded yet, then one request. */
-export function useSaveCar(options: UseSaveCarOptions) {
+export function useSaveCar(target: CarSaveTarget, options: UseSaveCarOptions) {
   const queryClient = useQueryClient()
   const lock = useRef(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [uploadProgress, setUploadProgress] = useState({ done: 0, total: 0 })
 
   const upload = () =>
-    uploadPhotos(useCarWizardStore.getState().formData.images, {
+    uploadPhotos(target.read().images, {
       filePrefix: 'car',
-      onUploaded: useCarWizardStore.getState().keepUploadedUrl,
+      onUploaded: target.keepUploadedUrl,
       onProgress: (done, total) => setUploadProgress({ done, total }),
     })
 
@@ -91,19 +108,19 @@ export function useSaveCar(options: UseSaveCarOptions) {
       setUploadProgress({ done: 0, total: 0 })
     }
     try {
-      const saved = await sendCar(photoUrls)
+      const saved = await sendCar(target, photoUrls)
       await invalidateCarListingQueries(queryClient, saved.listingId || undefined)
-      useCarWizardStore.getState().resetForm()
+      target.finish()
       options.onSaved(saved)
       toastService.show({ kind: 'success', title: saved.isEdit ? 'تم حفظ التعديلات' : 'تم نشر إعلانك' })
     } catch (error) {
-      reportSaveError(error, options, save)
+      reportSaveError(error, target, options, save)
     }
   }
 
   async function save(): Promise<void> {
     if (lock.current) return
-    const check = validateAllCarStepsBeforeSubmit(useCarWizardStore.getState().formData)
+    const check = validateAllCarStepsBeforeSubmit(target.read())
     if (!check.isValid) {
       options.onFieldErrors(check.errors as Record<string, string>, check.invalidStep)
       return

@@ -8,6 +8,27 @@ import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import { useFieldError, useFormValue, useSetValues } from './context'
+import type { FormValues, SpecRow } from './types'
+
+interface Place {
+  governorateName?: string
+  wilayaName?: string
+  latitude?: number | null
+  longitude?: number | null
+}
+
+/** "governorate، wilaya", or the one of them that is known. */
+export const placeText = (values: FormValues) => {
+  const { governorateName, wilayaName } = values as Place
+  return [governorateName, wilayaName].filter(Boolean).join('، ')
+}
+
+export function locationRows(values: FormValues): SpecRow[] {
+  const { latitude, longitude } = values as Place
+  const rows = [{ label: 'على الخريطة', value: latitude != null && longitude != null ? 'محدد' : 'غير محدد' }]
+  const place = placeText(values)
+  return place ? [{ label: 'الموقع', value: place }, ...rows] : rows
+}
 
 /** The governorate and wilaya every ad asks for, and the point on the map it may add. */
 export function LocationField({ mapTitle }: { mapTitle: string }) {

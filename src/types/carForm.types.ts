@@ -45,10 +45,7 @@ export type CarFormField =
   | 'governorateName'
   | 'wilayaName'
   | 'images'
-  | 'originalImageUrls'
   | 'version'
-  | 'originalBrandId'
-  | 'originalCarModelId'
 
 export interface CarFormData {
   title: string
@@ -106,19 +103,8 @@ export interface CarFormData {
   // Images
   /** In order, the cover first; a photo the ad already had carries its URL. */
   images: FormPhoto[]
-  /** The photos the ad had when its edit opened, in order. */
-  originalImageUrls?: string[]
   /** Set when the draft is first sent, so sending it again publishes it once. */
   operationId?: string
 
-  editMode?: boolean
-  editListingId?: string
   version?: number
-  originalBrandId?: string
-  originalCarModelId?: string
-}
-
-export interface CarStep5Props {
-  formData: CarFormData
-  onEditStep: (step: number) => void
 }

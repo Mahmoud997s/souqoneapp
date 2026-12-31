@@ -12,13 +12,15 @@ interface FormCardProps {
   icon: IconName
   title: string
   note?: string
+  /** A button at the end of the heading. */
+  action?: React.ReactNode
   folded?: boolean
   /** A folded card opens by itself when something inside it is wrong. */
   hasError?: boolean
   children: React.ReactNode
 }
 
-export function FormCard({ id, icon, title, note, folded, hasError, children }: FormCardProps) {
+export function FormCard({ id, icon, title, note, action, folded, hasError, children }: FormCardProps) {
   const [isOpened, setOpened] = useState(false)
   const isOpen = !folded || isOpened || Boolean(hasError)
 
@@ -29,6 +31,7 @@ export function FormCard({ id, icon, title, note, folded, hasError, children }: 
       </View>
       <Text style={s.title}>{title}</Text>
       {note ? <Text style={s.note}>{note}</Text> : null}
+      {action}
       {folded ? <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.textMuted} /> : null}
     </View>
   )

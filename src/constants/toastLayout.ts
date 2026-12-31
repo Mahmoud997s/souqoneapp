@@ -53,6 +53,7 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
 
   // Wizard screens (WizardStickyFooter)
   { pattern: '/cars/new', kind: 'wizard' },
+  { pattern: '/cars/edit/[id]', kind: 'wizard' },
   { pattern: '/buses/new', kind: 'wizard' },
   { pattern: '/buses/edit/[id]', kind: 'wizard' },
   { pattern: '/equipment/new', kind: 'wizard' },

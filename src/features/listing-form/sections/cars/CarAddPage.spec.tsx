@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
+import { router } from 'expo-router'
+import { toastService } from '../../../../store/toastStore'
 import { useCarWizardStore } from '../../../../store/carWizardStore'
 import type { CarFormData } from '../../../../types/carForm.types'
 import { FormProvider, useErrorsStore } from '../../form/context'
@@ -10,6 +12,7 @@ import { requiredCarFields } from './required'
 import { CAR_STEPS } from './steps'
 import { carBinding } from './store'
 import { CarAddPage } from './CarAddPage'
+import { CarDraftPage } from './CarDraftPage'
 
 const mockRenders: Record<string, number> = {}
 const mockCount = (name: string) => {
@@ -169,6 +172,47 @@ describe('adding a car', () => {
 
     await press('remove-photo')
     expect(store().formData.images.map((p) => p.uri)).toEqual(['file://a.jpg'])
+  })
+})
+
+describe('the review before publishing', () => {
+  it('shows every section as filled, and each edit link opens its own step', async () => {
+    form({ dealType: 'RENTAL', title: 'سيارة للإيجار', dailyPrice: '20', minRentalDays: '3', kmLimitPerDay: '250' }, 5)
+    await open()
+
+    expect(screen.getByText('شكلها جاهز، راجع وانشر')).toBeTruthy()
+    expect(screen.getByText('250 كم')).toBeTruthy()
+    expect(screen.getByText('3 يوم')).toBeTruthy()
+
+    await press('review-edit-4')
+
+    expect(store().currentStep).toBe(4)
+  })
+})
+
+describe('the draft page', () => {
+  it('says where the draft stopped, and carries on from there', async () => {
+    form({ title: 'كامري' }, 3)
+    await render(<CarDraftPage />)
+
+    expect(screen.getByText(/وقفت عند المواصفات/)).toBeTruthy()
+    await press('draft-resume')
+
+    expect(router.replace).toHaveBeenCalledWith('/cars/new')
+    expect(store().formData.title).toBe('كامري')
+  })
+
+  it.each(['draft-fresh', 'draft-discard'])('asks before %s throws the draft away', async (button) => {
+    const confirm = jest.spyOn(toastService, 'confirm').mockImplementation(() => {})
+    form({ title: 'كامري' }, 3)
+    await render(<CarDraftPage />)
+
+    await press(button)
+    expect(store().formData.title).toBe('كامري')
+
+    await act(async () => confirm.mock.calls[0][0].onConfirm())
+    expect(store().formData.title).toBe('')
+    confirm.mockRestore()
   })
 })
 

@@ -1,27 +1,25 @@
-import { LocationField } from '../../form/LocationField'
+import { LocationField, locationRows } from '../../form/LocationField'
 import { FORM_CONTRACT } from '../../contract/validateValues'
 import { useFormValue } from '../../form/context'
 import { PhotosField } from '../../form/PhotosField'
 import type { Card, FormStep, FormValues } from '../../form/types'
-import { WhatsappField } from '../../form/WhatsappField'
+import { WhatsappField, whatsappRows } from '../../form/WhatsappField'
 import { CAR_BODY_IMAGES } from '../../../../constants/carBodyImages'
 import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
 import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
 import type { CarFormData } from '../../../../types/carForm.types'
 import { CatalogField } from './CatalogField'
 import * as choices from './options'
+import { photosSummary, priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
+import { hasMileage, isForSaleOrWanted, isRental, isWanted } from './values'
 
 const { title, description } = FORM_CONTRACT.cars.fields
 
-const form = (values: FormValues) => values as Partial<CarFormData>
-const isWanted = (values: FormValues) => form(values).dealType === 'WANTED'
-const isRental = (values: FormValues) => form(values).dealType === 'RENTAL'
-const isForSaleOrWanted = (values: FormValues) => !isRental(values)
-const hasMileage = (values: FormValues) => !isWanted(values) && form(values).condition !== 'NEW'
-
 const typeStep: FormStep = {
   name: 'النوع',
+  title: 'النوع والوصف',
   icon: 'pricetag-outline',
+  summary: typeSummary,
   headline: () => ({ title: 'خلنا نبدأ بسيارتك', sub: 'نوع الإعلان، وعنوان ووصف واضحين' }),
   blocks: [
     { kind: 'cards', name: 'dealType', label: 'نوع الإعلان', options: choices.DEAL_CHOICES },
@@ -40,7 +38,10 @@ const typeStep: FormStep = {
 
 const photosStep: FormStep = {
   name: 'الصور',
+  title: 'الصور',
   icon: 'camera-outline',
+  summary: photosSummary,
+  isPhotos: true,
   headline: () => ({ title: 'صور واضحة تفرق', sub: 'الصورة الأولى هي اللي تظهر للناس في البحث' }),
   blocks: [{ kind: 'own', names: ['images'], render: () => <CarPhotos /> }],
 }
@@ -57,10 +58,10 @@ const specCards: Card[] = [
     icon: 'car-sport-outline',
     title: 'السيارة',
     fields: [
-      { kind: 'own', names: ['brandId', 'carModelId'], render: () => <CatalogField /> },
+      { kind: 'own', names: ['brandId', 'carModelId'], render: () => <CatalogField />, rows: vehicleRows },
       { kind: 'years', name: 'year', label: 'سنة الصنع', minYear: MIN_LISTING_YEAR_BY_SECTION.cars },
       { kind: 'segmented', name: 'condition', label: 'الحالة', options: choices.CONDITION_CHOICES, when: (v) => !isWanted(v) },
-      { kind: 'number', name: 'mileage', label: 'الممشى', unit: 'كم', placeholder: 'مثال: 48000', maxLength: 7, when: hasMileage },
+      { kind: 'number', name: 'mileage', label: 'الممشى', unit: 'كم', isGrouped: true, placeholder: 'مثال: 48000', maxLength: 7, when: hasMileage },
     ],
   },
   {
@@ -110,14 +111,18 @@ const specCards: Card[] = [
 
 const specsStep: FormStep = {
   name: 'المواصفات',
+  title: 'المواصفات',
   icon: 'speedometer-outline',
+  summary: specsSummary,
   headline: () => ({ title: 'تفاصيل سيارتك', sub: 'كل ما كانت أوضح، كل ما لقاها المشتري أسرع' }),
   blocks: specCards,
 }
 
 const priceStep: FormStep = {
   name: 'السعر',
+  title: 'السعر والموقع',
   icon: 'cash-outline',
+  summary: priceSummary,
   headline: (v) => {
     if (isWanted(v)) return { title: 'ميزانيتك ومكانك', sub: 'يشوفها البائعين ويراسلونك' }
     const title = isRental(v) ? 'أسعار الإيجار ومكانك' : 'حدد سعرك ومكانك'
@@ -156,7 +161,7 @@ const priceStep: FormStep = {
       fields: [
         { kind: 'number', name: 'minRentalDays', label: 'أقل مدة', unit: 'يوم', placeholder: '3', maxLength: 3 },
         { kind: 'number', name: 'depositAmount', label: 'التأمين المسترد', unit: 'ر.ع', placeholder: '100', maxLength: 6, decimal: true },
-        { kind: 'number', name: 'kmLimitPerDay', label: 'الحد اليومي المسموح', unit: 'كم', placeholder: '250', maxLength: 5 },
+        { kind: 'number', name: 'kmLimitPerDay', label: 'الحد اليومي المسموح', unit: 'كم', isGrouped: true, placeholder: '250', maxLength: 5 },
         { kind: 'segmented', name: 'cancellationPolicy', label: 'سياسة الإلغاء', options: choices.CANCELLATION_CHOICES },
         { kind: 'switch', name: 'withDriver', label: 'مع سائق', hint: 'السيارة متوفرة بسائق', icon: 'person-outline' },
         { kind: 'switch', name: 'deliveryAvailable', label: 'التوصيل متوفر', hint: 'توصيل السيارة لموقع العميل', icon: 'car-outline' },
@@ -168,9 +173,16 @@ const priceStep: FormStep = {
       id: 'location',
       icon: 'location-outline',
       title: 'الموقع',
-      fields: [{ kind: 'own', names: ['governorateId', 'wilayaId'], render: () => <LocationField mapTitle="موقع السيارة على الخريطة" /> }],
+      fields: [
+        {
+          kind: 'own',
+          names: ['governorateId', 'wilayaId'],
+          render: () => <LocationField mapTitle="موقع السيارة على الخريطة" />,
+          rows: locationRows,
+        },
+      ],
     },
-    { kind: 'own', names: ['whatsappEnabled'], render: () => <WhatsappField /> },
+    { kind: 'own', names: ['whatsappEnabled'], render: () => <WhatsappField />, rows: whatsappRows },
   ],
 }
 

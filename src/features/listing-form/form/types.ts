@@ -28,7 +28,7 @@ export type ValueField = Named &
   (
     | { kind: 'cards'; options: readonly Choice[] }
     | { kind: 'text'; placeholder: string; maxLength: number; multiline?: boolean }
-    | { kind: 'number'; placeholder: string; unit: string; maxLength: number; decimal?: boolean }
+    | { kind: 'number'; placeholder: string; unit: string; maxLength: number; decimal?: boolean; isGrouped?: boolean }
     | { kind: 'segmented'; options: readonly Choice[] }
     | { kind: 'tiles'; options: readonly Choice[]; columns: number }
     | { kind: 'swatches'; options: readonly Choice[]; more: readonly Choice[] }
@@ -46,6 +46,15 @@ export interface OwnField {
   names: readonly string[]
   render: () => React.ReactNode
   when?: (values: FormValues) => boolean
+  /** What the review says about it; photos are drawn by the review itself. */
+  rows?: (values: FormValues) => readonly SpecRow[]
+}
+
+/** One fact in the review. */
+export interface SpecRow {
+  label: string
+  value: string
+  isWide?: boolean
 }
 
 export type Field = ValueField | OwnField
@@ -67,7 +76,13 @@ export type Block = Card | Field
 export interface FormStep {
   /** The short name under the step's circle, and on the button that leads to it. */
   name: string
+  /** The section's name in the review and on the edit page. */
+  title: string
   icon: IconName
+  /** The line under the section on the edit page. */
+  summary: (values: FormValues) => string
+  /** The section is the ad's photos, which the review and the edit page show as pictures. */
+  isPhotos?: boolean
   headline: (values: FormValues) => { title: string; sub: string }
   blocks: readonly Block[]
 }

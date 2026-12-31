@@ -3,8 +3,6 @@ import { render } from '@testing-library/react-native'
 import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { VisualFiltersBase, VisualFilterTab } from '../../components/ui/VisualFiltersBase'
-import { CarStep5Review } from '../../components/cars/wizard/CarStep5Review'
-import { useCarWizardStore } from '../../store/carWizardStore'
 import { useBusWizardStore } from '../../store/busWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
@@ -61,28 +59,6 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules', () => {
   })
 
   it('Wizard review screens unify listing type badge and price color to Colors.primary and BusStep6Review uses "بيع مع عقد"', async () => {
-    const carRes = await render(
-      <CarStep5Review
-        formData={{
-          ...useCarWizardStore.getState().formData,
-          dealType: 'SALE',
-          make: 'تويوتا',
-          model: 'كامري',
-          year: '2022',
-          price: '6500',
-          isPriceNegotiable: true,
-          governorateName: 'مسقط',
-          wilayaName: 'السيب',
-          images: [],
-          features: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    const priceNode = carRes.getByText(/6,500/)
-    const priceStyle = Object.assign({}, ...(Array.isArray(priceNode.props.style) ? priceNode.props.style : [priceNode.props.style]).filter(Boolean))
-    expect(priceStyle.color).toBe(Colors.primary)
-
     const busRes = await render(
       <BusStep6Review
         data={{

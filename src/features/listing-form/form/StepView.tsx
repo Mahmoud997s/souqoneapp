@@ -4,20 +4,14 @@ import { Spacing } from '../../../constants/spacing'
 import { FormCard } from '../ui/FormCard'
 import { Headline } from '../ui/Headline'
 import { useFieldError, useForm } from './context'
+import { isShown, namesOf } from './fields'
 import type { Block, Card, Field, FormStep, FormValues } from './types'
 import { ValueFieldView } from './ValueFieldView'
-
-const namesOf = (block: Block): readonly string[] => {
-  if (block.kind === 'card') return block.fields.flatMap(namesOf)
-  return block.kind === 'own' ? block.names : [block.name]
-}
 
 const textOf = (text: string | ((values: FormValues) => string) | undefined, values: FormValues) =>
   typeof text === 'function' ? text(values) : text
 
 const keyOf = (block: Block): string => (block.kind === 'card' ? block.id : namesOf(block)[0])
-
-const isShown = (block: Block, values: FormValues) => !block.when || block.when(values)
 
 /** All that decides what a step draws, so that typing in a field leaves the step itself alone. */
 function shapeOf(step: FormStep, required: readonly string[], values: FormValues) {

@@ -180,7 +180,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
       expect(invalidateSpy).toHaveBeenCalledWith(expect.any(QueryClient), 'car-new-999')
       expect(screen.getByTestId('publish-success-view')).toBeTruthy()
     })
-    expect(screen.getByText('تم نشر إعلانك بنجاح!')).toBeTruthy()
+    expect(screen.getByText('مبروك! إعلانك صار منشور')).toBeTruthy()
   })
 
   it('handles 429 rate limit error using getPublishRateLimitErrorMessage', async () => {

@@ -2,11 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react-native'
 import { AxiosError } from 'axios'
 import EditListingLoader from '../../../app/post/edit/[id]'
-import { listingsApi } from '../../api/listings'
 import { partsApi } from '../../api/parts'
-import { busesApi } from '../../api/buses'
-import { servicesApi } from '../../api/services'
-import { equipmentApi } from '../../api/equipment'
 import { useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../../app/post/edit/[id]', () => {
@@ -49,25 +45,14 @@ describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
     jest.clearAllMocks()
   })
 
-  it('renders classified ListingStates for cars failure and triggers retry on press', async () => {
+  it('renders classified ListingStates when an edit cannot read its ad, and retries on press', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({
-      id: 'car-123',
-      type: 'cars',
+      id: 'part-123',
+      type: 'parts',
     })
 
-    const mockGetById = listingsApi.getById as jest.Mock
-    mockGetById.mockRejectedValue(
-      new AxiosError('Network Error', 'ERR_NETWORK')
-    )
-    ;(partsApi.getById as jest.Mock).mockRejectedValue(
-      new AxiosError('Network Error', 'ERR_NETWORK')
-    )
-    ;(servicesApi.getById as jest.Mock).mockRejectedValue(
-      new AxiosError('Network Error', 'ERR_NETWORK')
-    )
-    ;(busesApi.getById as jest.Mock).mockRejectedValue(
-      new AxiosError('Network Error', 'ERR_NETWORK')
-    )
+    const mockGetById = partsApi.getById as jest.Mock
+    mockGetById.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'))
 
     render(<EditListingLoader />)
 
@@ -78,17 +63,7 @@ describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
 
     // Mock successful retry
     mockGetById.mockReset()
-    mockGetById.mockResolvedValueOnce({
-      data: {
-        id: 'car-123',
-        category: 'cars',
-        title: 'تويوتا كامري 2020',
-        description: 'نظيفة جدا',
-        brandId: 'toyota',
-        carModelId: 'camry',
-        images: [],
-      },
-    })
+    mockGetById.mockResolvedValueOnce({ data: { id: 'part-123', title: 'فلتر زيت', price: 5 } })
 
     const retryBtn = screen.getByLabelText('إعادة المحاولة')
     await act(async () => {
@@ -96,7 +71,7 @@ describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
     })
 
     await waitFor(() => {
-      expect(mockGetById).toHaveBeenCalledWith('car-123')
+      expect(mockGetById).toHaveBeenCalledWith('part-123')
     })
   })
 })

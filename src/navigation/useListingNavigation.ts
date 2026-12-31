@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { useAuthStore } from '../store/authStore'
 import { toastService } from '../store/toastStore'
-import { listingsApi } from '../api/listings'
 import { partsApi } from '../api/parts'
 import { servicesApi } from '../api/services'
 import {
@@ -13,16 +12,10 @@ import {
   normalizeListingEntityType,
   postEntryRoute,
   startEdit,
-  type CarDetailApiInput,
   type EditableListingPayload,
 } from './listingRoutes'
-
-function unwrapApiData<T>(res: T | { data: T }): T {
-  if (res && typeof res === 'object' && 'data' in res && (res as { data?: T }).data !== undefined) {
-    return (res as { data: T }).data
-  }
-  return res as T
-}
+import { unwrapApiData } from '../utils/unwrapApiData'
+import type { CarDetailApi } from '../types/carDetailApi.types'
 
 export function useListingNavigation() {
   const router = useRouter()
@@ -63,7 +56,7 @@ export function useListingNavigation() {
     async (
       entityType: string | null | undefined,
       id: string,
-      item?: EditableListingPayload | CarDetailApiInput,
+      item?: EditableListingPayload | CarDetailApi,
       startAt?: EditStartStep
     ): Promise<boolean> => {
       const normalized = normalizeListingEntityType(entityType)
@@ -74,33 +67,16 @@ export function useListingNavigation() {
         return true
       }
 
-      if (
-        normalized === 'BUS_LISTING' ||
-        normalized === 'EQUIPMENT_LISTING' ||
-        normalized === 'OPERATOR_LISTING'
-      ) {
+      // These edits read their ad themselves.
+      if (normalized !== 'SPARE_PART' && normalized !== 'CAR_SERVICE') {
         router.push(editRoute(normalized, id, startAt))
         return true
       }
 
       setIsEditingLoading(true)
       try {
-        let fetched: EditableListingPayload | CarDetailApiInput
-        if (normalized === 'SPARE_PART') {
-          const res = await partsApi.getById(id)
-          fetched = unwrapApiData(res) as EditableListingPayload
-        } else if (normalized === 'CAR_SERVICE') {
-          const res = await servicesApi.getById(id)
-          fetched = unwrapApiData(res) as EditableListingPayload
-        } else {
-          const res = await listingsApi.getById(id)
-          const rawCar = unwrapApiData(res)
-          fetched = {
-            ...rawCar,
-            status: (rawCar as { status?: string }).status ?? 'ACTIVE',
-            viewCount: (rawCar as { viewCount?: number }).viewCount ?? 0,
-          } as unknown as CarDetailApiInput
-        }
+        const api = normalized === 'SPARE_PART' ? partsApi : servicesApi
+        const fetched = unwrapApiData<unknown>(await api.getById(id)) as EditableListingPayload
         const route = startEdit(normalized, fetched, startAt)
         router.push(route)
         return true

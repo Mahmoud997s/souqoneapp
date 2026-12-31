@@ -9,23 +9,17 @@ import {
   editRoute,
   normalizeListingEntityType,
   startEdit,
-  type CarDetailApiInput,
   type EditableListingPayload,
   type ListingRouteEntityType,
 } from './listingRoutes'
+import { unwrapApiData } from '../utils/unwrapApiData'
+import type { CarDetailApi } from '../types/carDetailApi.types'
 
 export type LegacyRedirectErrorKind = 'notFound' | 'offline' | 'timeout' | 'serverError' | 'error'
 
 export type LegacyResolveResult =
   | { ok: true; entityType: ListingRouteEntityType; item: unknown }
   | { ok: false; errorKind: LegacyRedirectErrorKind }
-
-function unwrapApiData(res: unknown): unknown {
-  if (res && typeof res === 'object' && 'data' in res && (res as { data?: unknown }).data !== undefined) {
-    return (res as { data: unknown }).data
-  }
-  return res
-}
 
 export function mapErrorToRedirectKind(err: unknown): LegacyRedirectErrorKind {
   const kind = getDetailErrorKind(err)
@@ -78,11 +72,7 @@ export async function resolveLegacyEditRoute(
       return { ok: true, href: '/(tabs)' }
     }
     const entityType = normalizeListingEntityType(rawType)
-    if (
-      entityType === 'BUS_LISTING' ||
-      entityType === 'EQUIPMENT_LISTING' ||
-      entityType === 'OPERATOR_LISTING'
-    ) {
+    if (entityType !== 'SPARE_PART' && entityType !== 'CAR_SERVICE') {
       return { ok: true, href: editRoute(entityType, id) }
     }
     try {
@@ -103,7 +93,7 @@ export async function resolveLegacyEditRoute(
       }
       return {
         ok: true,
-        href: startEdit(entityType, item as EditableListingPayload | CarDetailApiInput),
+        href: startEdit(entityType, item as EditableListingPayload | CarDetailApi),
       }
     } catch (err) {
       return { ok: false, errorKind: mapErrorToRedirectKind(err) }
@@ -115,11 +105,7 @@ export async function resolveLegacyEditRoute(
     return resolved.ok ? { ok: false, errorKind: 'error' } : resolved
   }
 
-  if (
-    resolved.entityType === 'BUS_LISTING' ||
-    resolved.entityType === 'EQUIPMENT_LISTING' ||
-    resolved.entityType === 'OPERATOR_LISTING'
-  ) {
+  if (resolved.entityType !== 'SPARE_PART' && resolved.entityType !== 'CAR_SERVICE') {
     return { ok: true, href: editRoute(resolved.entityType, id) }
   }
 
@@ -127,7 +113,7 @@ export async function resolveLegacyEditRoute(
     ok: true,
     href: startEdit(
       resolved.entityType,
-      resolved.item as EditableListingPayload | CarDetailApiInput
+      resolved.item as EditableListingPayload | CarDetailApi
     ),
   }
 }

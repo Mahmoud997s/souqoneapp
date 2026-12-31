@@ -73,13 +73,8 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
 
     // 6. Media
     images: urls.map((url) => ({ uri: url })),
-    originalImageUrls: urls,
 
     // 7. Edit Tracking & Optimistic Concurrency
     version: raw.version ?? 1,
-    originalBrandId: raw.brandId ?? '',
-    originalCarModelId: raw.carModelId ?? '',
-    editMode: true,
-    editListingId: raw.id,
   }
 }

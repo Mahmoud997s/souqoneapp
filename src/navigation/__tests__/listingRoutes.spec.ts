@@ -10,7 +10,6 @@ import {
   startEdit,
 } from '../listingRoutes'
 import { useListingNavigation } from '../useListingNavigation'
-import { CAR_WIZARD_IMAGES_STEP, useCarWizardStore } from '../../store/carWizardStore'
 import { usePartWizardStore } from '../../store/partWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { useAuthStore } from '../../store/authStore'
@@ -18,7 +17,6 @@ import { toastService } from '../../store/toastStore'
 import { listingsApi } from '../../api/listings'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
-import { validateCarStep } from '../../features/listing-form/sections/cars/validate'
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()
@@ -45,15 +43,14 @@ jest.mock('../../api/services', () => ({
 describe('listingRoutes', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useCarWizardStore.getState().resetForm()
     usePartWizardStore.getState().reset()
     useServiceWizardStore.getState().reset()
     useAuthStore.setState({ isLoggedIn: true })
   })
 
   it.each([
-    ['LISTING', '101', { pathname: '/cars/[id]', params: { id: '101' } }, '/cars/new', 'https://souqoneom.com/s/car/101'],
-    ['car', '101', { pathname: '/cars/[id]', params: { id: '101' } }, '/cars/new', 'https://souqoneom.com/s/car/101'],
+    ['LISTING', '101', { pathname: '/cars/[id]', params: { id: '101' } }, { pathname: '/cars/edit/[id]', params: { id: '101' } }, 'https://souqoneom.com/s/car/101'],
+    ['car', '101', { pathname: '/cars/[id]', params: { id: '101' } }, { pathname: '/cars/edit/[id]', params: { id: '101' } }, 'https://souqoneom.com/s/car/101'],
     ['BUS_LISTING', '202', { pathname: '/buses/[id]', params: { id: '202' } }, { pathname: '/buses/edit/[id]', params: { id: '202' } }, 'https://souqoneom.com/s/bus/202'],
     ['bus', '202', { pathname: '/buses/[id]', params: { id: '202' } }, { pathname: '/buses/edit/[id]', params: { id: '202' } }, 'https://souqoneom.com/s/bus/202'],
     ['EQUIPMENT_LISTING', '303', { pathname: '/equipment/[id]', params: { id: '303' } }, { pathname: '/equipment/edit/[id]', params: { id: '303' } }, 'https://souqoneom.com/s/equipment/303'],
@@ -92,13 +89,7 @@ describe('listingRoutes', () => {
     expect(editRoute('EQUIPMENT_LISTING', 'eq-1', 'images')).toEqual({ pathname: '/equipment/edit/[id]', params: { id: 'eq-1', step: 'images' } })
     expect(hrefToPath(editRoute('BUS_LISTING', 'bus-1', 'images'))).toBe('/buses/edit/bus-1?step=images')
 
-    useCarWizardStore.getState().resetForm()
-    expect(startEdit('LISTING', { id: 'car-2', title: 'Camry', dealType: 'SALE', price: 5000 }, 'images')).toBe('/cars/new')
-    expect(useCarWizardStore.getState().currentStep).toBe(CAR_WIZARD_IMAGES_STEP)
-    expect(validateCarStep(CAR_WIZARD_IMAGES_STEP, { dealType: 'SALE', images: [] }).errors.images).toBeDefined()
-
-    startEdit('LISTING', { id: 'car-3', title: 'Camry', dealType: 'SALE', price: 5000 })
-    expect(useCarWizardStore.getState().currentStep).toBe(1)
+    expect(startEdit('LISTING', { id: 'car-2' }, 'images')).toEqual({ pathname: '/cars/edit/[id]', params: { id: 'car-2', step: 'images' } })
   })
 
   it('parseEditStartStep only accepts images', () => {
@@ -108,17 +99,14 @@ describe('listingRoutes', () => {
     expect(parseEditStartStep(undefined)).toBeUndefined()
   })
 
-  it('startEdit populates the wizard store for LISTING, SPARE_PART, CAR_SERVICE and returns target route', () => {
+  it('startEdit fills the part and service wizards, and sends the others to their own edit screen', () => {
     const carRoute = startEdit('LISTING', {
       id: 'car-1',
       title: 'Camry',
       dealType: 'SALE',
       price: 5000,
     })
-    expect(carRoute).toBe('/cars/new')
-    expect(useCarWizardStore.getState().formData.editMode).toBe(true)
-    expect(useCarWizardStore.getState().formData.editListingId).toBe('car-1')
-    expect(useCarWizardStore.getState().formData.title).toBe('Camry')
+    expect(carRoute).toEqual({ pathname: '/cars/edit/[id]', params: { id: 'car-1' } })
 
     const partRoute = startEdit('SPARE_PART', {
       id: 'part-1',
@@ -149,9 +137,6 @@ describe('listingRoutes', () => {
   })
 
   it('useListingNavigation fetches item when omitted in editListing and handles errors cleanly', async () => {
-    ;(listingsApi.getById as jest.Mock).mockResolvedValueOnce({
-      data: { id: 'car-99', title: 'Fetched Car', dealType: 'SALE' },
-    })
     ;(partsApi.getById as jest.Mock).mockRejectedValueOnce(new Error('network'))
     ;(servicesApi.getById as jest.Mock).mockResolvedValueOnce({
       id: 'srv-99',
@@ -165,8 +150,9 @@ describe('listingRoutes', () => {
       const ok = await result.current.editListing('LISTING', 'car-99')
       expect(ok).toBe(true)
     })
-    expect(listingsApi.getById).toHaveBeenCalledWith('car-99')
-    expect(mockPush).toHaveBeenCalledWith('/cars/new')
+    // The car edit reads the ad itself.
+    expect(listingsApi.getById).not.toHaveBeenCalled()
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/cars/edit/[id]', params: { id: 'car-99' } })
     expect(result.current.isEditingLoading).toBe(false)
 
     await act(async () => {

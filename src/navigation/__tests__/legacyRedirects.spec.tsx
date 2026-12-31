@@ -290,18 +290,15 @@ describe('D-346 legacy redirect screens', () => {
       expect(mockReplace).toHaveBeenCalledTimes(1)
     })
 
-    it('fetches and hydrates car edit state before redirecting', async () => {
-      const startEditSpy = jest.spyOn(listingRoutes, 'startEdit')
+    it('sends a car edit to its own screen, which reads the ad itself', async () => {
       mockUseParams.mockReturnValue({ id: 'car-7', type: 'car' })
-      const payload = { id: 'car-7', title: 'Camry', price: 5500 }
-      ;(listingsApi.getById as jest.Mock).mockResolvedValueOnce(payload)
 
       await render(<LegacyPostEditRedirect />)
+
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith('/cars/new')
+        expect(mockReplace).toHaveBeenCalledWith({ pathname: '/cars/edit/[id]', params: { id: 'car-7' } })
       })
-      expect(startEditSpy).toHaveBeenCalledWith('LISTING', payload)
-      startEditSpy.mockRestore()
+      expect(listingsApi.getById).not.toHaveBeenCalled()
     })
 
     it('fetches and hydrates part edit state before redirecting', async () => {

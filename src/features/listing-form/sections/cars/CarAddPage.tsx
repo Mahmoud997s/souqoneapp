@@ -1,33 +1,33 @@
 import { useState } from 'react'
 import { router, Stack } from 'expo-router'
-import { CarStep5Review } from '../../../../components/cars/wizard/CarStep5Review'
 import { ProfilePhoneGuardView } from '../../../../components/profile/ProfilePhoneGuardView'
 import { hasMeaningfulCarData } from '../../../../components/ui/DraftResumePrompt'
 import { useProfilePhoneGuard } from '../../../../hooks/useProfilePhoneGuard'
 import { useWizardExitGuard } from '../../../../hooks/useWizardExitGuard'
+import { useAuthStore } from '../../../../store/authStore'
 import { useCarWizardStore } from '../../../../store/carWizardStore'
-import { useEndEditOnLeave } from '../../../../store/draftAside'
 import { confirmClearDraft } from '../../../../utils/confirmClearDraft'
 import { FormProvider, useErrorsStore, type ErrorsStore } from '../../form/context'
+import { ReviewPage } from '../../pages/ReviewPage'
 import { WizardFrame } from '../../pages/WizardFrame'
 import { CarPublished } from './CarPublished'
 import { DraftBar } from './DraftBar'
+import { carPreviewItem } from './preview'
 import { requiredCarFields } from './required'
 import { CAR_STEPS } from './steps'
-import { carBinding, useCarEditDirty } from './store'
+import { carBinding } from './store'
+import { carDraftTarget } from './targets'
 import { useSaveCar, type SavedCar } from './useSaveCar'
 import { validateCarStep } from './validate'
 
 const RAIL = [...CAR_STEPS, { name: 'المراجعة', icon: 'eye-outline' as const }]
 
 export function CarAddPage() {
-  useEndEditOnLeave(useCarWizardStore)
   const { hasPhone } = useProfilePhoneGuard()
   const errors = useErrorsStore()
   const [published, setPublished] = useState<SavedCar | null>(null)
-  const isEdit = useCarWizardStore((state) => Boolean(state.formData.editMode))
 
-  if (!hasPhone && !isEdit) {
+  if (!hasPhone) {
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />
@@ -38,28 +38,25 @@ export function CarAddPage() {
   if (published) return <CarPublished saved={published} onAnother={() => setPublished(null)} />
   return (
     <FormProvider binding={carBinding} errors={errors}>
-      <CarForm errors={errors} isEdit={isEdit} onSaved={setPublished} />
+      <CarForm errors={errors} onSaved={setPublished} />
     </FormProvider>
   )
 }
 
 interface CarFormProps {
   errors: ErrorsStore
-  isEdit: boolean
   onSaved: (saved: SavedCar) => void
 }
 
 /** Moving between the steps, and leaving: each step is checked before the next. */
-function useCarSteps({ errors, isEdit, onSaved }: CarFormProps) {
+function useCarSteps({ errors, onSaved }: CarFormProps) {
   const current = useCarWizardStore((state) => state.currentStep)
-  const listingId = useCarWizardStore((state) => (state.formData.editMode ? state.formData.editListingId : undefined))
   const hasData = useCarWizardStore((state) => hasMeaningfulCarData(state))
-  const isDirty = useCarEditDirty(listingId)
   const goTo = (step: number) => {
     errors.getState().show({})
     useCarWizardStore.getState().setStep(step)
   }
-  const { save, isSubmitting, uploadProgress } = useSaveCar({
+  const { save, isSubmitting, uploadProgress } = useSaveCar(carDraftTarget, {
     onFieldErrors: (fieldErrors, step) => {
       if (step !== null) useCarWizardStore.getState().setStep(step)
       errors.getState().show({ ...errors.getState().errors, ...fieldErrors })
@@ -75,9 +72,9 @@ function useCarSteps({ errors, isEdit, onSaved }: CarFormProps) {
   }
   const { handleBack } = useWizardExitGuard({
     currentStep: current,
-    isEditMode: isEdit,
+    isEditMode: false,
     hasData,
-    isDirty,
+    isDirty: false,
     isSubmitting,
     isPublished: false,
     onPrevStep: () => goTo(current - 1),
@@ -87,7 +84,7 @@ function useCarSteps({ errors, isEdit, onSaved }: CarFormProps) {
 
 function CarForm(props: CarFormProps) {
   const { current, goTo, next, handleBack, isSubmitting, uploadProgress } = useCarSteps(props)
-  const { errors, isEdit } = props
+  const { errors } = props
   const clear = () =>
     confirmClearDraft(() => {
       useCarWizardStore.getState().resetForm()
@@ -96,26 +93,35 @@ function CarForm(props: CarFormProps) {
 
   return (
     <WizardFrame
-      title={isEdit ? 'تعديل إعلان السيارة' : 'إضافة سيارة'}
+      title="إضافة سيارة"
       rail={RAIL}
       current={current}
       steps={CAR_STEPS}
       required={requiredCarFields}
-      banner={isEdit ? undefined : <DraftBar onClear={clear} />}
-      submitLabel={isEdit ? 'حفظ التعديلات' : 'انشر الإعلان'}
+      banner={<DraftBar onClear={clear} />}
+      submitLabel="انشر الإعلان"
       isSubmitting={isSubmitting}
       progress={uploadProgress.total > 0 ? `جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}` : undefined}
       onBack={handleBack}
       onBackTo={goTo}
       onNext={next}
     >
-      <CarReview onEditStep={goTo} />
+      <CarReview onEdit={goTo} />
     </WizardFrame>
   )
 }
 
 /** The review reads the whole ad, so only it draws again for any change. */
-function CarReview({ onEditStep }: { onEditStep: (step: number) => void }) {
-  const formData = useCarWizardStore((state) => state.formData)
-  return <CarStep5Review formData={formData} onEditStep={onEditStep} />
+function CarReview({ onEdit }: { onEdit: (step: number) => void }) {
+  const form = useCarWizardStore((state) => state.formData)
+  const seller = useAuthStore((state) => state.user)
+  return (
+    <ReviewPage
+      item={carPreviewItem(form, seller)}
+      steps={CAR_STEPS}
+      values={form}
+      photos={form.images.map((photo) => photo.uri)}
+      onEdit={onEdit}
+    />
+  )
 }

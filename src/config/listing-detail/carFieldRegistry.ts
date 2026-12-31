@@ -48,8 +48,6 @@ export const EXCLUDED_FROM_DETAIL: Record<string, string> = {
 
   // Media
   images: 'Rendered in the top media gallery / carousel.',
-  originalImageUrls:
-    'Wizard internal tracking for the photos an edit opened with.',
 
   // Location
   governorateId: 'Master data ID resolved to governorate name.',
@@ -63,17 +61,9 @@ export const EXCLUDED_FROM_DETAIL: Record<string, string> = {
   brandId: 'Master data ID resolved to make/brand name.',
   carModelId: 'Master data ID resolved to model name.',
   carTrimId: 'Master data ID resolved to trim name.',
-  originalBrandId:
-    'Wizard internal tracking for original brand during edit mode.',
-  originalCarModelId:
-    'Wizard internal tracking for original model during edit mode.',
 
   // Versioning & Wizard State
   version: 'Backend optimistic concurrency control counter; not user-facing.',
-  editMode:
-    'Wizard runtime flag indicating edit mode; not an entity property.',
-  editListingId:
-    'Wizard runtime state storing the ID of the listing being edited; not an entity property.',
 }
 
 /**

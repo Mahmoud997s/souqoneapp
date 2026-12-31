@@ -1,7 +1,6 @@
 import type { Href } from 'expo-router'
 import { resolveContactEntityType } from '../utils/contactEntityType'
-import { carListingToFormData } from '../utils/listing-forms/carListingToFormData'
-import { CAR_WIZARD_IMAGES_STEP, useCarWizardStore } from '../store/carWizardStore'
+import type { CarDetailApi } from '../types/carDetailApi.types'
 import {
   usePartWizardStore,
   resolvePartDealType,
@@ -12,8 +11,6 @@ import {
   type CompatibleVehicleType,
 } from '../store/partWizardStore'
 import { useServiceWizardStore } from '../store/serviceWizardStore'
-
-export type CarDetailApiInput = Parameters<typeof carListingToFormData>[0]
 
 export type ListingRouteEntityType =
   | 'LISTING'
@@ -102,8 +99,6 @@ export function editRoute(
   const normalized = normalizeListingEntityType(entityType)
   const stepParam = startAt ? { step: startAt } : {}
   switch (normalized) {
-    case 'LISTING':
-      return '/cars/new'
     case 'BUS_LISTING':
       return { pathname: '/buses/edit/[id]', params: { id, ...stepParam } }
     case 'EQUIPMENT_LISTING':
@@ -114,8 +109,9 @@ export function editRoute(
       return '/parts/new'
     case 'CAR_SERVICE':
       return '/services/new'
+    case 'LISTING':
     default:
-      return '/cars/new'
+      return { pathname: '/cars/edit/[id]', params: { id, ...stepParam } }
   }
 }
 
@@ -250,21 +246,13 @@ function mapPartCondition(condition?: string | null): PartConditionValue | null 
 
 export function startEdit(
   entityType: string | null | undefined,
-  item: EditableListingPayload | CarDetailApiInput,
+  item: EditableListingPayload | CarDetailApi,
   startAt?: EditStartStep
 ): Href {
   const normalized = normalizeListingEntityType(entityType, item)
 
-  if (normalized === 'LISTING') {
-    const carRaw = item as CarDetailApiInput
-    const formData = carListingToFormData(carRaw)
-    const carStore = useCarWizardStore.getState()
-    carStore.setEditMode(carRaw.id, formData)
-    if (startAt === 'images') {
-      carStore.setStep(CAR_WIZARD_IMAGES_STEP)
-    }
-    return editRoute('LISTING', carRaw.id)
-  }
+  // The car edit reads its ad itself.
+  if (normalized === 'LISTING') return editRoute(normalized, item.id, startAt)
 
   const raw = item as EditableListingPayload
 
