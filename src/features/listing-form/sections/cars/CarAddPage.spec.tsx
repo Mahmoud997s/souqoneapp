@@ -8,11 +8,10 @@ import { useCarWizardStore } from '../../../../store/carWizardStore'
 import type { CarFormData } from '../../../../types/carForm.types'
 import { FormProvider, useErrorsStore } from '../../form/context'
 import { StepView } from '../../form/StepView'
-import { requiredCarFields } from './required'
+import { CAR_SECTION } from './section'
 import { CAR_STEPS } from './steps'
-import { carBinding } from './store'
-import { CarAddPage } from './CarAddPage'
-import { CarDraftPage } from './CarDraftPage'
+import { storeBinding } from '../../save/binding'
+import { CarAddPage, CarDraftPage } from './pages'
 
 const mockRenders: Record<string, number> = {}
 const mockCount = (name: string) => {
@@ -81,7 +80,7 @@ function StepWithErrors({ step, fields }: { step: number; fields: string[] }) {
     errors.getState().show(Object.fromEntries(fields.map((field) => [field, `خطأ ${field}`])))
   }, [errors, fields])
   return (
-    <FormProvider binding={carBinding} errors={errors}>
+    <FormProvider binding={storeBinding(useCarWizardStore)} errors={errors}>
       <StepView step={CAR_STEPS[step - 1]} required={() => []} onFirstError={() => {}} />
     </FormProvider>
   )
@@ -218,15 +217,15 @@ describe('the draft page', () => {
 
 describe('the fields marked as required', () => {
   it('follows the deal and the condition', () => {
-    const sale = requiredCarFields(3, { dealType: 'SALE' })
+    const sale = CAR_SECTION.required(3, { dealType: 'SALE' })
     expect(sale).toEqual(expect.arrayContaining(['brandId', 'carModelId', 'year', 'condition', 'mileage']))
-    const unused = requiredCarFields(3, { dealType: 'SALE', condition: 'NEW' })
+    const unused = CAR_SECTION.required(3, { dealType: 'SALE', condition: 'NEW' })
     expect(unused).toContain('condition')
     expect(unused).not.toContain('mileage')
-    const wanted = requiredCarFields(3, { dealType: 'WANTED' })
+    const wanted = CAR_SECTION.required(3, { dealType: 'WANTED' })
     expect(wanted).not.toContain('condition')
     expect(wanted).not.toContain('mileage')
-    expect(requiredCarFields(4, { dealType: 'RENTAL' })).not.toContain('dailyPrice')
-    expect(requiredCarFields(4, { dealType: 'SALE' })).toContain('price')
+    expect(CAR_SECTION.required(4, { dealType: 'RENTAL' })).not.toContain('dailyPrice')
+    expect(CAR_SECTION.required(4, { dealType: 'SALE' })).toContain('price')
   })
 })

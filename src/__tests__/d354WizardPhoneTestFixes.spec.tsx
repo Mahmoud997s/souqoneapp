@@ -191,7 +191,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     for (const filePath of callers) {
       const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
       const src = fs.readFileSync(filePath, 'utf8')
-      const blockMatch = src.match(/(?:if\s*\(\s*publishSuccess\s*\)\s*\{|function CarPublished\b)[\s\S]*?<PublishSuccessView/)
+      const blockMatch = src.match(/(?:if\s*\(\s*publishSuccess\s*\)\s*\{|function PublishedPage\b)[\s\S]*?<PublishSuccessView/)
       expect({ rel, hasBlock: Boolean(blockMatch) }).toEqual({ rel, hasBlock: true })
       expect({ rel, hasDoubleInsets: /insets\.top|insets\.bottom/.test(blockMatch![0]) }).toEqual({
         rel,
@@ -260,7 +260,7 @@ describe('D-354: Wizard phone-test fixes', () => {
   })
 
   it('9. D-351 unused error-dialog imports are removed from wizard screens', () => {
-    const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/sections/cars/CarAddPage.tsx'), 'utf8')
+    const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/pages/AddPage.tsx'), 'utf8')
     expect(carsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(carsSrc).not.toMatch(/getMutationErrorMessage/)
 

@@ -1,7 +1,8 @@
 import { CarFormData } from '../../types/carForm.types'
 import { CarDetailApi } from '../../types/carDetailApi.types'
 import { carListingToFormData } from './carListingToFormData'
-import { validateCarStep } from '../../features/listing-form/sections/cars/validate'
+import { CAR_FORM } from '../../features/listing-form/sections/cars/definition'
+import { validateStep } from '../../features/listing-form/validateStep'
 
 /**
  * Compile-time and runtime list of all 50 properties defined in CarFormData.
@@ -363,22 +364,22 @@ describe('carListingToFormData', () => {
       const formData = carListingToFormData(mockSaleListing)
 
       // Step 1: Type, Title & Description
-      const step1Result = validateCarStep(1, formData)
+      const step1Result = validateStep(CAR_FORM, 1, formData)
       expect(step1Result.isValid).toBe(true)
       expect(step1Result.errors).toEqual({})
 
       // Step 2: Images Validation (at least 1 image present)
-      const step2Result = validateCarStep(2, formData)
+      const step2Result = validateStep(CAR_FORM, 2, formData)
       expect(step2Result.isValid).toBe(true)
       expect(step2Result.errors).toEqual({})
 
       // Step 3: Technical Specifications
-      const step3Result = validateCarStep(3, formData)
+      const step3Result = validateStep(CAR_FORM, 3, formData)
       expect(step3Result.isValid).toBe(true)
       expect(step3Result.errors).toEqual({})
 
       // Step 4: Pricing & Location
-      const step4Result = validateCarStep(4, formData)
+      const step4Result = validateStep(CAR_FORM, 4, formData)
       expect(step4Result.isValid).toBe(true)
       expect(step4Result.errors).toEqual({})
     })
@@ -386,19 +387,19 @@ describe('carListingToFormData', () => {
     it('satisfies all 4 wizard validation steps when converted from a valid RENTAL listing', () => {
       const formData = carListingToFormData(mockRentalListing)
 
-      const step1Result = validateCarStep(1, formData)
+      const step1Result = validateStep(CAR_FORM, 1, formData)
       expect(step1Result.isValid).toBe(true)
       expect(step1Result.errors).toEqual({})
 
-      const step2Result = validateCarStep(2, formData)
+      const step2Result = validateStep(CAR_FORM, 2, formData)
       expect(step2Result.isValid).toBe(true)
       expect(step2Result.errors).toEqual({})
 
-      const step3Result = validateCarStep(3, formData)
+      const step3Result = validateStep(CAR_FORM, 3, formData)
       expect(step3Result.isValid).toBe(true)
       expect(step3Result.errors).toEqual({})
 
-      const step4Result = validateCarStep(4, formData)
+      const step4Result = validateStep(CAR_FORM, 4, formData)
       expect(step4Result.isValid).toBe(true)
       expect(step4Result.errors).toEqual({})
     })

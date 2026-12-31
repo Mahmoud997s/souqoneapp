@@ -1,1 +1,1 @@
-export { CarDraftPage as default } from '../../src/features/listing-form/sections/cars/CarDraftPage'
+export { CarDraftPage as default } from '../../src/features/listing-form/sections/cars/pages'

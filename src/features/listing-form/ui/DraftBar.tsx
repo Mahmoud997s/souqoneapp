@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Colors } from '../../../../constants/colors'
-import { Radius } from '../../../../constants/radius'
-import { Spacing } from '../../../../constants/spacing'
-import { Typography } from '../../../../constants/typography'
+import { Colors } from '../../../constants/colors'
+import { Radius } from '../../../constants/radius'
+import { Spacing } from '../../../constants/spacing'
+import { Typography } from '../../../constants/typography'
 
 /** Says the draft is kept, and offers to start over. */
 export function DraftBar({ onClear }: { onClear?: () => void }) {

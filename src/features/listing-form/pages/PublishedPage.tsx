@@ -1,19 +1,21 @@
 import { StatusBar, StyleSheet, View } from 'react-native'
 import { router, Stack } from 'expo-router'
-import { PublishSuccessView } from '../../../../components/publish/PublishSuccessView'
-import type { SavedCar } from './useSaveCar'
+import { PublishSuccessView } from '../../../components/publish/PublishSuccessView'
+import type { ListingForm } from '../../../store/listingDraftStore'
+import type { SavedListing } from '../save/useSaveListing'
+import type { ListingSection } from '../section'
 
-interface CarPublishedProps {
-  saved: SavedCar
+interface PublishedPageProps<Form extends ListingForm> {
+  section: ListingSection<Form>
+  saved: SavedListing
   /** Back to an empty form for another ad; absent after an edit. */
   onAnother?: () => void
 }
 
-const ART = require('../../../../../assets/images/browse/banner-cars.webp')
-
 /** What stands after the ad is published or its edit saved. */
-export function CarPublished({ saved, onAnother }: CarPublishedProps) {
-  const view = () => router.replace(saved.listingId ? `/cars/${saved.listingId}` : '/cars/browse')
+export function PublishedPage<Form extends ListingForm>({ section, saved, onAnother }: PublishedPageProps<Form>) {
+  const { routes, words, art } = section
+  const view = () => router.replace(saved.listingId ? routes.view(saved.listingId) : routes.browse)
   const home = () => router.replace('/')
   const back = saved.isEdit ? () => router.replace('/profile/my-listings') : home
 
@@ -22,13 +24,13 @@ export function CarPublished({ saved, onAnother }: CarPublishedProps) {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar barStyle="dark-content" />
       <PublishSuccessView
-        art={ART}
+        art={art.published}
         title={saved.isEdit ? 'انحفظت التعديلات' : 'مبروك! إعلانك صار منشور'}
         subtitle={saved.isEdit ? 'التغييرات ظاهرة الحين.' : 'المهتمين في عُمان يقدرون يشوفونه ويراسلونك.'}
         primaryAction={{ label: 'شوف إعلانك', onPress: view, testID: 'publish-success-primary-btn' }}
         secondaryAction={
           onAnother
-            ? { label: 'أضف سيارة ثانية', onPress: onAnother, testID: 'publish-success-secondary-btn' }
+            ? { label: words.addAnother, onPress: onAnother, testID: 'publish-success-secondary-btn' }
             : { label: 'رجوع لإعلاناتي', onPress: back, testID: 'publish-success-secondary-btn' }
         }
         tertiaryAction={onAnother ? { label: 'الرئيسية', onPress: home, testID: 'publish-success-tertiary-btn' } : undefined}

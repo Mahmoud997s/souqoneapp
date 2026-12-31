@@ -26,3 +26,16 @@ export function validateStep<Form>(
   }
   return { isValid: Object.keys(errors).length === 0, errors }
 }
+
+/** The first step with something wrong, for the check made right before publishing. */
+export function validateAllSteps<Form>(
+  definition: SectionDefinition<Form>,
+  form: Partial<Form>,
+): { isValid: boolean; invalidStep: number | null; errors: Record<string, string> } {
+  const last = Math.max(...Object.values(definition.steps))
+  for (let step = 1; step <= last; step++) {
+    const { isValid, errors } = validateStep(definition, step, form)
+    if (!isValid) return { isValid, invalidStep: step, errors }
+  }
+  return { isValid: true, invalidStep: null, errors: {} }
+}

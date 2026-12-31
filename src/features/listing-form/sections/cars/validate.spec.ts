@@ -1,5 +1,6 @@
 import type { CarFormData } from '../../../../types/carForm.types'
-import { validateAllCarStepsBeforeSubmit, validateCarStep } from './validate'
+import { CAR_FORM } from './definition'
+import { validateStep, validateAllSteps } from '../../validateStep'
 
 const sale: Partial<CarFormData> = {
   title: 'تويوتا كامري 2020',
@@ -21,11 +22,11 @@ const sale: Partial<CarFormData> = {
   wilayaId: 2,
 }
 
-const errorsAt = (step: number, change: Partial<CarFormData>) => validateCarStep(step, { ...sale, ...change }).errors
+const errorsAt = (step: number, change: Partial<CarFormData>) => validateStep(CAR_FORM, step, { ...sale, ...change }).errors
 
 describe('car form validation', () => {
   it('accepts a complete ad whose photos are not uploaded yet', () => {
-    expect(validateAllCarStepsBeforeSubmit(sale as CarFormData)).toEqual({ isValid: true, invalidStep: null, errors: {} })
+    expect(validateAllSteps(CAR_FORM, sale as CarFormData)).toEqual({ isValid: true, invalidStep: null, errors: {} })
   })
 
   it('reports each error at the step that asks for the field', () => {
@@ -42,7 +43,7 @@ describe('car form validation', () => {
   })
 
   it('does not hold a sale to what was typed in the rental fields', () => {
-    expect(validateCarStep(4, { ...sale, minRentalDays: '0', depositAmount: 'x' }).isValid).toBe(true)
+    expect(validateStep(CAR_FORM, 4, { ...sale, minRentalDays: '0', depositAmount: 'x' }).isValid).toBe(true)
     expect(errorsAt(4, { dealType: 'RENTAL', dailyPrice: '20', minRentalDays: '0' })).toEqual({
       minRentalDays: 'أقل مدة للإيجار غير صالحة',
     })

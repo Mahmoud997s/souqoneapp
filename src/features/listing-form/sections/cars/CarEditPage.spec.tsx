@@ -7,8 +7,8 @@ import { useAuthStore } from '../../../../store/authStore'
 import { useCarWizardStore } from '../../../../store/carWizardStore'
 import { toastService } from '../../../../store/toastStore'
 import { makeCarDetail, makeAuthUser } from '../../../../__tests__/helpers/typedFixtures'
-import { CarEditPage } from './CarEditPage'
-import { useCarEditStore } from './editStore'
+import { CarEditPage } from './pages'
+import { useCarEditStore } from './section'
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
@@ -133,7 +133,7 @@ describe('editing a car', () => {
     await press('edit-revert')
 
     expect(confirm).toHaveBeenCalled()
-    expect(useCarEditStore.getState().form.title).toBe('تويوتا كامري 2022')
+    expect(useCarEditStore.getState().formData.title).toBe('تويوتا كامري 2022')
     expect(screen.getByText('ما في تعديلات')).toBeTruthy()
     confirm.mockRestore()
   })

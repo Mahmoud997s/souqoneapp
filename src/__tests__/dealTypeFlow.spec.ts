@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
-import { validateAllCarStepsBeforeSubmit } from '../features/listing-form/sections/cars/validate'
+import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
+import { validateAllSteps } from '../features/listing-form/validateStep'
 import { buildCarListingPayload, buildCarEditPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { buildBusPayload } from '../utils/busPayload'
 import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
@@ -80,7 +81,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expect(createPayload.dealType).toBe('SALE')
     expectExactKeys(createPayload, 'carCreate')
 
-    const missingDealValidation = validateAllCarStepsBeforeSubmit({ ...createForm, dealType: '' })
+    const missingDealValidation = validateAllSteps(CAR_FORM, { ...createForm, dealType: '' })
     expect(missingDealValidation.isValid).toBe(false)
     expect(missingDealValidation.invalidStep).toBe(1)
     expect(missingDealValidation.errors.dealType).toBeTruthy()

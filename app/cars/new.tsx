@@ -1,1 +1,1 @@
-export { CarAddPage as default } from '../../src/features/listing-form/sections/cars/CarAddPage'
+export { CarAddPage as default } from '../../src/features/listing-form/sections/cars/pages'
