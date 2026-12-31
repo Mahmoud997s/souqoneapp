@@ -1,9 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
-import {
-  buildCarListingPayload,
-  validateAllCarStepsBeforeSubmit,
-  extractImageUrlsFromCarFormData,
-} from '../../utils/cars/carWizardSubmitHelpers'
+import { validateAllCarStepsBeforeSubmit } from '../../features/listing-form/sections/cars/validate'
+import { buildCarListingPayload, extractImageUrlsFromCarFormData } from '../../utils/cars/carWizardSubmitHelpers'
 import { invalidateCarListingQueries } from '../../utils/query-keys/carQueryKeys'
 import { invalidateBusListingQueries } from '../../utils/query-keys/busQueryKeys'
 import { invalidateEquipmentListingQueries } from '../../utils/query-keys/equipmentQueryKeys'

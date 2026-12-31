@@ -1,7 +1,7 @@
 import { CarFormData } from '../../types/carForm.types'
 import { CarDetailApi } from '../../types/carDetailApi.types'
 import { carListingToFormData } from './carListingToFormData'
-import { validateCarStep } from '../../hooks/useCarValidation'
+import { validateCarStep } from '../../features/listing-form/sections/cars/validate'
 
 /**
  * Compile-time and runtime list of all 50 properties defined in CarFormData.
@@ -84,7 +84,7 @@ const mockRentalListing: CarDetailApi = {
   minRentalDays: 2,
   depositAmount: 100,
   kmLimitPerDay: 250,
-  cancellationPolicy: 'مرنة - استرداد كامل قبل 24 ساعة',
+  cancellationPolicy: 'FLEXIBLE',
   withDriver: true,
   deliveryAvailable: true,
   insuranceIncluded: true,
@@ -246,7 +246,7 @@ describe('carListingToFormData', () => {
       expect(formData.depositAmount).toBe('100')
       expect(formData.minRentalDays).toBe('2')
       expect(formData.kmLimitPerDay).toBe('250')
-      expect(formData.cancellationPolicy).toBe('مرنة - استرداد كامل قبل 24 ساعة')
+      expect(formData.cancellationPolicy).toBe('FLEXIBLE')
       expect(formData.deliveryAvailable).toBe(true)
       expect(formData.insuranceIncluded).toBe(true)
     })

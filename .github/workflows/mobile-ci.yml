@@ -58,7 +58,7 @@ jobs:
           src/features/home src/features/listing-detail src/features/browse src/features/search src/components/cards src/components/states
           src/components/media src/utils/query-keys src/utils/listing-status src/utils/listing-forms src/utils/listing-detail
           src/features/account src/features/favorites src/features/my-listings src/features/notifications src/features/reviews
-          src/features/seller src/components/profile
+          src/features/seller src/components/profile src/features/listing-form
 
       - name: Fetch backend contract fixtures (read-only)
         uses: actions/checkout@v4
@@ -90,6 +90,17 @@ jobs:
         run: |
           if ! diff .backend-fixtures/apps/api/contract-fixtures/query-contracts.json src/__tests__/contract/backend-query-contracts.json; then
             echo "ERROR: src/__tests__/contract/backend-query-contracts.json differs from souqone/souqOneOm main apps/api/contract-fixtures/query-contracts.json"
+            exit 1
+          fi
+
+      - name: Verify the add-form contract and its examples match server main
+        run: |
+          if ! diff .backend-fixtures/apps/api/contract-fixtures/form-contracts.json src/features/listing-form/contract/form-contracts.json; then
+            echo "ERROR: src/features/listing-form/contract/form-contracts.json differs from souqone/souqOneOm main apps/api/contract-fixtures/form-contracts.json"
+            exit 1
+          fi
+          if ! diff .backend-fixtures/apps/api/contract-fixtures/form-examples.json src/__tests__/contract/backend-form-examples.json; then
+            echo "ERROR: src/__tests__/contract/backend-form-examples.json differs from souqone/souqOneOm main apps/api/contract-fixtures/form-examples.json"
             exit 1
           fi
 

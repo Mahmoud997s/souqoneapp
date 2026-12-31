@@ -469,6 +469,7 @@ export function CarStep3Details({
               placeholder="مثال: 150"
               value={formData.horsepower}
               onChangeText={(val) => onUpdateField('horsepower', val)}
+              error={errors.horsepower}
               keyboardType="numeric"
               maxLength={4}
             />
@@ -483,6 +484,7 @@ export function CarStep3Details({
               placeholder="مثال: 4"
               value={formData.doors}
               onChangeText={(val) => onUpdateField('doors', val)}
+              error={errors.doors}
               keyboardType="numeric"
               maxLength={2}
             />
@@ -494,6 +496,7 @@ export function CarStep3Details({
               placeholder="مثال: 5"
               value={formData.seats}
               onChangeText={(val) => onUpdateField('seats', val)}
+              error={errors.seats}
               keyboardType="numeric"
               maxLength={2}
             />

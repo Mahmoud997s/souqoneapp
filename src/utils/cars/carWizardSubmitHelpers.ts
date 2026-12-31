@@ -1,5 +1,4 @@
 import { CarFormData, CarFormField } from '../../types/carForm.types'
-import { validateCarStep } from '../../hooks/useCarValidation'
 import { DealType, isSectionDealType } from '../../constants/options/dealType'
 
 export interface CarBackendPayload {
@@ -59,48 +58,19 @@ export function extractImageUrlsFromCarFormData(
   return urls
 }
 
-export function validateAllCarStepsBeforeSubmit(
-  formData: CarFormData
-): { isValid: boolean; invalidStep: number | null; errors: Record<string, string | undefined> } {
-  for (let s = 1; s <= 4; s++) {
-    const result = validateCarStep(s, formData)
-    if (!result.isValid) {
-      return {
-        isValid: false,
-        invalidStep: s,
-        errors: result.errors,
-      }
-    }
-  }
-
-  // Image validation for non-WANTED listings
-  const hasNewImages = Array.isArray(formData.images) && formData.images.length > 0
-  const hasExistingImages = Array.isArray(formData.existingImages) && formData.existingImages.length > 0
-  if (formData.dealType !== 'WANTED' && !hasNewImages && !hasExistingImages) {
-    return {
-      isValid: false,
-      invalidStep: 2,
-      errors: { images: 'يجب إضافة صورة واحدة على الأقل للسيارة' },
-    }
-  }
-
-  return {
-    isValid: true,
-    invalidStep: null,
-    errors: {},
-  }
+/** A typed amount, or nothing when the box is empty or holds no number. */
+function numberOrUndefined(text: string | undefined): number | undefined {
+  return text && !isNaN(Number(text)) ? Number(text) : undefined
 }
 
-export function buildCarListingPayload(
-  formData: CarFormData,
-  finalImageUrls: string[]
-): CarBackendPayload {
-  if (!isSectionDealType('cars', formData.dealType)) {
-    throw new Error('dealType is required')
-  }
-  const payload: CarBackendPayload = {
-    title: formData.title.trim(),
-    description: formData.description.trim(),
+/**
+ * What the form holds, named and typed as the server receives it. The validator reads this while
+ * the form is still being filled, and the publish payload is made from it.
+ */
+export function toCarValues(formData: Partial<CarFormData>) {
+  const values: Omit<CarBackendPayload, 'dealType'> & { dealType?: DealType | '' } = {
+    title: formData.title?.trim() ?? '',
+    description: formData.description?.trim() ?? '',
     dealType: formData.dealType,
     condition:
       formData.condition === 'USED' || formData.condition === 'NEW' || formData.condition === 'LIKE_NEW'
@@ -126,7 +96,7 @@ export function buildCarListingPayload(
     driveType: formData.driveType || undefined,
     features: formData.features && formData.features.length > 0 ? formData.features : undefined,
 
-    isPriceNegotiable: formData.isPriceNegotiable,
+    isPriceNegotiable: formData.isPriceNegotiable === true,
     whatsappEnabled: formData.whatsappEnabled === true,
 
     governorateId: formData.governorateId ? Number(formData.governorateId) : undefined,
@@ -134,70 +104,50 @@ export function buildCarListingPayload(
     latitude: formData.latitude || undefined,
     longitude: formData.longitude || undefined,
 
-    ...(formData.editMode
-      ? formData.brandId !== formData.originalBrandId ||
-        formData.carModelId !== formData.originalCarModelId
-        ? {
-            brandId: formData.brandId,
-            carModelId: formData.carModelId,
-            carTrimId: formData.carTrimId || undefined,
-          }
-        : {}
-      : {
-          brandId: formData.brandId,
-          carModelId: formData.carModelId,
-          carTrimId: formData.carTrimId || undefined,
-        }),
+    brandId: formData.brandId,
+    carModelId: formData.carModelId,
+    carTrimId: formData.carTrimId || undefined,
+  }
 
+  if (formData.dealType === 'SALE') {
+    values.price = numberOrUndefined(formData.price)
+  } else if (formData.dealType === 'RENTAL') {
+    values.price = 0 // Required by backend even for rentals
+    values.dailyPrice = numberOrUndefined(formData.dailyPrice)
+    values.monthlyPrice = numberOrUndefined(formData.monthlyPrice)
+    values.withDriver = formData.withDriver
+    values.depositAmount = numberOrUndefined(formData.depositAmount)
+    values.minRentalDays = numberOrUndefined(formData.minRentalDays)
+    values.kmLimitPerDay = numberOrUndefined(formData.kmLimitPerDay)
+    values.cancellationPolicy = formData.cancellationPolicy || undefined
+    values.deliveryAvailable = formData.deliveryAvailable
+    values.insuranceIncluded = formData.insuranceIncluded
+  } else if (formData.dealType === 'WANTED') {
+    values.price = numberOrUndefined(formData.price) ?? 0
+  }
+
+  return values
+}
+
+export function buildCarListingPayload(
+  formData: CarFormData,
+  finalImageUrls: string[]
+): CarBackendPayload {
+  if (!isSectionDealType('cars', formData.dealType)) {
+    throw new Error('dealType is required')
+  }
+  const { brandId, carModelId, carTrimId, dealType: _dealType, ...values } = toCarValues(formData)
+  // An edit sends the vehicle only when it changed.
+  const sendsVehicle =
+    !formData.editMode ||
+    formData.brandId !== formData.originalBrandId ||
+    formData.carModelId !== formData.originalCarModelId
+  return {
+    ...values,
+    dealType: formData.dealType,
+    ...(sendsVehicle ? { brandId, carModelId, carTrimId } : {}),
     ...(formData.editMode
       ? { version: formData.version || 1 }
       : { images: finalImageUrls.length > 0 ? finalImageUrls : undefined }),
   }
-
-  if (formData.dealType === 'SALE') {
-    payload.price = formData.price
-      ? isNaN(Number(formData.price))
-        ? undefined
-        : Number(formData.price)
-      : undefined
-  } else if (formData.dealType === 'RENTAL') {
-    payload.price = 0 // Required by backend even for rentals
-    payload.dailyPrice = formData.dailyPrice
-      ? isNaN(Number(formData.dailyPrice))
-        ? undefined
-        : Number(formData.dailyPrice)
-      : undefined
-    payload.monthlyPrice = formData.monthlyPrice
-      ? isNaN(Number(formData.monthlyPrice))
-        ? undefined
-        : Number(formData.monthlyPrice)
-      : undefined
-    payload.withDriver = formData.withDriver
-    payload.depositAmount = formData.depositAmount
-      ? isNaN(Number(formData.depositAmount))
-        ? undefined
-        : Number(formData.depositAmount)
-      : undefined
-    payload.minRentalDays = formData.minRentalDays
-      ? isNaN(Number(formData.minRentalDays))
-        ? undefined
-        : Number(formData.minRentalDays)
-      : undefined
-    payload.kmLimitPerDay = formData.kmLimitPerDay
-      ? isNaN(Number(formData.kmLimitPerDay))
-        ? undefined
-        : Number(formData.kmLimitPerDay)
-      : undefined
-    payload.cancellationPolicy = formData.cancellationPolicy || undefined
-    payload.deliveryAvailable = formData.deliveryAvailable
-    payload.insuranceIncluded = formData.insuranceIncluded
-  } else if (formData.dealType === 'WANTED') {
-    payload.price = formData.price
-      ? isNaN(Number(formData.price))
-        ? 0
-        : Number(formData.price)
-      : 0
-  }
-
-  return payload
 }

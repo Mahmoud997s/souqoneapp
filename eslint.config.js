@@ -62,6 +62,7 @@ const SHORT_FOLDERS = [
   'src/features/listing-detail',
   'src/features/browse',
   'src/features/search',
+  'src/features/listing-form',
   'src/components/cards',
   'src/components/states',
 ]

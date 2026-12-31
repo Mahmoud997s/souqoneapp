@@ -8,7 +8,7 @@ import {
   isListingYearInRange,
   MIN_LISTING_YEAR_BY_SECTION,
 } from '../utils/listingYear'
-import { validateCarStep } from '../hooks/useCarValidation'
+import { validateCarStep } from '../features/listing-form/sections/cars/validate'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { usePartWizardStore } from '../store/partWizardStore'

@@ -6,7 +6,7 @@ import { useTermsGateStore } from '../../store/termsGateStore'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
 import { handlePublishMutationError } from '../../utils/publishErrorDialog'
-import { mapCarBackendErrors } from '../../hooks/useCarValidation'
+import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/backendErrors'
 import {
   mapBusBackendErrors,
   mapEquipmentBackendErrors,
