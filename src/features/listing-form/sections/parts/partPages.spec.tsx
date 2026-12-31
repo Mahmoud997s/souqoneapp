@@ -1,6 +1,7 @@
 import React from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import * as ImagePicker from 'expo-image-picker'
 import { useLocalSearchParams } from 'expo-router'
 import { carsApi } from '../../../../api/cars'
 import { partsApi } from '../../../../api/parts'
@@ -13,6 +14,12 @@ import { PartAddPage, PartDraftPage, PartEditPage } from './pages'
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
+jest.mock('expo-file-system', () => ({ File: jest.fn((uri: string) => ({ exists: !uri.includes('lost') })) }))
+jest.mock('expo-image-picker', () => ({ MediaTypeOptions: { Images: 'Images' }, launchImageLibraryAsync: jest.fn() }))
+jest.mock('../../../../utils/requestPermission', () => ({
+  requestPermission: jest.fn().mockResolvedValue({ granted: true }),
+  mediaLibraryAdapter: {},
+}))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))
 jest.mock('../../../../hooks/useProfilePhoneGuard', () => ({ useProfilePhoneGuard: () => ({ hasPhone: true }) }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
@@ -113,6 +120,19 @@ describe('adding a part', () => {
 
     expect(partsApi.create).not.toHaveBeenCalled()
     expect(usePartWizardStore.getState().formData.title).toBe(written.title)
+  })
+
+  it('names the photo the phone no longer holds', async () => {
+    jest.mocked(uploadsApi.single).mockRejectedValue(new Error('the file could not be read'))
+    await standOn(6, { ...written, images: [{ uri: 'file:///lost.jpg' }] })
+
+    await press('wizard-next-btn')
+
+    await waitFor(() =>
+      expect(toastService.show).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'الصورة رقم 1 ما عادت موجودة على جهازك، احذفها وأضفها من جديد' }),
+      ),
+    )
   })
 
   it('says the daily publishing limit was reached', async () => {
@@ -259,5 +279,28 @@ describe('editing a part', () => {
     await waitFor(() => expect(screen.getByTestId('publish-success-view')).toBeTruthy())
     expect(partsApi.update).toHaveBeenCalledWith('part-1', expect.objectContaining({ price: 30, version: 4 }))
     expect(jest.mocked(partsApi.update).mock.calls[0][1]).not.toHaveProperty('images')
+  })
+
+  it('sends a newly added photo first once it is made the cover', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: 'part-1' })
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///added.jpg' }],
+    } as ImagePicker.ImagePickerResult)
+    await show(<PartEditPage />)
+    await screen.findByTestId('edit-section-2')
+
+    await press('edit-section-2')
+    await press('add-photos')
+    await press('thumb-1')
+    await press('make-cover')
+    await press('edit-section-done')
+    await press('edit-save')
+
+    await waitFor(() => expect(screen.getByTestId('publish-success-view')).toBeTruthy())
+    expect(partsApi.update).toHaveBeenCalledWith(
+      'part-1',
+      expect.objectContaining({ images: ['https://files/new.jpg', 'https://files/a.jpg'] }),
+    )
   })
 })

@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system'
 import { uploadsApi } from '../../../api/uploads'
 import { buildUploadFilePayload } from '../../../utils/fileUploadHelper'
 import {
@@ -15,6 +16,15 @@ export interface UploadPhotosOptions {
   onUploaded: (uri: string, url: string) => void
   onProgress: (done: number, total: number) => void
 }
+
+/** A photo whose file the phone no longer holds: only removing it and adding it again helps. */
+export class LostPhotoError extends Error {
+  constructor(position: number) {
+    super(`الصورة رقم ${position} ما عادت موجودة على جهازك، احذفها وأضفها من جديد`)
+  }
+}
+
+const isLost = (photo: FormPhoto) => photo.uri.startsWith('file://') && !new File(photo.uri).exists
 
 async function uploadOne(photo: FormPhoto, filePrefix: string): Promise<string> {
   const file = buildUploadFilePayload(await prepareImageForUpload(photo), filePrefix)
@@ -44,7 +54,7 @@ export async function uploadPhotos(photos: readonly FormPhoto[], options: Upload
       options.onUploaded(photo.uri, url)
       options.onProgress(sent.size, pending.length)
     } catch (error) {
-      failures.push(error)
+      failures.push(isLost(photo) ? new LostPhotoError(photos.indexOf(photo) + 1) : error)
     }
   })
 
