@@ -5,9 +5,11 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
-import { localDay, parseDay } from '../../../utils/calendarDay'
+import { localDay, localTime, parseDay, parseTime } from '../../../utils/calendarDay'
+import { formatSingleTimeDisplay } from '../../../utils/workingTime'
 import { FieldShell } from '../ui/FieldShell'
 import { look } from '../ui/look'
+import type { IconName } from './types'
 import { useFieldError, useFormValue, useSetValues } from './context'
 
 interface DateFieldProps {
@@ -17,27 +19,45 @@ interface DateFieldProps {
   placeholder: string
 }
 
+/** How one kind of moment is picked, read and written. */
+interface Moment {
+  mode: 'date' | 'time'
+  icon: IconName
+  testID: string
+  parse: (text: string) => Date | undefined
+  write: (moment: Date) => string
+  shown: (text: string) => string
+}
+
+const DAY: Moment = { mode: 'date', icon: 'cal', testID: 'date', parse: parseDay, write: localDay, shown: (text) => text }
+const TIME: Moment = { mode: 'time', icon: 'clock', testID: 'time', parse: parseTime, write: localTime, shown: (text) => formatSingleTimeDisplay(text) ?? text }
+
 /** A calendar day, held as `YYYY-MM-DD` in the person's own time zone; empty when not given. */
-export function DateField({ name, label, note, placeholder }: DateFieldProps) {
+export const DateField = (props: DateFieldProps) => <MomentField {...props} moment={DAY} />
+
+/** A time of day, held as `HH:mm`; empty when not given. */
+export const TimeField = (props: DateFieldProps) => <MomentField {...props} moment={TIME} />
+
+function MomentField({ name, label, note, placeholder, moment }: DateFieldProps & { moment: Moment }) {
   const value = useFormValue<string>(name)
   const error = useFieldError([name])
   const setValues = useSetValues()
   const [isOpen, setOpen] = useState(false)
   const choose = (date: Date) => {
     setOpen(false)
-    setValues({ [name]: localDay(date) })
+    setValues({ [name]: moment.write(date) })
   }
 
   return (
     <FieldShell name={name} label={label} note={note} error={error}>
       <View style={s.row}>
-        <Pressable testID={`date-${name}`} accessibilityRole="button" accessibilityLabel={label} onPress={() => setOpen(true)} style={s.pick}>
-          <Text style={[s.value, !value && s.placeholder]}>{value || placeholder}</Text>
-          <FormIcon name="cal" size={18} color={value ? Colors.primaryStrong : Colors.formIconRest} />
+        <Pressable testID={`${moment.testID}-${name}`} accessibilityRole="button" accessibilityLabel={label} onPress={() => setOpen(true)} style={s.pick}>
+          <Text style={[s.value, !value && s.placeholder]}>{value ? moment.shown(value) : placeholder}</Text>
+          <FormIcon name={moment.icon} size={18} color={value ? Colors.primaryStrong : Colors.formIconRest} />
         </Pressable>
         {value ? (
           <Pressable
-            testID={`date-clear-${name}`}
+            testID={`${moment.testID}-clear-${name}`}
             accessibilityRole="button"
             accessibilityLabel={`امسح ${label}`}
             onPress={() => setValues({ [name]: '' })}
@@ -49,8 +69,8 @@ export function DateField({ name, label, note, placeholder }: DateFieldProps) {
       </View>
       <DateTimePickerModal
         isVisible={isOpen}
-        mode="date"
-        date={parseDay(value) ?? new Date()}
+        mode={moment.mode}
+        date={moment.parse(value ?? '') ?? new Date()}
         onConfirm={choose}
         onCancel={() => setOpen(false)}
       />

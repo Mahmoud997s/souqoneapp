@@ -2,7 +2,6 @@ import { AxiosRequestConfig } from 'axios'
 import { apiClient } from './client'
 import type { ServicesQuery } from '../types/contracts/servicesQuery'
 import { Service } from '../types/listing.types'
-import type { ServiceBackendPayload } from '../utils/services/serviceWizardSubmitHelpers'
 import type { ServiceDetailResponse } from '../types/serviceDetailResponse.types'
 import { PaginatedResponse } from '../types/api.types'
 import type { MyListingsParams, PaginationMeta } from '../types/my-listings.types'
@@ -16,9 +15,9 @@ export const servicesApi = {
              apiClient.get<Service[]>(`/services/${id}/similar`, { params: { limit } }),
   getMy:   (params?: MyListingsParams) =>
              apiClient.get<{ items: Service[]; meta: PaginationMeta }>('/services/my', { params }),
-  create:  (data: ServiceBackendPayload) =>
+  create:  (data: object) =>
              apiClient.post<Service>('/services', data),
-  update:  (id: string, data: Partial<ServiceBackendPayload>) =>
+  update:  (id: string, data: object) =>
              apiClient.patch<Service>(`/services/${id}`, data),
   remove:  (id: string) => apiClient.delete(`/services/${id}`),
   archive: (id: string, version: number) => apiClient.post<Service>(`/services/${id}/archive`, { version }),

@@ -106,10 +106,6 @@ jest.mock('react-native-reanimated', () => {
   }
 })
 
-jest.mock('../components/ui/GlassNavBar', () => ({
-  GlassNavBar: () => null,
-}))
-
 jest.mock('../components/ui/AppHeader', () => ({
   AppHeader: ({ title }: { title?: string }) => {
     const { Text } = require('react-native')

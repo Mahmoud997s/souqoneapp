@@ -47,7 +47,7 @@ interface AdEdit<Form, Values> {
 type LockableForm = ListingForm & { isDealTypeLocked?: boolean }
 
 /** A change to a published ad: an emptied field is sent as such, the photos only when changed. */
-export function editedAdPayload<Form extends LockableForm, Values extends { dealType?: unknown }>({
+export function editedAdPayload<Form extends LockableForm, Values extends object>({
   form,
   opened,
   photoUrls,
@@ -56,10 +56,11 @@ export function editedAdPayload<Form extends LockableForm, Values extends { deal
 }: AdEdit<Form, Values>) {
   const values = toValues(form)
   // The server keeps a rented ad's deal type, and refuses a request that names another.
-  const { dealType, ...rest } = values
+  // A section without deal types, such as services, has none to send.
+  const { dealType, ...rest } = values as Values & { dealType?: string }
   return {
-    ...rest,
-    ...(form.isDealTypeLocked ? {} : { dealType: dealType as Values['dealType'] }),
+    ...(rest as Omit<Values, 'dealType'>),
+    ...(form.isDealTypeLocked || dealType === undefined ? {} : { dealType }),
     ...emptiedFields(values as Record<string, unknown>, toValues(opened) as Record<string, unknown>, clearable),
     version: form.version || 1,
     ...changedPhotos(photoUrls, opened.images),

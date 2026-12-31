@@ -5,7 +5,6 @@ import { WizardCard } from '../components/ui/WizardCard'
 import { WizardStickyFooter } from '../components/ui/WizardStickyFooter'
 import { AppInput } from '../components/ui/AppInput'
 import { AppButton } from '../components/ui/AppButton'
-import { WizardSelectField } from '../components/ui/WizardSelectField'
 import { Colors } from '../constants/colors'
 import { Radius } from '../constants/radius'
 import { Spacing } from '../constants/spacing'
@@ -56,19 +55,6 @@ describe('D-358: Wizard solid cards, glass controls, and floating bottom bar', (
 
     const glassRender = await render(<AppInput testID="glass-input" glass placeholder="زجاج" />)
     expect(glassRender.getByTestId('glass-input-glass-layers')).toBeTruthy()
-  })
-
-  it('WizardSelectField renders nav-bar glass only when glass prop is true', async () => {
-    const opts = [{ value: 'a', label: 'أ' }]
-    const defaultRender = await render(
-      <WizardSelectField testID="default-select" options={opts} onSelect={jest.fn()} />
-    )
-    expect(defaultRender.queryByTestId('default-select-glass-layers')).toBeNull()
-
-    const glassRender = await render(
-      <WizardSelectField testID="glass-select" glass options={opts} onSelect={jest.fn()} />
-    )
-    expect(glassRender.getByTestId('glass-select-glass-layers')).toBeTruthy()
   })
 
   it('AppButton renders nav-bar glass only for variant="glass"', async () => {

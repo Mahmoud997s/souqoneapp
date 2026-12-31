@@ -114,15 +114,5 @@ describe('D-364: WizardStepTransition shared step transition across 5 wizards', 
     // The section forms draw their steps through the shared section.
     const section = fs.readFileSync(path.join(root, 'src/features/listing-form/pages/StepSection.tsx'), 'utf8')
     expect(section).toMatch(/<WizardStepTransition\s+stepKey=\{number\}>/)
-
-    const wizards = [
-      'app/services/new.tsx',
-    ]
-
-    for (const rel of wizards) {
-      const src = fs.readFileSync(path.join(root, rel), 'utf8')
-      expect(src).toContain('WizardStepTransition')
-      expect(src).toMatch(/<WizardStepTransition\s+stepKey=\{currentStep\}>/)
-    }
   })
 })

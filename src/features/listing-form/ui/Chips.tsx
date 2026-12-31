@@ -5,7 +5,7 @@ import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import { toggled } from '../../../utils/formValues'
-import type { Choice, IconName } from '../form/types'
+import type { Choice, IconName, OwnEntry } from '../form/types'
 import { AddRow } from './AddRow'
 import { ChoiceButton } from './ChoiceButton'
 import type { ChoiceProps } from './ChoiceButton'
@@ -17,11 +17,11 @@ interface ChipsProps {
   values: readonly string[]
   onChange: (values: string[]) => void
   /** Present where the user may add one of their own. */
-  addPlaceholder?: string
+  own?: OwnEntry
 }
 
 /** Any number of choices, with room for one of the user's own. */
-export function Chips({ name, options, values, onChange, addPlaceholder }: ChipsProps) {
+export function Chips({ name, options, values, onChange, own }: ChipsProps) {
   const written = values.filter((value) => !options.some((option) => option.value === value))
   const all = [...options, ...written.map((value) => ({ value, label: value }))]
   const toggle = (value: string) => onChange(toggled(values, value))
@@ -46,7 +46,7 @@ export function Chips({ name, options, values, onChange, addPlaceholder }: Chips
           />
         ))}
       </View>
-      {addPlaceholder ? <AddRow name={name} placeholder={addPlaceholder} onAdd={add} /> : null}
+      {own ? <AddRow name={name} {...own} onAdd={add} /> : null}
     </View>
   )
 }

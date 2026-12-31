@@ -91,8 +91,8 @@ export function hasMeaningfulServiceData(state: any): boolean {
     (data.images && data.images.length > 0) ||
     (data.description && data.description.trim().length > 0) ||
     (data.providerName && data.providerName.trim().length > 0) ||
-    data.serviceType != null ||
-    data.priceFrom != null
+    Boolean(data.serviceType) ||
+    Boolean(data.priceFrom)
   ) {
     return true
   }
@@ -115,7 +115,7 @@ export function navigateToServiceForm(method: 'push' | 'replace' = 'push'): void
   if (hasMeaningfulServiceData(state)) {
     method === 'replace' ? router.replace('/services/drafts') : router.push('/services/drafts')
   } else {
-    state.reset()
+    state.resetForm()
     method === 'replace' ? router.replace('/services/new') : router.push('/services/new')
   }
 }

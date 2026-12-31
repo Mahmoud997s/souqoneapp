@@ -4,6 +4,7 @@ import { useBrands, useModelsOfBrands } from '../../../../hooks/useCars'
 import { toggled } from '../../../../utils/formValues'
 import { ALL_MAKES_ID, ALL_MAKES_LABEL } from '../../../../utils/partMakes'
 import { useFieldError, useFormValue, useSetValues } from '../../form/context'
+import { FORM_CONTRACT } from '../../contract/validateValues'
 import { choiceLabel, joined } from '../../form/summaries'
 import type { FormValues, SpecRow } from '../../form/types'
 import { AddRow } from '../../ui/AddRow'
@@ -113,7 +114,7 @@ function CarCatalog() {
       icon: 'car',
       waitingFor: makes.length > 0 ? undefined : 'اختر الماركة أولاً',
       onChoose: (model) => setValues({ compatibleModels: toggled(models, model) }),
-      addOwn: <AddRow name="compatibleModels" placeholder="موديلك مو موجود؟ اكتبه" onAdd={write} />,
+      addOwn: <AddRow name="compatibleModels" placeholder="موديلك مو موجود؟ اكتبه" maxLength={FORM_CONTRACT.parts.fields.compatibleModels.maxLength!} onAdd={write} />,
     },
   ]
 

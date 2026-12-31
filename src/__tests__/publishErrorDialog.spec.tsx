@@ -115,20 +115,9 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
   describe('The publish screens wiring & unwrapped uploadErr contract', () => {
     const root = path.resolve(__dirname, '../..')
 
-    it('unwraps uploadErr in services/new.tsx', () => {
-      const files = [
-        'app/services/new.tsx',
-      ]
-      for (const rel of files) {
-        const src = fs.readFileSync(path.join(root, rel), 'utf8')
-        expect(src).not.toMatch(/throw new Error\(serverMsg/)
-      }
-    })
-
     it('wires showPublishErrorDialog and useRef double-tap lock in every publish screen', () => {
       const screens = [
         'src/features/listing-form/save/useSaveListing.ts',
-        'app/services/new.tsx',
       ]
       for (const rel of screens) {
         const src = fs.readFileSync(path.join(root, rel), 'utf8')

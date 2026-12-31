@@ -3,7 +3,6 @@ import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import ServiceDetailScreen from '../../../app/services/[id]'
 import EditListingLoader from '../../../app/post/edit/[id]'
-import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { servicesApi } from '../../api/services'
 import { toastService } from '../../store/toastStore'
@@ -144,7 +143,6 @@ describe('Services Edit Flow (Phase 5)', () => {
     useAuthStore.setState({
       user: { id: 'user-owner-123', email: 'owner@souqone.com' } as any,
     })
-    useServiceWizardStore.getState().reset()
   })
 
   afterEach(() => {
@@ -152,55 +150,15 @@ describe('Services Edit Flow (Phase 5)', () => {
   })
 
   describe('ServiceDetailScreen Edit button', () => {
-    it('renders Edit button for the owner and populates serviceWizardStore on press', async () => {
+    it('opens the edit page of the service for its owner', async () => {
       await renderWithQueryClient(<ServiceDetailScreen />)
 
       const editBtn = await screen.findByTestId('btn-owner-edit')
-      expect(editBtn).toBeTruthy()
-
       await act(async () => {
         fireEvent.press(editBtn)
       })
 
-      const state = useServiceWizardStore.getState()
-      expect(state.formData.editMode).toBe(true)
-      expect(state.formData.editListingId).toBe('srv-999')
-      expect(state.formData.title).toBe('كراج الفخامة لصيانة وبرمجة السيارات')
-      expect(state.formData.serviceType).toBe('MAINTENANCE')
-      expect(state.formData.providerType).toBe('WORKSHOP')
-      expect(state.formData.providerName).toBe('كراج الفخامة')
-      expect(state.formData.specializations).toEqual([
-        'تغيير زيت وفلاتر',
-        'ميكانيكا عامة',
-        'فحص كمبيوتر شامل',
-      ])
-      expect(state.formData.isHomeService).toBe(true)
-      expect(state.formData.workingHoursOpen).toBe('08:00')
-      expect(state.formData.workingHoursClose).toBe('20:00')
-      expect(state.formData.workingDays).toEqual([
-        'السبت',
-        'الأحد',
-        'الاثنين',
-        'الثلاثاء',
-        'الأربعاء',
-        'الخميس',
-      ])
-      expect(state.formData.priceFrom).toBe(25)
-      expect(state.formData.priceTo).toBe(150)
-      expect(state.formData.governorateId).toBe(1)
-      expect(state.formData.wilayaId).toBe(101)
-      expect(state.formData.governorateNameAr).toBe('مسقط')
-      expect(state.formData.wilayaNameAr).toBe('السيب')
-      expect(state.formData.existingImages).toEqual([
-        { id: 'img-1', url: 'https://cdn.example.com/srv1.jpg' },
-        { id: 'img-2', url: 'https://cdn.example.com/srv2.jpg' },
-      ])
-
-      // Confirm that no version property is set anywhere
-      expect((state.formData as any).version).toBeUndefined()
-
-      // Confirm navigation
-      expect(router.push).toHaveBeenCalledWith('/services/new')
+      expect(router.push).toHaveBeenCalledWith({ pathname: '/services/edit/[id]', params: { id: 'srv-999' } })
     })
   })
 
@@ -251,24 +209,12 @@ describe('Services Edit Flow (Phase 5)', () => {
   })
 
   describe('EditListingLoader route (/post/edit/[id])', () => {
-    it('fetches service and routes to /services/new with setEditMode', async () => {
+    it('hands a service link to its edit page', async () => {
       await render(<EditListingLoader />)
 
       await waitFor(() => {
-        expect(router.replace).toHaveBeenCalledWith('/services/new')
+        expect(router.replace).toHaveBeenCalledWith({ pathname: '/services/edit/[id]', params: { id: 'srv-999' } })
       })
-
-      const state = useServiceWizardStore.getState()
-      expect(state.formData.editMode).toBe(true)
-      expect(state.formData.editListingId).toBe('srv-999')
-      expect(state.formData.title).toBe('كراج الفخامة لصيانة وبرمجة السيارات')
-      expect(state.formData.serviceType).toBe('MAINTENANCE')
-      expect(state.formData.providerType).toBe('WORKSHOP')
-      expect(state.formData.specializations).toEqual([
-        'تغيير زيت وفلاتر',
-        'ميكانيكا عامة',
-        'فحص كمبيوتر شامل',
-      ])
     })
   })
 })

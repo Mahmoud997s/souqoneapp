@@ -28,6 +28,14 @@ const photoMessages = (section: FormSection): Record<string, Message> => {
   }
 }
 
+/** A text or a list entry over its limit: a saved ad or an old draft can hold one. */
+function tooLong(section: FormSection, field: string, code: FieldErrorCode): string | undefined {
+  const limits = FORM_CONTRACT[section].fields[field]
+  const longest = limits?.maxLength ?? limits?.typedMaxLength
+  if (code !== 'TOO_LONG' || longest === undefined) return undefined
+  return `${limits.list ? 'كل عنصر' : 'النص'} يجب ألا يتجاوز ${longest} حرفاً`
+}
+
 export function sectionMessages(section: FormSection, messages: SectionMessages) {
   const { title, description } = FORM_CONTRACT[section].fields
   const shared: Record<string, Message> = {
@@ -51,6 +59,7 @@ export function sectionMessages(section: FormSection, messages: SectionMessages)
       return `يرجى اختيار سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION[section as PhotoSection]}-${getMaxListingYear()})`
     }
     const message = form[field] ?? messages.fallbacks[field] ?? 'قيمة غير صالحة'
-    return typeof message === 'string' ? message : message[code] ?? message.other
+    const own = typeof message === 'string' ? undefined : message[code]
+    return own ?? tooLong(section, field, code) ?? (typeof message === 'string' ? message : message.other)
   }
 }

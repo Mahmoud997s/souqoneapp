@@ -69,8 +69,6 @@ export const ShadowSpecs = {
   softCard: { color: Colors.slateHeading, offsetY: 2, opacity: 0.04, radius: 8, elevation: 1.5 },
   /** Wizard and operator step cards. */
   wizardCard: { color: Colors.slateHeading, offsetY: 2, opacity: 0.04, radius: 4, elevation: 1.5 },
-  /** "Draft saved" badge on the publish wizards. */
-  draftBadge: { color: Colors.primaryDark, offsetY: 2, opacity: 0.04, radius: 6, elevation: 1 },
   /** Small wizard choice tiles. */
   /** Small raised blocks (help button, draft gallery thumbnails). */
   raisedSmall: { color: Colors.slateHeading, offsetY: 2, opacity: 0.1, radius: 4, elevation: 2, tintAndroid: true },
@@ -95,7 +93,6 @@ export const Shadows = {
   popover: createShadow(ShadowSpecs.popover),
   softCard: createShadow(ShadowSpecs.softCard),
   wizardCard: createShadow(ShadowSpecs.wizardCard),
-  draftBadge: createShadow(ShadowSpecs.draftBadge),
   raisedSmall: createShadow(ShadowSpecs.raisedSmall),
   primaryButton: createShadow(ShadowSpecs.primaryButton),
   activeTab: createShadow(ShadowSpecs.activeTab),

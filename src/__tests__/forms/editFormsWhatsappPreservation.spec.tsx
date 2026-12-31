@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { buildOperatorPayload } from '../../features/listing-form/sections/operators/payload'
 import { equipmentListingToFormData } from '../../utils/listing-forms/equipmentListingToFormData'
 import { partListingToFormData } from '../../utils/listing-forms/partListingToFormData'
-import { useServiceWizardStore } from '../../store/serviceWizardStore'
+import { serviceListingToFormData } from '../../utils/listing-forms/serviceListingToFormData'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 jest.mock('../../store/dialogStore', () => ({
@@ -67,13 +67,11 @@ describe('Edit Forms WhatsApp Preservation (Spec 4)', () => {
     expect(equipmentListingToFormData(existingListing).whatsappEnabled).toBe(true)
   })
 
+  it('Service Edit: opening a published service keeps whatsappEnabled=true', () => {
+    expect(serviceListingToFormData({ id: 'srv-456', whatsappEnabled: true } as never).whatsappEnabled).toBe(true)
+  })
+
   it('Parts Edit: opening a published part keeps whatsappEnabled=true', () => {
     expect(partListingToFormData({ id: 'part-123', whatsappEnabled: true } as never).whatsappEnabled).toBe(true)
-
-    useServiceWizardStore.getState().setEditMode('srv-456', {
-      title: 'ورشة ميكانيكا وصيانة',
-      whatsappEnabled: true,
-    } as any)
-    expect(useServiceWizardStore.getState().formData.whatsappEnabled).toBe(true)
   })
 })

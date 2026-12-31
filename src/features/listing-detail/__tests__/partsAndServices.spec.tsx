@@ -181,6 +181,6 @@ describe('the page of a service', () => {
     await openService({ contactPhone: '91234567' })
     await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
     expect(useToastStore.getState().activeDecision).toBeNull()
-    expect(mockPush).toHaveBeenCalledWith('/services/new')
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/services/edit/[id]', params: { id: 'srv-1' } })
   })
 })

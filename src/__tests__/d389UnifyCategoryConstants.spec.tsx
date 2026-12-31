@@ -3,11 +3,8 @@ import fs from 'fs'
 import path from 'path'
 import { render, fireEvent } from '@testing-library/react-native'
 import { PART_CATEGORIES, PART_CATEGORY_LABELS } from '../constants/parts'
-import { SERVICE_TYPES } from '../constants/services'
 import { CATEGORY_CHOICES } from '../features/listing-form/sections/parts/options'
-import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
 import { mapPartToCard } from '../utils/mappers'
-import { ServiceFormData } from '../store/serviceWizardStore'
 
 const mockPush = jest.fn()
 
@@ -48,29 +45,6 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
         })
         expect(PART_CATEGORY_LABELS[mapped.partCategory ?? '']).toBe(cat.label)
       }
-    })
-  })
-
-  describe('2. Services types derive from src/constants/services.ts (SERVICE_TYPES)', () => {
-    it('ServiceStep1Type wizard renders all 9 SERVICE_TYPES in canonical order and emits exact enum id', async () => {
-      const onUpdateField = jest.fn()
-      const { getByTestId, getByText } = await render(
-        <ServiceStep1Type
-          formData={{} as ServiceFormData}
-          errors={{}}
-          onUpdateField={onUpdateField}
-        />
-      )
-
-      await fireEvent.press(getByTestId('service-type-select'))
-
-      for (const st of SERVICE_TYPES) {
-        expect(getByTestId(`service-type-${st.id}`)).toBeTruthy()
-        expect(getByText(st.label)).toBeTruthy()
-      }
-
-      await fireEvent.press(getByTestId('service-type-ACCESSORIES_INSTALL'))
-      expect(onUpdateField).toHaveBeenCalledWith('serviceType', 'ACCESSORIES_INSTALL')
     })
   })
 

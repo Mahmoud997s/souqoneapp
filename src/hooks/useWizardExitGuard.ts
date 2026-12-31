@@ -45,33 +45,6 @@ export interface UseWizardExitGuardResult {
 }
 
 /**
- * Tracks whether an edit-mode form differs from its initial loaded snapshot.
- * Resets automatically when `enabled` turns false or `resetKey` changes.
- */
-export function useEditDirtyBaseline(
-  enabled: boolean,
-  data: unknown,
-  resetKey?: string | null
-): boolean {
-  const baselineRef = useRef<{ key: string; snapshot: string } | null>(null)
-
-  if (!enabled) {
-    baselineRef.current = null
-    return false
-  }
-
-  const effectiveKey = resetKey ?? '__edit__'
-  const serialized = JSON.stringify(data)
-
-  if (!baselineRef.current || baselineRef.current.key !== effectiveKey) {
-    baselineRef.current = { key: effectiveKey, snapshot: serialized }
-    return false
-  }
-
-  return baselineRef.current.snapshot !== serialized
-}
-
-/**
  * Unified exit guard for all add/edit wizards.
  * Handles header back, bottom back, Android hardware back (via useFocusEffect),
  * and iOS edge-swipe / navigation `beforeRemove`.

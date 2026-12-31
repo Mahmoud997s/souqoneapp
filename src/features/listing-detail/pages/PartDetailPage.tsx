@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { useRouter } from 'expo-router'
 import { useListingOwnerStatusActions } from '../hooks/useListingOwnerStatusActions'
 import { usePartDetail } from '../data/usePartDetail'
-import { startEdit } from '../../../navigation/listingRoutes'
+import { editRoute } from '../../../navigation/listingRoutes'
 import { assertOwnerHasPhoneForEdit } from '../../../utils/assertOwnerHasPhoneForEdit'
 import { DetailScreen } from '../components/DetailScreen'
 import { PART_SECTION, partContent } from '../model/sections/partContent'
@@ -16,7 +16,7 @@ export function PartDetailPage({ id }: { id: string }) {
   const edit = (step?: 'images') => {
     // Editing the ad asks for a profile phone first. Adding the photos it was just created without does not.
     if (!raw || (!step && !assertOwnerHasPhoneForEdit())) return
-    router.push(startEdit('SPARE_PART', raw, step))
+    router.push(editRoute('SPARE_PART', raw.id, step))
   }
   return (
     <DetailScreen

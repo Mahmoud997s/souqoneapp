@@ -3,8 +3,6 @@ import { render } from '@testing-library/react-native'
 import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { VisualFiltersBase, VisualFilterTab } from '../../components/ui/VisualFiltersBase'
-import { useServiceWizardStore } from '../../store/serviceWizardStore'
-import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
 
 jest.mock('@expo/vector-icons', () => {
   const React = require('react')
@@ -54,27 +52,5 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules', () => {
     const activeLabel = getByText('أفضل الماركات')
     const flatTextStyle = StyleSheet.flatten(activeLabel.props.style)
     expect(flatTextStyle.color).toBe(Colors.white)
-  })
-
-  it('Wizard review screens unify listing type badge and price color to Colors.primary', async () => {
-    const svcRes = await render(
-      <ServiceStep6Review
-        formData={{
-          ...useServiceWizardStore.getState().formData,
-          title: 'ورشة',
-          description: 'صيانة',
-          serviceType: 'MAINTENANCE',
-          providerType: 'WORKSHOP',
-          providerName: 'الأمان',
-          priceFrom: 15,
-          images: [],
-          existingImages: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    const svcPrice = svcRes.getByTestId('price-display-txt')
-    const svcPriceStyle = Object.assign({}, ...(Array.isArray(svcPrice.props.style) ? svcPrice.props.style : [svcPrice.props.style]).filter(Boolean))
-    expect(svcPriceStyle.color).toBe(Colors.primary)
   })
 })

@@ -4,6 +4,7 @@ import { FormIcon } from '../../../../components/ui/FormIcon'
 import { Colors } from '../../../../constants/colors'
 import { Spacing } from '../../../../constants/spacing'
 import { FormTypography, Typography } from '../../../../constants/typography'
+import { FORM_CONTRACT } from '../../contract/validateValues'
 import type { OperatorPhoto } from '../../../../types/operatorForm.types'
 import { operatorCertPermissionAdapter } from '../../../../utils/requestPermission'
 import { useFieldError, useForm, useFormValue, useSetValues } from '../../form/context'
@@ -79,7 +80,7 @@ export function LicencesField() {
           onRemove={() => licences.removeWritten(licence)}
         />
       ))}
-      <AddRow name="certifications" placeholder="مثال: رخصة قيادة ثقيلة" onAdd={licences.write} />
+      <AddRow name="certifications" placeholder="مثال: رخصة قيادة ثقيلة" maxLength={FORM_CONTRACT.operators.fields.certifications.typedMaxLength!} onAdd={licences.write} />
       <FieldErrorText name="certifications" error={error} />
     </View>
   )

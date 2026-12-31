@@ -13,6 +13,8 @@ import * as choices from './options'
 import { locationSummary, priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
 import { busValues, hasContract, needsMileage } from './values'
 
+const { make, model, plateNumber, contractClient, features } = FORM_CONTRACT.buses.fields
+
 const typeStep: FormStep = {
   name: 'النوع',
   title: 'النوع والفئة',
@@ -69,8 +71,8 @@ const specCards: Card[] = [
     title: 'الماركة والموديل',
     fields: [
       { kind: 'own', names: ['make', 'model'], render: () => <MakerModelField />, rows: vehicleRows },
-      { kind: 'text', name: 'make', label: 'اسم الماركة', placeholder: 'اكتب اسم الماركة', maxLength: 50, when: (v) => busValues(v).manufacturerId === CUSTOM_CATALOG_ID, isLeftOutOfReview: true },
-      { kind: 'text', name: 'model', label: 'اسم الموديل', placeholder: 'اكتب اسم الموديل', maxLength: 50, when: (v) => busValues(v).modelId === CUSTOM_CATALOG_ID, isLeftOutOfReview: true },
+      { kind: 'text', name: 'make', label: 'اسم الماركة', placeholder: 'اكتب اسم الماركة', maxLength: make.maxLength!, hideCount: true, when: (v) => busValues(v).manufacturerId === CUSTOM_CATALOG_ID, isLeftOutOfReview: true },
+      { kind: 'text', name: 'model', label: 'اسم الموديل', placeholder: 'اكتب اسم الموديل', maxLength: model.maxLength!, hideCount: true, when: (v) => busValues(v).modelId === CUSTOM_CATALOG_ID, isLeftOutOfReview: true },
     ],
   },
   {
@@ -95,8 +97,8 @@ const specCards: Card[] = [
     note: featuresNote(COUNT_WORDS.fitting),
     folded: true,
     fields: [
-      { kind: 'chips', name: 'features', label: 'التجهيزات', options: choices.FEATURE_CHOICES, addPlaceholder: 'تجهيز ثاني؟ اكتبه' },
-      { kind: 'text', name: 'plateNumber', label: 'رقم اللوحة (اختياري)', placeholder: 'مثال: 1234 أ ب', maxLength: 20, isLeftOutOfReview: true },
+      { kind: 'chips', name: 'features', label: 'التجهيزات', options: choices.FEATURE_CHOICES, own: { placeholder: 'تجهيز ثاني؟ اكتبه', maxLength: features.maxLength! } },
+      { kind: 'text', name: 'plateNumber', label: 'رقم اللوحة (اختياري)', placeholder: 'مثال: 1234 أ ب', maxLength: plateNumber.maxLength!, hideCount: true, isLeftOutOfReview: true },
     ],
   },
 ]
@@ -145,7 +147,7 @@ const priceStep: FormStep = {
       when: hasContract,
       fields: [
         { kind: 'pills', name: 'contractType', label: 'نوع العقد', options: choices.CONTRACT_CHOICES },
-        { kind: 'text', name: 'contractClient', label: 'الجهة المتعاقد معها', placeholder: 'مثال: مدرسة الشروق', maxLength: 100, review: { label: 'الجهة' } },
+        { kind: 'text', name: 'contractClient', label: 'الجهة المتعاقد معها', placeholder: 'مثال: مدرسة الشروق', maxLength: contractClient.maxLength!, hideCount: true, review: { label: 'الجهة' } },
         { kind: 'number', name: 'contractMonthly', label: 'الدخل الشهري', unit: 'ر.ع', placeholder: '450', maxLength: 7, decimal: true, half: true },
         { kind: 'number', name: 'contractDuration', label: 'المتبقي من العقد', unit: 'شهر', placeholder: '12', maxLength: 4, half: true, review: { label: 'المتبقي' } },
         {

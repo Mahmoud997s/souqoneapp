@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { useRouter } from 'expo-router'
 import { useCarDetail } from '../data/useCarDetail'
 import { useListingOwnerStatusActions } from '../hooks/useListingOwnerStatusActions'
-import { startEdit } from '../../../navigation/listingRoutes'
+import { editRoute } from '../../../navigation/listingRoutes'
 import { DetailScreen } from '../components/DetailScreen'
 import { CAR_SECTION, carContent } from '../model/sections/carContent'
 
@@ -13,7 +13,7 @@ export function CarDetailPage({ id }: { id: string }) {
   const { actions, busyAction, run } = useListingOwnerStatusActions('car', vm)
   const content = useMemo(() => (vm && raw ? carContent(vm, raw) : null), [vm, raw])
   const edit = (step?: 'images') => {
-    if (raw) router.push(startEdit('LISTING', raw, step))
+    if (raw) router.push(editRoute('LISTING', raw.id, step))
   }
   return (
     <DetailScreen

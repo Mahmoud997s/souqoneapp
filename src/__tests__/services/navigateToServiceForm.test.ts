@@ -13,7 +13,7 @@ jest.mock('expo-router', () => ({
 describe('navigateToServiceForm & hasMeaningfulServiceData (Phase 7 Entry Points)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useServiceWizardStore.getState().reset()
+    useServiceWizardStore.getState().resetForm()
     useAuthStore.setState({ user: null })
   })
 
@@ -97,7 +97,7 @@ describe('navigateToServiceForm & hasMeaningfulServiceData (Phase 7 Entry Points
         ...useServiceWizardStore.getState(),
         formData: {
           ...useServiceWizardStore.getState().formData,
-          priceFrom: 20,
+          priceFrom: '20',
         },
       }
       expect(hasMeaningfulServiceData(state)).toBe(true)
@@ -121,7 +121,7 @@ describe('navigateToServiceForm & hasMeaningfulServiceData (Phase 7 Entry Points
 
     it('redirects to /services/drafts when user is logged in and has meaningful draft', () => {
       useAuthStore.setState({ user: { id: 'u1', email: 'test@example.com' } as any })
-      useServiceWizardStore.getState().setField('title', 'خدمة برمجة مفاتيح')
+      useServiceWizardStore.getState().updateFields({ title: 'خدمة برمجة مفاتيح' })
 
       navigateToServiceForm('push')
       expect(router.push).toHaveBeenCalledWith('/services/drafts')
@@ -129,7 +129,7 @@ describe('navigateToServiceForm & hasMeaningfulServiceData (Phase 7 Entry Points
 
     it('redirects to /services/drafts with replace when requested', () => {
       useAuthStore.setState({ user: { id: 'u1', email: 'test@example.com' } as any })
-      useServiceWizardStore.getState().setField('providerName', 'كراج النور')
+      useServiceWizardStore.getState().updateFields({ providerName: 'كراج النور' })
 
       navigateToServiceForm('replace')
       expect(router.replace).toHaveBeenCalledWith('/services/drafts')
@@ -137,7 +137,7 @@ describe('navigateToServiceForm & hasMeaningfulServiceData (Phase 7 Entry Points
 
     it('resets store and redirects to /services/new when user is logged in and has no draft', () => {
       useAuthStore.setState({ user: { id: 'u1', email: 'test@example.com' } as any })
-      useServiceWizardStore.getState().reset()
+      useServiceWizardStore.getState().resetForm()
 
       navigateToServiceForm('push')
       expect(router.push).toHaveBeenCalledWith('/services/new')
@@ -147,7 +147,7 @@ describe('navigateToServiceForm & hasMeaningfulServiceData (Phase 7 Entry Points
 
     it('resets store and redirects to /services/new with replace when requested', () => {
       useAuthStore.setState({ user: { id: 'u1', email: 'test@example.com' } as any })
-      useServiceWizardStore.getState().reset()
+      useServiceWizardStore.getState().resetForm()
 
       navigateToServiceForm('replace')
       expect(router.replace).toHaveBeenCalledWith('/services/new')

@@ -2,7 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react-native'
 import { AxiosError } from 'axios'
 import EditListingLoader from '../../../app/post/edit/[id]'
-import { servicesApi } from '../../api/services'
+import { listingsApi } from '../../api/listings'
 import { useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../../app/post/edit/[id]', () => {
@@ -10,7 +10,6 @@ jest.mock('../../../app/post/edit/[id]', () => {
   return actual
 })
 
-jest.mock('../../api/services')
 jest.mock('../../api/listings')
 jest.mock('../../api/buses')
 jest.mock('../../api/equipment')
@@ -48,10 +47,9 @@ describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
   it('renders classified ListingStates when an edit cannot read its ad, and retries on press', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({
       id: 'srv-123',
-      type: 'services',
     })
 
-    const mockGetById = servicesApi.getById as jest.Mock
+    const mockGetById = listingsApi.getById as jest.Mock
     mockGetById.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'))
 
     render(<EditListingLoader />)

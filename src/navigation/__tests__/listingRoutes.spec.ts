@@ -7,15 +7,9 @@ import {
   parseEditStartStep,
   loginRoute,
   postEntryRoute,
-  startEdit,
 } from '../listingRoutes'
 import { useListingNavigation } from '../useListingNavigation'
-import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { useAuthStore } from '../../store/authStore'
-import { toastService } from '../../store/toastStore'
-import { listingsApi } from '../../api/listings'
-import { partsApi } from '../../api/parts'
-import { servicesApi } from '../../api/services'
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()
@@ -27,22 +21,9 @@ jest.mock('expo-router', () => ({
   }),
 }))
 
-jest.mock('../../api/listings', () => ({
-  listingsApi: { getById: jest.fn() },
-}))
-
-jest.mock('../../api/parts', () => ({
-  partsApi: { getById: jest.fn() },
-}))
-
-jest.mock('../../api/services', () => ({
-  servicesApi: { getById: jest.fn() },
-}))
-
 describe('listingRoutes', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    useServiceWizardStore.getState().reset()
     useAuthStore.setState({ isLoggedIn: true })
   })
 
@@ -57,8 +38,8 @@ describe('listingRoutes', () => {
     ['operator', '404', { pathname: '/equipment/operators/[id]', params: { id: '404' } }, { pathname: '/equipment/operators/edit/[id]', params: { id: '404' } }, 'https://souqoneom.com/s/operator/404'],
     ['SPARE_PART', '505', { pathname: '/parts/[id]', params: { id: '505' } }, { pathname: '/parts/edit/[id]', params: { id: '505' } }, 'https://souqoneom.com/s/part/505'],
     ['part', '505', { pathname: '/parts/[id]', params: { id: '505' } }, { pathname: '/parts/edit/[id]', params: { id: '505' } }, 'https://souqoneom.com/s/part/505'],
-    ['CAR_SERVICE', '606', { pathname: '/services/[id]', params: { id: '606' } }, '/services/new', 'https://souqoneom.com/s/service/606'],
-    ['service', '606', { pathname: '/services/[id]', params: { id: '606' } }, '/services/new', 'https://souqoneom.com/s/service/606'],
+    ['CAR_SERVICE', '606', { pathname: '/services/[id]', params: { id: '606' } }, { pathname: '/services/edit/[id]', params: { id: '606' } }, 'https://souqoneom.com/s/service/606'],
+    ['service', '606', { pathname: '/services/[id]', params: { id: '606' } }, { pathname: '/services/edit/[id]', params: { id: '606' } }, 'https://souqoneom.com/s/service/606'],
   ])(
     'maps %s (%s) to detailRoute, editRoute, shareUrl=%s',
     (entityType, id, expectedDetail, expectedEdit, expectedShare) => {
@@ -86,8 +67,7 @@ describe('listingRoutes', () => {
     expect(editRoute('BUS_LISTING', 'bus-1', 'images')).toEqual({ pathname: '/buses/edit/[id]', params: { id: 'bus-1', step: 'images' } })
     expect(editRoute('EQUIPMENT_LISTING', 'eq-1', 'images')).toEqual({ pathname: '/equipment/edit/[id]', params: { id: 'eq-1', step: 'images' } })
     expect(hrefToPath(editRoute('BUS_LISTING', 'bus-1', 'images'))).toBe('/buses/edit/bus-1?step=images')
-
-    expect(startEdit('LISTING', { id: 'car-2' }, 'images')).toEqual({ pathname: '/cars/edit/[id]', params: { id: 'car-2', step: 'images' } })
+    expect(editRoute('CAR_SERVICE', 'srv-1', 'images')).toEqual({ pathname: '/services/edit/[id]', params: { id: 'srv-1', step: 'images' } })
   })
 
   it('parseEditStartStep only accepts images', () => {
@@ -97,66 +77,14 @@ describe('listingRoutes', () => {
     expect(parseEditStartStep(undefined)).toBeUndefined()
   })
 
-  it('startEdit fills the service wizard, and sends the others to their own edit screen', () => {
-    const carRoute = startEdit('LISTING', {
-      id: 'car-1',
-      title: 'Camry',
-      dealType: 'SALE',
-      price: 5000,
-    })
-    expect(carRoute).toEqual({ pathname: '/cars/edit/[id]', params: { id: 'car-1' } })
-
-    const partRoute = startEdit('SPARE_PART', { id: 'part-1', title: 'Brake Pad' })
-    expect(partRoute).toEqual({ pathname: '/parts/edit/[id]', params: { id: 'part-1' } })
-
-    const serviceRoute = startEdit('CAR_SERVICE', {
-      id: 'srv-1',
-      title: 'Oil Change',
-      providerName: 'Al Noor Garage',
-      priceFrom: 10,
-      priceTo: 20,
-    })
-    expect(serviceRoute).toBe('/services/new')
-    expect(useServiceWizardStore.getState().formData.editMode).toBe(true)
-    expect(useServiceWizardStore.getState().formData.editListingId).toBe('srv-1')
-    expect(useServiceWizardStore.getState().formData.providerName).toBe('Al Noor Garage')
-
-    expect(startEdit('BUS_LISTING', { id: 'bus-1' })).toEqual({ pathname: '/buses/edit/[id]', params: { id: 'bus-1' } })
-    expect(startEdit('EQUIPMENT_LISTING', { id: 'eq-1' })).toEqual({ pathname: '/equipment/edit/[id]', params: { id: 'eq-1' } })
-    expect(startEdit('OPERATOR_LISTING', { id: 'op-1' })).toEqual({ pathname: '/equipment/operators/edit/[id]', params: { id: 'op-1' } })
-  })
-
-  it('useListingNavigation fetches item when omitted in editListing and handles errors cleanly', async () => {
-    ;(servicesApi.getById as jest.Mock).mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({
-      id: 'srv-99',
-      title: 'Fetched Service',
-    })
-    const showSpy = jest.spyOn(toastService, 'show').mockImplementation(jest.fn())
-
+  it('useListingNavigation opens an edit without reading the ad', async () => {
     const { result } = await renderHook(() => useListingNavigation())
 
     await act(async () => {
-      const ok = await result.current.editListing('LISTING', 'car-99')
-      expect(ok).toBe(true)
+      result.current.editListing('CAR_SERVICE', 'srv-99', 'images')
     })
-    // The car edit reads the ad itself.
-    expect(listingsApi.getById).not.toHaveBeenCalled()
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/cars/edit/[id]', params: { id: 'car-99' } })
-    expect(result.current.isEditingLoading).toBe(false)
 
-    await act(async () => {
-      const ok = await result.current.editListing('CAR_SERVICE', 'srv-98')
-      expect(ok).toBe(false)
-    })
-    expect(showSpy).toHaveBeenCalled()
-    expect(result.current.isEditingLoading).toBe(false)
-
-    await act(async () => {
-      const ok = await result.current.editListing('CAR_SERVICE', 'srv-99')
-      expect(ok).toBe(true)
-    })
-    expect(servicesApi.getById).toHaveBeenCalledWith('srv-99')
-    expect(mockPush).toHaveBeenCalledWith('/services/new')
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/services/edit/[id]', params: { id: 'srv-99', step: 'images' } })
   })
 
   it('useListingNavigation routes openListing, openPostListing (auth check), and goToLogin', async () => {

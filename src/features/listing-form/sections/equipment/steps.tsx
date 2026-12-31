@@ -11,7 +11,7 @@ import * as choices from './options'
 import { priceSummary, specsSummary, typeSummary } from './summaries'
 import { equipmentValues } from './values'
 
-const { make, model, capacity, power, weight, siteDetails } = FORM_CONTRACT.equipment.fields
+const { make, model, capacity, power, weight, siteDetails, features } = FORM_CONTRACT.equipment.fields
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -63,8 +63,8 @@ const specCards: Card[] = [
     title: 'الصنع',
     fields: [
       { kind: 'own', names: ['make'], render: () => <MakeField />, rows: makeRows },
-      { kind: 'text', name: 'make', label: 'اسم الماركة', placeholder: 'اكتب اسم الماركة', maxLength: make.maxLength!, when: (v) => Boolean(equipmentValues(v).isOtherMake), isLeftOutOfReview: true },
-      { kind: 'text', name: 'model', label: 'الموديل / الطراز', placeholder: 'مثال: PC200-8', maxLength: model.maxLength!, review: { label: 'الموديل' } },
+      { kind: 'text', name: 'make', label: 'اسم الماركة', placeholder: 'اكتب اسم الماركة', maxLength: make.maxLength!, hideCount: true, when: (v) => Boolean(equipmentValues(v).isOtherMake), isLeftOutOfReview: true },
+      { kind: 'text', name: 'model', label: 'الموديل / الطراز', placeholder: 'مثال: PC200-8', maxLength: model.maxLength!, hideCount: true, review: { label: 'الموديل' } },
       { kind: 'years', name: 'year', label: 'سنة الصنع', minYear: MIN_LISTING_YEAR_BY_SECTION.equipment, review: { label: 'السنة' } },
       { kind: 'number', name: 'hoursUsed', label: 'ساعات التشغيل', unit: 'ساعة', isGrouped: true, placeholder: '4500', maxLength: 6, review: { unit: '' } },
     ],
@@ -85,10 +85,10 @@ const specCards: Card[] = [
     note: featuresNote(COUNT_WORDS.feature),
     folded: true,
     fields: [
-      { kind: 'text', name: 'capacity', label: 'سعة الحفر / الحمولة', placeholder: 'مثال: 1.2 م³ أو 25 طن', maxLength: capacity.maxLength!, review: { label: 'السعة' } },
-      { kind: 'text', name: 'power', label: 'القوة الحصانية', placeholder: '160 HP', maxLength: power.maxLength!, half: true, review: { label: 'القوة' } },
-      { kind: 'text', name: 'weight', label: 'الوزن التشغيلي', placeholder: '21,500 كجم', maxLength: weight.maxLength!, half: true, review: { label: 'الوزن' } },
-      { kind: 'chips', name: 'features', label: 'الميزات', options: choices.FEATURE_CHOICES, addPlaceholder: 'ميزة ثانية؟ اكتبها' },
+      { kind: 'text', name: 'capacity', label: 'سعة الحفر / الحمولة', placeholder: 'مثال: 1.2 م³ أو 25 طن', maxLength: capacity.maxLength!, hideCount: true, review: { label: 'السعة' } },
+      { kind: 'text', name: 'power', label: 'القوة الحصانية', placeholder: '160 HP', maxLength: power.maxLength!, hideCount: true, half: true, review: { label: 'القوة' } },
+      { kind: 'text', name: 'weight', label: 'الوزن التشغيلي', placeholder: '21,500 كجم', maxLength: weight.maxLength!, hideCount: true, half: true, review: { label: 'الوزن' } },
+      { kind: 'chips', name: 'features', label: 'الميزات', options: choices.FEATURE_CHOICES, own: { placeholder: 'ميزة ثانية؟ اكتبها', maxLength: features.maxLength! } },
     ],
   },
 ]
@@ -129,7 +129,7 @@ const priceStep = priceAndPlaceStep(priceSummary, [
       ],
     },
     locationCard('موقع المعدة على الخريطة', [
-      { kind: 'text', name: 'siteDetails', label: 'تفاصيل الموقع (اختياري)', placeholder: 'مثال: المنطقة الصناعية، بوابة 3', maxLength: siteDetails.maxLength!, review: { label: 'تفاصيل الموقع', isWide: true } },
+      { kind: 'text', name: 'siteDetails', label: 'تفاصيل الموقع (اختياري)', placeholder: 'مثال: المنطقة الصناعية، بوابة 3', maxLength: siteDetails.maxLength!, hideCount: true, review: { label: 'تفاصيل الموقع', isWide: true } },
     ]),
     CONTACT_CARD,
 ])

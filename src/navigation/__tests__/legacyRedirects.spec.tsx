@@ -11,7 +11,6 @@ import { busesApi } from '../../api/buses'
 import { equipmentApi } from '../../api/equipment'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
-import * as listingRoutes from '../listingRoutes'
 
 jest.mock('expo-router', () => ({
   router: {
@@ -205,8 +204,10 @@ describe('D-346 legacy redirect screens', () => {
     )
 
     it('shows notFound when /post/edit/:id receives 404', async () => {
-      mockUseParams.mockReturnValue({ id: 'missing-edit', type: 'services' })
-      ;(servicesApi.getById as jest.Mock).mockRejectedValueOnce(makeAxios404())
+      mockUseParams.mockReturnValue({ id: 'missing-edit' })
+      for (const probe of [listingsApi.getById, busesApi.getById, equipmentApi.getById, equipmentApi.getOperatorById, partsApi.getById, servicesApi.getById]) {
+        ;(probe as jest.Mock).mockRejectedValueOnce(makeAxios404())
+      }
 
       const screen = await render(<LegacyPostEditRedirect />)
       await waitFor(() => {
@@ -216,8 +217,8 @@ describe('D-346 legacy redirect screens', () => {
     })
 
     it('shows serverError when /post/edit/:id receives 500', async () => {
-      mockUseParams.mockReturnValue({ id: 'srv-500', type: 'services' })
-      ;(servicesApi.getById as jest.Mock).mockRejectedValueOnce(makeAxios500())
+      mockUseParams.mockReturnValue({ id: 'srv-500' })
+      ;(listingsApi.getById as jest.Mock).mockRejectedValueOnce(makeAxios500())
 
       const screen = await render(<LegacyPostEditRedirect />)
       await waitFor(() => {
@@ -227,8 +228,8 @@ describe('D-346 legacy redirect screens', () => {
     })
 
     it('shows offline state on /post/edit/:id and recovers on retry', async () => {
-      mockUseParams.mockReturnValue({ id: 'svc-retry', type: 'services' })
-      ;(servicesApi.getById as jest.Mock)
+      mockUseParams.mockReturnValue({ id: 'svc-retry' })
+      ;(listingsApi.getById as jest.Mock)
         .mockRejectedValueOnce(makeAxiosOffline())
         .mockResolvedValueOnce({ id: 'svc-retry', title: 'Towing', price: 45 })
 
@@ -241,7 +242,7 @@ describe('D-346 legacy redirect screens', () => {
         fireEvent.press(screen.getByTestId('retry-btn'))
       })
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith('/services/new')
+        expect(mockReplace).toHaveBeenCalledWith({ pathname: '/cars/edit/[id]', params: { id: 'svc-retry' } })
       })
     })
 
@@ -250,8 +251,8 @@ describe('D-346 legacy redirect screens', () => {
       const firstPromise = new Promise((res) => {
         resolveFirst = res
       })
-      mockUseParams.mockReturnValue({ id: 'svc-old', type: 'services' })
-      ;(servicesApi.getById as jest.Mock).mockReturnValueOnce(firstPromise)
+      mockUseParams.mockReturnValue({ id: 'svc-old' })
+      ;(listingsApi.getById as jest.Mock).mockReturnValueOnce(firstPromise)
 
       const screen = await render(<LegacyPostEditRedirect />)
       await screen.unmount()
@@ -263,16 +264,16 @@ describe('D-346 legacy redirect screens', () => {
 
       // Id change mid-flight supersedes the stale request
       let resolveSecondOld!: (val: unknown) => void
-      mockUseParams.mockReturnValue({ id: 'svc-a', type: 'services' })
-      ;(servicesApi.getById as jest.Mock).mockReturnValueOnce(
+      mockUseParams.mockReturnValue({ id: 'svc-a' })
+      ;(listingsApi.getById as jest.Mock).mockReturnValueOnce(
         new Promise((res) => {
           resolveSecondOld = res
         })
       )
       const screen2 = await render(<LegacyPostEditRedirect />)
 
-      mockUseParams.mockReturnValue({ id: 'svc-b', type: 'services' })
-      ;(servicesApi.getById as jest.Mock).mockResolvedValueOnce({
+      mockUseParams.mockReturnValue({ id: 'svc-b' })
+      ;(listingsApi.getById as jest.Mock).mockResolvedValueOnce({
         id: 'svc-b',
         title: 'Service B',
         price: 20,
@@ -280,7 +281,7 @@ describe('D-346 legacy redirect screens', () => {
       await screen2.rerender(<LegacyPostEditRedirect />)
 
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith('/services/new')
+        expect(mockReplace).toHaveBeenCalledWith({ pathname: '/cars/edit/[id]', params: { id: 'svc-b' } })
       })
       expect(mockReplace).toHaveBeenCalledTimes(1)
 
@@ -312,18 +313,15 @@ describe('D-346 legacy redirect screens', () => {
       expect(partsApi.getById).not.toHaveBeenCalled()
     })
 
-    it('fetches and hydrates service edit state before redirecting', async () => {
-      const startEditSpy = jest.spyOn(listingRoutes, 'startEdit')
+    it('sends a service edit to its own screen, which reads the ad itself', async () => {
       mockUseParams.mockReturnValue({ id: 'svc-7', type: 'services' })
-      const payload = { id: 'svc-7', title: 'Towing', price: 30 }
-      ;(servicesApi.getById as jest.Mock).mockResolvedValueOnce(payload)
 
       await render(<LegacyPostEditRedirect />)
+
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith('/services/new')
+        expect(mockReplace).toHaveBeenCalledWith({ pathname: '/services/edit/[id]', params: { id: 'svc-7' } })
       })
-      expect(startEditSpy).toHaveBeenCalledWith('CAR_SERVICE', payload)
-      startEditSpy.mockRestore()
+      expect(servicesApi.getById).not.toHaveBeenCalled()
     })
   })
 

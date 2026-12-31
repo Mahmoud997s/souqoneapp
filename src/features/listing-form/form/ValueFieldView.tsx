@@ -34,8 +34,9 @@ export function ValueFieldView({ field, isRequired }: Props) {
 
   if (field.kind === 'text' || field.kind === 'number') {
     const isLong = field.kind === 'text' && field.multiline
+    const count = field.kind === 'text' && !field.isCode && !field.hideCount ? `${text.length}/${field.maxLength}` : undefined
     return (
-      <FieldShell {...shell} note={field.kind === 'text' && !field.isCode ? `${text.length}/${field.maxLength}` : note}>
+      <FieldShell {...shell} note={count ?? note}>
         <AppInput
           testID={`input-${field.name}`}
           accessibilityLabel={field.label}
@@ -85,7 +86,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
       case 'counter':
         return <Counter name={field.name} label={field.label} value={text} min={field.min} start={field.start} onChange={change} />
       case 'chips':
-        return <Chips name={field.name} options={field.options} values={list} onChange={change} addPlaceholder={field.addPlaceholder} />
+        return <Chips name={field.name} options={field.options} values={list} onChange={change} own={field.own} />
       case 'price':
         return (
           <PriceInput
