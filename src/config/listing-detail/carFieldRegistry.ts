@@ -305,11 +305,7 @@ export const carFieldRegistry: FieldRegistry = [
     group: 'rental',
     label: CAR_FIELD_LABELS.insuranceIncluded,
     visibleWhen: (raw) => raw.dealType === 'RENTAL',
-    format: (raw) =>
-      raw.insuranceIncluded != null
-        ? raw.insuranceIncluded
-          ? 'شامل التأمين'
-          : 'غير شامل'
-        : null,
+    // An ad without it says nothing about insurance.
+    format: (raw) => (raw.insuranceIncluded ? 'داخل في سعر الإيجار' : null),
   },
 ]

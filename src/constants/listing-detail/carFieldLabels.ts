@@ -33,5 +33,5 @@ export const CAR_FIELD_LABELS: Record<string, string> = {
   cancellationPolicy: 'سياسة الإلغاء',
   withDriver: 'مع سائق',
   deliveryAvailable: 'توصيل لموقع العميل',
-  insuranceIncluded: 'شامل التأمين',
+  insuranceIncluded: 'تأمين شامل',
 }
