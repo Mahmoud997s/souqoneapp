@@ -4,15 +4,15 @@ import { EQUIPMENT_FORM } from '../features/listing-form/sections/equipment/defi
 import { BUS_FORM } from '../features/listing-form/sections/buses/definition'
 import { buildBusPayload } from '../features/listing-form/sections/buses/payload'
 import { validateStep } from '../features/listing-form/validateStep'
-import { validateStep as validatePartStep } from '../hooks/usePartValidation'
+import { PART_FORM } from '../features/listing-form/sections/parts/definition'
+import { buildPartPayload } from '../features/listing-form/sections/parts/payload'
 import { formatListingPrice } from '../utils/listingPrice'
 import { homeFeedSnapshotKey, readHomeFeedSnapshot } from '../features/home/utils/homeFeedSnapshot'
 import { mapPartDetailViewModel } from '../features/listing-detail/data/mappers/mapPartDetail'
-import { defaultPartFormData } from '../store/partWizardStore'
+import { EMPTY_PART_FORM } from '../store/partWizardStore'
 import { EMPTY_BUS_FORM } from '../store/busWizardStore'
 import type { BusFormData } from '../types/busForm.types'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
-import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 
 describe('TASK 4 FIX 5b Parity Suite', () => {
   it('G2 & G14: getMaxListingYear returns current year + 1 and buildListingYears respects min..max', () => {
@@ -122,13 +122,11 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
     const busPayload = buildBusPayload({ ...EMPTY_BUS_FORM, dealType: 'SALE' }, ['https://cdn.example.com/bus1.jpg'])
     expect(busPayload.images).toEqual(['https://cdn.example.com/bus1.jpg'])
 
-    expect(validatePartStep(2, { ...defaultPartFormData, dealType: 'SALE', images: [] }).isValid).toBe(false)
-    expect(validatePartStep(2, { ...defaultPartFormData, dealType: 'WANTED', images: [] }).isValid).toBe(true)
+    const partPhotos = (dealType: 'SALE' | 'WANTED') => validateStep(PART_FORM, 2, { ...EMPTY_PART_FORM, dealType, images: [] })
+    expect(partPhotos('SALE').isValid).toBe(false)
+    expect(partPhotos('WANTED').isValid).toBe(true)
 
-    const partPayload = buildPartListingPayload(
-      { ...defaultPartFormData, dealType: 'SALE', title: 'قطعة', description: 'وصف القطعة كامل' },
-      ['https://cdn.example.com/part1.jpg'],
-    )
+    const partPayload = buildPartPayload({ ...EMPTY_PART_FORM, dealType: 'SALE' }, ['https://cdn.example.com/part1.jpg'])
     expect(partPayload.images).toEqual(['https://cdn.example.com/part1.jpg'])
   })
 })

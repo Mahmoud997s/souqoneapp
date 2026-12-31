@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Image, StyleSheet } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import { FormIcon } from '../../../components/ui/FormIcon'
 import { PickSheet, type PickItem } from '../../../components/ui/PickSheet'
 import { RowPicker, type RowPickerItem } from '../../../components/ui/RowPicker'
 import { Colors } from '../../../constants/colors'
+import { Spacing } from '../../../constants/spacing'
 import { useFieldError } from '../form/context'
 import type { IconName } from '../form/types'
 import { FieldErrorText, FieldShell } from './FieldShell'
+import { FormButton } from './FormButton'
 
 /** One level of a catalog, such as a brand, then its models. */
 export interface CatalogLevel {
@@ -17,25 +19,33 @@ export interface CatalogLevel {
   columns?: number
   /** The list the server gives for it, mapped to choices. */
   list: { options: readonly PickItem[]; isError: boolean; isFetching: boolean; refetch: () => unknown }
-  chosen: string
+  /** One choice, or the list of them where several may be. */
+  chosen: string | readonly string[]
   /** Stands in the row for a choice without a picture. */
   icon: IconName
   /** Set while the level above is not chosen: the row is closed and says why. */
   waitingFor?: string
+  /** Takes the choice; where several may be, takes it in or out. */
   onChoose: (id: string) => void
+  /** Where several may be: what adds a choice the list lacks, under it. */
+  addOwn?: React.ReactNode
 }
 
 /** A list that could not be read is asked for again when its row is pressed. */
 function toRow(level: CatalogLevel, open: (key: string) => void): RowPickerItem {
   const { key, label, list, chosen, waitingFor } = level
-  const option = list.options.find((item) => item.id === chosen)
+  const ids = [chosen].flat().filter(Boolean)
+  const options = ids.map((id) => list.options.find((item) => item.id === id))
+  const option = ids.length === 1 ? options[0] : undefined
+  // One choice the list does not know reads as not chosen; among several it keeps its own name.
+  const names = typeof chosen === 'string' ? options.map((item) => item?.label) : ids.map((id, i) => options[i]?.label ?? id)
   const isDisabled = Boolean(waitingFor)
   // A list still on its way would open as an empty one, which reads as "none exist".
   const isOnItsWay = list.isFetching && list.options.length === 0
   return {
     testID: `pick-${key}`,
     label,
-    value: option?.label,
+    value: names.filter(Boolean).join('، ') || undefined,
     placeholder: waitingFor || (list.isError ? 'تعذر التحميل، اضغط للمحاولة' : 'اختر'),
     lead: option?.image ? (
       <Image source={option.image} style={s.logo} resizeMode="contain" />
@@ -75,12 +85,24 @@ export function CatalogRows({ levels, errorNames }: CatalogRowsProps) {
         searchPlaceholder="ابحث هنا..."
         onClose={() => setOpen(null)}
         onPick={(id) => level?.onChoose(id)}
+        footer={level && typeof level.chosen !== 'string' ? <ManyFoot addOwn={level.addOwn} onDone={() => setOpen(null)} /> : undefined}
       />
     </FieldShell>
   )
 }
 
+/** Under a list several are chosen from: adding one it lacks, and leaving it. */
+function ManyFoot({ addOwn, onDone }: { addOwn?: React.ReactNode; onDone: () => void }) {
+  return (
+    <View style={s.foot}>
+      {addOwn}
+      <FormButton testID="catalog-done" title="تم" onPress={onDone} />
+    </View>
+  )
+}
+
 const s = StyleSheet.create({
+  foot: { gap: Spacing.space3 },
   logo: { width: 30, height: 26 },
 })
 

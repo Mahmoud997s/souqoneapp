@@ -74,7 +74,7 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
       expect(WIZARD_REVIEW_ROW_STYLES.value.flexShrink).toBe(1);
     });
 
-    it('applies WIZARD_REVIEW_ROW_STYLES in ServiceStep6Review rendered rows and the three section review steps', async () => {
+    it('applies WIZARD_REVIEW_ROW_STYLES in ServiceStep6Review rendered rows and the services review step', async () => {
       await render(
         <ServiceStep6Review
           formData={{
@@ -106,12 +106,7 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
       expect(StyleSheet.flatten(labelNode.props.style).flexShrink).toBe(0);
       expect(StyleSheet.flatten(valueNode.props.style).flexShrink).toBe(1);
 
-      for (const file of [
-        'src/components/services/wizard/ServiceStep6Review.tsx',
-        'src/components/parts/wizard/PartStep6Review.tsx',
-      ]) {
-        expect(readRepoFile(file)).toContain('WIZARD_REVIEW_ROW_STYLES');
-      }
+      expect(readRepoFile('src/components/services/wizard/ServiceStep6Review.tsx')).toContain('WIZARD_REVIEW_ROW_STYLES');
     });
   });
 });

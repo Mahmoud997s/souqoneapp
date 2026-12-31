@@ -6,7 +6,7 @@ import { renderCarReview } from '../helpers/carReview'
 import { BUS_SECTION } from '../../features/listing-form/sections/buses/section'
 import { EQUIPMENT_SECTION } from '../../features/listing-form/sections/equipment/section'
 import { renderReview } from '../helpers/sectionReview'
-import { PartStep6Review } from '../../components/parts/wizard/PartStep6Review'
+import { PART_SECTION } from '../../features/listing-form/sections/parts/section'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
 
 jest.mock('expo-location', () => ({
@@ -120,25 +120,13 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     })
     expect(qEquip(/29\.9884|31\.3086/)).toBeNull()
 
-    const { queryByText: qPart } = await render(
-      <PartStep6Review
-        formData={{
-          dealType: 'SALE',
-          title: 'بطارية',
-          price: 45,
-          isPriceNegotiable: false,
-          governorateNameAr: 'شمال الباطنة',
-          wilayaNameAr: 'صحار',
-          compatibleVehicleTypes: [],
-          compatibleMakes: [],
-          compatibleModels: [],
-          images: [],
-          ...sampleCoords,
-        } as any}
-        onEditStep={jest.fn()}
-        brands={[]}
-      />
-    )
+    const { queryByText: qPart } = await renderReview(PART_SECTION, {
+      dealType: 'SALE',
+      price: '45',
+      governorateName: 'شمال الباطنة',
+      wilayaName: 'صحار',
+      ...sampleCoords,
+    })
     expect(qPart(/29\.9884|31\.3086/)).toBeNull()
 
     const { queryByText: qService } = await render(

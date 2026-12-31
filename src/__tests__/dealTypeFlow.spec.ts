@@ -6,7 +6,8 @@ import { buildCarListingPayload, buildCarEditPayload } from '../utils/cars/carWi
 import { buildBusPayload } from '../features/listing-form/sections/buses/payload'
 import { buildEquipmentEditPayload, buildEquipmentPayload } from '../features/listing-form/sections/equipment/payload'
 import { equipmentListingToFormData } from '../utils/listing-forms/equipmentListingToFormData'
-import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
+import { buildPartEditPayload, buildPartPayload } from '../features/listing-form/sections/parts/payload'
+import { partListingToFormData } from '../utils/listing-forms/partListingToFormData'
 import { carListingToFormData } from '../utils/listing-forms/carListingToFormData'
 import { busListingToFormData } from '../utils/listing-forms/busListingToFormData'
 import { mapCarBackendErrors } from '../features/listing-form/sections/cars/backendErrors'
@@ -14,7 +15,6 @@ import { startEdit } from '../navigation/listingRoutes'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
-import { usePartWizardStore, defaultPartFormData } from '../store/partWizardStore'
 import { makeBusDetail, makeEquipmentDetail } from './helpers/typedFixtures'
 import type { CarDetailApi } from '../types/carDetailApi.types'
 import type { BusDetailApi } from '../types/busDetailApi.types'
@@ -38,12 +38,10 @@ const PAYLOAD_KEYS = {
     'currency dailyPrice dealType deliveryAvailable description equipmentType governorateId images title whatsappEnabled wilayaId withOperator',
   equipmentWanted:
     'budgetMax currency dealType deliveryAvailable description equipmentType governorateId images quantity title whatsappEnabled wilayaId withOperator',
-  partForm:
-    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description editListingId editMode existingImages governorateId governorateNameAr hasWarranty imageLedger images isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity removedImageIds title version warrantyDuration whatsappEnabled wilayaId wilayaNameAr yearFrom yearTo',
   partCreate:
-    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description governorateId hasWarranty images isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity title warrantyDuration whatsappEnabled wilayaId yearFrom yearTo',
+    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description governorateId hasWarranty images isOriginal isPriceNegotiable partCategory price title whatsappEnabled wilayaId',
   partEdit:
-    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description governorateId hasWarranty isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity title warrantyDuration whatsappEnabled wilayaId yearFrom yearTo',
+    'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description governorateId hasWarranty isOriginal isPriceNegotiable partCategory price title version whatsappEnabled wilayaId',
   equipmentEdit:
     'currency dailyPrice dealType deliveryAvailable description equipmentType governorateId title version whatsappEnabled wilayaId withOperator',
 } as const
@@ -60,7 +58,6 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     useCarWizardStore.getState().resetForm()
     useBusWizardStore.getState().resetForm()
     useEquipmentWizardStore.getState().resetForm()
-    usePartWizardStore.getState().reset()
   })
 
   it('cars create and edit payloads send dealType with an exact key list', () => {
@@ -221,18 +218,6 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expectExactKeys(asSent(editPayload), 'equipmentWanted')
   })
 
-  it('parts edit prefill sets dealType with an exact key list', () => {
-    usePartWizardStore.getState().setEditMode('part-1', {
-      dealType: 'WANTED',
-      title: 'مطلوب كمبروسر',
-      partCategory: 'ENGINE',
-      condition: 'USED',
-    })
-    const formData = usePartWizardStore.getState().formData
-    expect(formData.dealType).toBe('WANTED')
-    expectExactKeys(formData, 'partForm')
-  })
-
   it('FIX 1: backend fieldErrors and Arabic message for dealType map to step 1', () => {
     const byField = mapCarBackendErrors({
       fieldErrors: [{ field: 'dealType', message: 'نوع الإعلان غير صالح' }],
@@ -247,36 +232,28 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expect(byArabic.fieldErrors.dealType).toBe('نوع الإعلان مطلوب ولا يمكن تركه فارغاً')
   })
 
-  it('parts create and edit payloads via buildPartListingPayload + startEdit prefill preserve dealType', () => {
-    const createPayload = buildPartListingPayload(
-      {
-        ...defaultPartFormData,
-        dealType: 'WANTED',
-        title: 'مطلوب كمبروسر',
-        description: 'كمبروسر تويوتا كامري أصلي',
-        partCategory: 'ENGINE',
-        condition: 'USED',
-      },
-      ['https://cdn.example.com/part1.jpg']
-    )
-    expect(createPayload.dealType).toBe('WANTED')
-    expectExactKeys(createPayload, 'partCreate')
-
-    const route = startEdit('SPARE_PART', {
+  it('parts create and edit payloads preserve the dealType of the published ad', () => {
+    const published = {
       id: 'part-edit-1',
       dealType: 'WANTED',
       title: 'مطلوب كمبروسر',
       description: 'كمبروسر تويوتا كامري أصلي',
       partCategory: 'ENGINE',
       condition: 'USED',
-    })
-    expect(route).toBe('/parts/new')
-    const prefilled = usePartWizardStore.getState().formData
-    expect(prefilled.dealType).toBe('WANTED')
+      isOriginal: true,
+      price: 40,
+      governorateId: 1,
+      wilayaId: 2,
+    }
+    const opened = partListingToFormData(published as never)
 
-    const editPayload = buildPartListingPayload(prefilled)
+    const createPayload = buildPartPayload(opened, ['https://cdn.example.com/part1.jpg'])
+    expect(createPayload.dealType).toBe('WANTED')
+    expectExactKeys(asSent(createPayload), 'partCreate')
+
+    const editPayload = buildPartEditPayload(opened, [], opened)
     expect(editPayload.dealType).toBe('WANTED')
-    expectExactKeys(editPayload, 'partEdit')
+    expectExactKeys(asSent(editPayload), 'partEdit')
   })
 
   it('equipment edit prefill from the published ad preserves dealType', () => {

@@ -1,8 +1,7 @@
 import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { normalizeArabic, matchesArabicQuery } from '../../utils/arabicNormalize'
-import { SearchableSelectModal } from '../../components/ui/SearchableSelectModal'
-import { MultiSelectSearchModal } from '../../components/ui/MultiSelectSearchModal'
+import { PickSheet } from '../../components/ui/PickSheet'
 
 describe('Wave 2a (2.5 / F-04): Client-Side Arabic Search Normalization', () => {
   it('normalizeArabic normalizes alef variants, teh marbuta, alif maksura, tashkeel, tatweel, and Arabic/Persian digits', () => {
@@ -24,43 +23,15 @@ describe('Wave 2a (2.5 / F-04): Client-Side Arabic Search Normalization', () => 
     expect(matchesArabicQuery('أودي', '   ')).toBe(true)
   })
 
-  it('SearchableSelectModal matches "أودي" when user types "اودي"', async () => {
-    const data = [
+  it('PickSheet matches "أودي" when user types "اودي"', async () => {
+    const items = [
       { id: 'audi', label: 'أودي' },
       { id: 'toyota', label: 'تويوتا' },
     ]
-    const { getByPlaceholderText, queryByText } = await render(
-      <SearchableSelectModal
-        visible={true}
-        title="اختر الماركة"
-        data={data}
-        onClose={jest.fn()}
-        onSelect={jest.fn()}
-        placeholder="ابحث هنا..."
-      />
+    const { getByTestId, queryByText } = await render(
+      <PickSheet testID="brands" isOpen title="اختر الماركة" items={items} onClose={jest.fn()} onPick={jest.fn()} searchPlaceholder="ابحث هنا..." />
     )
-    await fireEvent.changeText(getByPlaceholderText('ابحث هنا...'), 'اودي')
-    expect(queryByText('أودي')).toBeTruthy()
-    expect(queryByText('تويوتا')).toBeNull()
-  })
-
-  it('MultiSelectSearchModal matches "أودي" when user types "اودي"', async () => {
-    const data = [
-      { id: 'audi', label: 'أودي' },
-      { id: 'toyota', label: 'تويوتا' },
-    ]
-    const { getByPlaceholderText, queryByText } = await render(
-      <MultiSelectSearchModal
-        visible={true}
-        title="اختر الماركات"
-        data={data}
-        selectedValues={[]}
-        onClose={jest.fn()}
-        onConfirm={jest.fn()}
-        placeholder="ابحث هنا..."
-      />
-    )
-    await fireEvent.changeText(getByPlaceholderText('ابحث هنا...'), 'اودي')
+    await fireEvent.changeText(getByTestId('pick-search'), 'اودي')
     expect(queryByText('أودي')).toBeTruthy()
     expect(queryByText('تويوتا')).toBeNull()
   })

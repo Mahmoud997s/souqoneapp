@@ -121,6 +121,8 @@ export interface Part {
   warrantyDuration?: 'ONE_MONTH' | 'THREE_MONTHS' | 'SIX_MONTHS' | 'ONE_YEAR' | 'TWO_YEARS'
   quantity?: 'ONE' | 'TWO_TO_FIVE' | 'SIX_TO_TEN' | 'ELEVEN_TO_TWENTY' | 'TWENTY_TO_FIFTY' | 'FIFTY_TO_HUNDRED' | 'OVER_HUNDRED'
   compatibleVehicleTypes?: ('CAR' | 'BUS' | 'EQUIPMENT')[]
+  /** Sent back with an edit, which the server refuses if it was made from an older copy. */
+  version?: number
   user?: UserSummary
   images: ListingImage[]
   createdAt: string

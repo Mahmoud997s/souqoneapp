@@ -4,10 +4,9 @@ import path from 'path'
 import { render, fireEvent } from '@testing-library/react-native'
 import { PART_CATEGORIES, PART_CATEGORY_LABELS } from '../constants/parts'
 import { SERVICE_TYPES } from '../constants/services'
-import { PartStep1Category } from '../components/parts/wizard/PartStep1Category'
+import { CATEGORY_CHOICES } from '../features/listing-form/sections/parts/options'
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
 import { mapPartToCard } from '../utils/mappers'
-import { PartFormData } from '../store/partWizardStore'
 import { ServiceFormData } from '../store/serviceWizardStore'
 
 const mockPush = jest.fn()
@@ -35,25 +34,8 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
   })
 
   describe('1. Parts categories derive from src/constants/parts.ts (PART_CATEGORIES)', () => {
-    it('PartStep1Category wizard renders all 11 PART_CATEGORIES in canonical order and emits exact enum id', async () => {
-      const onUpdateField = jest.fn()
-      const { getByTestId, getByText } = await render(
-        <PartStep1Category
-          formData={{} as PartFormData}
-          errors={{}}
-          onUpdateField={onUpdateField}
-        />
-      )
-
-      await fireEvent.press(getByTestId('part-category-select'))
-
-      for (const cat of PART_CATEGORIES) {
-        expect(getByTestId(`category-${cat.id}`)).toBeTruthy()
-        expect(getByText(cat.label)).toBeTruthy()
-      }
-
-      await fireEvent.press(getByTestId('category-SUSPENSION'))
-      expect(onUpdateField).toHaveBeenCalledWith('partCategory', 'SUSPENSION')
+    it('the part form offers all 11 PART_CATEGORIES in canonical order', () => {
+      expect(CATEGORY_CHOICES.map(({ value, label }) => [value, label])).toEqual(PART_CATEGORIES.map(({ id, label }) => [id, label]))
     })
 
     it('mapPartToCard uses canonical labels for all 11 categories', () => {
@@ -94,8 +76,8 @@ describe('D-389: Single Source of Truth for Parts & Services Category Constants'
 
   describe('3. No local duplicate category/type copies remain in consumers', () => {
     it('all Parts and Services consumers import from src/constants/parts.ts or src/constants/services.ts', () => {
-      expect(readRepoFile('src/components/parts/wizard/PartStep1Category.tsx')).not.toContain(
-        'CATEGORIES_DATA'
+      expect(readRepoFile('src/features/listing-form/sections/parts/options.ts')).toContain(
+        "from '../../../../constants/parts'"
       )
       expect(readRepoFile('src/utils/mappers.ts')).not.toContain('const CATEGORY_MAP')
     })

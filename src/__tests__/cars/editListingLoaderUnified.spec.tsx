@@ -2,7 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react-native'
 import { AxiosError } from 'axios'
 import EditListingLoader from '../../../app/post/edit/[id]'
-import { partsApi } from '../../api/parts'
+import { servicesApi } from '../../api/services'
 import { useLocalSearchParams } from 'expo-router'
 
 jest.mock('../../../app/post/edit/[id]', () => {
@@ -10,7 +10,7 @@ jest.mock('../../../app/post/edit/[id]', () => {
   return actual
 })
 
-jest.mock('../../api/parts')
+jest.mock('../../api/services')
 jest.mock('../../api/listings')
 jest.mock('../../api/buses')
 jest.mock('../../api/equipment')
@@ -47,11 +47,11 @@ describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
 
   it('renders classified ListingStates when an edit cannot read its ad, and retries on press', async () => {
     ;(useLocalSearchParams as jest.Mock).mockReturnValue({
-      id: 'part-123',
-      type: 'parts',
+      id: 'srv-123',
+      type: 'services',
     })
 
-    const mockGetById = partsApi.getById as jest.Mock
+    const mockGetById = servicesApi.getById as jest.Mock
     mockGetById.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'))
 
     render(<EditListingLoader />)
@@ -63,7 +63,7 @@ describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
 
     // Mock successful retry
     mockGetById.mockReset()
-    mockGetById.mockResolvedValueOnce({ data: { id: 'part-123', title: 'فلتر زيت', price: 5 } })
+    mockGetById.mockResolvedValueOnce({ data: { id: 'srv-123', title: 'تبديل زيت', price: 5 } })
 
     const retryBtn = screen.getByLabelText('إعادة المحاولة')
     await act(async () => {
@@ -71,7 +71,7 @@ describe('EditListingLoader S3 Unified ListingStates & Retry', () => {
     })
 
     await waitFor(() => {
-      expect(mockGetById).toHaveBeenCalledWith('part-123')
+      expect(mockGetById).toHaveBeenCalledWith('srv-123')
     })
   })
 })

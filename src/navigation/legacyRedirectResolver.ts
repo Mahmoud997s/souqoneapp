@@ -72,18 +72,12 @@ export async function resolveLegacyEditRoute(
       return { ok: true, href: '/(tabs)' }
     }
     const entityType = normalizeListingEntityType(rawType)
-    if (entityType !== 'SPARE_PART' && entityType !== 'CAR_SERVICE') {
+    // Only the service edit is still filled from here; the others read their ad themselves.
+    if (entityType !== 'CAR_SERVICE') {
       return { ok: true, href: editRoute(entityType, id) }
     }
     try {
-      let res: unknown
-      if (entityType === 'SPARE_PART') {
-        res = await partsApi.getById(id)
-      } else if (entityType === 'CAR_SERVICE') {
-        res = await servicesApi.getById(id)
-      } else {
-        res = await listingsApi.getById(id)
-      }
+      const res = await servicesApi.getById(id)
       if (isStale?.()) {
         return { ok: false, errorKind: 'error' }
       }
@@ -105,7 +99,7 @@ export async function resolveLegacyEditRoute(
     return resolved.ok ? { ok: false, errorKind: 'error' } : resolved
   }
 
-  if (resolved.entityType !== 'SPARE_PART' && resolved.entityType !== 'CAR_SERVICE') {
+  if (resolved.entityType !== 'CAR_SERVICE') {
     return { ok: true, href: editRoute(resolved.entityType, id) }
   }
 

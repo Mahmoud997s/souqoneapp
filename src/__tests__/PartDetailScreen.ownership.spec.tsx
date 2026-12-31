@@ -2,7 +2,6 @@ import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import PartDetailScreen from '../../app/parts/[id]'
 import { useAuthStore } from '../store/authStore'
-import { usePartWizardStore } from '../store/partWizardStore'
 import { usePartDetail } from '../features/listing-detail/data/usePartDetail'
 import { mapPartDetailViewModel } from '../features/listing-detail/data/mappers/mapPartDetail'
 import { partsApi } from '../api/parts'
@@ -136,7 +135,6 @@ const mockPartData = {
 describe('PartDetailScreen Ownership & Actions', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    usePartWizardStore.getState().reset()
     ;(usePartDetail as jest.Mock).mockReturnValue({
       state: 'ready',
       vm: mapPartDetailViewModel(mockPartData),
@@ -182,7 +180,7 @@ describe('PartDetailScreen Ownership & Actions', () => {
     expect(screen.getByTestId('btn-contact-chat')).toBeTruthy()
   })
 
-  it('handleEditPart populates partWizardStore with editMode and navigates to /parts/new', async () => {
+  it('handleEditPart opens the edit page of the part', async () => {
     useAuthStore.setState({
       user: { id: 'user-seller-99', email: 'ahmed@example.com', phone: '91234567' } as any,
     })
@@ -192,21 +190,7 @@ describe('PartDetailScreen Ownership & Actions', () => {
     const editBtn = screen.getByTestId('btn-owner-edit')
     await fireEvent.press(editBtn)
 
-    const storeState = usePartWizardStore.getState()
-    expect(storeState.formData.editMode).toBe(true)
-    expect(storeState.formData.editListingId).toBe('part-123')
-    expect(storeState.formData.title).toBe('سفايف كامري 2020')
-    expect(storeState.formData.description).toBe('سفايف أصلية وكالة')
-    expect(storeState.formData.partCategory).toBe('BRAKES')
-    expect(storeState.formData.condition).toBe('NEW')
-    expect(storeState.formData.partNumber).toBe('04465-33470')
-    expect(storeState.formData.price).toBe(45)
-    expect(storeState.formData.governorateNameAr).toBe('مسقط')
-    expect(storeState.formData.wilayaNameAr).toBe('السيب')
-    expect(storeState.formData.existingImages).toEqual([
-      { id: 'img-1', url: 'https://cdn.example.com/p1.jpg' },
-    ])
-    expect(mockRouter.push).toHaveBeenCalledWith('/parts/new')
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/parts/edit/[id]', params: { id: 'part-123' } })
   })
 
   it('handleDeletePart prompts confirmation dialog, calls partsApi.remove, and navigates back', async () => {

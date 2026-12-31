@@ -38,3 +38,7 @@ export const placeFromServer = (
   longitude: coordinate(raw.longitude),
   whatsappEnabled: raw.whatsappEnabled === true,
 })
+
+/** Original or aftermarket as the form's two choices; an ad that never said chooses neither. */
+export const originalChoice = (value: boolean | null | undefined) =>
+  typeof value === 'boolean' ? (`${value}` as const) : ''

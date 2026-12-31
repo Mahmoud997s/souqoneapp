@@ -49,18 +49,6 @@ export const FilterGlassTokens = {
     text: Typography.tiny.bold,
   },
 
-  // The button that takes the filters off
-  resultsBar: {
-    clearBg: TopBarTokens.iceGlass,
-    clearBorderColor: TopBarTokens.buttonBorderColor,
-    clearBorderWidth: 1,
-    clearRadius: 6,
-    clearShadow: TopBarTokens.buttonShadow,
-    clearTextColor: Colors.error,
-    clearIconColor: Colors.error,
-    text: Typography.tiny.bold,
-  },
-
   sheet: {
     bottomSheetOverlayBg: BOTTOM_SHEET_BACKDROP_OVERLAY,
   },

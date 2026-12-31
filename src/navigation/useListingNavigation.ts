@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { useAuthStore } from '../store/authStore'
 import { toastService } from '../store/toastStore'
-import { partsApi } from '../api/parts'
 import { servicesApi } from '../api/services'
 import {
   detailRoute,
@@ -67,16 +66,15 @@ export function useListingNavigation() {
         return true
       }
 
-      // These edits read their ad themselves.
-      if (normalized !== 'SPARE_PART' && normalized !== 'CAR_SERVICE') {
+      // Only the service edit is filled from here; the others read their ad themselves.
+      if (normalized !== 'CAR_SERVICE') {
         router.push(editRoute(normalized, id, startAt))
         return true
       }
 
       setIsEditingLoading(true)
       try {
-        const api = normalized === 'SPARE_PART' ? partsApi : servicesApi
-        const fetched = unwrapApiData<unknown>(await api.getById(id)) as EditableListingPayload
+        const fetched = unwrapApiData<unknown>(await servicesApi.getById(id)) as EditableListingPayload
         const route = startEdit(normalized, fetched, startAt)
         router.push(route)
         return true

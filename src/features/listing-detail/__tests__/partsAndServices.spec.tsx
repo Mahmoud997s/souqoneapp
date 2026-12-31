@@ -8,7 +8,6 @@ import { partsApi } from '../../../api/parts'
 import { reviewsApi } from '../../../api/reviews'
 import { servicesApi } from '../../../api/services'
 import { useAuthStore } from '../../../store/authStore'
-import { usePartWizardStore } from '../../../store/partWizardStore'
 import { useToastStore } from '../../../store/toastStore'
 import { PartDetailPage } from '../pages/PartDetailPage'
 import { ServiceDetailPage } from '../pages/ServiceDetailPage'
@@ -96,12 +95,11 @@ describe('the page of a spare part', () => {
     expect(within(screen.getByTestId('detail-safety')).getByText('نصائح لسلامتك عند البيع')).toBeTruthy()
   })
 
-  it('opens the part wizard filled with the ad when its owner edits it', async () => {
+  it('opens the edit page of the part when its owner edits it', async () => {
     signIn(WORKSHOP.id)
     await openPart()
     await fireEvent.press(await screen.findByTestId('btn-owner-edit'))
-    expect(mockPush).toHaveBeenCalledWith('/parts/new')
-    expect(usePartWizardStore.getState()).toMatchObject({ formData: { editListingId: 'part-1', partNumber: '43512-60180' } })
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/parts/edit/[id]', params: { id: 'part-1' } })
   })
 
   it('offers other parts where the asked one is gone', async () => {

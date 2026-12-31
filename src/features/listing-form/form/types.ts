@@ -55,12 +55,14 @@ export type ValueField = Named &
     | { kind: 'cards'; options: readonly Choice[] }
     /** A few choices one under another, where each says more. */
     | { kind: 'rows'; options: readonly Choice[] }
-    | { kind: 'text'; placeholder: string; maxLength: number; multiline?: boolean }
+    /** `isCode` is written left to right and shows no count of its letters. */
+    | { kind: 'text'; placeholder: string; maxLength: number; multiline?: boolean; isCode?: boolean }
     | { kind: 'number'; placeholder: string; unit: string; maxLength: number; decimal?: boolean; isGrouped?: boolean }
     | { kind: 'segmented'; options: readonly Choice[] }
     /** One of a few words, as pills. */
     | { kind: 'pills'; options: readonly Choice[] }
-    | { kind: 'tiles'; options: readonly Choice[]; columns: number; isMany?: boolean }
+    /** `isCategory` draws the tall tiles of a section's categories. */
+    | { kind: 'tiles'; options: readonly Choice[]; columns: number; isMany?: boolean; isCategory?: boolean }
     | { kind: 'swatches'; options: readonly Choice[]; more: readonly Choice[] }
     | { kind: 'years'; minYear: number }
     | { kind: 'counter'; min: number; start: number }
