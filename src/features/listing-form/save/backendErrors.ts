@@ -71,6 +71,12 @@ function plainMessages(message: unknown): string[] {
 }
 
 
+/** The server's sentence, where it says which field of this form it was written for. */
+function fieldSentence(body: Body, names: FieldNames) {
+  const field = typeof body.messageField === 'string' ? names.formField(body.messageField) : undefined
+  return field && hasText(body.message) ? { field, text: body.message } : undefined
+}
+
 /** Puts a message that names no field in a structured way under the field it speaks of. */
 function addPlainMessage(
   fieldErrors: Record<string, string>,
@@ -107,11 +113,14 @@ export function createBackendErrorMapper({ steps, fallbacks, patterns }: Backend
     if (!isObject(errorResponse)) return { fieldErrors, firstInvalidStep: null }
 
     const body = responseBody(errorResponse)
+    const sentence = fieldSentence(body, names)
+    if (sentence) fieldErrors[sentence.field] = sentence.text
     for (const [name, message] of structuredErrors(body.fieldErrors)) {
       const field = names.formField(name)
       if (field && !fieldErrors[field]) fieldErrors[field] = message ?? names.fallbackFor(field)
     }
-    plainMessages(body.message).forEach((message) => addPlainMessage(fieldErrors, message, names, all))
+    // A sentence already under its field is not guessed at again from its words.
+    if (!sentence) plainMessages(body.message).forEach((message) => addPlainMessage(fieldErrors, message, names, all))
 
     const invalid = Object.keys(fieldErrors).map((field) => steps[field]).filter((step) => step !== undefined)
     return { fieldErrors, firstInvalidStep: invalid.length > 0 ? Math.min(...invalid) : null }
