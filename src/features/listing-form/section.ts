@@ -20,6 +20,9 @@ export const AD_WORDS = {
   preview: 'شوف شكل الإعلان',
 }
 
+/** The step that follows a form's own: a look over the whole ad. */
+export const REVIEW_STEP = { name: 'المراجعة', icon: 'eye' as const }
+
 /** A published ad as its section's server answers it. */
 export interface PublishedListing {
   id: string
