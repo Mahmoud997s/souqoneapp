@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { AxiosError } from 'axios'
 import { toastService } from '../store/toastStore'
-import { mapCarBackendErrors } from '../hooks/useCarValidation'
+import { mapCarBackendErrors } from '../features/listing-form/sections/cars/backendErrors'
 import { mapServiceBackendErrors } from '../hooks/useServiceValidation'
 
 const ROOT = path.resolve(__dirname, '../..')

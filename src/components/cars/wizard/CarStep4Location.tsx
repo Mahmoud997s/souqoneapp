@@ -109,6 +109,7 @@ export function CarStep4Location({
                   keyboardType="numeric"
                   value={formData.minRentalDays}
                   onChangeText={(val) => onUpdateField('minRentalDays', val)}
+                  error={errors.minRentalDays}
                   maxLength={3}
                 />
               </View>
@@ -120,6 +121,7 @@ export function CarStep4Location({
                   keyboardType="numeric"
                   value={formData.depositAmount}
                   onChangeText={(val) => onUpdateField('depositAmount', val)}
+                  error={errors.depositAmount}
                   maxLength={6}
                 />
               </View>
@@ -133,6 +135,7 @@ export function CarStep4Location({
                 keyboardType="numeric"
                 value={formData.kmLimitPerDay}
                 onChangeText={(val) => onUpdateField('kmLimitPerDay', val)}
+                error={errors.kmLimitPerDay}
                 maxLength={6}
               />
             </View>
@@ -150,6 +153,7 @@ export function CarStep4Location({
                   testID: `cancellation-policy-${opt.value}`,
                 }))}
                 onSelect={(val) => onUpdateField('cancellationPolicy', val)}
+                error={errors.cancellationPolicy}
               />
             </View>
           </>

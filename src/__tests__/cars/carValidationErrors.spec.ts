@@ -1,4 +1,4 @@
-import { mapCarBackendErrors } from '../../hooks/useCarValidation'
+import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/backendErrors'
 
 describe('mapCarBackendErrors (S7 / PR #163 compatibility)', () => {
   it('maps structured backend fieldErrors and identifies firstInvalidStep correctly', () => {

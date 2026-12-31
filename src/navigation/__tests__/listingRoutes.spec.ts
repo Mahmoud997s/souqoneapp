@@ -18,7 +18,7 @@ import { toastService } from '../../store/toastStore'
 import { listingsApi } from '../../api/listings'
 import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
-import { validateCarStep } from '../../hooks/useCarValidation'
+import { validateCarStep } from '../../features/listing-form/sections/cars/validate'
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()

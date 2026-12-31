@@ -4,7 +4,7 @@
  * Matches the server at #244 c925d342 (listing-images.guard SECTIONS_WITH_OPTIONAL_WANTED_IMAGES).
  * Buses have no WANTED and keep at least 1 image.
  */
-import { validateCarStep } from '../hooks/useCarValidation'
+import { validateCarStep } from '../features/listing-form/sections/cars/validate'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'

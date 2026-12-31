@@ -1,12 +1,13 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
-import { validateAllCarStepsBeforeSubmit, buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
+import { validateAllCarStepsBeforeSubmit } from '../features/listing-form/sections/cars/validate'
+import { buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { buildBusPayload } from '../utils/busPayload'
 import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 import { carListingToFormData } from '../utils/listing-forms/carListingToFormData'
 import { busListingToFormData } from '../utils/listing-forms/busListingToFormData'
-import { mapCarBackendErrors } from '../hooks/useCarValidation'
+import { mapCarBackendErrors } from '../features/listing-form/sections/cars/backendErrors'
 import { startEdit } from '../navigation/listingRoutes'
 import { BusStep1TypeCategory } from '../components/buses/wizard/BusStep1TypeCategory'
 import { useCarWizardStore } from '../store/carWizardStore'
@@ -229,7 +230,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expectExactKeys(formData, 'partForm')
   })
 
-  it('useCarValidation FIX 1: backend fieldErrors and Arabic message for dealType map to step 1', () => {
+  it('FIX 1: backend fieldErrors and Arabic message for dealType map to step 1', () => {
     const byField = mapCarBackendErrors({
       fieldErrors: [{ field: 'dealType', message: 'نوع الإعلان غير صالح' }],
     })

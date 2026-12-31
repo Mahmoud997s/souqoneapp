@@ -55,11 +55,11 @@ import { CarStep2Images } from '../../src/components/cars/wizard/CarStep2Images'
 import { CarStep3Details } from '../../src/components/cars/wizard/CarStep3Details'
 import { CarStep4Location } from '../../src/components/cars/wizard/CarStep4Location'
 import { CarStep5Review } from '../../src/components/cars/wizard/CarStep5Review'
-import { validateCarStep, mapCarBackendErrors } from '../../src/hooks/useCarValidation'
+import { validateAllCarStepsBeforeSubmit, validateCarStep } from '../../src/features/listing-form/sections/cars/validate'
+import { mapCarBackendErrors } from '../../src/features/listing-form/sections/cars/backendErrors'
 import {
   CarBackendPayload,
   buildCarListingPayload,
-  validateAllCarStepsBeforeSubmit,
   extractImageUrlsFromCarFormData,
 } from '../../src/utils/cars/carWizardSubmitHelpers'
 import { CarFormField } from '../../src/types/carForm.types'
