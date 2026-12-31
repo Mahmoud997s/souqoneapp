@@ -9,6 +9,7 @@ import { getApiErrorCode } from '../../../../utils/apiError'
 import { handlePublishMutationError, showPublishErrorDialog } from '../../../../utils/publishErrorDialog'
 import { invalidateCarListingQueries } from '../../../../utils/query-keys/carQueryKeys'
 import { logWarn } from '../../../../utils/safeLog'
+import { unwrapApiData } from '../../../../utils/unwrapApiData'
 import { forgetOwnNewListing, rememberOwnNewListing } from '../../../home/store/ownNewListingStore'
 import { uploadPhotos } from '../../save/uploadPhotos'
 import type { Upload } from '../../ui/UploadOverlay'
@@ -57,8 +58,7 @@ async function sendCar(target: CarSaveTarget, urls: string[]): Promise<SavedCar>
 }
 
 async function refetchVersion(target: CarSaveTarget, listingId: string): Promise<void> {
-  const response = await listingsApi.getById(listingId)
-  const listing = ((response as { data?: { version?: number } })?.data ?? response) as { version?: number }
+  const listing = unwrapApiData(await listingsApi.getById(listingId)) as { version?: number }
   if (typeof listing?.version === 'number') target.refetchedVersion(listing.version)
 }
 

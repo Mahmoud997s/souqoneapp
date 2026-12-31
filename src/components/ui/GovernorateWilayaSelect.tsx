@@ -29,6 +29,35 @@ import { PickSheet } from './PickSheet'
 import { RowPicker } from './RowPicker'
 import { FormIcon } from './FormIcon'
 
+interface RowsSheetProps {
+  isOpen: boolean
+  isCity: boolean
+  places: readonly (GovernorateRef | WilayaRef)[]
+  selectedId?: number | null
+  isLoading: boolean
+  onClose: () => void
+  onPick: (place: GovernorateRef | WilayaRef) => void
+}
+
+function RowsSheet({ isOpen, isCity, places, selectedId, isLoading, onClose, onPick }: RowsSheetProps) {
+  return (
+    <PickSheet
+      testID="location"
+      isOpen={isOpen}
+      title={isCity ? 'اختر الولاية' : 'اختر المحافظة'}
+      items={places.map((place) => ({ id: String(place.id), label: place.nameAr }))}
+      selected={selectedId ? String(selectedId) : undefined}
+      searchPlaceholder={isCity ? 'ابحث عن اسم الولاية...' : 'ابحث عن اسم المحافظة...'}
+      isLoading={isLoading}
+      onClose={onClose}
+      onPick={(id) => {
+        const place = places.find((entry) => String(entry.id) === id)
+        if (place) onPick(place)
+      }}
+    />
+  )
+}
+
 interface GovernorateWilayaSelectProps {
   governorateId?: number | null
   wilayaId?: number | null
@@ -134,6 +163,9 @@ export function GovernorateWilayaSelect({
     setModalType('city')
     if (wilayas.length === 0 && !isLoadingWilayas) fetchWilayas(governorateId)
   }
+
+  /** What this component's own sheet shows; the rows use the forms' sheet instead. */
+  const ownSheet = fieldStyle === 'rows' ? null : modalType
 
   const handleSelect = (item: GovernorateRef | WilayaRef) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -328,25 +360,20 @@ export function GovernorateWilayaSelect({
 
       {/* The rows open the forms' own sheet; the other looks keep the one below. */}
       {fieldStyle === 'rows' ? (
-        <PickSheet
-          testID="location"
+        <RowsSheet
           isOpen={modalType !== null}
-          title={modalType === 'city' ? 'اختر الولاية' : 'اختر المحافظة'}
-          items={(modalType === 'city' ? wilayas : governorates).map((item) => ({ id: String(item.id), label: item.nameAr }))}
-          selected={String(modalType === 'city' ? wilayaId : governorateId)}
-          searchPlaceholder={modalType === 'city' ? 'ابحث عن اسم الولاية...' : 'ابحث عن اسم المحافظة...'}
+          isCity={modalType === 'city'}
+          places={modalType === 'city' ? wilayas : governorates}
+          selectedId={modalType === 'city' ? wilayaId : governorateId}
           isLoading={modalType === 'city' ? isLoadingWilayas : isLoadingGovs}
           onClose={() => setModalType(null)}
-          onPick={(id) => {
-            const item = (modalType === 'city' ? wilayas : governorates).find((entry) => String(entry.id) === id)
-            if (item) handleSelect(item)
-          }}
+          onPick={handleSelect}
         />
       ) : null}
 
       {/* ── Bottom Sheet Modal (Profile Unified Scale) ── */}
       <Modal
-        visible={fieldStyle !== 'rows' && modalType !== null}
+        visible={ownSheet !== null}
         transparent
         animationType="slide"
         onRequestClose={() => setModalType(null)}
@@ -453,7 +480,7 @@ export function GovernorateWilayaSelect({
             />
           </View>
         </KeyboardAvoidingView>
-        {fieldStyle !== 'rows' && modalType !== null && <ModalToastHost />}
+        {ownSheet !== null && <ModalToastHost />}
       </Modal>
     </View>
   )

@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
 import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
@@ -20,7 +20,6 @@ interface FormButtonProps {
   disabled?: boolean
   /** Takes the room left beside the other buttons. */
   grow?: boolean
-  style?: StyleProp<ViewStyle>
   testID?: string
 }
 
@@ -33,7 +32,7 @@ const INK: Record<Variant, string> = {
 
 /** The buttons of the add and edit forms. */
 export function FormButton(props: FormButtonProps) {
-  const { title, onPress, variant = 'main', icon, endIcon, loading, disabled, grow, style, testID } = props
+  const { title, onPress, variant = 'main', icon, endIcon, loading, disabled, grow, testID } = props
   const isOff = Boolean(disabled && !loading)
   const ink = isOff ? Colors.slateSecondary : INK[variant]
   return (
@@ -44,7 +43,7 @@ export function FormButton(props: FormButtonProps) {
       accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
       disabled={disabled || loading}
       onPress={onPress}
-      style={({ pressed }) => [s.button, s[variant], grow && s.grow, isOff && s.off, pressed && s.pressed, style]}
+      style={({ pressed }) => [s.button, s[variant], grow && s.grow, isOff && s.off, pressed && s.pressed]}
     >
       {loading ? (
         <ActivityIndicator color={ink} />

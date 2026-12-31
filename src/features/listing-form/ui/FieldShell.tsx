@@ -27,7 +27,7 @@ export function FieldShell({ name, label, isRequired, note, error, children }: F
   )
 }
 
-export function FieldLabel({ label, isRequired, note }: { label: string; isRequired?: boolean; note?: string }) {
+function FieldLabel({ label, isRequired, note }: { label: string; isRequired?: boolean; note?: string }) {
   return (
     <View style={s.labelLine}>
       <Text style={s.label}>

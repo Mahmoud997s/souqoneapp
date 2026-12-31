@@ -13,5 +13,5 @@ export function changedSteps(form: CarFormData, opened: CarFormData): number[] {
   const steps = Object.keys(CAR_FIELD_STEP_MAP)
     .filter((name) => read(form, name) !== read(opened, name))
     .map((name) => CAR_FIELD_STEP_MAP[name])
-  return [...new Set(steps)].sort()
+  return [...new Set(steps)].sort((a, b) => a - b)
 }

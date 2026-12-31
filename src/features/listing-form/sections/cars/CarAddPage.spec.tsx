@@ -209,6 +209,21 @@ describe('picking from a list', () => {
     expect(store().formData).toEqual(expect.objectContaining({ governorateId: 1, wilayaId: 7 }))
   })
 
+  it('narrows the list by what is typed, and starts the next list unsearched', async () => {
+    form({ dealType: 'SALE' }, 4)
+    await open()
+
+    await press('gov-picker-btn')
+    await act(async () => fireEvent.changeText(screen.getByTestId('pick-search'), 'ظفار'))
+    expect(screen.queryByTestId('option-1')).toBeNull()
+    await act(async () => fireEvent.changeText(screen.getByTestId('pick-search'), 'مسق'))
+    await press('option-1')
+    await press('wilaya-picker-btn')
+
+    expect(screen.getByTestId('pick-search').props.value).toBe('')
+    expect(screen.getByTestId('option-7')).toBeTruthy()
+  })
+
   it('keeps a catalog row closed until its list has arrived', async () => {
     let arrive: (brands: unknown[]) => void = () => {}
     jest.mocked(carsApi.getBrands).mockReturnValueOnce(new Promise((resolve) => (arrive = resolve)) as never)
