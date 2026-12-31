@@ -1,112 +1,12 @@
-import { renderHook, act } from '@testing-library/react-native'
-import { useWizardImageReconciliation } from '../../hooks/useWizardImageReconciliation'
 import { mapEquipmentDetail } from '../../features/listing-detail/data/mappers/mapEquipmentDetail'
 import {
   extractImageUrlsFromServiceFormData,
   buildServiceListingPayload,
 } from '../../utils/services/serviceWizardSubmitHelpers'
 import { defaultServiceFormData } from '../../store/serviceWizardStore'
-import type { ImageReconciliationAdapter } from '../../utils/imageReconciliation'
 import type { EquipmentDetailApi, EquipmentDetailApiImage } from '../../types/equipmentDetailApi.types'
 
-describe('D-330 Commit 2: Atomic image reconciliation (upload -> update -> reorder -> delete) & Equipment gallery order', () => {
-  it('calls reorderImages before deleteImage and skips deleteImage if reorder fails', async () => {
-    const callOrder: string[] = []
-    const adapter: ImageReconciliationAdapter & {
-      reorderImages: jest.Mock
-    } = {
-      vertical: 'parts',
-      uploadImage: jest.fn(async (img) => {
-        callOrder.push(`upload:${img.uri}`)
-        return 'https://cdn.example.com/new.jpg'
-      }),
-      attachImageUrl: jest.fn(async (_id, url) => {
-        callOrder.push(`attach:${url}`)
-        return { data: { id: 'new-1' } }
-      }),
-      reorderImages: jest.fn(async (_id, ids) => {
-        callOrder.push(`reorder:${ids.join(',')}`)
-        throw new Error('reorder network error')
-      }),
-      deleteImage: jest.fn(async (imgId) => {
-        callOrder.push(`delete:${imgId}`)
-      }),
-    }
-
-    const { result } = await renderHook(() => useWizardImageReconciliation({ adapter }))
-
-    let reconRes: any
-    await act(async () => {
-      reconRes = await result.current.reconcile({
-        listingId: 'part-1',
-        isEditMode: true,
-        localImages: [{ uri: 'file://new.jpg' }],
-        existingImages: [
-          { id: 'img-2', url: 'https://cdn.example.com/2.jpg' },
-          { id: 'img-1', url: 'https://cdn.example.com/1.jpg' },
-        ],
-        removedImageIds: ['img-3'],
-        listingSaved: true,
-      })
-    })
-
-    expect(adapter.reorderImages).toHaveBeenCalledWith(
-      'part-1',
-      ['img-2', 'img-1', 'new-1'],
-      expect.anything()
-    )
-    expect(adapter.deleteImage).not.toHaveBeenCalled()
-    expect(reconRes.imagesComplete).toBe(false)
-    expect(callOrder).toEqual([
-      'upload:file://new.jpg',
-      'attach:https://cdn.example.com/new.jpg',
-      'reorder:img-2,img-1,new-1',
-    ])
-  })
-
-  it('executes deleteImage only after upload, attach, and reorder all succeed (including attached new ID)', async () => {
-    const callOrder: string[] = []
-    const adapter: ImageReconciliationAdapter & {
-      reorderImages: jest.Mock
-    } = {
-      vertical: 'parts',
-      uploadImage: jest.fn(async () => {
-        callOrder.push('upload')
-        return 'https://cdn.example.com/new.jpg'
-      }),
-      attachImageUrl: jest.fn(async () => {
-        callOrder.push('attach')
-        return { id: 'new-99' }
-      }),
-      reorderImages: jest.fn(async (_id, ids) => {
-        callOrder.push(`reorder:${ids.join(',')}`)
-      }),
-      deleteImage: jest.fn(async (imgId) => {
-        callOrder.push(`delete:${imgId}`)
-      }),
-    }
-
-    const { result } = await renderHook(() => useWizardImageReconciliation({ adapter }))
-
-    let reconRes: any
-    await act(async () => {
-      reconRes = await result.current.reconcile({
-        listingId: 'part-1',
-        isEditMode: true,
-        localImages: [{ uri: 'file://new.jpg' }],
-        existingImages: [
-          { id: 'img-2', url: 'https://cdn.example.com/2.jpg' },
-          { id: 'img-1', url: 'https://cdn.example.com/1.jpg' },
-        ],
-        removedImageIds: ['img-3'],
-        listingSaved: true,
-      })
-    })
-
-    expect(reconRes.imagesComplete).toBe(true)
-    expect(callOrder).toEqual(['upload', 'attach', 'reorder:img-2,img-1,new-99', 'delete:img-3'])
-  })
-
+describe('D-330 Commit 2: services photo order & equipment gallery order', () => {
   describe('Order preservation of a services edit', () => {
     it('services preserves [primaryUrl, secondExistingUrl, newUrl] in payload.images sent to PATCH /services/:id', () => {
       const reorderedExisting = [

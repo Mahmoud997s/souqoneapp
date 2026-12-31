@@ -37,14 +37,13 @@ jest.mock('../api/buses', () => ({
 const ROOT = path.resolve(__dirname, '../..')
 
 describe('D-354: Wizard phone-test fixes', () => {
-  it('1. shared wizard top padding constant is used by all 5 wizards including parts', () => {
+  it('1. shared wizard top padding constant is used by the form pages and the services wizard', () => {
     const { WIZARD_GLASS_HEADER_HEIGHT, getWizardContentPaddingTop } = require('../utils/wizardHelpers')
     expect(WIZARD_GLASS_HEADER_HEIGHT).toBe(52)
     expect(getWizardContentPaddingTop(44)).toBe(44 + 52 + 12)
 
     for (const wizardFile of [
       'src/features/listing-form/pages/FormPage.tsx',
-      'app/parts/new.tsx',
       'app/services/new.tsx',
     ]) {
       const src = fs.readFileSync(path.join(ROOT, wizardFile), 'utf8')
@@ -76,7 +75,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     })
   })
 
-  it('5. PublishSuccessView applies safe-area insets on the colour of the page and parts uses unified 3 button labels', async () => {
+  it('5. PublishSuccessView applies safe-area insets on the colour of the page', async () => {
     const { PublishSuccessView } = require('../components/publish/PublishSuccessView')
     const { Colors } = require('../constants/colors')
 
@@ -95,11 +94,6 @@ describe('D-354: Wizard phone-test fixes', () => {
     expect(flatStyle.backgroundColor).toBeUndefined()
     expect(flatStyle.paddingTop).toBe(44)
     expect(flatStyle.paddingBottom).toBe(34)
-
-    const partsSrc = fs.readFileSync(path.join(ROOT, 'app/parts/new.tsx'), 'utf8')
-    expect(partsSrc).toContain("label: 'عرض الإعلان'")
-    expect(partsSrc).toContain("'إضافة إعلان آخر'")
-    expect(partsSrc).toContain("label: 'العودة للرئيسية'")
 
     // Generic walk: EVERY file under app/ and src/ that renders <PublishSuccessView must NOT apply insets on its wrapper
     const walkTsxFiles = (dir: string): string[] => {
@@ -128,8 +122,8 @@ describe('D-354: Wizard phone-test fixes', () => {
       return /<PublishSuccessView\b/.test(content)
     })
 
-    // Cars, buses, equipment and operators share one success page.
-    expect(callers.length).toBeGreaterThanOrEqual(3)
+    // The sections on the shared form share one success page; services still has its own.
+    expect(callers.length).toBeGreaterThanOrEqual(2)
     for (const filePath of callers) {
       const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
       const src = fs.readFileSync(filePath, 'utf8')
@@ -155,11 +149,5 @@ describe('D-354: Wizard phone-test fixes', () => {
     const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/pages/AddPage.tsx'), 'utf8')
     expect(carsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(carsSrc).not.toMatch(/getMutationErrorMessage/)
-
-    // Parts uploads images before POST /parts (G21): an upload failure shows the
-    // rate-limit toast on 429 or the publish error dialog, so both are used on purpose now.
-    const partsSrc = fs.readFileSync(path.join(ROOT, 'app/parts/new.tsx'), 'utf8')
-    expect(partsSrc).not.toMatch(/getMutationErrorMessage/)
-    expect(partsSrc).toMatch(/getApiErrorStatus\(uploadErr\) === 429/)
   })
 })

@@ -10,7 +10,6 @@ import {
   startEdit,
 } from '../listingRoutes'
 import { useListingNavigation } from '../useListingNavigation'
-import { usePartWizardStore } from '../../store/partWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
@@ -43,7 +42,6 @@ jest.mock('../../api/services', () => ({
 describe('listingRoutes', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    usePartWizardStore.getState().reset()
     useServiceWizardStore.getState().reset()
     useAuthStore.setState({ isLoggedIn: true })
   })
@@ -57,8 +55,8 @@ describe('listingRoutes', () => {
     ['equipment', '303', { pathname: '/equipment/[id]', params: { id: '303' } }, { pathname: '/equipment/edit/[id]', params: { id: '303' } }, 'https://souqoneom.com/s/equipment/303'],
     ['OPERATOR_LISTING', '404', { pathname: '/equipment/operators/[id]', params: { id: '404' } }, { pathname: '/equipment/operators/edit/[id]', params: { id: '404' } }, 'https://souqoneom.com/s/operator/404'],
     ['operator', '404', { pathname: '/equipment/operators/[id]', params: { id: '404' } }, { pathname: '/equipment/operators/edit/[id]', params: { id: '404' } }, 'https://souqoneom.com/s/operator/404'],
-    ['SPARE_PART', '505', { pathname: '/parts/[id]', params: { id: '505' } }, '/parts/new', 'https://souqoneom.com/s/part/505'],
-    ['part', '505', { pathname: '/parts/[id]', params: { id: '505' } }, '/parts/new', 'https://souqoneom.com/s/part/505'],
+    ['SPARE_PART', '505', { pathname: '/parts/[id]', params: { id: '505' } }, { pathname: '/parts/edit/[id]', params: { id: '505' } }, 'https://souqoneom.com/s/part/505'],
+    ['part', '505', { pathname: '/parts/[id]', params: { id: '505' } }, { pathname: '/parts/edit/[id]', params: { id: '505' } }, 'https://souqoneom.com/s/part/505'],
     ['CAR_SERVICE', '606', { pathname: '/services/[id]', params: { id: '606' } }, '/services/new', 'https://souqoneom.com/s/service/606'],
     ['service', '606', { pathname: '/services/[id]', params: { id: '606' } }, '/services/new', 'https://souqoneom.com/s/service/606'],
   ])(
@@ -99,7 +97,7 @@ describe('listingRoutes', () => {
     expect(parseEditStartStep(undefined)).toBeUndefined()
   })
 
-  it('startEdit fills the part and service wizards, and sends the others to their own edit screen', () => {
+  it('startEdit fills the service wizard, and sends the others to their own edit screen', () => {
     const carRoute = startEdit('LISTING', {
       id: 'car-1',
       title: 'Camry',
@@ -108,16 +106,8 @@ describe('listingRoutes', () => {
     })
     expect(carRoute).toEqual({ pathname: '/cars/edit/[id]', params: { id: 'car-1' } })
 
-    const partRoute = startEdit('SPARE_PART', {
-      id: 'part-1',
-      title: 'Brake Pad',
-      condition: 'LIKE_NEW',
-      price: 25,
-    })
-    expect(partRoute).toBe('/parts/new')
-    expect(usePartWizardStore.getState().formData.editMode).toBe(true)
-    expect(usePartWizardStore.getState().formData.editListingId).toBe('part-1')
-    expect(usePartWizardStore.getState().formData.condition).toBe('NEW')
+    const partRoute = startEdit('SPARE_PART', { id: 'part-1', title: 'Brake Pad' })
+    expect(partRoute).toEqual({ pathname: '/parts/edit/[id]', params: { id: 'part-1' } })
 
     const serviceRoute = startEdit('CAR_SERVICE', {
       id: 'srv-1',
@@ -137,8 +127,7 @@ describe('listingRoutes', () => {
   })
 
   it('useListingNavigation fetches item when omitted in editListing and handles errors cleanly', async () => {
-    ;(partsApi.getById as jest.Mock).mockRejectedValueOnce(new Error('network'))
-    ;(servicesApi.getById as jest.Mock).mockResolvedValueOnce({
+    ;(servicesApi.getById as jest.Mock).mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({
       id: 'srv-99',
       title: 'Fetched Service',
     })
@@ -156,7 +145,7 @@ describe('listingRoutes', () => {
     expect(result.current.isEditingLoading).toBe(false)
 
     await act(async () => {
-      const ok = await result.current.editListing('SPARE_PART', 'part-99')
+      const ok = await result.current.editListing('CAR_SERVICE', 'srv-98')
       expect(ok).toBe(false)
     })
     expect(showSpy).toHaveBeenCalled()

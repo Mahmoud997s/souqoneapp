@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { MultiSelectSearchModal } from '../../../components/ui/MultiSelectSearchModal'
 import { RowPicker, type RowPickerItem } from '../../../components/ui/RowPicker'
 import { SearchableSelectModal, type SelectOption } from '../../../components/ui/SearchableSelectModal'
 import { useFieldError } from '../form/context'
 import { FieldErrorText, FieldShell } from './FieldShell'
 
 /** One level of a catalog, such as a brand, then its models. */
-export interface CatalogLevel {
+interface LevelBase {
   key: string
   label: string
   /** The heading over its list. */
@@ -13,22 +14,31 @@ export interface CatalogLevel {
   columns?: number
   /** The list the server gives for it, mapped to options. */
   list: { options: readonly SelectOption[]; isError: boolean; isFetching: boolean; refetch: () => unknown }
-  chosen: string
   lead: (option: SelectOption | undefined) => React.ReactNode
   /** Set while the level above is not chosen: the row is closed and says why. */
   waitingFor?: string
-  onChoose: (option: SelectOption) => void
 }
+
+/** A level holds one choice, or any number of them. */
+export type CatalogLevel = LevelBase &
+  (
+    | { chosen: string; onChoose: (option: SelectOption) => void }
+    | { chosen: readonly string[]; onConfirm: (ids: string[]) => void }
+  )
 
 /** A list that could not be read is asked for again when its row is pressed. */
 function toRow(level: CatalogLevel, open: (key: string) => void): RowPickerItem {
   const { key, label, list, chosen, waitingFor } = level
-  const option = list.options.find((item) => item.id === chosen)
+  const ids = typeof chosen === 'string' ? [chosen] : chosen
+  const options = ids.map((id) => list.options.find((item) => item.id === id))
+  const option = options[0]
   const isDisabled = Boolean(waitingFor)
+  // One choice the list does not know reads as not chosen; among several it keeps its own name.
+  const shown = typeof chosen === 'string' ? option?.label : ids.map((id, i) => options[i]?.label ?? id).join('، ')
   return {
     testID: `pick-${key}`,
     label,
-    value: option?.label,
+    value: shown,
     placeholder: waitingFor || (list.isError ? 'تعذر التحميل، اضغط للمحاولة' : 'اختر'),
     lead: level.lead(option),
     onPress: () => (list.isError ? void list.refetch() : open(key)),
@@ -54,18 +64,35 @@ export function CatalogRows({ levels, errorNames }: CatalogRowsProps) {
       {errorNames.map((name) => (
         <NamedError key={name} name={name} />
       ))}
-      {level ? (
-        <SearchableSelectModal
-          visible
-          title={level.title}
-          columns={level.columns ?? 1}
-          data={[...level.list.options]}
-          selectedValue={level.chosen || undefined}
-          onClose={() => setOpen(null)}
-          onSelect={(option) => option && level.onChoose(option)}
-        />
-      ) : null}
+      {level ? <LevelList level={level} onClose={() => setOpen(null)} /> : null}
     </FieldShell>
+  )
+}
+
+function LevelList({ level, onClose }: { level: CatalogLevel; onClose: () => void }) {
+  const data = [...level.list.options]
+  if ('onConfirm' in level) {
+    return (
+      <MultiSelectSearchModal
+        visible
+        title={level.title}
+        data={data}
+        selectedValues={[...level.chosen]}
+        onClose={onClose}
+        onConfirm={level.onConfirm}
+      />
+    )
+  }
+  return (
+    <SearchableSelectModal
+      visible
+      title={level.title}
+      columns={level.columns ?? 1}
+      data={data}
+      selectedValue={level.chosen || undefined}
+      onClose={onClose}
+      onSelect={(option) => option && level.onChoose(option)}
+    />
   )
 }
 

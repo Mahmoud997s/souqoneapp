@@ -1,15 +1,6 @@
 import type { Href } from 'expo-router'
 import { resolveContactEntityType } from '../utils/contactEntityType'
 import type { CarDetailApi } from '../types/carDetailApi.types'
-import {
-  usePartWizardStore,
-  resolvePartDealType,
-  type PartCategoryValue,
-  type PartConditionValue,
-  type WarrantyDurationValue,
-  type QuantityRangeValue,
-  type CompatibleVehicleType,
-} from '../store/partWizardStore'
 import { useServiceWizardStore } from '../store/serviceWizardStore'
 
 export type ListingRouteEntityType =
@@ -106,7 +97,7 @@ export function editRoute(
     case 'OPERATOR_LISTING':
       return { pathname: '/equipment/operators/edit/[id]', params: { id } }
     case 'SPARE_PART':
-      return '/parts/new'
+      return { pathname: '/parts/edit/[id]', params: { id, ...stepParam } }
     case 'CAR_SERVICE':
       return '/services/new'
     case 'LISTING':
@@ -197,28 +188,12 @@ export interface EditableListingPayload {
   title?: string
   description?: string | null
   dealType?: string | null
-  partCategory?: PartCategoryValue | null
-  condition?: string | null
-  partNumber?: string | null
-  compatibleMakes?: string[]
-  compatibleModels?: string[]
-  yearFrom?: number | null
-  yearTo?: number | null
-  isOriginal?: boolean
-  hasWarranty?: boolean
-  warrantyDuration?: WarrantyDurationValue | null
-  quantity?: QuantityRangeValue | null
-  compatibleVehicleTypes?: CompatibleVehicleType[]
-  price?: number | string | null
   currency?: string | null
-  isPriceNegotiable?: boolean
   whatsappEnabled?: boolean
   governorateId?: number | string | null
   wilayaId?: number | string | null
   governorateRef?: { nameAr?: string | null } | null
   wilayaRef?: { nameAr?: string | null } | null
-  governorate?: string | null
-  city?: string | null
   latitude?: number | null
   longitude?: number | null
   images?: Array<string | { id?: string; url?: string; uri?: string }>
@@ -236,14 +211,6 @@ export interface EditableListingPayload {
   address?: string | null
 }
 
-function mapPartCondition(condition?: string | null): PartConditionValue | null {
-  if (condition === 'LIKE_NEW') return 'NEW'
-  if (condition === 'NEW' || condition === 'USED' || condition === 'REFURBISHED') {
-    return condition
-  }
-  return null
-}
-
 export function startEdit(
   entityType: string | null | undefined,
   item: EditableListingPayload | CarDetailApi,
@@ -255,41 +222,6 @@ export function startEdit(
   if (normalized === 'LISTING') return editRoute(normalized, item.id, startAt)
 
   const raw = item as EditableListingPayload
-
-  if (normalized === 'SPARE_PART') {
-    usePartWizardStore.getState().setEditMode(raw.id, {
-      dealType: resolvePartDealType(raw.dealType ?? undefined),
-      title: raw.title ?? '',
-      description: raw.description ?? '',
-      partCategory: raw.partCategory ?? null,
-      condition: mapPartCondition(raw.condition),
-      partNumber: raw.partNumber ?? '',
-      compatibleMakes: raw.compatibleMakes ?? [],
-      compatibleModels: raw.compatibleModels ?? [],
-      yearFrom: raw.yearFrom ?? null,
-      yearTo: raw.yearTo ?? null,
-      isOriginal: raw.isOriginal ?? false,
-      hasWarranty: raw.hasWarranty ?? false,
-      warrantyDuration: raw.warrantyDuration ?? null,
-      quantity: raw.quantity ?? null,
-      compatibleVehicleTypes: raw.compatibleVehicleTypes ?? [],
-      price: raw.price != null ? Number(raw.price) || null : null,
-      currency: 'OMR',
-      isPriceNegotiable: raw.isPriceNegotiable ?? false,
-      whatsappEnabled: Boolean(raw.whatsappEnabled),
-      governorateId: raw.governorateId ? Number(raw.governorateId) : null,
-      wilayaId: raw.wilayaId ? Number(raw.wilayaId) : null,
-      governorateNameAr: raw.governorateRef?.nameAr ?? raw.governorate ?? '',
-      wilayaNameAr: raw.wilayaRef?.nameAr ?? raw.city ?? '',
-      latitude: raw.latitude ?? null,
-      longitude: raw.longitude ?? null,
-      existingImages: (raw.images ?? []).map((img) => ({
-        id: typeof img === 'string' ? img : img.id ?? '',
-        url: typeof img === 'string' ? img : img.url ?? '',
-      })),
-    })
-    return editRoute('SPARE_PART', raw.id)
-  }
 
   if (normalized === 'CAR_SERVICE') {
     useServiceWizardStore.getState().setEditMode(raw.id, {

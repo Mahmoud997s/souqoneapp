@@ -7,7 +7,7 @@ import * as imageUploadModule from '../imageUpload'
 import { uploadsApi } from '../../api/uploads'
 import { busesApi } from '../../api/buses'
 import { servicesApi } from '../../api/services'
-import { uploadPartImagesForCreate } from '../parts/partWizardSubmitHelpers'
+import { uploadPhotos } from '../../features/listing-form/save/uploadPhotos'
 import NewBusListingScreen from '../../../app/buses/new'
 import NewServiceListingScreen from '../../../app/services/new'
 import { useBusWizardStore } from '../../store/busWizardStore'
@@ -137,7 +137,7 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     })
   })
 
-  it('uploadPartImagesForCreate (parts create) resizes local images, caps concurrency at 3, and preserves order', async () => {
+  it('uploadPhotos resizes local images, caps concurrency at 3, and preserves order', async () => {
     const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
     let inFlight = 0
     let maxInFlight = 0
@@ -156,13 +156,13 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
       })
     })
 
-    const promise = uploadPartImagesForCreate([
+    const promise = uploadPhotos([
       { uri: 'https://cdn.souqone.om/keep-part.jpg' },
       { uri: 'file:///p1.png' },
       { uri: 'file:///p2.png' },
       { uri: 'file:///p3.png' },
       { uri: 'file:///p4.png' },
-    ])
+    ], { filePrefix: 'part', onUploaded: jest.fn(), onProgress: jest.fn() })
 
     await waitFor(() => {
       expect(deferreds.length).toBe(3)

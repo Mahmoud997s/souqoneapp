@@ -3,11 +3,10 @@ import path from 'path'
 import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { renderCarReview } from '../helpers/carReview'
-import { defaultPartFormData } from '../../store/partWizardStore'
+import { PART_SECTION } from '../../features/listing-form/sections/parts/section'
 import { BUS_SECTION } from '../../features/listing-form/sections/buses/section'
 import { EQUIPMENT_SECTION } from '../../features/listing-form/sections/equipment/section'
 import { renderReview } from '../helpers/sectionReview'
-import { PartStep6Review } from '../../components/parts/wizard/PartStep6Review'
 
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn(),
@@ -22,7 +21,6 @@ jest.mock('expo-location', () => ({
 const ROOT = path.resolve(__dirname, '../../..')
 const FILES = [
   'src/features/listing-form/form/specRows.ts',
-  'src/components/parts/wizard/PartStep6Review.tsx',
 ]
 const PRICE_TO_LOCALE = /(price|Price|contractMonthly)\)\.toLocaleString/
 
@@ -63,21 +61,7 @@ describe('wizard review prices use the one price function (F2c)', () => {
   })
 
   it('part review: price', async () => {
-    await render(
-      <PartStep6Review
-        formData={{
-          ...defaultPartFormData,
-          dealType: 'SALE',
-          price: 4500,
-          compatibleVehicleTypes: [],
-          compatibleMakes: [],
-          compatibleModels: [],
-          images: [],
-        }}
-        onEditStep={jest.fn()}
-        brands={[]}
-      />
-    )
-    expect(screen.getByText(/4,500/)).toBeTruthy()
+    await renderReview(PART_SECTION, { dealType: 'SALE', price: '4500' })
+    expect(screen.getAllByText(/4,500/).length).toBeGreaterThan(0)
   })
 })

@@ -9,7 +9,7 @@ import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/b
 import { mapEquipmentBackendErrors } from '../../features/listing-form/sections/equipment/backendErrors'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
 import { mapOperatorBackendErrors } from '../../features/listing-form/sections/operators/backendErrors'
-import { mapPartBackendErrors } from '../../utils/wizardBackendErrors'
+import { mapPartBackendErrors } from '../../features/listing-form/sections/parts/backendErrors'
 
 const UNTRUSTED_MESSAGE = 'الرابط غير مدعوم أو غير موثوق'
 

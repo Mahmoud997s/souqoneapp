@@ -2,7 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { buildOperatorPayload } from '../../features/listing-form/sections/operators/payload'
 import { equipmentListingToFormData } from '../../utils/listing-forms/equipmentListingToFormData'
-import { usePartWizardStore } from '../../store/partWizardStore'
+import { partListingToFormData } from '../../utils/listing-forms/partListingToFormData'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -67,12 +67,8 @@ describe('Edit Forms WhatsApp Preservation (Spec 4)', () => {
     expect(equipmentListingToFormData(existingListing).whatsappEnabled).toBe(true)
   })
 
-  it('Parts & Services Edit: setEditMode loads whatsappEnabled=true from existing listing', () => {
-    usePartWizardStore.getState().setEditMode('part-123', {
-      title: 'دينامو تويوتا أصلي',
-      whatsappEnabled: true,
-    } as any)
-    expect(usePartWizardStore.getState().formData.whatsappEnabled).toBe(true)
+  it('Parts Edit: opening a published part keeps whatsappEnabled=true', () => {
+    expect(partListingToFormData({ id: 'part-123', whatsappEnabled: true } as never).whatsappEnabled).toBe(true)
 
     useServiceWizardStore.getState().setEditMode('srv-456', {
       title: 'ورشة ميكانيكا وصيانة',

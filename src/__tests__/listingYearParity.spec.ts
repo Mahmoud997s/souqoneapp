@@ -5,14 +5,13 @@
 import {
   buildListingYears,
   getMaxListingYear,
-  isListingYearInRange,
   MIN_LISTING_YEAR_BY_SECTION,
 } from '../utils/listingYear'
 import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
-import { validateStep } from '../features/listing-form/validateStep'
 import { EQUIPMENT_FORM } from '../features/listing-form/sections/equipment/definition'
-import { validateStep as validatePartStep } from '../hooks/usePartValidation'
-import { usePartWizardStore } from '../store/partWizardStore'
+import { PART_FORM } from '../features/listing-form/sections/parts/definition'
+import { validateStep } from '../features/listing-form/validateStep'
+import { EMPTY_PART_FORM } from '../store/partWizardStore'
 import contract from '../constants/options/options-contract.json'
 
 describe('listing year range per section (same as the server)', () => {
@@ -28,14 +27,6 @@ describe('listing year range per section (same as the server)', () => {
     expect(years[years.length - 1]).toBe(1970)
   })
 
-  it('isListingYearInRange checks both ends and whole numbers', () => {
-    expect(isListingYearInRange(1970, 1970)).toBe(true)
-    expect(isListingYearInRange(1969, 1970)).toBe(false)
-    expect(isListingYearInRange(getMaxListingYear(), 1970)).toBe(true)
-    expect(isListingYearInRange(getMaxListingYear() + 1, 1970)).toBe(false)
-    expect(isListingYearInRange(2000.5, 1970)).toBe(false)
-  })
-
   it('cars: 1900 passes, 1899 is blocked', () => {
     expect(validateStep(CAR_FORM, 3, { year: '1900' }).errors.year).toBeUndefined()
     expect(validateStep(CAR_FORM, 3, { year: '1899' }).errors.year).toBeDefined()
@@ -47,10 +38,11 @@ describe('listing year range per section (same as the server)', () => {
   })
 
   it('parts: compatible years must be inside 1900..current year + 1', () => {
-    const base = usePartWizardStore.getState().formData
-    expect(validatePartStep(4, { ...base, yearFrom: 1900, yearTo: 2000 }).isValid).toBe(true)
-    expect(validatePartStep(4, { ...base, yearFrom: 1899, yearTo: 2000 }).errors.yearFrom).toBeDefined()
-    expect(validatePartStep(4, { ...base, yearFrom: 2000, yearTo: getMaxListingYear() + 1 }).errors.yearTo).toBeDefined()
-    expect(validatePartStep(4, { ...base, yearFrom: 2010, yearTo: 2000 }).errors.yearTo).toBe('سنة النهاية أكبر من سنة البداية')
+    const errorsOf = (yearFrom: number, yearTo: number) =>
+      validateStep(PART_FORM, 4, { ...EMPTY_PART_FORM, yearFrom: String(yearFrom), yearTo: String(yearTo) }).errors
+    expect(errorsOf(1900, 2000)).toEqual({})
+    expect(errorsOf(1899, 2000).yearFrom).toBeDefined()
+    expect(errorsOf(2000, getMaxListingYear() + 1).yearTo).toBeDefined()
+    expect(errorsOf(2010, 2000).yearTo).toBe('سنة النهاية ما تسبق سنة البداية')
   })
 })

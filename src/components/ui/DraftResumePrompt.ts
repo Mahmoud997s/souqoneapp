@@ -47,7 +47,7 @@ export function hasMeaningfulPartData(state: any): boolean {
     (data.title && data.title.trim().length > 0) ||
     (data.images && data.images.length > 0) ||
     (data.description && data.description.trim().length > 0) ||
-    data.price != null ||
+    data.price ||
     data.partNumber
   ) {
     return true
@@ -71,7 +71,7 @@ export function navigateToPartForm(method: 'push' | 'replace' = 'push'): void {
   if (hasMeaningfulPartData(state)) {
     method === 'replace' ? router.replace('/parts/drafts') : router.push('/parts/drafts')
   } else {
-    state.reset()
+    state.resetForm()
     method === 'replace' ? router.replace('/parts/new') : router.push('/parts/new')
   }
 }

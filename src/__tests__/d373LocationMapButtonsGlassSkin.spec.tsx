@@ -2,7 +2,6 @@ import React from 'react'
 import fs from 'fs'
 import path from 'path'
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { PartStep5Pricing } from '../components/parts/wizard/PartStep5Pricing'
 import { ServiceStep5Pricing } from '../components/services/wizard/ServiceStep5Pricing'
 
 jest.mock('../components/ui/GovernorateWilayaSelect', () => ({
@@ -27,13 +26,6 @@ type StepEntry = {
   renderStep: (hasCoords: boolean, onUpdateField: jest.Mock) => React.ReactElement
 }
 
-const BASE_PART_DATA = {
-  price: '25',
-  governorateId: 1,
-  wilayaId: 10,
-  whatsappEnabled: false,
-} as any
-
 const BASE_SERVICE_DATA = {
   price: '30',
   governorateId: 1,
@@ -42,22 +34,6 @@ const BASE_SERVICE_DATA = {
 } as any
 
 const STEPS: StepEntry[] = [
-  {
-    name: 'PartStep5Pricing',
-    file: 'parts/wizard/PartStep5Pricing.tsx',
-    renderStep: (hasCoords, onUpdateField) => (
-      <PartStep5Pricing
-        formData={{
-          ...BASE_PART_DATA,
-          latitude: hasCoords ? 23.588 : null,
-          longitude: hasCoords ? 58.382 : null,
-        }}
-        errors={{}}
-        onUpdateField={onUpdateField}
-        onLocationChange={jest.fn()}
-      />
-    ),
-  },
   {
     name: 'ServiceStep5Pricing',
     file: 'services/wizard/ServiceStep5Pricing.tsx',
@@ -76,7 +52,7 @@ const STEPS: StepEntry[] = [
   },
 ]
 
-describe('D-373: map buttons in the 2 location steps use GlassPickerButton', () => {
+describe('D-373: map buttons in the services location step use GlassPickerButton', () => {
   it.each(STEPS)(
     '$name: trigger button renders glass surface and opens map modal',
     async ({ renderStep }) => {
@@ -116,7 +92,7 @@ describe('D-373: map buttons in the 2 location steps use GlassPickerButton', () 
     }
   )
 
-  it('removes TouchableOpacity from the 2 location step files', () => {
+  it('removes TouchableOpacity from the location step file', () => {
     for (const step of STEPS) {
       const src = fs.readFileSync(
         path.resolve(__dirname, '..', 'components', step.file),

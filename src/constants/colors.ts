@@ -160,7 +160,6 @@ export const Colors = {
   blueLightBorder:   '#93C5FD',
   dangerSoftBg:      '#FEE2E2',
   emeraldDeepText:   '#065F46',
-  emeraldBorder:     '#A7F3D0',
   emeraldDark:       '#047857',
   primaryTintBg:     '#E6F7F9',
   primaryBorderLight:'#B3E7EE',

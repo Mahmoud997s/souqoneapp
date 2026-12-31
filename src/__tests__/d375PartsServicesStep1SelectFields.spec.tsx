@@ -2,59 +2,11 @@ import React from 'react'
 import fs from 'fs'
 import path from 'path'
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { PartStep1Category } from '../components/parts/wizard/PartStep1Category'
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type'
-import { defaultPartFormData } from '../store/partWizardStore'
 import { defaultServiceFormData } from '../store/serviceWizardStore'
 import { SERVICE_TYPES } from '../constants/services'
 
-describe('D-375: Parts & Services step 1 use glass WizardSelectField dropdowns', () => {
-  it('PartStep1Category renders glass WizardSelectField for dealType & partCategory with options hidden until opened', async () => {
-    const onUpdateField = jest.fn()
-    const view = await render(
-      <PartStep1Category
-        formData={defaultPartFormData}
-        errors={{
-          dealType: 'اختر نوع الإعلان',
-          partCategory: 'اختر فئة القطعة',
-        }}
-        onUpdateField={onUpdateField}
-      />
-    )
-
-    expect(view.getByTestId('part-listing-type-select')).toBeTruthy()
-    expect(view.getByTestId('part-listing-type-select-glass-layers')).toBeTruthy()
-    expect(view.getByTestId('part-category-select')).toBeTruthy()
-    expect(view.getByTestId('part-category-select-glass-layers')).toBeTruthy()
-
-    expect(view.queryByTestId('listing-type-WANTED')).toBeNull()
-    expect(view.queryByTestId('category-BRAKES')).toBeNull()
-
-    expect(view.getByTestId('error-part-listing-type').props.children).toBe('اختر نوع الإعلان')
-    expect(view.getByTestId('error-part-category').props.children).toBe('اختر فئة القطعة')
-
-    await act(async () => {
-      fireEvent.press(view.getByTestId('part-listing-type-select'))
-    })
-    expect(view.getByTestId('listing-type-SALE')).toBeTruthy()
-    expect(view.getByTestId('listing-type-WANTED')).toBeTruthy()
-
-    await act(async () => {
-      fireEvent.press(view.getByTestId('listing-type-WANTED'))
-    })
-    expect(onUpdateField).toHaveBeenCalledWith('dealType', 'WANTED')
-
-    await act(async () => {
-      fireEvent.press(view.getByTestId('part-category-select'))
-    })
-    expect(view.getByTestId('category-BRAKES')).toBeTruthy()
-
-    await act(async () => {
-      fireEvent.press(view.getByTestId('category-BRAKES'))
-    })
-    expect(onUpdateField).toHaveBeenCalledWith('partCategory', 'BRAKES')
-  })
-
+describe('D-375: Services step 1 uses glass WizardSelectField dropdowns', () => {
   it('ServiceStep1Type renders glass WizardSelectField with OTHER_SERVICE as a normal option and error testID', async () => {
     const onUpdateField = jest.fn()
     const view = await render(
@@ -83,23 +35,17 @@ describe('D-375: Parts & Services step 1 use glass WizardSelectField dropdowns',
     expect(onUpdateField).toHaveBeenCalledWith('serviceType', 'OTHER_SERVICE')
   })
 
-  it('removes grid tiles, TouchableOpacity, SERVICE_TYPE_ICONS and MaterialCommunityIcons from both step 1 files', () => {
-    const partsSrc = fs.readFileSync(
-      path.resolve(__dirname, '..', 'components', 'parts', 'wizard', 'PartStep1Category.tsx'),
-      'utf8'
-    )
+  it('removes grid tiles, TouchableOpacity, SERVICE_TYPE_ICONS and MaterialCommunityIcons from the step 1 file', () => {
     const servicesSrc = fs.readFileSync(
       path.resolve(__dirname, '..', 'components', 'services', 'wizard', 'ServiceStep1Type.tsx'),
       'utf8'
     )
 
-    for (const src of [partsSrc, servicesSrc]) {
-      expect(src).toContain('WizardSelectField')
-      expect(src).not.toContain('TouchableOpacity')
-      expect(src).not.toContain('gridCard')
-      expect(src).not.toContain('typeCard')
-      expect(src).not.toContain('SERVICE_TYPE_ICONS')
-      expect(src).not.toContain('MaterialCommunityIcons')
-    }
+    expect(servicesSrc).toContain('WizardSelectField')
+    expect(servicesSrc).not.toContain('TouchableOpacity')
+    expect(servicesSrc).not.toContain('gridCard')
+    expect(servicesSrc).not.toContain('typeCard')
+    expect(servicesSrc).not.toContain('SERVICE_TYPE_ICONS')
+    expect(servicesSrc).not.toContain('MaterialCommunityIcons')
   })
 })

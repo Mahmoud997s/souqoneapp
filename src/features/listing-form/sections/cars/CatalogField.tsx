@@ -1,46 +1,8 @@
-import { Image } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
 import type { SelectOption } from '../../../../components/ui/SearchableSelectModal'
-import { getBrandLogo } from '../../../../constants/brandLogos'
-import { Colors } from '../../../../constants/colors'
 import { useBrands, useCarModels, useCarTrims } from '../../../../hooks/useCars'
 import { useFormValue, useSetValues } from '../../form/context'
+import { catalogLead as lead, catalogList as listOf, type CatalogEntry as Entry } from '../../ui/brandCatalog'
 import { CatalogRows, type CatalogLevel } from '../../ui/CatalogRows'
-
-interface Entry {
-  id: string
-  name: string
-  nameAr?: string | null
-  slug?: string
-}
-
-interface Query {
-  data?: Entry[]
-  isError: boolean
-  isFetching: boolean
-  refetch: () => unknown
-}
-
-const toOption = (entry: Entry): SelectOption => ({
-  id: entry.id,
-  label: entry.nameAr || entry.name,
-  image: (entry.slug && getBrandLogo(entry.slug)) || undefined,
-  entry,
-})
-
-const listOf = ({ data, isError, isFetching, refetch }: Query) => ({
-  options: (data ?? []).map(toOption),
-  isError,
-  isFetching,
-  refetch,
-})
-
-const lead = (option: SelectOption | undefined) =>
-  option?.image ? (
-    <Image source={option.image} style={{ width: 30, height: 26 }} contentFit="contain" />
-  ) : (
-    <Ionicons name="car-sport-outline" size={20} color={Colors.primaryStrong} />
-  )
 
 /** What choosing at one level writes; the levels under it are chosen again. */
 const CHOOSE = {

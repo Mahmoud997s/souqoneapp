@@ -3,15 +3,12 @@ import { StyleSheet } from 'react-native'
 import { render, fireEvent, cleanup, screen, act } from '@testing-library/react-native'
 import { Colors } from '../constants/colors'
 import { TopBarTokens } from '../constants/topBarTokens'
-import { PartStep2Images } from '../components/parts/wizard/PartStep2Images'
 import { ServiceStep2Images } from '../components/services/wizard/ServiceStep2Images'
 import { renderCarReview } from './helpers/carReview'
 import { BUS_SECTION } from '../features/listing-form/sections/buses/section'
 import { EQUIPMENT_SECTION } from '../features/listing-form/sections/equipment/section'
 import { renderReview } from './helpers/sectionReview'
-import { PartStep6Review } from '../components/parts/wizard/PartStep6Review'
 import { ServiceStep6Review } from '../components/services/wizard/ServiceStep6Review'
-import { defaultPartFormData } from '../store/partWizardStore'
 import { defaultServiceFormData } from '../store/serviceWizardStore'
 
 jest.mock('expo-image', () => {
@@ -55,7 +52,6 @@ describe('D-393 — Part 1: Photo Upload Box GlassSurface Across The Wizard Imag
   })
 
   const step2Cases = [
-    { name: 'Parts (PartStep2Images)', Comp: PartStep2Images, boxTestID: 'upload-action-box' },
     { name: 'Services (ServiceStep2Images)', Comp: ServiceStep2Images, boxTestID: 'upload-box' },
   ] as const
 
@@ -159,18 +155,6 @@ describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across The
     await cleanup()
   })
 
-  const renderPartReview = (whatsappEnabled: boolean) =>
-    render(
-      <PartStep6Review
-        formData={{
-          ...defaultPartFormData,
-          whatsappEnabled,
-        }}
-        onEditStep={jest.fn()}
-        brands={[]}
-      />
-    )
-
   const renderServiceReview = (whatsappEnabled: boolean) =>
     render(
       <ServiceStep6Review
@@ -183,7 +167,6 @@ describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across The
     )
 
   const reviewCases = [
-    { name: 'Parts (PartStep6Review)', renderFn: renderPartReview },
     { name: 'Services (ServiceStep6Review)', renderFn: renderServiceReview },
   ] as const
 

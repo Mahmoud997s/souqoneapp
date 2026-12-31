@@ -4,10 +4,8 @@ import { renderHook, act } from '@testing-library/react-native'
 import { startEdit } from '../listingRoutes'
 import { useListingNavigation } from '../useListingNavigation'
 import { useCarWizardStore } from '../../store/carWizardStore'
-import { usePartWizardStore } from '../../store/partWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { listingsApi } from '../../api/listings'
-import { partsApi } from '../../api/parts'
 import { servicesApi } from '../../api/services'
 
 const mockPush = jest.fn()
@@ -25,7 +23,7 @@ jest.mock('../../api/listings', () => ({
 }))
 
 jest.mock('../../api/parts', () => ({
-  partsApi: { getById: jest.fn() },
+  partsApi: {},
 }))
 
 jest.mock('../../api/services', () => ({
@@ -57,7 +55,6 @@ describe('D-346 route caller guards & edit identity', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     useCarWizardStore.getState().resetForm()
-    usePartWizardStore.getState().reset()
     useServiceWizardStore.getState().reset()
   })
 
@@ -112,11 +109,9 @@ describe('D-346 route caller guards & edit identity', () => {
 
   it('editListing (My Listings) and startEdit (Detail Screen) produce identical store state & route for all 6 types', async () => {
     const carRaw = { id: 'c-1', title: 'Land Cruiser', dealType: 'SALE', price: 15000 }
-    const partRaw = { id: 'p-1', title: 'Alternator', condition: 'NEW', price: 80 }
     const serviceRaw = { id: 's-1', title: 'AC Repair', providerName: 'Oman Auto', priceFrom: 15, priceTo: 30 }
 
     ;(listingsApi.getById as jest.Mock).mockResolvedValueOnce({ data: carRaw })
-    ;(partsApi.getById as jest.Mock).mockResolvedValueOnce({ data: partRaw })
     ;(servicesApi.getById as jest.Mock).mockResolvedValueOnce({ data: serviceRaw })
 
     const { result } = await renderHook(() => useListingNavigation())
@@ -131,16 +126,6 @@ describe('D-346 route caller guards & edit identity', () => {
     expect(mockPush).toHaveBeenLastCalledWith(detailCarRoute)
     expect(useCarWizardStore.getState().formData).toEqual(detailCarForm)
 
-    // 2. Parts
-    const detailPartRoute = startEdit('SPARE_PART', partRaw)
-    const detailPartForm = { ...usePartWizardStore.getState().formData }
-    usePartWizardStore.getState().reset()
-    await act(async () => {
-      await result.current.editListing('part', 'p-1')
-    })
-    expect(mockPush).toHaveBeenLastCalledWith(detailPartRoute)
-    expect(usePartWizardStore.getState().formData).toEqual(detailPartForm)
-
     // 3. Services
     const detailServiceRoute = startEdit('CAR_SERVICE', serviceRaw)
     const detailServiceForm = { ...useServiceWizardStore.getState().formData }
@@ -151,11 +136,12 @@ describe('D-346 route caller guards & edit identity', () => {
     expect(mockPush).toHaveBeenLastCalledWith(detailServiceRoute)
     expect(useServiceWizardStore.getState().formData).toEqual(detailServiceForm)
 
-    // 4. Buses, 5. Equipment, 6. Operators
+    // 4. Buses, 5. Equipment, 6. Operators, 7. Parts: each reads its own ad
     for (const [alias, canonical, id] of [
       ['bus', 'BUS_LISTING', 'b-1'],
       ['equipment', 'EQUIPMENT_LISTING', 'e-1'],
       ['operator', 'OPERATOR_LISTING', 'o-1'],
+      ['part', 'SPARE_PART', 'p-1'],
     ] as const) {
       const detailRouteTarget = startEdit(canonical, { id })
       await act(async () => {
@@ -165,73 +151,7 @@ describe('D-346 route caller guards & edit identity', () => {
     }
   })
 
-  it('frozen-payload assertion: startEdit produces exact literal store payload for parts and services', () => {
-    const fixedPartRaw: Parameters<typeof startEdit>[1] = {
-      id: 'part-frozen-1',
-      dealType: 'SALE',
-      title: 'فلتر هواء أصلي',
-      description: 'مناسب لكامري 2020-2024',
-      partCategory: 'ENGINE',
-      condition: 'LIKE_NEW',
-      partNumber: 'AF-909',
-      compatibleMakes: ['Toyota'],
-      compatibleModels: ['Camry'],
-      yearFrom: 2020,
-      yearTo: 2024,
-      isOriginal: true,
-      hasWarranty: true,
-      warrantyDuration: 'SIX_MONTHS',
-      quantity: 'TWO_TO_FIVE',
-      compatibleVehicleTypes: ['CAR'],
-      price: 28,
-      currency: 'USD',
-      isPriceNegotiable: true,
-      whatsappEnabled: true,
-      governorateId: 1,
-      wilayaId: 10,
-      governorateRef: { nameAr: 'مسقط' },
-      wilayaRef: { nameAr: 'السيب' },
-      latitude: 23.6,
-      longitude: 58.2,
-      images: [{ id: 'img-1', url: 'https://cdn/part.jpg' }],
-    }
-
-    const partRoute = startEdit('SPARE_PART', fixedPartRaw)
-    expect(partRoute).toBe('/parts/new')
-    const partState = usePartWizardStore.getState().formData
-    expect(partState.editMode).toBe(true)
-    expect(partState.editListingId).toBe('part-frozen-1')
-    expect(partState).toMatchObject({
-      editMode: true,
-      editListingId: 'part-frozen-1',
-      dealType: 'SALE',
-      title: 'فلتر هواء أصلي',
-      description: 'مناسب لكامري 2020-2024',
-      partCategory: 'ENGINE',
-      condition: 'NEW',
-      partNumber: 'AF-909',
-      compatibleMakes: ['Toyota'],
-      compatibleModels: ['Camry'],
-      yearFrom: 2020,
-      yearTo: 2024,
-      isOriginal: true,
-      hasWarranty: true,
-      warrantyDuration: 'SIX_MONTHS',
-      quantity: 'TWO_TO_FIVE',
-      compatibleVehicleTypes: ['CAR'],
-      price: 28,
-      currency: 'OMR',
-      isPriceNegotiable: true,
-      whatsappEnabled: true,
-      governorateId: 1,
-      wilayaId: 10,
-      governorateNameAr: 'مسقط',
-      wilayaNameAr: 'السيب',
-      latitude: 23.6,
-      longitude: 58.2,
-      existingImages: [{ id: 'img-1', url: 'https://cdn/part.jpg' }],
-    })
-
+  it('frozen-payload assertion: startEdit produces exact literal store payload for services', () => {
     const fixedServiceRaw = {
       id: 'srv-frozen-1',
       title: 'تبديل زيوت وفلاتر',

@@ -7,3 +7,7 @@ export const typed = (value: number | string | null | undefined) =>
 export const amount = (value: number | string | null | undefined) => (Number(value) ? String(value) : '')
 
 export const coordinate = (value: number | string | null | undefined) => (value != null ? Number(value) : null)
+
+/** Original or aftermarket as the form's two choices; an ad that never said chooses neither. */
+export const originalChoice = (value: boolean | null | undefined) =>
+  typeof value === 'boolean' ? (`${value}` as const) : ''

@@ -4,12 +4,9 @@ import fs from 'fs';
 import path from 'path';
 
 import { WizardSelectField, formatWizardMultiSummary } from '../components/ui/WizardSelectField';
-import { PartStep1Category } from '../components/parts/wizard/PartStep1Category';
-import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility';
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type';
 import { ServiceStep3Details } from '../components/services/wizard/ServiceStep3Details';
 
-import { defaultPartFormData } from '../store/partWizardStore';
 import { defaultServiceFormData } from '../store/serviceWizardStore';
 
 jest.mock('../api/cars', () => ({
@@ -126,42 +123,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
     });
   });
 
-  describe('Parts, Services', () => {
-    it('PartStep1Category: flat condition & originality preserve boolean saved value with 0 glass views', async () => {
-      const onUpdatePart1 = jest.fn();
-      await render(
-        <PartStep1Category
-          formData={{ ...defaultPartFormData, isOriginal: true }}
-          errors={{}}
-          onUpdateField={onUpdatePart1}
-        />
-      );
-      expect(screen.getByTestId('part-condition-select-glass-layers')).toBeTruthy();
-      expect(screen.getByTestId('part-originality-select-glass-layers')).toBeTruthy();
-
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('part-originality-select'));
-      });
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('originality-false'));
-      });
-      expect(onUpdatePart1).toHaveBeenCalledWith('isOriginal', false);
-    });
-
-    it('PartStep4Compatibility: flat vehicle-types multi-select with 0 glass views and all-makes toggle preserved', async () => {
-      const onUpdatePart4 = jest.fn();
-      await render(
-        <PartStep4Compatibility
-          formData={{ ...defaultPartFormData, compatibleVehicleTypes: ['CAR'] }}
-          errors={{}}
-          onUpdateField={onUpdatePart4}
-        />
-      );
-      expect(screen.getByTestId('part-vehicle-types-select-glass-layers')).toBeTruthy();
-      expect(screen.getByText('نوع واحد محدد')).toBeTruthy();
-      expect(screen.getByTestId('all-makes-chip')).toBeTruthy();
-    });
-
+  describe('Services', () => {
     it('ServiceStep1Type: flat providerType single-select with 0 glass views', async () => {
       const onUpdate1 = jest.fn();
       await render(
@@ -214,21 +176,14 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
   });
 
   describe('Glass count reduction guard across converted wizard files', () => {
-    it('removes all WizardOptionChip usages from the 3 fully converted wizard files', () => {
+    it('removes all WizardOptionChip usages from the fully converted wizard files', () => {
       const fullyConverted = [
-        'src/components/parts/wizard/PartStep1Category.tsx',
         'src/components/services/wizard/ServiceStep1Type.tsx',
         'src/components/services/wizard/ServiceStep3Details.tsx',
       ];
       for (const file of fullyConverted) {
         expect(readRepoFile(file)).not.toContain('WizardOptionChip');
       }
-
-      // PartStep4Compatibility keeps only the single all-makes boolean toggle chip
-      const part4Matches = readRepoFile('src/components/parts/wizard/PartStep4Compatibility.tsx').match(
-        /<WizardOptionChip\b/g
-      );
-      expect(part4Matches?.length).toBe(1);
     });
   });
 });
