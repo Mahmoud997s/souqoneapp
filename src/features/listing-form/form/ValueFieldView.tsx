@@ -34,8 +34,9 @@ export function ValueFieldView({ field, isRequired }: Props) {
 
   if (field.kind === 'text' || field.kind === 'number') {
     const isLong = field.kind === 'text' && field.multiline
+    const count = field.kind === 'text' && !field.isCode && !field.hideCount ? `${text.length}/${field.maxLength}` : undefined
     return (
-      <FieldShell {...shell} note={field.kind === 'text' && !field.isCode ? `${text.length}/${field.maxLength}` : note}>
+      <FieldShell {...shell} note={count ?? note}>
         <AppInput
           testID={`input-${field.name}`}
           accessibilityLabel={field.label}

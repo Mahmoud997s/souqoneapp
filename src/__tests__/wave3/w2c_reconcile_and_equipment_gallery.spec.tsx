@@ -1,42 +1,7 @@
 import { mapEquipmentDetail } from '../../features/listing-detail/data/mappers/mapEquipmentDetail'
-import {
-  extractImageUrlsFromServiceFormData,
-  buildServiceListingPayload,
-} from '../../utils/services/serviceWizardSubmitHelpers'
-import { defaultServiceFormData } from '../../store/serviceWizardStore'
 import type { EquipmentDetailApi, EquipmentDetailApiImage } from '../../types/equipmentDetailApi.types'
 
-describe('D-330 Commit 2: services photo order & equipment gallery order', () => {
-  describe('Order preservation of a services edit', () => {
-    it('services preserves [primaryUrl, secondExistingUrl, newUrl] in payload.images sent to PATCH /services/:id', () => {
-      const reorderedExisting = [
-        { id: 'srv-2', url: 'https://cdn.example.com/primary.jpg' },
-        { id: 'srv-1', url: 'https://cdn.example.com/second.jpg' },
-      ]
-      const existingUrls = extractImageUrlsFromServiceFormData(reorderedExisting)
-      const finalImageUrls = [...existingUrls, 'https://cdn.example.com/new.jpg']
-
-      const payload = buildServiceListingPayload(
-        {
-          ...defaultServiceFormData,
-          editMode: true,
-          editListingId: 'srv-listing-1',
-          serviceType: 'MAINTENANCE',
-          title: 'صيانة متكاملة',
-          description: 'وصف الخدمة للتعديل',
-          existingImages: reorderedExisting,
-        },
-        finalImageUrls
-      )
-
-      expect(payload.images).toEqual([
-        'https://cdn.example.com/primary.jpg',
-        'https://cdn.example.com/second.jpg',
-        'https://cdn.example.com/new.jpg',
-      ])
-    })
-  })
-
+describe('D-330 Commit 2: equipment gallery order', () => {
   it('sorts equipment images with isPrimary first, then sortOrder/order ascending (no as any on images)', () => {
     const images: EquipmentDetailApiImage[] = [
       { id: '3', url: 'https://cdn.example.com/3.jpg', isPrimary: false, sortOrder: 2 },

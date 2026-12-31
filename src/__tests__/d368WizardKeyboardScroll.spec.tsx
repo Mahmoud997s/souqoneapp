@@ -13,7 +13,6 @@ import { WIZARD_STICKY_FOOTER_CONTENT_HEIGHT } from '../constants/bottomBarToken
 
 const WIZARD_ENTRY_FILES = [
   'src/features/listing-form/pages/FormPage.tsx',
-  'app/services/new.tsx',
 ];
 
 describe('D-368: Wizard keyboard scroll to focused field above keyboard + sticky footer', () => {

@@ -6,10 +6,8 @@ const WIZARD_SCREEN_FILES = [
   { vertical: 'buses', file: 'app/buses/new.tsx' },
   { vertical: 'equipment', file: 'app/equipment/new.tsx' },
   { vertical: 'parts', file: 'app/parts/new.tsx' },
-  { vertical: 'services', file: 'app/services/new.tsx' },
   { vertical: 'operators-add', file: 'app/equipment/operators/add.tsx' },
   { vertical: 'operators-edit', file: 'app/equipment/operators/edit/[id].tsx' },
-  { vertical: 'draft-resume', file: 'src/components/post/DraftResumeScreen.tsx' },
 ]
 
 describe('D-198: Wizard Background Parity with Home Screen', () => {

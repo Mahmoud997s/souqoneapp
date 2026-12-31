@@ -62,7 +62,6 @@ describe('D-392: WCAG AA Contrast for White Text/Icons on Primary Fills (Colors.
 
   it('listed white-on-primary components use Colors.primaryStrong and no longer use backgroundColor: Colors.primary for text/icon fills', () => {
     const consumers: Array<{ file: string; expectedSubstring: string }> = [
-      { file: 'src/components/wizard/WizardOptionChip.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
       { file: 'src/components/ui/Stepper.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },
       { file: 'src/components/ui/DecisionToastCard.tsx', expectedSubstring: 'Colors.primaryStrong' },
       { file: 'src/components/ui/EmptyState.tsx', expectedSubstring: 'backgroundColor: Colors.primaryStrong' },

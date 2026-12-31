@@ -54,6 +54,11 @@ const PATHS = {
   lock: 'M5.5 11h13v10h-13z M8 11V7.5a4 4 0 018 0V11',
   key: 'M14 4a6 6 0 00-5.6 8.1L3 17.5V21h3.5v-2.5H9V16h2.5l.9-.9A6 6 0 1014 4z M16.5 8h.01',
   chat: 'M4 5h16v11H11l-5 4v-4H4z M8.5 10.5h.01 M12 10.5h.01 M15.5 10.5h.01',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1 M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+  wash: 'M4 17v-4l2-4h12l2 4v4z M6 17v2 M18 17v2 M8 3v2 M12 2v3 M16 3v2',
+  scan: 'M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M8 12h8',
+  spray: 'M9 9h6v12H9z M10 9V5h4v4 M14 6h3 M19 4h.01 M19 8h.01 M21 6h.01',
+  chip: 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
 } as const
 
 export type FormIconName = keyof typeof PATHS

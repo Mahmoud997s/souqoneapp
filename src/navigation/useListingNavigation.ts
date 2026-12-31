@@ -1,25 +1,17 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { useAuthStore } from '../store/authStore'
-import { toastService } from '../store/toastStore'
-import { servicesApi } from '../api/services'
 import {
   detailRoute,
   editRoute,
   loginRoute,
   type EditStartStep,
-  normalizeListingEntityType,
   postEntryRoute,
-  startEdit,
-  type EditableListingPayload,
 } from './listingRoutes'
-import { unwrapApiData } from '../utils/unwrapApiData'
-import type { CarDetailApi } from '../types/carDetailApi.types'
 
 export function useListingNavigation() {
   const router = useRouter()
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
-  const [isEditingLoading, setIsEditingLoading] = useState(false)
 
   const goToLogin = useCallback(
     (redirect?: string, method: 'push' | 'replace' = 'push') => {
@@ -52,47 +44,13 @@ export function useListingNavigation() {
   )
 
   const editListing = useCallback(
-    async (
-      entityType: string | null | undefined,
-      id: string,
-      item?: EditableListingPayload | CarDetailApi,
-      startAt?: EditStartStep
-    ): Promise<boolean> => {
-      const normalized = normalizeListingEntityType(entityType)
-
-      if (item) {
-        const route = startEdit(normalized, item, startAt)
-        router.push(route)
-        return true
-      }
-
-      // Only the service edit is filled from here; the others read their ad themselves.
-      if (normalized !== 'CAR_SERVICE') {
-        router.push(editRoute(normalized, id, startAt))
-        return true
-      }
-
-      setIsEditingLoading(true)
-      try {
-        const fetched = unwrapApiData<unknown>(await servicesApi.getById(id)) as EditableListingPayload
-        const route = startEdit(normalized, fetched, startAt)
-        router.push(route)
-        return true
-      } catch {
-        toastService.show({
-          kind: 'error',
-          title: 'تعذر تحميل بيانات الإعلان، يرجى المحاولة مرة أخرى',
-        })
-        return false
-      } finally {
-        setIsEditingLoading(false)
-      }
+    (entityType: string | null | undefined, id: string, startAt?: EditStartStep) => {
+      router.push(editRoute(entityType, id, startAt))
     },
     [router]
   )
 
   return {
-    isEditingLoading,
     openListing,
     editListing,
     openPostListing,

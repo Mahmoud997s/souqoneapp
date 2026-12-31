@@ -36,6 +36,14 @@ export const EMPTY_LISTING_PLACE: ListingPlace = {
   whatsappEnabled: false,
 }
 
+export type FlaggedPhoto = FormPhoto & { isPrimary?: boolean }
+
+/** The new forms have no cover flag: the first photo is the cover. */
+export const coverFirst = (photos: readonly FlaggedPhoto[]): FormPhoto[] =>
+  [...photos]
+    .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)))
+    .map(({ isPrimary: _isPrimary, ...photo }) => photo)
+
 /**
  * A draft read from an earlier build's shape, worth resuming only when it holds something. `empty`
  * stands for the fields that build did not have.

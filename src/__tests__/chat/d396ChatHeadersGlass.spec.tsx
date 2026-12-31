@@ -2,7 +2,6 @@ import React from 'react'
 import fs from 'fs'
 import path from 'path'
 import { render, screen, fireEvent, act } from '@testing-library/react-native'
-import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import { ChatRoomNavTitle } from '../../components/chat/ChatRoomNavTitle'
 import { ChatListHeader } from '../../components/chat/ChatListHeader'
 import ChatListScreen from '../../../app/(tabs)/chat'
@@ -110,7 +109,7 @@ describe('D-396 — Chat Headers Glass & Refresh Offset', () => {
     expect(screen.getByText('يكتب الآن')).toBeTruthy()
   })
 
-  it('(d) bell, search clear, and GlassNavBar buttons have accessibilityLabel and >= 44pt touch target', async () => {
+  it('(d) bell and search clear buttons have accessibilityLabel and >= 44pt touch target', async () => {
     const onSearchChange = jest.fn()
     await render(
       <ChatListHeader
@@ -131,30 +130,5 @@ describe('D-396 — Chat Headers Glass & Refresh Offset', () => {
     const clearBtn = screen.getByTestId('chat-search-clear')
     expect(clearBtn.props.accessibilityLabel).toBe('مسح البحث')
     expect(clearBtn.props.hitSlop.top + clearBtn.props.hitSlop.bottom).toBeGreaterThanOrEqual(28)
-
-    await render(
-      <GlassNavBar
-        title="خالد"
-        paddingTop={44}
-        onBackPress={jest.fn()}
-        actions={[
-          {
-            icon: 'ellipsis-vertical',
-            onPress: jest.fn(),
-            accessibilityLabel: 'خيارات المحادثة',
-            testID: 'chat-room-options-btn',
-          },
-        ]}
-      />
-    )
-    const optBtn = screen.getByTestId('chat-room-options-btn')
-    expect(optBtn.props.accessibilityLabel).toBe('خيارات المحادثة')
-    const optHit = optBtn.props.hitSlop
-    expect(38 + (optHit?.top ?? 0) + (optHit?.bottom ?? 0)).toBeGreaterThanOrEqual(44)
-  })
-
-  it('(e) GlassNavBar keeps its plain title for its callers', async () => {
-    await render(<GlassNavBar title="المفضلة" paddingTop={44} onBackPress={jest.fn()} />)
-    expect(screen.getByText('المفضلة')).toBeTruthy()
   })
 })

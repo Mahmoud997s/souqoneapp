@@ -11,7 +11,6 @@ import { partListingToFormData } from '../utils/listing-forms/partListingToFormD
 import { carListingToFormData } from '../utils/listing-forms/carListingToFormData'
 import { busListingToFormData } from '../utils/listing-forms/busListingToFormData'
 import { mapCarBackendErrors } from '../features/listing-form/sections/cars/backendErrors'
-import { startEdit } from '../navigation/listingRoutes'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'

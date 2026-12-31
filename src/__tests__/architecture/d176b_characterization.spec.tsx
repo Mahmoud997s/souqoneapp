@@ -4,12 +4,9 @@ import { render, cleanup } from '@testing-library/react-native'
 import { Colors } from '../../constants/colors'
 import { BottomBarTokens } from '../../constants/bottomBarTokens'
 import { TopBarTokens } from '../../constants/topBarTokens'
-import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import { WizardStickyFooter } from '../../components/ui/WizardStickyFooter'
-import { WizardReviewCard } from '../../components/ui/WizardReviewCard'
 import { Stepper } from '../../components/ui/Stepper'
 import { WizardCard } from '../../components/ui/WizardCard'
-import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
 import type { SellerView } from '../../types/listingDetail.types'
 import type { SharedValue } from 'react-native-reanimated'
 
@@ -108,26 +105,6 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
   const fallbackSupport = { kind: 'blur' } as const
 
   describe('1. Finding 1: Fallback Wash & Blur Intensity Parity', () => {
-    it('(a) GlassNavBar uses intensity=60 and light wash (0.08 opacity on white)', async () => {
-      const { getByTestId } = await render(
-        <GlassNavBar
-          title="شريط التنقل"
-          paddingTop={44}
-          onBackPress={jest.fn()}
-          appearance="default"
-          support={fallbackSupport}
-        />
-      )
-
-      const blurView = getByTestId('mock-blur-view')
-      expect(blurView.props.intensity).toBe(60)
-
-      const washOverlay = getByTestId('glass-nav-bar-surface-wash-overlay')
-      const flatStyle = StyleSheet.flatten(washOverlay.props.style)
-      expect(flatStyle.backgroundColor).toBe(Colors.white)
-      expect(flatStyle.opacity).toBe(BottomBarTokens.lightWashOpacity) // 0.08
-    })
-
     it('(b) WizardStickyFooter uses intensity=65 (TopBarTokens) and whiteWashBg', async () => {
       const { getByTestId } = await render(
         <WizardStickyFooter
@@ -144,20 +121,6 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       const washOverlay = getByTestId('test-wizard-footer-glass-glass-wash-overlay')
       const flatStyle = StyleSheet.flatten(washOverlay.props.style)
       expect(flatStyle.backgroundColor).toBe(BottomBarTokens.whiteWashBg)
-    })
-
-    it('(c) WizardReviewCard renders solid Colors.surface without BlurView or wash overlay (D-370)', async () => {
-      const { getByTestId, queryByTestId } = await render(
-        <WizardReviewCard testID="test-review-card">
-          <Text>محتوى المراجعة</Text>
-        </WizardReviewCard>
-      )
-
-      expect(queryByTestId('mock-blur-view')).toBeNull()
-      expect(queryByTestId('test-review-card-surface-wash-overlay')).toBeNull()
-      const flatStyle = StyleSheet.flatten(getByTestId('test-review-card').props.style)
-      expect(flatStyle.backgroundColor).toBe(Colors.surface)
-      expect(flatStyle.borderColor).toBe(Colors.border)
     })
 
     it('(d) Stepper uses intensity=50 and light wash (0.08 opacity on white)', async () => {
@@ -195,51 +158,6 @@ describe('D-176b Fallback Wash & Sticky Reveal Characterization Tests', () => {
       expect(flatStyle.backgroundColor).toBe(Colors.surface)
       expect(flatStyle.borderColor).toBe(Colors.border)
     })
-
-    it('(g) DraftResumeScreen uses pure blur (opacity 0 wash) for card and footer', async () => {
-      const { getByTestId } = await render(
-        <DraftResumeScreen
-          categoryName="سيارات"
-          draftTitle="كامري 2022"
-          completionPercentage={60}
-          lastSavedText="منذ 5 دقائق"
-          images={[]}
-          onResume={jest.fn()}
-          onDiscard={jest.fn()}
-        />
-      )
-
-      const cardWash = getByTestId('draft-card-glass-surface-wash-overlay')
-      const cardStyle = StyleSheet.flatten(cardWash.props.style)
-      expect(cardStyle.opacity).toBe(0)
-
-      const footerWash = getByTestId('draft-footer-glass-surface-wash-overlay')
-      const footerStyle = StyleSheet.flatten(footerWash.props.style)
-      expect(footerStyle.opacity).toBe(0)
-    })
-
   })
 
-  describe('3. Teeth Proofs', () => {
-    it('teeth proof: wash opacity assertion fails if buggy 0.78 opacity is rendered on GlassNavBar', async () => {
-      const { getByTestId } = await render(
-        <GlassNavBar
-          title="اختبار السن"
-          paddingTop={44}
-          onBackPress={jest.fn()}
-          appearance="default"
-          support={fallbackSupport}
-        />
-      )
-
-      const washOverlay = getByTestId('glass-nav-bar-surface-wash-overlay')
-      const flatStyle = StyleSheet.flatten(washOverlay.props.style)
-
-      // Expected is 0.08. If someone expects 0.78 (the old buggy value), it MUST fail:
-      expect(() => {
-        expect(flatStyle.opacity).toBe(0.78)
-      }).toThrow()
-    })
-
-  })
 })

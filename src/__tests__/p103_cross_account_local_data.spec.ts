@@ -69,8 +69,8 @@ async function seedAllLocalDraftsAndHistory() {
   usePartWizardStore.getState().updateFields({ title: 'فلتر زيت تويوتا مسودة خاصة بالحساب' });
   usePartWizardStore.getState().setStep(2);
 
-  useServiceWizardStore.getState().setField('title', 'خدمة صيانة محرك مسودة خاصة بالحساب');
-  useServiceWizardStore.getState().goToStep(3);
+  useServiceWizardStore.getState().updateFields({ title: 'خدمة صيانة محرك مسودة خاصة بالحساب' });
+  useServiceWizardStore.getState().setStep(3);
 
   useCarWizardStore.getState().updateField('title', 'سيارة للمسودة');
   useBusWizardStore.getState().updateFields({ title: 'حافلة للمسودة' });
@@ -160,11 +160,10 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
 
   const signIn = (id: string) => useAuthStore.getState().setAuth(makeUser(id), `access-${id}`, `refresh-${id}`);
 
-  /** user-1 leaves drafts, one of them waiting behind an edit, and then the session runs out. */
+  /** user-1 leaves drafts, and then the session runs out. */
   async function expireWithDrafts() {
     await signIn('user-1');
     await seedAllLocalDraftsAndHistory();
-    useServiceWizardStore.getState().setEditMode('srv-9', { title: 'إعلان منشور' });
     await useAuthStore.getState().logout({ keepDrafts: true });
   }
 
@@ -173,7 +172,6 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
 
     await signIn('user-1');
 
-    useServiceWizardStore.getState().endEdit();
     expect(useBusWizardStore.getState().formData.title).toBe('حافلة للمسودة');
     expect(useCarWizardStore.getState().formData.title).toBe('سيارة للمسودة');
     expect(useOperatorWizardStore.getState().formData.title).toBe('مشغل للمسودة');
@@ -189,7 +187,6 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
 
     await signIn('user-2');
 
-    useServiceWizardStore.getState().endEdit();
     assertAllStoresAndStorageCleared();
     for (const key of DRAFT_PERSIST_KEYS) {
       expect(await AsyncStorage.getItem(key)).toBeNull();
@@ -213,17 +210,6 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
     await useAuthStore.getState().logout({ keepDrafts: true });
 
     assertAllStoresAndStorageCleared();
-  });
-
-  it('signing out during an edit forgets the waiting draft too', async () => {
-    await seedAllLocalDraftsAndHistory();
-    useServiceWizardStore.getState().setEditMode('srv-9', { title: 'إعلان منشور' });
-
-    await clearAllUserData();
-
-    useServiceWizardStore.getState().endEdit();
-    expect(useServiceWizardStore.getState().formData.title).toBe('');
-    expect(useServiceWizardStore.getState().asideDraft).toBeNull();
   });
 
   it('setAuth() switching from user-1 to user-2 wipes leaked drafts & search history WITHOUT deleting user-2 new tokens', async () => {

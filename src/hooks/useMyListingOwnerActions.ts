@@ -64,7 +64,7 @@ export function useMyListingOwnerActions(refresh: () => Promise<void>) {
           toastService.show({ kind: 'success', title: resolveOwnerActionSuccessToastTitle(action.id) })
         } catch (err: unknown) {
           showOwnerStatusError(err, {
-            onAddImages: () => void editListing(section, item.id, undefined, 'images'),
+            onAddImages: () => editListing(section, item.id, 'images'),
             onStaleVersion: () => void refresh(),
           })
         }
@@ -138,7 +138,7 @@ export function useMyListingOwnerActions(refresh: () => Promise<void>) {
     (item: MyListingItem) => {
       // As on the operator's own page.
       if (item.entityType === 'operator' && !assertOwnerHasPhoneForEdit()) return
-      void editListing(item.entityType, item.id)
+      editListing(item.entityType, item.id)
     },
     [editListing],
   )

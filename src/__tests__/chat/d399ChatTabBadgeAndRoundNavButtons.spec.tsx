@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, renderHook, waitFor } from '@testing-library/react-native'
 import { computeChatUnreadTotal, useChatRooms, useChatTabUnreadCount } from '../../hooks/useChat'
 import { chatApi } from '../../api/chat'
-import { GlassNavBar } from '../../components/ui/GlassNavBar'
 import type { ChatRoom } from '../../types/listing.types'
 
 jest.mock('../../api/chat', () => ({
@@ -66,21 +65,7 @@ describe('D-399 — Chat Tab Badge & Round Nav Buttons', () => {
     expect(chatApi.getRooms).toHaveBeenCalledTimes(1)
   })
 
-  it('3. GlassNavBar keeps rounded (12) buttons; the chat room uses the brand bar with round glass buttons', async () => {
-    const defaultView = await render(
-      <GlassNavBar
-        title="إضافة سيارة"
-        paddingTop={20}
-        onBackPress={jest.fn()}
-        actions={[{ icon: 'ellipsis-vertical', onPress: jest.fn(), accessibilityLabel: 'خيارات', testID: 'act-btn' }]}
-      />
-    )
-    const defaultBack = StyleSheet.flatten(defaultView.getByTestId('glass-nav-bar-back-btn').props.style)
-    const defaultAction = StyleSheet.flatten(defaultView.getByTestId('act-btn').props.style)
-    expect(defaultBack.borderRadius).toBe(12)
-    expect(defaultAction.borderRadius).toBe(12)
-    expect(StyleSheet.flatten(defaultView.getByTestId('glass-nav-bar-back-glass-backing').props.style).borderRadius).toBe(12)
-
+  it('3. the chat room uses the brand bar with round glass buttons', () => {
     const repoRoot = path.resolve(__dirname, '..', '..', '..')
     const chatRoomSrc = fs.readFileSync(path.join(repoRoot, 'app', 'chat', '[id].tsx'), 'utf8')
     expect(chatRoomSrc).toContain('<BrandBar')

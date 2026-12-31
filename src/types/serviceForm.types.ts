@@ -1,33 +1,24 @@
-import {
-  ServiceFormData,
-  ServiceImageItem,
-  ServiceExistingImage,
-} from '../store/serviceWizardStore'
+import type { ListingPlace } from '../store/listingDraftStore'
+import type { FormPhoto } from '../utils/imageUpload'
 
-export interface ServiceStepProps {
-  formData: ServiceFormData
-  errors: Record<string, string>
-  onUpdateField: <K extends keyof ServiceFormData>(field: K, value: ServiceFormData[K]) => void
-}
-
-export interface ServiceStep3Props extends ServiceStepProps {}
-export interface ServiceStep4Props extends ServiceStepProps {}
-export interface ServiceStep5Props extends ServiceStepProps {
-  onLocationChange: (govId: number, wilId: number, govNameAr: string, wilNameAr: string) => void
-}
-export interface ServiceStep6Props {
-  formData: ServiceFormData
-  onEditStep: (step: number) => void
-}
-
-export interface ServiceStep2Props {
-  images: ServiceImageItem[]
-  existingImages: ServiceExistingImage[]
-  errors: Record<string, string>
-  isUploading?: boolean
-  onPickImages: () => void
-  onRemoveNewImage: (index: number) => void
-  onRemoveExistingImage: (idOrUrl: string) => void
-  onMakePrimaryNew?: (index: number) => void
-  onMakePrimaryExisting?: (index: number) => void
+/** What the service form holds; typed numbers and times stay as their words until they are sent. */
+export interface ServiceFormData extends ListingPlace {
+  serviceType: string
+  providerType: string
+  providerName: string
+  images: FormPhoto[]
+  title: string
+  description: string
+  specializations: string[]
+  isHomeService: boolean
+  workingDays: string[]
+  /** `HH:mm`, or empty when not said. */
+  workingHoursOpen: string
+  workingHoursClose: string
+  priceFrom: string
+  priceTo: string
+  address: string
+  website: string
+  operationId?: string
+  version?: number
 }
