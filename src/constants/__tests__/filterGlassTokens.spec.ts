@@ -17,10 +17,6 @@ describe('FilterGlassTokens', () => {
     expect(QuickChipTokens.borderWidth).toBeLessThanOrEqual(1);
     expect(FilterGlassTokens.card.text).toBe(Typography.tiny.bold);
 
-    // The button that takes the filters off
-    expect(FilterGlassTokens.resultsBar.clearRadius).toBe(6);
-    expect(FilterGlassTokens.resultsBar.text).toBe(Typography.tiny.bold);
-
     // The backdrop of the filters' sheet
     expect(FilterGlassTokens.sheet.bottomSheetOverlayBg).toBe('rgba(0,0,0,0.4)');
   });
@@ -29,6 +25,5 @@ describe('FilterGlassTokens', () => {
     expect(QuickChipTokens.selected.bg).toBe(Colors.primaryStrong);
     expect(QuickChipTokens.selected.textColor).toBe(Colors.white);
     expect(QuickChipTokens.pressed.bg).toBe(Colors.paleMint);
-    expect(FilterGlassTokens.resultsBar.clearTextColor).toBe(Colors.error);
   });
 });

@@ -79,11 +79,13 @@ interface DraftStoreOptions<Form> {
   sanitize: (form: Form) => Form
   /** Reads a draft an earlier version of the app saved in another shape. */
   readSaved?: (saved: object) => object
+  /** The version an earlier build stamped on this key, without which its drafts are not read. */
+  savedVersion?: number
 }
 
 /** The new ad of one section, saved on the device as it is written. */
 export function createListingDraftStore<Form extends ListingForm>(options: DraftStoreOptions<Form>) {
-  const { name, empty, steps, sanitize, readSaved = (saved: object) => saved } = options
+  const { name, empty, steps, sanitize, readSaved = (saved: object) => saved, savedVersion = 0 } = options
   return create<ListingDraftState<Form>>()(
     persist(
       (set, get) => ({
@@ -118,6 +120,9 @@ export function createListingDraftStore<Form extends ListingForm>(options: Draft
       }),
       {
         name,
+        version: savedVersion,
+        // Every shape is read by `readSaved`, whatever its version says.
+        migrate: (saved) => saved,
         storage: createJSONStorage(() => AsyncStorage),
         partialize: ({ formData, currentStep, isDraft, savedAt }) => ({ formData, currentStep, isDraft, savedAt }),
         merge: (persistedState, currentState) => {

@@ -1,19 +1,9 @@
 import { renderHook } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { usePartWizardStore } from '../partWizardStore'
 import { useServiceWizardStore } from '../serviceWizardStore'
 import { useEndEditOnLeave } from '../draftAside'
 
 const sections = [
-  {
-    name: 'parts',
-    key: 'part-wizard-draft',
-    store: usePartWizardStore,
-    write: (title: string) => usePartWizardStore.getState().setField('title', title),
-    edit: () => usePartWizardStore.getState().setEditMode('part-9', {}),
-    title: () => usePartWizardStore.getState().formData.title,
-    reset: () => usePartWizardStore.getState().reset(),
-  },
   {
     name: 'services',
     key: 'service-wizard-draft',

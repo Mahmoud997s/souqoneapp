@@ -58,6 +58,7 @@ export const ROUTE_BOTTOM_BAR_ENTRIES: readonly RouteBottomBarEntry[] = [
   { pattern: '/buses/edit/[id]', kind: 'wizard' },
   { pattern: '/equipment/new', kind: 'wizard' },
   { pattern: '/equipment/edit/[id]', kind: 'wizard' },
+  { pattern: '/parts/edit/[id]', kind: 'wizard' },
   { pattern: '/equipment/operators/add', kind: 'wizard' },
   { pattern: '/equipment/operators/edit/[id]', kind: 'wizard' },
   { pattern: '/parts/new', kind: 'wizard' },

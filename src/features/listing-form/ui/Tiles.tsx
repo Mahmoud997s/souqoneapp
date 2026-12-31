@@ -14,6 +14,8 @@ interface TilesProps extends Omit<ChoiceProps, 'value'> {
   /** One chosen value, or the list of them where several may be. */
   value: string | readonly string[]
   columns: number
+  /** The tall tiles of a section's categories, their drawings in the brand's colour. */
+  isCategory?: boolean
   /** A last tile that opens the rest of the list. */
   more?: { label: string; onPress: () => void }
 }
@@ -22,7 +24,7 @@ interface TilesProps extends Omit<ChoiceProps, 'value'> {
  * Choices in a grid. What a choice carries decides how it is drawn: a colour as a round swatch,
  * a picture in a tinted card, and an icon or a word alone filled when chosen.
  */
-export function Tiles({ name, options, value, onSelect, hasError, columns, more }: TilesProps) {
+export function Tiles({ name, options, value, onSelect, hasError, columns, isCategory, more }: TilesProps) {
   const isSwatches = options.some((option) => option.hex)
   const cell = [isSwatches ? s.swatchCell : s.cell, { width: `${100 / columns}%` as const }]
   return (
@@ -34,6 +36,7 @@ export function Tiles({ name, options, value, onSelect, hasError, columns, more 
             option={option}
             isOn={typeof value === 'string' ? option.value === value : value.includes(option.value)}
             hasError={hasError}
+            isCategory={isCategory}
             onSelect={onSelect}
           />
         </View>
@@ -55,10 +58,11 @@ interface TileProps {
   option: Choice
   isOn: boolean
   hasError?: boolean
+  isCategory?: boolean
   onSelect: (value: string) => void
 }
 
-function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
+function Tile({ name, option, isOn, hasError, isCategory, onSelect }: TileProps) {
   const isPicture = Boolean(option.image)
   const isFilled = isOn && !isPicture && !option.hex
   // A word alone, such as a year, is a shorter tile with larger words than one that carries a drawing.
@@ -68,6 +72,7 @@ function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
     return [
       s.tile,
       option.icon ? s.iconTile : null,
+      isCategory && s.categoryTile,
       isPicture && s.pictureTile,
       isWord && s.wordTile,
       isFilled && s.filled,
@@ -80,12 +85,13 @@ function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
     <ChoiceButton name={name} value={option.value} isOn={isOn} onSelect={onSelect} accessibilityLabel={option.label} style={lookOf()}>
       {isOn && isPicture ? <Tick size={17} /> : null}
       {option.image ? <Image source={option.image} style={s.image} resizeMode="contain" /> : null}
-      {option.icon ? <FormIcon name={option.icon} size={22} color={isFilled ? Colors.white : Colors.cardBody} /> : null}
+      {option.icon ? <FormIcon name={option.icon} size={22} color={iconInk(isFilled, isCategory)} /> : null}
       {option.hex ? <Swatch hex={option.hex} isOn={isOn} /> : null}
       <Text
         style={[
           option.hex ? s.swatchWord : isWord ? s.choiceWord : s.word,
           option.icon && s.bodyInk,
+          isCategory && s.categoryWord,
           isOn && !isWord && s.wordOn,
           isFilled && s.wordFilled,
           isOn && option.hex && s.swatchWordOn,
@@ -96,6 +102,11 @@ function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
       </Text>
     </ChoiceButton>
   )
+}
+
+const iconInk = (isFilled: boolean, isCategory: boolean | undefined) => {
+  if (isFilled) return Colors.white
+  return isCategory ? Colors.primaryStrong : Colors.cardBody
 }
 
 /** A light colour takes a dark mark. */
@@ -132,6 +143,8 @@ const s = StyleSheet.create({
   },
   row: { flexDirection: 'row', gap: Spacing.space1 },
   iconTile: { minHeight: 72 },
+  categoryTile: { minHeight: 92, gap: 6, paddingVertical: Spacing.space2, borderRadius: 18 },
+  categoryWord: { ...FormTypography.caption.bold },
   filled: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong },
   wordTile: { borderRadius: 14, borderWidth: 1.2 },
   pictureTile: { paddingTop: 8, paddingHorizontal: 6 },

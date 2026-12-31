@@ -66,8 +66,8 @@ const makeUser = (id: string): User => ({
 });
 
 async function seedAllLocalDraftsAndHistory() {
-  usePartWizardStore.getState().setField('title', 'فلتر زيت تويوتا مسودة خاصة بالحساب');
-  usePartWizardStore.getState().goToStep(2);
+  usePartWizardStore.getState().updateFields({ title: 'فلتر زيت تويوتا مسودة خاصة بالحساب' });
+  usePartWizardStore.getState().setStep(2);
 
   useServiceWizardStore.getState().setField('title', 'خدمة صيانة محرك مسودة خاصة بالحساب');
   useServiceWizardStore.getState().goToStep(3);

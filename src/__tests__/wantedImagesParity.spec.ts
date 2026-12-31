@@ -8,13 +8,14 @@ import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
 import { validateStep } from '../features/listing-form/validateStep'
 import { EQUIPMENT_FORM } from '../features/listing-form/sections/equipment/definition'
 import { buildEquipmentPayload } from '../features/listing-form/sections/equipment/payload'
-import { validateStep as validatePartStep } from '../hooks/usePartValidation'
+import { PART_FORM } from '../features/listing-form/sections/parts/definition'
+import { buildPartPayload } from '../features/listing-form/sections/parts/payload'
 import { buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
-import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
 import { usePartWizardStore } from '../store/partWizardStore'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
+import type { PartFormData } from '../types/partForm.types'
 import type { EquipmentType } from '../types/equipment.types'
 
 const IMAGES_STEP = 2
@@ -24,7 +25,7 @@ const localImage = (n: number) => ({ uri: `file:///local-${n}.jpg` })
 beforeEach(() => {
   useCarWizardStore.getState().resetForm()
   useEquipmentWizardStore.getState().resetForm()
-  usePartWizardStore.getState().reset()
+  usePartWizardStore.getState().resetForm()
 })
 
 describe('G26 cars: WANTED images optional, other deal types need at least 1', () => {
@@ -85,42 +86,27 @@ describe('G26 equipment: WANTED images optional, other deal types need at least 
 
 describe('G26 parts: WANTED images optional, SALE needs at least 1', () => {
   const base = () => usePartWizardStore.getState().formData
+  const photosOf = (change: Partial<PartFormData>) => validateStep(PART_FORM, IMAGES_STEP, { ...base(), ...change })
 
-  it('WANTED with 0 images passes the images step and sends no images', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, images: [], existingImages: [] }
-    expect(validatePartStep(IMAGES_STEP, formData)).toEqual({ isValid: true, errors: {} })
-    expect(buildPartListingPayload(formData, []).images).toBeUndefined()
+  it('WANTED with 0 images passes the images step and sends none', () => {
+    expect(photosOf({ dealType: 'WANTED', images: [] })).toEqual({ isValid: true, errors: {} })
+    expect(buildPartPayload({ ...base(), dealType: 'WANTED' }, []).images).toEqual([])
   })
 
   it('WANTED with 2 images sends both in order', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, images: [localImage(1), localImage(2)], existingImages: [] }
-    expect(validatePartStep(IMAGES_STEP, formData).isValid).toBe(true)
-    expect(buildPartListingPayload(formData, TWO_URLS).images).toEqual(TWO_URLS)
+    const formData = { ...base(), dealType: 'WANTED' as const, images: [localImage(1), localImage(2)] }
+    expect(photosOf(formData).isValid).toBe(true)
+    expect(buildPartPayload(formData, TWO_URLS).images).toEqual(TWO_URLS)
   })
 
   it('SALE with 0 images is blocked with the images message', () => {
-    const result = validatePartStep(IMAGES_STEP, { ...base(), dealType: 'SALE', images: [], existingImages: [] })
+    const result = photosOf({ dealType: 'SALE', images: [] })
     expect(result.isValid).toBe(false)
-    expect(result.errors.images).toBe('يجب إضافة صورة واحدة على الأقل')
-  })
-
-  it('edit: WANTED with no kept or new images passes; SALE with one kept image passes', () => {
-    expect(
-      validatePartStep(IMAGES_STEP, { ...base(), dealType: 'WANTED', editMode: true, images: [], existingImages: [] }).isValid,
-    ).toBe(true)
-    expect(
-      validatePartStep(IMAGES_STEP, {
-        ...base(),
-        dealType: 'SALE',
-        editMode: true,
-        images: [],
-        existingImages: [{ id: 'img-1', url: TWO_URLS[0] }],
-      }).isValid,
-    ).toBe(true)
+    expect(result.errors.images).toBe('يجب إضافة صورة واحدة على الأقل للإعلان')
   })
 
   it('WANTED above the section maximum is blocked', () => {
     const images = Array.from({ length: MAX_IMAGES_BY_SECTION.parts + 1 }, (_, i) => localImage(i))
-    expect(validatePartStep(IMAGES_STEP, { ...base(), dealType: 'WANTED', images, existingImages: [] }).isValid).toBe(false)
+    expect(photosOf({ dealType: 'WANTED', images }).isValid).toBe(false)
   })
 })

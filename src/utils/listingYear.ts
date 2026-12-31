@@ -19,8 +19,3 @@ export function buildListingYears(minYear: number, maxYear = getMaxListingYear()
   }
   return years
 }
-
-/** True when the year is a whole number inside the section's range. */
-export function isListingYearInRange(year: number, minYear: number): boolean {
-  return Number.isInteger(year) && year >= minYear && year <= getMaxListingYear()
-}

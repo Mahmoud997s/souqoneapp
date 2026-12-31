@@ -127,7 +127,6 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
 
     it('wires showPublishErrorDialog and useRef double-tap lock in every publish screen', () => {
       const screens = [
-        'app/parts/new.tsx',
         'src/features/listing-form/save/useSaveListing.ts',
         'app/services/new.tsx',
       ]
@@ -136,10 +135,6 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
         expect(src).toMatch(/showPublishErrorDialog|handlePublishMutationError/)
         expect(src).toMatch(/useRef<boolean>\(false\)|useRef\(false\)/)
       }
-
-      // parts/new.tsx must no longer bypass showPublishErrorDialog with generic input error alert
-      const partsSrc = fs.readFileSync(path.join(root, 'app/parts/new.tsx'), 'utf8')
-      expect(partsSrc).not.toMatch(/dialogService\.alert\('خطأ',\s*Array\.isArray\(msg\)/)
     })
   })
 })

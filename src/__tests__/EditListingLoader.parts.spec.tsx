@@ -37,51 +37,20 @@ jest.mock('expo-router', () => ({
 describe('EditListingLoader Parts & Multi-Vertical Dispatcher', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    usePartWizardStore.getState().reset()
+    usePartWizardStore.getState().resetForm()
     useCarWizardStore.getState().resetForm()
     useBusWizardStore.getState().resetForm()
     useServiceWizardStore.getState().reset()
   })
 
-  it('intercepts type="parts", populates partWizardStore, and redirects to /parts/new', async () => {
-    ;(useLocalSearchParams as jest.Mock).mockReturnValue({
-      id: 'part-888',
-      type: 'parts',
-    })
-
-    const partPayload = {
-      id: 'part-888',
-      title: 'دينمو كامري',
-      description: 'دينمو بحالة ممتازة',
-      partCategory: 'ELECTRICAL',
-      condition: 'USED',
-      partNumber: '27060-0V010',
-      price: 60,
-      currency: 'OMR',
-      isPriceNegotiable: true,
-      governorateId: 1,
-      wilayaId: 10,
-      governorateRef: { id: 1, nameAr: 'مسقط' },
-      wilayaRef: { id: 10, nameAr: 'السيب' },
-      images: [{ id: 'img-1', url: 'https://cdn/p1.jpg' }],
-    }
-
-    ;(partsApi.getById as jest.Mock).mockResolvedValue({ data: partPayload })
-
-    render(<EditListingLoader />)
+  it('sends a part edit to its own edit page', async () => {
+    ;(useLocalSearchParams as jest.Mock).mockReturnValue({ id: 'part-888', type: 'parts' })
+    await render(<EditListingLoader />)
 
     await waitFor(() => {
-      expect(partsApi.getById).toHaveBeenCalledWith('part-888')
-      const store = usePartWizardStore.getState()
-      expect(store.formData.editMode).toBe(true)
-      expect(store.formData.editListingId).toBe('part-888')
-      expect(store.formData.title).toBe('دينمو كامري')
-      expect(store.formData.partCategory).toBe('ELECTRICAL')
-      expect(store.formData.governorateNameAr).toBe('مسقط')
-      expect(store.formData.wilayaNameAr).toBe('السيب')
-      expect(store.formData.existingImages).toEqual([{ id: 'img-1', url: 'https://cdn/p1.jpg' }])
-      expect(router.replace).toHaveBeenCalledWith('/parts/new')
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/parts/edit/[id]', params: { id: 'part-888' } })
     })
+    expect(partsApi.getById).not.toHaveBeenCalled()
   })
 
   it('intercepts type="bus" and redirects to canonical /buses/edit/:id', async () => {

@@ -16,7 +16,8 @@ interface ChipsProps {
   options: readonly Choice[]
   values: readonly string[]
   onChange: (values: string[]) => void
-  addPlaceholder: string
+  /** Present where the user may add one of their own. */
+  addPlaceholder?: string
 }
 
 /** Any number of choices, with room for one of the user's own. */
@@ -45,7 +46,7 @@ export function Chips({ name, options, values, onChange, addPlaceholder }: Chips
           />
         ))}
       </View>
-      <AddRow name={name} placeholder={addPlaceholder} onAdd={add} />
+      {addPlaceholder ? <AddRow name={name} placeholder={addPlaceholder} onAdd={add} /> : null}
     </View>
   )
 }

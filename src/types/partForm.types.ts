@@ -1,31 +1,42 @@
-import { PartFormData, PartImageItem, PartExistingImage } from '../store/partWizardStore'
-import { CarBrand } from '../api/cars'
+import type { ListingForm, ListingPlace } from '../store/listingDraftStore'
 
-export interface PartStepProps {
-  formData: PartFormData
-  errors: Record<string, string>
-  onUpdateField: (field: keyof PartFormData, value: any) => void
-}
+export type PartDealType = 'SALE' | 'WANTED'
 
-export interface PartStep1Props extends PartStepProps {}
-export interface PartStep3Props extends PartStepProps {}
-export interface PartStep4Props extends PartStepProps {}
-export interface PartStep5Props extends PartStepProps {
-  onLocationChange: (govId: number, wilId: number, govNameAr: string, wilNameAr: string) => void
-}
-export interface PartStep6Props {
-  formData: PartFormData
-  onEditStep: (step: number) => void
-  brands: CarBrand[]
-}
-export interface PartStep2Props {
-  images: PartImageItem[]
-  existingImages: PartExistingImage[]
-  errors: Record<string, string>
-  isUploading: boolean
-  onPickImages: () => void
-  onRemoveNewImage: (index: number) => void
-  onRemoveExistingImage: (idOrUrl: string) => void
-  onMakePrimaryNew?: (index: number) => void
-  onMakePrimaryExisting?: (index: number) => void
+export type PartCategoryValue =
+  | 'ENGINE' | 'BODY' | 'ELECTRICAL' | 'SUSPENSION' | 'BRAKES'
+  | 'INTERIOR' | 'TIRES' | 'BATTERIES' | 'OILS' | 'ACCESSORIES' | 'OTHER'
+
+export type PartConditionValue = 'NEW' | 'USED' | 'REFURBISHED'
+
+export type WarrantyDurationValue = 'ONE_MONTH' | 'THREE_MONTHS' | 'SIX_MONTHS' | 'ONE_YEAR' | 'TWO_YEARS'
+
+export type QuantityRangeValue =
+  | 'ONE' | 'TWO_TO_FIVE' | 'SIX_TO_TEN' | 'ELEVEN_TO_TWENTY'
+  | 'TWENTY_TO_FIFTY' | 'FIFTY_TO_HUNDRED' | 'OVER_HUNDRED'
+
+export type CompatibleVehicleType = 'CAR' | 'BUS' | 'EQUIPMENT'
+
+export interface PartFormData extends ListingForm, ListingPlace {
+  dealType: PartDealType | ''
+  partCategory: PartCategoryValue | ''
+  condition: PartConditionValue | ''
+  /** Original or aftermarket, as the two choices of the form; empty until one is chosen. */
+  isOriginal: 'true' | 'false' | ''
+
+  title: string
+  description: string
+  partNumber: string
+  quantity: QuantityRangeValue | ''
+  hasWarranty: boolean
+  warrantyDuration: WarrantyDurationValue | ''
+
+  compatibleVehicleTypes: CompatibleVehicleType[]
+  /** Brand names as the server holds them, or `all`. */
+  compatibleMakes: string[]
+  compatibleModels: string[]
+  yearFrom: string
+  yearTo: string
+
+  price: string
+  isPriceNegotiable: boolean
 }

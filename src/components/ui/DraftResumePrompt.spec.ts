@@ -1,11 +1,11 @@
 import { hasMeaningfulPartData, hasMeaningfulBusData, hasMeaningfulCarData, hasMeaningfulEquipmentData } from './DraftResumePrompt'
-import { defaultPartFormData } from '../../store/partWizardStore'
+import { EMPTY_PART_FORM } from '../../store/partWizardStore'
 
 describe('DraftResumePrompt Helper Functions', () => {
   describe('hasMeaningfulPartData', () => {
     it('returns false for completely empty/default state at step 1', () => {
       const state = {
-        formData: { ...defaultPartFormData, title: '', images: [], description: '', price: null, partNumber: '' },
+        formData: { ...EMPTY_PART_FORM, title: '', images: [], description: '', price: '', partNumber: '' },
         currentStep: 1,
       }
       expect(hasMeaningfulPartData(state)).toBe(false)
@@ -13,7 +13,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
     it('returns true when currentStep > 1 even if fields are empty', () => {
       const state = {
-        formData: { ...defaultPartFormData },
+        formData: { ...EMPTY_PART_FORM },
         currentStep: 2,
       }
       expect(hasMeaningfulPartData(state)).toBe(true)
@@ -21,7 +21,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
     it('returns true when title is provided', () => {
       const state = {
-        formData: { ...defaultPartFormData, title: 'سفايف كامري أصلية' },
+        formData: { ...EMPTY_PART_FORM, title: 'سفايف كامري أصلية' },
         currentStep: 1,
       }
       expect(hasMeaningfulPartData(state)).toBe(true)
@@ -29,7 +29,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
     it('returns true when images are added', () => {
       const state = {
-        formData: { ...defaultPartFormData, images: [{ uri: 'file://img.jpg' }] },
+        formData: { ...EMPTY_PART_FORM, images: [{ uri: 'file://img.jpg' }] },
         currentStep: 1,
       }
       expect(hasMeaningfulPartData(state)).toBe(true)
@@ -37,7 +37,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
     it('returns true when description is provided', () => {
       const state = {
-        formData: { ...defaultPartFormData, description: 'حالة ممتازة' },
+        formData: { ...EMPTY_PART_FORM, description: 'حالة ممتازة' },
         currentStep: 1,
       }
       expect(hasMeaningfulPartData(state)).toBe(true)
@@ -45,7 +45,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
     it('returns true when price is provided', () => {
       const state = {
-        formData: { ...defaultPartFormData, price: 45 },
+        formData: { ...EMPTY_PART_FORM, price: '45' },
         currentStep: 1,
       }
       expect(hasMeaningfulPartData(state)).toBe(true)
@@ -53,7 +53,7 @@ describe('DraftResumePrompt Helper Functions', () => {
 
     it('returns true when partNumber is provided', () => {
       const state = {
-        formData: { ...defaultPartFormData, partNumber: '04465-33470' },
+        formData: { ...EMPTY_PART_FORM, partNumber: '04465-33470' },
         currentStep: 1,
       }
       expect(hasMeaningfulPartData(state)).toBe(true)

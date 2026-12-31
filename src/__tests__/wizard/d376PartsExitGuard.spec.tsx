@@ -2,9 +2,9 @@ import React from 'react'
 import { BackHandler } from 'react-native'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import NewPartListingScreen from '../../../app/parts/new'
+import { PartAddPage } from '../../features/listing-form/sections/parts/pages'
 import { router } from 'expo-router'
-import { usePartWizardStore, defaultPartFormData } from '../../store/partWizardStore'
+import { usePartWizardStore, EMPTY_PART_FORM } from '../../store/partWizardStore'
 import { useAuthStore } from '../../store/authStore'
 import { toastService, useToastStore } from '../../store/toastStore'
 import { WIZARD_EXIT_COPY } from '../../hooks/useWizardExitGuard'
@@ -74,7 +74,7 @@ describe('D-376 Parts Wizard Exit Guard Integration', () => {
     hwBackHandler = null
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     useAuthStore.setState({ user: { id: 'u1', phone: '+96891234567' } as never })
-    usePartWizardStore.setState({ currentStep: 1, formData: { ...defaultPartFormData } })
+    usePartWizardStore.setState({ currentStep: 1, formData: { ...EMPTY_PART_FORM } })
     useToastStore.setState({
       current: null,
       queuedNotice: null,
@@ -97,7 +97,7 @@ describe('D-376 Parts Wizard Exit Guard Integration', () => {
   function renderWizard() {
     return render(
       <QueryClientProvider client={queryClient}>
-        <NewPartListingScreen />
+        <PartAddPage />
       </QueryClientProvider>
     )
   }
@@ -108,7 +108,7 @@ describe('D-376 Parts Wizard Exit Guard Integration', () => {
     usePartWizardStore.setState({
       currentStep: 2,
       formData: {
-        ...defaultPartFormData,
+        ...EMPTY_PART_FORM,
         title: 'محرك لاندكروزر',
       },
     })

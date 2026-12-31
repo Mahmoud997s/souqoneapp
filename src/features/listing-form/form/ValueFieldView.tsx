@@ -35,7 +35,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
   if (field.kind === 'text' || field.kind === 'number') {
     const isLong = field.kind === 'text' && field.multiline
     return (
-      <FieldShell {...shell} note={field.kind === 'text' ? `${text.length}/${field.maxLength}` : note}>
+      <FieldShell {...shell} note={field.kind === 'text' && !field.isCode ? `${text.length}/${field.maxLength}` : note}>
         <AppInput
           testID={`input-${field.name}`}
           accessibilityLabel={field.label}
@@ -47,6 +47,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
           onChangeText={change}
           maxLength={field.maxLength}
           multiline={isLong}
+          ltr={field.kind === 'text' && field.isCode}
           keyboardType={field.kind === 'number' ? (field.decimal ? 'decimal-pad' : 'number-pad') : undefined}
         />
       </FieldShell>
@@ -66,10 +67,14 @@ export function ValueFieldView({ field, isRequired }: Props) {
       case 'segmented':
         return <Segmented {...choice} options={field.options} />
       case 'tiles':
-        return field.isMany ? (
-          <Tiles {...choice} value={list} onSelect={(item) => change(toggled(list, item))} options={field.options} columns={field.columns} />
-        ) : (
-          <Tiles {...choice} options={field.options} columns={field.columns} />
+        return (
+          <Tiles
+            {...choice}
+            {...(field.isMany ? { value: list, onSelect: (item: string) => change(toggled(list, item)) } : null)}
+            options={field.options}
+            columns={field.columns}
+            isCategory={field.isCategory}
+          />
         )
       case 'years':
         return <YearTiles {...choice} minYear={field.minYear} />

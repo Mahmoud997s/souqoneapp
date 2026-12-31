@@ -1,8 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import { AppInput, normalizeDigits } from '../components/ui/AppInput'
-import { PartStep5Pricing } from '../components/parts/wizard/PartStep5Pricing'
-import { PartFormData, defaultPartFormData } from '../store/partWizardStore'
 
 jest.mock('../components/ui/MapLocationPicker', () => ({
   MapLocationPicker: () => <></>,
@@ -77,29 +75,4 @@ describe('Phase 13: Numeric Validation & Digit Normalization', () => {
       expect(onChangeTextMock).toHaveBeenCalledWith('كامري ٢٠٢٠ أصلية')
     })
   })
-
-  describe('PartStep5Pricing integration with normalized digits', () => {
-    it('updates price as a valid number when user types Arabic numerals', async () => {
-      const onUpdateFieldMock = jest.fn()
-      const mockFormData: PartFormData = {
-        ...defaultPartFormData,
-        price: null,
-      }
-
-      await render(
-        <PartStep5Pricing
-          formData={mockFormData}
-          errors={{}}
-          onUpdateField={onUpdateFieldMock}
-          onLocationChange={jest.fn()}
-        />
-      )
-
-      const priceInput = screen.getByTestId('price-input')
-      fireEvent.changeText(priceInput, '٧٥')
-
-      expect(onUpdateFieldMock).toHaveBeenCalledWith('price', 75)
-    })
-  })
 })
-

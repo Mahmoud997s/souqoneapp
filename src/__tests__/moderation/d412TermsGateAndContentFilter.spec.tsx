@@ -9,9 +9,7 @@ import { useAuthStore } from '../../store/authStore'
 import { toastService } from '../../store/toastStore'
 import { handlePublishMutationError } from '../../utils/publishErrorDialog'
 import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/backendErrors'
-import {
-  mapPartBackendErrors,
-} from '../../utils/wizardBackendErrors'
+import { mapPartBackendErrors } from '../../features/listing-form/sections/parts/backendErrors'
 import { mapOperatorBackendErrors } from '../../features/listing-form/sections/operators/backendErrors'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
 import { mapProfileBackendErrors } from '../../utils/profileValidation'

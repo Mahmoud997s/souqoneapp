@@ -17,7 +17,7 @@ jest.mock('../store/toastStore', () => ({
   },
 }))
 
-type VerticalKey = 'cars' | 'buses' | 'equipment' | 'parts' | 'services'
+type VerticalKey = 'cars' | 'services'
 
 const VERTICALS: Array<{
   key: VerticalKey
@@ -29,21 +29,12 @@ const VERTICALS: Array<{
 }> = [
   {
     key: 'cars',
-    // Buses save through the same hook.
+    // Every section on the shared form saves through the same hook.
     screenPath: 'src/features/listing-form/save/useSaveListing.ts',
     has409EditRefetch: true,
     has409Create: true,
     usesSharedHandler: true,
     // The draft is reset through the save target; carSave.spec checks the draft is empty once sent.
-    resetsOnSuccess: false,
-  },
-  {
-    key: 'parts',
-    screenPath: 'app/parts/new.tsx',
-    has409EditRefetch: true,
-    has409Create: true,
-    usesSharedHandler: true,
-    // parts resets in PublishSuccessView actions to preserve partial-image-failure retry & imageLedger
     resetsOnSuccess: false,
   },
   {
@@ -106,9 +97,7 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
 
   it('shared handlePublishMutationError handles the full 6-case error matrix across cars/buses/equipment/parts', async () => {
     const { handlePublishMutationError } = require('../utils/publishErrorDialog')
-    const {
-      mapPartBackendErrors,
-    } = require('../utils/wizardBackendErrors')
+    const { mapPartBackendErrors } = require('../features/listing-form/sections/parts/backendErrors')
 
     const matrix: Array<{
       vertical: string

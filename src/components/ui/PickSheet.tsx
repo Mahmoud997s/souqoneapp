@@ -18,7 +18,8 @@ interface PickSheetProps {
   isOpen: boolean
   title: string
   items: readonly PickItem[]
-  selected?: string
+  /** A list here lets any number be chosen: a press takes one in or out and the sheet stays. */
+  selected?: string | readonly string[]
   onPick: (id: string) => void
   onClose: () => void
   /** More than one draws the choices as tiles, each with its picture over its name. */
@@ -26,11 +27,13 @@ interface PickSheetProps {
   /** Shows a box that narrows the list by what is typed. */
   searchPlaceholder?: string
   isLoading?: boolean
+  /** Stays under the choices. */
+  footer?: React.ReactNode
 }
 
-/** A sheet of choices: a press on one takes it and closes the sheet. */
+/** A sheet of choices: of one, a press takes it and closes the sheet. */
 export function PickSheet(props: PickSheetProps) {
-  const { testID, isOpen, title, items, onClose, columns = 1, searchPlaceholder } = props
+  const { testID, isOpen, title, items, onClose, columns = 1, searchPlaceholder, footer } = props
   const [query, setQuery] = useState('')
   // A sheet that moves on to another list starts that list unsearched.
   useEffect(() => setQuery(''), [isOpen, title])
@@ -49,6 +52,7 @@ export function PickSheet(props: PickSheetProps) {
       isTall
       isForm
       hasField={Boolean(searchPlaceholder)}
+      footer={footer}
     >
       {searchPlaceholder ? <Search placeholder={searchPlaceholder} value={query} onChange={setQuery} /> : null}
       <Choices {...props} items={shown} columns={columns} />
@@ -76,9 +80,10 @@ function Search({ placeholder, value, onChange }: { placeholder: string; value: 
 
 function Choices({ items, columns = 1, selected, isLoading, onPick, onClose }: PickSheetProps) {
   const isGrid = columns > 1
+  const isMany = typeof selected === 'object'
   // Closed first, so that a pick may open the sheet again on the next list.
   const choose = (id: string) => {
-    onClose()
+    if (!isMany) onClose()
     onPick(id)
   }
   return (
@@ -96,7 +101,7 @@ function Choices({ items, columns = 1, selected, isLoading, onPick, onClose }: P
         isLoading ? <ActivityIndicator style={s.empty} color={Colors.primary} /> : <Text style={[s.empty, s.emptyWord]}>لم يتم العثور على نتائج</Text>
       }
       renderItem={({ item, index }) => {
-        const isOn = item.id === selected
+        const isOn = isMany ? selected.includes(item.id) : item.id === selected
         return (
           <Pressable
             testID={`option-${item.id}`}
