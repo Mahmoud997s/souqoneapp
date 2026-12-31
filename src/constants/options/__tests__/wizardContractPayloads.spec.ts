@@ -8,7 +8,7 @@ import {
   TRANSMISSION_TYPES,
 } from '../../cars'
 import { BUS_DEAL_TYPES, BUS_TYPES } from '../../buses'
-import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS, EQUIPMENT_DEAL_TYPES } from '../../equipment'
+import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from '../../equipment'
 import { getDealTypeOptions } from '../dealType'
 import { EQUIPMENT_MAKES } from '../../equipmentMakes'
 import { PART_CATEGORIES, PART_CONDITIONS } from '../../parts'
@@ -52,7 +52,7 @@ describe('Wizard create & update payloads built from options-contract.json (all 
 
   it('Equipment create/update payload values are valid contract keys', () => {
     const createPayload = {
-      dealType: EQUIPMENT_DEAL_TYPES[0].key,
+      dealType: getDealTypeOptions('equipment')[0].value,
       equipmentType: EQUIPMENT_CATEGORIES[0].key,
       make: EQUIPMENT_MAKES[0].key,
       condition: EQUIPMENT_CONDITIONS[0].id,

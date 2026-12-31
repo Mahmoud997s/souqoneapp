@@ -6,9 +6,10 @@
  */
 import { mapBusBackendErrors } from '../../features/listing-form/sections/buses/backendErrors'
 import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/backendErrors'
+import { mapEquipmentBackendErrors } from '../../features/listing-form/sections/equipment/backendErrors'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
 import { mapOperatorBackendErrors } from '../../hooks/useOperatorValidation'
-import { mapEquipmentBackendErrors, mapPartBackendErrors } from '../../utils/wizardBackendErrors'
+import { mapPartBackendErrors } from '../../utils/wizardBackendErrors'
 
 const UNTRUSTED_MESSAGE = 'الرابط غير مدعوم أو غير موثوق'
 

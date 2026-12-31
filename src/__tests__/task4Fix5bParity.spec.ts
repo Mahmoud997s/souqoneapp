@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getMaxListingYear, buildListingYears } from '../utils/listingYear'
-import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
+import { EQUIPMENT_FORM } from '../features/listing-form/sections/equipment/definition'
 import { BUS_FORM } from '../features/listing-form/sections/buses/definition'
 import { buildBusPayload } from '../features/listing-form/sections/buses/payload'
 import { validateStep } from '../features/listing-form/validateStep'
@@ -24,7 +24,7 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
   })
 
   it('G3: equipment WANTED allows empty make, model, and year', () => {
-    const res = validateEquipmentStep(3, {
+    const res = validateStep(EQUIPMENT_FORM, 3, {
       dealType: 'WANTED',
       make: '',
       model: '',
@@ -34,7 +34,7 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
     expect(res.isValid).toBe(true)
     expect(res.errors).toEqual({})
 
-    const saleRes = validateEquipmentStep(3, {
+    const saleRes = validateStep(EQUIPMENT_FORM, 3, {
       dealType: 'SALE',
       make: '',
       model: '',

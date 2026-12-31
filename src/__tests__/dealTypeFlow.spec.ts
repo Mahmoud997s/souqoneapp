@@ -4,7 +4,8 @@ import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
 import { validateAllSteps } from '../features/listing-form/validateStep'
 import { buildCarListingPayload, buildCarEditPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { buildBusPayload } from '../features/listing-form/sections/buses/payload'
-import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
+import { buildEquipmentEditPayload, buildEquipmentPayload } from '../features/listing-form/sections/equipment/payload'
+import { equipmentListingToFormData } from '../utils/listing-forms/equipmentListingToFormData'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 import { carListingToFormData } from '../utils/listing-forms/carListingToFormData'
 import { busListingToFormData } from '../utils/listing-forms/busListingToFormData'
@@ -34,9 +35,9 @@ const PAYLOAD_KEYS = {
   busRental:
     'busType capacity currency dailyPrice dealType description governorateId hasContract images make model title whatsappEnabled wilayaId withDriver year',
   equipmentCreate:
-    'capacity condition dailyPrice dealType deliveryAvailable description equipmentType features governorateId hoursUsed images isPriceNegotiable latitude longitude make model monthlyPrice power title weight whatsappEnabled wilayaId withOperator year',
+    'currency dailyPrice dealType deliveryAvailable description equipmentType governorateId images title whatsappEnabled wilayaId withOperator',
   equipmentWanted:
-    'budgetMax budgetMin capacity condition dealType deliveryAvailable description equipmentType features governorateId hoursUsed isPriceNegotiable latitude longitude make model power quantity rentalDuration siteDetails title weight whatsappEnabled wilayaId withOperator year',
+    'budgetMax currency dealType deliveryAvailable description equipmentType governorateId images quantity title whatsappEnabled wilayaId withOperator',
   partForm:
     'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description editListingId editMode existingImages governorateId governorateNameAr hasWarranty imageLedger images isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity removedImageIds title version warrantyDuration whatsappEnabled wilayaId wilayaNameAr yearFrom yearTo',
   partCreate:
@@ -44,7 +45,7 @@ const PAYLOAD_KEYS = {
   partEdit:
     'compatibleMakes compatibleModels compatibleVehicleTypes condition currency dealType description governorateId hasWarranty isOriginal isPriceNegotiable latitude longitude partCategory partNumber price quantity title warrantyDuration whatsappEnabled wilayaId yearFrom yearTo',
   equipmentEdit:
-    'capacity condition dailyPrice dealType deliveryAvailable description equipmentType features governorateId hoursUsed isPriceNegotiable latitude longitude make model monthlyPrice power title weight whatsappEnabled wilayaId withOperator year',
+    'currency dailyPrice dealType deliveryAvailable description equipmentType governorateId title version whatsappEnabled wilayaId withOperator',
 } as const
 
 function expectExactKeys(payload: object, shape: keyof typeof PAYLOAD_KEYS) {
@@ -58,7 +59,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
   beforeEach(() => {
     useCarWizardStore.getState().resetForm()
     useBusWizardStore.getState().resetForm()
-    useEquipmentWizardStore.getState().resetDraft()
+    useEquipmentWizardStore.getState().resetForm()
     usePartWizardStore.getState().reset()
   })
 
@@ -185,7 +186,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
   })
 
   it('equipment create and edit payloads send dealType with an exact key list', () => {
-    const createPayload = buildEquipmentListingPayload(
+    const createPayload = buildEquipmentPayload(
       {
         ...useEquipmentWizardStore.getState().formData,
         dealType: 'RENTAL',
@@ -193,17 +194,17 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
         title: 'حفار للإيجار',
         description: 'حفار بحالة ممتازة للإيجار اليومي',
         dailyPrice: '90',
-        governorate: 'مسقط',
-        city: 'السيب',
+        governorateName: 'مسقط',
+        wilayaName: 'السيب',
         governorateId: 1,
         wilayaId: 10,
       },
       ['https://cdn.example.com/e1.jpg']
     )
     expect(createPayload.dealType).toBe('RENTAL')
-    expectExactKeys(createPayload, 'equipmentCreate')
+    expectExactKeys(asSent(createPayload), 'equipmentCreate')
 
-    const editPayload = buildEquipmentListingPayload(
+    const editPayload = buildEquipmentPayload(
       {
         ...useEquipmentWizardStore.getState().formData,
         dealType: 'WANTED',
@@ -211,15 +212,13 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
         title: 'مطلوب رافعة',
         description: 'مطلوب رافعة لمشروع في صحار',
         budgetMax: '5000',
-        editMode: true,
-        editListingId: 'eq-edit-1',
         governorateId: 2,
         wilayaId: 20,
       },
       []
     )
     expect(editPayload.dealType).toBe('WANTED')
-    expectExactKeys(editPayload, 'equipmentWanted')
+    expectExactKeys(asSent(editPayload), 'equipmentWanted')
   })
 
   it('parts edit prefill sets dealType with an exact key list', () => {
@@ -280,7 +279,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expectExactKeys(editPayload, 'partEdit')
   })
 
-  it('equipment edit prefill via initEditMode(EquipmentDetailApi) preserves dealType', () => {
+  it('equipment edit prefill from the published ad preserves dealType', () => {
     const detail = makeEquipmentDetail({
       id: 'eq-edit-real-1',
       dealType: 'RENTAL',
@@ -291,13 +290,12 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
       governorateId: 1,
       wilayaId: 10,
     })
-    useEquipmentWizardStore.getState().initEditMode(detail)
-    const prefilled = useEquipmentWizardStore.getState().formData
+    const prefilled = equipmentListingToFormData(detail)
     expect(prefilled.dealType).toBe('RENTAL')
 
-    const editPayload = buildEquipmentListingPayload(prefilled, [])
+    const editPayload = buildEquipmentEditPayload(prefilled, [], prefilled)
     expect(editPayload.dealType).toBe('RENTAL')
-    expectExactKeys(editPayload, 'equipmentEdit')
+    expectExactKeys(asSent(editPayload), 'equipmentEdit')
   })
 
   it('buses RENTAL with hasContract=true opens with hasContract=false', () => {

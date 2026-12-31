@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react-native'
 import { buildOperatorPayload } from '../../utils/operator-payload'
-import { useEquipmentWizardStore } from '../../store/equipmentWizardStore'
+import { equipmentListingToFormData } from '../../utils/listing-forms/equipmentListingToFormData'
 import { usePartWizardStore } from '../../store/partWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -51,7 +51,7 @@ describe('Edit Forms WhatsApp Preservation (Spec 4)', () => {
     expect(payload.whatsappEnabled).toBe(true)
   })
 
-  it('Equipment Edit: initEditMode loads whatsappEnabled=true from existing listing', () => {
+  it('Equipment Edit: opening a published ad keeps whatsappEnabled=true', () => {
     const existingListing: any = {
       id: 'eq-999',
       title: 'حفار كوماتسو 2022',
@@ -61,15 +61,10 @@ describe('Edit Forms WhatsApp Preservation (Spec 4)', () => {
       governorateId: 1,
       wilayaId: 10,
       whatsappEnabled: true,
-      images: ['https://example.com/excavator.jpg'],
+      images: [{ id: 'img-1', url: 'https://example.com/excavator.jpg' }],
     }
 
-    useEquipmentWizardStore.getState().initEditMode(existingListing)
-    const formData = useEquipmentWizardStore.getState().formData
-
-    expect(formData.editMode).toBe(true)
-    expect(formData.editListingId).toBe('eq-999')
-    expect(formData.whatsappEnabled).toBe(true)
+    expect(equipmentListingToFormData(existingListing).whatsappEnabled).toBe(true)
   })
 
   it('Parts & Services Edit: setEditMode loads whatsappEnabled=true from existing listing', () => {

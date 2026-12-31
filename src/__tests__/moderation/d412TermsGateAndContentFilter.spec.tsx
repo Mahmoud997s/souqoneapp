@@ -1,5 +1,6 @@
 import React from 'react'
 import { mapBusBackendErrors } from '../../features/listing-form/sections/buses/backendErrors'
+import { mapEquipmentBackendErrors } from '../../features/listing-form/sections/equipment/backendErrors'
 import { render, fireEvent, waitFor, cleanup, renderHook, act } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { apiClient } from '../../api/client'
@@ -9,7 +10,6 @@ import { toastService } from '../../store/toastStore'
 import { handlePublishMutationError } from '../../utils/publishErrorDialog'
 import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/backendErrors'
 import {
-  mapEquipmentBackendErrors,
   mapPartBackendErrors,
 } from '../../utils/wizardBackendErrors'
 import { mapOperatorBackendErrors } from '../../hooks/useOperatorValidation'
@@ -287,7 +287,7 @@ describe('D-412 Req 5 & 6: Central 403 TERMS_NOT_ACCEPTED + CONTENT_BLOCKED acro
       expect(equipMapped.fieldErrors.description).toBe(CONTENT_BLOCKED_FIELD_MESSAGE_AR)
       expect(equipMapped.fieldErrors.siteDetails).toBe(CONTENT_BLOCKED_FIELD_MESSAGE_AR)
       expect(equipMapped.fieldErrors.capacity).toBe(CONTENT_BLOCKED_FIELD_MESSAGE_AR)
-      expect(equipMapped.firstInvalidStep).toBe(3)
+      expect(equipMapped.firstInvalidStep).toBe(1)
 
       const opMapped = mapOperatorBackendErrors(
         makeContentBlockedError(['title', 'certifications'])

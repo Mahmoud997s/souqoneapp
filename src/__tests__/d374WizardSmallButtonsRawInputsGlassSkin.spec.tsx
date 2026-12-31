@@ -3,13 +3,10 @@ import { StyleSheet } from 'react-native'
 import fs from 'fs'
 import path from 'path'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
-import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
 import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility'
-import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details'
 import { ServiceStep4Schedule } from '../components/services/wizard/ServiceStep4Schedule'
 import { defaultPartFormData } from '../store/partWizardStore'
 import { defaultServiceFormData } from '../store/serviceWizardStore'
-import { Colors } from '../constants/colors'
 
 jest.mock('../api/cars', () => ({
   carsApi: {
@@ -73,57 +70,6 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     expect(onUpdateField).toHaveBeenCalledWith('compatibleModels', ['Corolla'])
   })
 
-  it('EquipmentStep3Details disables 46x46 GlassPickerButton addBtn and uses muted border icon when input is empty', async () => {
-    const onAddEmpty = jest.fn()
-    const emptyView = await render(
-      <EquipmentStep3Details
-        formData={{ ...useEquipmentWizardStore.getState().formData, dealType: 'SALE', features: [] }}
-        errors={{}}
-        customFeatureInput="   "
-        onChangeCustomFeatureInput={jest.fn()}
-        onToggleFeature={jest.fn()}
-        onAddCustomFeature={onAddEmpty}
-        onRemoveFeature={jest.fn()}
-        onUpdateField={jest.fn()}
-      />
-    )
-
-    const emptySurface = emptyView.getByTestId('glass-picker-button-surface-layers')
-    expect(emptySurface).toBeTruthy()
-    const btnStyle = StyleSheet.flatten(emptySurface.parent?.props.style)
-    expect(btnStyle.width).toBe(46)
-    expect(btnStyle.height).toBe(46)
-    expect(JSON.stringify(emptyView.toJSON())).toContain(Colors.border)
-
-    await fireEvent.press(emptySurface)
-    expect(onAddEmpty).not.toHaveBeenCalled()
-  })
-
-  it('EquipmentStep3Details enables 46x46 GlassPickerButton addBtn with turquoise primary icon when input is filled', async () => {
-    const onAddFilled = jest.fn()
-    const filledView = await render(
-      <EquipmentStep3Details
-        formData={{ ...useEquipmentWizardStore.getState().formData, dealType: 'SALE', features: [] }}
-        errors={{}}
-        customFeatureInput="بوم طويل"
-        onChangeCustomFeatureInput={jest.fn()}
-        onToggleFeature={jest.fn()}
-        onAddCustomFeature={onAddFilled}
-        onRemoveFeature={jest.fn()}
-        onUpdateField={jest.fn()}
-      />
-    )
-
-    const filledSurface = filledView.getByTestId('glass-picker-button-surface-layers')
-    const btnStyle = StyleSheet.flatten(filledSurface.parent?.props.style)
-    expect(btnStyle.width).toBe(46)
-    expect(btnStyle.height).toBe(46)
-    expect(JSON.stringify(filledView.toJSON())).toContain(Colors.primary)
-
-    await fireEvent.press(filledSurface)
-    expect(onAddFilled).toHaveBeenCalledTimes(1)
-  })
-
   it('ServiceStep4Schedule renders GlassPickerButton for open/close time buttons with justifyContent flex-start and preserves handlers', async () => {
     const onUpdateField = jest.fn()
     const view = await render(
@@ -164,9 +110,6 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
       fs.readFileSync(path.resolve(__dirname, '..', 'components', rel), 'utf8')
 
     expect(read('parts/wizard/PartStep4Compatibility.tsx')).toContain('GlassInputShell')
-    const eqSrc = read('equipment/wizard/EquipmentStep3Details.tsx')
-    expect(eqSrc).toContain('GlassPickerButton')
-    expect(eqSrc).not.toContain('addBtnDisabled')
     const svcSrc = read('services/wizard/ServiceStep4Schedule.tsx')
     expect(svcSrc).toContain('GlassPickerButton')
     expect(svcSrc).not.toContain('Pressable')

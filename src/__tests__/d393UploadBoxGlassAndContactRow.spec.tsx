@@ -3,13 +3,12 @@ import { StyleSheet } from 'react-native'
 import { render, fireEvent, cleanup, screen, act } from '@testing-library/react-native'
 import { Colors } from '../constants/colors'
 import { TopBarTokens } from '../constants/topBarTokens'
-import { EquipmentStep2Images } from '../components/equipment/wizard/EquipmentStep2Images'
 import { PartStep2Images } from '../components/parts/wizard/PartStep2Images'
 import { ServiceStep2Images } from '../components/services/wizard/ServiceStep2Images'
 import { renderCarReview } from './helpers/carReview'
 import { BUS_SECTION } from '../features/listing-form/sections/buses/section'
+import { EQUIPMENT_SECTION } from '../features/listing-form/sections/equipment/section'
 import { renderReview } from './helpers/sectionReview'
-import { EquipmentStep5Review } from '../components/equipment/wizard/EquipmentStep5Review'
 import { PartStep6Review } from '../components/parts/wizard/PartStep6Review'
 import { ServiceStep6Review } from '../components/services/wizard/ServiceStep6Review'
 import { defaultPartFormData } from '../store/partWizardStore'
@@ -50,13 +49,12 @@ jest.mock('../components/navigation/glassSupport', () => {
   }
 })
 
-describe('D-393 — Part 1: Photo Upload Box GlassSurface Across The 4 Wizard Image Steps', () => {
+describe('D-393 — Part 1: Photo Upload Box GlassSurface Across The Wizard Image Steps', () => {
   afterEach(async () => {
     await cleanup()
   })
 
   const step2Cases = [
-    { name: 'Equipment (EquipmentStep2Images)', Comp: EquipmentStep2Images, boxTestID: 'upload-action-box' },
     { name: 'Parts (PartStep2Images)', Comp: PartStep2Images, boxTestID: 'upload-action-box' },
     { name: 'Services (ServiceStep2Images)', Comp: ServiceStep2Images, boxTestID: 'upload-box' },
   ] as const
@@ -148,31 +146,18 @@ it('the bus review says how buyers reach the seller, and never a number', async 
   expect(screen.queryByText('رقم الهاتف')).toBeNull()
 })
 
+it('the equipment review says how buyers reach the seller, and never a number', async () => {
+  await renderReview(EQUIPMENT_SECTION, { whatsappEnabled: false })
+
+  expect(screen.getByText('طرق التواصل')).toBeTruthy()
+  expect(screen.getByText('اتصال')).toBeTruthy()
+  expect(screen.queryByText('رقم الهاتف')).toBeNull()
+})
+
 describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across The Wizards', () => {
   afterEach(async () => {
     await cleanup()
   })
-
-  const renderEquipmentReview = (whatsappEnabled: boolean) =>
-    render(
-      <EquipmentStep5Review
-        formData={{
-          dealType: 'SALE',
-          equipmentType: 'EXCAVATOR',
-          brand: 'كاتربيلر',
-          year: '2021',
-          price: '18000',
-          isPriceNegotiable: false,
-          governorate: 'مسقط',
-          city: 'السيب',
-          features: [],
-          images: [],
-          existingImages: [],
-          whatsappEnabled,
-        } as any}
-        onEditStep={jest.fn()}
-      />
-    )
 
   const renderPartReview = (whatsappEnabled: boolean) =>
     render(
@@ -198,7 +183,6 @@ describe('D-393 — Part 2: Shared "طرق التواصل" Review Row Across The
     )
 
   const reviewCases = [
-    { name: 'Equipment (EquipmentStep5Review)', renderFn: renderEquipmentReview },
     { name: 'Parts (PartStep6Review)', renderFn: renderPartReview },
     { name: 'Services (ServiceStep6Review)', renderFn: renderServiceReview },
   ] as const

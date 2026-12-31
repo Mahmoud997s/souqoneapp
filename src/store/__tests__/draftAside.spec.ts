@@ -1,20 +1,10 @@
 import { renderHook } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useEquipmentWizardStore } from '../equipmentWizardStore'
 import { usePartWizardStore } from '../partWizardStore'
 import { useServiceWizardStore } from '../serviceWizardStore'
 import { useEndEditOnLeave } from '../draftAside'
 
 const sections = [
-  {
-    name: 'equipment',
-    key: 'souqone_equipment_wizard_draft',
-    store: useEquipmentWizardStore,
-    write: (title: string) => useEquipmentWizardStore.getState().setFormField('title', title),
-    edit: () => useEquipmentWizardStore.getState().initEditMode({ id: 'eq-9', images: [] }),
-    title: () => useEquipmentWizardStore.getState().formData.title,
-    reset: () => useEquipmentWizardStore.getState().resetDraft(),
-  },
   {
     name: 'parts',
     key: 'part-wizard-draft',

@@ -4,8 +4,6 @@ import fs from 'fs';
 import path from 'path';
 
 import { WizardSelectField, formatWizardMultiSummary } from '../components/ui/WizardSelectField';
-import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details';
-import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
 import { useOperatorWizardStore } from '../store/operatorWizardStore';
 import { OperatorEquipCertsStep } from '../components/operators/OperatorEquipCertsStep';
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category';
@@ -15,7 +13,7 @@ import { ServiceStep3Details } from '../components/services/wizard/ServiceStep3D
 
 import { defaultPartFormData } from '../store/partWizardStore';
 import { defaultServiceFormData } from '../store/serviceWizardStore';
-import { EQUIPMENT_CATEGORIES, POPULAR_EQUIPMENT_FEATURES } from '../constants/equipment';
+import { EQUIPMENT_CATEGORIES } from '../constants/equipment';
 
 jest.mock('../api/cars', () => ({
   carsApi: {
@@ -131,53 +129,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
     });
   });
 
-  describe('Equipment Step 3, Operators, Parts, Services', () => {
-    it('EquipmentStep3Details: flat condition & features multi-select with saved draft state, 0 glass views, and custom feature section intact', async () => {
-      const onUpdateField = jest.fn();
-      const onToggleFeature = jest.fn();
-      const onRemoveFeature = jest.fn();
-
-      await render(
-        <EquipmentStep3Details
-          formData={{
-            ...useEquipmentWizardStore.getState().formData,
-            dealType: 'SALE',
-            year: '2021',
-            hoursUsed: '500',
-            condition: '',
-            capacity: '',
-            power: '',
-            weight: '',
-            features: [POPULAR_EQUIPMENT_FEATURES[0], 'بوم طويل'],
-          }}
-          errors={{}}
-          customFeatureInput="جاك همر"
-          onChangeCustomFeatureInput={jest.fn()}
-          onToggleFeature={onToggleFeature}
-          onAddCustomFeature={jest.fn()}
-          onRemoveFeature={onRemoveFeature}
-          onUpdateField={onUpdateField}
-        />
-      );
-
-      expect(screen.getByTestId('equipment-features-select-glass-layers')).toBeTruthy();
-      expect(screen.getByTestId('equipment-condition-select-glass-layers')).toBeTruthy();
-      expect(screen.getByText('ميزة واحدة محددة')).toBeTruthy();
-      expect(screen.getByText('الميزات المحددة (2):')).toBeTruthy();
-
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('equipment-features-select'));
-      });
-      expect(
-        screen.getByTestId(`equipment-feature-${POPULAR_EQUIPMENT_FEATURES[0]}`).props.accessibilityState
-      ).toEqual({ checked: true });
-      await act(async () => {
-        fireEvent.press(screen.getByTestId(`equipment-feature-${POPULAR_EQUIPMENT_FEATURES[1]}`));
-      });
-      expect(onToggleFeature).toHaveBeenCalledWith(POPULAR_EQUIPMENT_FEATURES[1]);
-      expect(screen.getByTestId('equipment-features-select').props.accessibilityState.expanded).toBe(true);
-    });
-
+  describe('Operators, Parts, Services', () => {
     it('OperatorEquipCertsStep: flat equipment multi-select with saved draft state and 0 glass views', async () => {
       const onToggleEquipment = jest.fn();
       await render(
@@ -300,9 +252,8 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
   });
 
   describe('Glass count reduction guard across converted wizard files', () => {
-    it('removes all WizardOptionChip usages from the 5 fully converted wizard files', () => {
+    it('removes all WizardOptionChip usages from the 4 fully converted wizard files', () => {
       const fullyConverted = [
-        'src/components/equipment/wizard/EquipmentStep3Details.tsx',
         'src/components/operators/OperatorEquipCertsStep.tsx',
         'src/components/parts/wizard/PartStep1Category.tsx',
         'src/components/services/wizard/ServiceStep1Type.tsx',

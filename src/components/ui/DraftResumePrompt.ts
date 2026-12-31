@@ -174,7 +174,6 @@ export function navigateToBusForm(method: 'push' | 'replace' = 'push'): void {
 export function hasMeaningfulEquipmentData(state: any): boolean {
   if (!state || !state.formData) return false
   const d = state.formData
-  if (d.editMode || state.editMode) return false
 
   if (state.currentStep > 1) return true
 
@@ -210,7 +209,7 @@ export function navigateToEquipmentForm(method: 'push' | 'replace' = 'push'): vo
   if (hasMeaningfulEquipmentData(store)) {
     method === 'replace' ? router.replace('/equipment/drafts') : router.push('/equipment/drafts')
   } else {
-    store.resetDraft()
+    store.resetForm()
     method === 'replace' ? router.replace('/equipment/new') : router.push('/equipment/new')
   }
 }

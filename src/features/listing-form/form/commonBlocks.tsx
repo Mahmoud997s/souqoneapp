@@ -15,13 +15,15 @@ export const RENT_PRICE_FIELDS: readonly Field[] = [
   { kind: 'number', name: 'monthlyPrice', label: 'بالشهر', unit: 'ر.ع', placeholder: '0', maxLength: 7, decimal: true },
 ]
 
-export const locationCard = (mapTitle: string): Block => ({
+/** Where the ad is; `more` are the section's own fields about the place. */
+export const locationCard = (mapTitle: string, more: readonly Field[] = []): Block => ({
   kind: 'card',
   id: 'location',
   icon: 'location-outline',
   title: 'الموقع',
   fields: [
     { kind: 'own', names: ['governorateId', 'wilayaId'], render: () => <LocationField mapTitle={mapTitle} />, rows: locationRows },
+    ...more,
   ],
 })
 

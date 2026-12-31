@@ -3,6 +3,10 @@ import { COUNT_WORDS } from '../../../utils/countWords'
 import { formatNumberWestern, parsePriceAmount } from '../../../utils/numberFormat'
 import type { FormValues } from './types'
 
+/** The word of a chosen option. */
+export const choiceLabel = (options: readonly { value: string; label: string }[], value: string | undefined) =>
+  options.find((option) => option.value === value)?.label
+
 export const joined = (...parts: (string | undefined)[]) => parts.filter(Boolean).join('، ')
 
 export const priceText = (value: string | undefined, suffix = '') =>

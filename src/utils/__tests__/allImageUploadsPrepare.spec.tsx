@@ -7,7 +7,6 @@ import * as imageUploadModule from '../imageUpload'
 import { uploadsApi } from '../../api/uploads'
 import { busesApi } from '../../api/buses'
 import { servicesApi } from '../../api/services'
-import { uploadAndReconcileEquipmentImages } from '../equipment/equipmentWizardSubmitHelpers'
 import { uploadPartImagesForCreate } from '../parts/partWizardSubmitHelpers'
 import { useOperatorFormLogic } from '../../hooks/useOperatorFormLogic'
 import { OperatorRoleStep } from '../../components/operators/OperatorRoleStep'
@@ -141,79 +140,6 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
     ;(ImagePicker.requestMediaLibraryPermissionsAsync as jest.Mock).mockResolvedValue({
       status: 'granted',
     })
-  })
-
-  it('uploadAndReconcileEquipmentImages resizes local images, caps concurrency at 3, reports progress, and preserves order', async () => {
-    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
-    let inFlight = 0
-    let maxInFlight = 0
-    let seq = 0
-    const deferreds: Array<{ idx: number; resolve: (val: unknown) => void }> = []
-
-    ;(uploadsApi.single as jest.Mock).mockImplementation(() => {
-      const idx = seq++
-      inFlight += 1
-      maxInFlight = Math.max(maxInFlight, inFlight)
-      return new Promise((resolve) => {
-        deferreds.push({
-          idx,
-          resolve: (val: unknown) => {
-            inFlight -= 1
-            resolve(val)
-          },
-        })
-      })
-    })
-
-    const progressEvents: Array<{ done: number; total: number }> = []
-    const promise = uploadAndReconcileEquipmentImages(
-      [
-        'https://cdn.souqone.om/keep-inline.jpg',
-        { uri: 'file:///eq1.png', width: 3000, height: 2000 },
-        { uri: 'file:///eq2.png', width: 2400, height: 1800 },
-        { uri: 'file:///eq3.png', width: 2000, height: 1600 },
-        { uri: 'file:///eq4.png', width: 2200, height: 1400 },
-      ],
-      [{ url: 'https://cdn.souqone.om/existing-0.jpg' }],
-      (p) => progressEvents.push(p)
-    )
-
-    await waitFor(() => {
-      expect(deferreds.length).toBe(3)
-    })
-    expect(maxInFlight).toBe(3)
-
-    // Resolve out of order to prove result ordering is preserved
-    deferreds[2].resolve({ data: { url: 'https://cdn.souqone.om/eq3.jpg' } })
-    deferreds[0].resolve({ data: { url: 'https://cdn.souqone.om/eq1.jpg' } })
-
-    await waitFor(() => {
-      expect(deferreds.length).toBe(4)
-    })
-    expect(maxInFlight).toBeLessThanOrEqual(3)
-
-    deferreds[1].resolve({ data: { url: 'https://cdn.souqone.om/eq2.jpg' } })
-    deferreds[3].resolve({ data: { url: 'https://cdn.souqone.om/eq4.jpg' } })
-
-    const res = await promise
-    expect(prepareSpy).toHaveBeenCalledTimes(4)
-    expect(res.finalImageUrls).toEqual([
-      'https://cdn.souqone.om/existing-0.jpg',
-      'https://cdn.souqone.om/keep-inline.jpg',
-      'https://cdn.souqone.om/eq1.jpg',
-      'https://cdn.souqone.om/eq2.jpg',
-      'https://cdn.souqone.om/eq3.jpg',
-      'https://cdn.souqone.om/eq4.jpg',
-    ])
-    expect(res.newImageUrls).toEqual([
-      'https://cdn.souqone.om/eq1.jpg',
-      'https://cdn.souqone.om/eq2.jpg',
-      'https://cdn.souqone.om/eq3.jpg',
-      'https://cdn.souqone.om/eq4.jpg',
-    ])
-    expect(progressEvents[0]).toEqual({ done: 0, total: 4 })
-    expect(progressEvents[progressEvents.length - 1]).toEqual({ done: 4, total: 4 })
-    prepareSpy.mockRestore()
   })
 
   it('uploadPartImagesForCreate (parts create) resizes local images, caps concurrency at 3, and preserves order', async () => {

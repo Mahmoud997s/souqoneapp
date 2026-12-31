@@ -36,8 +36,6 @@ export const equipmentApi = {
   update: (id: string, data: EquipmentUpdatePayload | EquipmentStatusUpdatePayload) =>
     apiClient.patch<EquipmentListing>(`/equipment/${id}`, data),
   remove: (id: string) => apiClient.delete<{ deleted: boolean }>(`/equipment/${id}`),
-  addImages: (id: string, urls: string[]) => apiClient.post(`/equipment/${id}/images`, { urls }),
-  removeImage: (imageId: string) => apiClient.delete(`/equipment/images/${imageId}`),
 
   // Operators
   getOperators: (params?: OperatorsQueryContract, config?: AxiosRequestConfig) =>

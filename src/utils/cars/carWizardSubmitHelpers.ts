@@ -1,5 +1,6 @@
 import { CarFormData, CarFormField } from '../../types/carForm.types'
 import { DealType, isSectionDealType } from '../../constants/options/dealType'
+import { optionalNumber } from '../formValues'
 import { changedPhotos, emptiedFields } from '../listingEditPayload'
 
 export interface CarBackendPayload {
@@ -42,11 +43,6 @@ export interface CarBackendPayload {
   cancellationPolicy?: string
   deliveryAvailable?: boolean
   insuranceIncluded?: boolean
-}
-
-/** A typed amount, or nothing when the box is empty or holds no number. */
-function numberOrUndefined(text: string | undefined): number | undefined {
-  return text && !isNaN(Number(text)) ? Number(text) : undefined
 }
 
 /**
@@ -96,20 +92,20 @@ export function toCarValues(formData: Partial<CarFormData>) {
   }
 
   if (formData.dealType === 'SALE') {
-    values.price = numberOrUndefined(formData.price)
+    values.price = optionalNumber(formData.price)
   } else if (formData.dealType === 'RENTAL') {
     values.price = 0 // Required by backend even for rentals
-    values.dailyPrice = numberOrUndefined(formData.dailyPrice)
-    values.monthlyPrice = numberOrUndefined(formData.monthlyPrice)
+    values.dailyPrice = optionalNumber(formData.dailyPrice)
+    values.monthlyPrice = optionalNumber(formData.monthlyPrice)
     values.withDriver = formData.withDriver
-    values.depositAmount = numberOrUndefined(formData.depositAmount)
-    values.minRentalDays = numberOrUndefined(formData.minRentalDays)
-    values.kmLimitPerDay = numberOrUndefined(formData.kmLimitPerDay)
+    values.depositAmount = optionalNumber(formData.depositAmount)
+    values.minRentalDays = optionalNumber(formData.minRentalDays)
+    values.kmLimitPerDay = optionalNumber(formData.kmLimitPerDay)
     values.cancellationPolicy = formData.cancellationPolicy || undefined
     values.deliveryAvailable = formData.deliveryAvailable
     values.insuranceIncluded = formData.insuranceIncluded
   } else if (formData.dealType === 'WANTED') {
-    values.price = numberOrUndefined(formData.price) ?? 0
+    values.price = optionalNumber(formData.price) ?? 0
   }
 
   return values
