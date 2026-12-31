@@ -25,20 +25,3 @@ export function getEquipmentMakeLabel(make?: string | null): string | undefined 
   if (!trimmed) return undefined;
   return EQUIPMENT_MAKE_LABELS[trimmed] ?? trimmed;
 }
-
-export const EQUIPMENT_MAKE_SELECT_OPTIONS: Array<{
-  value: string;
-  label: string;
-  testID: string;
-}> = [
-  ...EQUIPMENT_MAKES.map((m) => ({
-    value: m.key,
-    label: m.labelAr,
-    testID: `equipment-make-${m.key}`,
-  })),
-  {
-    value: EQUIPMENT_MAKE_OTHER,
-    label: EQUIPMENT_MAKE_OTHER,
-    testID: 'equipment-make-other',
-  },
-];

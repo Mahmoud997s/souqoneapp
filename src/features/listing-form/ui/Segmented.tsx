@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
+import { ChoiceButton } from './ChoiceButton'
 import type { ChoiceProps } from './ChoiceCards'
 import { look, segmentShadow } from './look'
 
@@ -13,16 +14,9 @@ export function Segmented({ name, options, value, onSelect, hasError }: ChoicePr
       {options.map((option) => {
         const isOn = option.value === value
         return (
-          <Pressable
-            key={option.value}
-            testID={`choice-${name}-${option.value}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isOn }}
-            onPress={() => onSelect(option.value)}
-            style={[s.segment, isOn && s.segmentOn]}
-          >
+          <ChoiceButton key={option.value} name={name} value={option.value} isOn={isOn} onSelect={onSelect} style={[s.segment, isOn && s.segmentOn]}>
             <Text style={[s.word, isOn && s.wordOn]}>{option.label}</Text>
-          </Pressable>
+          </ChoiceButton>
         )
       })}
     </View>

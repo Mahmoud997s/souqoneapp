@@ -6,8 +6,10 @@ import type { BusDetailApi } from '../../../../types/busDetailApi.types'
 import { busListingToFormData } from '../../../../utils/listing-forms/busListingToFormData'
 import { mapBusToCard } from '../../../../utils/mappers'
 import { invalidateBusListingQueries } from '../../../../utils/query-keys/busQueryKeys'
+import { placeRefs } from '../../../../utils/formValues'
 import { unwrapApiData } from '../../../../utils/unwrapApiData'
 import { requiredFieldsOf } from '../../form/required'
+import { vehicleName } from '../../form/summaries'
 import { createListingEditStore } from '../../save/editStore'
 import type { ListingSection } from '../../section'
 import { mapBusBackendErrors } from './backendErrors'
@@ -39,11 +41,10 @@ export const BUS_SECTION: ListingSection<BusFormData> = {
       ...toBusValues(form),
       id,
       images: form.images.map((photo) => photo.uri),
-      governorateRef: { nameAr: form.governorateName },
-      wilayaRef: { nameAr: form.wilayaName },
+      ...placeRefs(form),
       user: seller,
     }),
-  draftTitle: (form) => form.title || [form.make, form.model].filter(Boolean).join(' '),
+  draftTitle: (form) => form.title || vehicleName(form.make, form.model),
   filePrefix: 'bus',
   art: { placeholder: BUS_ART, published: require('../../../../../assets/images/browse/banner-buses.webp') },
   routes: { browse: '/buses/browse', add: '/buses/new', view: (id) => `/buses/${id}` },

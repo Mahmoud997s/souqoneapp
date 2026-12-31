@@ -1,20 +1,17 @@
 import { FORM_CONTRACT } from '../../contract/validateValues'
-import { useFormValue } from '../../form/context'
-import { CONTACT_CARD, locationCard, photosStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
-import { PhotosField, type PhotoTip } from '../../form/PhotosField'
+import { isRental, isWanted } from '../../form/deal'
+import { aboutFields, CONTACT_CARD, featuresNote, locationCard, photosStep, requiredUnlessWanted, priceAndPlaceStep, rentCard, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
+import { DealPhotosField, type PhotoTip } from '../../form/PhotosField'
 import type { Card, FormStep, FormValues } from '../../form/types'
 import { CAR_BODY_IMAGES } from '../../../../constants/carBodyImages'
 import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
 import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
 import type { CarFormData } from '../../../../types/carForm.types'
-import { countAr } from '../../../../utils/countAr'
 import { COUNT_WORDS } from '../../../../utils/countWords'
 import { CatalogField } from './CatalogField'
 import * as choices from './options'
 import { priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
-import { carValues, hasMileage, isForSaleOrWanted, isRental, isWanted } from './values'
-
-const { title, description } = FORM_CONTRACT.cars.fields
+import { hasMileage, isForSaleOrWanted } from './values'
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -30,10 +27,10 @@ const typeStep: FormStep = {
       id: 'about',
       icon: 'doc',
       title: 'عرّف بسيارتك',
-      fields: [
-        { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: 'مثال: تويوتا لاند كروزر 2022 خليجي', maxLength: title.maxLength!, review: { label: 'العنوان' } },
-        { kind: 'text', name: 'description', label: 'الوصف', placeholder: 'الحالة، الصيانة، الحوادث، أي شي يهم المشتري', maxLength: description.maxLength!, multiline: true },
-      ],
+      fields: aboutFields(FORM_CONTRACT.cars.fields, {
+        title: 'مثال: تويوتا لاند كروزر 2022 خليجي',
+        description: 'الحالة، الصيانة، الحوادث، أي شي يهم المشتري',
+      }),
     },
   ],
 }
@@ -45,12 +42,9 @@ const PHOTO_TIPS: PhotoTip[] = [
   { icon: 'gauge', label: 'العداد' },
 ]
 
-function CarPhotos() {
-  const isOptional = useFormValue<string>('dealType') === 'WANTED'
-  return <PhotosField max={MAX_IMAGES_BY_SECTION.cars} art={CAR_BODY_IMAGES.SUV} emptyTitle="أضف صور سيارتك" isOptional={isOptional} tips={PHOTO_TIPS} />
-}
-
-const carPhotos = photosStep(() => <CarPhotos />)
+const carPhotos = photosStep(() => (
+  <DealPhotosField max={MAX_IMAGES_BY_SECTION.cars} art={CAR_BODY_IMAGES.SUV} emptyTitle="أضف صور سيارتك" tips={PHOTO_TIPS} />
+))
 
 const specCards: Card[] = [
   {
@@ -70,7 +64,7 @@ const specCards: Card[] = [
     id: 'shape',
     icon: 'wheel',
     title: 'شكل السيارة',
-    note: (v) => (isWanted(v) ? 'اختياري' : 'مطلوب'),
+    note: requiredUnlessWanted,
     fields: [{ kind: 'tiles', name: 'bodyType', label: 'الشكل', options: choices.BODY_CHOICES, columns: 3, unlabeled: true }],
   },
   {
@@ -99,10 +93,7 @@ const specCards: Card[] = [
     id: 'extras',
     icon: 'spark',
     title: 'تفاصيل ومميزات',
-    note: (v) => {
-      const count = carValues(v).features?.length ?? 0
-      return count > 0 ? countAr(count, COUNT_WORDS.feature) : 'اختياري'
-    },
+    note: featuresNote(COUNT_WORDS.feature),
     folded: true,
     fields: [
       { kind: 'number', name: 'engineSize', label: 'سعة المحرك', unit: 'CC', placeholder: '3500', maxLength: 5, half: true, review: { label: 'المحرك' } },
@@ -124,17 +115,7 @@ const specsStep: FormStep = {
   blocks: specCards,
 }
 
-const priceStep: FormStep = {
-  name: 'السعر',
-  title: 'السعر والموقع',
-  icon: 'coin',
-  summary: priceSummary,
-  headline: (v) => {
-    if (isWanted(v)) return { title: 'ميزانيتك ومكانك', sub: 'يشوفها البائعين ويراسلونك' }
-    const title = isRental(v) ? 'أسعار الإيجار ومكانك' : 'حدد سعرك ومكانك'
-    return { title, sub: 'السعر يظهر بالخط الكبير على إعلانك' }
-  },
-  blocks: [
+const priceStep = priceAndPlaceStep(priceSummary, [
     {
       kind: 'card',
       id: 'price',
@@ -143,15 +124,7 @@ const priceStep: FormStep = {
       when: isForSaleOrWanted,
       fields: SALE_PRICE_FIELDS,
     },
-    {
-      kind: 'card',
-      id: 'rent',
-      icon: 'coin',
-      title: 'الإيجار',
-      note: 'واحد على الأقل',
-      when: isRental,
-      fields: RENT_PRICE_FIELDS,
-    },
+    rentCard(),
     {
       kind: 'card',
       id: 'terms',
@@ -170,8 +143,7 @@ const priceStep: FormStep = {
     },
     locationCard('موقع السيارة على الخريطة'),
     CONTACT_CARD,
-  ],
-}
+])
 
 /** The steps that fill the ad; the review is drawn after them. */
 export const CAR_STEPS: readonly FormStep[] = [typeStep, carPhotos, specsStep, priceStep]

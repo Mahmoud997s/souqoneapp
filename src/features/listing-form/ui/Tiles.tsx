@@ -5,6 +5,7 @@ import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { FormTypography, Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
+import { ChoiceButton } from './ChoiceButton'
 import type { ChoiceProps } from './ChoiceCards'
 import { chosenShadow, FIELD_EDGE, look } from './look'
 import { Tick } from './Tick'
@@ -68,14 +69,7 @@ function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
     ]
   }
   return (
-    <Pressable
-      testID={`choice-${name}-${option.value}`}
-      accessibilityRole="button"
-      accessibilityLabel={option.label}
-      accessibilityState={{ selected: isOn }}
-      onPress={() => onSelect(option.value)}
-      style={lookOf()}
-    >
+    <ChoiceButton name={name} value={option.value} isOn={isOn} onSelect={onSelect} accessibilityLabel={option.label} style={lookOf()}>
       {isOn && isPicture ? <Tick size={17} /> : null}
       {option.image ? <Image source={option.image} style={s.image} resizeMode="contain" /> : null}
       {option.icon ? <FormIcon name={option.icon} size={22} color={isFilled ? Colors.white : Colors.cardBody} /> : null}
@@ -92,7 +86,7 @@ function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
       >
         {option.label}
       </Text>
-    </Pressable>
+    </ChoiceButton>
   )
 }
 

@@ -4,8 +4,8 @@ import * as Location from 'expo-location'
 import { MapLocationPicker } from '../../components/ui/MapLocationPicker'
 import { renderCarReview } from '../helpers/carReview'
 import { BUS_SECTION } from '../../features/listing-form/sections/buses/section'
+import { EQUIPMENT_SECTION } from '../../features/listing-form/sections/equipment/section'
 import { renderReview } from '../helpers/sectionReview'
-import { EquipmentStep5Review } from '../../components/equipment/wizard/EquipmentStep5Review'
 import { PartStep6Review } from '../../components/parts/wizard/PartStep6Review'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
 
@@ -111,24 +111,13 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     })
     expect(qBus(/29\.9884|31\.3086/)).toBeNull()
 
-    const { queryByText: qEquip } = await render(
-      <EquipmentStep5Review
-        formData={{
-          dealType: 'SALE',
-          equipmentType: 'حفار',
-          brand: 'كاتربيلر',
-          year: '2021',
-          price: '15000',
-          isPriceNegotiable: false,
-          governorateName: 'شمال الباطنة',
-          wilayaName: 'صحار',
-          features: [],
-          images: [],
-          ...sampleCoords,
-        } as any}
-        onEditStep={jest.fn()}
-      />
-    )
+    const { queryByText: qEquip } = await renderReview(EQUIPMENT_SECTION, {
+      dealType: 'SALE',
+      price: '15000',
+      governorateName: 'شمال الباطنة',
+      wilayaName: 'صحار',
+      ...sampleCoords,
+    })
     expect(qEquip(/29\.9884|31\.3086/)).toBeNull()
 
     const { queryByText: qPart } = await render(

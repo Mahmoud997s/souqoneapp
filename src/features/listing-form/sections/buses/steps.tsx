@@ -1,22 +1,17 @@
 import { FORM_CONTRACT } from '../../contract/validateValues'
 import { DateField } from '../../form/DateField'
-import { CONTACT_CARD, locationCard, photosStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
+import { isRental, isSale } from '../../form/deal'
+import { aboutFields, CONTACT_CARD, dealTypeBlocks, featuresNote, locationCard, photosStep, rentCard, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
 import { PhotosField, type PhotoTip } from '../../form/PhotosField'
 import type { Card, FormStep, FormValues } from '../../form/types'
 import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
-import { DEAL_TYPE_LOCKED_HINT } from '../../../../constants/options/dealType'
-import { countAr } from '../../../../utils/countAr'
 import { COUNT_WORDS } from '../../../../utils/countWords'
 import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
 import { CUSTOM_CATALOG_ID } from '../../../../types/busForm.types'
 import { MakerModelField } from './MakerModelField'
-import { LockedDealType } from './LockedDealType'
 import * as choices from './options'
 import { locationSummary, priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
-import { busValues, hasContract, isRental, isSale, needsMileage } from './values'
-
-const { title, description } = FORM_CONTRACT.buses.fields
-const isLocked = (v: FormValues) => Boolean(busValues(v).isDealTypeLocked)
+import { busValues, hasContract, needsMileage } from './values'
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -26,8 +21,7 @@ const typeStep: FormStep = {
   summary: typeSummary,
   headline: () => ({ title: 'خلنا نبدأ بالباص', sub: 'نوع الإعلان وفئة الباص' }),
   blocks: [
-    { kind: 'cards', name: 'dealType', label: 'نوع الإعلان', options: choices.DEAL_CHOICES, when: (v) => !isLocked(v) },
-    { kind: 'own', names: [], render: () => <LockedDealType hint={DEAL_TYPE_LOCKED_HINT} />, when: isLocked },
+    ...dealTypeBlocks(choices.DEAL_CHOICES),
     {
       kind: 'card',
       id: 'contract-offer',
@@ -62,10 +56,11 @@ const specCards: Card[] = [
     id: 'about',
     icon: 'doc',
     title: 'عرّف بالباص',
-    fields: [
-      { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: 'مثال: تويوتا كوستر 30 راكب', maxLength: title.maxLength!, review: { label: 'العنوان', isWide: true } },
-      { kind: 'text', name: 'description', label: 'الوصف', placeholder: 'حالة المحرك، التكييف، الفحص الدوري', maxLength: description.maxLength!, multiline: true },
-    ],
+    fields: aboutFields(
+        FORM_CONTRACT.buses.fields,
+        { title: 'مثال: تويوتا كوستر 30 راكب', description: 'حالة المحرك، التكييف، الفحص الدوري' },
+        true,
+      ),
   },
   {
     kind: 'card',
@@ -97,10 +92,7 @@ const specCards: Card[] = [
     id: 'extras',
     icon: 'spark',
     title: 'تجهيزات ورقم اللوحة',
-    note: (v) => {
-      const count = busValues(v).features?.length ?? 0
-      return count > 0 ? countAr(count, COUNT_WORDS.fitting) : 'اختياري'
-    },
+    note: featuresNote(COUNT_WORDS.fitting),
     folded: true,
     fields: [
       { kind: 'chips', name: 'features', label: 'التجهيزات', options: choices.FEATURE_CHOICES, addPlaceholder: 'تجهيز ثاني؟ اكتبه' },
@@ -138,15 +130,7 @@ const priceStep: FormStep = {
       when: isSale,
       fields: SALE_PRICE_FIELDS,
     },
-    {
-      kind: 'card',
-      id: 'rent',
-      icon: 'coin',
-      title: 'الإيجار',
-      note: 'واحد على الأقل',
-      when: isRental,
-      fields: RENT_PRICE_FIELDS,
-    },
+    rentCard(),
     {
       kind: 'card',
       id: 'driver',

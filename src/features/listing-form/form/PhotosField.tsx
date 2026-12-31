@@ -39,6 +39,12 @@ const LIBRARY = {
   blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الإعلان',
 }
 
+/** A wanted ad may go without photos; every other deal needs them. */
+export function DealPhotosField(props: Omit<PhotosFieldProps, 'isOptional'>) {
+  const isOptional = useFormValue<string>('dealType') === 'WANTED'
+  return <PhotosField {...props} isOptional={isOptional} />
+}
+
 /** Chooses from the phone's library; nothing is uploaded until the ad is sent. */
 function usePickPhotos(photos: readonly FormPhoto[], max: number, add: (photos: FormPhoto[]) => void) {
   const [isPicking, setPicking] = useState(false)

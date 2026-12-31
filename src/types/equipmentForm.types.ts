@@ -1,131 +1,40 @@
-import type { EquipmentType } from './equipment.types'
 import type { DealType } from '../constants/options/dealType'
+import type { ListingPlace } from '../store/listingDraftStore'
+import type { FormPhoto } from '../utils/imageUpload'
+import type { EquipmentType } from './equipment.types'
 
-export type EquipmentFormField =
-  | 'title'
-  | 'description'
-  | 'equipmentType'
-  | 'dealType'
-  | 'make'
-  | 'model'
-  | 'year'
-  | 'condition'
-  | 'capacity'
-  | 'power'
-  | 'weight'
-  | 'hoursUsed'
-  | 'features'
-  | 'price'
-  | 'dailyPrice'
-  | 'monthlyPrice'
-  | 'isPriceNegotiable'
-  | 'withOperator'
-  | 'deliveryAvailable'
-  | 'budgetMin'
-  | 'budgetMax'
-  | 'rentalDuration'
-  | 'quantity'
-  | 'siteDetails'
-  | 'governorateId'
-  | 'wilayaId'
-  | 'governorate'
-  | 'city'
-  | 'latitude'
-  | 'longitude'
-  | 'whatsappEnabled'
-  | 'images'
-  | 'existingImages'
-  | 'removedImageIds'
-
-export interface EquipmentFormData {
+/** The equipment form, the new ad's and an edit's. Typed values are kept as the person wrote them. */
+export interface EquipmentFormData extends ListingPlace {
+  dealType: DealType | ''
+  /** The server keeps the deal type of rented equipment, so the form does too. */
+  isDealTypeLocked?: boolean
+  equipmentType: EquipmentType | ''
   title: string
   description: string
-  equipmentType: EquipmentType | ''
-  dealType: DealType | ''
-
+  /** A listed maker's key, or the name typed. */
   make: string
+  /** The maker is not on the list, so its name is typed. */
+  isOtherMake: boolean
   model: string
   year: string
+  hoursUsed: string
   condition: string
   capacity: string
   power: string
   weight: string
-  hoursUsed: string
   features: string[]
-
   price: string
+  isPriceNegotiable: boolean
   dailyPrice: string
   monthlyPrice: string
-  isPriceNegotiable: boolean
   withOperator: boolean
   deliveryAvailable: boolean
-
   budgetMin: string
   budgetMax: string
-  rentalDuration: string
   quantity: string
+  rentalDuration: string
   siteDetails: string
-
-  governorateId: number | null
-  wilayaId: number | null
-  governorate: string
-  city: string
-  latitude: number | null
-  longitude: number | null
-
-  whatsappEnabled: boolean
-
-  images: any[]
-  existingImages: any[]
-  removedImageIds: string[]
-
-  editMode?: boolean
-  editListingId?: string
-  /** The server keeps the deal type of rented equipment, so the form does too. */
-  isDealTypeLocked?: boolean
-}
-
-export interface EquipmentFormErrors {
-  [key: string]: string | undefined
-}
-
-export interface EquipmentStep1Props {
-  formData: EquipmentFormData
-  errors: EquipmentFormErrors
-  onUpdateField: (field: EquipmentFormField, value: any) => void
-}
-
-export interface EquipmentStep2Props {
-  images: any[]
-  existingImages: any[]
-  errors: EquipmentFormErrors
-  isUploading: boolean
-  onPickImages: () => void
-  onRemoveNewImage: (index: number) => void
-  onRemoveExistingImage: (idOrUrl: string) => void
-  onMakePrimaryNew?: (index: number) => void
-  onMakePrimaryExisting?: (index: number) => void
-}
-
-export interface EquipmentStep3Props {
-  formData: EquipmentFormData
-  errors: EquipmentFormErrors
-  customFeatureInput: string
-  onChangeCustomFeatureInput: (val: string) => void
-  onToggleFeature: (feature: string) => void
-  onAddCustomFeature: () => void
-  onRemoveFeature: (feature: string) => void
-  onUpdateField: (field: EquipmentFormField, value: any) => void
-}
-
-export interface EquipmentStep4Props {
-  formData: EquipmentFormData
-  errors: EquipmentFormErrors
-  onUpdateField: (field: EquipmentFormField, value: any) => void
-  onLocationChange: (govId: number, wilId: number, govNameAr: string, wilNameAr: string) => void
-}
-
-export interface EquipmentStep5Props {
-  formData: EquipmentFormData
-  onEditStep: (step: number) => void
+  images: FormPhoto[]
+  version?: number
+  operationId?: string
 }

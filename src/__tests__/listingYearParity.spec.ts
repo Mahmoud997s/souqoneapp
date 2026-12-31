@@ -10,7 +10,7 @@ import {
 } from '../utils/listingYear'
 import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
 import { validateStep } from '../features/listing-form/validateStep'
-import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
+import { EQUIPMENT_FORM } from '../features/listing-form/sections/equipment/definition'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { usePartWizardStore } from '../store/partWizardStore'
 import contract from '../constants/options/options-contract.json'
@@ -42,8 +42,8 @@ describe('listing year range per section (same as the server)', () => {
   })
 
   it('equipment: 1970 passes, 1969 is blocked', () => {
-    expect(validateEquipmentStep(3, { dealType: 'SALE', year: '1970' }).errors.year).toBeUndefined()
-    expect(validateEquipmentStep(3, { dealType: 'SALE', year: '1969' }).errors.year).toBeDefined()
+    expect(validateStep(EQUIPMENT_FORM, 3, { dealType: 'SALE', year: '1970' }).errors.year).toBeUndefined()
+    expect(validateStep(EQUIPMENT_FORM, 3, { dealType: 'SALE', year: '1969' }).errors.year).toBeDefined()
   })
 
   it('parts: compatible years must be inside 1900..current year + 1', () => {

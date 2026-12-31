@@ -1,15 +1,12 @@
 import { placeText } from '../../form/LocationField'
 import type { FormValues, SpecRow } from '../../form/types'
-import { priceText, joined } from '../../form/summaries'
+import { choiceLabel, joined, saleOrRentText, vehicleName } from '../../form/summaries'
 import * as choices from './options'
-import { busValues, isRental } from './values'
-
-const labelOf = (options: readonly { value: string; label: string }[], value: string | undefined) =>
-  options.find((option) => option.value === value)?.label
+import { busValues } from './values'
 
 export function typeSummary(values: FormValues) {
   const { dealType, busType } = busValues(values)
-  return joined(labelOf(choices.DEAL_CHOICES, dealType), labelOf(choices.TYPE_CHOICES, busType))
+  return joined(choiceLabel(choices.DEAL_CHOICES, dealType), choiceLabel(choices.TYPE_CHOICES, busType))
 }
 
 export function specsSummary(values: FormValues) {
@@ -17,15 +14,12 @@ export function specsSummary(values: FormValues) {
   return joined(make, model, year, capacity ? `${capacity} مقعد` : '')
 }
 
-export function priceSummary(values: FormValues) {
-  const { price, dailyPrice, monthlyPrice } = busValues(values)
-  return isRental(values) ? priceText(dailyPrice, ' باليوم') || priceText(monthlyPrice, ' بالشهر') : priceText(price)
-}
+export const priceSummary = saleOrRentText
 
 export const locationSummary = (values: FormValues) => placeText(values)
 
 export function vehicleRows(values: FormValues): SpecRow[] {
   const { make, model } = busValues(values)
-  const value = [make, model].filter(Boolean).join(' ')
+  const value = vehicleName(make, model)
   return value ? [{ label: 'الماركة والموديل', value }] : []
 }

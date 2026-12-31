@@ -15,12 +15,14 @@ interface PriceInputProps {
   hasError?: boolean
   /** Shown over the number, for one of two prices that stand side by side. */
   caption?: string
+  /** Adds a star after the caption; a price with no caption carries none. */
+  isRequired?: boolean
 }
 
 const TINT = [Colors.formTint, Colors.surface] as const
 
 /** A price, written large as the ad shows it. */
-export function PriceInput({ name, label, value, onChange, hasError, caption }: PriceInputProps) {
+export function PriceInput({ name, label, value, onChange, hasError, caption, isRequired }: PriceInputProps) {
   const scroll = useWizardKeyboardScroll()
   const input = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [isFocused, setFocused] = useState(false)
@@ -50,7 +52,7 @@ export function PriceInput({ name, label, value, onChange, hasError, caption }: 
     >
       {caption ? (
         <>
-          <Text style={s.caption}>{caption}</Text>
+          <Text style={s.caption}>{isRequired ? `${caption} *` : caption}</Text>
           {field}
           <Text style={s.unitSmall}>ر.ع</Text>
         </>

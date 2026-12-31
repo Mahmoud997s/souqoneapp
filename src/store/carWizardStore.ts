@@ -1,6 +1,6 @@
 import { CarFormData } from '../types/carForm.types'
 import { sanitizeCarDraftForm } from '../constants/options/sanitizeDraft'
-import { createListingDraftStore } from './listingDraftStore'
+import { createListingDraftStore, EMPTY_LISTING_PLACE } from './listingDraftStore'
 
 export const EMPTY_CAR_FORM: CarFormData = {
   title: '',
@@ -36,14 +36,7 @@ export const EMPTY_CAR_FORM: CarFormData = {
   deliveryAvailable: false,
   insuranceIncluded: false,
 
-  // Contact
-  whatsappEnabled: false,
-
-  // Location
-  governorateId: null,
-  wilayaId: null,
-  latitude: null,
-  longitude: null,
+  ...EMPTY_LISTING_PLACE,
 
   // Master Data
   brandId: '',

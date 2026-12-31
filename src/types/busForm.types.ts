@@ -1,7 +1,8 @@
+import type { ListingPlace } from '../store/listingDraftStore'
 import type { FormPhoto } from '../utils/imageUpload'
 
 /** The bus form, the new ad's and an edit's. Typed values are kept as the person wrote them. */
-export interface BusFormData {
+export interface BusFormData extends ListingPlace {
   dealType: string
   /** The server keeps the deal type of a rented bus, so the form does too. */
   isDealTypeLocked?: boolean
@@ -35,14 +36,7 @@ export interface BusFormData {
   contractDuration: string
   /** `YYYY-MM-DD`. */
   contractExpiry: string
-  governorateId: number | null
-  wilayaId: number | null
-  governorateName: string
-  wilayaName: string
-  latitude: number | null
-  longitude: number | null
   images: FormPhoto[]
-  whatsappEnabled: boolean
   version?: number
   operationId?: string
 }

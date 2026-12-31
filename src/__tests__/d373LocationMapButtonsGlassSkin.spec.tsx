@@ -2,7 +2,6 @@ import React from 'react'
 import fs from 'fs'
 import path from 'path'
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { EquipmentStep4Location } from '../components/equipment/wizard/EquipmentStep4Location'
 import { PartStep5Pricing } from '../components/parts/wizard/PartStep5Pricing'
 import { ServiceStep5Pricing } from '../components/services/wizard/ServiceStep5Pricing'
 
@@ -28,12 +27,6 @@ type StepEntry = {
   renderStep: (hasCoords: boolean, onUpdateField: jest.Mock) => React.ReactElement
 }
 
-const BASE_EQUIP_DATA = {
-  governorateId: 1,
-  wilayaId: 10,
-  whatsappEnabled: false,
-} as any
-
 const BASE_PART_DATA = {
   price: '25',
   governorateId: 1,
@@ -49,22 +42,6 @@ const BASE_SERVICE_DATA = {
 } as any
 
 const STEPS: StepEntry[] = [
-  {
-    name: 'EquipmentStep4Location',
-    file: 'equipment/wizard/EquipmentStep4Location.tsx',
-    renderStep: (hasCoords, onUpdateField) => (
-      <EquipmentStep4Location
-        formData={{
-          ...BASE_EQUIP_DATA,
-          latitude: hasCoords ? 23.588 : null,
-          longitude: hasCoords ? 58.382 : null,
-        }}
-        errors={{}}
-        onUpdateField={onUpdateField}
-        onLocationChange={jest.fn()}
-      />
-    ),
-  },
   {
     name: 'PartStep5Pricing',
     file: 'parts/wizard/PartStep5Pricing.tsx',
@@ -99,7 +76,7 @@ const STEPS: StepEntry[] = [
   },
 ]
 
-describe('D-373: map buttons in the 3 location steps use GlassPickerButton', () => {
+describe('D-373: map buttons in the 2 location steps use GlassPickerButton', () => {
   it.each(STEPS)(
     '$name: trigger button renders glass surface and opens map modal',
     async ({ renderStep }) => {
@@ -139,7 +116,7 @@ describe('D-373: map buttons in the 3 location steps use GlassPickerButton', () 
     }
   )
 
-  it('removes TouchableOpacity from the 3 location step files', () => {
+  it('removes TouchableOpacity from the 2 location step files', () => {
     for (const step of STEPS) {
       const src = fs.readFileSync(
         path.resolve(__dirname, '..', 'components', step.file),

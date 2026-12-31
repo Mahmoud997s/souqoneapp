@@ -1,5 +1,6 @@
 import { CarFormData, CarFormField } from '../../types/carForm.types'
 import { DealType, isSectionDealType } from '../../constants/options/dealType'
+import { optionalNumber, placeValues, writtenValues } from '../formValues'
 import { changedPhotos, emptiedFields } from '../listingEditPayload'
 
 export interface CarBackendPayload {
@@ -44,19 +45,13 @@ export interface CarBackendPayload {
   insuranceIncluded?: boolean
 }
 
-/** A typed amount, or nothing when the box is empty or holds no number. */
-function numberOrUndefined(text: string | undefined): number | undefined {
-  return text && !isNaN(Number(text)) ? Number(text) : undefined
-}
-
 /**
  * What the form holds, named and typed as the server receives it. The validator reads this while
  * the form is still being filled, and the publish payload is made from it.
  */
 export function toCarValues(formData: Partial<CarFormData>) {
   const values: Omit<CarBackendPayload, 'dealType'> & { dealType?: DealType | '' } = {
-    title: formData.title?.trim() ?? '',
-    description: formData.description?.trim() ?? '',
+    ...writtenValues(formData),
     dealType: formData.dealType,
     condition:
       formData.condition === 'USED' || formData.condition === 'NEW' || formData.condition === 'LIKE_NEW'
@@ -83,12 +78,7 @@ export function toCarValues(formData: Partial<CarFormData>) {
     features: formData.features && formData.features.length > 0 ? formData.features : undefined,
 
     isPriceNegotiable: formData.isPriceNegotiable === true,
-    whatsappEnabled: formData.whatsappEnabled === true,
-
-    governorateId: formData.governorateId ? Number(formData.governorateId) : undefined,
-    wilayaId: formData.wilayaId ? Number(formData.wilayaId) : undefined,
-    latitude: formData.latitude || undefined,
-    longitude: formData.longitude || undefined,
+    ...placeValues(formData),
 
     brandId: formData.brandId,
     carModelId: formData.carModelId,
@@ -96,20 +86,20 @@ export function toCarValues(formData: Partial<CarFormData>) {
   }
 
   if (formData.dealType === 'SALE') {
-    values.price = numberOrUndefined(formData.price)
+    values.price = optionalNumber(formData.price)
   } else if (formData.dealType === 'RENTAL') {
     values.price = 0 // Required by backend even for rentals
-    values.dailyPrice = numberOrUndefined(formData.dailyPrice)
-    values.monthlyPrice = numberOrUndefined(formData.monthlyPrice)
+    values.dailyPrice = optionalNumber(formData.dailyPrice)
+    values.monthlyPrice = optionalNumber(formData.monthlyPrice)
     values.withDriver = formData.withDriver
-    values.depositAmount = numberOrUndefined(formData.depositAmount)
-    values.minRentalDays = numberOrUndefined(formData.minRentalDays)
-    values.kmLimitPerDay = numberOrUndefined(formData.kmLimitPerDay)
+    values.depositAmount = optionalNumber(formData.depositAmount)
+    values.minRentalDays = optionalNumber(formData.minRentalDays)
+    values.kmLimitPerDay = optionalNumber(formData.kmLimitPerDay)
     values.cancellationPolicy = formData.cancellationPolicy || undefined
     values.deliveryAvailable = formData.deliveryAvailable
     values.insuranceIncluded = formData.insuranceIncluded
   } else if (formData.dealType === 'WANTED') {
-    values.price = numberOrUndefined(formData.price) ?? 0
+    values.price = optionalNumber(formData.price) ?? 0
   }
 
   return values

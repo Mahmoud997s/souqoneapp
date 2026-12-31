@@ -6,10 +6,10 @@
  */
 import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
 import { validateStep } from '../features/listing-form/validateStep'
-import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
+import { EQUIPMENT_FORM } from '../features/listing-form/sections/equipment/definition'
+import { buildEquipmentPayload } from '../features/listing-form/sections/equipment/payload'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
-import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
@@ -23,7 +23,7 @@ const localImage = (n: number) => ({ uri: `file:///local-${n}.jpg` })
 
 beforeEach(() => {
   useCarWizardStore.getState().resetForm()
-  useEquipmentWizardStore.getState().resetDraft()
+  useEquipmentWizardStore.getState().resetForm()
   usePartWizardStore.getState().reset()
 })
 
@@ -63,28 +63,24 @@ describe('G26 equipment: WANTED images optional, other deal types need at least 
   const excavator: EquipmentType = 'EXCAVATOR'
   const base = () => ({ ...useEquipmentWizardStore.getState().formData, equipmentType: excavator })
 
-  it('WANTED with 0 images passes the images step and sends no images', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, images: [], existingImages: [] }
-    expect(validateEquipmentStep(IMAGES_STEP, formData)).toEqual({ isValid: true, errors: {} })
-    expect(buildEquipmentListingPayload(formData, []).images).toBeUndefined()
+  it('WANTED with 0 images passes the images step and sends none', () => {
+    const formData = { ...base(), dealType: 'WANTED' as const, images: [] }
+    expect(validateStep(EQUIPMENT_FORM, IMAGES_STEP, formData)).toEqual({ isValid: true, errors: {} })
+    expect(buildEquipmentPayload(formData, []).images).toEqual([])
   })
 
   it('WANTED with 2 images sends both in order', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, images: [localImage(1), localImage(2)], existingImages: [] }
-    expect(validateEquipmentStep(IMAGES_STEP, formData).isValid).toBe(true)
-    expect(buildEquipmentListingPayload(formData, TWO_URLS).images).toEqual(TWO_URLS)
+    const formData = { ...base(), dealType: 'WANTED' as const, images: [localImage(1), localImage(2)] }
+    expect(validateStep(EQUIPMENT_FORM, IMAGES_STEP, formData).isValid).toBe(true)
+    expect(buildEquipmentPayload(formData, TWO_URLS).images).toEqual(TWO_URLS)
   })
 
   it.each(['SALE', 'RENTAL'] as const)('%s with 0 images is blocked with the images message', (dealType) => {
-    const result = validateEquipmentStep(IMAGES_STEP, { ...base(), dealType, images: [], existingImages: [] })
+    const result = validateStep(EQUIPMENT_FORM, IMAGES_STEP, { ...base(), dealType, images: [] })
     expect(result.isValid).toBe(false)
-    expect(result.errors.images).toBe('يجب إضافة صورة واحدة على الأقل للمعدة')
+    expect(result.errors.images).toBe('يجب إضافة صورة واحدة على الأقل للإعلان')
   })
 
-  it('edit: WANTED with no kept or new images passes', () => {
-    const formData = { ...base(), dealType: 'WANTED' as const, editMode: true, images: [], existingImages: [] }
-    expect(validateEquipmentStep(IMAGES_STEP, formData).isValid).toBe(true)
-  })
 })
 
 describe('G26 parts: WANTED images optional, SALE needs at least 1', () => {

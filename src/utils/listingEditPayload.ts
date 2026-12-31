@@ -1,3 +1,4 @@
+import type { ListingForm } from '../store/listingDraftStore'
 import type { FormPhoto } from './imageUpload'
 
 /**
@@ -20,4 +21,44 @@ export function changedPhotos(urls: string[], opened: readonly FormPhoto[]): { i
   const before = opened.map((photo) => photo.uri)
   const changed = urls.length !== before.length || urls.some((url, i) => url !== before[i])
   return changed ? { images: urls } : {}
+}
+
+/** A new ad: what the form holds, its photos in order, and the id a repeat is known by. */
+export function newAdPayload<Values extends object>(values: Values, form: ListingForm, photoUrls: string[]) {
+  return {
+    ...values,
+    ...(form.operationId ? { operationId: form.operationId } : {}),
+    images: photoUrls,
+  }
+}
+
+interface AdEdit<Form, Values> {
+  form: Form
+  /** The ad as the edit found it, to tell what was emptied. */
+  opened: Form
+  photoUrls: string[]
+  toValues: (form: Form) => Values
+  clearable: readonly string[]
+}
+
+type LockableForm = ListingForm & { isDealTypeLocked?: boolean }
+
+/** A change to a published ad: an emptied field is sent as such, the photos only when changed. */
+export function editedAdPayload<Form extends LockableForm, Values extends { dealType?: unknown }>({
+  form,
+  opened,
+  photoUrls,
+  toValues,
+  clearable,
+}: AdEdit<Form, Values>) {
+  const values = toValues(form)
+  // The server keeps a rented ad's deal type, and refuses a request that names another.
+  const { dealType, ...rest } = values
+  return {
+    ...rest,
+    ...(form.isDealTypeLocked ? {} : { dealType: dealType as Values['dealType'] }),
+    ...emptiedFields(values as Record<string, unknown>, toValues(opened) as Record<string, unknown>, clearable),
+    version: form.version || 1,
+    ...changedPhotos(photoUrls, opened.images),
+  }
 }

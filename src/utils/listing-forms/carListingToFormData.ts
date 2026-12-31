@@ -1,5 +1,6 @@
 import { CarDetailApi } from '../../types/carDetailApi.types'
 import { CarFormData } from '../../types/carForm.types'
+import { placeFromServer } from './fromServer'
 
 /**
  * Converts a CarDetailApi response into CarFormData suitable for pre-filling the car wizard
@@ -52,14 +53,8 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     deliveryAvailable: isRental ? Boolean(raw.deliveryAvailable) : false,
     insuranceIncluded: isRental ? Boolean(raw.insuranceIncluded) : false,
 
-    // Contact (applies to every listing type)
-    whatsappEnabled: raw.whatsappEnabled === true,
-
-    // 4. Location
-    governorateId: raw.governorateId ?? null,
-    wilayaId: raw.wilayaId ?? null,
-    latitude: raw.latitude ?? null,
-    longitude: raw.longitude ?? null,
+    // 4. Location and contact
+    ...placeFromServer(raw, { governorate: raw.governorate, wilaya: raw.city }),
 
     // 5. Master Data & Display Names
     brandId: raw.brandId ?? '',
@@ -68,8 +63,6 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     make: raw.make ?? '',
     model: raw.model ?? '',
     trim: raw.trim ?? '',
-    governorateName: raw.governorateRef?.nameAr ?? raw.governorate ?? '',
-    wilayaName: raw.wilayaRef?.nameAr ?? raw.city ?? '',
 
     // 6. Media
     images: urls.map((url) => ({ uri: url })),

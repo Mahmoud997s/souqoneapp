@@ -34,7 +34,6 @@ const HISTORY_KEYS = ['pinned-chat-storage', 'chat-messages-storage'] as const
 
 /** The stores that can hold a draft aside while an ad is edited. */
 const EDITABLE_DRAFT_STORES: ReadonlyArray<{ setState: (partial: { asideDraft: null }) => void }> = [
-  useEquipmentWizardStore,
   usePartWizardStore,
   useServiceWizardStore,
 ]
@@ -42,7 +41,7 @@ const EDITABLE_DRAFT_STORES: ReadonlyArray<{ setState: (partial: { asideDraft: n
 const DRAFT_RESETS: ReadonlyArray<() => unknown> = [
   // The waiting draft goes first: a reset during an edit would otherwise bring it back.
   () => EDITABLE_DRAFT_STORES.forEach((store) => store.setState({ asideDraft: null })),
-  () => useEquipmentWizardStore.getState().resetDraft?.(),
+  () => useEquipmentWizardStore.getState().resetForm?.(),
   () => useOperatorWizardStore.getState().resetDraft?.(),
   () => useBusWizardStore.getState().resetForm?.(),
   () => useCarWizardStore.getState().resetForm?.(),

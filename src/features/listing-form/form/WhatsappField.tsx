@@ -1,9 +1,10 @@
+import type { ListingPlace } from '../../../store/listingDraftStore'
 import { SwitchRow } from '../ui/SwitchRow'
 import { useFormValue, useSetValues } from './context'
 import type { FormValues, SpecRow } from './types'
 
 export function whatsappRows(values: FormValues): SpecRow[] {
-  const { whatsappEnabled } = values as { whatsappEnabled?: boolean }
+  const { whatsappEnabled } = values as Partial<ListingPlace>
   return [{ label: 'واتساب', value: whatsappEnabled ? 'مفعّل' : 'غير مفعّل', isWide: true }]
 }
 

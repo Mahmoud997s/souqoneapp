@@ -68,7 +68,7 @@ describe('D-376 Equipment Wizard Exit Guard Integration', () => {
     hwBackHandler = null
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     useAuthStore.setState({ user: { id: 'u1', phone: '+96891234567' } as never })
-    useEquipmentWizardStore.getState().resetDraft()
+    useEquipmentWizardStore.getState().resetForm()
     useToastStore.setState({
       current: null,
       queuedNotice: null,

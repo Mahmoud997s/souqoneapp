@@ -1,4 +1,5 @@
 import type { DealType } from '../constants/options/dealType'
+import type { ListingPlace } from '../store/listingDraftStore'
 import type { FormPhoto } from '../utils/imageUpload'
 
 export type CarFormField =
@@ -47,7 +48,7 @@ export type CarFormField =
   | 'images'
   | 'version'
 
-export interface CarFormData {
+export interface CarFormData extends ListingPlace {
   title: string
   description: string
   dealType: DealType | ''
@@ -81,15 +82,6 @@ export interface CarFormData {
   deliveryAvailable: boolean
   insuranceIncluded: boolean
 
-  // Contact: the number is always the owner's account phone; this only shows the WhatsApp button
-  whatsappEnabled: boolean
-
-  // Location
-  governorateId: number | null
-  wilayaId: number | null
-  latitude: number | null
-  longitude: number | null
-
   // Master Data
   brandId: string
   carModelId: string
@@ -97,8 +89,6 @@ export interface CarFormData {
   make?: string
   model?: string
   trim?: string
-  governorateName?: string
-  wilayaName?: string
 
   // Images
   /** In order, the cover first; a photo the ad already had carries its URL. */

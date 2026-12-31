@@ -3,20 +3,12 @@ import path from 'path'
 import axios, { AxiosError } from 'axios'
 import { showPublishErrorDialog } from '../utils/publishErrorDialog'
 import { toastService } from '../store/toastStore'
-import { uploadAndReconcileEquipmentImages } from '../utils/equipment/equipmentWizardSubmitHelpers'
-import { uploadsApi } from '../api/uploads'
 
 jest.mock('../store/toastStore', () => ({
   toastService: {
     show: jest.fn(),
     confirm: jest.fn(),
     hide: jest.fn(),
-  },
-}))
-
-jest.mock('../api/uploads', () => ({
-  uploadsApi: {
-    single: jest.fn(),
   },
 }))
 
@@ -120,32 +112,12 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
     })
   })
 
-  describe('equipmentWizardSubmitHelpers uploadErr preservation', () => {
-    it('rethrows original AxiosError on ERR_NETWORK without wrapping in new Error', async () => {
-      const networkErr = new AxiosError('Network Error', 'ERR_NETWORK')
-      ;(uploadsApi.single as jest.Mock).mockRejectedValueOnce(networkErr)
-
-      let caught: unknown
-      try {
-        await uploadAndReconcileEquipmentImages([{ uri: 'file:///tmp/photo.jpg' }], [])
-      } catch (e) {
-        caught = e
-      }
-
-      expect(caught).toBe(networkErr)
-      expect(axios.isAxiosError(caught)).toBe(true)
-      expect((caught as AxiosError).code).toBe('ERR_NETWORK')
-    })
-  })
-
-  describe('All 7 publish screens wiring & unwrapped uploadErr contract', () => {
+  describe('The publish screens wiring & unwrapped uploadErr contract', () => {
     const root = path.resolve(__dirname, '../..')
 
-    it('unwraps uploadErr in cars/new.tsx, services/new.tsx, and equipmentWizardSubmitHelpers.ts', () => {
+    it('unwraps uploadErr in services/new.tsx', () => {
       const files = [
-        'app/cars/new.tsx',
         'app/services/new.tsx',
-        'src/utils/equipment/equipmentWizardSubmitHelpers.ts',
       ]
       for (const rel of files) {
         const src = fs.readFileSync(path.join(root, rel), 'utf8')
@@ -153,11 +125,10 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
       }
     })
 
-    it('wires showPublishErrorDialog and useRef double-tap lock in all 7 publish screens', () => {
+    it('wires showPublishErrorDialog and useRef double-tap lock in every publish screen', () => {
       const screens = [
         'app/parts/new.tsx',
         'src/features/listing-form/save/useSaveListing.ts',
-        'app/equipment/new.tsx',
         'app/services/new.tsx',
         'app/equipment/operators/add.tsx',
         'app/equipment/operators/edit/[id].tsx',

@@ -112,7 +112,15 @@ function Row({ fields, required }: { fields: Field[]; required: readonly string[
   return (
     <>
       {first.kind !== 'own' && first.ruled ? <View style={s.rule} /> : null}
-      {isHalf(first) ? <View style={s.halves}>{views}</View> : views}
+      {isHalf(first) ? (
+        <View style={s.halves}>
+          {views}
+          {/* A half left alone keeps its width. */}
+          {fields.length === 1 ? <View style={s.half} /> : null}
+        </View>
+      ) : (
+        views
+      )}
     </>
   )
 }

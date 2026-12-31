@@ -1,9 +1,8 @@
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { equipmentApi } from '../api/equipment'
 import { mapOperatorToCard } from '../utils/mappers'
 import { parseListEnvelope } from '../utils/parseListEnvelope'
 import { OperatorListing } from '../types/equipment.types'
-import { EquipmentCreatePayload, EquipmentUpdatePayload, EquipmentStatusUpdatePayload } from '../api/equipment'
 import type { OperatorsQueryContract } from '../types/contracts/operatorsQuery'
 import { invalidateOperatorListingQueries } from '../utils/query-keys/operatorQueryKeys'
 
@@ -16,28 +15,6 @@ export function useOperatorItem(id: string) {
       return res.data
     },
     enabled: !!id,
-  })
-}
-
-// Equipment Mutations
-export function useCreateEquipment() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (data: EquipmentCreatePayload) => equipmentApi.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['equipment-infinite'] })
-    },
-  })
-}
-
-export function useUpdateEquipment() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: EquipmentUpdatePayload | EquipmentStatusUpdatePayload }) => equipmentApi.update(id, data),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: ['equipment-infinite'] })
-      queryClient.invalidateQueries({ queryKey: ['equipment-item', id] })
-    },
   })
 }
 

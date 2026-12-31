@@ -24,15 +24,3 @@ export function formatRtlPlaceholder(text: string): string {
 export function formatRtlUnit(value: string | number, unit: string): string {
   return `\u2066${String(value).trim()} ${unit}\u2069`
 }
-
-/**
- * Appends Arabic horsepower unit when equipment power is numeric-only; preserves user-entered units (e.g. "160 HP").
- */
-export function formatEquipmentPower(power: string): string {
-  const trimmed = power.trim()
-  if (!trimmed) return ''
-  if (/^\d+(?:[.,]\d+)?$/.test(trimmed)) {
-    return `${trimmed} حصان`
-  }
-  return trimmed
-}
