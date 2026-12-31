@@ -12,6 +12,7 @@ import { Segmented } from '../ui/Segmented'
 import { SwitchRow } from '../ui/SwitchRow'
 import { Tiles } from '../ui/Tiles'
 import { useFieldError, useFormValue, useSetValues } from './context'
+import { useNextField } from './focusChain'
 import { SwatchTiles, YearTiles } from './ListFields'
 import type { ValueField } from './types'
 
@@ -25,6 +26,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
   const value = useFormValue<unknown>(field.name)
   const error = useFieldError([field.name])
   const setValues = useSetValues()
+  const { keep, goNext } = useNextField(field.name)
   const change = (next: unknown) => setValues({ [field.name]: next })
   const note = isRequired ? undefined : field.note
   const text = typeof value === 'string' ? value : ''
@@ -38,6 +40,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
     return (
       <FieldShell {...shell} note={count ?? note}>
         <AppInput
+          ref={keep}
           testID={`input-${field.name}`}
           accessibilityLabel={field.label}
           surface="form"
@@ -48,6 +51,10 @@ export function ValueFieldView({ field, isRequired }: Props) {
           onChangeText={change}
           maxLength={field.maxLength}
           multiline={isLong}
+          // A long text keeps its return key for new lines.
+          returnKeyType={goNext && !isLong ? 'next' : undefined}
+          submitBehavior={goNext && !isLong ? 'submit' : undefined}
+          onSubmitEditing={isLong ? undefined : goNext}
           ltr={field.kind === 'text' && field.isCode}
           keyboardType={field.kind === 'number' ? (field.decimal ? 'decimal-pad' : 'number-pad') : undefined}
         />

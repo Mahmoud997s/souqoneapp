@@ -6,6 +6,7 @@ import { FormCard } from '../ui/FormCard'
 import { Headline } from '../ui/Headline'
 import { useFieldError, useForm } from './context'
 import { isShown, namesOf } from './fields'
+import { FocusChain } from './focusChain'
 import type { Block, Card, Field, FormStep, FormValues } from './types'
 import { ValueFieldView } from './ValueFieldView'
 
@@ -52,20 +53,30 @@ export const StepView = memo(function StepView({ step, required, onFirstError }:
   const keep = (key: string) => (event: LayoutChangeEvent) => tops.current.set(key, event.nativeEvent.layout.y)
 
   return (
-    <View style={s.step}>
-      <Headline {...step.headline(values)} />
-      {step.blocks.filter((block) => isShown(block, values)).map((block) => (
-        <View key={keyOf(block)} onLayout={keep(keyOf(block))}>
-          {block.kind === 'card' ? (
-            <CardView card={block} values={values} required={needed} />
-          ) : (
-            <FieldView field={block} required={needed} />
-          )}
-        </View>
-      ))}
-    </View>
+    <FocusChain order={writtenNames(step, values)}>
+      <View style={s.step}>
+        <Headline {...step.headline(values)} />
+        {step.blocks.filter((block) => isShown(block, values)).map((block) => (
+          <View key={keyOf(block)} onLayout={keep(keyOf(block))}>
+            {block.kind === 'card' ? (
+              <CardView card={block} values={values} required={needed} />
+            ) : (
+              <FieldView field={block} required={needed} />
+            )}
+          </View>
+        ))}
+      </View>
+    </FocusChain>
   )
 })
+
+/** The shown fields a user writes into with the keyboard, top to bottom. */
+function writtenNames(step: FormStep, values: FormValues): string[] {
+  return step.blocks
+    .filter((block) => isShown(block, values))
+    .flatMap((block) => (block.kind === 'card' ? block.fields.filter((field) => isShown(field, values)) : [block]))
+    .flatMap((field) => (field.kind === 'text' || field.kind === 'number' ? [field.name] : []))
+}
 
 function CardView({ card, values, required }: { card: Card; values: FormValues; required: readonly string[] }) {
   const error = useFieldError(namesOf(card))

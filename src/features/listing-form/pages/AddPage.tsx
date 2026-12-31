@@ -17,12 +17,21 @@ import { PreviewSheet } from '../ui/PreviewSheet'
 import { SavedPill } from '../ui/FormBar'
 import { UploadOverlay, type Upload } from '../ui/UploadOverlay'
 import { validateStep } from '../validateStep'
+import { DRAFT_KEPT, FormBoundary } from './FormBoundary'
 import { PublishedPage } from './PublishedPage'
 import { ReviewPage } from './ReviewPage'
 import { WizardFrame } from './WizardFrame'
 
 /** A section's new ad: its steps, the review, and what stands once published. */
-export function AddPage<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
+export function AddPage<Form extends ListingForm>(props: { section: ListingSection<Form> }) {
+  return (
+    <FormBoundary fallbackHref={props.section.routes.browse} reassurance={DRAFT_KEPT}>
+      <Adding {...props} />
+    </FormBoundary>
+  )
+}
+
+function Adding<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
   const { hasPhone } = useProfilePhoneGuard()
   const errors = useErrorsStore()
   const [published, setPublished] = useState<SavedListing | null>(null)
