@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { Image, StyleSheet, View } from 'react-native'
+import { Image, StyleSheet, Text, View } from 'react-native'
 import { FormIcon } from '../../../components/ui/FormIcon'
 import { PickSheet, type PickItem } from '../../../components/ui/PickSheet'
 import { RowPicker, type RowPickerItem } from '../../../components/ui/RowPicker'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
+import { Typography } from '../../../constants/typography'
 import { useFieldError } from '../form/context'
 import type { IconName } from '../form/types'
 import { FieldErrorText, FieldShell } from './FieldShell'
 import { FormButton } from './FormButton'
+import { look } from './look'
 
 /** One level of a catalog, such as a brand, then its models. */
 export interface CatalogLevel {
@@ -18,7 +20,7 @@ export interface CatalogLevel {
   title: string
   columns?: number
   /** The list the server gives for it, mapped to choices. */
-  list: { options: readonly PickItem[]; isError: boolean; isFetching: boolean; refetch: () => unknown }
+  list: { options: readonly PickItem[]; isError: boolean; isFetching: boolean; isPartial?: boolean; refetch: () => unknown }
   /** One choice, or the list of them where several may be. */
   chosen: string | readonly string[]
   /** Stands in the row for a choice without a picture. */
@@ -85,16 +87,22 @@ export function CatalogRows({ levels, errorNames }: CatalogRowsProps) {
         searchPlaceholder="ابحث هنا..."
         onClose={() => setOpen(null)}
         onPick={(id) => level?.onChoose(id)}
-        footer={level && typeof level.chosen !== 'string' ? <ManyFoot addOwn={level.addOwn} onDone={() => setOpen(null)} /> : undefined}
+        footer={level && typeof level.chosen !== 'string' ? <ManyFoot level={level} onDone={() => setOpen(null)} /> : undefined}
       />
     </FieldShell>
   )
 }
 
-/** Under a list several are chosen from: adding one it lacks, and leaving it. */
-function ManyFoot({ addOwn, onDone }: { addOwn?: React.ReactNode; onDone: () => void }) {
+/** Under a list several are chosen from: reading what is missing, adding one it lacks, and leaving it. */
+function ManyFoot({ level: { list, addOwn }, onDone }: { level: CatalogLevel; onDone: () => void }) {
   return (
     <View style={s.foot}>
+      {list.isPartial ? (
+        <View style={s.missing}>
+          <Text style={s.missingWord}>بعض الخيارات ما تحمّلت</Text>
+          <FormButton testID="catalog-retry" title="أعد المحاولة" variant="plain" onPress={() => void list.refetch()} />
+        </View>
+      ) : null}
       {addOwn}
       <FormButton testID="catalog-done" title="تم" onPress={onDone} />
     </View>
@@ -103,6 +111,8 @@ function ManyFoot({ addOwn, onDone }: { addOwn?: React.ReactNode; onDone: () => 
 
 const s = StyleSheet.create({
   foot: { gap: Spacing.space3 },
+  missing: { gap: Spacing.space2 },
+  missingWord: { ...look.words, ...Typography.small.regular, color: Colors.error, textAlign: 'center' },
   logo: { width: 30, height: 26 },
 })
 

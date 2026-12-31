@@ -13,11 +13,13 @@ export interface CatalogQuery {
   data?: CatalogEntry[]
   isError: boolean
   isFetching: boolean
+  /** Set where a list read from several places is missing some of them. */
+  isPartial?: boolean
   refetch: () => unknown
 }
 
 /** The list a catalog row shows; `idOf` is what the form keeps of a chosen entry. */
-export const catalogList = ({ data, isError, isFetching, refetch }: CatalogQuery, idOf = (entry: CatalogEntry) => entry.id) => ({
+export const catalogList = ({ data, isError, isFetching, isPartial, refetch }: CatalogQuery, idOf = (entry: CatalogEntry) => entry.id) => ({
   options: (data ?? []).map(
     (entry): PickItem => ({
       id: idOf(entry),
@@ -27,5 +29,6 @@ export const catalogList = ({ data, isError, isFetching, refetch }: CatalogQuery
   ),
   isError,
   isFetching,
+  isPartial,
   refetch,
 })

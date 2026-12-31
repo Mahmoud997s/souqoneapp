@@ -97,7 +97,8 @@ describe('adding a part', () => {
 
     await waitFor(() => expect(screen.getByTestId('publish-success-view')).toBeTruthy())
     expect(partsApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ images: ['https://files/new.jpg'], price: 38, operationId: expect.any(String) }),
+      // The id is the one the device's random source gave this send.
+      expect.objectContaining({ images: ['https://files/new.jpg'], price: 38, operationId: 'c2b3e8a4-5678-4abc-9def-0123456789ab' }),
     )
     expect(usePartWizardStore.getState().formData.title).toBe('')
     await press('publish-success-secondary-btn')
@@ -190,6 +191,36 @@ describe('what a part fits', () => {
       compatibleMakes: ['Toyota'],
       compatibleModels: ['Corona', 'Camry'],
     })
+  })
+
+  it('says when one brand\'s models could not be read, and reads only that brand again', async () => {
+    jest.mocked(carsApi.getBrands).mockResolvedValue([
+      { id: 'b1', name: 'Toyota', nameAr: 'تويوتا', slug: 'toyota' },
+      { id: 'b2', name: 'Nissan', nameAr: 'نيسان', slug: 'nissan' },
+    ] as never)
+    let isDown = true
+    jest.mocked(carsApi.getModels).mockImplementation(async (brandId) => {
+      if (brandId === 'b2' && isDown) throw new Error('down')
+      return [{ id: `m-${brandId}`, name: brandId === 'b1' ? 'Camry' : 'Sunny' }] as never
+    })
+    await standOn(4, { ...car, compatibleMakes: ['Toyota', 'Nissan'] })
+    // Both brands have answered, one of them badly, before the list is opened.
+    await waitFor(() => expect(carsApi.getModels).toHaveBeenCalledTimes(2))
+    await waitFor(() =>
+      expect(screen.getByTestId('pick-models').props.accessibilityState).toEqual(expect.objectContaining({ disabled: false })),
+    )
+    await press('pick-models')
+
+    expect(await screen.findByTestId('catalog-retry')).toBeTruthy()
+    expect(screen.getByTestId('option-Camry')).toBeTruthy()
+    expect(screen.queryByTestId('option-Sunny')).toBeNull()
+
+    isDown = false
+    await press('catalog-retry')
+
+    expect(await screen.findByTestId('option-Sunny')).toBeTruthy()
+    expect(screen.queryByTestId('catalog-retry')).toBeNull()
+    expect(jest.mocked(carsApi.getModels).mock.calls.map(([brandId]) => brandId).sort()).toEqual(['b1', 'b2', 'b2'])
   })
 
   it('takes every brand at once, without models', async () => {

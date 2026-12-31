@@ -25,7 +25,9 @@ const mergeModels = (results: UseQueryResult<CarModelItem[]>[]) => ({
   data: [...new Map(results.flatMap((result) => result.data ?? []).map((model) => [model.name, model])).values()],
   isFetching: results.some((result) => result.isFetching),
   isError: results.length > 0 && results.every((result) => result.isError),
-  refetch: () => Promise.all(results.map((result) => result.refetch())),
+  /** Some brands' models are here and others could not be read. */
+  isPartial: results.some((result) => result.isError) && !results.every((result) => result.isError),
+  refetch: () => Promise.all(results.filter((result) => result.isError).map((result) => result.refetch())),
 });
 
 /** The models of several brands, as one list. */
