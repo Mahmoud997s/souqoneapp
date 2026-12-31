@@ -41,6 +41,21 @@ describe('usePartValidation', () => {
     expect(result.errors.description).toBeDefined();
   });
 
+  it('Step 3: asks for the warranty length only while the warranty is on', () => {
+    baseData.title = 'Valid title';
+    baseData.description = 'This is a valid description';
+
+    baseData.hasWarranty = true;
+    expect(validateStep(3, baseData).errors).toEqual({ warrantyDuration: 'مدة الضمان مطلوبة عند وجود ضمان' });
+
+    baseData.warrantyDuration = 'ONE_MONTH';
+    expect(validateStep(3, baseData)).toEqual({ isValid: true, errors: {} });
+
+    baseData.hasWarranty = false;
+    baseData.warrantyDuration = null;
+    expect(validateStep(3, baseData)).toEqual({ isValid: true, errors: {} });
+  });
+
   // Step 4
   it('Step 4: Returns invalid if yearTo < yearFrom', () => {
     baseData.yearFrom = 2020;

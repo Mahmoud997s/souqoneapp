@@ -38,6 +38,8 @@ function validateStep3(data: PartFormData): ValidationResult {
 
   if (data.title.trim().length < 3) errors.title = 'العنوان لازم يكون 3 أحرف على الأقل';
   if (data.description.trim().length < 10) errors.description = 'الوصف لازم يكون 10 أحرف على الأقل';
+  // The server refuses a warranty that is on without a length, on create and on edit.
+  if (data.hasWarranty && !data.warrantyDuration) errors.warrantyDuration = 'مدة الضمان مطلوبة عند وجود ضمان';
 
   return { isValid: Object.keys(errors).length === 0, errors };
 }

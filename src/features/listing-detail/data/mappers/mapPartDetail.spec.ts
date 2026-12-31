@@ -241,6 +241,15 @@ describe('partDetailViewModel', () => {
     })
   })
 
+  it('shows no warranty when it is switched off, whatever length is still stored', () => {
+    const vm = mapPartDetailViewModel(
+      { id: 'part-1', hasWarranty: false, warrantyDuration: 'ONE_YEAR' },
+      { now: FIXED_NOW },
+    )
+
+    expect(vm.specItems.find(({ label }) => label === 'الضمان')?.value).toBe('بدون ضمان')
+  })
+
   describe('compatible makes labels (never show raw ids)', () => {
     const base = { id: 'p1', title: 'قطعة', status: 'ACTIVE' }
     const catalog = [

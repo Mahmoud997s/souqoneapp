@@ -74,9 +74,10 @@ function fitmentOf(raw: RawPart, catalog: MakeCatalog | undefined) {
 }
 
 function warrantyOf(raw: RawPart): string {
+  // The switch decides: an ad saved before the server cleared it can still hold a length.
+  if (!raw.hasWarranty) return 'بدون ضمان'
   const duration = textOf(raw.warrantyDuration)
-  if (duration) return WARRANTY_DURATION_LABELS[duration] ?? duration
-  return raw.hasWarranty ? 'يوجد ضمان' : 'بدون ضمان'
+  return duration ? (WARRANTY_DURATION_LABELS[duration] ?? duration) : 'يوجد ضمان'
 }
 
 /** The words of the part's kind, its source and its state. */
