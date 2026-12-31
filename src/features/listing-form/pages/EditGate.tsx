@@ -26,6 +26,12 @@ export const leaveTo = (fallbackHref: Href) => () => {
   else router.replace(fallbackHref)
 }
 
+/** Which failure page says why a request did not come back. */
+export function failureKindOf(error: unknown) {
+  const kind = getDetailErrorKind(error)
+  return kind === 'offline' || kind === 'timeout' || kind === 'serverError' ? kind : 'error'
+}
+
 /** Reads the ad once, and shows the edit only to its owner. */
 export function EditGate<T>({ id, section, fetch, open, isOpen, fallbackHref, children }: EditGateProps<T>) {
   const viewerId = useAuthStore((state) => state.user?.id)
@@ -86,7 +92,7 @@ function State({ isMissing, isForbidden, error, onRetry, onBack }: StateProps) {
     )
   }
   if (!kind) return <ListingStates kind="loading" onBack={onBack} />
-  return <ListingStates kind={kind === 'offline' || kind === 'timeout' || kind === 'serverError' ? kind : 'error'} onRetry={onRetry} onBack={onBack} />
+  return <ListingStates kind={failureKindOf(error)} onRetry={onRetry} onBack={onBack} />
 }
 
 const s = StyleSheet.create({ fill: { flex: 1 } })

@@ -159,6 +159,19 @@ describe('adding a card', () => {
     expect(screen.queryByTestId('wizard-next-btn')).toBeNull()
   })
 
+  it('offers no empty card while it cannot tell whether there is one, and asks again', async () => {
+    jest.mocked(equipmentApi.getMyOperators).mockRejectedValueOnce(new Error('down'))
+
+    await show(<OperatorAddPage />)
+
+    expect(await screen.findByTestId('detail-state-error')).toBeTruthy()
+    expect(screen.queryByTestId('wizard-next-btn')).toBeNull()
+    await act(async () => {
+      fireEvent.press(screen.getByText('إعادة المحاولة'))
+    })
+    expect(await screen.findByTestId('wizard-next-btn')).toBeTruthy()
+  })
+
   it('adds and removes the owner picture', async () => {
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///me.jpg' }] } as never)
     await standOn(1, {})
