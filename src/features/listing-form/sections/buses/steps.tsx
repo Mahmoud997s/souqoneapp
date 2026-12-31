@@ -104,7 +104,7 @@ const specCards: Card[] = [
     folded: true,
     fields: [
       { kind: 'chips', name: 'features', label: 'التجهيزات', options: choices.FEATURE_CHOICES, addPlaceholder: 'تجهيز ثاني؟ اكتبه' },
-      { kind: 'text', name: 'plateNumber', label: 'رقم اللوحة', placeholder: 'مثال: 1234 أ ب', maxLength: 20, isLeftOutOfReview: true },
+      { kind: 'text', name: 'plateNumber', label: 'رقم اللوحة (اختياري)', placeholder: 'مثال: 1234 أ ب', maxLength: 20, isLeftOutOfReview: true },
     ],
   },
 ]

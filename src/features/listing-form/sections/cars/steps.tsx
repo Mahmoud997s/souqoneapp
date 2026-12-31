@@ -165,7 +165,7 @@ const priceStep: FormStep = {
         { kind: 'segmented', name: 'cancellationPolicy', label: 'سياسة الإلغاء', options: choices.CANCELLATION_CHOICES },
         { kind: 'switch', name: 'withDriver', label: 'مع سائق', hint: 'السيارة متوفرة بسائق', icon: 'wheel', ruled: true, review: { label: 'الإضافات', on: 'مع سائق', off: '' } },
         { kind: 'switch', name: 'deliveryAvailable', label: 'التوصيل متوفر', hint: 'توصيل السيارة لموقع العميل', icon: 'car', review: { label: 'الإضافات', on: 'التوصيل', off: '' } },
-        { kind: 'switch', name: 'insuranceIncluded', label: 'شامل التأمين الشامل', hint: 'سعر الإيجار يشمل التأمين', icon: 'lock', review: { label: 'الإضافات', on: 'شامل التأمين', off: '' } },
+        { kind: 'switch', name: 'insuranceIncluded', label: 'تأمين شامل', hint: 'داخل في سعر الإيجار', icon: 'lock', review: { label: 'الإضافات', on: 'تأمين شامل', off: '' } },
       ],
     },
     locationCard('موقع السيارة على الخريطة'),

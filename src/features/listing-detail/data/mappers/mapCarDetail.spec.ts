@@ -136,6 +136,16 @@ describe('mapCarDetail', () => {
     })
   })
 
+  it('names a rental’s full insurance once, and says nothing when the owner left it off', () => {
+    const insuranceRows = (insuranceIncluded: boolean) =>
+      mapCarDetail({ ...baseMockCar, dealType: 'RENTAL', insuranceIncluded })
+        .specsSections.flatMap((section) => section.items)
+        .filter((item) => /تأمين شامل|داخل في سعر/.test(`${item.label} ${item.value}`))
+
+    expect(insuranceRows(true)).toEqual([expect.objectContaining({ label: 'تأمين شامل', value: 'داخل في سعر الإيجار' })])
+    expect(insuranceRows(false)).toEqual([])
+  })
+
   it('maps a WANTED listing with its expected budget', () => {
     const wantedMock: CarDetailApi = {
       ...baseMockCar,

@@ -60,7 +60,8 @@ function Node({ step, number, current, isBad, isCrowded, onBackTo }: NodeProps) 
       accessibilityState={{ selected: isCurrent, disabled: !isDone }}
       disabled={!isDone}
       onPress={() => onBackTo(number)}
-      style={s.node}
+      // Each line reaches back into the step before, which has to stay over it.
+      style={[s.node, { zIndex: -number }]}
     >
       {number > 1 ? <View style={[s.line, isCrowded && s.lineSmall, (isDone || isCurrent) && s.linePassed]} /> : null}
       <View style={[s.circle, isCrowded && s.circleSmall, isDone && s.circleDone, isCurrent && s.circleCurrent, isBad && s.circleBad]}>
