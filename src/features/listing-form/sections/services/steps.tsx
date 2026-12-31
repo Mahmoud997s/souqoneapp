@@ -10,8 +10,6 @@ import { detailsSummary, priceSummary, providerSummary, scheduleSummary } from '
 
 const { providerName, address, website } = FORM_CONTRACT.services.fields
 
-/** The server limits neither of these; this is the prototype's length. */
-
 const providerStep: FormStep = {
   name: 'النوع',
   title: 'الخدمة ومقدمها',
