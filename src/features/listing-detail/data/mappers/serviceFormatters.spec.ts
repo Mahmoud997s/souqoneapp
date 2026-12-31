@@ -1,11 +1,9 @@
 import {
-  normalizeArabicDayName,
-  formatWorkingDays,
-  formatSingleTimeDisplay,
   formatServiceWorkingHours,
   formatServicePrice,
   sanitizeWebsiteUrl,
 } from './serviceFormatters'
+import { normalizeArabicDayName, formatWorkingDays, formatSingleTimeDisplay } from '../../../../utils/workingTime'
 
 describe('serviceFormatters', () => {
   describe('normalizeArabicDayName', () => {

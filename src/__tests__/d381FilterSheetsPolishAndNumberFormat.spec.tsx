@@ -6,9 +6,6 @@ import path from 'path';
 
 import { formatNumberWestern } from '../utils/numberFormat';
 import { formatNumberWestern as reExportedFormatNumberWestern } from '../utils/listing-detail/formatters';
-import { WIZARD_REVIEW_ROW_STYLES } from '../components/ui/WizardReviewCard';
-import { ServiceStep6Review } from '../components/services/wizard/ServiceStep6Review';
-import { defaultServiceFormData } from '../store/serviceWizardStore';
 import { FilterGlassTokens } from '../constants/filterGlassTokens';
 import { Spacing } from '../constants/spacing';
 import { Colors } from '../constants/colors';
@@ -65,48 +62,4 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
     });
   });
 
-  describe('Item 6: Services review row spacing and shared WIZARD_REVIEW_ROW_STYLES', () => {
-    it('defines non-zero gap, flex-start alignment, non-shrinking label, and shrinking value', () => {
-      expect(WIZARD_REVIEW_ROW_STYLES.row.gap).toBe(Spacing.space3);
-      expect(WIZARD_REVIEW_ROW_STYLES.row.gap).toBeGreaterThanOrEqual(12);
-      expect(WIZARD_REVIEW_ROW_STYLES.row.alignItems).toBe('flex-start');
-      expect(WIZARD_REVIEW_ROW_STYLES.label.flexShrink).toBe(0);
-      expect(WIZARD_REVIEW_ROW_STYLES.value.flexShrink).toBe(1);
-    });
-
-    it('applies WIZARD_REVIEW_ROW_STYLES in ServiceStep6Review rendered rows and the services review step', async () => {
-      await render(
-        <ServiceStep6Review
-          formData={{
-            ...defaultServiceFormData,
-            serviceType: 'MAINTENANCE',
-            providerType: 'WORKSHOP',
-            providerName: 'ورشة الخليج لصيانة السيارات',
-            title: 'صيانة شاملة لجميع أنواع السيارات اليابانية والكورية والأوروبية',
-            specializations: ['ميكانيكا', 'كهرباء', 'تكييف', 'سمكرة ودهان', 'فحص كمبيوتر', 'أخرى'],
-            description: 'وصف تفصيلي للخدمة',
-            isHomeService: false,
-            workingDays: ['السبت', 'الأحد', 'الاثنين'],
-            workingHoursOpen: '08:00',
-            workingHoursClose: '20:00',
-            governorateId: 1,
-            wilayaId: 101,
-            governorateNameAr: 'مسقط',
-            wilayaNameAr: 'السيب',
-          }}
-          onEditStep={jest.fn()}
-        />
-      );
-
-      const labelNode = screen.getByText('التخصصات');
-      const valueNode = screen.getByText(/ميكانيكا، كهرباء/);
-      const rowNode = labelNode.parent;
-
-      expect(StyleSheet.flatten(rowNode?.props.style).gap).toBe(Spacing.space3);
-      expect(StyleSheet.flatten(labelNode.props.style).flexShrink).toBe(0);
-      expect(StyleSheet.flatten(valueNode.props.style).flexShrink).toBe(1);
-
-      expect(readRepoFile('src/components/services/wizard/ServiceStep6Review.tsx')).toContain('WIZARD_REVIEW_ROW_STYLES');
-    });
-  });
 });

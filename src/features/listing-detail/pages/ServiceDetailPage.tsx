@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { useRouter } from 'expo-router'
 import { useListingOwnerStatusActions } from '../hooks/useListingOwnerStatusActions'
 import { useServiceDetail } from '../data/useServiceDetail'
-import { startEdit } from '../../../navigation/listingRoutes'
+import { editRoute } from '../../../navigation/listingRoutes'
 import { assertOwnerHasPhoneForEdit } from '../../../utils/assertOwnerHasPhoneForEdit'
 import { DetailScreen } from '../components/DetailScreen'
 import { SERVICE_SECTION, serviceContent } from '../model/sections/serviceContent'
@@ -17,7 +17,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
     if (!raw) return
     // A service keeps its own contact phone, which serves in place of the profile's.
     if (!step && !raw.contactPhone?.trim() && !assertOwnerHasPhoneForEdit()) return
-    router.push(startEdit('CAR_SERVICE', raw, step))
+    router.push(editRoute('CAR_SERVICE', raw.id, step))
   }
   return (
     <DetailScreen

@@ -7,7 +7,7 @@ import { BUS_SECTION } from '../../features/listing-form/sections/buses/section'
 import { EQUIPMENT_SECTION } from '../../features/listing-form/sections/equipment/section'
 import { renderReview } from '../helpers/sectionReview'
 import { PART_SECTION } from '../../features/listing-form/sections/parts/section'
-import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
+import { SERVICE_SECTION } from '../../features/listing-form/sections/services/section'
 
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
@@ -37,17 +37,6 @@ jest.mock('@expo/vector-icons', () => {
   return {
     Ionicons: (props: any) => <View {...props} />,
     MaterialCommunityIcons: (props: any) => <View {...props} />,
-  }
-})
-
-jest.mock('../../components/ui/WizardReviewCard', () => {
-  const React = require('react')
-  const { View } = require('react-native')
-  return {
-    WizardReviewCard: ({ children }: any) => <View>{children}</View>,
-    WizardReviewContactRow: () => null,
-    ReviewMediaGallery: () => null,
-    ReviewHeroBanner: () => null,
   }
 })
 
@@ -129,21 +118,12 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     })
     expect(qPart(/29\.9884|31\.3086/)).toBeNull()
 
-    const { queryByText: qService } = await render(
-      <ServiceStep6Review
-        formData={{
-          title: 'صيانة',
-          price: '20',
-          governorateNameAr: 'شمال الباطنة',
-          wilayaNameAr: 'صحار',
-          serviceTypes: [],
-          workingDays: [],
-          images: [],
-          ...sampleCoords,
-        } as any}
-        onEditStep={jest.fn()}
-      />
-    )
+    const { queryByText: qService } = await renderReview(SERVICE_SECTION, {
+      priceFrom: '20',
+      governorateName: 'شمال الباطنة',
+      wilayaName: 'صحار',
+      ...sampleCoords,
+    })
     expect(qService(/29\.9884|31\.3086/)).toBeNull()
   })
 })

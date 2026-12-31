@@ -7,7 +7,7 @@
 import { mapBusBackendErrors } from '../../features/listing-form/sections/buses/backendErrors'
 import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/backendErrors'
 import { mapEquipmentBackendErrors } from '../../features/listing-form/sections/equipment/backendErrors'
-import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
+import { mapServiceBackendErrors } from '../../features/listing-form/sections/services/backendErrors'
 import { mapOperatorBackendErrors } from '../../features/listing-form/sections/operators/backendErrors'
 import { mapPartBackendErrors } from '../../features/listing-form/sections/parts/backendErrors'
 

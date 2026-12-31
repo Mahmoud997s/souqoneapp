@@ -87,6 +87,7 @@ export interface Service {
   images: ListingImage[]
   createdAt: string
   isPremium?: boolean
+  version?: number
 }
 
 export interface Part {

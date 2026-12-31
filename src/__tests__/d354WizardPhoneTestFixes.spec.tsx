@@ -37,16 +37,6 @@ jest.mock('../api/buses', () => ({
 const ROOT = path.resolve(__dirname, '../..')
 
 describe('D-354: Wizard phone-test fixes', () => {
-  it('1. shared wizard top padding constant is used by the form pages and the services wizard', () => {
-    const { WIZARD_GLASS_HEADER_HEIGHT, getWizardContentPaddingTop } = require('../utils/wizardHelpers')
-    expect(WIZARD_GLASS_HEADER_HEIGHT).toBe(52)
-    expect(getWizardContentPaddingTop(44)).toBe(44 + 52 + 12)
-
-    // The shared forms draw their header in the page itself, so nothing lies over their content.
-    const src = fs.readFileSync(path.join(ROOT, 'app/services/new.tsx'), 'utf8')
-    expect(src).toMatch(/getWizardContentPaddingTop/)
-  })
-
   it('2. useWizardScrollToTop scrolls ScrollView to y=0 without animation on step change', () => {
     const { useWizardScrollToTop } = require('../hooks/useWizardScrollToTop')
     const scrollToSpy = jest.fn()
@@ -69,71 +59,6 @@ describe('D-354: Wizard phone-test fixes', () => {
       await rerender(<Harness step={1} />)
       expect(scrollToSpy).toHaveBeenCalledWith({ y: 0, animated: false })
     })
-  })
-
-  it('5. PublishSuccessView applies safe-area insets on the colour of the page', async () => {
-    const { PublishSuccessView } = require('../components/publish/PublishSuccessView')
-    const { Colors } = require('../constants/colors')
-
-    const { getByTestId, getByText } = await render(
-      <PublishSuccessView
-        primaryAction={{ label: 'عرض الإعلان', onPress: jest.fn() }}
-        secondaryAction={{ label: 'إضافة إعلان آخر', onPress: jest.fn() }}
-        tertiaryAction={{ label: 'العودة للرئيسية', onPress: jest.fn() }}
-      />
-    )
-
-    const container = getByTestId('publish-success-view')
-    const flatStyle = Array.isArray(container.props.style)
-      ? Object.assign({}, ...container.props.style.filter(Boolean))
-      : container.props.style || {}
-    expect(flatStyle.backgroundColor).toBeUndefined()
-    expect(flatStyle.paddingTop).toBe(44)
-    expect(flatStyle.paddingBottom).toBe(34)
-
-    // Generic walk: EVERY file under app/ and src/ that renders <PublishSuccessView must NOT apply insets on its wrapper
-    const walkTsxFiles = (dir: string): string[] => {
-      const results: string[] = []
-      if (!fs.existsSync(dir)) return results
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name)
-        if (entry.isDirectory()) {
-          if (entry.name === '__tests__' || entry.name === '_parked') continue
-          results.push(...walkTsxFiles(full))
-        } else if (
-          /\.(tsx|ts)$/.test(entry.name) &&
-          !/\.(spec|test)\.(tsx|ts)$/.test(entry.name)
-        ) {
-          results.push(full)
-        }
-      }
-      return results
-    }
-
-    const callers = [
-      ...walkTsxFiles(path.join(ROOT, 'app')),
-      ...walkTsxFiles(path.join(ROOT, 'src')),
-    ].filter((filePath) => {
-      const content = fs.readFileSync(filePath, 'utf8')
-      return /<PublishSuccessView\b/.test(content)
-    })
-
-    // The sections on the shared form share one success page; services still has its own.
-    expect(callers.length).toBeGreaterThanOrEqual(1)
-    for (const filePath of callers) {
-      const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
-      const src = fs.readFileSync(filePath, 'utf8')
-      const blockMatch = src.match(/if\s*\(\s*publishSuccess\s*\)\s*\{[\s\S]*?<PublishSuccessView/)
-      expect({ rel, hasBlock: Boolean(blockMatch) }).toEqual({ rel, hasBlock: true })
-      expect({ rel, hasDoubleInsets: /insets\.top|insets\.bottom/.test(blockMatch![0]) }).toEqual({
-        rel,
-        hasDoubleInsets: false,
-      })
-      expect({ rel, usesSuccessRoot: /s\.successRoot/.test(blockMatch![0]) }).toEqual({
-        rel,
-        usesSuccessRoot: true,
-      })
-    }
   })
 
   it('7. the car review formats CC unit in LTR isolation', async () => {

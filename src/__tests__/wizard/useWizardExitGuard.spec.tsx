@@ -4,7 +4,6 @@ import { render, renderHook, act, cleanup } from '@testing-library/react-native'
 import { router } from 'expo-router'
 import {
   useWizardExitGuard,
-  useEditDirtyBaseline,
   WIZARD_EXIT_COPY,
 } from '../../hooks/useWizardExitGuard'
 import { hasMeaningfulOperatorData } from '../../components/ui/DraftResumePrompt'
@@ -226,48 +225,6 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
     expect(confirmSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('edit-clean exits silently and edit-dirty asks with unified edit copy', async () => {
-    const confirmSpy = jest.spyOn(toastService, 'confirm')
-    let formData = { title: 'الأصلي', price: '100' }
-
-    const { result, rerender } = await renderHook(
-      (props: { data: { title: string; price: string } }) => {
-        const isDirty = useEditDirtyBaseline(true, props.data, 'item-1')
-        return useWizardExitGuard({
-          currentStep: 1,
-          isEditMode: true,
-          hasData: false,
-          isDirty,
-          isSubmitting: false,
-          isPublished: false,
-          onPrevStep: jest.fn(),
-        })
-      },
-      { initialProps: { data: formData } }
-    )
-
-    // Clean edit -> beforeRemove does not prevent
-    expect(mockPreventRemoveActive).toBe(false)
-    expect(confirmSpy).not.toHaveBeenCalled()
-
-    // Mutate form -> becomes dirty -> asks with edit copy
-    formData = { title: 'معدل', price: '100' }
-    await rerender({ data: formData })
-
-    await act(async () => {
-      result.current.handleBack()
-    })
-    expect(confirmSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: WIZARD_EXIT_COPY.edit.title,
-        message: WIZARD_EXIT_COPY.edit.message,
-        intent: 'danger',
-        confirmLabel: 'خروج',
-        cancelLabel: 'متابعة التعديل',
-      })
-    )
-  })
-
   it('step > 1 hardware back goes to previous step with no question', async () => {
     const confirmSpy = jest.spyOn(toastService, 'confirm')
     const onPrevStep = jest.fn()
@@ -386,4 +343,47 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
     expect(useToastStore.getState().activeDecision).toBeNull()
     expect(router.back).not.toHaveBeenCalled()
   })
+
+  it('edit-clean exits silently and edit-dirty asks with unified edit copy', async () => {
+    const confirmSpy = jest.spyOn(toastService, 'confirm')
+    let formData = { title: 'الأصلي', price: '100' }
+
+    const { result, rerender } = await renderHook(
+      (props: { data: { title: string; price: string } }) => {
+        const isDirty = props.data.title !== 'الأصلي'
+        return useWizardExitGuard({
+          currentStep: 1,
+          isEditMode: true,
+          hasData: false,
+          isDirty,
+          isSubmitting: false,
+          isPublished: false,
+          onPrevStep: jest.fn(),
+        })
+      },
+      { initialProps: { data: formData } }
+    )
+
+    // Clean edit -> beforeRemove does not prevent
+    expect(mockPreventRemoveActive).toBe(false)
+    expect(confirmSpy).not.toHaveBeenCalled()
+
+    // Mutate form -> becomes dirty -> asks with edit copy
+    formData = { title: 'معدل', price: '100' }
+    await rerender({ data: formData })
+
+    await act(async () => {
+      result.current.handleBack()
+    })
+    expect(confirmSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: WIZARD_EXIT_COPY.edit.title,
+        message: WIZARD_EXIT_COPY.edit.message,
+        intent: 'danger',
+        confirmLabel: 'خروج',
+        cancelLabel: 'متابعة التعديل',
+      })
+    )
+  })
+
 })

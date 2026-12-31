@@ -4,7 +4,7 @@ import path from 'path'
 import { AxiosError } from 'axios'
 import { toastService } from '../store/toastStore'
 import { mapCarBackendErrors } from '../features/listing-form/sections/cars/backendErrors'
-import { mapServiceBackendErrors } from '../hooks/useServiceValidation'
+import { mapServiceBackendErrors } from '../features/listing-form/sections/services/backendErrors'
 import { mapBusBackendErrors } from '../features/listing-form/sections/buses/backendErrors'
 
 const ROOT = path.resolve(__dirname, '../..')
@@ -17,7 +17,7 @@ jest.mock('../store/toastStore', () => ({
   },
 }))
 
-type VerticalKey = 'cars' | 'services'
+type VerticalKey = 'cars'
 
 const VERTICALS: Array<{
   key: VerticalKey
@@ -36,14 +36,6 @@ const VERTICALS: Array<{
     usesSharedHandler: true,
     // The draft is reset through the save target; carSave.spec checks the draft is empty once sent.
     resetsOnSuccess: false,
-  },
-  {
-    key: 'services',
-    screenPath: 'app/services/new.tsx',
-    has409EditRefetch: false,
-    has409Create: false,
-    usesSharedHandler: false,
-    resetsOnSuccess: true,
   },
 ]
 

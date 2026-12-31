@@ -1,7 +1,5 @@
 import type { Href } from 'expo-router'
 import { resolveContactEntityType } from '../utils/contactEntityType'
-import type { CarDetailApi } from '../types/carDetailApi.types'
-import { useServiceWizardStore } from '../store/serviceWizardStore'
 
 export type ListingRouteEntityType =
   | 'LISTING'
@@ -99,7 +97,7 @@ export function editRoute(
     case 'SPARE_PART':
       return { pathname: '/parts/edit/[id]', params: { id, ...stepParam } }
     case 'CAR_SERVICE':
-      return '/services/new'
+      return { pathname: '/services/edit/[id]', params: { id, ...stepParam } }
     case 'LISTING':
     default:
       return { pathname: '/cars/edit/[id]', params: { id, ...stepParam } }
@@ -181,79 +179,4 @@ export function buildListingShareUrl(entityType: string | null | undefined, id: 
     default:
       return `https://souqoneom.com/s/car/${id}`
   }
-}
-
-export interface EditableListingPayload {
-  id: string
-  title?: string
-  description?: string | null
-  dealType?: string | null
-  currency?: string | null
-  whatsappEnabled?: boolean
-  governorateId?: number | string | null
-  wilayaId?: number | string | null
-  governorateRef?: { nameAr?: string | null } | null
-  wilayaRef?: { nameAr?: string | null } | null
-  latitude?: number | null
-  longitude?: number | null
-  images?: Array<string | { id?: string; url?: string; uri?: string }>
-  serviceType?: string | null
-  providerType?: string | null
-  providerName?: string | null
-  specializations?: string[]
-  isHomeService?: boolean
-  workingHoursOpen?: string | null
-  workingHoursClose?: string | null
-  workingDays?: string[]
-  priceFrom?: number | string | null
-  priceTo?: number | string | null
-  website?: string | null
-  address?: string | null
-}
-
-export function startEdit(
-  entityType: string | null | undefined,
-  item: EditableListingPayload | CarDetailApi,
-  startAt?: EditStartStep
-): Href {
-  const normalized = normalizeListingEntityType(entityType, item)
-
-  // The car edit reads its ad itself.
-  if (normalized === 'LISTING') return editRoute(normalized, item.id, startAt)
-
-  const raw = item as EditableListingPayload
-
-  if (normalized === 'CAR_SERVICE') {
-    useServiceWizardStore.getState().setEditMode(raw.id, {
-      title: raw.title ?? '',
-      description: raw.description ?? '',
-      serviceType: raw.serviceType ?? null,
-      providerType: raw.providerType ?? null,
-      providerName: raw.providerName ?? '',
-      specializations: raw.specializations ?? [],
-      isHomeService: Boolean(raw.isHomeService),
-      workingHoursOpen: raw.workingHoursOpen ?? null,
-      workingHoursClose: raw.workingHoursClose ?? null,
-      workingDays: raw.workingDays ?? [],
-      priceFrom: raw.priceFrom != null ? Number(raw.priceFrom) : null,
-      priceTo: raw.priceTo != null ? Number(raw.priceTo) : null,
-      currency: raw.currency ?? 'OMR',
-      whatsappEnabled: Boolean(raw.whatsappEnabled),
-      website: raw.website ?? '',
-      governorateId: raw.governorateId ? Number(raw.governorateId) : null,
-      wilayaId: raw.wilayaId ? Number(raw.wilayaId) : null,
-      governorateNameAr: raw.governorateRef?.nameAr ?? '',
-      wilayaNameAr: raw.wilayaRef?.nameAr ?? '',
-      address: raw.address ?? '',
-      latitude: raw.latitude ?? null,
-      longitude: raw.longitude ?? null,
-      existingImages: (raw.images ?? []).map((img) => ({
-        id: typeof img === 'string' ? img : img.id || img.url || '',
-        url: typeof img === 'string' ? img : img.url || img.uri || '',
-      })),
-    })
-    return editRoute('CAR_SERVICE', raw.id)
-  }
-
-  return editRoute(normalized, raw.id)
 }

@@ -8,12 +8,9 @@ import { getDetailErrorKind } from '../utils/listing-detail/getDetailErrorKind'
 import {
   editRoute,
   normalizeListingEntityType,
-  startEdit,
-  type EditableListingPayload,
   type ListingRouteEntityType,
 } from './listingRoutes'
 import { unwrapApiData } from '../utils/unwrapApiData'
-import type { CarDetailApi } from '../types/carDetailApi.types'
 
 export type LegacyRedirectErrorKind = 'notFound' | 'offline' | 'timeout' | 'serverError' | 'error'
 
@@ -71,27 +68,8 @@ export async function resolveLegacyEditRoute(
     if (PARKED_EDIT_TYPES.has(rawType.trim().toLowerCase())) {
       return { ok: true, href: '/(tabs)' }
     }
-    const entityType = normalizeListingEntityType(rawType)
-    // Only the service edit is still filled from here; the others read their ad themselves.
-    if (entityType !== 'CAR_SERVICE') {
-      return { ok: true, href: editRoute(entityType, id) }
-    }
-    try {
-      const res = await servicesApi.getById(id)
-      if (isStale?.()) {
-        return { ok: false, errorKind: 'error' }
-      }
-      const item = unwrapApiData(res)
-      if (!item) {
-        return { ok: false, errorKind: 'notFound' }
-      }
-      return {
-        ok: true,
-        href: startEdit(entityType, item as EditableListingPayload | CarDetailApi),
-      }
-    } catch (err) {
-      return { ok: false, errorKind: mapErrorToRedirectKind(err) }
-    }
+    // Every edit page reads its own ad.
+    return { ok: true, href: editRoute(normalizeListingEntityType(rawType), id) }
   }
 
   const resolved = await resolveLegacyListingById(id)
@@ -99,15 +77,5 @@ export async function resolveLegacyEditRoute(
     return resolved.ok ? { ok: false, errorKind: 'error' } : resolved
   }
 
-  if (resolved.entityType !== 'CAR_SERVICE') {
-    return { ok: true, href: editRoute(resolved.entityType, id) }
-  }
-
-  return {
-    ok: true,
-    href: startEdit(
-      resolved.entityType,
-      resolved.item as EditableListingPayload | CarDetailApi
-    ),
-  }
+  return { ok: true, href: editRoute(resolved.entityType, id) }
 }

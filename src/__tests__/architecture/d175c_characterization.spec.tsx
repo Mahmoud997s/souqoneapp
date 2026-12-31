@@ -6,9 +6,7 @@ import path from 'path'
 import { GlassSurface } from '../../components/navigation/glassSupport'
 import { WizardCard } from '../../components/ui/WizardCard'
 import { WizardStickyFooter } from '../../components/ui/WizardStickyFooter'
-import { WizardReviewCard } from '../../components/ui/WizardReviewCard'
 import { Stepper } from '../../components/ui/Stepper'
-import { DraftResumeScreen } from '../../components/post/DraftResumeScreen'
 import { Radius } from '../../constants/radius'
 
 // Mock expo-blur
@@ -115,7 +113,6 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
         // Adapter itself
         path.normalize('src/components/navigation/GlassSurface.tsx'),
         // Deferred to D-175d
-        path.normalize('src/components/ui/GlassNavBar.tsx'),
         // Forbidden to touch
         path.normalize('app/(auth)/login.tsx'),
       ])
@@ -191,20 +188,6 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
     })
   })
 
-  describe('3. WizardReviewCard Component', () => {
-    it('renders solid app-colour container without glass overlay (D-370)', async () => {
-      const { getByTestId, queryByTestId } = await render(
-        <WizardReviewCard testID="test-review-card">
-          <Text>Review Card Content</Text>
-        </WizardReviewCard>
-      )
-
-      const card = getByTestId('test-review-card')
-      expect(card).toBeTruthy()
-      expect(queryByTestId('test-review-card-surface-glass-liquid')).toBeNull()
-    })
-  })
-
   describe('4. WizardCard Component', () => {
     it('renders solid app-colour container without glass overlay (D-358)', async () => {
       const { getByTestId, queryByTestId } = await render(
@@ -236,25 +219,6 @@ describe('D-175c Characterization & Architectural Guard Tests', () => {
 
       const stepText = getByText('2')
       expect(stepText).toBeTruthy()
-    })
-  })
-
-  describe('7. DraftResumeScreen Component', () => {
-    it('renders draft card and footer using GlassSurface', async () => {
-      const { getByText } = await render(
-        <DraftResumeScreen
-          categoryName="سيارات"
-          draftTitle="كامري 2022 نظيفة"
-          completionPercentage={60}
-          lastSavedText="منذ 5 دقائق"
-          images={['https://example.com/img1.jpg']}
-          onResume={jest.fn()}
-          onDiscard={jest.fn()}
-        />
-      )
-
-      expect(getByText('كامري 2022 نظيفة')).toBeTruthy()
-      expect(getByText('استكمال ونشر الإعلان')).toBeTruthy()
     })
   })
 })

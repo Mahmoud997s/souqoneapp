@@ -6,12 +6,9 @@ import * as ImagePicker from 'expo-image-picker'
 import * as imageUploadModule from '../imageUpload'
 import { uploadsApi } from '../../api/uploads'
 import { busesApi } from '../../api/buses'
-import { servicesApi } from '../../api/services'
 import { uploadPhotos } from '../../features/listing-form/save/uploadPhotos'
 import NewBusListingScreen from '../../../app/buses/new'
-import NewServiceListingScreen from '../../../app/services/new'
 import { useBusWizardStore } from '../../store/busWizardStore'
-import { useServiceWizardStore } from '../../store/serviceWizardStore'
 import { requestPermission } from '../requestPermission'
 import { axiosOk } from '../../__tests__/helpers/typedFixtures'
 
@@ -27,13 +24,6 @@ jest.mock('../../api/buses', () => ({
   busesApi: {
     create: jest.fn().mockResolvedValue({ data: { id: 'bus-1' } }),
     update: jest.fn().mockResolvedValue({ data: { id: 'bus-1' } }),
-  },
-}))
-
-jest.mock('../../api/services', () => ({
-  servicesApi: {
-    create: jest.fn().mockResolvedValue({ data: { id: 'srv-1' } }),
-    update: jest.fn().mockResolvedValue({ data: { id: 'srv-1' } }),
   },
 }))
 
@@ -78,26 +68,11 @@ jest.mock('../../hooks/useProfilePhoneGuard', () => ({
 
 jest.mock('../../hooks/useWizardExitGuard', () => ({
   useWizardExitGuard: () => ({ handleBack: jest.fn() }),
-  useEditDirtyBaseline: jest.fn(),
 }))
 
 jest.mock('../../hooks/useWizardScrollToTop', () => ({
   useWizardScrollToTop: () => ({ current: null }),
 }))
-
-jest.mock('../../hooks/useServiceValidation', () => ({
-  getServiceStepFields: () => [],
-  mapServiceBackendErrors: () => null,
-  validateStep: () => ({ isValid: true, errors: {} }),
-}))
-
-jest.mock('../services/serviceWizardSubmitHelpers', () => {
-  const actual = jest.requireActual('../services/serviceWizardSubmitHelpers')
-  return {
-    ...actual,
-    validateAllServiceStepsBeforeSubmit: () => ({ isValid: true }),
-  }
-})
 
 jest.mock('expo-blur', () => ({
   BlurView: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
@@ -121,10 +96,6 @@ jest.mock('expo-router', () => ({
   // The review's card asks who may act on it.
   useRouter: () => ({ push: jest.fn() }),
   Stack: { Screen: () => null },
-}))
-
-jest.mock('../../components/services/wizard/ServiceStep6Review', () => ({
-  ServiceStep6Review: () => null,
 }))
 
 describe('D-462q: prepareImageForUpload & bounded parallel uploads across all upload call sites', () => {
@@ -275,90 +246,6 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
             'https://cdn.souqone.om/bus4.jpg',
           ],
         }),
-      )
-    })
-    qc.clear()
-    expect(prepareSpy).toHaveBeenCalledTimes(4)
-    prepareSpy.mockRestore()
-  })
-
-  it('NewServiceListingScreen uploads images in parallel (max 3), shows progress, and preserves URL order', async () => {
-    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
-    let inFlight = 0
-    let maxInFlight = 0
-    const deferreds: Array<{ resolve: (val: unknown) => void }> = []
-
-    ;(uploadsApi.single as jest.Mock).mockImplementation(() => {
-      inFlight += 1
-      maxInFlight = Math.max(maxInFlight, inFlight)
-      return new Promise((resolve) => {
-        deferreds.push({
-          resolve: (val: unknown) => {
-            inFlight -= 1
-            resolve(val)
-          },
-        })
-      })
-    })
-
-    useServiceWizardStore.setState({
-      currentStep: 6,
-      formData: {
-        ...useServiceWizardStore.getState().formData,
-        editMode: false,
-        images: [
-          { uri: 'file:///srv1.png' },
-          { uri: 'file:///srv2.png' },
-          { uri: 'file:///srv3.png' },
-          { uri: 'file:///srv4.png' },
-        ],
-        existingImages: [],
-      },
-    })
-
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } })
-    await render(
-      <QueryClientProvider client={qc}>
-        <NewServiceListingScreen />
-      </QueryClientProvider>
-    )
-
-    fireEvent.press(screen.getByText('نشر الإعلان الآن'))
-
-    await waitFor(() => {
-      expect(deferreds.length).toBe(3)
-      expect(screen.getByTestId('service-upload-progress-text').props.children).toBe(
-        'جاري رفع الصور 0 من 4'
-      )
-    })
-    expect(maxInFlight).toBe(3)
-
-    await act(async () => {
-      deferreds[0].resolve({ data: { url: 'https://cdn.souqone.om/srv1.jpg' } })
-    })
-    await waitFor(() => {
-      expect(deferreds.length).toBe(4)
-      expect(screen.getByTestId('service-upload-progress-text').props.children).toBe(
-        'جاري رفع الصور 1 من 4'
-      )
-    })
-
-    await act(async () => {
-      deferreds[1].resolve({ data: { url: 'https://cdn.souqone.om/srv2.jpg' } })
-      deferreds[2].resolve({ data: { url: 'https://cdn.souqone.om/srv3.jpg' } })
-      deferreds[3].resolve({ data: { url: 'https://cdn.souqone.om/srv4.jpg' } })
-    })
-
-    await waitFor(() => {
-      expect(servicesApi.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          images: [
-            'https://cdn.souqone.om/srv1.jpg',
-            'https://cdn.souqone.om/srv2.jpg',
-            'https://cdn.souqone.om/srv3.jpg',
-            'https://cdn.souqone.om/srv4.jpg',
-          ],
-        })
       )
     })
     qc.clear()

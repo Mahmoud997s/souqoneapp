@@ -1,9 +1,8 @@
 import { hasMeaningfulPartData } from '../components/ui/DraftResumePrompt'
 import { sanitizePartDraftForm } from '../constants/options/sanitizeDraft'
 import type { PartFormData } from '../types/partForm.types'
-import type { FormPhoto } from '../utils/imageUpload'
 import { originalChoice, typed } from '../utils/listing-forms/fromServer'
-import { createListingDraftStore, EMPTY_LISTING_PLACE, readDraft } from './listingDraftStore'
+import { coverFirst, createListingDraftStore, EMPTY_LISTING_PLACE, readDraft, type FlaggedPhoto } from './listingDraftStore'
 
 export const EMPTY_PART_FORM: PartFormData = {
   dealType: '',
@@ -31,14 +30,6 @@ interface OldDraft {
   formData?: Record<string, unknown>
   currentStep?: number
 }
-
-type OldPhoto = FormPhoto & { isPrimary?: boolean }
-
-/** The new form has no cover flag: the first photo is the cover. */
-const coverFirst = (photos: readonly OldPhoto[]): FormPhoto[] =>
-  [...photos]
-    .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)))
-    .map(({ isPrimary: _isPrimary, ...photo }) => photo)
 
 /** Earlier builds saved numbers as numbers, the place under other names and the cover as a flag. */
 export function readOldPartDraft(saved: object): object {
@@ -69,7 +60,7 @@ export function readOldPartDraft(saved: object): object {
     price: typed(rest.price as number | null),
     governorateName: governorateNameAr ?? '',
     wilayaName: wilayaNameAr ?? '',
-    images: coverFirst((images ?? []) as OldPhoto[]),
+    images: coverFirst((images ?? []) as FlaggedPhoto[]),
   }
   return readDraft(formData, currentStep, EMPTY_PART_FORM, hasMeaningfulPartData)
 }

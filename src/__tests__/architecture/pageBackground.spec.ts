@@ -13,8 +13,8 @@ const PAGE = 'Colors.page'
 const OVER_A_PAGE = /shadowBlack|scrim|overlay|whiteAlpha|transparent/i
 /** Opaque and light: next to the page's colour each reads as another page. */
 const LIGHT = /^Colors\.(white|surface|surfaceAlt|slateSurface|slateTintBg)$/
-/** Rows of a white list, and a photo's empty frame. */
-const NOT_A_PAGE = ['ListingBanner.tsx: thumbFallback', 'WizardSelectField.tsx: groupHeader', 'WizardSelectField.tsx: optionRow']
+/** A photo's empty frame. */
+const NOT_A_PAGE = ['ListingBanner.tsx: thumbFallback']
 
 interface Style {
   name: string
