@@ -1,7 +1,6 @@
 import { FORM_CONTRACT } from '../../contract/validateValues'
 import { DateField } from '../../form/DateField'
-import { CONTACT_CARD, locationCard, photosStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
-import { LockedDealType } from '../../form/LockedDealType'
+import { CONTACT_CARD, dealTypeBlocks, locationCard, photosStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
 import { PhotosField, type PhotoTip } from '../../form/PhotosField'
 import type { Card, FormStep, FormValues } from '../../form/types'
 import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
@@ -15,7 +14,6 @@ import { locationSummary, priceSummary, specsSummary, typeSummary, vehicleRows }
 import { busValues, hasContract, isRental, isSale, needsMileage } from './values'
 
 const { title, description } = FORM_CONTRACT.buses.fields
-const isLocked = (v: FormValues) => Boolean(busValues(v).isDealTypeLocked)
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -25,8 +23,7 @@ const typeStep: FormStep = {
   summary: typeSummary,
   headline: () => ({ title: 'خلنا نبدأ بالباص', sub: 'نوع الإعلان وفئة الباص' }),
   blocks: [
-    { kind: 'cards', name: 'dealType', label: 'نوع الإعلان', options: choices.DEAL_CHOICES, when: (v) => !isLocked(v) },
-    { kind: 'own', names: [], render: () => <LockedDealType options={choices.DEAL_CHOICES} />, when: isLocked },
+    ...dealTypeBlocks(choices.DEAL_CHOICES),
     {
       kind: 'card',
       id: 'contract-offer',

@@ -3,18 +3,16 @@ import { countAr } from '../../../../utils/countAr'
 import { COUNT_WORDS } from '../../../../utils/countWords'
 import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
 import { FORM_CONTRACT } from '../../contract/validateValues'
-import { CONTACT_CARD, locationCard, photosStep, rentPriceFields, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
+import { CONTACT_CARD, dealTypeBlocks, locationCard, photosStep, priceAndPlaceStep, rentPriceFields, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
 import { useFormValue } from '../../form/context'
-import { LockedDealType } from '../../form/LockedDealType'
 import { PhotosField, type PhotoTip } from '../../form/PhotosField'
-import type { Card, FormStep, FormValues } from '../../form/types'
+import type { Card, FormStep } from '../../form/types'
 import { MakeField, makeRows } from './MakeField'
 import * as choices from './options'
 import { priceSummary, specsSummary, typeSummary } from './summaries'
 import { equipmentValues, isRental, isSale, isWanted } from './values'
 
 const { title, description, make, model, capacity, power, weight } = FORM_CONTRACT.equipment.fields
-const isLocked = (v: FormValues) => Boolean(equipmentValues(v).isDealTypeLocked)
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -24,8 +22,7 @@ const typeStep: FormStep = {
   summary: typeSummary,
   headline: () => ({ title: 'خلنا نبدأ بالمعدة', sub: 'نوع الإعلان وفئة المعدة' }),
   blocks: [
-    { kind: 'cards', name: 'dealType', label: 'نوع الإعلان', options: choices.DEAL_CHOICES, when: (v) => !isLocked(v) },
-    { kind: 'own', names: [], render: () => <LockedDealType options={choices.DEAL_CHOICES} />, when: isLocked },
+    ...dealTypeBlocks(choices.DEAL_CHOICES),
     {
       kind: 'card',
       id: 'category',
@@ -114,17 +111,7 @@ const specsStep: FormStep = {
   blocks: specCards,
 }
 
-const priceStep: FormStep = {
-  name: 'السعر',
-  title: 'السعر والموقع',
-  icon: 'coin',
-  summary: priceSummary,
-  headline: (v) => {
-    if (isWanted(v)) return { title: 'ميزانيتك ومكانك', sub: 'يشوفها البائعين ويراسلونك' }
-    const title = isRental(v) ? 'أسعار الإيجار ومكانك' : 'حدد سعرك ومكانك'
-    return { title, sub: 'السعر يظهر بالخط الكبير على إعلانك' }
-  },
-  blocks: [
+const priceStep = priceAndPlaceStep(priceSummary, [
     { kind: 'card', id: 'price', icon: 'coin', title: 'سعر البيع', when: isSale, fields: SALE_PRICE_FIELDS },
     {
       kind: 'card',
@@ -161,8 +148,7 @@ const priceStep: FormStep = {
       { kind: 'text', name: 'siteDetails', label: 'تفاصيل الموقع (اختياري)', placeholder: 'مثال: المنطقة الصناعية، بوابة 3', maxLength: 200, review: { label: 'تفاصيل الموقع', isWide: true } },
     ]),
     CONTACT_CARD,
-  ],
-}
+])
 
 /** The steps that fill the ad; the review is drawn after them. */
 export const EQUIPMENT_STEPS: readonly FormStep[] = [typeStep, equipmentPhotos, specsStep, priceStep]

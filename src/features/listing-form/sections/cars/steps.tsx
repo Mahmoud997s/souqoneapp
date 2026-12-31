@@ -1,6 +1,6 @@
 import { FORM_CONTRACT } from '../../contract/validateValues'
 import { useFormValue } from '../../form/context'
-import { CONTACT_CARD, locationCard, photosStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
+import { CONTACT_CARD, locationCard, photosStep, priceAndPlaceStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
 import { PhotosField, type PhotoTip } from '../../form/PhotosField'
 import type { Card, FormStep, FormValues } from '../../form/types'
 import { CAR_BODY_IMAGES } from '../../../../constants/carBodyImages'
@@ -124,17 +124,7 @@ const specsStep: FormStep = {
   blocks: specCards,
 }
 
-const priceStep: FormStep = {
-  name: 'السعر',
-  title: 'السعر والموقع',
-  icon: 'coin',
-  summary: priceSummary,
-  headline: (v) => {
-    if (isWanted(v)) return { title: 'ميزانيتك ومكانك', sub: 'يشوفها البائعين ويراسلونك' }
-    const title = isRental(v) ? 'أسعار الإيجار ومكانك' : 'حدد سعرك ومكانك'
-    return { title, sub: 'السعر يظهر بالخط الكبير على إعلانك' }
-  },
-  blocks: [
+const priceStep = priceAndPlaceStep(priceSummary, [
     {
       kind: 'card',
       id: 'price',
@@ -170,8 +160,7 @@ const priceStep: FormStep = {
     },
     locationCard('موقع السيارة على الخريطة'),
     CONTACT_CARD,
-  ],
-}
+])
 
 /** The steps that fill the ad; the review is drawn after them. */
 export const CAR_STEPS: readonly FormStep[] = [typeStep, carPhotos, specsStep, priceStep]

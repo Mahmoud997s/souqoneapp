@@ -149,8 +149,8 @@ it('the bus review says how buyers reach the seller, and never a number', async 
 it('the equipment review says how buyers reach the seller, and never a number', async () => {
   await renderReview(EQUIPMENT_SECTION, { whatsappEnabled: false })
 
-  expect(screen.getByText('طرق التواصل')).toBeTruthy()
-  expect(screen.getByText('اتصال')).toBeTruthy()
+  expect(screen.getByText('واتساب')).toBeTruthy()
+  expect(screen.getByText('غير مفعّل')).toBeTruthy()
   expect(screen.queryByText('رقم الهاتف')).toBeNull()
 })
 

@@ -97,6 +97,19 @@ describe('equipment form rules', () => {
     expect(values({ ...sale, isOtherMake: true, make: 'XCMG' }).filter((value) => value === 'XCMG')).toHaveLength(1)
   })
 
+  it('says a wanted budget as one line, and the hours without their unit', () => {
+    const rows = (step: number, change: Partial<EquipmentFormData>) =>
+      specRows(EQUIPMENT_SECTION.steps[step], { ...sale, ...change })
+
+    expect(rows(3, { ...wanted, budgetMin: '400' })).toContainEqual(
+      expect.objectContaining({ label: 'الميزانية', value: 'من 400 إلى 500 ر.ع' }),
+    )
+    expect(rows(3, wanted)).toContainEqual(expect.objectContaining({ label: 'الميزانية', value: 'إلى 500 ر.ع' }))
+    expect(rows(2, { hoursUsed: '4500' })).toContainEqual(
+      expect.objectContaining({ label: 'ساعات التشغيل', value: '4,500' }),
+    )
+  })
+
   it("puts a server's message under the equipment field it names", () => {
     const mapped = mapEquipmentBackendErrors({ message: ['hoursUsed must not be less than 0'] })
 
