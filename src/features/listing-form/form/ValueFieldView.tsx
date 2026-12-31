@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native'
 import { AppInput } from '../../../components/ui/AppInput'
 import { ChoiceCards } from '../ui/ChoiceCards'
-import { Chips } from '../ui/Chips'
+import { Chips, Pills } from '../ui/Chips'
 import { Counter } from '../ui/Counter'
 import { FieldShell } from '../ui/FieldShell'
 import { FIELD_HEIGHT, look } from '../ui/look'
@@ -66,6 +66,8 @@ export function ValueFieldView({ field, isRequired }: Props) {
         return <YearTiles {...choice} minYear={field.minYear} />
       case 'swatches':
         return <SwatchTiles {...choice} shown={field.options} all={field.more} title={field.label} />
+      case 'pills':
+        return <Pills {...choice} options={field.options} />
       case 'counter':
         return <Counter name={field.name} label={field.label} value={text} min={field.min} start={field.start} onChange={change} />
       case 'chips':

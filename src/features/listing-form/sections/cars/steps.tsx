@@ -1,9 +1,8 @@
-import { LocationField, locationRows } from '../../form/LocationField'
 import { FORM_CONTRACT } from '../../contract/validateValues'
 import { useFormValue } from '../../form/context'
+import { CONTACT_CARD, locationCard, photosStep, RENT_PRICE_FIELDS, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
 import { PhotosField, type PhotoTip } from '../../form/PhotosField'
 import type { Card, FormStep, FormValues } from '../../form/types'
-import { WhatsappField, whatsappRows } from '../../form/WhatsappField'
 import { CAR_BODY_IMAGES } from '../../../../constants/carBodyImages'
 import { MAX_IMAGES_BY_SECTION } from '../../../../constants/options/imageLimits'
 import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
@@ -12,7 +11,7 @@ import { countAr } from '../../../../utils/countAr'
 import { COUNT_WORDS } from '../../../../utils/countWords'
 import { CatalogField } from './CatalogField'
 import * as choices from './options'
-import { photosSummary, priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
+import { priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
 import { carValues, hasMileage, isForSaleOrWanted, isRental, isWanted } from './values'
 
 const { title, description } = FORM_CONTRACT.cars.fields
@@ -32,7 +31,7 @@ const typeStep: FormStep = {
       icon: 'doc',
       title: 'عرّف بسيارتك',
       fields: [
-        { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: 'مثال: تويوتا لاند كروزر 2022 خليجي', maxLength: title.maxLength! },
+        { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: 'مثال: تويوتا لاند كروزر 2022 خليجي', maxLength: title.maxLength!, review: { label: 'العنوان' } },
         { kind: 'text', name: 'description', label: 'الوصف', placeholder: 'الحالة، الصيانة، الحوادث، أي شي يهم المشتري', maxLength: description.maxLength!, multiline: true },
       ],
     },
@@ -46,20 +45,12 @@ const PHOTO_TIPS: PhotoTip[] = [
   { icon: 'gauge', label: 'العداد' },
 ]
 
-const photosStep: FormStep = {
-  name: 'الصور',
-  title: 'الصور',
-  icon: 'cam',
-  summary: photosSummary,
-  isPhotos: true,
-  headline: () => ({ title: 'صور واضحة تفرق', sub: 'الصورة الأولى هي اللي تظهر للناس في البحث' }),
-  blocks: [{ kind: 'own', names: ['images'], render: () => <CarPhotos /> }],
-}
-
 function CarPhotos() {
   const isOptional = useFormValue<string>('dealType') === 'WANTED'
   return <PhotosField max={MAX_IMAGES_BY_SECTION.cars} art={CAR_BODY_IMAGES.SUV} emptyTitle="أضف صور سيارتك" isOptional={isOptional} tips={PHOTO_TIPS} />
 }
+
+const carPhotos = photosStep(() => <CarPhotos />)
 
 const specCards: Card[] = [
   {
@@ -150,10 +141,7 @@ const priceStep: FormStep = {
       icon: 'coin',
       title: (v) => (isWanted(v) ? 'الميزانية المتوقعة' : 'سعر البيع'),
       when: isForSaleOrWanted,
-      fields: [
-        { kind: 'price', name: 'price', label: 'السعر' },
-        { kind: 'switch', name: 'isPriceNegotiable', label: 'السعر قابل للتفاوض', hint: 'تظهر كلمة «قابل للتفاوض» على الإعلان', icon: 'tag', review: { label: 'التفاوض', on: 'قابل للتفاوض', off: 'سعر ثابت' } },
-      ],
+      fields: SALE_PRICE_FIELDS,
     },
     {
       kind: 'card',
@@ -162,10 +150,7 @@ const priceStep: FormStep = {
       title: 'الإيجار',
       note: 'واحد على الأقل',
       when: isRental,
-      fields: [
-        { kind: 'price', name: 'dailyPrice', label: 'باليوم', caption: 'باليوم', half: true },
-        { kind: 'price', name: 'monthlyPrice', label: 'بالشهر', caption: 'بالشهر', half: true },
-      ],
+      fields: RENT_PRICE_FIELDS,
     },
     {
       kind: 'card',
@@ -183,30 +168,10 @@ const priceStep: FormStep = {
         { kind: 'switch', name: 'insuranceIncluded', label: 'شامل التأمين الشامل', hint: 'سعر الإيجار يشمل التأمين', icon: 'lock', review: { label: 'الإضافات', on: 'شامل التأمين', off: '' } },
       ],
     },
-    {
-      kind: 'card',
-      id: 'location',
-      icon: 'pin',
-      title: 'الموقع',
-      note: 'الخريطة اختيارية',
-      fields: [
-        {
-          kind: 'own',
-          names: ['governorateId', 'wilayaId'],
-          render: () => <LocationField mapTitle="موقع السيارة على الخريطة" />,
-          rows: locationRows,
-        },
-      ],
-    },
-    {
-      kind: 'card',
-      id: 'contact',
-      icon: 'chat',
-      title: 'التواصل',
-      fields: [{ kind: 'own', names: ['whatsappEnabled'], render: () => <WhatsappField />, rows: whatsappRows }],
-    },
+    locationCard('موقع السيارة على الخريطة'),
+    CONTACT_CARD,
   ],
 }
 
 /** The steps that fill the ad; the review is drawn after them. */
-export const CAR_STEPS: readonly FormStep[] = [typeStep, photosStep, specsStep, priceStep]
+export const CAR_STEPS: readonly FormStep[] = [typeStep, carPhotos, specsStep, priceStep]

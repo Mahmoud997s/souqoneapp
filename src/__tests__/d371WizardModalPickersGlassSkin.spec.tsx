@@ -49,10 +49,9 @@ describe('D-371: GlassPickerButton & wizard modal pickers glass skin', () => {
     expect(errDisabledStyle.opacity).toBe(0.6)
   })
 
-  it('wires GlassPickerButton in the 3 modal-picker wizard steps with zero leftover selectorButton styles', () => {
+  it('wires GlassPickerButton in the modal-picker wizard steps with zero leftover selectorButton styles', () => {
     const root = path.resolve(__dirname, '..', '..')
     const targets = [
-      'src/components/buses/wizard/BusStep3Details.tsx',
       'src/components/parts/wizard/PartStep3Details.tsx',
       'src/components/parts/wizard/PartStep4Compatibility.tsx',
     ]

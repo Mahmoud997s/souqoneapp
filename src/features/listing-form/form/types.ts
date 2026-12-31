@@ -23,6 +23,11 @@ export interface ReviewWords {
   /** For a switch; empty words leave it out. */
   on?: string
   off?: string
+  /** For a price; what it says when none was typed. */
+  empty?: string
+  /** How its words follow the earlier words under the same label. */
+  joiner?: string
+  isWide?: boolean
 }
 
 interface Named {
@@ -38,6 +43,8 @@ interface Named {
   /** The card it stands in already names it; the label is only for the review. */
   unlabeled?: boolean
   review?: ReviewWords
+  /** Another field's review row already says it. */
+  isLeftOutOfReview?: boolean
 }
 
 /** A field that holds one value under its name. */
@@ -47,6 +54,8 @@ export type ValueField = Named &
     | { kind: 'text'; placeholder: string; maxLength: number; multiline?: boolean }
     | { kind: 'number'; placeholder: string; unit: string; maxLength: number; decimal?: boolean; isGrouped?: boolean }
     | { kind: 'segmented'; options: readonly Choice[] }
+    /** One of a few words, as pills. */
+    | { kind: 'pills'; options: readonly Choice[] }
     | { kind: 'tiles'; options: readonly Choice[]; columns: number }
     | { kind: 'swatches'; options: readonly Choice[]; more: readonly Choice[] }
     | { kind: 'years'; minYear: number }
@@ -72,6 +81,7 @@ export interface SpecRow {
   label: string
   value: string
   isWide?: boolean
+  joiner?: string
 }
 
 export type Field = ValueField | OwnField
@@ -79,8 +89,9 @@ export type Field = ValueField | OwnField
 export interface Card {
   kind: 'card'
   id: string
-  icon: IconName
-  title: string | ((values: FormValues) => string)
+  /** A card without a title has no head; one with a title has its icon. */
+  icon?: IconName
+  title?: string | ((values: FormValues) => string)
   note?: string | ((values: FormValues) => string)
   /** Closed until opened, for what few ads fill in. */
   folded?: boolean

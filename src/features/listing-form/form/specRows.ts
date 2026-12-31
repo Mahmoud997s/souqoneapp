@@ -19,11 +19,12 @@ const labelOf = (options: readonly { value: string; label: string }[], value: un
 /** What a field's value reads as; empty when it holds nothing. */
 function textOf(field: ValueField, value: unknown): string {
   if (field.kind === 'switch') return value ? (field.review?.on ?? 'نعم') : (field.review?.off ?? 'لا')
-  if (field.kind === 'price') return value ? `${amount(value)} ر.ع` : 'على الاتفاق'
+  if (field.kind === 'price') return value ? `${amount(value)} ر.ع` : (field.review?.empty ?? 'على الاتفاق')
   if (value === undefined || value === null || value === '') return ''
   switch (field.kind) {
     case 'cards':
     case 'segmented':
+    case 'pills':
     case 'tiles':
       return labelOf(field.options, value)
     case 'swatches':
@@ -42,9 +43,10 @@ const isLong = (field: ValueField) => field.kind === 'chips' || (field.kind === 
 function rowsOf(field: Field, values: FormValues): readonly SpecRow[] {
   if (!isShown(field, values)) return []
   if (field.kind === 'own') return field.rows?.(values) ?? []
+  if (field.isLeftOutOfReview) return []
   const text = textOf(field, (values as Record<string, unknown>)[field.name])
-  const { label = field.label, prefix = '', suffix = '' } = field.review ?? {}
-  return [{ label, value: text && `${prefix}${text}${suffix}`, isWide: isLong(field) }]
+  const { label = field.label, prefix = '', suffix = '', joiner, isWide = isLong(field) } = field.review ?? {}
+  return [{ label, value: text && `${prefix}${text}${suffix}`, isWide, joiner }]
 }
 
 /** Rows under one label become one; a row left with nothing says so. */
@@ -52,7 +54,7 @@ function merged(rows: readonly SpecRow[]): SpecRow[] {
   const byLabel = new Map<string, SpecRow>()
   for (const row of rows) {
     const same = byLabel.get(row.label)
-    const value = [same?.value, row.value].filter(Boolean).join('، ')
+    const value = [same?.value, row.value].filter(Boolean).join(row.joiner ?? '، ')
     byLabel.set(row.label, { ...row, ...same, value })
   }
   return [...byLabel.values()].map((row) => ({ ...row, value: row.value || 'غير محدد' }))

@@ -17,5 +17,6 @@ export const COUNT_WORDS = {
   seat: ['مقعد واحد', 'مقعدين', 'مقاعد', 'مقعد'],
   passenger: ['راكب واحد', 'راكبين', 'ركاب', 'راكب'],
   feature: ['ميزة واحدة', 'ميزتين', 'ميزات', 'ميزة'],
+  fitting: ['تجهيز واحد', 'تجهيزين', 'تجهيزات', 'تجهيز'],
   specialty: ['تخصص واحد', 'تخصصين', 'تخصصات', 'تخصص'],
 } as const satisfies Record<string, CountWords>

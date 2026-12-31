@@ -1,3 +1,5 @@
+import { localDay } from './calendarDay'
+
 export interface NotificationSection<T> {
   title: string
   key: string
@@ -55,7 +57,7 @@ function getLocalDayKey(iso: string): string {
   if (!iso) return 'unknown'
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return 'unknown'
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return localDay(date)
 }
 
 /**

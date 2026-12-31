@@ -1,0 +1,47 @@
+import { MAX_IMAGES_BY_SECTION } from '../../../constants/options/imageLimits'
+import { countAr } from '../../../utils/countAr'
+import { COUNT_WORDS } from '../../../utils/countWords'
+import { getMaxListingYear, MIN_LISTING_YEAR_BY_SECTION } from '../../../utils/listingYear'
+import { FORM_CONTRACT, type FieldErrorCode, type FormSection } from '../contract/validateValues'
+
+export type Message = string | (Partial<Record<FieldErrorCode, string>> & { other: string })
+
+export interface SectionMessages {
+  /** What the form says about a missing or wrong value. */
+  form: Record<string, Message>
+  /** Said when nothing more exact is known about what is wrong with a field. */
+  fallbacks: Readonly<Record<string, string>>
+}
+
+/** The words for one section's errors, with those every section shares. */
+type ListedSection = FormSection & keyof typeof MAX_IMAGES_BY_SECTION & keyof typeof MIN_LISTING_YEAR_BY_SECTION
+
+export function sectionMessages(section: ListedSection, messages: SectionMessages) {
+  const { title, description } = FORM_CONTRACT[section].fields
+  const shared: Record<string, Message> = {
+    title: {
+      TOO_LONG: `يجب ألا يتجاوز العنوان ${title.maxLength} حرف`,
+      other: `يجب أن يكون العنوان ${title.minLength} أحرف على الأقل`,
+    },
+    description: {
+      TOO_LONG: `يجب ألا يتجاوز الوصف ${description.maxLength} حرف`,
+      other: `يجب أن يكون الوصف ${description.minLength} أحرف على الأقل`,
+    },
+    images: {
+      TOO_LONG: `لا يمكن تجاوز ${countAr(MAX_IMAGES_BY_SECTION[section], COUNT_WORDS.photo)}`,
+      other: 'يجب إضافة صورة واحدة على الأقل للإعلان',
+    },
+    governorateId: 'يرجى اختيار المحافظة',
+    wilayaId: 'يرجى اختيار الولاية',
+  }
+  const form = { ...shared, ...messages.form }
+
+  return (field: string, code: FieldErrorCode): string => {
+    // Built when asked, because the newest year changes while the app is installed.
+    if (field === 'year') {
+      return `يرجى اختيار سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION[section]}-${getMaxListingYear()})`
+    }
+    const message = form[field] ?? messages.fallbacks[field] ?? 'قيمة غير صالحة'
+    return typeof message === 'string' ? message : message[code] ?? message.other
+  }
+}

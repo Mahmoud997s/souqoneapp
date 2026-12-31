@@ -109,102 +109,82 @@ describe('DraftResumePrompt Helper Functions', () => {
 
     it('returns false for completely empty/default state at step 1', () => {
       const state = {
-        data: emptyBusData,
+        formData: emptyBusData,
         currentStep: 1,
-        editMode: false,
-      }
-      expect(hasMeaningfulBusData(state)).toBe(false)
-    })
-
-    it('returns false when in editMode even with data', () => {
-      const state = {
-        data: { ...emptyBusData, title: 'حافلة تويوتا كوستر' },
-        currentStep: 1,
-        editMode: true,
       }
       expect(hasMeaningfulBusData(state)).toBe(false)
     })
 
     it('returns true when currentStep > 1', () => {
       const state = {
-        data: emptyBusData,
+        formData: emptyBusData,
         currentStep: 2,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(state)).toBe(true)
     })
 
     it('returns true when title is provided', () => {
       const state = {
-        data: { ...emptyBusData, title: 'حافلة تويوتا كوستر 30 راكب' },
+        formData: { ...emptyBusData, title: 'حافلة تويوتا كوستر 30 راكب' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(state)).toBe(true)
     })
 
     it('returns true when images are added', () => {
       const state = {
-        data: { ...emptyBusData, images: [{ uri: 'file://bus.jpg' }] },
+        formData: { ...emptyBusData, images: [{ uri: 'file://bus.jpg' }] },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(state)).toBe(true)
     })
 
     it('returns true when make or model is provided', () => {
       const stateMake = {
-        data: { ...emptyBusData, make: 'Toyota' },
+        formData: { ...emptyBusData, make: 'Toyota' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(stateMake)).toBe(true)
 
       const stateModel = {
-        data: { ...emptyBusData, model: 'Coaster' },
+        formData: { ...emptyBusData, model: 'Coaster' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(stateModel)).toBe(true)
     })
 
     it('returns true when sale or rental prices are provided', () => {
       const statePrice = {
-        data: { ...emptyBusData, price: '12000' },
+        formData: { ...emptyBusData, price: '12000' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(statePrice)).toBe(true)
 
       const stateDaily = {
-        data: { ...emptyBusData, dailyPrice: '35' },
+        formData: { ...emptyBusData, dailyPrice: '35' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(stateDaily)).toBe(true)
 
       const stateMonthly = {
-        data: { ...emptyBusData, monthlyPrice: '600' },
+        formData: { ...emptyBusData, monthlyPrice: '600' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(stateMonthly)).toBe(true)
     })
 
     it('returns true when contractClient is provided', () => {
       const stateContract = {
-        data: { ...emptyBusData, contractClient: 'وزارة التربية والتعليم' },
+        formData: { ...emptyBusData, contractClient: 'وزارة التربية والتعليم' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(stateContract)).toBe(true)
     })
 
     it('returns true when description is provided', () => {
       const stateDesc = {
-        data: { ...emptyBusData, description: 'حافلة نظيفة جدا بحالة الوكالة' },
+        formData: { ...emptyBusData, description: 'حافلة نظيفة جدا بحالة الوكالة' },
         currentStep: 1,
-        editMode: false,
       }
       expect(hasMeaningfulBusData(stateDesc)).toBe(true)
     })

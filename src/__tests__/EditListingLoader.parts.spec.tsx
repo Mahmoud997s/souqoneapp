@@ -39,7 +39,7 @@ describe('EditListingLoader Parts & Multi-Vertical Dispatcher', () => {
     jest.clearAllMocks()
     usePartWizardStore.getState().reset()
     useCarWizardStore.getState().resetForm()
-    useBusWizardStore.getState().reset()
+    useBusWizardStore.getState().resetForm()
     useServiceWizardStore.getState().reset()
   })
 

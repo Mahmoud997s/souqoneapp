@@ -125,12 +125,11 @@ export function navigateToServiceForm(method: 'push' | 'replace' = 'push'): void
  * A draft is meaningful if step > 1 or title is filled or images exist or make/model/price/contractClient are filled.
  */
 export function hasMeaningfulBusData(state: any): boolean {
-  if (!state || !state.data) return false
-  if (state.editMode) return false
+  if (!state || !state.formData) return false
 
   if (state.currentStep > 1) return true
 
-  const data = state.data
+  const data = state.formData
   if (
     (data.title && data.title.trim().length > 0) ||
     (data.images && data.images.length > 0) ||
@@ -163,7 +162,7 @@ export function navigateToBusForm(method: 'push' | 'replace' = 'push'): void {
   if (hasMeaningfulBusData(state)) {
     method === 'replace' ? router.replace('/buses/drafts') : router.push('/buses/drafts')
   } else {
-    state.reset()
+    state.resetForm()
     method === 'replace' ? router.replace('/buses/new') : router.push('/buses/new')
   }
 }

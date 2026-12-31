@@ -1,5 +1,6 @@
 import { busListingToFormData } from './busListingToFormData'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
+import { CUSTOM_CATALOG_ID } from '../../types/busForm.types'
 
 describe('busListingToFormData', () => {
   const sampleBus: BusDetailApi = {
@@ -64,7 +65,7 @@ describe('busListingToFormData', () => {
     expect(busListingToFormData(sampleBus).isDealTypeLocked).toBe(false)
   })
 
-  it('correctly maps all 34 bus form fields from api response', () => {
+  it('maps every bus form field from the server answer', () => {
     const formData = busListingToFormData(sampleBus)
 
     expect(formData.dealType).toBe('SALE')
@@ -82,7 +83,6 @@ describe('busListingToFormData', () => {
     expect(formData.condition).toBe('USED')
     expect(formData.plateNumber).toBe('1234-A')
     expect(formData.price).toBe('24000')
-    expect(formData.currency).toBe('OMR')
     expect(formData.isPriceNegotiable).toBe(true)
     expect(formData.withDriver).toBe(true)
     expect(formData.contractType).toBe('SCHOOL_TRANSPORT')
@@ -92,18 +92,23 @@ describe('busListingToFormData', () => {
     expect(formData.contractExpiry).toBe('2028-06-30')
     expect(formData.governorateId).toBe(1)
     expect(formData.wilayaId).toBe(10)
-    expect(formData.governorateNameAr).toBe('مسقط')
-    expect(formData.wilayaNameAr).toBe('السيب')
+    expect(formData.governorateName).toBe('مسقط')
+    expect(formData.wilayaName).toBe('السيب')
     expect(formData.latitude).toBe(23.588)
     expect(formData.longitude).toBe(58.3829)
     expect(formData.whatsappEnabled).toBe(true)
     expect(formData.features).toEqual(['AIR_CONDITIONING', 'SEAT_BELTS', 'FIRE_EXTINGUISHER'])
-    expect(formData.existingImages).toHaveLength(2)
-    expect(formData.existingImages?.[0]).toEqual({ id: 'img-1', url: 'https://images.souqone.om/bus1.jpg' })
+    expect(formData.images).toEqual([
+      { uri: 'https://images.souqone.om/bus1.jpg' },
+      { uri: 'https://images.souqone.om/bus2.jpg' },
+    ])
+    expect(formData.version).toBe(3)
   })
 
-  it('handles null/undefined safely without crashing', () => {
-    const empty = busListingToFormData(null)
-    expect(empty).toEqual({})
+  it('holds a name without a catalog id as a typed one', () => {
+    const typed = busListingToFormData({ ...sampleBus, manufacturerId: null, modelId: null })
+
+    expect(typed.manufacturerId).toBe(CUSTOM_CATALOG_ID)
+    expect(typed.modelId).toBe(CUSTOM_CATALOG_ID)
   })
 })

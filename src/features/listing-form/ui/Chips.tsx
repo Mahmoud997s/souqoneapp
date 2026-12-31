@@ -6,9 +6,10 @@ import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
-import type { Choice } from '../form/types'
+import type { Choice, IconName } from '../form/types'
+import type { ChoiceProps } from './ChoiceCards'
 import { FormButton } from './FormButton'
-import { chosenShadow, FIELD_HEIGHT } from './look'
+import { chosenShadow, FIELD_HEIGHT, look } from './look'
 
 interface ChipsProps {
   name: string
@@ -35,7 +36,14 @@ export function Chips({ name, options, values, onChange, addPlaceholder }: Chips
     <View style={s.wrap}>
       <View style={s.chips}>
         {all.map((option) => (
-          <Chip key={option.value} name={name} option={option} isOn={values.includes(option.value)} onPress={toggle} />
+          <Chip
+            key={option.value}
+            name={name}
+            option={option}
+            isOn={values.includes(option.value)}
+            icon={values.includes(option.value) ? 'check' : 'plus'}
+            onPress={toggle}
+          />
         ))}
       </View>
       <View style={s.addRow}>
@@ -57,23 +65,36 @@ export function Chips({ name, options, values, onChange, addPlaceholder }: Chips
   )
 }
 
+/** One of a few words, as pills. */
+export function Pills({ name, options, value, onSelect, hasError }: ChoiceProps) {
+  return (
+    <View style={s.chips}>
+      {options.map((option) => (
+        <Chip key={option.value} name={name} option={option} isOn={option.value === value} hasError={hasError} onPress={onSelect} />
+      ))}
+    </View>
+  )
+}
+
 interface ChipProps {
   name: string
   option: Choice
   isOn: boolean
+  icon?: IconName
+  hasError?: boolean
   onPress: (value: string) => void
 }
 
-function Chip({ name, option, isOn, onPress }: ChipProps) {
+function Chip({ name, option, isOn, icon, hasError, onPress }: ChipProps) {
   return (
     <Pressable
       testID={`choice-${name}-${option.value}`}
       accessibilityRole="button"
       accessibilityState={{ selected: isOn }}
       onPress={() => onPress(option.value)}
-      style={[s.chip, isOn && s.chipOn]}
+      style={[s.chip, isOn && s.chipOn, hasError && look.wrong]}
     >
-      <FormIcon name={isOn ? 'check' : 'plus'} size={14} stroke={2.6} color={isOn ? Colors.white : Colors.cardTitle} />
+      {icon ? <FormIcon name={icon} size={14} stroke={2.6} color={isOn ? Colors.white : Colors.cardTitle} /> : null}
       <Text style={[s.word, isOn && s.wordOn]}>{option.label}</Text>
     </Pressable>
   )

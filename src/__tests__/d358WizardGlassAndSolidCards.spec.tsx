@@ -6,8 +6,6 @@ import { WizardStickyFooter } from '../components/ui/WizardStickyFooter'
 import { AppInput } from '../components/ui/AppInput'
 import { AppButton } from '../components/ui/AppButton'
 import { WizardSelectField } from '../components/ui/WizardSelectField'
-import { BusStep3Details } from '../components/buses/wizard/BusStep3Details'
-import { useBusWizardStore } from '../store/busWizardStore'
 import { Colors } from '../constants/colors'
 import { Radius } from '../constants/radius'
 import { Spacing } from '../constants/spacing'
@@ -79,30 +77,5 @@ describe('D-358: Wizard solid cards, glass controls, and floating bottom bar', (
 
     const glassRender = await render(<AppButton testID="glass-btn" variant="glass" title="زجاج" />)
     expect(glassRender.getByTestId('glass-btn-glass-layers')).toBeTruthy()
-  })
-
-  it('BusStep3Details manual-brand button uses glass variant with minHeight >= 44 and regular font', async () => {
-    const { getByTestId, getByText } = await render(
-      <BusStep3Details
-        data={{
-          ...useBusWizardStore.getState().data,
-          dealType: 'SALE',
-          hasContract: false,
-          busType: 'MINIBUS',
-        }}
-        errors={{}}
-        onUpdateField={jest.fn()}
-      />
-    )
-
-    expect(getByTestId('enable-custom-make-btn-glass-layers')).toBeTruthy()
-    const btn = getByTestId('enable-custom-make-btn')
-    const btnStyle = StyleSheet.flatten(btn.props.style)
-    expect(btnStyle.minHeight).toBeGreaterThanOrEqual(44)
-    expect(btnStyle.paddingHorizontal).toBeGreaterThanOrEqual(Spacing.space3)
-
-    const label = getByText('الماركة غير موجودة؟ اكتبها يدوياً')
-    const labelStyle = StyleSheet.flatten(label.props.style)
-    expect(labelStyle.fontFamily).toBe(Fonts.regular)
   })
 })
