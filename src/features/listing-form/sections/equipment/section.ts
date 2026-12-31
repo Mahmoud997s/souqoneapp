@@ -10,7 +10,7 @@ import { invalidateEquipmentListingQueries } from '../../../../utils/query-keys/
 import { unwrapApiData } from '../../../../utils/unwrapApiData'
 import { requiredFieldsOf } from '../../form/required'
 import { createListingEditStore } from '../../save/editStore'
-import type { ListingSection } from '../../section'
+import { AD_WORDS, type ListingSection } from '../../section'
 import { mapEquipmentBackendErrors } from './backendErrors'
 import { EQUIPMENT_FORM } from './definition'
 import { EQUIPMENT_ART } from './options'
@@ -51,5 +51,5 @@ export const EQUIPMENT_SECTION: ListingSection<EquipmentFormData> = {
   filePrefix: 'equip',
   art: { placeholder: EQUIPMENT_ART, published: require('../../../../../assets/images/browse/banner-equipment.webp') },
   routes: { browse: '/equipment/browse', add: '/equipment/new', view: (id) => `/equipment/${id}` },
-  words: { addTitle: 'إضافة معدة', addAnother: 'أضف معدة ثانية' },
+  words: { ...AD_WORDS, addTitle: 'إضافة معدة', addAnother: 'أضف معدة ثانية' },
 }

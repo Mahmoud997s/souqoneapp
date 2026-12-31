@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, renderHook, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
+import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
 
@@ -8,9 +8,6 @@ import { uploadsApi } from '../../api/uploads'
 import { busesApi } from '../../api/buses'
 import { servicesApi } from '../../api/services'
 import { uploadPartImagesForCreate } from '../parts/partWizardSubmitHelpers'
-import { useOperatorFormLogic } from '../../hooks/useOperatorFormLogic'
-import { OperatorRoleStep } from '../../components/operators/OperatorRoleStep'
-import { DEFAULT_OPERATOR_WIZARD_DATA } from '../../store/operatorWizardStore'
 import NewBusListingScreen from '../../../app/buses/new'
 import NewServiceListingScreen from '../../../app/services/new'
 import { useBusWizardStore } from '../../store/busWizardStore'
@@ -60,8 +57,6 @@ jest.mock('expo-image-picker', () => ({
 
 jest.mock('../requestPermission', () => ({
   requestPermission: jest.fn().mockResolvedValue({ granted: true }),
-  operatorAvatarPermissionAdapter: {},
-  operatorCertPermissionAdapter: {},
 }))
 
 jest.mock('../../store/toastStore', () => ({
@@ -194,75 +189,6 @@ describe('D-462q: prepareImageForUpload & bounded parallel uploads across all up
       'https://cdn.souqone.om/p4.jpg',
     ])
     expect(prepareSpy).toHaveBeenCalledTimes(4)
-    prepareSpy.mockRestore()
-  })
-
-  it('useOperatorFormLogic.pickCertificateImages calls prepareImageForUpload for each picked cert', async () => {
-    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
-    const onUpdateCertifications = jest.fn()
-    ;(ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
-      canceled: false,
-      assets: [
-        { uri: 'file:///cert1.png', width: 2400, height: 1600 },
-        { uri: 'file:///cert2.png', width: 2000, height: 1200 },
-      ],
-    })
-    ;(uploadsApi.single as jest.Mock)
-      .mockResolvedValueOnce({ data: { url: 'https://cdn.souqone.om/cert1.jpg' } })
-      .mockResolvedValueOnce({ data: { url: 'https://cdn.souqone.om/cert2.jpg' } })
-
-    const { result } = await renderHook(() =>
-      useOperatorFormLogic({
-        certifications: [],
-        equipmentTypes: [],
-        onUpdateCertifications,
-        onUpdateEquipmentTypes: jest.fn(),
-      })
-    )
-
-    await act(async () => {
-      await result.current.pickCertificateImages()
-    })
-
-    expect(prepareSpy).toHaveBeenCalledTimes(2)
-    expect(uploadsApi.single).toHaveBeenCalledTimes(2)
-    expect(onUpdateCertifications).toHaveBeenCalledWith([
-      'https://cdn.souqone.om/cert1.jpg',
-      'https://cdn.souqone.om/cert2.jpg',
-    ])
-    prepareSpy.mockRestore()
-  })
-
-  it('OperatorRoleStep prepares avatar via prepareImageForUpload before uploading', async () => {
-    const prepareSpy = jest.spyOn(imageUploadModule, 'prepareImageForUpload')
-    const onUpdateField = jest.fn()
-    ;(ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
-      canceled: false,
-      assets: [{ uri: 'file:///op-avatar.png', width: 2500, height: 2500 }],
-    })
-    ;(uploadsApi.single as jest.Mock).mockResolvedValueOnce({
-      data: { url: 'https://cdn.souqone.om/op-avatar.jpg' },
-    })
-
-    await render(
-      <OperatorRoleStep
-        formData={DEFAULT_OPERATOR_WIZARD_DATA}
-        errors={{}}
-        onUpdateField={onUpdateField}
-      />
-    )
-
-    await act(async () => {
-      fireEvent.press(screen.getByText('تغيير الصورة الشخصية'))
-    })
-
-    await waitFor(() => {
-      expect(prepareSpy).toHaveBeenCalledTimes(1)
-      expect(onUpdateField).toHaveBeenCalledWith(
-        'profileImageUrl',
-        'https://cdn.souqone.om/op-avatar.jpg'
-      )
-    })
     prepareSpy.mockRestore()
   })
 

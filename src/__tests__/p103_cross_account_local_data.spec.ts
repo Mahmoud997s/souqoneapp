@@ -75,7 +75,7 @@ async function seedAllLocalDraftsAndHistory() {
   useCarWizardStore.getState().updateField('title', 'سيارة للمسودة');
   useBusWizardStore.getState().updateFields({ title: 'حافلة للمسودة' });
   useEquipmentWizardStore.getState().updateFields({ title: 'معدة للمسودة' });
-  useOperatorWizardStore.getState().setFormField('title', 'مشغل للمسودة');
+  useOperatorWizardStore.getState().updateFields({ title: 'مشغل للمسودة' });
   if (!usePinStore.getState().isPinned('room-1')) {
     usePinStore.getState().togglePin('room-1');
   }

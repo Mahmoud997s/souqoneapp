@@ -1,6 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react-native'
-import { buildOperatorPayload } from '../../utils/operator-payload'
+import { buildOperatorPayload } from '../../features/listing-form/sections/operators/payload'
 import { equipmentListingToFormData } from '../../utils/listing-forms/equipmentListingToFormData'
 import { usePartWizardStore } from '../../store/partWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
@@ -47,7 +47,7 @@ describe('Edit Forms WhatsApp Preservation (Spec 4)', () => {
       whatsappEnabled: true,
     }
 
-    const payload = buildOperatorPayload(existingOperator)
+    const payload = buildOperatorPayload({ ...existingOperator, images: [] }, [])
     expect(payload.whatsappEnabled).toBe(true)
   })
 

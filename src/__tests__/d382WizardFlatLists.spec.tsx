@@ -4,8 +4,6 @@ import fs from 'fs';
 import path from 'path';
 
 import { WizardSelectField, formatWizardMultiSummary } from '../components/ui/WizardSelectField';
-import { useOperatorWizardStore } from '../store/operatorWizardStore';
-import { OperatorEquipCertsStep } from '../components/operators/OperatorEquipCertsStep';
 import { PartStep1Category } from '../components/parts/wizard/PartStep1Category';
 import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility';
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type';
@@ -13,7 +11,6 @@ import { ServiceStep3Details } from '../components/services/wizard/ServiceStep3D
 
 import { defaultPartFormData } from '../store/partWizardStore';
 import { defaultServiceFormData } from '../store/serviceWizardStore';
-import { EQUIPMENT_CATEGORIES } from '../constants/equipment';
 
 jest.mock('../api/cars', () => ({
   carsApi: {
@@ -129,42 +126,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
     });
   });
 
-  describe('Operators, Parts, Services', () => {
-    it('OperatorEquipCertsStep: flat equipment multi-select with saved draft state and 0 glass views', async () => {
-      const onToggleEquipment = jest.fn();
-      await render(
-        <OperatorEquipCertsStep
-          formData={{
-            ...useOperatorWizardStore.getState().formData,
-            equipmentTypes: [EQUIPMENT_CATEGORIES[0].key, EQUIPMENT_CATEGORIES[1].key],
-            certifications: [],
-            specializations: [],
-          }}
-          errors={{}}
-          isUploading={false}
-          onToggleEquipment={onToggleEquipment}
-          onPickCertificateImages={jest.fn()}
-          onRemoveCertificate={jest.fn()}
-          onAddTextCertificate={jest.fn()}
-        />
-      );
-
-      expect(screen.getByTestId('operator-equipment-select-glass-layers')).toBeTruthy();
-      expect(screen.getByText('معدتان محددتان')).toBeTruthy();
-
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('operator-equipment-select'));
-      });
-      expect(
-        screen.getByTestId(`operator-equipment-${EQUIPMENT_CATEGORIES[0].key}`).props.accessibilityState
-      ).toEqual({ checked: true });
-      await act(async () => {
-        fireEvent.press(screen.getByTestId(`operator-equipment-${EQUIPMENT_CATEGORIES[2].key}`));
-      });
-      expect(onToggleEquipment).toHaveBeenCalledWith(EQUIPMENT_CATEGORIES[2].key);
-      expect(screen.getByTestId('operator-equipment-select').props.accessibilityState.expanded).toBe(true);
-    });
-
+  describe('Parts, Services', () => {
     it('PartStep1Category: flat condition & originality preserve boolean saved value with 0 glass views', async () => {
       const onUpdatePart1 = jest.fn();
       await render(
@@ -252,9 +214,8 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
   });
 
   describe('Glass count reduction guard across converted wizard files', () => {
-    it('removes all WizardOptionChip usages from the 4 fully converted wizard files', () => {
+    it('removes all WizardOptionChip usages from the 3 fully converted wizard files', () => {
       const fullyConverted = [
-        'src/components/operators/OperatorEquipCertsStep.tsx',
         'src/components/parts/wizard/PartStep1Category.tsx',
         'src/components/services/wizard/ServiceStep1Type.tsx',
         'src/components/services/wizard/ServiceStep3Details.tsx',

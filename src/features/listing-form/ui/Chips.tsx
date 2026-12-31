@@ -1,12 +1,12 @@
-import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { AppInput } from '../../../components/ui/AppInput'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
+import { toggled } from '../../../utils/formValues'
 import type { Choice } from '../form/types'
+import { AddRow } from './AddRow'
 
 interface ChipsProps {
   name: string
@@ -18,15 +18,11 @@ interface ChipsProps {
 
 /** Any number of choices, with room for one of the user's own. */
 export function Chips({ name, options, values, onChange, addPlaceholder }: ChipsProps) {
-  const [own, setOwn] = useState('')
   const written = values.filter((value) => !options.some((option) => option.value === value))
   const all = [...options, ...written.map((value) => ({ value, label: value }))]
-  const toggle = (value: string) =>
-    onChange(values.includes(value) ? values.filter((other) => other !== value) : [...values, value])
-  const add = () => {
-    const value = own.trim()
-    if (value && !values.includes(value)) onChange([...values, value])
-    setOwn('')
+  const toggle = (value: string) => onChange(toggled(values, value))
+  const add = (value: string) => {
+    if (!values.includes(value)) onChange([...values, value])
   }
 
   return (
@@ -36,20 +32,7 @@ export function Chips({ name, options, values, onChange, addPlaceholder }: Chips
           <Chip key={option.value} name={name} option={option} isOn={values.includes(option.value)} onPress={toggle} />
         ))}
       </View>
-      <View style={s.addRow}>
-        <AppInput
-          testID={`input-${name}-own`}
-          containerStyle={s.addInput}
-          placeholder={addPlaceholder}
-          value={own}
-          onChangeText={setOwn}
-          onSubmitEditing={add}
-          maxLength={50}
-        />
-        <Pressable testID={`add-${name}`} accessibilityRole="button" onPress={add} style={s.addButton}>
-          <Text style={s.addWord}>أضف</Text>
-        </Pressable>
-      </View>
+      <AddRow name={name} placeholder={addPlaceholder} onAdd={add} />
     </View>
   )
 }
@@ -93,15 +76,4 @@ const s = StyleSheet.create({
   chipOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong },
   word: { ...Typography.label.bold, color: Colors.text },
   wordOn: { color: Colors.white },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space2 },
-  addInput: { flex: 1 },
-  addButton: {
-    minHeight: Spacing.touch,
-    minWidth: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: Radius.md,
-    backgroundColor: Colors.paleMint,
-  },
-  addWord: { ...Typography.body.heavy, color: Colors.primaryStrong },
 })

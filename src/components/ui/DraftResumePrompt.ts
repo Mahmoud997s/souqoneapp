@@ -231,7 +231,7 @@ export function hasMeaningfulOperatorData(state: {
     hourlyRate?: string
     governorateId?: number | null
     wilayaId?: number | null
-    profileImageUrl?: string | null
+    images?: unknown[]
   }
 } | null | undefined): boolean {
   if (!state || !state.formData) return false
@@ -244,7 +244,7 @@ export function hasMeaningfulOperatorData(state: {
   if (d.experienceYears && d.experienceYears.trim().length > 0) return true
   if (d.dailyRate && d.dailyRate.trim().length > 0) return true
   if (d.hourlyRate && d.hourlyRate.trim().length > 0) return true
-  if (d.profileImageUrl && d.profileImageUrl.trim().length > 0) return true
+  if (Array.isArray(d.images) && d.images.length > 0) return true
   if (Array.isArray(d.equipmentTypes) && d.equipmentTypes.length > 0) return true
   if (Array.isArray(d.specializations) && d.specializations.length > 0) return true
   if (Array.isArray(d.certifications) && d.certifications.length > 0) return true

@@ -18,6 +18,11 @@ export function PublishedPage<Form extends ListingForm>({ section, saved, onAnot
   const view = () => router.replace(saved.listingId ? routes.view(saved.listingId) : routes.browse)
   const home = () => router.replace('/')
   const back = saved.isEdit ? () => router.replace('/profile/my-listings') : home
+  // After a new ad: another one, where an account may hold several, then home.
+  const another = onAnother && words.addAnother ? { label: words.addAnother, onPress: onAnother } : null
+  const goHome = { label: 'الرئيسية', onPress: home }
+  const second = saved.isEdit ? { label: 'رجوع لإعلاناتي', onPress: back } : (another ?? goHome)
+  const third = another ? goHome : null
 
   return (
     <View style={s.successRoot}>
@@ -25,15 +30,11 @@ export function PublishedPage<Form extends ListingForm>({ section, saved, onAnot
       <StatusBar barStyle="dark-content" />
       <PublishSuccessView
         art={art.published}
-        title={saved.isEdit ? 'انحفظت التعديلات' : 'مبروك! إعلانك صار منشور'}
+        title={saved.isEdit ? 'انحفظت التعديلات' : words.published}
         subtitle={saved.isEdit ? 'التغييرات ظاهرة الحين.' : 'المهتمين في عُمان يقدرون يشوفونه ويراسلونك.'}
-        primaryAction={{ label: 'شوف إعلانك', onPress: view, testID: 'publish-success-primary-btn' }}
-        secondaryAction={
-          onAnother
-            ? { label: words.addAnother, onPress: onAnother, testID: 'publish-success-secondary-btn' }
-            : { label: 'رجوع لإعلاناتي', onPress: back, testID: 'publish-success-secondary-btn' }
-        }
-        tertiaryAction={onAnother ? { label: 'الرئيسية', onPress: home, testID: 'publish-success-tertiary-btn' } : undefined}
+        primaryAction={{ label: words.view, onPress: view, testID: 'publish-success-primary-btn' }}
+        secondaryAction={{ ...second, testID: 'publish-success-secondary-btn' }}
+        tertiaryAction={third ? { ...third, testID: 'publish-success-tertiary-btn' } : undefined}
         onHardwareBack={() => {
           back()
           return true

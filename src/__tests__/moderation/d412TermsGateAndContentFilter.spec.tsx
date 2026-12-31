@@ -12,7 +12,7 @@ import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/b
 import {
   mapPartBackendErrors,
 } from '../../utils/wizardBackendErrors'
-import { mapOperatorBackendErrors } from '../../hooks/useOperatorValidation'
+import { mapOperatorBackendErrors } from '../../features/listing-form/sections/operators/backendErrors'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
 import { mapProfileBackendErrors } from '../../utils/profileValidation'
 import { useListingContact } from '../../hooks/useListingContact'
@@ -292,7 +292,6 @@ describe('D-412 Req 5 & 6: Central 403 TERMS_NOT_ACCEPTED + CONTENT_BLOCKED acro
       const opMapped = mapOperatorBackendErrors(
         makeContentBlockedError(['title', 'certifications'])
       )
-      expect(opMapped.hasFieldErrors).toBe(true)
       expect(opMapped.fieldErrors.title).toBe(CONTENT_BLOCKED_FIELD_MESSAGE_AR)
       expect(opMapped.fieldErrors.certifications).toBe(CONTENT_BLOCKED_FIELD_MESSAGE_AR)
       expect(opMapped.firstInvalidStep).toBe(1)

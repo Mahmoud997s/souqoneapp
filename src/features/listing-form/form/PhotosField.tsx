@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
-import * as ImagePicker from 'expo-image-picker'
 import { Ionicons } from '@expo/vector-icons'
 import { toastService } from '../../../store/toastStore'
 import { Colors } from '../../../constants/colors'
@@ -11,11 +9,11 @@ import { Typography } from '../../../constants/typography'
 import { countAr } from '../../../utils/countAr'
 import { COUNT_WORDS } from '../../../utils/countWords'
 import type { FormPhoto } from '../../../utils/imageUpload'
-import { mediaLibraryAdapter, requestPermission } from '../../../utils/requestPermission'
-import { showErrorDialog } from '../../../utils/showErrorDialog'
+import { mediaLibraryAdapter } from '../../../utils/requestPermission'
 import { FieldErrorText } from '../ui/FieldShell'
 import { PhotoStrip } from '../ui/PhotoStrip'
 import { useFieldError, useFormValue, useSetValues } from './context'
+import { usePickPhotos } from './usePickPhotos'
 
 export interface PhotosFieldProps {
   max: number
@@ -25,37 +23,11 @@ export interface PhotosFieldProps {
   isOptional: boolean
 }
 
-/** Chooses from the phone's library; nothing is uploaded until the ad is sent. */
-function usePickPhotos(photos: readonly FormPhoto[], max: number, add: (photos: FormPhoto[]) => void) {
-  const [isPicking, setPicking] = useState(false)
-  const pick = async () => {
-    if (photos.length >= max) {
-      toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
-      return
-    }
-    try {
-      const permission = await requestPermission({
-        ...mediaLibraryAdapter,
-        titleAr: 'إذن الوصول مطلوب',
-        deniedMessageAr: 'يرجى السماح بالوصول لمعرض الصور لتتمكن من إرفاق صور الإعلان',
-        blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الإعلان',
-      })
-      if (!permission.granted) return
-      setPicking(true)
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsMultipleSelection: true,
-        quality: 0.8,
-        selectionLimit: max - photos.length,
-      })
-      if (!result.canceled && result.assets?.length) add(result.assets)
-    } catch (error) {
-      showErrorDialog(error, 'تعذر اختيار الصور، يرجى المحاولة مجدداً')
-    } finally {
-      setPicking(false)
-    }
-  }
-  return { isPicking, pick }
+const ADD_PHOTOS_PERMISSION = {
+  ...mediaLibraryAdapter,
+  titleAr: 'إذن الوصول مطلوب',
+  deniedMessageAr: 'يرجى السماح بالوصول لمعرض الصور لتتمكن من إرفاق صور الإعلان',
+  blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الإعلان',
 }
 
 export function PhotosField({ max, art, emptyTitle, isOptional }: PhotosFieldProps) {
@@ -63,7 +35,14 @@ export function PhotosField({ max, art, emptyTitle, isOptional }: PhotosFieldPro
   const error = useFieldError(['images'])
   const setValues = useSetValues()
   const change = (images: FormPhoto[]) => setValues({ images })
-  const { isPicking, pick } = usePickPhotos(photos, max, (added) => change([...photos, ...added]))
+  const { isPicking, pick: pickPhotos } = usePickPhotos(ADD_PHOTOS_PERMISSION, (added) => change([...photos, ...added]))
+  const pick = () => {
+    if (photos.length >= max) {
+      toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
+      return
+    }
+    void pickPhotos(max - photos.length)
+  }
 
   if (isPicking) {
     return (

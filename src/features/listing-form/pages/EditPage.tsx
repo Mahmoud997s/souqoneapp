@@ -62,7 +62,7 @@ function useEditor<Form extends ListingForm>({ section, errors, startsAtPhotos }
     startsAtPhotos ? steps.findIndex((step) => step.isPhotos) + 1 : null,
   )
   const [saved, setSaved] = useState<SavedListing | null>(null)
-  const isDirty = edit((state) => changedSteps(state.formData, state.opened, definition.steps).length > 0)
+  const isDirty = edit((state) => changedSteps(state.formData, state.opened, definition).length > 0)
   const openSection = (number: number) => {
     errors.getState().show({})
     setOpen(number)
@@ -145,21 +145,22 @@ function Hub<Form extends ListingForm>({ section, editor }: HubProps<Form>) {
   const item = section.preview(form, seller, listingId)
   const { title, priceLabel } = getCardModel(item)
   const photos = form.images.map((photo) => photo.uri)
+  const cover = section.cover ? section.cover(form) : photos[0]
 
   return (
     <>
       <EditHub
-        title="تعديل الإعلان"
+        title={section.words.editTitle}
         ad={{
           title,
           priceLabel,
           status: LISTING_STATUS_LABELS[status as keyof typeof LISTING_STATUS_LABELS] ?? '',
-          image: photos[0] ? { uri: photos[0] } : section.art.placeholder,
+          image: cover ? { uri: cover } : section.art.placeholder,
         }}
         steps={section.steps}
         values={form}
         photos={photos}
-        changed={changedSteps(form, opened, section.definition.steps)}
+        changed={changedSteps(form, opened, section.definition)}
         isSubmitting={editor.isSubmitting}
         progress={editor.progress}
         onBack={editor.handleBack}
@@ -171,7 +172,7 @@ function Hub<Form extends ListingForm>({ section, editor }: HubProps<Form>) {
       <SheetFrame
         testID="preview"
         isOpen={isPreviewing}
-        title="شكل إعلانك"
+        title={section.words.previewTitle}
         closeLabel="إغلاق"
         onClose={() => setPreviewing(false)}
       >

@@ -1,4 +1,5 @@
 import { AppInput } from '../../../components/ui/AppInput'
+import { toggled } from '../../../utils/formValues'
 import { ChoiceCards } from '../ui/ChoiceCards'
 import { Chips } from '../ui/Chips'
 import { Counter } from '../ui/Counter'
@@ -25,6 +26,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
   const label = isRequired ? `${field.label} *` : field.label
   const note = isRequired ? undefined : field.note
   const text = typeof value === 'string' ? value : ''
+  const list = Array.isArray(value) ? (value as string[]) : []
   const choice = { name: field.name, value: text, onSelect: change, hasError: Boolean(error) }
 
   if (field.kind === 'text' || field.kind === 'number') {
@@ -52,11 +54,15 @@ export function ValueFieldView({ field, isRequired }: Props) {
   const body = () => {
     switch (field.kind) {
       case 'cards':
-        return <ChoiceCards {...choice} options={field.options} />
+        return <ChoiceCards {...choice} options={field.options} isStacked={field.isStacked} />
       case 'segmented':
         return <Segmented {...choice} options={field.options} />
       case 'tiles':
-        return <Tiles {...choice} options={field.options} columns={field.columns} />
+        return field.isMany ? (
+          <Tiles {...choice} value={list} onSelect={(item) => change(toggled(list, item))} options={field.options} columns={field.columns} />
+        ) : (
+          <Tiles {...choice} options={field.options} columns={field.columns} />
+        )
       case 'years':
         return <YearTiles {...choice} minYear={field.minYear} />
       case 'swatches':
@@ -64,7 +70,7 @@ export function ValueFieldView({ field, isRequired }: Props) {
       case 'counter':
         return <Counter name={field.name} label={field.label} value={text} min={field.min} start={field.start} onChange={change} />
       case 'chips':
-        return <Chips name={field.name} options={field.options} values={(value as string[]) ?? []} onChange={change} addPlaceholder={field.addPlaceholder} />
+        return <Chips name={field.name} options={field.options} values={list} onChange={change} addPlaceholder={field.addPlaceholder} />
       case 'price':
         return <PriceInput name={field.name} label={field.label} value={text} onChange={change} hasError={Boolean(error)} />
     }

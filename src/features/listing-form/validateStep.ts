@@ -1,3 +1,4 @@
+import type { FormPhoto } from '../../utils/imageUpload'
 import { validateValues, type FieldErrorCode, type FormSection, type FormValues } from './contract/validateValues'
 
 /** What one section tells the shared validator about its form. */
@@ -6,6 +7,8 @@ export interface SectionDefinition<Form> {
   /** The step each field is asked for in. */
   steps: Readonly<Record<string, number>>
   messageFor: (field: string, code: FieldErrorCode) => string
+  /** The step each photo belongs to, where they are not all asked for in the one of `images`. */
+  photoStep?: (photo: FormPhoto) => number
   /** The form's values, named and typed as the server receives them. */
   toValues: (form: Partial<Form>) => FormValues
 }

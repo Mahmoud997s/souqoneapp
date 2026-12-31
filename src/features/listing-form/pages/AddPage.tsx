@@ -99,7 +99,7 @@ function AddForm<Form extends ListingForm>(props: AddFormProps<Form>) {
       steps={section.steps}
       required={section.required}
       banner={<DraftBar onClear={clear} />}
-      submitLabel="انشر الإعلان"
+      submitLabel={section.words.submit}
       isSubmitting={isSubmitting}
       progress={progress}
       onBack={handleBack}

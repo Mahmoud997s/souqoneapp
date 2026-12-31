@@ -9,7 +9,7 @@ import { invalidateBusListingQueries } from '../../../../utils/query-keys/busQue
 import { unwrapApiData } from '../../../../utils/unwrapApiData'
 import { requiredFieldsOf } from '../../form/required'
 import { createListingEditStore } from '../../save/editStore'
-import type { ListingSection } from '../../section'
+import { AD_WORDS, type ListingSection } from '../../section'
 import { mapBusBackendErrors } from './backendErrors'
 import { BUS_FORM } from './definition'
 import { BUS_ART } from './options'
@@ -47,5 +47,5 @@ export const BUS_SECTION: ListingSection<BusFormData> = {
   filePrefix: 'bus',
   art: { placeholder: BUS_ART, published: require('../../../../../assets/images/browse/banner-buses.webp') },
   routes: { browse: '/buses/browse', add: '/buses/new', view: (id) => `/buses/${id}` },
-  words: { addTitle: 'إضافة باص', addAnother: 'أضف باص ثاني' },
+  words: { ...AD_WORDS, addTitle: 'إضافة باص', addAnother: 'أضف باص ثاني' },
 }

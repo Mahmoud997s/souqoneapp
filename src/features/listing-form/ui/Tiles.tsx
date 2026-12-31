@@ -7,7 +7,9 @@ import { Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
 import type { ChoiceProps } from './ChoiceCards'
 
-interface TilesProps extends ChoiceProps {
+interface TilesProps extends Omit<ChoiceProps, 'value'> {
+  /** One chosen value, or the list of them where several may be. */
+  value: string | readonly string[]
   columns: number
   /** A last tile that opens the rest of the list. */
   more?: { label: string; onPress: () => void }
@@ -20,7 +22,7 @@ export function Tiles({ name, options, value, onSelect, hasError, columns, more 
     <View style={s.grid}>
       {options.map((option) => (
         <View key={option.value} style={[s.cell, width]}>
-          <Tile name={name} option={option} isOn={option.value === value} hasError={hasError} onSelect={onSelect} />
+          <Tile name={name} option={option} isOn={typeof value === 'string' ? option.value === value : value.includes(option.value)} hasError={hasError} onSelect={onSelect} />
         </View>
       ))}
       {more ? (

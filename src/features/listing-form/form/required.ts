@@ -1,3 +1,4 @@
+import { FORM_CONTRACT } from '../contract/validateValues'
 import { validateStep, type SectionDefinition } from '../validateStep'
 import type { FormValues } from './types'
 
@@ -7,6 +8,12 @@ import type { FormValues } from './types'
  */
 export function requiredFieldsOf<Form>(definition: SectionDefinition<Form>, shapers: readonly string[] = []) {
   const all = ['dealType', ...shapers]
+  // Where one of several fields will do, the card says so and none of them is marked.
+  const either = new Set(
+    FORM_CONTRACT[definition.section].rules
+      .filter((rule) => rule.check.kind === 'anyPositive')
+      .flatMap((rule) => rule.check.fields ?? []),
+  )
   return (step: number, values: FormValues): string[] => {
     const held = values as Record<string, unknown>
     const ask = (shape: readonly string[]) => {
@@ -15,7 +22,6 @@ export function requiredFieldsOf<Form>(definition: SectionDefinition<Form>, shap
     }
     // A field that shapes the form is asked for whatever it holds now.
     const asked = [...ask(all), ...ask(['dealType']).filter((name) => all.includes(name))]
-    // Either price will do, so the card says so and neither is marked.
-    return [...new Set(asked)].filter((name) => name !== 'dailyPrice')
+    return [...new Set(asked)].filter((name) => !either.has(name))
   }
 }

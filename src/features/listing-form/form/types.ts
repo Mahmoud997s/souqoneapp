@@ -28,11 +28,11 @@ interface Named {
 /** A field that holds one value under its name. */
 export type ValueField = Named &
   (
-    | { kind: 'cards'; options: readonly Choice[] }
+    | { kind: 'cards'; options: readonly Choice[]; isStacked?: boolean }
     | { kind: 'text'; placeholder: string; maxLength: number; multiline?: boolean }
     | { kind: 'number'; placeholder: string; unit: string; maxLength: number; decimal?: boolean; isGrouped?: boolean }
     | { kind: 'segmented'; options: readonly Choice[] }
-    | { kind: 'tiles'; options: readonly Choice[]; columns: number }
+    | { kind: 'tiles'; options: readonly Choice[]; columns: number; isMany?: boolean }
     | { kind: 'swatches'; options: readonly Choice[]; more: readonly Choice[] }
     | { kind: 'years'; minYear: number }
     | { kind: 'counter'; min: number; start: number }
