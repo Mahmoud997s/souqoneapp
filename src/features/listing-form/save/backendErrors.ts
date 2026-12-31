@@ -71,13 +71,10 @@ function plainMessages(message: unknown): string[] {
 }
 
 
-/**
- * The server answers a rule with the one field it is about and a single sentence saying why. That
- * sentence belongs under that field.
- */
-function ruleSentence(message: unknown, named: readonly [name: string, message: string | undefined][], names: FieldNames) {
-  const isAboutOneField = named.length === 1 && Boolean(names.formField(named[0][0]))
-  return isAboutOneField && hasText(message) ? message : undefined
+/** The server's sentence, where it says which field of this form it was written for. */
+function fieldSentence(body: Body, names: FieldNames) {
+  const field = typeof body.messageField === 'string' ? names.formField(body.messageField) : undefined
+  return field && hasText(body.message) ? { field, text: body.message } : undefined
 }
 
 /** Puts a message that names no field in a structured way under the field it speaks of. */
@@ -116,11 +113,11 @@ export function createBackendErrorMapper({ steps, fallbacks, patterns }: Backend
     if (!isObject(errorResponse)) return { fieldErrors, firstInvalidStep: null }
 
     const body = responseBody(errorResponse)
-    const named = structuredErrors(body.fieldErrors)
-    const sentence = ruleSentence(body.message, named, names)
-    for (const [name, message] of named) {
+    const sentence = fieldSentence(body, names)
+    if (sentence) fieldErrors[sentence.field] = sentence.text
+    for (const [name, message] of structuredErrors(body.fieldErrors)) {
       const field = names.formField(name)
-      if (field && !fieldErrors[field]) fieldErrors[field] = message ?? sentence ?? names.fallbackFor(field)
+      if (field && !fieldErrors[field]) fieldErrors[field] = message ?? names.fallbackFor(field)
     }
     // A sentence already under its field is not guessed at again from its words.
     if (!sentence) plainMessages(body.message).forEach((message) => addPlainMessage(fieldErrors, message, names, all))
