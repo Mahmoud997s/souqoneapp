@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
 import { router } from 'expo-router'
 import { toastService } from '../../../../store/toastStore'
+import { carsApi } from '../../../../api/cars'
 import { useCarWizardStore } from '../../../../store/carWizardStore'
 import type { CarFormData } from '../../../../types/carForm.types'
 import { FormProvider, useErrorsStore } from '../../form/context'
@@ -171,6 +172,25 @@ describe('adding a car', () => {
 
     await press('remove-photo')
     expect(store().formData.images.map((p) => p.uri)).toEqual(['file://a.jpg'])
+  })
+})
+
+describe('the car catalog', () => {
+  it('opens a list only once it has arrived', async () => {
+    let arrive = () => {}
+    jest.mocked(carsApi.getBrands).mockImplementationOnce(
+      () => new Promise((resolve) => (arrive = () => resolve([{ id: 'b1', name: 'Toyota', nameAr: 'تويوتا' }] as never))),
+    )
+    form({ dealType: 'SALE' }, 3)
+    await open()
+
+    await press('pick-brand')
+    expect(screen.queryByText('تأكيد الاختيار')).toBeNull()
+
+    await act(async () => arrive())
+    await waitFor(() => expect(screen.getByTestId('pick-brand').props.accessibilityState.disabled).toBe(false))
+    await press('pick-brand')
+    expect(screen.getByText('تويوتا')).toBeTruthy()
   })
 })
 

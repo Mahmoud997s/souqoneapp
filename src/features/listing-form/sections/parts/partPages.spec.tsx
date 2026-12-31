@@ -1,6 +1,7 @@
 import React from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import * as ImagePicker from 'expo-image-picker'
 import { useLocalSearchParams } from 'expo-router'
 import { carsApi } from '../../../../api/cars'
 import { partsApi } from '../../../../api/parts'
@@ -13,6 +14,11 @@ import { PartAddPage, PartDraftPage, PartEditPage } from './pages'
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
+jest.mock('expo-image-picker', () => ({ MediaTypeOptions: { Images: 'Images' }, launchImageLibraryAsync: jest.fn() }))
+jest.mock('../../../../utils/requestPermission', () => ({
+  requestPermission: jest.fn().mockResolvedValue({ granted: true }),
+  mediaLibraryAdapter: {},
+}))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))
 jest.mock('../../../../hooks/useProfilePhoneGuard', () => ({ useProfilePhoneGuard: () => ({ hasPhone: true }) }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
@@ -165,16 +171,19 @@ describe('adding a part', () => {
 
 describe('what a part fits', () => {
   const car = { ...written, compatibleVehicleTypes: ['CAR' as const] }
+  /** A catalog row opens once its list has arrived. */
+  const openList = async (testID: string) => {
+    await waitFor(() => expect(screen.getByTestId(testID).props.accessibilityState.disabled).toBe(false))
+    await press(testID)
+  }
 
   it('chooses brands, then their models, and takes a model of its own', async () => {
     await standOn(4, car)
-    await waitFor(() => expect(carsApi.getBrands).toHaveBeenCalled())
-
-    await press('pick-makes')
+    await openList('pick-makes')
     await press('multi-select-item-Toyota')
     await confirmChoices()
-    await waitFor(() => expect(carsApi.getModels).toHaveBeenCalledWith('b1'))
-    await press('pick-models')
+    expect(carsApi.getModels).toHaveBeenCalledWith('b1')
+    await openList('pick-models')
     await press('multi-select-item-Camry')
     await confirmChoices()
     await write('input-compatibleModels-own', 'Corona')
@@ -224,5 +233,28 @@ describe('editing a part', () => {
     await waitFor(() => expect(screen.getByTestId('publish-success-view')).toBeTruthy())
     expect(partsApi.update).toHaveBeenCalledWith('part-1', expect.objectContaining({ price: 30, version: 4 }))
     expect(jest.mocked(partsApi.update).mock.calls[0][1]).not.toHaveProperty('images')
+  })
+
+  it('sends a newly added photo first once it is made the cover', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: 'part-1' })
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///added.jpg' }],
+    } as ImagePicker.ImagePickerResult)
+    await show(<PartEditPage />)
+    await screen.findByTestId('edit-section-2')
+
+    await press('edit-section-2')
+    await press('add-photos')
+    await press('thumb-1')
+    await press('make-cover')
+    await press('edit-section-done')
+    await press('edit-save')
+
+    await waitFor(() => expect(screen.getByTestId('publish-success-view')).toBeTruthy())
+    expect(partsApi.update).toHaveBeenCalledWith(
+      'part-1',
+      expect.objectContaining({ images: ['https://files/new.jpg', 'https://files/a.jpg'] }),
+    )
   })
 })

@@ -10,7 +10,7 @@ import { forgetOwnNewListing, rememberOwnNewListing } from '../../home/store/own
 import type { ListingSection } from '../section'
 import { validateAllSteps } from '../validateStep'
 import type { SaveTarget } from './targets'
-import { uploadPhotos } from './uploadPhotos'
+import { LostPhotoError, uploadPhotos } from './uploadPhotos'
 
 export interface SavedListing {
   listingId: string
@@ -99,7 +99,8 @@ export function useSaveListing<Form extends ListingForm>(
       photoUrls = await upload()
     } catch (error) {
       logWarn('useSaveListing:Upload', error)
-      showPublishErrorDialog({ error, fallbackMessage: 'فشل رفع إحدى الصور، يرجى المحاولة مجدداً', onRetry: save })
+      const fallbackMessage = error instanceof LostPhotoError ? error.message : 'فشل رفع إحدى الصور، يرجى المحاولة مجدداً'
+      showPublishErrorDialog({ error, fallbackMessage, onRetry: save })
       return
     } finally {
       setUploadProgress({ done: 0, total: 0 })

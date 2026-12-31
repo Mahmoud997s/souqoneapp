@@ -35,6 +35,8 @@ function toRow(level: CatalogLevel, open: (key: string) => void): RowPickerItem 
   const isDisabled = Boolean(waitingFor)
   // One choice the list does not know reads as not chosen; among several it keeps its own name.
   const shown = typeof chosen === 'string' ? option?.label : ids.map((id, i) => options[i]?.label ?? id).join('، ')
+  // A list still on its way would open as an empty one, which reads as "none exist".
+  const isOnItsWay = list.isFetching && list.options.length === 0
   return {
     testID: `pick-${key}`,
     label,
@@ -42,7 +44,7 @@ function toRow(level: CatalogLevel, open: (key: string) => void): RowPickerItem 
     placeholder: waitingFor || (list.isError ? 'تعذر التحميل، اضغط للمحاولة' : 'اختر'),
     lead: level.lead(option),
     onPress: () => (list.isError ? void list.refetch() : open(key)),
-    isDisabled,
+    isDisabled: isDisabled || isOnItsWay,
     isLoading: !isDisabled && list.isFetching,
   }
 }
