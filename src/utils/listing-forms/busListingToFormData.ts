@@ -1,11 +1,7 @@
+import { amount, coordinate, typed } from './fromServer'
 import type { BusDetailApi } from '../../types/busDetailApi.types'
 import { CUSTOM_CATALOG_ID, type BusFormData } from '../../types/busForm.types'
 import { EMPTY_BUS_FORM } from '../../store/busWizardStore'
-
-const typed = (value: number | string | null | undefined) => (value === null || value === undefined ? '' : String(value))
-/** An amount of zero is the server's "none". */
-const amount = (value: number | string | null | undefined) => (value ? String(value) : '')
-const coordinate = (value: number | string | null | undefined) => (value != null ? Number(value) : null)
 
 /** A name the catalog has no id for was typed. */
 const chosen = (id: string | null | undefined, name: string | undefined) => id || (name ? CUSTOM_CATALOG_ID : '')

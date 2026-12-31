@@ -44,7 +44,6 @@ describe('D-354: Wizard phone-test fixes', () => {
 
     // The car forms draw their header in the page itself, so nothing lies over their content.
     for (const wizardFile of [
-      'app/equipment/new.tsx',
       'app/parts/new.tsx',
       'app/services/new.tsx',
     ]) {
@@ -129,8 +128,8 @@ describe('D-354: Wizard phone-test fixes', () => {
       return /<PublishSuccessView\b/.test(content)
     })
 
-    // Cars and buses share one success page.
-    expect(callers.length).toBeGreaterThanOrEqual(5)
+    // Cars, buses and equipment share one success page.
+    expect(callers.length).toBeGreaterThanOrEqual(4)
     for (const filePath of callers) {
       const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
       const src = fs.readFileSync(filePath, 'utf8')
@@ -152,58 +151,17 @@ describe('D-354: Wizard phone-test fixes', () => {
     const out = formatRtlPlaceholder('مثال: 30')
     expect(out).toContain('\u200F')
     expect(out).toContain('\u206630\u2069')
-
-    const eqStep3Src = fs.readFileSync(
-      path.join(ROOT, 'src/components/equipment/wizard/EquipmentStep3Details.tsx'),
-      'utf8'
-    )
-    expect(eqStep3Src).toMatch(/formatRtlPlaceholder\(['"]مثال: 160 HP['"]\)/)
   })
 
-  it('7. the car review formats CC unit in LTR isolation and EquipmentStep5Review shows power unit', async () => {
-    const { EquipmentStep5Review } = require('../components/equipment/wizard/EquipmentStep5Review')
-
+  it('7. the car review formats CC unit in LTR isolation', async () => {
     const carView = await renderCarReview({ dealType: 'SALE', engineSize: '2.0', horsepower: '200', price: '8000' })
     expect(carView.getByText(/^\u20662\.0 CC\u2069، 200 حصان$/)).toBeTruthy()
-
-    const eqView = await render(
-      <EquipmentStep5Review
-        formData={{
-          dealType: 'SALE',
-          equipmentType: 'EXCAVATOR',
-          title: 'حفار',
-          description: 'وصف',
-          make: 'CAT',
-          model: '320D',
-          year: '2020',
-          condition: 'USED',
-          capacity: '',
-          power: '1490',
-          weight: '',
-          hoursUsed: '',
-          features: [],
-          price: '28000',
-          isPriceNegotiable: false,
-          governorate: 'مسقط',
-          city: 'السيب',
-          whatsappEnabled: true,
-          images: [],
-          existingImages: [],
-        } as any}
-        onGoToStep={jest.fn()}
-      />
-    )
-    expect(eqView.getByText('1490 حصان')).toBeTruthy()
   })
 
   it('9. D-351 unused error-dialog imports are removed from wizard screens', () => {
     const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/pages/AddPage.tsx'), 'utf8')
     expect(carsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(carsSrc).not.toMatch(/getMutationErrorMessage/)
-
-    const eqSrc = fs.readFileSync(path.join(ROOT, 'app/equipment/new.tsx'), 'utf8')
-    expect(eqSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
-    expect(eqSrc).not.toMatch(/getMutationErrorMessage/)
 
     // Parts uploads images before POST /parts (G21): an upload failure shows the
     // rate-limit toast on 429 or the publish error dialog, so both are used on purpose now.

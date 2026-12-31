@@ -1,5 +1,4 @@
 import { EquipmentType } from '../types/equipment.types'
-import { DealType, getDealTypeOptions } from './options/dealType'
 import contract from './options/options-contract.json'
 
 export interface EquipmentTypeOption {
@@ -7,37 +6,6 @@ export interface EquipmentTypeOption {
   label: string
   icon: string
 }
-
-export interface DealTypeOption {
-  key: DealType
-  label: string
-  desc: string
-  icon: string
-}
-
-const EQUIPMENT_DEAL_META: Record<DealType, { desc: string; icon: string }> = {
-  SALE: {
-    desc: 'اعرض معدتك للبيع واستقبل عروض الشراء المباشرة',
-    icon: 'tag-outline',
-  },
-  RENTAL: {
-    desc: 'اعرض معدتك للتأجير باليومية أو بالشهر',
-    icon: 'calendar-clock',
-  },
-  WANTED: {
-    desc: 'اطلب معدة للشراء أو الاستئجار لمشروعك',
-    icon: 'bullhorn-outline',
-  },
-}
-
-export const EQUIPMENT_DEAL_TYPES: DealTypeOption[] = getDealTypeOptions('equipment').map(
-  ({ value, label }) => ({
-    key: value,
-    label,
-    desc: EQUIPMENT_DEAL_META[value].desc,
-    icon: EQUIPMENT_DEAL_META[value].icon,
-  }),
-)
 
 export const EQUIPMENT_CATEGORIES: EquipmentTypeOption[] = [
   { key: 'EXCAVATOR', label: 'حفار', icon: 'excavator' },

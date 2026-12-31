@@ -33,8 +33,6 @@ export const uploadsApi = {
               }),
   reorderPartImages: (partId: string, imageIds: string[]) =>
               apiClient.patch(`/uploads/parts/${partId}/images/reorder`, { imageIds }),
-  reorderEquipmentImages: (equipmentId: string, imageIds: string[]) =>
-              apiClient.patch(`/uploads/equipment/${equipmentId}/images/reorder`, { imageIds }),
   addPartImageByUrl: (partId: string, url: string, isPrimary?: boolean, signal?: AbortSignal) =>
               apiClient.post(
                 `/uploads/parts/${partId}/images/url`,

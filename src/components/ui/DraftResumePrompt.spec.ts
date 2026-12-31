@@ -245,21 +245,6 @@ describe('DraftResumePrompt Helper Functions', () => {
       expect(hasMeaningfulEquipmentData(state)).toBe(false)
     })
 
-    it('returns false when in editMode (formData.editMode or state.editMode) even with data', () => {
-      const stateFormDataEdit = {
-        formData: { ...emptyEquipmentFormData, title: 'حفار كوماتسو', editMode: true },
-        currentStep: 1,
-      }
-      expect(hasMeaningfulEquipmentData(stateFormDataEdit)).toBe(false)
-
-      const stateRootEdit = {
-        formData: { ...emptyEquipmentFormData, title: 'حفار كوماتسو' },
-        currentStep: 1,
-        editMode: true,
-      }
-      expect(hasMeaningfulEquipmentData(stateRootEdit)).toBe(false)
-    })
-
     it('returns true when currentStep > 1', () => {
       const state = {
         formData: emptyEquipmentFormData,

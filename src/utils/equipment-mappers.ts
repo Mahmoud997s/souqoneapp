@@ -1,7 +1,5 @@
 import { EquipmentType, OperatorType } from '../types/equipment.types'
-import { EQUIPMENT_CARD_CONDITION_LABELS } from '../constants/equipment'
 import contract from '../constants/options/options-contract.json'
-import { labelOrValue } from './labelOrValue'
 
 export const EQUIPMENT_TYPES: Record<EquipmentType, { label: string; icon: string }> = {
   EXCAVATOR: { label: 'حفار', icon: 'excavator' },
@@ -41,9 +39,4 @@ export const equipmentTypeLabels = (types: readonly string[]): string[] => [...n
 export const getOperatorTypeLabel = (type?: string | null): string => {
   if (!type) return 'غير محدد'
   return OPERATOR_TYPES[type as OperatorType]?.label || type
-}
-
-export const getEquipmentConditionLabel = (condition?: string | null): string => {
-  if (!condition) return 'غير محدد'
-  return labelOrValue(EQUIPMENT_CARD_CONDITION_LABELS, condition)
 }

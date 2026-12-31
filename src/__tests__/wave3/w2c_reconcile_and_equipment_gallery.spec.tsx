@@ -1,6 +1,5 @@
 import { renderHook, act } from '@testing-library/react-native'
 import { useWizardImageReconciliation } from '../../hooks/useWizardImageReconciliation'
-import { reconcileEditSectionImages } from '../../utils/reconcileEditSectionImages'
 import { mapEquipmentDetail } from '../../features/listing-detail/data/mappers/mapEquipmentDetail'
 import {
   extractImageUrlsFromServiceFormData,
@@ -108,119 +107,7 @@ describe('D-330 Commit 2: Atomic image reconciliation (upload -> update -> reord
     expect(callOrder).toEqual(['upload', 'attach', 'reorder:img-2,img-1,new-99', 'delete:img-3'])
   })
 
-  describe('reconcileEditSectionImages direct unit tests & failure semantics', () => {
-    it('runs attachNew -> reorderExisting([ex-2, ex-1, new-1]) -> removeExisting(ex-removed) deterministically', async () => {
-      const callOrder: string[] = []
-      const attachNew = jest.fn(async () => {
-        callOrder.push('attachNew')
-        return { data: [{ id: 'new-1', url: 'https://cdn.example.com/new-1.jpg' }] }
-      })
-      const reorderExisting = jest.fn(async (_id: string, orderedIds: string[]) => {
-        callOrder.push(`reorder:${orderedIds.join(',')}`)
-      })
-      const removeExisting = jest.fn(async (_id: string, imgId: string) => {
-        callOrder.push(`remove:${imgId}`)
-      })
-
-      await reconcileEditSectionImages({
-        listingId: 'listing-1',
-        newImageUrls: ['https://cdn.example.com/new-1.jpg'],
-        existingImages: [
-          { id: 'ex-2', url: 'https://cdn.example.com/ex-2.jpg' },
-          { id: 'ex-1', url: 'https://cdn.example.com/ex-1.jpg' },
-        ],
-        removedImageIds: ['ex-removed'],
-        attachNew,
-        reorderExisting,
-        removeExisting,
-      })
-
-      expect(reorderExisting).toHaveBeenCalledWith('listing-1', ['ex-2', 'ex-1', 'new-1'])
-      expect(callOrder).toEqual(['attachNew', 'reorder:ex-2,ex-1,new-1', 'remove:ex-removed'])
-    })
-
-    it('rejects and skips removeExisting when reorderExisting throws', async () => {
-      const attachNew = jest.fn(async () => [{ id: 'new-1' }])
-      const reorderExisting = jest.fn(async () => {
-        throw new Error('فشل ترتيب الصور')
-      })
-      const removeExisting = jest.fn(async () => undefined)
-
-      await expect(
-        reconcileEditSectionImages({
-          listingId: 'listing-1',
-          newImageUrls: ['https://cdn.example.com/new-1.jpg'],
-          existingImages: [{ id: 'ex-1' }],
-          removedImageIds: ['ex-removed'],
-          attachNew,
-          reorderExisting,
-          removeExisting,
-        })
-      ).rejects.toThrow('فشل ترتيب الصور')
-
-      expect(removeExisting).not.toHaveBeenCalled()
-    })
-
-    it('rejects and skips both reorderExisting and removeExisting when attachNew throws', async () => {
-      const attachNew = jest.fn(async () => {
-        throw new Error('فشل ربط الصورة الجديدة')
-      })
-      const reorderExisting = jest.fn(async () => undefined)
-      const removeExisting = jest.fn(async () => undefined)
-
-      await expect(
-        reconcileEditSectionImages({
-          listingId: 'listing-1',
-          newImageUrls: ['https://cdn.example.com/new-1.jpg'],
-          existingImages: [{ id: 'ex-1' }],
-          removedImageIds: ['ex-removed'],
-          attachNew,
-          reorderExisting,
-          removeExisting,
-        })
-      ).rejects.toThrow('فشل ربط الصورة الجديدة')
-
-      expect(reorderExisting).not.toHaveBeenCalled()
-      expect(removeExisting).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('Order preservation across all 5 sections (Cars, Buses, Equipment, Parts, Services)', () => {
-    it.each([
-      {
-        section: 'cars',
-        attachResponse: [{ data: { id: 'car-new-1' } }],
-      },
-      {
-        section: 'buses',
-        attachResponse: [{ id: 'bus-new-1' }],
-      },
-      {
-        section: 'equipment',
-        attachResponse: [{ id: 'eq-new-1' }],
-      },
-    ])('$section preserves [primary, second, new] order via reconcileEditSectionImages', async ({ section, attachResponse }) => {
-      const expectedNewId = section === 'cars' ? 'car-new-1' : section === 'buses' ? 'bus-new-1' : 'eq-new-1'
-      const reorderExisting = jest.fn(async () => undefined)
-      const removeExisting = jest.fn(async () => undefined)
-
-      await reconcileEditSectionImages({
-        listingId: `${section}-1`,
-        newImageUrls: ['https://cdn.example.com/new.jpg'],
-        existingImages: [
-          { id: 'ex-primary', url: 'https://cdn.example.com/p.jpg' },
-          { id: 'ex-second', url: 'https://cdn.example.com/s.jpg' },
-        ],
-        removedImageIds: ['ex-old'],
-        attachNew: async () => attachResponse,
-        reorderExisting,
-        removeExisting,
-      })
-
-      expect(reorderExisting).toHaveBeenCalledWith(`${section}-1`, ['ex-primary', 'ex-second', expectedNewId])
-      expect(removeExisting).toHaveBeenCalledWith(`${section}-1`, 'ex-old')
-    })
-
+  describe('Order preservation of a services edit', () => {
     it('services preserves [primaryUrl, secondExistingUrl, newUrl] in payload.images sent to PATCH /services/:id', () => {
       const reorderedExisting = [
         { id: 'srv-2', url: 'https://cdn.example.com/primary.jpg' },

@@ -1,3 +1,4 @@
+import { mapEquipmentBackendErrors } from '../features/listing-form/sections/equipment/backendErrors'
 import fs from 'fs'
 import path from 'path'
 import { AxiosError } from 'axios'
@@ -35,14 +36,6 @@ const VERTICALS: Array<{
     usesSharedHandler: true,
     // The draft is reset through the save target; carSave.spec checks the draft is empty once sent.
     resetsOnSuccess: false,
-  },
-  {
-    key: 'equipment',
-    screenPath: 'app/equipment/new.tsx',
-    has409EditRefetch: true,
-    has409Create: true,
-    usesSharedHandler: true,
-    resetsOnSuccess: true,
   },
   {
     key: 'parts',
@@ -92,15 +85,6 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
     }
   )
 
-  it('equipment image step uses a named constant instead of literal maxImages={10}', () => {
-    const stepSrc = fs.readFileSync(
-      path.join(ROOT, 'src/components/equipment/wizard/EquipmentStep2Images.tsx'),
-      'utf8'
-    )
-    expect(stepSrc).not.toMatch(/maxImages=\{10\}/)
-    expect(stepSrc).toMatch(/MAX_IMAGES_BY_SECTION\.equipment/)
-  })
-
   it('cars and services backend 400 error mappers extract fieldErrors and firstInvalidStep', () => {
     const carMapped = mapCarBackendErrors({
       fieldErrors: [{ field: 'price', message: 'السعر غير صالح' }],
@@ -123,7 +107,6 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
   it('shared handlePublishMutationError handles the full 6-case error matrix across cars/buses/equipment/parts', async () => {
     const { handlePublishMutationError } = require('../utils/publishErrorDialog')
     const {
-      mapEquipmentBackendErrors,
       mapPartBackendErrors,
     } = require('../utils/wizardBackendErrors')
 

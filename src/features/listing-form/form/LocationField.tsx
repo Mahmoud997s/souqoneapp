@@ -30,8 +30,8 @@ export function locationRows(values: FormValues): SpecRow[] {
   ]
 }
 
-/** The governorate and wilaya every ad asks for, and the point on the map it may add. */
-export function LocationField({ mapTitle }: { mapTitle: string }) {
+/** The governorate and wilaya every ad asks for. */
+export function PlaceField() {
   const governorateId = useFormValue<number | null>('governorateId')
   const wilayaId = useFormValue<number | null>('wilayaId')
   const governorateName = useFormValue<string | undefined>('governorateName')
@@ -41,32 +41,28 @@ export function LocationField({ mapTitle }: { mapTitle: string }) {
   const setValues = useSetValues()
 
   return (
-    <View style={s.field}>
-      <GovernorateWilayaSelect
-        fieldStyle="rows"
-        cityLabelText="الولاية"
-        governorateId={governorateId}
-        wilayaId={wilayaId}
-        onLocationChange={(govId, wilId, govNameAr, wilNameAr) =>
-          setValues({ governorateId: govId, wilayaId: wilId, governorateName: govNameAr, wilayaName: wilNameAr })
-        }
-        govError={governorateError}
-        cityError={wilayaError}
-        fallbackGovName={governorateName}
-        fallbackCityName={wilayaName}
-      />
-      <MapPoint title={mapTitle} governorate={governorateName || governorateId} wilaya={wilayaName || wilayaId} />
-    </View>
+    <GovernorateWilayaSelect
+      fieldStyle="rows"
+      cityLabelText="الولاية"
+      governorateId={governorateId}
+      wilayaId={wilayaId}
+      onLocationChange={(govId, wilId, govNameAr, wilNameAr) =>
+        setValues({ governorateId: govId, wilayaId: wilId, governorateName: govNameAr, wilayaName: wilNameAr })
+      }
+      govError={governorateError}
+      cityError={wilayaError}
+      fallbackGovName={governorateName}
+      fallbackCityName={wilayaName}
+    />
   )
 }
 
-interface MapPointProps {
-  title: string
-  governorate?: string | number | null
-  wilaya?: string | number | null
-}
-
-function MapPoint({ title, governorate, wilaya }: MapPointProps) {
+/** The point on the map an ad may add. */
+export function MapField({ title }: { title: string }) {
+  const governorate = useFormValue<string | undefined>('governorateName')
+  const wilaya = useFormValue<string | undefined>('wilayaName')
+  const governorateId = useFormValue<number | null>('governorateId')
+  const wilayaId = useFormValue<number | null>('wilayaId')
   const latitude = useFormValue<number | null>('latitude')
   const longitude = useFormValue<number | null>('longitude')
   const setValues = useSetValues()
@@ -88,8 +84,8 @@ function MapPoint({ title, governorate, wilaya }: MapPointProps) {
           onClose={() => setOpen(false)}
           initialLat={latitude ?? undefined}
           initialLng={longitude ?? undefined}
-          governorate={governorate}
-          wilaya={wilaya}
+          governorate={governorate || governorateId}
+          wilaya={wilaya || wilayaId}
           onConfirm={(lat, lng) => {
             setValues({ latitude: lat, longitude: lng })
             setOpen(false)

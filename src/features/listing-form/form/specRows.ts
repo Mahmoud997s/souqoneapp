@@ -5,12 +5,18 @@ import type { Field, FormStep, FormValues, SpecRow, ValueField } from './types'
 
 const amount = (value: unknown) => formatNumberWestern(parsePriceAmount(String(value)))
 
-/** A typed number with its unit; a Latin unit is kept after it in a right to left line. */
+const withUnit = (number: string, unit: string) => {
+  if (!unit) return number
+  // A Latin unit is kept after its number in a right to left line.
+  return /[a-z]/i.test(unit) ? formatRtlUnit(number, unit) : `${number} ${unit}`
+}
+
+/** A typed number with its unit. */
 function measure(field: Extract<ValueField, { kind: 'number' }>, value: unknown): string {
   let number = String(value)
   if (field.decimal) number = amount(value)
   else if (field.isGrouped) number = Number(value).toLocaleString('en-US')
-  return /[a-z]/i.test(field.unit) ? formatRtlUnit(number, field.unit) : `${number} ${field.unit}`
+  return withUnit(number, field.review?.unit ?? field.unit)
 }
 
 const labelOf = (options: readonly { value: string; label: string }[], value: unknown) =>
@@ -19,7 +25,7 @@ const labelOf = (options: readonly { value: string; label: string }[], value: un
 /** What a field's value reads as; empty when it holds nothing. */
 function textOf(field: ValueField, value: unknown): string {
   if (field.kind === 'switch') return value ? (field.review?.on ?? 'نعم') : (field.review?.off ?? 'لا')
-  if (field.kind === 'price') return value ? `${amount(value)} ر.ع` : (field.review?.empty ?? 'على الاتفاق')
+  if (field.kind === 'price') return value ? withUnit(amount(value), field.review?.unit ?? 'ر.ع') : (field.review?.empty ?? 'على الاتفاق')
   if (value === undefined || value === null || value === '') return ''
   switch (field.kind) {
     case 'cards':

@@ -23,6 +23,8 @@ export interface ReviewWords {
   /** For a switch; empty words leave it out. */
   on?: string
   off?: string
+  /** For a number or a price; the word after it, where the review's differs. */
+  unit?: string
   /** For a price; what it says when none was typed. */
   empty?: string
   /** How its words follow the earlier words under the same label. */

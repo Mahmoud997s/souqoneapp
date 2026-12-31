@@ -1,4 +1,4 @@
-import { LocationField, locationRows } from './LocationField'
+import { locationRows, MapField, PlaceField } from './LocationField'
 import { photosSummary } from './summaries'
 import type { Block, Field, FormStep } from './types'
 import { WhatsappField, whatsappRows } from './WhatsappField'
@@ -9,20 +9,25 @@ export const SALE_PRICE_FIELDS: readonly Field[] = [
   { kind: 'switch', name: 'isPriceNegotiable', label: 'السعر قابل للتفاوض', hint: 'تظهر كلمة «قابل للتفاوض» على الإعلان', icon: 'tag', review: { label: 'التفاوض', on: 'قابل للتفاوض', off: 'سعر ثابت' } },
 ]
 
-/** A rental's two prices, either of which will do. */
-export const RENT_PRICE_FIELDS: readonly Field[] = [
-  { kind: 'price', name: 'dailyPrice', label: 'باليوم', caption: 'باليوم', half: true, review: { empty: '' } },
-  { kind: 'price', name: 'monthlyPrice', label: 'بالشهر', caption: 'بالشهر', half: true, review: { empty: '' } },
+/** A rental's two prices, either of which will do; the captions stand over the boxes. */
+export const rentPriceFields = (daily = 'باليوم', monthly = 'بالشهر'): readonly Field[] => [
+  { kind: 'price', name: 'dailyPrice', label: 'باليوم', caption: daily, half: true, review: { empty: '' } },
+  { kind: 'price', name: 'monthlyPrice', label: 'بالشهر', caption: monthly, half: true, review: { empty: '' } },
 ]
 
-export const locationCard = (mapTitle: string): Block => ({
+export const RENT_PRICE_FIELDS = rentPriceFields()
+
+/** Where the ad is; `more` are the section's own fields about the place, above the map. */
+export const locationCard = (mapTitle: string, more: readonly Field[] = []): Block => ({
   kind: 'card',
   id: 'location',
   icon: 'pin',
   title: 'الموقع',
   note: 'الخريطة اختيارية',
   fields: [
-    { kind: 'own', names: ['governorateId', 'wilayaId'], render: () => <LocationField mapTitle={mapTitle} />, rows: locationRows },
+    { kind: 'own', names: ['governorateId', 'wilayaId'], render: () => <PlaceField /> },
+    ...more,
+    { kind: 'own', names: ['latitude', 'longitude'], render: () => <MapField title={mapTitle} />, rows: locationRows },
   ],
 })
 

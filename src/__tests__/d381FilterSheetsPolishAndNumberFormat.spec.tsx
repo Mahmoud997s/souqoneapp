@@ -108,7 +108,6 @@ describe('D-381: Filter sheets polish, number formatting, and review row spacing
 
       for (const file of [
         'src/components/services/wizard/ServiceStep6Review.tsx',
-        'src/components/equipment/wizard/EquipmentStep5Review.tsx',
         'src/components/parts/wizard/PartStep6Review.tsx',
       ]) {
         expect(readRepoFile(file)).toContain('WIZARD_REVIEW_ROW_STYLES');

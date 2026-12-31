@@ -116,7 +116,6 @@ describe('D-364: WizardStepTransition shared step transition across 5 wizards', 
     expect(section).toMatch(/<WizardStepTransition\s+stepKey=\{number\}>/)
 
     const wizards = [
-      'app/equipment/new.tsx',
       'app/parts/new.tsx',
       'app/services/new.tsx',
     ]
