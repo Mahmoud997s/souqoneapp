@@ -261,7 +261,7 @@ describe('D-354: Wizard phone-test fixes', () => {
   })
 
   it('9. D-351 unused error-dialog imports are removed from wizard screens', () => {
-    const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/sections/cars/CarAddPage.tsx'), 'utf8')
+    const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/pages/AddPage.tsx'), 'utf8')
     expect(carsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(carsSrc).not.toMatch(/getMutationErrorMessage/)
 

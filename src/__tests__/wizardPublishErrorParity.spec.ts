@@ -27,11 +27,11 @@ const VERTICALS: Array<{
 }> = [
   {
     key: 'cars',
-    screenPath: 'src/features/listing-form/sections/cars/useSaveCar.ts',
+    screenPath: 'src/features/listing-form/save/useSaveListing.ts',
     has409EditRefetch: true,
     has409Create: true,
     usesSharedHandler: true,
-    // The draft is reset through the save target; useSaveCar.spec checks the draft is empty once sent.
+    // The draft is reset through the save target; carSave.spec checks the draft is empty once sent.
     resetsOnSuccess: false,
   },
   {

@@ -5,9 +5,9 @@ import { listingsApi } from '../../../../api/listings'
 import { uploadsApi } from '../../../../api/uploads'
 import { EMPTY_CAR_FORM, useCarWizardStore } from '../../../../store/carWizardStore'
 import type { CarFormData } from '../../../../types/carForm.types'
-import { useCarEditStore } from './editStore'
-import { carDraftTarget, carEditTarget } from './targets'
-import { useSaveCar, type CarSaveTarget } from './useSaveCar'
+import { draftTarget, editTarget, type SaveTarget } from '../../save/targets'
+import { useSaveListing } from '../../save/useSaveListing'
+import { CAR_SECTION, useCarEditStore } from './section'
 
 jest.mock('../../../../api/listings', () => ({
   listingsApi: { create: jest.fn(), update: jest.fn(), getById: jest.fn() },
@@ -47,20 +47,20 @@ const uploadsAs = (...names: Array<string | Error>) =>
     ),
   )
 
-async function saveHook(target: CarSaveTarget = carDraftTarget) {
+async function saveHook(target: SaveTarget<CarFormData> = draftTarget(CAR_SECTION)) {
   const onSaved = jest.fn()
   const client = new QueryClient()
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )
-  const hook = await renderHook(() => useSaveCar(target, { onFieldErrors: jest.fn(), onSaved }), { wrapper })
+  const hook = await renderHook(() => useSaveListing(CAR_SECTION, target, { onFieldErrors: jest.fn(), onSaved }), { wrapper })
   const save = () => act(() => hook.result.current.save())
   return { save, onSaved }
 }
 
 const photos = [{ uri: 'file://a.jpg' }, { uri: 'file://b.jpg' }]
 
-describe('useSaveCar', () => {
+describe('saving a car ad', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     single.mockReset()
@@ -129,7 +129,7 @@ describe('useSaveCar', () => {
   }
   const openEdit = (change: Partial<CarFormData>) => {
     const opened = { ...EMPTY_CAR_FORM, ...completeAd, ...published } as CarFormData
-    useCarEditStore.setState({ listingId: 'car-9', status: 'ACTIVE', opened, form: { ...opened, ...change } })
+    useCarEditStore.setState({ listingId: 'car-9', status: 'ACTIVE', opened, formData: { ...opened, ...change } })
   }
 
   it.each([
@@ -148,7 +148,7 @@ describe('useSaveCar', () => {
   ])('saves an edit in one request: %s', async (_case, change, images) => {
     openEdit(change)
     uploadsAs('a')
-    const { save, onSaved } = await saveHook(carEditTarget)
+    const { save, onSaved } = await saveHook(editTarget(CAR_SECTION))
 
     await save()
 
@@ -157,7 +157,7 @@ describe('useSaveCar', () => {
     expect(update.mock.calls[0][1]).not.toHaveProperty('operationId')
     expect(update.mock.calls[0][1]).not.toHaveProperty('brandId')
     expect(onSaved).toHaveBeenCalledWith({ listingId: 'car-9', isEdit: true })
-    expect(useCarEditStore.getState().opened).toBe(useCarEditStore.getState().form)
+    expect(useCarEditStore.getState().opened).toBe(useCarEditStore.getState().formData)
   })
 
   it('empties on the server what the edit emptied', async () => {
@@ -176,9 +176,9 @@ describe('useSaveCar', () => {
       listingId: 'car-9',
       status: 'ACTIVE',
       opened,
-      form: { ...opened, carTrimId: '', engineSize: '', features: [], latitude: null, longitude: null },
+      formData: { ...opened, carTrimId: '', engineSize: '', features: [], latitude: null, longitude: null },
     })
-    const { save } = await saveHook(carEditTarget)
+    const { save } = await saveHook(editTarget(CAR_SECTION))
 
     await save()
 
@@ -196,7 +196,7 @@ describe('useSaveCar', () => {
   it('leaves the new ad being written alone while an edit is saved', async () => {
     fill({ title: 'مسودة لم تُنشر' })
     openEdit({ carModelId: 'model-2' })
-    const { save } = await saveHook(carEditTarget)
+    const { save } = await saveHook(editTarget(CAR_SECTION))
 
     await save()
 

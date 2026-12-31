@@ -8,7 +8,8 @@ import {
   isListingYearInRange,
   MIN_LISTING_YEAR_BY_SECTION,
 } from '../utils/listingYear'
-import { validateCarStep } from '../features/listing-form/sections/cars/validate'
+import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
+import { validateStep } from '../features/listing-form/validateStep'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { usePartWizardStore } from '../store/partWizardStore'
@@ -36,8 +37,8 @@ describe('listing year range per section (same as the server)', () => {
   })
 
   it('cars: 1900 passes, 1899 is blocked', () => {
-    expect(validateCarStep(3, { year: '1900' }).errors.year).toBeUndefined()
-    expect(validateCarStep(3, { year: '1899' }).errors.year).toBeDefined()
+    expect(validateStep(CAR_FORM, 3, { year: '1900' }).errors.year).toBeUndefined()
+    expect(validateStep(CAR_FORM, 3, { year: '1899' }).errors.year).toBeDefined()
   })
 
   it('equipment: 1970 passes, 1969 is blocked', () => {

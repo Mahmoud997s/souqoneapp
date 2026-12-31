@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
-import { validateAllCarStepsBeforeSubmit } from '../../features/listing-form/sections/cars/validate'
+import { CAR_FORM } from '../../features/listing-form/sections/cars/definition'
+import { validateAllSteps } from '../../features/listing-form/validateStep'
 import { buildCarListingPayload } from '../../utils/cars/carWizardSubmitHelpers'
 import { invalidateCarListingQueries } from '../../utils/query-keys/carQueryKeys'
 import { invalidateBusListingQueries } from '../../utils/query-keys/busQueryKeys'
@@ -56,7 +57,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
 
   describe('Part A: carWizardSubmitHelpers pure logic', () => {
     it('validates all steps and passes valid form data', () => {
-      const res = validateAllCarStepsBeforeSubmit(baseFormData)
+      const res = validateAllSteps(CAR_FORM, baseFormData)
       expect(res.isValid).toBe(true)
       expect(res.invalidStep).toBeNull()
       expect(res.errors).toEqual({})
@@ -64,7 +65,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
 
     it('catches missing title in step 1', () => {
       const invalidData = { ...baseFormData, title: '' }
-      const res = validateAllCarStepsBeforeSubmit(invalidData)
+      const res = validateAllSteps(CAR_FORM, invalidData)
       expect(res.isValid).toBe(false)
       expect(res.invalidStep).toBe(1)
       expect(res.errors.title).toBeDefined()
@@ -75,7 +76,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
         ...baseFormData,
         images: [],
       }
-      const res = validateAllCarStepsBeforeSubmit(invalidData)
+      const res = validateAllSteps(CAR_FORM, invalidData)
       expect(res.isValid).toBe(false)
       expect(res.invalidStep).toBe(2)
       expect(res.errors.images).toBeDefined()
@@ -87,7 +88,7 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
         dealType: 'WANTED',
         images: [],
       }
-      const res = validateAllCarStepsBeforeSubmit(wantedData)
+      const res = validateAllSteps(CAR_FORM, wantedData)
       expect(res.isValid).toBe(true)
       expect(res.invalidStep).toBeNull()
     })

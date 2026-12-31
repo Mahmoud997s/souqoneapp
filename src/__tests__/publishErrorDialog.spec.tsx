@@ -156,7 +156,7 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
     it('wires showPublishErrorDialog and useRef double-tap lock in all 7 publish screens', () => {
       const screens = [
         'app/parts/new.tsx',
-        'src/features/listing-form/sections/cars/useSaveCar.ts',
+        'src/features/listing-form/save/useSaveListing.ts',
         'app/buses/new.tsx',
         'app/equipment/new.tsx',
         'app/services/new.tsx',
