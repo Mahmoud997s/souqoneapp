@@ -45,7 +45,7 @@ export type CarFormField =
   | 'wilayaName'
   | 'images'
   | 'existingImages'
-  | 'removedImageIds'
+  | 'originalImageUrls'
   | 'version'
   | 'originalBrandId'
   | 'originalCarModelId'
@@ -106,7 +106,8 @@ export interface CarFormData {
   // Images
   images: any[]
   existingImages: any[]
-  removedImageIds: string[]
+  /** The photos the ad had when its edit opened, in order. */
+  originalImageUrls?: string[]
   /** Set when the draft is first sent, so sending it again publishes it once. */
   operationId?: string
 

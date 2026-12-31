@@ -25,7 +25,7 @@ describe('useCarFormLogic: Consecutive image removals', () => {
     useCarWizardStore.getState().resetForm()
   })
 
-  it('preserves all consecutive removed image IDs in removedImageIds without dropping prior ones', async () => {
+  it('does not bring back an image removed just before', async () => {
     const updateField = (field: any, val: any) => {
       useCarWizardStore.getState().updateField(field, val)
     }
@@ -44,12 +44,12 @@ describe('useCarFormLogic: Consecutive image removals', () => {
     act(() => {
       result.current.handleRemoveExistingImage('img-1')
     })
-    expect(useCarWizardStore.getState().formData.removedImageIds).toEqual(['img-1'])
+    expect(useCarWizardStore.getState().formData.existingImages.map((img) => img.id)).toEqual(['img-2', 'img-3'])
 
     act(() => {
       result.current.handleRemoveExistingImage('img-2')
     })
-    // Must contain BOTH img-1 and img-2 (no closure race/drop!)
-    expect(useCarWizardStore.getState().formData.removedImageIds).toEqual(['img-1', 'img-2'])
+    // Both are gone (no closure race/drop!)
+    expect(useCarWizardStore.getState().formData.existingImages.map((img) => img.id)).toEqual(['img-3'])
   })
 })

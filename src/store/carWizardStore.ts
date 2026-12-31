@@ -77,7 +77,6 @@ const initialFormData: CarFormData = {
 
   images: [],
   existingImages: [],
-  removedImageIds: [],
 }
 
 const draftOf = ({ formData, currentStep, isDraft }: CarWizardState): CarDraft => ({ formData, currentStep, isDraft })

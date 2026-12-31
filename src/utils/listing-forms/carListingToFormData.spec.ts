@@ -53,7 +53,7 @@ const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'wilayaName',
   'images',
   'existingImages',
-  'removedImageIds',
+  'originalImageUrls',
   'editMode',
   'editListingId',
   'version',
@@ -349,7 +349,7 @@ describe('carListingToFormData', () => {
 
       expect(formData.images).toEqual([])
       expect(formData.existingImages).toEqual([])
-      expect(formData.removedImageIds).toEqual([])
+      expect(formData.originalImageUrls).toEqual([])
     })
 
     it('maps existingImages with proper structure preserving id, url, isPrimary, and order', () => {
@@ -369,7 +369,7 @@ describe('carListingToFormData', () => {
         order: 1,
       })
       expect(formData.images).toEqual([])
-      expect(formData.removedImageIds).toEqual([])
+      expect(formData.originalImageUrls).toEqual(['https://cdn.souqone.om/lc1.jpg', 'https://cdn.souqone.om/lc2.jpg'])
     })
 
     it('preserves optimistic concurrency version and original brand/model IDs for edit tracking', () => {

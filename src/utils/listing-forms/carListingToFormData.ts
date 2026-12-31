@@ -1,3 +1,4 @@
+import { extractImageUrlsFromCarFormData } from '../cars/carWizardSubmitHelpers'
 import { CarDetailApi } from '../../types/carDetailApi.types'
 import { CarFormData } from '../../types/carForm.types'
 
@@ -81,7 +82,7 @@ export function carListingToFormData(raw: CarDetailApi): CarFormData {
     // 6. Media
     images: [],
     existingImages,
-    removedImageIds: [],
+    originalImageUrls: extractImageUrlsFromCarFormData(existingImages),
 
     // 7. Edit Tracking & Optimistic Concurrency
     version: raw.version ?? 1,

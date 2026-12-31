@@ -50,8 +50,8 @@ export const EXCLUDED_FROM_DETAIL: Record<string, string> = {
   images: 'Rendered in the top media gallery / carousel.',
   existingImages:
     'Wizard internal tracking for existing image URLs during edit mode.',
-  removedImageIds:
-    'Wizard internal tracking for deleted image IDs during edit mode.',
+  originalImageUrls:
+    'Wizard internal tracking for the photos an edit opened with.',
 
   // Location
   governorateId: 'Master data ID resolved to governorate name.',

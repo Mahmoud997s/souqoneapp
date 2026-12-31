@@ -141,7 +141,9 @@ export function buildCarListingPayload(formData: CarFormData, photoUrls: string[
     !formData.editMode ||
     formData.brandId !== formData.originalBrandId ||
     formData.carModelId !== formData.originalCarModelId
-  const changedPhotos = formData.images.length > 0 || formData.removedImageIds.length > 0
+  // A new cover or order is a change too.
+  const before = formData.originalImageUrls ?? []
+  const changedPhotos = photoUrls.length !== before.length || photoUrls.some((url, i) => url !== before[i])
   return {
     ...values,
     dealType: formData.dealType,
