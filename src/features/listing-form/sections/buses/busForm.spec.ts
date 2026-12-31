@@ -135,6 +135,11 @@ describe('bus payloads', () => {
     expect(buildBusEditPayload(sale, ['https://files/b'], sale)).toHaveProperty('images', ['https://files/b'])
   })
 
+  it('sends a new bus with no distance, whatever was typed', () => {
+    expect(buildBusPayload({ ...sale, condition: 'NEW' }, [])).toMatchObject({ mileage: 0 })
+    expect(buildBusEditPayload({ ...sale, condition: 'NEW' }, [], sale)).toMatchObject({ mileage: 0 })
+  })
+
   it('leaves the deal type of a rented bus to the server', () => {
     const rented = { ...sale, dealType: 'RENTAL', isDealTypeLocked: true }
 
@@ -152,7 +157,14 @@ describe('a bus draft saved by an earlier version', () => {
   }
 
   it('keeps what was written, under its new names', async () => {
-    const data = { title: 'باص قديم', make: 'ماركة', manufacturerId: null, governorateNameAr: 'مسقط', contractExpiry: null }
+    const data = {
+      title: 'باص قديم',
+      make: 'ماركة',
+      manufacturerId: null,
+      governorateNameAr: 'مسقط',
+      contractExpiry: null,
+      images: ['file://front.jpg', 'file://seats.jpg'],
+    }
 
     const state = await reopen({ data, currentStep: 3 })
 
@@ -163,6 +175,7 @@ describe('a bus draft saved by an earlier version', () => {
       manufacturerId: CUSTOM_CATALOG_ID,
       governorateName: 'مسقط',
       contractExpiry: '',
+      images: [{ uri: 'file://front.jpg' }, { uri: 'file://seats.jpg' }],
     })
   })
 

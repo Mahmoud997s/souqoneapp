@@ -53,9 +53,11 @@ export function readOldBusDraft(saved: object): object {
   // An edit saved in the draft's place is a published ad, not a draft.
   if (editMode) return {}
   if (!data) return saved
-  const { governorateNameAr, wilayaNameAr, contractExpiry, currency, existingImages, removedImageIds, ...rest } = data
+  const { governorateNameAr, wilayaNameAr, contractExpiry, images, currency, existingImages, removedImageIds, ...rest } = data
   const formData = {
     ...rest,
+    // Earlier builds kept a chosen photo as its address alone.
+    images: Array.isArray(images) ? images.map((uri) => ({ uri })) : [],
     governorateName: governorateNameAr ?? '',
     wilayaName: wilayaNameAr ?? '',
     contractExpiry: contractExpiry ?? '',

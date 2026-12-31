@@ -52,7 +52,8 @@ export function toBusValues(form: Partial<BusFormData>) {
     modelId: catalogId(form.modelId),
     year: number(form.year),
     capacity: number(form.capacity),
-    mileage: number(form.mileage),
+    // A new bus has driven nothing, whatever was typed before it was marked new.
+    mileage: needsMileage(form) ? number(form.mileage) : 0,
     condition: form.condition || undefined,
     transmission: form.transmission || undefined,
     fuelType: form.fuelType || undefined,
