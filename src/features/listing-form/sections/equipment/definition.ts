@@ -1,8 +1,11 @@
 import type { EquipmentFormData } from '../../../../types/equipmentForm.types'
+import { FORM_CONTRACT } from '../../contract/validateValues'
 import { LISTING_FALLBACKS, placeSteps } from '../../form/listingFields'
 import { sectionMessages } from '../../form/messages'
 import type { SectionDefinition } from '../../validateStep'
 import { toEquipmentValues } from './values'
+
+const { capacity, power, weight } = FORM_CONTRACT.equipment.fields
 
 export const EQUIPMENT_FIELD_STEP_MAP: Record<string, number> = {
   dealType: 1,
@@ -46,9 +49,9 @@ export const EQUIPMENT_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
   year: 'سنة الصنع غير صالحة',
   hoursUsed: 'ساعات التشغيل رقم صحيح بدون كسور',
   condition: 'يرجى تحديد حالة المعدة',
-  capacity: 'السعة يجب ألا تتجاوز 50 حرف',
-  power: 'القوة يجب ألا تتجاوز 50 حرف',
-  weight: 'الوزن يجب ألا يتجاوز 50 حرف',
+  capacity: `السعة يجب ألا تتجاوز ${capacity.maxLength} حرف`,
+  power: `القوة يجب ألا تتجاوز ${power.maxLength} حرف`,
+  weight: `الوزن يجب ألا يتجاوز ${weight.maxLength} حرف`,
   features: 'الميزات المحددة غير صالحة',
   budgetMin: 'الحد الأدنى للميزانية غير صالح',
   budgetMax: 'الحد الأقصى لازم يكون 1 ر.ع على الأقل وما يقل عن الحد الأدنى',

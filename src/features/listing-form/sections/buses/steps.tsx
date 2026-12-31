@@ -1,5 +1,6 @@
 import { FORM_CONTRACT } from '../../contract/validateValues'
 import { DateField } from '../../form/DateField'
+import { placeText } from '../../form/LocationField'
 import { isRental, isSale } from '../../form/deal'
 import { aboutFields, CONTACT_CARD, dealTypeBlocks, featuresNote, locationCard, photosStep, rentCard, SALE_PRICE_FIELDS } from '../../form/commonBlocks'
 import { PhotosField, type PhotoTip } from '../../form/PhotosField'
@@ -10,7 +11,7 @@ import { MIN_LISTING_YEAR_BY_SECTION } from '../../../../utils/listingYear'
 import { CUSTOM_CATALOG_ID } from '../../../../types/busForm.types'
 import { MakerModelField } from './MakerModelField'
 import * as choices from './options'
-import { locationSummary, priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
+import { priceSummary, specsSummary, typeSummary, vehicleRows } from './summaries'
 import { busValues, hasContract, needsMileage } from './values'
 
 const { make, model, plateNumber, contractClient, features } = FORM_CONTRACT.buses.fields
@@ -165,7 +166,7 @@ const locationStep: FormStep = {
   name: 'الموقع',
   title: 'الموقع',
   icon: 'pin',
-  summary: locationSummary,
+  summary: placeText,
   headline: () => ({ title: 'وين الباص؟', sub: 'تظهر في نتائج البحث القريبة' }),
   blocks: [
     locationCard('موقع الباص على الخريطة'),

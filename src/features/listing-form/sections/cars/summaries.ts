@@ -1,12 +1,12 @@
 import { placeText } from '../../form/LocationField'
 import type { FormValues, SpecRow } from '../../form/types'
-import { joined, saleOrRentText, vehicleName } from '../../form/summaries'
+import { choiceLabel, joined, saleOrRentText, vehicleName } from '../../form/summaries'
 import * as choices from './options'
 import { carValues, hasMileage } from './values'
 
 export function typeSummary(values: FormValues) {
   const { dealType, title } = carValues(values)
-  return joined(choices.DEAL_CHOICES.find((choice) => choice.value === dealType)?.label, title)
+  return joined(choiceLabel(choices.DEAL_CHOICES, dealType), title)
 }
 
 export function specsSummary(values: FormValues) {

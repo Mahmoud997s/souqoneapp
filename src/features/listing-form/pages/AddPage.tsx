@@ -10,7 +10,7 @@ import { FormProvider, useErrorsStore, type ErrorsStore } from '../form/context'
 import { storeBinding } from '../save/binding'
 import { draftTarget } from '../save/targets'
 import { useSaveListing, type SavedListing } from '../save/useSaveListing'
-import type { ListingSection } from '../section'
+import { REVIEW_STEP, type ListingSection } from '../section'
 import { ClearDraftLink } from '../ui/ClearDraftLink'
 import { FormButton } from '../ui/FormButton'
 import { PreviewSheet } from '../ui/PreviewSheet'
@@ -20,8 +20,6 @@ import { validateStep } from '../validateStep'
 import { PublishedPage } from './PublishedPage'
 import { ReviewPage } from './ReviewPage'
 import { WizardFrame } from './WizardFrame'
-
-const REVIEW = { name: 'المراجعة', icon: 'eye' as const }
 
 /** A section's new ad: its steps, the review, and what stands once published. */
 export function AddPage<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
@@ -100,7 +98,7 @@ function AddForm<Form extends ListingForm>(props: AddFormProps<Form>) {
     <>
       <WizardFrame
         title={section.words.addTitle}
-        rail={section.skipsReview ? section.steps : [...section.steps, REVIEW]}
+        rail={section.skipsReview ? section.steps : [...section.steps, REVIEW_STEP]}
         current={current}
         steps={section.steps}
         required={section.required}

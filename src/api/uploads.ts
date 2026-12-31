@@ -31,18 +31,4 @@ export const uploadsApi = {
                 headers: { 'Content-Type': 'multipart/form-data' },
                 transformRequest: (data) => data,
               }),
-  reorderPartImages: (partId: string, imageIds: string[]) =>
-              apiClient.patch(`/uploads/parts/${partId}/images/reorder`, { imageIds }),
-  addPartImageByUrl: (partId: string, url: string, isPrimary?: boolean, signal?: AbortSignal) =>
-              apiClient.post(
-                `/uploads/parts/${partId}/images/url`,
-                {
-                  url,
-                  isPrimary: Boolean(isPrimary),
-                },
-                signal ? { signal } : undefined
-              ),
-  removePartImage: (imageId: string, signal?: AbortSignal) =>
-              apiClient.delete(`/uploads/parts/images/${imageId}`, signal ? { signal } : undefined),
 }
-

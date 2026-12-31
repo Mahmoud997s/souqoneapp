@@ -1,3 +1,37 @@
+type Method = 'push' | 'replace'
+
+interface DraftState {
+  isDraft: boolean
+  resetForm: () => void
+}
+
+/**
+ * Where a section's "add" leads: the login, its saved draft, or an empty form. The stores are read
+ * through `require`, because they import this file.
+ */
+function openAddForm<State extends DraftState>(
+  method: Method,
+  section: 'cars' | 'parts' | 'services' | 'buses' | 'equipment',
+  readDraft: () => State,
+  hasDraft: (state: State) => boolean,
+): void {
+  const { router } = require('expo-router')
+  const { useAuthStore } = require('../../store/authStore')
+  if (!useAuthStore.getState().user) {
+    const { loginRoute } = require('../../navigation/listingRoutes')
+    router[method](loginRoute())
+    return
+  }
+
+  const draft = readDraft()
+  if (hasDraft(draft)) {
+    router[method](`/${section}/drafts`)
+    return
+  }
+  draft.resetForm()
+  router[method](`/${section}/new`)
+}
+
 /**
  * Meaningful data definition for carWizardStore
  * A draft is meaningful if it has more than just empty strings in its core fields.
@@ -13,24 +47,8 @@ export function hasMeaningfulCarData(state: any): boolean {
   return false
 }
 
-export function navigateToCarForm(method: 'push' | 'replace' = 'push'): void {
-  const { router } = require('expo-router')
-  const { useAuthStore } = require('../../store/authStore')
-  const { useCarWizardStore } = require('../../store/carWizardStore')
-
-  if (!useAuthStore.getState().user) {
-    const { loginRoute } = require('../../navigation/listingRoutes')
-    method === 'replace' ? router.replace(loginRoute()) : router.push(loginRoute())
-    return
-  }
-
-  const state = useCarWizardStore.getState()
-  if (state.isDraft && hasMeaningfulCarData(state)) {
-    method === 'replace' ? router.replace('/cars/drafts') : router.push('/cars/drafts')
-  } else {
-    state.resetForm()
-    method === 'replace' ? router.replace('/cars/new') : router.push('/cars/new')
-  }
+export function navigateToCarForm(method: Method = 'push'): void {
+  openAddForm(method, 'cars', () => require('../../store/carWizardStore').useCarWizardStore.getState(), (state) => state.isDraft && hasMeaningfulCarData(state))
 }
 
 /**
@@ -56,24 +74,8 @@ export function hasMeaningfulPartData(state: any): boolean {
   return false
 }
 
-export function navigateToPartForm(method: 'push' | 'replace' = 'push'): void {
-  const { router } = require('expo-router')
-  const { useAuthStore } = require('../../store/authStore')
-  const { usePartWizardStore } = require('../../store/partWizardStore')
-
-  if (!useAuthStore.getState().user) {
-    const { loginRoute } = require('../../navigation/listingRoutes')
-    method === 'replace' ? router.replace(loginRoute()) : router.push(loginRoute())
-    return
-  }
-
-  const state = usePartWizardStore.getState()
-  if (hasMeaningfulPartData(state)) {
-    method === 'replace' ? router.replace('/parts/drafts') : router.push('/parts/drafts')
-  } else {
-    state.resetForm()
-    method === 'replace' ? router.replace('/parts/new') : router.push('/parts/new')
-  }
+export function navigateToPartForm(method: Method = 'push'): void {
+  openAddForm(method, 'parts', () => require('../../store/partWizardStore').usePartWizardStore.getState(), hasMeaningfulPartData)
 }
 
 /**
@@ -100,24 +102,8 @@ export function hasMeaningfulServiceData(state: any): boolean {
   return false
 }
 
-export function navigateToServiceForm(method: 'push' | 'replace' = 'push'): void {
-  const { router } = require('expo-router')
-  const { useAuthStore } = require('../../store/authStore')
-  const { useServiceWizardStore } = require('../../store/serviceWizardStore')
-
-  if (!useAuthStore.getState().user) {
-    const { loginRoute } = require('../../navigation/listingRoutes')
-    method === 'replace' ? router.replace(loginRoute()) : router.push(loginRoute())
-    return
-  }
-
-  const state = useServiceWizardStore.getState()
-  if (hasMeaningfulServiceData(state)) {
-    method === 'replace' ? router.replace('/services/drafts') : router.push('/services/drafts')
-  } else {
-    state.resetForm()
-    method === 'replace' ? router.replace('/services/new') : router.push('/services/new')
-  }
+export function navigateToServiceForm(method: Method = 'push'): void {
+  openAddForm(method, 'services', () => require('../../store/serviceWizardStore').useServiceWizardStore.getState(), hasMeaningfulServiceData)
 }
 
 /**
@@ -147,24 +133,8 @@ export function hasMeaningfulBusData(state: any): boolean {
   return false
 }
 
-export function navigateToBusForm(method: 'push' | 'replace' = 'push'): void {
-  const { router } = require('expo-router')
-  const { useAuthStore } = require('../../store/authStore')
-  const { useBusWizardStore } = require('../../store/busWizardStore')
-
-  if (!useAuthStore.getState().user) {
-    const { loginRoute } = require('../../navigation/listingRoutes')
-    method === 'replace' ? router.replace(loginRoute()) : router.push(loginRoute())
-    return
-  }
-
-  const state = useBusWizardStore.getState()
-  if (hasMeaningfulBusData(state)) {
-    method === 'replace' ? router.replace('/buses/drafts') : router.push('/buses/drafts')
-  } else {
-    state.resetForm()
-    method === 'replace' ? router.replace('/buses/new') : router.push('/buses/new')
-  }
+export function navigateToBusForm(method: Method = 'push'): void {
+  openAddForm(method, 'buses', () => require('../../store/busWizardStore').useBusWizardStore.getState(), hasMeaningfulBusData)
 }
 
 /**
@@ -194,24 +164,8 @@ export function hasMeaningfulEquipmentData(state: any): boolean {
   return false
 }
 
-export function navigateToEquipmentForm(method: 'push' | 'replace' = 'push'): void {
-  const { router } = require('expo-router')
-  const { useAuthStore } = require('../../store/authStore')
-  const { useEquipmentWizardStore } = require('../../store/equipmentWizardStore')
-
-  if (!useAuthStore.getState().user) {
-    const { loginRoute } = require('../../navigation/listingRoutes')
-    method === 'replace' ? router.replace(loginRoute()) : router.push(loginRoute())
-    return
-  }
-
-  const store = useEquipmentWizardStore.getState()
-  if (hasMeaningfulEquipmentData(store)) {
-    method === 'replace' ? router.replace('/equipment/drafts') : router.push('/equipment/drafts')
-  } else {
-    store.resetForm()
-    method === 'replace' ? router.replace('/equipment/new') : router.push('/equipment/new')
-  }
+export function navigateToEquipmentForm(method: Method = 'push'): void {
+  openAddForm(method, 'equipment', () => require('../../store/equipmentWizardStore').useEquipmentWizardStore.getState(), hasMeaningfulEquipmentData)
 }
 
 /**
@@ -253,6 +207,3 @@ export function hasMeaningfulOperatorData(state: {
 
   return false
 }
-
-
-

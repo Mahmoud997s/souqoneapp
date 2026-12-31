@@ -13,7 +13,6 @@ export interface SectionMessages {
   fallbacks: Readonly<Record<string, string>>
 }
 
-/** The words for one section's errors, with those every section shares. */
 /** A section whose ads carry a list of photos and a year of make. */
 type PhotoSection = keyof typeof MAX_IMAGES_BY_SECTION & keyof typeof MIN_LISTING_YEAR_BY_SECTION
 
@@ -36,6 +35,7 @@ function tooLong(section: FormSection, field: string, code: FieldErrorCode): str
   return `${limits.list ? 'كل عنصر' : 'النص'} يجب ألا يتجاوز ${longest} حرفاً`
 }
 
+/** The words for one section's errors, with those every section shares. */
 export function sectionMessages(section: FormSection, messages: SectionMessages) {
   const { title, description } = FORM_CONTRACT[section].fields
   const shared: Record<string, Message> = {
