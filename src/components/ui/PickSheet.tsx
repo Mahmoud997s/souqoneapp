@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View, type ImageSourcePropType } from 'react-native'
-import { FormIcon } from './FormIcon'
+import { FormIcon, type FormIconName } from './FormIcon'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
 import { FormTypography, InputTypography, Typography } from '../../constants/typography'
@@ -11,6 +11,7 @@ export interface PickItem {
   id: string
   label: string
   image?: ImageSourcePropType
+  icon?: FormIconName
 }
 
 interface PickSheetProps {
@@ -29,11 +30,13 @@ interface PickSheetProps {
   isLoading?: boolean
   /** Stays under the choices. */
   footer?: React.ReactNode
+  /** iOS: once the sheet has gone. */
+  onDismissed?: () => void
 }
 
 /** A sheet of choices: of one, a press takes it and closes the sheet. */
 export function PickSheet(props: PickSheetProps) {
-  const { testID, isOpen, title, items, onClose, columns = 1, searchPlaceholder, footer } = props
+  const { testID, isOpen, title, items, onClose, columns = 1, searchPlaceholder, footer, onDismissed } = props
   const [query, setQuery] = useState('')
   // A sheet that moves on to another list starts that list unsearched.
   useEffect(() => setQuery(''), [isOpen, title])
@@ -49,6 +52,7 @@ export function PickSheet(props: PickSheetProps) {
       title={title}
       closeLabel="إغلاق"
       onClose={onClose}
+      onDismissed={onDismissed}
       isTall
       isForm
       hasField={Boolean(searchPlaceholder)}
@@ -111,9 +115,11 @@ function Choices({ items, columns = 1, selected, isLoading, onPick, onClose }: P
             style={isGrid ? [s.tile, { maxWidth: `${100 / columns}%` }, isOn && s.tileOn] : [s.row, index > 0 && s.rowLine]}
           >
             {item.image ? <Image source={item.image} style={s.image} resizeMode="contain" /> : null}
+            {item.icon ? <FormIcon name={item.icon} color={Colors.cardTitle} /> : null}
             <Text style={[isGrid ? s.tileWord : s.word, isOn && s.wordOn]} numberOfLines={2}>
               {item.label}
             </Text>
+            {item.icon ? <FormIcon name="next" size={18} color={Colors.cardTitle} /> : null}
             {isOn && !isGrid ? <FormIcon name="check" size={18} stroke={2.6} color={Colors.primaryStrong} /> : null}
           </Pressable>
         )

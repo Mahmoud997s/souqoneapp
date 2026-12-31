@@ -8,13 +8,12 @@ import { FormTypography, Typography } from '../../../constants/typography'
 import { countAr } from '../../../utils/countAr'
 import { COUNT_WORDS } from '../../../utils/countWords'
 import type { FormPhoto } from '../../../utils/imageUpload'
-import { mediaLibraryAdapter } from '../../../utils/requestPermission'
 import { FieldErrorText } from '../ui/FieldShell'
 import { look } from '../ui/look'
 import { PhotoStrip } from '../ui/PhotoStrip'
 import { useFieldError, useForm, useFormValue, useSetValues } from './context'
 import type { IconName } from './types'
-import { useAddPhotos, usePickPhotos } from './usePickPhotos'
+import { usePhotoSources } from './usePhotoSources'
 
 export interface PhotoTip {
   icon: IconName
@@ -31,12 +30,6 @@ export interface PhotosFieldProps {
   tips: readonly PhotoTip[]
 }
 
-const LIBRARY = {
-  ...mediaLibraryAdapter,
-  deniedMessageAr: 'يرجى السماح بالوصول لمعرض الصور لتتمكن من إرفاق صور الإعلان',
-  blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الإعلان',
-}
-
 /** A wanted ad may go without photos; every other deal needs them. */
 export function DealPhotosField(props: Omit<PhotosFieldProps, 'isOptional'>) {
   const isOptional = useFormValue<string>('dealType') === 'WANTED'
@@ -50,13 +43,10 @@ export function PhotosField(props: PhotosFieldProps) {
   const error = useFieldError(['images'])
   const setValues = useSetValues()
   const change = (images: FormPhoto[]) => setValues({ images })
-  const { isPicking, pick: pickPhotos } = usePickPhotos(LIBRARY, useAddPhotos())
+  const { isPicking, ask, sheet } = usePhotoSources(max - photos.length)
   const open = () => {
-    if (photos.length >= max) {
-      toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
-      return
-    }
-    void pickPhotos(max - photos.length)
+    if (photos.length >= max) toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
+    else ask()
   }
 
   // Nothing chosen yet, so there is nothing to keep on screen while the choice is read.
@@ -82,7 +72,7 @@ export function PhotosField(props: PhotosFieldProps) {
           <Image source={art} style={s.art} contentFit="contain" />
           <Text style={s.title}>{emptyTitle}</Text>
           <Text style={s.sub}>
-            {`من المعرض، حتى ${countAr(max, COUNT_WORDS.photo)}${isOptional ? '. اختيارية في «مطلوب»' : ''}`}
+            {`من المعرض أو الكاميرا، حتى ${countAr(max, COUNT_WORDS.photo)}${isOptional ? '. اختيارية في «مطلوب»' : ''}`}
           </Text>
           <View style={s.addPill}>
             <FormIcon name="plus" size={18} stroke={2.4} color={Colors.primaryStrong} />
@@ -101,6 +91,7 @@ export function PhotosField(props: PhotosFieldProps) {
       )}
       <FieldErrorText name="images" error={error} />
       {photos.length === 0 ? <Tips tips={tips} /> : null}
+      {sheet}
     </View>
   )
 }

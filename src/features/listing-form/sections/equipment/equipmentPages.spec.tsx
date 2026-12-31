@@ -7,6 +7,8 @@ import { equipmentApi } from '../../../../api/equipment'
 import { uploadsApi } from '../../../../api/uploads'
 import { useAuthStore } from '../../../../store/authStore'
 import { useEquipmentWizardStore } from '../../../../store/equipmentWizardStore'
+import { useToastStore } from '../../../../store/toastStore'
+import { choosePhotoSource } from '../../../../__tests__/helpers/choosePhotoSource'
 import { makeAuthUser, makeEquipmentDetail } from '../../../../__tests__/helpers/typedFixtures'
 import { EquipmentAddPage, EquipmentDraftPage, EquipmentEditPage } from './pages'
 
@@ -16,7 +18,9 @@ jest.mock('expo-image-picker', () => ({
   MediaTypeOptions: { Images: 'Images' },
   getMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({ granted: false, canAskAgain: true }),
   requestMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({ granted: false, canAskAgain: false }),
+  requestCameraPermissionsAsync: jest.fn().mockResolvedValue({ granted: false, canAskAgain: false }),
   launchImageLibraryAsync: jest.fn(),
+  launchCameraAsync: jest.fn(),
 }))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))
 jest.mock('../../../../hooks/useProfilePhoneGuard', () => ({ useProfilePhoneGuard: () => ({ hasPhone: true }) }))
@@ -82,6 +86,8 @@ async function standOn(step: number, form: object = written) {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  // A refused permission leaves its question up, over whatever opens next.
+  useToastStore.setState({ activeDecision: null })
   useEquipmentWizardStore.getState().resetForm()
   useAuthStore.setState({ user: makeAuthUser({ id: 'u1' }), isLoggedIn: true })
   jest.mocked(uploadsApi.single).mockResolvedValue({ data: { url: 'https://files/new.jpg' } } as never)
@@ -117,12 +123,17 @@ describe('adding equipment', () => {
     expect(useEquipmentWizardStore.getState().formData).toMatchObject({ isOtherMake: true, make: '' })
   })
 
-  it('does not open the library when access to photos is refused', async () => {
+  it.each([
+    ['library', ImagePicker.requestMediaLibraryPermissionsAsync, ImagePicker.launchImageLibraryAsync],
+    ['camera', ImagePicker.requestCameraPermissionsAsync, ImagePicker.launchCameraAsync],
+  ] as const)('does not open the %s when access to it is refused', async (source, ask, launch) => {
     await standOn(2, { ...written, images: [] })
 
     await press('upload-action-box')
+    await choosePhotoSource(source)
 
-    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
+    expect(ask).toHaveBeenCalled()
+    expect(launch).not.toHaveBeenCalled()
   })
 
   it('marks only the upper budget of a wanted ad as required, as the design does', async () => {
