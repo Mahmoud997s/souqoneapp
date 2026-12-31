@@ -158,6 +158,7 @@ function CarHub({ openSection, save, isSubmitting, sending, handleBack }: Return
       {sending ? <UploadOverlay upload={sending} photos={photos} /> : null}
       <SheetFrame
         testID="preview"
+        isForm
         isOpen={isPreviewing}
         title="شكل إعلانك"
         closeLabel="إغلاق"

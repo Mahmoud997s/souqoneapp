@@ -1,9 +1,10 @@
 import { Modal, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import Svg, { Circle } from 'react-native-svg'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography, Typography } from '../../../constants/typography'
 
 export interface Upload {
   done: number
@@ -49,7 +50,12 @@ export function UploadOverlay({ upload, photos }: { upload: Upload; photos: read
           </Text>
           <View style={s.strip}>
             {photos.slice(0, 5).map((uri, index) => (
-              <Image key={`${uri}-${index}`} source={{ uri }} style={s.thumb} contentFit="cover" />
+              <View key={`${uri}-${index}`} style={s.thumb}>
+                <Image source={{ uri }} style={s.photo} contentFit="cover" />
+                <View style={s.veil}>
+                  {index < done ? <FormIcon name="check" stroke={3} color={Colors.white} /> : <Text style={s.waiting}>…</Text>}
+                </View>
+              </View>
             ))}
           </View>
           <Text style={s.stayWords}>لا تسكّر التطبيق</Text>
@@ -63,14 +69,26 @@ export function UploadOverlay({ upload, photos }: { upload: Upload; photos: read
 const stay = () => undefined
 
 const s = StyleSheet.create({
-  dim: { flex: 1, justifyContent: 'center', padding: 26, backgroundColor: Colors.scrimDark45 },
+  dim: { flex: 1, justifyContent: 'center', padding: 26, backgroundColor: Colors.formScrim },
   box: { alignItems: 'center', gap: Spacing.space2, padding: 22, borderRadius: 28, backgroundColor: Colors.surface },
   ring: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   turned: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
   percent: { ...Typography.large.heavy, color: Colors.primaryStrong },
   title: { ...Typography.heading.heavy, color: Colors.cardTitle, textAlign: 'center' },
-  words: { ...Typography.label.regular, color: Colors.cardSecondary, textAlign: 'center' },
+  words: { ...FormTypography.choice.regular, color: Colors.cardSecondary, textAlign: 'center' },
   strip: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.space2 },
-  thumb: { width: 54, height: 54, borderRadius: 14 },
+  thumb: { width: 54, height: 54, borderRadius: 14, overflow: 'hidden' },
+  photo: { width: '100%', height: '100%' },
+  veil: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    end: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.formPhotoVeil,
+  },
+  waiting: { ...Typography.tiny.heavy, color: Colors.white },
   stayWords: { ...Typography.small.regular, color: Colors.cardSecondary },
 })

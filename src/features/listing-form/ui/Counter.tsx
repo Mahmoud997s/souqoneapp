@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography } from '../../../constants/typography'
 import { look } from './look'
 
 interface CounterProps {
@@ -25,13 +25,13 @@ export function Counter({ name, label, value, min, start, onChange }: CounterPro
   return (
     <View style={s.box}>
       <Pressable testID={`more-${name}`} accessibilityRole="button" accessibilityLabel={`زيادة ${label}`} onPress={() => step(1)} style={s.button}>
-        <Ionicons name="add" size={18} color={Colors.primaryStrong} />
+        <FormIcon name="plus" size={18} stroke={2.4} color={Colors.primaryStrong} />
       </Pressable>
       <Text testID={`value-${name}`} style={s.value}>
         {value || '—'}
       </Text>
       <Pressable testID={`less-${name}`} accessibilityRole="button" accessibilityLabel={`تقليل ${label}`} onPress={() => step(-1)} style={s.button}>
-        <Ionicons name="remove" size={18} color={Colors.primaryStrong} />
+        <FormIcon name="minus" size={18} stroke={2.4} color={Colors.primaryStrong} />
       </Pressable>
     </View>
   )
@@ -45,7 +45,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.paleMint,
+    backgroundColor: Colors.cardMintSurface,
   },
-  value: { ...Typography.title.heavy, color: Colors.cardTitle },
+  value: { ...FormTypography.section.heavy, color: Colors.cardTitle },
 })

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
@@ -43,7 +43,7 @@ export function FieldErrorText({ name, error }: { name: string; error?: string }
   if (!error) return null
   return (
     <View style={s.errorLine}>
-      <Ionicons name="warning-outline" size={14} color={Colors.dangerDeep} />
+      <FormIcon name="alert" size={14} color={Colors.dangerDeep} />
       <Text testID={`field-error-${name}`} style={s.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
         {error}
       </Text>

@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography, Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
 import { cardShadow, look } from './look'
 import { Tick } from './Tick'
@@ -33,7 +33,7 @@ export function ChoiceCards({ name, options, value, onSelect, hasError }: Choice
             {isOn ? <Tick size={20} /> : null}
             {option.icon ? (
               <View style={[s.icon, isOn && s.iconOn]}>
-                <Ionicons name={option.icon} size={24} color={isOn ? Colors.white : Colors.primaryStrong} />
+                <FormIcon name={option.icon} size={24} color={isOn ? Colors.white : Colors.primaryStrong} />
               </View>
             ) : null}
             <Text style={s.title}>{option.label}</Text>
@@ -68,10 +68,10 @@ const s = StyleSheet.create({
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.paleMint,
+    backgroundColor: Colors.cardMintSurface,
     boxShadow: `inset 0px 0px 0px 4px ${Colors.white}, 0px 0px 0px 1.5px ${Colors.formRing}`,
   },
   iconOn: { backgroundColor: Colors.primaryStrong },
   title: { ...Typography.lead.heavy, color: Colors.cardTitle, textAlign: 'center' },
-  hint: { ...Typography.tiny.regular, color: Colors.cardSecondary, textAlign: 'center' },
+  hint: { ...FormTypography.caption.regular, color: Colors.cardSecondary, textAlign: 'center' },
 })

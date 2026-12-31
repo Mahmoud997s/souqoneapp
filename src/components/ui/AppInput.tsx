@@ -41,8 +41,8 @@ export interface AppInputProps extends TextInputProps {
   ltr?: boolean
   size?: 'default' | 'sm'
   glass?: boolean
-  /** A white box with a soft edge, for a field that stands on the page itself. */
-  surface?: 'card'
+  /** A white box with a soft edge: `card` for a field on the page itself, `form` as the add and edit forms draw theirs. */
+  surface?: 'card' | 'form'
   containerStyle?: StyleProp<ViewStyle>
   inputWrapStyle?: StyleProp<ViewStyle>
   /** A unit shown at the end, inside the box. */
@@ -100,6 +100,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
       [ref]
     )
     const isNotched = labelStyle === 'notched'
+    const isForm = surface === 'form'
     const isSm = size === 'sm'
     const inputHeight = isNotched ? NOTCHED_FIELD_HEIGHT : isSm ? 38 : 44
     const isNumericField = Boolean(rest.keyboardType && NUMERIC_KEYBOARD_TYPES.includes(rest.keyboardType))
@@ -117,9 +118,12 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
           isNotched && s.inputWrapNotched,
           glass && s.inputWrapGlass,
           surface === 'card' && s.inputWrapCard,
+          isForm && s.inputWrapForm,
           { minHeight: inputHeight, height: rest.multiline ? 'auto' : inputHeight },
           rest.multiline && { minHeight: 92, paddingVertical: Platform.OS === 'ios' ? 10 : 6 },
           focused && (glass ? s.inputFocusedGlass : isNotched ? s.inputFocusedNotched : s.inputFocused),
+          focused && isForm && s.inputFocusedForm,
+          rest.multiline && isForm && { paddingVertical: Spacing.space1 },
           error ? (isNotched ? s.inputErrorNotched : s.inputError) : null,
           rest.editable === false && { opacity: 0.6, backgroundColor: Colors.neutralBorder },
           inputWrapStyle,
@@ -187,16 +191,17 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
                     : Platform.OS === 'ios'
                     ? 8
                     : 4,
-                  paddingHorizontal: 12,
+                  paddingHorizontal: isForm ? 14 : 12,
                   textAlignVertical: rest.multiline ? 'top' : 'center',
                 },
             iconRight ? { paddingStart: isNotched ? NOTCHED_ICON_START_PADDING : isSm ? 36 : 42 } : null,
             iconLeft ? { paddingEnd: isNotched ? 46 : isSm ? 36 : 42 } : null,
             rest.keyboardType === 'numeric' ? { writingDirection: 'ltr' } : null,
             ltr ? { textAlign: 'left', writingDirection: 'ltr' } : null,
+            isForm && s.inputForm,
             style,
           ]}
-          placeholderTextColor={Colors.placeholder}
+          placeholderTextColor={isForm ? Colors.formPlaceholder : Colors.placeholder}
           textAlign={ltr ? 'left' : 'right'}
           {...rest}
           onFocus={(e) => {
@@ -357,6 +362,14 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderColor: Colors.homeEdge,
   },
+  inputWrapForm: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.homeEdge,
+    borderWidth: 1.3,
+    borderRadius: 15,
+  },
+  inputFocusedForm: { boxShadow: `0px 0px 0px 4px ${Colors.primarySoft12}` },
+  inputForm: { color: Colors.cardTitle },
   inputWrapGlass: {
     overflow: 'hidden',
     backgroundColor: Colors.transparent,

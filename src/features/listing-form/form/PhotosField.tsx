@@ -1,17 +1,16 @@
-import { useRef, useState } from 'react'
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useState } from 'react'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
-import { Ionicons } from '@expo/vector-icons'
-import { PickSheet, type PickItem } from '../../../components/ui/PickSheet'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { toastService } from '../../../store/toastStore'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography, Typography } from '../../../constants/typography'
 import { countAr } from '../../../utils/countAr'
 import { COUNT_WORDS } from '../../../utils/countWords'
 import type { FormPhoto } from '../../../utils/imageUpload'
-import { cameraPermissionAdapter, mediaLibraryAdapter, requestPermission } from '../../../utils/requestPermission'
+import { mediaLibraryAdapter, requestPermission } from '../../../utils/requestPermission'
 import { showErrorDialog } from '../../../utils/showErrorDialog'
 import { FieldErrorText } from '../ui/FieldShell'
 import { look } from '../ui/look'
@@ -34,42 +33,30 @@ export interface PhotosFieldProps {
   tips: readonly PhotoTip[]
 }
 
-type PhotoSource = 'library' | 'camera'
-
-const SOURCES: PickItem[] = [
-  { id: 'library', label: 'من المعرض', icon: 'image-outline' },
-  { id: 'camera', label: 'صوّر بالكاميرا', icon: 'camera-outline' },
-]
-
-const ACCESS: Record<PhotoSource, typeof mediaLibraryAdapter> = {
-  library: {
-    ...mediaLibraryAdapter,
-    deniedMessageAr: 'يرجى السماح بالوصول لمعرض الصور لتتمكن من إرفاق صور الإعلان',
-    blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الإعلان',
-  },
-  camera: cameraPermissionAdapter,
+const LIBRARY = {
+  ...mediaLibraryAdapter,
+  deniedMessageAr: 'يرجى السماح بالوصول لمعرض الصور لتتمكن من إرفاق صور الإعلان',
+  blockedMessageAr: 'يرجى السماح بالوصول لمعرض الصور من إعدادات الهاتف لتتمكن من إرفاق صور الإعلان',
 }
 
-async function takeFrom(source: PhotoSource, room: number) {
-  const options = { mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8 }
-  if (source === 'camera') return ImagePicker.launchCameraAsync(options)
-  return ImagePicker.launchImageLibraryAsync({ ...options, allowsMultipleSelection: true, selectionLimit: room })
-}
-
-/** Takes from the library or the camera; nothing is uploaded until the ad is sent. */
+/** Chooses from the phone's library; nothing is uploaded until the ad is sent. */
 function usePickPhotos(photos: readonly FormPhoto[], max: number, add: (photos: FormPhoto[]) => void) {
   const [isPicking, setPicking] = useState(false)
-  const [isAsking, setAsking] = useState(false)
-  const open = () => {
-    if (photos.length >= max) toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
-    else setAsking(true)
-  }
-  const pick = async (source: PhotoSource) => {
+  const open = async () => {
+    if (photos.length >= max) {
+      toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
+      return
+    }
     try {
-      const permission = await requestPermission(ACCESS[source])
+      const permission = await requestPermission(LIBRARY)
       if (!permission.granted) return
       setPicking(true)
-      const result = await takeFrom(source, max - photos.length)
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsMultipleSelection: true,
+        quality: 0.8,
+        selectionLimit: max - photos.length,
+      })
       if (!result.canceled && result.assets?.length) add(result.assets)
     } catch (error) {
       showErrorDialog(error, 'تعذر اختيار الصور، يرجى المحاولة مجدداً')
@@ -77,29 +64,7 @@ function usePickPhotos(photos: readonly FormPhoto[], max: number, add: (photos: 
       setPicking(false)
     }
   }
-  // iOS can't open the library or the camera while the sheet's window is still going.
-  const waiting = useRef<PhotoSource | null>(null)
-  const choose = (source: PhotoSource) => {
-    if (Platform.OS === 'ios') waiting.current = source
-    else void pick(source)
-  }
-  const openWaiting = () => {
-    const source = waiting.current
-    waiting.current = null
-    if (source) void pick(source)
-  }
-  const sheet = (
-    <PickSheet
-      testID="photo-source"
-      isOpen={isAsking}
-      title="إضافة صور"
-      items={SOURCES}
-      onClose={() => setAsking(false)}
-      onPick={(source) => choose(source as PhotoSource)}
-      onDismissed={openWaiting}
-    />
-  )
-  return { isPicking, open, sheet }
+  return { isPicking, open }
 }
 
 export function PhotosField(props: PhotosFieldProps) {
@@ -111,7 +76,7 @@ export function PhotosField(props: PhotosFieldProps) {
   const change = (images: FormPhoto[]) => setValues({ images })
   // Added to the photos as they are when the choice arrives: the ones shown can change meanwhile.
   const add = (added: FormPhoto[]) => change([...((binding.getValues() as { images?: FormPhoto[] }).images ?? []), ...added])
-  const { isPicking, open, sheet } = usePickPhotos(photos, max, add)
+  const { isPicking, open } = usePickPhotos(photos, max, add)
 
   // Nothing chosen yet, so there is nothing to keep on screen while the choice is read.
   if (isPicking && photos.length === 0) {
@@ -136,10 +101,10 @@ export function PhotosField(props: PhotosFieldProps) {
           <Image source={art} style={s.art} contentFit="contain" />
           <Text style={s.title}>{emptyTitle}</Text>
           <Text style={s.sub}>
-            {`من المعرض أو الكاميرا، حتى ${countAr(max, COUNT_WORDS.photo)}${isOptional ? '. اختيارية في «مطلوب»' : ''}`}
+            {`من المعرض، حتى ${countAr(max, COUNT_WORDS.photo)}${isOptional ? '. اختيارية في «مطلوب»' : ''}`}
           </Text>
           <View style={s.addPill}>
-            <Ionicons name="add" size={18} color={Colors.primaryStrong} />
+            <FormIcon name="plus" size={18} stroke={2.4} color={Colors.primaryStrong} />
             <Text style={s.addWord}>إضافة صور</Text>
           </View>
         </Pressable>
@@ -155,7 +120,6 @@ export function PhotosField(props: PhotosFieldProps) {
       )}
       <FieldErrorText name="images" error={error} />
       {photos.length === 0 ? <Tips tips={tips} /> : null}
-      {sheet}
     </View>
   )
 }
@@ -167,7 +131,7 @@ function Tips({ tips }: { tips: readonly PhotoTip[] }) {
       <View style={s.tips}>
         {tips.map((tip) => (
           <View key={tip.label} style={s.tip}>
-            <Ionicons name={tip.icon} size={22} color={Colors.primaryStrong} />
+            <FormIcon name={tip.icon} size={22} color={Colors.primaryStrong} />
             <Text style={s.tipWord}>{tip.label}</Text>
           </View>
         ))}
@@ -190,7 +154,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
   },
   art: { width: 200, height: 112 },
-  title: { ...Typography.title.heavy, color: Colors.cardTitle, textAlign: 'center' },
+  title: { ...FormTypography.section.heavy, color: Colors.cardTitle, textAlign: 'center' },
   sub: { ...Typography.small.regular, color: Colors.cardSecondary, textAlign: 'center' },
   addPill: {
     minHeight: Spacing.touch,
@@ -199,10 +163,10 @@ const s = StyleSheet.create({
     gap: Spacing.space2,
     paddingHorizontal: 18,
     borderRadius: 17,
-    backgroundColor: Colors.paleMint,
+    backgroundColor: Colors.cardMintSurface,
   },
   addWord: { ...Typography.lead.heavy, color: Colors.primaryStrong },
-  tipsTitle: { ...look.words, ...Typography.body.heavy, color: Colors.cardTitle, paddingHorizontal: Spacing.space1 },
+  tipsTitle: { ...look.words, ...Typography.body.heavy, color: Colors.cardTitle, paddingHorizontal: Spacing.space1, paddingTop: 6 },
   tips: { flexDirection: 'row', gap: Spacing.space2 },
   tip: {
     flex: 1,

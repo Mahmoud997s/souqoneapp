@@ -1,7 +1,7 @@
-import type { Ionicons } from '@expo/vector-icons'
+import type { FormIconName } from '../../../components/ui/FormIcon'
 import type { ImageSourcePropType } from 'react-native'
 
-export type IconName = keyof typeof Ionicons.glyphMap
+export type IconName = FormIconName
 
 export type FormValues = object
 

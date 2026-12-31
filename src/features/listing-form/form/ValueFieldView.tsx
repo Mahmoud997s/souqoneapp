@@ -4,7 +4,7 @@ import { ChoiceCards } from '../ui/ChoiceCards'
 import { Chips } from '../ui/Chips'
 import { Counter } from '../ui/Counter'
 import { FieldShell } from '../ui/FieldShell'
-import { look } from '../ui/look'
+import { FIELD_HEIGHT, look } from '../ui/look'
 import { PriceInput } from '../ui/PriceInput'
 import { Segmented } from '../ui/Segmented'
 import { SwitchRow } from '../ui/SwitchRow'
@@ -36,7 +36,8 @@ export function ValueFieldView({ field, isRequired }: Props) {
         <AppInput
           testID={`input-${field.name}`}
           accessibilityLabel={field.label}
-          inputWrapStyle={[look.field, isLong && s.long, error && look.wrongFill]}
+          surface="form"
+          inputWrapStyle={[s.box, isLong && s.long, error && look.wrongFill]}
           suffix={field.kind === 'number' ? field.unit : undefined}
           placeholder={field.placeholder}
           value={text}
@@ -95,4 +96,4 @@ export function ValueFieldView({ field, isRequired }: Props) {
   )
 }
 
-const s = StyleSheet.create({ long: { minHeight: 112 } })
+const s = StyleSheet.create({ box: { minHeight: FIELD_HEIGHT }, long: { minHeight: 112 } })

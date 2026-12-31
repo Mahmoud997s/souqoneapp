@@ -15,16 +15,16 @@ import type { Choice, IconName } from '../../form/types'
 type Extra = Partial<Pick<Choice, 'hint' | 'icon'>>
 
 const DEAL_EXTRAS: Record<string, Extra> = {
-  SALE: { icon: 'pricetag-outline', hint: 'تبيعها مرة وحدة' },
-  RENTAL: { icon: 'key-outline', hint: 'يومي أو شهري' },
-  WANTED: { icon: 'search-outline', hint: 'تدوّر على سيارة' },
+  SALE: { icon: 'tag', hint: 'تبيعها مرة وحدة' },
+  RENTAL: { icon: 'key', hint: 'يومي أو شهري' },
+  WANTED: { icon: 'search', hint: 'تدوّر على سيارة' },
 }
 
 const FUEL_ICONS: Record<string, IconName> = {
-  PETROL: 'water-outline',
-  DIESEL: 'water',
-  HYBRID: 'leaf-outline',
-  ELECTRIC: 'flash-outline',
+  PETROL: 'fuel',
+  DIESEL: 'drop',
+  HYBRID: 'leaf',
+  ELECTRIC: 'bolt',
 }
 
 export const DEAL_CHOICES: Choice[] = CAR_DEAL_TYPES.map((deal) => ({ value: deal.value, label: deal.label, ...DEAL_EXTRAS[deal.value] }))

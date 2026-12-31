@@ -20,8 +20,8 @@ const { title, description } = FORM_CONTRACT.cars.fields
 const typeStep: FormStep = {
   name: 'النوع',
   title: 'النوع والوصف',
-  icon: 'pricetag-outline',
-  sectionIcon: 'document-text-outline',
+  icon: 'tag',
+  sectionIcon: 'doc',
   summary: typeSummary,
   headline: () => ({ title: 'خلنا نبدأ بسيارتك', sub: 'نوع الإعلان، وعنوان ووصف واضحين' }),
   blocks: [
@@ -29,7 +29,7 @@ const typeStep: FormStep = {
     {
       kind: 'card',
       id: 'about',
-      icon: 'document-text-outline',
+      icon: 'doc',
       title: 'عرّف بسيارتك',
       fields: [
         { kind: 'text', name: 'title', label: 'عنوان الإعلان', placeholder: 'مثال: تويوتا لاند كروزر 2022 خليجي', maxLength: title.maxLength! },
@@ -40,16 +40,16 @@ const typeStep: FormStep = {
 }
 
 const PHOTO_TIPS: PhotoTip[] = [
-  { icon: 'car-outline', label: 'من قدّام' },
-  { icon: 'ellipse-outline', label: 'من الجنب' },
-  { icon: 'cube-outline', label: 'الداخلية' },
-  { icon: 'speedometer-outline', label: 'العداد' },
+  { icon: 'car', label: 'من قدّام' },
+  { icon: 'wheel', label: 'من الجنب' },
+  { icon: 'seat', label: 'الداخلية' },
+  { icon: 'gauge', label: 'العداد' },
 ]
 
 const photosStep: FormStep = {
   name: 'الصور',
   title: 'الصور',
-  icon: 'camera-outline',
+  icon: 'cam',
   summary: photosSummary,
   isPhotos: true,
   headline: () => ({ title: 'صور واضحة تفرق', sub: 'الصورة الأولى هي اللي تظهر للناس في البحث' }),
@@ -65,7 +65,7 @@ const specCards: Card[] = [
   {
     kind: 'card',
     id: 'car',
-    icon: 'car-sport-outline',
+    icon: 'car',
     title: 'السيارة',
     fields: [
       { kind: 'own', names: ['brandId', 'carModelId'], render: () => <CatalogField />, rows: vehicleRows },
@@ -77,7 +77,7 @@ const specCards: Card[] = [
   {
     kind: 'card',
     id: 'shape',
-    icon: 'speedometer-outline',
+    icon: 'wheel',
     title: 'شكل السيارة',
     note: (v) => (isWanted(v) ? 'اختياري' : 'مطلوب'),
     fields: [{ kind: 'tiles', name: 'bodyType', label: 'الشكل', options: choices.BODY_CHOICES, columns: 3, unlabeled: true }],
@@ -85,7 +85,7 @@ const specCards: Card[] = [
   {
     kind: 'card',
     id: 'engine',
-    icon: 'options-outline',
+    icon: 'gear',
     title: 'المحرك والحركة',
     fields: [
       { kind: 'tiles', name: 'fuelType', label: 'نوع الوقود', options: choices.FUEL_CHOICES, columns: 4, review: { label: 'الوقود' } },
@@ -96,7 +96,7 @@ const specCards: Card[] = [
   {
     kind: 'card',
     id: 'colors',
-    icon: 'water-outline',
+    icon: 'drop',
     title: 'الألوان',
     fields: [
       { kind: 'swatches', name: 'exteriorColor', label: 'اللون الخارجي', options: choices.COMMON_COLOR_CHOICES, more: choices.ALL_COLOR_CHOICES, review: { label: 'اللون' } },
@@ -106,7 +106,7 @@ const specCards: Card[] = [
   {
     kind: 'card',
     id: 'extras',
-    icon: 'sparkles-outline',
+    icon: 'spark',
     title: 'تفاصيل ومميزات',
     note: (v) => {
       const count = carValues(v).features?.length ?? 0
@@ -126,8 +126,8 @@ const specCards: Card[] = [
 const specsStep: FormStep = {
   name: 'المواصفات',
   title: 'المواصفات',
-  icon: 'speedometer-outline',
-  sectionIcon: 'car-outline',
+  icon: 'gauge',
+  sectionIcon: 'car',
   summary: specsSummary,
   headline: () => ({ title: 'تفاصيل سيارتك', sub: 'كل ما كانت أوضح، كل ما لقاها المشتري أسرع' }),
   blocks: specCards,
@@ -136,7 +136,7 @@ const specsStep: FormStep = {
 const priceStep: FormStep = {
   name: 'السعر',
   title: 'السعر والموقع',
-  icon: 'cash-outline',
+  icon: 'coin',
   summary: priceSummary,
   headline: (v) => {
     if (isWanted(v)) return { title: 'ميزانيتك ومكانك', sub: 'يشوفها البائعين ويراسلونك' }
@@ -147,18 +147,18 @@ const priceStep: FormStep = {
     {
       kind: 'card',
       id: 'price',
-      icon: 'cash-outline',
+      icon: 'coin',
       title: (v) => (isWanted(v) ? 'الميزانية المتوقعة' : 'سعر البيع'),
       when: isForSaleOrWanted,
       fields: [
         { kind: 'price', name: 'price', label: 'السعر' },
-        { kind: 'switch', name: 'isPriceNegotiable', label: 'السعر قابل للتفاوض', hint: 'تظهر كلمة «قابل للتفاوض» على الإعلان', icon: 'pricetag-outline', review: { label: 'التفاوض', on: 'قابل للتفاوض', off: 'سعر ثابت' } },
+        { kind: 'switch', name: 'isPriceNegotiable', label: 'السعر قابل للتفاوض', hint: 'تظهر كلمة «قابل للتفاوض» على الإعلان', icon: 'tag', review: { label: 'التفاوض', on: 'قابل للتفاوض', off: 'سعر ثابت' } },
       ],
     },
     {
       kind: 'card',
       id: 'rent',
-      icon: 'cash-outline',
+      icon: 'coin',
       title: 'الإيجار',
       note: 'واحد على الأقل',
       when: isRental,
@@ -170,7 +170,7 @@ const priceStep: FormStep = {
     {
       kind: 'card',
       id: 'terms',
-      icon: 'document-text-outline',
+      icon: 'doc',
       title: 'شروط الإيجار',
       when: isRental,
       fields: [
@@ -178,15 +178,15 @@ const priceStep: FormStep = {
         { kind: 'number', name: 'depositAmount', label: 'التأمين المسترد', unit: 'ر.ع', placeholder: '100', maxLength: 6, decimal: true, half: true },
         { kind: 'number', name: 'kmLimitPerDay', label: 'الحد اليومي المسموح', unit: 'كم', isGrouped: true, placeholder: '250', maxLength: 5, review: { label: 'الحد اليومي' } },
         { kind: 'segmented', name: 'cancellationPolicy', label: 'سياسة الإلغاء', options: choices.CANCELLATION_CHOICES },
-        { kind: 'switch', name: 'withDriver', label: 'مع سائق', hint: 'السيارة متوفرة بسائق', icon: 'person-outline', ruled: true, review: { label: 'الإضافات', on: 'مع سائق', off: '' } },
-        { kind: 'switch', name: 'deliveryAvailable', label: 'التوصيل متوفر', hint: 'توصيل السيارة لموقع العميل', icon: 'car-outline', review: { label: 'الإضافات', on: 'التوصيل', off: '' } },
-        { kind: 'switch', name: 'insuranceIncluded', label: 'شامل التأمين الشامل', hint: 'سعر الإيجار يشمل التأمين', icon: 'lock-closed-outline', review: { label: 'الإضافات', on: 'شامل التأمين', off: '' } },
+        { kind: 'switch', name: 'withDriver', label: 'مع سائق', hint: 'السيارة متوفرة بسائق', icon: 'wheel', ruled: true, review: { label: 'الإضافات', on: 'مع سائق', off: '' } },
+        { kind: 'switch', name: 'deliveryAvailable', label: 'التوصيل متوفر', hint: 'توصيل السيارة لموقع العميل', icon: 'car', review: { label: 'الإضافات', on: 'التوصيل', off: '' } },
+        { kind: 'switch', name: 'insuranceIncluded', label: 'شامل التأمين الشامل', hint: 'سعر الإيجار يشمل التأمين', icon: 'lock', review: { label: 'الإضافات', on: 'شامل التأمين', off: '' } },
       ],
     },
     {
       kind: 'card',
       id: 'location',
-      icon: 'location-outline',
+      icon: 'pin',
       title: 'الموقع',
       note: 'الخريطة اختيارية',
       fields: [
@@ -201,7 +201,7 @@ const priceStep: FormStep = {
     {
       kind: 'card',
       id: 'contact',
-      icon: 'chatbubble-outline',
+      icon: 'chat',
       title: 'التواصل',
       fields: [{ kind: 'own', names: ['whatsappEnabled'], render: () => <WhatsappField />, rows: whatsappRows }],
     },

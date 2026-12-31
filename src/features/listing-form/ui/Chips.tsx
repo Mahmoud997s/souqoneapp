@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { AppInput } from '../../../components/ui/AppInput'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
@@ -8,7 +8,7 @@ import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
 import { FormButton } from './FormButton'
-import { chosenShadow, look } from './look'
+import { chosenShadow, FIELD_HEIGHT } from './look'
 
 interface ChipsProps {
   name: string
@@ -42,7 +42,8 @@ export function Chips({ name, options, values, onChange, addPlaceholder }: Chips
         <AppInput
           testID={`input-${name}-own`}
           containerStyle={s.addInput}
-          inputWrapStyle={look.field}
+          surface="form"
+          inputWrapStyle={s.addField}
           accessibilityLabel={addPlaceholder}
           placeholder={addPlaceholder}
           value={own}
@@ -72,7 +73,7 @@ function Chip({ name, option, isOn, onPress }: ChipProps) {
       onPress={() => onPress(option.value)}
       style={[s.chip, isOn && s.chipOn]}
     >
-      <Ionicons name={isOn ? 'checkmark' : 'add'} size={14} color={isOn ? Colors.white : Colors.cardTitle} />
+      <FormIcon name={isOn ? 'check' : 'plus'} size={14} stroke={2.6} color={isOn ? Colors.white : Colors.cardTitle} />
       <Text style={[s.word, isOn && s.wordOn]}>{option.label}</Text>
     </Pressable>
   )
@@ -97,4 +98,5 @@ const s = StyleSheet.create({
   wordOn: { color: Colors.white },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space2 },
   addInput: { flex: 1 },
+  addField: { minHeight: FIELD_HEIGHT },
 })

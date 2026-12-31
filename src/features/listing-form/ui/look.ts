@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native'
 import { Colors } from '../../../constants/colors'
 import { createShadow } from '../../../constants/shadows'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography, Typography } from '../../../constants/typography'
 
 /** What the add and edit forms share of their design. */
 export const FORM_CARD_RADIUS = 22
@@ -12,8 +12,11 @@ export const FIELD_EDGE = 1.3
 
 export const cardShadow = createShadow({ color: Colors.primaryDark, offsetY: 4, opacity: 0.06, radius: 10, elevation: 2 })
 export const liftShadow = createShadow({ color: Colors.primaryDark, offsetY: 10, opacity: 0.12, radius: 15, elevation: 6 })
-/** Under a chosen pill, and under the main button. */
-export const chosenShadow = createShadow({ color: Colors.primaryStrong, offsetY: 4, opacity: 0.25, radius: 5, elevation: 2, tintAndroid: true })
+/** Under a chosen pill. */
+export const chosenShadow = createShadow({ color: Colors.primaryStrong, offsetY: 4, opacity: 0.22, radius: 5, elevation: 2, tintAndroid: true })
+/** Under the chosen part of a segmented bar. */
+export const segmentShadow = createShadow({ color: Colors.primaryStrong, offsetY: 4, opacity: 0.25, radius: 5, elevation: 2, tintAndroid: true })
+export const mainShadow = createShadow({ color: Colors.primaryStrong, offsetY: 6, opacity: 0.28, radius: 8, elevation: 3, tintAndroid: true })
 
 /** Arabic words that start at the right in the app's forced RTL layout. */
 const words = { textAlign: 'left', writingDirection: 'rtl' } as const
@@ -38,8 +41,8 @@ export const look = StyleSheet.create({
   wrong: { borderColor: Colors.error },
   wrongFill: { borderColor: Colors.error, backgroundColor: Colors.dangerBg },
   words,
-  cardTitle: { ...words, ...Typography.lead.heavy, color: Colors.cardTitle },
+  cardTitle: { ...words, ...FormTypography.card.heavy, color: Colors.cardTitle },
   label: { ...words, ...Typography.label.bold, color: Colors.cardTitle },
-  note: { ...Typography.tiny.regular, color: Colors.cardSecondary },
+  note: { ...FormTypography.caption.regular, color: Colors.cardSecondary },
   meta: { ...words, ...Typography.small.regular, color: Colors.cardSecondary },
 })

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography } from '../../../constants/typography'
 import type { IconName } from '../form/types'
 import { look } from './look'
 
@@ -17,10 +17,12 @@ interface FormCardProps {
   folded?: boolean
   /** A folded card opens by itself when something inside it is wrong. */
   hasError?: boolean
+  /** Sits its parts closer, as the review's sections do. */
+  isTight?: boolean
   children: React.ReactNode
 }
 
-export function FormCard({ id, icon, title, note, action, folded, hasError, children }: FormCardProps) {
+export function FormCard({ id, icon, title, note, action, folded, hasError, isTight, children }: FormCardProps) {
   const [isOpened, setOpened] = useState(false)
   const isOpen = !folded || isOpened || Boolean(hasError)
 
@@ -30,12 +32,16 @@ export function FormCard({ id, icon, title, note, action, folded, hasError, chil
       <Text style={s.title}>{title}</Text>
       {note ? <Text style={s.note}>{note}</Text> : null}
       {action}
-      {folded ? <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.formIconRest} /> : null}
+      {folded ? (
+        <View style={isOpen ? s.opened : null}>
+          <FormIcon name="down" size={18} color={Colors.formIconRest} />
+        </View>
+      ) : null}
     </View>
   )
 
   return (
-    <View testID={`card-${id}`} style={s.card}>
+    <View testID={`card-${id}`} style={[s.card, isTight && s.tight]}>
       {folded ? (
         <Pressable
           testID={`fold-${id}`}
@@ -57,7 +63,7 @@ export function FormCard({ id, icon, title, note, action, folded, hasError, chil
 export function IconTile({ icon, size = 32 }: { icon: IconName; size?: number }) {
   return (
     <View style={[s.tile, { width: size, height: size, borderRadius: size / 3 }]}>
-      <Ionicons name={icon} size={size > 32 ? 21 : 18} color={Colors.primaryStrong} />
+      <FormIcon name={icon} size={size > 32 ? 21 : 18} color={Colors.primaryStrong} />
     </View>
   )
 }
@@ -65,7 +71,9 @@ export function IconTile({ icon, size = 32 }: { icon: IconName; size?: number })
 const s = StyleSheet.create({
   card: { ...look.card, gap: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30 },
-  tile: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.paleMint },
+  tight: { gap: 10 },
+  opened: { transform: [{ rotate: '180deg' }] },
+  tile: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.cardMintSurface },
   title: { flex: 1, ...look.cardTitle },
-  note: { ...Typography.tiny.bold, color: Colors.cardSecondary },
+  note: { ...FormTypography.caption.bold, color: Colors.cardSecondary },
 })

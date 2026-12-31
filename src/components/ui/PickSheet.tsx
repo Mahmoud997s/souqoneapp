@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View, type ImageSourcePropType } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from './FormIcon'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { InputTypography, Typography } from '../../constants/typography'
+import { FormTypography, InputTypography, Typography } from '../../constants/typography'
 import { matchesArabicQuery } from '../../utils/arabicNormalize'
 import { SheetFrame } from './SheetFrame'
 
@@ -11,7 +11,6 @@ export interface PickItem {
   id: string
   label: string
   image?: ImageSourcePropType
-  icon?: React.ComponentProps<typeof Ionicons>['name']
 }
 
 interface PickSheetProps {
@@ -27,13 +26,11 @@ interface PickSheetProps {
   /** Shows a box that narrows the list by what is typed. */
   searchPlaceholder?: string
   isLoading?: boolean
-  /** iOS: once the sheet has gone. */
-  onDismissed?: () => void
 }
 
 /** A sheet of choices: a press on one takes it and closes the sheet. */
 export function PickSheet(props: PickSheetProps) {
-  const { testID, isOpen, title, items, onClose, columns = 1, searchPlaceholder, onDismissed } = props
+  const { testID, isOpen, title, items, onClose, columns = 1, searchPlaceholder } = props
   const [query, setQuery] = useState('')
   // A sheet that moves on to another list starts that list unsearched.
   useEffect(() => setQuery(''), [isOpen, title])
@@ -49,8 +46,8 @@ export function PickSheet(props: PickSheetProps) {
       title={title}
       closeLabel="إغلاق"
       onClose={onClose}
-      onDismissed={onDismissed}
       isTall
+      isForm
       hasField={Boolean(searchPlaceholder)}
     >
       {searchPlaceholder ? <Search placeholder={searchPlaceholder} value={query} onChange={setQuery} /> : null}
@@ -62,7 +59,7 @@ export function PickSheet(props: PickSheetProps) {
 function Search({ placeholder, value, onChange }: { placeholder: string; value: string; onChange: (text: string) => void }) {
   return (
     <View style={s.search}>
-      <Ionicons name="search" size={18} color={Colors.formIconRest} />
+      <FormIcon name="search" size={18} color={Colors.formIconRest} />
       <TextInput
         testID="pick-search"
         accessibilityLabel={placeholder}
@@ -109,11 +106,10 @@ function Choices({ items, columns = 1, selected, isLoading, onPick, onClose }: P
             style={isGrid ? [s.tile, { maxWidth: `${100 / columns}%` }, isOn && s.tileOn] : [s.row, index > 0 && s.rowLine]}
           >
             {item.image ? <Image source={item.image} style={s.image} resizeMode="contain" /> : null}
-            {item.icon ? <Ionicons name={item.icon} size={20} color={Colors.cardTitle} /> : null}
             <Text style={[isGrid ? s.tileWord : s.word, isOn && s.wordOn]} numberOfLines={2}>
               {item.label}
             </Text>
-            {isOn && !isGrid ? <Ionicons name="checkmark" size={20} color={Colors.primaryStrong} /> : null}
+            {isOn && !isGrid ? <FormIcon name="check" size={18} stroke={2.6} color={Colors.primaryStrong} /> : null}
           </Pressable>
         )
       }}
@@ -125,12 +121,12 @@ const s = StyleSheet.create({
   search: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.space2,
-    minHeight: Spacing.touch,
+    gap: 10,
+    minHeight: 52,
     paddingHorizontal: 14,
     marginBottom: Spacing.space3,
-    borderRadius: 22,
-    borderWidth: 1,
+    borderRadius: 26,
+    borderWidth: 1.3,
     borderColor: Colors.homeEdge,
     backgroundColor: Colors.surface,
   },
@@ -156,7 +152,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
   },
   tileOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.formTint },
-  tileWord: { ...Typography.small.bold, color: Colors.cardTitle, textAlign: 'center' },
+  tileWord: { ...FormTypography.brand.bold, color: Colors.cardTitle, textAlign: 'center' },
   image: { width: 52, height: 34 },
   empty: { paddingVertical: Spacing.space8 },
   emptyWord: { ...Typography.body.regular, color: Colors.cardSecondary, textAlign: 'center' },

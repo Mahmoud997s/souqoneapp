@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 
@@ -7,7 +7,7 @@ import { Spacing } from '../../../constants/spacing'
 export function Tick({ size }: { size: number }) {
   return (
     <View style={[s.tick, { width: size, height: size, borderRadius: size / 2 }, size < 20 && s.small]}>
-      <Ionicons name="checkmark" size={size - 8} color={Colors.white} />
+      <FormIcon name="check" size={size < 20 ? 10 : 12} stroke={size < 20 ? 3.4 : 3} color={Colors.white} />
     </View>
   )
 }

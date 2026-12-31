@@ -1,10 +1,10 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { IconName } from '../form/types'
-import { chosenShadow } from './look'
+import { mainShadow } from './look'
 
 type Variant = 'main' | 'plain' | 'mint' | 'danger'
 
@@ -35,7 +35,7 @@ const INK: Record<Variant, string> = {
 export function FormButton(props: FormButtonProps) {
   const { title, onPress, variant = 'main', icon, endIcon, loading, disabled, grow, style, testID } = props
   const isOff = Boolean(disabled && !loading)
-  const ink = isOff ? Colors.cardBody : INK[variant]
+  const ink = isOff ? Colors.slateSecondary : INK[variant]
   return (
     <Pressable
       testID={testID}
@@ -50,11 +50,11 @@ export function FormButton(props: FormButtonProps) {
         <ActivityIndicator color={ink} />
       ) : (
         <>
-          {icon ? <Ionicons name={icon} size={18} color={ink} /> : null}
+          {icon ? <FormIcon name={icon} size={18} stroke={2.4} color={ink} /> : null}
           <Text style={[s.word, { color: ink }]} numberOfLines={1}>
             {title}
           </Text>
-          {endIcon ? <Ionicons name={endIcon} size={18} color={ink} /> : null}
+          {endIcon ? <FormIcon name={endIcon} size={18} stroke={2.4} color={ink} /> : null}
         </>
       )}
     </Pressable>
@@ -71,9 +71,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 17,
   },
-  main: { backgroundColor: Colors.primaryStrong, ...chosenShadow },
+  main: { backgroundColor: Colors.primaryStrong, ...mainShadow },
   plain: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.homeEdge },
-  mint: { backgroundColor: Colors.paleMint },
+  mint: { backgroundColor: Colors.cardMintSurface },
   danger: { backgroundColor: Colors.dangerBg },
   grow: { flex: 1 },
   off: { backgroundColor: Colors.slateBorder, boxShadow: 'none' },

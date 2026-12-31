@@ -44,7 +44,10 @@ export function PriceInput({ name, label, value, onChange, hasError, caption }: 
     />
   )
   return (
-    <LinearGradient colors={TINT} style={[s.box, caption ? s.tile : s.wide, isFocused && s.focused, hasError && look.wrongFill]}>
+    <LinearGradient
+      colors={TINT}
+      style={[s.box, caption ? s.tile : s.wide, isFocused && (caption ? s.focusedTile : s.focused), hasError && look.wrongFill]}
+    >
       {caption ? (
         <>
           <Text style={s.caption}>{caption}</Text>
@@ -66,10 +69,11 @@ const s = StyleSheet.create({
   wide: { alignSelf: 'stretch', paddingTop: 10, paddingBottom: 6 },
   tile: { flex: 1, paddingTop: 10, paddingBottom: 6, paddingHorizontal: 10 },
   focused: { borderColor: Colors.primary, boxShadow: `0px 0px 0px 4px ${Colors.primarySoft12}` },
+  focusedTile: { borderColor: Colors.primary },
   caption: { ...Typography.small.bold, color: Colors.cardSecondary },
-  line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  line: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 8 },
   input: { color: Colors.primaryStrong, textAlign: 'center', writingDirection: 'ltr', padding: 0 },
-  inputBig: { ...PRICE_INPUT.alone, minWidth: 180, height: 66 },
+  inputBig: { ...PRICE_INPUT.alone, width: 190, height: 66 },
   inputSmall: { ...PRICE_INPUT.paired, alignSelf: 'stretch', height: 44 },
   unit: { ...Typography.heading.heavy, color: Colors.primaryStrong },
   unitSmall: { ...Typography.small.bold, color: Colors.primaryStrong },

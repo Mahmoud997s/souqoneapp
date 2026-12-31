@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
@@ -50,7 +50,7 @@ interface NodeProps {
 function Node({ step, number, current, isBad, isCrowded, onBackTo }: NodeProps) {
   const isDone = number < current
   const isCurrent = number === current
-  const icon: IconName = isBad ? 'warning-outline' : isDone ? 'checkmark' : step.icon
+  const icon: IconName = isBad ? 'alert' : isDone ? 'check' : step.icon
   const ink = isBad ? Colors.error : isCurrent ? Colors.white : isDone ? Colors.primaryStrong : Colors.formIconRest
   return (
     <Pressable
@@ -64,7 +64,7 @@ function Node({ step, number, current, isBad, isCrowded, onBackTo }: NodeProps) 
     >
       {number > 1 ? <View style={[s.line, isCrowded && s.lineSmall, (isDone || isCurrent) && s.linePassed]} /> : null}
       <View style={[s.circle, isCrowded && s.circleSmall, isDone && s.circleDone, isCurrent && s.circleCurrent, isBad && s.circleBad]}>
-        <Ionicons name={icon} size={18} color={ink} />
+        <FormIcon name={icon} size={18} stroke={isDone && !isBad ? 2.6 : 2} color={ink} />
       </View>
       <Text style={[s.name, isCurrent && s.nameCurrent, isCrowded && (isCurrent ? s.nameSmallCurrent : s.nameSmall)]} numberOfLines={1}>
         {step.name}
@@ -95,7 +95,6 @@ const s = StyleSheet.create({
   circleSmall: { width: CIRCLE_SMALL, height: CIRCLE_SMALL, borderRadius: CIRCLE_SMALL / 2 },
   circleDone: { borderColor: Colors.primaryStrong },
   circleCurrent: {
-    borderWidth: 2,
     borderColor: Colors.white,
     backgroundColor: Colors.primaryStrong,
     transform: [{ scale: 1.04 }],

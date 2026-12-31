@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { BackHandler, ScrollView, StatusBar, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Stack } from 'expo-router'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
@@ -47,7 +47,7 @@ export function SuccessPage({ art, title, subtitle, view, another, leave }: Succ
           <Image source={art} style={s.art} contentFit="cover" />
         </View>
         <View style={s.mark} testID="publish-success-icon">
-          <Ionicons name="checkmark" size={38} color={Colors.white} />
+          <FormIcon name="check" size={38} stroke={3} color={Colors.white} />
         </View>
         <Headline title={title} sub={subtitle} isCentred />
         <View style={s.buttons}>
@@ -77,12 +77,13 @@ const s = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    marginTop: -34,
-    marginBottom: Spacing.space4,
+    // The prototype lifts it by 34 and its column puts 12 above it.
+    marginTop: -22,
+    marginBottom: 18,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.primaryStrong,
-    boxShadow: `0px 0px 0px 10px ${Colors.paleMint}, 0px 10px 24px ${Colors.formGlow}`,
+    boxShadow: `0px 0px 0px 10px ${Colors.cardMintSurface}, 0px 10px 24px ${Colors.formGlow}`,
   },
-  buttons: { gap: Spacing.space2, marginTop: Spacing.space4 },
+  buttons: { gap: Spacing.space2, marginTop: Spacing.space5 },
 })

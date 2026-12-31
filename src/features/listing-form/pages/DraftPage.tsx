@@ -57,10 +57,10 @@ function DraftCard({ title, image, steps, current, savedLabel, onResume, onFresh
           <View key={step.name} style={[s.segment, index < current - 1 && s.done, index === current - 1 && s.now]} />
         ))}
       </View>
-      <FormButton testID="draft-resume" title="كمّل الإعلان" endIcon="chevron-back" onPress={onResume} />
+      <FormButton testID="draft-resume" title="كمّل الإعلان" endIcon="next" onPress={onResume} />
       <View style={s.row}>
-        <FormButton testID="draft-fresh" title="جديد" variant="plain" icon="add" onPress={onFresh} grow />
-        <FormButton testID="draft-discard" title="احذف" variant="danger" icon="trash-outline" onPress={onDiscard} grow />
+        <FormButton testID="draft-fresh" title="جديد" variant="plain" icon="plus" onPress={onFresh} grow />
+        <FormButton testID="draft-discard" title="احذف" variant="danger" icon="trash" onPress={onDiscard} grow />
       </View>
     </View>
   )

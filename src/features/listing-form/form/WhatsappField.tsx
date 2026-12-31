@@ -16,7 +16,7 @@ export function WhatsappField() {
       name="whatsappEnabled"
       title="واتساب"
       hint="زر واتساب على رقم حسابك"
-      icon="logo-whatsapp"
+      icon="whats"
       value={value === true}
       onChange={(whatsappEnabled) => setValues({ whatsappEnabled })}
     />

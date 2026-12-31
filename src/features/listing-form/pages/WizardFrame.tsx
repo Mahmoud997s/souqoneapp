@@ -58,11 +58,11 @@ function Buttons({ rail, current, submitLabel, isSubmitting, onBack, onNext }: W
   const next = rail[current]
   return (
     <>
-      {current > 1 ? <FormButton testID="wizard-prev-btn" title="السابق" variant="plain" icon="chevron-forward" onPress={onBack} /> : null}
+      {current > 1 ? <FormButton testID="wizard-prev-btn" title="السابق" variant="plain" icon="back" onPress={onBack} /> : null}
       <FormButton
         testID="wizard-next-btn"
         title={next ? `التالي: ${next.name}` : submitLabel}
-        endIcon={next ? 'chevron-back' : 'checkmark'}
+        endIcon={next ? 'next' : 'check'}
         onPress={onNext}
         loading={isSubmitting}
         disabled={isSubmitting}

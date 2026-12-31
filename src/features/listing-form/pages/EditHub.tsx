@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image, type ImageSource } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography, Typography } from '../../../constants/typography'
 import type { FormStep, FormValues } from '../form/types'
 import { FormButton } from '../ui/FormButton'
 import { IconTile } from '../ui/FormCard'
@@ -59,7 +59,7 @@ export function EditHub(props: EditHubProps) {
               />
             ))}
           </View>
-          <FormButton testID="edit-preview" title="شوف شكل الإعلان" variant="plain" icon="eye-outline" onPress={onPreview} />
+          <FormButton testID="edit-preview" title="شوف شكل الإعلان" variant="plain" icon="eye" onPress={onPreview} />
         </View>
       )}
     </FormPage>
@@ -114,9 +114,9 @@ function SectionRow({ number, step, values, photos, isChanged, onOpen }: Section
         <Text style={s.summary} numberOfLines={1}>
           {summary}
         </Text>
-        {photos && photos.length > 0 ? <PhotoThumbs uris={photos} size={32} /> : null}
+        {photos && photos.length > 0 ? <PhotoThumbs uris={photos} isSmall /> : null}
       </View>
-      <Ionicons name="chevron-back" size={18} color={Colors.formIconRest} />
+      <FormIcon name="next" size={18} color={Colors.formIconRest} />
     </Pressable>
   )
 }
@@ -126,7 +126,7 @@ function Buttons({ changed, isSubmitting, onRevert, onSave }: EditHubProps) {
   return (
     <>
       {count > 0 && !isSubmitting ? (
-        <FormButton testID="edit-revert" title="تراجع" variant="plain" icon="arrow-undo-outline" onPress={onRevert} />
+        <FormButton testID="edit-revert" title="تراجع" variant="plain" icon="undo" onPress={onRevert} />
       ) : null}
       <FormButton
         testID="edit-save"
@@ -155,16 +155,16 @@ const s = StyleSheet.create({
     backgroundColor: Colors.formLiveBg,
   },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.formLiveDot },
-  statusWord: { ...Typography.tiny.heavy, color: Colors.formLiveText },
-  title: { ...look.words, ...Typography.body.heavy, color: Colors.cardTitle },
+  statusWord: { ...FormTypography.caption.heavy, color: Colors.formLiveText },
+  title: { ...look.words, ...FormTypography.value.heavy, color: Colors.cardTitle },
   price: { ...look.words, ...Typography.title.heavy, color: Colors.primaryStrong },
   list: { ...look.card, paddingVertical: Spacing.space1 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: Spacing.space3, paddingVertical: 10 },
   rowLine: { borderTopWidth: 1, borderTopColor: Colors.cardDivider },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space2 },
-  rowTitle: { ...look.words, ...Typography.lead.heavy, color: Colors.cardTitle },
+  rowTitle: { ...look.words, ...FormTypography.value.heavy, color: Colors.cardTitle },
   changed: {
-    ...Typography.micro.heavy,
+    ...FormTypography.swatch.heavy,
     color: Colors.formChangedText,
     backgroundColor: Colors.formChangedBg,
     paddingHorizontal: Spacing.space2,

@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Spacing } from '../../../constants/spacing'
 import { Colors } from '../../../constants/colors'
-import { Typography } from '../../../constants/typography'
+import { FormTypography, Typography } from '../../../constants/typography'
 import type { UnifiedCardItem } from '../../../types/unified-card.types'
 import { specRows } from '../form/specRows'
 import type { FormStep, FormValues } from '../form/types'
@@ -37,6 +37,7 @@ export function ReviewPage({ item, steps, values, photos, onEdit }: ReviewPagePr
           icon={step.sectionIcon ?? step.icon}
           title={step.isPhotos ? `${step.title} (${photos.length})` : step.title}
           action={<EditLink number={index + 1} onPress={onEdit} />}
+          isTight
         >
           {step.isPhotos ? <Photos uris={photos} /> : <SpecGrid rows={specRows(step, values)} />}
         </FormCard>
@@ -48,20 +49,20 @@ export function ReviewPage({ item, steps, values, photos, onEdit }: ReviewPagePr
 function EditLink({ number, onPress }: { number: number; onPress: (step: number) => void }) {
   return (
     <Pressable testID={`review-edit-${number}`} accessibilityRole="button" onPress={() => onPress(number)} style={s.edit}>
-      <Ionicons name="pencil" size={14} color={Colors.primaryStrong} />
+      <FormIcon name="pen" size={14} color={Colors.primaryStrong} />
       <Text style={s.editWord}>تعديل</Text>
     </Pressable>
   )
 }
 
 function Photos({ uris }: { uris: readonly string[] }) {
-  return uris.length > 0 ? <PhotoThumbs uris={uris} size={64} /> : <Text style={s.none}>بدون صور</Text>
+  return uris.length > 0 ? <PhotoThumbs uris={uris} /> : <Text style={s.none}>بدون صور</Text>
 }
 
 const s = StyleSheet.create({
   page: { gap: Spacing.space3 },
-  label: { ...look.words, ...Typography.title.heavy, color: Colors.cardTitle, paddingHorizontal: Spacing.space1, paddingTop: 6 },
-  edit: { minHeight: Spacing.touch, flexDirection: 'row', alignItems: 'center', gap: Spacing.space1, marginVertical: -Spacing.space2 },
+  label: { ...look.words, ...FormTypography.section.heavy, color: Colors.cardTitle, paddingHorizontal: Spacing.space1, paddingTop: 6 },
+  edit: { minHeight: Spacing.touch, flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: -Spacing.space2 },
   editWord: { ...Typography.label.heavy, color: Colors.primaryStrong },
   none: { ...look.meta },
 })

@@ -27,6 +27,7 @@ import { GlassPickerButton } from './GlassPickerButton'
 import { LabeledPickerField } from './LabeledPickerField'
 import { PickSheet } from './PickSheet'
 import { RowPicker } from './RowPicker'
+import { FormIcon } from './FormIcon'
 
 interface GovernorateWilayaSelectProps {
   governorateId?: number | null
@@ -179,7 +180,7 @@ export function GovernorateWilayaSelect({
                 label: `${govLabelText} *`,
                 value: governorateId ? govDisplayLabel : undefined,
                 placeholder: 'اختر المحافظة',
-                lead: <Ionicons name="location-outline" size={18} color={Colors.primaryStrong} />,
+                lead: <FormIcon name="pin" color={Colors.primaryStrong} />,
                 onPress: handleOpenGovernorate,
                 isLoading: isLoadingGovs,
               },
@@ -188,7 +189,7 @@ export function GovernorateWilayaSelect({
                 label: `${cityLabelText} *`,
                 value: wilayaId ? cityDisplayLabel : undefined,
                 placeholder: governorateId ? 'اختر الولاية' : 'اختر المحافظة أولاً',
-                lead: <Ionicons name="location-outline" size={18} color={Colors.primaryStrong} />,
+                lead: <FormIcon name="pin" color={Colors.primaryStrong} />,
                 onPress: handleOpenCity,
                 isLoading: isLoadingWilayas,
               },

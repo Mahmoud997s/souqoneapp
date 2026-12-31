@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
+import { roundShadow } from '../../../constants/shadows'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import { countAr } from '../../../utils/countAr'
@@ -41,15 +42,15 @@ export function PhotoStrip({ photos, max, onChange, onAdd, isAdding, note }: Pho
         <Image source={{ uri: photos[index].uri }} style={s.photo} contentFit="cover" />
         {index === 0 ? <Text style={s.badge}>الرئيسية</Text> : null}
         <View style={s.actions}>
-          <Round testID="remove-photo" label="حذف هذه الصورة" icon="trash-outline" onPress={remove} />
-          {index > 0 ? <Round testID="star-photo" label="تعيين كرئيسية" icon="star-outline" onPress={makeCover} /> : null}
+          <Round testID="remove-photo" label="حذف هذه الصورة" icon="trash" onPress={remove} />
+          {index > 0 ? <Round testID="star-photo" label="تعيين كرئيسية" icon="star" onPress={makeCover} /> : null}
         </View>
         <View style={s.count}>
-          <Ionicons name="image-outline" size={13} color={Colors.white} />
+          <FormIcon name="image" size={13} color={Colors.white} />
           <Text style={s.countWord}>{`${index + 1} من ${photos.length}`}</Text>
         </View>
       </View>
-      {index > 0 ? <FormButton testID="make-cover" title="خليها الرئيسية" variant="mint" icon="star-outline" onPress={makeCover} /> : null}
+      {index > 0 ? <FormButton testID="make-cover" title="خليها الرئيسية" variant="mint" icon="star" onPress={makeCover} /> : null}
       <View style={s.thumbs}>
         {photos.map((photo, i) => (
           <View key={`${photo.uri}-${i}`} style={s.cell}>
@@ -75,7 +76,7 @@ export function PhotoStrip({ photos, max, onChange, onAdd, isAdding, note }: Pho
               onPress={onAdd}
               style={[s.thumb, s.add]}
             >
-              {isAdding ? <ActivityIndicator color={Colors.primary} /> : <Ionicons name="add" size={22} color={Colors.primaryStrong} />}
+              {isAdding ? <ActivityIndicator color={Colors.primary} /> : <FormIcon name="plus" size={22} stroke={2.4} color={Colors.primaryStrong} />}
               <Text style={s.addWord}>إضافة</Text>
             </Pressable>
           </View>
@@ -89,7 +90,7 @@ export function PhotoStrip({ photos, max, onChange, onAdd, isAdding, note }: Pho
 function Round({ testID, label, icon, onPress }: { testID: string; label: string; icon: IconName; onPress: () => void }) {
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} onPress={onPress} style={s.round}>
-      <Ionicons name={icon} size={18} color={Colors.cardBody} />
+      <FormIcon name={icon} size={18} color={Colors.cardBody} />
     </Pressable>
   )
 }
@@ -118,7 +119,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.surface,
-    ...cardShadow,
+    ...roundShadow,
   },
   count: {
     position: 'absolute',
@@ -129,7 +130,7 @@ const s = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 9,
     borderRadius: 10,
-    backgroundColor: Colors.scrimDark45,
+    backgroundColor: Colors.formPhotoCount,
   },
   countWord: { ...Typography.small.bold, color: Colors.white },
   thumbs: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -Spacing.space1, rowGap: Spacing.space2 },
@@ -141,8 +142,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     borderStyle: 'dashed',
     borderWidth: 1.6,
-    borderColor: Colors.formDash,
-    backgroundColor: Colors.paleMint,
+    borderColor: Colors.primary,
+    backgroundColor: Colors.cardMintSurface,
   },
   addWord: { ...Typography.tiny.heavy, color: Colors.primaryStrong },
   total: { ...look.meta, textAlign: 'center' },

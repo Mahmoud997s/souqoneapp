@@ -22,7 +22,7 @@ import { carDraftTarget } from './targets'
 import { useSaveCar, type SavedCar } from './useSaveCar'
 import { validateCarStep } from './validate'
 
-const RAIL = [...CAR_STEPS, { name: 'المراجعة', icon: 'eye-outline' as const }]
+const RAIL = [...CAR_STEPS, { name: 'المراجعة', icon: 'eye' as const }]
 
 export function CarAddPage() {
   const { hasPhone } = useProfilePhoneGuard()

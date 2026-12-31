@@ -106,3 +106,6 @@ export const Shadows = {
   glassBar: createShadow(ShadowSpecs.glassBar),
   listingCard: createShadow(ShadowSpecs.listingCard),
 } as const satisfies Record<keyof typeof ShadowSpecs, ViewStyle>
+
+/** Under a round button that stands on a photo or heads a form's sheet, and under a switch's knob. */
+export const roundShadow = createShadow({ color: Colors.formShadow, offsetY: 4, opacity: 0.14, radius: 6, elevation: 3 })

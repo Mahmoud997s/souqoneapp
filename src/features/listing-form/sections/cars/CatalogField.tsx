@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Image } from 'expo-image'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../../components/ui/FormIcon'
 import { PickSheet, type PickItem } from '../../../../components/ui/PickSheet'
 import { RowPicker, type RowPickerItem } from '../../../../components/ui/RowPicker'
 import { getBrandLogo } from '../../../../constants/brandLogos'
@@ -48,7 +48,7 @@ function toRow({ level, label, list, chosen, isDisabled, waitingFor }: LevelRow,
     lead: logo ? (
       <Image source={logo} style={{ width: 30, height: 26 }} contentFit="contain" />
     ) : (
-      <Ionicons name="car-sport-outline" size={20} color={Colors.primaryStrong} />
+      <FormIcon name={level === 'trim' ? 'spark' : 'car'} color={Colors.primaryStrong} />
     ),
     onPress: () => (list.isError ? void list.refetch() : open(level)),
     isDisabled: isDisabled || isOnItsWay,

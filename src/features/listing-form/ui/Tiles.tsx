@@ -1,9 +1,9 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
-import { Typography } from '../../../constants/typography'
+import { FormTypography, Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
 import type { ChoiceProps } from './ChoiceCards'
 import { chosenShadow, FIELD_EDGE, look } from './look'
@@ -31,9 +31,9 @@ export function Tiles({ name, options, value, onSelect, hasError, columns, more 
       ))}
       {more ? (
         <View style={cell}>
-          <Pressable testID={`more-${name}`} accessibilityRole="button" onPress={more.onPress} style={[s.tile, s.row]}>
-            <Text style={s.word}>{more.label}</Text>
-            <Ionicons name="chevron-down" size={14} color={Colors.cardTitle} />
+          <Pressable testID={`more-${name}`} accessibilityRole="button" onPress={more.onPress} style={[s.tile, s.wordTile, s.row]}>
+            <Text style={s.choiceWord}>{more.label}</Text>
+            <FormIcon name="down" size={14} color={Colors.cardTitle} />
           </Pressable>
         </View>
       ) : null}
@@ -52,9 +52,20 @@ interface TileProps {
 function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
   const isPicture = Boolean(option.image)
   const isFilled = isOn && !isPicture && !option.hex
+  // A word alone, such as a year, is a shorter tile with larger words than one that carries a drawing.
+  const isWord = !isPicture && !option.icon && !option.hex
   const lookOf = () => {
     if (option.hex) return s.bare
-    return [s.tile, option.icon ? s.iconTile : null, isFilled && s.filled, isOn && isPicture && s.tinted, hasError && look.wrong]
+    return [
+      s.tile,
+      option.icon ? s.iconTile : null,
+      isPicture && s.pictureTile,
+      isWord && s.wordTile,
+      isFilled && s.filled,
+      isFilled && isWord && chosenShadow,
+      isOn && isPicture && s.tinted,
+      hasError && look.wrong,
+    ]
   }
   return (
     <Pressable
@@ -67,10 +78,16 @@ function Tile({ name, option, isOn, hasError, onSelect }: TileProps) {
     >
       {isOn && isPicture ? <Tick size={17} /> : null}
       {option.image ? <Image source={option.image} style={s.image} resizeMode="contain" /> : null}
-      {option.icon ? <Ionicons name={option.icon} size={22} color={isFilled ? Colors.white : Colors.cardBody} /> : null}
+      {option.icon ? <FormIcon name={option.icon} size={22} color={isFilled ? Colors.white : Colors.cardBody} /> : null}
       {option.hex ? <Swatch hex={option.hex} isOn={isOn} /> : null}
       <Text
-        style={[option.hex ? s.swatchWord : s.word, isOn && s.wordOn, isFilled && s.wordFilled, isOn && option.hex && s.swatchWordOn]}
+        style={[
+          option.hex ? s.swatchWord : isWord ? s.choiceWord : s.word,
+          option.icon && s.bodyInk,
+          isOn && !isWord && s.wordOn,
+          isFilled && s.wordFilled,
+          isOn && option.hex && s.swatchWordOn,
+        ]}
         numberOfLines={2}
       >
         {option.label}
@@ -88,7 +105,7 @@ const isLight = (hex: string) => {
 function Swatch({ hex, isOn }: { hex: string; isOn: boolean }) {
   return (
     <View style={[s.swatch, { backgroundColor: hex }, isOn && s.swatchOn]}>
-      {isOn ? <Ionicons name="checkmark" size={18} color={isLight(hex) ? Colors.cardTitle : Colors.white} /> : null}
+      {isOn ? <FormIcon name="check" size={16} stroke={3} color={isLight(hex) ? Colors.cardTitle : Colors.white} /> : null}
     </View>
   )
 }
@@ -113,7 +130,11 @@ const s = StyleSheet.create({
   },
   row: { flexDirection: 'row', gap: Spacing.space1 },
   iconTile: { minHeight: 72 },
-  filled: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong, ...chosenShadow },
+  filled: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong },
+  wordTile: { borderRadius: 14, borderWidth: 1.2 },
+  pictureTile: { paddingTop: 8, paddingHorizontal: 6 },
+  choiceWord: { ...FormTypography.choice.bold, color: Colors.cardTitle, textAlign: 'center' },
+  bodyInk: { color: Colors.cardBody },
   tinted: { borderColor: Colors.primaryStrong, backgroundColor: Colors.formTint },
   bare: { alignItems: 'center', gap: 3, minHeight: 54 },
   image: { width: '100%', height: 44 },
@@ -124,12 +145,12 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: Colors.neutralBorder,
+    borderColor: Colors.formSwatchEdge,
   },
   swatchOn: { boxShadow: `0px 0px 0px 2px ${Colors.white}, 0px 0px 0px 4px ${Colors.primaryStrong}` },
   word: { ...Typography.small.bold, color: Colors.cardTitle, textAlign: 'center' },
   wordOn: { ...Typography.small.heavy, color: Colors.primaryStrong },
   wordFilled: { color: Colors.white },
-  swatchWord: { ...Typography.micro.regular, color: Colors.cardSecondary, textAlign: 'center' },
-  swatchWordOn: { ...Typography.micro.heavy, color: Colors.cardTitle },
+  swatchWord: { ...FormTypography.swatch.regular, color: Colors.cardSecondary, textAlign: 'center' },
+  swatchWordOn: { ...FormTypography.swatch.heavy, color: Colors.cardTitle },
 })

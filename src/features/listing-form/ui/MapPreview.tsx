@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path, Rect } from 'react-native-svg'
-import { Ionicons } from '@expo/vector-icons'
+import { FormIcon } from '../../../components/ui/FormIcon'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
@@ -14,11 +14,11 @@ export function MapPreview({ isSet, onPress }: { isSet: boolean; onPress: () => 
       <MapArt />
       {isSet ? (
         <View style={s.pin} pointerEvents="none">
-          <Ionicons name="location" size={34} color={Colors.primaryStrong} />
+          <FormIcon name="pin" size={34} stroke={2.2} color={Colors.primaryStrong} />
         </View>
       ) : null}
       <View style={s.pill}>
-        <Ionicons name={isSet ? 'pencil' : 'location-outline'} size={14} color={Colors.primaryStrong} />
+        <FormIcon name={isSet ? 'pen' : 'pin'} size={14} stroke={2.2} color={Colors.primaryStrong} />
         <Text style={s.pillWord}>{word}</Text>
       </View>
     </Pressable>
@@ -43,7 +43,7 @@ function MapArt() {
 
 const s = StyleSheet.create({
   map: { height: 140, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: Colors.homeEdge },
-  pin: { position: 'absolute', left: 0, right: 0, top: 36, alignItems: 'center' },
+  pin: { position: 'absolute', left: 0, right: 0, top: 39, alignItems: 'center' },
   pill: {
     position: 'absolute',
     bottom: 10,

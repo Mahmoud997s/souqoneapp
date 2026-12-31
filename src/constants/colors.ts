@@ -236,6 +236,11 @@ export const Colors = {
   formDash:          'rgba(0, 156, 181, 0.55)', // the dashed edge of the photo boxes
   formDock:          'rgba(255, 255, 255, 0.96)', // the floating buttons' bed
   formGlow:          'rgba(0, 127, 149, 0.35)', // under the current step and the success mark
+  formScrim:         'rgba(9, 20, 28, 0.45)', // behind a form's sheet and over the upload
+  formPhotoCount:    'rgba(17, 35, 46, 0.62)', // under «2 من 6» on a photo
+  formPhotoVeil:     'rgba(17, 35, 46, 0.5)', // over a photo not sent yet
+  formSwatchEdge:    '#D5DEE1',
+  formShadow:        '#000000',
   formMapLand:       '#E6F0EC', // the drawing that stands for the map
   formMapWater:      '#CDE8F1',
   formMapGarden:     '#DCE9E2',

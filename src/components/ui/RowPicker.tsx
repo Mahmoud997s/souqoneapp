@@ -1,9 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../constants/cardSystem'
 import { Colors } from '../../constants/colors'
 import { Spacing } from '../../constants/spacing'
-import { Typography } from '../../constants/typography'
+import { FormTypography, Typography } from '../../constants/typography'
+import { FormIcon } from './FormIcon'
 
 export interface RowPickerItem {
   testID: string
@@ -52,7 +52,7 @@ function Row({ row, isFirst }: { row: RowPickerItem; isFirst: boolean }) {
       {isLoading ? (
         <ActivityIndicator size="small" color={Colors.primary} />
       ) : (
-        <Ionicons name="chevron-back" size={18} color={Colors.formIconRest} />
+        <FormIcon name="next" size={18} color={Colors.formIconRest} />
       )}
     </Pressable>
   )
@@ -66,13 +66,13 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.space3,
-    paddingHorizontal: Spacing.space3,
+    paddingHorizontal: 14,
     paddingVertical: Spacing.space2,
     backgroundColor: Colors.surface,
   },
   rowLine: { borderTopWidth: 1, borderTopColor: Colors.cardDivider },
   rowDisabled: { opacity: 0.5 },
-  rowPressed: { backgroundColor: Colors.paleMint },
+  rowPressed: { backgroundColor: Colors.cardMintSurface },
   lead: {
     width: 40,
     height: 40,
@@ -83,6 +83,6 @@ const s = StyleSheet.create({
   },
   words: { flex: 1, minWidth: 0 },
   label: { ...Typography.tiny.regular, color: Colors.cardSecondary, textAlign: 'left', writingDirection: 'rtl' },
-  value: { ...Typography.body.heavy, color: Colors.cardTitle, textAlign: 'left', writingDirection: 'rtl' },
-  placeholder: { ...Typography.body.bold, color: Colors.formPlaceholder },
+  value: { ...FormTypography.value.heavy, color: Colors.cardTitle, textAlign: 'left', writingDirection: 'rtl' },
+  placeholder: { ...FormTypography.value.bold, color: Colors.formPlaceholder },
 })

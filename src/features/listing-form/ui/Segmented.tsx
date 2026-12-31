@@ -4,7 +4,7 @@ import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { ChoiceProps } from './ChoiceCards'
-import { chosenShadow, FIELD_EDGE, look } from './look'
+import { look, segmentShadow } from './look'
 
 /** One of a few short words, in one bar. */
 export function Segmented({ name, options, value, onSelect, hasError }: ChoiceProps) {
@@ -35,12 +35,12 @@ const s = StyleSheet.create({
     gap: Spacing.space1,
     padding: Spacing.space1,
     borderRadius: Radius.lg,
-    borderWidth: FIELD_EDGE,
+    borderWidth: 1.2,
     borderColor: Colors.transparent,
     backgroundColor: Colors.cardSoftSurface,
   },
   segment: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md },
-  segmentOn: { backgroundColor: Colors.primaryStrong, ...chosenShadow },
+  segmentOn: { backgroundColor: Colors.primaryStrong, ...segmentShadow },
   word: { ...Typography.label.bold, color: Colors.cardTitle, textAlign: 'center' },
   wordOn: { color: Colors.white },
 })

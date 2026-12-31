@@ -45,12 +45,10 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunity
 jest.mock('expo-image', () => ({ Image: 'Image' }))
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
-  launchCameraAsync: jest.fn(),
   MediaTypeOptions: { Images: 'Images' },
 }))
 jest.mock('../../../../utils/requestPermission', () => ({
   mediaLibraryAdapter: {},
-  cameraPermissionAdapter: { id: 'camera' },
   requestPermission: jest.fn().mockResolvedValue({ granted: true }),
 }))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))
@@ -173,11 +171,6 @@ describe('adding a car', () => {
 
     expect(screen.queryByText(/اختيارية في «مطلوب»/)).toBeNull()
     await press('upload-action-box')
-    const { onDismiss } = screen.getByTestId('photo-source-window').props
-    await press('option-library')
-    // iOS opens the library only once the sheet has gone.
-    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
-    await act(async () => onDismiss())
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ selectionLimit: 20 }))
 
     await press('thumb-1')
@@ -188,23 +181,6 @@ describe('adding a car', () => {
     expect(store().formData.images.map((p) => p.uri)).toEqual(['file://a.jpg'])
   })
 
-  it('takes a photo with the camera when that is what is chosen', async () => {
-    jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue({
-      canceled: false,
-      assets: [{ uri: 'file://shot.jpg' }],
-    } as ImagePicker.ImagePickerResult)
-    form({ dealType: 'SALE' }, 2)
-    await open()
-
-    await press('upload-action-box')
-    const { onDismiss } = screen.getByTestId('photo-source-window').props
-    await press('option-camera')
-    await act(async () => onDismiss())
-
-    expect(store().formData.images.map((p) => p.uri)).toEqual(['file://shot.jpg'])
-    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
-  })
-
   it('keeps the chosen photos on screen while more are being read', async () => {
     let finish: (result: ImagePicker.ImagePickerResult) => void = () => {}
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockReturnValue(new Promise((resolve) => (finish = resolve)))
@@ -212,9 +188,6 @@ describe('adding a car', () => {
     await open()
 
     await press('add-photos')
-    const { onDismiss } = screen.getByTestId('photo-source-window').props
-    await press('option-library')
-    await act(async () => onDismiss())
 
     expect(screen.getByTestId('thumb-0')).toBeTruthy()
     expect(screen.getByTestId('add-photos').props.accessibilityState).toEqual(expect.objectContaining({ busy: true }))
@@ -248,6 +221,21 @@ describe('picking from a list', () => {
     await press('pick-brand')
 
     expect(screen.getByTestId('option-b1')).toBeTruthy()
+  })
+})
+
+describe('a switch', () => {
+  it('turns on and off with a press and says which it is', async () => {
+    form({ dealType: 'SALE' }, 4)
+    await open()
+    const toggle = () => screen.getByTestId('switch-whatsappEnabled')
+
+    await press('switch-whatsappEnabled')
+    expect(store().formData.whatsappEnabled).toBe(true)
+    expect(toggle().props.accessibilityState).toEqual(expect.objectContaining({ checked: true }))
+
+    await press('switch-whatsappEnabled')
+    expect(store().formData.whatsappEnabled).toBe(false)
   })
 })
 
