@@ -15,13 +15,12 @@ import { ClearDraftLink } from '../ui/ClearDraftLink'
 import { FormButton } from '../ui/FormButton'
 import { PreviewSheet } from '../ui/PreviewSheet'
 import { SavedPill } from '../ui/FormBar'
+import { REVIEW_STEP } from '../ui/StepRail'
 import { UploadOverlay, type Upload } from '../ui/UploadOverlay'
 import { validateStep } from '../validateStep'
 import { PublishedPage } from './PublishedPage'
 import { ReviewPage } from './ReviewPage'
 import { WizardFrame } from './WizardFrame'
-
-const REVIEW = { name: 'المراجعة', icon: 'eye' as const }
 
 /** A section's new ad: its steps, the review, and what stands once published. */
 export function AddPage<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
@@ -100,7 +99,7 @@ function AddForm<Form extends ListingForm>(props: AddFormProps<Form>) {
     <>
       <WizardFrame
         title={section.words.addTitle}
-        rail={section.skipsReview ? section.steps : [...section.steps, REVIEW]}
+        rail={section.skipsReview ? section.steps : [...section.steps, REVIEW_STEP]}
         current={current}
         steps={section.steps}
         required={section.required}

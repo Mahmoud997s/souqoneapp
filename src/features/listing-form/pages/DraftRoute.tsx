@@ -3,6 +3,7 @@ import type { ListingForm } from '../../../store/listingDraftStore'
 import { confirmClearDraft } from '../../../utils/confirmClearDraft'
 import { cardTimeAgo } from '../../../utils/timeAgo'
 import type { ListingSection } from '../section'
+import { REVIEW_STEP } from '../ui/StepRail'
 import { DraftPage } from './DraftPage'
 
 const WARNING = 'هل أنت متأكد؟ سيتم حذف جميع البيانات المدخلة.'
@@ -23,7 +24,7 @@ export function DraftRoute<Form extends ListingForm>({ section }: { section: Lis
     <DraftPage
       title={section.draftTitle(form) || 'بدون عنوان'}
       image={photo ? { uri: photo } : section.art.placeholder}
-      steps={[...section.steps, { name: 'المراجعة' }]}
+      steps={[...section.steps, REVIEW_STEP]}
       current={current}
       savedLabel={savedAt ? cardTimeAgo(new Date(savedAt).toISOString()) : ''}
       onResume={() => router.replace(section.routes.add)}

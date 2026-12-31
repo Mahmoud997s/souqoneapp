@@ -1,5 +1,10 @@
-import { hasMeaningfulPartData, hasMeaningfulBusData, hasMeaningfulCarData, hasMeaningfulEquipmentData } from './DraftResumePrompt'
+import { hasMeaningfulPartData, hasMeaningfulBusData, hasMeaningfulCarData, hasMeaningfulEquipmentData, navigateToCarForm } from './DraftResumePrompt'
 import { EMPTY_PART_FORM } from '../../store/partWizardStore'
+import { router } from 'expo-router'
+import { useAuthStore } from '../../store/authStore'
+import { useCarWizardStore } from '../../store/carWizardStore'
+
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }))
 
 describe('DraftResumePrompt Helper Functions', () => {
   describe('hasMeaningfulPartData', () => {
@@ -363,3 +368,21 @@ describe('DraftResumePrompt Helper Functions', () => {
   })
 })
 
+describe('the way into the car form', () => {
+  beforeEach(() => {
+    jest.mocked(router.push).mockClear()
+    useAuthStore.setState({ user: { id: 'u1' } as never })
+    useCarWizardStore.getState().resetForm()
+  })
+
+  it.each([
+    ['resumes a car that was being written', true, '/cars/drafts'],
+    ['starts over where the data is not a draft', false, '/cars/new'],
+  ])('%s', (_case, isDraft, route) => {
+    useCarWizardStore.setState({ formData: { ...useCarWizardStore.getState().formData, title: 'كامري 2022' }, isDraft })
+
+    navigateToCarForm()
+
+    expect(jest.mocked(router.push).mock.calls).toEqual([[route]])
+  })
+})

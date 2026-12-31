@@ -10,6 +10,9 @@ export interface RailStep {
   icon: IconName
 }
 
+/** The step that follows a form's own: a look over the whole ad. */
+export const REVIEW_STEP: RailStep = { name: 'المراجعة', icon: 'eye' }
+
 interface StepRailProps {
   steps: readonly RailStep[]
   /** Counted from 1. */

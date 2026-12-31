@@ -103,7 +103,7 @@ describe('adding a bus', () => {
 
     await waitFor(() => expect(screen.getByTestId('publish-success-view')).toBeTruthy())
     expect(busesApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ images: ['https://files/new.jpg'], price: 9000, operationId: expect.any(String) }),
+      expect.objectContaining({ images: ['https://files/new.jpg'], price: 9000, operationId: 'c2b3e8a4-5678-4abc-9def-0123456789ab' }),
     )
     expect(useBusWizardStore.getState().formData.title).toBe('')
     await press('publish-success-primary-btn')
