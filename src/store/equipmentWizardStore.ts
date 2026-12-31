@@ -1,12 +1,15 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { endEditAction, type DraftAside } from './draftAside'
 import { EquipmentFormData, EquipmentFormErrors, EquipmentFormField } from '../types/equipmentForm.types'
 import { sanitizeEquipmentDraftForm } from '../constants/options/sanitizeDraft'
 import { isSectionDealType } from '../constants/options/dealType'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
 
-interface EquipmentWizardState {
+type EquipmentDraft = Pick<EquipmentWizardState, 'formData' | 'currentStep'>
+
+interface EquipmentWizardState extends DraftAside<EquipmentDraft> {
   currentStep: number
   formData: EquipmentFormData
   errors: EquipmentFormErrors
@@ -79,12 +82,15 @@ const initialFormData: EquipmentFormData = {
 /** The equipment wizard's images step (step 2); an edit can open straight on it. */
 export const EQUIPMENT_WIZARD_IMAGES_STEP = 2
 
+const draftOf = ({ formData, currentStep }: EquipmentWizardState): EquipmentDraft => ({ formData, currentStep })
+
 export const useEquipmentWizardStore = create<EquipmentWizardState>()(
   persist(
     (set, get) => ({
       currentStep: 1,
       formData: initialFormData,
       errors: {},
+      asideDraft: null,
 
       setFormField: (field, value) => {
         set((state) => {
@@ -139,7 +145,11 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
         set({ currentStep: Math.max(1, Math.min(step, 5)) })
       },
 
+      endEdit: endEditAction(set, get, { errors: {} }),
+
       resetDraft: () => {
+        // After an edit, the add form goes back to what was waiting.
+        if (get().asideDraft) return get().endEdit()
         set({
           currentStep: 1,
           formData: initialFormData,
@@ -154,7 +164,8 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
           ? JSON.parse(listing.images).map((url: string) => ({ url }))
           : []
 
-        set({
+        set((state) => ({
+          asideDraft: state.asideDraft ?? draftOf(state),
           currentStep: 1,
           errors: {},
           formData: {
@@ -203,18 +214,17 @@ export const useEquipmentWizardStore = create<EquipmentWizardState>()(
             existingImages: existingImgs,
             removedImageIds: [],
           },
-        })
+        }))
       },
     }),
     {
       name: 'souqone_equipment_wizard_draft',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({
-        formData: state.formData,
-        currentStep: state.currentStep,
-      }),
+      partialize: (state) => state.asideDraft ?? draftOf(state),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<EquipmentWizardState>
+        // Earlier builds saved an edit in the draft's place: that is a published ad, not a draft.
+        if (persisted.formData?.editMode) return currentState
         const mergedFormData = sanitizeEquipmentDraftForm({
           ...currentState.formData,
           ...(persisted.formData ?? {}),

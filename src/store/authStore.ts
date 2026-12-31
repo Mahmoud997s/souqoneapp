@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import * as SecureStore from 'expo-secure-store'
 import { authApi } from '../api/auth'
 import { User } from '../types/auth.types'
-import { clearAllUserData, clearLocalUserDraftsAndHistory } from '../services/clearUserData'
+import { clearAllUserData, clearLocalUserDraftsAndHistory, type ClearUserDataOptions } from '../services/clearUserData'
 import { readSessionUser, saveSessionUser } from '../services/sessionUserCache'
 import { logWarn } from '../utils/safeLog'
 import { keepingPresses } from '../utils/switchPresses'
@@ -53,7 +53,7 @@ interface AuthState {
     opts?: { mode?: 'login' | 'register'; silent?: boolean }
   ) => Promise<void>
   setGuest: (isGuest: boolean) => void
-  logout: () => Promise<void>
+  logout: (options?: ClearUserDataOptions) => Promise<void>
   initialize: () => Promise<void>
   revalidateSession: () => Promise<void>
   updateUser: (updates: Partial<User>) => void
@@ -159,7 +159,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isGuest })
   },
 
-  logout: async () => {
+  logout: async (options) => {
     sessionEpoch += 1
     try {
       const refreshToken = await SecureStore.getItemAsync('refreshToken')
@@ -172,7 +172,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } catch (error) {
         logWarn('authStore:ResetTermsGateOnLogout', error)
       }
-      await clearAllUserData()
+      await clearAllUserData(options)
       set({ user: null, isLoggedIn: false, isGuest: false, sessionPendingRevalidate: false })
     }
   },

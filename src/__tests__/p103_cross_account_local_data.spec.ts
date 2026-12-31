@@ -158,6 +158,29 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
     }
   });
 
+  it('an expired session keeps the half written ads and forgets the rest', async () => {
+    await seedAllLocalDraftsAndHistory();
+
+    await useAuthStore.getState().logout({ keepDrafts: true });
+
+    expect(useCarWizardStore.getState().formData.title).toBe('سيارة للمسودة');
+    expect(useOperatorWizardStore.getState().formData.title).toBe('مشغل للمسودة');
+    expect(await AsyncStorage.getItem('part-wizard-draft')).not.toBeNull();
+    expect(useSearchHistoryStore.getState().terms).toEqual([]);
+    expect(useChatMessagesStore.getState().messagesByRoom).toEqual({});
+  });
+
+  it('signing out during an edit forgets the waiting draft too', async () => {
+    await seedAllLocalDraftsAndHistory();
+    useCarWizardStore.getState().setEditMode('car-9', { title: 'إعلان منشور' });
+
+    await clearAllUserData();
+
+    useCarWizardStore.getState().endEdit();
+    expect(useCarWizardStore.getState().formData.title).toBe('');
+    expect(useCarWizardStore.getState().asideDraft).toBeNull();
+  });
+
   it('setAuth() switching from user-1 to user-2 wipes leaked drafts & search history WITHOUT deleting user-2 new tokens', async () => {
     await useAuthStore.getState().setAuth(makeUser('user-1'), 'access-u1', 'refresh-u1');
     expect(await AsyncStorage.getItem(LAST_USER_ID_KEY)).toBe('user-1');

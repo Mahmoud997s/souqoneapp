@@ -6,6 +6,7 @@ import {
   type FieldError,
   type FormSection,
 } from '../../features/listing-form/contract/validateValues'
+import { MIN_LISTING_YEAR_BY_SECTION } from '../../utils/listingYear'
 
 /**
  * backend-form-examples.json is the server's own list of values and the errors they get (a copy of
@@ -29,6 +30,16 @@ describe('form contract', () => {
     for (const field of without) delete values[field]
 
     expect(validateValues(bases[base].form, values)).toEqual(errors)
+  })
+
+  // The year pickers and the messages read the options contract, the validator reads this one.
+  it.each([
+    ['cars', 'year'],
+    ['buses', 'year'],
+    ['equipment', 'year'],
+    ['parts', 'yearFrom'],
+  ] as const)('accepts in %s the same oldest year as the picker', (section, field) => {
+    expect(FORM_CONTRACT[section].fields[field].min).toBe(MIN_LISTING_YEAR_BY_SECTION[section])
   })
 
   // A limit or a rule the server adds later would otherwise be skipped here without a sound.

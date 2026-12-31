@@ -20,7 +20,7 @@ import { clearFeedEvents } from '../features/home/events/feedEventsQueue'
 import { useHomeLocationStore } from '../features/home/location/homeLocationStore'
 import { forgetAllHomeFeedSnapshots } from '../features/home/utils/homeFeedSnapshot'
 
-export const USER_LOCAL_DRAFT_AND_HISTORY_KEYS = [
+const DRAFT_KEYS = [
   'part-wizard-draft',
   'service-wizard-draft',
   'car-wizard-storage',
@@ -28,26 +28,48 @@ export const USER_LOCAL_DRAFT_AND_HISTORY_KEYS = [
   'souqone_equipment_wizard_draft',
   'souqone_operator_wizard_draft',
   'post-draft-storage',
-  'pinned-chat-storage',
-  'chat-messages-storage',
 ] as const
+
+const HISTORY_KEYS = ['pinned-chat-storage', 'chat-messages-storage'] as const
+
+/** The stores that can hold a draft aside while an ad is edited. */
+const EDITABLE_DRAFT_STORES: ReadonlyArray<{ setState: (partial: { asideDraft: null }) => void }> = [
+  useCarWizardStore,
+  useBusWizardStore,
+  useEquipmentWizardStore,
+  usePartWizardStore,
+  useServiceWizardStore,
+]
+
+function draftResets(): Array<() => unknown> {
+  // The waiting draft goes first: a reset during an edit would otherwise bring it back.
+  EDITABLE_DRAFT_STORES.forEach((store) => store.setState({ asideDraft: null }))
+  return [
+    () => useEquipmentWizardStore.getState().resetDraft?.(),
+    () => useOperatorWizardStore.getState().resetDraft?.(),
+    () => useBusWizardStore.getState().reset?.(),
+    () => useCarWizardStore.getState().resetForm?.(),
+    () => usePartWizardStore.getState().reset?.(),
+    () => useServiceWizardStore.getState().reset?.(),
+  ]
+}
+
+export interface ClearUserDataOptions {
+  /** The session ran out, the person did not sign out: the half written ads stay for them. */
+  keepDrafts?: boolean
+}
 
 /**
  * Clears all local user drafts, chat caches, search history, and React Query cache
  * without deleting SecureStore auth tokens or unregistering push tokens.
  * Safe to call both during full logout and on cross-account login switch.
  */
-export const clearLocalUserDraftsAndHistory = async (): Promise<void> => {
+export const clearLocalUserDraftsAndHistory = async ({ keepDrafts = false }: ClearUserDataOptions = {}): Promise<void> => {
   // 1. Reset all persisted Zustand stores safely
   const storeResetTasks: Array<() => unknown> = [
-    () => useEquipmentWizardStore.getState().resetDraft?.(),
-    () => useOperatorWizardStore.getState().resetDraft?.(),
-    () => useBusWizardStore.getState().reset?.(),
+    ...(keepDrafts ? [] : draftResets()),
     () => usePinStore.getState().reset?.(),
     () => useChatMessagesStore.getState().reset?.(),
-    () => useCarWizardStore.getState().resetForm?.(),
-    () => usePartWizardStore.getState().reset?.(),
-    () => useServiceWizardStore.getState().reset?.(),
     () => useSearchHistoryStore.getState().clear(),
   ]
   const resetResults = await Promise.allSettled(
@@ -62,7 +84,7 @@ export const clearLocalUserDraftsAndHistory = async (): Promise<void> => {
 
   // 2. Directly wipe AsyncStorage keys to prevent zustand/persist async race on rapid account switch
   try {
-    await AsyncStorage.multiRemove([...USER_LOCAL_DRAFT_AND_HISTORY_KEYS])
+    await AsyncStorage.multiRemove([...(keepDrafts ? [] : DRAFT_KEYS), ...HISTORY_KEYS])
   } catch (error) {
     logWarn('clearUserData:ClearAsyncStorage', error)
   }
@@ -97,7 +119,7 @@ export const clearLocalUserDraftsAndHistory = async (): Promise<void> => {
   }
 }
 
-export const clearAllUserData = async () => {
+export const clearAllUserData = async (options: ClearUserDataOptions = {}) => {
   // 1. Unregister Push Token from Backend (best effort, fail silently)
   try {
     const token = await SecureStore.getItemAsync('accessToken')
@@ -125,5 +147,5 @@ export const clearAllUserData = async () => {
   }
 
   // 4. Clear all local user drafts, search history, and query cache
-  await clearLocalUserDraftsAndHistory()
+  await clearLocalUserDraftsAndHistory(options)
 }

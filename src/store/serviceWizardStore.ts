@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { endEditAction, type DraftAside } from './draftAside';
 import { sanitizeServiceDraftForm } from '../constants/options/sanitizeDraft';
 
 export interface ServiceImageItem {
@@ -103,7 +104,9 @@ export interface ServiceWizardPersistedState {
   currentStep: number;
 }
 
-export interface ServiceWizardState {
+type ServiceDraft = Pick<ServiceWizardState, 'formData' | 'currentStep'>;
+
+export interface ServiceWizardState extends DraftAside<ServiceDraft> {
   formData: ServiceFormData;
   currentStep: number;
 
@@ -140,11 +143,14 @@ export function mergeServiceWizardState(
   };
 }
 
+const draftOf = ({ formData, currentStep }: ServiceWizardState): ServiceDraft => ({ formData, currentStep });
+
 export const useServiceWizardStore = create<ServiceWizardState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       formData: defaultServiceFormData,
       currentStep: 1,
+      asideDraft: null,
 
       setField: (field, value) =>
         set((state) => ({
@@ -163,7 +169,9 @@ export const useServiceWizardStore = create<ServiceWizardState>()(
         })),
 
       setEditMode: (id, data) =>
-        set(() => ({
+        set((state) => ({
+          asideDraft: state.asideDraft ?? draftOf(state),
+          currentStep: 1,
           formData: {
             ...defaultServiceFormData,
             ...data,
@@ -172,11 +180,13 @@ export const useServiceWizardStore = create<ServiceWizardState>()(
           },
         })),
 
-      reset: () =>
-        set({
-          formData: defaultServiceFormData,
-          currentStep: 1,
-        }),
+      endEdit: endEditAction(set, get),
+
+      reset: () => {
+        // After an edit, the add form goes back to what was waiting.
+        if (get().asideDraft) return get().endEdit();
+        set({ formData: defaultServiceFormData, currentStep: 1 });
+      },
 
       setLocation: (governorateId, wilayaId, governorateNameAr, wilayaNameAr) =>
         set((state) => ({
@@ -197,11 +207,9 @@ export const useServiceWizardStore = create<ServiceWizardState>()(
       name: 'service-wizard-draft',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state): ServiceWizardPersistedState => {
-        const { editMode, editListingId, ...draftableData } = state.formData;
-        return {
-          formData: draftableData,
-          currentStep: state.currentStep,
-        };
+        const { formData, currentStep } = state.asideDraft ?? draftOf(state);
+        const { editMode, editListingId, ...draftableData } = formData;
+        return { formData: draftableData, currentStep };
       },
       merge: mergeServiceWizardState,
     }

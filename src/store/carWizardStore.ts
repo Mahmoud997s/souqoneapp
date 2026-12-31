@@ -3,8 +3,11 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { CarFormData, CarFormField } from '../types/carForm.types'
 import { sanitizeCarDraftForm } from '../constants/options/sanitizeDraft'
+import { endEditAction, type DraftAside } from './draftAside'
 
-interface CarWizardState {
+type CarDraft = Pick<CarWizardState, 'formData' | 'currentStep' | 'isDraft'>
+
+interface CarWizardState extends DraftAside<CarDraft> {
   currentStep: number
   formData: CarFormData
   isDraft: boolean
@@ -71,6 +74,8 @@ const initialFormData: CarFormData = {
   removedImageIds: [],
 }
 
+const draftOf = ({ formData, currentStep, isDraft }: CarWizardState): CarDraft => ({ formData, currentStep, isDraft })
+
 /** The car wizard's images step (step 2); an edit can open straight on it. */
 export const CAR_WIZARD_IMAGES_STEP = 2
 
@@ -80,6 +85,7 @@ export const useCarWizardStore = create<CarWizardState>()(
       currentStep: 1,
       formData: { ...initialFormData },
       isDraft: false,
+      asideDraft: null,
 
       setStep: (step) => set({ currentStep: step }),
 
@@ -107,7 +113,11 @@ export const useCarWizardStore = create<CarWizardState>()(
         }))
       },
 
+      endEdit: endEditAction(set, get),
+
       resetForm: () => {
+        // After an edit, the add form goes back to what was waiting.
+        if (get().asideDraft) return get().endEdit()
         set({
           currentStep: 1,
           formData: { ...initialFormData },
@@ -116,7 +126,8 @@ export const useCarWizardStore = create<CarWizardState>()(
       },
 
       setEditMode: (listingId, initialData) => {
-        set({
+        set((state) => ({
+          asideDraft: state.asideDraft ?? draftOf(state),
           currentStep: 1,
           isDraft: false,
           formData: {
@@ -125,23 +136,13 @@ export const useCarWizardStore = create<CarWizardState>()(
             editMode: true,
             editListingId: listingId,
           },
-        })
+        }))
       },
     }),
     {
       name: 'car-wizard-storage',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => {
-        // Prevent edit data from overwriting user's local drafts and from persisting old edits
-        if (state.formData.editMode) {
-          return {}
-        }
-        return {
-          formData: state.formData,
-          currentStep: state.currentStep,
-          isDraft: state.isDraft,
-        }
-      },
+      partialize: (state) => state.asideDraft ?? draftOf(state),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<CarWizardState>
         const mergedFormData = sanitizeCarDraftForm({
