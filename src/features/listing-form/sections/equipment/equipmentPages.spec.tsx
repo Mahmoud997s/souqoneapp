@@ -125,6 +125,21 @@ describe('adding equipment', () => {
     expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
   })
 
+  it('marks only the upper budget of a wanted ad as required, as the design does', async () => {
+    await standOn(4, { ...written, dealType: 'WANTED' })
+
+    expect(screen.getByText('إلى *')).toBeTruthy()
+    expect(screen.getByText('من (اختياري)')).toBeTruthy()
+    expect(screen.queryByText('اختياري')).toBeNull()
+  })
+
+  it('marks neither rent price, since either one will do', async () => {
+    await standOn(4, { ...written, dealType: 'RENTAL' })
+
+    expect(screen.getByText('الأجر اليومي')).toBeTruthy()
+    expect(screen.getByText('الأجر الشهري')).toBeTruthy()
+  })
+
   it('shows the saved draft by its title', async () => {
     useEquipmentWizardStore.getState().updateFields(written)
 

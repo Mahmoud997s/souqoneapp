@@ -141,7 +141,7 @@ const priceStep = priceAndPlaceStep(priceSummary, [
         { kind: 'price', name: 'budgetMin', label: 'من', caption: 'من (اختياري)', half: true, review: { label: 'الميزانية', prefix: 'من ', unit: '', empty: '' } },
         { kind: 'price', name: 'budgetMax', label: 'إلى', caption: 'إلى', half: true, review: { label: 'الميزانية', prefix: 'إلى ', joiner: ' ', empty: '' } },
         { kind: 'counter', name: 'quantity', label: 'العدد المطلوب', min: 1, start: 1, half: true, review: { label: 'العدد' } },
-        { kind: 'segmented', name: 'rentalDuration', label: 'مدة العمل', options: choices.DURATION_CHOICES, note: 'اختياري', review: { isWide: true } },
+        { kind: 'segmented', name: 'rentalDuration', label: 'مدة العمل', options: choices.DURATION_CHOICES, review: { isWide: true } },
       ],
     },
     locationCard('موقع المعدة على الخريطة', [

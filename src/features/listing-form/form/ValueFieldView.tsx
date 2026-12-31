@@ -82,7 +82,15 @@ export function ValueFieldView({ field, isRequired }: Props) {
         )
       case 'price':
         return (
-          <PriceInput name={field.name} label={field.label} caption={field.caption} value={text} onChange={change} hasError={Boolean(error)} />
+          <PriceInput
+            name={field.name}
+            label={field.label}
+            caption={field.caption}
+            isRequired={isRequired}
+            value={text}
+            onChange={change}
+            hasError={Boolean(error)}
+          />
         )
     }
   }
