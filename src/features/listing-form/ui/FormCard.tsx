@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
-import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { IconName } from '../form/types'
+import { look } from './look'
 
 interface FormCardProps {
   id: string
@@ -26,13 +26,11 @@ export function FormCard({ id, icon, title, note, action, folded, hasError, chil
 
   const head = (
     <View style={s.head}>
-      <View style={s.icon}>
-        <Ionicons name={icon} size={18} color={Colors.primaryStrong} />
-      </View>
+      <IconTile icon={icon} />
       <Text style={s.title}>{title}</Text>
       {note ? <Text style={s.note}>{note}</Text> : null}
       {action}
-      {folded ? <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.textMuted} /> : null}
+      {folded ? <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.formIconRest} /> : null}
     </View>
   )
 
@@ -55,24 +53,19 @@ export function FormCard({ id, icon, title, note, action, folded, hasError, chil
   )
 }
 
+/** The small square that names a card or a row. */
+export function IconTile({ icon, size = 32 }: { icon: IconName; size?: number }) {
+  return (
+    <View style={[s.tile, { width: size, height: size, borderRadius: size / 3 }]}>
+      <Ionicons name={icon} size={size > 32 ? 21 : 18} color={Colors.primaryStrong} />
+    </View>
+  )
+}
+
 const s = StyleSheet.create({
-  card: {
-    gap: Spacing.space3,
-    padding: Spacing.space4,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-    backgroundColor: Colors.surface,
-  },
-  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space2, minHeight: 30 },
-  icon: {
-    width: 32,
-    height: 32,
-    borderRadius: Radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.paleMint,
-  },
-  title: { flex: 1, ...Typography.lead.heavy, color: Colors.text, textAlign: 'left', writingDirection: 'rtl' },
-  note: { ...Typography.tiny.bold, color: Colors.textMuted },
+  card: { ...look.card, gap: 14 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30 },
+  tile: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.paleMint },
+  title: { flex: 1, ...look.cardTitle },
+  note: { ...Typography.tiny.bold, color: Colors.cardSecondary },
 })

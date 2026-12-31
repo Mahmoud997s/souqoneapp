@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { listingsApi } from '../../../../api/listings'
 import { CAR_BODY_IMAGES } from '../../../../constants/carBodyImages'
 import { LISTING_STATUS_LABELS } from '../../../../constants/listingStatus'
 import { getCardModel } from '../../../../components/cards/model/cardModel'
-import { AppButton } from '../../../../components/ui/AppButton'
 import { SheetFrame } from '../../../../components/ui/SheetFrame'
 import { useWizardExitGuard } from '../../../../hooks/useWizardExitGuard'
 import { parseEditStartStep } from '../../../../navigation/listingRoutes'
@@ -18,7 +16,9 @@ import { EditGate, leaveTo } from '../../pages/EditGate'
 import { EditHub } from '../../pages/EditHub'
 import { FormPage } from '../../pages/FormPage'
 import { StepSection } from '../../pages/StepSection'
+import { FormButton } from '../../ui/FormButton'
 import { PreviewCard } from '../../ui/PreviewCard'
+import { UploadOverlay } from '../../ui/UploadOverlay'
 import { CarPublished } from './CarPublished'
 import { changedSteps } from './changes'
 import { carEditBinding, useCarEditStore } from './editStore'
@@ -60,7 +60,7 @@ function useCarEditor(errors: ErrorsStore, startsAtPhotos: boolean) {
     errors.getState().show({})
     setSection(number)
   }
-  const { save, isSubmitting, progress } = useSaveCar(carEditTarget, {
+  const { save, isSubmitting, sending } = useSaveCar(carEditTarget, {
     onFieldErrors: (fieldErrors, step) => {
       if (step !== null) setSection(step)
       errors.getState().show(fieldErrors)
@@ -84,7 +84,7 @@ function useCarEditor(errors: ErrorsStore, startsAtPhotos: boolean) {
     onPrevStep: done,
     onExit: leaveTo(HOME),
   })
-  return { section, openSection, done, saved, save, isSubmitting, progress, handleBack }
+  return { section, openSection, done, saved, save, isSubmitting, sending, handleBack }
 }
 
 interface CarEditorProps {
@@ -103,11 +103,7 @@ function CarEditor({ errors, startsAtPhotos }: CarEditorProps) {
       title={CAR_STEPS[section - 1].title}
       onBack={editor.handleBack}
       scrollKey={section}
-      footer={
-        <View style={s.fill}>
-          <AppButton testID="edit-section-done" title="تم" size="sm" onPress={editor.done} />
-        </View>
-      }
+      footer={<FormButton testID="edit-section-done" title="تم" onPress={editor.done} grow />}
     >
       {(scrollTo) => (
         <StepSection number={section} step={CAR_STEPS[section - 1]} required={requiredCarFields} scrollTo={scrollTo} />
@@ -127,7 +123,7 @@ const revert = () =>
   })
 
 /** The hub reads the whole ad, so only it draws again for any change. */
-function CarHub({ openSection, save, isSubmitting, progress, handleBack }: ReturnType<typeof useCarEditor>) {
+function CarHub({ openSection, save, isSubmitting, sending, handleBack }: ReturnType<typeof useCarEditor>) {
   const form = useCarEditStore((state) => state.form)
   const opened = useCarEditStore((state) => state.opened)
   const status = useCarEditStore((state) => state.status)
@@ -153,13 +149,13 @@ function CarHub({ openSection, save, isSubmitting, progress, handleBack }: Retur
         photos={photos}
         changed={changedSteps(form, opened)}
         isSubmitting={isSubmitting}
-        progress={progress}
         onBack={handleBack}
         onOpen={openSection}
         onPreview={() => setPreviewing(true)}
         onRevert={revert}
         onSave={save}
       />
+      {sending ? <UploadOverlay upload={sending} photos={photos} /> : null}
       <SheetFrame
         testID="preview"
         isOpen={isPreviewing}
@@ -172,5 +168,3 @@ function CarHub({ openSection, save, isSubmitting, progress, handleBack }: Retur
     </>
   )
 }
-
-const s = StyleSheet.create({ fill: { flex: 1 } })

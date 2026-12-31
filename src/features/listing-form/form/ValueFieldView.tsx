@@ -1,8 +1,10 @@
+import { StyleSheet } from 'react-native'
 import { AppInput } from '../../../components/ui/AppInput'
 import { ChoiceCards } from '../ui/ChoiceCards'
 import { Chips } from '../ui/Chips'
 import { Counter } from '../ui/Counter'
 import { FieldShell } from '../ui/FieldShell'
+import { look } from '../ui/look'
 import { PriceInput } from '../ui/PriceInput'
 import { Segmented } from '../ui/Segmented'
 import { SwitchRow } from '../ui/SwitchRow'
@@ -22,26 +24,28 @@ export function ValueFieldView({ field, isRequired }: Props) {
   const error = useFieldError([field.name])
   const setValues = useSetValues()
   const change = (next: unknown) => setValues({ [field.name]: next })
-  const label = isRequired ? `${field.label} *` : field.label
   const note = isRequired ? undefined : field.note
   const text = typeof value === 'string' ? value : ''
   const choice = { name: field.name, value: text, onSelect: change, hasError: Boolean(error) }
+  const shell = { name: field.name, label: field.label, isRequired, error }
 
   if (field.kind === 'text' || field.kind === 'number') {
-    const length = field.kind === 'text' ? `${text.length}/${field.maxLength}` : note
+    const isLong = field.kind === 'text' && field.multiline
     return (
-      <AppInput
-        testID={`input-${field.name}`}
-        label={field.kind === 'number' ? `${label} (${field.unit})` : label}
-        labelNote={length}
-        placeholder={field.placeholder}
-        value={text}
-        onChangeText={change}
-        maxLength={field.maxLength}
-        multiline={field.kind === 'text' && field.multiline}
-        keyboardType={field.kind === 'number' ? (field.decimal ? 'decimal-pad' : 'number-pad') : undefined}
-        error={error}
-      />
+      <FieldShell {...shell} note={field.kind === 'text' ? `${text.length}/${field.maxLength}` : note}>
+        <AppInput
+          testID={`input-${field.name}`}
+          accessibilityLabel={field.label}
+          inputWrapStyle={[look.field, isLong && s.long, error && look.wrongFill]}
+          suffix={field.kind === 'number' ? field.unit : undefined}
+          placeholder={field.placeholder}
+          value={text}
+          onChangeText={change}
+          maxLength={field.maxLength}
+          multiline={isLong}
+          keyboardType={field.kind === 'number' ? (field.decimal ? 'decimal-pad' : 'number-pad') : undefined}
+        />
+      </FieldShell>
     )
   }
 
@@ -64,16 +68,31 @@ export function ValueFieldView({ field, isRequired }: Props) {
       case 'counter':
         return <Counter name={field.name} label={field.label} value={text} min={field.min} start={field.start} onChange={change} />
       case 'chips':
-        return <Chips name={field.name} options={field.options} values={(value as string[]) ?? []} onChange={change} addPlaceholder={field.addPlaceholder} />
+        return (
+          <Chips
+            name={field.name}
+            options={field.options}
+            values={(value as string[] | undefined) ?? []}
+            onChange={change}
+            addPlaceholder={field.addPlaceholder}
+          />
+        )
       case 'price':
-        return <PriceInput name={field.name} label={field.label} value={text} onChange={change} hasError={Boolean(error)} />
+        return (
+          <PriceInput name={field.name} label={field.label} caption={field.caption} value={text} onChange={change} hasError={Boolean(error)} />
+        )
     }
   }
 
-  const isBare = field.kind === 'cards' || field.kind === 'price'
+  // The big choices and prices speak for themselves; the card they stand in names them.
+  const isBare = field.kind === 'cards' || field.kind === 'price' || field.unlabeled
+  const chosen = field.kind === 'swatches' ? field.more.find((option) => option.value === text)?.label : undefined
+
   return (
-    <FieldShell name={field.name} label={isBare ? undefined : label} note={note} error={error}>
+    <FieldShell {...shell} label={isBare ? undefined : field.label} note={chosen ?? note}>
       {body()}
     </FieldShell>
   )
 }
+
+const s = StyleSheet.create({ long: { minHeight: 112 } })

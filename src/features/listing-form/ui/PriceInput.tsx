@@ -1,11 +1,11 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useWizardKeyboardScroll } from '../../../components/wizard/WizardKeyboardScrollView'
 import { Colors } from '../../../constants/colors'
-import { Radius } from '../../../constants/radius'
-import { Spacing } from '../../../constants/spacing'
-import { InputTypography, Typography } from '../../../constants/typography'
+import { PRICE_INPUT, Typography } from '../../../constants/typography'
 import { normalizeDigits } from '../../../utils/digits'
+import { FIELD_EDGE, look } from './look'
 
 interface PriceInputProps {
   name: string
@@ -17,49 +17,60 @@ interface PriceInputProps {
   caption?: string
 }
 
+const TINT = [Colors.formTint, Colors.surface] as const
+
 /** A price, written large as the ad shows it. */
 export function PriceInput({ name, label, value, onChange, hasError, caption }: PriceInputProps) {
   const scroll = useWizardKeyboardScroll()
   const input = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const [isFocused, setFocused] = useState(false)
+  const field = (
+    <TextInput
+      ref={input}
+      testID={`input-${name}`}
+      accessibilityLabel={label}
+      style={[s.input, caption ? s.inputSmall : s.inputBig]}
+      value={value}
+      onChangeText={(text) => onChange(normalizeDigits(text))}
+      onFocus={() => {
+        setFocused(true)
+        scroll?.notifyInputFocus(input.current)
+      }}
+      onBlur={() => setFocused(false)}
+      keyboardType="decimal-pad"
+      placeholder="0"
+      placeholderTextColor={Colors.homeLoadingIcon}
+      maxLength={11}
+    />
+  )
   return (
-    <View style={[s.box, caption ? s.tile : s.wide, hasError && s.boxError]}>
-      {caption ? <Text style={s.caption}>{caption}</Text> : null}
-      <View style={s.line}>
-        <TextInput
-          ref={input}
-          testID={`input-${name}`}
-          accessibilityLabel={label}
-          style={[s.input, caption ? s.inputSmall : s.inputBig]}
-          value={value}
-          onChangeText={(text) => onChange(normalizeDigits(text))}
-          onFocus={() => scroll?.notifyInputFocus(input.current)}
-          keyboardType="decimal-pad"
-          placeholder="0"
-          placeholderTextColor={Colors.homeLoadingIcon}
-          maxLength={11}
-        />
-        <Text style={s.unit}>ر.ع</Text>
-      </View>
-    </View>
+    <LinearGradient colors={TINT} style={[s.box, caption ? s.tile : s.wide, isFocused && s.focused, hasError && look.wrongFill]}>
+      {caption ? (
+        <>
+          <Text style={s.caption}>{caption}</Text>
+          {field}
+          <Text style={s.unitSmall}>ر.ع</Text>
+        </>
+      ) : (
+        <View style={s.line}>
+          {field}
+          <Text style={s.unit}>ر.ع</Text>
+        </View>
+      )}
+    </LinearGradient>
   )
 }
 
 const s = StyleSheet.create({
-  box: {
-    alignItems: 'center',
-    paddingVertical: Spacing.space2,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-    backgroundColor: Colors.page,
-  },
-  wide: { alignSelf: 'stretch' },
-  tile: { flex: 1 },
-  boxError: { borderColor: Colors.error },
-  caption: { ...Typography.small.bold, color: Colors.textMuted },
-  line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.space2 },
-  input: { color: Colors.primaryStrong, textAlign: 'center', writingDirection: 'ltr' },
-  inputBig: { ...InputTypography.display.heavy, minWidth: 180, minHeight: 60 },
-  inputSmall: { ...InputTypography.headline.heavy, minWidth: 90, minHeight: 44 },
-  unit: { ...Typography.title.heavy, color: Colors.primaryStrong },
+  box: { alignItems: 'center', borderRadius: 18, borderWidth: FIELD_EDGE, borderColor: Colors.homeEdge },
+  wide: { alignSelf: 'stretch', paddingTop: 10, paddingBottom: 6 },
+  tile: { flex: 1, paddingTop: 10, paddingBottom: 6, paddingHorizontal: 10 },
+  focused: { borderColor: Colors.primary, boxShadow: `0px 0px 0px 4px ${Colors.primarySoft12}` },
+  caption: { ...Typography.small.bold, color: Colors.cardSecondary },
+  line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  input: { color: Colors.primaryStrong, textAlign: 'center', writingDirection: 'ltr', padding: 0 },
+  inputBig: { ...PRICE_INPUT.alone, minWidth: 180, height: 66 },
+  inputSmall: { ...PRICE_INPUT.paired, alignSelf: 'stretch', height: 44 },
+  unit: { ...Typography.heading.heavy, color: Colors.primaryStrong },
+  unitSmall: { ...Typography.small.bold, color: Colors.primaryStrong },
 })

@@ -42,8 +42,8 @@ describe('D-354: Wizard phone-test fixes', () => {
     expect(WIZARD_GLASS_HEADER_HEIGHT).toBe(52)
     expect(getWizardContentPaddingTop(44)).toBe(44 + 52 + 12)
 
+    // The car forms draw their header in the page itself, so nothing lies over their content.
     for (const wizardFile of [
-      'src/features/listing-form/pages/FormPage.tsx',
       'app/buses/new.tsx',
       'app/equipment/new.tsx',
       'app/parts/new.tsx',
@@ -187,11 +187,12 @@ describe('D-354: Wizard phone-test fixes', () => {
       return /<PublishSuccessView\b/.test(content)
     })
 
-    expect(callers.length).toBeGreaterThanOrEqual(7)
+    // The car forms have their own success page; these are the other sections' screens.
+    expect(callers.length).toBeGreaterThanOrEqual(6)
     for (const filePath of callers) {
       const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
       const src = fs.readFileSync(filePath, 'utf8')
-      const blockMatch = src.match(/(?:if\s*\(\s*publishSuccess\s*\)\s*\{|function CarPublished\b)[\s\S]*?<PublishSuccessView/)
+      const blockMatch = src.match(/if\s*\(\s*publishSuccess\s*\)\s*\{[\s\S]*?<PublishSuccessView/)
       expect({ rel, hasBlock: Boolean(blockMatch) }).toEqual({ rel, hasBlock: true })
       expect({ rel, hasDoubleInsets: /insets\.top|insets\.bottom/.test(blockMatch![0]) }).toEqual({
         rel,
@@ -227,7 +228,7 @@ describe('D-354: Wizard phone-test fixes', () => {
     const { EquipmentStep5Review } = require('../components/equipment/wizard/EquipmentStep5Review')
 
     const carView = await renderCarReview({ dealType: 'SALE', engineSize: '2.0', horsepower: '200', price: '8000' })
-    expect(carView.getByText('\u20662.0 CC\u2069')).toBeTruthy()
+    expect(carView.getByText(/^\u20662\.0 CC\u2069، 200 حصان$/)).toBeTruthy()
 
     const eqView = await render(
       <EquipmentStep5Review

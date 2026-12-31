@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
+import { carsApi } from '../../../../api/cars'
 import { router } from 'expo-router'
 import { toastService } from '../../../../store/toastStore'
 import { useCarWizardStore } from '../../../../store/carWizardStore'
@@ -44,16 +45,24 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunity
 jest.mock('expo-image', () => ({ Image: 'Image' }))
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
+  launchCameraAsync: jest.fn(),
   MediaTypeOptions: { Images: 'Images' },
 }))
 jest.mock('../../../../utils/requestPermission', () => ({
   mediaLibraryAdapter: {},
+  cameraPermissionAdapter: { id: 'camera' },
   requestPermission: jest.fn().mockResolvedValue({ granted: true }),
 }))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))
 jest.mock('../../../../hooks/useProfilePhoneGuard', () => ({ useProfilePhoneGuard: () => ({ hasPhone: true }) }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 jest.mock('expo-router', () => require('../../../../__tests__/helpers/mockExpoRouter').createExpoRouterMock({}))
+jest.mock('../../../../api/locations', () => ({
+  locationsApi: {
+    getGovernorates: jest.fn().mockResolvedValue([{ id: 1, nameAr: 'مسقط' }]),
+    getWilayas: jest.fn().mockResolvedValue([{ id: 7, nameAr: 'السيب' }]),
+  },
+}))
 jest.mock('../../../../api/cars', () => ({
   carsApi: {
     getBrands: jest.fn().mockResolvedValue([{ id: 'b1', name: 'Toyota', nameAr: 'تويوتا', slug: 'toyota' }]),
@@ -164,6 +173,11 @@ describe('adding a car', () => {
 
     expect(screen.queryByText(/اختيارية في «مطلوب»/)).toBeNull()
     await press('upload-action-box')
+    const { onDismiss } = screen.getByTestId('photo-source-window').props
+    await press('option-library')
+    // iOS opens the library only once the sheet has gone.
+    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
+    await act(async () => onDismiss())
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ selectionLimit: 20 }))
 
     await press('thumb-1')
@@ -172,6 +186,68 @@ describe('adding a car', () => {
 
     await press('remove-photo')
     expect(store().formData.images.map((p) => p.uri)).toEqual(['file://a.jpg'])
+  })
+
+  it('takes a photo with the camera when that is what is chosen', async () => {
+    jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file://shot.jpg' }],
+    } as ImagePicker.ImagePickerResult)
+    form({ dealType: 'SALE' }, 2)
+    await open()
+
+    await press('upload-action-box')
+    const { onDismiss } = screen.getByTestId('photo-source-window').props
+    await press('option-camera')
+    await act(async () => onDismiss())
+
+    expect(store().formData.images.map((p) => p.uri)).toEqual(['file://shot.jpg'])
+    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()
+  })
+
+  it('keeps the chosen photos on screen while more are being read', async () => {
+    let finish: (result: ImagePicker.ImagePickerResult) => void = () => {}
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    form({ dealType: 'SALE', images: [{ uri: 'file://a.jpg' }] }, 2)
+    await open()
+
+    await press('add-photos')
+    const { onDismiss } = screen.getByTestId('photo-source-window').props
+    await press('option-library')
+    await act(async () => onDismiss())
+
+    expect(screen.getByTestId('thumb-0')).toBeTruthy()
+    expect(screen.getByTestId('add-photos').props.accessibilityState).toEqual(expect.objectContaining({ busy: true }))
+    await act(async () => finish({ canceled: false, assets: [{ uri: 'file://b.jpg' }] } as ImagePicker.ImagePickerResult))
+    expect(store().formData.images.map((p) => p.uri)).toEqual(['file://a.jpg', 'file://b.jpg'])
+  })
+})
+
+describe('picking from a list', () => {
+  it('opens the wilayas of the governorate that was picked', async () => {
+    form({ dealType: 'SALE' }, 4)
+    await open()
+
+    await press('gov-picker-btn')
+    await press('option-1')
+    await press('wilaya-picker-btn')
+    await press('option-7')
+
+    expect(store().formData).toEqual(expect.objectContaining({ governorateId: 1, wilayaId: 7 }))
+  })
+
+  it('keeps a catalog row closed until its list has arrived', async () => {
+    let arrive: (brands: unknown[]) => void = () => {}
+    jest.mocked(carsApi.getBrands).mockReturnValueOnce(new Promise((resolve) => (arrive = resolve)) as never)
+    form({ dealType: 'SALE' }, 3)
+    await open()
+
+    expect(screen.getByTestId('pick-brand').props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }))
+    await act(async () => arrive([{ id: 'b1', name: 'Toyota', nameAr: 'تويوتا', slug: 'toyota' }]))
+    await waitFor(() => expect(screen.getByTestId('pick-brand').props.accessibilityState).toEqual(expect.objectContaining({ disabled: false })))
+    await press('pick-brand')
+
+    expect(screen.getByTestId('option-b1')).toBeTruthy()
   })
 })
 

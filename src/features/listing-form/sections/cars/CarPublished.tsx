@@ -1,6 +1,5 @@
-import { StatusBar, StyleSheet, View } from 'react-native'
-import { router, Stack } from 'expo-router'
-import { PublishSuccessView } from '../../../../components/publish/PublishSuccessView'
+import { router } from 'expo-router'
+import { SuccessPage } from '../../pages/SuccessPage'
 import type { SavedCar } from './useSaveCar'
 
 interface CarPublishedProps {
@@ -15,30 +14,16 @@ const ART = require('../../../../../assets/images/browse/banner-cars.webp')
 export function CarPublished({ saved, onAnother }: CarPublishedProps) {
   const view = () => router.replace(saved.listingId ? `/cars/${saved.listingId}` : '/cars/browse')
   const home = () => router.replace('/')
-  const back = saved.isEdit ? () => router.replace('/profile/my-listings') : home
+  const myListings = () => router.replace('/profile/my-listings')
 
   return (
-    <View style={s.successRoot}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar barStyle="dark-content" />
-      <PublishSuccessView
-        art={ART}
-        title={saved.isEdit ? 'انحفظت التعديلات' : 'مبروك! إعلانك صار منشور'}
-        subtitle={saved.isEdit ? 'التغييرات ظاهرة الحين.' : 'المهتمين في عُمان يقدرون يشوفونه ويراسلونك.'}
-        primaryAction={{ label: 'شوف إعلانك', onPress: view, testID: 'publish-success-primary-btn' }}
-        secondaryAction={
-          onAnother
-            ? { label: 'أضف سيارة ثانية', onPress: onAnother, testID: 'publish-success-secondary-btn' }
-            : { label: 'رجوع لإعلاناتي', onPress: back, testID: 'publish-success-secondary-btn' }
-        }
-        tertiaryAction={onAnother ? { label: 'الرئيسية', onPress: home, testID: 'publish-success-tertiary-btn' } : undefined}
-        onHardwareBack={() => {
-          back()
-          return true
-        }}
-      />
-    </View>
+    <SuccessPage
+      art={ART}
+      title={saved.isEdit ? 'انحفظت التعديلات' : 'مبروك! إعلانك صار منشور'}
+      subtitle={saved.isEdit ? 'التغييرات ظاهرة الحين.' : 'المهتمين في عُمان يقدرون يشوفونه ويراسلونك.'}
+      view={{ label: 'شوف إعلانك', onPress: view }}
+      another={onAnother ? { label: 'أضف سيارة ثانية', onPress: onAnother } : undefined}
+      leave={onAnother ? { label: 'الرئيسية', onPress: home } : { label: 'رجوع لإعلاناتي', onPress: myListings }}
+    />
   )
 }
-
-const s = StyleSheet.create({ successRoot: { flex: 1 } })

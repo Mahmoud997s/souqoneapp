@@ -45,6 +45,8 @@ export interface AppInputProps extends TextInputProps {
   surface?: 'card'
   containerStyle?: StyleProp<ViewStyle>
   inputWrapStyle?: StyleProp<ViewStyle>
+  /** A unit shown at the end, inside the box. */
+  suffix?: string
 }
 
 const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
@@ -77,6 +79,7 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
       surface,
       containerStyle,
       inputWrapStyle,
+      suffix,
       ...rest
     },
     ref
@@ -221,6 +224,8 @@ export const AppInput = forwardRef<React.ComponentRef<typeof TextInput>, AppInpu
           }}
           onChangeText={handleChangeText}
         />
+
+        {suffix ? <Text style={s.suffix}>{suffix}</Text> : null}
 
         {/* Trailing icon – physical LEFT */}
         {iconLeft ? (
@@ -397,6 +402,7 @@ const s = StyleSheet.create({
     textAlign: 'right',
     writingDirection: 'rtl',
   },
+  suffix: { ...Typography.label.bold, color: Colors.cardSecondary, paddingEnd: 14 },
   errorTxt: {
     ...Typography.small.bold,
     color: Colors.error,

@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from 'react'
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native'
+import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { FormCard } from '../ui/FormCard'
 import { Headline } from '../ui/Headline'
@@ -77,10 +78,42 @@ function CardView({ card, values, required }: { card: Card; values: FormValues; 
       folded={card.folded}
       hasError={Boolean(error)}
     >
-      {card.fields.filter((field) => isShown(field, values)).map((field) => (
-        <FieldView key={namesOf(field)[0]} field={field} required={required} />
+      {rowsOf(card.fields.filter((field) => isShown(field, values))).map((row) => (
+        <Row key={namesOf(row[0])[0]} fields={row} required={required} />
       ))}
     </FormCard>
+  )
+}
+
+/** Each field on its own row, but for two halves that follow each other. */
+function rowsOf(fields: readonly Field[]): Field[][] {
+  const rows: Field[][] = []
+  for (const field of fields) {
+    const last = rows[rows.length - 1]
+    if (isHalf(field) && last?.length === 1 && isHalf(last[0])) last.push(field)
+    else rows.push([field])
+  }
+  return rows
+}
+
+const isHalf = (field: Field) => field.kind !== 'own' && Boolean(field.half)
+
+function Row({ fields, required }: { fields: Field[]; required: readonly string[] }) {
+  const [first] = fields
+  const views = fields.map((field) =>
+    isHalf(field) ? (
+      <View key={namesOf(field)[0]} style={s.half}>
+        <FieldView field={field} required={required} />
+      </View>
+    ) : (
+      <FieldView key={namesOf(field)[0]} field={field} required={required} />
+    ),
+  )
+  return (
+    <>
+      {first.kind !== 'own' && first.ruled ? <View style={s.rule} /> : null}
+      {isHalf(first) ? <View style={s.halves}>{views}</View> : views}
+    </>
   )
 }
 
@@ -91,4 +124,7 @@ function FieldView({ field, required }: { field: Field; required: readonly strin
 
 const s = StyleSheet.create({
   step: { gap: Spacing.space3 },
+  halves: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1, minWidth: 0 },
+  rule: { height: 1, backgroundColor: Colors.cardDivider },
 })

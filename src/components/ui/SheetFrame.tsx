@@ -38,6 +38,8 @@ interface SheetFrameProps {
    * can open over it. It has to stand last in a page that fills the screen.
    */
   isInPage?: boolean
+  /** iOS: once the sheet's window has gone, when another system window may open. */
+  onDismissed?: () => void
 }
 
 /** A sheet that rises from the bottom of a page: the page dimmed behind it, a handle, a title and a way out. */
@@ -52,6 +54,7 @@ export function SheetFrame({
   isTall = false,
   hasField = false,
   isInPage = false,
+  onDismissed,
   children,
 }: React.PropsWithChildren<SheetFrameProps>) {
   const insets = useSafeAreaInsets()
@@ -89,7 +92,7 @@ export function SheetFrame({
   if (isInPage) return isOpen ? sheet : null
 
   return (
-    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} statusBarTranslucent>
+    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} onDismiss={onDismissed} statusBarTranslucent testID={`${testID}-window`}>
       {sheet}
       {isOpen ? <ModalToastHost /> : null}
     </Modal>

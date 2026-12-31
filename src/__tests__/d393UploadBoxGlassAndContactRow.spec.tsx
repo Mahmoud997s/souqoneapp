@@ -133,11 +133,11 @@ describe('D-393 — Part 1: Photo Upload Box GlassSurface Across The 4 Wizard Im
 
 it('the car review says how buyers reach the seller, and never a number', async () => {
   await renderCarReview({ dealType: 'SALE', whatsappEnabled: false })
-  expect(screen.getByText('طرق التواصل')).toBeTruthy()
-  expect(screen.getByText('اتصال')).toBeTruthy()
+  expect(screen.getByText('واتساب')).toBeTruthy()
+  expect(screen.getByText('غير مفعّل')).toBeTruthy()
 
   await renderCarReview({ dealType: 'SALE', whatsappEnabled: true })
-  expect(screen.getByText('اتصال + واتساب')).toBeTruthy()
+  expect(screen.getByText('مفعّل')).toBeTruthy()
   expect(screen.queryByText('رقم الهاتف')).toBeNull()
 })
 

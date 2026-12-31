@@ -77,5 +77,11 @@ export const Typography = everySize<TextTypography>((fontFamily, fontSize) => ({
 /** The same for a text field. It takes no line height: iOS then puts what is typed off the middle of the field. */
 export const InputTypography = everySize<InputTextStyle>((fontFamily, fontSize) => ({ fontFamily, fontSize }))
 
+/** The price as it is typed, as large as the ad shows it: alone, or one of two side by side. */
+export const PRICE_INPUT = {
+  alone: { fontFamily: Fonts.heavy, fontSize: 38 },
+  paired: { fontFamily: Fonts.heavy, fontSize: 26 },
+} as const satisfies Record<string, InputTextStyle>
+
 /** A reaction in the chat. The phone draws it with its own emoji font. */
 export const EMOJI_TEXT = { fontSize: 32 } as const

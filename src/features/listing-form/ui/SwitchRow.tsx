@@ -1,10 +1,10 @@
 import { StyleSheet, Switch, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
-import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { IconName } from '../form/types'
+import { IconTile } from './FormCard'
+import { look } from './look'
 
 interface SwitchRowProps {
   name: string
@@ -18,9 +18,7 @@ interface SwitchRowProps {
 export function SwitchRow({ name, title, hint, icon, value, onChange }: SwitchRowProps) {
   return (
     <View style={s.row}>
-      <View style={s.icon}>
-        <Ionicons name={icon} size={18} color={Colors.primaryStrong} />
-      </View>
+      <IconTile icon={icon} />
       <View style={s.words}>
         <Text style={s.title}>{title}</Text>
         <Text style={s.hint}>{hint}</Text>
@@ -38,15 +36,7 @@ export function SwitchRow({ name, title, hint, icon, value, onChange }: SwitchRo
 
 const s = StyleSheet.create({
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: Spacing.space3 },
-  icon: {
-    width: 32,
-    height: 32,
-    borderRadius: Radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.paleMint,
-  },
   words: { flex: 1 },
-  title: { ...Typography.body.heavy, color: Colors.text, textAlign: 'left', writingDirection: 'rtl' },
-  hint: { ...Typography.tiny.regular, color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl' },
+  title: { ...look.words, ...Typography.body.heavy, color: Colors.cardTitle },
+  hint: { ...look.words, ...Typography.tiny.regular, color: Colors.cardSecondary },
 })

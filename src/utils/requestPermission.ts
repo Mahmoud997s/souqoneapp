@@ -52,6 +52,16 @@ export const mediaLibraryAdapter: PermissionAdapter = {
   },
 }
 
+export const cameraPermissionAdapter: PermissionAdapter = {
+  kind: 'camera',
+  titleAr: 'إذن الكاميرا مطلوب',
+  deniedMessageAr: 'يرجى السماح بالوصول للكاميرا لتتمكن من تصوير صور الإعلان',
+  blockedMessageAr: 'يرجى السماح بالوصول للكاميرا من إعدادات الهاتف لتتمكن من تصوير صور الإعلان',
+  request: async () => {
+    return await ImagePicker.requestCameraPermissionsAsync()
+  },
+}
+
 export const operatorCertPermissionAdapter: PermissionAdapter = {
   kind: 'mediaLibrary',
   titleAr: 'إذن الوصول مطلوب',

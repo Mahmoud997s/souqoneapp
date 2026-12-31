@@ -7,6 +7,8 @@ import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
+import { FormButton } from './FormButton'
+import { chosenShadow, look } from './look'
 
 interface ChipsProps {
   name: string
@@ -40,15 +42,15 @@ export function Chips({ name, options, values, onChange, addPlaceholder }: Chips
         <AppInput
           testID={`input-${name}-own`}
           containerStyle={s.addInput}
+          inputWrapStyle={look.field}
+          accessibilityLabel={addPlaceholder}
           placeholder={addPlaceholder}
           value={own}
           onChangeText={setOwn}
           onSubmitEditing={add}
           maxLength={50}
         />
-        <Pressable testID={`add-${name}`} accessibilityRole="button" onPress={add} style={s.addButton}>
-          <Text style={s.addWord}>أضف</Text>
-        </Pressable>
+        <FormButton testID={`add-${name}`} title="أضف" variant="mint" onPress={add} />
       </View>
     </View>
   )
@@ -70,7 +72,7 @@ function Chip({ name, option, isOn, onPress }: ChipProps) {
       onPress={() => onPress(option.value)}
       style={[s.chip, isOn && s.chipOn]}
     >
-      <Ionicons name={isOn ? 'checkmark' : 'add'} size={14} color={isOn ? Colors.white : Colors.textMuted} />
+      <Ionicons name={isOn ? 'checkmark' : 'add'} size={14} color={isOn ? Colors.white : Colors.cardTitle} />
       <Text style={[s.word, isOn && s.wordOn]}>{option.label}</Text>
     </Pressable>
   )
@@ -83,25 +85,16 @@ const s = StyleSheet.create({
     minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.space1,
-    paddingHorizontal: Spacing.space3,
+    gap: 6,
+    paddingHorizontal: Spacing.space4,
     borderRadius: Radius.pill,
-    borderWidth: 1,
+    borderWidth: 1.2,
     borderColor: Colors.homeEdge,
     backgroundColor: Colors.surface,
   },
-  chipOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong },
-  word: { ...Typography.label.bold, color: Colors.text },
+  chipOn: { borderColor: Colors.primaryStrong, backgroundColor: Colors.primaryStrong, ...chosenShadow },
+  word: { ...Typography.label.bold, color: Colors.cardTitle },
   wordOn: { color: Colors.white },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.space2 },
   addInput: { flex: 1 },
-  addButton: {
-    minHeight: Spacing.touch,
-    minWidth: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: Radius.md,
-    backgroundColor: Colors.paleMint,
-  },
-  addWord: { ...Typography.body.heavy, color: Colors.primaryStrong },
 })

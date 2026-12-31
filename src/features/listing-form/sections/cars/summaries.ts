@@ -37,5 +37,5 @@ export function priceSummary(values: FormValues) {
 export function vehicleRows(values: FormValues): SpecRow[] {
   const { make, model, trim } = carValues(values)
   const value = [make, model, trim].filter(Boolean).join(' ')
-  return value ? [{ label: 'الماركة والموديل', value, isWide: true }] : []
+  return [{ label: 'الماركة والموديل', value, isWide: true }]
 }

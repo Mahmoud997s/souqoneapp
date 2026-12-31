@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { GovernorateWilayaSelect } from '../../../components/ui/GovernorateWilayaSelect'
 import { MapLocationPicker } from '../../../components/ui/MapLocationPicker'
 import { Colors } from '../../../constants/colors'
-import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
+import { MapPreview } from '../ui/MapPreview'
 import { useFieldError, useFormValue, useSetValues } from './context'
 import type { FormValues, SpecRow } from './types'
 
@@ -25,9 +24,10 @@ export const placeText = (values: FormValues) => {
 
 export function locationRows(values: FormValues): SpecRow[] {
   const { latitude, longitude } = values as Place
-  const rows = [{ label: 'على الخريطة', value: latitude != null && longitude != null ? 'محدد' : 'غير محدد' }]
-  const place = placeText(values)
-  return place ? [{ label: 'الموقع', value: place }, ...rows] : rows
+  return [
+    { label: 'الموقع', value: placeText(values) },
+    { label: 'على الخريطة', value: latitude != null && longitude != null ? 'محدد' : 'غير محدد' },
+  ]
 }
 
 /** The governorate and wilaya every ad asks for, and the point on the map it may add. */
@@ -75,10 +75,7 @@ function MapPoint({ title, governorate, wilaya }: MapPointProps) {
 
   return (
     <View style={s.field}>
-      <Pressable testID="open-map" accessibilityRole="button" onPress={() => setOpen(true)} style={s.map}>
-        <Ionicons name={isSet ? 'location' : 'map-outline'} size={22} color={Colors.primaryStrong} />
-        <Text style={s.word}>{isSet ? 'تعديل الموقع على الخريطة' : 'حدد على الخريطة (اختياري)'}</Text>
-      </Pressable>
+      <MapPreview isSet={isSet} onPress={() => setOpen(true)} />
       {isSet ? (
         <Pressable testID="clear-map" accessibilityRole="button" onPress={() => setValues({ latitude: null, longitude: null })} style={s.clear}>
           <Text style={s.clearWord}>إلغاء الموقع على الخريطة</Text>
@@ -104,19 +101,7 @@ function MapPoint({ title, governorate, wilaya }: MapPointProps) {
 }
 
 const s = StyleSheet.create({
-  field: { gap: Spacing.space2 },
-  map: {
-    minHeight: 72,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.space2,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-    backgroundColor: Colors.paleMint,
-  },
-  word: { ...Typography.body.heavy, color: Colors.primaryStrong },
+  field: { gap: 14 },
   clear: { minHeight: Spacing.touch, alignItems: 'center', justifyContent: 'center' },
   clearWord: { ...Typography.small.bold, color: Colors.error },
 })

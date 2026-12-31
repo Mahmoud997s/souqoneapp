@@ -2,7 +2,6 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons'
 import { CardSystem } from '../../constants/cardSystem'
 import { Colors } from '../../constants/colors'
-import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { Typography } from '../../constants/typography'
 
@@ -53,14 +52,14 @@ function Row({ row, isFirst }: { row: RowPickerItem; isFirst: boolean }) {
       {isLoading ? (
         <ActivityIndicator size="small" color={Colors.primary} />
       ) : (
-        <Ionicons name="chevron-back" size={18} color={Colors.textMuted} />
+        <Ionicons name="chevron-back" size={18} color={Colors.formIconRest} />
       )}
     </Pressable>
   )
 }
 
 const s = StyleSheet.create({
-  box: { borderWidth: 1, borderColor: Colors.homeEdge, borderRadius: Radius.lg, overflow: 'hidden' },
+  box: { borderWidth: 1.3, borderColor: Colors.homeEdge, borderRadius: 18, overflow: 'hidden' },
   boxError: { borderColor: Colors.error },
   row: {
     minHeight: 58,
@@ -71,19 +70,19 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.space2,
     backgroundColor: Colors.surface,
   },
-  rowLine: { borderTopWidth: 1, borderTopColor: Colors.homeEdge },
+  rowLine: { borderTopWidth: 1, borderTopColor: Colors.cardDivider },
   rowDisabled: { opacity: 0.5 },
   rowPressed: { backgroundColor: Colors.paleMint },
   lead: {
     width: 40,
     height: 40,
-    borderRadius: Radius.md,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.page,
+    backgroundColor: Colors.cardSoftSurface,
   },
   words: { flex: 1, minWidth: 0 },
-  label: { ...Typography.tiny.regular, color: Colors.textMuted, textAlign: 'left', writingDirection: 'rtl' },
-  value: { ...Typography.body.heavy, color: Colors.text, textAlign: 'left', writingDirection: 'rtl' },
-  placeholder: { color: Colors.textMuted },
+  label: { ...Typography.tiny.regular, color: Colors.cardSecondary, textAlign: 'left', writingDirection: 'rtl' },
+  value: { ...Typography.body.heavy, color: Colors.cardTitle, textAlign: 'left', writingDirection: 'rtl' },
+  placeholder: { ...Typography.body.bold, color: Colors.formPlaceholder },
 })

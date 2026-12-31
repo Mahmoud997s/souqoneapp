@@ -267,7 +267,7 @@ describe('Cars Publish Flow (K7, S5 & 429 error handling)', () => {
     // First 3 uploads should be in flight concurrently, and progress banner should be visible
     await waitFor(() => {
       expect(deferreds).toHaveLength(3)
-      expect(screen.getByTestId('upload-progress-text').props.children).toBe('جاري رفع الصور 0 من 5')
+      expect(screen.getByTestId('upload-progress-text').props.children).toBe('نرفع الصور (0 من 5)')
     })
     expect(maxInFlight).toBe(3)
 

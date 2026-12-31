@@ -15,12 +15,29 @@ export interface Choice {
   hex?: string
 }
 
+/** How the review says a field where that differs from the form. Fields under one label share a row. */
+export interface ReviewWords {
+  label?: string
+  prefix?: string
+  suffix?: string
+  /** For a switch; empty words leave it out. */
+  on?: string
+  off?: string
+}
+
 interface Named {
   name: string
   label: string
   /** Shown beside the label when the field is not required. */
   note?: string
   when?: (values: FormValues) => boolean
+  /** Stands beside the next field that is also half. */
+  half?: boolean
+  /** A line is drawn over it. */
+  ruled?: boolean
+  /** The card it stands in already names it; the label is only for the review. */
+  unlabeled?: boolean
+  review?: ReviewWords
 }
 
 /** A field that holds one value under its name. */
@@ -36,7 +53,7 @@ export type ValueField = Named &
     | { kind: 'counter'; min: number; start: number }
     | { kind: 'chips'; options: readonly Choice[]; addPlaceholder: string }
     | { kind: 'switch'; hint: string; icon: IconName }
-    | { kind: 'price' }
+    | { kind: 'price'; caption?: string }
   )
 
 /** A field drawn by its own component, which reads the values it needs. */
@@ -79,6 +96,8 @@ export interface FormStep {
   /** The section's name in the review and on the edit page. */
   title: string
   icon: IconName
+  /** The icon on the section's card and row, where it differs from the step's circle. */
+  sectionIcon?: IconName
   /** The line under the section on the edit page. */
   summary: (values: FormValues) => string
   /** The section is the ad's photos, which the review and the edit page show as pictures. */

@@ -1,29 +1,40 @@
 import { StyleSheet, Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { Colors } from '../../../constants/colors'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
+import { look } from './look'
 
 interface FieldShellProps {
   /** Names the error's test id. */
   name: string
   label?: string
+  /** Adds a red star after the label. */
+  isRequired?: boolean
   note?: string
   error?: string
   children: React.ReactNode
 }
 
 /** A field's label, what it holds, and what is wrong with it. */
-export function FieldShell({ name, label, note, error, children }: FieldShellProps) {
+export function FieldShell({ name, label, isRequired, note, error, children }: FieldShellProps) {
   return (
     <View style={s.field}>
-      {label ? (
-        <View style={s.labelLine}>
-          <Text style={s.label}>{label}</Text>
-          {note ? <Text style={s.note}>{note}</Text> : null}
-        </View>
-      ) : null}
+      {label ? <FieldLabel label={label} isRequired={isRequired} note={note} /> : null}
       {children}
       <FieldErrorText name={name} error={error} />
+    </View>
+  )
+}
+
+export function FieldLabel({ label, isRequired, note }: { label: string; isRequired?: boolean; note?: string }) {
+  return (
+    <View style={s.labelLine}>
+      <Text style={s.label}>
+        {label}
+        {isRequired ? <Text style={s.star}> *</Text> : null}
+      </Text>
+      {note ? <Text style={look.note}>{note}</Text> : null}
     </View>
   )
 }
@@ -31,16 +42,20 @@ export function FieldShell({ name, label, note, error, children }: FieldShellPro
 export function FieldErrorText({ name, error }: { name: string; error?: string }) {
   if (!error) return null
   return (
-    <Text testID={`field-error-${name}`} style={s.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      {error}
-    </Text>
+    <View style={s.errorLine}>
+      <Ionicons name="warning-outline" size={14} color={Colors.dangerDeep} />
+      <Text testID={`field-error-${name}`} style={s.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        {error}
+      </Text>
+    </View>
   )
 }
 
 const s = StyleSheet.create({
-  field: { gap: Spacing.space2 },
+  field: { gap: 6 },
   labelLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: Spacing.space2 },
-  label: { ...Typography.label.bold, color: Colors.text, textAlign: 'left', writingDirection: 'rtl', flexShrink: 1 },
-  note: { ...Typography.tiny.regular, color: Colors.textMuted },
-  error: { ...Typography.small.bold, color: Colors.error, textAlign: 'left', writingDirection: 'rtl' },
+  label: { ...look.label, flexShrink: 1 },
+  star: { color: Colors.error },
+  errorLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  error: { ...look.words, ...Typography.small.bold, flexShrink: 1, color: Colors.dangerDeep },
 })

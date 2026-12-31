@@ -18,7 +18,7 @@ const labelOf = (options: readonly { value: string; label: string }[], value: un
 
 /** What a field's value reads as; empty when it holds nothing. */
 function textOf(field: ValueField, value: unknown): string {
-  if (field.kind === 'switch') return value ? 'نعم' : 'لا'
+  if (field.kind === 'switch') return value ? (field.review?.on ?? 'نعم') : (field.review?.off ?? 'لا')
   if (field.kind === 'price') return value ? `${amount(value)} ر.ع` : 'على الاتفاق'
   if (value === undefined || value === null || value === '') return ''
   switch (field.kind) {
@@ -42,14 +42,28 @@ const isLong = (field: ValueField) => field.kind === 'chips' || (field.kind === 
 function rowsOf(field: Field, values: FormValues): readonly SpecRow[] {
   if (!isShown(field, values)) return []
   if (field.kind === 'own') return field.rows?.(values) ?? []
-  const value = textOf(field, (values as Record<string, unknown>)[field.name])
-  return value ? [{ label: field.label, value, isWide: isLong(field) }] : []
+  const text = textOf(field, (values as Record<string, unknown>)[field.name])
+  const { label = field.label, prefix = '', suffix = '' } = field.review ?? {}
+  return [{ label, value: text && `${prefix}${text}${suffix}`, isWide: isLong(field) }]
+}
+
+/** Rows under one label become one; a row left with nothing says so. */
+function merged(rows: readonly SpecRow[]): SpecRow[] {
+  const byLabel = new Map<string, SpecRow>()
+  for (const row of rows) {
+    const same = byLabel.get(row.label)
+    const value = [same?.value, row.value].filter(Boolean).join('، ')
+    byLabel.set(row.label, { ...row, ...same, value })
+  }
+  return [...byLabel.values()].map((row) => ({ ...row, value: row.value || 'غير محدد' }))
 }
 
 /** A section's facts, read from the same definition that draws its fields. */
 export function specRows(step: FormStep, values: FormValues): SpecRow[] {
-  return step.blocks.flatMap((block) => {
-    if (!isShown(block, values)) return []
-    return block.kind === 'card' ? block.fields.flatMap((field) => rowsOf(field, values)) : [...rowsOf(block, values)]
-  })
+  return merged(
+    step.blocks.flatMap((block) => {
+      if (!isShown(block, values)) return []
+      return block.kind === 'card' ? block.fields.flatMap((field) => rowsOf(field, values)) : [...rowsOf(block, values)]
+    }),
+  )
 }

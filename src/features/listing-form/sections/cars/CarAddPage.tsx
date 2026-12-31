@@ -10,8 +10,10 @@ import { confirmClearDraft } from '../../../../utils/confirmClearDraft'
 import { FormProvider, useErrorsStore, type ErrorsStore } from '../../form/context'
 import { ReviewPage } from '../../pages/ReviewPage'
 import { WizardFrame } from '../../pages/WizardFrame'
+import { ClearDraftLink } from '../../ui/ClearDraftLink'
+import { SavedPill } from '../../ui/FormBar'
+import { UploadOverlay, type Upload } from '../../ui/UploadOverlay'
 import { CarPublished } from './CarPublished'
-import { DraftBar } from './DraftBar'
 import { carPreviewItem } from './preview'
 import { requiredCarFields } from './required'
 import { CAR_STEPS } from './steps'
@@ -56,7 +58,7 @@ function useCarSteps({ errors, onSaved }: CarFormProps) {
     errors.getState().show({})
     useCarWizardStore.getState().setStep(step)
   }
-  const { save, isSubmitting, progress } = useSaveCar(carDraftTarget, {
+  const { save, isSubmitting, sending } = useSaveCar(carDraftTarget, {
     onFieldErrors: (fieldErrors, step) => {
       if (step !== null) useCarWizardStore.getState().setStep(step)
       errors.getState().show({ ...errors.getState().errors, ...fieldErrors })
@@ -79,11 +81,11 @@ function useCarSteps({ errors, onSaved }: CarFormProps) {
     isPublished: false,
     onPrevStep: () => goTo(current - 1),
   })
-  return { current, goTo, next, handleBack, isSubmitting, progress }
+  return { current, goTo, next, handleBack, isSubmitting, sending }
 }
 
 function CarForm(props: CarFormProps) {
-  const { current, goTo, next, handleBack, isSubmitting, progress } = useCarSteps(props)
+  const { current, goTo, next, handleBack, isSubmitting, sending } = useCarSteps(props)
   const { errors } = props
   const clear = () =>
     confirmClearDraft(() => {
@@ -92,23 +94,37 @@ function CarForm(props: CarFormProps) {
     })
 
   return (
-    <WizardFrame
-      title="إضافة سيارة"
-      rail={RAIL}
-      current={current}
-      steps={CAR_STEPS}
-      required={requiredCarFields}
-      banner={<DraftBar onClear={clear} />}
-      submitLabel="انشر الإعلان"
-      isSubmitting={isSubmitting}
-      progress={progress}
-      onBack={handleBack}
-      onBackTo={goTo}
-      onNext={next}
-    >
-      <CarReview onEdit={goTo} />
-    </WizardFrame>
+    <>
+      <WizardFrame
+        title="إضافة سيارة"
+        rail={RAIL}
+        current={current}
+        steps={CAR_STEPS}
+        required={requiredCarFields}
+        barEnd={<SavedPill />}
+        below={current === 1 ? <ClearDraft onClear={clear} /> : null}
+        submitLabel="انشر الإعلان"
+        isSubmitting={isSubmitting}
+        onBack={handleBack}
+        onBackTo={goTo}
+        onNext={next}
+      >
+        <CarReview onEdit={goTo} />
+      </WizardFrame>
+      {sending ? <CarSending sending={sending} /> : null}
+    </>
   )
+}
+
+/** Offers to start over, once there is something to lose. */
+function ClearDraft({ onClear }: { onClear: () => void }) {
+  const isStarted = useCarWizardStore((state) => Boolean(state.formData.title || state.formData.description))
+  return isStarted ? <ClearDraftLink onClear={onClear} /> : null
+}
+
+function CarSending({ sending }: { sending: Upload }) {
+  const images = useCarWizardStore((state) => state.formData.images)
+  return <UploadOverlay upload={sending} photos={images.map((photo) => photo.uri)} />
 }
 
 /** The review reads the whole ad, so only it draws again for any change. */

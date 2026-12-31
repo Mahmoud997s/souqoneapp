@@ -4,6 +4,7 @@ import { Colors } from '../../../constants/colors'
 import { Radius } from '../../../constants/radius'
 import { Spacing } from '../../../constants/spacing'
 import { Typography } from '../../../constants/typography'
+import { look } from './look'
 
 interface CounterProps {
   name: string
@@ -37,16 +38,7 @@ export function Counter({ name, label, value, min, start, onChange }: CounterPro
 }
 
 const s = StyleSheet.create({
-  box: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: Spacing.space1,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.homeEdge,
-  },
+  box: { ...look.field, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 3 },
   button: {
     width: Spacing.touch,
     height: Spacing.touch,
@@ -55,5 +47,5 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.paleMint,
   },
-  value: { ...Typography.title.heavy, color: Colors.text },
+  value: { ...Typography.title.heavy, color: Colors.cardTitle },
 })

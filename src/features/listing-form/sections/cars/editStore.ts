@@ -40,6 +40,7 @@ export const useCarEditStore = create<CarEditState>()((set) => ({
 }))
 
 export const carEditBinding: FormBinding = {
+  isEdit: true,
   useValue: (select) => useCarEditStore((state) => select(state.form)),
   getValues: () => useCarEditStore.getState().form,
   set: (patch) => useCarEditStore.getState().updateFields(patch as Partial<CarFormData>),

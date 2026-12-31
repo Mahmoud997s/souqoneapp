@@ -10,6 +10,8 @@ export interface FormBinding {
   useValue: <T>(select: (values: FormValues) => T) => T
   getValues: () => FormValues
   set: (patch: FormValues) => void
+  /** The ad is already published and is being changed. */
+  isEdit?: boolean
 }
 
 interface ErrorsState {

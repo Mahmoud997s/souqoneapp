@@ -222,6 +222,24 @@ export const Colors = {
   browseBannerText:  '#BFE6EF',
   browseStaleText:   '#7C2D12',
   browseFloor:       '#0F2A33', // the shadow under a car
+
+  // The add and edit forms
+  formTint:          '#F0FAFB', // behind a chosen card, and at the top of a price box
+  formIconRest:      '#8AA0A7', // a step not reached, and the arrow of a row
+  formPlaceholder:   '#8A9AA0',
+  formChangedBg:     '#FFF1E2', // «معدّل» on a section of the edit
+  formChangedText:   '#9A4D08',
+  formLiveBg:        '#E7F6EF', // the pill of a published ad
+  formLiveText:      '#0B6B4F',
+  formLiveDot:       '#0F9D6E',
+  formRing:          'rgba(84, 204, 228, 0.55)', // the ring round a choice's icon
+  formDash:          'rgba(0, 156, 181, 0.55)', // the dashed edge of the photo boxes
+  formDock:          'rgba(255, 255, 255, 0.96)', // the floating buttons' bed
+  formGlow:          'rgba(0, 127, 149, 0.35)', // under the current step and the success mark
+  formMapLand:       '#E6F0EC', // the drawing that stands for the map
+  formMapWater:      '#CDE8F1',
+  formMapGarden:     '#DCE9E2',
+  formMapPark:       '#D5E6DC',
 } as const
 
 export const BrandColors = {

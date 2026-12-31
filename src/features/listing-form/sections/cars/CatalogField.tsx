@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
+import { PickSheet, type PickItem } from '../../../../components/ui/PickSheet'
 import { RowPicker, type RowPickerItem } from '../../../../components/ui/RowPicker'
-import { SearchableSelectModal, type SelectOption } from '../../../../components/ui/SearchableSelectModal'
 import { getBrandLogo } from '../../../../constants/brandLogos'
 import { Colors } from '../../../../constants/colors'
 import { useBrands, useCarModels, useCarTrims } from '../../../../hooks/useCars'
@@ -38,6 +38,8 @@ interface LevelRow {
 function toRow({ level, label, list, chosen, isDisabled, waitingFor }: LevelRow, open: (level: Level) => void): RowPickerItem {
   const entry = list.data?.find((item) => item.id === chosen)
   const logo = entry?.slug ? getBrandLogo(entry.slug) : null
+  // A list still on its way would open as an empty one, which reads as "none exist".
+  const isOnItsWay = list.isFetching && !list.data?.length
   return {
     testID: `pick-${level}`,
     label,
@@ -49,16 +51,15 @@ function toRow({ level, label, list, chosen, isDisabled, waitingFor }: LevelRow,
       <Ionicons name="car-sport-outline" size={20} color={Colors.primaryStrong} />
     ),
     onPress: () => (list.isError ? void list.refetch() : open(level)),
-    isDisabled,
+    isDisabled: isDisabled || isOnItsWay,
     isLoading: !isDisabled && list.isFetching,
   }
 }
 
-const toOption = (entry: Entry): SelectOption => ({
+const toItem = (entry: Entry): PickItem => ({
   id: entry.id,
   label: entry.nameAr || entry.name,
   image: (entry.slug && getBrandLogo(entry.slug)) || undefined,
-  entry,
 })
 
 /** What choosing at one level writes; the levels under it are chosen again. */
@@ -96,17 +97,20 @@ export function CatalogField() {
       <RowPicker rows={rows} hasError={Boolean(brandError || modelError)} />
       <FieldErrorText name="brandId" error={brandError} />
       <FieldErrorText name="carModelId" error={modelError} />
-      {open ? (
-        <SearchableSelectModal
-          visible
-          title={TITLES[open]}
-          columns={open === 'brand' ? 3 : 1}
-          data={(lists[open].data ?? []).map(toOption)}
-          selectedValue={chosen[open] || undefined}
-          onClose={() => setOpen(null)}
-          onSelect={(option) => option && setValues(CHOOSE[open](option.entry as Entry))}
-        />
-      ) : null}
+      <PickSheet
+        testID="catalog"
+        isOpen={open !== null}
+        title={open ? TITLES[open] : ''}
+        columns={open === 'brand' ? 3 : 1}
+        items={open ? (lists[open].data ?? []).map(toItem) : []}
+        selected={open ? chosen[open] : undefined}
+        searchPlaceholder="ابحث هنا..."
+        onClose={() => setOpen(null)}
+        onPick={(id) => {
+          const entry = open ? lists[open].data?.find((item) => item.id === id) : undefined
+          if (open && entry) setValues(CHOOSE[open](entry))
+        }}
+      />
     </FieldShell>
   )
 }

@@ -11,6 +11,7 @@ import { invalidateCarListingQueries } from '../../../../utils/query-keys/carQue
 import { logWarn } from '../../../../utils/safeLog'
 import { forgetOwnNewListing, rememberOwnNewListing } from '../../../home/store/ownNewListingStore'
 import { uploadPhotos } from '../../save/uploadPhotos'
+import type { Upload } from '../../ui/UploadOverlay'
 import { mapCarBackendErrors } from './backendErrors'
 import { validateAllCarStepsBeforeSubmit } from './validate'
 
@@ -103,8 +104,6 @@ export function useSaveCar(target: CarSaveTarget, options: UseSaveCarOptions) {
       logWarn('useSaveCar:Upload', error)
       showPublishErrorDialog({ error, fallbackMessage: 'فشل رفع إحدى الصور، يرجى المحاولة مجدداً', onRetry: save })
       return
-    } finally {
-      setUploadProgress({ done: 0, total: 0 })
     }
     try {
       const saved = await sendCar(target, photoUrls)
@@ -125,6 +124,7 @@ export function useSaveCar(target: CarSaveTarget, options: UseSaveCarOptions) {
       return
     }
     lock.current = true
+    setUploadProgress({ done: 0, total: 0 })
     setIsSubmitting(true)
     try {
       await uploadThenSend()
@@ -134,8 +134,7 @@ export function useSaveCar(target: CarSaveTarget, options: UseSaveCarOptions) {
     }
   }
 
-  const { done, total } = uploadProgress
-  const progress = total > 0 ? `جاري رفع الصور ${done} من ${total}` : undefined
+  const sending: Upload | null = isSubmitting ? { ...uploadProgress, isEdit: Boolean(target.opened()) } : null
 
-  return { save, isSubmitting, progress }
+  return { save, isSubmitting, sending }
 }

@@ -54,6 +54,7 @@ const COMMON_COLORS = [
   'beige',
   'gold',
   'green',
+  'orange',
 ]
 
 export const COMMON_COLOR_CHOICES: Choice[] = COMMON_COLORS.map((value) => CAR_COLORS.find((color) => color.value === value)!)

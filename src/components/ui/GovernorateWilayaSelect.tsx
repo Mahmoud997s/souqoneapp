@@ -25,6 +25,7 @@ import { toastService } from '../../store/toastStore'
 import { normalizeArabic } from '../../utils/arabicNormalize'
 import { GlassPickerButton } from './GlassPickerButton'
 import { LabeledPickerField } from './LabeledPickerField'
+import { PickSheet } from './PickSheet'
 import { RowPicker } from './RowPicker'
 
 interface GovernorateWilayaSelectProps {
@@ -187,7 +188,7 @@ export function GovernorateWilayaSelect({
                 label: `${cityLabelText} *`,
                 value: wilayaId ? cityDisplayLabel : undefined,
                 placeholder: governorateId ? 'اختر الولاية' : 'اختر المحافظة أولاً',
-                lead: <Ionicons name="business-outline" size={18} color={Colors.primaryStrong} />,
+                lead: <Ionicons name="location-outline" size={18} color={Colors.primaryStrong} />,
                 onPress: handleOpenCity,
                 isLoading: isLoadingWilayas,
               },
@@ -324,9 +325,27 @@ export function GovernorateWilayaSelect({
         </>
       )}
 
+      {/* The rows open the forms' own sheet; the other looks keep the one below. */}
+      {fieldStyle === 'rows' ? (
+        <PickSheet
+          testID="location"
+          isOpen={modalType !== null}
+          title={modalType === 'city' ? 'اختر الولاية' : 'اختر المحافظة'}
+          items={(modalType === 'city' ? wilayas : governorates).map((item) => ({ id: String(item.id), label: item.nameAr }))}
+          selected={String(modalType === 'city' ? wilayaId : governorateId)}
+          searchPlaceholder={modalType === 'city' ? 'ابحث عن اسم الولاية...' : 'ابحث عن اسم المحافظة...'}
+          isLoading={modalType === 'city' ? isLoadingWilayas : isLoadingGovs}
+          onClose={() => setModalType(null)}
+          onPick={(id) => {
+            const item = (modalType === 'city' ? wilayas : governorates).find((entry) => String(entry.id) === id)
+            if (item) handleSelect(item)
+          }}
+        />
+      ) : null}
+
       {/* ── Bottom Sheet Modal (Profile Unified Scale) ── */}
       <Modal
-        visible={modalType !== null}
+        visible={fieldStyle !== 'rows' && modalType !== null}
         transparent
         animationType="slide"
         onRequestClose={() => setModalType(null)}
@@ -433,7 +452,7 @@ export function GovernorateWilayaSelect({
             />
           </View>
         </KeyboardAvoidingView>
-        {modalType !== null && <ModalToastHost />}
+        {fieldStyle !== 'rows' && modalType !== null && <ModalToastHost />}
       </Modal>
     </View>
   )
