@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { LISTING_STATUS_LABELS } from '../../../constants/listingStatus'
 import type { ListingForm } from '../../../store/listingDraftStore'
 import { withoutUploadedUrls, withUploadedUrl } from '../../../utils/imageUpload'
 import type { PublishedListing } from '../section'
@@ -6,7 +7,8 @@ import type { PublishedListing } from '../section'
 export interface ListingEditState<Form extends ListingForm> {
   /** Empty while no edit is open. */
   listingId: string
-  status: string
+  /** How the ad stands, in the page's words. */
+  statusLabel: string
   formData: Form
   /** The ad as it opened, which "undo" goes back to. */
   opened: Form
@@ -18,17 +20,22 @@ export interface ListingEditState<Form extends ListingForm> {
   close: () => void
 }
 
+const statusOf = (listing: PublishedListing) =>
+  LISTING_STATUS_LABELS[listing.status as keyof typeof LISTING_STATUS_LABELS] ?? ''
+
 /** One edit of a published ad. It lives in memory only and never touches the new ad's draft. */
 export function createListingEditStore<Form extends ListingForm, Listing extends PublishedListing>(
   empty: Form,
   toForm: (listing: Listing) => Form,
+  /** Where a section says how its ad stands in other words than an ad's status. */
+  labelOf: (listing: Listing) => string = statusOf,
 ) {
-  const closed = { listingId: '', status: '', formData: empty, opened: empty }
+  const closed = { listingId: '', statusLabel: '', formData: empty, opened: empty }
   return create<ListingEditState<Form>>()((set) => ({
     ...closed,
     open: (listing) => {
       const formData = toForm(listing as Listing)
-      set({ listingId: listing.id, status: listing.status ?? '', formData, opened: formData })
+      set({ listingId: listing.id, statusLabel: labelOf(listing as Listing), formData, opened: formData })
     },
     updateFields: (patch) => set((state) => ({ formData: { ...state.formData, ...patch } })),
     keepUploadedUrl: (uri, url) =>

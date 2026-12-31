@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
-import * as ImagePicker from 'expo-image-picker'
 import { FormIcon } from '../../../components/ui/FormIcon'
 import { toastService } from '../../../store/toastStore'
 import { Colors } from '../../../constants/colors'
@@ -10,13 +8,13 @@ import { FormTypography, Typography } from '../../../constants/typography'
 import { countAr } from '../../../utils/countAr'
 import { COUNT_WORDS } from '../../../utils/countWords'
 import type { FormPhoto } from '../../../utils/imageUpload'
-import { mediaLibraryAdapter, requestPermission } from '../../../utils/requestPermission'
-import { showErrorDialog } from '../../../utils/showErrorDialog'
+import { mediaLibraryAdapter } from '../../../utils/requestPermission'
 import { FieldErrorText } from '../ui/FieldShell'
 import { look } from '../ui/look'
 import { PhotoStrip } from '../ui/PhotoStrip'
 import { useFieldError, useForm, useFormValue, useSetValues } from './context'
 import type { IconName } from './types'
+import { useAddPhotos, usePickPhotos } from './usePickPhotos'
 
 export interface PhotoTip {
   icon: IconName
@@ -45,34 +43,6 @@ export function DealPhotosField(props: Omit<PhotosFieldProps, 'isOptional'>) {
   return <PhotosField {...props} isOptional={isOptional} />
 }
 
-/** Chooses from the phone's library; nothing is uploaded until the ad is sent. */
-function usePickPhotos(photos: readonly FormPhoto[], max: number, add: (photos: FormPhoto[]) => void) {
-  const [isPicking, setPicking] = useState(false)
-  const open = async () => {
-    if (photos.length >= max) {
-      toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
-      return
-    }
-    try {
-      const permission = await requestPermission(LIBRARY)
-      if (!permission.granted) return
-      setPicking(true)
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsMultipleSelection: true,
-        quality: 0.8,
-        selectionLimit: max - photos.length,
-      })
-      if (!result.canceled && result.assets?.length) add(result.assets)
-    } catch (error) {
-      showErrorDialog(error, 'تعذر اختيار الصور، يرجى المحاولة مجدداً')
-    } finally {
-      setPicking(false)
-    }
-  }
-  return { isPicking, open }
-}
-
 export function PhotosField(props: PhotosFieldProps) {
   const { max, art, emptyTitle, isOptional, tips } = props
   const { binding } = useForm()
@@ -80,14 +50,19 @@ export function PhotosField(props: PhotosFieldProps) {
   const error = useFieldError(['images'])
   const setValues = useSetValues()
   const change = (images: FormPhoto[]) => setValues({ images })
-  // Added to the photos as they are when the choice arrives: the ones shown can change meanwhile.
-  const add = (added: FormPhoto[]) => change([...((binding.getValues() as { images?: FormPhoto[] }).images ?? []), ...added])
-  const { isPicking, open } = usePickPhotos(photos, max, add)
+  const { isPicking, pick: pickPhotos } = usePickPhotos(LIBRARY, useAddPhotos())
+  const open = () => {
+    if (photos.length >= max) {
+      toastService.show({ kind: 'warning', title: `الحد الأقصى ${countAr(max, COUNT_WORDS.photo)}` })
+      return
+    }
+    void pickPhotos(max - photos.length)
+  }
 
   // Nothing chosen yet, so there is nothing to keep on screen while the choice is read.
   if (isPicking && photos.length === 0) {
     return (
-      <View style={s.drop}>
+      <View style={[look.drop, s.drop]}>
         <ActivityIndicator color={Colors.primary} />
         <Text style={s.sub}>جاري معالجة الصور المختارة...</Text>
       </View>
@@ -102,7 +77,7 @@ export function PhotosField(props: PhotosFieldProps) {
           accessibilityRole="button"
           accessibilityLabel={emptyTitle}
           onPress={open}
-          style={[s.drop, error ? look.wrong : null]}
+          style={[look.drop, s.drop, error ? look.wrong : null]}
         >
           <Image source={art} style={s.art} contentFit="contain" />
           <Text style={s.title}>{emptyTitle}</Text>
@@ -148,17 +123,7 @@ function Tips({ tips }: { tips: readonly PhotoTip[] }) {
 
 const s = StyleSheet.create({
   field: { gap: Spacing.space3 },
-  drop: {
-    alignItems: 'center',
-    gap: Spacing.space2,
-    paddingVertical: Spacing.space6,
-    paddingHorizontal: Spacing.space4,
-    borderRadius: 24,
-    borderWidth: 1.8,
-    borderStyle: 'dashed',
-    borderColor: Colors.formDash,
-    backgroundColor: Colors.surface,
-  },
+  drop: { paddingVertical: Spacing.space6 },
   art: { width: 200, height: 112 },
   title: { ...FormTypography.section.heavy, color: Colors.cardTitle, textAlign: 'center' },
   sub: { ...Typography.small.regular, color: Colors.cardSecondary, textAlign: 'center' },

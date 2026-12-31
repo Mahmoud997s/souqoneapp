@@ -8,7 +8,7 @@ import { mapBusBackendErrors } from '../../features/listing-form/sections/buses/
 import { mapCarBackendErrors } from '../../features/listing-form/sections/cars/backendErrors'
 import { mapEquipmentBackendErrors } from '../../features/listing-form/sections/equipment/backendErrors'
 import { mapServiceBackendErrors } from '../../hooks/useServiceValidation'
-import { mapOperatorBackendErrors } from '../../hooks/useOperatorValidation'
+import { mapOperatorBackendErrors } from '../../features/listing-form/sections/operators/backendErrors'
 import { mapPartBackendErrors } from '../../utils/wizardBackendErrors'
 
 const UNTRUSTED_MESSAGE = 'الرابط غير مدعوم أو غير موثوق'
@@ -43,6 +43,6 @@ describe('untrusted image URL refusal from the server', () => {
   it('operator wizard shows it on the profile photo', () => {
     const result = mapOperatorBackendErrors(serverRefusal('profileImageUrl'))
     expect(result.fieldErrors.profileImageUrl).toEqual(expect.any(String))
-    expect(result.hasFieldErrors).toBe(true)
+    expect(result.firstInvalidStep).toBe(1)
   })
 })

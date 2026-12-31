@@ -6,11 +6,13 @@ import { Spacing } from '../../../constants/spacing'
 import { FormTypography, Typography } from '../../../constants/typography'
 import type { Choice } from '../form/types'
 import { ChoiceButton } from './ChoiceButton'
-import type { ChoiceProps } from './ChoiceCards'
+import type { ChoiceProps } from './ChoiceButton'
 import { chosenShadow, FIELD_EDGE, look } from './look'
 import { Tick } from './Tick'
 
-interface TilesProps extends ChoiceProps {
+interface TilesProps extends Omit<ChoiceProps, 'value'> {
+  /** One chosen value, or the list of them where several may be. */
+  value: string | readonly string[]
   columns: number
   /** A last tile that opens the rest of the list. */
   more?: { label: string; onPress: () => void }
@@ -27,7 +29,13 @@ export function Tiles({ name, options, value, onSelect, hasError, columns, more 
     <View style={isSwatches ? s.swatches : s.grid}>
       {options.map((option) => (
         <View key={option.value} style={cell}>
-          <Tile name={name} option={option} isOn={option.value === value} hasError={hasError} onSelect={onSelect} />
+          <Tile
+            name={name}
+            option={option}
+            isOn={typeof value === 'string' ? option.value === value : value.includes(option.value)}
+            hasError={hasError}
+            onSelect={onSelect}
+          />
         </View>
       ))}
       {more ? (

@@ -1,7 +1,4 @@
-import {
-  mapOperatorBackendErrors,
-  getOperatorFirstInvalidStep,
-} from '../../hooks/useOperatorValidation'
+import { mapOperatorBackendErrors } from '../../features/listing-form/sections/operators/backendErrors'
 import {
   requestPermission,
   operatorCertPermissionAdapter,
@@ -11,80 +8,40 @@ import { toastService } from '../../store/toastStore'
 import * as ImagePicker from 'expo-image-picker'
 import { Linking } from 'react-native'
 
-describe('Operators Pure Validation & Permission Adapters (D-281)', () => {
+const refused = (...fields: string[]) => ({
+  fieldErrors: fields.map((field) => ({ field, code: 'INVALID_FORMAT', message: `${field} مرفوض` })),
+})
+
+describe('Operators server errors & permission adapters (D-281)', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 1. mapOperatorBackendErrors (Pure logic unit tests)
-  // ──────────────────────────────────────────────────────────────────────────
-  describe('mapOperatorBackendErrors (S7 / PR #163)', () => {
-    it('maps structured fieldErrors for OPERATORS_ALLOWED_FIELDS to Step 1 fields', () => {
-      const backendRes = {
-        fieldErrors: {
-          title: 'عنوان الإعلان قصير جداً',
-          operatorType: 'نوع الدور غير صالح',
-          description: 'النبذة يجب ألا تقل عن 10 أحرف',
-        },
-      }
-      const mapped = mapOperatorBackendErrors(backendRes)
-      expect(mapped.hasFieldErrors).toBe(true)
+  describe('mapOperatorBackendErrors', () => {
+    it.each([
+      [1, ['title', 'operatorType', 'description']],
+      [2, ['equipmentTypes', 'certifications']],
+      [3, ['dailyRate', 'governorateId', 'wilayaId']],
+    ])('puts the server errors under their fields and goes to step %i', (step, fields) => {
+      const mapped = mapOperatorBackendErrors(refused(...fields))
+
+      expect(mapped.firstInvalidStep).toBe(step)
+      expect(mapped.fieldErrors).toEqual(Object.fromEntries(fields.map((field) => [field, `${field} مرفوض`])))
+    })
+
+    it('reads validation sentences and Arabic messages that name no field', () => {
+      const mapped = mapOperatorBackendErrors({
+        message: ['title must be longer than 5 characters', 'يرجى تحديد المحافظة بشكل صحيح'],
+      })
+
       expect(mapped.firstInvalidStep).toBe(1)
-      expect(mapped.fieldErrors.title).toBe('عنوان الإعلان قصير جداً')
-      expect(mapped.fieldErrors.operatorType).toBe('نوع الدور غير صالح')
-      expect(mapped.fieldErrors.description).toBe('النبذة يجب ألا تقل عن 10 أحرف')
+      expect(mapped.fieldErrors).toEqual({ title: 'المسمى المهني غير صالح', governorateId: 'يرجى تحديد المحافظة بشكل صحيح' })
     })
 
-    it('maps structured fieldErrors to Step 2 when only equipment/cert fields fail', () => {
-      const backendRes = {
-        fieldErrors: {
-          equipmentTypes: ['يجب تحديد معدة واحدة على الأقل'],
-          certifications: ['يرجى إرفاق الشهادة أو الرخصة'],
-        },
+    it('names no field for an empty or unrelated answer', () => {
+      for (const answer of [null, {}, { message: 'Internal Server Error' }]) {
+        expect(mapOperatorBackendErrors(answer)).toEqual({ fieldErrors: {}, firstInvalidStep: null })
       }
-      const mapped = mapOperatorBackendErrors(backendRes)
-      expect(mapped.hasFieldErrors).toBe(true)
-      expect(mapped.firstInvalidStep).toBe(2)
-      expect(mapped.fieldErrors.equipmentTypes).toBe('يجب تحديد معدة واحدة على الأقل')
-      expect(mapped.fieldErrors.certifications).toBe('يرجى إرفاق الشهادة أو الرخصة')
-    })
-
-    it('maps structured fieldErrors to Step 3 when only rate/location fields fail', () => {
-      const backendRes = {
-        fieldErrors: {
-          dailyRate: 'الأجر اليومي غير صالح',
-          governorateId: 'المحافظة مطلوبة',
-          wilayaId: 'الولاية مطلوبة',
-        },
-      }
-      const mapped = mapOperatorBackendErrors(backendRes)
-      expect(mapped.hasFieldErrors).toBe(true)
-      expect(mapped.firstInvalidStep).toBe(3)
-      expect(mapped.fieldErrors.dailyRate).toBe('الأجر اليومي غير صالح')
-      expect(mapped.fieldErrors.governorate).toBe('المحافظة مطلوبة')
-      expect(mapped.fieldErrors.city).toBe('الولاية مطلوبة')
-    })
-
-    it('handles class-validator string arrays and Arabic keyword fallback', () => {
-      const backendRes = {
-        message: [
-          'title must be longer than 5 characters',
-          'يرجى تحديد المحافظة بشكل صحيح',
-        ],
-      }
-      const mapped = mapOperatorBackendErrors(backendRes)
-      expect(mapped.hasFieldErrors).toBe(true)
-      expect(mapped.firstInvalidStep).toBe(1)
-      expect(mapped.fieldErrors.title).toBe('title must be longer than 5 characters')
-      expect(mapped.fieldErrors.governorateId).toBe('يرجى تحديد المحافظة بشكل صحيح')
-      expect(mapped.fieldErrors.governorate).toBe('يرجى تحديد المحافظة بشكل صحيح')
-    })
-
-    it('handles empty or malformed error responses safely', () => {
-      expect(mapOperatorBackendErrors(null).hasFieldErrors).toBe(false)
-      expect(mapOperatorBackendErrors({}).hasFieldErrors).toBe(false)
-      expect(mapOperatorBackendErrors({ message: 'Internal Server Error' }).firstInvalidStep).toBe(1)
     })
   })
 

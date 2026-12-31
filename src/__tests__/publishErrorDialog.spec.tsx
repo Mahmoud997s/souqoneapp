@@ -130,8 +130,6 @@ describe('1.8 Offline Publish Error Dialog & Unwrapped uploadErr (D-327)', () =>
         'app/parts/new.tsx',
         'src/features/listing-form/save/useSaveListing.ts',
         'app/services/new.tsx',
-        'app/equipment/operators/add.tsx',
-        'app/equipment/operators/edit/[id].tsx',
       ]
       for (const rel of screens) {
         const src = fs.readFileSync(path.join(root, rel), 'utf8')

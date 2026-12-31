@@ -4,39 +4,40 @@
 
 import type { EquipmentType } from '../types/equipment.types'
 import { EQUIPMENT_CATEGORIES } from './equipment'
+import type { FormIconName } from '../components/ui/FormIcon'
 import contract from './options/options-contract.json'
 
 export interface OperatorRoleOption {
   id: 'OPERATOR' | 'DRIVER' | 'TECHNICIAN' | 'MAINTENANCE'
   title: string
   desc: string
-  icon: string
+  icon: FormIconName
 }
 
 export const OPERATOR_ROLES: OperatorRoleOption[] = [
   {
     id: 'OPERATOR',
     title: 'مشغل معدات ثقيلة',
-    desc: 'حفارات، لوادر، بلدوزرات، كرينات، رافعات شوكية',
-    icon: 'construct-outline',
+    desc: 'حفارات، لوادر، بلدوزرات، كرينات',
+    icon: 'crane',
   },
   {
     id: 'DRIVER',
     title: 'سائق مهني / شاحنات',
-    desc: 'تريلات، قلابات، صهاريج، شاحنات ثقيلة',
-    icon: 'car-outline',
+    desc: 'تريلات، قلابات، صهاريج',
+    icon: 'tow',
   },
   {
     id: 'TECHNICIAN',
     title: 'فني معدات وآليات',
-    desc: 'فحص ميكانيكي، تشخيص أعطال، كهرباء معدات',
-    icon: 'hammer-outline',
+    desc: 'فحص ميكانيكي وتشخيص أعطال',
+    icon: 'wrench',
   },
   {
     id: 'MAINTENANCE',
     title: 'فني صيانة وهيدروليك',
-    desc: 'صيانة دورية، إصلاح طلمبات، دوائر هيدروليكية',
-    icon: 'settings-outline',
+    desc: 'صيانة دورية ودوائر هيدروليكية',
+    icon: 'cog',
   },
 ]
 

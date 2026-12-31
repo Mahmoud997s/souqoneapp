@@ -14,11 +14,11 @@ export const dealTypeBlocks = (options: readonly Choice[]): readonly Block[] => 
   { kind: 'own', names: [], render: () => <LockedDealType options={options} />, when: isLocked },
 ]
 
+/** Whether the price can be bargained over. */
+export const NEGOTIABLE_FIELD: Field = { kind: 'switch', name: 'isPriceNegotiable', label: 'السعر قابل للتفاوض', hint: 'تظهر كلمة «قابل للتفاوض» على الإعلان', icon: 'tag', review: { label: 'التفاوض', on: 'قابل للتفاوض', off: 'سعر ثابت' } }
+
 /** A sale's price, and whether it can be bargained over. */
-export const SALE_PRICE_FIELDS: readonly Field[] = [
-  { kind: 'price', name: 'price', label: 'السعر' },
-  { kind: 'switch', name: 'isPriceNegotiable', label: 'السعر قابل للتفاوض', hint: 'تظهر كلمة «قابل للتفاوض» على الإعلان', icon: 'tag', review: { label: 'التفاوض', on: 'قابل للتفاوض', off: 'سعر ثابت' } },
-]
+export const SALE_PRICE_FIELDS: readonly Field[] = [{ kind: 'price', name: 'price', label: 'السعر' }, NEGOTIABLE_FIELD]
 
 /** A rental's two prices, either of which will do; the captions stand over the boxes. */
 export const rentPriceFields = (daily = 'باليوم', monthly = 'بالشهر'): readonly Field[] => [
@@ -28,15 +28,20 @@ export const rentPriceFields = (daily = 'باليوم', monthly = 'بالشهر'
 
 export const RENT_PRICE_FIELDS = rentPriceFields()
 
-/** A rental's prices; a section may name the card and the boxes in its own words. */
-export const rentCard = (fields: readonly Field[] = RENT_PRICE_FIELDS, title = 'الإيجار'): Card => ({
+/** Two prices side by side, either of which will do. */
+export const pricePairCard = (title: string, fields: readonly Field[]): Card => ({
   kind: 'card',
   id: 'rent',
   icon: 'coin',
   title,
   note: 'واحد على الأقل',
-  when: isRental,
   fields,
+})
+
+/** A rental's prices; a section may name the card and the boxes in its own words. */
+export const rentCard = (fields: readonly Field[] = RENT_PRICE_FIELDS, title = 'الإيجار'): Card => ({
+  ...pricePairCard(title, fields),
+  when: isRental,
 })
 
 /** The ad's title and description, limited as the section's contract says. */
@@ -58,17 +63,22 @@ export const featuresNote = (words: Parameters<typeof countAr>[1]) => (values: F
   return count > 0 ? countAr(count, words) : 'اختياري'
 }
 
-/** Where the ad is; `more` are the section's own fields about the place, above the map. */
-export const locationCard = (mapTitle: string, more: readonly Field[] = []): Block => ({
+const mapField = (title: string): Field => ({ kind: 'own', names: ['latitude', 'longitude'], render: () => <MapField title={title} />, rows: locationRows })
+
+/**
+ * Where the ad is. `mapTitle` heads the map of a section that lets a point be picked, and `more`
+ * are the section's own fields about the place, above the map.
+ */
+export const locationCard = (mapTitle: string | null, more: readonly Field[] = []): Block => ({
   kind: 'card',
   id: 'location',
   icon: 'pin',
   title: 'الموقع',
-  note: 'الخريطة اختيارية',
+  note: mapTitle ? 'الخريطة اختيارية' : undefined,
   fields: [
     { kind: 'own', names: ['governorateId', 'wilayaId'], render: () => <PlaceField /> },
     ...more,
-    { kind: 'own', names: ['latitude', 'longitude'], render: () => <MapField title={mapTitle} />, rows: locationRows },
+    ...(mapTitle ? [mapField(mapTitle)] : []),
   ],
 })
 

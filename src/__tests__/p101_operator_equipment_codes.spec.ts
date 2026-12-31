@@ -2,7 +2,7 @@ import {
   normalizeOperatorEquipmentType,
   normalizeOperatorEquipmentTypes,
 } from '../constants/operators'
-import { buildOperatorPayload } from '../utils/operator-payload'
+import { operatorListingToFormData } from '../utils/listing-forms/operatorListingToFormData'
 import { useOperatorWizardStore } from '../store/operatorWizardStore'
 import type { EquipmentType } from '../types/equipment.types'
 
@@ -26,7 +26,7 @@ const ALL_15_CODES: EquipmentType[] = [
 
 describe('P1-01 Operator Equipment Types Standardization (D-318)', () => {
   beforeEach(() => {
-    useOperatorWizardStore.getState().resetDraft()
+    useOperatorWizardStore.getState().resetForm()
   })
 
   describe('1. Constants & Catalog (src/constants/operators.ts)', () => {
@@ -78,61 +78,25 @@ describe('P1-01 Operator Equipment Types Standardization (D-318)', () => {
     })
   })
 
-  describe('2. Payload Builder & Wizard Store (src/utils/operator-payload.ts, operatorWizardStore.ts)', () => {
-    it('buildOperatorPayload normalizes Arabic/legacy equipmentTypes to enum codes and never emits Arabic', () => {
-      const payload = buildOperatorPayload({
-        title: 'مشغل معدات ثقيلة معتمد',
-        description: 'خبرة 8 سنوات في تشغيل الحفارات واللوادر',
-        operatorType: 'OPERATOR',
-        experienceYears: '8',
-        equipmentTypes: ['حفار', 'لودر / شيول', 'جريدر', 'بوبكات', 'EXCAVATOR', 'WELDING_MACHINE'],
-        specializations: ['حفر'],
-        certifications: ['رخصة ثقيلة'],
-        dailyRate: '40',
-        hourlyRate: '',
-        currency: 'OMR',
-        isPriceNegotiable: true,
-        governorateId: 1,
-        wilayaId: 101,
-        whatsappEnabled: true,
-      })
-
-      expect(payload.equipmentTypes).toEqual(['EXCAVATOR', 'LOADER', 'WELDING_MACHINE'])
-      for (const code of payload.equipmentTypes as string[]) {
-        expect(/[\u0600-\u06FF]/.test(code)).toBe(false)
-      }
-    })
-
-    it('operatorWizardStore normalizes equipmentTypes on setFormData, setFormField, and AsyncStorage draft merge', async () => {
-      const store = useOperatorWizardStore.getState()
-
-      store.setFormData({
-        equipmentTypes: ['حفار', 'جريدر', 'FORKLIFT'],
-      })
-      expect(useOperatorWizardStore.getState().formData.equipmentTypes).toEqual([
-        'EXCAVATOR',
-        'FORKLIFT',
-      ])
-
-      store.setFormField('equipmentTypes', ['قلاب', 'شاحنة ثقيلة', 'مدحلة'])
-      expect(useOperatorWizardStore.getState().formData.equipmentTypes).toEqual([
-        'DUMP_TRUCK',
-        'TRUCK',
-      ])
-
-      const persistOptions = useOperatorWizardStore.persist.getOptions()
-      const currentState = useOperatorWizardStore.getState()
-      const rehydrated = persistOptions.merge?.(
-        {
-          currentStep: 2,
-          formData: {
-            ...currentState.formData,
-            equipmentTypes: ['بلدوزر', 'مدحلة', 'CRANE'],
-          },
-        },
-        currentState
+  describe('2. Where equipment codes enter the form', () => {
+    it('reads a saved draft and a published card back as codes, never Arabic', () => {
+      const current = useOperatorWizardStore.getState()
+      const rehydrated = useOperatorWizardStore.persist.getOptions().merge?.(
+        { currentStep: 2, formData: { ...current.formData, equipmentTypes: ['بلدوزر', 'مدحلة', 'CRANE'] } },
+        current,
       )
       expect(rehydrated?.formData.equipmentTypes).toEqual(['BULLDOZER', 'CRANE'])
+
+      const opened = operatorListingToFormData({
+        id: 'op-1',
+        userId: 'u1',
+        operatorType: 'OPERATOR',
+        title: 'مشغل معدات ثقيلة معتمد',
+        description: 'خبرة 8 سنوات',
+        isAvailableForWork: true,
+        equipmentTypes: ['حفار', 'لودر / شيول', 'جريدر', 'EXCAVATOR', 'WELDING_MACHINE'],
+      })
+      expect(opened.equipmentTypes).toEqual(['EXCAVATOR', 'LOADER', 'WELDING_MACHINE'])
     })
   })
 })

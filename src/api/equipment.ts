@@ -46,8 +46,8 @@ export const equipmentApi = {
   getSimilarOperators: (id: string, limit = 8) =>
     apiClient.get<OperatorListing[]>(`/operators/${id}/similar`, { params: { limit } }),
   getMyOperators: () => apiClient.get<OperatorListing[]>('/operators/my'),
-  createOperator: (data: Partial<OperatorListing>) => apiClient.post<OperatorListing>('/operators', data),
-  updateOperator: (id: string, data: Partial<OperatorListing>) =>
+  createOperator: (data: object) => apiClient.post<OperatorListing>('/operators', data),
+  updateOperator: (id: string, data: object) =>
     apiClient.patch<OperatorListing>(`/operators/${id}`, data),
   deleteOperator: (id: string, reason?: string) => apiClient.delete(`/operators/${id}`, { data: { reason } }),
   cancelOperatorDeletionRequest: (requestId: string) => apiClient.delete(`/operators/deletion-requests/${requestId}`),

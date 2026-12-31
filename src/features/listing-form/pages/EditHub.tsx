@@ -31,6 +31,8 @@ interface EditHubProps {
   isSubmitting: boolean
   onBack: () => void
   onOpen: (step: number) => void
+  /** The button that shows the ad as people will see it. */
+  previewLabel: string
   onPreview: () => void
   onRevert: () => void
   onSave: () => void
@@ -38,7 +40,7 @@ interface EditHubProps {
 
 /** The edit's first page: the ad's sections, each opened alone, and one save for all of them. */
 export function EditHub(props: EditHubProps) {
-  const { title, ad, steps, changed, onBack, onOpen, onPreview } = props
+  const { title, ad, steps, changed, previewLabel, onBack, onOpen, onPreview } = props
 
   return (
     <FormPage title={title} onBack={onBack} scrollKey={0} footer={<Buttons {...props} />}>
@@ -59,7 +61,7 @@ export function EditHub(props: EditHubProps) {
               />
             ))}
           </View>
-          <FormButton testID="edit-preview" title="شوف شكل الإعلان" variant="plain" icon="eye" onPress={onPreview} />
+          <FormButton testID="edit-preview" title={previewLabel} variant="plain" icon="eye" onPress={onPreview} />
         </View>
       )}
     </FormPage>

@@ -14,9 +14,21 @@ export interface SectionMessages {
 }
 
 /** The words for one section's errors, with those every section shares. */
-type ListedSection = FormSection & keyof typeof MAX_IMAGES_BY_SECTION & keyof typeof MIN_LISTING_YEAR_BY_SECTION
+/** A section whose ads carry a list of photos and a year of make. */
+type PhotoSection = keyof typeof MAX_IMAGES_BY_SECTION & keyof typeof MIN_LISTING_YEAR_BY_SECTION
 
-export function sectionMessages(section: ListedSection, messages: SectionMessages) {
+const photoMessages = (section: FormSection): Record<string, Message> => {
+  const max = (MAX_IMAGES_BY_SECTION as Partial<Record<FormSection, number>>)[section]
+  if (!max) return {}
+  return {
+    images: {
+      TOO_LONG: `لا يمكن تجاوز ${countAr(max, COUNT_WORDS.photo)}`,
+      other: 'يجب إضافة صورة واحدة على الأقل للإعلان',
+    },
+  }
+}
+
+export function sectionMessages(section: FormSection, messages: SectionMessages) {
   const { title, description } = FORM_CONTRACT[section].fields
   const shared: Record<string, Message> = {
     title: {
@@ -27,10 +39,7 @@ export function sectionMessages(section: ListedSection, messages: SectionMessage
       TOO_LONG: `يجب ألا يتجاوز الوصف ${description.maxLength} حرف`,
       other: `يجب أن يكون الوصف ${description.minLength} أحرف على الأقل`,
     },
-    images: {
-      TOO_LONG: `لا يمكن تجاوز ${countAr(MAX_IMAGES_BY_SECTION[section], COUNT_WORDS.photo)}`,
-      other: 'يجب إضافة صورة واحدة على الأقل للإعلان',
-    },
+    ...photoMessages(section),
     governorateId: 'يرجى اختيار المحافظة',
     wilayaId: 'يرجى اختيار الولاية',
   }
@@ -39,7 +48,7 @@ export function sectionMessages(section: ListedSection, messages: SectionMessage
   return (field: string, code: FieldErrorCode): string => {
     // Built when asked, because the newest year changes while the app is installed.
     if (field === 'year') {
-      return `يرجى اختيار سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION[section]}-${getMaxListingYear()})`
+      return `يرجى اختيار سنة صنع صحيحة (${MIN_LISTING_YEAR_BY_SECTION[section as PhotoSection]}-${getMaxListingYear()})`
     }
     const message = form[field] ?? messages.fallbacks[field] ?? 'قيمة غير صالحة'
     return typeof message === 'string' ? message : message[code] ?? message.other

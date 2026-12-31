@@ -129,7 +129,7 @@ describe('saving a car ad', () => {
   }
   const openEdit = (change: Partial<CarFormData>) => {
     const opened = { ...EMPTY_CAR_FORM, ...completeAd, ...published } as CarFormData
-    useCarEditStore.setState({ listingId: 'car-9', status: 'ACTIVE', opened, formData: { ...opened, ...change } })
+    useCarEditStore.setState({ listingId: 'car-9', opened, formData: { ...opened, ...change } })
   }
 
   it.each([
@@ -174,7 +174,6 @@ describe('saving a car ad', () => {
     } as CarFormData
     useCarEditStore.setState({
       listingId: 'car-9',
-      status: 'ACTIVE',
       opened,
       formData: { ...opened, carTrimId: '', engineSize: '', features: [], latitude: null, longitude: null },
     })

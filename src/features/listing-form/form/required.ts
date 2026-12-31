@@ -1,3 +1,4 @@
+import { FORM_CONTRACT } from '../contract/validateValues'
 import { validateStep, type SectionDefinition } from '../validateStep'
 import type { FormValues } from './types'
 
@@ -7,6 +8,12 @@ import type { FormValues } from './types'
  */
 export function requiredFieldsOf<Form>(definition: SectionDefinition<Form>, shapers: readonly string[] = []) {
   const all = ['dealType', ...shapers]
+  // Where one of several fields will do, the card says so and none of them is marked.
+  const either = new Set(
+    FORM_CONTRACT[definition.section].rules
+      .filter((rule) => rule.check.kind === 'anyPositive')
+      .flatMap((rule) => rule.check.fields ?? []),
+  )
   const known = new Map<string, readonly string[]>()
   const read = (step: number, held: Record<string, unknown>) => {
     const ask = (shape: readonly string[]) => {
@@ -15,8 +22,7 @@ export function requiredFieldsOf<Form>(definition: SectionDefinition<Form>, shap
     }
     // A field that shapes the form is asked for whatever it holds now.
     const asked = [...ask(all), ...ask(['dealType']).filter((name) => all.includes(name))]
-    // Either price will do, so the card says so and neither is marked.
-    return [...new Set(asked)].filter((name) => name !== 'dailyPrice')
+    return [...new Set(asked)].filter((name) => !either.has(name))
   }
   // A step is drawn on every keystroke, so each shape of the ad is asked of the contract once.
   return (step: number, values: FormValues): readonly string[] => {

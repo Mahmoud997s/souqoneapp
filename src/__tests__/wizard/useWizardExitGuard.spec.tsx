@@ -130,7 +130,7 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
             hourlyRate: '',
             governorateId: null,
             wilayaId: null,
-            profileImageUrl: '',
+            images: [],
           },
         })
       ).toBe(false)
@@ -139,6 +139,7 @@ describe('D-376 useWizardExitGuard hook & hasMeaningfulOperatorData', () => {
       expect(hasMeaningfulOperatorData({ currentStep: 1, formData: { title: 'مشغل حفار' } })).toBe(true)
       expect(hasMeaningfulOperatorData({ currentStep: 1, formData: { equipmentTypes: ['EXCAVATOR'] } })).toBe(true)
       expect(hasMeaningfulOperatorData({ currentStep: 1, formData: { governorateId: 1 } })).toBe(true)
+      expect(hasMeaningfulOperatorData({ currentStep: 1, formData: { images: [{ uri: 'file:///me.jpg' }] } })).toBe(true)
     })
   })
 

@@ -11,7 +11,7 @@ import { unwrapApiData } from '../../../../utils/unwrapApiData'
 import { requiredFieldsOf } from '../../form/required'
 import { vehicleName } from '../../form/summaries'
 import { createListingEditStore } from '../../save/editStore'
-import type { ListingSection } from '../../section'
+import { AD_WORDS, type ListingSection } from '../../section'
 import { mapCarBackendErrors } from './backendErrors'
 import { CAR_FORM } from './definition'
 import { carPreviewItem } from './preview'
@@ -39,5 +39,5 @@ export const CAR_SECTION: ListingSection<CarFormData> = {
   filePrefix: 'car',
   art: { placeholder: CAR_BODY_IMAGES.SUV, published: require('../../../../../assets/images/browse/banner-cars.webp') },
   routes: { browse: '/cars/browse', add: '/cars/new', view: (id) => `/cars/${id}` },
-  words: { addTitle: 'إضافة سيارة', addAnother: 'أضف سيارة ثانية' },
+  words: { ...AD_WORDS, addTitle: 'إضافة سيارة', addAnother: 'أضف سيارة ثانية' },
 }

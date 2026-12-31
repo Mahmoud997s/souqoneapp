@@ -38,6 +38,17 @@ export const look = StyleSheet.create({
     borderColor: Colors.homeEdge,
     backgroundColor: Colors.surface,
   },
+  /** A dashed box that asks for pictures. */
+  drop: {
+    alignItems: 'center',
+    gap: Spacing.space2,
+    paddingHorizontal: Spacing.space4,
+    borderRadius: 24,
+    borderWidth: 1.8,
+    borderStyle: 'dashed',
+    borderColor: Colors.formDash,
+    backgroundColor: Colors.surface,
+  },
   wrong: { borderColor: Colors.error },
   wrongFill: { borderColor: Colors.error, backgroundColor: Colors.dangerBg },
   words,
