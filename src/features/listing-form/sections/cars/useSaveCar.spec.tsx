@@ -160,6 +160,39 @@ describe('useSaveCar', () => {
     expect(useCarEditStore.getState().opened).toBe(useCarEditStore.getState().form)
   })
 
+  it('empties on the server what the edit emptied', async () => {
+    const opened = {
+      ...EMPTY_CAR_FORM,
+      ...completeAd,
+      ...published,
+      carTrimId: 'trim-1',
+      engineSize: '2.5',
+      horsepower: '200',
+      features: ['sunroof'],
+      latitude: 23.6,
+      longitude: 58.4,
+    } as CarFormData
+    useCarEditStore.setState({
+      listingId: 'car-9',
+      status: 'ACTIVE',
+      opened,
+      form: { ...opened, carTrimId: '', engineSize: '', features: [], latitude: null, longitude: null },
+    })
+    const { save } = await saveHook(carEditTarget)
+
+    await save()
+
+    expect(update.mock.calls[0][1]).toMatchObject({
+      brandId: 'brand-1',
+      carTrimId: null,
+      engineSize: null,
+      features: [],
+      latitude: null,
+      longitude: null,
+      horsepower: 200,
+    })
+  })
+
   it('leaves the new ad being written alone while an edit is saved', async () => {
     fill({ title: 'مسودة لم تُنشر' })
     openEdit({ carModelId: 'model-2' })

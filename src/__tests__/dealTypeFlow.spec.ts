@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
 import { validateAllCarStepsBeforeSubmit } from '../features/listing-form/sections/cars/validate'
-import { buildCarListingPayload } from '../utils/cars/carWizardSubmitHelpers'
+import { buildCarListingPayload, buildCarEditPayload } from '../utils/cars/carWizardSubmitHelpers'
 import { buildBusPayload } from '../utils/busPayload'
 import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
@@ -111,7 +111,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     }
     const prefilled = carListingToFormData(rawCar)
     expect(prefilled.dealType).toBe('RENTAL')
-    const editPayload = buildCarListingPayload(
+    const editPayload = buildCarEditPayload(
       { ...useCarWizardStore.getState().formData, ...prefilled },
       ['https://cdn.example.com/c1.jpg'],
       prefilled,

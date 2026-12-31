@@ -4,7 +4,7 @@ import { listingsApi } from '../../../../api/listings'
 import { useAuthStore } from '../../../../store/authStore'
 import { toastService } from '../../../../store/toastStore'
 import type { CarFormData } from '../../../../types/carForm.types'
-import { buildCarListingPayload } from '../../../../utils/cars/carWizardSubmitHelpers'
+import { buildCarEditPayload, buildCarListingPayload } from '../../../../utils/cars/carWizardSubmitHelpers'
 import { getApiErrorCode } from '../../../../utils/apiError'
 import { handlePublishMutationError, showPublishErrorDialog } from '../../../../utils/publishErrorDialog'
 import { invalidateCarListingQueries } from '../../../../utils/query-keys/carQueryKeys'
@@ -42,15 +42,14 @@ export interface UseSaveCarOptions {
 async function sendCar(target: CarSaveTarget, urls: string[]): Promise<SavedCar> {
   target.prepare()
   const opened = target.opened()
-  const payload = buildCarListingPayload(target.read(), urls, opened?.form)
 
   if (opened) {
-    await listingsApi.update(opened.listingId, payload)
+    await listingsApi.update(opened.listingId, buildCarEditPayload(target.read(), urls, opened.form))
     // The feed shows an edited listing as saved, so it leaves the top of the home.
     forgetOwnNewListing(opened.listingId)
     return { listingId: opened.listingId, isEdit: true }
   }
-  const response = await listingsApi.create(payload)
+  const response = await listingsApi.create(buildCarListingPayload(target.read(), urls))
   // The new listing stays on top of its owner's home for this session.
   rememberOwnNewListing('CAR', response, useAuthStore.getState().user?.id)
   return { listingId: response.data?.id ?? '', isEdit: false }
