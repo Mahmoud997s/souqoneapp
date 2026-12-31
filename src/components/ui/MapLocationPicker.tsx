@@ -18,10 +18,31 @@ import { Radius } from '../../constants/radius'
 import { Spacing } from '../../constants/spacing'
 import { AppButton } from './AppButton'
 import { ModalToastHost } from './ModalToastHost'
+import { askForLocation, openLocationSettings, readLocationAccess, type LocationAccess } from '../../services/location/phoneLocation'
+import { toastService } from '../../store/toastStore'
 import { logWarn } from '../../utils/safeLog'
 import { getLocationCenterCoords } from '../../constants/locations'
 import { createShadow } from '../../constants/shadows'
 import { Typography } from '../../constants/typography'
+
+/** The map can always be moved instead. */
+const BY_HAND = 'حرّك الخريطة لتحديد المكان بنفسك'
+
+/** Says why the phone's place can't be used, and opens its settings where only they can change that. */
+function sayNoAccess(access: LocationAccess) {
+  if (access === 'off' || access === 'blocked') {
+    toastService.confirm({
+      title: access === 'off' ? 'خدمة الموقع مغلقة' : 'إذن الموقع مرفوض',
+      message: `افتح الإعدادات، أو ${BY_HAND}.`,
+      intent: 'primary',
+      confirmLabel: 'فتح الإعدادات',
+      cancelLabel: 'إلغاء',
+      onConfirm: () => void openLocationSettings(access),
+    })
+    return
+  }
+  toastService.show({ kind: 'error', title: `إذن الموقع مرفوض، ${BY_HAND}` })
+}
 
 interface MapLocationPickerProps {
   isVisible: boolean
@@ -93,9 +114,10 @@ export function MapLocationPicker({
   const getCurrentLocation = async () => {
     try {
       setIsLoadingLoc(true)
-      const { status } = await Location.requestForegroundPermissionsAsync()
-      if (status !== 'granted') {
-        setIsLoadingLoc(false)
+      const current = await readLocationAccess()
+      const access = current === 'off' ? current : await askForLocation()
+      if (access !== 'granted') {
+        sayNoAccess(access)
         return
       }
 
@@ -114,6 +136,7 @@ export function MapLocationPicker({
       })
     } catch (err) {
       logWarn('MapLocationPicker', err)
+      toastService.show({ kind: 'error', title: `تعذّر تحديد موقعك، ${BY_HAND}` })
     } finally {
       setIsLoadingLoc(false)
     }
@@ -138,6 +161,8 @@ export function MapLocationPicker({
         {/* Compact Header */}
         <View style={styles.header}>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="إغلاق"
             onPress={onClose}
             style={styles.closeBtn}
             activeOpacity={0.7}
@@ -204,6 +229,9 @@ export function MapLocationPicker({
 
           {/* My Location GPS Button */}
           <TouchableOpacity
+            testID="my-location"
+            accessibilityRole="button"
+            accessibilityLabel="موقعي الحالي"
             style={styles.myLocationBtn}
             onPress={getCurrentLocation}
             disabled={isLoadingLoc}

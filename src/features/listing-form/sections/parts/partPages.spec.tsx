@@ -139,6 +139,13 @@ describe('adding a part', () => {
     expect(usePartWizardStore.getState().currentStep).toBe(3)
   })
 
+  it('offers the keyboard’s next key on a line of text, and keeps return for the long one', async () => {
+    await standOn(3)
+
+    expect(screen.getByTestId('input-title').props.returnKeyType).toBe('next')
+    expect(screen.getByTestId('input-description').props.returnKeyType).toBeUndefined()
+  })
+
   it('takes the years it fits from the whole list', async () => {
     await standOn(4)
 

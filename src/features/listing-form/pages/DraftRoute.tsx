@@ -4,11 +4,20 @@ import { confirmClearDraft } from '../../../utils/confirmClearDraft'
 import { cardTimeAgo } from '../../../utils/timeAgo'
 import type { ListingSection } from '../section'
 import { DraftPage } from './DraftPage'
+import { DRAFT_KEPT, FormBoundary } from './FormBoundary'
 
 const WARNING = 'هل أنت متأكد؟ سيتم حذف جميع البيانات المدخلة.'
 
 /** A section's saved draft, read from its store. */
-export function DraftRoute<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
+export function DraftRoute<Form extends ListingForm>(props: { section: ListingSection<Form> }) {
+  return (
+    <FormBoundary fallbackHref={props.section.routes.browse} reassurance={DRAFT_KEPT}>
+      <SavedDraft {...props} />
+    </FormBoundary>
+  )
+}
+
+function SavedDraft<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
   const form = section.draft((state) => state.formData)
   const current = section.draft((state) => state.currentStep)
   const savedAt = section.draft((state) => state.savedAt)

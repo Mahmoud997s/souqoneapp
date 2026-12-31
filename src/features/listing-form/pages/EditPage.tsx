@@ -18,12 +18,21 @@ import { UploadOverlay } from '../ui/UploadOverlay'
 import { validateStep } from '../validateStep'
 import { EditGate, leaveTo } from './EditGate'
 import { EditHub } from './EditHub'
+import { AD_UNCHANGED, FormBoundary } from './FormBoundary'
 import { FormPage } from './FormPage'
 import { PublishedPage } from './PublishedPage'
 import { StepSection } from './StepSection'
 
 /** The edit of one of a section's published ads. */
-export function EditPage<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
+export function EditPage<Form extends ListingForm>(props: { section: ListingSection<Form> }) {
+  return (
+    <FormBoundary fallbackHref={props.section.routes.browse} reassurance={AD_UNCHANGED}>
+      <Editing {...props} />
+    </FormBoundary>
+  )
+}
+
+function Editing<Form extends ListingForm>({ section }: { section: ListingSection<Form> }) {
   const params = useLocalSearchParams<{ id?: string; step?: string }>()
   const id = params.id?.trim() ?? ''
   const errors = useErrorsStore()
