@@ -3,7 +3,7 @@
  * They narrow the shape at runtime, so callers never cast the error.
  *
  * The server sends validation errors as
- * `{ statusCode: 400, message, fieldErrors: [{ field, code }] }`.
+ * `{ statusCode: 400, message, fieldErrors: [{ field, code }], messageField? }`.
  */
 
 export type ApiFieldError = { field: string; code: string }
@@ -46,6 +46,17 @@ export function getApiFieldErrors(err: unknown): ApiFieldError[] {
   const raw = data.fieldErrors
   if (!Array.isArray(raw)) return []
   return raw.filter(isApiFieldError).map((e) => ({ field: e.field, code: e.code }))
+}
+
+/**
+ * The server's sentence and the field it was written for, where the answer's body says so
+ * (`messageField`). Any other sentence may be general or about another field.
+ */
+export function getFieldSentence(body: unknown): { field: string; text: string } | undefined {
+  if (!body || typeof body !== 'object' || !('messageField' in body) || !('message' in body)) return undefined
+  const { messageField, message } = body
+  if (typeof messageField !== 'string' || typeof message !== 'string' || !message.trim()) return undefined
+  return { field: messageField, text: message }
 }
 
 /** True when the response is a 400 with the given field error code. */

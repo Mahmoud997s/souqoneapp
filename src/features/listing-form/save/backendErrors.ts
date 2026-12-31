@@ -1,3 +1,4 @@
+import { getFieldSentence } from '../../../utils/apiError'
 import { CONTENT_BLOCKED_FIELD_MESSAGE_AR } from '../../../utils/termsAndContentErrors'
 
 export interface MappedBackendErrors {
@@ -71,10 +72,11 @@ function plainMessages(message: unknown): string[] {
 }
 
 
-/** The server's sentence, where it says which field of this form it was written for. */
-function fieldSentence(body: Body, names: FieldNames) {
-  const field = typeof body.messageField === 'string' ? names.formField(body.messageField) : undefined
-  return field && hasText(body.message) ? { field, text: body.message } : undefined
+/** The server's sentence, where it was written for a field of this form. */
+function sentenceOfThisForm(body: Body, names: FieldNames) {
+  const written = getFieldSentence(body)
+  const field = written && names.formField(written.field)
+  return field ? { field, text: written.text } : undefined
 }
 
 /** Puts a message that names no field in a structured way under the field it speaks of. */
@@ -113,7 +115,7 @@ export function createBackendErrorMapper({ steps, fallbacks, patterns }: Backend
     if (!isObject(errorResponse)) return { fieldErrors, firstInvalidStep: null }
 
     const body = responseBody(errorResponse)
-    const sentence = fieldSentence(body, names)
+    const sentence = sentenceOfThisForm(body, names)
     if (sentence) fieldErrors[sentence.field] = sentence.text
     for (const [name, message] of structuredErrors(body.fieldErrors)) {
       const field = names.formField(name)

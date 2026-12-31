@@ -20,8 +20,12 @@ afterEach(async () => {
 describe('the fields a refusal names', () => {
   const own = { email: 'own email', password: 'own password' }
 
-  it('puts the one sentence about one field under that field', () => {
-    const err = refusal(400, { message: 'البريد الإلكتروني مستخدم بالفعل', fieldErrors: [{ field: 'email', code: 'TAKEN' }] })
+  it('puts a sentence under the field it was written for', () => {
+    const err = refusal(400, {
+      message: 'البريد الإلكتروني مستخدم بالفعل',
+      messageField: 'email',
+      fieldErrors: [{ field: 'email', code: 'TAKEN' }],
+    })
     expect(refusedFields(err, own)).toEqual({ email: 'البريد الإلكتروني مستخدم بالفعل' })
   })
 
@@ -33,8 +37,8 @@ describe('the fields a refusal names', () => {
     expect(refusedFields(err, own)).toEqual({ email: 'own email', password: 'own password' })
   })
 
-  it('never shows an English sentence', () => {
-    const err = refusal(400, { message: 'email must be an email', fieldErrors: [{ field: 'email', code: 'INVALID_FORMAT' }] })
+  it('keeps its own words when the sentence was not written for the field', () => {
+    const err = refusal(400, { message: 'البيانات المدخلة غير صحيحة', fieldErrors: [{ field: 'email', code: 'INVALID_FORMAT' }] })
     expect(refusedFields(err, own)).toEqual({ email: 'own email' })
   })
 
@@ -86,7 +90,7 @@ describe('a refusal on the sign-up form', () => {
     ['username', 'register-username-input', 'اسم المستخدم مستخدم بالفعل'],
   ])('puts a taken %s under its own field', async (field, input, message) => {
     ;(authApi.register as jest.Mock).mockRejectedValueOnce(
-      refusal(400, { message, fieldErrors: [{ field, code: 'TAKEN' }] }),
+      refusal(400, { message, messageField: field, fieldErrors: [{ field, code: 'TAKEN' }] }),
     )
     const screen = await submitFilledForm()
 
