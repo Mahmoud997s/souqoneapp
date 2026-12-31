@@ -67,7 +67,11 @@ function useCarEditor(errors: ErrorsStore, startsAtPhotos: boolean) {
     },
     onSaved: setSaved,
   })
-  /** Leaving a section checks it first. */
+  /** Back leaves the section whatever it holds; "تم" and saving are where it is checked. */
+  const leave = () => {
+    errors.getState().show({})
+    setSection(null)
+  }
   const done = () => {
     if (section === null) return
     const check = validateCarStep(section, useCarEditStore.getState().form)
@@ -81,7 +85,7 @@ function useCarEditor(errors: ErrorsStore, startsAtPhotos: boolean) {
     isDirty,
     isSubmitting,
     isPublished: saved !== null,
-    onPrevStep: done,
+    onPrevStep: leave,
     onExit: leaveTo(HOME),
   })
   return { section, openSection, done, saved, save, isSubmitting, sending, handleBack }

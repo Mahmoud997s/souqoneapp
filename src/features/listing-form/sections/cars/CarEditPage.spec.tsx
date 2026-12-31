@@ -122,6 +122,34 @@ describe('editing a car', () => {
     expect(screen.queryByTestId('edit-section-1')).toBeNull()
   })
 
+  it('leaves a section with something wrong in it by going back, and says what on save', async () => {
+    await open()
+    await screen.findByTestId('edit-section-1')
+
+    await press('edit-section-1')
+    await type('input-title', '')
+    await press('edit-section-done')
+    await press('form-back')
+
+    expect(screen.getByTestId('edit-section-1')).toBeTruthy()
+    await press('edit-save')
+    expect(screen.getByText('يجب أن يكون العنوان 5 أحرف على الأقل')).toBeTruthy()
+    expect(listingsApi.update).not.toHaveBeenCalled()
+  })
+
+  it('sends zero for a wanted ad whose budget was emptied, so the old one is not kept', async () => {
+    await open({ ...published, dealType: 'WANTED', price: '3000', isPriceNegotiable: true })
+    await screen.findByTestId('edit-section-4')
+
+    await press('edit-section-4')
+    await type('input-price', '')
+    await press('edit-section-done')
+    await press('edit-save')
+
+    await waitFor(() => expect(listingsApi.update).toHaveBeenCalled())
+    expect(jest.mocked(listingsApi.update).mock.calls[0][1]).toMatchObject({ price: 0 })
+  })
+
   it('goes back to the ad as it opened once "undo" is confirmed', async () => {
     const confirm = jest.spyOn(toastService, 'confirm').mockImplementation(({ onConfirm }) => onConfirm())
     await open()
