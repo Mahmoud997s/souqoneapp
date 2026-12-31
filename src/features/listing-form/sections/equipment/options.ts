@@ -1,3 +1,4 @@
+import { EQUIPMENT_TYPE_IMAGES } from '../../../../constants/equipmentImages'
 import { EQUIPMENT_MAKE_OTHER, EQUIPMENT_MAKES } from '../../../../constants/equipmentMakes'
 import {
   EQUIPMENT_CARD_CONDITION_LABELS,
@@ -7,7 +8,6 @@ import {
   RENTAL_DURATIONS,
 } from '../../../../constants/equipment'
 import { getDealTypeOptions } from '../../../../constants/options/dealType'
-import type { EquipmentType } from '../../../../types/equipment.types'
 import type { Choice } from '../../form/types'
 
 const DEAL_EXTRAS: Record<string, Partial<Choice>> = {
@@ -17,25 +17,7 @@ const DEAL_EXTRAS: Record<string, Partial<Choice>> = {
 }
 
 /** Stands for a missing equipment photo. */
-export const EQUIPMENT_ART: number = require('../../../../../assets/images/browse/equipment-excavator.webp')
-
-const CATEGORY_IMAGES: Record<EquipmentType, number> = {
-  EXCAVATOR: EQUIPMENT_ART,
-  LOADER: require('../../../../../assets/images/browse/equipment-loader.webp'),
-  BULLDOZER: require('../../../../../assets/images/browse/equipment-bulldozer.webp'),
-  CRANE: require('../../../../../assets/images/browse/equipment-crane.webp'),
-  FORKLIFT: require('../../../../../assets/images/browse/equipment-forklift.webp'),
-  CONCRETE_MIXER: require('../../../../../assets/images/browse/equipment-concrete-mixer.webp'),
-  GENERATOR: require('../../../../../assets/images/browse/equipment-generator.webp'),
-  COMPRESSOR: require('../../../../../assets/images/browse/equipment-compressor.webp'),
-  SCAFFOLDING: require('../../../../../assets/images/browse/equipment-scaffolding.webp'),
-  WELDING_MACHINE: require('../../../../../assets/images/browse/equipment-welding-machine.webp'),
-  TRUCK: require('../../../../../assets/images/browse/equipment-truck.webp'),
-  DUMP_TRUCK: require('../../../../../assets/images/browse/equipment-dump-truck.webp'),
-  WATER_TANKER: require('../../../../../assets/images/browse/equipment-water-tanker.webp'),
-  LIGHT_EQUIPMENT: require('../../../../../assets/images/browse/equipment-light.webp'),
-  OTHER_EQUIPMENT: require('../../../../../assets/images/browse/equipment-other.webp'),
-}
+export const EQUIPMENT_ART = EQUIPMENT_TYPE_IMAGES.EXCAVATOR
 
 export const DEAL_CHOICES: Choice[] = getDealTypeOptions('equipment').map(({ value, label }) => ({
   value,
@@ -45,7 +27,7 @@ export const DEAL_CHOICES: Choice[] = getDealTypeOptions('equipment').map(({ val
 export const CATEGORY_CHOICES: Choice[] = EQUIPMENT_CATEGORIES.map(({ key, label }) => ({
   value: key,
   label,
-  image: CATEGORY_IMAGES[key],
+  image: EQUIPMENT_TYPE_IMAGES[key],
 }))
 export const MAKE_CHOICES: Choice[] = [
   ...EQUIPMENT_MAKES.map(({ key, labelAr }) => ({ value: key, label: labelAr })),
