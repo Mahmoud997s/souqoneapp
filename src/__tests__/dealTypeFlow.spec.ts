@@ -1,15 +1,15 @@
 import React from 'react'
 import { render, fireEvent, act } from '@testing-library/react-native'
-import { validateAllCarStepsBeforeSubmit } from '../features/listing-form/sections/cars/validate'
+import { CAR_FORM } from '../features/listing-form/sections/cars/definition'
+import { validateAllSteps } from '../features/listing-form/validateStep'
 import { buildCarListingPayload, buildCarEditPayload } from '../utils/cars/carWizardSubmitHelpers'
-import { buildBusPayload } from '../utils/busPayload'
+import { buildBusPayload } from '../features/listing-form/sections/buses/payload'
 import { buildEquipmentListingPayload } from '../utils/equipment/equipmentWizardSubmitHelpers'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 import { carListingToFormData } from '../utils/listing-forms/carListingToFormData'
 import { busListingToFormData } from '../utils/listing-forms/busListingToFormData'
 import { mapCarBackendErrors } from '../features/listing-form/sections/cars/backendErrors'
 import { startEdit } from '../navigation/listingRoutes'
-import { BusStep1TypeCategory } from '../components/buses/wizard/BusStep1TypeCategory'
 import { useCarWizardStore } from '../store/carWizardStore'
 import { useBusWizardStore } from '../store/busWizardStore'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
@@ -30,9 +30,9 @@ const PAYLOAD_KEYS = {
   carEdit:
     'bodyType cancellationPolicy condition dailyPrice dealType deliveryAvailable depositAmount description doors driveType engineSize exteriorColor features fuelType governorateId horsepower insuranceIncluded interior isPriceNegotiable kmLimitPerDay latitude longitude mileage minRentalDays monthlyPrice price seats title transmission version whatsappEnabled wilayaId withDriver year',
   busSaleContract:
-    'busType capacity contractClient contractDuration contractMonthly contractType currency dealType description governorateId hasContract isPriceNegotiable make manufacturerId model modelId price title whatsappEnabled wilayaId year',
+    'busType capacity contractClient contractDuration contractMonthly contractType currency dealType description governorateId hasContract images isPriceNegotiable make model price title whatsappEnabled wilayaId year',
   busRental:
-    'busType capacity currency dailyPrice dealType description governorateId hasContract make manufacturerId model modelId title whatsappEnabled wilayaId withDriver year',
+    'busType capacity currency dailyPrice dealType description governorateId hasContract images make model title whatsappEnabled wilayaId withDriver year',
   equipmentCreate:
     'capacity condition dailyPrice dealType deliveryAvailable description equipmentType features governorateId hoursUsed images isPriceNegotiable latitude longitude make model monthlyPrice power title weight whatsappEnabled wilayaId withOperator year',
   equipmentWanted:
@@ -51,10 +51,13 @@ function expectExactKeys(payload: object, shape: keyof typeof PAYLOAD_KEYS) {
   expect(Object.keys(payload).sort()).toEqual(PAYLOAD_KEYS[shape].split(' '))
 }
 
+/** What the request carries: a field left unset is not in it. */
+const asSent = (payload: object) => JSON.parse(JSON.stringify(payload))
+
 describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car validation', () => {
   beforeEach(() => {
     useCarWizardStore.getState().resetForm()
-    useBusWizardStore.getState().reset()
+    useBusWizardStore.getState().resetForm()
     useEquipmentWizardStore.getState().resetDraft()
     usePartWizardStore.getState().reset()
   })
@@ -80,7 +83,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expect(createPayload.dealType).toBe('SALE')
     expectExactKeys(createPayload, 'carCreate')
 
-    const missingDealValidation = validateAllCarStepsBeforeSubmit({ ...createForm, dealType: '' })
+    const missingDealValidation = validateAllSteps(CAR_FORM, { ...createForm, dealType: '' })
     expect(missingDealValidation.isValid).toBe(false)
     expect(missingDealValidation.invalidStep).toBe(1)
     expect(missingDealValidation.errors.dealType).toBeTruthy()
@@ -160,7 +163,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expect(contractPrefill.dealType).toBe('SALE')
     expect(contractPrefill.hasContract).toBe(true)
 
-    const contractPayload = buildBusPayload({ ...useBusWizardStore.getState().data, ...contractPrefill })
+    const contractPayload = asSent(buildBusPayload(contractPrefill, []))
     expect(contractPayload.dealType).toBe('SALE')
     expect(contractPayload.hasContract).toBe(true)
     expectExactKeys(contractPayload, 'busSaleContract')
@@ -175,7 +178,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expect(rentalPrefill.dealType).toBe('RENTAL')
     expect(rentalPrefill.hasContract).toBe(false)
 
-    const rentalPayload = buildBusPayload({ ...useBusWizardStore.getState().data, ...rentalPrefill })
+    const rentalPayload = asSent(buildBusPayload(rentalPrefill, []))
     expect(rentalPayload.dealType).toBe('RENTAL')
     expect(rentalPayload.hasContract).toBe(false)
     expectExactKeys(rentalPayload, 'busRental')
@@ -297,37 +300,7 @@ describe('TASK 4 FIX 7: dealType create/edit flows, prefill, browse & car valida
     expectExactKeys(editPayload, 'equipmentEdit')
   })
 
-  it('buses RENTAL with hasContract=true opens with hasContract=false and BusStep1TypeCategory renders switch state', async () => {
-    const rentalPrefill = busListingToFormData(
-      makeBusDetail({ dealType: 'RENTAL', hasContract: true })
-    )
-    expect(rentalPrefill.dealType).toBe('RENTAL')
-    expect(rentalPrefill.hasContract).toBe(false)
-
-    const saleScreen = await render(
-      React.createElement(BusStep1TypeCategory, {
-        data: {
-          ...useBusWizardStore.getState().data,
-          dealType: 'SALE',
-          hasContract: true,
-        },
-        errors: {},
-        onUpdateField: jest.fn(),
-      })
-    )
-    expect(saleScreen.getByTestId('bus-has-contract-switch').props.value).toBe(true)
-
-    const rentalScreen = await render(
-      React.createElement(BusStep1TypeCategory, {
-        data: {
-          ...useBusWizardStore.getState().data,
-          dealType: 'RENTAL',
-          hasContract: false,
-        },
-        errors: {},
-        onUpdateField: jest.fn(),
-      })
-    )
-    expect(rentalScreen.queryByTestId('bus-has-contract-switch')).toBeNull()
+  it('buses RENTAL with hasContract=true opens with hasContract=false', () => {
+    expect(busListingToFormData(makeBusDetail({ dealType: 'RENTAL', hasContract: true })).hasContract).toBe(false)
   })
 })

@@ -3,9 +3,7 @@ import { render } from '@testing-library/react-native'
 import { Colors } from '../../constants/colors'
 import { FilterGlassTokens } from '../../constants/filterGlassTokens'
 import { VisualFiltersBase, VisualFilterTab } from '../../components/ui/VisualFiltersBase'
-import { useBusWizardStore } from '../../store/busWizardStore'
 import { useServiceWizardStore } from '../../store/serviceWizardStore'
-import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
 
 jest.mock('@expo/vector-icons', () => {
@@ -58,37 +56,7 @@ describe('Wave 2a (2.4 / F-09): Unified Color Rules', () => {
     expect(flatTextStyle.color).toBe(Colors.white)
   })
 
-  it('Wizard review screens unify listing type badge and price color to Colors.primary and BusStep6Review uses "بيع مع عقد"', async () => {
-    const busRes = await render(
-      <BusStep6Review
-        data={{
-          ...useBusWizardStore.getState().data,
-          dealType: 'SALE',
-          hasContract: true,
-          busType: 'COASTER',
-          make: 'Toyota',
-          model: 'Coaster',
-          year: '2022',
-          capacity: '30',
-          condition: 'USED',
-          transmission: 'MANUAL',
-          fuelType: 'DIESEL',
-          features: [],
-          price: '12000',
-          currency: 'OMR',
-          isPriceNegotiable: false,
-          title: 'حافلة مع عقد',
-          description: 'وصف',
-          governorateNameAr: 'مسقط',
-          wilayaNameAr: 'السيب',
-          images: [],
-          existingImages: [],
-        }}
-        onEditStep={jest.fn()}
-      />
-    )
-    expect(busRes.getByText('بيع مع عقد تشغيل')).toBeTruthy()
-
+  it('Wizard review screens unify listing type badge and price color to Colors.primary', async () => {
     const svcRes = await render(
       <ServiceStep6Review
         formData={{

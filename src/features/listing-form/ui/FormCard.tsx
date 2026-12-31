@@ -9,8 +9,9 @@ import { look } from './look'
 
 interface FormCardProps {
   id: string
-  icon: IconName
-  title: string
+  icon?: IconName
+  /** Without one the card has no head. */
+  title?: string
   note?: string
   /** A button at the end of the heading. */
   action?: React.ReactNode
@@ -26,7 +27,7 @@ export function FormCard({ id, icon, title, note, action, folded, hasError, isTi
   const [isOpened, setOpened] = useState(false)
   const isOpen = !folded || isOpened || Boolean(hasError)
 
-  const head = (
+  const head = title && icon ? (
     <View style={s.head}>
       <IconTile icon={icon} />
       <Text style={s.title}>{title}</Text>
@@ -38,7 +39,7 @@ export function FormCard({ id, icon, title, note, action, folded, hasError, isTi
         </View>
       ) : null}
     </View>
-  )
+  ) : null
 
   return (
     <View testID={`card-${id}`} style={[s.card, isTight && s.tight]}>

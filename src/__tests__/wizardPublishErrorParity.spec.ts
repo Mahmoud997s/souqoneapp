@@ -4,6 +4,7 @@ import { AxiosError } from 'axios'
 import { toastService } from '../store/toastStore'
 import { mapCarBackendErrors } from '../features/listing-form/sections/cars/backendErrors'
 import { mapServiceBackendErrors } from '../hooks/useServiceValidation'
+import { mapBusBackendErrors } from '../features/listing-form/sections/buses/backendErrors'
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -27,20 +28,13 @@ const VERTICALS: Array<{
 }> = [
   {
     key: 'cars',
-    screenPath: 'src/features/listing-form/sections/cars/useSaveCar.ts',
+    // Buses save through the same hook.
+    screenPath: 'src/features/listing-form/save/useSaveListing.ts',
     has409EditRefetch: true,
     has409Create: true,
     usesSharedHandler: true,
-    // The draft is reset through the save target; useSaveCar.spec checks the draft is empty once sent.
+    // The draft is reset through the save target; carSave.spec checks the draft is empty once sent.
     resetsOnSuccess: false,
-  },
-  {
-    key: 'buses',
-    screenPath: 'app/buses/new.tsx',
-    has409EditRefetch: true,
-    has409Create: true,
-    usesSharedHandler: true,
-    resetsOnSuccess: true,
   },
   {
     key: 'equipment',
@@ -129,7 +123,6 @@ describe('D-351: Wizard Publish Error Parity & Reset-on-Success', () => {
   it('shared handlePublishMutationError handles the full 6-case error matrix across cars/buses/equipment/parts', async () => {
     const { handlePublishMutationError } = require('../utils/publishErrorDialog')
     const {
-      mapBusBackendErrors,
       mapEquipmentBackendErrors,
       mapPartBackendErrors,
     } = require('../utils/wizardBackendErrors')

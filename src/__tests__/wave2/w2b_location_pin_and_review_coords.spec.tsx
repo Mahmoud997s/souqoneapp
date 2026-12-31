@@ -3,7 +3,8 @@ import { render, fireEvent } from '@testing-library/react-native'
 import * as Location from 'expo-location'
 import { MapLocationPicker } from '../../components/ui/MapLocationPicker'
 import { renderCarReview } from '../helpers/carReview'
-import { BusStep6Review } from '../../components/buses/wizard/BusStep6Review'
+import { BUS_SECTION } from '../../features/listing-form/sections/buses/section'
+import { renderReview } from '../helpers/sectionReview'
 import { EquipmentStep5Review } from '../../components/equipment/wizard/EquipmentStep5Review'
 import { PartStep6Review } from '../../components/parts/wizard/PartStep6Review'
 import { ServiceStep6Review } from '../../components/services/wizard/ServiceStep6Review'
@@ -101,25 +102,13 @@ describe('Wave 2b (1.10 / P1-07): Location Pin Center & Hide Raw Coords', () => 
     })
     expect(qCar(/29\.9884|31\.3086/)).toBeNull()
 
-    const { queryByText: qBus } = await render(
-      <BusStep6Review
-        data={{
-          dealType: 'SALE',
-          manufacturer: 'تويوتا',
-          model: 'كوستر',
-          year: 2022,
-          price: 12000,
-          isPriceNegotiable: false,
-          governorateNameAr: 'شمال الباطنة',
-          wilayaNameAr: 'صحار',
-          amenities: [],
-          features: [],
-          images: [],
-          ...sampleCoords,
-        } as any}
-        onEditStep={jest.fn()}
-      />
-    )
+    const { queryByText: qBus } = await renderReview(BUS_SECTION, {
+      dealType: 'SALE',
+      price: '12000',
+      governorateName: 'شمال الباطنة',
+      wilayaName: 'صحار',
+      ...sampleCoords,
+    })
     expect(qBus(/29\.9884|31\.3086/)).toBeNull()
 
     const { queryByText: qEquip } = await render(

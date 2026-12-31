@@ -64,7 +64,7 @@ describe('the chat banner uses the condition words of the listing’s own sectio
 
   it.each([
     ['SPARE_PART', 'LIKE_NEW'],
-    ['BUS_LISTING', 'LIKE_NEW'],
+    ['BUS_LISTING', 'FAIR'],
     ['LISTING', 'REFURBISHED'],
     ['EQUIPMENT_LISTING', 'REFURBISHED'],
     ['OPERATOR_LISTING', 'NEW'],

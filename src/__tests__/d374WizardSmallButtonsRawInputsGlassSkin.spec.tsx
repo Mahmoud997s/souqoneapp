@@ -6,7 +6,6 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore'
 import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Compatibility'
 import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details'
-import { BusStep3Details } from '../components/buses/wizard/BusStep3Details'
 import { ServiceStep4Schedule } from '../components/services/wizard/ServiceStep4Schedule'
 import { defaultPartFormData } from '../store/partWizardStore'
 import { defaultServiceFormData } from '../store/serviceWizardStore'
@@ -125,74 +124,6 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
     expect(onAddFilled).toHaveBeenCalledTimes(1)
   })
 
-  it('BusStep3Details renders GlassInputShell for custom inputs and GlassPickerButton for اختيار من القائمة', async () => {
-    const onUpdateField = jest.fn()
-    const view = await render(
-      <BusStep3Details
-        data={{
-          dealType: 'SALE',
-          hasContract: false,
-          busType: 'COASTER',
-          make: '',
-          model: '',
-          manufacturerId: null,
-          modelId: null,
-          year: '',
-          capacity: '',
-          condition: 'USED',
-          transmission: 'MANUAL',
-          fuelType: 'DIESEL',
-          mileage: '',
-          plateNumber: '',
-          features: [],
-          price: '',
-          currency: 'OMR',
-          isPriceNegotiable: false,
-          dailyPrice: '',
-          monthlyPrice: '',
-          withDriver: false,
-          contractType: '',
-          contractClient: '',
-          contractMonthly: '',
-          contractDuration: '',
-          contractExpiry: null,
-          title: '',
-          description: '',
-          governorateId: null,
-          wilayaId: null,
-          governorateNameAr: '',
-          wilayaNameAr: '',
-          latitude: null,
-          longitude: null,
-          images: [],
-          existingImages: [],
-          removedImageIds: [],
-          whatsappEnabled: false,
-        }}
-        errors={{}}
-        onUpdateField={onUpdateField}
-      />
-    )
-
-    await fireEvent.press(view.getByTestId('enable-custom-make-btn'))
-
-    const shellLayers = view.getAllByTestId('glass-input-shell-surface-layers')
-    expect(shellLayers.length).toBe(2)
-
-    const makeShellStyle = StyleSheet.flatten(shellLayers[0].parent?.props.style)
-    expect(makeShellStyle.borderColor).toBe(Colors.primary)
-    expect(makeShellStyle.borderWidth).toBe(1.5)
-
-    expect(view.getByTestId('custom-make-input')).toBeTruthy()
-    expect(view.getByTestId('custom-model-input')).toBeTruthy()
-
-    const switchBtnLabel = view.getByText('اختيار من القائمة')
-    await fireEvent.press(switchBtnLabel)
-    expect(onUpdateField).toHaveBeenCalledWith('make', '')
-    expect(onUpdateField).toHaveBeenCalledWith('manufacturerId', null)
-    expect(view.queryByTestId('custom-make-input')).toBeNull()
-  })
-
   it('ServiceStep4Schedule renders GlassPickerButton for open/close time buttons with justifyContent flex-start and preserves handlers', async () => {
     const onUpdateField = jest.fn()
     const view = await render(
@@ -233,9 +164,6 @@ describe('D-374: small add/switch buttons, raw text inputs & time pickers glass 
       fs.readFileSync(path.resolve(__dirname, '..', 'components', rel), 'utf8')
 
     expect(read('parts/wizard/PartStep4Compatibility.tsx')).toContain('GlassInputShell')
-    const busSrc = read('buses/wizard/BusStep3Details.tsx')
-    expect(busSrc).toContain('GlassInputShell')
-    expect(busSrc).toContain('GlassPickerButton')
     const eqSrc = read('equipment/wizard/EquipmentStep3Details.tsx')
     expect(eqSrc).toContain('GlassPickerButton')
     expect(eqSrc).not.toContain('addBtnDisabled')

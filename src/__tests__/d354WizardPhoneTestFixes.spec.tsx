@@ -44,7 +44,6 @@ describe('D-354: Wizard phone-test fixes', () => {
 
     // The car forms draw their header in the page itself, so nothing lies over their content.
     for (const wizardFile of [
-      'app/buses/new.tsx',
       'app/equipment/new.tsx',
       'app/parts/new.tsx',
       'app/services/new.tsx',
@@ -77,63 +76,6 @@ describe('D-354: Wizard phone-test fixes', () => {
       expect(scrollToSpy).toHaveBeenCalledWith({ y: 0, animated: false })
     })
   })
-
-  it('4. BusStep3Details renders manual-brand action as a clear secondary button >= 44pt', async () => {
-    const { BusStep3Details } = require('../components/buses/wizard/BusStep3Details')
-    const { getByTestId, getByText } = await render(
-      <BusStep3Details
-        data={{
-          dealType: 'SALE',
-          busType: 'LARGE_BUS',
-          make: '',
-          model: '',
-          manufacturerId: null,
-          modelId: null,
-          year: '2022',
-          capacity: '50',
-          condition: 'USED',
-          transmission: 'MANUAL',
-          fuelType: 'DIESEL',
-          mileage: '',
-          plateNumber: '',
-          features: [],
-          price: '',
-          currency: 'OMR',
-          isPriceNegotiable: false,
-          dailyPrice: '',
-          monthlyPrice: '',
-          withDriver: false,
-          contractType: 'COMPANY',
-          contractClient: '',
-          contractMonthly: '',
-          contractDuration: '',
-          contractExpiry: null,
-          title: '',
-          description: '',
-          governorateId: null,
-          wilayaId: null,
-          governorateNameAr: '',
-          wilayaNameAr: '',
-          latitude: null,
-          longitude: null,
-          images: [],
-          existingImages: [],
-          removedImageIds: [],
-          editMode: false,
-        }}
-        errors={{}}
-        onUpdateField={jest.fn()}
-      />
-    )
-
-    const btn = getByTestId('enable-custom-make-btn')
-    expect(getByText('الماركة غير موجودة؟ اكتبها يدوياً')).toBeTruthy()
-    const flatStyle = Array.isArray(btn.props.style)
-      ? Object.assign({}, ...btn.props.style.filter(Boolean))
-      : btn.props.style || {}
-    expect(flatStyle.minHeight).toBeGreaterThanOrEqual(44)
-    expect(flatStyle.borderWidth).toBeGreaterThanOrEqual(1)
-  }, 15000)
 
   it('5. PublishSuccessView applies safe-area insets on the colour of the page and parts uses unified 3 button labels', async () => {
     const { PublishSuccessView } = require('../components/publish/PublishSuccessView')
@@ -187,8 +129,8 @@ describe('D-354: Wizard phone-test fixes', () => {
       return /<PublishSuccessView\b/.test(content)
     })
 
-    // The car forms have their own success page; these are the other sections' screens.
-    expect(callers.length).toBeGreaterThanOrEqual(6)
+    // Cars and buses share one success page.
+    expect(callers.length).toBeGreaterThanOrEqual(5)
     for (const filePath of callers) {
       const rel = path.relative(ROOT, filePath).replace(/\\/g, '/')
       const src = fs.readFileSync(filePath, 'utf8')
@@ -210,12 +152,6 @@ describe('D-354: Wizard phone-test fixes', () => {
     const out = formatRtlPlaceholder('مثال: 30')
     expect(out).toContain('\u200F')
     expect(out).toContain('\u206630\u2069')
-
-    const busReviewSrc = fs.readFileSync(
-      path.join(ROOT, 'src/components/buses/wizard/BusStep6Review.tsx'),
-      'utf8'
-    )
-    expect(busReviewSrc).toMatch(/writingDirection:\s*'rtl'/)
 
     const eqStep3Src = fs.readFileSync(
       path.join(ROOT, 'src/components/equipment/wizard/EquipmentStep3Details.tsx'),
@@ -261,22 +197,18 @@ describe('D-354: Wizard phone-test fixes', () => {
   })
 
   it('9. D-351 unused error-dialog imports are removed from wizard screens', () => {
-    const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/sections/cars/CarAddPage.tsx'), 'utf8')
+    const carsSrc = fs.readFileSync(path.join(ROOT, 'src/features/listing-form/pages/AddPage.tsx'), 'utf8')
     expect(carsSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(carsSrc).not.toMatch(/getMutationErrorMessage/)
-
-    const busesSrc = fs.readFileSync(path.join(ROOT, 'app/buses/new.tsx'), 'utf8')
-    expect(busesSrc).not.toMatch(/getMutationErrorMessage/)
 
     const eqSrc = fs.readFileSync(path.join(ROOT, 'app/equipment/new.tsx'), 'utf8')
     expect(eqSrc).not.toMatch(/getPublishRateLimitErrorMessage/)
     expect(eqSrc).not.toMatch(/getMutationErrorMessage/)
 
-    // Parts uploads images before POST /parts (G21), like buses: an upload failure shows the
+    // Parts uploads images before POST /parts (G21): an upload failure shows the
     // rate-limit toast on 429 or the publish error dialog, so both are used on purpose now.
     const partsSrc = fs.readFileSync(path.join(ROOT, 'app/parts/new.tsx'), 'utf8')
     expect(partsSrc).not.toMatch(/getMutationErrorMessage/)
     expect(partsSrc).toMatch(/getApiErrorStatus\(uploadErr\) === 429/)
-    expect(busesSrc).toMatch(/getPublishRateLimitErrorMessage\(uploadErr\)/)
   })
 })

@@ -1,15 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getMaxListingYear, buildListingYears } from '../utils/listingYear'
 import { validateEquipmentStep } from '../hooks/useEquipmentValidation'
-import { validateStep3 as validateBusStep3, validateStep2 as validateBusStep2 } from '../hooks/useBusValidation'
+import { BUS_FORM } from '../features/listing-form/sections/buses/definition'
+import { buildBusPayload } from '../features/listing-form/sections/buses/payload'
+import { validateStep } from '../features/listing-form/validateStep'
 import { validateStep as validatePartStep } from '../hooks/usePartValidation'
 import { formatListingPrice } from '../utils/listingPrice'
 import { homeFeedSnapshotKey, readHomeFeedSnapshot } from '../features/home/utils/homeFeedSnapshot'
 import { mapPartDetailViewModel } from '../features/listing-detail/data/mappers/mapPartDetail'
 import { defaultPartFormData } from '../store/partWizardStore'
-import { BusWizardData } from '../store/busWizardStore'
+import { EMPTY_BUS_FORM } from '../store/busWizardStore'
+import type { BusFormData } from '../types/busForm.types'
 import { MAX_IMAGES_BY_SECTION } from '../constants/options/imageLimits'
-import { buildBusPayload } from '../utils/busPayload'
 import { buildPartListingPayload } from '../utils/parts/partWizardSubmitHelpers'
 
 describe('TASK 4 FIX 5b Parity Suite', () => {
@@ -47,54 +49,30 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
   })
 
   it('G4 & G5: bus validation enforces title >= 3, desc >= 10, and mileage unless NEW', () => {
-    const baseBus: BusWizardData = {
+    const baseBus: BusFormData = {
+      ...EMPTY_BUS_FORM,
       dealType: 'SALE',
-      hasContract: false,
       busType: 'COASTER',
       make: 'Toyota',
       model: 'Coaster',
-      manufacturerId: null,
-      modelId: null,
       year: '2022',
       capacity: '30',
       condition: 'USED',
-      transmission: 'MANUAL',
-      fuelType: 'DIESEL',
-      mileage: '',
-      plateNumber: '',
-      features: [],
       price: '12000',
-      currency: 'OMR',
-      isPriceNegotiable: false,
-      dailyPrice: '',
-      monthlyPrice: '',
-      withDriver: false,
-      contractType: '',
-      contractClient: '',
-      contractMonthly: '',
-      contractDuration: '',
-      contractExpiry: null,
       title: 'ab',
       description: 'short',
       governorateId: 1,
       wilayaId: 1,
-      governorateNameAr: 'مسقط',
-      wilayaNameAr: 'السيب',
-      latitude: null,
-      longitude: null,
       images: [{ uri: 'file:///bus.jpg' }],
-      existingImages: [],
-      removedImageIds: [],
-      whatsappEnabled: true,
     }
 
-    const usedFail = validateBusStep3(baseBus)
+    const usedFail = validateStep(BUS_FORM, 3, baseBus)
     expect(usedFail.isValid).toBe(false)
     expect(usedFail.errors.title).toBeDefined()
     expect(usedFail.errors.description).toBeDefined()
     expect(usedFail.errors.mileage).toBeDefined()
 
-    const newPass = validateBusStep3({
+    const newPass = validateStep(BUS_FORM, 3, {
       ...baseBus,
       title: 'حافلة جديدة',
       description: 'حافلة تويوتا كوستر بحالة الوكالة',
@@ -139,90 +117,9 @@ describe('TASK 4 FIX 5b Parity Suite', () => {
 
   it('G18, G19, G21, G26: bus & part create payloads include images; parts WANTED allows 0 images', () => {
     const busTooMany = Array.from({ length: MAX_IMAGES_BY_SECTION.buses + 1 }, (_, i) => ({ uri: `file://${i}.jpg` }))
-    expect(validateBusStep2({
-      dealType: 'SALE',
-      hasContract: false,
-      busType: 'COASTER',
-      make: '',
-      model: '',
-      manufacturerId: null,
-      modelId: null,
-      year: '',
-      capacity: '',
-      condition: '',
-      transmission: '',
-      fuelType: '',
-      mileage: '',
-      plateNumber: '',
-      features: [],
-      price: '',
-      currency: 'OMR',
-      isPriceNegotiable: false,
-      dailyPrice: '',
-      monthlyPrice: '',
-      withDriver: false,
-      contractType: '',
-      contractClient: '',
-      contractMonthly: '',
-      contractDuration: '',
-      contractExpiry: null,
-      title: '',
-      description: '',
-      governorateId: null,
-      wilayaId: null,
-      governorateNameAr: '',
-      wilayaNameAr: '',
-      latitude: null,
-      longitude: null,
-      images: busTooMany,
-      existingImages: [],
-      removedImageIds: [],
-      whatsappEnabled: true,
-    }).isValid).toBe(false)
+    expect(validateStep(BUS_FORM, 2, { ...EMPTY_BUS_FORM, dealType: 'SALE', images: busTooMany }).isValid).toBe(false)
 
-    const busPayload = buildBusPayload(
-      {
-        dealType: 'SALE',
-        hasContract: false,
-        busType: 'COASTER',
-        make: 'Toyota',
-        model: 'Coaster',
-        manufacturerId: null,
-        modelId: null,
-        year: '2022',
-        capacity: '30',
-        condition: 'USED',
-        transmission: 'MANUAL',
-        fuelType: 'DIESEL',
-        mileage: '50000',
-        plateNumber: '',
-        features: [],
-        price: '12000',
-        currency: 'OMR',
-        isPriceNegotiable: false,
-        dailyPrice: '',
-        monthlyPrice: '',
-        withDriver: false,
-        contractType: '',
-        contractClient: '',
-        contractMonthly: '',
-        contractDuration: '',
-        contractExpiry: null,
-        title: 'حافلة',
-        description: 'وصف الحافلة كامل',
-        governorateId: 1,
-        wilayaId: 1,
-        governorateNameAr: '',
-        wilayaNameAr: '',
-        latitude: null,
-        longitude: null,
-        images: [],
-        existingImages: [],
-        removedImageIds: [],
-        whatsappEnabled: true,
-      },
-      ['https://cdn.example.com/bus1.jpg'],
-    )
+    const busPayload = buildBusPayload({ ...EMPTY_BUS_FORM, dealType: 'SALE' }, ['https://cdn.example.com/bus1.jpg'])
     expect(busPayload.images).toEqual(['https://cdn.example.com/bus1.jpg'])
 
     expect(validatePartStep(2, { ...defaultPartFormData, dealType: 'SALE', images: [] }).isValid).toBe(false)

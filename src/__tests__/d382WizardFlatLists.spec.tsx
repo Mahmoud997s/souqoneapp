@@ -4,7 +4,6 @@ import fs from 'fs';
 import path from 'path';
 
 import { WizardSelectField, formatWizardMultiSummary } from '../components/ui/WizardSelectField';
-import { BusStep3Details } from '../components/buses/wizard/BusStep3Details';
 import { EquipmentStep3Details } from '../components/equipment/wizard/EquipmentStep3Details';
 import { useEquipmentWizardStore } from '../store/equipmentWizardStore';
 import { useOperatorWizardStore } from '../store/operatorWizardStore';
@@ -14,7 +13,6 @@ import { PartStep4Compatibility } from '../components/parts/wizard/PartStep4Comp
 import { ServiceStep1Type } from '../components/services/wizard/ServiceStep1Type';
 import { ServiceStep3Details } from '../components/services/wizard/ServiceStep3Details';
 
-import { BusWizardData } from '../store/busWizardStore';
 import { defaultPartFormData } from '../store/partWizardStore';
 import { defaultServiceFormData } from '../store/serviceWizardStore';
 import { EQUIPMENT_CATEGORIES, POPULAR_EQUIPMENT_FEATURES } from '../constants/equipment';
@@ -133,73 +131,7 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
     });
   });
 
-  describe('Buses Step 3, Equipment Step 3, Operators, Parts, Services', () => {
-    it('BusStep3Details: flat features multi-select preserves feature-<id>, edit resume, and 0 glass views', async () => {
-      const onUpdateField = jest.fn();
-      const busData: BusWizardData = {
-        dealType: 'SALE',
-        hasContract: false,
-        busType: 'COASTER',
-        make: '',
-        model: '',
-        manufacturerId: null,
-        modelId: null,
-        year: '',
-        capacity: '',
-        condition: 'USED',
-        transmission: 'AUTOMATIC',
-        fuelType: 'DIESEL',
-        mileage: '',
-        plateNumber: '',
-        features: ['ac', 'wifi'],
-        price: '',
-        currency: 'OMR',
-        isPriceNegotiable: false,
-        dailyPrice: '',
-        monthlyPrice: '',
-        withDriver: false,
-        contractType: 'COMPANY',
-        contractClient: '',
-        contractMonthly: '',
-        contractDuration: '',
-        contractExpiry: null,
-        title: '',
-        description: '',
-        governorateId: null,
-        wilayaId: null,
-        governorateNameAr: '',
-        wilayaNameAr: '',
-        latitude: null,
-        longitude: null,
-        images: [],
-        existingImages: [],
-        removedImageIds: [],
-        whatsappEnabled: false,
-      };
-      await render(
-        <BusStep3Details
-          data={busData}
-          errors={{}}
-          onUpdateField={onUpdateField}
-        />
-      );
-
-      expect(screen.getByTestId('bus-transmission-select-glass-layers')).toBeTruthy();
-      expect(screen.getByTestId('bus-condition-select-glass-layers')).toBeTruthy();
-      expect(screen.getByTestId('bus-features-select-glass-layers')).toBeTruthy();
-      expect(screen.getByText('ميزتان محددتان')).toBeTruthy();
-
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('bus-features-select'));
-      });
-      expect(screen.getByTestId('feature-ac').props.accessibilityState).toEqual({ checked: true });
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('feature-ac'));
-      });
-      expect(onUpdateField).toHaveBeenCalledWith('features', ['wifi']);
-      expect(screen.getByTestId('bus-features-select').props.accessibilityState.expanded).toBe(true);
-    });
-
+  describe('Equipment Step 3, Operators, Parts, Services', () => {
     it('EquipmentStep3Details: flat condition & features multi-select with saved draft state, 0 glass views, and custom feature section intact', async () => {
       const onUpdateField = jest.fn();
       const onToggleFeature = jest.fn();
@@ -368,9 +300,8 @@ describe('D-382: Wizard option chips converted to flat WizardSelectField / multi
   });
 
   describe('Glass count reduction guard across converted wizard files', () => {
-    it('removes all WizardOptionChip usages from the 6 fully converted wizard files', () => {
+    it('removes all WizardOptionChip usages from the 5 fully converted wizard files', () => {
       const fullyConverted = [
-        'src/components/buses/wizard/BusStep3Details.tsx',
         'src/components/equipment/wizard/EquipmentStep3Details.tsx',
         'src/components/operators/OperatorEquipCertsStep.tsx',
         'src/components/parts/wizard/PartStep1Category.tsx',
