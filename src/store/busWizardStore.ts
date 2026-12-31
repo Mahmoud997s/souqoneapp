@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { endEditAction, type DraftAside } from './draftAside'
 import { sanitizeBusDraftForm } from '../constants/options/sanitizeDraft'
 
 export interface BusWizardData {
@@ -94,7 +95,9 @@ const DEFAULT_DATA: BusWizardData = {
   whatsappEnabled: false,
 }
 
-interface BusWizardState {
+type BusDraft = Pick<BusWizardState, 'data' | 'currentStep'>
+
+interface BusWizardState extends DraftAside<BusDraft> {
   currentStep: number
   data: BusWizardData
   errors: Record<string, string>
@@ -117,15 +120,20 @@ interface BusWizardState {
 /** The bus wizard's images step (step 2); an edit can open straight on it. */
 export const BUS_WIZARD_IMAGES_STEP = 2
 
+const draftOf = ({ data, currentStep }: BusWizardState): BusDraft => ({ data, currentStep })
+
+const NOT_EDITING = { errors: {}, editMode: false, editListingId: null, editVersion: null, asideDraft: null }
+
 export const useBusWizardStore = create<BusWizardState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       currentStep: 1,
       data: DEFAULT_DATA,
       errors: {},
       editMode: false,
       editListingId: null,
       editVersion: null,
+      asideDraft: null,
 
       setStep: (step) => set({ currentStep: step }),
       nextStep: () => set((s) => ({ currentStep: Math.min(s.currentStep + 1, 6) })),
@@ -160,36 +168,32 @@ export const useBusWizardStore = create<BusWizardState>()(
         return { errors: newErrors }
       }),
       
-      reset: () => set({
-        currentStep: 1,
-        data: DEFAULT_DATA,
-        errors: {},
-        editMode: false,
-        editListingId: null,
-        editVersion: null,
-      }),
+      endEdit: endEditAction(set, get, NOT_EDITING),
+
+      reset: () => {
+        // After an edit, the add form goes back to what was waiting.
+        if (get().asideDraft) return get().endEdit()
+        set({ currentStep: 1, data: DEFAULT_DATA, ...NOT_EDITING })
+      },
       
-      setEditMode: (id, initialData, version) => set({
+      setEditMode: (id, initialData, version) => set((state) => ({
+        asideDraft: state.asideDraft ?? draftOf(state),
         editMode: true,
         editListingId: id,
         editVersion: typeof version === 'number' && Number.isFinite(version) ? version : null,
         data: { ...DEFAULT_DATA, ...initialData },
         currentStep: 1,
         errors: {}
-      })
+      }))
     }),
     {
       name: 'bus-wizard-storage',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ 
-        data: state.data, 
-        currentStep: state.currentStep,
-        editMode: state.editMode,
-        editListingId: state.editListingId,
-        editVersion: state.editVersion,
-      }),
+      partialize: (state) => state.asideDraft ?? draftOf(state),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<typeof currentState>
+        // Earlier builds saved an edit in the draft's place: that is a published ad, not a draft.
+        if (persisted.editMode) return currentState
         const mergedData = sanitizeBusDraftForm({
           ...currentState.data,
           ...(persisted.data ?? {}),

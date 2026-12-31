@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { endEditAction, type DraftAside } from './draftAside';
 import { sanitizePartDraftForm } from '../constants/options/sanitizeDraft';
 import {
   ReconciliationLedger,
@@ -131,7 +132,9 @@ export interface PartWizardPersistedState {
   currentStep: number;
 }
 
-export interface PartWizardState {
+type PartDraft = Pick<PartWizardState, 'formData' | 'currentStep'>
+
+export interface PartWizardState extends DraftAside<PartDraft> {
   formData: PartFormData
   currentStep: number
 
@@ -182,11 +185,14 @@ export function mergePartWizardState(persistedState: unknown, currentState: Part
   };
 }
 
+const draftOf = ({ formData, currentStep }: PartWizardState): PartDraft => ({ formData, currentStep })
+
 export const usePartWizardStore = create<PartWizardState>()(
   persist(
     (set, get) => ({
       formData: defaultPartFormData,
       currentStep: 1,
+      asideDraft: null,
 
       setField: (field, value) => set((state) => ({
         formData: {
@@ -209,21 +215,27 @@ export const usePartWizardStore = create<PartWizardState>()(
         }
       })),
 
+      // An edit starts from an empty form, so nothing typed in the draft reaches the published ad.
       setEditMode: (id, data) => set((state) => ({
+        asideDraft: state.asideDraft ?? draftOf(state),
+        currentStep: 1,
         formData: {
-          ...state.formData,
+          ...defaultPartFormData,
           ...data,
-          dealType: resolvePartDealType(data.dealType ?? state.formData.dealType),
+          dealType: resolvePartDealType(data.dealType ?? defaultPartFormData.dealType),
           editMode: true,
           editListingId: id,
-          version: data.version ?? state.formData.version
+          version: data.version ?? defaultPartFormData.version
         }
       })),
 
-      reset: () => set({
-        formData: defaultPartFormData,
-        currentStep: 1
-      }),
+      endEdit: endEditAction(set, get),
+
+      reset: () => {
+        // After an edit, the add form goes back to what was waiting.
+        if (get().asideDraft) return get().endEdit()
+        set({ formData: defaultPartFormData, currentStep: 1 })
+      },
 
       setLocation: (governorateId, wilayaId, governorateNameAr, wilayaNameAr) => set((state) => ({
         formData: {
@@ -257,7 +269,8 @@ export const usePartWizardStore = create<PartWizardState>()(
         return persistedState;
       },
       partialize: (state): PartWizardPersistedState => {
-        const { editMode, editListingId, version, ...draftableData } = state.formData;
+        const { formData, currentStep } = state.asideDraft ?? draftOf(state);
+        const { editMode, editListingId, version, ...draftableData } = formData;
         return {
           formData: {
             ...draftableData,
@@ -265,7 +278,7 @@ export const usePartWizardStore = create<PartWizardState>()(
               ? JSON.parse(serializeLedger(draftableData.imageLedger))
               : null,
           },
-          currentStep: state.currentStep,
+          currentStep,
         };
       },
       merge: (persistedState, currentState) => {

@@ -74,7 +74,7 @@ export function notifySessionExpiredOnce() {
 
     // Always ensure logout is triggered on expired session
     if (typeof authState?.logout === 'function') {
-      authState.logout().catch(() => {})
+      authState.logout({ keepDrafts: true }).catch(() => {})
     }
 
     // Only show single-flight warning if user was actually logged in and not yet notified

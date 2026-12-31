@@ -90,23 +90,4 @@ describe('busWizardStore', () => {
     expect(state.data.governorateNameAr).toBe('');
     expect(state.data.wilayaNameAr).toBe('');
   });
-
-  it('partialize persists data, currentStep, editMode, and editListingId even in editMode', () => {
-    useBusWizardStore.getState().setEditMode('bus-999', {
-      title: 'حافلة قيد التعديل',
-      price: '22000',
-    });
-    useBusWizardStore.getState().setStep(3);
-
-    const currentState = useBusWizardStore.getState();
-    const partializeFn = useBusWizardStore.persist.getOptions().partialize;
-    
-    expect(partializeFn).toBeDefined();
-    expect(partializeFn?.(currentState)).toMatchObject({
-      editMode: true,
-      editListingId: 'bus-999',
-      currentStep: 3,
-      data: { title: 'حافلة قيد التعديل', price: '22000' },
-    });
-  });
 });

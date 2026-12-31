@@ -64,10 +64,12 @@ import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhone
 import { getApiErrorStatus } from '../../src/utils/apiError'
 import { Shadows } from '../../src/constants/shadows'
 import { Typography } from '../../src/constants/typography'
+import { useEndEditOnLeave } from '../../src/store/draftAside'
 
 const TOTAL_STEPS = 6
 
 export default function NewBusListingScreen() {
+  useEndEditOnLeave(useBusWizardStore)
   const insets = useSafeAreaInsets()
   const { hasPhone } = useProfilePhoneGuard()
   const queryClient = useQueryClient()

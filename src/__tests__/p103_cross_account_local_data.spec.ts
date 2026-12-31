@@ -158,6 +158,73 @@ describe('Cross-Account Local Drafts & History Isolation (P1-03 / D-321)', () =>
     }
   });
 
+  const signIn = (id: string) => useAuthStore.getState().setAuth(makeUser(id), `access-${id}`, `refresh-${id}`);
+
+  /** user-1 leaves drafts, one of them waiting behind an edit, and then the session runs out. */
+  async function expireWithDrafts() {
+    await signIn('user-1');
+    await seedAllLocalDraftsAndHistory();
+    useCarWizardStore.getState().setEditMode('car-9', { title: 'إعلان منشور' });
+    await useAuthStore.getState().logout({ keepDrafts: true });
+  }
+
+  it('an expired session keeps the half written ads and forgets the rest', async () => {
+    await expireWithDrafts();
+
+    await signIn('user-1');
+
+    useCarWizardStore.getState().endEdit();
+    expect(useCarWizardStore.getState().formData.title).toBe('سيارة للمسودة');
+    expect(useOperatorWizardStore.getState().formData.title).toBe('مشغل للمسودة');
+    expect(usePartWizardStore.getState().formData.title).toBe('فلتر زيت تويوتا مسودة خاصة بالحساب');
+    expect(useServiceWizardStore.getState().formData.title).toBe('خدمة صيانة محرك مسودة خاصة بالحساب');
+    expect(await AsyncStorage.getItem('part-wizard-draft')).not.toBeNull();
+    expect(useSearchHistoryStore.getState().terms).toEqual([]);
+    expect(useChatMessagesStore.getState().messagesByRoom).toEqual({});
+  });
+
+  it('another account signing in after an expired session finds none of the drafts', async () => {
+    await expireWithDrafts();
+
+    await signIn('user-2');
+
+    useCarWizardStore.getState().endEdit();
+    assertAllStoresAndStorageCleared();
+    for (const key of DRAFT_PERSIST_KEYS) {
+      expect(await AsyncStorage.getItem(key)).toBeNull();
+    }
+  });
+
+  it('keeps no draft past a session whose owner was never written down', async () => {
+    // A session restored from the cache, on an install that has no last user id yet.
+    await seedAllLocalDraftsAndHistory();
+    useAuthStore.setState({ user: makeUser('user-1'), isLoggedIn: true });
+
+    await useAuthStore.getState().logout({ keepDrafts: true });
+    await signIn('user-2');
+
+    assertAllStoresAndStorageCleared();
+  });
+
+  it('keeps no draft past a session with no known owner at all', async () => {
+    await seedAllLocalDraftsAndHistory();
+
+    await useAuthStore.getState().logout({ keepDrafts: true });
+
+    assertAllStoresAndStorageCleared();
+  });
+
+  it('signing out during an edit forgets the waiting draft too', async () => {
+    await seedAllLocalDraftsAndHistory();
+    useCarWizardStore.getState().setEditMode('car-9', { title: 'إعلان منشور' });
+
+    await clearAllUserData();
+
+    useCarWizardStore.getState().endEdit();
+    expect(useCarWizardStore.getState().formData.title).toBe('');
+    expect(useCarWizardStore.getState().asideDraft).toBeNull();
+  });
+
   it('setAuth() switching from user-1 to user-2 wipes leaked drafts & search history WITHOUT deleting user-2 new tokens', async () => {
     await useAuthStore.getState().setAuth(makeUser('user-1'), 'access-u1', 'refresh-u1');
     expect(await AsyncStorage.getItem(LAST_USER_ID_KEY)).toBe('user-1');

@@ -71,10 +71,12 @@ import {
 import { Service } from '../../src/types/listing.types'
 import { Shadows } from '../../src/constants/shadows'
 import { Typography } from '../../src/constants/typography'
+import { useEndEditOnLeave } from '../../src/store/draftAside'
 
 const TOTAL_STEPS = 6
 
 export default function NewServiceListingScreen() {
+  useEndEditOnLeave(useServiceWizardStore)
   const insets = useSafeAreaInsets()
   const { hasPhone } = useProfilePhoneGuard()
   const queryClient = useQueryClient()

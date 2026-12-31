@@ -68,10 +68,12 @@ import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
 import { ProfilePhoneGuardView } from '../../src/components/profile/ProfilePhoneGuardView'
 import { Shadows } from '../../src/constants/shadows'
 import { Typography } from '../../src/constants/typography'
+import { useEndEditOnLeave } from '../../src/store/draftAside'
 
 const TOTAL_STEPS = 5
 
 export default function NewCarListingScreen() {
+  useEndEditOnLeave(useCarWizardStore)
   const insets = useSafeAreaInsets()
   const { hasPhone } = useProfilePhoneGuard()
   const queryClient = useQueryClient()

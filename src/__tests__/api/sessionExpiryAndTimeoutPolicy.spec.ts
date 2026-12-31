@@ -130,6 +130,7 @@ describe('G2 / S8a: Single-Flight Session Expiry Notice (notifySessionExpiredOnc
       title: 'انتهت جلستك، سجّل دخول تاني',
     })
     expect(logoutSpy).toHaveBeenCalledTimes(1)
+    expect(logoutSpy).toHaveBeenCalledWith({ keepDrafts: true })
 
     // Second call in same flight must be ignored
     notifySessionExpiredOnce()
