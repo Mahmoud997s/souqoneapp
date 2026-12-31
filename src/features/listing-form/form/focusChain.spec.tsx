@@ -50,6 +50,12 @@ describe('the keyboard’s next key', () => {
     expect(leads.get('year')).toBeUndefined()
   })
 
+  it('is not offered by a field the step does not list', async () => {
+    await show(['make', 'notes'])
+
+    expect(leads.get('notes')).toBeUndefined()
+  })
+
   it('closes the keyboard when every later field is folded away', async () => {
     const dismiss = jest.spyOn(Keyboard, 'dismiss')
     await show(['make'])

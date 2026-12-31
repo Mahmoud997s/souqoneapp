@@ -27,7 +27,9 @@ export function useNextField(name: string) {
     },
     [chain?.inputs, name],
   )
-  const later = chain ? chain.order.slice(chain.order.indexOf(name) + 1) : []
+  const at = chain?.order.indexOf(name) ?? -1
+  // A field the step does not list leads nowhere.
+  const later = chain && at >= 0 ? chain.order.slice(at + 1) : []
   const goNext = () => {
     // A field inside a folded card is not on the page, so the one after it is taken.
     const next = later.find((other) => chain?.inputs.has(other))

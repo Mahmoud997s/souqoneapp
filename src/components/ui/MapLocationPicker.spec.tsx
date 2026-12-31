@@ -7,7 +7,6 @@ import { MapLocationPicker } from './MapLocationPicker'
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 jest.mock('./Map', () => 'MapView')
-jest.mock('./ModalToastHost', () => ({ ModalToastHost: () => null }))
 jest.mock('expo-location', () => ({
   PermissionStatus: { GRANTED: 'granted', DENIED: 'denied', UNDETERMINED: 'undetermined' },
   Accuracy: { Balanced: 3 },
