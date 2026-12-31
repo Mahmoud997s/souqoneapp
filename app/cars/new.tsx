@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState } from 'react'
 import {
   View,
   Text,
@@ -12,7 +12,6 @@ import {
 import { router, Stack } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { WizardStickyFooter } from '../../src/components/ui/WizardStickyFooter'
 import { WizardKeyboardScrollView } from '../../src/components/wizard/WizardKeyboardScrollView'
 import { WizardStepTransition } from '../../src/components/wizard/WizardStepTransition'
@@ -23,31 +22,13 @@ import { Spacing } from '../../src/constants/spacing'
 import { GlassNavBar } from '../../src/components/ui/GlassNavBar'
 import { AppButton } from '../../src/components/ui/AppButton'
 import { Stepper } from '../../src/components/ui/Stepper'
-import { toastService } from '../../src/store/toastStore'
-import { forgetOwnNewListing, rememberOwnNewListing } from '../../src/features/home/store/ownNewListingStore'
-import { useAuthStore } from '../../src/store/authStore'
 import { confirmClearDraft } from '../../src/utils/confirmClearDraft'
-import { uploadsApi } from '../../src/api/uploads'
-import { listingsApi } from '../../src/api/listings'
-import { Listing } from '../../src/types/listing.types'
 import { useCarWizardStore } from '../../src/store/carWizardStore'
 import { useCarFormLogic } from '../../src/hooks/useCarFormLogic'
-import { buildUploadFilePayload } from '../../src/utils/fileUploadHelper'
-import { appendFilePart } from '../../src/utils/upload/appendFilePart'
-import {
-  CAR_IMAGE_UPLOAD_CONCURRENCY,
-  prepareImageForUpload,
-  runWithConcurrency,
-  type UploadableImageInput,
-} from '../../src/utils/imageUpload'
-import { logWarn } from '../../src/utils/safeLog'
-import { invalidateCarListingQueries } from '../../src/utils/query-keys/carQueryKeys'
-import { showPublishErrorDialog, handlePublishMutationError } from '../../src/utils/publishErrorDialog'
 import { getWizardContentPaddingTop } from '../../src/utils/wizardHelpers'
 import { useWizardScrollToTop } from '../../src/hooks/useWizardScrollToTop'
 import { useWizardExitGuard, useEditDirtyBaseline } from '../../src/hooks/useWizardExitGuard'
 import { hasMeaningfulCarData } from '../../src/components/ui/DraftResumePrompt'
-import { reconcileEditSectionImages } from '../../src/utils/reconcileEditSectionImages'
 import { PublishSuccessView } from '../../src/components/publish/PublishSuccessView'
 
 import { CarStep1Type } from '../../src/components/cars/wizard/CarStep1Type'
@@ -55,13 +36,8 @@ import { CarStep2Images } from '../../src/components/cars/wizard/CarStep2Images'
 import { CarStep3Details } from '../../src/components/cars/wizard/CarStep3Details'
 import { CarStep4Location } from '../../src/components/cars/wizard/CarStep4Location'
 import { CarStep5Review } from '../../src/components/cars/wizard/CarStep5Review'
-import { validateAllCarStepsBeforeSubmit, validateCarStep } from '../../src/features/listing-form/sections/cars/validate'
-import { mapCarBackendErrors } from '../../src/features/listing-form/sections/cars/backendErrors'
-import {
-  CarBackendPayload,
-  buildCarListingPayload,
-  extractImageUrlsFromCarFormData,
-} from '../../src/utils/cars/carWizardSubmitHelpers'
+import { validateCarStep } from '../../src/features/listing-form/sections/cars/validate'
+import { useSaveCar, type SavedCar } from '../../src/features/listing-form/sections/cars/useSaveCar'
 import { CarFormField } from '../../src/types/carForm.types'
 
 import { useProfilePhoneGuard } from '../../src/hooks/useProfilePhoneGuard'
@@ -76,21 +52,8 @@ export default function NewCarListingScreen() {
   useEndEditOnLeave(useCarWizardStore)
   const insets = useSafeAreaInsets()
   const { hasPhone } = useProfilePhoneGuard()
-  const queryClient = useQueryClient()
 
-  const [publishSuccess, setPublishSuccess] = useState<{
-    listingId: string
-    isEdit: boolean
-    subtitle?: string
-  } | null>(null)
-
-  const createMutation = useMutation({
-    mutationFn: (data: CarBackendPayload) => listingsApi.create(data),
-  })
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: CarBackendPayload }) =>
-      listingsApi.update(id, data),
-  })
+  const [publishSuccess, setPublishSuccess] = useState<SavedCar | null>(null)
 
   const {
     currentStep,
@@ -137,17 +100,17 @@ export default function NewCarListingScreen() {
     if (currentStep < TOTAL_STEPS) {
       storeNextStep()
     } else {
-      handleSubmit()
+      save()
     }
   }
 
-  const [isUploadingImages, setIsUploadingImages] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number }>({
-    done: 0,
-    total: 0,
+  const { save, isSubmitting, uploadProgress } = useSaveCar({
+    onFieldErrors: (fieldErrors, step) => {
+      setErrors((prev) => ({ ...prev, ...fieldErrors }))
+      if (step !== null) setStep(step)
+    },
+    onSaved: setPublishSuccess,
   })
-  const submitLockRef = useRef<boolean>(false)
-  const isSubmitting = isUploadingImages || createMutation.isPending || updateMutation.isPending
   const isEditMode = Boolean(formData.editMode)
   const isEditDirty = useEditDirtyBaseline(isEditMode, formData, formData.editListingId ?? null)
   const hasCreateData = hasMeaningfulCarData({ formData })
@@ -187,208 +150,6 @@ export default function NewCarListingScreen() {
     }
   }
 
-  const handleSubmit = async () => {
-    if (submitLockRef.current) return
-
-    // Final Validation Check before submitting (checks step 1 to 4 + images)
-    const validationCheck = validateAllCarStepsBeforeSubmit(formData)
-    if (!validationCheck.isValid) {
-      setErrors(validationCheck.errors)
-      if (validationCheck.invalidStep !== null) {
-        setStep(validationCheck.invalidStep)
-      }
-      return
-    }
-
-    submitLockRef.current = true
-    setIsUploadingImages(true)
-
-    // 1. Process images
-    let finalImageUrls: string[] = []
-    let newImageUrls: string[] = []
-    try {
-      finalImageUrls = extractImageUrlsFromCarFormData(formData.existingImages)
-
-      if (formData.images && formData.images.length > 0) {
-        const resolvedUrls: Array<string | null> = new Array(formData.images.length).fill(null)
-        const localTasks: Array<{ idx: number; img: UploadableImageInput }> = []
-
-        formData.images.forEach((img, idx) => {
-          const uri = typeof img === 'string' ? img : img?.uri
-          if (!uri) return
-          if (uri.startsWith('http://') || uri.startsWith('https://')) {
-            resolvedUrls[idx] = uri
-          } else {
-            localTasks.push({ idx, img })
-          }
-        })
-
-        if (localTasks.length > 0) {
-          let doneCount = 0
-          setUploadProgress({ done: 0, total: localTasks.length })
-
-          const uploadedUrls = await runWithConcurrency(
-            localTasks,
-            CAR_IMAGE_UPLOAD_CONCURRENCY,
-            async ({ img }) => {
-              try {
-                const prepared = await prepareImageForUpload(img)
-                const filePayload = buildUploadFilePayload(prepared, 'car')
-                if (!filePayload) {
-                  doneCount += 1
-                  setUploadProgress({ done: doneCount, total: localTasks.length })
-                  return null
-                }
-
-                const data = new FormData()
-                appendFilePart(data, 'file', filePayload)
-                const res = await uploadsApi.single(data)
-                const url = res.data?.url ?? null
-                doneCount += 1
-                setUploadProgress({ done: doneCount, total: localTasks.length })
-                return url
-              } catch (uploadErr) {
-                logWarn('CarsNew:UploadImage', uploadErr)
-                throw uploadErr
-              }
-            }
-          )
-
-          localTasks.forEach((task, taskIdx) => {
-            const url = uploadedUrls[taskIdx]
-            if (url) {
-              resolvedUrls[task.idx] = url
-              newImageUrls.push(url)
-            }
-          })
-        }
-
-        for (const url of resolvedUrls) {
-          if (url) {
-            finalImageUrls.push(url)
-          }
-        }
-      }
-    } catch (e: unknown) {
-      logWarn('CarsNew:UploadBeforeSubmit', e)
-      submitLockRef.current = false
-      showPublishErrorDialog({
-        error: e,
-        fallbackMessage: 'فشل رفع إحدى الصور، يرجى المحاولة مجدداً',
-        onRetry: handleSubmit,
-      })
-      return
-    } finally {
-      setIsUploadingImages(false)
-      setUploadProgress({ done: 0, total: 0 })
-    }
-
-    // 2. Prepare payload matching backend CreateListingDto via extracted helper
-    const payload = buildCarListingPayload(formData, finalImageUrls)
-
-    if (formData.editMode && formData.editListingId) {
-      updateMutation.mutate(
-        { id: formData.editListingId, data: payload },
-        {
-          onSuccess: async () => {
-            submitLockRef.current = false
-            // The feed shows an edited listing as saved, so it leaves the top of the home.
-            forgetOwnNewListing(formData.editListingId)
-            let imagesSuccess = true
-            try {
-              await reconcileEditSectionImages({
-                listingId: formData.editListingId!,
-                newImageUrls,
-                existingImages: formData.existingImages,
-                removedImageIds: formData.removedImageIds,
-                attachNew: async (id, urls) => {
-                  const responses: unknown[] = []
-                  for (const url of urls) {
-                    responses.push(await uploadsApi.attachListingImageUrl(id, url))
-                  }
-                  return responses
-                },
-                reorderExisting: (id, imageIds) => uploadsApi.reorderImages(id, imageIds),
-                removeExisting: (id, imgId) => uploadsApi.removeListingImage(id, imgId),
-              })
-            } catch (err) {
-              imagesSuccess = false
-              logWarn('CarsNew:UpdateImages', err)
-            }
-
-            const targetId = formData.editListingId!
-            await invalidateCarListingQueries(queryClient, targetId)
-            resetForm()
-
-            setPublishSuccess({
-              listingId: targetId,
-              isEdit: true,
-              subtitle: imagesSuccess
-                ? 'تم تحديث بيانات السيارة بنجاح في سوق ون.'
-                : 'تم حفظ التعديلات النصية بنجاح، ولكن واجهنا مشكلة في تحديث بعض الصور. يمكنك مراجعتها من شاشة الإعلان.',
-            })
-            toastService.show({ kind: 'success', title: 'تم حفظ التعديلات' })
-          },
-          onError: (err: unknown) => {
-            submitLockRef.current = false
-            handlePublishMutationError({
-              error: err,
-              isEdit: true,
-              fallbackMessage: 'تعذر تحديث الإعلان، يرجى التحقق من المدخلات',
-              onRetry: handleSubmit,
-              onRefetchVersion: async () => {
-                const res = await listingsApi.getById(formData.editListingId!)
-                const listing = ((res as { data?: { version?: number } })?.data ?? res) as { version?: number }
-                if (typeof listing?.version === 'number') {
-                  updateField('version', listing.version)
-                }
-              },
-              mapBackendErrors: mapCarBackendErrors,
-              onFieldErrors: (fieldErrors, firstInvalidStep) => {
-                setErrors((prev) => ({ ...prev, ...fieldErrors }))
-                if (firstInvalidStep !== null) {
-                  setStep(firstInvalidStep)
-                }
-              },
-            })
-          },
-        }
-      )
-    } else {
-      createMutation.mutate(payload, {
-        onSuccess: async (res) => {
-          submitLockRef.current = false
-          const createdId = res.data?.id ?? ''
-          // The new listing stays on top of its owner's home for this session.
-          rememberOwnNewListing('CAR', res, useAuthStore.getState().user?.id)
-          await invalidateCarListingQueries(queryClient, createdId || undefined)
-          resetForm()
-          setPublishSuccess({
-            listingId: createdId,
-            isEdit: false,
-          })
-          toastService.show({ kind: 'success', title: 'تم نشر إعلانك' })
-        },
-        onError: (err: unknown) => {
-          submitLockRef.current = false
-          handlePublishMutationError({
-            error: err,
-            isEdit: false,
-            fallbackMessage: 'تعذر نشر الإعلان، يرجى التحقق من المدخلات',
-            onRetry: handleSubmit,
-            mapBackendErrors: mapCarBackendErrors,
-            onFieldErrors: (fieldErrors, firstInvalidStep) => {
-              setErrors((prev) => ({ ...prev, ...fieldErrors }))
-              if (firstInvalidStep !== null) {
-                setStep(firstInvalidStep)
-              }
-            },
-          })
-        },
-      })
-    }
-  }
-
   if (!hasPhone && !formData.editMode) {
     return (
       <>
@@ -410,7 +171,7 @@ export default function NewCarListingScreen() {
           title={publishSuccess.isEdit ? 'تم حفظ التعديلات بنجاح!' : 'تم نشر إعلانك بنجاح!'}
           subtitle={
             publishSuccess.isEdit
-              ? (publishSuccess.subtitle ?? 'تم تحديث بيانات السيارة بنجاح في سوق ون.')
+              ? 'تم تحديث بيانات السيارة بنجاح في سوق ون.'
               : 'إعلان سيارتك متاح الآن للمشترين في سوق ون بسلطنة عُمان. يمكنك متابعة المشاهدات والرسائل من لوحة تحكمك.'
           }
           primaryAction={{
@@ -565,7 +326,7 @@ export default function NewCarListingScreen() {
 
         {/* ── STICKY FOOTER NAVIGATION ── */}
         <WizardStickyFooter paddingBottom={Math.max(insets.bottom, 12)}>
-          {isUploadingImages && uploadProgress.total > 0 ? (
+          {uploadProgress.total > 0 ? (
             <Text testID="car-upload-progress-text" style={s.uploadProgressTxt}>
               {`جاري رفع الصور ${uploadProgress.done} من ${uploadProgress.total}`}
             </Text>

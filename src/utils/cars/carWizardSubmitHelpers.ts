@@ -29,6 +29,7 @@ export interface CarBackendPayload {
   carModelId?: string
   carTrimId?: string
   version?: number
+  operationId?: string
   images?: string[]
   price?: number
   dailyPrice?: number
@@ -129,10 +130,8 @@ export function toCarValues(formData: Partial<CarFormData>) {
   return values
 }
 
-export function buildCarListingPayload(
-  formData: CarFormData,
-  finalImageUrls: string[]
-): CarBackendPayload {
+/** `photoUrls` is every photo of the ad, in order. An edit sends them only when they changed. */
+export function buildCarListingPayload(formData: CarFormData, photoUrls: string[]): CarBackendPayload {
   if (!isSectionDealType('cars', formData.dealType)) {
     throw new Error('dealType is required')
   }
@@ -142,12 +141,18 @@ export function buildCarListingPayload(
     !formData.editMode ||
     formData.brandId !== formData.originalBrandId ||
     formData.carModelId !== formData.originalCarModelId
+  // A new cover or order is a change too.
+  const before = formData.originalImageUrls ?? []
+  const changedPhotos = photoUrls.length !== before.length || photoUrls.some((url, i) => url !== before[i])
   return {
     ...values,
     dealType: formData.dealType,
     ...(sendsVehicle ? { brandId, carModelId, carTrimId } : {}),
     ...(formData.editMode
-      ? { version: formData.version || 1 }
-      : { images: finalImageUrls.length > 0 ? finalImageUrls : undefined }),
+      ? { version: formData.version || 1, ...(changedPhotos ? { images: photoUrls } : {}) }
+      : {
+          ...(formData.operationId ? { operationId: formData.operationId } : {}),
+          images: photoUrls.length > 0 ? photoUrls : undefined,
+        }),
   }
 }

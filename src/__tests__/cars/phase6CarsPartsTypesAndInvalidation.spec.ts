@@ -53,7 +53,6 @@ describe('Phase 6 Cars & Parts Types & Domain Invalidation (D-288 / P6-1)', () =
     trim: 'LE',
     images: [{ uri: 'file://local-image-1.jpg' }],
     existingImages: [{ id: 'img-1', url: 'https://cdn.souqone.com/car1.jpg' }],
-    removedImageIds: [],
   }
 
   describe('Part A: carWizardSubmitHelpers pure logic', () => {

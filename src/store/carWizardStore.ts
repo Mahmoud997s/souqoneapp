@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
+import * as Crypto from 'expo-crypto'
+import { withUploadedUrl, withoutUploadedUrls } from '../utils/imageUpload'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { CarFormData, CarFormField } from '../types/carForm.types'
 import { sanitizeCarDraftForm } from '../constants/options/sanitizeDraft'
@@ -19,6 +21,10 @@ interface CarWizardState extends DraftAside<CarDraft> {
   updateField: <K extends keyof CarFormData>(field: K, value: CarFormData[K]) => void
   resetForm: () => void
   setEditMode: (listingId: string, initialData: Partial<CarFormData>) => void
+  /** The id this draft is saved under: the server answers a repeat with the listing it already made. */
+  draftOperationId: () => string
+  keepUploadedUrl: (uri: string, url: string) => void
+  forgetUploadedUrls: () => void
 }
 
 const initialFormData: CarFormData = {
@@ -71,7 +77,6 @@ const initialFormData: CarFormData = {
 
   images: [],
   existingImages: [],
-  removedImageIds: [],
 }
 
 const draftOf = ({ formData, currentStep, isDraft }: CarWizardState): CarDraft => ({ formData, currentStep, isDraft })
@@ -111,6 +116,22 @@ export const useCarWizardStore = create<CarWizardState>()(
           },
           isDraft: true,
         }))
+      },
+
+      draftOperationId: () => {
+        const current = get().formData.operationId
+        if (current) return current
+        const operationId = Crypto.randomUUID()
+        set((state) => ({ formData: { ...state.formData, operationId } }))
+        return operationId
+      },
+
+      keepUploadedUrl: (uri, url) => {
+        set((state) => ({ formData: { ...state.formData, images: withUploadedUrl(state.formData.images, uri, url) } }))
+      },
+
+      forgetUploadedUrls: () => {
+        set((state) => ({ formData: { ...state.formData, images: withoutUploadedUrls(state.formData.images) } }))
       },
 
       endEdit: endEditAction(set, get),

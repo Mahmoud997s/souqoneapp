@@ -76,17 +76,6 @@ export function useCarFormLogic(
         return !match
       })
       updateField('existingImages', updated)
-
-      // Track removed ID for backend deletion without losing previous deletions
-      const target = currentExisting.find(
-        (img: any) => img.id === idOrUrl || img.url === idOrUrl
-      )
-      if (target?.id) {
-        const currentRemoved = useCarWizardStore.getState().formData.removedImageIds || []
-        if (!currentRemoved.includes(target.id)) {
-          updateField('removedImageIds', [...currentRemoved, target.id])
-        }
-      }
     },
     [updateField]
   )

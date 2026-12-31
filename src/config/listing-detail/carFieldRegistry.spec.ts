@@ -55,7 +55,7 @@ const ALL_CAR_FORM_KEYS: (keyof CarFormData)[] = [
   'wilayaName',
   'images',
   'existingImages',
-  'removedImageIds',
+  'originalImageUrls',
   'editMode',
   'editListingId',
   'version',
