@@ -39,7 +39,8 @@ export function PhotoStrip({ photos, max, onChange, onAdd, isAdding, note }: Pho
   return (
     <View style={s.strip}>
       <View style={s.hero}>
-        <Image source={{ uri: photos[index].uri }} style={s.photo} contentFit="cover" />
+        {/* The key empties the view, so the photo looked at before never stands in for one still loading. */}
+        <Image testID="hero-photo" source={{ uri: photos[index].uri }} recyclingKey={photos[index].uri} style={s.photo} contentFit="cover" />
         {index === 0 ? <Text style={s.badge}>الرئيسية</Text> : null}
         <View style={s.actions}>
           <Round testID="remove-photo" label="حذف هذه الصورة" icon="trash" onPress={remove} />

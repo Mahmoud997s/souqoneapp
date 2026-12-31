@@ -173,6 +173,8 @@ describe('adding a car', () => {
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ selectionLimit: 20 }))
 
     await press('thumb-1')
+    // A changed key empties the view, so the photo before is not shown while this one loads.
+    expect(screen.getByTestId('hero-photo').props.recyclingKey).toBe('file://b.jpg')
     await press('make-cover')
     expect(store().formData.images.map((p) => p.uri)).toEqual(['file://b.jpg', 'file://a.jpg'])
 
