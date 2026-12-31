@@ -11,7 +11,7 @@ import * as choices from './options'
 import { priceSummary, specsSummary, typeSummary } from './summaries'
 import { equipmentValues } from './values'
 
-const { make, model, capacity, power, weight, siteDetails } = FORM_CONTRACT.equipment.fields
+const { make, model, capacity, power, weight, siteDetails, features } = FORM_CONTRACT.equipment.fields
 
 const typeStep: FormStep = {
   name: 'النوع',
@@ -88,7 +88,7 @@ const specCards: Card[] = [
       { kind: 'text', name: 'capacity', label: 'سعة الحفر / الحمولة', placeholder: 'مثال: 1.2 م³ أو 25 طن', maxLength: capacity.maxLength!, hideCount: true, review: { label: 'السعة' } },
       { kind: 'text', name: 'power', label: 'القوة الحصانية', placeholder: '160 HP', maxLength: power.maxLength!, hideCount: true, half: true, review: { label: 'القوة' } },
       { kind: 'text', name: 'weight', label: 'الوزن التشغيلي', placeholder: '21,500 كجم', maxLength: weight.maxLength!, hideCount: true, half: true, review: { label: 'الوزن' } },
-      { kind: 'chips', name: 'features', label: 'الميزات', options: choices.FEATURE_CHOICES, addPlaceholder: 'ميزة ثانية؟ اكتبها' },
+      { kind: 'chips', name: 'features', label: 'الميزات', options: choices.FEATURE_CHOICES, own: { placeholder: 'ميزة ثانية؟ اكتبها', maxLength: features.maxLength! } },
     ],
   },
 ]

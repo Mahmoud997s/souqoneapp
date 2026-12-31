@@ -15,6 +15,12 @@ export interface Choice {
   hex?: string
 }
 
+/** The line where the user writes an entry of their own into a list. */
+export interface OwnEntry {
+  placeholder: string
+  maxLength: number
+}
+
 /** How the review says a field where that differs from the form. Fields under one label share a row. */
 export interface ReviewWords {
   label?: string
@@ -66,7 +72,7 @@ export type ValueField = Named &
     | { kind: 'swatches'; options: readonly Choice[]; more: readonly Choice[] }
     | { kind: 'years'; minYear: number }
     | { kind: 'counter'; min: number; start: number }
-    | { kind: 'chips'; options: readonly Choice[]; addPlaceholder: string }
+    | { kind: 'chips'; options: readonly Choice[]; own: OwnEntry }
     | { kind: 'switch'; hint: string; icon: IconName }
     | { kind: 'price'; caption?: string }
   )

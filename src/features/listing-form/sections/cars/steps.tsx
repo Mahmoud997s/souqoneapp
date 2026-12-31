@@ -100,7 +100,7 @@ const specCards: Card[] = [
       { kind: 'number', name: 'horsepower', label: 'الأحصنة', unit: 'حصان', placeholder: '409', maxLength: 4, half: true, review: { label: 'المحرك' } },
       { kind: 'counter', name: 'doors', label: 'الأبواب', min: 1, start: 4, half: true, review: { label: 'الأبواب والمقاعد', suffix: ' أبواب' } },
       { kind: 'counter', name: 'seats', label: 'المقاعد', min: 1, start: 5, half: true, review: { label: 'الأبواب والمقاعد', suffix: ' مقاعد' } },
-      { kind: 'chips', name: 'features', label: 'المميزات', options: choices.FEATURE_CHOICES, addPlaceholder: 'ميزة ثانية؟ اكتبها' },
+      { kind: 'chips', name: 'features', label: 'المميزات', options: choices.FEATURE_CHOICES, own: { placeholder: 'ميزة ثانية؟ اكتبها', maxLength: FORM_CONTRACT.cars.fields.features.maxLength! } },
     ],
   },
 ]
