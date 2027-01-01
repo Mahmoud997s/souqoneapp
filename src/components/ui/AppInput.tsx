@@ -22,6 +22,7 @@ import {
 } from '../../constants/notchedField'
 import { TopBarTokens } from '../../constants/topBarTokens'
 import { Fonts, InputTypography, Typography } from '../../constants/typography'
+import { normalizeDigits } from '../../utils/digits'
 import { TopBarGlassSurface } from './TopBarGlassSurface'
 import { useWizardKeyboardScroll } from '../wizard/WizardKeyboardScrollView'
 
@@ -49,15 +50,9 @@ export interface AppInputProps extends TextInputProps {
   suffix?: string
 }
 
-const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 /** Addendum F2: notched field horizontal inset (14pt), leading outline icon (20pt), 10pt internal gap -> 44pt start padding. */
 const NOTCHED_LEADING_ICON_SIZE = 20
 const NOTCHED_ICON_START_PADDING = 44
-
-export function normalizeDigits(value: string): string {
-  if (!value) return value
-  return value.replace(/[٠-٩]/g, (d) => String(ARABIC_INDIC_DIGITS.indexOf(d)))
-}
 
 const NUMERIC_KEYBOARD_TYPES = ['numeric', 'phone-pad', 'number-pad', 'decimal-pad']
 

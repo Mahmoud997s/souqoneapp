@@ -224,4 +224,11 @@ describe('the review', () => {
     expect(summaries[3]).toBe('غير محدد')
     expect(summaries[4]).toContain('38')
   })
+
+  it('sums the fit up from whatever it holds, years alone included', () => {
+    const fit = PART_SECTION.steps[3]
+
+    expect(fit.summary({ ...sale, yearFrom: '2024', yearTo: '2026' })).toBe('من 2024، إلى 2026')
+    expect(fit.summary({ ...sale, compatibleVehicleTypes: ['CAR'], compatibleMakes: ['Toyota'] })).toBe('سيارات، تويوتا')
+  })
 })
