@@ -35,7 +35,8 @@ describe('part form rules', () => {
 
   it('asks a wanted part for a price but no photo', () => {
     expect(validateAllSteps(PART_FORM, { ...sale, dealType: 'WANTED', images: [] })).toMatchObject({ isValid: true })
-    expect(Object.keys(errorsOf(5, { dealType: 'WANTED', price: '' }))).toEqual(['price'])
+    expect(errorsOf(5, { dealType: 'WANTED', price: '' })).toEqual({ price: 'أدخل الميزانية المتوقعة' })
+    expect(errorsOf(5, { price: '' })).toEqual({ price: 'أدخل سعر القطعة' })
   })
 
   it('asks the first step for every choice', () => {
@@ -223,5 +224,12 @@ describe('the review', () => {
     expect(summaries[0]).toBe('للبيع، فرامل ومكابح، جديد')
     expect(summaries[3]).toBe('غير محدد')
     expect(summaries[4]).toContain('38')
+  })
+
+  it('sums the fit up from whatever it holds, years alone included', () => {
+    const fit = PART_SECTION.steps[3]
+
+    expect(fit.summary({ ...sale, yearFrom: '2024', yearTo: '2026' })).toBe('من 2024، إلى 2026')
+    expect(fit.summary({ ...sale, compatibleVehicleTypes: ['CAR'], compatibleMakes: ['Toyota'] })).toBe('سيارات، تويوتا')
   })
 })

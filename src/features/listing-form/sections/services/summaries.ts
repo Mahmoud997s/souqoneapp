@@ -3,6 +3,7 @@ import { COUNT_WORDS } from '../../../../utils/countWords'
 import { choiceLabel, joined, priceText } from '../../form/summaries'
 import type { FormValues } from '../../form/types'
 import * as choices from './options'
+import { hourRows } from './ScheduleFields'
 import { serviceValues } from './values'
 
 export function providerSummary(values: FormValues) {
@@ -14,7 +15,8 @@ export const detailsSummary = (values: FormValues) => serviceValues(values).titl
 
 export function scheduleSummary(values: FormValues) {
   const days = serviceValues(values).workingDays ?? []
-  return days.length > 0 ? countAr(days.length, COUNT_WORDS.day) : 'غير محدد'
+  const hours = hourRows(values).map((row) => row.value && `${row.label} ${row.value}`)
+  return joined(days.length > 0 ? countAr(days.length, COUNT_WORDS.day) : '', ...hours) || 'غير محدد'
 }
 
 export function priceSummary(values: FormValues) {

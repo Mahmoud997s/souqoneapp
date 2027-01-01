@@ -6,7 +6,8 @@ export interface SectionDefinition<Form> {
   section: FormSection
   /** The step each field is asked for in. */
   steps: Readonly<Record<string, number>>
-  messageFor: (field: string, code: FieldErrorCode) => string
+  /** `values` are for a field whose words depend on the rest of the ad. */
+  messageFor: (field: string, code: FieldErrorCode, values: FormValues) => string
   /** The step each photo belongs to, where they are not all asked for in the one of `images`. */
   photoStep?: (photo: FormPhoto) => number
   /** The form's values, named and typed as the server receives them. */
@@ -24,8 +25,9 @@ export function validateStep<Form>(
   form: Partial<Form>,
 ): StepValidation {
   const errors: Record<string, string> = {}
-  for (const { field, code } of validateValues(definition.section, definition.toValues(form))) {
-    if (definition.steps[field] === step) errors[field] = definition.messageFor(field, code)
+  const values = definition.toValues(form)
+  for (const { field, code } of validateValues(definition.section, values)) {
+    if (definition.steps[field] === step) errors[field] = definition.messageFor(field, code, values)
   }
   return { isValid: Object.keys(errors).length === 0, errors }
 }

@@ -14,6 +14,7 @@ import { axiosOk } from '../../__tests__/helpers/typedFixtures'
 
 jest.setTimeout(30000)
 
+jest.mock('expo-file-system', () => jest.requireActual('../../__tests__/helpers/phoneFiles').expoFileSystem)
 jest.mock('../../api/uploads', () => ({
   uploadsApi: {
     single: jest.fn(),

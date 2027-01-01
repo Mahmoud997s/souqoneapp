@@ -12,6 +12,7 @@ import { useOperatorWizardStore } from '../../../../store/operatorWizardStore'
 import { makeAuthUser } from '../../../../__tests__/helpers/typedFixtures'
 import { OperatorAddPage, OperatorEditPage } from './pages'
 
+jest.mock('expo-file-system', () => jest.requireActual('../../../../__tests__/helpers/phoneFiles').expoFileSystem)
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
 jest.mock('expo-image-manipulator', () => ({

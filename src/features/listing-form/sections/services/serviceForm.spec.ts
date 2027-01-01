@@ -235,4 +235,11 @@ describe('the review', () => {
     expect(summaries[3]).toBe('غير محدد')
     expect(summaries[4]).toContain('من 5')
   })
+
+  it('sums the schedule up from hours set with no days', () => {
+    const schedule = SERVICE_SECTION.steps[3]
+
+    expect(schedule.summary({ ...workshop, workingHoursOpen: '08:00' })).toBe('من 08:00 ص')
+    expect(schedule.summary({ ...workshop, workingDays: ['السبت'], workingHoursOpen: '08:00' })).toBe('يوم، من 08:00 ص')
+  })
 })

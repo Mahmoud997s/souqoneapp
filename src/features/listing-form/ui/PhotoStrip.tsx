@@ -43,8 +43,9 @@ export function PhotoStrip({ photos, max, onChange, onAdd, isAdding, note }: Pho
         <Image testID="hero-photo" source={{ uri: photos[index].uri }} recyclingKey={photos[index].uri} style={s.photo} contentFit="cover" />
         {index === 0 ? <Text style={s.badge}>الرئيسية</Text> : null}
         <View style={s.actions}>
-          <Round testID="remove-photo" label="حذف هذه الصورة" icon="trash" onPress={remove} />
           {index > 0 ? <Round testID="star-photo" label="تعيين كرئيسية" icon="star" onPress={makeCover} /> : null}
+          {/* Last, so it stays in the corner: a second tap on the star, once gone, must not land on delete. */}
+          <Round testID="remove-photo" label="حذف هذه الصورة" icon="trash" onPress={remove} />
         </View>
         <View style={s.count}>
           <FormIcon name="image" size={13} color={Colors.white} />

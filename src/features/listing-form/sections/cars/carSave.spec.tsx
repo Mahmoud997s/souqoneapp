@@ -9,6 +9,7 @@ import { draftTarget, editTarget, type SaveTarget } from '../../save/targets'
 import { useSaveListing } from '../../save/useSaveListing'
 import { CAR_SECTION, useCarEditStore } from './section'
 
+jest.mock('expo-file-system', () => jest.requireActual('../../../../__tests__/helpers/phoneFiles').expoFileSystem)
 jest.mock('../../../../api/listings', () => ({
   listingsApi: { create: jest.fn(), update: jest.fn(), getById: jest.fn() },
 }))

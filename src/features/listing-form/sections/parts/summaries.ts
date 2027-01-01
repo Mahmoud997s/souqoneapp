@@ -1,8 +1,9 @@
 import { choiceLabel, joined, priceText } from '../../form/summaries'
 import type { FormValues } from '../../form/types'
-import { makeNames } from './makes'
+import { fitRows } from './CompatibilityField'
 import * as choices from './options'
 import { partValues } from './values'
+import { yearRows } from './YearRangeField'
 
 export function typeSummary(values: FormValues) {
   const { dealType, partCategory, condition } = partValues(values)
@@ -15,10 +16,9 @@ export function typeSummary(values: FormValues) {
 
 export const detailsSummary = (values: FormValues) => partValues(values).title ?? ''
 
-export function fitSummary(values: FormValues) {
-  const { compatibleMakes, compatibleModels = [] } = partValues(values)
-  return joined(...makeNames(compatibleMakes), ...compatibleModels) || 'غير محدد'
-}
+/** The same words the review lists under the step: kinds, brands, models and years. */
+export const fitSummary = (values: FormValues) =>
+  joined(...[...fitRows(values), ...yearRows(values)].map((row) => row.value)) || 'غير محدد'
 
 export function priceSummary(values: FormValues) {
   const { price, governorateName } = partValues(values)

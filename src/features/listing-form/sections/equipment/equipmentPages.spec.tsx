@@ -10,6 +10,7 @@ import { useEquipmentWizardStore } from '../../../../store/equipmentWizardStore'
 import { makeAuthUser, makeEquipmentDetail } from '../../../../__tests__/helpers/typedFixtures'
 import { EquipmentAddPage, EquipmentDraftPage, EquipmentEditPage } from './pages'
 
+jest.mock('expo-file-system', () => jest.requireActual('../../../../__tests__/helpers/phoneFiles').expoFileSystem)
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
 jest.mock('expo-image-picker', () => ({

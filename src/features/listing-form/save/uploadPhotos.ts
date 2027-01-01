@@ -39,9 +39,13 @@ async function uploadOne(photo: FormPhoto, filePrefix: string): Promise<string> 
 /**
  * The URL of every photo, in the order given. A photo that has one already is not sent, so trying
  * again sends only what failed. A failure is reported once the uploads under way have ended.
+ * A photo whose file is gone is reported before anything is sent: preparing or uploading a missing
+ * file can wait for ever instead of failing.
  */
 export async function uploadPhotos(photos: readonly FormPhoto[], options: UploadPhotosOptions): Promise<string[]> {
   const pending = photos.filter((photo) => !uploadedUrlOf(photo))
+  const lost = pending.find(isLost)
+  if (lost) throw new LostPhotoError(photos.indexOf(lost) + 1)
   const sent = new Map<string, string>()
   const failures: unknown[] = []
   options.onProgress(0, pending.length)
@@ -54,7 +58,7 @@ export async function uploadPhotos(photos: readonly FormPhoto[], options: Upload
       options.onUploaded(photo.uri, url)
       options.onProgress(sent.size, pending.length)
     } catch (error) {
-      failures.push(isLost(photo) ? new LostPhotoError(photos.indexOf(photo) + 1) : error)
+      failures.push(error)
     }
   })
 

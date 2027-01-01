@@ -1,6 +1,5 @@
 import fs from 'fs'
 import path from 'path'
-import { normalizeDigits as normalizeDigitsFromAppInput } from '../components/ui/AppInput'
 import { normalizeDigits } from '../utils/digits'
 import {
   validateLogin,
@@ -30,11 +29,10 @@ describe('Auth Input Validation Suite (Mobile)', () => {
       expect(normalizeDigits(123456 as any)).toBe('')
     });
 
-    it('matches output of AppInput normalizeDigits on Arabic-Indic numbers', () => {
-      const arabicIndicCases = ['٠١٢٣٤٥٦٧٨٩', '٥٠٠', '٩١٢٣٤٥٦٧']
-      for (const str of arabicIndicCases) {
-        expect(normalizeDigits(str)).toBe(normalizeDigitsFromAppInput(str))
-      }
+    it('reads the Arabic decimal separator as a point and drops the thousands one', () => {
+      expect(normalizeDigits('٢٥٫٥')).toBe('25.5')
+      expect(normalizeDigits('١٢٬٠٠٠')).toBe('12000')
+      expect(normalizeDigits('۵۰۰۰٫۲۵')).toBe('5000.25')
     });
   });
 

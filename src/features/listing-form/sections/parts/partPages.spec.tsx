@@ -14,7 +14,7 @@ import { PartAddPage, PartDraftPage, PartEditPage } from './pages'
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
-jest.mock('expo-file-system', () => ({ File: jest.fn((uri: string) => ({ exists: !uri.includes('lost') })) }))
+jest.mock('expo-file-system', () => jest.requireActual('../../../../__tests__/helpers/phoneFiles').expoFileSystem)
 jest.mock('expo-image-picker', () => ({ MediaTypeOptions: { Images: 'Images' }, launchImageLibraryAsync: jest.fn() }))
 jest.mock('../../../../utils/requestPermission', () => ({
   requestPermission: jest.fn().mockResolvedValue({ granted: true }),
@@ -122,8 +122,9 @@ describe('adding a part', () => {
     expect(usePartWizardStore.getState().formData.title).toBe(written.title)
   })
 
-  it('names the photo the phone no longer holds', async () => {
-    jest.mocked(uploadsApi.single).mockRejectedValue(new Error('the file could not be read'))
+  it('names the photo the phone no longer holds, and does not wait on sending it', async () => {
+    // A missing file can leave the upload unanswered for ever.
+    jest.mocked(uploadsApi.single).mockReturnValue(new Promise(() => {}))
     await standOn(6, { ...written, images: [{ uri: 'file:///lost.jpg' }] })
 
     await press('wizard-next-btn')
