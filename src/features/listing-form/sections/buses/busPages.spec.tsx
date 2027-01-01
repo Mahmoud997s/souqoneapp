@@ -11,6 +11,7 @@ import { useBusWizardStore } from '../../../../store/busWizardStore'
 import { makeAuthUser, makeBusDetail } from '../../../../__tests__/helpers/typedFixtures'
 import { BusAddPage, BusDraftPage, BusEditPage } from './pages'
 
+jest.mock('expo-file-system', () => jest.requireActual('../../../../__tests__/helpers/phoneFiles').expoFileSystem)
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))

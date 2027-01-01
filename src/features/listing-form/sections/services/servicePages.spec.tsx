@@ -10,6 +10,7 @@ import { toastService } from '../../../../store/toastStore'
 import { makeAuthUser } from '../../../../__tests__/helpers/typedFixtures'
 import { ServiceAddPage, ServiceDraftPage, ServiceEditPage } from './pages'
 
+jest.mock('expo-file-system', () => jest.requireActual('../../../../__tests__/helpers/phoneFiles').expoFileSystem)
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', MaterialCommunityIcons: 'MaterialCommunityIcons' }))
 jest.mock('expo-image', () => ({ Image: 'Image' }))
 jest.mock('../../../../components/ui/MapLocationPicker', () => ({ MapLocationPicker: () => null }))

@@ -50,9 +50,12 @@ export const PART_FIELD_ARABIC_FALLBACKS: Record<string, string> = {
   isPriceNegotiable: 'قيمة غير صالحة',
 }
 
+const partMessage = sectionMessages('parts', { fallbacks: PART_FIELD_ARABIC_FALLBACKS, form: {} })
+
 export const PART_FORM: SectionDefinition<PartFormData> = {
   section: 'parts',
   steps: PART_FIELD_STEP_MAP,
-  messageFor: sectionMessages('parts', { fallbacks: PART_FIELD_ARABIC_FALLBACKS, form: {} }),
+  // A wanted ad's price is its budget.
+  messageFor: (field, code, values) => (field === 'price' && values.dealType === 'WANTED' ? 'أدخل الميزانية المتوقعة' : partMessage(field, code)),
   toValues: (form) => ({ ...toPartValues(form), images: form.images ?? [] }),
 }

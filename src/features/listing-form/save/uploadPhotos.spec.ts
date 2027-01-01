@@ -1,9 +1,7 @@
 import { uploadsApi } from '../../../api/uploads'
 import { uploadPhotos } from './uploadPhotos'
 
-jest.mock('expo-file-system', () => ({
-  File: jest.fn((uri: string) => ({ exists: !uri.includes('lost') })),
-}))
+jest.mock('expo-file-system', () => jest.requireActual('../../../__tests__/helpers/phoneFiles').expoFileSystem)
 
 jest.mock('../../../api/uploads', () => ({ uploadsApi: { single: jest.fn() } }))
 
@@ -52,11 +50,10 @@ describe('uploadPhotos', () => {
     await expect(uploadPhotos([{ uri: 'file://a.jpg' }], quiet)).rejects.toThrow('without a URL')
   })
 
-  it('names a photo whose file is gone from the phone', async () => {
-    single.mockRejectedValueOnce(new Error('Network request failed'))
+  it('names a photo whose file is gone from the phone, before anything is sent', async () => {
+    const photos = [{ uri: 'file://kept.jpg', uploadedUrl: 'https://files/kept' }, { uri: 'file://new.jpg' }, { uri: 'file://lost.jpg' }]
 
-    await expect(uploadPhotos([{ uri: 'file://kept.jpg', uploadedUrl: 'https://files/kept' }, { uri: 'file://lost.jpg' }], quiet)).rejects.toThrow(
-      'الصورة رقم 2',
-    )
+    await expect(uploadPhotos(photos, quiet)).rejects.toThrow('الصورة رقم 3')
+    expect(single).not.toHaveBeenCalled()
   })
 })

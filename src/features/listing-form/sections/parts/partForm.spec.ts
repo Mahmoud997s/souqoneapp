@@ -35,7 +35,8 @@ describe('part form rules', () => {
 
   it('asks a wanted part for a price but no photo', () => {
     expect(validateAllSteps(PART_FORM, { ...sale, dealType: 'WANTED', images: [] })).toMatchObject({ isValid: true })
-    expect(Object.keys(errorsOf(5, { dealType: 'WANTED', price: '' }))).toEqual(['price'])
+    expect(errorsOf(5, { dealType: 'WANTED', price: '' })).toEqual({ price: 'أدخل الميزانية المتوقعة' })
+    expect(errorsOf(5, { price: '' })).toEqual({ price: 'أدخل سعر القطعة' })
   })
 
   it('asks the first step for every choice', () => {

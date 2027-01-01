@@ -17,6 +17,7 @@ import * as listingKeysModule from '../../utils/query-keys/carQueryKeys'
 
 jest.setTimeout(30000)
 
+jest.mock('expo-file-system', () => jest.requireActual('../helpers/phoneFiles').expoFileSystem)
 jest.mock('../../api/listings')
 jest.mock('../../api/cars', () => ({
   carsApi: {
