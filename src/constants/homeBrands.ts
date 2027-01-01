@@ -9,9 +9,9 @@ export interface HomeBrandLogo {
 
 /** The car brands of the home, in the order and at the sizes they are drawn. */
 export const HOME_BRANDS: readonly HomeBrandLogo[] = [
-  { slug: 'toyota', image: require('../../assets/images/home/toyota.webp'), width: 41, height: 28 },
-  { slug: 'nissan', image: require('../../assets/images/brands/nissan.png'), width: 37, height: 32 },
-  { slug: 'lexus', image: require('../../assets/images/brands/lexus.png'), width: 48, height: 24 },
+  { slug: 'toyota', image: require('../../assets/images/brands/toyota.png'), width: 46, height: 34 },
+  { slug: 'nissan', image: require('../../assets/images/brands/nissan.png'), width: 46, height: 34 },
+  { slug: 'lexus', image: require('../../assets/images/brands/lexus.png'), width: 46, height: 34 },
   { slug: 'mercedes-benz', image: require('../../assets/images/brands/mercedes-benz.png'), width: 51, height: 38 },
   { slug: 'bmw', image: require('../../assets/images/brands/bmw.png'), width: 51, height: 38 },
   { slug: 'hyundai', image: require('../../assets/images/brands/hyundai.png'), width: 46, height: 34 },
